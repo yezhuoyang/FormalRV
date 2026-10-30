@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwChain
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwTable
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwTable
 
 /-!
 # The source table define `geTableValue`, evaluated

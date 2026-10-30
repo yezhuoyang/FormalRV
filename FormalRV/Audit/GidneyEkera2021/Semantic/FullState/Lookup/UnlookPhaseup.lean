@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Binder
 import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseup
 
 /-!
 # The `ge2021UnlookPhaseup` loop under its measuring full-state row
@@ -11,6 +12,9 @@ This module parses the `ge2021UnlookPhaseup` gadget of `GE2021.prog` and proves 
 `(-1)^parityPhase(…, r, z)` (`upp_lower`, `uppOmega_flip`). When each position bit is the parity of its
 trip's masked phase (`phaseBitsN`), the signs cancel and the loop clears the position wires coherently:
 `upp_pair` on every admitted word pair, and `upp_margAction` with the records forgotten.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseup`.
 -/
 
 set_option autoImplicit false
@@ -140,35 +144,6 @@ def phaseBitsN (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (z : Nat) : Nat :=
 def uppPreN (W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (z : Nat) : Nat :=
   posSetN pb ps sl ss (setRegN z cb W 0) W (phaseBitsN W kL kH pl ph tv tb z)
 
-def uppQN (W pb ps sl ss z : Nat) : Nat := posSetN pb ps sl ss z W 0
-
-structure UPPGeom (dim W pb ps sl ss kL kH pl ph cb : Nat) : Prop where
-  hW : 0 < W
-  hsl : 0 < sl
-  hps : 0 < ps
-  hinj : PosInj pb ps sl ss W
-  hlo : ∀ m, m < W → ∀ S, S < 2 ^ kL → posWireN pb ps sl ss m ≠ pl + S
-  hhi : ∀ m, m < W → ∀ S, S < 2 ^ kH → posWireN pb ps sl ss m ≠ ph + S
-  hdim : ∀ m, m < W → posWireN pb ps sl ss m < dim
-  hlh : pl + 2 ^ kL ≤ ph
-  hhd : ph + 2 ^ kH ≤ dim
-  hhc : ph + 2 ^ kH ≤ cb
-  hcb : ∀ m, m < W → posWireN pb ps sl ss m < cb
-  hcbd : cb + W ≤ dim
-
-theorem mpfCount_congr {kL kH pl ph tOff : Nat} {tb : Nat → Nat} {x y : Nat}
-    (hl : ∀ i, i < 2 ^ kL → x.testBit (pl + i) = y.testBit (pl + i))
-    (hh : ∀ j, j < 2 ^ kH → x.testBit (ph + j) = y.testBit (ph + j)) :
-    mpfCount kL kH pl ph tOff tb x = mpfCount kL kH pl ph tOff tb y := by
-  unfold mpfCount
-  refine Finset.sum_congr rfl (fun i hi ↦ Finset.sum_congr rfl (fun j hj ↦ ?_))
-  unfold bitN
-  rw [hl i (Finset.mem_range.mp hi), hh j (Finset.mem_range.mp hj)]
-
-theorem neg_one_pow_parity (n : Nat) : (-1 : ℂ) ^ n = if n % 2 = 1 then -1 else 1 := by
-  rw [neg_one_pow_eq_pow_mod_two]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 theorem phAct_at (pos : Nat → Nat) (f : Nat → Bool) :
     ∀ n j, j < n → phAct pos n f (pos j) = false := by
   intro n
@@ -187,10 +162,6 @@ def uppOutN (W pb ps sl ss cb z : Nat) : Nat := setRegN (uppQN W pb ps sl ss z) 
 
 /-- the loop's record wires -/
 abbrev uppRec (W cb : Nat) : List Nat := (List.range W).map (fun j ↦ cb + j)
-
-/-- the phase of the parity command on a label: its own record band selects the trips -/
-noncomputable def uppOmega (dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (a : Nat → Bool) : ℂ :=
-  (-1 : ℂ) ^ parN W kL kH pl ph tv tb (getRegN (bitWord a dim) cb W) (bitWord a dim)
 
 /-- the parity of trip `i`'s masked phase on a label -/
 def uppBeta (dim W kL kH pl ph tv : Nat) (tb : Nat → Nat) (i : Nat) (a : Nat → Bool) : Bool :=
@@ -282,33 +253,6 @@ theorem uppOmega_zero {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : 
     rw [← finset_range_sum_eq_list]
     exact Finset.sum_eq_zero (fun i _ ↦ by simp [bitN])
   rw [this, pow_zero]
-
-/-- the parity call on a label pair with equal records, from its row at that band -/
-theorem uppQ_pair {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb + W ≤ dim)
-    (Cq : BaseCom dim)
-    (hCq : ∀ r, r < 2 ^ W → PairAction Cq (fun z ↦ setRegN z cb W r)
-      (fun z ↦ ((-1 : ℂ) ^ parN W kL kH pl ph tv tb r z) • word dim (setRegN z cb W r)))
-    (a b : Nat → Bool) (hab : ∀ j, j < W → a (cb + j) = b (cb + j)) :
-    c_eval Cq (outerOf dim a b) =
-      (uppOmega dim W kL kH pl ph tv cb tb a * star (uppOmega dim W kL kH pl ph tv cb tb b)) •
-        outerOf dim a b := by
-  have hreg : getRegN (bitWord b dim) cb W = getRegN (bitWord a dim) cb W := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [testBit_getRegN, testBit_getRegN]
-    by_cases hi : i < W
-    · rw [testBit_bitWord _ dim _ (by omega), testBit_bitWord _ dim _ (by omega), hab i hi]
-    · simp [hi]
-  have hr : getRegN (bitWord a dim) cb W < 2 ^ W := Nat.mod_lt _ (Nat.two_pow_pos W)
-  have hx : setRegN (bitWord a dim) cb W (getRegN (bitWord a dim) cb W) = bitWord a dim :=
-    setRegN_eq_self (by rw [Nat.mod_eq_of_lt hr])
-  have hy : setRegN (bitWord b dim) cb W (getRegN (bitWord a dim) cb W) = bitWord b dim :=
-    setRegN_eq_self (by rw [Nat.mod_eq_of_lt hr, hreg])
-  have h := hCq _ hr (bitWord a dim) (bitWord b dim) (bitWord_lt a dim) (bitWord_lt b dim)
-  simp only [hx, hy] at h
-  rw [outer_label_word, h, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  unfold uppOmega
-  rw [hreg]
 
 /-- the phaseup on every admitted word pair: each record a fair coin, the data words
 uncomputed -/

@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunways
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunwaysRow
 
 /-!
 # The parsed row of `gePrepareRunways`
@@ -7,6 +8,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 This module states the row of `gePrepareRunways` (`prPE`, `prE`, `prQk`, with its binders, assumes and
 ensures), decodes its `requires` (`pr_geom`, `pr_req`), and proves the parsed call from its two calls'
 rows (`pr_parsedCall`) with the output column `prOut` and the row's action `pr_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunwaysRow`.
 -/
 
 set_option autoImplicit false
@@ -48,21 +52,6 @@ def prQk : Ket := .sum "z" ((SExpr.lit 2).pow (.var "dim")) (fullKet2Body "t" pr
 theorem pr_binders : rwPrep.binders = [("α", none)] := rfl
 theorem pr_assumes : rwPrep.assumes = some { ket := fullKet prPE } := rfl
 theorem pr_ensures : rwPrep.ensures = some { ket := prQk } := rfl
-
-abbrev prBinds (dim bits cm N Ninv k gSep reg acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("cm", cm), ("N", N), ("Ninv", Ninv), ("k", k),
-    ("gSep", gSep), ("regBase", reg), ("accBase", acc), ("addBase", add)]
-
-structure PrLk (cc : Ctx) (bits cm N Ninv k gSep reg acc add : Nat) : Prop where
-  bits : cc.lookupVar "bits" = (bits : ℂ)
-  cm : cc.lookupVar "cm" = (cm : ℂ)
-  N : cc.lookupVar "N" = (N : ℂ)
-  Ninv : cc.lookupVar "Ninv" = (Ninv : ℂ)
-  k : cc.lookupVar "k" = (k : ℂ)
-  gSep : cc.lookupVar "gSep" = (gSep : ℂ)
-  reg : cc.lookupVar "regBase" = (reg : ℂ)
-  acc : cc.lookupVar "accBase" = (acc : ℂ)
-  add : cc.lookupVar "addBase" = (add : ℂ)
 
 theorem prLk_of {c : Ctx} {dim bits cm N Ninv k gSep reg acc add : Nat}
     (hc : Binds c (prBinds dim bits cm N Ninv k gSep reg acc add)) :
@@ -214,12 +203,6 @@ theorem pr_req (F : Nat) (c : Ctx) {dim bits cm N Ninv k gSep reg acc add : Nat}
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) vb) vc) (evalF_lit_any _ _ _ _))
       (v _ _ (hc.get "dim" dim)) G.hfit⟩
-
-/-- the output column of the row -/
-noncomputable def prOut (dim bits cm gSep N k reg acc add : Nat) (z : Nat) : Vec dim :=
-  hadS ((bits + gSep - 1) / gSep * cm) •
-    ∑ t ∈ Finset.range (2 ^ ((bits + gSep - 1) / gSep * cm)),
-      word dim (prOutN bits cm gSep N k reg acc add z t)
 
 theorem pr_Q (F : Nat) (c : Ctx) {dim bits cm N Ninv k gSep reg acc add : Nat}
     (hc : Binds c (prBinds dim bits cm N Ninv k gSep reg acc add)) (g : Nat → ℂ)

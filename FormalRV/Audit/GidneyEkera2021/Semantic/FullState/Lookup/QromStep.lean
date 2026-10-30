@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromChain
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromChain
 
 /-!
 # One level of `unaryQROMSegCoh` from its two halves' rows

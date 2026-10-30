@@ -1,5 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromStep
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow
 
 /-!
 # The parsed row of `unaryQROMSegCoh` at every depth
@@ -9,6 +11,8 @@ depth by recursion on `d`. The parsed call at depth `d + 1` lowers to one level 
 calls at depth `d` (`uqCom`, `uq_lower`), so its row follows from theirs by `uq_step`; the `d = 0` call
 lowers to the table leaf (`uqLeaf_lower`). The row's words read the control through its parameter name,
 and the main results are `uq_blockB`, `uq_rowAction` and `uq_parsedCall`.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow`.
 -/
 
 set_option autoImplicit false
@@ -96,40 +100,7 @@ theorem uqLeaf_lower (dim W posB posS segL segS ctl base tOff f : Nat) (env venv
 The row's words read the control through its parameter name `ctrlN` (`"ctrl"` here); a unit
 that declares the same block under another name uses the same lemmas at its name. -/
 
-def uqPreE : SExpr :=
-  .app "setReg" [.app "setReg" [.var "z", .var "ancBase", .var "d", .lit 0], .var "cb",
-    ((SExpr.lit 2).pow (.var "d")).sub (.lit 1), .lit 0]
-
-/-- the output word, the control read through `ctrlN` -/
-def uqQEc (ctrlN : String) : SExpr :=
-  .app "posXor" [.var "W", .app "setReg" [.var "z", .var "ancBase", .var "d", .lit 0],
-    .var "posBase", .var "posStride", .var "segLen", .var "segStride",
-    (SExpr.app "bit" [.var "z", .var ctrlN]).mul (.idx "T" (((SExpr.var "tOff").add
-      (.var "base")).add (.app "getReg" [.var "z", .var "addrBase", .var "d"])))]
-
 def uqQE : SExpr := uqQEc "ctrl"
-
-def uqHI : SExpr := ((SExpr.var "cb").add ((SExpr.lit 2).pow (.var "d"))).sub (.lit 1)
-
-def uqPosW (m : String) : SExpr :=
-  .app "posWire" [.var "posBase", .var "posStride", .var "segLen", .var "segStride", .var m]
-
-/-- the parsed `requires`, the control read through `ctrlN` -/
-def uqReqE (ctrlN : String) : SProp' :=
-  (SProp'.cmp .lt (.lit 0) (.var "W")).and ((SProp'.cmp .lt (.lit 0) (.var "segLen")).and
-  ((SProp'.cmp .lt (.lit 0) (.var "posStride")).and
-  ((SProp'.cmp .le ((SExpr.var "addrBase").add (.var "d")) (.var "ancBase")).and
-  ((SProp'.cmp .le ((SExpr.var "ancBase").add (.var "d")) (.var ctrlN)).and
-  ((SProp'.cmp .lt (.var ctrlN) (.var "cb")).and
-  ((SProp'.allLt "m" (.var "W") (SProp'.allLt "n" (.var "W")
-    ((SProp'.cmp .ne (.var "m") (.var "n")).imp (SProp'.cmp .ne (uqPosW "m") (uqPosW "n"))))).and
-  ((SProp'.allLt "m" (.var "W") (SProp'.allLt "j" (.var "d")
-    (SProp'.cmp .ne (uqPosW "m") ((SExpr.var "addrBase").add (.var "j"))))).and
-  ((SProp'.allLt "m" (.var "W") (SProp'.allLt "j" (.var "d")
-    (SProp'.cmp .ne (uqPosW "m") ((SExpr.var "ancBase").add (.var "j"))))).and
-  ((SProp'.allLt "m" (.var "W") (SProp'.cmp .ne (uqPosW "m") (.var ctrlN))).and
-  ((SProp'.allLt "m" (.var "W") (SProp'.cmp .lt (uqPosW "m") (.var "cb"))).and
-  (SProp'.cmp .le uqHI (.var "dim"))))))))))))
 
 theorem uq_binders : newUQ.binders = [("α", none)] := rfl
 theorem uq_assumes : newUQ.assumes = some { ket := fullKet uqPreE } := rfl
@@ -144,11 +115,6 @@ abbrev uqBindsN (ctrlN : String) (dim d W ab anc pb ps sl ss ctl base tOff cb : 
 
 abbrev uqBinds (dim d W ab anc pb ps sl ss ctl base tOff cb : Nat) : List (String × Nat) :=
   uqBindsN "ctrl" dim d W ab anc pb ps sl ss ctl base tOff cb
-
-/-- the control's name is none of the row's other names or binders -/
-def UQName (ctrlN : String) : Prop :=
-  ctrlN ∉ ["dim", "d", "W", "addrBase", "ancBase", "posBase", "posStride", "segLen",
-    "segStride", "base", "tOff", "cb", "m", "n", "j", "z"]
 
 theorem uqName_ctrl : UQName "ctrl" := by
   unfold UQName; decide
@@ -185,7 +151,6 @@ theorem uqBindsN_nodup {ctrlN : String} (hN : UQName ctrlN)
     List.not_mem_nil, List.nodup_nil, or_false] at hN ⊢
   simp only [eq_comm (b := ctrlN)] at hN ⊢
   simp_all (config := { decide := true })
-
 
 theorem uqPreE_value (F : Nat) (cc : Ctx) {ctrlN : String}
     {dim d W ab anc pb ps sl ss ctl base tOff cb z : Nat}
@@ -402,14 +367,6 @@ theorem uq_req (F : Nat) (c : Ctx) {dim d W ab anc pb ps sl ss ctl base tOff cb 
   uq_reqN F c hc uqName_ctrl G
 
 /-! #### The row's action, and the recursion, for any block with this row -/
-
-/-- a spec block whose row is `unaryQROMSegCoh`'s, the control read through `ctrlN` -/
-structure UQBlock (b : SpecBlock) (ctrlN : String) : Prop where
-  hbind : b.binders = [("α", none)]
-  hA : b.assumes = some { ket := fullKet uqPreE }
-  hE : b.ensures = some { ket := gapKet (.var "cb") uqHI (uqQEc ctrlN) }
-  hR : b.requires = uqReqE ctrlN
-  hN : UQName ctrlN
 
 theorem uq_block : UQBlock newUQ "ctrl" :=
   ⟨uq_binders, uq_assumes, uq_ensures, uq_requires, uqName_ctrl⟩

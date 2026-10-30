@@ -1,4 +1,7 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationWords
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationRow
 
 /-!
 # The parsed row words of `gMultiplicationRwLoaded`
@@ -6,6 +9,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationWo
 This module states the words of the `gMultiplicationRwLoaded` row, reading `geMulP` and `geMulW` through
 the production value lemma: the input and output words (`mulPreEc`, `mulQEc`, `mulHI`), the pass
 arguments (`mulArgsc`) and the binding lists (`mulBinds`, `mulBindsC`, `mulBinds_sub`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationRow`.
 -/
 
 set_option autoImplicit false
@@ -24,38 +30,6 @@ open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN)
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn)
 
 /-! #### The parsed row -/
-
-def mulNRE : SExpr :=
-  ((SExpr.lit 2).mul (.var "numWinMul")).mul (.app "measLookupAdd" [lwWE, .var "W"])
-
-def mulPreEc (ctrlN : String) (Z : SExpr) : SExpr :=
-  .app "setReg" [maClrEc ctrlN Z, .var "cb", mulNRE, .lit 0]
-
-def mulArgsc (Z : SExpr) : List SExpr :=
-  [.var "bits", .var "wExp", .var "wMul", .app "getReg" [Z, .var "pBase", .var "bits"],
-    .app "getReg" [Z, .var "wBase", .var "bits"],
-    .app "getReg" [Z, (SExpr.var "eBase").add ((SExpr.var "eWin").mul (.var "wExp")),
-      .var "wExp"], .var "m", .var "numWinMul", .var "tSize"]
-
-def mulQEc (ctrlN : String) (Z : SExpr) : SExpr :=
-  .app "setReg" [.app "setReg" [maClrEc ctrlN Z, .var "pBase", .var "bits",
-    .app "geMulP" (mulArgsc Z)], .var "wBase", .var "bits", .app "geMulW" (mulArgsc Z)]
-
-def mulHI : SExpr := (SExpr.var "cb").add mulNRE
-
-abbrev mulBinds (dim wE wM W bits g L pb wb az eb ew m nWin nW tSize ctrl cb : Nat) :
-    List (String × Nat) :=
-  [("dim", dim), ("wExp", wE), ("wMul", wM), ("W", W), ("bits", bits), ("gSep", g),
-    ("pieceLen", L), ("pBase", pb), ("wBase", wb), ("addrZone", az), ("eBase", eb),
-    ("eWin", ew), ("m", m), ("numWin", nWin), ("numWinMul", nW), ("tSize", tSize),
-    ("ctrl", ctrl), ("cb", cb)]
-
-/-- the names the row's words read, the control through `ctrlN` -/
-abbrev mulBindsC (ctrlN : String) (dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb : Nat) :
-    List (String × Nat) :=
-  [("dim", dim), ("wExp", wE), ("wMul", wM), ("W", W), ("bits", bits), ("gSep", g),
-    ("pieceLen", L), ("pBase", pb), ("wBase", wb), ("addrZone", az), ("eBase", eb),
-    ("eWin", ew), ("m", m), ("numWinMul", nW), ("tSize", tSize), (ctrlN, ctrl), ("cb", cb)]
 
 section MulValues
 

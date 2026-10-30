@@ -1,5 +1,7 @@
 import FormalRV.Audit.Beverland2022.Semantic.Bindings.ArithmeticTransport
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl
 
 /-!
 # Coherent coset preparation in the Beverland source

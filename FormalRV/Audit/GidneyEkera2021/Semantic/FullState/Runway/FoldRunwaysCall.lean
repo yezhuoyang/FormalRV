@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.FoldRunwaysCall
 
 /-!
 # Parsed calls of `geFoldRunways` and `geUnfoldRunways`
@@ -7,6 +8,9 @@ This module states the parsed rows of `geFoldRunways` and `geUnfoldRunways` (`fo
 binders, assumes and ensures) and their `requires` (`fa_geom`, `fa_req`). It proves each loop's parsed
 call from its per-runway rows: `fa_parsedCall` from the `geFoldOne` rows and `ua_parsedCall` from the
 `geUnfoldOne` rows, with the actions `fa_rowAction` and `ua_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.FoldRunwaysCall`.
 -/
 
 set_option autoImplicit false
@@ -46,13 +50,6 @@ theorem ua_requires : rwUnfoldAll.requires = rwFoldAll.requires := rfl
 
 abbrev faBinds (dim bits G L R ob : Nat) : List (String × Nat) :=
   [("dim", dim), ("bits", bits), ("gSep", G), ("pieceLen", L), ("R", R), ("outBase", ob)]
-
-structure FaLk (cc : Ctx) (bits G L R ob : Nat) : Prop where
-  bits : cc.lookupVar "bits" = (bits : ℂ)
-  gSep : cc.lookupVar "gSep" = (G : ℂ)
-  pieceLen : cc.lookupVar "pieceLen" = (L : ℂ)
-  R : cc.lookupVar "R" = (R : ℂ)
-  out : cc.lookupVar "outBase" = (ob : ℂ)
 
 theorem faLk_of {c : Ctx} {dim bits G L R ob : Nat} (hc : Binds c (faBinds dim bits G L R ob)) :
     FaLk c bits G L R ob :=

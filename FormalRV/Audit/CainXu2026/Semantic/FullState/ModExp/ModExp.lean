@@ -1,4 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.Multiplication
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow
 
 /-!
 # Cain–Xu `cxModExp`: the multiplications in sequence

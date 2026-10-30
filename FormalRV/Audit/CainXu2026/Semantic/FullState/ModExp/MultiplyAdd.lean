@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.LookupAddLoaded
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow
 
 /-!
 # Cain–Xu `cxMultiplyAdd`: one pass of windowed lookup-adds

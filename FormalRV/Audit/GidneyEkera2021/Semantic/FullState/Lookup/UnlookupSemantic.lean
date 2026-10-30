@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupSemantic
 
 /-!
 # `ge2021Unlookup` with its fair-record outcomes

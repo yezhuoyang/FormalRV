@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpCall
 
 /-!
 # The parsed row of `gModExpIdealLoaded` with runways

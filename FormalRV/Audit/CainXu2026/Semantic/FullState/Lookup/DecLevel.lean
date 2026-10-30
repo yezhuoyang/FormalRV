@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecWords
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain
 
 /-!
 # Decoded lookup: `decQROMLevel` and its parsed row

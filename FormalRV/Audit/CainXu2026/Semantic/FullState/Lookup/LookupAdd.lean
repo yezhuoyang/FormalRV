@@ -1,4 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecodedQromRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
 
 /-!
 # Cain–Xu `cxLaRunwayAt`: lookup, runway add, unlookup

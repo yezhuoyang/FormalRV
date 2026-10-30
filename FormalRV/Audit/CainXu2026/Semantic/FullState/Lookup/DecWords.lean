@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecodedQrom
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.GateFrame
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.GateFrame
 import FormalRV.QParamSpec.Basis.AscGateFrame
 
 /-!

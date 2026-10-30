@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow
 
 /-!
 # The parsed row of `ge2021UnlookPhaseup`
@@ -7,6 +8,9 @@ This module states the row of `ge2021UnlookPhaseup`: the `phaseBits` define (`ne
 input, output and cleared words (`uppPreE`, `uppQE`, `uppHI`), and the binders, assumes and ensures. It
 derives the α-row from the `maskedPhaseParity` row (`upp_blockA`, `upp_callAction`) and reads the row's
 marginal action from the row alone (`upp_rowAction`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow`.
 -/
 
 set_option autoImplicit false
@@ -321,12 +325,6 @@ theorem upp_blockA (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → N
       (fun _ _ ↦ upp_margAction hG Cq (hCq hG))
   · exact block_of_not_req uppA newDefs (F + 2 * W + 5) dim c _ uppA_binders
       (fun g hr ↦ hG (upp_geom (F + 2 * W + 4) _ (hc.amp g) hr))
-
-theorem mppCtx_binds (c : Ctx) (dim W kL kH pl ph tv cb : Nat) :
-    Binds (bindCtx c (mppBinds dim W kL kH pl ph tv cb)) (mppBinds dim W kL kH pl ph tv cb) := by
-  intro p hp
-  simp only [mppBinds, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [bindCtx, Ctx.lookupVar]
 
 /-- the parity call's row, as the pair actions the phaseup reads -/
 theorem upp_callAction (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)

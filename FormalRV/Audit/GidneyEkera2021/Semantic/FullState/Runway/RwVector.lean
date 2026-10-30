@@ -2,6 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVector
 
 /-!
 # The vector error of the runway modular exponentiation
@@ -12,6 +13,9 @@ the ideal coset family. The pass tables give the coset multiplication its sums (
 the normalised actual and ideal vectors differ by the support difference times one amplitude's weight.
 `rw_vector_errorJ` gives the bound for a coset floor `J0`, and `rw_vector_error` GE2021's instance,
 at most `2·(2·nM·(P·nW + 2)) / 2^cm`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVector`.
 -/
 
 set_option autoImplicit false
@@ -33,67 +37,6 @@ open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
   factorS_inverse)
 open FormalRV.QParamSpec.BasisPermutationOverlap (sum_normSq_sub_eq_card_symmDiff)
 open FormalRV.QParamSpec.BasisUniformSupport (family_coeff family_normalized)
-
-/-! ### The table facts -/
-
-/-- the running residue: the product of the factors of the first `k` exponent windows -/
-def rresN (N g gInv wE nA nE k e : Nat) : Nat :=
-  (∏ j ∈ Finset.range k, factorSN N g gInv wE nA nE j (eWin wE e j)) % N
-
-section Table
-
-variable {T : Nat → Nat} {P G L cm N g gInv wE W nA nE nM nW tSize : Nat}
-
-theorem mrEnt_table (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE + W),
-      T (((2 * m + pass) * nW + k) * tSize + a) = tableRwN P N g gInv wE W G L nA nE m pass k a)
-    {m pass j e : Nat} (hm : m < nM) (hp : pass < 2) (hj : j < nW) (y : Nat) :
-    mrEnt T P G L m pass nW tSize wE W y (eWin wE e m) j =
-      tableRwN P N g gInv wE W G L nA nE m pass j
-        (eWin wE e m + 2 ^ wE * ((vwWordN P G L y >>> (j * W)) % 2 ^ W)) := by
-  unfold mrEnt
-  rw [Nat.add_assoc]
-  apply hT m hm pass hp j hj
-  have h1 : eWin wE e m < 2 ^ wE := Nat.mod_lt _ (Nat.two_pow_pos _)
-  have h2 : (vwWordN P G L y >>> (j * W)) % 2 ^ W < 2 ^ W := Nat.mod_lt _ (Nat.two_pow_pos _)
-  have h3 : 2 ^ wE * ((vwWordN P G L y >>> (j * W)) % 2 ^ W) + 2 ^ wE ≤ 2 ^ wE * 2 ^ W := by
-    rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h2
-  rw [pow_add]
-  omega
-
-/-- the table facts `mult_coset` consumes, from the top table law -/
-theorem table_facts (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G)
-    (hcover : vwWidthN P G L ≤ nW * W) (hN : 0 < N) (hInv : g * gInv % N = 1 % N)
-    (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE + W),
-      T (((2 * m + pass) * nW + k) * tSize + a) = tableRwN P N g gInv wE W G L nA nE m pass k a)
-    {k : Nat} (hk : k < nM) (e : Nat) :
-    (∀ y, (∑ j ∈ Finset.range nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j) % N =
-        factorSN N g gInv wE nA nE k (eWin wE e k) * decN P G L y % N) ∧
-    (∀ y, ∀ j < nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j < N) ∧
-    (∀ y, (∑ j ∈ Finset.range nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j +
-        factorSN N gInv g wE nA nE k (eWin wE e k) * decN P G L y) % N = 0) ∧
-    (∀ y, ∀ j < nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j < N) := by
-  have he : eWin wE e k < 2 ^ wE := Nat.mod_lt _ (Nat.two_pow_pos _)
-  have hsum := fun (pass : Nat) (hp : pass < 2) (y : Nat) ↦
-    (Finset.sum_congr rfl (fun j hj ↦ mrEnt_table hT hk hp (Finset.mem_range.mp hj) y)).trans
-      (rfl : _ = ∑ j ∈ Finset.range nW, tableRwN P N g gInv wE W G L nA nE k pass j
-        (eWin wE e k + 2 ^ wE * ((vwWordN P G L y >>> (j * W)) % 2 ^ W)))
-  refine ⟨fun y ↦ ?_, fun y j hj ↦ ?_, fun y ↦ ?_, fun y j hj ↦ ?_⟩
-  · rw [hsum 0 (by omega) y, table_sum_rw hP hG hGL hL2 hcover he y, if_pos rfl]
-  · rw [mrEnt_table hT hk (by omega) hj y]; exact Nat.mod_lt _ hN
-  · have h := table_sum_rw (pass := 1) (N := N) (g := g) (gInv := gInv) (nA := nA) (nE := nE)
-      (m := k) hP hG hGL hL2 hcover he y
-    rw [if_neg (by omega)] at h
-    rw [Nat.add_mod, hsum 1 (by omega) y, h, Nat.mod_add_mod, Nat.add_mod_mod, ← Nat.add_mul,
-      Nat.sub_add_cancel (factorS_lt _ _ _ _ _ _ _ _ hN).le, Nat.mul_mod_right]
-  · rw [mrEnt_table hT hk (by omega) hj y]; exact Nat.mod_lt _ hN
-
-theorem rres_succ (N g gInv wE nA nE k e : Nat) :
-    rresN N g gInv wE nA nE (k + 1) e =
-      factorSN N g gInv wE nA nE k (eWin wE e k) * rresN N g gInv wE nA nE k e % N := by
-  unfold rresN
-  rw [Finset.prod_range_succ, Nat.mul_mod_mod, Nat.mul_comm]
-
-end Table
 
 /-! ### Machine words of register triples -/
 

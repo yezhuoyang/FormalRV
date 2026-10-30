@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddCall
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 
 /-!
 # The parsed row of `gMultiplyAddRwLoaded` with runways

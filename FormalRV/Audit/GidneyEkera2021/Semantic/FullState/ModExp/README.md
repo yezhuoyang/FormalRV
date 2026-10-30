@@ -4,15 +4,12 @@
 
 These rows connect each parsed modular-arithmetic call to the exponentiation loop invariant. The proof composes contracts without replacing the program by a separate ideal implementation.
 
-The multiply-add pass on the folded register, the multiplication and the modular exponentiation (`MulAddRw*`, `MulRw*`, `ModExpRw*`), sequenced by `margLoop`. The modules without the `Rw` suffix hold the lemmas those rows reuse. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
+The multiply-add pass on the folded register, the multiplication and the modular exponentiation (`MulAddRw*`, `MulRw*`, `ModExpRw*`), sequenced by `margLoop`. The modules without the `Rw` suffix hold the lemmas those rows reuse. The modules read the paper source [GE2021.prog](../../../GE2021.prog); the words, geometries and row expressions of these rows and the loop rule `margLoop` read no program and are in [SharedGadgets/Semantic/FullState/ModExp](../../../../SharedGadgets/Semantic/FullState/ModExp/README.md).
 
-- [MarginalLoop](MarginalLoop.lean)
-- [ModExpCall](ModExpCall.lean)
 - [ModExpRow](ModExpRow.lean)
 - [ModExpRwCall](ModExpRwCall.lean)
 - [ModExpRwRow](ModExpRwRow.lean)
 - [ModExpRwWords](ModExpRwWords.lean)
-- [ModExpWords](ModExpWords.lean)
 - [MulAddRwCall](MulAddRwCall.lean)
 - [MulAddRwCall2](MulAddRwCall2.lean)
 - [MulAddRwRow](MulAddRwRow.lean)
@@ -20,9 +17,5 @@ The multiply-add pass on the folded register, the multiplication and the modular
 - [MulRwCall](MulRwCall.lean)
 - [MulRwRow](MulRwRow.lean)
 - [MulRwWords](MulRwWords.lean)
-- [MultiplicationCall](MultiplicationCall.lean)
 - [MultiplicationRow](MultiplicationRow.lean)
-- [MultiplicationWords](MultiplicationWords.lean)
-- [MultiplyAddCall](MultiplyAddCall.lean)
 - [MultiplyAddRow](MultiplyAddRow.lean)
-- [MultiplyAddWords](MultiplyAddWords.lean)

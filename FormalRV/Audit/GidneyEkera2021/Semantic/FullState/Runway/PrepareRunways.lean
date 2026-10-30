@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunways
 
 /-!
 # The word arithmetic of `gePrepareRunways`
@@ -7,6 +8,9 @@ This module parses the `gePrepareRunways` gadget of `GE2021.prog` (`rwPrep`) and
 callees' rows only: the `cosetPrepFromZero` row prepares the padded coset of `k` in binary, and the
 `geInsertRunways` row inserts every runway into each coset branch. The two uniform indices merge into
 one: branch `t` has coset seed `t mod 2^cm` and runway digits `t / 2^cm` (`prOutN`, `pr_action`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunways`.
 -/
 
 set_option autoImplicit false
@@ -32,28 +36,6 @@ qparmspec_def rwPrep from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gePrepareRunways"
 
 /-! ### Words -/
-
-/-- the admitted input: the register's value area, accumulator and work band clear -/
-def prZ0N (bits cm gSep reg acc add z : Nat) : Nat :=
-  setRegN (prepZeroN (bits + cm) reg acc add z) reg ((bits + gSep - 1) / gSep * (gSep + cm)) 0
-
-/-- branch `t`: coset seed `t mod 2^cm`, runway digits `t / 2^cm` -/
-def prOutN (bits cm gSep N k reg acc add z t : Nat) : Nat :=
-  setRegN (prepZeroN (bits + cm) reg acc add z) reg ((bits + gSep - 1) / gSep * (gSep + cm))
-    (rwEncN gSep cm ((bits + gSep - 1) / gSep) (k + t % 2 ^ cm * N) (t / 2 ^ cm))
-
-structure PrGeom (dim bits cm gSep N Ninv k reg acc add : Nat) : Prop where
-  hcm : 0 < cm
-  hcg : cm < gSep
-  hb : 0 < bits
-  hk : k < N
-  hodd : N % 2 = 1
-  hN : N < 2 ^ bits
-  hinv : N * Ninv % 2 ^ (bits + cm) = 1
-  hNi : Ninv < 2 ^ (bits + cm)
-  hra : reg + (bits + gSep - 1) / gSep * (gSep + cm) ≤ acc
-  hac : acc + bits + cm ≤ add
-  hfit : add + bits + cm + 1 ≤ dim
 
 /-- coset branch `j`, before the runways -/
 def prYN (bits cm gSep N k reg acc add z j : Nat) : Nat :=

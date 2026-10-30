@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProductRelease
 
 /-!
 # Measuring full-state row of the `powerProductRelease` leaf
@@ -9,6 +10,9 @@ release cell measures a power-product wire in the `X` basis and corrects the pha
 undoes the seed `CX`s and the `X`, and with the records forgotten the band is cleared on every admitted
 word pair (`ppr_margAction`). The row is `ppr_block`, with the parsed call `ppr_parsedCall` and the
 marginal action `ppr_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProductRelease`.
 -/
 
 set_option autoImplicit false
@@ -51,16 +55,6 @@ theorem ppr_lower (dim k ab pp cb G : Nat) (aenv : ArrEnv) (env venv : List (Str
   rw [geGadgets_same]
   exact FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.parsed_call_lower dim k ab pp cb G aenv
     env venv
-
-/-- the record count -/
-abbrev pprM (k : Nat) : Nat := 2 ^ k - k - 1
-
-/-- the input: the band holds the power products of the address, the records are clear -/
-def pprPreN (ab pp k cb z : Nat) : Nat :=
-  setRegN (setRegN z pp (2 ^ k) (ppWordN k (getRegN z ab k))) cb (pprM k) 0
-
-/-- the band cleared -/
-def pprQ (pp k z : Nat) : Nat := setRegN z pp (2 ^ k) 0
 
 /-- the release on every admitted word pair, its records forgotten -/
 theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k ≤ cb)
@@ -139,9 +133,6 @@ theorem ppr_binders : newPPR.binders = [("α", none)] := rfl
 theorem ppr_assumes : newPPR.assumes = some { ket := fullKet pprPreE } := rfl
 theorem ppr_ensures : newPPR.ensures = some { ket := gapKet (.var "cb") pprHI pprQE } := rfl
 
-abbrev pprBinds (dim k ab pp cb : Nat) : List (String × Nat) :=
-  [("dim", dim), ("k", k), ("addrBase", ab), ("ppBase", pp), ("cb", cb)]
-
 theorem pprM_value (F : Nat) (cc : Ctx) {k : Nat} (hk : cc.lookupVar "k" = (k : ℂ)) :
     SExpr.evalF newDefs F cc ((((SExpr.lit 2).pow (.var "k")).sub (.var "k")).sub (.lit 1)) =
       (pprM k : ℂ) :=
@@ -171,12 +162,6 @@ theorem pprHI_value (F : Nat) (cc : Ctx) {k cb : Nat} (hk : cc.lookupVar "k" = (
     (hc : cc.lookupVar "cb" = (cb : ℂ)) :
     SExpr.evalF newDefs F cc pprHI = ((cb + pprM k : Nat) : ℂ) :=
   evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc) (pprM_value F cc hk)
-
-structure PPRGeom (dim k ab pp cb : Nat) : Prop where
-  hsep : ab + k ≤ pp
-  hdim : pp + 2 ^ k ≤ dim
-  hcb : pp + 2 ^ k ≤ cb
-  hcbd : cb + pprM k ≤ dim
 
 theorem ppr_geom (F : Nat) (c : Ctx) {dim k ab pp cb : Nat}
     (hc : Binds c (pprBinds dim k ab pp cb))

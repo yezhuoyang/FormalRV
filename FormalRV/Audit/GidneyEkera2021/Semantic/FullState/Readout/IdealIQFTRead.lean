@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpCall
 import FormalRV.QParamSpec.GenvCongr
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-!
 # The ideal IQFT read under its full-state row, for any gadget and define table

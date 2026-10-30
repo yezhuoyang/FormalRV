@@ -1,4 +1,6 @@
 import FormalRV.Audit.Beverland2022.Semantic.ModExp.LoadedMultiplication
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 
 /-!
 # Readout allocation in the authored Beverland source

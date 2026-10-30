@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.LookupAdd
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 
 /-!
 # Cain–Xu `cxLaAt`: copy, copy, lookup-add, uncopy, uncopy

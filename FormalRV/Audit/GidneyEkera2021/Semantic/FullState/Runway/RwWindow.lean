@@ -1,4 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVirtual
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVirtual
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow
 
 /-!
 # A window of the folded register is the source define's window
@@ -7,6 +9,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVirtual
 define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. This module
 proves that the two agree (`vwWindow_fold`), through the shift of the fold to offset `0` (`fold_shift`)
 and the fold's dependence on the pieces alone (`fold_agree`, `vwPos_cases`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow`.
 -/
 
 set_option autoImplicit false
@@ -22,9 +27,6 @@ namespace GERunway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
 open GEWordContract
-
-theorem bitN_congr {x y i j : Nat} (h : x.testBit i = y.testBit j) : bitN x i = bitN y j := by
-  unfold bitN; rw [h]
 
 theorem bitN_high {z n k : Nat} (hz : z < 2 ^ n) (hk : n ≤ k) : bitN z k = 0 := by
   unfold bitN

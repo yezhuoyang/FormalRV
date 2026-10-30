@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.PhaseFixup
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport
 
 /-!
 # Cain–Xu `cxUnlookup`: the phase fixup's row, then the two releases

@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwCall
 
 /-!
 # Parsed call and row action of `gMultiplicationRwLoaded` with runways
@@ -8,6 +9,9 @@ This module states the `requires` of the runway multiplication `gMultiplicationR
 parsed `requires` and the geometry (`rm_reqGeom`, `rm_req`). It proves the parsed call and its row from
 the two passes' rows (`rm_parsedCall`) and reads the row's marginal action from the row alone
 (`rm_rowAction`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwCall`.
 -/
 
 set_option autoImplicit false
@@ -27,26 +31,6 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open CxGenvCongr GEFullStatePilot GEWordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-/-- the requires, as stated, over the values -/
-structure RMGeom (dim W bits g L pb wb ob az eb ew nW wE wM ctrl cb : Nat) : Prop where
-  hnW : 0 < nW
-  hwM : 0 < wM
-  hwE : 0 < wE
-  hnWc : nW = (vwWidthN ((bits + g - 1) / g) g L + wM - 1) / wM
-  hpw : pb + (bits + g - 1) / g * (L + 1) ≤ wb
-  hwo : wb + (bits + g - 1) / g * (L + 1) ≤ ob
-  hoz : ob + (bits + g - 1) / g * (L + 1) ≤ az
-  hze : az + lwS wE wM ≤ eb
-  hec : eb + (ew + 1) * wE ≤ ctrl
-  hcd : ctrl < dim
-  hcc : ctrl < cb
-  hcbd : cb + 2 * nW * laM (wE + wM) W ≤ dim
-  hb : 0 < bits
-  hg : 0 < g
-  hgL : g < L
-  hL2 : L < 2 * g
-  hW : 0 < W
-  hWP : W ≤ g * ((bits + g - 1) / g)
 
 section RMCall
 

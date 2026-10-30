@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall2
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwWords
 
 /-!
 # The words of the two passes of a runway multiplication
@@ -9,6 +10,9 @@ that `(m + 1) % 2` selects and pass `1` into the other one, reading the register
 source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout `RMLay`). It
 proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after both passes the two
 registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes (`rm_chain`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwWords`.
 -/
 
 set_option autoImplicit false
@@ -30,27 +34,6 @@ open Matrix
 open scoped ComplexOrder
 
 section RMWords
-
-def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Nat) : Nat :=
-  setRegN (setRegN (mrClrN P L pb wb ob az nZ ctrl z) pb (P * L)
-      (rmPN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L)) (getRegN z eW wE) m nW
-        tSize))
-    wb (P * L) (rmWN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L))
-      (getRegN z eW wE) m nW tSize)
-
-/-- The loaded multiplication's output word changes only its two arithmetic registers and
-workspace. In particular, it preserves separate readout records for every lookup table. -/
-theorem rmQN_testBit_out {T : Nat → Nat}
-    {P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z q : Nat}
-    (hp : q < pb ∨ pb + P * (L + 1) ≤ q)
-    (hw : q < wb ∨ wb + P * (L + 1) ≤ q)
-    (ho : q < ob ∨ ob + P * (L + 1) ≤ q)
-    (ha : q < az ∨ az + nZ ≤ q) (hc : q ≠ ctrl) :
-    (rmQN T P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z).testBit q =
-      z.testBit q := by
-  have hwidth : P * (L + 1) = P * L + P := by ring
-  rw [rmQN, testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
-  exact mrClrN_testBit_out (by omega) (by omega) ho ha hc
 
 /-- Multiplication neither reads nor writes a band separate from its arithmetic registers,
 workspace, control and exponent window. This allows earlier arithmetic records to be

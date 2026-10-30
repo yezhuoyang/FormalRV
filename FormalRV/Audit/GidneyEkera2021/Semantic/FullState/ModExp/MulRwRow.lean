@@ -1,5 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwWords
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationCall
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwRow
 
 /-!
 # The parsed row of `gMultiplicationRwLoaded` with runways
@@ -7,6 +9,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCa
 This module parses the runway multiplication (`rwMul`) and states its row: it pins the runway defines
 `rwMulP` and `rwMulW` (`new_rwMulP_lookup`, `new_rwMulW_lookup`), defines the row's words (`rmPreE`,
 `rmQE`) and proves its binders, assumes and ensures (`rm_binders`, `rm_assumes`, `rm_ensures`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwRow`.
 -/
 
 set_option autoImplicit false
@@ -143,11 +148,6 @@ def rmQE : SExpr :=
 theorem rm_binders : rwMul.binders = [("α", none)] := rfl
 theorem rm_assumes : rwMul.assumes = some { ket := fullKet rmPreE } := rfl
 theorem rm_ensures : rwMul.ensures = some { ket := gapKet (.var "cb") mulHI rmQE } := rfl
-
-/-- the row's names: the multiplication's, and the lookup-output area -/
-abbrev rmBinds (dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb : Nat) :
-    List (String × Nat) :=
-  mulBinds dim wE wM W bits g L pb wb az eb ew m nWin nW tSize ctrl cb ++ [("outBase", ob)]
 
 section RMValues
 

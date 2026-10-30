@@ -2,6 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilat
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 import FormalRV.Descent.Passes.Ground.GroundSpec
 import FormalRV.Descent.Passes.Ground.GroundAdmit
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
 /-!
 # `GE2021.qppm` meets the `ge2021Ideal` specification

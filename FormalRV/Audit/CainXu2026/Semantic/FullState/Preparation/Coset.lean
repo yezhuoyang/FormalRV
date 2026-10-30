@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Shared.Transport
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards
 
 /-!
 # Cain–Xu `cosetPrepFromZero` row from the generic coset lemmas

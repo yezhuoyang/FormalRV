@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
 /-!
 # GE2021's `gIdealIQFTRead` row as an instance of the generic read row

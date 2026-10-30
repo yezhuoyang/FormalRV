@@ -1,4 +1,7 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddChain
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddChain
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddRow
 
 /-!
 # The parsed row of `gLaRunwayAt`
@@ -8,6 +11,9 @@ lookup-add's record count through the source's own evaluation lemma (`measLookup
 `runwayLookupAdd` define (`new_rla_lookup`) and the defines the words read (`laBuild`, `la_ev`), and
 defines the cleared, input and output words (`laClrE`, `laPreE`, `laQE`) with the row's binders, assumes
 and ensures (`la_binders`, `la_assumes`, `la_ensures`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddRow`.
 -/
 
 set_option autoImplicit false
@@ -129,11 +135,6 @@ theorem new_rla_lookup : newDefs.find? (fun p => p.1 == "runwayLookupAdd") =
 
 /-! #### The words' defines, in any table that agrees on them -/
 
-/-- the defines the lookup-add's words read besides the machine word they are given -/
-def laBuild : List String :=
-  ["setReg", "getReg", "ceilDiv", "pieceCount", "halfLo", "halfHi", "runwayLookupAdd",
-    "measQROM", "toffPP", "measPPRelease", "measUnlookup", "measLookupAdd"]
-
 theorem laBuild_closed : DefClosedOn newDefs laBuild := by
   intro nm hnm d hd
   simp only [laBuild, List.mem_cons, List.not_mem_nil, or_false] at hnm
@@ -191,27 +192,6 @@ theorem rla_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Nat)
 
 /-! #### The parsed row -/
 
-def laPcE : SExpr := .app "pieceCount" [.var "bits", .var "gSep"]
-
-/-- the cleared word: the lookup-output area `[Ob, Ob + Ow)`, the control read through `ctrlN`
-and the machine word given by `Z` -/
-def laClrEc (ctrlN : String) (Ob Ow Z : SExpr) : SExpr :=
-  .app "setReg" [.app "setReg" [.app "setReg" [.app "setReg" [.app "setReg" [Z, Ob, Ow, .lit 0],
-    .var "ancBase", .var "w", .lit 0],
-    .var "ppLow", (SExpr.lit 2).pow (.app "halfLo" [.var "w"]), .lit 0],
-    .var "ppHigh", (SExpr.lit 2).pow (.app "halfHi" [.var "w"]), .lit 0], .var ctrlN, .lit 1,
-    .lit 1]
-
-def laPreEc (ctrlN : String) (Ob Ow Z : SExpr) : SExpr :=
-  .app "setReg" [laClrEc ctrlN Ob Ow Z, .var "cb", .app "measLookupAdd" [.var "w", .var "W"],
-    .lit 0]
-
-def laQEc (ctrlN : String) (Ob Ow Z : SExpr) : SExpr :=
-  .app "setReg" [laClrEc ctrlN Ob Ow Z, .var "runBase", laPcE.mul (.var "pieceLen"),
-    .app "runwayLookupAdd" [.var "bits", .var "gSep", .var "pieceLen",
-      .app "getReg" [Z, .var "runBase", laPcE.mul (.var "pieceLen")],
-      .idx "T" ((SExpr.var "tOff").add (.app "getReg" [Z, .var "addrBase", .var "w"]))]]
-
 /-- GE2021's lookup-output area: `outBase`, `outWidth(bits, gSep, pieceLen)` wide -/
 def laOutE : SExpr := .var "outBase"
 def laOutWE : SExpr := .app "outWidth" [.var "bits", .var "gSep", .var "pieceLen"]
@@ -220,17 +200,9 @@ def laClrE : SExpr := laClrEc "ctrl" laOutE laOutWE (.var "z")
 def laPreE : SExpr := laPreEc "ctrl" laOutE laOutWE (.var "z")
 def laQE : SExpr := laQEc "ctrl" laOutE laOutWE (.var "z")
 
-def laHI : SExpr := (SExpr.var "cb").add (.app "measLookupAdd" [.var "w", .var "W"])
-
 theorem la_binders : newLA.binders = [("α", none)] := rfl
 theorem la_assumes : newLA.assumes = some { ket := fullKet laPreE } := rfl
 theorem la_ensures : newLA.ensures = some { ket := gapKet (.var "cb") laHI laQE } := rfl
-
-abbrev laBindsN (ctrlN : String) (dim w W bits g L ab anc pl ph rb ctrl tv cb : Nat) :
-    List (String × Nat) :=
-  [("dim", dim), ("w", w), ("W", W), ("bits", bits), ("gSep", g), ("pieceLen", L),
-    ("addrBase", ab), ("ancBase", anc), ("ppLow", pl), ("ppHigh", ph), ("runBase", rb),
-    (ctrlN, ctrl), ("tOff", tv), ("cb", cb)]
 
 /-- GE2021's row also names its lookup-output area -/
 abbrev laBinds (dim w W bits g L ab anc pl ph rb ob ctrl tv cb : Nat) : List (String × Nat) :=

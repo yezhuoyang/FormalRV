@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTSpec
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT
 
 /-!
 # The spec text of GE2021's `gIdealIQFT`, for any define table

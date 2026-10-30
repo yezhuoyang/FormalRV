@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Unlookup
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupRow
 
 /-!
 # The parsed row of `ge2021Unlookup`
@@ -8,6 +9,9 @@ evaluation lemmas (`halfLo_new`, `halfHi_new`), proves the packed table law both
 `tbar_decode`, `tbar_encode`), defines the row's words (`unlPreE`, `unlQE`, `unlHI`) and decodes the
 `requires` into the geometry and table law (`unl_geom`). From the five calls' row actions (`UnlRows`) it
 proves the α-row (`unl_blockA`) and the row's marginal action (`unl_rowAction`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupRow`.
 -/
 
 set_option autoImplicit false
@@ -85,14 +89,6 @@ theorem unl_transfer (F : Nat) (cc : Ctx) (e : SExpr)
     SExpr.evalF newDefs F cc e = SExpr.evalF geDefs F cc e :=
   (evalF_defEnv_congr geDefs newDefs unlNames unl_agree unl_closed F e he cc).symm
 
-theorem appsOf_var (s : String) :
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf (.var s) = [] := by
-  simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
-
-theorem appsOf_add2 (a b : String) :
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf ((SExpr.var a).add (.var b)) = [] := by
-  simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
-
 /-- `halfLo` at any argument expression that calls no define -/
 theorem halfLo_newA (F : Nat) (cc : Ctx) (A : SExpr) {w : Nat}
     (hs : FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A =
@@ -131,34 +127,7 @@ theorem pprMh_value (fu : Nat) (cc : Ctx) (H : SExpr) (k : Nat)
 
 /-! #### The packed table law, both ways -/
 
-/-- the parsed packed-table conjunct, at the width expression `A` and offset expression `O` -/
-def tbarLaw (A O : SExpr) : SProp' :=
-  .allLt "i" (.var "W") (.allLt "lo" ((SExpr.lit 2).pow (.app "halfLo" [A]))
-    (.cmp .eq (.idx "Tbar" (((O.mul ((SExpr.var "W").mul ((SExpr.lit 2).pow
-        (.app "halfLo" [A])))).add ((SExpr.var "i").mul ((SExpr.lit 2).pow
-          (.app "halfLo" [A])))).add (.var "lo")))
-      (.app "gePhaseWord" [A, O, .var "i", .var "lo"])))
-
 def tbarLawE : SProp' := tbarLaw (.var "w") (.var "tOff")
-
-/-- `A` calls no define and reads `w` under the conjunct's two binders -/
-def ReadsAt (c : Ctx) (A : SExpr) (w : Nat) : Prop :=
-  FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A = [] ∧ ∀ (de : DefEnv) (fu i lo : Nat),
-    SExpr.evalF de fu (c.withVar "i" (i : ℂ)) A = (w : ℂ) ∧
-      SExpr.evalF de fu ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ)) A = (w : ℂ)
-
-theorem readsAt_var {c : Ctx} {v : String} {w : Nat} (hw : c.lookupVar v = (w : ℂ))
-    (hvi : "i" ≠ v) (hvl : "lo" ≠ v) : ReadsAt c (.var v) w :=
-  ⟨appsOf_var v, fun _ _ _ _ ↦ ⟨valN_var _ _ _ _ _ (lk_ne _ hvi hw),
-    valN_var _ _ _ _ _ (lk_ne _ hvl (lk_ne _ hvi hw))⟩⟩
-
-theorem readsAt_add {c : Ctx} {a b : String} {x y : Nat} (ha : c.lookupVar a = (x : ℂ))
-    (hb : c.lookupVar b = (y : ℂ)) (hai : "i" ≠ a) (hal : "lo" ≠ a) (hbi : "i" ≠ b)
-    (hbl : "lo" ≠ b) : ReadsAt c ((SExpr.var a).add (.var b)) (x + y) :=
-  ⟨appsOf_add2 a b, fun _ _ _ _ ↦ ⟨evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hai ha))
-      (valN_var _ _ _ _ _ (lk_ne _ hbi hb)),
-    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hal (lk_ne _ hai ha)))
-      (valN_var _ _ _ _ _ (lk_ne _ hbl (lk_ne _ hbi hb)))⟩⟩
 
 theorem tbar_ctx {c : Ctx} {A O : SExpr} {W w tv i lo : Nat}
     (hW : c.lookupVar "W" = (W : ℂ)) (hA : ReadsAt c A w) (hO : ReadsAt c O tv) (F : Nat) :
@@ -244,28 +213,6 @@ theorem tbar_encode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat
 
 /-! #### The parsed row -/
 
-def hLoE : SExpr := .app "halfLo" [.var "w"]
-def hHiE : SExpr := .app "halfHi" [.var "w"]
-
-def unlME : SExpr :=
-  ((SExpr.var "W").add ((((SExpr.lit 2).pow hLoE).sub hLoE).sub (.lit 1))).add
-    ((((SExpr.lit 2).pow hHiE).sub hHiE).sub (.lit 1))
-
-def unlPreE : SExpr :=
-  .app "posSet" [.var "W", .app "setReg" [.app "setReg" [.app "setReg" [.var "z", .var "ppLow",
-      (SExpr.lit 2).pow hLoE, .lit 0], .var "ppHigh", (SExpr.lit 2).pow hHiE, .lit 0], .var "cb",
-      unlME, .lit 0], .var "posBase", .var "posStride", .var "segLen", .var "segStride",
-    .idx "T" ((SExpr.var "tOff").add (.app "getReg" [.var "z", .var "addrBase", .var "w"]))]
-
-def unlQE : SExpr :=
-  .app "posSet" [.var "W", .app "setReg" [.app "setReg" [.var "z", .var "ppLow",
-      (SExpr.lit 2).pow hLoE, .lit 0], .var "ppHigh", (SExpr.lit 2).pow hHiE, .lit 0],
-    .var "posBase", .var "posStride", .var "segLen", .var "segStride", .lit 0]
-
-def unlHI : SExpr :=
-  (((SExpr.var "cb").add (.var "W")).add ((((SExpr.lit 2).pow hLoE).sub hLoE).sub (.lit 1))).add
-    ((((SExpr.lit 2).pow hHiE).sub hHiE).sub (.lit 1))
-
 /-- the row at one record index: its α binder alone -/
 def unlA : SpecBlock := { newUNL with binders := [("α", none)] }
 
@@ -273,11 +220,6 @@ theorem unl_binders : newUNL.binders = [("i", some (.var "W")), ("α", none)] :=
 theorem unlA_binders : unlA.binders = [("α", none)] := rfl
 theorem unl_assumes : newUNL.assumes = some { ket := fullKet unlPreE } := rfl
 theorem unl_ensures : newUNL.ensures = some { ket := gapKet (.var "cb") unlHI unlQE } := rfl
-
-abbrev unlBinds (dim W pb ps sl ss w ab pl ph tv cb : Nat) : List (String × Nat) :=
-  [("dim", dim), ("W", W), ("posBase", pb), ("posStride", ps), ("segLen", sl),
-    ("segStride", ss), ("w", w), ("addrBase", ab), ("ppLow", pl), ("ppHigh", ph), ("tOff", tv),
-    ("cb", cb)]
 
 theorem unlME_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     (h : Binds cc (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) :

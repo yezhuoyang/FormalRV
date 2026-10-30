@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChainRw
 import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 
 /-!
 # The parsed row of `gLaRwAtLoaded` with a folded source

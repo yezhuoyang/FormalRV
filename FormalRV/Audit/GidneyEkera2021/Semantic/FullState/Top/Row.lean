@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Chain
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddWords
 
 /-!
 # The eight statements of `ge2021Ideal`, read off the parse

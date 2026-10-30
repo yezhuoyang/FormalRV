@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
 import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.CopyFoldedColumn
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
 /-!
 # Runway resource column: copying a window of the folded register

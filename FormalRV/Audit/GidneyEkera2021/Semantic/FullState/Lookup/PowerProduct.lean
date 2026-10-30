@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProduct
 
 /-!
 # Full-state row of the `powerProduct` leaf
@@ -8,6 +9,9 @@ This module parses the `powerProduct` gadget of `GE2021.prog` and proves its ful
 writes into its clear power-product band the word `ppWordN` whose bit `S` is `ppSpec(k, a, S)` for the
 address `a`, and every wire off the band keeps its value (`action_off`, `pp_pairAction`). The row is
 `pp_block`, with the parsed call `pp_parsedCall` and the row's action `pp_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProduct`.
 -/
 
 set_option autoImplicit false
@@ -79,32 +83,9 @@ theorem action_off (ab pp k : Nat) (hk : 0 < k) (f : BasisFn) (q : Nat)
 
 /-! ### The band word -/
 
-/-- the power-product word of address `a` -/
-def ppWordN (k a : Nat) : Nat := maskN (2 ^ k) 0 1 (fun S ↦ ppProd a S k)
-
-theorem ppProd_lt (a S k : Nat) : ppProd a S k < 2 := by
-  rw [ppProd_eq]; split <;> decide
-
-theorem testBit_ppWordN (k a S : Nat) (hS : S < 2 ^ k) :
-    (ppWordN k a).testBit S = ppUpto a S k := by
-  unfold ppWordN
-  have h := testBit_maskN_at (2 ^ k) 0 1 (fun S ↦ ppProd a S k) (by decide)
-    (fun S ↦ ppProd_lt a S k) S hS
-  rw [Nat.zero_add, Nat.one_mul] at h
-  rw [h]
-  show decide (ppProd a S k = 1) = _
-  rw [ppProd_eq]
-  cases ppUpto a S k <;> decide
-
 theorem ppWordN_lt (k a : Nat) : ppWordN k a < 2 ^ (2 ^ k) := by
   have h := maskN_lt (2 ^ k) 0 1 (fun S ↦ ppProd a S k) (by decide) (fun S ↦ ppProd_lt a S k)
   simpa using h
-
-/-- the input: the band cleared -/
-def ppPreN (pp k z : Nat) : Nat := setRegN z pp (2 ^ k) 0
-
-/-- the output: the band holding the power products of the address -/
-def ppPostN (ab pp k z : Nat) : Nat := setRegN z pp (2 ^ k) (ppWordN k (getRegN z ab k))
 
 /-- the command's action on the full machine word -/
 theorem pp_pairAction {dim ab pp k : Nat} (hk : 0 < k) (hsep : ab + k ≤ pp)
@@ -205,9 +186,6 @@ theorem pp_binders : newPP.binders = [("α", none)] := rfl
 theorem pp_assumes : newPP.assumes = some { ket := fullKet ppPreE } := rfl
 theorem pp_ensures : newPP.ensures = some { ket := fullKet ppPostE } := rfl
 
-abbrev ppBinds (dim k ab pp : Nat) : List (String × Nat) :=
-  [("dim", dim), ("k", k), ("addrBase", ab), ("ppBase", pp)]
-
 theorem ppPreE_value (F : Nat) (cc : Ctx) {k pp z : Nat}
     (hk : cc.lookupVar "k" = (k : ℂ)) (hp : cc.lookupVar "ppBase" = (pp : ℂ))
     (hz : cc.lookupVar "z" = (z : ℂ)) :
@@ -226,11 +204,6 @@ theorem ppPostE_value (F : Nat) (cc : Ctx) {k ab pp z : Nat}
     (ppWord_value F cc _ _ k (getRegN z ab k) (valN_var _ _ _ _ _ hk)
       (getReg_value newDefs new_getReg_lookup (F + 1) cc _ _ _ z ab k (valN_var _ _ _ _ _ hz)
         (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hk)))
-
-structure PPGeom (dim k ab pp : Nat) : Prop where
-  hk : 0 < k
-  hsep : ab + k ≤ pp
-  hdim : pp + 2 ^ k ≤ dim
 
 theorem pp_geom (F : Nat) (c : Ctx) {dim k ab pp : Nat} (hc : Binds c (ppBinds dim k ab pp))
     (hr : SProp'.holds newDefs F c newPP.requires) : PPGeom dim k ab pp := by

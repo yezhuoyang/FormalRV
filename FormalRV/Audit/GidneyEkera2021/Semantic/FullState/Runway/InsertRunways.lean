@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEncValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunwayRow
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunways
 
 /-!
 # `geInsertRunways` from its `geInsertRunway` rows
@@ -10,6 +11,9 @@ insertions the register holds the partial encoding `rwPartN … k` of its binary
 superposition over the `k` runway digits (`irStateN`, `ir_step`, `ir_loop`). It parses the gadget
 (`rwInsAll`), states its row and output column (`irOut`), and proves `ir_parsedCall` and
 `ir_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunways`.
 -/
 
 set_option autoImplicit false
@@ -319,13 +323,6 @@ theorem ir_ensures : rwInsAll.ensures = some { ket := irQk } := rfl
 
 abbrev irBinds (dim bits cm gSep reg add : Nat) : List (String × Nat) :=
   [("dim", dim), ("bits", bits), ("cm", cm), ("gSep", gSep), ("regBase", reg), ("addBase", add)]
-
-structure IrLk (cc : Ctx) (bits cm gSep reg add : Nat) : Prop where
-  bits : cc.lookupVar "bits" = (bits : ℂ)
-  cm : cc.lookupVar "cm" = (cm : ℂ)
-  gSep : cc.lookupVar "gSep" = (gSep : ℂ)
-  reg : cc.lookupVar "regBase" = (reg : ℂ)
-  add : cc.lookupVar "addBase" = (add : ℂ)
 
 theorem IrLk.bind {cc : Ctx} {bits cm gSep reg add : Nat} (h : IrLk cc bits cm gSep reg add)
     (v : String) (hv : v ∉ ["bits", "cm", "gSep", "regBase", "addBase"]) (x : ℂ) :

@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-These full-state rows prepare, fold, add, unfold and read carry-runway representations. They track the padded pieces and carry wires through the parsed program.
+These full-state rows prepare, fold, add, unfold and read carry-runway representations. They track the padded pieces and carry wires through the parsed program. The folded register's virtual word, the pass tables, the contexts of the runway rows and the vector error of the runway modular exponentiation read no program and are in [SharedGadgets/Semantic/FullState/Runway](../../../../SharedGadgets/Semantic/FullState/Runway/README.md).
 
 The bound on the runway approximation is proved for a floor `J0` on the coset index (`dec_cosetJ`,
 `mult_cosetJ`, `count_badJ`, `support_symmDiffJ`, `rw_vector_errorJ`): `J0` copies of `N` must exceed
@@ -30,9 +30,7 @@ The oblivious carry runways: the runway gadgets (`geSubRunway`, `geShiftUp`, `ge
 - [RwError](RwError.lean)
 - [RwIdeal](RwIdeal.lean)
 - [RwRecover](RwRecover.lean)
-- [RwTable](RwTable.lean)
 - [RwVector](RwVector.lean)
-- [RwVirtual](RwVirtual.lean)
 - [RwWindow](RwWindow.lean)
 - [ShiftUp](ShiftUp.lean)
 - [SubRunway](SubRunway.lean)

@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecWrite
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MarginalLoop
 
 /-!
 # Decoded lookup: `decQROMUnlevel`, a level undone by measurement

@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunwayRow
 
 /-!
 # The parsed row of `geInsertRunway`
@@ -6,6 +7,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
 This module states the row of `geInsertRunway` (`insP`, `insE`, `insQk`, with its binders, assumes and
 ensures), decodes its `requires` (`ins_geom`, `ins_req`), and proves the parsed call from its three
 calls' rows (`ins_parsedCall`) with the row's action read from the row alone (`ins_rowAction`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunwayRow`.
 -/
 
 set_option autoImplicit false
@@ -56,14 +60,6 @@ theorem ins_ensures : rwIns.ensures = some { ket := insQk } := rfl
 abbrev insBinds (dim bits cm gSep p reg add : Nat) : List (String × Nat) :=
   [("dim", dim), ("bits", bits), ("cm", cm), ("gSep", gSep), ("p", p), ("regBase", reg),
     ("addBase", add)]
-
-structure InsLk (cc : Ctx) (bits cm gSep p reg add : Nat) : Prop where
-  bits : cc.lookupVar "bits" = (bits : ℂ)
-  cm : cc.lookupVar "cm" = (cm : ℂ)
-  gSep : cc.lookupVar "gSep" = (gSep : ℂ)
-  p : cc.lookupVar "p" = (p : ℂ)
-  reg : cc.lookupVar "regBase" = (reg : ℂ)
-  add : cc.lookupVar "addBase" = (add : ℂ)
 
 theorem InsLk.bind {cc : Ctx} {bits cm gSep p reg add : Nat} (h : InsLk cc bits cm gSep p reg add)
     (v : String) (hv : v ∉ ["bits", "cm", "gSep", "p", "regBase", "addBase"]) (x : ℂ) :

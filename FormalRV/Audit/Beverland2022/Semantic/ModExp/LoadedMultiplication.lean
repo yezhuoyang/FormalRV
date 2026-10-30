@@ -2,6 +2,7 @@ import FormalRV.Audit.Beverland2022.Semantic.Bindings.ArithmeticTransport
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
 /-!
 # Coherent loaded multiplication in the Beverland source

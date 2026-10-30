@@ -4,33 +4,23 @@
 
 These full-state rows compose lookup, measured phase correction and cleanup. They preserve the address superposition and its correlations with other registers.
 
-Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog). `GateFrame` is beside the chain: a leaf's gate tree read as a word map on every word, which can follow rows whose records were already forgotten (`gate_afterS`); CainXu2026's decoded lookup uses it.
+Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. The modules read the paper source [GE2021.prog](../../../GE2021.prog). The words these rows pass through, their geometries and row expressions, and the gate and band frames (`GateFrame`, `QromFrame`, which CainXu2026's decoded lookup uses), read no program and are in [SharedGadgets/Semantic/FullState/Lookup](../../../../SharedGadgets/Semantic/FullState/Lookup/README.md).
 
-- [GateFrame](GateFrame.lean)
-- [LoadedCall](LoadedCall.lean)
 - [LoadedCall2Rw](LoadedCall2Rw.lean)
 - [LoadedCallRw](LoadedCallRw.lean)
-- [LoadedChain](LoadedChain.lean)
 - [LoadedChainRw](LoadedChainRw.lean)
 - [LoadedRow](LoadedRow.lean)
 - [LoadedRowRw](LoadedRowRw.lean)
-- [LoadedWords](LoadedWords.lean)
 - [LoadedWordsRw](LoadedWordsRw.lean)
 - [LookupAddCall](LookupAddCall.lean)
-- [LookupAddChain](LookupAddChain.lean)
-- [LookupAddIds](LookupAddIds.lean)
 - [LookupAddRow](LookupAddRow.lean)
 - [LookupAddSupport](LookupAddSupport.lean)
-- [LookupAddWords](LookupAddWords.lean)
 - [MaskedPhase](MaskedPhase.lean)
 - [Positions](Positions.lean)
 - [PowerProduct](PowerProduct.lean)
 - [PowerProductRelease](PowerProductRelease.lean)
-- [QromChain](QromChain.lean)
-- [QromFrame](QromFrame.lean)
 - [QromRow](QromRow.lean)
 - [QromStep](QromStep.lean)
-- [QromWords](QromWords.lean)
 - [UnlookPhaseup](UnlookPhaseup.lean)
 - [UnlookPhaseupRow](UnlookPhaseupRow.lean)
 - [UnlookPhaseupSemantic](UnlookPhaseupSemantic.lean)
@@ -38,4 +28,3 @@ Masked phases, power products and releases, the unlookup phase-up and unlookup (
 - [UnlookupChain](UnlookupChain.lean)
 - [UnlookupRow](UnlookupRow.lean)
 - [UnlookupSemantic](UnlookupSemantic.lean)
-- [UnlookupWords](UnlookupWords.lean)

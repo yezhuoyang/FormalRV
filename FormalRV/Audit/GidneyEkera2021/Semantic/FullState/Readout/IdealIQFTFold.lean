@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTReadRow
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-!
 # The ideal IQFT as a fold of read rows

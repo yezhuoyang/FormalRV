@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedWords
 
 /-!
 # Helper quantities for the `ge2021Ideal` top row

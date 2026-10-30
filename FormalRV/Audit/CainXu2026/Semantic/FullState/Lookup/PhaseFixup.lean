@@ -1,4 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Readout.IQFT
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow
 
 /-!
 # Cain–Xu `cxPhaseFixup`: the read sweep, corrections and parsed row

@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.Unlookup
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
 
 /-!
 # Decoded lookup: `decodedQROMSegCoh`'s parsed row and its action
