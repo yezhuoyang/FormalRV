@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 
 /-!
 # Measuring full-state row of the `powerProductRelease` leaf

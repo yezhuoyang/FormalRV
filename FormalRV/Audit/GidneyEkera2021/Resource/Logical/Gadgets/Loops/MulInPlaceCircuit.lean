@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Status
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit
 
 /-!
 # GidneyEkera2021 resource proof: `mulInPlaceConst`, the circuit half
@@ -10,6 +11,9 @@ loop cell depends on the trip index through the popcount of `(cst·2^i) mod 2^bi
 costs (`mulAccConstCost`, `mulInPlaceCost`, ...), and the pricing lemmas on the elaborated call
 (`cPrepMasked_elab_cost`, ..., `mulAccConst_elab_cost`, `mulInPlaceConst_elab_cost`). Only `bits`,
 `cst` and `cstInv` are constrained: no wire index moves the vector.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -19,55 +23,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- `Binding` carries `ctxOf`; without it `geCtx` would elaborate to an auto-bound implicit and
--- the theorems would be about nothing, which is why `autoImplicit` is off.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-
-/-! ## §14 `mulInPlaceConst` — the first popcount-Σ column in this lane, and the first
-    six-level call descent
-
-§10.5 RECORDS THIS UNIT AS ONE OF THE TEN OPEN, GROUPED WITH `cosetPrepFromZero` UNDER
-"composite".  That grouping is by SYMPTOM.  The CAUSE here is two things at once, and neither is a
-missing rule:
-
-  1. **the descent is six levels deep** —
-     `mulInPlaceConst → mulAccConst → ctrlAddConst → {cPrepMasked, relocAdder → relocMajChain →
-     cuccaroMAJ}` — one level deeper than §11's four, and
-  2. **the loop cell's cost depends on the trip index through a POPCOUNT of a constant that MOVES
-     WITH THE INDEX**: trip `i` prepares the constant `(cst·2^i) mod 2^bits`, whose Hamming weight
-     is a different number at every `i`.  `cost_unrollAsc_const` cannot see it; `cost_unrollAsc_sum`
-     can, and `Grover.sum_bitmask` is what turns the `if testBit … then 1 else 0` cell into `popcN`.
-
-THE PRECEDENT IS `FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaro.lean` §1/§4
-(`popc_value_gen`, `ccPrepC_cost_G`) and this section copies its two shapes.  IT IS **NOT**
-IMPORTED, and could not be: the Cuccaro corpus declares `popc(n, x)` while `GE2021.prog`
-declares `popCount(x, n)` — the SAME function with its arguments the other way round — so the
-`hlk` hypothesis of `popc_value_gen` is unmeetable here.  `popCount_value` below is the same
-recipe re-spent at this lane's argument order, which is a transcription cost and is said rather
-than hidden.
-
-## THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED
-
-At `bits = 3, cst = 3, cstInv = 3` (a genuine inverse pair: `3·3 = 9 ≡ 1 mod 8`) the elaborated
-circuit prices to `{ t := 252, toff := 36, cliff := 99 }`, and the parsed `resource` block
-evaluates to the same three numbers:
-
-  * `toffMulInPlace(3) = 2·(3·(2·3)) = 36`, `t = 7·36 = 252`;
-  * `cliffMulInPlace(3,3,3) = cliffMulAccConst(3,3) + 9 + cliffMulAccConst(3,5)`
-    `= (16+16+14) + 9 + (16+14+14) = 46 + 9 + 44 = 99`.
-
-**THE SPEC LINE WAS NOT ADJUSTED TO FIT A PROOF** — it is the artifact as shipped, and the
-agreement is what §14g pins.
-
-## `Circ.cost?` PRICES BY CONSTRUCTOR, SO ONLY `bits`, `cst` AND `cstInv` ARE CONSTRAINED
-
-`regBase`, `accBase` and `addBase` are universally quantified in every lemma below.  That is
-measured content and not laxity: no wire index can move the vector.  The `requires` conjuncts that
-separate the three registers are the SPEC half's business (`specTriple`), not this column's. -/
 
 /-! ### §14a The context — `bits`, `cst`, `cstInv`
 
@@ -227,13 +187,6 @@ def accYSwapCost (n : Nat) : Cost := { cliff := 3 * n }
 def ctrlAddConstCost (bits cst : Nat) : Cost :=
   { t := 14 * bits, toff := 2 * bits,
     cliff := 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits + 4 * bits }
-
-/-- **THE NON-CONSTANT CELL, AS A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
-    Clifford count of `mulAccConst` is a Σ over a popcount whose ARGUMENT moves with the index.
-    This is exactly the `.prog`'s `cliffMulAccConst`, spelled in ℕ. -/
-def mulAccCliffN (bits cst : Nat) : Nat :=
-  ∑ i ∈ Finset.range bits,
-    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
 
 def mulAccConstCost (bits cst : Nat) : Cost :=
   { t := 7 * (bits * (2 * bits)), toff := bits * (2 * bits), cliff := mulAccCliffN bits cst }

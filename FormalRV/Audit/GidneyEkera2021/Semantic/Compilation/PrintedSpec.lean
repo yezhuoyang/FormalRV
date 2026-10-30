@@ -6,6 +6,7 @@ import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.F7
+import FormalRV.Audit.SharedGadgets.Semantic.Compilation.PrintedSpec
 
 /-!
 # `GE2021.qppm` meets its own printed specification, on a machine with located logical errors
@@ -57,6 +58,8 @@ The proof composes:
 * `artifact_checked`, `locatedGround_trace_eq`: every located realisation preserves trace;
 * `locatedRow_ext`: the row, the other clauses unchanged by the added names (`noise_fresh`); an
   outcome probability moves by half the trace-norm bound.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Compilation.PrintedSpec`.
 -/
 
 set_option autoImplicit false
@@ -177,12 +180,6 @@ theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat �
 
 /-! ## The printed specification -/
 
-/-- The context names the program's count expressions agree on: every name but `dim`. -/
-def countS : List String := ["dim"]
-
-/-- The tables the count expressions read. -/
-def countA : List String := ["T", "Tbar"]
-
 /-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : geNoise.rates = NoiseSurface.paperRates := by decide
 
@@ -212,24 +209,6 @@ theorem noise_fresh :
       FreshOff locNames (outcomesVarsOf GEFullStatePilot.newTop.outcomes) := by
   refine ⟨defEnvFresh_ofK ?_, stateFresh_ofK ?_, stateFresh_ofK ?_, outcomesFresh_ofK ?_⟩ <;>
     qppm_kernel_rfl
-
-/-- The context the program's counts are read in agrees with the program's environment. -/
-theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
-    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hTT : ∀ row, arrAt aenv "T" row = T row)
-    (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
-    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ)) :
-    AgreeOff countS countA env aenv c := by
-  refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using hs
-    rw [hv s, hargs s this]
-  · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
-      beq_iff_eq] at hn
-    rcases hn with rfl | rfl
-    · rw [hT, ← hTT]; rfl
-    · rw [hB]; simp [nexpr_eval, hTB]
 
 /-- **The artifact passes the located checker at every admitted, fitted point.**  From the
 pins, the admission of the source program at every parameter point meeting the row's `requires`

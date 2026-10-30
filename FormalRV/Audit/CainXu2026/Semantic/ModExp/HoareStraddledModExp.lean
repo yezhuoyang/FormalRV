@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareModExpError
 
 /-!
 # One-piece loaded modular exponentiation with straddled windows

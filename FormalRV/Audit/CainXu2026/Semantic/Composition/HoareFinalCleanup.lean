@@ -6,7 +6,7 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.QParamSpec.Hoare.Semantic
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareModExpPreparationHandoff
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
 import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 

@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareStraddledExponent
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareStraddledExponent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRecoverBound
 
 /-!

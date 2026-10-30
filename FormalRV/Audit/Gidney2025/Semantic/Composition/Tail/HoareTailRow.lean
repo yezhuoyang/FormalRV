@@ -9,8 +9,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductRelease
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 

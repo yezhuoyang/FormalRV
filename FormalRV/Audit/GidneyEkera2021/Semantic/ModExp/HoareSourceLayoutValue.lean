@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue
 
 /-!
 # Source workspace expressions and their values
@@ -8,6 +9,9 @@ This module states the source-owned workspace expressions and their numeric valu
 expression-evaluator lemmas independent of any quantum cell channel: the define table `definitions`, the
 widths `registerWidth` and `windowWidth`, and the zone stride (`zoneStrideBody`, `zone_definitions`,
 `zone_stride_value`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue`.
 -/
 
 set_option autoImplicit false
@@ -21,8 +25,6 @@ open FormalRV.QParamSpec.BasisRail
 
 abbrev definitions := ResourceProof.geDefs
 
-def registerWidth : SExpr :=
-  .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]
 def windowWidth : SExpr := .add (.var "wExp") (.var "wMul")
 def zoneStrideBody : SExpr :=
   .add (.add (.mul (.lit 2) windowWidth)

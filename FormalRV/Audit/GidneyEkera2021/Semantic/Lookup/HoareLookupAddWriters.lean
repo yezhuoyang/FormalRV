@@ -4,6 +4,7 @@ import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareLookupAddWriters
 
 /-!
 # The coherent lookup-add family from the parsed assertions
@@ -14,6 +15,9 @@ assertion evaluator or state semantics: `familyKet` and `familyContext` are the 
 and its context, `familyKet_toVec` evaluates it (with the single-piece case `familyKet_toVec_single_piece`),
 and `familyKet_density` shows that both source quantum columns denote the coherent density family
 `writerFamily`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareLookupAddWriters`.
 -/
 
 set_option autoImplicit false
@@ -161,28 +165,6 @@ theorem familyKet_density (F dim w bits : Nat) (c : Ctx)
     hw hb hg hp hbits]
   simp only [familyIndices, Finset.product_eq_sprod, Finset.sum_product,
     familyAmplitude, writerFamily]
-
-private abbrev rangeZero (lo hi : SExpr) : Writer := .ketConst false (.range .q lo hi)
-
-/-- Read a parsed clean contiguous writer by the existing constant-write lemmas. -/
-theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (lo hi : SExpr) (l h q : Nat) (f : BasisFn)
-    (hl : SExpr.evalF de fuel c lo = (l : ℂ))
-    (hh : SExpr.evalF de fuel c hi = (h : ℂ)) :
-    basisOf de fuel c (rangeZero lo hi) f q =
-      if l ≤ q ∧ q < h then false else f q := by
-  simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh]
-  by_cases hq : l ≤ q ∧ q < h
-  · rw [if_pos hq]
-    apply foldl_setAtBit_mem
-    simp only [strideWires, List.mem_map, List.mem_range]
-    exact ⟨q - l, by omega, by omega⟩
-  · rw [if_neg hq]
-    apply foldl_setAtC_notMem
-    intro x hx
-    simp only [strideWires, List.mem_map, List.mem_range] at hx
-    rcases hx with ⟨i, hi, rfl⟩
-    omega
 
 #verify_clean amplitude_value
 #verify_clean familyKet_toVec

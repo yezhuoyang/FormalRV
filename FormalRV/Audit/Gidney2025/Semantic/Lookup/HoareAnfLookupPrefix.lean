@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductActionConsume
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherent
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 
 /-!
 # Live-product ANF lookup prefix

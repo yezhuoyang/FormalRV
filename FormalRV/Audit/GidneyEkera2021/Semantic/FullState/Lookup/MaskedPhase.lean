@@ -2,6 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 
 /-!
 # Full-state phase rows of the masked-phase leaves

@@ -1,7 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTRequires
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTIsometry
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 
 /-!

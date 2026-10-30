@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareStraddledExponent
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareStraddledExponent
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareModularTableValue
 
 /-!
 # The pass tables sum to the factor times the decoded source

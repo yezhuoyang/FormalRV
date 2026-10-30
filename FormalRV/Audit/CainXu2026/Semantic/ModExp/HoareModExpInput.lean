@@ -1,9 +1,8 @@
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareProgram
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.CosetPrep
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareModExpIQFT
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareModExpPreparationHandoff
 
 /-!
 # Cain–Xu modexp input on the prepared state

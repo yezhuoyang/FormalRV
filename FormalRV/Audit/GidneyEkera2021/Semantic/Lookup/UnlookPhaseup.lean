@@ -9,6 +9,7 @@ import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 
 /-!
 # `ge2021UnlookPhaseup`'s parsed body, and the masked-phase helpers other papers share
@@ -21,6 +22,8 @@ The masked `CZ` grid (`mpfCom`, §1), its per-trip measured cell (`phCell`, §2)
 (`phLoop`, §3), and the lowering of a `maskedPhaseFlips` call in any gadget table that carries that
 gadget (`mpf_arg_lower`, §4) are used by Gidney2025 and CainXu2026, whose programs keep the
 per-bit unlookup.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup`.
 -/
 
 set_option autoImplicit false
@@ -41,8 +44,6 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
--- `trace_bandMix` MOVED to the rail (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean` §1), where the
---   converse of `bandMix_support` needs it; it was a general `bandMix` fact stranded here.
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
@@ -73,13 +74,6 @@ theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow pp
 
 /-! ## §2 One trip, as an `MxLC`. -/
 
-noncomputable def phCell (dim : Nat) (msk : Nat → Nat → Bool)
-    (q ppLow ppHigh nL nH r : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.H q))
-    (Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
-      (Com.meas r (Com.useq (mpfCom dim msk ppLow ppHigh nL nH) (Com.embedU (BaseUCom.X q)))
-        Com.cskip))
-
 theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL nH r : Nat)
     (hq : q < dim) (hr : r < dim) (hqr : q ≠ r)
     (hlo : ∀ i, i < nL → ppLow + i < dim) (hhi : ∀ j, j < nH → ppHigh + j < dim)
@@ -98,12 +92,6 @@ theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL 
   exact add_comm _ _
 
 /-! ## §3 The loop — one record bit per trip, the position wire cleared. -/
-
-noncomputable def phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
-    (ppLow ppHigh nL nH cb W : Nat) : BaseCom dim :=
-  (List.range W).foldl
-    (fun acc i => Com.useq acc (phCell dim (msk i) (pos i) ppLow ppHigh nL nH (cb + i)))
-    Com.cskip
 
 theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
     (ppLow ppHigh nL nH cb W : Nat)
@@ -227,12 +215,6 @@ theorem upp_defines :
                    (.var "segStride") (.var "kL") (.var "kH") (.var "ppLow") (.var "ppHigh")
                    (.var "tOff") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- the position wire of trip `i` — the file's own `posWire(...)`. -/
-def posOf (pb ps sl ss : Nat) (i : Nat) : Nat := pb + ss * (i / sl) + ps * (i % sl)
-
-/-- the mask offset of trip `i` — the call's third argument, verbatim. -/
-def tripOff (Wv kL tv : Nat) (i : Nat) : Nat := tv * (Wv * 2 ^ kL) + i * 2 ^ kL
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_fixes_smul_pureOf
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.MxLC_phCell

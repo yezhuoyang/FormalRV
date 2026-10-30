@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplyAddColumn
 
 /-!
 # Runway resource column: one multiplication pass with folded runways
@@ -8,6 +9,9 @@ This module proves the runway resource column of `gMultiplyAddRwLoaded`
 window loop over the loaded lookup-addition with a folded window, and unfolds (`maRwCost`). Its `toffoli`
 line adds `toffFoldPair` and its `clifford` line `cliffFoldPair`; `maSum_value` evaluates the per-window
 `clifford` sum.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplyAddColumn`.
 -/
 
 set_option autoImplicit false
@@ -57,24 +61,6 @@ theorem gMultiplyAddRwLoaded_rw_defines :
           (.var "eWin") (.var "m") (.var "pass") (.var "numWinMul") (.var "tSize") (.var "ctrl")
           (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- the window loop's cost -/
-def laSumCost (we wm Wv b g p mv passv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
-  { t := ∑ k ∈ Finset.range nwm,
-      (laRwCost we wm Wv b g p k (((2 * mv + passv) * nwm + k) * tsz) tT).t,
-    toff := ∑ k ∈ Finset.range nwm,
-      (laRwCost we wm Wv b g p k (((2 * mv + passv) * nwm + k) * tsz) tT).toff,
-    cliff := ∑ k ∈ Finset.range nwm,
-      (laRwCost we wm Wv b g p k (((2 * mv + passv) * nwm + k) * tsz) tT).cliff,
-    rot := ∑ k ∈ Finset.range nwm,
-      (laRwCost we wm Wv b g p k (((2 * mv + passv) * nwm + k) * tsz) tT).rot,
-    meas := ∑ k ∈ Finset.range nwm,
-      (laRwCost we wm Wv b g p k (((2 * mv + passv) * nwm + k) * tsz) tT).meas }
-
-/-- one pass: fold, the window loop, unfold -/
-def maRwCost (we wm Wv b g p mv passv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
-  foldAllCost ((b + g - 1) / g) g p + (laSumCost we wm Wv b g p mv passv nwm tsz tT +
-    unfoldAllCost ((b + g - 1) / g) g p)
 
 set_option maxHeartbeats 2000000 in
 theorem gMultiplyAddRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -185,11 +171,6 @@ def maCellE (ps : String) : SExpr :=
     (.app "cliffLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
       .var "pieceLen", .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var ps))
         (.var "numWinMul")) (.var "k")) (.var "tSize")])
-
-/-- its value, summed over the windows -/
-def maCliffN (we wm Wv b g p mv passv nwm tsz : Nat) (tT : Nat → Nat) : Nat :=
-  ∑ k ∈ Finset.range nwm, (2 * we + 2 * min wm (vwWidthN ((b + g - 1) / g) g p - k * wm)
-    + cliffLookupAddN (we + wm) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT)
 
 theorem lookup_under_k (c : Ctx) (k : Nat) (s : String) (hs : s ≠ "k") (x : Nat)
     (h : c.lookupVar s = (x : ℂ)) : (c.withVar "k" ((k : ℕ) : ℂ)).lookupVar s = (x : ℂ) := by
@@ -331,28 +312,6 @@ theorem rsMA_resource_is_the_parse :
       , (ResKey.rot, .lit 0)
       , (ResKey.meas, .mul (.var "numWinMul")
           (.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])) ] := rfl
-
-/-- the pass's cost fields, in the source's shape -/
-theorem maRwCost_fields (we wm Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat)
-    (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) :
-    let P := (b + g - 1) / g
-    let c := maRwCost we wm Wv b g p mv passv nwm tsz tT
-    c.toff = nwm * toffLookupAddN (we + wm) b g p + 2 * (P - 1) * (2 * (p - g + 1)) ∧
-      c.t = 7 * (nwm * toffLookupAddN (we + wm) b g p + 2 * (P - 1) * (2 * (p - g + 1))) ∧
-      c.cliff = (P - 1) * (14 * (p - g) + 22) + maCliffN we wm Wv b g p mv passv nwm tsz tT ∧
-      c.rot = 0 ∧ c.meas = nwm * measLookupAddN (we + wm) Wv := by
-  intro P c
-  simp only [c, maRwCost, laSumCost, foldAllCost, unfoldAllCost, laRwCost, cost_add_eq,
-    Finset.sum_const, Finset.card_range, smul_eq_mul, maCliffN, Finset.sum_const_zero]
-  refine ⟨by ring, by ring, ?_, by ring, by ring⟩
-  have hs : ∑ k ∈ Finset.range nwm, (2 * we + 2 * cfTrips P g p wm k
-      + cliffLookupAddN (we + wm) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT) =
-      ∑ k ∈ Finset.range nwm, (2 * we + 2 * min wm (vwWidthN P g p - k * wm)
-        + cliffLookupAddN (we + wm) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT) :=
-    Finset.sum_congr rfl (fun k hk ↦ by
-      rw [cfTrips_eq (le_trans (Nat.mul_le_mul_right wm (by
-        have := Finset.mem_range.mp hk; omega)) hnw)])
-  rw [hs]; ring
 
 theorem gMultiplyAddRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv passv nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)

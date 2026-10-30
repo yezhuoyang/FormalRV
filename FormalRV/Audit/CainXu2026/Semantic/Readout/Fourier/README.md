@@ -12,6 +12,7 @@ Fourier/readout lemmas connect the implemented transform and measurement to the 
 - [HoareIQFTContract](HoareIQFTContract.lean)
 - [HoareIQFTRequires](HoareIQFTRequires.lean)
 - [HoareModExpIQFT](HoareModExpIQFT.lean)
+- [HoareStraddledRecoverBound](HoareStraddledRecoverBound.lean)
 - [HoareStraddledRecoverBound](HoareStraddledRecoverBound.lean): the straddled windows' reference
   is the two-coset input with Ekerå's short logarithm `(p − 1)/2 + (q − 1)/2 − 2^m`
   (`arithmetic_reference_eq_cosetKetS`); the per-bit inverse QFT reads a recoverable outcome with

@@ -6,5 +6,7 @@ These modules decode the source's `requires` clauses into proof obligations: val
 
 **Example:** a proof conditional on a table identity does not establish that identity for arbitrary external table input; instantiation must supply it.
 
+The geometry of the top-level cleanup (`HoareFinalCleanupRequires`) is in
+[SharedGadgets/Semantic/Contracts](../../../SharedGadgets/Semantic/Contracts/README.md).
+
 - [HoareContractChain](HoareContractChain.lean)
-- [HoareFinalCleanupRequires](HoareFinalCleanupRequires.lean)

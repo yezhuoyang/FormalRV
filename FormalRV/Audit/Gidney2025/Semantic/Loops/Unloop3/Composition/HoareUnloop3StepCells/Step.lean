@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells.CalleeRows
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareUnlookPhaseupCoh
 
 /-!
 # `gUnloop3Step`: one step on a basis branch, the writers and the coherent suffix

@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RelocAdder
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.PrepConst
 
 /-!
 # Full-state rows of the constant-prep leaves `cPrepConst` and `cPrepMasked`
@@ -8,6 +9,9 @@ full-state rows from their own gates. `cPrepConst` xors a constant into a regist
 `cpc_pairAction`); `cPrepMasked` xors it under a control bit (`cm_fold_eq`, `cpm_pairAction`). Each
 exports its parsed call and its row's action: `cpc_parsedCall`, `cpc_rowAction`, `cpm_parsedCall` and
 `cpm_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.PrepConst`.
 -/
 
 set_option autoImplicit false
@@ -38,9 +42,6 @@ qparmspec_def newCPM from
 
 theorem new_xorReg_lookup : newDefs.find? (fun p => p.1 == "xorReg") =
     some ("xorReg", { params := ["z", "base", "n", "v"], body := xorRegBody }) := rfl
-
-theorem xor_pow_lt {dim w p : Nat} (hw : w < 2 ^ dim) (hp : p < dim) : w ^^^ 2 ^ p < 2 ^ dim :=
-  Nat.xor_lt_two_pow hw (Nat.pow_lt_pow_right (by decide) hp)
 
 /-! ### `cPrepConst` -/
 
@@ -140,9 +141,6 @@ theorem cpc_pairAction (dim addBase cst n : Nat) (hfit : addBase + n ≤ dim) :
       · exact xor_pow_lt hz (by omega)
       · exact hz)
   exact hloop.congr (fun z _ ↦ by rw [cp_fold_eq])
-
-abbrev cpcBinds (dim addBase cst n : Nat) : List (String × Nat) :=
-  [("dim", dim), ("addBase", addBase), ("cst", cst), ("n", n)]
 
 theorem cpc_P (F : Nat) (c : Ctx) (g : Nat → ℂ) (z : Nat) :
     SExpr.evalF newDefs F ((ampCtx c g).withVar "z" (z : ℂ)) (.var "z") = ((id z : Nat) : ℂ) :=
@@ -259,9 +257,6 @@ theorem cm_fold_bits {ctrl addBase n : Nat} (hctrl : ctrl < addBase ∨ addBase 
       · rw [if_pos hin, if_pos (show addBase ≤ q ∧ q < addBase + (m + 1) by omega)]
       · rw [if_neg hin, if_neg (show ¬(addBase ≤ q ∧ q < addBase + (m + 1)) by omega)]
 
-theorem bitN_mul_bit (z c v j : Nat) : (bitN z c * v).testBit j = (v.testBit j && z.testBit c) := by
-  unfold bitN; cases z.testBit c <;> simp
-
 theorem cm_fold_eq {ctrl addBase n : Nat} (hctrl : ctrl < addBase ∨ addBase + n ≤ ctrl)
     (cst z : Nat) :
     foldWord (cmStep ctrl addBase cst) n z = xorRegN z addBase n (bitN z ctrl * cst) :=
@@ -316,9 +311,6 @@ theorem cpm_pairAction (dim ctrl addBase cst n : Nat) (hc : ctrl < dim) (hfit : 
       · exact hz
       · exact hz)
   exact hloop.congr (fun z _ ↦ by rw [cm_fold_eq hctrl])
-
-abbrev cpmBinds (dim ctrl addBase cst n : Nat) : List (String × Nat) :=
-  [("dim", dim), ("ctrlIdx", ctrl), ("addBase", addBase), ("cst", cst), ("n", n)]
 
 theorem cpm_Q (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
     (hc : Binds c (cpmBinds dim ctrl addBase cst n)) (g : Nat → ℂ) (z : Nat) :

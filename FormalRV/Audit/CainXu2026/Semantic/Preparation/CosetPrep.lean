@@ -2,11 +2,9 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRead
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
 import FormalRV.QParamSpec.Congr.RenameCongr
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 
 /-!
 # Cain–Xu `cosetPrepFromZero` lowerings at `cxGadgets`

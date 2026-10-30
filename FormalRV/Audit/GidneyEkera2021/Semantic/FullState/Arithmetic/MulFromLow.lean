@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulFromLow
 
 /-!
 # Full-state row of `mulFromLowConst` from its callees' rows
@@ -8,6 +9,9 @@ callees' rows only. With `x = getReg(z, regBase, low)`, the low multiply-accumul
 the cleared accumulator, the swap exchanges the two registers, and a second multiply-accumulate by
 `-cstInv` clears the accumulator again. The composite is register arithmetic (`mfl_word`,
 `mul_inplace_tail`) plus the modular fact `inv_cancel`; the row is `mfl_parsedCall` and `mfl_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulFromLow`.
 -/
 
 set_option autoImplicit false
@@ -36,18 +40,6 @@ qparmspec_def newMFL from
   for "mulFromLowConst"
 
 /-! ### Words -/
-
-/-- the admitted input: the register holds its low part, accumulator and work band clear -/
-def mulPrepN (bits low reg acc add z : Nat) : Nat :=
-  setRegN (setRegN (setRegN z reg bits (getRegN z reg low)) acc bits 0) add (bits + 1) 0
-
-theorem getRegN_setRegN_prefix {z b n v m : Nat} (hm : m ≤ n) :
-    getRegN (setRegN z b n v) b m = v % 2 ^ m := by
-  apply Nat.eq_of_testBit_eq; intro j
-  simp only [testBit_getRegN, testBit_setRegN, Nat.testBit_mod_two_pow]
-  by_cases hj : j < m
-  · rw [if_pos (show b ≤ b + j ∧ b + j < b + n by omega), Nat.add_sub_cancel_left]
-  · simp [hj]
 
 /-- the stride-one swap is the exchange of two contiguous registers -/
 theorem swap_one {w r a n : Nat} (hra : r + n ≤ a) :
@@ -211,10 +203,6 @@ theorem mfl_binders : newMFL.binders = [("α", none)] := rfl
 theorem mfl_assumes : newMFL.assumes = some { ket := fullKet mflP } := rfl
 theorem mfl_ensures : newMFL.ensures = some { ket := fullKet mflQ } := rfl
 
-abbrev mflBinds (dim bits low cst cstInv reg acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("low", low), ("cst", cst), ("cstInv", cstInv),
-    ("regBase", reg), ("accBase", acc), ("addBase", add)]
-
 theorem mflP_value (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add)) (g : Nat → ℂ) (z : Nat) :
     SExpr.evalF newDefs (F + 5) ((ampCtx c g).withVar "z" (z : ℂ)) mflP =
@@ -239,15 +227,6 @@ theorem mflQ_value (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Na
     (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ (h.get "cst" cst) _)
       (getReg_value newDefs new_getReg_lookup (F + 4) _ _ _ _ z reg low (v _ _ (wordVar c g z) _)
         (v _ _ (h.get "regBase" reg) _) (v _ _ (h.get "low" low) _)))
-
-structure MflGeom (dim bits low cst cstInv reg acc add : Nat) : Prop where
-  L : Layout dim bits acc add
-  hlow0 : 0 < low
-  hlow : low ≤ bits
-  hinv : cst * cstInv % 2 ^ bits = 1
-  hci : cstInv < 2 ^ bits
-  hcst : cst < 2 ^ bits
-  hra : reg + bits ≤ acc
 
 theorem mfl_geom (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add))

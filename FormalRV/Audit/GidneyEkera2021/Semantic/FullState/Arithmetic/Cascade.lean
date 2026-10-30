@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc
 import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.Cascade
 
 /-!
 # Full-state rows of `cxCascade` and `accYSwapG`
@@ -10,6 +11,9 @@ from its own gates (`cc_fold_eq`, `cc_pairAction`, `cc_parsedCall`, `cc_rowActio
 `requires` shape `stridedReq`. The swap is three cascade rows (`sw_parsedCall`, `sw_rowAction`). Both
 rows are stated with the shared strided words `getRegS` and `xorRegS` at every stride the `requires`
 admits.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.Cascade`.
 -/
 
 set_option autoImplicit false
@@ -63,10 +67,6 @@ structure StridedGeom (dim n cB cS tB tS : Nat) : Prop where
   tS_pos : 0 < tS
   fit : ∀ i, i < n → cB + cS * i < dim ∧ tB + tS * i < dim
   sep : ∀ i j, i < n → j < n → cB + cS * i ≠ tB + tS * j
-
-abbrev stridedBinds (nN cSN cBN tSN tBN : String) (dim n cS cB tS tB : Nat) :
-    List (String × Nat) :=
-  [("dim", dim), (nN, n), (cSN, cS), (cBN, cB), (tSN, tS), (tBN, tB)]
 
 theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     {dim n cS cB tS tB : Nat} (hc : Binds c (stridedBinds nN cSN cBN tSN tBN dim n cS cB tS tB))
@@ -125,17 +125,6 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
       (G.sep i j hin hjn)
 
 /-! ### The cascade's word arithmetic -/
-
-theorem cx_gate_bits (c t w q : Nat) :
-    Gate.applyNat (Gate.CX c t) (Nat.testBit w) q =
-      (if w.testBit c then w ^^^ 2 ^ t else w).testBit q := by
-  show update (Nat.testBit w) t (xor (Nat.testBit w t) (Nat.testBit w c)) q = _
-  by_cases hq : q = t
-  · subst hq
-    rw [FormalRV.Framework.update_eq]
-    cases hc : w.testBit c <;> simp [testBit_flip]
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-    cases hc : w.testBit c <;> simp [testBit_flip, Ne.symm hq]
 
 /-- trip `k` of the cascade, as a word map -/
 def ccStep (cB cS tB tS k w : Nat) : Nat :=
@@ -293,9 +282,6 @@ theorem cc_assumes : newCC.assumes = some { ket := fullKet (.var "z") } := rfl
 theorem cc_ensures : newCC.ensures = some { ket := fullKet ccE } := rfl
 theorem cc_requires : newCC.requires =
     stridedReq "n" "cStride" "cBase" "tStride" "tBase" := rfl
-
-abbrev ccBinds (dim n cS cB tS tB : Nat) : List (String × Nat) :=
-  stridedBinds "n" "cStride" "cBase" "tStride" "tBase" dim n cS cB tS tB
 
 theorem cc_Q (F : Nat) (c : Ctx) {dim n cS cB tS tB : Nat}
     (hc : Binds c (ccBinds dim n cS cB tS tB)) (g : Nat → ℂ) (z : Nat) :

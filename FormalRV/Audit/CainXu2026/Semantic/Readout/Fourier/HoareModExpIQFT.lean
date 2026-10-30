@@ -1,6 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 import FormalRV.Audit.CainXu2026.Semantic.Composition.FrameInEnsures
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTIsometry
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 /-!

@@ -2,6 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryChain
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import Mathlib.Data.Finset.Dedup
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareLookupAddWriters
 
 /-!
 # `gidneyAddNoCarry`'s placed coherent row, from its callees' rows

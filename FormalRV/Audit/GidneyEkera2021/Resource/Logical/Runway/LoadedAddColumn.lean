@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.LoadedAddColumn
 
 /-!
 # Runway resource column: the loaded lookup-addition with a folded window
@@ -7,6 +8,9 @@ This module proves the runway resource column of `gLaRwAtLoaded` (`gLaRwAtLoaded
 on the windows the multiplication uses: it copies the exponent window (`copyWindowTo`) and the multiplicand
 window of the folded register (`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies
 (`laRwCost`). Its `clifford` line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.LoadedAddColumn`.
 -/
 
 set_option autoImplicit false
@@ -56,13 +60,6 @@ theorem gLaRwAtLoaded_rw_defines :
           (.var "pieceLen") (.var "srcBase") (.var "tgtBase") (.var "outBase") (.var "addrZone")
           (.var "eBase") (.var "eWin") (.var "k") (.var "ctrl") (.var "tOff") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- one loaded lookup-addition: the lookup-add plus the four copies -/
-def laRwCost (weV wmV Wv b g p k tOffv : Nat) (tT : Nat → Nat) : Cost :=
-  { t := 7 * toffLookupAddN (weV + wmV) b g p, toff := toffLookupAddN (weV + wmV) b g p,
-    cliff := 2 * weV + 2 * cfTrips ((b + g - 1) / g) g p wmV k
-      + cliffLookupAddN (weV + wmV) Wv b g p tOffv tT,
-    meas := measLookupAddN (weV + wmV) Wv }
 
 set_option maxHeartbeats 2000000 in
 theorem gLaRwAtLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)

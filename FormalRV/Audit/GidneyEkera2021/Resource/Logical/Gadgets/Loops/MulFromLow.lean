@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.QromSegCoh
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulFromLow
 
 /-!
 # GidneyEkera2021 resource proof: `mulFromLowConst` and `cosetPrepFromZero`
@@ -10,6 +11,9 @@ the column (`mulFromLowConst_R_count_parsed_holds`) and anti-vacuity with every 
 conjunct checked numerically. Then `cosetPrepFromZero`, re-closed against the circuit actually
 shipped, which calls `mulFromLowConst` (`cosetPrepFromZero_elab_cost`,
 `cosetPrepFromZero_R_count_parsed_holds`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulFromLow`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -19,35 +23,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- `Binding` carries `ctxOf`; without it `geCtx` would elaborate to an auto-bound implicit and
--- the theorems would be about nothing, which is why `autoImplicit` is off.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-
-/-! ## §16 `mulFromLowConst` — the narrow-loop family, and the column §14j said was missing
-
-`50b5e466` added a SECOND multiply-accumulate family (`mulAccConstLow` / `mulFromLowConst`) whose
-first loop runs to `low` rather than to `bits`, because `cosetPrepFromZero` feeds it a register that
-holds `x < 2^cm`.  Pricing it takes `mulAccConstLow_elab_cost`,
-`mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
-`cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  This section is those six and nothing
-else — **NO NEW RULE**; the fuel is `f + 17`, the SAME as `mulInPlaceConst`, because the descent has
-the same depth.
-
-ONLY THE **FIRST** LOOP NARROWS, and the artifact says so in two places at once: the circuit's
-second statement is still `mulAccConst(bits, …)` and the `define` `cliffMulFromLow` still ends in
-`cliffMulAccConst(bits, …)`.  A witness that narrowed both would be a DIFFERENT circuit; this column
-prices the one that is shipped.
-
-THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED.  At `bits = 3, low = 2, cst = 3, cstInv = 3`
-(a genuine inverse pair, `3·3 = 9 ≡ 1 mod 8`) the elaborated circuit prices to
-`{ t := 210, toff := 30, cliff := 85 }`:
-  * `toffMulFromLow(3,2) = 2·(2·3) + 3·(2·3) = 12 + 18 = 30`, `t = 7·30 = 210`;
-  * `cliffMulFromLow(3,3,3,2) = (16+16) + 9 + (16+14+14) = 32 + 9 + 44 = 85`.
-`mulFromLowConst_circuit_costs_thirty_toffoli` pins it live. -/
 
 /-! ### §16a The context — four names, and `low` is one of them
 
@@ -122,17 +102,8 @@ theorem mulFromLowConst_defines :
 SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
 `low * (2 * bits) + bits * (2 * bits)` and NOT `(low + bits) * 2 * bits`. -/
 
-/-- the `low`-wide twin of `mulAccCliffN`.  Note the `bits` in `popcN _ bits` does NOT narrow —
-only the RANGE does; that is exactly what `cliffMulAccConstLow`'s `Σ i < low` says. -/
-def mulAccLowCliffN (bits cst low : Nat) : Nat :=
-  ∑ i ∈ Finset.range low,
-    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
-
 def mulAccConstLowCost (bits low cst : Nat) : Cost :=
   { t := 7 * (low * (2 * bits)), toff := low * (2 * bits), cliff := mulAccLowCliffN bits cst low }
-
-def mulFromLowCliffN (bits cst cstInv low : Nat) : Nat :=
-  mulAccLowCliffN bits cst low + 3 * bits + mulAccCliffN bits ((2 ^ bits - cstInv) % 2 ^ bits)
 
 def mulFromLowCost (bits low cst cstInv : Nat) : Cost :=
   { t := 7 * (low * (2 * bits) + bits * (2 * bits)),
@@ -465,7 +436,8 @@ theorem mulFromLowConst_R_count_parsed (dim bits low cst cstInv : Nat)
   · exact toI_of_natCast_eq (m := mulFromLowCliffN bits cst cstInv low) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial
+-- `qubits` is NOT a `specCostOK` key
 
 /-- **`mulFromLowConst`'s COLUMN, WELDED.** -/
 theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
@@ -618,14 +590,6 @@ theorem cosetPrepFromZero_defines :
                 [.var "bits", .var "k", .var "regBase", .var "addBase"]
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- SPELLED IN THE `define` CHAIN'S ORDER: `toffCosetPrep(bits, cm) = toffMulFromLow(bits, cm)
-    + toffRelocAdder(bits)`, i.e. `(cm·(2·bits) + bits·(2·bits)) + 2·bits`. -/
-def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
-  { t := 7 * (cm * (2 * bits) + bits * (2 * bits) + 2 * bits),
-    toff := cm * (2 * bits) + bits * (2 * bits) + 2 * bits,
-    cliff := cm + mulFromLowCliffN bits nn ninv cm
-             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
 /-- THE FUEL IS STILL `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
 it replaced — the descent gained a `define` level on the SPEC side, not a call level on the CIRCUIT
@@ -808,7 +772,8 @@ theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
               + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial
+-- `qubits` is NOT a `specCostOK` key
 
 theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)

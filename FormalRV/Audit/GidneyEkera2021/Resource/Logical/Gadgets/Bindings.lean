@@ -4,6 +4,7 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings
 
 /-!
 # GE2021 resource lane: program bindings, contexts, parse pins and cost witnesses
@@ -22,6 +23,8 @@ including which of `specCostOK`'s nine keys it constrains (five: `toffoli t clif
 
 Lake does not track the elaborators' external file reads: after changing `.prog` sources, run
 `python3 scripts/build/build_hoare.py` from the repository root.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings`.
 -/
 
 set_option autoImplicit false
@@ -29,8 +32,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
---   whole file type-checks about nothing.  That is why `autoImplicit` is OFF above.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -189,9 +190,6 @@ theorem gExpAllMeasure_resource_is_the_parse :
       , (ResKey.ops, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")) ] := rfl
 
 /-! ## §4 The cost witnesses — read off the frozen leaf costs -/
-
-/-- `n` Hadamards: `hCtrlCost 0 = some { cliff := 1 }`. -/
-def hadamardsCost (n : Nat) : Cost := { cliff := n }
 
 /-- One `X`: `xCtrlCost 0 = some { cliff := 1 }`. -/
 def holdCtrlCost : Cost := { cliff := 1 }

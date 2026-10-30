@@ -1,9 +1,9 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareModExpPreparationHandoff
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
 import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareFinalCleanupRequires
+import FormalRV.Audit.SharedGadgets.Semantic.Contracts.HoareFinalCleanupRequires
 import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent
@@ -15,14 +15,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBoun
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.QParamSpec.Hoare.Physical
 import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareModExpError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareLoadedPreparation
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticReference
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTIsometry
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareIdealOutcome
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
@@ -30,7 +30,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceSemantic
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedPass
 
 /-!
 # GE2021 contract-chain handoffs and final-row interpretation

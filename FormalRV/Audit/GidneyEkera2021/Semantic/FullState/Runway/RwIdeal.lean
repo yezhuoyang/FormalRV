@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareIdealOutcome
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 /-!

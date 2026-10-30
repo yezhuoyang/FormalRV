@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Chain
 
 /-!
 # The GE2021 composition chain, root to modular exponentiation
@@ -19,6 +20,8 @@ This module carries the GE2021 resource lane's composition chain (§19-§23):
 §19 and §20. The `Ctx`-general value lemmas each level needs are stated where they are first needed (§19b,
 §20a) rather than hoisted, because each is proved by the `evalF` unfolding of its own `define` and reads
 nothing else.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Chain`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -28,8 +31,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
---   whole file type-checks about nothing.  That is why `autoImplicit` is OFF above.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -37,8 +38,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! Shared width evaluation for gadget assertions and program resource formulas. -/
-
-def regWidthN (b g p : Nat) : Nat := (b + g - 1) / g * (p + 1)
 
 theorem regWidth_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
     (hbg : 1 ≤ b + g)
@@ -85,50 +84,6 @@ theorem regWidth_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
         (evalF_lit_any geDefs F c3 1))
       (by rw [evalF_var_any]; exact n2)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ ((b + g - 1) / g) (p + 1) hpc hright
-
-/-! ## §19 `ge2021Unlookup` — the root of the remaining chain
-
-§10′ names this the only open LEAF: `gLaRunwayAt` → `gLaRwAtLoaded` → `gMultiplyAddRwLoaded` →
-`gModExpIdealLoaded` → `ge2021Ideal` are all downstream of it.  Nothing here is blocked on a rule.
-
-## WHAT IS NEW, AND WHAT IS NOT
-
-The direct circuit cost lemmas for powerProductRelease and ge2021UnlookPhaseup are reused
-here. Both gadgets have source spec blocks. Resource composition uses cost_seq over
-powerProduct (twice), the release/phaseup cost lemmas, and the phaseup's release loop followed by
-its one `maskedPhaseParity` call. These cost equations alone do not discharge their quantum
-columns.
-
-## THE TRANSCRIPTION COST §10′ NAMED, PAID
-
-`toffPP_value` / `cliffPP_value` (§12) are stated at `geCtxK`, a ONE-NAME context, and
-`ge2021Unlookup`'s line reaches them at the ARGUMENT `halfLo(w)` rather than at a bare `.var "k"`.
-So §19b re-derives them `Ctx`-GENERALLY, with the argument an arbitrary `SExpr` carrying a value
-hypothesis — the shape `cliffCtrlAdd_shape_value` and `relocAdder_coef_value` already had.
-
-## The circuit and resource-expression domains
-
-The powerProduct circuit cost theorem needs a positive width. Since ge2021Unlookup splits
-its address into two halves, its circuit theorem needs 2 ≤ w; the current source requires
-1 < w, matching that domain. The resource-expression identity remains general:
-ge2021Unlookup_elab_cost carries hw2, while ge2021Unlookup_R_count_parsed does not.
-
-## THE FUEL, COMPUTED FROM THE PARSED BODIES (not guessed, and not "raised until stable")
-
-  * `powerProductRelease_elab_cost` at `f + 10` — `call`, `seq`, two `forRange`s, `seq`, `seq`,
-    `cif`, `seq`, `ctrl`, `Rz`;
-  * `ge2021UnlookPhaseup_elab_cost` at `f + 12` — `call`, `seq`, then the release loop and
-    `maskedPhaseParity` at `f + 10`;
-  * `ge2021Unlookup_elab_cost` at `f + 16`, the five sub-calls at `f + 7`, `f + 6`, `f`, `f + 1`,
-    `f + 1`.
-`16` clears the measured floor of `14` (constant in `w`) with margin 2.
-And the floor matters only for MEASURING: these lemmas PROVE the cost, so an under-fuelled
-plausible-wrong-number cannot survive them.
-
-## NO TABLE
-
-The phase grid is one record parity per cell, charged once (§13), so `czUnlookup` is
-`2^halfLo(w)·2^halfHi(w)` and the column reads no table. -/
 
 /-! ### §19a The context — `W`, `w`, `tOff` -/
 
@@ -288,9 +243,6 @@ theorem measPPRelease_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
   have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   exact toffPP_value_gen F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
 
-/-- the phase grid's `CZ` count: one per cell -/
-def czUnlookN (kL kH : Nat) : Nat := 2 ^ kL * 2 ^ kH
-
 theorem czUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (wv : Nat)
     (hw : ∀ f, SExpr.evalF geDefs f c WW = ((wv : ℕ) : ℂ)) :
     SExpr.evalF geDefs (F + 4) c (SExpr.app "czUnlookup" [WE, WW, TO])
@@ -307,19 +259,6 @@ theorem czUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (wv : Nat)
       (by rw [evalF_var_any]; simp [hc1, Ctx.lookupVar])))
     (evalF_pow_two_gen (F + 3) c1 _ (wv - wv / 2) (halfHi_value (F + 2) c1 _ wv
       (by rw [evalF_var_any]; simp [hc1, Ctx.lookupVar])))
-
-/-- the `clifford` line's ℕ value, SPELLED IN THE `define`'s OWN LEFT-ASSOCIATED ORDER. -/
-def cliffUnlookN (Wv wv : Nat) : Nat :=
-  2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1)
-    + (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1)
-    + (5 * (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) + (wv - wv / 2) + 1)
-    + 3 * czUnlookN (wv / 2) (wv - wv / 2)
-
-def measUnlookN (Wv wv : Nat) : Nat :=
-  Wv + (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1)
-
-def toffPhaseupN (wv : Nat) : Nat :=
-  (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1)
 
 theorem toffPhaseup_value (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (hA : ∀ f, SExpr.evalF geDefs f c A = ((wv : ℕ) : ℂ)) :
@@ -513,10 +452,6 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   · simp only [Option.some_inj, ppReleaseCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
       Cost.mk.injEq]
     all_goals (and_intros <;> first | trivial | omega)
-
-/-- the measured position wire — `posBase + segStride·(i//segLen) + posStride·(i%segLen)`. -/
-abbrev phPos (PB SS SL PS : GExpr) : GExpr :=
-  .add (.add PB (.mul SS (.div (.var "i") SL))) (.mul PS (.mod (.var "i") SL))
 
 abbrev phBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
   Circ.seq
@@ -825,44 +760,6 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
 #print axioms ge2021Unlookup_unelaborated_call_refuses_to_price
 #print axioms ge2021Unlookup_refutes_a_release_blind_meas
 
-/-! ## §20 `gLaRunwayAt` — the lookup-addition, and the first column over *two* tables
-
-Three-way `.seq` of calls, and after §19 all three sub-columns are proved: `unaryQROMSegCoh` ✅ §15,
-`gRunwayAdd` ✅ §11, `ge2021Unlookup` ✅ §19.
-
-## THE CONTEXT CARRIES `T` **AND** `Tbar` — TWO TABLES, READ BY TWO DIFFERENT SUB-UNITS
-
-`cliffQROM` reads `T` (the lookup table) and `cliffUnlookup` reads `Tbar` (the unlookup mask).  A
-context carrying only one of them silently reads the other as the constant `0` — the
-`arrRowPop_is_not_table_blind` defect, now with two ways to happen.  `geCtxL` carries both, the
-circuit's `ArrEnv` carries both, and `gLaRunwayAt_refutes_a_qrom_table_blind_cost` /
-`_refutes_an_unlookup_table_blind_cost` are the two checks that each `Σ` is load-bearing
-SEPARATELY.
-
-## THE TRANSCRIPTION COST AGAIN — §15's THREE VALUE LEMMAS ARE PINNED TO `geCtxQ`
-
-`toffQROM_value` / `measQROM_value` / `cliffQROM_value` are stated at `geCtxQ`, a four-name context
-whose only array is `T`, and `gLaRunwayAt`'s line reaches `cliffQROM` at the ARGUMENTS
-`(w, W, 0, tOff)` — a literal `0` for `base`, and in a context that also carries `Tbar`.  §20a
-re-derives all three `Ctx`-GENERALLY, exactly as §19b did for §12's and §13's.  Likewise §11's
-`runwayAdd_value` (pinned to `geCtxR`).
-
-## ONE NONLINEAR STEP, AND IT IS WHY `runwayAddCost` IS SPELLED THE WAY IT IS
-
-The `t` key needs `pc·(14·pl) = 7·(pc·(2·pl))`, which is NONLINEAR in `pc` and `pl` and which
-`omega` refuses.  §11's docstring already explains that `runwayAddCost` is spelled `pc * (14 * pl)`
-so that ITS last step is structural; here the identity is handed to `omega` as a `ring`-proved
-hypothesis, so `omega` sees two atoms related by a factor of 7 and stays linear.
-
-## THE FUEL IS `f + 6·w + 20`, and the sub-calls sit at `f + 4` (QROM, whose own `+6·d+14` is
-the composition slack §15 was stated for), `f + 6·w + 6` (`gRunwayAdd`) and `f + 6·w + 1` (§19).
-That clears the ladder's measured floor of `6·w + 6` with margin 14.
-
-## `2 ≤ w` IS INHERITED FROM §19's CIRCUIT HALF, NOT ADDED HERE
-
-`gLaRunwayAt`'s own `requires` says `0 < w`; `ge2021Unlookup_elab_cost` needs `2 ≤ w` because
-`powerProduct` does.  The SPEC half (`gLaRunwayAt_R_count_parsed`) carries no width hypothesis. -/
-
 /-! ### §20a The `Ctx`-general value lemmas §15 and §11 could not supply -/
 
 /-- …and at a SIX-parameter `define`.  `cliffLookupAdd` is this file's first. -/
@@ -1081,15 +978,6 @@ theorem measLookupAdd_lookup :
               { params := ["w", "W"],
                 body := SExpr.add (.app "measQROM" [.var "w"])
                                   (.app "measUnlookup" [.var "W", .var "w"]) }) := rfl
-
-def toffLookupAddN (wv b g p : Nat) : Nat :=
-  (2 ^ wv - 1) + ((b + g - 1) / g) * (2 * p) + toffPhaseupN wv
-
-def cliffLookupAddN (wv Wv b g p tOffv : Nat) (tT : Nat → Nat) : Nat :=
-  (7 * (2 ^ wv - 1) + qromLeafSum Wv tOffv tT 0 wv) + ((b + g - 1) / g) * (4 * p)
-    + cliffUnlookN Wv wv
-
-def measLookupAddN (wv Wv : Nat) : Nat := (2 ^ wv - 1) + measUnlookN Wv wv
 
 theorem toffLookupAdd_value (F : Nat) (c : Ctx) (WE BE GE PE : SExpr) (wv b g p : Nat)
     (hbg : 1 ≤ b + g)
@@ -1471,20 +1359,6 @@ theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat
 #print axioms gLaRunwayAt_unelaborated_call_refuses_to_price
 #print axioms gLaRunwayAt_refutes_a_qrom_table_blind_cost
 
-/-! ## §21 `gLaRwAtLoaded` — pure composition, and the `2·wExp + 2·wMul` is the four copies
-
-Five-way `.seq`: `copyWindowTo` ✅ ×2, `gLaRunwayAt` (§20), `copyWindowTo` ✅ ×2.  The
-`2·wExp + 2·wMul` in the `clifford` line is EXACTLY those four calls (`wExp + wMul + wMul + wExp`)
-— it is not a fudge term, and the census reading that made it visible was `cliff = 77` here against
-`gLaRunwayAt`'s `73`, difference `4 = 2·1 + 2·1`.
-
-THE SPEC HALF NEEDS NO NEW VALUE LEMMA.  §20b's three are stated at an ARBITRARY argument
-`SExpr`, so they apply at `wExp + wMul` unchanged — which is the whole point of having written them
-`Ctx`-generally rather than pinned.
-
-FUEL `f + 6·(wExp+wMul) + 24`: the four copies at `f + 6w + 19`, `f + 6w + 18`, `f + 6w + 16`,
-`f + 6w + 16` and `gLaRunwayAt` at `f`.  Measured floor `6·w + 10`; margin 14. -/
-
 /-! ### §21a Concrete loaded-cell resource example
 
 The values wExp = wMul = 1, W = 3, bits = 4, gSep = pieceLen = 2, source/target
@@ -1577,41 +1451,6 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 #print axioms gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price
-
-/-! ## §23 `gModExpIdealLoaded` — the modular-exponentiation chain, and the first
-    three-level `Σ` in this lane
-
-The spec pre-flight, `scripts/lean_checks/ProbeSpecPreflight.lean
-FormalRV/Audit/GidneyEkera2021/GE2021.prog --only gModExpIdealLoaded --points 400`, reports
-**AGREES** — six admissible points (0 discarded for failing `requires`), all five constrained keys
-equal at each, widths `wExp ∈ {1,…,6}`.
-
-## THE SHAPE
-
-`for 0 ≤ m < numMults: gMultiplicationRwLoaded(…, cb + m·(2·numWinMul·stride))`, and
-`gMultiplicationRwLoaded` is a two-call `.seq` of §22 at `pass = 0` and `pass = 1`.  So the circuit
-half is **`cost_call_forRange_sum` over `Grover.cost_seq` of two §22 instances** — no new induction,
-no new loop rule.
-
-`gMultiplicationRwLoaded` has a source `spec` block. It is a two-pass intermediate,
-and the resource proof below gives a pricing lemma and a
-`*_defines` pin but no column — and that is why §23's fuel has to account for its `.seq` level
-explicitly rather than inheriting a proved one.
-
-## THE FUEL, AND WHERE ITS FLOOR COMES FROM
-
-`f + 6·(wExp+wMul) + 28` for `gMultiplicationRwLoaded` — §22's `+26`, plus ONE `elab_call_idM` peel
-(`+1`) and ONE `elab_seq` level (`+1`) — and `f + 6·(wExp+wMul) + 30` for `gModExpIdealLoaded`,
-which is that plus `cost_call_forRange_sum`'s `+2`.  **NOT fitted by raising a numeral until the
-answer stopped moving** (rule 2: trustworthy fuel is not an up-set): every summand is the arity of a
-rule that is applied by name in the proof below, and the whole thing is a FUNCTION of the width, as
-`unaryQROMSegCoh`'s `off + 6·d + 14` is.  It is `+30`, not `+29`, because the
-`gMultiplicationRwLoaded` CALL PEEL is a level of its own on top of the `seq`.
-
-## WHICH KEYS
-
-`toffoli t clifford rot meas` — the five `specCostOK` constrains.  **Not** `depth`, `width`, `ops`,
-`qubits`; this block declares only the five. -/
 
 /-! ### §23a The two missing `.app` arities — seven and nine -/
 
@@ -1733,9 +1572,6 @@ theorem gModExpIdealLoaded_defines :
 
 def toffLaChainN (weV wmV b g p nm nwm : Nat) : Nat :=
   2 * nm * nwm * toffLookupAddN (weV + wmV) b g p
-
-def measLaChainN (weV wmV Wv nm nwm : Nat) : Nat :=
-  2 * nm * nwm * measLookupAddN (weV + wmV) Wv
 
 /-- the THREE-level `Σ` `cliffLaChain` writes, verbatim. -/
 def modExpCliffN (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Nat :=

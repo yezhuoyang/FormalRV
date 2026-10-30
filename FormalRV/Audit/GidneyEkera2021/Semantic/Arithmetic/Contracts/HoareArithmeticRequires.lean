@@ -1,12 +1,14 @@
 import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareModularTableValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
+import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
 
 /-!
 # Numeric conditions at the preparation/arithmetic boundary
@@ -17,6 +19,9 @@ the work, zone, exponent and record bands). `draft_requires_eq` shows that the c
 requested draft share the authored top requirement, and `block_index_lt` bounds the block indices every
 multiplication pass uses. The derivation of `Conditions` from the parsed source requirement is not in this
 module.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticRequires`.
 -/
 
 set_option autoImplicit false
@@ -59,13 +64,6 @@ structure Conditions (v : String → Nat) : Prop where
     v "expWire"
   records_fit : v "ctrl" + 1 + v "numMults" *
     (2 * (v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W"))) ≤ v "dim"
-
-/-- These are the exact block indices used by every actual multiplication pass. -/
-theorem block_index_lt (mults count m pass k : Nat) (hm : m < mults)
-    (hp : pass < 2) (hk : k < count) : (2 * m + pass) * count + k < 2 * mults * count := by
-  have hmp : 2 * m + pass + 1 ≤ 2 * mults := by omega
-  have hb := Nat.mul_le_mul_right count hmp
-  nlinarith
 
 #verify_clean draft_requires_eq
 #verify_clean block_index_lt

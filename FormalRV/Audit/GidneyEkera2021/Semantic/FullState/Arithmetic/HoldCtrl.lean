@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Half
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl
 
 /-!
 # Full-state row of the `holdCtrl` leaf
@@ -7,6 +8,9 @@ This module parses the `holdCtrl` gadget of `GE2021.prog` and proves its full-st
 `X` gate maps `Σ z α(z)|setReg(z, ctrl, 1, 0)⟩` to `Σ z α(z)|setReg(z, ctrl, 1, 1)⟩` on the clear
 control wire (`hold_pairAction`, `hold_parsedCall`). The gate's bit action `x_gate_bits` and `x_gate_set`
 also describes the top level's own `X(ctrl)`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl`.
 -/
 
 set_option autoImplicit false
@@ -33,24 +37,6 @@ qparmspec_def newHold from
   for "holdCtrl"
 
 /-! ### The gate -/
-
-theorem x_gate_bits (c z q : Nat) :
-    Gate.applyNat (Gate.X c) (Nat.testBit z) q = (z ^^^ 2 ^ c).testBit q := by
-  show update (Nat.testBit z) c (!Nat.testBit z c) q = _
-  rw [testBit_flip]
-  by_cases hq : q = c
-  · subst hq
-    rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
-    cases z.testBit q <;> rfl
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hq, decide_eq_false (Ne.symm hq), Bool.xor_false]
-
-theorem x_gate_set (c z : Nat) (hz : z.testBit c = false) : z ^^^ 2 ^ c = setRegN z c 1 1 := by
-  apply Nat.eq_of_testBit_eq
-  intro q
-  rw [Nat.testBit_xor, Nat.testBit_two_pow, testBit_setRegN]
-  by_cases hq : q = c
-  · subst hq; simp [hz]
-  · rw [if_neg (by omega)]; simp [Ne.symm hq]
 
 /-- the parsed call lowers to the leaf's own gate -/
 theorem hold_lower (dim ctrl F : Nat) (aenv : ArrEnv) (env venv : List (String × Nat)) :

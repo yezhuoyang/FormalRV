@@ -1,6 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareSuccessRequires
 
 /-!
 # Cain–Xu success-bound premises from the top row

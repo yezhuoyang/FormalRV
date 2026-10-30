@@ -6,16 +6,11 @@ Lookup proofs relate an address register, the table value and the output/work re
 
 **Reading example:** `|x>|0>` becomes `|x>|T(x)>`; a correct cleanup restores the second register and the first register's relative phases.
 
-The facts about the shared lookups that read no program (the packed phase-table words and their parity, the physical-window weights, the table clause of the top-level requirement) are in [SharedGadgets/Semantic/Lookup](../../../SharedGadgets/Semantic/Lookup/README.md).
+The facts about the shared lookups that read no program (the packed phase-table words and their parity, the physical-window weights, the table clause of the top-level requirement, the exponent-window factors and their public labels, the unlookup's two-window cell rule and the masked-phase pair action) are in [SharedGadgets/Semantic/Lookup](../../../SharedGadgets/Semantic/Lookup/README.md).
 
-- [ChainUnlookup](ChainUnlookup.lean)
-- [HoareExponentTableValue](HoareExponentTableValue.lean)
 - [HoareLookupAddContract](HoareLookupAddContract.lean)
 - [HoareLookupAddWriters](HoareLookupAddWriters.lean)
-- [HoareModularTableValue](HoareModularTableValue.lean)
 - [HoarePhaseTableContract](HoarePhaseTableContract.lean)
 - [HoarePhaseTableSource](HoarePhaseTableSource.lean)
-- [HoareStraddledExponent](HoareStraddledExponent.lean)
-- [HoareUnlookPhaseupCoh](HoareUnlookPhaseupCoh.lean)
 - [SegCohTransport](SegCohTransport.lean)
 - [UnlookPhaseup](UnlookPhaseup.lean)

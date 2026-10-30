@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
 import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-! # `gQftMeasure`'s parsed columns, evaluated
 

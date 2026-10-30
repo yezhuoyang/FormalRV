@@ -1,8 +1,9 @@
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareCoherentPrepRows
 
 /-!
 # Coherent preparation contracts of the GE2021 source
@@ -12,6 +13,9 @@ This module is organised around the coherent preparation contracts of the canoni
 coefficient shape both rows share, `amplitudeOver` (`α(z) * (1/sqrt(2^v))`), and evaluates it as
 `α(z) * (√2/2)^v` (`amplitudeOver_eval`). The sections for the families, the `requires` columns and
 the rows themselves hold no declarations in this module.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareCoherentPrepRows`.
 -/
 
 set_option autoImplicit false
@@ -33,14 +37,6 @@ open FormalRV.QParamSpec.BasisCosetReadout (write_bands_commute)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqftBg iqr_writeBits_eq_bandOverW)
 
 open Matrix
-
-/-! ## §2 `cosetPrepFromZero` -/
-
-/-! ### §2a The syntax, pinned -/
-
-/-- `α(z) * (1/sqrt(2^v))` — the coefficient shape both rows share. -/
-def amplitudeOver (v : String) : SExpr :=
-  (SExpr.amp "α" (.var "z")).mul ((SExpr.lit 1).div (((SExpr.lit 2).pow (.var v)).sqrt))
 
 /-! ### §2b The eight parameter lookups and the evaluators -/
 
@@ -73,4 +69,3 @@ theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
 end FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows.amplitudeOver_eval
-

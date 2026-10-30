@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.ConstAdd
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulAcc
 
 /-!
 # Full-state rows of `mulAccConst` and `mulAccConstLow`
@@ -8,6 +9,9 @@ from the `ctrlAddConst` row only. Trip `i` adds `bit(x, i) * (cst * 2^i mod 2^bi
 accumulator through one `ctrlAddConst` call; the loop is `PairAction.rangeOn` over that call's row, and
 the arithmetic is `mac_fold` over the spec words. The exported results are `mac_parsedCall`,
 `mac_rowAction`, `macl_parsedCall` and `macl_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulAcc`.
 -/
 
 set_option autoImplicit false
@@ -132,14 +136,6 @@ theorem macl_requires : newMACL.requires =
               (((SExpr.var "addBase").add (SExpr.var "bits")).add (SExpr.lit 1))
               (SExpr.var "dim"))))) := rfl
 
-abbrev macBinds (dim bits cst src acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("cst", cst), ("srcBase", src), ("accBase", acc),
-    ("addBase", add)]
-
-abbrev maclBinds (dim bits low cst src acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("low", low), ("cst", cst), ("srcBase", src),
-    ("accBase", acc), ("addBase", add)]
-
 /-- the value of `addConstWord(bits, cst*getReg(z, srcBase, w), accBase, zeroP)` -/
 theorem macQ_value (F : Nat) (c : Ctx) {bits cst src acc add len z : Nat} (We : SExpr)
     (hz : c.lookupVar "z" = (z : ℂ)) (hb : c.lookupVar "bits" = (bits : ℂ))
@@ -157,10 +153,6 @@ theorem macQ_value (F : Nat) (c : Ctx) {bits cst src acc add len z : Nat} (We : 
       (getReg_value newDefs new_getReg_lookup (F + 1) _ _ _ _ z src len
         (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hs) (hw _)))
     (valN_var _ _ _ _ _ ha) (zeroP_value (F + 1) _ hz hb hd)
-
-structure MacGeom (dim bits src acc add : Nat) : Prop where
-  L : Layout dim bits acc add
-  hsrc : src + bits ≤ acc
 
 theorem mac_geom (F : Nat) (c : Ctx) {dim bits cst src acc add : Nat}
     (hc : Binds c (macBinds dim bits cst src acc add))
@@ -192,10 +184,6 @@ theorem mac_req (F : Nat) (c : Ctx) {dim bits cst src acc add : Nat}
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
       (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
-
-structure MaclGeom (dim bits low src acc add : Nat) : Prop where
-  G : MacGeom dim bits src acc add
-  hlow : low ≤ bits
 
 theorem macl_geom (F : Nat) (c : Ctx) {dim bits low cst src acc add : Nat}
     (hc : Binds c (maclBinds dim bits low cst src acc add))

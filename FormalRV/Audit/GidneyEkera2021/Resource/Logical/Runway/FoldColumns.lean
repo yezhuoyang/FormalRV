@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.StepColumns
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.FoldColumns
 
 /-!
 # Runway resource columns: folding and unfolding all runways
@@ -8,6 +9,9 @@ This module proves the resource columns of `geFoldRunways` and `geUnfoldRunways`
 `geFoldOne` over the `P − 1` runways and `geUnfoldRunways` repeats `geUnfoldOne` in descending order, every
 trip costing one runway's fold (`foldAllCost`, `unfoldAllCost`). `fold_res_values` evaluates the two
 columns' shared `resource` defines.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.FoldColumns`.
 -/
 
 set_option autoImplicit false
@@ -69,15 +73,6 @@ theorem geUnfoldRunways_defines :
             (foldArgs (.var "bits") (.var "gSep") (.var "pieceLen") (.var "R") (.var "outBase"))
             (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- `P − 1` folds of `L − G` runway wires each -/
-def foldAllCost (P G L : Nat) : Cost :=
-  { t := (P - 1) * (14 * (L - G + 1)), toff := (P - 1) * (2 * (L - G + 1)),
-    cliff := (P - 1) * (6 + 2 * (L - G) + 4 * (L - G + 1)) }
-
-def unfoldAllCost (P G L : Nat) : Cost :=
-  { t := (P - 1) * (14 * (L - G + 1)), toff := (P - 1) * (2 * (L - G + 1)),
-    cliff := (P - 1) * (8 + 4 * (L - G) + 4 * (L - G + 1)) }
 
 theorem geFoldRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE gE lE rE oE : GExpr) (m : MapExpr) (hm : m.isId = true) :

@@ -13,7 +13,8 @@ import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
 import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareReferenceValidity
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Coset
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareCoherentPrepRows
 
 /-!
 # Cain–Xu top-level statements' rows, read as actions

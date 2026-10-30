@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.PrepareColumns
 
 /-!
 # Runway resource columns: inserting the runways and preparing a runway register
@@ -9,6 +10,9 @@ This module proves the resource columns of `geInsertRunway`, `geInsertRunways` a
 superposition and subtracts it (`insCost`); `geInsertRunways` repeats it for each runway, the shifted width
 shrinking with the runway's index (`insAllCost`); and `gePrepareRunways` is the existing coset preparation
 at width `bits + cm` followed by it.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.PrepareColumns`.
 -/
 
 set_option autoImplicit false
@@ -61,9 +65,6 @@ theorem geInsertRunway_defines :
 /-- one runway: the shift, `cm` Hadamards and the subtraction, over `n` shifted wires -/
 def insCost (n cm : Nat) : Cost := { t := 14 * n, toff := 2 * n, cliff := 9 * n + 3 * cm }
 
-/-- the shifted width of runway `p` -/
-abbrev rsInsW (bits cm G p : Nat) : Nat := ((bits + G - 1) / G - p - 1) * G + cm
-
 theorem geInsertRunway_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE cE gE pE rE aE : GExpr) (m : MapExpr) (hm : m.isId = true) :
     (elabAt ResourceProof.geGadgets aenv (f + 16) eenv
@@ -108,12 +109,6 @@ theorem geInsertRunways_defines :
           (Circ.call "geInsertRunway" [.var "bits", .var "cm", .var "gSep", .var "p",
             .var "regBase", .var "addBase"] (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
-
-/-- all `P − 1` runways -/
-def insAllCost (bits cm G : Nat) : Cost :=
-  { t := ∑ k ∈ Finset.range ((bits + G - 1) / G - 1), 14 * rsInsW bits cm G k,
-    toff := ∑ k ∈ Finset.range ((bits + G - 1) / G - 1), 2 * rsInsW bits cm G k,
-    cliff := ∑ k ∈ Finset.range ((bits + G - 1) / G - 1), (9 * rsInsW bits cm G k + 3 * cm) }
 
 theorem geInsertRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE cE gE rE aE : GExpr) (m : MapExpr) (hm : m.isId = true) :
@@ -364,9 +359,6 @@ theorem gePrepareRunways_defines :
           (Circ.call "geInsertRunways" [.var "bits", .var "cm", .var "gSep", .var "regBase",
             .var "addBase"] (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
-
-def prepRwCost (bits cm N Ninv k G : Nat) : Cost :=
-  cosetPrepLowCost (bits + cm) cm N Ninv k + insAllCost bits cm G
 
 theorem gePrepareRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE cE nE iE kE gE rE acE adE : GExpr) (m : MapExpr) (hm : m.isId = true) :

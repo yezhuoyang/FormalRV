@@ -6,7 +6,9 @@ Arithmetic admission checks register bounds, disjoint operands and the meaning o
 
 **Example:** if an output register overlaps its supposedly unchanged input, the usual addition contract cannot be applied.
 
-- [HoareArithmeticReference](HoareArithmeticReference.lean)
+The arithmetic reference state (`HoareArithmeticReference`) and the block-index bound are in
+[SharedGadgets/Semantic/Arithmetic/Contracts](../../../../SharedGadgets/Semantic/Arithmetic/Contracts/README.md).
+
 - [HoareArithmeticRequires](HoareArithmeticRequires.lean)
 - [HoareSharedArithLeaves](HoareSharedArithLeaves.lean)
 - [SmallRows](SmallRows.lean)

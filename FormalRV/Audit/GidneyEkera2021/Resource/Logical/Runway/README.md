@@ -6,6 +6,10 @@ These proofs count the padded, piecewise arithmetic used by carry runways. Windo
 
 The resource columns of the runway gadgets, of the four chain gadgets that run on the folded register (`gLaRwAtLoaded`, `gMultiplyAddRwLoaded`, `gMultiplicationRwLoaded`, `gModExpIdealLoaded`) and of the program `ge2021Ideal`. Each column elaborates the parsed call to a cost and evaluates the parsed `resource` line to that cost.
 
+The cost functions of the columns, which read no program (`foldAllCost`, `laRwCost`, `maRwCost`, `mulRwCost`,
+`prepRwCost`, `toffPrepN` and their parts), are in
+[SharedGadgets/Resource/Logical/Runway](../../../../SharedGadgets/Resource/Logical/Runway/README.md).
+
 - [CopyFoldedColumn](CopyFoldedColumn.lean)
 - [FoldColumns](FoldColumns.lean)
 - [LoadedAddColumn](LoadedAddColumn.lean)

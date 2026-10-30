@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 
 /-!
 # Coherent measured inversion of the comparator's forward carry cells

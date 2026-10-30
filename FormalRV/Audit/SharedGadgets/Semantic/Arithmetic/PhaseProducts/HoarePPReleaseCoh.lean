@@ -10,7 +10,8 @@ import FormalRV.QParamSpec.Basis.CZBasis
 # Coherent action of the parsed power-product release: the part that reads no program
 
 The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` that
-read no program: `release_cell_pair`, `release_sweep_pair`, `release_pair`, `release_superposition`.
+read no program: `release_cell_pair`, `release_sweep_pair`, `release_pair`, `release_superposition`, and their
+forms after earlier record mixtures `release_pair_mix`, `release_superposition_mix`.
 Gidney2025, GidneyEkera2021 and Pinnacle use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` keeps the rows that read
 `GE2021.prog`.
@@ -561,5 +562,40 @@ theorem release_pair_mix (dim k ab pp cb : Nat)
       rw [mix_cons, c_eval_add, ← mix_xConj, xConj_outerOf dim w hw,
         ih hwt f g hfa hga hfv hgv hfr hgr, hx]
       simp only [mix_xConj, mix_cons, smul_add]
+
+/-- Earlier record mixtures and arbitrary coherent data families pass through
+release together. The output appends exactly the new record band. -/
+theorem release_superposition_mix {ι : Type} (dim k ab pp cb : Nat)
+    (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k ≤ cb)
+    (hcbd : cb + wsum (relW k) k ≤ dim) (ws : List Nat)
+    (hws : ∀ w ∈ ws, pp + 2 ^ k ≤ w ∧ w < cb)
+    (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) (av : ι → Nat)
+    (haddr : ∀ x ∈ S, ∀ j, j < k → F x (ab + j) = (av x).testBit j)
+    (hval : ∀ x ∈ S, ∀ t, t < 2 ^ k → F x (pp + t) = ppUpto (av x) t k)
+    (hrec : ∀ x ∈ S, ∀ j, j < wsum (relW k) k → F x (cb + j) = false) :
+    c_eval (ppReleaseCom dim k ab pp cb lamCZ) (mix dim ws (superOf dim S α F)) =
+      (1 / 2 : ℂ) ^ wsum (relW k) k •
+        mix dim (ws ++ (List.range (wsum (relW k) k)).map (fun j => cb + j))
+          (superOf dim S α (fun x => relAct k ab pp (F x))) := by
+  classical
+  let M0 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
+    { toFun := mix dim ws
+      map_add' := mix_add dim _
+      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
+  let M1 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
+    { toFun := mix dim (ws ++ (List.range (wsum (relW k) k)).map (fun j => cb + j))
+      map_add' := mix_add dim _
+      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
+  change c_eval _ (M0 (superOf dim S α F)) =
+    (1 / 2 : ℂ) ^ wsum (relW k) k • M1 (superOf dim S α (fun x => relAct k ab pp (F x)))
+  simp only [superOf, map_sum, map_smul, c_eval_finset_sum, c_eval_smul, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro x hx
+  apply Finset.sum_congr rfl
+  intro y hy
+  simp only [M0, M1, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [release_pair_mix dim k ab pp cb hsep hcb hcbd ws hws (F x) (F y) (av x) (av y)
+    (haddr x hx) (haddr y hy) (hval x hx) (hval y hy) (hrec x hx) (hrec y hy)]
+  simp only [mix_append, smul_smul, mul_comm]
 
 end FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh

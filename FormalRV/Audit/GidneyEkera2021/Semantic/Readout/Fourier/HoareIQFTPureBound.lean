@@ -1,15 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareLoadedPreparation
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareModExpError
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTIsometry
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticReference
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareIdealOutcome
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTPureBound
 
 /-!
 # The good-pair bound for the pure readout state
@@ -21,6 +22,9 @@ isometry by `giqftMat_isometry`, the reference is the two-coset input by
 `arithmetic_reference_eq_cosetKet`, and the ideal one-eighth bound is `ideal_iqft_selected_ge_eighth`;
 the event error passes through the isometry by `pure_isometry_event_error`. All numeric premises are
 decoded from the parsed top `requires` through the condition decoders.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTPureBound`.
 -/
 
 set_option autoImplicit false
@@ -36,35 +40,6 @@ open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 open HoareModExpError HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry
 open HoareIdealOutcome SemanticProof
-
-/-- The diagonal of a pure projector is the Born weight of the vector entry. -/
-private theorem pure_diagonal_re {n : Nat} (ψ : Matrix (Fin n) (Fin 1) ℂ) (i : Fin n) :
-    ((ψ * ψ.conjTranspose) i i).re = Complex.normSq (ψ i 0) := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply,
-    Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
-
-/-- A shared isometry transports the pure diagonal event bound: no record mixture,
-no channel, just the two column vectors before the isometry. -/
-theorem pure_isometry_event_error (dim : Nat) (event : Finset (Fin (2 ^ dim)))
-    (U : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hU : U.conjTranspose * U = 1)
-    (ψ φ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (δ : ℝ) (hδ : 0 ≤ δ)
-    (hψ : ∑ i, Complex.normSq (ψ i 0) = 1)
-    (hφ : ∑ i, Complex.normSq (φ i 0) = 1)
-    (hd : (∑ i, Complex.normSq (ψ i 0 - φ i 0)) ≤ 2 * δ) :
-    |(∑ i ∈ event, (((U * ψ) * (U * ψ).conjTranspose) i i).re) -
-      ∑ i ∈ event, (((U * φ) * (U * φ).conjTranspose) i i).re| ≤ 2 * Real.sqrt δ := by
-  have hp : (∑ i, Complex.normSq ((U * ψ) i 0)) = 1 := by
-    rw [sum_normSq_isometry U hU, hψ]
-  have hq : (∑ i, Complex.normSq ((U * φ) i 0)) = 1 := by
-    rw [sum_normSq_isometry U hU, hφ]
-  have heq : (∑ i, Complex.normSq ((U * ψ) i 0 - (U * φ) i 0)) =
-      ∑ i, Complex.normSq (ψ i 0 - φ i 0) := by
-    change (∑ i, Complex.normSq ((U * ψ - U * φ) i 0)) =
-      ∑ i, Complex.normSq ((ψ - φ) i 0)
-    rw [← Matrix.mul_sub, sum_normSq_isometry U hU]
-  have he := born_event_sub_le_twice_sqrt event (U * ψ) (U * φ) δ hδ hp hq
-    (by rw [heq]; exact hd)
-  simpa only [pure_diagonal_re] using he
 
 private theorem selected_diagonal_real (dim base w : Nat) (ρ : DensityMat dim)
     (P : Nat → Prop) (hw : base + w ≤ dim) :
@@ -200,8 +175,5 @@ theorem pure_iqft_selected_ge_sixteenth
 
 #verify_clean pure_isometry_event_error
 #verify_clean pure_iqft_selected_ge_sixteenth
-
--- The pure bound must rest on the vector-level arithmetic error and the IQFT
--- isometry, and must not consult any program lowering or channel theorem.
 
 end FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound

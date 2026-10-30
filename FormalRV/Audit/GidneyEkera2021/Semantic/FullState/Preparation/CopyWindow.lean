@@ -1,4 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset
+import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CopyWindow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.CopyWindow
 
 /-!
 # Full-state row of the `copyWindowTo` leaf
@@ -7,6 +9,9 @@ This module parses the `copyWindowTo` gadget of `GE2021.prog` and proves its ful
 gates: the leaf's `CX` trips copy window `j` of the exponent register onto the address register
 (`cw_fold_eq`, `cw_pairAction`). The row keeps the source's recursive `copyWindow` define, whose value is
 the canonical table's (`cw_transfer`). The results are `cw_block`, `cw_parsedCall` and `cw_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.CopyWindow`.
 -/
 
 set_option autoImplicit false
@@ -116,12 +121,6 @@ theorem cw_lower (dim w yBase j addrBase F : Nat) (aenv : ArrEnv)
     (0 + (addrBase + (0 + i))))) = _
   simp only [Nat.zero_add]
 
-structure CWGeom (dim w yBase j addrBase : Nat) : Prop where
-  hw : 0 < w
-  hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j * w + i ≠ addrBase + i2
-  hsrc : yBase + j * w + w ≤ dim
-  htgt : addrBase + w ≤ dim
-
 theorem cw_pairAction {dim w yBase j addrBase : Nat} (G : CWGeom dim w yBase j addrBase) :
     PairAction (cwCom dim w yBase j addrBase) id
       (fun z ↦ word dim (copyWindowN z w yBase j addrBase w)) := by
@@ -146,9 +145,6 @@ def cwE : SExpr :=
 theorem cw_binders : newCW.binders = [("α", none)] := rfl
 theorem cw_assumes : newCW.assumes = some { ket := fullKet (.var "z") } := rfl
 theorem cw_ensures : newCW.ensures = some { ket := fullKet cwE } := rfl
-
-abbrev cwBinds (dim w yBase j addrBase : Nat) : List (String × Nat) :=
-  [("dim", dim), ("w", w), ("yBase", yBase), ("j", j), ("addrBase", addrBase)]
 
 theorem cw_Q (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (g : Nat → ℂ) (z : Nat) :

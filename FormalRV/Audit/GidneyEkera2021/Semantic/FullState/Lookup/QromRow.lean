@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromStep
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
 
 /-!
 # The parsed row of `unaryQROMSegCoh` at every depth

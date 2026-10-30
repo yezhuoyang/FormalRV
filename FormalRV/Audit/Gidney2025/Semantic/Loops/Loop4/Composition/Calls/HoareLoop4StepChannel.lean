@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Hoare.PairRange
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareUnlookPhaseupCoh
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareUnlookPhaseupCoh
 
 /-!
 # Statement channels of the fourth step on coherent families

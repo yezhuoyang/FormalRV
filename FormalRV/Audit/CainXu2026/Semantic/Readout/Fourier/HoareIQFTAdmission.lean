@@ -2,7 +2,6 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTRequires
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 
 /-!
 # Cain–Xu IQFT call admission

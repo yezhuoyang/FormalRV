@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceSpec
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.QromSegCoh
 
 /-!
 # GidneyEkera2021 resource proof: `unaryQROMSegCoh`
@@ -10,6 +11,9 @@ total is the popcount `Σ` of the table entries (`qromLeafSum`, `qromLeafSum_suc
 with the `.prog`'s `cliffQROM` as a sum by reflection. The spec half (`toffQROM_value`,
 `measQROM_value`, `cliffQROM_value`), the column welded
 (`unaryQROMSegCoh_R_count_parsed_holds`), anti-vacuity and the negative controls.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.QromSegCoh`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -19,8 +23,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- `Binding` carries `ctxOf`; without it `geCtx` would elaborate to an auto-bound implicit and
--- the theorems would be about nothing, which is why `autoImplicit` is off.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -167,13 +169,6 @@ theorem qrom_subst {aenv : ArrEnv} (eenv : VarEnv)
   cases hfind
   rw [hparams, hbody]
   rfl
-
-/-- popcount of the low `W` bits — what one QROM leaf emits, one `CX` per set bit. -/
-def popW (Wv x : Nat) : Nat := ∑ j ∈ Finset.range Wv, (if x.testBit j then 1 else 0)
-
-/-- the tree's leaf contribution: the `.prog`'s `Σ a < 2^d . Σ j < W . bit(T[tOff+base+a], j)`. -/
-def qromLeafSum (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Nat :=
-  ∑ a ∈ Finset.range (2 ^ dv), popW Wv (tb (tOff + base + a))
 
 /-- the cost witness, spelled to match `toffQROM` / `measQROM` / `cliffQROM`. -/
 def qromCost (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Cost :=

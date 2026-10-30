@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MajChain
 
 /-!
 # Full-state row of `relocMajChain` from the `cuccaroMAJ` contract
@@ -8,6 +9,9 @@ but its parsed row: each trip's command comes from `maj_parsedCall` as an opaque
 arithmetic is about the spec word functions (`majN`, `chainN`, the invariant `majInv`, `chain_bits`), so
 it holds for any MAJ implementation that meets the same row. The parent's loop is lowered to opaque calls
 in `chain_parsedCall`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MajChain`.
 -/
 
 set_option autoImplicit false
@@ -123,18 +127,6 @@ theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [adderNames, hnm]) c]
   exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
-
-structure ChainCtx (c : Ctx) (dim n accBase addBase : Nat) : Prop where
-  dim : c.lookupVar "dim" = (dim : ℂ)
-  n : c.lookupVar "n" = (n : ℂ)
-  acc : c.lookupVar "accBase" = (accBase : ℂ)
-  add : c.lookupVar "addBase" = (addBase : ℂ)
-
-theorem ChainCtx.word {c : Ctx} {dim n accBase addBase : Nat}
-    (h : ChainCtx c dim n accBase addBase) (g : Nat → ℂ) (z : Nat) :
-    ChainCtx ((ampCtx c g).withVar "z" (z : ℂ)) dim n accBase addBase := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]
-  exacts [h.dim, h.n, h.acc, h.add]
 
 theorem ChainCtx.amp {c : Ctx} {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (g : Nat → ℂ) :

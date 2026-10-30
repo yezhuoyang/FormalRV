@@ -2,6 +2,7 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareReadoutEvent
 
 /-!
 # GE2021 top readout event: the parsed good-pair outcome and its probability
@@ -14,6 +15,9 @@ nonzero good-pair predicate on the two decoded readout words, and `eventProb_eq_
 `eventProb_eq_exponent_band_of_geometry` and their `NE` forms express its probability as a diagonal sum
 and as the exponent band's reading probability. The source expressions are projections of the parsed row,
 not a replacement event or probability model.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareReadoutEvent`.
 -/
 
 set_option autoImplicit false
@@ -33,27 +37,6 @@ open FormalRV.Audit.SuccessEventBindings (ge_bmodAbs_definition)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
   (geDefs geTopReq measLaChainN measLaChain_value)
 
-/-- the record band start: the lookup-release records come first -/
-def readStart : SExpr :=
-  .app "measLaChain" [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"]
-
-/-- the first exponent register's records -/
-def firstWord : SExpr := .bandRead .c readStart (.add readStart (.var "nA")) (.lit 1)
-
-/-- the second register's records, read up to `numMults·wExp` (every exponent wire a record) -/
-def secondWord : SExpr :=
-  .bandRead .c (.add readStart (.var "nA")) (.add readStart (.mul (.var "numMults") (.var "wExp")))
-    (.lit 1)
-
-/-- the good-pair event on those two words: CainXu2026's top `outcomes` -/
-def event : SProp' :=
-  nonzeroGoodPairTest (.var "ehM") (.var "ehL") (.var "ehD") firstWord secondWord
-
-/-- the second register's records, read up to `nA + ehL`: the last window may be partial -/
-def secondWordNE : SExpr :=
-  .bandRead .c (.add readStart (.var "nA")) (.add (.add readStart (.var "nA")) (.var "ehL"))
-    (.lit 1)
-
 /-- the good-pair event GE2021's top `outcomes` reads -/
 def eventNE : SProp' :=
   nonzeroGoodPairTest (.var "ehM") (.var "ehL") (.var "ehD") firstWord secondWordNE
@@ -62,16 +45,9 @@ theorem event_shape :
     event = nonzeroGoodPairTest (.var "ehM") (.var "ehL") (.var "ehD")
       firstWord secondWord := rfl
 
-theorem firstWord_shape :
-    firstWord = .bandRead .c readStart (.add readStart (.var "nA")) (.lit 1) := rfl
-
 theorem secondWord_shape :
     secondWord = .bandRead .c (.add readStart (.var "nA"))
       (.add readStart (.mul (.var "numMults") (.var "wExp"))) (.lit 1) := rfl
-
-theorem readStart_shape :
-    readStart = .app "measLaChain"
-      [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"] := rfl
 
 /-- The source's record-prefix expression is evaluated by its maintained resource lemma. -/
 theorem readStart_value (F : Nat) (c : Ctx) (we wm W nm nw : Nat)

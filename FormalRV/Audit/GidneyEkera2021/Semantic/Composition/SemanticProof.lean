@@ -29,7 +29,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 --   and powerProductRelease x2 (all three MEASURE).  No `CellStep` rule can touch a measuring
 --   callee -- each needs `IsPairChannel`, and a `Com.meas` gives a MIXTURE -- so this goes
 --   through `MxStep`/`specTriple_meets_mx` (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean`).
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 
 /-!
 # The GE2021 assumes/ensures column, gathered

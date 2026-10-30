@@ -89,41 +89,6 @@ theorem parsed_call_superposition {ι : Type} (dim k ab pp cb fuel : Nat)
   · intro x hx t ht
     exact relAct_clears_pp_at_every_k k ab pp (av x) t hsep (F x) ht (hval x hx) (haddr x hx)
 
-/-- Earlier record mixtures and arbitrary coherent data families pass through
-release together. The output appends exactly the new record band. -/
-theorem release_superposition_mix {ι : Type} (dim k ab pp cb : Nat)
-    (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k ≤ cb)
-    (hcbd : cb + wsum (relW k) k ≤ dim) (ws : List Nat)
-    (hws : ∀ w ∈ ws, pp + 2 ^ k ≤ w ∧ w < cb)
-    (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) (av : ι → Nat)
-    (haddr : ∀ x ∈ S, ∀ j, j < k → F x (ab + j) = (av x).testBit j)
-    (hval : ∀ x ∈ S, ∀ t, t < 2 ^ k → F x (pp + t) = ppUpto (av x) t k)
-    (hrec : ∀ x ∈ S, ∀ j, j < wsum (relW k) k → F x (cb + j) = false) :
-    c_eval (ppReleaseCom dim k ab pp cb lamCZ) (mix dim ws (superOf dim S α F)) =
-      (1 / 2 : ℂ) ^ wsum (relW k) k •
-        mix dim (ws ++ (List.range (wsum (relW k) k)).map (fun j => cb + j))
-          (superOf dim S α (fun x => relAct k ab pp (F x))) := by
-  classical
-  let M0 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
-    { toFun := mix dim ws
-      map_add' := mix_add dim _
-      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
-  let M1 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
-    { toFun := mix dim (ws ++ (List.range (wsum (relW k) k)).map (fun j => cb + j))
-      map_add' := mix_add dim _
-      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
-  change c_eval _ (M0 (superOf dim S α F)) =
-    (1 / 2 : ℂ) ^ wsum (relW k) k • M1 (superOf dim S α (fun x => relAct k ab pp (F x)))
-  simp only [superOf, map_sum, map_smul, c_eval_finset_sum, c_eval_smul, Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro x hx
-  apply Finset.sum_congr rfl
-  intro y hy
-  simp only [M0, M1, LinearMap.coe_mk, AddHom.coe_mk]
-  rw [release_pair_mix dim k ab pp cb hsep hcb hcbd ws hws (F x) (F y) (av x) (av y)
-    (haddr x hx) (haddr y hy) (hval x hx) (hval y hy) (hrec x hx) (hrec y hy)]
-  simp only [mix_append, smul_smul, mul_comm]
-
 #verify_clean release_cell_pair
 #verify_clean undo_pair
 #verify_clean measured_sweep_pair

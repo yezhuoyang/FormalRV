@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Lookup.HoareDeferredUnlookup
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 
 /-!
 # Cain–Xu deferred unlookup bound to the parsed source

@@ -1,4 +1,5 @@
 import FormalRV.Audit.Beverland2022.Semantic.Readout.Geometry
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
 
 set_option autoImplicit false
 set_option maxRecDepth 20000

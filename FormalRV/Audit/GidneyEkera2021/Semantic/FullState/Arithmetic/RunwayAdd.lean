@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.RunwayAdd
 
 /-!
 # Full-state row of `gRunwayAdd` from its `relocAdder` rows
@@ -8,6 +9,9 @@ only. Piece `k` adds the addend slot `[outBase + k*(pieceLen+1), +pieceLen)` of 
 area into its accumulator band through one `relocAdder` call; the row clears every slot's carry and ends
 with the runway prefix holding every piece's sum (`rw_loop`). The size defines are pinned to the
 canonical table's text, and the row is `rwa_parsedCall`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.RunwayAdd`.
 -/
 
 set_option autoImplicit false
@@ -52,9 +56,6 @@ theorem new_ceilDiv_lookup : newDefs.find? (fun p => p.1 == "ceilDiv") =
 
 /-! ### Runway words -/
 
-/-- every addend slot's carry cleared -/
-def rwClearN (P L ob z : Nat) : Nat := setRegSN z (ob + L) (L + 1) P 0
-
 theorem rw_carry {P L ob k : Nat} (hk : k < P) (z : Nat) :
     setRegN (rwClearN P L ob z) (ob + k * (L + 1) + L) 1 0 = rwClearN P L ob z := by
   apply setRegN_eq_self
@@ -78,16 +79,6 @@ theorem rw_clean {P L rb ob k w : Nat} (hob : rb + P * L ≤ ob) (hk : k < P)
   unfold rwStepO addN
   unfold rwClearN at hw ⊢
   rw [setRegSN_setRegN_comm (Nat.succ_pos L) (fun i _ ↦ Or.inr (by omega)), hw]
-
-theorem rwClear_lt {dim P L ob z : Nat} (hz : z < 2 ^ dim) (hfit : ob + P * (L + 1) ≤ dim) :
-    rwClearN P L ob z < 2 ^ dim :=
-  xorRegSN_lt (Nat.succ_pos L) hz (fun i hi ↦ by
-    have e1 : (L + 1) * i + (L + 1) ≤ (L + 1) * P := by
-      have := Nat.mul_le_mul_left (L + 1) (show i + 1 ≤ P by omega)
-      rw [Nat.mul_add, Nat.mul_one] at this
-      exact this
-    have e2 : P * (L + 1) = (L + 1) * P := Nat.mul_comm _ _
-    omega)
 
 /-- the piece loop over the `relocAdder` rows -/
 theorem rw_loop {dim P L rb ob : Nat} (hL : 0 < L) (hob : rb + P * L ≤ ob)
@@ -132,20 +123,6 @@ theorem new_rwClear_lookup : newDefs.find? (fun p => p.1 == "runwayClearWord") =
 
 theorem new_rwSum_lookup : newDefs.find? (fun p => p.1 == "runwaySumWord") =
     some ("runwaySumWord", { params := runwaySumOParams, body := runwaySumOBody }) := rfl
-
-structure RwLk (c : Ctx) (bits gSep L rb ob : Nat) : Prop where
-  bits : c.lookupVar "bits" = (bits : ℂ)
-  gSep : c.lookupVar "gSep" = (gSep : ℂ)
-  len : c.lookupVar "pieceLen" = (L : ℂ)
-  run : c.lookupVar "runBase" = (rb : ℂ)
-  out : c.lookupVar "outBase" = (ob : ℂ)
-
-theorem RwLk.bind {c : Ctx} {bits gSep L rb ob : Nat} (h : RwLk c bits gSep L rb ob)
-    (v : String) (hv : v ∉ ["bits", "gSep", "pieceLen", "runBase", "outBase"]) (x : ℂ) :
-    RwLk (c.withVar v x) bits gSep L rb ob := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hv
-  exact ⟨lk_ne _ hv.1 h.bits, lk_ne _ hv.2.1 h.gSep, lk_ne _ hv.2.2.1 h.len,
-    lk_ne _ hv.2.2.2.1 h.run, lk_ne _ hv.2.2.2.2 h.out⟩
 
 theorem rwClearBody_value (F : Nat) (c' : Ctx) {bits gSep L ob z : Nat}
     (hb : c'.lookupVar "bits" = (bits : ℂ)) (hg : c'.lookupVar "gSep" = (gSep : ℂ))
@@ -203,13 +180,6 @@ theorem rwLk_of (c : Ctx) {dim bits gSep L rb ob : Nat}
     (hc : Binds c (rwaBinds dim bits gSep L rb ob)) : RwLk c bits gSep L rb ob :=
   ⟨hc.get "bits" bits, hc.get "gSep" gSep, hc.get "pieceLen" L, hc.get "runBase" rb,
     hc.get "outBase" ob⟩
-
-structure RwaGeom (dim bits gSep L rb ob : Nat) : Prop where
-  hg : 0 < gSep
-  hb : 0 < bits
-  hL : 0 < L
-  hob : rb + (bits + gSep - 1) / gSep * L ≤ ob
-  hfit : ob + (bits + gSep - 1) / gSep * (L + 1) ≤ dim
 
 theorem rwa_geom (F : Nat) (c : Ctx) {dim bits gSep L rb ob : Nat}
     (hc : Binds c (rwaBinds dim bits gSep L rb ob))

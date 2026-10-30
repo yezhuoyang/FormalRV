@@ -6,7 +6,7 @@ holds the arithmetic, lookup, runway, preparation and readout gadgets of
 because its gadgets are that paper's. Its `main` is GE2021's driver `ge2021Ideal`; the other audits `use` the
 members they need, unchanged, and write their own drivers.
 
-[All audits](../README.md) · [Gidney–Ekerå 2021](../GidneyEkera2021/README.md) · [What the gadgets mean](Semantic/README.md)
+[All audits](../README.md) · [Gidney–Ekerå 2021](../GidneyEkera2021/README.md) · [What the gadgets mean](Semantic/README.md) · [What they cost](Resource/README.md)
 
 ## The library
 
@@ -46,3 +46,6 @@ file or a suffix glob sees one gadget, not the program.
   import those of `Semantic/`. The other papers transport them: Zhou2025 proves that its imported gadgets are GE2021's
   (`Zhou2025/Semantic/Bindings/Source.lean`, `zhou_arithmetic_environment`, a `GenvAgree`), Beverland2022 and
   Jacinto2026 bind the reused gadgets by definitional equality (`Semantic/Bindings/Source.lean` of each).
+- [Resource/](Resource/README.md) holds the cost functions of the gadgets' calls that read no program; GE2021's
+  `Resource/` proves that the parsed `resource` lines equal them, and Zhou2025 and CainXu2026 price their own
+  calls with them.

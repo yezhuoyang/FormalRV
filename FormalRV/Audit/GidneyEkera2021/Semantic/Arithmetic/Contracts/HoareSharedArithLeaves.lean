@@ -5,6 +5,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.QParamSpec.Hoare.ActionOfCellStep
 import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves
 
 /-!
 # Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows
@@ -16,6 +17,9 @@ requirement `mReq`, context `MCtx` and geometry `MGeom` (three distinct wires be
 lowerings of the parsed calls at `geGadgets` (`cuccaroMAJ_lower`, `cuccaroUMA_lower`). The sections for the
 reverse bridge, the basis states and cell actions, the rows' vectors and the two rows themselves are empty:
 this module does not prove the two rows.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves`.
 -/
 
 set_option autoImplicit false
@@ -43,23 +47,9 @@ def mReq : SProp' :=
         (.and (.cmp .lt (.var "a") (.var "dim"))
           (.and (.cmp .lt (.var "b") (.var "dim")) (.cmp .lt (.var "cin") (.var "dim"))))))
 
-structure MCtx (c : Ctx) (dim a b cin : Nat) : Prop where
-  dim : c.lookupVar "dim" = (dim : ℂ)
-  a : c.lookupVar "a" = (a : ℂ)
-  b : c.lookupVar "b" = (b : ℂ)
-  cin : c.lookupVar "cin" = (cin : ℂ)
-
 theorem MCtx.amps {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (g : ℕ → ℂ) :
     MCtx { c with amps := ("α", g) :: c.amps } dim a b cin :=
   ⟨h.dim, h.a, h.b, h.cin⟩
-
-theorem MCtx.bind {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (name : String)
-    (hn : name ∉ ["dim", "a", "b", "cin"]) (z : ℂ) : MCtx (c.withVar name z) dim a b cin := by
-  have hne : ∀ x ∈ ["dim", "a", "b", "cin"], name ≠ x := fun x hx he => hn (he ▸ hx)
-  exact ⟨by rw [lookupVar_withVar_ne' _ _ _ _ (hne "dim" (by simp))]; exact h.dim,
-    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "a" (by simp))]; exact h.a,
-    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "b" (by simp))]; exact h.b,
-    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "cin" (by simp))]; exact h.cin⟩
 
 /-- the rows' geometry: three distinct wires below `dim` -/
 structure MGeom (dim a b cin : Nat) : Prop where

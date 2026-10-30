@@ -1,12 +1,10 @@
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRead
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
 import FormalRV.QParamSpec.Congr.RenameCongr
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 
 /-!
 # Cain–Xu preparation admission from the top row

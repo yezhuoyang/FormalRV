@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.CopyFoldedColumn
 
 /-!
 # Runway resource column: copying a window of the folded register
@@ -9,6 +10,9 @@ three loops of `CX`, one per wire family (main bits, the top piece, the runway c
 add to the number of the window's positions below `vwWidth` (`cfTrips_eq`, `geCopyFoldedWindow_elab_cost`).
 The source's `min(wMul, vwWidth − k·wMul)` subtracts without truncation, so the column holds on the windows
 the callers use, `k·wMul ≤ vwWidth`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.CopyFoldedColumn`.
 -/
 
 set_option autoImplicit false
@@ -61,24 +65,9 @@ theorem geCopyFoldedWindow_defines :
           (.var "k") (.var "addrBase") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- the three loops' trip counts -/
-def cfTrips (P G L W k : Nat) : Nat :=
-  (min ((k + 1) * W) ((P - 1) * G) - k * W) +
-    ((min ((k + 1) * W) ((P - 1) * G + L) - max (k * W) ((P - 1) * G)) +
-      (min ((k + 1) * W) ((P - 1) * (G + 1) + L) - max (k * W) ((P - 1) * G + L)))
-
 def cfCost (P G L W k : Nat) : Cost := { cliff := cfTrips P G L W k }
 
 def cfResCost (P G L W k : Nat) : Cost := { cliff := min W (vwWidthN P G L - k * W) }
-
-theorem cfTrips_eq {P G L W k : Nat} (hk : k * W ≤ vwWidthN P G L) :
-    cfTrips P G L W k = min W (vwWidthN P G L - k * W) := by
-  unfold cfTrips vwWidthN at *
-  have h1 : (P - 1) * (G + 1) = (P - 1) * G + (P - 1) := by ring
-  have h2 : (k + 1) * W = k * W + W := by ring
-  rw [h1, h2] at *
-  simp only [Nat.min_def, Nat.max_def]
-  split_ifs <;> omega
 
 theorem geCopyFoldedWindow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE gE lE rE wE kE aE : GExpr) (m : MapExpr) (hm : m.isId = true) :

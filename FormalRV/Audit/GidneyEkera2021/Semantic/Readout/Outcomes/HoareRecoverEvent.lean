@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent
 import FormalRV.Shor.EkeraHastad.RecoverEvent
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverEvent
 
 /-!
 # GE2021's recoverable readout event
@@ -9,6 +10,9 @@ The top `outcomes` reads Ekerå's recoverable event on the two exponent words,
 expands to `eventRec`. It holds exactly when the decoded words are `Recover.Recoverable`
 (`event_holds_iffRec`), and its probability is the exponent band's reading probability summed
 over the recoverable words (`eventProb_eq_exponent_band_of_geometryRec`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverEvent`.
 -/
 
 set_option autoImplicit false
@@ -27,16 +31,6 @@ open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest Scope holds_recover
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Audit.SuccessEventBindings (ge_bmodAbs_definition)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq measLaChainN)
-
-/-- the recoverable event of Ekerå's lattice step on the two exponent words -/
-def eventRec : SProp' :=
-  recoverableTest (.var "ehM") (.var "ehL") (.var "ehD") (.var "ehA") (.var "ehR0")
-    firstWord secondWordNE
-
-/-- the outcome's bound, `1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB`, as the reader parses it -/
-def recBound : SExpr :=
-  .sub (.sub (.lit 1) (.app "ehTail" [.var "ehM", .var "ehL", .var "ehA", .var "ehR0"]))
-    (.div (.lit 1) (.pow (.lit 2) (.var "ehB")))
 
 /-- GE2021's top `outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` -/
 theorem outcomes_shapeRec : geTopReq.outcomes = .prPred eventRec .ge recBound := rfl

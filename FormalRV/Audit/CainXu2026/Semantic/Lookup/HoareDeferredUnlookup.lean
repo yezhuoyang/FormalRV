@@ -1,7 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 
 /-!
 # Cain–Xu measurement-first unlookup: the read cell

@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplicationColumn
 
 /-!
 # Runway resource column: a two-pass multiplication
@@ -7,6 +8,9 @@ This module proves the runway resource column of `gMultiplicationRwLoaded`
 (`gMultiplicationRwLoaded_rw_R_count_parsed_holds`), a multiplication made of two runway passes
 (`mulRwCost`). Its `resource` line is the passes' line doubled; `pair_value` evaluates the two passes'
 `clifford` sum as the source writes it. The modular exponentiation that repeats it is in `ModExpColumn`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplicationColumn`.
 -/
 
 set_option autoImplicit false
@@ -45,10 +49,6 @@ theorem lookup_self (c : Ctx) (v : String) (x : Nat) :
   simp [Ctx.withVar, Ctx.lookupVar]
 
 /-! ### `gMultiplicationRwLoaded` -/
-
-/-- the two passes of a multiplication -/
-def mulRwCost (we wm Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
-  maRwCost we wm Wv b g p mv 0 nwm tsz tT + maRwCost we wm Wv b g p mv 1 nwm tsz tT
 
 set_option maxHeartbeats 2000000 in
 theorem gMultiplicationRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -115,10 +115,6 @@ def pairE : SExpr :=
   .sum "p" (.lit 2) (.add (.app "cliffFoldPair" [.var "bits", .var "gSep", .var "pieceLen"])
     (.sum "k" (.var "numWinMul") (maCellE "p")))
 
-def pairCliffN (we wm Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Nat :=
-  ∑ q ∈ Finset.range 2, (((b + g - 1) / g - 1) * (14 * (p - g) + 22) +
-    maCliffN we wm Wv b g p mv q nwm tsz tT)
-
 theorem pair_value (F : Nat) (c : Ctx) (we wm Wv b g p mv nwm tsz : Nat) (tT tB : Nat → Nat)
     (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p) (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p)
     (hwe : c.lookupVar "wExp" = (we : ℂ)) (hwm : c.lookupVar "wMul" = (wm : ℂ))
@@ -166,21 +162,6 @@ theorem rsMul_resource_is_the_parse :
       , (ResKey.rot, .lit 0)
       , (ResKey.meas, .mul (.mul (.lit 2) (.var "numWinMul"))
           (.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])) ] := rfl
-
-theorem mulRwCost_fields (we wm Wv b g p mv nwm tsz : Nat) (tT tB : Nat → Nat)
-    (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) :
-    let P := (b + g - 1) / g
-    let c := mulRwCost we wm Wv b g p mv nwm tsz tT
-    c.toff = 2 * (nwm * toffLookupAddN (we + wm) b g p + 2 * (P - 1) * (2 * (p - g + 1))) ∧
-      c.t = 14 * (nwm * toffLookupAddN (we + wm) b g p + 2 * (P - 1) * (2 * (p - g + 1))) ∧
-      c.cliff = pairCliffN we wm Wv b g p mv nwm tsz tT ∧
-      c.rot = 0 ∧ c.meas = 2 * nwm * measLookupAddN (we + wm) Wv := by
-  intro P c
-  obtain ⟨a1, a2, a3, a4, a5⟩ := maRwCost_fields we wm Wv b g p mv 0 nwm tsz tT tB hnw
-  obtain ⟨b1, b2, b3, b4, b5⟩ := maRwCost_fields we wm Wv b g p mv 1 nwm tsz tT tB hnw
-  simp only [c, mulRwCost, cost_add_eq, pairCliffN, Finset.sum_range_succ, Finset.sum_range_zero]
-  rw [a1, a2, a3, a4, a5, b1, b2, b3, b4, b5]
-  refine ⟨by ring, by ring, by ring, rfl, by ring⟩
 
 theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)

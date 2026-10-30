@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverOutcome
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverOutcome
 
 /-!
 # The recoverable-outcome bound for the pure readout state

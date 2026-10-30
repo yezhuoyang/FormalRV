@@ -18,8 +18,17 @@ here imports a paper folder. The declarations keep the namespaces they were intr
 - [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
 - [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
 - [Arithmetic/Swap](Arithmetic/Swap/README.md)
+- [Compilation](Compilation/README.md)
+- [Compilation/Admission](Compilation/Admission/README.md)
+- [Contracts](Contracts/README.md)
+- [FullState/Arithmetic](FullState/Arithmetic/README.md)
 - [FullState/Core](FullState/Core/README.md)
+- [FullState/Preparation](FullState/Preparation/README.md)
 - [Layout](Layout/README.md)
 - [Lookup](Lookup/README.md)
 - [ModExp](ModExp/README.md)
 - [Preparation](Preparation/README.md)
+- [Readout/Fourier](Readout/Fourier/README.md)
+- [Readout/Outcomes](Readout/Outcomes/README.md)
+
+The cost functions of the same gadgets are in [Resource](../Resource/README.md).

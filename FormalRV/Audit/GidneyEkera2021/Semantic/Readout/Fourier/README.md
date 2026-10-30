@@ -6,11 +6,13 @@ Fourier/readout lemmas connect the implemented transform and measurement to the 
 
 **Example:** equal output probabilities can justify a measurement interface even when the intermediate circuits differ.
 
+The inverse-QFT commands and matrices (`iqrCom`, `giqftCom`, `giqftMat`), their isometry and their output on the
+coset states, which read no program, are in
+[SharedGadgets/Semantic/Readout/Fourier](../../../../SharedGadgets/Semantic/Readout/Fourier/README.md); the modules
+here bind them to the parsed `gIdealIQFT` and `gIdealIQFTRead`.
+
 - [ChainIdealIQFT](ChainIdealIQFT.lean)
-- [HoareCosetIQFT](HoareCosetIQFT.lean)
-- [HoareIQFTIsometry](HoareIQFTIsometry.lean)
 - [HoareIQFTPureBound](HoareIQFTPureBound.lean)
 - [HoareIQFTRead](HoareIQFTRead.lean)
 - [HoareIQFTRecoverBound](HoareIQFTRecoverBound.lean)
-- [HoareModularIQFT](HoareModularIQFT.lean)
 - [IdealIQFTRead](IdealIQFTRead.lean)

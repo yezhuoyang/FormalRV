@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedPass
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableContract
 import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter

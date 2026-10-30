@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.ConstAdd
 
 /-!
 # Full-state rows of `addConstInto` and `ctrlAddConst`
@@ -8,6 +9,9 @@ full-state rows from their callees' rows only. Both gadgets prepare a constant, 
 each callee enters through its parsed call theorem and its row's action, and the composite is register
 arithmetic on the spec words (`prep_add_unprep`, using `const_add_word`). The exported results are
 `aci_parsedCall`, `aci_rowAction`, `cac_parsedCall` and `cac_rowAction`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.ConstAdd`.
 -/
 
 set_option autoImplicit false
@@ -79,13 +83,6 @@ theorem cac_requires : newCAC.requires =
                 (SProp'.cmp CmpOp.le
                   (((SExpr.var "addBase").add (SExpr.var "bits")).add (SExpr.lit 1))
                   (SExpr.var "ctrlIdx"))))))) := rfl
-
-abbrev aciBinds (dim bits cst acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("cst", cst), ("accBase", acc), ("addBase", add)]
-
-abbrev cacBinds (dim bits cst ctrl acc add : Nat) : List (String × Nat) :=
-  [("dim", dim), ("bits", bits), ("cst", cst), ("ctrlIdx", ctrl), ("accBase", acc),
-    ("addBase", add)]
 
 theorem zeroP_value (F : Nat) (c : Ctx) {z bits add : Nat} (hz : c.lookupVar "z" = (z : ℂ))
     (hb : c.lookupVar "bits" = (bits : ℂ)) (ha : c.lookupVar "addBase" = (add : ℂ)) :
@@ -219,12 +216,6 @@ theorem aci_parsedCall (F dim bits cst acc add : Nat) (c : Ctx)
       (cpc_rowAction F dim add cst bits _ hb (by omega) C₃ hr₃) (fun _ ↦ rfl)
 
 /-! ### `ctrlAddConst` -/
-
-structure CacGeom (dim bits ctrl acc add : Nat) : Prop where
-  L : Layout dim bits acc add
-  hctrl : ctrl < dim
-  hacc : ctrl < acc ∨ acc + bits ≤ ctrl
-  hadd : ctrl < add ∨ add + bits + 1 ≤ ctrl
 
 theorem cac_geom (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
     (hc : Binds c (cacBinds dim bits cst ctrl acc add))

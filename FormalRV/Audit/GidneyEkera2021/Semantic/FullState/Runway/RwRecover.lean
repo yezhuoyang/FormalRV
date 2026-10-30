@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwIdeal
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverOutcome
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverOutcome
 
 /-!
 # The ideal runway state's inverse QFT: a recoverable outcome with probability `≥ 1 − ehTail`
