@@ -6,6 +6,10 @@ Prove the table’s address interpretation, XOR output and clean product workspa
 
 **Example.** For T(0)=1 and T(1)=3, lookup sends (|0⟩+|1⟩)|0⟩/√2 to (|0,1⟩+|1,3⟩)/√2, preserving coherence.
 
+The parts of `PPReleaseCell`, `PPReleaseLowering`, `LookupTableCircuit`, `LookupPPRow` and `LookupPPValue` that read
+no program (the release command, its measured-ledger loop rules and record footprints) are in
+[SharedGadgets/Semantic/Lookup](../../../SharedGadgets/Semantic/Lookup/README.md).
+
 <details>
 <summary>Proof modules (14)</summary>
 

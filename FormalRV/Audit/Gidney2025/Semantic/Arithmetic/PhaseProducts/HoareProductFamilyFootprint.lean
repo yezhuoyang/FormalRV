@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductReleaseFamily
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 
 /-!

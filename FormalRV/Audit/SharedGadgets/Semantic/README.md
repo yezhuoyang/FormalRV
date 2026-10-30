@@ -6,12 +6,15 @@ These modules state facts about the gadgets of [`GE2021.shared.prog`](../GE2021.
 no program: the models of a gadget's arithmetic, its classical action, the commands its body lowers to and
 their coherent action. A paper binds them to its own parse: GidneyEkera2021's Semantic modules show that the
 parsed gadgets of `GE2021.prog` lower to these commands and meet their rows, and Gidney2025 and CainXu2026,
-whose programs carry the same gadget bodies, use the same commands for their own calls. No module here imports
-a paper folder. The declarations keep the namespaces they were introduced with
-(`FormalRV.Audit.GidneyEkera2021.*`, `GEFullStatePilot`).
+whose programs carry the same gadget bodies, use the same commands for their own calls; the facts that
+Gidney2025 and CainXu2026 proved about those bodies without reading their programs are here too. No module
+here imports a paper folder. The declarations keep the namespaces they were introduced with
+(`FormalRV.Audit.GidneyEkera2021.*`, `GEFullStatePilot`, `FormalRV.Audit.Gidney2025.*`,
+`FormalRV.Audit.CainXu2026.*`).
 
 ## Find a proof by subject
 
+- [Arithmetic/Adders](Arithmetic/Adders/README.md)
 - [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
 - [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
 - [Arithmetic/Swap](Arithmetic/Swap/README.md)

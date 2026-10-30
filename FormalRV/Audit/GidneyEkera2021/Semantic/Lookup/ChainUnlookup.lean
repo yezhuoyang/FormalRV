@@ -1,6 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 import FormalRV.QParamSpec.CallFrameTwoWindow
 import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 import FormalRV.Verifier.ProofGate

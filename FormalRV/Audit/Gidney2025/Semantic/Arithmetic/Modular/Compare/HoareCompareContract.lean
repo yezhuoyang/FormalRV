@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompareSource
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompareWriters
 import FormalRV.QParamSpec.Hoare.GateAvoids
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 

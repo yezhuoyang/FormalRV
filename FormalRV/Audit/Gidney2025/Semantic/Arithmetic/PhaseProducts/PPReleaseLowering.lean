@@ -2,6 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
 
 /-!
 # `powerProductRelease`'s body, lowered from the parse
@@ -22,6 +23,9 @@ The `.prog` writes the record slot of trip `(i, S)` as `cb + (2^i - 1)*2^(k-i) -
 needs `i < k`, which the loop `for 0 ≤ i < k` supplies, not the `requires`. The spelling cannot be changed
 to the arithmetically identical `2^k - 2^(k-i)`: the normalizer folds `(2^i - 1)*2^(k-i)` to `cb` at the
 first trip and refuses the other form.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering`.
 -/
 
 set_option autoImplicit false
@@ -66,7 +70,6 @@ theorem slot_spelling (k cb i s : Nat) (hik : i < k) :
   have hw := wsum_relW k i (by omega)
   have hp := prodForm_add k i (by omega)
   omega
-
 
 /-! ## §2.  The parse, pinned.
 
@@ -127,9 +130,6 @@ theorem pprel_params :
 lowered five-leaf gate is `controlled_Rz a b (-π)`.  That is the `lam` `PPReleaseCell`'s cell lemma
 is instantiated at — it is not a choice, it is what the artifact's `CZ` means. -/
 
-/-- the angle `Circ.CZ` lowers at. -/
-noncomputable def lamCZ : ℝ := -Real.pi
-
 /-- …and the lowered `CZ` IS `PPReleaseCell`'s phase leaf, on the nose. -/
 theorem czCom_is_controlled_Rz (dim a b : Nat) :
     czCom dim a b = (Com.embedU (BaseUCom.controlled_Rz a b lamCZ) : BaseCom dim) := rfl
@@ -181,8 +181,6 @@ theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE
       (toBaseCom_cif aenv dim venv _ _ _
         (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_cz dim _ _ aenv venv)
           (toBaseCom_X aenv dim venv _))))
-
-
 
 /-- **THE ASCENDING LOWERING BRIDGE, WITH THE CELL HYPOTHESIS BOUNDED BY THE TRIP COUNT.**
 
@@ -267,7 +265,6 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
     hik (hki i) hiv (fun x => hk i x) (fun x => hab i x) (fun x => hpb i x) (fun x => hcbv i x)
     (fun x => by simp [nexpr_eval])
 
-
 /-! ## §5.  The trailing pure loops, and the whole gadget body. -/
 
 /-- **THE UNDO LOOP AND ITS `X` LOWER TO `relUndo`.** -/
@@ -329,7 +326,6 @@ theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : G
   exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _
     (pprel_outer_lower dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hki hk hab hpb hcbv)
     (pprel_undo_lower dim k addrBase ppBase gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi)
-
 
 /-! ## §6.  The gadget, end to end. -/
 

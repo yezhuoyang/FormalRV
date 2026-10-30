@@ -1,10 +1,10 @@
+import FormalRV.Arithmetic.PowerProductLookup.Fanout
+import FormalRV.Arithmetic.PowerProductLookup.RecordRank
+import FormalRV.Audit.Pinnacle.Semantic.Bindings.Source
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Shor.ProgramAdapters.BaseComFold
-import FormalRV.Arithmetic.PowerProductLookup.RecordRank
-import FormalRV.Arithmetic.PowerProductLookup.Fanout
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
-import FormalRV.Audit.Pinnacle.Semantic.Bindings.Source
 
 /-!
 # The compact lookup's recorded monomial release

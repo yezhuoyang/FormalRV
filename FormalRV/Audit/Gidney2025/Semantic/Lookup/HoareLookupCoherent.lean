@@ -1,5 +1,7 @@
+import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPValue
 import FormalRV.QParamSpec.Hoare.PairRange
 
 /-!

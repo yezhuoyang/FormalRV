@@ -6,6 +6,10 @@ Build the address products used by lookup and release their workspace through me
 
 **Example.** Measuring a product bit in X can attach a sign to the retained address. The release correction must cancel that sign before the workspace can be forgotten.
 
+The parts of `PPReleaseCell` and `PPReleaseLowering` that read no program (the release command `ppReleaseCom`, its
+cells and the measured-ledger loop rules) are in
+[SharedGadgets/Semantic/Arithmetic/PhaseProducts](../../../../SharedGadgets/Semantic/Arithmetic/PhaseProducts/README.md).
+
 <details>
 <summary>Proof modules (26)</summary>
 

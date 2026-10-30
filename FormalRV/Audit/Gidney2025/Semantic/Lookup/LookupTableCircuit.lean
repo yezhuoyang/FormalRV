@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit
 
 /-!
 # ANF table loop of `lookupPP` as a lowered circuit
@@ -22,6 +23,9 @@ The body is
 and the guard reads an array parameter, so `elab_ite` decides it during elaboration: the cell is either
 one `CX` or `skip`, never a runtime branch. That is why `aenv` cannot be `[]` here, as it is for
 `powerProduct` and `powerProductRelease`: `Tanf` is the table.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit`.
 -/
 
 set_option autoImplicit false
@@ -39,19 +43,6 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_CX)
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold pure_loop)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
-
-/-! ## §2b.  `actFold` is the action fold `LookupTableLoop` is stated over. -/
-
-theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
-    ∀ (m : Nat) (f : BasisFn), actFold act m f = (List.range m).foldl (fun g i => act i g) f := by
-  intro m
-  induction m with
-  | zero => intro _; rfl
-  | succ m ih =>
-      intro f
-      show act m (actFold act m f) = _
-      rw [ih f, List.range_succ, List.foldl_append]
-      rfl
 
 /-! ## §3.  The circuit, and what it does to a basis state. -/
 
@@ -115,7 +106,6 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
   have h := pure_loop (dim := dim) _ _ A hcell g
   rw [tblAllCom, h, actFold_eq_foldl]
   rfl
-
 
 /-! ## §4.  The lowering — the table loop as `Gidney2025.prog` writes it. -/
 

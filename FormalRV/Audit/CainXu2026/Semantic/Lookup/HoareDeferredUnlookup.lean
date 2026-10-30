@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 

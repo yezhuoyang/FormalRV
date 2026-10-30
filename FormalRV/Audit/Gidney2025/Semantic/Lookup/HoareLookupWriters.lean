@@ -1,7 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherent
+import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue
+import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
-import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
 # Writers of the coherent lookup source row

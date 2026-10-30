@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupWriters
-import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 
 /-!
 # Coherent lookup source row at spectator scope

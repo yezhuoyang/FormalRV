@@ -2,6 +2,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocWords
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow
 
 /-!
 # Setup for the parsed `relocMajChain` row
@@ -12,6 +13,9 @@ It defines the bands and writers (`accBand`, `addBand`, `carryBand`, `inWriter`,
 `majRequires`), the `Layout` and the context `RCtx`, the cells `relocCells` and the window `mWin`, and
 proves that the MAJ fold is local (`majGate_gIn`) and well typed (`majGate_wellTyped`). The row itself on
 the lowered fold (§4) is not proved in this module.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow`.
 -/
 
 set_option autoImplicit false
@@ -49,11 +53,6 @@ def majRequires : SProp' :=
     (.and (.cmp .le ((SExpr.var "accBase").add (.var "n")) (.var "addBase"))
       (.cmp .le (((SExpr.var "addBase").add (.var "n")).add (.lit 1)) (.var "dim")))
 /-! ## §1 Layout and context -/
-
-structure Layout (dim n accBase addBase : Nat) : Prop where
-  positive : 0 < n
-  sep : accBase + n ≤ addBase
-  fits : addBase + n + 1 ≤ dim
 
 structure RCtx (c : Ctx) (dim n accBase addBase : Nat) : Prop where
   dim : c.lookupVar "dim" = (dim : ℂ)

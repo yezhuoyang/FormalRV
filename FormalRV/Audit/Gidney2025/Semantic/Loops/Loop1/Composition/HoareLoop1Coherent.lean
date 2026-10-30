@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrume
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
 import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailWindow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 
 /-! # The first loop on a coherent family, with its vent
 

@@ -1,5 +1,4 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge
 

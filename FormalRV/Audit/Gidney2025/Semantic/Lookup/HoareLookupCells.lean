@@ -1,8 +1,9 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupContract
+import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
-import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-!
 # Lookup source row at fixed operand values

@@ -46,6 +46,9 @@ cannot discharge `0 < halfLo(w)` at `w = 1`. So the release's action on the prod
 The sections for the row itself (§R4), its anti-vacuity witness (§R5) and the `resource` line (§R6) hold
 no declarations in this module. §R6 records that `powerProductRelease_elab_cost` prices the artifact's
 own call at `ppReleaseCost k`.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProductRelease`.
 -/
 
 set_option autoImplicit false
@@ -60,8 +63,6 @@ open FormalRV.Shor.Program.GateLang
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 open FormalRV.Framework
--- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
---   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (pprBody)
@@ -268,37 +269,6 @@ theorem ppr_word_value (F : Nat) (cx : Ctx) (k a : Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
-
-/-- `relAct_clears_pp` WITHOUT its `0 < a` hypothesis.  At `a = 0` the pp band is the single wire
-`ppBase`, which holds the EMPTY product `ppUpto addr 0 0 = true`, and the trailing `X` clears it —
-both loops are empty.  (This is why the block must NOT carry `0 < k`: the circuit is correct at
-`k = 0`, and the caller cannot discharge `0 < halfLo(w)` at `w = 1`.) -/
-theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
-    (hsep : addrBase + a ≤ ppBase) (p : BasisFn) (hw : w < 2 ^ a)
-    (hpp : ∀ S, S < 2 ^ a → p (ppBase + S) = ppUpto addr S a)
-    (haddrp : ∀ j, j < a → p (addrBase + j) = Nat.testBit addr j) :
-    relAct a addrBase ppBase p (ppBase + w) = false := by
-  rcases Nat.eq_zero_or_pos a with h0 | hpos
-  · subst h0
-    have hone : (2 : Nat) ^ 0 = 1 := pow_zero 2
-    have hw0 : w = 0 := by omega
-    subst hw0
-    have hptrue : p ppBase = true := by
-      have h := hpp 0 (by omega)
-      rw [Nat.add_zero] at h
-      rw [h]
-      rfl
-    have hunf : relAct 0 addrBase ppBase p = update p ppBase (!(p ppBase)) := rfl
-    rw [Nat.add_zero, hunf, update_read_eq, hptrue]
-    rfl
-  · exact relAct_clears_pp a addrBase ppBase addr w hpos hsep p hw hpp haddrp
-
-/-! ## §R6 The resource column — from the same parsed block
-
-`powerProductRelease_elab_cost` (`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`) prices the artifact's own
-`Circ.call` at `ppReleaseCost k = { cliff := 5*(2^k - k - 1) + k + 1, meas := 2^k - k - 1 }` with
-NO hypothesis on `k`.  What was missing was the other half: that the block's `resource` line
-DENOTES those numbers. -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
   (ppReleaseCost powerProductRelease_elab_cost cliffPPRelease_value_gen measPPRelease_value_gen)

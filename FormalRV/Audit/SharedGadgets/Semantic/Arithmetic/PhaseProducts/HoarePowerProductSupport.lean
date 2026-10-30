@@ -1,7 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
 
 /-!
 # Footprints of the power-product release command
