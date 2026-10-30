@@ -1,9 +1,1 @@
-[
- {
-  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
-  "lane": "The rest of GE2021's shared declarations move to FormalRV/Audit/SharedGadgets/Semantic/ (REORGANIZATION_2026-10-28.md open item 1)",
-  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
-  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/**, FormalRV/Audit/SharedGadgets/**",
-  "since": "2026-10-29"
- }
-]
+[]

@@ -124,13 +124,19 @@ Five branches, merged together: 13,779 Lean lines fewer (18,769 deleted, 4,990 a
 
 ## Open items
 
-1. **The rest of GE2021's shared declarations.** Other papers still use 651 GE2021 declarations; with
-   their dependencies, 936 declarations sit in GE2021 modules that also hold declarations bound to GE2021's
-   program. 896 can move to `SharedGadgets/Semantic/` by extracting them declaration by declaration
-   (`FullState/Lookup` about 215, `FullState/ModExp` 190, `FullState/Readout` 119, `FullState/Top` 65,
-   `Lookup` 45). 40, in 6 modules, depend on Gidney2025 (`PPReleaseCell`, `PPReleaseLowering`,
-   `LookupPPRow`, `LookupPPValue`, `LookupTableCircuit`) and CainXu2026 (`RelocMajRow`) modules, which
-   would move first.
+1. **Library lemmas filed with the shared gadgets.** `Audit/SharedGadgets/` now holds every GE2021
+   declaration that another audit uses and that reads no program, with what it depends on (1,020
+   declarations: 50 modules moved whole and 81 split off), so each GE2021 module keeps only rows that read
+   `GE2021.prog`; the program-free parts of Gidney2025's `PPReleaseCell`, `PPReleaseLowering`,
+   `LookupTableCircuit`, `LookupPPRow`, `LookupPPValue` and CainXu2026's `RelocMajRow` moved with them, and
+   `SharedGadgets/Resource/` holds the gadgets' cost functions. What other audits still use from GE2021
+   reads `GE2021.prog` (121 declarations), apart from GE2021's own paper-point and machine data (`gInv`,
+   `geRateBlock`, `geRateL`, `systemNs`). Left: 59 of the moved theorems depend only on library constants
+   (`bitN_*`, `revN_*`, `Frames_*`, matrix isometries, windowed-arithmetic facts) and belong in the library
+   modules that define those constants, but they keep paper namespaces (`GEFullStatePilot`, `CxIQFT`,
+   `FormalRV.Audit.GidneyEkera2021.*`), so moving them means renaming them; `CorpusShor.val_var` sits in
+   Textbook's `BindingsAndFirstRows` and CainXu2026 imports Textbook for it; 23 of the 70 remaining imports
+   of a GE2021 module in another audit name no GE2021 fact in the importer and may be stale.
 2. `scripts/checks/check_layering.py`: `KNOWN_TIER_VIOLATIONS` names
    `FormalRV.Shor.ProgramAdapters.GE2021.Adder.Layout`, deleted earlier; the guard prints `[tighten]`. Its
    self-test uses the same entry as a fixture, so the entry goes when the guard is ported to OCaml.
