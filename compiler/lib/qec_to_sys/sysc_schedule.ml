@@ -308,11 +308,18 @@ let facts (ctx : ctx) (o : op) : facts =
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction
          time.  The VM refuses the opcode too (IMPLEMENTATION_REQUIRED). *)
       refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with               `prepare_qec --opt synth-rotations`" 
-  | Premise (name, _, _) ->
-      (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it *)
+  | Premise (name, _, bs) ->
+      (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it: the declared services, and
+         the classical traffic of the records it writes over its latency, as for any operation *)
       let p = M.premise m name in
       let f = Premise_decl.field p in
-      d.(0) <- f "gates"; d.(2) <- f "decoders"; d.(3) <- f "classical_data_bandwidth";
+      let bits = List.fold_left (fun acc b ->
+          let w = match b with BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1 in
+          match fold w with
+          | Lit k -> acc + k
+          | w -> refuse "premise `%s` writes a record band of width %s, not a number" name (pp w)) 0 bs in
+      d.(0) <- f "gates"; d.(2) <- f "decoders";
+      d.(3) <- f "classical_data_bandwidth" + (if bits = 0 then 0 else M.rate bits (f "latency"));
       d.(4) <- f "qubit_routing_bandwidth"; d.(5) <- f "ancilla_bandwidth";
       { kind = S.Premise name; dur = Lit (f "latency"); demand = Some d; live = Lit (f "workspace_qubits") }
   | Req _ | Rel _ -> refuse "an unallocated request reached scheduling"
