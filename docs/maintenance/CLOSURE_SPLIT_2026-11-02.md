@@ -110,8 +110,18 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   | (c) | 1 | `pipelined_round`, the SE measurement under the next move (`main.tex`:640, 706–708) |
   | (d) | 4 | one rotation per bit (F08), the exponent length (Z1), the factory latency, decoding at scale |
 
-  - `pipelined_round` is declared in the premise machine at the paper's 400 µs. Its lowering is sketched there and not yet written.
-  - At the small point (`gLaRunwayAt`, bits = 8, d = 27; compiler `7ce3d49b1`, VM `4323ff7e`, `RESOURCE_VALIDATED --require-specs`): C is 2,424.4 ms; A (`one_round_prep`) is 1,434.9 ms, conditional on it. The paper-point run waits for the #28 VM fix.
+  - `pipelined_round` is lowered since 048b629fa. Lane mac's r11 change (announced on #27) extends it to every block's round after a transversal gate, the target's too.
+  - **Small point** (`gLaRunwayAt`, bits = 8, d = 27; compiler 048b629fa + r11, VM `070b95d3`, `RESOURCE_VALIDATED --require-specs`):
+
+    | Figure | Runtime | Change from C |
+    |---|---:|---:|
+    | C | 2,424.4 ms | |
+    | A, `one_round_prep` | 1,434.9 ms | −989.5 ms |
+    | A, `pipelined_round` | 2,408.6 ms | −15.9 ms; 417 executions; peak qubits +53,205 |
+    | A, both | 1,419.1 ms | −1,005.4 ms (41.5%) |
+
+    `pipelined_round` saves little because each transversal step waits for its 1 ms decode after the readout. Details are in [`Closure_premise/README.md`](../../FormalRV/Audit/Zhou2025/Resource/Inputs/Closure_premise/README.md#small-point-3-november-2026).
+  - The paper-point runs (the stored rerun on `070b95d3`, then C and A) wait for the solo slot.
 
 ### Gidney2025 and Gidney2025Fixed (2 November 2026)
 

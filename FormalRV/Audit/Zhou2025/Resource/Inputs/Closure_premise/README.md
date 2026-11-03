@@ -17,17 +17,16 @@ A figure compiled with `qec_sys_staged --opt premise=NAME` is conditional on eac
 
 The lowering replaces a fresh block's |0⟩ or |+⟩ preparation, and the re-preparation of an existing block, by the premise; ours re-encodes over d rounds. Measured on `gLaRunwayAt` at bits = 8, d = 27 (2 November 2026, `RESOURCE_VALIDATED --require-specs`): 22,112.8 ms audited; 20,978.9 ms with the premise (4 sites, 42 executions); 386,869 qubits both.
 
-## `pipelined_round` (declared; no lowering yet)
+## `pipelined_round` (lowered, 048b629fa)
 
 - **The claim** (`main.tex`:640, 706–708): "the syndrome extraction can be pipelined". The gates of a QEC cycle take "around 400 µs". Moving a code patch takes "around 500 µs, which is equal to the measurement time, thereby allowing pipelining of the ancilla measurements to happen simultaneously with the moves for transversal gates". This is not demonstrated.
 - **`latency: 400000 ns`**: the paper's 400 µs of round gates. The measure-qubit readout (500 µs, the machine's `measure_ns`) stays **ours** and writes the round's records.
 - **Workspace and services 0**: **ours**.
-- **The lowering it needs** (a new premise kind; shared code, to be announced on #27 before it is written):
-  - **Replaces:** an SE round that follows a transversal gate (`extract F[b][0] rounds=1`, expanded by the round helper `surfaceRound`, 1,003,000 ns over the block's data and measure qubits).
-  - **By:** `premise name=pipelined_round` on the block's data and measure qubits for 400 µs, writing nothing. Then our readout of the measure qubits: 500 µs, holding only the measure qubits, writing the round's syndrome records. The block's next `route` may therefore run beside the readout. The decode reads the records at the readout's end, as now.
-  - **Does not cover maintenance rounds:** VM rule 5 refuses a premise in a round body, and storage rounds are charged as a rate.
-  - **Shared files:** `compiler/lib/qec_to_sys/sysc_expand.ml` (`premise_kinds`, the extract expansion through the round helpers), `compiler/test/premise_layer.ml` (a case), `docs/design/PREMISE_LAYER.md` (the kinds table). The VM's premise rule is generic and needs no edit.
-  - **Open point:** the round helper requests and releases its measure qubits inside the round, so the readout after the premise needs those qubits held from the premise into the readout.
+- **The lowering** (`Sysc_expand`, shared):
+  - **Replaces:** each block's SE round after a transversal gate (`transversal CX c t; extract c rounds=1; extract t rounds=1`), in a single-code program with no phase or member range.
+  - **By:** the premise on the block's data and measure qubits, writing nothing. Then our readout of the measure qubits, 500 µs, which writes the round's syndrome bits and keeps the measure-qubit group held through it. The block's next `route` may run beside the readout. The decode stays ours.
+  - **Every block's round:** the first version covered the control block's round only. Since lane mac's r11 change (announced on #27) it covers every block's round of the run.
+  - **Not covered:** the CZ target's 3-round extraction through H̄ (`rounds=3`), and maintenance rounds (VM rule 5).
 
 ## Inventory of the paper's premises
 
@@ -61,9 +60,19 @@ Every claim the paper relies on without demonstrating it that bears on runtime o
 
 ## Small point (3 November 2026)
 
-Figures from compiler `7ce3d49b1`, VM `4323ff7e`, `RESOURCE_VALIDATED --require-specs`:
+Figures from compiler `048b629fa` with lane mac's r11 change, VM `070b95d3`, `RESOURCE_VALIDATED --require-specs`, through `premise_attribution.exe`:
 
 - **Setup:** `gLaRunwayAt` at bits = 8, d = 27, with the closure recipe (late-requests), `SYSC_C4=report`.
-- **C, `paper.machine`:** 2,424.4 ms, 714,175 qubits.
-- **A, this machine plus `--opt premise=one_round_prep`:** 1,434.9 ms, 714,175 qubits. The verdict is `conditional_on_premises`, with `one_round_prep` at 314 executions and `pipelined_round` at 0.
-- **The premises' share (C − A):** 989.5 ms (40.8%), all `one_round_prep`, since `pipelined_round` has no lowering yet.
+- **Machines:** C uses `paper.machine`; A uses this machine with the premises named.
+
+| Figure | Premises granted | Runtime | Peak qubits | Executions |
+|---|---|---:|---:|---:|
+| C, audited | none | 2,424.4 ms | 714,175 | |
+| A | `one_round_prep` | 1,434.9 ms | 714,175 | 314 |
+| A | `pipelined_round` | 2,408.6 ms | 767,380 | 417 |
+| A | both | 1,419.1 ms | 767,380 | 314 + 417 |
+
+- **The premises' share (C − A, both):** 1,005.4 ms (41.5%). `one_round_prep` alone takes 989.5 ms, and `pipelined_round` alone 15.9 ms (0.7%).
+- **`pipelined_round` fires but saves little.** Each premised round ends its readout 103 µs sooner than our 1,003 µs round (400 + 500 µs), and the block may move during the readout. But the gate's decode (the 1 ms reaction) still waits for the readout, so on this point's path the transversal steps stay reaction-limited.
+- **Before the r11 change:** 346 executions and 2,413.0 ms, the control's round only.
+- **Peak qubits** rise by 53,205 with `pipelined_round`. The premise's measure-qubit groups are held through the readouts. This is not attributed further.
