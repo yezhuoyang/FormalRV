@@ -1906,7 +1906,7 @@ let port_partner (c : ctx) (f : lfactor) =
    one record band, so no parity statement is needed.  The ancilla blocks get no rounds between their gates
    (`.qec` has no extraction of a LogicalAncilla block), so this form rests on correlated decoding, as the
    paper's does.  Test on a state vector: compiler/test/transversal_gates.ml. *)
-(* `record-fanout` (R1 only): a row of CZs or CNOTs from one control, each guarded by its own parity (a phase leaf,
+(* `record-fanout` (R1's rule; the chain's is `Lower_fuse.match_row`, the same bytes): a row of CZs or CNOTs from one control, each guarded by its own parity (a phase leaf,
    a phaseup row),
 
      for v in [lo, hi): parity r(v) <- ...; when r(v): G(ctrl, t(v))

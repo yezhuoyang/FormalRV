@@ -12,7 +12,7 @@
 
 (** The optional passes only R1 implements. *)
 let r1_only =
-  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout ]
+  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz ]
 
 (** Force R1 (`prepare_qec --r1`), to compare with it or to diagnose. *)
 let force_r1 = ref false
@@ -38,6 +38,12 @@ let layout_status =
     verified end to end. *)
 let reset_read_status =
   "`reset-read`: lowered by the chain, Lean pass pending, not verified end to end"
+
+(** `record-fanout` in the chain (2026-11-03, #30; `Lower_fuse.match_row`, the record row): R1's rule
+    and bytes, but no Lean pass covers it yet, so a program lowered with it is not verified end to
+    end.  In the chain it also lowers under a multi-family layout, where R1 refuses shifted calls. *)
+let record_fanout_status =
+  "`record-fanout`: lowered by the chain, Lean pass pending, not verified end to end"
 
 (** The S-ACCX constructs the chain lowers (`when !m`, `prepare |AutoCCZ>`;
     docs/design/CCZ_SELECTION_PASS.md §8.12): byte-identical to R1, but no Lean L4/L5 rule covers
@@ -72,37 +78,5 @@ let compile_with (l : lowering) ?layout code source =
       Lower_passes.compile ?layout code source
   | R1 _ -> Rules1.compile ?layout code source
 
-(** `record-fanout` applies where R1 lowers the program (local application, owner decision).  It is
-    R1's alone, so turning it on lowers the whole program with R1, and R1 refuses what only the chain
-    lowers, a shifted call under a multi-family layout among them (#30: Gidney2025's `gLoop1`, whose
-    `stream-z` call sits at a shift).  When it is the only R1-only option on and R1 refuses, the
-    program is lowered as with the option off, and a line says it was not applied.  [last_used] is the
-    lowering that produced the last result, for the driver's checks after it. *)
-let record_fanout_fallback : string option ref = ref None
-let last_used : lowering option ref = ref None
-
-let compile_local (l : lowering) ?layout code source =
-  let on = List.filter (fun (o : Optional_passes.t) -> !(o.cell)) r1_only in
-  match l with
-  | R1 _ when not !force_r1 && on = [ Optional_passes.record_fanout ] -> (
-      record_fanout_fallback := None;
-      last_used := Some l;
-      let refusal = match compile_with l ?layout code source with
-        | r -> Ok r
-        | exception Rules1.Refuse1 why -> Error why in
-      match refusal with
-      | Ok r -> r
-      | Error why ->
-          let cell = Optional_passes.record_fanout.cell in
-          cell := false;
-          let off = Fun.protect ~finally:(fun () -> cell := true) (fun () -> lowering_of ~layout) in
-          record_fanout_fallback := Some why;
-          Printf.eprintf "record-fanout: not applied: R1, which alone implements it, refuses this program (%s); \
-                          lowered as with the option off, by %s\n%!" why (describe ?layout off);
-          cell := false;
-          last_used := Some off;
-          Fun.protect ~finally:(fun () -> cell := true) (fun () -> compile_with off ?layout code source))
-  | l -> last_used := Some l; compile_with l ?layout code source
-
 (** Lower with the production choice for this layout and these optional passes. *)
-let compile ?layout code source = compile_local (lowering_of ~layout) ?layout code source
+let compile ?layout code source = compile_with (lowering_of ~layout) ?layout code source

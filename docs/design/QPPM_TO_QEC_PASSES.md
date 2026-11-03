@@ -706,8 +706,8 @@ program's rank ceiling there). The larger programs (`GE2021`, `Lookup`, `MeasAdd
   chain implements;
 - R1 (`Rules1.compile`) for a multi-code layout (`--layout`) or any of `ccz-twist`, `autoccz`,
   `batch`, `parallel-toffoli`, `reset-read`, `fuse-fanout` and `pipeline-carry`, which are not
-  in the chain yet. (Since then the chain lowers layouts, `fuse-fanout` and, from 2026-10-12,
-  `reset-read`; `Qec_lowering.r1_only` is the list in force.)
+  in the chain yet. (Since then the chain lowers layouts, `fuse-fanout`, from 2026-10-12
+  `reset-read` and from 2026-11-03 `record-fanout`; `Qec_lowering.r1_only` is the list in force.)
 
 `prepare_qec` prints the lowering it used and why (`Lowering with …`), and `--r1` forces R1.
 `main.exe` lowers through the same choice. On the default options the chain and R1 print
@@ -1141,6 +1141,17 @@ chain prints R1's bytes with the option on `FormalRV/Examples` 48, `compiler/tes
 prints `Qec_lowering.reset_read_status` and writes it into the output's notes. On Gidney2025 with
 `gadget-read`: four gadgets take it (the two measured adder cells, the power product's release and
 the comparison), a prime goes to 42,212,978,158 ns, and the VM of record validates the listing at 10.60 d against 14.68 d on the same 1,048,000 qubits with the same peak (`Counterfactual_q1048k_reset_read`, the current point until `Counterfactual_q1048k_heavy_route` the same day).
+
+`record-fanout` is in the chain since 2026-11-03 (#30). `Lower_fuse.match_row` takes R1's predicate (`Rules1.record_row`) on the loop's source body. It matches the gate's selected factors as `fuse-fanout` does, and under a layout the target's family must have the ancilla code. The leaf `RowFan` carries one of two kinds of parities:
+
+- the loop of the row's own parity;
+- the record a guard reads, copied one bit a trip.
+
+`Lower_resolve` (R-RowFan) resolves the parities first, then the operands. `Lower_alloc` (A-RowFan) lays the parities from the record cursor, checks that they take one record a trip, and lays `fan_block ~select` (`mask=record`, each member's frames under its bit).
+
+- **Agreement with R1:** the chain prints R1's bytes with the option on `FormalRV/Examples` 49, `compiler/test` 80 and `compiler/examples` 31, alone and with `fuse-cx` and `fuse-cz` (`r1_corpus_oracle --chain --opt record-fanout --against`). It also prints R1's bytes for the rows of `test/record_fanout.ml`, the gradient load's copied rows among them.
+- **Under a multi-family layout:** the chain lowers the option where R1 refuses the program's shifted calls (Gidney2025's `gLoop1`). The option is therefore no longer R1-only.
+- **Lean:** no pass covers it yet. `prepare_qec` prints `Qec_lowering.record_fanout_status` and writes it into the output's notes.
 
 **The side condition of `reset-read` is proved, not read off the names (2026-10-13, review).** The
 rewrite is the same program only if the guarded body does not act on the read qubit: in the source
