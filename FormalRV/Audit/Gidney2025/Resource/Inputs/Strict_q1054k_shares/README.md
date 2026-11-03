@@ -8,9 +8,9 @@ strict mode (`--require-specs`, its default rule). This is the System row of the
 [`../../../Gidney2025.sysprog/`](../../../README.md), recompiled by the recipe below at the 2026-11-02 instance
 (feature G25 F02, owner's approval), meets its written program specification:
 **586,232,220,930,274 ns = 6.785 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
-and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`; 1,818 CPU-s,
-6.3 GB; VM source sha1 `d83cdcea…`, the closure snapshot BASE7's, so the verdict is rerun with the VM of
-record at install). Listing md5 `bd062f266deb12dc74f139c0925e62a4` (joined, LF); it differs from the
+and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`; on the VM of
+record, source sha1 `4323ff7e…`, 2,175 CPU-s and 5.9 GB, rerun 2026-11-02 at `closure/verify-mac`; the same
+figures as the first run on the BASE7 VM `d83cdcea…`, 1,818 CPU-s, 6.3 GB). Listing md5 `bd062f266deb12dc74f139c0925e62a4` (joined, LF); it differs from the
 2026-10-20 listing only in three contract lines, the program's (288,807,644 → 280,931,644 qubits, the
 compositional bound) and the two maintenance phases' windows. The service reservations are unchanged.
 
@@ -38,7 +38,7 @@ before, on the cold `.qec` `c537e62f` of `../Counterfactual_q1054k_guard_windows
 ## Recipe
 
 From the repository root, with the compiler and VM of the commit that installs this point. The cold `.qec`
-(joined LF md5 `44ca6eba4b6d1b85f043d3ffbaa98050`, about 5 minutes) is the recipe of
+(joined LF md5 `c14e4090fb29c4d6ec1fa793b4f113f6`, about 5 minutes; `44ca6eba…` before 2026-11-02, when the compiler's carried `requires` began to pair renamed formals in the formals' order: `lookupPP` now carries `cb + 2^a - a - 1 ≤ dim` where it carried `posBase + 3*W ≤ cb`, and the listing is byte-identical) is the recipe of
 `../Counterfactual_q1054k_guard_windows/` on the installed `.qppm`, with
 `W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws` and
 `L=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local`:

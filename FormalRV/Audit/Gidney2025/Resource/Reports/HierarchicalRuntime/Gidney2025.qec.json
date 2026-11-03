@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 6.72471,
+    "cpu_seconds": 8.151344000000002,
     "certificate_md5": "d211f76f8e8740cbc98b1526223773ec",
     "runtime": {
       "exact_ns": "159627796987000",
@@ -47,12 +47,12 @@
       "certificates_checked": 576,
       "certificates": 564,
       "longest_unit_alone_ticks": 12112,
-      "walk_cpu_seconds": 0.5090270000000006
+      "walk_cpu_seconds": 0.5779100000000028
     }
   },
-  "cpu_seconds": 7.26945,
+  "cpu_seconds": 8.768925000000001,
   "certificate": {
-    "file": "compiler/_scratch/r5-f02-2026-11-02/hrs/Gidney2025.qec.cert",
+    "file": "compiler/_scratch/r7-g25-2026-11-02/hrs/Gidney2025.qec.cert",
     "md5": "d211f76f8e8740cbc98b1526223773ec",
     "unit_schedules": 564,
     "checked": 576
@@ -221,11 +221,11 @@
     ]
   },
   "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "program_md5": "44ca6eba4b6d1b85f043d3ffbaa98050",
+  "program_md5": "c14e4090fb29c4d6ec1fa793b4f113f6",
   "artifacts": [
     {
       "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.qec",
-      "joined_bytes_md5": "44ca6eba4b6d1b85f043d3ffbaa98050"
+      "joined_bytes_md5": "c14e4090fb29c4d6ec1fa793b4f113f6"
     },
     {
       "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
@@ -237,19 +237,19 @@
     },
     {
       "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.runtime",
-      "joined_bytes_md5": "9de133bfc0fa98bcd2bc0180d3ec6283"
+      "joined_bytes_md5": "8ad8df6121dc36bef6c0016b42ed0fc0"
     },
     {
       "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.services",
       "joined_bytes_md5": "d3509b678584254527f6e725baf272fa"
     }
   ],
-  "producing_executable_md5": "51a821b5c1c162972147dbe1c7f4e1e7",
+  "producing_executable_md5": "cb75c4ffc3f53df0cc3525843bf11c46",
   "uncommitted_sources": [
-    "compiler/analysis/residue_instance/residue_instance.ml",
-    "compiler/analysis/residue_instance/residue_instance_cases.ml"
+    "compiler/bin/prepare_qec.ml",
+    "compiler/lib/qppm_to_qec/qec_requires.ml", "compiler/test/dune"
   ],
-  "source_revision": "15fb22e8166cc6bfa0d08a369f4a33b126a5742d",
+  "source_revision": "1d426c151e93b4278576cfe91cfbe84d24573024",
   "label": "Gidney2025.qec",
   "layer": "qec",
   "paper": "gidney2025",
@@ -285,9 +285,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "c64e7c5e1fe56ad9facfe365a05dae02",
+    "check_report_md5": "d8ec095e4426813f3ba492f9126cec59",
     "spec_md5": "8ad8df6121dc36bef6c0016b42ed0fc0",
-    "source_revision": "15fb22e8166cc6bfa0d08a369f4a33b126a5742d",
+    "source_revision": "1d426c151e93b4278576cfe91cfbe84d24573024",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
