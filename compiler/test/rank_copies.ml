@@ -107,6 +107,32 @@ let () =
   Printf.printf "inner__s3 requires: %s\n" (String.concat " ∧ " (List.concat (req "inner__s3")));
   check "the copy's requires carries n = 3 and the source's clauses at n = 3"
     (List.mem [ "n = 3" ] (req "inner__s3") && List.exists (fun c -> List.exists (fun t -> t = "x + 3 ≤ 9") c) (req "inner__s3"));
+  (* a value whose body term leaves the native integers (2^n at n = 2048, Zhou2025's paper point) has no copy:
+     the call keeps its gadget; another value of the same gadget is still copied *)
+  let big = Qppm_parse.parse_file (String.concat "\n"
+    [ "code surface d=3"
+    ; "gadget wide(n, x):"
+    ; "  for 0 <= j < n:"
+    ; "    measure Z q[x+j] -> m[j]"
+    ; "  sub(2^n, x) @ id()"
+    ; ""
+    ; "gadget sub(k, x):"
+    ; "  measure Z q[x] -> m[0]"
+    ; ""
+    ; "gadget synthItemX(x):"
+    ; "  measure Z q[x] -> m[0]"
+    ; ""
+    ; "program[q: 9, c: 4096]:"
+    ; "  wide(2048, 0) @ id()"
+    ; "  wide(2, 4) @ id()"
+    ; "" ]) in
+  let wide, wlog = Shape_copies.apply big in
+  let wnames = List.sort compare (List.map (fun g -> g.gname) wide.gadgets) in
+  check "no copy at a value past the native integers; the small value is copied"
+    (List.mem "wide" wnames && List.mem "wide__s2" wnames && not (List.mem "wide__s2048" wnames)
+     && List.exists (fun l -> String.length l >= 9 && String.sub l 0 9 = "wide: no ") wlog);
+  check "a gadget the program never calls (a synthesis item the System compiler names) is kept"
+    (List.mem "synthItemX" wnames);
   let nop = Qppm_parse.parse_file (String.concat "\n"
     [ "code surface d=3"; "gadget g(x):"; "  measure Z q[x] -> m[0]"; ""; "program[q: 1, c: 1]:"; "  g(0) @ id()"; "" ]) in
   let same, _ = Shape_copies.apply nop in
