@@ -19,7 +19,12 @@
    `ancBase + d - 1`).  A
    level's span must be a number to be packed, and a child's blocks must be told apart from its
    parent's.  The copies keep the source's formals and spec
-   (`Code_layout.clone_origin`), as `Split_residues` and `Clone_by_family` copies do.
+   (`Code_layout.clone_origin`), as `Split_residues` and `Clone_by_family` copies do, and a copy's
+   `requires` also states the numbers it was made for (`Code_layout.clone_values`), as
+   `Shape_copies`' do: without them the carried `requires` cannot tell a level's control from its
+   address bit (`reset-read` at GidneyEkera2021's paper point).  A copy's lowered summary would
+   double per level, since each node calls the level below twice; with the pass on, a summary keeps
+   only the newest writer of a literal record slot (`Rules1.shadowing_writer`).
 
    Soundness: substituting the value every caller passes and taking the branch a literal decides.
    A call whose rank is not a number at the point keeps the source gadget, which is kept then. *)
@@ -166,6 +171,11 @@ let apply (file : qppm_file) : qppm_file * string list =
       let n = copy_name g.gname k in
       Code_layout.pre_clone_origin := (n, Code_layout.origin_of_pre g.gname) :: !Code_layout.pre_clone_origin;
       Code_layout.clone_origin := (n, Code_layout.origin_of_pre g.gname) :: !Code_layout.clone_origin;
+      (* the numbers travel with the copy, as `Shape_copies`' do: every call of it passes the rank k and
+         each fixed formal its one value, so its `requires` gains `f = v` (`Qec_requires`) *)
+      let values = List.filter_map (fun (f, e) -> match e with Lit v -> Some (f, v) | _ -> None) env in
+      Code_layout.clone_values := (n, values @ Option.value ~default:[] (List.assoc_opt g.gname !Code_layout.clone_values))
+                                  :: !Code_layout.clone_values;
       { g with gname = n; gbody = body } in
     let gadgets = List.concat_map (fun g ->
       match List.assoc_opt g.gname recursions with
