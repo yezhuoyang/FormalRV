@@ -524,7 +524,8 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
   | V.CondFrame _ | V.CondFrameNot _ -> assert false   (* handled with the guard rules in [resolve] *)
 
 (** R1 [compact_record_exports] / [compact_port_exports]: a gadget's summary keeps only the
-    latest definite writer of each literal slot. *)
+    latest definite writer of each literal slot; with `rank-copies`, the latest writer, definite or
+    not (`R.shadowing_writer`). *)
 let compact_exports (exports : L.export list) : L.export list =
   let covered = Hashtbl.create 16 in
   List.filter (fun (e : L.export) ->
@@ -532,7 +533,7 @@ let compact_exports (exports : L.export list) : L.export list =
     | Lit n when e.ebnd = None && not e.eopaque && e.eunsupported_escape = None ->
         let key = e.esrc_reg, n in
         if Hashtbl.mem covered key then false else (
-          if not e.emaybe_written then Hashtbl.replace covered key ();
+          if R.shadowing_writer e.emaybe_written then Hashtbl.replace covered key ();
           true)
     | _ -> true) exports
 

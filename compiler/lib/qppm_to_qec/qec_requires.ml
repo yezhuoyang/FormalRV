@@ -50,7 +50,9 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
         let r = match List.assoc_opt g.Qec_ast.gname !Code_layout.clone_values with
           | Some vs ->
               let vs = List.filter (fun (f, _) -> List.mem f ps) vs in
-              Requires.subst (List.map (fun (f, v) -> (f, Gexpr.Lit v)) vs) r
+              (* a clause the values make overflow (2^n at n = 2048) is dropped, as `subst_each` below drops one *)
+              List.concat_map (fun c -> try Requires.subst (List.map (fun (f, v) -> (f, Gexpr.Lit v)) vs) [ c ]
+                                         with Gexpr.Refused _ -> []) r
               @ List.map (fun (f, v) -> { Requires.qvars = []; premise = [];
                                          disj = [ { Requires.rel = Requires.Eq; lhs = Gexpr.Var f; rhs = Gexpr.Lit v } ] }) vs
           | None -> r in

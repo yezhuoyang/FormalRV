@@ -3064,6 +3064,17 @@ let recursion_formal g = recursive_check (fun () ->
    grow like the expanded circuit. Keep only bindings that a later reader can
    still reach. Only a definite, unconditional literal writer shadows; loop,
    symbolic, opaque and unsupported entries remain conservative barriers. *)
+(* With `rank-copies` the latest literal writer shadows older writers of its slot even when it is
+   runtime-guarded.  A read takes the first export, newest first, that selects or may alias it
+   ([of_csite], [match_export]), and that depends only on the export's register, source, binder,
+   opacity and escape; two literal unbound exports of one slot agree on all five, so the newer one
+   answers every read the older one could (as a definition, or as a guarded barrier that asks for
+   the source register), and loop lifting ([lift_exports]) and calls treat the two alike.  Only
+   needed for the copies, whose summaries otherwise double per level (each node calls the level
+   below twice); off, the summaries are R1's, byte for byte. *)
+let shadowing_writer (maybe_written : bool) : bool =
+  not maybe_written || !(Optional_passes.rank_copies.cell)
+
 let compact_record_exports (exports : cexport list) : cexport list =
   let covered = Hashtbl.create 16 in
   List.filter (fun e ->
@@ -3072,7 +3083,7 @@ let compact_record_exports (exports : cexport list) : cexport list =
                  e.eunsupported_escape=None ->
         let key=e.esrc_reg,n in
         if Hashtbl.mem covered key then false else (
-          if not e.emaybe_written then
+          if shadowing_writer e.emaybe_written then
             Hashtbl.replace covered key ();
           true)
     | _ -> true) exports
