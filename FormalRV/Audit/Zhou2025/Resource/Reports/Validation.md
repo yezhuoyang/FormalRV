@@ -27,6 +27,11 @@ are not checked.
 
 ## System listing and VM verdict
 
+**2 November 2026: the stored verdict is stale and is not refreshed.**
+- **The rerun:** the VM of record of the feature closure (`resource_vm.ml` `4323ff7e`) refuses this listing: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28)).
+- **Stands until resolved:** the verdict below, from VM `0919f047`.
+- **Where it is tracked:** [`docs/maintenance/CLOSURE_SPLIT_2026-11-02.md`](../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), lane mac.
+
 ```text
 prepare_qec FormalRV/Audit/Zhou2025/Zhou2025.qppm --code surface --distance 27 --requires
   --opt synth-rotations --opt grid-layers --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh

@@ -120,9 +120,9 @@ Status after round 4 (2 November 2026), from small examples of each paper's own 
 | CainXu2026 | 5 | 3 | 4 | 0 |
 | Beverland2022 | 9 | 2 | 3 | 0 |
 | Pinnacle | 3 | 3 | 2 | 1 |
-| Zhou2025 | 7 | 2 | 2 | 0 |
+| Zhou2025 | 7 | 1 | 3 | 0 |
 | Jacinto2026 | 9 | 0 | 2 | 0 |
-| **Total** | **53** | **15** | **19** | **1** |
+| **Total** | **53** | **14** | **20** | **1** |
 
 Round 3 stood at 23, 37, 14 and 14.
 
@@ -140,14 +140,14 @@ Round 3 stood at 23, 37, 14 and 14.
   - CX26 F07, F08: K6 now passes (`canonical_width`, `monus-keys`); the 2-bit readout piece then passes 6 GB in the compile, so no VM verdict. Its added gadgets' contracts sit in a scratch sysspec, not installed. CX26 F10: `record-frames` is built and agrees with the state vector; on the stored program 21 quarters join a frame and none is conjugated, since no gadget measures after its fix-ups; carrying the frame across calls is `--frame-contracts`.
   - B22 F09: `case-rotations` and `record-cases` built; the record case waits for the owner's VM decision (below), and one certified word per arm needs words for π·o/2^e, o odd. B22 F20: the multi-target write is the fan-out work; any weight in one step is F17, which the paper does not demonstrate.
   - P26 F21: removing the readout needs F13. P26 F27: the prover share; the reaction share is the paper's gap. P26 F29: the fold belongs at the records' producers in each prime's loop 1, not built.
-  - Z25 F08: `case-rotations` (shared with B22 F09). Z25 F12: done at QEC (each entry one GHZ fan-out); the `.qppm` form needs a product over a binder, a Lean AST constructor.
+  - Z25 F12: done at QEC (each entry one GHZ fan-out); the `.qppm` form needs a product over a binder, a Lean AST constructor.
 - **Authors' gap or premise:**
   - GE21 F25: the spacelike sweep has no cycle-level surgery schedule. GE21 F35: no table generation or delivery rate is stated.
   - G25 F09: n−1 Toffolis omits the carry-out its own F08 reads. G25 F15: no construction absorbs the last carry CNOT at fixed weight. G25 F22: the 25 µs layer is a mock-up; our residual is the cat contact per round (1,325 against 1,175 ns). G25 F35: its deviation step does not follow (`PaperPointMultiRun.linear_count_not_implied_at_point`).
   - CX26 F09, F12, F15, F21: the merged code is built for LP24 (`Merged_code`), but the graph meeting Cheeger ≥ 1 while LDPC, the light basis, a proved merged distance, the decoder and the τs schedule are unpublished ([113]).
   - B22 F11: the paper states no CCZ or AutoCCZ factory (`pauli-autoccz` is built). B22 F22: the factory is given only as totals. B22 F25: the 400 ns round's CNOT order, hook-error argument and X preparation are not given.
   - P26 F09: no optimal tuple is published. P26 F34: no surgery error rate is given.
-  - Z25 F18: one-round preparation rests on correlated decoding (F28). Z25 F22: no fold S is a data-layer gate of the rotated surface code (`test/transversal_s.ml`); the mid-cycle construction is not given.
+  - Z25 F08 (lane mac, paper point): `case-rotations` and `record-cases` are built and now checkable by the installed record case, but the truncation that makes one rotation per bit costs at most π/2^(m+1) a bit in operator norm, so over Zhou's 3,029 readout bits it fits the 10⁻⁴ synthesis budget only at m = 26: 2^26 ≈ 67 million arms per bit. One rotation per bit needs the run-time angle synthesized online, which the paper prices and does not construct. Z25 F18: one-round preparation rests on correlated decoding (F28). Z25 F22: no fold S is a data-layer gate of the rotated surface code (`test/transversal_s.ml`); the mid-cycle construction is not given.
   - J26 F19: two factories, factory 4 (paper's premise). J26 F31: the linear count does not follow from the deviation bound (`PaperPointCompl.linear_count_not_implied_at_point`).
 - **Blocked:** P26 F20 (`merge-maintenance` compiles Pinnacle's fused merges at 21.800 ms; rule 4b as installed credits data blocks only, and Pinnacle's patch rounds are another gadget on symbolic bases, so the listing is still refused).
 - **G25 F34, stored row replaced (owner, 2 November 2026: "replace if this is paper faithful").** The paper recovers from s + 1 = 9 samples (Ekerå, DCC 2020); its Assumption 2 is stated per shot (main.tex l.785–792). A run is a useful sample with probability at least 0.9252 before faults (`paper_point_useful_mass`) and `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)` under faults (`paper_point_success_fault`, through `Compilation.rec_success_fault_of_mass`), 0.3253 at the System row's Λ = 1.0451; nine useful runs take at most 27.67 expected runs (at the 20,980-prime instance of round 5; 0.9249, 0.3138 at Λ = 1.0807 and 28.69 runs at the 21,696-prime one). The shot count (`compiler/analysis/system_sensitivity/shot_count.ml`) and the success hierarchy (`FormalRV/Audit/Gidney2025/Resource/Runtime/README.md`) now use this event: the System row's expected time is 188 days (201 days at the 21,696-prime instance), against 4.08 years with one good pair at 1/8. ResourceVC's `figures/expected_attempts.json` still holds the old row.
@@ -184,7 +184,7 @@ Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is
 
 | Paper | Published | Stored row | Latest VM | Latest compile | Recipe |
 |---|---|---|---|---|---|
-| Zhou2025 | 5.573 d | 4,376.5 d | none | 285.5 d (×51) | below |
+| Zhou2025 | 5.573 d | 4,376.5 d | none: the VM of record refuses the stored listing (#28) | 886.0 d (×159), the round-5 recipe at the paper point (lane mac; 285.5 d with round 1's) | below |
 | GidneyEkera2021 | 5.05 h | 341.6 h | 297.5 h (×59) | 266.5 h (×52.8) | below |
 | Jacinto2026 | 20.37 d | 37.21 d | 32.46 d (×1.59) | 27.7 d (×1.36) | below |
 | Gidney2025 | 12.07 h | 162.8 h (168.4 h before the round-5 instance) | 162.8 h, the stored recipe at the 20,980-prime instance (round 5) | 151.4 h (×12.5), at the 21,696-prime instance | below |
