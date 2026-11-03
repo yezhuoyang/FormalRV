@@ -76,6 +76,10 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
     - A 15-line listing reproduces it. `main` validates it at 3,520 ns, round-3 and record refuse it, and a scratch copy of the record VM without the widening validates it at 3,520 ns.
     - `main`'s VM lays the same loop's windows from the loop's start (traced on the stored listing past the trips the record VM refuses). It cannot finish the stored listing in 13 GB: it was stopped at 13.3 GB after 2,405 s.
   - It is probably Beverland2022's refusal too ([#29](https://github.com/yezhuoyang/FormalRV/issues/29)). The VM change is the owner's decision (#27), so the stored row stays unrefreshed: "#28, pending the owner's VM decision".
+  - **On the fixed VM `070b95d3` (3 November 2026, the solo slot, verify-mac 6b10e7645):**
+    - The stored listing, strict, ran with no refusal until it hit the 18 GB footprint cap: 18,432 MB after 2,755 s, about 2,750 CPU-s. There is no verdict, so the stored row is not refreshed.
+    - The VM of record refused at 1,604–1,739 CPU-s and 5.8 GB, so with the fix the walk goes on past that point and then outgrows 18 GB. The stored verdict took 4,030 CPU-s.
+    - The closure (C) and premise (A) paper-point runs were not started; the solo slot's instruction was to stop if the stored point did not fit. All three need a machine with more than 18 GB.
 - **Closure recipe at the paper point:** the stored recipe plus the closure options of the ledger's small-point recipe for Zhou2025 (`SYSC_C4=report`). These are compiler contracts only; no variant has a VM verdict.
   - A, built before `rank-copies` at paper points (f06c6cc06): stopped at 9.0 GB after 1,755 s.
   - A2, the same recipe rebuilt after it: on the VM of record, stopped at the 13 GB cap (13.3 GB after 5,620 s), with no refusal before then.
