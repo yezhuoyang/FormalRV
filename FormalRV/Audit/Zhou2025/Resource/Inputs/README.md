@@ -57,4 +57,9 @@ The paper machine with the 8-ms storage cadence declared (`idle_period`, Sec. V.
 
 ## `Closure_premise/`
 
-The paper machine with the one-round preparation declared as the paper's premise (`spec premise.one_round_prep`, main.tex:507–509, F18), for the premise layer (`qec_sys_staged --opt premise=one_round_prep`). A figure that uses it is conditional on it; no stored row reads it; see its [README](Closure_premise/README.md).
+The paper machine with the paper's premises declared, for the premise layer (`qec_sys_staged --opt premise=NAME`):
+
+- `spec premise.one_round_prep` (main.tex:507–509, F18);
+- `spec premise.pipelined_round` (main.tex:640, 706–708; no lowering yet).
+
+A figure that uses one is conditional on it, and no stored row reads this machine. Its [README](Closure_premise/README.md) holds the inventory of the paper's premises for the gap attribution.

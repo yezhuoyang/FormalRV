@@ -101,6 +101,17 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - Test: `compiler/test/rank_copies.ml`.
 - **F08:** moved to the authors' gap. At the paper point, `case-rotations`' truncation needs m = 26 (2^26 arms a bit) to fit the 10⁻⁴ synthesis budget.
 - **F12:** unchanged.
+- **Gap attribution, phase 1 (3 November 2026):** the inventory of the paper's premises is in [`Closure_premise/README.md`](../../FormalRV/Audit/Zhou2025/Resource/Inputs/Closure_premise/README.md#inventory-of-the-papers-premises). It lists 14 claims:
+
+  | Class | Count | Claims |
+  |---|---:|---|
+  | (a) | 9 | already in the stored machine or lowering (the factory row counts in (a) for its footprint and in (d) for its latency) |
+  | (b) | 1 | `one_round_prep` |
+  | (c) | 1 | `pipelined_round`, the SE measurement under the next move (`main.tex`:640, 706–708) |
+  | (d) | 4 | one rotation per bit (F08), the exponent length (Z1), the factory latency, decoding at scale |
+
+  - `pipelined_round` is declared in the premise machine at the paper's 400 µs. Its lowering is sketched there and not yet written.
+  - At the small point (`gLaRunwayAt`, bits = 8, d = 27; compiler `7ce3d49b1`, VM `4323ff7e`, `RESOURCE_VALIDATED --require-specs`): C is 2,424.4 ms; A (`one_round_prep`) is 1,434.9 ms, conditional on it. The paper-point run waits for the #28 VM fix.
 
 ### Gidney2025 and Gidney2025Fixed (2 November 2026)
 
@@ -159,6 +170,11 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - F14: `defer-fixups` fires on no site, also with frames across gadgets.
   - F17: the release-first half-split grid is not built.
   - F30: at the paper point, `site-blocks` leaves the verdict unchanged, since the yoked round helper keeps its routes.
+- **Gap attribution, phase 1 (3 November 2026):** the inventory and a draft premise machine are in [`FormalRV/Audit/Gidney2025/Resource/Inputs/Closure_premise/`](../../FormalRV/Audit/Gidney2025/Resource/Inputs/Closure_premise/README.md). 24 claims:
+  - (b): item 4, `bridged_measure` at the paper's 25 µs surgery step, to be restricted to hot merges before phase 2;
+  - (c): items 9–11, the paper's 2 / 2 / 1 ms operation costs, which need a `call` premise kind (sketched, not built);
+  - (d): items 14, 15 and 18–22.
+  - At the small point the premise machine gives the audited 37,196,427 ns without the option. With it, the VM refuses the compiler's contract (`GADGET_BUDGET`, #35).
 - **Shared code:**
   - `Shape_copies`' guard (70c21c20c) also stops at a conditional (`IfLt`). Its log now says why a copy is not made. Test: `compiler/test/rank_copies.ml`.
   - Issues: #30 (`record-fanout`, open), #31 (closed by 70c21c20c), #33 (`factory-supply`, open).

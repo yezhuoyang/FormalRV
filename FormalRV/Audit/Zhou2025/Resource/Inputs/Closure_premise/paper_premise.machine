@@ -8,3 +8,6 @@ spec factory_autoccz:
 spec premise.one_round_prep:
   resource { latency: 1004000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
   source "arXiv:2505.15907 main.tex:507-509 (Zhou 2025): |0>/|+> input states are prepared by initializing all physical qubits and performing a single SE round, sufficient when correlated decoding is applied (not demonstrated at this scale); 1,004,000 ns is the machine reset 1,000 ns and one SE round of the stored machine, 1,003,000 ns (ours)"
+spec premise.pipelined_round:
+  resource { latency: 400000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2505.15907 main.tex:640, 706-708 (Zhou 2025): syndrome extraction is pipelined; the gates of a QEC cycle take around 400 us, and moving a code patch takes around 500 us, equal to the measurement time, so the ancilla measurements run simultaneously with the moves for transversal gates (not demonstrated); 400,000 ns is the paper's; the measure-qubit readout (500,000 ns) stays ours and writes the round's records"
