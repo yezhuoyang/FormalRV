@@ -281,6 +281,34 @@ let () =
       let rounds f = List.filter (fun o -> o.kind = Premise "pipelined_round") (all_ops f) in
       check "pipelined_round: off, none" (rounds off = []);
       check "pipelined_round: on, one premise per round after the gate" (List.length (rounds on) >= 2);
+      (* every block's round of the run after the gate, the target's too (`transversal CX c t; extract c; extract t`) *)
+      let after_gate =
+        let rec go n = function
+          | l :: rest when Prog.contains_sub "transversal " l ->
+              let rec run k = function
+                | e :: more when Prog.contains_sub "extract " e && Prog.contains_sub "rounds=1 " e -> run (k + 1) more
+                | more -> (k, more) in
+              let k, more = run 0 rest in go (n + k) more
+          | _ :: rest -> go n rest
+          | [] -> n in
+        go 0 (String.split_on_char '\n' text) in
+      check "pipelined_round: every block's round after the gate, one premise each"
+        (after_gate >= 2 && List.length (rounds on) = after_gate);
+      (* a transversal CX between two data blocks is followed by one SE round of each block
+         (`transversal CX c t; extract c; extract t`): the target's round is premised too *)
+      let header = "program[LogicData: 2, c: 112, ancilla: 126]" in
+      let at = let rec find i = if String.sub text i (String.length header) = header then i else find (i + 1) in find 0 in
+      let text2 = String.sub text 0 at ^ "program[LogicData: 2, c: 128, ancilla: 142]"
+        ^ String.sub text (at + String.length header) (String.length text - at - String.length header)
+        ^ String.concat "\n"
+            [ "  transversal CX LogicData[0] LogicData[1]"
+            ; "  extract LogicData[0][0] rounds=1 using ancilla[126,134) -> syndrome[112,120)"
+            ; "  extract LogicData[1][0] rounds=1 using ancilla[134,142) -> syndrome[120,128)"
+            ; "  decode rounds=1 syndrome[112,120)"; "  decode rounds=1 syndrome[120,128)"; "" ] in
+      let on2 = (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=pipelined_round" ]
+                   ~machine:(Sysc_machine.of_text m) ~spec_text:program_spec (Qec_text_input.parse text2)).Sysc.file in
+      check "pipelined_round: both blocks' rounds after a data-data CX"
+        (List.length (rounds on2) = List.length (rounds on) + 2);
       check "pipelined_round: each on data and ancilla (measure) qubits, writing nothing"
         (List.for_all (fun o -> o.writes = [] && List.exists (fun (s : site) -> s.sreg = RData) o.sites
                                 && List.exists (fun (s : site) -> s.sreg = RAnc) o.sites) (rounds on));

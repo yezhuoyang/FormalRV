@@ -3756,6 +3756,9 @@ let rec merged_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
      re-encoding becomes one SE round (Zhou2025 F18, resting on correlated decoding).
    The outcome decode of a measurement stays ours; the premise writes the records the construction wrote. *)
 let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep"; "pipelined_round"; "expected_fixup" ]
+(* `pipelined_round`'s round: one SE round, over the whole block (no member range, no phase) *)
+let one_plain_round (rounds : idx) (st : Qec_ast.extract_site) =
+  lit_eq rounds (Lit 1) && st.Qec_ast.erange = None && st.Qec_ast.ephase = None
 let premises : string list ref = ref []
 let premise_on (k : string) = List.mem k !premises
 (* `premise=NAME@CODE`: the kind lowers only a construction whose blocks are all of code CODE *)
@@ -4101,8 +4104,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             let readout_decode = expand_stmt e (Qec_ast.Decode (rounds, Some (Qec_ast.CRec, readout))) in
             go (readout_decode :: expand_prog e out_decode :: op :: pre :: acc) rest
         | (Qec_ast.Stmt (Qec_ast.Transversal _) as tr) :: Qec_ast.Stmt (Qec_ast.Extract (rounds, Some st)) :: rest
-          when premise_on "pipelined_round" && lit_eq rounds (Lit 1) && e.families = None && e.seam = None
-               && st.Qec_ast.erange = None && st.Qec_ast.ephase = None
+          when premise_on "pipelined_round" && one_plain_round rounds st && e.families = None && e.seam = None
                && premise_code_ok "pipelined_round" [ e.code ] ->
             (* the SE round after a transversal gate (Zhou2025, the round's gates pipelined with the next move):
                the premise on each block's data qubits and its measure qubits, writing nothing, then our readout
@@ -4113,6 +4115,13 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
                needed. *)
             let pre = flush_pending e in
             let gate = expand_prog e tr in
+            (* every block's round of the run after the gate (`transversal CX c t; extract c; extract t`): the claim is
+               each block's SE round's *)
+            let rec run acc = function
+              | Qec_ast.Stmt (Qec_ast.Extract (r, Some st')) :: more when one_plain_round r st' -> run (st' :: acc) more
+              | more -> List.rev acc, more in
+            let sts, rest = run [ st ] rest in
+            let round st =
             let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name:None
                 ~last_parents:None (Some st) with
               | Ok p -> p | Error m -> refuse "%s: pipelined_round: %s" e.unit_name m in
@@ -4128,7 +4137,8 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
                      Op (Meas (Sys_ast.BZ, QG (m, Lit i),
                                BQ (Syn, fold (Add (st.Qec_ast.edst.Qec_ast.lo, Add (Mul (prefix, Lit per), Lit i))), Lit 1)))))) in
             Hashtbl.replace premised (e.unit_name, "extract:" ^ pp (fold st.Qec_ast.edst.Qec_ast.lo)) ();
-            go (seq_all (List.map one slots) :: gate :: pre :: acc) rest
+            List.map one slots in
+            go (seq_all (List.concat_map round sts) :: gate :: pre :: acc) rest
         | (Qec_ast.Guard _ :: _) as here when premise_on "expected_fixup" && List.length (fst (fixup_run here)) >= 2 ->
             (* the record-guarded surgery corrections after a CCZ injection (Jacinto2026): the group is one premise
                on the data blocks its merges name, at the paper's expected cost of the group, after the classical
