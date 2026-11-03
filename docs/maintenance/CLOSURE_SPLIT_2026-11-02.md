@@ -40,6 +40,27 @@ Each lane reruns the stored machine points of its own papers on the VM of record
 - **Totals:** recomputed by whichever lane merges last, after both lanes' rows are in.
 - **Conflicts** in the ledger are resolved by keeping both lanes' rows.
 
+## Gap attribution
+
+Owner decision (3 November 2026): after the #28 VM fix is installed, each lane attributes what remains of its papers' gaps, so that the ledger says how much is the authors' and how much is ours ([#27](https://github.com/yezhuoyang/FormalRV/issues/27#issuecomment-6605721869)).
+
+- **Figures:**
+  - P: the published figure.
+  - S: the stored row.
+  - C: the closure recipe at the paper point, VM strict where it fits.
+  - A: C plus every premise the paper states, granted at the paper's own claim through the premise layer ([`PREMISE_LAYER.md`](../design/PREMISE_LAYER.md)). A uses `spec premise.NAME` with its `source` line, `--opt premise=NAME` and a `Closure_premise/` machine input. Its verdict is `conditional_on_premises` and is never a figure of record.
+- **Inventory:** each claim the paper relies on without demonstrating it gets its line, its stated cost and one of four classes:
+  - (a) already a value of the stored machine;
+  - (b) an existing premise kind;
+  - (c) a new premise kind: an opt-in lowering in shared code, announced in #27 first. The VM's premise rule is generic and needs no edit.
+  - (d) no cost stated: it cannot be priced and stays an authors' gap with no number.
+- **The split** (`compiler/bin/premise_attribution.exe --base C --with … --all A --paper P`):
+  - S − C is what our closure features removed.
+  - C − A is the premises' share, the authors' to demonstrate. It is given for each premise alone and for all together, since the savings need not add.
+  - A − P is the residual: a class-(d) construction or still ours. It is inspected and named, not assumed.
+- **Rules:** only premises the paper states, at the paper's own claim, and no stand-in for an unspecified construction.
+- **Where results go:** each lane's section below, and the ledger's table "Gap attribution".
+
 ## Lane mac
 
 Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
