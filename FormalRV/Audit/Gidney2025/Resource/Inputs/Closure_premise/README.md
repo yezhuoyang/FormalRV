@@ -100,6 +100,39 @@ The small point is one prime at P = 1, m = 4, D = 5, f = 4, d = 25. It uses the 
 - **The `call` kind now covers a presence loop on a caller's value** (`1 - (1 - trunc%32)` in `prepMaskedP__s5`) at its shape's bound (r11).
 - **The call premises are slower here than ours.** The paper's 2 ms is for an f = 33 addition and a 6-address lookup, while this point's are 4 and 5 bits wide; the compute-region workspace also raises the peak. At the paper point the same claim is far below ours (GAP_ATTRIBUTION §2.5: 67.7 and 160.3 ms).
 
+## Phase 2: the paper point (3 November 2026)
+
+Figure C is the closure recipe of round 7: the stored strict recipe plus QEC `clone-fan-widths`, `defer-frames`, `toggle-fold`, `parallel-copies` and System `merge-prep`. Its cold `.qec` is in lane mac's scratch. Figure A is C with every stated premise:
+- `premise=bridged_measure@Surface`;
+- the `call` premises `addition` on `gidneyAddNoCarry`, `addConstNoCarry`, `conditionalAddPNC`, `gidneyModAddSub`, `gidneyCompare`, and `lookup` on `lookupPP`;
+- this machine.
+
+The compiler is `closure/missing-features` 47e6eb929 with the shared fixes r12; the VM is `070b95d3`, `--require-specs`.
+
+| Figure | Compile | VM (strict) |
+|---|---|---|
+| C, the round-7 listing (md5 `25c4c94a`; this compiler regenerates it byte for byte) | 510,299,656,074,194 ns | `RESOURCE_VALIDATED`, 510,299,656,074,194 ns = **5.906 d**, 1,053,667 qubits (2,076 CPU-s, 5.4 GB) |
+| A, all premises | refused at C6: `ancilla_bandwidth` 167,116 at t = 250 ns against 166,776, twice after admission control | |
+| A, with `ancilla-headroom=4000` (listing md5 `f8702db3`) | 248,101,241,863,988 ns (2.871 d, contract) | **refused**: `CAPACITY_NOT_ADMITTED`, 1,184,698 qubits against 1,054,000 |
+| `bridged_measure@Surface` alone, with the headroom (127 merges lowered) | 398,572,131,950,776 ns (4.613 d, contract) | **refused**: `CAPACITY_NOT_ADMITTED`, 1,054,177 against 1,054,000 |
+| the `call` premises alone, with the headroom (54 additions, 5 lookups lowered) | 290,455,665,067,842 ns (3.362 d, contract) | **refused**: `CAPACITY_NOT_ADMITTED`, 1,184,698 against 1,054,000 |
+
+**Where A exceeds the machine: the addition premise's workspace beside our own live qubits.**
+- The calls-only figure is refused at the same peak as A, so the 130,698 qubits over the machine come from the `call` premises, not the surgery premise.
+- The VM's footprints locate the peak in `gLoop1`: 522,010 qubits against C's 398,782. The same holds through `tailAfterPrimes` and `gPrimes` (681,688 against 547,532).
+- `gQftMeasure`, where the readout's additions are premises too, gives 440,166 against 316,938.
+- The rise in `gLoop1` and `gQftMeasure` is 123,228 (in `gPrimes`, 134,156): the paper's 170,352-qubit compute region declared as one addition's workspace, less the adder's own ancillas it replaces.
+- In loop 1 the addition follows the lookup, which stays ours (inline). Our machine also counts the factories apart from the compute region, while the paper's region holds them.
+- So the paper's region does not fit beside the rest of our live qubits on the 1,054,000-qubit machine. As instructed, the workspace is not shrunk (it is the paper's region), and A is recorded as refused. The attribution (`premise_attribution`) needs a validated A, so it is not computed.
+
+**The surgery premise alone is 177 qubits over.** Its compressed schedule overlaps more blocks than the compiler's admission control allowed for. The compiler admitted the program; the VM's peak is 1,054,177.
+
+**Two compiler fixes the runs needed (shared r12).**
+- The `call` kind's data ranges for one call are joined when their starts differ by a number. Before the fix the VM refused A with `DUPLICATE_OPERAND`: `addition`'s ranges `625*(rv_database - 1279) + …` and `625*(rv_database - 1280) + …` overlapped.
+- Its hulls read listing tables (`rvCatLayers`), take spans through multi-family addresses, and accept a gadget known only by its copies (`conditionalAddPNC__W_v…`, `lookupPP__W_v…`).
+
+**Not affected by issue #36.** This recipe has no `patch-loads`. The figures predate lane big's fix for it, which can only raise printed contracts.
+
 | File | What it is | md5 (LF) |
 |---|---|---|
-| `local_q1054k_premise.machine` | the strict point's machine with `spec premise.bridged_measure`, `spec premise.addition` and `spec premise.lookup` | `aee5a3d9626adb1b463f1c9bb62e79e7` |
+| `local_q1054k_premise.machine` | the strict point's machine with `spec premise.bridged_measure`, `spec premise.addition` and `spec premise.lookup`, in the canonical order `derive-contracts` reads (the premises after the factory contracts) | `9f92dc8ef476612a603460b9a09880df` |

@@ -196,6 +196,20 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - (c): items 9–11, the paper's 2 / 2 / 1 ms operation costs, through the `call` kind (built in r10; the gadget mapping is a draft, the phaseup not identified);
   - (d): items 14, 15 and 18–22.
   - At the small point (VM `070b95d3`): audited 37,196,427 ns; `bridged_measure`, 27,878,254 ns (721 executions) once #35 was fixed; the draft call premises, 40,072,811 ns (the paper's 2 ms claims are for wider operations than this point's).
+- **Gap attribution, phase 2 (3 November 2026)** (details: [`Closure_premise/README.md`](../../FormalRV/Audit/Gidney2025/Resource/Inputs/Closure_premise/README.md#phase-2-the-paper-point-3-november-2026)):
+  - **Stored verdicts on `070b95d3`.** All are `RESOURCE_VALIDATED` with their stored figures, and each is installed by its folder's recipe:
+    - the System row `Strict_q1054k_shares`, 586,232,220,930,274 ns (2,130 CPU-s, 5.6 GB);
+    - `Counterfactual_q1054k_guard_windows` (`--memory-tails`), 574,585,943,241,604 ns;
+    - `Counterfactual_q2M` at 1.5 M and 2 M qubits, 4,939,112,097,804,232 ns.
+    - The hierarchy's System row now names `070b95d3`.
+  - **C:** `RESOURCE_VALIDATED` (strict), **5.906 d**, 1,053,667 qubits on `070b95d3`. The compiler 47e6eb929 + r12 regenerates the listing byte for byte (md5 `25c4c94a`).
+  - **A (compiler 47e6eb929 + the shared fixes r12):** **refused**, `CAPACITY_NOT_ADMITTED`, 1,184,698 qubits against 1,054,000. Its contract is 2.871 d.
+    - The call premises alone are refused at the same peak.
+    - The peak is in `gLoop1` (522,010 against C's 398,782): the paper's 170,352-qubit compute region, as the addition premise's workspace, sits beside our own live qubits there.
+    - The workspace is not shrunk, so no attribution is computed.
+    - The surgery premise alone is 177 qubits over (1,054,177).
+    - All three needed `ancilla-headroom=4000`: without it, C6 refuses at an ancilla bandwidth of 167,116 against 166,776.
+  - The recipe has no `patch-loads`, so #36 does not apply. The figures predate lane big's fix.
 - **Shared code:**
   - `Shape_copies`' guard (70c21c20c) also stops at a conditional (`IfLt`). Its log now says why a copy is not made. Test: `compiler/test/rank_copies.ml`.
   - Issues: #30 (`record-fanout`, open), #31 (closed by 70c21c20c), #33 (`factory-supply`, open).
