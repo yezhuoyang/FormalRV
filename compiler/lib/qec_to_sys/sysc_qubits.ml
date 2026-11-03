@@ -73,16 +73,23 @@ type ctx =
   ; check_shared : bool
   ; mutable depth : int
   ; mutable order : int                               (* the statements met, in listing order *)
+  (* the loops the walk is inside, each index over its whole range: an inner loop of zero or one trip
+     over these is charged its trip, as the VM's compressed walk of a loop body (one trip with the
+     index abstract) charges it (issue #35) *)
+  ; mutable ranges : B.env
+  (* the qubits a premise operation holds live beside its sites while it lasts (`spec premise.NAME`'s
+     `workspace_qubits`), as the VM's premise rule charges them *)
+  ; premise_workspace : string -> int
   ; weights : (string, int) Hashtbl.t }               (* the statements of a gadget and of all it calls *)
 
-let make ?(region = false) ~(params : B.env) ~(patch : (int * int) option) ~(hold : S.op -> idx option)
-    (gadgets : S.gadget list) : ctx =
+let make ?(region = false) ?(premise_workspace = fun (_ : string) -> 0) ~(params : B.env)
+    ~(patch : (int * int) option) ~(hold : S.op -> idx option) (gadgets : S.gadget list) : ctx =
   let t = Hashtbl.create 64 in
   List.iter (fun (g : S.gadget) -> Hashtbl.replace t g.S.gname g) gadgets;
   { gadgets = t; params; patch; hold; region; memo = Hashtbl.create 256
   ; addresses = Hashtbl.create 64; shared = Hashtbl.create 64; alike = Loop.create 64
   ; check_shared = Sys.getenv_opt "SYSC_QUBITS_CHECK" = Some "1"
-  ; depth = 0; order = 0; weights = Hashtbl.create 64 }
+  ; depth = 0; order = 0; ranges = []; premise_workspace; weights = Hashtbl.create 64 }
 
 (* The statements a body runs through, its callees' included (a unit that calls itself: once). *)
 let rec weight (c : ctx) (p : S.prog) : int =
@@ -287,6 +294,14 @@ let shared_key (c : ctx) (g : S.gadget) (box : B.itv list) : (string * B.itv lis
    peak over its whole extent (the block either runs or does not; no record value is
    guessed): each is one holder of its peak from its first statement's start to its last
    statement's end. *)
+(* [sc] with the enclosing loops' indices over their whole ranges ([c.ranges]) *)
+let over_ranges (c : ctx) (sc : scope) : scope = if c.ranges = [] then sc else scope (c.ranges @ sc.env)
+(* [f] walked inside the loop over [v], its index over [range] *)
+let inside (c : ctx) (v : string) (range : B.itv) (f : unit -> 'a) : 'a =
+  let saved = c.ranges in
+  c.ranges <- (v, range) :: saved;
+  Fun.protect ~finally:(fun () -> c.ranges <- saved) f
+
 let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : scope) (p : S.prog)
     : event list * (int * int) =
   let out = ref [] in
@@ -330,6 +345,15 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
              let t = late o.S.at in
              if t <> never then emit t (- k)
          | S.RequestMagic _ -> emit (lower sc o.S.at) (site_count sc o.S.work)
+         | S.Premise n ->
+             (* its declared workspace, from its start to its end *)
+             let w = c.premise_workspace n in
+             if w > 0 then begin
+               emit (lower sc o.S.at) w;
+               match c.hold o with
+               | Some d -> let t = after (late o.S.at) (late d) in if t <> never then emit t (- w)
+               | None -> ()
+             end
          | _ -> ());
         go rest
     | (S.Guard (_, body) | S.GuardNot (_, body)) :: rest ->
@@ -359,6 +383,12 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
         let mine = !here in
         (* the trips: the bounds' difference simplified exactly, so that a base both share cancels *)
         let count_lo, count_hi = pointwise sc (Sysc_schedule.clean (Sub (hi, lo))) in
+        (* a loop of zero or one trip over the enclosing loops' ranges (a presence loop, `x/2^k%2` of an
+           enclosing index k) is one trip, as the VM's compressed walk charges it (its optional loop): a
+           trip walked at its own index may read the bit 0 there (issue #35) *)
+        let count_lo, count_hi = match count_hi with
+          | Some 0 when c.ranges <> [] && pointwise (over_ranges c sc) (Sysc_schedule.clean (Sub (hi, lo))) = (0, Some 1) -> (0, Some 1)
+          | _ -> (count_lo, count_hi) in
         let first_lo, first_hi = value sc lo in
         let serial = S.declared_step v per in
         (match count_hi with
@@ -375,7 +405,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
              for k = first_lo to first_lo + n - 1 do
                let trip () =
                  let inner = scope ((v, B.point k) :: sc.env) in
-                 let evs, (lo, hi) = events c calls inner body in
+                 let evs, (lo, hi) = inside c v (first_lo, Some (first_lo + n - 1)) (fun () -> events c calls inner body) in
                  here := mine;
                  (swept evs, lo, hi, value inner per) in
                let held, lo, hi, (p_lo, p_hi) = match !first with
@@ -399,7 +429,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
              end
          | _ ->
              let inner = scope ((v, (first_lo, Option.map (fun h -> max first_lo (h - 1)) (snd (value sc hi)))) :: sc.env) in
-             let evs, (lo, hi) = events c calls inner body in
+             let evs, (lo, hi) = inside c v (List.assoc v inner.env) (fun () -> events c calls inner body) in
              here := mine;
              if lo <= hi then begin
                let trips = match count_hi with Some n -> n | None -> raise (Unknown ("the trips of the loop over " ^ v)) in
@@ -462,7 +492,11 @@ and held_at (c : ctx) (g : S.gadget) (box : B.itv list) : held =
           c.depth <- c.depth + 1;
           let r = (try
               let calls = Hashtbl.create 8 in
-              let peak, net, lends = sweep (fst (events c calls (scope (List.combine g.S.gformals box @ c.params)) g.S.gbody)) in
+              let saved = c.ranges in
+              c.ranges <- [];
+              let walked = Fun.protect ~finally:(fun () -> c.ranges <- saved) (fun () ->
+                  events c calls (scope (List.combine g.S.gformals box @ c.params)) g.S.gbody) in
+              let peak, net, lends = sweep (fst walked) in
               Ok { peak; net; lends; calls = Hashtbl.fold (fun k () acc -> k :: acc) calls [] }
             with Unknown m -> Error m) in
           c.depth <- c.depth - 1;
