@@ -125,7 +125,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
     | A, both | 1,419.1 ms | −1,005.4 ms (41.5%) |
 
     `pipelined_round` saves little because each transversal step waits for its 1 ms decode after the readout. Details are in [`Closure_premise/README.md`](../../FormalRV/Audit/Zhou2025/Resource/Inputs/Closure_premise/README.md#small-point-3-november-2026).
-  - The paper-point runs (the stored rerun on `070b95d3`, then C and A) wait for the solo slot.
+  - **Paper point: not rerun on `070b95d3`, for memory.** The stored rerun outgrew 18 GB on this computer (above). Lane big's computer has 32 GB shared, about 17 GB free, and declined the run on #27 (3 November 2026). The stored row keeps its `0919f047` verdict, which is superseded. C and A at the paper point have no VM verdict. Zhou2025's attribution rests on the small point above and on the paper-point contracts in the table above (C, the premise's share 12.8%).
 
 ### Gidney2025 and Gidney2025Fixed (2 November 2026)
 
