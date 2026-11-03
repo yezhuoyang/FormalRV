@@ -448,6 +448,16 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
   | V.WhenNot (s, body) ->                                                   (* R-WhenNot *)
       let r = read_record st s in
       guarded st (fun () -> L.WhenNot (r, arm st ~pos:false s (fun () -> go st body)))
+  | V.Leaf (V.RowFan { ctrl; binder = v; lo; hi; targ; parity; copy }) -> (     (* R-RowFan *)
+      (* R1's `record-fanout` rule: the parities first (the loop of the row's parity, or the copied
+         record read with the binder in scope), then the fan-out's operands *)
+      let parity = Option.map (go st) parity in
+      let copy = Option.map (fun (s, p) ->
+          (read_record { st with binders = (v, lo, hi) :: st.binders } s,
+           attempt (fun () -> fold (of_gpred p)))) copy in
+      match operands st [ ctrl; targ ] with
+      | [ c; t ] -> L.Leaf (L.RowFan { ctrl = c; binder = v; lo; hi; targ = t; parity; copy })
+      | _ -> assert false)
   | V.Leaf leaf -> leaf_rule st leaf
 
 and leaf_rule (st : state) : V.leaf -> L.prog = function
@@ -521,7 +531,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
       let mask = attempt (fun () -> fold (of_gpred mask)) in
       L.Leaf (L.Parity { label = l; binder = v; count = n'; src = r; src_site = src; mask
                        ; dst; slot; store = List.mem dst.creg st.kept }))
-  | V.CondFrame _ | V.CondFrameNot _ -> assert false   (* handled with the guard rules in [resolve] *)
+  | V.CondFrame _ | V.CondFrameNot _ | V.RowFan _ -> assert false   (* handled in [resolve] *)
 
 (** R1 [compact_record_exports] / [compact_port_exports]: a gadget's summary keeps only the
     latest definite writer of each literal slot; with `rank-copies`, the latest writer, definite or

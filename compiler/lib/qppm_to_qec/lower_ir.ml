@@ -74,6 +74,16 @@ type leaf =
      loop's record slots and ports. *)
   | Fan of
       { ctrl : operand; binder : string; lo : idx; hi : idx; mask : idx; targ : operand }
+  (* The loop `for binder in [lo, hi): parity r(binder) <- ...; when r(binder): <ppmc's CX or CZ(ctrl, targ)>`
+     fused (`record-fanout`, Lower_fuse.match_row): the row's parities, then one product over the row whose
+     member v is present when its parity reads 1.  The parities are the loop of the row's own parity
+     ([parity], the source loop with that statement alone) or, for a guard on an earlier record, one
+     bit per trip copied from it ([copy]: the record read and the trips that copy it).  Its source
+     meaning is the loop's; its layout is R1's `record-fanout` rule: the parities, then
+     `lower_fanout ~select` (`mask=record`). *)
+  | RowFan of
+      { ctrl : operand; binder : string; lo : idx; hi : idx; targ : operand
+      ; parity : prog option; copy : (Qppm_ast.csite * Gexpr.gpred) option }
   (* Record parity keeps its source expressions: R1 converts them only after resolving the
      family read, and the order of those refusals is observable. *)
   | Parity of
@@ -82,7 +92,7 @@ type leaf =
   (* Raised by L5 after resolving [after] in order, exactly where R1 would raise. *)
   | Refused of { message : string; after : operand list }
 
-type prog =
+and prog =
   | Skip
   | Leaf of leaf
   | Seq of prog * prog

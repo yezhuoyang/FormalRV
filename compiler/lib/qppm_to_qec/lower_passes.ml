@@ -444,7 +444,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     | None -> Some c.code
     | Some fs -> (try Some (Code_layout.code_for fs ~ancilla:c.code family) with
                   | Code_layout.Invalid _ -> None) in
-  let passes p = readout (Lower_fuse.apply ~family_ok ~reset_code p) in
+  let passes p = readout (Lower_fuse.apply ~family_ok ~one_logical:(c.code.Code.k = 1) ~reset_code p) in
   let vgadgets = List.map (fun (g : V.gadget) ->
       Lower_fuse.current_unit := g.name; { g with body = passes g.body }) vgadgets in
   Lower_fuse.current_unit := "program";

@@ -180,7 +180,7 @@ type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfac
               address (source cells are never relocated below the .qec), single-assignment over the
               program by R1's source frame (`rv_srcbase`); printed `mask=input source c[FSRC]` *)
            ; fsrc : idx option
-           (* `mask=record c[FREC]` (`record-fanout`, R1 only; the verified chain does not emit it): member v's
+           (* `mask=record c[FREC]` (`record-fanout`, by R1 and by the chain, `Lower_alloc.fan_block ~select`): member v's
               selection bit is the record `frec + (v - flo)`, decoded before the merge, one record per member in
               the unit's `c` frame.  The member runs under a guard on it; a guard is charged as taken. *)
            ; frec : idx option }
