@@ -5,5 +5,12 @@
   "rule": "in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
   "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/Audit/Jacinto2026/**, FormalRV/Audit/Zhou2025/**",
   "since": "2026-11-02"
+ },
+ {
+  "session": "claude-closure-big (the owner's 32 GB Windows computer)",
+  "lane": "Feature closure, paper-level verification of GidneyEkera2021 (with GidneyEkera2021Fixed), CainXu2026, Beverland2022 and Pinnacle, branch closure/verify-big (docs/maintenance/CLOSURE_SPLIT_2026-11-02.md)",
+  "rule": "in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
+  "paths": "FormalRV/Audit/GidneyEkera2021/**, FormalRV/Audit/GidneyEkera2021Fixed/**, FormalRV/Audit/CainXu2026/**, FormalRV/Audit/Beverland2022/**, FormalRV/Audit/Pinnacle/**",
+  "since": "2026-11-02"
  }
 ]
