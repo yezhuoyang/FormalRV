@@ -367,6 +367,12 @@ let () = try
             "requires: gadget %s: conjunct not carried (its specialized constants leave the native integers): %s\n%!"
             entry (Requires.clause_text clause)) in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
+      (* compact-layout: a carried conjunct false at a call the point closes is dropped *)
+      let file=if not (Compact_layout.enabled ()) then file else begin
+        let file,dropped=Qec_requires.drop_false_at_calls ~point:!Compact_layout.point file in
+        if not quiet then List.iter (fun (g, c) -> Printf.eprintf
+          "requires: gadget %s: conjunct false at a call after compact-layout, not carried: %s\n%!" g c) dropped;
+        file end in
       {lowered with Rules1.file=file} end in
     (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's
        hygiene gave the copy's formals (Split_residues.attach_pins) *)
