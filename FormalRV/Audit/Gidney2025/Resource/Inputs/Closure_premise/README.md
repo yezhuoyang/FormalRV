@@ -53,46 +53,42 @@ So figure A has one existing premise (item 4) and one new kind (items 9–11). T
 
 It declares no workspace and no services: **ours**, as in [Pinnacle's premise machine](../../../../Pinnacle/Resource/Inputs/Assumed/Closure_premise/README.md). The paper prices no surgery's physical gates or decoding separately; a declared service would only contend more. The blocks it measures stay held for its 25 µs.
 
-**Before phase 2 the lowering needs a restriction (a compiler-only change).** `premise=bridged_measure` replaces every merge on two or more blocks. Here that includes the merges with the yoked cold blocks (the stream-in and stream-out of loop 1, the lookups' cold reads). Their cost is item 15, which the paper does not state. Pricing them at item 4's claim would be a stand-in, so phase 2 should grant the premise only to merges whose blocks are all of one named code. One way is an option `premise=bridged_measure@Surface`:
-- `Sysc_expand` checks each factor's code before it lowers the merge;
-- `Sysc_listing` and `Sysc_keep` are unchanged, since the premised merges are still keyed by name;
-- the VM needs no change, since it charges what the machine declares.
+**The restriction to hot patches is built** (shared batch r10, `premise=bridged_measure@Surface`). The plain `premise=bridged_measure` replaces every merge on two or more blocks, including the merges with the yoked cold blocks (loop 1's stream-in and stream-out, the lookups' cold reads). Their cost is item 15, which the paper does not state, so pricing them at item 4's claim would be a stand-in. Phase 2 therefore grants the premise with `@Surface` only: a merge on any block of another code stays ours.
 
-It needs a unit case in `compiler/test/` and a row in `docs/design/PREMISE_LAYER.md`. The change will be announced in #27 first.
+## The kind items 9–11 need (class c): `call`, built in the shared batch r10
 
-## The new kind items 9–11 need (class c): a sketch, not built
+`--opt premise=NAME:GADGET` turns each call of GADGET, or of a copy of it (a unit named GADGET or GADGET__…), in the units the run reaches into one `premise name=NAME`:
+- **What it holds and writes.** It holds every data qubit the callee's body touches, its callees' included, as a hull over the callee's loops. It writes every c-register band the callee writes, at its end.
+- **What it replaces.** The callee's ancillas, factory states, syndrome and decodes; its workspace is the declared one.
+- **Refusals.** A call whose addresses have no literal hull at the call is refused, naming the address. A generic gadget called with symbolic widths is such a case.
+- The design is in `docs/design/PREMISE_LAYER.md`.
 
-| Kind | Replaces | Writes | For |
+**The gadget mapping (a draft, to be checked against the paper's `tbl:subroutine-tallies`, l.1075, once its source is on this machine):**
+
+| Paper's operation | Claim | Our gadgets | Status |
 |---|---|---|---|
-| `call` (an operation premise) | one call of a named gadget, and of each copy of it (`Code_layout.clone_origin`: `__s`, `__cf` and residue copies): the callee's body is not expanded for that call | the call's output records, at the premise's end | items 9–11: the paper's operation costs. Candidate mapping: `gidneyAddNoCarry` and `gidneyModAddSub` (addition, 2 ms), `lookupPP` (lookup, 2 ms), the phaseups of `gUnloop3HalfA` and `gUnloop3HalfB` (1 ms). The mapping is to be confirmed against `tbl:subroutine-tallies` (l.1075) |
+| addition, at most 2 ms | l.1195–1201 | `gidneyModAddSub` (the modular additions of loops 3 and 4); `gidneyAddNoCarry` | `gidneyModAddSub` lowers. `gidneyAddNoCarry` is refused at the small point: the generic `addConstNoCarry` calls it with a symbolic W. Its copies would have to be named instead |
+| lookup, at most 2 ms | l.1203–1207 | `lookupPP` and its copies (`lookupPP__s…`, `lookupPP__pending__…`) | lowers |
+| phaseup, at most 1 ms | l.1209–1212 | not identified | `gUnloop3HalfA` and `gUnloop3HalfB` are whole halves of unloop 3 (28 ms at the small point), not one phaseup; the phaseup is part of their power-product release |
 
-- **The option.** `--opt premise=NAME:GADGET`, with `spec premise.NAME` declared as now (letters, digits, `_`).
-- **What the operation holds.** The callee's footprint: its data blocks, as the call's arguments place them, and its ancilla range from its printed contract.
-- **The declared values.** Workspace is the callee's own printed qubits (ours: the paper gives the operation's time, not its space). Services are 0, as item 4.
-- **What stays ours.** The blocks' background maintenance (`reserve-maintenance`), and every statement of the caller around the call.
-- **Shared files:**
-  - `compiler/lib/qec_to_sys/sysc_expand.ml` (`premise_kinds`, the call's lowering, `premised` with a `call:NAME` key);
-  - `compiler/lib/qec_to_sys/sysc_listing.ml` (L2 takes no demand from the replaced body; L3 counts the records at the premise's end);
-  - `compiler/lib/qec_to_sys/sysc_keep.ml` (K6 keys it as now);
-  - `compiler/bin/qec_sys_staged.ml` (the `NAME:GADGET` form);
-  - a unit test `compiler/test/premise_call.ml`, and `docs/design/PREMISE_LAYER.md`.
-- **No VM change.** Its premise rule is generic.
-
-The kind grants the paper's operation-level claim as stated, so the residual A − P is what the paper's own model leaves out: items 15 and 18–22 and our other statements. It is not built. Like any shared change, it waits for its announcement in #27.
+**The declared values.** Latency is the paper's claim. Workspace is our gadget's printed qubits at the point (ours: the paper gives the operation's time, not its space). Services are 0, as for item 4. The paper-point machine gets these declarations in phase 2, with the workspace read from the paper-point compile; this draft machine has only `bridged_measure`.
 
 ## Small point (3 November 2026, `gOnePrime(0)`)
 
-The small point is one prime at P = 1, m = 4, D = 5, f = 4, d = 25. It uses the cold `.qec` of lane mac's F29 run without `compact-layout` and the round-7 small-point recipe with `factory-supply`. The machine is that point's supply machine with the same `spec premise.bridged_measure` appended. VM `4323ff7e`, `--require-specs`; under 2 GB throughout.
+The small point is one prime at P = 1, m = 4, D = 5, f = 4, d = 25. It uses the cold `.qec` of lane mac's F29 run without `compact-layout` and the round-7 small-point recipe with `factory-supply`. The machine is that point's supply machine with `spec premise.bridged_measure` appended; for the call premises, also `spec premise.add_op` (2 ms, workspace 35,738) and `spec premise.lookup_op` (2 ms, workspace 46,430).
 
-| Figure | Premise | Runtime | Peak qubits |
-|---|---|---:|---:|
-| audited, the premise machine without the option | none | 37,196,427 ns | 369,032 |
-| with `--opt premise=bridged_measure` (143 constructions lowered) | `bridged_measure` | the VM refuses: `GADGET_BUDGET` | |
+Compiler: `closure/missing-features` 7912a1f15 with the shared batch r10. VM `070b95d3`, `--require-specs`. Under 2 GB throughout.
 
-- The premise machine without the option gives the audited small point exactly, the same figures as on the machine without the declaration.
-- With the premise, the compile passes, but the VM refuses `prepMaskedP__s5`: a qubit reservation of 17,694 against its printed 15,198. The compiler's derived contract under the premise understates the gadget's qubits.
-- In that gadget the premise holds its two blocks from 899 ns to 25,899 ns, and 3,900 more ancillas are requested at 24,283 ns, inside that window. The cause is not located yet ([#35](https://github.com/yezhuoyang/FormalRV/issues/35)).
-- A printed contract the VM refuses is a defect of the compiler's premise lowering in shared code, not of the premise's value. Until it is fixed there is no small-point figure with the premise.
+| Figure | Premises | Runtime | Peak qubits | Executions |
+|---|---|---:|---:|---:|
+| audited (the premise machines without the option) | none | 37,196,427 ns | 369,032 | |
+| `--opt premise=bridged_measure` (143 constructions) | `bridged_measure` | 27,878,254 ns | 388,226 | 721 |
+| `--opt premise=bridged_measure@Surface` | the same; the small point has only the `Surface` code | 27,878,254 ns | 388,226 | 721 |
+| `premise=add_op:gidneyModAddSub`, `premise=lookup_op:lookupPP` (draft mapping) | `add_op`, `lookup_op` | 40,072,811 ns | 382,432 | 2, 5 |
+
+- **#35 is fixed** (shared batch r10). The compiler under-counted a presence loop of an enclosing loop's index (`p/2^k%2` over the five targets of a fan-out merge in `prepMaskedP__s5`). The VM's compressed walk charges that loop at every index; the compiler, walking each trip at its own index, charged it only where the bit was 1. The merge the premise removed had hidden it.
+- **The VM refused the call premises until the compiler charged each premise's workspace and latency in its contracts.** It now does.
+- The call premises are slower here: the paper's 2 ms is for a 32-bit addition and a 6-bit lookup, while this point's are 4 and 5 bits wide. At the paper point the same claim is far below ours (GAP_ATTRIBUTION §2.5: 67.7 and 160.3 ms).
 
 | File | What it is | md5 (LF) |
 |---|---|---|

@@ -171,10 +171,10 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - F17: the release-first half-split grid is not built.
   - F30: at the paper point, `site-blocks` leaves the verdict unchanged, since the yoked round helper keeps its routes.
 - **Gap attribution, phase 1 (3 November 2026):** the inventory and a draft premise machine are in [`FormalRV/Audit/Gidney2025/Resource/Inputs/Closure_premise/`](../../FormalRV/Audit/Gidney2025/Resource/Inputs/Closure_premise/README.md). 24 claims:
-  - (b): item 4, `bridged_measure` at the paper's 25 µs surgery step, to be restricted to hot merges before phase 2;
-  - (c): items 9–11, the paper's 2 / 2 / 1 ms operation costs, which need a `call` premise kind (sketched, not built);
+  - (b): item 4, `bridged_measure` at the paper's 25 µs surgery step, granted to hot merges only (`@Surface`, built in the shared batch r10);
+  - (c): items 9–11, the paper's 2 / 2 / 1 ms operation costs, through the `call` kind (built in r10; the gadget mapping is a draft, the phaseup not identified);
   - (d): items 14, 15 and 18–22.
-  - At the small point the premise machine gives the audited 37,196,427 ns without the option. With it, the VM refuses the compiler's contract (`GADGET_BUDGET`, #35).
+  - At the small point (VM `070b95d3`): audited 37,196,427 ns; `bridged_measure`, 27,878,254 ns (721 executions) once #35 was fixed; the draft call premises, 40,072,811 ns (the paper's 2 ms claims are for wider operations than this point's).
 - **Shared code:**
   - `Shape_copies`' guard (70c21c20c) also stops at a conditional (`IfLt`). Its log now says why a copy is not made. Test: `compiler/test/rank_copies.ml`.
   - Issues: #30 (`record-fanout`, open), #31 (closed by 70c21c20c), #33 (`factory-supply`, open).
