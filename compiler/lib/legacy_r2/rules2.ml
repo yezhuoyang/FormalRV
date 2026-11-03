@@ -5351,7 +5351,7 @@ let hold_of (m : machine) (k : opkind) : int =
      serialised the demo schedules. *)
   | ReleaseAncilla _ -> 0
   | Gate1q _ -> m.gate1q_ns
-  | PauliFrameUpdate -> frame_hold_ns m
+  | PauliFrameUpdate | PauliFrameTable -> frame_hold_ns m
   | ParityRecord _ -> frame_hold_ns m
   | Gate2q _ -> m.gate2q_ns
   | Measure _ -> m.measure_ns
@@ -5365,6 +5365,7 @@ let hold_of (m : machine) (k : opkind) : int =
   | DecodeSyndromeStreamed _ -> refuse "a streamed decode is the staged compiler's (stream-decodes); R2 does not schedule one"
   | RequestMagic _ -> m.magic_state_latency_ns
   | PpmRotate _ -> rotation_hold_ns m
+  | Premise _ -> refuse "a premise is the staged compiler's (docs/design/PREMISE_LAYER.md); R2 does not schedule one"
   | IdleExtract _ -> checked_add (checked_add (checked_mul 4 m.gate2q_ns) m.measure_ns) m.reset_ns
 
 (* [hold_of] is nominal, like Lean opHoldNs. Endpoints and clocks must

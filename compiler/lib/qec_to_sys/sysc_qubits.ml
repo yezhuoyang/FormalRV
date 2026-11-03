@@ -205,7 +205,7 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
         note (fold (Add (Sub (hi, s.S.sidx), Lit 1))) in
   let band (b : S.rec_band) = ignore (address b.S.rbase); note b.S.rlen in
   let kind = function
-    | S.Gate1q _ | S.Gate2q _ | S.Measure _ | S.Route | S.RequestMagic _ | S.PauliFrameUpdate -> ()
+    | S.Gate1q _ | S.Gate2q _ | S.Measure _ | S.Route | S.RequestMagic _ | S.PauliFrameUpdate | S.PauliFrameTable | S.Premise _ -> ()
     | S.DecodeSyndrome n | S.RequestAncilla n | S.ReleaseAncilla n -> note n
     | S.DecodeSyndromeInput (a, b) | S.IdleExtract (a, b) -> note a; note b
     | S.DecodeSyndromeStreamed (a, b, w) -> note a; note b; note w

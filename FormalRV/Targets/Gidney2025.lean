@@ -40,6 +40,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.CalleeRows.Hoa
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.CalleeRows.HoareLoop4ConditionalRows
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphRetain
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
+import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMultiRun
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Theorem
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Inst

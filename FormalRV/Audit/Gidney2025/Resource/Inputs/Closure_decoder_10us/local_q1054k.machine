@@ -1,0 +1,13 @@
+machine { qubits: 1054000 total, decoders: 1550 total, factories: 6 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us, max_parallel_gates: 461136 total, decoder_bandwidth: 624 bits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 100 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total }
+spec factory:
+  resource { output_qubits: 625 total, workspace_qubits: 1352 total, latency: 23000 ns, gates: 624 total, decoders: 1 total, classical_data_bandwidth: 1248 bits/us, qubit_routing_bandwidth: 625 qubits/us }
+spec factory_ccz:
+  resource { output_qubits: 1875 total, workspace_qubits: 12168 total, latency: 150000 ns, gates: 7488 total, decoders: 12 total, classical_data_bandwidth: 14976 bits/us, qubit_routing_bandwidth: 1875 qubits/us }
+spec factory_autoccz:
+  resource { output_qubits: 5625 total, workspace_qubits: 12168 total, latency: 150000 ns, gates: 11232 total, decoders: 18 total, classical_data_bandwidth: 22464 bits/us, qubit_routing_bandwidth: 5625 qubits/us }
+spec inputs.maintenance@YokedSurface2D_d11_w16_ws:
+  resource { blocks: 7 total }
+spec inputs.maintenance@YokedSurface2D_d11_w16_ws.outer:
+  resource { blocks: 7 total, period: 94768300 ns }
+spec inputs.maintenance@Surface:
+  resource { blocks: 415 total, logical_ancilla: 1 total }

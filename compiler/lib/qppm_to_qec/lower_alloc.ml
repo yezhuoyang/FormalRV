@@ -198,7 +198,7 @@ let fan_block (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (ma
     { at with syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi };
   (* The verified chain's mask is a parameter expression at the point (the Lean model's `fanGround`);
      host-input selection bits (`finput`, R1's option for array masks) are not proved here. *)
-  let fam = { fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = tf; finput = false; fsrc = None } in
+  let fam = { fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = tf; finput = false; fsrc = None; frec = None } in
   let fixed = [ port Qppm_ast.X ] in
   let merged =
     { mty = (match st.layout with None -> Code.merged_type_name st.code 1

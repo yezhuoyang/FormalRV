@@ -151,7 +151,9 @@ let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -
   (* a source record cell (`src:` key) that no operation wrote reads `source key` *)
   let src = Hashtbl.create 8 in
   let read k = (match source with
-    | Some f when String.length k > 4 && String.sub k 0 4 = "src:" && not (Hashtbl.mem src k) ->
+    (* a `mask=record` member's bit, a record of the unit written before the merge, reads the same way *)
+    | Some f when (String.starts_with ~prefix:"src:" k || String.starts_with ~prefix:(ckind_pretty Rec ^ ":") k)
+                  && not (Hashtbl.mem src k) ->
         Hashtbl.replace src k (try Ok (f k) with e -> Error e)
     | _ -> ()); k in
   let guard_bits env = List.concat_map (fun (x, gid) ->
@@ -313,7 +315,39 @@ let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (neg
 
 (* ---- round helpers ---- *)
 
-let check_helper (code : Code.block) (u : unit_) : int =
+(* `contact-rounds`: a variant's body less its contacts, which must be its first operations, exactly the
+   registry's (each from cat qubit kbase + j onto site i), with no other operation on a cat qubit: then each
+   contact precedes every operation of a check on its qubit, as in the trip before the move *)
+let contact_offset (q : qubit) (base : string) : int option = match q with
+  | QD e | QP e ->
+      (match (try Some (Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of (Var base))) with _ -> None) with
+       | Some ([], k) -> Some k | _ -> None)
+  | _ -> None
+let without_contacts (u : unit_) (contacts : (string * int * int) list) : prog =
+  let on_cat q = match q with QP _ -> contact_offset q "kbase" <> None | _ -> false in
+  let rec lead acc = function
+    | Op (G2 (g, (QP _ as k), q)) :: rest when on_cat k ->
+        (match contact_offset k "kbase", contact_offset q "dbase" with
+         | Some j, Some i -> lead ((g, i, j) :: acc) rest
+         | _ -> mismatch "%s: a contact does not reach a site of the block" u.uname)
+    | rest -> (List.rev acc, rest) in
+  let found, rest = lead [] (Sysc_ir.items u.ubody) in
+  if found <> contacts then
+    mismatch "%s: its first operations are not its %d contacts" u.uname (List.length contacts);
+  let rec stray = function
+    | Op (G1 (_, q)) | Op (Meas (_, q, _)) -> on_cat q
+    | Op (G2 (_, a, b)) -> on_cat a || on_cat b
+    | Seq (a, b) -> stray a || stray b
+    | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> stray b
+    | Cases (_, arms) -> List.exists (fun (_, b) -> stray b) arms
+    | _ -> false in
+  if List.exists stray rest then
+    mismatch "%s: a contact after a check's operation: a contact must come before every operation of the round" u.uname;
+  seq_all rest
+let rec check_helper (code : Code.block) (u : unit_) : int =
+  match Hashtbl.find_opt Sysc_expand.contact_variants u.uname with
+  | Some (base, contacts) -> check_helper code { u with uname = base; ubody = without_contacts u contacts }
+  | None ->
   (* A phase's round helper (`surfaceRound__<phase>`) is matched against exactly that phase's
      checks, in declared order: its check j is the phase's j-th declared check. *)
   let port = match Sysc_expand.round_helper_kind u.uname with Some (p, _) -> p | None -> false in
@@ -905,7 +939,13 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         let source k = Hashtbl.hash (k, !words) land 1 = 1 in
         (* `mask=input`: member i is present when its source cell reads 1, the very bit the
            emitted guard reads (the same key as the simulator's), not the mask's value *)
-        let masks = if not fn.Qec_ast.finput then masks else
+        let masks = match fn.Qec_ast.frec with
+          | Some frec -> List.init size (fun i ->
+              let sub = (fn.Qec_ast.fbinder, Lit (lo + i)) :: base in
+              let cell = literal sub (Add (frec, Sub (Var fn.Qec_ast.fbinder, fn.Qec_ast.flo))) in
+              if source (bkey [] (BQ (Rec, Lit cell, Lit 1))) then 1 else 0)
+          | None ->
+          if not fn.Qec_ast.finput then masks else
           match fn.Qec_ast.fsrc with
           | None -> mismatch "%s: a `mask=input` family names no source cell" c.mc_unit
           | Some fsrc -> List.init size (fun i ->
@@ -1166,7 +1206,8 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
       | [ Frame (_, fs) ] ->
           let ax = function Sys_ast.PaX -> Code.PX | Sys_ast.PaY -> Code.PY | Sys_ast.PaZ -> Code.PZ in
           let got = List.sort compare (List.map (fun (q, a) -> (block_offset ~port what q, ax a)) fs) in
-          if got <> sites then mismatch "%s: the frame update is not the declared row" what
+          if got <> sites then
+            mismatch "%s: the frame update is not the declared row" what
       | _ -> mismatch "%s: a frame alternative must be one frame update" what
     end) alts;
   List.length alts

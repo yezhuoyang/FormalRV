@@ -1,0 +1,41 @@
+listing cert_empty_wide
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table P = []
+| table Q = []
+| certificate T pop=P pos=Q base=0 width=99999999999999999999999 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+listing cert_twice
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table P = [2, 1]
+| table Q = [3, 0, 0, 0, 2, 0, 0, 0]
+| table P2 = [1, 1]
+| table Q2 = [0, 0, 0, 0, 1, 0, 0, 0]
+| certificate T pop=P pos=Q base=0 width=4 md5=0123abcd
+| certificate T pop=P2 pos=Q2 base=0 width=4 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+case an_empty_certificate_of_a_huge_width
+  of cert_empty_wide
+  inputs | T=bound[2,0,15]
+  note the fourth review's certificate point: no words, a width past the machine integers; it crashed (Z.Overflow, no verdict) and is refused
+  expect status=ERROR code=CERTIFICATE
+
+case two_certificates_of_one_table_agree
+  of cert_twice
+  inputs | T=bound[2,0,15]
+  note the two certify T[0] as 9 and as 1
+  expect status=ERROR code=CERTIFICATE
+
+case two_certificates_that_agree
+  of cert_twice
+  inputs | T=bound[2,0,15]
+  line 6 | table P2 = [2, 1]
+  line 7 | table Q2 = [3, 0, 0, 0, 2, 0, 0, 0]
+  expect status=RESOURCE_VALIDATED certificates.1.words=2

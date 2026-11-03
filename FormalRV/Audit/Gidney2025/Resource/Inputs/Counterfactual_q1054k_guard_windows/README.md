@@ -3,8 +3,8 @@
 The cold-storage program compiled for a machine of 1,054,000 qubits and judged by the VM in its mode
 `--memory-tails`. This folder holds its listing `Gidney2025.sysprog/`, its machine, its cold `.qec` and its
 verdict. The listing was at the audit root until 2026-10-20, when the strict point
-([`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md), 7.017 days, the System row of the runtime
-hierarchy) replaced it there (owner decision). Both its cold `.qec` and its listing are of the `.qppm` before
+([`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md), then 7.017 days, 6.785 days at the instance of
+2026-11-02, the System row of the runtime hierarchy) replaced it there (owner decision). Both its cold `.qec` and its listing are of the `.qppm` before
 `S-ACCX-OPEN`, and its staged recipe below is refused by the compiler since `14263282`, which charges the
 yoked blocks' background rounds their classical data (931,480 bits/µs against the machine's 922,272).
 

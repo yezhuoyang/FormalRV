@@ -1,0 +1,10 @@
+machine { qubits: 100000000 total, decoders: 100000 total, factories: 192 total, classical_data_bandwidth: 100000000 bits/us, qubit_routing_bandwidth: 100000000 qubits/us, ancilla_bandwidth: 100000000 qubits/us, max_parallel_gates: 50000000 total, decoder_bandwidth: 100000 bits/us, gate1q_ns: 1000 ns, gate2q_ns: 100000 ns, measure_ns: 500000 ns, reset_ns: 1000 ns, route_latency_ns: 500000 ns, decoder_latency_ns: 1000000 ns, magic_state_latency_ns: 34000000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total }
+spec factory:
+  resource { output_qubits: 729 total, workspace_qubits: 2187 total, latency: 7000000 ns, gates: 1094 total, decoders: 1 total, classical_data_bandwidth: 1094 bits/us, qubit_routing_bandwidth: 729 qubits/us }
+spec factory_ccz:
+  resource { output_qubits: 2187 total, workspace_qubits: 29160 total, latency: 34000000 ns, gates: 14580 total, decoders: 1 total, classical_data_bandwidth: 14580 bits/us, qubit_routing_bandwidth: 2187 qubits/us }
+spec factory_autoccz:
+  resource { output_qubits: 6561 total, workspace_qubits: 37908 total, latency: 34000000 ns, gates: 18954 total, decoders: 1 total, classical_data_bandwidth: 18954 bits/us, qubit_routing_bandwidth: 6561 qubits/us }
+spec premise.one_round_prep:
+  resource { latency: 1004000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2505.15907 main.tex:507-509 (Zhou 2025): |0>/|+> input states are prepared by initializing all physical qubits and performing a single SE round, sufficient when correlated decoding is applied (not demonstrated at this scale); 1,004,000 ns is the machine reset 1,000 ns and one SE round of the stored machine, 1,003,000 ns (ours)"

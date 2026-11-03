@@ -14,9 +14,10 @@
    Above the prime set, the scalar inputs are the `requires`' tight solutions: the
    classical-bit count `cb`, `recBase`, `recTop`, `trunc = N >> shT` and the table bounds.
 
-   The instance of 2026-10-10 (21,696 primes, `Resource/Inputs/Instance/rsa2048.inputs`) was
-   computed outside the repository; `residue_instance_cases` checks that these formulas give
-   its scalar inputs exactly, and that its primes pass the checks below. *)
+   The installed instance (20,980 primes, `Resource/Inputs/Instance/rsa2048.inputs`, 2026-11-02)
+   is `gen_residue_instance`'s output; `residue_instance_cases` checks that these formulas give
+   its scalar inputs exactly, and that its primes pass the checks below. The instance of
+   2026-10-10 (21,696 primes, `rsa2048_2026-10-10.inputs`) was computed outside the repository. *)
 
 (* ---- the parameter point --------------------------------------------- *)
 

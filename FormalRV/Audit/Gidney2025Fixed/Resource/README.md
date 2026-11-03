@@ -36,15 +36,16 @@ requests in the listing) and 2,849 `|T>` states. With the idle block-rounds of t
 
 ## Step 1: distance alone (`s = 8`)
 
-Gidney2025's own point (21,696 primes, `rsa2048.inputs`) lowered at `d = 27` with inner yoked
+Gidney2025's own point at its instance of 2026-10-10 (21,696 primes, now `rsa2048_2026-10-10.inputs`; the audit's instance has 20,980 primes since 2026-11-02) lowered at `d = 27` with inner yoked
 distance 13, on a 1.4 M-qubit board by the same rule with the distance-scaled times and two decoders
 per patch: **7.711 days per run** (666,196,618,799,541 ns, VM `RESOURCE_VALIDATED`, strict; peak
 1,396,631 qubits, 1,973 of 3,100 decoders; 7.506 days with the paper's 10 µs decode and 150 µs
 factories;
-[`Reports/Steps/1_s8_d27`](Reports/Steps/1_s8_d27)). A run still yields one useful pair with
-probability about `1/8`, so nine pairs need about 74 runs, roughly 1.6 years. (This estimate uses
-Gidney2025's useful-pair theorem with `Λ ≈ 0.03` at the same rates; the step has no Lean module of
-its own.)
+[`Reports/Steps/1_s8_d27`](Reports/Steps/1_s8_d27)). A run yields one useful sample of the multi-run recovery with
+probability about `exp(−0.03) · 0.9249 ≈ 0.90` (`0.9249` at that instance), so nine samples need about 10 runs, roughly 77 days.
+(This estimate uses Gidney2025's useful-sample theorem, `PaperPointMultiRun.paper_point_useful_mass`,
+with `Λ ≈ 0.03` at the same rates; the step has no Lean module of its own. Until 2 November 2026 it
+used the good-pair theorem at `1/8`: 74 runs, roughly 1.6 years.)
 
 ## The prime-lane program: `K = 16`
 

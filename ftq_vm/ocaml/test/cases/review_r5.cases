@@ -1,0 +1,374 @@
+listing cm_case
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, classical_memory: 19 bits }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 2000 ns }
+| program[data: 8, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @400 ns  measure  basis=Z  data[1]  -> c[1]
+|   @400 ns  measure  basis=Z  data[2]  -> c[2]
+|   @400 ns  measure  basis=Z  data[6]  -> c[6]
+|   @500 ns  c[1] -> decode_syndrome  rounds=1
+|   @500 ns  c[2] -> decode_syndrome  rounds=1
+|   @500 ns  c[6] -> decode_syndrome  rounds=1
+|   case record c[0]:
+|     1:
+|       @600 ns  H  data[3]
+|     0:
+|       @600 ns  H  data[5]
+
+listing cm_guard
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, classical_memory: 19 bits }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 2000 ns }
+| program[data: 8, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @400 ns  measure  basis=Z  data[1]  -> c[1]
+|   @400 ns  measure  basis=Z  data[2]  -> c[2]
+|   @400 ns  measure  basis=Z  data[6]  -> c[6]
+|   @500 ns  c[1] -> decode_syndrome  rounds=1
+|   @500 ns  c[2] -> decode_syndrome  rounds=1
+|   @500 ns  c[6] -> decode_syndrome  rounds=1
+|   when c[0]:
+|     @600 ns  H  data[3]
+|   when ¬c[0]:
+|     @600 ns  H  data[5]
+
+listing cut
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits_min: 4 total, qubits: 6 total, runtime_min: 700 ns, runtime: 3000 ns }
+| 
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns measure basis=Z data[0] -> c[0]
+|   @300 ns c[0] -> decode_syndrome rounds=1
+|   when c[0]:
+|     @1000 ns H data[2]
+|   @2000 ns H data[3]
+
+listing fr_pertrip_flatcheck
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   for 0 <= i < 4 every 12000 ns:
+|     @0 ns  H  data[0]
+
+listing r3b_case
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  measure  basis=Z  data[7]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 4 every 10000 ns:
+|     case record c[0]:
+|       0:
+|         @200 ns  H  data[2*k]
+|       1:
+|         @200 ns  H  data[6 - 2*k]
+
+listing r3b_case_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  measure  basis=Z  data[7]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   case record c[0]:
+|     0:
+|       @200 ns  H  data[0]
+|     1:
+|       @200 ns  H  data[6]
+|   case record c[0]:
+|     0:
+|       @10200 ns  H  data[2]
+|     1:
+|       @10200 ns  H  data[4]
+|   case record c[0]:
+|     0:
+|       @20200 ns  H  data[4]
+|     1:
+|       @20200 ns  H  data[2]
+|   case record c[0]:
+|     0:
+|       @30200 ns  H  data[6]
+|     1:
+|       @30200 ns  H  data[0]
+
+listing r4_charged_period
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   for 0 <= i < 4 step (10000 + 2000*T[0]) ns:
+|     @0 ns  H  data[i]
+|   @20000 ns  H  data[2]
+
+listing r4_cond_writer
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 6 total, runtime: 300000 ns }
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns measure basis=Z data[0] -> c[0]
+|   @300 ns c[0] -> decode_syndrome rounds=1
+|   when c[0]:
+|     @1000 ns measure basis=Z data[1] -> c[1]
+|     @1300 ns c[1] -> decode_syndrome rounds=1
+|   when ¬c[1]:
+|     @2000 ns H data[2]
+
+listing r4_flat
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   for 0 <= i < 2 every 12000 ns:
+|     @0 ns  H  data[i]
+|   @12000 ns  H  data[1]
+
+listing r4_sibling_qubit
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 6 total, runtime: 4000 ns }
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns  call g()
+|   @0 ns  H data[3]
+|   @1000 ns  H data[3]
+| gadget g[data: 4, ancilla: 0, c: 2, syndrome: 0]() spans 3000 ns:
+|   @0 ns  measure basis=Z data[0] -> c[0]
+|   @300 ns  c[0] -> decode_syndrome rounds=1
+|   when c[0]:
+|     @1000 ns  H data[2]
+|   @2000 ns  H data[3]
+
+listing r4_sibling_record
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 6 total, runtime: 4000 ns }
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns  H data[1]
+|   @1000 ns  measure basis=Z data[1] -> c[1]
+|   @1300 ns  c[1] -> decode_syndrome rounds=1
+|   @0 ns  call g()
+| gadget g[data: 4, ancilla: 0, c: 2, syndrome: 0]() spans 2500 ns:
+|   @0 ns  measure basis=Z data[0] -> c[0]
+|   @300 ns  c[0] -> decode_syndrome rounds=1
+|   when c[0]:
+|     @1000 ns  H data[2]
+|   @2000 ns  c[1] -> pauli_frame_update
+
+listing r4_tail_shared
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 6 total, runtime: 300000 ns }
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns  measure basis=Z data[0] -> c[0]
+|   @300 ns  c[0] -> decode_syndrome rounds=1
+|   for 0 <= i < 100 every 2000 ns:
+|     when c[0]:
+|       @1000 ns  H data[1]
+|     @2000 ns  H data[1]
+
+listing r4_wide_call
+| machine { qubits: 10010 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 10010 total, runtime: 10000000 ns }
+| program[data: 10000, ancilla: 2, c: 5000, syndrome: 0]:
+|   for 0 <= i < 5000 every 2000 ns:
+|     @0 ns  call fix(i)
+| gadget fix[data: 10000, ancilla: 0, c: 5000, syndrome: 0](k) spans 2000 ns:
+|   @0 ns measure basis=Z data[k] -> c[k]
+|   @300 ns c[k] -> decode_syndrome rounds=1
+|   when c[k]:
+|     @1000 ns H data[k+5000]
+
+listing r4b_fixed_addr
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 2 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b]
+|   @0 ns  H  data[1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+|   @100 ns  H  data[1]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  call rb(2)
+
+listing r4b_fixed_addr_off
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 2 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b]
+|   @0 ns  H  data[1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+|   @100 ns  H  data[1]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  call rb(2)
+
+listing r4b_symbolic
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b]
+|   @100 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   for 0 <= k < 2 every 1000 ns:
+|     @0 ns  call rb(2*k)
+
+listing skip_guard_nested
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 100 total, runtime: 100000 ns }
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @1000 ns  measure basis=Z data[0] -> c[0]
+|   @1300 ns  c[0] -> decode_syndrome rounds=1
+|   @2000 ns  measure basis=Z data[1] -> c[1]
+|   @2300 ns  c[1] -> decode_syndrome rounds=1
+|   when c[1]:
+|     @3000 ns  c[0] -> pauli_frame_update
+|     when c[0]:
+|       skip
+
+case rv_record_case_liveness
+  of cm_case
+  note hole 4: a record case keeps its selector's bits live until its arms decide, as the guard pair does (cm_guard): 20 bits against 19
+  expect status=ERROR code=CLASSICAL_MEMORY_NOT_ADMITTED
+
+case rv_record_case_liveness_guard
+  of cm_guard
+  expect status=ERROR code=CLASSICAL_MEMORY_NOT_ADMITTED
+
+case rv_cut_control
+  of cut
+  note control: one guard on a statement-written bit, a cut, counted
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 reactive_expected_runtime.status=COMPUTED reactive_expected_runtime.guards_counted=1 reactive_expected_runtime.upper_bound_ns=2500
+
+case rv_flag_keeps_verdict_flat
+  of fr_pertrip_flatcheck
+  note the option never changes the verdict: the trip-by-trip walk is the second pass's alone (its refusal is reported in the field)
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36100 reactive_expected_runtime.status=REFUSED
+
+case rv_idle_trips_by_place
+  of r3b_case
+  note hole 6: two case arms whose windows hull to the same key keep their own trips (8 stretches, as written out)
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=120 location.idle_stretches=8
+
+case rv_idle_trips_by_place_written
+  of r3b_case_written
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=120 location.idle_stretches=8
+
+case rv_charged_period
+  of r4_charged_period
+  note hole 1: the verdict is the default's, and a charged period is never walked trip by trip
+  inputs | T=bound[4,0,1]
+  options --reactive-uniform c[0:100000]
+  expect status=ERROR code=QUBIT_BUSY
+
+case rv_conditional_writer
+  of r4_cond_writer
+  note hole 7: c[1] is written only under the guard on c[0], so the guard on c[1] is not a coin; only the first guard counts
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED reactive_expected_runtime.guards_counted=1 reactive_expected_runtime.upper_bound_ns=2500
+
+case rv_flat_verdict
+  of r4_flat
+  options --reactive-uniform c[0:100000]
+  expect status=ERROR code=QUBIT_BUSY
+
+case rv_sibling_qubit
+  of r4_sibling_qubit
+  note hole 2: the region a skip inside g frees starts at 1000 ns, and a sibling holds data[3] until 1100 ns: no claim
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED reactive_expected_runtime.guards_counted=0
+
+case rv_sibling_record
+  of r4_sibling_record
+  note hole 2, records: a sibling's c[1] is decoded after the freed region starts, and g reads it later: no claim
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED reactive_expected_runtime.guards_counted=0
+
+case rv_no_tail
+  of r4_tail_shared
+  note hole 5: the tail figure is dropped (guards on one bit are not independent); here the bit is written outside the loop's frame, so nothing counts
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED reactive_expected_runtime.tail_ns_at_1e-6=<absent> reactive_expected_runtime.guards_counted=0
+
+case rv_wide_call_verdict
+  of r4_wide_call
+  note hole 8: the verdict is the default's under the option
+  options --reactive-uniform c[0:100000]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000000
+
+case rv_round_body_fixed_address
+  of r4b_fixed_addr
+  note hole 3: a round body naming data[1] whatever its block: refused under round_credit
+  expect status=ERROR code=MAINTENANCE
+
+case rv_round_body_fixed_address_off
+  of r4b_fixed_addr_off
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case rv_symbolic_block_flag
+  of r4b_symbolic
+  note rb(2*k): the option does not change the verdict (no credit for a symbolic block)
+  options --reactive-uniform c[0:100000]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case rv_skip_guard_nested
+  of skip_guard_nested
+  note a guard whose body runs nothing has no time on its frame's clock; it reads nothing (it was laid at 0 and refused, RECORD_NOT_READY)
+  expect status=RESOURCE_VALIDATED
+
+case rv_nonempty_guard_still_reads
+  of skip_guard_nested
+  note control: the same guard with a body reads c[0] at its body's start, 3040 ns, after the write
+  line 12 |       @3040 ns  H data[2]
+  expect status=RESOURCE_VALIDATED

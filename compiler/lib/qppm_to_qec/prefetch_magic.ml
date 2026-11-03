@@ -20,6 +20,9 @@ open Qec_ast
 open Gexpr
 
 let enabled () = !(Optional_passes.prefetch_magic.cell)
+(* `prefetch-requests`: `split_request` below *)
+let requests () = !(Optional_passes.prefetch_requests.cell)
+let any_enabled () = enabled () || requests ()
 
 (* the statements of a body in order (sequencing flattened) *)
 let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
@@ -28,8 +31,7 @@ let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a,
 let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0
 
 (* A candidate: (kind, band, the body without the alloc and the magic). *)
-let candidate (g : gadget) : (magic_kind * band * prog) option =
-  if g.gmagic_in <> [] then None else
+let leading (g : gadget) : (magic_kind * band * prog) option =
   let items = flatten g.gbody in
   let rec split acc = function
     | (Stmt (Alloc _) as a) :: rest -> split (a :: acc) rest
@@ -44,6 +46,35 @@ let candidate (g : gadget) : (magic_kind * band * prog) option =
         else None
     | _ -> None in
   split [] items
+
+(* `prefetch-requests`: the first `alloc LogicalAncilla[lo, hi); 1 magic |K> -> LogicalAncilla[lo, hi)` among the
+   statements of a list.  Every `alloc` is a fresh group, so nothing before this one names these blocks
+   (`Sysc_expand.port_of` refuses a block with no allocation), and a state delivered earlier is the same channel on
+   them.  Not proved in Lean: the delivery half of the locality law (docs/design/QEC_TO_SYS_PASSES.md). *)
+let split_request (items : prog list) : (magic_kind * band * prog list) option =
+  let literal (b : band) = match fold (Sub (b.hi, b.lo)) with Lit w -> w > 0 | _ -> false in
+  let rec go acc = function
+    | Stmt (Alloc (ALogical, a)) :: Stmt (Magic (k, count, Some b)) :: rest
+      when fold count = Lit 1 && same a.lo b.lo && same a.hi b.hi && literal b ->
+        let others = List.rev_append acc rest in
+        let overlaps = function
+          | Stmt (Alloc (ALogical, o)) | Stmt (Magic (_, _, Some o)) ->
+              not (Qec_magic_in.le o.hi b.lo || Qec_magic_in.le b.hi o.lo)
+          | _ -> false in
+        if List.exists overlaps others then None else Some (k, b, List.rev_append acc rest)
+    | x :: rest -> go (x :: acc) rest
+    | [] -> None in
+  go [] items
+
+let candidate (g : gadget) : (magic_kind * band * prog) option =
+  if g.gmagic_in <> [] then None
+  else match leading g with
+    (* a leading request already overlaps what runs before the call: its data work starts a factory latency in,
+       which the pipeliner reads off the callee (measured: the delivery shape gives a longer pitch) *)
+    | Some c -> if enabled () then Some c else None
+    | None when requests () ->
+        Option.map (fun (k, b, rest) -> (k, b, rebuild rest)) (split_request (flatten g.gbody))
+    | None -> None
 
 (* the logical-ancilla base argument of a call *)
 let lanc_base (formals : formal list) (args : idx list) : idx option =
@@ -68,6 +99,27 @@ let rec deliver (table : (string * (formal list * magic_kind * band)) list) (p :
   | Guard (sels, b) -> Guard (sels, deliver table b)
   | Skip | Stmt _ -> p
 
+(* `prefetch-requests`: a delivery moves up its straight-line block, past the statements since the block's last call.
+   Its band is fresh (`split_request`), so they do not touch it; the schedule then lets the request overlap them. *)
+let rec hoist (table : (string * (formal list * magic_kind * band)) list) (p : prog) : prog =
+  match p with
+  | Seq _ ->
+      let rec up acc = function
+        | (Stmt (Alloc (ALogical, a)) as al) :: (Stmt (Magic (_, _, Some b)) as m) :: (Call (n, _) as c) :: rest
+          when List.mem_assoc n table && same a.lo b.lo && same a.hi b.hi ->
+            (* acc is reversed: the statements since the last call stay after the delivery *)
+            let rec split since = function
+              | (Call _ :: _ | []) as before -> (since, before)
+              | x :: before -> split (x :: since) before in
+            let since, before = split [] acc in
+            up (c :: List.rev_append since (m :: al :: before)) rest
+        | x :: rest -> up (hoist table x :: acc) rest
+        | [] -> List.rev acc in
+      rebuild (up [] (flatten p))
+  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, hoist table b)
+  | Guard (sels, b) -> Guard (sels, hoist table b)
+  | Skip | Stmt _ | Call _ -> p
+
 (* the names a program calls (`Call` statements) *)
 let rec called acc = function
   | Call (name, _) -> name :: acc
@@ -80,12 +132,13 @@ let rewrite (f : qec_file) (chosen : string list) : qec_file =
       if List.mem g.gname chosen then
         Option.map (fun (k, b, body) -> (g, k, b, body)) (candidate g) else None) f.gadgets in
   let table = List.map (fun (g, k, b, _) -> (g.gname, (g.gformals, k, b))) cands in
+  let up p = if requests () then hoist table p else p in
   let gadgets = List.map (fun g ->
       let g = match List.find_opt (fun (c, _, _, _) -> c.gname = g.gname) cands with
         | Some (_, k, b, body) -> { g with gbody = body; gmagic_in = [ (k, b) ] }
         | None -> g in
-      { g with gbody = deliver table g.gbody }) f.gadgets in
-  { f with gadgets; body = deliver table f.body }
+      { g with gbody = up (deliver table g.gbody) }) f.gadgets in
+  { f with gadgets; body = up (deliver table f.body) }
 
 (* Rewrite every candidate the authoritative check accepts; the names left out, with why. *)
 let apply (f : qec_file) : qec_file * (string * string) list =

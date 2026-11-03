@@ -13,4 +13,4 @@ timed powerProduct
 reserve Pmod
 reserve Pm1
 specialize FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args
-bound 165074860067000 ns
+bound 159627796987000 ns

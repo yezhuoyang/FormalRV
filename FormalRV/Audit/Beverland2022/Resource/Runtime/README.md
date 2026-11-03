@@ -7,6 +7,8 @@ Each stage has two written files:
 
 The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's (ns, 10⁻⁴) surface-code example at d = 13, with the exponent length `nA + ehL = 3072` that we chose. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bounds and their exact gaps. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Beverland2022.success`](Beverland2022.success).
 
+[`RerunOnFailure.lean`](RerunOnFailure.lean): a run is judged by the factor test, which accepts only real factors, and the expected number of runs up to the first accepted one is at most `1/(s·f)` (`expected_runs_of_success`), `f ≥ 0.798` from the paper's own model (`floor_at_paper`). `s` is a hypothesis; that the paper's model describes our compiled run is not proved. `expected_runs_at_assumed`: with the source bound at the assumed point (`≥ 0.9958`, `SourceSuccess.bound_at_assumed`) times that floor, at most `1.259` expected runs against the paper's one; its premise is the composition: the final branch family (open), independent runs, and the paper's fault model for the compiled run, which needs the fault-tolerant table write (B22 F20).
+
 ## Toffolis, as the paper counts them
 
 The paper implements a Toffoli with four T states (Eq. 9, html:2071) in three logical time steps, one Pauli measurement per qubit of its support (html:2045). The stages follow it:

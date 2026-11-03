@@ -173,7 +173,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
              kill { st with live = w :: st.live; live_set = SS.add w st.live_set } [ w ]
          | [] when work = [] -> st
          | _ -> violation "%s: magic workspace must be one workspace group" where)
-    | G1 _ | Meas _ | Frame _ | Rotate _ ->
+    | G1 _ | Meas _ | Frame _ | Rotate _ | Premise _ ->
         List.iter (need_live st (op_pretty o)) (op_qubits o); st
     | Decode _ | Parity _ -> st
     | ReqA _ | RelA _ -> violation "%s: an allocated request reached the system-call check" where in
@@ -304,6 +304,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
         (* the family's bands move with the family binder over [0, n) *)
         (loops, d) :: List.map (fun b -> ((v, Gexpr.Lit 0, n) :: loops, b)) bs
     | Meas (_, _, r) -> [ (loops, r) ]
+    | Premise (_, _, bs) -> List.map (fun b -> (loops, b)) bs
     | o -> List.map (fun b -> (loops, b)) (op_reads o) in
   let kinds_of (u : unit_) = fold_prog (fun acc -> function IDef (g, _, k) -> (g, k) :: acc | _ -> acc) [] u.ubody in
   let groups_of (e : Gexpr.idx) = List.filter (fun v -> base_var v <> None) (expr_vars e) in
@@ -578,20 +579,24 @@ let group_bounds (u : unit_) : string list =
           Sysc_lin.geq b e && Sysc_lin.geq w a
       | _ -> false) loops in
   (* Blocked: an index s * W + t, s a loop index over [0, S), of a group of width S * W, is in
-     bounds when t < W is: s * W + t <= (S - 1) * W + W - 1. *)
+     bounds when t < W is: s * W + t <= (S - 1) * W + W - 1.  Also (s + c) * W + t in a group of
+     width at least (S + c) * W (`seam-rounds` names the next trip's cat). *)
   let rec terms (x : Gexpr.idx) = match x with
     | Gexpr.Add (a, b) -> terms a @ terms b | x -> [ x ] in
   let rec blocked loops w e =
     let ts = terms (Gexpr.fold e) in
     List.exists (fun term ->
+      let found v c bw = List.find_opt (fun (x, lo, _) -> x = v && Gexpr.fold lo = Gexpr.Lit 0) loops
+            |> Option.map (fun (_, _, hi) -> (v, c, hi, bw)) in
       let pick = match term with
-        | Gexpr.Mul (Gexpr.Var v, bw) | Gexpr.Mul (bw, Gexpr.Var v) ->
-            List.find_opt (fun (x, lo, _) -> x = v && Gexpr.fold lo = Gexpr.Lit 0) loops
-            |> Option.map (fun (_, _, hi) -> (v, hi, bw))
+        | Gexpr.Mul (Gexpr.Var v, bw) | Gexpr.Mul (bw, Gexpr.Var v) -> found v 0 bw
+        | Gexpr.Mul (Gexpr.Add (Gexpr.Var v, Gexpr.Lit c), bw) | Gexpr.Mul (bw, Gexpr.Add (Gexpr.Var v, Gexpr.Lit c))
+        | Gexpr.Mul (Gexpr.Add (Gexpr.Lit c, Gexpr.Var v), bw) | Gexpr.Mul (bw, Gexpr.Add (Gexpr.Lit c, Gexpr.Var v)) -> found v c bw
         | _ -> None in
       match pick with
-      | Some (v, hi, bw) when not (List.mem v (expr_vars bw))
-                              && Sysc_lin.equal (Gexpr.Mul (hi, bw)) w ->
+      | Some (v, c, hi, bw) when not (List.mem v (expr_vars bw))
+                              && (Sysc_lin.equal (Gexpr.Mul (hi, bw)) w && c = 0
+                                  || Sysc_lin.geq w (Gexpr.Mul (Gexpr.Add (hi, Gexpr.Lit c), bw))) ->
           let rest = List.filter (fun t -> t != term) ts in
           let t = List.fold_left (fun acc x -> Gexpr.Add (acc, x)) (Gexpr.Lit 0) rest in
           let inner = List.filter (fun (x, _, _) -> x <> v) loops in

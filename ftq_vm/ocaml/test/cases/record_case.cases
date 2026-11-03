@@ -1,0 +1,149 @@
+listing rc
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 2000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @0 ns  measure  basis=Z  data[1]  -> c[1]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @100 ns  c[1] -> decode_syndrome  rounds=1
+|   case record c[0], c[1]:
+|     0:
+|       @200 ns  H  data[2]
+|     1:
+|       @200 ns  H  data[3]
+|       @300 ns  H  data[3]
+|     2:
+|       @200 ns  H  data[2]
+|     3:
+|       @200 ns  H  data[2]
+|       @300 ns  H  data[3]
+
+listing rc_write
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 2000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @0 ns  measure  basis=Z  data[1]  -> c[1]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @100 ns  c[1] -> decode_syndrome  rounds=1
+|   case record c[0], c[1]:
+|     0:
+|       @200 ns  H  data[2]
+|     1:
+|       @200 ns  measure  basis=Z  data[3]  -> c[2]
+|       @300 ns  c[2] -> decode_syndrome  rounds=1
+|   @400 ns  c[2] -> pauli_frame_update
+|   when c[2]:
+|     @450 ns  H  data[2]
+
+listing rc_loop
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 2000 ns }
+| program[data: 4, ancilla: 2, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @0 ns  measure  basis=Z  data[1]  -> c[1]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @100 ns  c[1] -> decode_syndrome  rounds=1
+|   for 0 <= i < 2 every 300 ns:
+|     case record c[i]:
+|       0:
+|         @200 ns  H  data[2]
+|       1:
+|         @200 ns  H  data[3]
+|         @300 ns  H  data[3]
+
+case record_case_arms_are_alternatives
+  of rc
+  note one arm runs: the window is the longest arm's (400 ns), and arms 0, 2 and 3 all use data[2] at 200 ns without QUBIT_BUSY
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=400 no-findings
+
+case record_case_one_band
+  of rc
+  line 10 |   case record c[0]:
+  drop 16
+  drop 17
+  drop 18
+  drop 19
+  drop 20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=400 no-findings
+
+case record_case_selector_not_decoded_in_time
+  of rc
+  note the selector is read from the case's start, as a guard's bands are
+  line 9 |   @150 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_UNDECODED line=10
+
+case record_case_duplicate_label
+  of rc
+  note two arms with one label are not exclusive
+  line 16 |     1:
+  expect status=ERROR code=CASE line=10
+
+case record_case_label_beyond_its_bands
+  of rc
+  note two bands take the values 0 to 3
+  line 18 |     4:
+  expect status=ERROR code=CASE line=18
+
+case record_case_one_arm_is_a_guard
+  of rc
+  drop 13
+  drop 14
+  drop 15
+  drop 16
+  drop 17
+  drop 18
+  drop 19
+  drop 20
+  expect status=ERROR code=CASE line=10
+
+case record_case_arm_reads_an_unwritten_record
+  of rc
+  note as under a guard, a read of a record nothing writes is a finding, not a refusal
+  line 12 |       when c[3]:
+  after 12 |         @200 ns  H  data[2]
+  expect status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1
+
+case record_case_arm_write_counts_as_written
+  of rc_write
+  note a record an arm writes is written after the case, as for alternatives
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=550 no-findings
+
+case record_case_arm_write_read_too_early
+  of rc_write
+  line 16 |   @350 ns  c[2] -> pauli_frame_update
+  line 18 |     @400 ns  H  data[2]
+  expect status=ERROR code=RECORD_UNDECODED line=16
+
+case record_case_after_a_table_update
+  of rc
+  note with the frame table the selector is read after every earlier update
+  after 9 |   @200 ns  c[0] -> pauli_frame_update table X data[1]
+  expect status=ERROR code=RECORD_NOT_READY line=11
+
+case record_case_after_a_completed_table_update
+  of rc
+  after 9 |   @200 ns  c[0] -> pauli_frame_update table X data[1]
+  line 12 |       @250 ns  H  data[2]
+  line 14 |       @250 ns  H  data[3]
+  line 15 |       @350 ns  H  data[3]
+  line 17 |       @250 ns  H  data[2]
+  line 19 |       @250 ns  H  data[2]
+  line 20 |       @350 ns  H  data[3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=450 no-findings
+
+case record_case_in_a_loop
+  of rc_loop
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=700 no-findings
+
+case record_case_trips_overlap
+  of rc_loop
+  note the arms' common footprint is checked across trips like any loop body's
+  line 10 |   for 0 <= i < 2 every 100 ns:
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=10

@@ -454,6 +454,16 @@ let () =
   print_endline (body_text cfile);
   let cqec = lower yoked ~layout:call_layout cfile in
   ignore (staged ~gadgets:[ "cx" ] cqec);
+  (* G25 F30: with `local-rounds`, the round helper's calls inside the moved call name one block of the hot family,
+     from the literals its one call passes (the formals and the data base), so its rounds stay unrouted *)
+  (let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
+       (String.split_on_char '\n' cqec)) in
+   let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[ "local-rounds"; "site-blocks" ] ~machine:(Sysc_machine.of_text machine_text)
+       ~spec_text:(spec_text ^ gadget_spec "cx") (Qec_text_input.parse text) in
+   let l2 = List.filter (fun l -> has l "L2 round blocks") out.Sysc.report in
+   check "the moved call's rounds are proved local"
+     (List.exists (fun l -> has l "5 data calls inside a data family's extent" && has l "0 not proved") l2);
+   check "no round helper keeps its routes" (not (List.exists (fun l -> has l "keeps every route") l2)));
   (* a stride formal, provably positive at the call *)
   let strided =
     "gadget cxs(n, cBase, cStride, tBase):\n  for 0 <= i < n:\n    measure Z q[cBase+cStride*i] X q[tBase+i] -> c[i]\n" in

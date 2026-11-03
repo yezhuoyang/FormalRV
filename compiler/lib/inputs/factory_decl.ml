@@ -10,7 +10,9 @@ let schema = Contract_fields.schema base_fields
 (* Two optional fields, after the base fields in this order when declared: an upper bound on the
    contract's own classical memory, and its preset error rate, the probability that a delivered
    state is faulty (parts per 10^15; the resource VM sums it over the requests it runs). *)
-let optional_fields = Contract_fields.(["classical_memory",Bits; "error_rate",Ppq])
+let optional_fields = Contract_fields.(["classical_memory",Bits; "error_rate",Ppq;
+  (* the supply of `factory-supply` (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md, rule 2) *)
+  "output_period",Time; "delivery",Time])
 let declares key contents =
   List.exists (fun entry -> match String.split_on_char ':' entry with
     | k :: _ -> String.trim k = key | [] -> false)

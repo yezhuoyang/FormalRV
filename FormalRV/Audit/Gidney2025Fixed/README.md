@@ -1,12 +1,15 @@
-# Gidney2025Fixed: Gidney 2025's program, verified at 42 days instead of 4.08 years
+# Gidney2025Fixed: Gidney 2025's program, verified at 42 days instead of 188 days
 
-**The audit of Gidney 2025 verifies 4.08 years for one factorization. The same program text, at the
+**The audit of Gidney 2025 verifies 188 days for one factorization. The same program text, at the
 Ekerå–Håstad tradeoff `s = 1` and larger code distances, is verified at ≤ 41.96 days.** The
 [Gidney2025 audit](../Gidney2025/README.md) bounds the expected time to collect the nine useful
-pairs the paper's post-processing needs at 4.08 years, against the paper's 4.96 days. The gap is
-×300: ×7.83 because the audit proves only that a run yields a useful pair with probability `1/8`
-(the paper takes 0.91), ×13.95 because a verified run takes 7.02 days (the paper estimates
-12.07 hours), and ×2.75 from the idle errors of that longer run (`Λ = 1.08`).
+samples the paper's post-processing needs at 188 days, against the paper's 4.96 days. The gap is
+×37.8: ×1.06 because the audit proves a run a useful sample with probability `0.9252` (the paper's
+linear count gives 0.978 and does not follow from its deviation bound), ×13.49 because a verified
+run takes 6.79 days (the paper estimates 12.07 hours), and ×2.65 from the idle errors of that longer
+run (`Λ = 1.045`). These are at Gidney2025's instance of 2026-11-02 (20,980 primes); at its
+21,696-prime instance the figure was 201 days. Until 2 November 2026 the audit proved only one good pair a run at `1/8` (×7.83),
+and its figure was 4.08 years.
 Gidney2025Fixed runs the same program through the same compiler, VM and proofs, and changes only
 what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machine. The machine's
 times that grow with the distance grow with it: the CCZ factory's six lattice-surgery periods, `6d`,
@@ -20,16 +23,16 @@ and the decode, the paper's 10 µs at `d = 25` scaled with the syndrome volume o
 |---|---|---|
 | Program | `Gidney2025.prog` | `Gidney2025Fixed.prog` = `code surface d=27` + a `use` of `Gidney2025.prog`; the parsed source and logical stage are Gidney2025's (Lean, by `rfl`) |
 | Ekerå–Håstad tradeoff | `s = 8`: `mx = 1152`, `my = 128`; nine useful samples | `s = 1`: `mx = 2028`, `my = 1005`; one run recovers |
-| Event a run is judged by (Lean) | one useful pair, `≥ 1/8` | **the recovery itself** (GidneyEkera2021's event), `≥ 0.887` before logical faults |
-| Residue system | 21,696 primes, `∏ p ≥ N^214` | 50,064 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
+| Event a run is judged by (Lean) | one useful sample of the multi-run recovery, `≥ 0.9252` | **the recovery itself** (GidneyEkera2021's event), `≥ 0.887` before logical faults |
+| Residue system | 20,980 primes, `∏ p ≥ N^214` | 50,064 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
 | Hot / cold code | surface `d = 25` / 2D-yoked, inner `d = 11` | surface `d = 27` / 2D-yoked, inner `d = 13` |
 | Machine | 1.05 M qubits, 1,550 decoders | 3.6 M qubits (the paper's per-tile rule on a larger board), peak 2.29 M used; 6,748 decoders (two per patch) |
 | Decode; CCZ factory | 10 µs; 150 µs | 12.598 µs = 10 µs·(27/25)³; 162 µs = 6d |
-| **Time per run** (VM, strict `--require-specs`) | 7.02 d | **32.71 d** (2,826,285,906,761,919 ns) |
-| Logical-fault budget `Λ` of a run | 1.08 | **≤ 0.129** |
-| **Success per run** (Lean) | ≥ 0.0424 for one useful pair | **≥ 0.7796 for a recovery** |
-| Expected runs | ≤ 9 × 23.6 for nine pairs | **≤ 1.2828** |
-| **Expected time to factor** | 4.08 years | **≤ 41.96 days** |
+| **Time per run** (VM, strict `--require-specs`) | 6.79 d | **32.71 d** (2,826,285,906,761,919 ns) |
+| Logical-fault budget `Λ` of a run | 1.045 | **≤ 0.129** |
+| **Success per run** (Lean) | ≥ 0.3253 for one useful sample | **≥ 0.7796 for a recovery** |
+| Expected runs | ≤ 27.67 for nine samples | **≤ 1.2828** |
+| **Expected time to factor** | 188 days | **≤ 41.96 days** |
 
 The compiled stages above the System row, each a checked longest path at the point
 ([layer runtimes](Resource/Runtime/README.md)): the program 16.81 h, its PPM program 179.65 h, its QEC
@@ -51,9 +54,10 @@ patch the same point ran 31.99 days per run, 40.92 days expected: the scaled tim
 
 1. **Distance alone does not reach a week.** At the paper's `s = 8`, a run of the same program at
    `d = 27` with inner yoked distance 13 takes 7.711 days (step 1, VM-validated). The idle error falls
-   tenfold, `Λ ≈ 0.03`, but a run still yields a useful pair with probability about `1/8`. Nine
-   pairs then take about 74 runs, roughly 1.6 years. Even the program row's 3.74 hours per run with
-   no logical error gives 11.6 days for nine pairs.
+   tenfold, `Λ ≈ 0.03`, and a run yields a useful sample with probability about `0.90`
+   (Gidney2025's `PaperPointMultiRun`: `0.9249` before faults at that 21,696-prime instance, `0.9252` at the 20,980-prime one). Nine samples then take about 10
+   runs, roughly 77 days. (Until 2 November 2026 the audit proved one good pair a run at `1/8`, and
+   this step read 74 runs, roughly 1.6 years.)
 2. **`s = 1` replaces nine samples by one recovery.** The paper's Assumption 2 is per shot:
    "masking … multiplies the expected number of shots by `1/(1 − S)`". So Lean can judge a run by
    recovery itself: the Ekerå–Håstad tail bound gives `1 − ehTail ≥ 0.9965`

@@ -1427,9 +1427,9 @@
  (libraries formalrv_compile))
 
 (tests
- (names wide_loops guard_windows trip_check_cases late_prep)
- (modules wide_loops guard_windows trip_check_cases late_prep pipeline_fixture)
- (libraries formalrv_compile))
+ (names wide_loops guard_windows trip_check_cases late_prep case_windows call_halves rank_copies frame_records)
+ (modules wide_loops guard_windows trip_check_cases late_prep case_windows call_halves rank_copies frame_records pipeline_fixture)
+ (libraries formalrv_compile str))
 
 (test
  (name reset_read_check)
@@ -1514,3 +1514,263 @@
 (rule
  (alias slow)
  (action (run %{exe:fused_cx.exe})))
+
+(test
+ (name toggle_fold)
+ (modules toggle_fold)
+ (libraries formalrv_compile))
+
+(library
+ (name qppm_sim)
+ (modules qppm_sim)
+ (libraries formalrv_compile))
+
+(test
+ (name carry_fold)
+ (modules carry_fold)
+ (deps fixtures/gidney_adder.qppm)
+ (libraries formalrv_compile qppm_sim str))
+
+(test
+ (name pauli_autoccz)
+ (modules pauli_autoccz)
+ (deps fixtures/psspc_toffoli.qppm)
+ (libraries formalrv_compile qppm_sim str))
+
+(test
+ (name prefetch_ahead)
+ (modules prefetch_ahead)
+ (libraries formalrv_compile))
+
+(test
+ (name service_models)
+ (modules service_models)
+ (libraries formalrv_compile zarith))
+
+(test
+ (name patch_loads)
+ (modules patch_loads)
+ (deps ../bin/qec_sys_staged.exe)
+ (libraries formalrv_compile stage_reduce))
+
+(library
+ (name stage_reduce)
+ (modules stage_reduce))
+
+(test
+ (name seam_rounds)
+ (modules seam_rounds)
+ (libraries formalrv_compile))
+
+(library
+ (name qppm_statevector)
+ (modules qppm_statevector)
+ (libraries formalrv_compile))
+
+(test
+ (name phase_tables)
+ (modules phase_tables)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name record_fanout)
+ (modules record_fanout)
+ (libraries formalrv_compile qppm_statevector str))
+
+(test
+ (name semiclassical_readout)
+ (modules semiclassical_readout)
+ (libraries formalrv_compile))
+
+(test
+ (name merge_batches)
+ (modules merge_batches)
+ (libraries formalrv_compile))
+
+(test
+ (name boundary_contacts)
+ (modules boundary_contacts)
+ (libraries formalrv_compile))
+
+(test
+ (name guard_cuts)
+ (modules guard_cuts)
+ (libraries formalrv_compile))
+
+(test
+ (name transversal_s)
+ (modules transversal_s)
+ (libraries formalrv_compile qppm_sim))
+
+(test
+ (name software_frames)
+ (modules software_frames)
+ (libraries formalrv_compile str))
+
+(test
+ (name compact_layout)
+ (modules compact_layout)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name factory_rate_forms)
+ (modules factory_rate_forms)
+ (libraries formalrv_compile))
+
+(test
+ (name compose_interactions)
+ (modules compose_interactions)
+ (deps ../bin/prepare_qec.exe ../bin/qec_sys_staged.exe fixtures/compose_adder.qppm fixtures/compose_g25.machine)
+ (libraries formalrv_compile stage_reduce))
+
+(test
+ (name factory_supply)
+ (modules factory_supply)
+ (libraries formalrv_compile))
+
+(test
+ (name carry_ahead)
+ (modules carry_ahead)
+ (libraries formalrv_compile qppm_sim stage_reduce str))
+
+(test
+ (name merged_code)
+ (modules merged_code)
+ (libraries formalrv_compile stage_reduce))
+
+(test
+ (name frame_targets)
+ (modules frame_targets)
+ (deps ../bin/qec_sys_staged.exe)
+ (libraries formalrv_compile stage_reduce))
+
+(test
+ (name defer_frames)
+ (modules defer_frames)
+ (libraries formalrv_compile))
+
+(test
+ (name clone_injective)
+ (modules clone_injective)
+ (libraries formalrv_compile))
+
+(test
+ (name profile_ranges)
+ (modules profile_ranges)
+ (libraries formalrv_compile))
+
+(test
+ (name distance_budget)
+ (modules distance_budget)
+ (libraries formalrv_compile zarith))
+
+(test
+ (name ancilla_rotations)
+ (modules ancilla_rotations)
+ (libraries formalrv_compile qppm_statevector str))
+
+(test
+ (name case_rotations)
+ (modules case_rotations)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name record_cases)
+ (modules record_cases)
+ (libraries formalrv_compile))
+
+(test
+ (name literal_members)
+ (modules literal_members)
+ (libraries formalrv_compile))
+
+(test
+ (name set_bits)
+ (modules set_bits)
+ (libraries formalrv_compile))
+
+(test
+ (name merge_maintenance)
+ (modules merge_maintenance)
+ (libraries formalrv_compile))
+
+(test
+ (name contact_rounds)
+ (modules contact_rounds)
+ (libraries formalrv_compile))
+
+(test
+ (name root_inline)
+ (modules root_inline)
+ (libraries formalrv_compile qppm_statevector unix))
+
+(test
+ (name spacelike_transversal)
+ (modules spacelike_transversal)
+ (libraries formalrv_compile))
+
+(test
+ (name spacelike_bridge)
+ (modules spacelike_bridge)
+ (libraries formalrv_compile))
+
+(test
+ (name spacelike_trips)
+ (modules spacelike_trips)
+ (deps ../bin/qec_sys_staged.exe fixtures/spacelike_trips.qec fixtures/spacelike_trips.machine fixtures/spacelike_trips.inputs)
+ (libraries formalrv_compile))
+
+(test
+ (name factory_ancillas)
+ (modules factory_ancillas)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name interleave_carry)
+ (modules interleave_carry)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name clifford_frames)
+ (modules clifford_frames)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name level_clocks)
+ (modules level_clocks)
+ (libraries formalrv_compile))
+
+(test
+ (name record_frames)
+ (modules record_frames)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name k6_widths)
+ (modules k6_widths)
+ (libraries formalrv_compile))
+
+(test
+ (name zone_to_use)
+ (modules zone_to_use)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name one_basis)
+ (modules one_basis)
+ (libraries formalrv_compile))
+
+(test
+ (name premise_layer)
+ (modules premise_layer)
+ (libraries formalrv_compile))
+
+(test
+ (name table_cert)
+ (modules table_cert)
+ (libraries formalrv_compile))
+
+(test
+ (name frame_families)
+ (modules frame_families)
+ (libraries formalrv_compile qppm_statevector))

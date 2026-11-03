@@ -99,6 +99,7 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
         Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
     | (Req _ | Rel _) as o -> o
     | Route qs -> Route (List.map q qs)
+    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
     | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
     | RelA (x, n, pt) -> RelA (s x, s n, pt) in
   match p with
@@ -144,6 +145,7 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
     | Rotate (neg, e, mg, r, bits, sites) -> Rotate (neg, e, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
     | Req g -> Req (f g) | Rel g -> Rel (f g)
     | Route qs -> Route (List.map q qs)
+    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
     | (ReqA _ | RelA _) as o -> o in
   match p with
   | Skip -> Skip
@@ -982,6 +984,7 @@ let op_indices (o : op) : idx list =
   | Rotate (_, e, mg, r, bits, sites) -> e :: mg :: r :: bits :: List.map (fun (x, _) -> q x) sites
   | Req _ | Rel _ -> []
   | Route qs -> List.map q qs
+  | Premise (_, qs, bs) -> List.map q qs @ List.concat_map b bs
   | ReqA (x, n, _) | RelA (x, n, _) -> [ x; n ]
 
 (* the names a value reads that are not its own loops' indices *)

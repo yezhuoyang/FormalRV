@@ -69,3 +69,28 @@
  (target stack_flags.sexp)
  (enabled_if (<> %{os_type} Win32))
  (action (with-stdout-to %{target} (echo "()"))))
+
+(executable
+ (name factory_rate)
+ (modules factory_rate)
+ (libraries formalrv_compile))
+
+(executable
+ (name service_check)
+ (modules service_check)
+ (libraries formalrv_compile))
+
+(executable
+ (name merged_code)
+ (modules merged_code)
+ (libraries formalrv_compile unix))
+
+(executable
+ (name distance_budget)
+ (modules distance_budget)
+ (libraries formalrv_compile))
+
+(executable
+ (name premise_attribution)
+ (modules premise_attribution)
+ (libraries formalrv_compile yojson))

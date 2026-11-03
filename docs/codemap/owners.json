@@ -1,1 +1,9 @@
-[]
+[
+ {
+  "session": "claude-closure-mac (the owner's 24 GB computer)",
+  "lane": "Feature closure, paper-level verification of Gidney2025 (with Gidney2025Fixed), Jacinto2026 and Zhou2025, branch closure/verify-mac (docs/maintenance/CLOSURE_SPLIT_2026-11-02.md)",
+  "rule": "in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
+  "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/Audit/Jacinto2026/**, FormalRV/Audit/Zhou2025/**",
+  "since": "2026-11-02"
+ }
+]

@@ -22,3 +22,22 @@
  (name emit_residue_lean)
  (modules emit_residue_lean)
  (libraries residue_instance zarith))
+
+(library
+ (name pinnacle_tables)
+ (wrapped false)
+ (modules pinnacle_tables)
+ (libraries residue_instance zarith))
+
+(executable
+ (name gen_table_cert)
+ (modules gen_table_cert)
+ (libraries pinnacle_tables residue_instance zarith unix))
+
+(test
+ (name pinnacle_tables_cases)
+ (modules pinnacle_tables_cases)
+ (deps
+  (file ../../../FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs)
+  (file ../../../FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs))
+ (libraries pinnacle_tables residue_instance zarith))

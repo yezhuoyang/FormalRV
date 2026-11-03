@@ -30,8 +30,8 @@ The regions inside prime `i`'s stride `i*32768` are, with `0` elsewhere:
     L3b [20544, 29504)   a = 6, W = 22   the coherent pair's blocks 2*idx + cube
     L4  [31424, 31744)   a = 5, W = 34   loop-4 contribution blocks 2*j + cube
 
-Leaf 58's top table is prime index `P = 21696`'s L1 region. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is
-the certificate theorem `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is
+Leaf 58's top table is prime index `P = 20980`'s L1 region. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is
+the certificate theorem `RSA2048Residue.primes_bounds` at the bound index `i < 20980`; nothing is
 enumerated, and `decide +kernel` evaluates `N / 2^2015` once.
 -/
 
@@ -60,7 +60,7 @@ open FormalRV.Shor.Witness.RSA2048Residue (primes gens dwT primes_bounds)
 
 /-! ## §1  The point and the instance tables -/
 
-/-- the residue-system primes (`0` past index `21696`) -/
+/-- the residue-system primes (`0` past index `20980`) -/
 def prR (n : Nat) : Nat := primes.getD n 0
 
 /-- their primitive roots -/
@@ -76,7 +76,7 @@ offsets) and the specialization's widths and bases; `modN = RSA2048.N`,
 `baseH = RSA2048Residue.baseH`, `ehLogD = RSA2048.ehD` (the literals are `PaperPointRequires`'s
 `modN_value`, `baseH_value`, `ehLogD_value`). -/
 def params : List (String × Nat) :=
-  [ ("P", 21696), ("m", 1280), ("mx", 1152), ("my", 128), ("ell", 21), ("f", 33), ("w1", 6)
+  [ ("P", 20980), ("m", 1280), ("mx", 1152), ("my", 128), ("ell", 21), ("f", 33), ("w1", 6)
   , ("W1", 214), ("w3", 3), ("W3a", 7), ("W3b", 7), ("w4", 5), ("W4", 5), ("D", 32), ("cl", 21)
   , ("modN", FormalRV.Shor.Witness.RSA2048.N), ("baseG", 5)
   , ("baseH", FormalRV.Shor.Witness.RSA2048Residue.baseH)
@@ -84,29 +84,29 @@ def params : List (String × Nat) :=
   , ("maskBits", 28), ("gradBits", 32), ("gradBase", 1280), ("expBase", 0), ("dlogBase", 1280)
   , ("accBase", 1382), ("resBase", 1487), ("helpBase", 1556), ("addrBase", 1625)
   , ("ppBase", 1631), ("top", 1695), ("offL1", 0), ("offL3c", 13696), ("offL3b", 16960)
-  , ("offL3a", 31360), ("offL4", 31424), ("primeStride", 32768), ("cb", 1055494466)
-  , ("recBase", 1055537059), ("recTop", 1056339811)
+  , ("offL3a", 31360), ("offL4", 31424), ("primeStride", 32768), ("cb", 1020662498)
+  , ("recBase", 1020705091), ("recTop", 1021481351)
     -- dim = recTop + 2 * 2^64 + 1: room above the record register for the lowered artifact's pool
     -- (2^64 sites, then 2^64 records; `PaperPointEndToEnd.paper_point_layout_satisfiable`). The
     -- parsed `requires` only bound `dim` from below; the resource inputs do not read it. With
     -- dim = recTop the layout premises of the paper-point theorems contradicted each other.
-  , ("dim", 36893488148475443044) ]
+  , ("dim", 36893488148440584584) ]
 
-theorem pr_bounds (i : Nat) (hi : i < 21696) :
+theorem pr_bounds (i : Nat) (hi : i < 20980) :
     2 ≤ TR.pr i ∧ TR.pr i - 1 < 2 ^ 21 ∧ TR.pr i ≤ 2 ^ 21 := by
   show 2 ≤ prR i ∧ prR i - 1 < 2 ^ 21 ∧ prR i ≤ 2 ^ 21
   exact primes_bounds i hi
 
-theorem pr_pos {i : Nat} (hi : i < 21696) : 0 < TR.pr i := by
+theorem pr_pos {i : Nat} (hi : i < 20980) : 0 < TR.pr i := by
   have := (pr_bounds i hi).1; omega
 
-theorem pr_one_lt {i : Nat} (hi : i < 21696) : 1 < TR.pr i := by
+theorem pr_one_lt {i : Nat} (hi : i < 20980) : 1 < TR.pr i := by
   have := (pr_bounds i hi).1; omega
 
-theorem pr_le22 {i : Nat} (hi : i < 21696) : TR.pr i ≤ 2 ^ 22 :=
+theorem pr_le22 {i : Nat} (hi : i < 20980) : TR.pr i ≤ 2 ^ 22 :=
   (pr_bounds i hi).2.2.trans (by norm_num)
 
-theorem lt22 {x i : Nat} (hi : i < 21696) (h : x < TR.pr i) : x < 2 ^ 22 :=
+theorem lt22 {x i : Nat} (hi : i < 20980) (h : x < TR.pr i) : x < 2 ^ 22 :=
   lt_of_lt_of_le h (pr_le22 hi)
 
 /-- `modN // 2^shT` at the point: one kernel division of `N`. -/
@@ -123,7 +123,7 @@ noncomputable abbrev v3inv (i j k a : Nat) : Nat := PointContext.v3inv TR i j k 
 
 /-- L1 block `j` of prime `i`: the `lookup1(P, mx, D, w1, i, j, ·)` entry, the window logarithm
 of prime `i` minus that of prime `i - 1` -/
-noncomputable def f1 (i j : Nat) : Nat → Nat := delta TR 21696 214 32 6 i j
+noncomputable def f1 (i j : Nat) : Nat → Nat := delta TR 20980 214 32 6 i j
 
 /-- L3c block of prime `i`: `lookup3cVal(i, addr)` -/
 noncomputable abbrev f3c (i a : Nat) : Nat := PointContext.f3c TR i a
@@ -138,12 +138,12 @@ noncomputable abbrev f3b1 (i idx a : Nat) : Nat := PointContext.f3b1 TR i idx a
 /-- L3b block `q = 2*idx + cube`: cube 1 is `f3b1`, cube 0 its complement `(2^22 - (p - ·))` -/
 noncomputable abbrev f3b (i q a : Nat) : Nat := PointContext.f3b TR i q a
 
-/-- the `lookup4Val(w4, i, j, addr)` value at the point (`P = 21696`, `w4 = 5`, `shT = 2015`) -/
+/-- the `lookup4Val(w4, i, j, addr)` value at the point (`P = 20980`, `w4 = 5`, `shT = 2015`) -/
 noncomputable def wc4 (i j a : Nat) : Nat :=
-  windowContribution TR 21696 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
+  windowContribution TR 20980 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
 
 theorem wc4_le (i j a : Nat) : wc4 i j a ≤ 4753864464 := by
-  have h := windowContribution_le TR 21696 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
+  have h := windowContribution_le TR 20980 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
   rw [mtrunc_value] at h
   unfold wc4; omega
 
@@ -153,13 +153,13 @@ noncomputable def f4 (i q a : Nat) : Nat :=
     (2 ^ 34 - (4753864465 - wc4 i (q / 2) a) % 4753864465) % 2 ^ 34
   else 2 ^ 34 - (4753864465 - (4753864465 - wc4 i (q / 2) a) % 4753864465)
 
-theorem v3a_lt {i : Nat} (hi : i < 21696) (j k a : Nat) : v3a i j k a < TR.pr i :=
+theorem v3a_lt {i : Nat} (hi : i < 20980) (j k a : Nat) : v3a i j k a < TR.pr i :=
   PointContext.v3a_lt TR (pr_pos hi) j k a
 
-theorem v3inv_lt {i : Nat} (hi : i < 21696) (j k a : Nat) : v3inv i j k a < TR.pr i :=
+theorem v3inv_lt {i : Nat} (hi : i < 20980) (j k a : Nat) : v3inv i j k a < TR.pr i :=
   PointContext.v3inv_lt TR (pr_pos hi) j k a
 
-theorem f3b1_lt {i : Nat} (hi : i < 21696) (idx a : Nat) : f3b1 i idx a < TR.pr i :=
+theorem f3b1_lt {i : Nat} (hi : i < 20980) (idx a : Nat) : f3b1 i idx a < TR.pr i :=
   PointContext.f3b1_lt TR (pr_pos hi) idx a
 
 theorem f3b_c1 (i idx a : Nat) : f3b i (2 * idx + 1) a = f3b1 i idx a :=
@@ -273,7 +273,7 @@ noncomputable def pctx : Ctx := PointContext.pointCtx params tanfR tbarR TR 1695
 theorem pctx_rbase : pctx.recBase = 1695 := rfl
 
 section vals
-@[simp] theorem pv_P : pctx.lookupVar "P" = ((21696 : Nat) : ℂ) := rfl
+@[simp] theorem pv_P : pctx.lookupVar "P" = ((20980 : Nat) : ℂ) := rfl
 @[simp] theorem pv_m : pctx.lookupVar "m" = ((1280 : Nat) : ℂ) := rfl
 @[simp] theorem pv_mx : pctx.lookupVar "mx" = ((1152 : Nat) : ℂ) := rfl
 @[simp] theorem pv_my : pctx.lookupVar "my" = ((128 : Nat) : ℂ) := rfl
@@ -314,10 +314,10 @@ section vals
 @[simp] theorem pv_offL3a : pctx.lookupVar "offL3a" = ((31360 : Nat) : ℂ) := rfl
 @[simp] theorem pv_offL4 : pctx.lookupVar "offL4" = ((31424 : Nat) : ℂ) := rfl
 @[simp] theorem pv_primeStride : pctx.lookupVar "primeStride" = ((32768 : Nat) : ℂ) := rfl
-@[simp] theorem pv_cb : pctx.lookupVar "cb" = ((1055494466 : Nat) : ℂ) := rfl
-@[simp] theorem pv_recBase : pctx.lookupVar "recBase" = ((1055537059 : Nat) : ℂ) := rfl
-@[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1056339811 : Nat) : ℂ) := rfl
-@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((36893488148475443044 : Nat) : ℂ) := rfl
+@[simp] theorem pv_cb : pctx.lookupVar "cb" = ((1020662498 : Nat) : ℂ) := rfl
+@[simp] theorem pv_recBase : pctx.lookupVar "recBase" = ((1020705091 : Nat) : ℂ) := rfl
+@[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1021481351 : Nat) : ℂ) := rfl
+@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((36893488148440584584 : Nat) : ℂ) := rfl
 
 theorem pa_Tanf (j : Nat) : pctx.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ) :=
   PointContext.lookup_Tanf j

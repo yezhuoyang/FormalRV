@@ -41,6 +41,7 @@ let rec stmts = function
 let magics p = List.length (List.filter (function Qec_ast.Stmt (Qec_ast.Magic _) -> true | _ -> false) (stmts p))
 
 let () =
+  Optional_passes.prefetch_magic.cell := true;
   let leading = file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)";
                        "frame Z[LogicData[rv_database][0]]" ] in
   let f = Qec_text_input.parse leading in

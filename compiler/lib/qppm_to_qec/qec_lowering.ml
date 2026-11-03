@@ -12,7 +12,7 @@
 
 (** The optional passes only R1 implements. *)
 let r1_only =
-  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates ]
+  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout ]
 
 (** Force R1 (`prepare_qec --r1`), to compare with it or to diagnose. *)
 let force_r1 = ref false

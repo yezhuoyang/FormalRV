@@ -74,6 +74,9 @@ type op =
   | Route of qubit list                        (* route before a two-qubit gate (P4) *)
   | ReqA of idx * idx * bool   (* request ancilla[base, base + count) (P5); true: a maintained patch *)
   | RelA of idx * idx * bool   (* release ancilla[base, base + count) (P5) *)
+  | Premise of string * qubit list * band list
+      (* a paper's premise (docs/design/PREMISE_LAYER.md): its name, the qubits of the blocks it
+         acts on (held for its declared latency) and the record bands it writes *)
 
 type prog =
   | Skip
@@ -146,7 +149,8 @@ let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
     | (Req _ | Rel _) as o -> o
     | Route qs -> Route (List.map q qs)
     | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
-    | RelA (x, n, pt) -> RelA (s x, s n, pt) in
+    | RelA (x, n, pt) -> RelA (s x, s n, pt)
+    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs) in
   match p with
   | Skip -> Skip
   | Op o -> Op (op o)
@@ -176,7 +180,7 @@ let op_qubits : op -> qubit list = function
   | Meas (_, q, _) -> [ q ]
   | Frame (_, sites) | Rotate (_, _, _, _, _, sites) -> List.map fst sites
   | Magic (_, out, work) -> out @ work
-  | Route qs -> qs
+  | Route qs | Premise (_, qs, _) -> qs
   | Decode _ | Parity _ | Req _ | Rel _ | ReqA _ | RelA _ -> []
 
 let op_reads : op -> band list = function
@@ -233,6 +237,8 @@ let op_pretty = function
   | Route qs -> "route " ^ String.concat ", " (List.map qubit_pretty qs)
   | ReqA (b, n, p) -> Printf.sprintf "request ancilla[%s +%s]%s" (pp b) (pp n) (if p then " patch" else "")
   | RelA (b, n, p) -> Printf.sprintf "release ancilla[%s +%s]%s" (pp b) (pp n) (if p then " patch" else "")
+  | Premise (name, qs, bs) ->
+      Printf.sprintf "premise %s %d qubits -> %s" name (List.length qs) (bands_pretty bs)
 
 let rec prog_lines (indent : string) (p : prog) : string list =
   match p with

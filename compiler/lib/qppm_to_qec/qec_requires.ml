@@ -46,6 +46,14 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
     let source_name = Code_layout.origin_of g.Qec_ast.gname in
     match List.assoc_opt source_name specs, List.assoc_opt source_name formals with
     | Some r, Some ps ->
+        (* a copy made for values of some formals (`Shape_copies`): `f = v`, and the clauses with v for f *)
+        let r = match List.assoc_opt g.Qec_ast.gname !Code_layout.clone_values with
+          | Some vs ->
+              let vs = List.filter (fun (f, _) -> List.mem f ps) vs in
+              Requires.subst (List.map (fun (f, v) -> (f, Gexpr.Lit v)) vs) r
+              @ List.map (fun (f, v) -> { Requires.qvars = []; premise = [];
+                                         disj = [ { Requires.rel = Requires.Eq; lhs = Gexpr.Var f; rhs = Gexpr.Lit v } ] }) vs
+          | None -> r in
         let names = Qec_call_arguments.scalar_names g.Qec_ast.gformals in
         let is_frame n = String.length n > 3 && String.sub n 0 3 = "rv_" in
         let positional = List.length names >= List.length ps

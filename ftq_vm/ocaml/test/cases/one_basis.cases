@@ -1,0 +1,86 @@
+listing one_basis
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, check_bases: 1 total }
+|   round_body rb(0)
+| spec maintenance.z:
+|   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 400 ns, round: 200 ns, syndrome_bits: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @10000 ns  H  data[0]
+|   @10000 ns  H  data[2]
+
+listing one_basis_alone
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, check_bases: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @10000 ns  H  data[0]
+|   @10000 ns  H  data[2]
+
+case one_basis_pool
+  of one_basis
+  note rule 5: check_bases 1 on spec maintenance of a code with one phase, the base's rounds and the phase's alternate on one set of measure qubits: 4 blocks of 2 data qubits hold 1 measure qubit each, 8 + 4 = 12
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=12
+
+case one_basis_is_opt_in
+  of one_basis
+  note without the field the two rounds hold their pools at once: 8 + 4 x 2 = 16
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=16
+
+case one_basis_short_period
+  of one_basis
+  note the phase's period is the full syndrome: at least its round and the base's, 200 + 200 ns
+  line 7 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 300 ns, round: 200 ns, syndrome_bits: 1 total }
+  expect status=ERROR code=MAINTENANCE_PERIOD
+
+case one_basis_without_phase
+  of one_basis_alone
+  note one basis alternates two rounds: a code with no phase is refused
+  expect status=ERROR code=MAINTENANCE_BASES
+
+case one_basis_two_phases
+  of one_basis
+  note two phases besides the base are not one alternation
+  after 8 | spec maintenance.w:
+  after 8 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 400 ns, round: 200 ns, syndrome_bits: 1 total }
+  after 8 |   round_body rb(0)
+  expect status=ERROR code=MAINTENANCE_BASES
+
+case one_basis_value
+  of one_basis
+  note check_bases is 1 or 2
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, check_bases: 3 total }
+  expect status=ERROR code=MAINTENANCE_BASES
+
+case one_basis_both
+  of one_basis
+  note check_bases 2 is both bases each round, as without the field
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, check_bases: 2 total }
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=16
+
+case one_basis_on_phase
+  of one_basis
+  note the field belongs to the base contract
+  line 7 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 400 ns, round: 200 ns, syndrome_bits: 1 total, check_bases: 1 total }
+  expect status=ERROR code=SPEC_FIELD

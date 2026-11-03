@@ -32,13 +32,76 @@ type t =
   ; classical_memory : int option       (* bits of live classical state; an admission capacity *)
   ; decoder_window_rounds : int option  (* rounds of syndrome history per maintained block *)
   ; decoder_model : Decoder_latency.t option  (* `decoder_latency_model`: the latency as F(input bits) *)
+  ; idle_period : int option     (* ns: `idle_period` of the file's `spec inputs.maintenance`, the storage cadence *)
+  ; check_bases : int option     (* `check_bases` of the file's `spec inputs.maintenance`: 1, one ancilla set that measures X and Z checks in alternate rounds (CainXu2026 F22) *)
   ; kvs : (string * int) list    (* the authored declaration, for the output block *)
   ; factory : Factory_decl.t option
   ; factory_ccz : Factory_decl.t option
   ; factory_autoccz : Factory_decl.t option
-  ; factory_y : Factory_decl.t option }
+  ; factory_y : Factory_decl.t option
+  ; premises : Premise_decl.t list }   (* `spec premise.NAME` blocks (docs/design/PREMISE_LAYER.md) *)
 
 let refuse = Sysc_ir.refuse
+
+(* `idle_period: P ns` of the machine file's `spec inputs.maintenance` block (the VM's idle cadence: an idle block
+   runs a round every P ns).  A model input the paper states; no other field of the block is read here. *)
+let inputs_maintenance_field (field : string) (text : string) : string option =
+  let lines = List.map String.trim (String.split_on_char '\n' (String.concat "" (String.split_on_char '\r' text))) in
+  let rec block = function
+    | "spec inputs.maintenance:" :: body :: _ -> Some body
+    | _ :: rest -> block rest
+    | [] -> None in
+  match block lines with
+  | None -> None
+  | Some body ->
+      List.find_map (fun f ->
+        let f = String.trim f in
+        let f = if String.length f > 0 && f.[0] = '{' then String.trim (String.sub f 1 (String.length f - 1)) else f in
+        let f = String.trim (List.hd (String.split_on_char '}' f)) in
+        let f = if String.starts_with ~prefix:"resource" f then String.trim (String.sub f 8 (String.length f - 8)) else f in
+        let f = if String.length f > 0 && f.[0] = '{' then String.trim (String.sub f 1 (String.length f - 1)) else f in
+        match String.index_opt f ':' with
+        | Some i when String.trim (String.sub f 0 i) = field -> Some (String.trim (String.sub f (i + 1) (String.length f - i - 1)))
+        | _ -> None) (String.split_on_char ',' body)
+
+(* `check_bases: B total` of the machine file's `spec inputs.maintenance` block: 1 is the one-basis model (one ancilla
+   set measures a CSS code's X checks and its Z checks in alternate rounds, a full syndrome two rounds; CainXu2026
+   F22); 2, or no field, both bases each round. *)
+let check_bases_of_text (text : string) : int option =
+  match inputs_maintenance_field "check_bases" text with
+  | None -> None
+  | Some v ->
+      match String.split_on_char ' ' v with
+      | [ n; "total" ] -> (match int_of_string_opt n with
+          | Some (1 | 2 as b) -> Some b
+          | _ -> refuse "machine: spec inputs.maintenance: check_bases is 1 (alternate rounds) or 2 (both each round)")
+      | _ -> refuse "machine: spec inputs.maintenance: check_bases must read `check_bases: N total`"
+
+let idle_period_of_text (text : string) : int option =
+  let lines = List.map String.trim (String.split_on_char '\n' (String.concat "" (String.split_on_char '\r' text))) in
+  let rec block = function
+    | "spec inputs.maintenance:" :: body :: _ -> Some body
+    | _ :: rest -> block rest
+    | [] -> None in
+  match block lines with
+  | None -> None
+  | Some body ->
+      let fields = String.split_on_char ',' body in
+      List.find_map (fun f ->
+        let f = String.trim f in
+        let f = if String.length f > 0 && f.[0] = '{' then String.trim (String.sub f 1 (String.length f - 1)) else f in
+        let f = String.trim (List.hd (String.split_on_char '}' f)) in
+        let f = if String.starts_with ~prefix:"resource" f then String.trim (String.sub f 8 (String.length f - 8)) else f in
+        let f = if String.length f > 0 && f.[0] = '{' then String.trim (String.sub f 1 (String.length f - 1)) else f in
+        match String.index_opt f ':' with
+        | Some i when String.trim (String.sub f 0 i) = "idle_period" ->
+            let v = String.trim (String.sub f (i + 1) (String.length f - i - 1)) in
+            (match String.split_on_char ' ' v with
+             | [ n; "ns" ] -> (match int_of_string_opt n with
+                 | Some p when p > 0 -> Some p
+                 | _ -> refuse "machine: spec inputs.maintenance: idle_period must be a positive number of ns")
+             | _ -> refuse "machine: spec inputs.maintenance: idle_period must read `idle_period: N ns`")
+        | _ -> None) fields
 
 let of_text (text : string) : t =
   let kvs = Machine_decl.required_of_text text in
@@ -68,11 +131,20 @@ let of_text (text : string) : t =
   ; decoder_model = (match Machine_decl.latency_model_of_text text with
       | None -> None
       | Some f -> (try Some (Decoder_latency.parse f) with Decoder_latency.Bad msg -> refuse "%s" msg))
+  ; idle_period = idle_period_of_text text
+  ; check_bases = check_bases_of_text text
   ; kvs
   ; factory = Factory_decl.of_text text
   ; factory_ccz = Factory_decl.of_text_named "factory_ccz" text
   ; factory_autoccz = Factory_decl.of_text_named "factory_autoccz" text
-  ; factory_y = Factory_decl.of_text_named "factory_y" text }
+  ; factory_y = Factory_decl.of_text_named "factory_y" text
+  ; premises = Premise_decl.of_text text }
+
+(* The premise `name` of the machine file, for `premise=NAME`. *)
+let premise (m : t) (name : string) : Premise_decl.t =
+  match List.find_opt (fun (p : Premise_decl.t) -> p.Premise_decl.name = name) m.premises with
+  | Some p -> p
+  | None -> refuse "`premise=%s` names no `spec premise.%s` of the machine file" name name
 
 (* ---- the service model ---- *)
 
@@ -173,8 +245,19 @@ let factory_field (f : Factory_decl.t) (k : string) : int =
    resource VM must charge the same per request: listings compiled with it check only under a VM
    that times a request by its chosen factory's latency. *)
 let factory_holds = ref false
+(* Option `factory-supply`: a contract that declares `output_period` and `delivery` keeps its factories
+   running for the whole program, each keeping one finished state until a request takes it (the VM's
+   rule 2): a request holds its output for `delivery` and one factory slot for `output_period`, and
+   the factories' load (Sysc.supply_load) is carried for the whole run. *)
+let factory_supply = ref false
+let supply_declared (f : Factory_decl.t) = List.mem_assoc "output_period" (Factory_decl.fields f)
+let slot_ns (m : t) (kind : int) : int option =
+  if not !factory_supply then None
+  else let f = factory_for m kind in
+    if supply_declared f then Some (factory_field f "output_period") else None
 let magic_hold (m : t) (kind : int) : int =
-  if not !factory_holds then m.magic_ns
+  if slot_ns m kind <> None then factory_field (factory_for m kind) "delivery"
+  else if not !factory_holds then m.magic_ns
   else match factory_field (factory_for m kind) "latency" with
     | l when l > 0 -> l
     | _ -> m.magic_ns

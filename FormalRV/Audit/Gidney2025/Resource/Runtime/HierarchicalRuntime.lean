@@ -46,10 +46,10 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`).
-The QEC bound is 45.854 h; the QEC planner does not bind the data base to its relocation base, so
+The QEC bound is 44.341 h (the instance of 2026-11-02, 20,980 primes); the QEC planner does not bind the data base to its relocation base, so
 the gadgets' `Hot2` and `Cold` blocks are the blocks the program names directly. -/
 theorem bounds :
-    progBound = 13471868200000 ∧ qppmBound = 147793275582000 ∧ qecBound = 165074860067000 := by
+    progBound = 13027321700000 ∧ qppmBound = 143089270790000 ∧ qecBound = 159627796987000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's estimate per shot: 12.07 h (`Library/2505.15917/source/main.tex:1215`), the attempt
@@ -64,14 +64,14 @@ def paperNs : ℚ := 43452000000000
 /-- The System row: the listing's written program deadline, derived by the compiler for the
 cold-storage QEC program and validated by the VM in strict mode
 (`Resource/Inputs/Strict_q1054k_shares/`, `Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`). -/
-def systemNs : ℚ := 606236849758682
+def systemNs : ℚ := 586232220930274
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    progBound / paperNs = 67359341 / 217260000 ∧
-      qppmBound / progBound = 73896637791 / 6735934100 ∧
-      qecBound / qppmBound = 165074860067 / 147793275582 ∧
-      systemNs / qecBound = 303118424879341 / 82537430033500 := by
+    progBound / paperNs = 130273217 / 434520000 ∧
+      qppmBound / progBound = 14308927079 / 1302732170 ∧
+      qecBound / qppmBound = 159627796987 / 143089270790 ∧
+      systemNs / qecBound = 293116110465137 / 79813898493500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime

@@ -83,7 +83,7 @@ let validate (file : qec_file) =
             expressions where scope (statement st);
             if List.mem fn.fbinder scope then
               reject where ("fan binder `" ^ fn.fbinder ^ "` shadows an active scalar");
-            expressions where (fn.fbinder :: scope) (fn.fmask :: factor fn.ffactor); walk rest
+            expressions where (fn.fbinder :: scope) (fn.fmask :: Option.to_list fn.frec @ factor fn.ffactor); walk rest
         | (scope,Stmt s) :: rest -> expressions where scope (statement s); walk rest
         | (scope,Seq(a,b)) :: rest -> walk ((scope,a) :: (scope,b) :: rest)
         | (scope,Guard(s,b)) :: rest ->

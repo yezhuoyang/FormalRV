@@ -93,7 +93,7 @@ let export_unit (u : unit_) : string =
         routes := List.filter (fun r -> not (touches r w)) !routes;
         Printf.sprintf "(.magic %s %s)" (qlist out) (str ("group " ^ w))
     | Decode _ | Parity _ -> ".classical"
-    | (G1 _ | Meas _ | Frame _ | Rotate _) as o -> "(.use " ^ qlist (op_qubits o) ^ ")"
+    | (G1 _ | Meas _ | Frame _ | Rotate _ | Premise _) as o -> "(.use " ^ qlist (op_qubits o) ^ ")"
     | ReqA _ | RelA _ -> invalid_arg "an allocated request in a VSC export" in
   Buffer.add_string buf (go u.ubody);
   Buffer.contents buf

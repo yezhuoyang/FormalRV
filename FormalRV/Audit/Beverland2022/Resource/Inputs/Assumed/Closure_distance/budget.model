@@ -1,0 +1,3 @@
+a=3/100 p=1/10000 p_th=1/100
+budget=1/9
+round_ns=600 tile_per_d2=2

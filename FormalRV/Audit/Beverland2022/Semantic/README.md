@@ -33,18 +33,20 @@ coherent arithmetic proofs. The current proof checkpoint has four parts:
   The clear-wire, admission, history and freshness conditions remain explicit
   inputs to this cycle theorem and still need an induction over every iteration.
 
+- [Composition](Composition/README.md): the parsed program's source success (`Program.bv_source_success`): the program lowers to its statements (`Lower.bv_prog_lower`), their rows give their actions, and the final branch family (`Chain.bv_chain`, Zhou2025's `Driver.zh_chain` at one piece) reads a recoverable outcome with probability at least `1 − (√ehTail + √(2K/2^cm))²`. Left: the point's values, layout, arithmetic and tables, and the factoring facts.
+
 The target is [FormalRV.Targets.Beverland2022](../../../Targets/Beverland2022.lean).
 Its current validation outcome is recorded in
 [the resource report](../Resource/Reports/Validation.md).
 
-The remaining work is to instantiate the arithmetic conditions at the single-piece paper
-parameters, prove the outer induction for the recycled five-qubit-window schedule using
-the checked source-cycle channel, and connect the recorded marginal
-to the intended factoring event. Source table contents are identified, including the
-parsed nonnegative offset-exponent guard. Concrete input conditions still need
-instantiation, and the good-index word transition has not yet been composed with
-the full coherent channel and its bad-index approximation bound. The source also carries
-the canonical inverse bound; an inverse congruence alone would not imply it.
+The outer induction over the windows and the connection to the factoring event are proved
+(2 November 2026, `Composition/Program.bv_source_success`): the parsed program lowers to its
+statements, the shared window loop leaves the final branch family, and its records read an
+outcome recoverable by Ekerå's lattice step; read off the parsed `requires` and evaluated at the
+assumed point, with probability at least `0.9958` (`Composition/Point.bv_source_success_at_assumed`).
+Its premises are what the `requires` do not carry, the RSA-2048 instance's factorisation `N = p·q`,
+its logarithm and the period guard. The source also carries the canonical inverse bound; an inverse
+congruence alone would not imply it.
 
 This checkpoint is not a complete logical-algorithm correctness proof. The unprovided
 Appendix F Rust/QIR trace also prevents a trace-equality claim. Neither a successful parse

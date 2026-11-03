@@ -219,7 +219,8 @@ let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) 
   let transported = !(Optional_passes.reset_read_transported.cell) in
   let guarded = function
     | When (s, body) -> Some (s, body)
-    | Leaf (CondFrame (s, factors)) when transported -> Some (s, Leaf (Frame factors))
+    (* `read-frames`: the correction alone, as R1 reads it; a guard with nothing else in it desugars to this. *)
+    | Leaf (CondFrame (s, factors)) when transported || !(Optional_passes.read_frames.cell) -> Some (s, Leaf (Frame factors))
     | _ -> None in
   let orientation = match items with
     | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14;

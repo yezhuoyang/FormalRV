@@ -30,6 +30,7 @@ let block_formals ?(lookup : string -> (formal list * prog) option = fun _ -> No
       | Stmt s -> (match s with
           | MergeOp (t, Some { mfan = Some fn; _ }) -> List.iter see (t @ [ fn.ffactor ])
           | MergeOp (t, _) | Frame t | CondFrame (_, t) -> List.iter see t
+          | MergeBatch (ts, _) -> List.iter (List.iter see) ts
           | Extract (_, Some si) -> Option.iter (List.iter see) si.eparents
           | Split (Some s) -> List.iter see s.yields
           | MeasLogical (f, _) | PrepState (_, PLogical f) -> see f

@@ -1,0 +1,119 @@
+listing round_body_premise
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 0 total, decoders: 1 total, classical_data_bandwidth: 10 bits/us, ancilla_bandwidth: 0 qubits/us, qubit_routing_bandwidth: 0 qubits/us, round: 100 ns, decode_batch_rounds: 1 total }
+|   round_body rb(0)
+| spec premise.se:
+|   resource { latency: 100 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   source "a paper: one syndrome round is free"
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 100 ns:
+|   @0 ns  premise  name=se  data[b:b+1]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @100 ns  measure  basis=Z  data[0]  -> c[0]
+
+listing premise_name
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec premise.x"}],"conditional_on_premises":false,"z":[{"n":":
+|   resource { latency: 1000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   source "test paper, line 1"
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| program[data: 8, ancilla: 8, c: 8, syndrome: 0]:
+|   @0 ns  premise  name=x"}],"conditional_on_premises":false,"z":[{"n":"  data[0:3]
+
+listing premise_charged
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec premise.bm:
+|   resource { latency: 1000 ns, workspace_qubits: 10 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   source "test paper, line 1"
+| spec g:
+|   resource { qubits: 20 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 100 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| gadget g[data: 8, ancilla: 0, c: 8, syndrome: 0](k) spans 1000 ns:
+|   @0 ns  premise  name=bm  data[k:k+3]  -> c[k:k]
+| program[data: 8, ancilla: 0, c: 8, syndrome: 0]:
+|   for 0 <= i < 3 every 1000 ns:
+|     @0 ns  call g(0)
+|   @3000 ns call g(4)
+
+listing cert_base
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table P = [2, 1]
+| table Q = [3, 0, 0, 0, 2, 0, 0, 0]
+| certificate T pop=P pos=Q base=4611686018427387903 width=4 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+listing cert_width
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table P = [1, 0, 0, 0]
+| table Q = [3, 0, 0, 0]
+| certificate T pop=P pos=Q base=0 width=2305843009213693953 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+listing cert_edge
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table P = [2, 1]
+| table Q = [3, 0, 0, 0, 2, 0, 0, 0]
+| certificate T pop=P pos=Q base=0 width=4 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+case a_premise_in_a_round_body_is_refused
+  of round_body_premise
+  note the third review's premise point 1: a round body is charged for every block in every round outside the run's counts, so the premise would price maintenance at a claim the verdict lists as unused
+  expect status=ERROR code=PREMISE
+
+case a_premise_name_is_an_identifier
+  of premise_name
+  note the third review's premise point 2: the name carried JSON into the verdict; a premise's name is letters, digits and _, and every string the verdict prints is escaped
+  expect status=ERROR code=PREMISE
+
+case a_premise_operation_name_is_an_identifier
+  of premise_charged
+  line 11 |   @0 ns  premise  name=b-m  data[k:k+3]  -> c[k:k]
+  expect status=ERROR code=PREMISE
+
+case a_premise_used_lists_its_charge
+  of premise_charged
+  note the third review's premise point 3: each premise used carries what one execution is charged
+  expect status=RESOURCE_VALIDATED premises_used.0.count=4 premises_used.0.charged.latency.value=1000 premises_used.0.charged.workspace_qubits.value=10 premises_used.0.charged.gates.value=2 premises_used.0.charged.decoders.value=1
+
+case a_certificate_base_past_the_machine_integers
+  of cert_base
+  inputs | T=bound[2,0,15]
+  note the third review's certificate point 1: base + words wrapped below the extent; the checks are in exact integers
+  expect status=ERROR code=CERTIFICATE
+
+case a_certificate_width_past_the_machine_integers
+  of cert_width
+  inputs | T=bound[4,0,15]
+  note width x words wrapped to Q's length
+  expect status=ERROR code=CERTIFICATE
+
+case a_certificate_states_its_premise
+  of cert_edge
+  inputs | T=bound[2,0,15]
+  note what P and Q say of T's words, and that the listing reads them so, is the certificate's premise, stated, not an interpretation
+  expect status=RESOURCE_VALIDATED certificates.0.set_bits=3 certificates_interpretation=<absent>
+
+case a_certificate_row_is_padded_with_zeros
+  of cert_edge
+  inputs | T=bound[2,0,15]
+  line 5 | table Q = [3, 0, 0, 1, 2, 0, 0, 0]
+  note row 0 has two set bits, 3 and 0, and a 1 in its padding
+  expect status=ERROR code=CERTIFICATE

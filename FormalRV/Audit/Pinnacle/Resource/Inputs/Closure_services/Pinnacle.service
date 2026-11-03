@@ -1,0 +1,5 @@
+kind=factory
+reject_ns=1000
+reject_ppm=20000
+stall_ppm=1000
+phase run states=3724427918 window_ns=194688000000000

@@ -68,7 +68,21 @@ let round_helper_name ?(code : string option) ~(port : bool) (phase : string opt
 (* A round helper name: its register, its code (multi-code files) and its phase. *)
 type helper_kind = { hport : bool; hcode : string option; hphase : string option }
 
-let round_helper_info (n : string) : helper_kind option =
+(* `contact-rounds` (off by default; with `cat-checks`, `seam-layer` and `seam-rounds`; GidneyEkera2021 F18,
+   Jacinto2026 F14 and F17, Gidney2025 F22 and F23): in a merge's fused trip, the cat's contacts with one
+   block go into a variant of that block's round helper, `<helper>__ct<hash>(dbase, abase, cbase, kbase)`,
+   whose body is the base round with the contacts first, each from cat qubit kbase + j onto site i of the
+   block: so they share the round's route and run beside its first layer.  The registry: each variant's base
+   helper and its contacts (gate, site, cat offset).  A variant is the base helper's kind (register, code,
+   phase) to every pass that reads a round helper's name; C2 and L1 check that its contacts come before
+   every operation of a check on their qubits and then check the rest as the base round. *)
+let contact_rounds = ref false
+let contact_variants : (string, string * (string * int * int) list) Hashtbl.t = Hashtbl.create 8
+let rec round_helper_info (n : string) : helper_kind option =
+  match Hashtbl.find_opt contact_variants n with
+  | Some (base, _) -> round_helper_info base
+  | None -> base_helper_info n
+and base_helper_info (n : string) : helper_kind option =
   let after p = String.sub n (String.length p) (String.length n - String.length p) in
   let tail ~port rest =
     if not (is_multi ()) then Some { hport = port; hcode = None; hphase = Some rest } else
@@ -172,7 +186,8 @@ type seam =
   ; parity : band
   ; target : Qec_ast.ltarget
   ; mname : string option
-  ; fan : Qec_ast.fan option }   (* a merge's parametric family: its extraction covers every member *)
+  ; fan : Qec_ast.fan option    (* a merge's parametric family: its extraction covers every member *)
+  ; more_helpers : qubit list } (* a `mergebatch`'s helpers after the first: the split reads each *)
 
 type env =
   { code : Code.block
@@ -257,7 +272,21 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
   match List.assoc_opt (key "LogicalAncilla" patch) e.port with
   | Some x -> x
   | None ->
-      let no () = refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name in
+      (* a block inside an allocation of symbolic width (`transversal-ghz`'s copies): the latest such
+         allocation that provably starts at or before it; the VM checks the group's bounds *)
+      let in_symbolic () =
+        List.find_map (fun (lo, w, g) ->
+            let at_or_after =
+              let sl, cl = Sysc_lin.split lo and sp, cp = Sysc_lin.split patch in
+              let tl = Sysc_lin.sig_terms sl and tp = Sysc_lin.sig_terms sp in
+              cp >= cl && List.for_all (fun (_, k) -> k >= 0) tp
+              && List.for_all (fun (v, k) -> Option.value ~default:0 (List.assoc_opt v tp) >= k) tl in
+            if w < 0 && at_or_after
+            then Some (g, fold (Mul (Sub (patch, lo), Lit (n_of e)))) else None) e.port_bands in
+      let no () = match in_symbolic () with
+        | Some _ -> raise Exit
+        | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name in
+      try
       let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
       let range x = Code_layout.interval ib (fold x) in
       let last = match last with Some l -> l | None -> patch in
@@ -285,6 +314,7 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
                then no ()
                else (g, fold (Mul (Sub (patch, lo), Lit (n_of e)))))
       | _ -> no ()
+      with Exit -> Option.get (in_symbolic ())
 
 let is_port (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam "LogicalAncilla"
 
@@ -420,6 +450,12 @@ let when_present (e : env) (present : idx) (body : prog) : prog =
    the program), so the member runs under a guard on that cell.  The mask expression (a table
    read) then says only which cells exist; its value at the point is not used. *)
 let member_present (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog =
+  match fn.Qec_ast.frec with
+  (* `mask=record` (`record-fanout`): the bit is a record of this unit, decoded before the merge *)
+  | Some base ->
+      if body = Skip then Skip
+      else Guard ([ BQ (Rec, fold (Add (base, Sub (at, fn.Qec_ast.flo))), Lit 1) ], body)
+  | None ->
   if fn.Qec_ast.finput then
     match fn.Qec_ast.fsrc with
     | None -> refuse "%s: a `mask=input` family names no source cell" e.unit_name
@@ -427,6 +463,11 @@ let member_present (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog 
         if body = Skip then Skip
         else Guard ([ BS (Qppm_ast.C, fold (Add (base, Sub (at, fn.Qec_ast.flo)))) ], body)
   else when_present e (fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask)) body
+
+(* A member's own rounds in a family merge's extraction.  A `mask=record` member keeps them whichever way its bit
+   reads: only its contact with the merge is selected, and a block not selected is a block like any other. *)
+let member_rounds (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog =
+  if fn.Qec_ast.frec <> None then body else member_present e fn at body
 
 (* What a member weighs in a demand that counts members: its mask, or 1 for an input mask (a
    guard is charged as taken). *)
@@ -655,6 +696,14 @@ let round_room : (string -> int option) ref = ref (fun _ -> None)
    its input transfer at the decoder bandwidth, its latency, one decoder, and the classical
    rate, so the machine's decoder count bounds the parallelism. *)
 let parallel_decode = ref false
+(* `independent-decodes` (with `parallel-decode`): the per-block jobs' loop is marked independent
+   (`trips_independent`), so its trips start together without `pipeline-loops` (Beverland2022 F29: a word's
+   W + 1 target blocks decoded one after another at the decoder latency each).  Trip v reads the slot
+   [lo + v*slot, lo + (v + 1)*slot) and writes nothing, so trips touch disjoint records; the decoders they
+   hold together are the machine's to bound, and the VM charges and checks them.  Such a loop is pipelined
+   (Sysc_schedule) even without `pipeline-loops`. *)
+let independent_decodes = ref false
+let decode_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
 (* `parallel-decode` in a multi-family file: the syndrome bands (by unit and start) whose
    extraction gives every parent block, fixed or member, the same number of checks per round.
    Such a band is whole slots of that size, one per block, and its decode is cut into one job
@@ -718,10 +767,26 @@ let family_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
    ceil(log2 m) layers. *)
 let cat_checks = ref false
 let cat_chunk = 4
+(* `seam-layer` (off by default, with `cat-checks`; GidneyEkera2021 F18, Gidney2025 F22, Jacinto2026 F14): the cat has
+   one qubit per site of the product, not one per block, so its checks meet the data in a single layer of gates
+   and the row ladders leave the path.  The cat's preparation and readout touch only its own qubits, which is what
+   lets `seam-rounds` run them beside the blocks' rounds.  The cost is qubits: (sites of the product) per round. *)
+let seam_layer = ref false
+(* `seam-rounds` (Sysc_seam_rounds): a merge's product checks and its extraction in one loop *)
+let seam_rounds = ref false
+(* the last cat round expanded: its loop binder and its preparation, which `seam-rounds` staggers *)
+let seam_cat : (string * prog) option ref = ref None
 
 (* Binders of loops the compiler builds as matchings: every trip touches qubits no other trip
    of the same loop touches (a cat layer: sources i < 2^l, targets i + 2^l). *)
+let transversal_layers_ref = ref false
 let independent_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
+(* Whether a loop's trips touch separate blocks by construction: a binder recorded here, or under
+   `transversal-layers` the member loops `Rules1.lower_fanout_ghz` prints, or a loop the pass `parallel-copies`
+   renamed.  Scheduling hints; the VM decides. *)
+let trips_independent (v : string) = Hashtbl.mem independent_binders v
+  || (!transversal_layers_ref && String.starts_with ~prefix:"rv_ghz" v)
+  || String.starts_with ~prefix:"partrip_" v
 let cat_layers_table = "rvCatLayers"
 let cat_pow_table = "rvPow2"
 let ensure_cat_table () =
@@ -746,6 +811,98 @@ let family_conditions : string list ref = ref []
      `posBase + posStride*(u % segLen) + segStride*(u / segLen)`, u = W - (j + 1), are distinct
      by exactly such a clause (finding F43: without this rule they ran one after another). *)
 let families_proved = ref 0
+(* `clone-requires`: a clone-by-value copy (`Split_residues`, named `g__x_v1_y_v2048`) has its formals
+   substituted in its body while its carried `requires` still names them, so a clause about `x` says
+   nothing about the body.  These are the literal values the copy's name records, for reading its clauses
+   (Beverland2022 F20: its lookup leaf's targets were not told apart, so no cat, one probe per round). *)
+let clone_requires = ref false
+let clone_literals (unit_name : string) : (string * idx) list =
+  if not !clone_requires then [] else
+  let tail =
+    let n = String.length unit_name in
+    let rec find i = if i + 1 >= n then None else if unit_name.[i] = '_' && unit_name.[i + 1] = '_' then Some (i + 2) else find (i + 1) in
+    match find 0 with Some i -> String.sub unit_name i (n - i) | None -> "" in
+  let rec pairs = function
+    | x :: v :: rest when String.length v >= 2 && v.[0] = 'v' ->
+        (match int_of_string_opt (String.sub v 1 (String.length v - 1)) with
+         | Some k -> (x, Lit k) :: pairs rest
+         | None -> pairs (v :: rest))
+    | _ :: rest -> pairs rest
+    | [] -> [] in
+  pairs (String.split_on_char '_' tail)
+(* The copy's formals bound to an expression its name records only as a hash (`segStride_ecb5a3b`), with
+   that hash. *)
+let clone_expression_formals (unit_name : string) : (string * string) list =
+  if not !clone_requires then [] else
+  let n = String.length unit_name in
+  let rec find i = if i + 1 >= n then None else if unit_name.[i] = '_' && unit_name.[i + 1] = '_' then Some (i + 2) else find (i + 1) in
+  let tail = match find 0 with Some i -> String.sub unit_name i (n - i) | None -> "" in
+  let hex c = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') in
+  let rec names = function
+    | x :: v :: rest when String.length v >= 2 && v.[0] = 'e' && String.for_all hex (String.sub v 1 (String.length v - 1)) ->
+        (x, String.sub v 1 (String.length v - 1)) :: names rest
+    | _ :: rest -> names rest
+    | [] -> [] in
+  names (String.split_on_char '_' tail)
+(* Whether [c] is the expression a copy's name records as [hex] (`Split_residues.apply`'s `fact_name`). *)
+let names_hash (hex : string) (c : idx) : bool =
+  List.exists (fun e -> Printf.sprintf "%x" (Hashtbl.hash (pp e) land 0xffffff) = hex) [ c; fold c ]
+(* [g] with each such formal replaced by what the copy's own body [p] has in its place, kept only when the
+   copy's name records that expression (so a formal is never bound to a value it does not have):
+   - the coefficient on the same factor: `segStride*e` of the clause and `(cm + 2049)*e` of the merge make
+     segStride = cm + 2049;
+   - the divisor of the same quotient or remainder: `u/segLen` of the clause and `u/gSep` of the merge make
+     segLen = gSep.
+   A binding can expose the next (`segStride*(u/segLen)` needs segLen first), so the formals are tried again
+   while one is bound. *)
+let bind_expression_formals (unit_name : string) (p : idx) (g : idx) : idx =
+  let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
+  let rec subterms e = e :: (match e with
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> subterms a @ subterms b
+    | _ -> []) in
+  let factors = function Mul (a, b) -> [ (a, b); (b, a) ] | _ -> [] in
+  let targets = List.concat_map factors (summands p) in
+  let quotients e = List.filter_map (function Div (a, d) | Mod (a, d) -> Some (fold a, d) | _ -> None) (subterms (fold e)) in
+  let candidates g x =
+    List.concat_map (fun t ->
+        List.concat_map (fun (c, e) -> if fold c = Var x then
+            List.filter_map (fun (c', e') -> if fold e' = fold e then Some c' else None) targets
+          else []) (factors t)) (summands (fold g))
+    @ List.concat_map (fun (a, d) -> if fold d = Var x then
+          List.filter_map (fun (a', c) -> if a' = a then Some c else None) (quotients p)
+        else []) (quotients g) in
+  let rec bind g pending =
+    let bound, g = List.fold_left (fun (bound, g) (x, hex) ->
+        match List.find_opt (names_hash hex) (candidates g x) with
+        | Some c -> (x :: bound, fold (subst_idx [ (x, c) ] g))
+        | None -> (bound, g)) ([], g) pending in
+    if bound = [] then g else bind g (List.filter (fun (x, _) -> not (List.mem x bound)) pending) in
+  bind g (clone_expression_formals unit_name)
+(* `literal-members`: a family of literal range whose patch is R + h(v), R free of v and h naming v and
+   literals only, has distinct members when h takes distinct values over the range, each counted
+   (`Sysc_prove.eval_bounded`, natural arithmetic as the VM's).  GE2021's leaf write
+   `(9 - (j + 1))%4 + (9 - (j + 1))/4*7` at a point: no linear form, and its copy's `requires` names
+   formals the copy no longer has, so its 9 members ran one after another on one check qubit. *)
+let literal_members = ref false
+let max_enumerated_members = 4096
+let members_enumerated (fn : Qec_ast.fan) (p : idx) : bool =
+  !literal_members &&
+  match fold fn.Qec_ast.flo, fold fn.Qec_ast.fhi with
+  | Lit lo, Lit hi when hi - lo >= 2 && hi - lo <= max_enumerated_members ->
+      let v = fn.Qec_ast.fbinder in
+      let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
+      let h = List.filter (fun t -> List.mem v (expr_vars t)) (summands p) in
+      h <> [] && List.for_all (fun t -> List.for_all (( = ) v) (expr_vars t)) h &&
+      (let seen = Hashtbl.create 64 in
+       try
+         for x = lo to hi - 1 do
+           let n = List.fold_left (fun s t ->
+               s + Sysc_prove.eval_bounded (fun y -> if y = v then x else failwith "free") t) 0 h in
+           if Hashtbl.mem seen n then raise Exit;
+           Hashtbl.replace seen n ()
+         done; true
+       with _ -> false)
+  | _ -> false
 let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let v = fn.Qec_ast.fbinder and d = "rv_member_gap" in
   let p = fold fn.Qec_ast.ffactor.Qec_ast.patch in
@@ -783,7 +940,12 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
                | _ -> false)
           | _ -> false in
         let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
-        let keys e = List.map (fun t -> Sysc_lin.canon_key (fold t)) (summands (fold e)) in
+        (* with `clone-requires`, only the summands of g(u) that mention v: g(u) = A + h(u) with A free of v,
+           so the clause's g(m) <> g(n) for m <> n is h(m) <> h(n), and the patch B + h(v), B free of v, is
+           injective whatever A is (a copy's formal standing alone, `posBase`, need not be bound) *)
+        let keys e = List.filter_map (fun t ->
+            if !clone_requires && not (mentions t) then None else Some (Sysc_lin.canon_key (fold t)))
+            (summands (fold e)) in
         List.exists (fun (cl : Requires.clause) -> match cl with
           | { Requires.qvars = [ (m, b1); (n, b2) ]
             ; premise = [ { Requires.rel = Requires.Ne; lhs = pl; rhs = pr } ]
@@ -791,10 +953,13 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
             when fold b1 = fold b2
                  && ((fold pl = Var m && fold pr = Var n) || (fold pl = Var n && fold pr = Var m))
                  && fold gr = fold (subst_idx [ (m, Var n) ] gl) ->
+              let gl = subst_idx (clone_literals unit_name) gl in
+              (* the quantifier's bound too: a copy's `W_v16` makes `∀ m < W` range below 16 *)
+              let b1 = fold (subst_idx (clone_literals unit_name) b1) in
               List.exists (fun u ->
                 injective_arg u
                 && geq b1 (Add (u, Lit 1))
-                && (let gk = keys (subst_idx [ (m, u) ] gl) in
+                && (let gk = keys (bind_expression_formals unit_name p (subst_idx [ (m, u) ] gl)) in
                     (* the patch is g(u) plus summands free of v *)
                     let rest = List.fold_left (fun rest k -> match rest with
                         | None -> None
@@ -829,11 +994,12 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
          with _ -> false) in
   let by_exact = (not linear) && linear_exact () in
   let by_req = (not linear) && (not by_exact) && by_requires () in
-  let ok = linear || by_exact || by_req in
+  let by_enum = (not linear) && (not by_exact) && (not by_req) && members_enumerated fn p in
+  let ok = linear || by_exact || by_req || by_enum in
   if Sys.getenv_opt "SYSC_FAMILY_TRACE" <> None then
     Printf.eprintf "[family] %s: members over %s, patch %s: %s
 %!" unit_name v (pp p)
-      (if linear then "distinct (linear)" else if by_exact then "distinct (linear, its subtractions exact by the unit's requires)" else if by_req then "distinct (by the unit's requires)" else "not proved distinct: serial");
+      (if linear then "distinct (linear)" else if by_exact then "distinct (linear, its subtractions exact by the unit's requires)" else if by_req then "distinct (by the unit's requires)" else if by_enum then "distinct (every member's block counted)" else "not proved distinct: serial");
   if ok then incr families_proved;
   ok
 
@@ -865,6 +1031,19 @@ let colour_order ?(checks : Code.oper list option) (code : Code.block) : int lis
    another in that order, up to commuting gates; C2 checks exactly that.  The check order is
    also the ancillas' definition order. *)
 let layered_rounds = ref false
+(* `reset-once`: a destructive readout followed at once by a `prepare` of the same block keeps one
+   re-encoding, the `prepare`'s.  The readout's own 27 rounds would protect a block about to be reset. *)
+let reset_once = ref false
+let read_before_reset = ref false
+(* the readouts that keep no rounds of their own, per unit and band, for the listing's demand (L2) *)
+let reads_before_reset : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+(* `merge-prep`: a fresh block prepared right before a merge takes it (J26 F21, the merged-code argument:
+   the merge's own rounds establish the block's checks, so the preparation keeps only its physical layer) *)
+let merge_prep = ref false
+let prep_before_merge = ref false
+let preps_before_merge : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+(* `transversal-layers` (`expand_transversal`) *)
+let transversal_layers = transversal_layers_ref
 (* The machine's route capacity: a layered round is emitted only when its qubits fit one route
    (step-major order puts few consecutive gates on shared qubits, so P4's per-bundle routes
    would otherwise route nearly every gate on its own). *)
@@ -955,6 +1134,8 @@ let planar_patch (c : Code.block) : bool =
    patches laid out patch by patch) with w = d; its outer phase, whose checks join patches, with
    none. *)
 let local_round (code : Code.block) (name : string) : bool =
+  (* a contact variant's contacts reach the caller's cat qubits: it keeps its route *)
+  not (Hashtbl.mem contact_variants name) &&
   let c = helper_code code name in
   let n = c.Code.n in
   let rec widths w acc = if w * w > n then acc else widths (w + 1) (if n mod (w * w) = 0 then w :: acc else acc) in
@@ -1108,13 +1289,144 @@ let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : u
 
 (* The round helper a name denotes: its register, its code (multi-code files; else [default]) and
    its phase. *)
-let round_helper_named (default : Code.block) (name : string) : unit_ =
+let rec round_helper_named (default : Code.block) (name : string) : unit_ =
+  match Hashtbl.find_opt contact_variants name with
+  | Some (base, contacts) ->
+      (* the base round with its contacts first *)
+      let u = round_helper_named default base in
+      let port = match round_helper_info base with Some k -> k.hport | None -> false in
+      let dq i = let e = fold (Add (Var "dbase", Lit i)) in if port then QP e else QD e in
+      let ops = List.map (fun (g, i, j) -> Op (G2 (g, QP (fold (Add (Var "kbase", Lit j))), dq i))) contacts in
+      { u with uname = name; uformals = u.uformals @ [ "kbase" ]; ubody = seq_all (ops @ [ u.ubody ]) }
+  | None ->
   match round_helper_info name with
   | Some k ->
       let u = round_helper ?phase:k.hphase (helper_code default name) ~port:k.hport in
       if u.uname <> name then refuse "`%s` names no round helper of this file's codes" name;
       u
   | None -> refuse "`%s` is not a round helper" name
+
+(* The variant of round helper [base] with [contacts], registered *)
+let contact_variant (base : string) (contacts : (string * int * int) list) : string =
+  let rec name k =
+    let n = Printf.sprintf "%s__ct%07x%s" base (Hashtbl.hash (base, contacts) land 0xfffffff)
+        (if k = 0 then "" else string_of_int k) in
+    match Hashtbl.find_opt contact_variants n with
+    | Some (b, c) when b = base && c = contacts -> n
+    | Some _ -> name (k + 1)
+    | None -> Hashtbl.replace contact_variants n (base, contacts); n in
+  name 0
+
+(* The qubits a program names, and whether it reaches others this does not read (a call, a magic state,
+   a route). *)
+let prog_qubits (p : prog) : qubit list * bool =
+  let qs = ref [] and opaque = ref false in
+  let rec go = function
+    | Skip -> ()
+    | Op (G1 (_, q)) | Op (Meas (_, q, _)) -> qs := q :: !qs
+    | Op (G2 (_, a, b)) -> qs := a :: b :: !qs
+    | Op (Frame (_, sites)) | Op (Rotate (_, _, _, _, _, sites)) -> List.iter (fun (q, _) -> qs := q :: !qs) sites
+    | Op (Premise (_, q, _)) -> qs := List.rev_append q !qs
+    | Op (Magic _) | Op (Route _) -> opaque := true
+    | Op _ -> ()
+    | Seq (a, b) -> go a; go b
+    | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
+    | Cases (_, arms) -> List.iter (fun (_, b) -> go b) arms
+    | Call _ | Def _ | IDef _ -> opaque := true in
+  go p; (!qs, !opaque)
+
+(* `contact-rounds`, on a fused trip [rest] (the product check without the cat's preparation) and
+   [rounds] (the blocks' rounds): each contact of [rest] with a block whose round [rounds] calls at
+   its top level moves into that call's variant.  Returns (pre, rounds', post): [pre] the rest's
+   statements that touch a block (the members' contacts), [post] those that touch none (the root's
+   read-out, the cat's reads), which commute with the rounds; None when nothing moves or a
+   statement's order cannot be kept. *)
+let contact_trip (e : env) ~(rest : prog) ~(rounds : prog) : (prog * prog * prog) option =
+  if not !contact_rounds then None else
+  let calls = List.filter_map (function
+      | Call (h, [ db; _; _ ]) when is_round_helper h && not (Hashtbl.mem contact_variants h) ->
+          let port = match round_helper_info h with Some k -> k.hport | None -> false in
+          Some (h, db, port, (helper_code e.code h).Code.n)
+      | _ -> None) (items rounds) in
+  (* a qubit's address as a round call names its block: data[x], or a port group's element *)
+  let address = function
+    | QD x -> Some (false, x)
+    | QP x -> Some (true, x)
+    | QG (g, x) -> Some (true, fold (Add (Var (base_var g), x)))
+    | QA _ -> None in
+  let diff x db = try Some (Sysc_lin.fsub (Sysc_lin.form_of x) (Sysc_lin.form_of db)) with _ -> None in
+  let site_of q = match address q with
+    | Some (port, x) ->
+        List.find_map (fun (h, db, p, n) ->
+          if p <> port then None else
+          match diff x db with Some ([], i) when i >= 0 && i < n -> Some (h, i) | _ -> None) calls
+    | None -> None in
+  (* may a qubit lie in a block a round of [rounds] names: provably inside one, or not provably outside *)
+  let may_touch q = match q, address q with
+    | QG (g, _), Some (_, x) ->
+        List.exists (fun (_, db, p, n) -> p && (match diff x db with
+          | Some ([], i) -> i >= 0 && i < n
+          | Some _ -> List.mem (base_var g) (expr_vars db)
+          | None -> true)) calls
+    | (QD _ | QP _), Some (port, x) ->
+        List.exists (fun (_, db, p, n) -> p = port && (match diff x db with
+          | Some ([], i) -> i >= 0 && i < n
+          | _ -> true)) calls
+    | _ -> false in
+  let contact = function
+    | Op (G2 (("CNOT" | "CZ" | "CY") as g, (QG (cg, ci) as k), q)) when site_of k = None ->
+        Option.map (fun (h, i) -> (h, (g, i, cg, ci))) (site_of q)
+    | _ -> None in
+  let its = items rest in
+  let moved = List.filter_map contact its in
+  if moved = [] then None else
+  let others = List.filter (fun it -> contact it = None) its in
+  (* the statements that reach a block a round names, then those that do not: their order is kept *)
+  let touches it = let qs, opaque = prog_qubits it in opaque || List.exists may_touch qs in
+  let rec split pre = function
+    | it :: rest when touches it -> split (it :: pre) rest
+    | rest -> (List.rev pre, rest) in
+  let pre, post = split [] others in
+  if List.exists touches post then None else
+  (* a statement of [pre] that may reach a moved call's block: nothing moves *)
+  let moved_calls = List.sort_uniq compare (List.map fst moved) in
+  let clash it = let qs, _ = prog_qubits it in
+    List.exists (fun q -> match address q with
+      | Some (port, x) -> List.exists (fun (h, db, p, n) ->
+          List.mem h moved_calls && p = port && (match diff x db with
+            | Some ([], i) -> i >= 0 && i < n
+            | Some (_, _) -> (match q with QG (g, _) -> List.mem (base_var g) (expr_vars db) | _ -> true)
+            | None -> true)) calls
+      | None -> false) qs in
+  if List.exists clash pre then None else
+  (* per call: one cat group, offsets from the least *)
+  let per = List.map (fun h ->
+      let cs = List.filter_map (fun (h', c) -> if h' = h then Some c else None) moved in
+      let groups = List.sort_uniq compare (List.map (fun (_, _, cg, _) -> cg) cs) in
+      match groups, cs with
+      | [ cg ], (_, _, _, c0) :: _ ->
+          let off c = match diff c c0 with Some ([], k) -> Some k | _ -> None in
+          let offs = List.map (fun (g, i, _, ci) -> Option.map (fun k -> (g, i, k, ci)) (off ci)) cs in
+          if List.mem None offs then None else
+          let offs = List.map Option.get offs in
+          let lo = List.fold_left (fun m (_, _, k, _) -> min m k) max_int offs in
+          let _, _, _, cmin = List.find (fun (_, _, k, _) -> k = lo) offs in
+          let contacts = List.map (fun (g, i, k, _) -> (g, i, k - lo)) offs in
+          if List.length (List.sort_uniq compare (List.map (fun (_, _, j) -> j) contacts)) <> List.length contacts then None
+          else Some (h, (contacts, fold (Add (Var (base_var cg), cmin))))
+      | _ -> None) moved_calls in
+  if List.mem None per then None else
+  let per = List.map Option.get per in
+  let rounds' = seq_all (List.map (function
+      | Call (h, [ db; ab; cb ]) as c when List.mem_assoc h per ->
+          (match List.assoc_opt h per with
+           | Some (contacts, kbase) ->
+               let v = contact_variant h contacts in
+               if not (List.mem v e.helpers) then e.helpers <- e.helpers @ [ v ];
+               Call (v, [ db; ab; cb; kbase ])
+           | None -> c)
+      | it -> it) (items rounds)) in
+  Some (seq_all pre, rounds', seq_all post)
 
 let use_helper (e : env) (name : string) =
   if not (List.mem name e.helpers) then e.helpers <- e.helpers @ [ name ]
@@ -1420,6 +1732,13 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let literal = match fold m, fold layers with Lit mm, Lit ll -> Some (mm, ll) | _ -> None in
     (* a literal cat is written out: one run, so P4 gives the whole round one route *)
     let prep = match literal with
+      (* a wide literal cat stays one loop per layer: the scheduler packs each as one item *)
+      | Some (mm, ll) when mm > 64 && !seam_layer ->
+          seq_all (List.init ll (fun lv ->
+            let i = fresh e "rv_cat" and st = 1 lsl lv in
+            Hashtbl.replace independent_binders i ();
+            For (i, Lit 0, Lit (min st (max 0 (mm - st))),
+              Op (G2 ("CNOT", k (Var i), k (Add (Var i, Lit st)))))))
       | Some (mm, ll) ->
           seq_all (List.concat_map (fun lv -> List.filter_map (fun iv ->
             if iv + (1 lsl lv) < mm then Some (Op (G2 ("CNOT", k (Lit iv), k (Lit (iv + (1 lsl lv))))))
@@ -1434,14 +1753,18 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let r = fresh e "rv_catm" in
     let read x = Op (Meas (Sys_ast.BX, k x, BI (rg, fold (Add (Mul (Var s, m), x)), Lit 1))) in
     let reads = match literal with
-      | Some (mm, _) -> seq_all (List.init mm (fun x -> read (Lit x)))
-      | None -> For (r, Lit 0, m, read (Var r)) in
-    seq_all ((if hoisted = None then [ Def (g, m, GPhys) ] else []) @ [ Op (G1 ("H", root)); prep ]
-             @ fixed root
+      | Some (mm, _) when mm <= 64 || not !seam_layer -> seq_all (List.init mm (fun x -> read (Lit x)))
+      | _ ->
+          if !seam_layer then Hashtbl.replace independent_binders r ();
+          For (r, Lit 0, m, read (Var r)) in
+    let preparation = seq_all [ Op (G1 ("H", root)); prep ] in
+    let checks = seq_all (fixed root
              @ [ member_ladders (fun u -> k (Add (Lit 1, u)))
                ; Op (G2 ("CNOT", root, helper))
                ; reads
                ; Op (G1 ("H", c1)); Op (G2 ("CNOT", c1, helper)); Op (Meas (Sys_ast.BX, c1, out 1)) ]) in
+    seam_cat := Some (s, preparation);
+    seq_all ((if hoisted = None then [ Def (g, m, GPhys) ] else []) @ [ preparation; checks ]) in
   (* The rounds of a cat check: each round's m cat bits go to one invented band for the
      whole merge; after the rounds one decode reads it (a record parity consumes decoded
      records only), and one parity per round writes the declared outcome.  The merge's own
@@ -1451,9 +1774,13 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let total = fold (Mul (Lit r, m)) in
     (* a cat of symbolic size is allocated once for all rounds: its layers stay loops, and a
        loop that also allocated them was beyond the VM's summary (DOUBLE_ALLOCATION) *)
-    let hoisted = match fold m with Lit _ -> None | _ -> Some (fresh e "cat") in
+    let hoisted = match fold m with Lit _ when not !seam_rounds -> None | _ -> Some (fresh e "cat") in
     ( seq_all
-        ((match hoisted with Some g -> [ Def (g, total, GPhys) ] | None -> [])
+        ((match hoisted with
+          (* `seam-rounds` names the next trip's cat inside a trip: C4 reads (s + 1) * m + i with s < r *)
+          | Some g when !seam_rounds -> [ Def (g, fold (Mul (Lit (r + 1), m)), GPhys) ]
+          | Some g -> [ Def (g, total, GPhys) ]
+          | None -> [])
          @ [ IDef (rg, total, Rec)
            ; For (s, Lit 0, Lit r, cat_round ?hoisted ~rg ~m ~layers fixed member_ladders) ])
     , seq_all
@@ -1516,13 +1843,33 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
         [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v) (member_ladder f j)) ] in
   let ladders = ladders @ fan_ladder in
   e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
-                 ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan };
+                 ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; more_helpers = [] };
   (* cat checks: a family merge whose fixed factors name literal representatives *)
   let cat = match m.Qec_ast.mfan with
     | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps
                    && (let _, j, _ = member fn fn.Qec_ast.flo in j <> None) && members_injective ~unit_name:e.unit_name fn -> Some fn
     | _ -> None in
   let fixed_from root = List.map (fun (f, j, _) -> inline ~ctl:root f j) reps in
+  (* `seam-layer`: the gates of the fixed factors and of one member, each site from a cat qubit of its own:
+     the root carries the first fixed site, cat qubit q + 1 the fixed site q + 1, and member u its row after those *)
+  let spread_gates f j =
+    let row = factor_row (factor_code e f) f.Qec_ast.lkind j in
+    (List.map (fun (q, p) -> (ctrl_gate p, block_qubit e f q)) row.Code.sites, row.Code.negative) in
+  let fixed_gates = List.map (fun (f, j, _) -> spread_gates f j) reps in
+  let fixed_sites = List.concat_map fst fixed_gates in
+  let fixed_negative = List.length (List.filter snd fixed_gates) mod 2 = 1 in
+  let nfixed = List.length fixed_sites in
+  let spread_root root = match fixed_sites with
+    | (g, q) :: _ -> Op (G2 (g, root, q)) :: (if fixed_negative then [ Op (G1 ("Z", root)) ] else [])
+    | [] -> if fixed_negative then [ Op (G1 ("Z", root)) ] else [] in
+  let spread_fixed kq = seq_all (List.mapi (fun i (g, q) -> Op (G2 (g, kq (Lit i), q)))
+      (match fixed_sites with [] -> [] | _ :: tl -> tl)) in
+  let spread_member kq at f j =
+    let gates, negative = spread_gates f j in
+    let ms = List.length gates in
+    let from i = fold (Add (Lit (max 0 (nfixed - 1)), Add (Mul (at, Lit ms), Lit i))) in
+    seq_all (List.mapi (fun i (g, q) -> Op (G2 (g, kq (from i), q))) gates
+             @ (if negative && ms > 0 then [ Op (G1 ("Z", kq (from 0))) ] else [])) in
   (* cat checks for a product of literal factors: the flattened ladder in chunks *)
   let fixed_cat =
     if not !cat_checks || m.Qec_ast.mfan <> None
@@ -1536,8 +1883,8 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
        machine's classical capacity *)
     let m_max = e.machine.Sysc_machine.classical_bw * e.machine.Sysc_machine.frame_ns / 1000 - 1 in
     let sites = List.length gates in
-    let size = max cat_chunk ((sites + m_max - 1) / max 1 m_max) in
-    if sites <= 2 * cat_chunk || m_max < 3 then None else
+    let size = max (if !seam_layer then 1 else cat_chunk) ((sites + m_max - 1) / max 1 m_max) in
+    if (if !seam_layer then sites < 2 else sites <= 2 * cat_chunk) || m_max < 3 then None else
     let rec chunks acc cur n = function
       | [] -> List.rev (if cur = [] then acc else List.rev cur :: acc)
       | g :: rest -> if n = size then chunks (List.rev cur :: acc) [ g ] 1 rest
@@ -1558,12 +1905,27 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
         let size = fold (Add (Lit 1, Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))) in
         let v = fresh e "rv_fan" in
         let f, j, mask = member fn (Var v) in
+        let present body = if fn.Qec_ast.frec = None then when_present e mask body else member_present e fn (Var v) body in
         let j = Option.get j in
         (* the members are distinct blocks: proved by `members_injective` (the cat's condition) *)
         Hashtbl.replace family_binders v ();
+        if !seam_layer then begin
+          (* the table's layers for the members, and enough more for the sites of each *)
+          let ms = List.length (fst (spread_gates f j)) in
+          let m = fold (Add (Lit (max 1 nfixed), Mul (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo), Lit ms))) in
+          let layers = match fold m with
+            | Lit mm -> Lit (ceil_log2 mm)
+            | _ -> fold (Add (Arr (cat_layers_table, size), Lit (ceil_log2 (max (max 1 nfixed) ms)))) in
+          cat_loop ~m ~layers spread_root
+            (fun kq -> seq (spread_fixed kq)
+               (For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi,
+                  present (spread_member kq (fold (Sub (Var v, fn.Qec_ast.flo))) f j))))
+        end else
         cat_loop ~m:size ~layers:(Arr (cat_layers_table, size)) fixed_from
           (fun kq -> For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi,
-             when_present e mask (inline ~ctl:(kq (fold (Sub (Var v, fn.Qec_ast.flo)))) f j))) in
+             present (inline ~ctl:(kq (fold (Sub (Var v, fn.Qec_ast.flo)))) f j))) in
+  (* the certificate below expands a cat of its own *)
+  let emitted_cat = !seam_cat in
   (* C2 certificate.  A dispatched factor is checked at representative 0 (the round is
      the same for every representative but the ladder, which C2 checks per representative
      on the helper).  That argument needs the symbolic factor's block to be distinct from
@@ -1584,6 +1946,12 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
       | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, Option.value ~default:0 j) ] in
     let fixed = List.map literal_ladder reps in
     let cert_loop = match cat, rep_member with
+      | Some _, [ (f, j) ] when !seam_layer ->
+          (* the same spread at one member *)
+          (let mm = max 1 nfixed + List.length (fst (spread_gates f j)) in
+           let a, b = cat_loop ~m:(Lit mm) ~layers:(Lit (ceil_log2 mm)) spread_root
+               (fun kq -> seq (spread_fixed kq) (spread_member kq (Lit 0) f j)) in
+           seq a b)
       | Some _, [ (f, j) ] ->
           (* the cat at one member: a root and one member qubit, one doubling layer *)
           (let a, b = cat_loop ~m:(Lit 2) ~layers:(Lit 1) fixed_from (fun kq -> inline ~ctl:(kq (Lit 0)) f j) in
@@ -1607,10 +1975,40 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                          if sym <> None then "s" else if fanned rp then "t" else "l") reps)
                        ^ (match cat, fixed_cat with None, None -> "" | _ -> "+cat") } :: !merge_certs
   end;
+  seam_cat := emitted_cat;
   (* the cat tail (its decode and parities) waits for the next statement that is not the
      merge's extraction: they touch only the invented band and the outcome records *)
   if tail <> Skip then e.pending <- e.pending @ [ tail ];
   loop
+
+(* A `mergebatch` (`Merge_batches`): each product is a merge on its own slice of the descriptor (helper i, checks
+   and outcomes [i*w, (i+1)*w), w = 2r), each with its own certificate.  Returns the products' loops, for
+   `Sysc_seam_rounds.fuse_batch`.  The seam is the union of the products, and the split reads every helper. *)
+let expand_batch (e : env) (products : Qec_ast.ltarget list) (m : Qec_ast.merged_blk) : prog list =
+  let t = List.length products in
+  if t = 0 then refuse "a joint measurement batch needs at least one product";
+  let all = List.concat products in
+  let r = if e.families = None then rounds_of e else Qec_families.rounds (code_of_family e) all in
+  let w = 2 * r in
+  require_width "joint surgery helpers" m.manc (Lit t);
+  require_width "joint surgery check workspace" m.mcheck_anc (Lit (t * w));
+  require_width "joint surgery outcomes" m.mout (Lit (t * w));
+  let gh, oh = anc_group e m.manc and gc, oc = anc_group e m.mcheck_anc in
+  let slice (b : Qec_ast.band) n i =
+    { Qec_ast.lo = fold (Add (b.Qec_ast.lo, Lit (i * n))); hi = fold (Add (b.Qec_ast.lo, Lit ((i + 1) * n))) } in
+  let helpers = ref [] in
+  let loops = List.mapi (fun i tgt ->
+      let h = slice m.manc 1 i and c = slice m.mcheck_anc w i in
+      if i > 0 then e.anc <- (key "ancilla" h.Qec_ast.lo, (gh, fold (Add (oh, Lit i)), Lit 1)) :: e.anc;
+      e.anc <- (key "ancilla" c.Qec_ast.lo, (gc, fold (Add (oc, Lit (i * w))), Lit w)) :: e.anc;
+      let loop = expand_merge e tgt { m with Qec_ast.manc = h; mcheck_anc = c; mout = slice m.mout w i; mfan = None } in
+      (match e.seam with Some s -> helpers := s.helper :: !helpers | None -> ());
+      loop) products in
+  (match List.rev !helpers, e.seam with
+   | first :: more, Some s ->
+       e.seam <- Some { s with helper = first; target = all; mname = Some m.mname; fan = None; more_helpers = more }
+   | _ -> ());
+  loops
 
 (* Multi-code (P2-sys): each parent block is extracted with the round helper of its own code, in
    R2's weighted layout (Qec_families.weighted_slots): with W_i the checks of the present slots
@@ -1731,7 +2129,7 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
            (a block shared by members is extracted once per member, in the member's own slot) *)
         if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
-            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v)
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_rounds e fn (Var v)
               (Call (helper,
                  [ block_base e f
                  ; work_at
@@ -1945,7 +2343,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         (* together only when the members are proved distinct blocks (as above) *)
         if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
-            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v)
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_rounds e fn (Var v)
               (Call (helper,
                  [ block_base e f
                  ; work_at
@@ -1965,8 +2363,9 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
   (match Qec_split_binding.validate ~last_name:s.mname ~last_parents:(Some s.target) site with
    | Ok () -> () | Error m -> refuse "%s" m);
   e.seam <- None;
-  let r = fresh e "o" in
-  seq_all [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, s.helper, BI (r, Lit 0, Lit 1))) ]
+  seq_all (List.concat_map (fun helper ->
+      let r = fresh e "o" in
+      [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]) (s.helper :: s.more_helpers))
 
 let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog =
   let code = factor_code e f in
@@ -1983,7 +2382,8 @@ let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog 
   require_width "logical readout band" band (Lit (List.length supp));
   let reads = List.mapi (fun i q ->
     Op (Meas (basis, block_qubit e f q, BQ (Rec, fold (Add (band.lo, Lit i)), Lit 1)))) supp in
-  let tail = if is_port f then [] else [ reencode ~code e ~port:false (block_base e f) ] in
+  (* `reset-once`: the `prepare` right after this readout re-encodes the block itself *)
+  let tail = if is_port f || !read_before_reset then [] else [ reencode ~code e ~port:false (block_base e f) ] in
   seq_all (reads @ tail)
 
 (* ---- a runtime if/else (owner-approved negated selectors, design 4.2) ----
@@ -2074,11 +2474,15 @@ let rec positive_frame_guards (sels : Qec_ast.csel list) (body : Qec_ast.prog) :
    and latency. *)
 let request_state (e : env) (kind : int) ~(out_q : int) (g : string) (site : int -> idx) : prog =
   let factory = Sysc_machine.factory_for e.machine kind in
-  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:(Sysc_machine.magic_hold e.machine kind) factory with
+  let supply = Sysc_machine.slot_ns e.machine kind <> None in
+  let hold_ns = if supply then Sysc_machine.factory_field factory "latency" else Sysc_machine.magic_hold e.machine kind in
+  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns factory with
    | Ok () -> () | Error m -> refuse "%s" m);
+  let out = List.init out_q (fun i -> QG (g, site i)) in
+  (* `factory-supply`: the factories' workspace is carried for the whole run, not by the request *)
+  if supply then Op (Magic (kind, out, [])) else
   let wq = Factory_decl.workspace_qubits factory in
   let w = fresh e "f" in
-  let out = List.init out_q (fun i -> QG (g, site i)) in
   seq (Def (w, Lit wq, GWork)) (Op (Magic (kind, out, List.init wq (fun i -> QG (w, Lit i)))))
 
 (* `transversal G A B` (docs/design/TRANSVERSAL_GATES.md): the physical ops the certificate
@@ -2103,6 +2507,12 @@ let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : pr
         | Ok r -> (match Sysc_transversal.two_block_ops n gate r with
                    | Ok ops -> ops
                    | Error m -> refuse "transversal %s: %s" gate m) in
+      (* `transversal-layers`: one gate names two blocks (its own refusal above, and a qubit of a
+         gate cannot be its own partner), so its ops are told apart whatever the blocks' addresses;
+         a pairing a relabelling made non-affine then runs as one layer too.  This only tells the
+         scheduler: the VM decides every overlap itself. *)
+      if !transversal_layers && not (is_port fa) && not (is_port fb) then
+        Sysc_lin.declare_apart (block_base e fa) (block_base e fb) n;
       (* The certified op list (`Sysc_transversal.two_block_ops`; qubit q < n of A, else q - n of B),
          emitted in order.  A run of one 1q gate over every qubit of one block (any order: the
          gates commute) and a run of one 2q gate pairing qubit i of A with qubit i of B are loops;
@@ -2121,6 +2531,7 @@ let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : pr
           let v = fresh e "rv_tv" in Some (For (v, Lit 0, Lit n, Op (G1 (g, block_qubit_at e (block k) (Var v)))))
         else if qs = List.init n (fun i -> [ i; n + i ]) then
           let v = fresh e "rv_tv" in
+          if !transversal_layers then Hashtbl.replace independent_binders v ();
           Some (For (v, Lit 0, Lit n, Op (G2 (g, block_qubit_at e fa (Var v), block_qubit_at e fb (Var v)))))
         else None in
       let rec emit acc = function
@@ -2135,6 +2546,16 @@ let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : pr
                   | _ -> refuse "transversal %s: an op %s of arity %d" gate g (List.length qs) in
                 emit (p :: acc) tl in
       emit [] ops
+  | [ f ] when (match Sysc_transversal.realise (factor_code e f) gate with
+      | Ok (Sysc_transversal.Declared { Code.trelabel = None; _ }) -> true | _ -> false) ->
+      (* a declared gate with no move: its certified ops on the block, in order *)
+      (match Sysc_transversal.realise (factor_code e f) gate with
+       | Ok (Sysc_transversal.Declared g) ->
+           seq_all (List.map (fun (o, qs) -> match qs with
+               | [ q ] -> Op (G1 (o, block_qubit_at e f (Lit q)))
+               | [ a; b ] -> Op (G2 (o, block_qubit_at e f (Lit a), block_qubit_at e f (Lit b)))
+               | _ -> refuse "transversal %s: an op %s of arity %d" gate o (List.length qs)) g.Code.tops)
+       | _ -> assert false)
   | f :: _ ->
       (match Sysc_transversal.admits (code_of_family e f.Qec_ast.lfam) gate with
        | Error m -> refuse "%s" m
@@ -2170,6 +2591,7 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
       (match st with
        (* |Y+> is a resource state: the machine's factory delivers it encoded, as it does |T> *)
        | Qec_ast.PSYPlus -> request_state e 3 ~out_q:n g (fun i -> fold (Add (off, Lit i)))
+       | _ when !prep_before_merge -> layer
        | _ -> seq layer (reencode e ~port:true base))
   | Qec_ast.PLogical f ->
       let code = factor_code e f in
@@ -3109,6 +3531,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
            match blocks with
            | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 -> begin
              let v = fresh e "rv_dec" in
+             if !independent_decodes then (Hashtbl.replace independent_binders v (); Hashtbl.replace decode_binders v ());
              For (v, Lit 0, blocks,
                Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ], None)))
            end
@@ -3152,7 +3575,8 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.ExtractSurgery (w, rounds, u, s) ->
       Sysc_ir.timed_hook ("window extract " ^ w) (fun () -> census ("extract " ^ w) (extract_window e w rounds u s))
   | Qec_ast.SplitSurgery (_, _, w, b) -> Sysc_ir.timed_hook ("window split " ^ w) (fun () -> census ("split " ^ w) (split_window e w b))
-  | Qec_ast.MergeBatch _ -> refuse "mergebatch is an optional R2 extension outside the staged core"
+  | Qec_ast.MergeBatch (ts, Some m) -> seq_all (expand_batch e ts m)
+  | Qec_ast.MergeBatch (_, None) -> refuse "a mergebatch requires an explicit descriptor"
   | Qec_ast.CondMerge _ -> refuse "legacy condmerge has no explicit resource descriptor"
   | Qec_ast.Request _ -> refuse "legacy region request has no physical operand binding"
   | Qec_ast.Release -> refuse "legacy release has no named ownership boundary"
@@ -3201,6 +3625,7 @@ let rec rewrite_magic_in (p : prog) : prog =
     | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
     | Rotate (neg, ex, mg, r, bits, sites) -> Rotate (neg, ex, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
     | Route qs -> Route (List.map q qs)
+    | Premise (n, qs, bs) -> Premise (n, List.map q qs, bs)
     | o -> o in
   match p with
   | Op o -> Op (op o)
@@ -3310,6 +3735,54 @@ let surgery_residue_dispatch (e : env) items =
        | _ -> None)
   | _ -> None
 
+(* `merge-prep`: whether the next surgery after these statements merges the block at [b]; only the
+   helpers of that merge may lie between. *)
+let rec merged_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
+  | Qec_ast.Stmt (Qec_ast.Alloc _ | Qec_ast.PrepPlus _) :: rest -> merged_next b rest
+  | Qec_ast.Stmt (Qec_ast.MergeOp (tgt, Some _)) :: _ ->
+      List.exists (fun (f : Qec_ast.lfactor) -> is_port f && lit_eq f.Qec_ast.patch b.Qec_ast.lo) tgt
+  | Qec_ast.Stmt (Qec_ast.MergeBatch (ts, Some _)) :: _ ->
+      List.exists (fun (f : Qec_ast.lfactor) -> is_port f && lit_eq f.Qec_ast.patch b.Qec_ast.lo) (List.concat ts)
+  | _ -> false
+
+(* The premise layer (docs/design/PREMISE_LAYER.md), `premise=NAME`: the constructions the paper relies on and
+   does not demonstrate, each lowered to one operation priced by the machine file's `spec premise.NAME`.  The
+   kinds a premise may name, and what each replaces:
+   - `bridged_measure`: a merge of factors on two or more blocks with its extraction, decodes and split
+     (Pinnacle F19, any-support measurement across bridged blocks in one cycle);
+   - `in_block_measure`: a surgery on one block with its extraction, decodes and split (Pinnacle F18, the in-block
+     gadget system measuring any logical Pauli of the block in a cycle);
+   - `one_round_prep`: a |0> or |+> preparation of a fresh block, or of an existing one (a reset), whose
+     re-encoding becomes one SE round (Zhou2025 F18, resting on correlated decoding).
+   The outcome decode of a measurement stays ours; the premise writes the records the construction wrote. *)
+let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep" ]
+let premises : string list ref = ref []
+let premise_on (k : string) = List.mem k !premises
+let premise_counts : (string, int) Hashtbl.t = Hashtbl.create 4
+(* What a premise replaced, by unit, for L2's demand census (Sysc_listing): `merge:NAME` (its extraction),
+   `syndrome:LO` (the syndrome decode it swallowed), `prep:LO` (a fresh block's preparation), `prep:FAMILY:PATCH`
+   (an existing block's) *)
+let premised : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+let premise_noted (k : string) = Hashtbl.replace premise_counts k (1 + Option.value ~default:0 (Hashtbl.find_opt premise_counts k))
+(* The qubits of the blocks the factors name, each block whole, in order: the caller passes one factor a block. *)
+let premise_blocks (e : env) (fs : Qec_ast.lfactor list) : qubit list =
+  List.concat_map (fun (f : Qec_ast.lfactor) -> List.init (factor_code e f).Code.n (fun i -> block_qubit e f i)) fs
+(* The blocks a merge's factors name, decided as the merge's own lowering decides them (Qec_ast.distinct_block_slots:
+   a factor's block counts on its first occurrence, `first` 1 or 0 or an index expression of the call's values):
+   the factors surely first, and at most one whose block may or may not be an earlier factor's, with the 0/1
+   expression that says which.  None: two or more such factors, which this lowering leaves to ours. *)
+let premise_slots (tgt : Qec_ast.ltarget) : (Qec_ast.lfactor list * (Qec_ast.lfactor * idx) option) option =
+  let slots, _ = Qec_ast.distinct_block_slots tgt in
+  let sure = List.filter_map (fun (f, first, _) -> if fold first = Lit 1 then Some f else None) slots in
+  match List.filter (fun (_, first, _) -> match fold first with Lit (0 | 1) -> false | _ -> true) slots with
+  | [] -> Some (sure, None)
+  | [ (f, first, _) ] -> Some (sure, Some (f, fold first))
+  | _ -> None
+let qband (b : Qec_ast.band) : band = BQ (Rec, fold b.Qec_ast.lo, width_of b)
+
+let seam_fused = ref 0
+let batch_fused = ref 0
+let seam_staggered : (string, unit) Hashtbl.t = Hashtbl.create 8
 let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.Skip -> Skip
   | Qec_ast.Stmt (Qec_ast.Extract _ as s) -> expand_stmt e s
@@ -3327,6 +3800,104 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
               j,b)arms in
             go (Cases(selector,alternatives)::pre::acc) rest
         | None -> match items with
+        | (Qec_ast.Stmt (Qec_ast.MergeOp (tgt, Some m)) as s_merge)
+          :: (Qec_ast.Stmt (Qec_ast.Extract (_, Some site)) as s_extract)
+          :: (Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CSyn, syn))) as s_syn)
+          :: (Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, out))) as out_decode)
+          :: (Qec_ast.Stmt (Qec_ast.Split (Some ss)) as s_split) :: rest
+          when (premise_on "bridged_measure" || premise_on "in_block_measure") && m.Qec_ast.mfan = None
+               && site.Qec_ast.eblk.Qec_ast.fam = m.Qec_ast.mname && ss.Qec_ast.sblk = m.Qec_ast.mname
+               && lit_eq syn.Qec_ast.lo site.Qec_ast.edst.Qec_ast.lo
+               && lit_eq out.Qec_ast.lo m.Qec_ast.mout.Qec_ast.lo && lit_eq out.Qec_ast.hi m.Qec_ast.mout.Qec_ast.hi
+               && (match premise_slots tgt with
+                   (* lowered when some outcome of the blocks' equality is a premise *)
+                   | Some (sure, None) -> (List.length sure >= 2 && premise_on "bridged_measure")
+                                          || (List.length sure = 1 && premise_on "in_block_measure")
+                   | Some (sure, Some _) -> List.length sure + 1 >= 2 && premise_on "bridged_measure"
+                                            || List.length sure = 1 && premise_on "in_block_measure"
+                   | None -> false) ->
+            let pre = flush_pending e in
+            (* the measurement on these distinct blocks: across two or more blocks the bridged premise, on one block
+               the in-block one (a product of two logicals of one block), else, without that premise, ours *)
+            let kind_of (fs : Qec_ast.lfactor list) = if List.length fs >= 2 then "bridged_measure" else "in_block_measure" in
+            let premise_op (fs : Qec_ast.lfactor list) : prog =
+              premise_noted (kind_of fs); Op (Premise (kind_of fs, premise_blocks e fs, [ qband m.Qec_ast.mout ])) in
+            let on_blocks (fs : Qec_ast.lfactor list) : prog =
+              if premise_on (kind_of fs) then seq (premise_op fs) (expand_prog e out_decode)
+              else begin
+                let saved = !premises in
+                premises := List.filter (fun k -> k <> "bridged_measure" && k <> "in_block_measure") saved;
+                Fun.protect ~finally:(fun () -> premises := saved) (fun () ->
+                  expand_prog e (Qec_ast.Seq (s_merge, Qec_ast.Seq (s_extract, Qec_ast.Seq (s_syn,
+                    Qec_ast.Seq (out_decode, s_split))))))
+              end in
+            let sure, maybe = Option.get (premise_slots tgt) in
+            let body = match maybe with
+              | None -> on_blocks sure
+              | Some (f, distinct) when premise_on (kind_of (sure @ [ f ])) && premise_on (kind_of sure) ->
+                  (* both outcomes premises writing one record: the case picks the blocks, one decode follows it *)
+                  seq (Cases (distinct, [ (1, premise_op (sure @ [ f ])); (0, premise_op sure) ])) (expand_prog e out_decode)
+              | Some (f, distinct) ->
+                  (* the call's values decide whether f's block is another factor's: one arm each *)
+                  let arm fs = let saved = snapshot e in
+                    Fun.protect ~finally:(fun () -> restore e saved) (fun () -> seq (on_blocks fs) (flush_pending e)) in
+                  Cases (distinct, [ (1, arm (sure @ [ f ])); (0, arm sure) ]) in
+            Hashtbl.replace premised (e.unit_name, "merge:" ^ m.Qec_ast.mname) ();
+            Hashtbl.replace premised (e.unit_name, "syndrome:" ^ pp (fold syn.Qec_ast.lo)) ();
+            go (body :: pre :: acc) rest
+        | Qec_ast.Stmt (Qec_ast.Surgery s)
+          :: Qec_ast.Stmt (Qec_ast.Alloc (Qec_ast.APhys, checks))
+          :: Qec_ast.Stmt (Qec_ast.ExtractSurgery (name, rounds, using, syn))
+          :: Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CSyn, syndrome)))
+          :: (Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, out))) as out_decode)
+          :: Qec_ast.Stmt (Qec_ast.SplitSurgery (_, _, split, readout)) :: rest
+          when premise_on "in_block_measure" && s.pfam = None && s.bfam = None
+               && name = s.wname && split = s.wname && List.length s.blocks = 1
+               && lit_eq using.Qec_ast.lo checks.Qec_ast.lo && lit_eq syndrome.Qec_ast.lo syn.Qec_ast.lo
+               && lit_eq out.Qec_ast.lo s.sout.Qec_ast.lo && lit_eq out.Qec_ast.hi s.sout.Qec_ast.hi ->
+            let pre = flush_pending e in
+            (* the surgery's one block, through a factor of its family at the block's own patch *)
+            let family, patch = List.hd s.blocks in
+            let f = match List.find_opt (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam = family) (List.concat s.products) with
+              | Some f -> { f with Qec_ast.patch = patch }
+              | None -> refuse "%s: in_block_measure: surgery `%s` has no factor on its block" e.unit_name s.wname in
+            let qs = premise_blocks e [ f ] in
+            premise_noted "in_block_measure";
+            Hashtbl.replace premised (e.unit_name, "syndrome:" ^ pp (fold syn.Qec_ast.lo)) ();
+            let op = Op (Premise ("in_block_measure", qs, [ qband s.sout; qband readout ])) in
+            (* the split's readout is decoded, as the split decodes it (split_window): ours, not the premise's *)
+            let readout_decode = expand_stmt e (Qec_ast.Decode (rounds, Some (Qec_ast.CRec, readout))) in
+            go (readout_decode :: expand_prog e out_decode :: op :: pre :: acc) rest
+        | Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)) :: rest
+          when premise_on "one_round_prep" && lit_eq (width_of b) (Lit 1) ->
+            let pre = flush_pending e in
+            let g, off = port_of e b.Qec_ast.lo in
+            let n = (e.code).Code.n in
+            premise_noted "one_round_prep";
+            Hashtbl.replace premised (e.unit_name, "prep:" ^ pp (fold b.Qec_ast.lo)) ();
+            let op = Op (Premise ("one_round_prep", List.init n (fun i -> QG (g, fold (Add (off, Lit i)))), [])) in
+            go (op :: pre :: acc) rest
+        | Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PLogical f)) :: rest
+          when premise_on "one_round_prep" ->
+            (* an existing block prepared again (a reset): the re-encoding is the premise's one round *)
+            let pre = flush_pending e in
+            let qs = premise_blocks e [ f ] in
+            premise_noted "one_round_prep";
+            Hashtbl.replace premised (e.unit_name, "prep:" ^ f.Qec_ast.lfam ^ ":" ^ pp (fold f.Qec_ast.patch)) ();
+            go (Op (Premise ("one_round_prep", qs, [])) :: pre :: acc) rest
+        | (Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)) as prep) :: rest
+          when !merge_prep && merged_next b rest ->
+            Hashtbl.replace preps_before_merge (e.unit_name, pp (fold b.Qec_ast.lo)) ();
+            prep_before_merge := true;
+            let p = Fun.protect ~finally:(fun () -> prep_before_merge := false) (fun () -> expand_prog e prep) in
+            go (p :: acc) rest
+        | (Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)) as read)
+          :: (Qec_ast.Stmt (Qec_ast.PrepState (_, Qec_ast.PLogical f')) :: _ as rest)
+          when !reset_once && f.Qec_ast.lfam = f'.Qec_ast.lfam && lit_eq f.Qec_ast.patch f'.Qec_ast.patch ->
+            Hashtbl.replace reads_before_reset (e.unit_name, pp (fold b.Qec_ast.lo)) ();
+            read_before_reset := true;
+            let p = Fun.protect ~finally:(fun () -> read_before_reset := false) (fun () -> expand_prog e read) in
+            go (p :: acc) rest
         | Qec_ast.Stmt (Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, syn)))
           :: Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, out)) as out_decode)
           :: Qec_ast.Stmt (Qec_ast.SplitSurgery (_, _, split_name, readout)) :: rest
@@ -3340,6 +3911,34 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             let outcome = seq outcome (expand_stmt e out_decode) in
             let body = split_window ~graph_outcome:outcome e name readout in
             go (body :: pre :: acc) rest
+        | Qec_ast.Stmt (Qec_ast.MergeBatch (ts, Some m))
+          :: (Qec_ast.Stmt (Qec_ast.Extract (_, Some site)) as extract) :: rest
+          when site.Qec_ast.eblk.Qec_ast.fam = m.Qec_ast.mname ->
+            let pre = flush_pending e in
+            let acc = pre :: acc in
+            let seams = expand_batch e ts m in
+            (* one loop of rounds: the VM reads private blocks of one round as one interval per trip *)
+            let major = !round_major in
+            round_major := true;
+            let extraction = Fun.protect ~finally:(fun () -> round_major := major) (fun () -> expand_prog e extract) in
+            (match Sysc_seam_rounds.fuse_batch ~seams ~extraction with
+             | Some fused -> incr batch_fused; go (fused :: acc) rest
+             | None -> go (extraction :: seq_all seams :: acc) rest)
+        | (Qec_ast.Stmt (Qec_ast.MergeOp (_, Some m)) as merge)
+          :: (Qec_ast.Stmt (Qec_ast.Extract (_, Some site)) as extract) :: rest
+          when !seam_rounds && site.Qec_ast.eblk.Qec_ast.fam = m.Qec_ast.mname ->
+            seam_cat := None;
+            let pre = flush_pending e in
+            let acc = pre :: acc in
+            let seam = expand_prog e merge in
+            let extraction = expand_prog e extract in
+            (match Sysc_seam_rounds.fuse ?cat:!seam_cat ~contacts:(contact_trip e) ~seam ~extraction () with
+             | Some fused ->
+                 incr seam_fused;
+                 (* a staggered loop needs no overlap between its trips: P6 need not look for one *)
+                 (match !seam_cat with Some (s, _) -> Hashtbl.replace seam_staggered s () | None -> ());
+                 go (fused :: acc) rest
+             | None -> go (extraction :: seam :: acc) rest)
         | a :: b :: rest when readout_pair a b <> None ->
             let s, rx, ry = Option.get (readout_pair a b) in
             let pre = flush_pending e in
@@ -3500,7 +4099,7 @@ let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
       | Qec_ast.SelBits (Qec_ast.CRec, x, _) | Qec_ast.SelNot (Qec_ast.SelBits (Qec_ast.CRec, x, _)) -> b Rec x
       | _ -> []) ss in
     match s with
-    | Qec_ast.MergeOp (_, Some m) -> b Rec m.Qec_ast.mout
+    | Qec_ast.MergeOp (_, Some m) | Qec_ast.MergeBatch (_, Some m) -> b Rec m.Qec_ast.mout
     | Qec_ast.Extract (_, Some st) -> b Syn st.Qec_ast.edst
     | Qec_ast.MeasLogical (_, x) -> b Rec x
     | Qec_ast.ParityRec (v, n, _, ss, x) ->
@@ -3667,6 +4266,13 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  premises := [];
+  Hashtbl.reset premise_counts;
+  Hashtbl.reset premised;
+  batch_fused := 0;
+  transversal_layers_ref := false;
+  read_before_reset := false;
+  prep_before_merge := false;
   file_codes := [];
   merge_certs := [];
   Hashtbl.reset unit_requires;
@@ -3684,6 +4290,8 @@ let reset () =
   route_rounds := false;
   round_major := false;
   parallel_decode := false;
+  independent_decodes := false;
+  Hashtbl.reset decode_binders;
   cell_decode := false;
   Hashtbl.reset decode_plans;
   Hashtbl.reset cell_memo;
@@ -3693,7 +4301,21 @@ let reset () =
   Hashtbl.reset independent_binders;
   family_conditions := [];
   families_proved := 0;
+  literal_members := false;
+  contact_rounds := false;
+  Hashtbl.reset contact_variants;
   layered_rounds := false;
+  reset_once := false;
+  Hashtbl.reset reads_before_reset;
+  merge_prep := false;
+  seam_layer := false;
+  seam_rounds := false;
+  seam_fused := 0;
+  Hashtbl.reset seam_staggered;
+  seam_cat := None;
+  Hashtbl.reset preps_before_merge;
+  clone_requires := false;
+  transversal_layers := false;
   route_capacity := max_int;
   heavy_route := false;
   local_rounds := false;

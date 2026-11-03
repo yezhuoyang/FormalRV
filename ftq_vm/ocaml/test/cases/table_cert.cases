@@ -1,0 +1,116 @@
+listing cert
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| table rvPop_T = [2, 1]
+| table rvPos_T_4 = [3, 0, 0, 0, 2, 0, 0, 0]
+| certificate T pop=rvPop_T pos=rvPos_T_4 base=0 width=4 md5=0123abcd
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= e < 2 every 4000 ns:
+|     for 0 <= t < rvPop_T[e] every 1000 ns:
+|       @0 ns H data[3 - rvPos_T_4[e*4 + t]]
+
+listing bits
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= e < 2 every 4000 ns:
+|     for 0 <= k < 4 every 1000 ns:
+|       for 0 <= r < T[e]/2^(3 - k)%2 every 0 ns:
+|         @0 ns H data[k]
+
+case table_cert_counts_the_certified_bits
+  of cert
+  inputs | T=bound[2,0,15]
+  note the words of T known by their bounds only, certified to hold 9 and 4: one trip per set bit, three gates, and the verdict names the certificate
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 dynamic_instruction_count=3 certificates.0.table=T certificates.0.words=2 certificates.0.set_bits=3 certificates.0.table_md5=0123abcd
+
+case table_cert_bounded_bits_all_charged
+  of bits
+  inputs | T=bound[2,0,15]
+  note the same words read bit by bit from the bounded table: every bit is charged
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=8
+
+case table_cert_concrete_bits_uniform
+  of bits
+  inputs | T=[9, 4]
+  note the words given entry by entry, read in a uniform loop: each presence is charged its largest count over the loop (the compiler's set-bits declares each trip's step instead); the certificate's loop runs the set bits only
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=8
+
+case table_cert_needs_a_bounded_table
+  of cert
+  inputs | T=[9, 4]
+  note a certificate names a table known by its bounds; one given entry by entry needs none
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_positions_of_every_word
+  of cert
+  inputs | T=bound[2,0,15]
+  line 7 | table rvPos_T_4 = [3, 0, 0, 0, 2, 0, 0]
+  note seven positions for two words of width four
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_count_above_width
+  of cert
+  inputs | T=bound[2,0,15]
+  line 6 | table rvPop_T = [5, 1]
+  note five set bits in a word of width four
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_positions_descend
+  of cert
+  inputs | T=bound[2,0,15]
+  line 7 | table rvPos_T_4 = [0, 3, 0, 0, 2, 0, 0, 0]
+  note a row's positions are listed from the top bit down, each once
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_position_below_width
+  of cert
+  inputs | T=bound[2,0,15]
+  line 7 | table rvPos_T_4 = [3, 0, 0, 0, 4, 0, 0, 0]
+  note position 4 is not a bit of a word of width four
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_word_above_bound
+  of cert
+  inputs | T=bound[2,0,7]
+  note the certified word 9 contradicts T's upper bound 7
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_word_below_bound
+  of cert
+  inputs | T=bound[2,5,15]
+  note the certified word 4 contradicts T's lower bound 5
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_words_past_extent
+  of cert
+  inputs | T=bound[1,0,15]
+  note two certified words of a table of one
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_reads_listing_tables
+  of cert
+  inputs | T=bound[2,0,15]
+  line 8 | certificate T pop=rvPopX pos=rvPos_T_4 base=0 width=4
+  note the certified counts are a listing table
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_states_its_fields
+  of cert
+  inputs | T=bound[2,0,15]
+  line 8 | certificate T pop=rvPop_T pos=rvPos_T_4 width=4
+  note a certificate states its base
+  expect status=ERROR code=CERTIFICATE
+
+case table_cert_without_digest
+  of cert
+  inputs | T=bound[2,0,15]
+  line 8 | certificate T pop=rvPop_T pos=rvPos_T_4 base=0 width=4
+  note a certificate without its table's digest is reported without one
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=3 certificates.0.table_md5=null

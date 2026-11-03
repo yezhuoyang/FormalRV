@@ -1,0 +1,1126 @@
+params  top
+
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = (Σ b < m . 9) + NL_gApproxModexp(top) + NL_mzDescending(f + 1, accBase + 1, 3, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + top) + NL_gGradientPrep(gradBits, gradBase) + NL_gQftMeasure(expBase, mx, gradBase, gradBits, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + f + top + 1) + NL_gQftMeasure(expBase + mx, my, gradBase, gradBits, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + f + mx + top + max(0, gradBits - 1) * max(0, mx - 1) + 1)
+        N_T = NT_gApproxModexp(top) + NT_mzDescending(f + 1, accBase + 1, 3, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + top) + NT_gGradientPrep(gradBits, gradBase) + NT_gQftMeasure(expBase, mx, gradBase, gradBits, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + f + top + 1) + NT_gQftMeasure(expBase + mx, my, gradBase, gradBits, D + 3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + W1 * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + f + mx + top + max(0, gradBits - 1) * max(0, mx - 1) + 1)
+        N_I = V
+        faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)
+        success                    : Pr[ ehGoodPair(mx - my, my, ehLogD, c[cb, cb + mx), c[cb + mx + (mx-1)*(gradBits-1), cb + mx + (mx-1)*(gradBits-1) + my)) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  exp(-Λ) * (1/8 - (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1]))
+        shots                      : <= 1 / (exp(-Λ) * (1/8 - (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1])))
+        NL_gidneyAddNoCarry(n, cb) = NL_gidneyForwardProp(max(0, n - 1)) + NL_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NL_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NL_gidneyMeasFirstRev(cb + k)))
+        NT_gidneyAddNoCarry(n, cb) = NT_gidneyForwardProp(max(0, n - 1)) + NT_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NT_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NT_gidneyMeasFirstRev(cb + k)))
+        NL_gidneyForward(n) = NL_gidneyForwardProp(max(0, n - 1)) + NL_gidneyLast(max(0, n - 1))
+        NT_gidneyForward(n) = NT_gidneyForwardProp(max(0, n - 1)) + NT_gidneyLast(max(0, n - 1))
+        NL_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NL_gidneyInterior(i) else NL_gidneyFirst())
+        NT_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NT_gidneyInterior(i) else NT_gidneyFirst())
+        NL_gidneyFirst() = 36
+        NT_gidneyFirst() = 1
+        NL_gidneyInterior(i) = 39
+        NT_gidneyInterior(i) = 1
+        NL_gidneyLast(i) = 18 + (if i ≠ 0 then 9 else 0)
+        NT_gidneyLast(i) = 1 + (if i ≠ 0 then 0 else 0)
+        NL_finalCxCascade(n) = Σ i < n . 9
+        NT_finalCxCascade(n) = 0
+        NL_gidneyMeasInteriorRev(i, cb) = 40
+        NT_gidneyMeasInteriorRev(i, cb) = 0
+        NL_gidneyMeasFirstRev(cb) = 31
+        NT_gidneyMeasFirstRev(cb) = 0
+        NL_gGradientPrep(g, gradBase) = (Σ i < g . 9) + (Σ i < g . synthBits[max(0, g - (i + 1)) + 1])
+        NT_gGradientPrep(g, gradBase) = Σ i < g . tSynth[max(0, g - (i + 1)) + 1]
+        NL_gQftStage(base, k, mb) = 10
+        NT_gQftStage(base, k, mb) = 0
+        NL_gQftMeasure(base, w, gradBase, g, cb) = NL_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else ((Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + (Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gQftStage(base, max(0, w - (u + 1)), cb + u))))
+        NT_gQftMeasure(base, w, gradBase, g, cb) = NT_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else (NT_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + NT_gQftStage(base, max(0, w - (u + 1)), cb + u))))
+        NL_gPrimes(cb) = Σ i < P . NL_gOnePrime(i, W1 * i * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * i * max(0, W3a - 2)) + 10 * (W3b * i * max(0, W3a - 2)) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * i * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * (ell * i) + ell * i * max(0, W3a - 2) + 3 * i + 2 * (i * max(0, D - cl) * max(0, D + cl - 2)) + i * max(0, W3a - 2) + 2 * (i * max(0, 2^w3 - (w3 + 1))) + i * max(0, 2^(2 * w3) - (2 * w3 + 1)))
+        NT_gPrimes(cb) = Σ i < P . NT_gOnePrime(i, W1 * i * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * i * max(0, W3a - 2)) + 10 * (W3b * i * max(0, W3a - 2)) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * i * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * (ell * i) + ell * i * max(0, W3a - 2) + 3 * i + 2 * (i * max(0, D - cl) * max(0, D + cl - 2)) + i * max(0, W3a - 2) + 2 * (i * max(0, 2^w3 - (w3 + 1))) + i * max(0, 2^(2 * w3) - (2 * w3 + 1)))
+        NL_gApproxModexp(cb) = NL_scatterBand() + NL_gPrimes(cb) + NL_tailAfterPrimes(3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + cb)
+        NT_gApproxModexp(cb) = NT_scatterBand() + NT_gPrimes(cb) + NT_tailAfterPrimes(3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + cb)
+        NL_gOnePrime(i, cb) = NL_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i * primeStride + offL1, cb) + NL_gLoop2(D, cl, Pm1[i], dlogBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb) + NL_gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i * primeStride + offL3c, W3b * i * max(0, W3a - 2) + 2 * i + recBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + max(0, D - cl) * max(0, D + cl - 2)) + NL_gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, i * primeStride + offL4, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + cb + ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 1) + NL_gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i * primeStride + offL3b, i * primeStride + offL3c, i * primeStride + offL3a, W3b * i * max(0, W3a - 2) + 2 * i + recBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 1) + NL_gUnloop2(D, cl, Pm1[i], dlogBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + 2 * max(0, 2^w3 - (w3 + 1)) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 3)
+        NT_gOnePrime(i, cb) = NT_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i * primeStride + offL1, cb) + NT_gLoop2(D, cl, Pm1[i], dlogBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb) + NT_gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i * primeStride + offL3c, W3b * i * max(0, W3a - 2) + 2 * i + recBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + max(0, D - cl) * max(0, D + cl - 2)) + NT_gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, i * primeStride + offL4, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + cb + ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 1) + NT_gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i * primeStride + offL3b, i * primeStride + offL3c, i * primeStride + offL3a, W3b * i * max(0, W3a - 2) + 2 * i + recBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 1) + NT_gUnloop2(D, cl, Pm1[i], dlogBase, W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * ell + ell * max(0, W3a - 2) + max(0, D - cl) * max(0, D + cl - 2) + max(0, W3a - 2) + 2 * max(0, 2^w3 - (w3 + 1)) + max(0, 2^(2 * w3) - (2 * w3 + 1)) + 3)
+        NL_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb) = Σ j < W1 . (NL_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase) + NL_powerProduct(w1, addrBase, ppBase) + (Σ S < (2^w1) . (Σ jOut < D . (if (Tanf[S + j * 2^w1 + tOff] // 2^jOut % 2) = 1 then 9 else 0))) + NL_gidneyAddNoCarry(D, cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2)) + NL_mxDescending(D, dlogBase, 3, max(0, D + cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2) - 1)) + (Σ b < D . (Σ S < (2^w1) . (if (Tanf[S + j * 2^w1 + tOff] // 2^b % 2) = 1 then 0 else 0))) + NL_powerProductRelease(w1, addrBase, ppBase, max(0, 2 * D + cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2) - 1)) + NL_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase))
+        NT_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb) = Σ j < W1 . (NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase) + NT_powerProduct(w1, addrBase, ppBase) + (Σ S < (2^w1) . (Σ jOut < D . (if (Tanf[S + j * 2^w1 + tOff] // 2^jOut % 2) = 1 then 0 else 0))) + NT_gidneyAddNoCarry(D, cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2)) + NT_mxDescending(D, dlogBase, 3, max(0, D + cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2) - 1)) + (Σ b < D . (Σ S < (2^w1) . (if (Tanf[S + j * 2^w1 + tOff] // 2^b % 2) = 1 then 0 else 0))) + NT_powerProductRelease(w1, addrBase, ppBase, max(0, 2 * D + cb + j * max(0, 2 * D + max(0, 2^w1 - w1) - 2) - 1)) + NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase))
+        NL_gLoop2Step(n, cl, modulus, dlogBase, cb) = NL_addConstNoCarry(n + 1, max(0, 2 * 2^n - modulus * 2^max(0, n - cl)), cb) + NL_conditionalAddPNC(n, 3 * n + 1, modulus * 2^max(0, n - cl), cb + n)
+        NT_gLoop2Step(n, cl, modulus, dlogBase, cb) = NT_addConstNoCarry(n + 1, max(0, 2 * 2^n - modulus * 2^max(0, n - cl)), cb) + NT_conditionalAddPNC(n, 3 * n + 1, modulus * 2^max(0, n - cl), cb + n)
+        NL_gLoop2(D, cl, modulus, dlogBase, cb) = Σ u < max(0, D - cl) . NL_gLoop2Step(max(0, D - (u + 1)), cl, modulus, dlogBase, cb + u * max(0, 2 * D - (u + 2)))
+        NT_gLoop2(D, cl, modulus, dlogBase, cb) = Σ u < max(0, D - cl) . NT_gLoop2Step(max(0, D - (u + 1)), cl, modulus, dlogBase, cb + u * max(0, 2 * D - (u + 2)))
+        NL_gUnloop2Step(n, cl, modulus, dlogBase, cb) = NL_conditionalAddPNC(n, 3 * n + 1, max(0, 2^n - modulus * 2^max(0, n - cl)), cb) + NL_addConstNoCarry(n + 1, modulus * 2^max(0, n - cl), cb + max(0, n - 1))
+        NT_gUnloop2Step(n, cl, modulus, dlogBase, cb) = NT_conditionalAddPNC(n, 3 * n + 1, max(0, 2^n - modulus * 2^max(0, n - cl)), cb) + NT_addConstNoCarry(n + 1, modulus * 2^max(0, n - cl), cb + max(0, n - 1))
+        NL_gUnloop2(D, cl, modulus, dlogBase, cb) = Σ u < max(0, D - cl) . NL_gUnloop2Step(cl + u, cl, modulus, dlogBase, cb + u * max(0, 2 * cl + u - 2))
+        NT_gUnloop2(D, cl, modulus, dlogBase, cb) = Σ u < max(0, D - cl) . NT_gUnloop2Step(cl + u, cl, modulus, dlogBase, cb + u * max(0, 2 * cl + u - 2))
+        NL_gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rslot, cb) = NL_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3) + NL_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NL_powerProduct(2 * w3, addrBase, ppBase) + (Σ S < (2^(2 * w3)) . (Σ jOut < (ell + 1) . (if (Tanf[S + tOff] // 2^jOut % 2) = 1 then 9 else 0))) + NL_gidneyModAddSub(ell, cb) + NL_mxDescending(ell + 1, helpBase, 3, cb + ell) + (Σ b < (ell + 1) . (Σ S < (2^(2 * w3)) . (if (Tanf[S + tOff] // 2^b % 2) = 1 then 0 else 0))) + NL_powerProductRelease(2 * w3, addrBase, ppBase, cb + 2 * ell + 1) + NL_gidneyModAddBackRec(ell, modulus, max(0, rslot - (2 * ell + max(0, cb + 2^(2 * w3) - 2 * w3))), 2 * ell + max(0, cb + 2^(2 * w3) - 2 * w3)) + NL_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NL_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3)
+        NT_gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rslot, cb) = NT_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3) + NT_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NT_powerProduct(2 * w3, addrBase, ppBase) + (Σ S < (2^(2 * w3)) . (Σ jOut < (ell + 1) . (if (Tanf[S + tOff] // 2^jOut % 2) = 1 then 0 else 0))) + NT_gidneyModAddSub(ell, cb) + NT_mxDescending(ell + 1, helpBase, 3, cb + ell) + (Σ b < (ell + 1) . (Σ S < (2^(2 * w3)) . (if (Tanf[S + tOff] // 2^b % 2) = 1 then 0 else 0))) + NT_powerProductRelease(2 * w3, addrBase, ppBase, cb + 2 * ell + 1) + NT_gidneyModAddBackRec(ell, modulus, max(0, rslot - (2 * ell + max(0, cb + 2^(2 * w3) - 2 * w3))), 2 * ell + max(0, cb + 2^(2 * w3) - 2 * w3)) + NT_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NT_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3)
+        NL_gLoop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, recBase, cb) = NL_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + NL_lookupPP(2 * w3, ell + 1, addrBase, ppBase, resBase + 1, 3, tOff, cb) + NL_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + (Σ j < W3a . (if j < 2 then 0 else ((Σ k < W3b . NL_gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, W3b * j * 2^(2 * w3) + k * 2^(2 * w3) + tOff + 2^(2 * w3), W3b * max(0, j - 2) + k + recBase, 3 * (W3b * ell * max(0, j - 2)) + W3b * max(0, j - 2) * max(0, 2^(2 * w3) - 2 * w3) + 3 * (ell * k) + ell * max(0, j - 2) + k * max(0, 2^(2 * w3) - 2 * w3) + max(0, j - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))) + NL_accYSwapG(ell + 1, resBase + 1, 3, helpBase + 1, 3) + NL_mxDescending(ell + 1, helpBase + 1, 3, 3 * (W3b * ell) + 3 * (W3b * ell * max(0, j - 2)) + W3b * max(0, j - 2) * max(0, 2^(2 * w3) - 2 * w3) + W3b * max(0, 2^(2 * w3) - 2 * w3) + ell * max(0, j - 2) + max(0, j - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))))) + NL_mzDescending(ell + 1, helpBase + 1, 3, 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + ell * max(0, W3a - 2) + max(0, W3a - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))
+        NT_gLoop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, recBase, cb) = NT_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + NT_lookupPP(2 * w3, ell + 1, addrBase, ppBase, resBase + 1, 3, tOff, cb) + NT_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + (Σ j < W3a . (if j < 2 then 0 else ((Σ k < W3b . NT_gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, W3b * j * 2^(2 * w3) + k * 2^(2 * w3) + tOff + 2^(2 * w3), W3b * max(0, j - 2) + k + recBase, 3 * (W3b * ell * max(0, j - 2)) + W3b * max(0, j - 2) * max(0, 2^(2 * w3) - 2 * w3) + 3 * (ell * k) + ell * max(0, j - 2) + k * max(0, 2^(2 * w3) - 2 * w3) + max(0, j - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))) + NT_accYSwapG(ell + 1, resBase + 1, 3, helpBase + 1, 3) + NT_mxDescending(ell + 1, helpBase + 1, 3, 3 * (W3b * ell) + 3 * (W3b * ell * max(0, j - 2)) + W3b * max(0, j - 2) * max(0, 2^(2 * w3) - 2 * w3) + W3b * max(0, 2^(2 * w3) - 2 * w3) + ell * max(0, j - 2) + max(0, j - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))))) + NT_mzDescending(ell + 1, helpBase + 1, 3, 3 * (W3b * ell * max(0, W3a - 2)) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + ell * max(0, W3a - 2) + max(0, W3a - 2) + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)))
+        NL_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb) = 19 + NL_cxCascade(w4, 3, 3 * (j * w4) + resBase + 1, 1, addrBase) + NL_lookupPP(w4, f + 1, addrBase, ppBase, accBase, 3, tOff, cb) + NL_gidneyModAddSub(f, max(0, cb + 2^w4 - (w4 + 1))) + NL_mxDescending(f + 1, accBase, 3, f + max(0, cb + 2^w4 - (w4 + 1))) + NL_conditionalAddPNC(f + 1, 3 * f + 5, trunc, 2 * f + max(0, cb + 2^w4 - w4)) + NL_lookupPP(w4, f + 1, addrBase, ppBase, accBase, 3, tOff + 2^w4, 3 * f + max(0, cb + 2^w4 - w4) + 1) + NL_gidneyCompare(f + 1, cb + 3 * f + 2 * max(0, 2^w4 - w4)) + NL_mxDescending(f + 1, accBase, 3, cb + 4 * f + 2 * max(0, 2^w4 - w4) + 1) + NL_powerProduct(w4 // 2, addrBase, ppBase) + NL_powerProduct(max(0, w4 - w4 // 2), addrBase + w4 // 2, ppBase + 2^(w4 // 2)) + (Σ mL < (2^(w4 // 2)) . (Σ mH < (2^max(0, w4 - w4 // 2)) . 9)) + (Σ mL < (2^(w4 // 2)) . (Σ mH < (2^max(0, w4 - w4 // 2)) . 9)) + NL_powerProductRelease(w4 // 2, addrBase, ppBase, cb + 5 * f + 2 * max(0, 2^w4 - w4) + 2) + NL_powerProductRelease(max(0, w4 - w4 // 2), addrBase + w4 // 2, ppBase + 2^(w4 // 2), max(0, cb + 5 * f + 2 * max(0, 2^w4 - w4) + 2^(w4 // 2) + 1 - w4 // 2)) + NL_cxCascade(w4, 3, 3 * (j * w4) + resBase + 1, 1, addrBase)
+        NT_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb) = NT_cxCascade(w4, 3, 3 * (j * w4) + resBase + 1, 1, addrBase) + NT_lookupPP(w4, f + 1, addrBase, ppBase, accBase, 3, tOff, cb) + NT_gidneyModAddSub(f, max(0, cb + 2^w4 - (w4 + 1))) + NT_mxDescending(f + 1, accBase, 3, f + max(0, cb + 2^w4 - (w4 + 1))) + NT_conditionalAddPNC(f + 1, 3 * f + 5, trunc, 2 * f + max(0, cb + 2^w4 - w4)) + NT_lookupPP(w4, f + 1, addrBase, ppBase, accBase, 3, tOff + 2^w4, 3 * f + max(0, cb + 2^w4 - w4) + 1) + NT_gidneyCompare(f + 1, cb + 3 * f + 2 * max(0, 2^w4 - w4)) + NT_mxDescending(f + 1, accBase, 3, cb + 4 * f + 2 * max(0, 2^w4 - w4) + 1) + NT_powerProduct(w4 // 2, addrBase, ppBase) + NT_powerProduct(max(0, w4 - w4 // 2), addrBase + w4 // 2, ppBase + 2^(w4 // 2)) + NT_powerProductRelease(w4 // 2, addrBase, ppBase, cb + 5 * f + 2 * max(0, 2^w4 - w4) + 2) + NT_powerProductRelease(max(0, w4 - w4 // 2), addrBase + w4 // 2, ppBase + 2^(w4 // 2), max(0, cb + 5 * f + 2 * max(0, 2^w4 - w4) + 2^(w4 // 2) + 1 - w4 // 2)) + NT_cxCascade(w4, 3, 3 * (j * w4) + resBase + 1, 1, addrBase)
+        NL_gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb) = Σ j < W4 . NL_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, 2 * (j * 2^w4) + tOff, cb + j * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4))
+        NT_gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb) = Σ j < W4 . NT_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, 2 * (j * 2^w4) + tOff, cb + j * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4))
+        NL_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rOff, cb) = 20 + NL_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3) + NL_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NL_lookupPP(2 * w3, ell + 1, addrBase, ppBase, helpBase, 3, tOff, cb) + NL_gidneyModAddSub(ell, max(0, cb + 2^(2 * w3) - (2 * w3 + 1))) + NL_mxDescending(ell + 1, helpBase, 3, ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1))) + NL_conditionalAddPNC(ell + 1, 3 * ell + 5, modulus, 2 * ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)) + 1) + NL_lookupPP(2 * w3, ell + 1, addrBase, ppBase, helpBase, 3, tOff + 2^(2 * w3), 3 * ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)) + 3) + NL_gidneyCompare(ell + 1, cb + 3 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 3) + NL_mxDescending(ell + 1, helpBase, 3, cb + 4 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 4) + NL_powerProduct(w3, addrBase, ppBase) + NL_powerProduct(w3, addrBase + w3, ppBase + 2^w3) + (Σ mL < (2^w3) . (Σ mH < (2^w3) . 9)) + (Σ mL < (2^w3) . (Σ mH < (2^w3) . 9)) + NL_powerProductRelease(w3, addrBase, ppBase, cb + 5 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 5) + NL_powerProductRelease(w3, addrBase + w3, ppBase + 2^w3, max(0, cb + 5 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 2^w3 + 4 - w3)) + NL_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NL_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3)
+        NT_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rOff, cb) = NT_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3) + NT_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NT_lookupPP(2 * w3, ell + 1, addrBase, ppBase, helpBase, 3, tOff, cb) + NT_gidneyModAddSub(ell, max(0, cb + 2^(2 * w3) - (2 * w3 + 1))) + NT_mxDescending(ell + 1, helpBase, 3, ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1))) + NT_conditionalAddPNC(ell + 1, 3 * ell + 5, modulus, 2 * ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)) + 1) + NT_lookupPP(2 * w3, ell + 1, addrBase, ppBase, helpBase, 3, tOff + 2^(2 * w3), 3 * ell + max(0, cb + 2^(2 * w3) - (2 * w3 + 1)) + 3) + NT_gidneyCompare(ell + 1, cb + 3 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 3) + NT_mxDescending(ell + 1, helpBase, 3, cb + 4 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 4) + NT_powerProduct(w3, addrBase, ppBase) + NT_powerProduct(w3, addrBase + w3, ppBase + 2^w3) + NT_powerProductRelease(w3, addrBase, ppBase, cb + 5 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 5) + NT_powerProductRelease(w3, addrBase + w3, ppBase + 2^w3, max(0, cb + 5 * ell + 2 * max(0, 2^(2 * w3) - (2 * w3 + 1)) + 2^w3 + 4 - w3)) + NT_cxCascade(w3, 3, 3 * (k * w3) + resBase + 1, 1, addrBase) + NT_cxCascade(w3, 3, dlogBase + 3 * (j * w3) + 1, 1, addrBase + w3)
+        NL_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) = Σ k2 < W3b . NL_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, max(0, W3a - (u2 + 1)), max(0, W3b - (k2 + 1)), tOff + 2 * (max(0, W3b + 2 * (W3b * max(0, W3a - (u2 + 1))) - (k2 + 1)) * 2^(2 * w3)), max(0, W3b * max(0, W3a - 2) + recBase - (cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))), cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))
+        NT_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) = Σ k2 < W3b . NT_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, max(0, W3a - (u2 + 1)), max(0, W3b - (k2 + 1)), tOff + 2 * (max(0, W3b + 2 * (W3b * max(0, W3a - (u2 + 1))) - (k2 + 1)) * 2^(2 * w3)), max(0, W3b * max(0, W3a - 2) + recBase - (cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))), cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))
+        NL_gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb) = Σ k2 < W3b . NL_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, max(0, W3a - (u2 + 1)), max(0, W3b - (k2 + 1)), tOff + 2 * (max(0, 2 * W3b + 2 * (W3b * max(0, W3a - (u2 + 1))) - (k2 + 1)) * 2^(2 * w3)), max(0, W3b + W3b * max(0, W3a - (u2 + 3)) + recBase - (cb + 5 * (ell * k2) + 6 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + 1)), cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))
+        NT_gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb) = Σ k2 < W3b . NT_gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, max(0, W3a - (u2 + 1)), max(0, W3b - (k2 + 1)), tOff + 2 * (max(0, 2 * W3b + 2 * (W3b * max(0, W3a - (u2 + 1))) - (k2 + 1)) * 2^(2 * w3)), max(0, W3b + W3b * max(0, W3a - (u2 + 3)) + recBase - (cb + 5 * (ell * k2) + 6 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + 1)), cb + 5 * (ell * k2) + 5 * k2 + 2 * (k2 * max(0, 2^w3 - (w3 + 1))) + 2 * (k2 * max(0, 2^(2 * w3) - (2 * w3 + 1))))
+        NL_gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb) = NL_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) + NL_ventCorrectAt(max(0, 3 * (W3b * ell) + 3 * (W3b * ell * max(0, W3a - (u2 + 3))) + W3b * max(0, W3a - (u2 + 3)) * max(0, 2^(2 * w3) - 2 * w3) + W3b * max(0, 2^(2 * w3) - 2 * w3) + cb + ell * max(0, W3a - (u2 + 3)) + max(0, W3a - (u2 + 3)) - (10 * (W3b * ell * u2) + 3 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * u2) + 4 * (W3b * u2 * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * u2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + ell + ell * max(0, W3a - 2) + max(0, W3a - 2) + 1)), 1, ell + 1, helpBase + 1, 3) + NL_accYSwapG(ell + 1, resBase + 1, 3, helpBase + 1, 3) + NL_gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 5 * W3b + 5 * (W3b * ell) + 2 * (W3b * max(0, 2^w3 - (w3 + 1))) + 2 * (W3b * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb)
+        NT_gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb) = NT_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) + NT_ventCorrectAt(max(0, 3 * (W3b * ell) + 3 * (W3b * ell * max(0, W3a - (u2 + 3))) + W3b * max(0, W3a - (u2 + 3)) * max(0, 2^(2 * w3) - 2 * w3) + W3b * max(0, 2^(2 * w3) - 2 * w3) + cb + ell * max(0, W3a - (u2 + 3)) + max(0, W3a - (u2 + 3)) - (10 * (W3b * ell * u2) + 3 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * u2) + 4 * (W3b * u2 * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * u2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + ell + ell * max(0, W3a - 2) + max(0, W3a - 2) + 1)), 1, ell + 1, helpBase + 1, 3) + NT_accYSwapG(ell + 1, resBase + 1, 3, helpBase + 1, 3) + NT_gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 5 * W3b + 5 * (W3b * ell) + 2 * (W3b * max(0, 2^w3 - (w3 + 1))) + 2 * (W3b * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb)
+        NL_gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) = Σ u2 < max(0, W3a - 2) . NL_gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 10 * (W3b * ell * u2) + 10 * (W3b * u2) + 4 * (W3b * u2 * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * u2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb)
+        NT_gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) = Σ u2 < max(0, W3a - 2) . NT_gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 10 * (W3b * ell * u2) + 10 * (W3b * u2) + 4 * (W3b * u2 * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * u2 * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb)
+        NL_gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventC, ventA, recBase, cb) = NL_gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) + NL_mzDescending(ell + 1, helpBase + 1, 3, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb) + (Σ b < (ell + 1) . 10) + NL_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + NL_powerProduct(w3, addrBase, ppBase) + NL_powerProduct(w3, addrBase + w3, ppBase + 2^w3) + (Σ mL < (2^w3) . (Σ mH < (2^w3) . 9)) + NL_powerProductRelease(w3, addrBase, ppBase, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb + 2 * ell + 2) + NL_powerProductRelease(w3, addrBase + w3, ppBase + 2^w3, max(0, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb + 2 * ell + 2^w3 + 1 - w3)) + NL_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase)
+        NT_gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventC, ventA, recBase, cb) = NT_gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) + NT_mzDescending(ell + 1, helpBase + 1, 3, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb) + NT_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase) + NT_powerProduct(w3, addrBase, ppBase) + NT_powerProduct(w3, addrBase + w3, ppBase + 2^w3) + NT_powerProductRelease(w3, addrBase, ppBase, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb + 2 * ell + 2) + NT_powerProductRelease(w3, addrBase + w3, ppBase + 2^w3, max(0, 10 * (W3b * ell * max(0, W3a - 2)) + 10 * (W3b * max(0, W3a - 2)) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + cb + 2 * ell + 2^w3 + 1 - w3)) + NT_cxCascade(2 * w3, 3, dlogBase + 1, 1, addrBase)
+        NL_mxDescending(W, base, stride, cb) = Σ k < W . 10
+        NT_mxDescending(W, base, stride, cb) = 0
+        NL_mzDescending(W, base, stride, cb) = Σ k < W . 1
+        NT_mzDescending(W, base, stride, cb) = 0
+        NL_lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb) = NL_powerProduct(a, addrBase, ppBase) + (Σ S < (2^a) . (Σ jOut < W . (if (Tanf[S + tOff] // 2^jOut % 2) = 1 then 9 else 0))) + NL_powerProductRelease(a, addrBase, ppBase, cb)
+        NT_lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb) = NT_powerProduct(a, addrBase, ppBase) + (Σ S < (2^a) . (Σ jOut < W . (if (Tanf[S + tOff] // 2^jOut % 2) = 1 then 0 else 0))) + NT_powerProductRelease(a, addrBase, ppBase, cb)
+        NL_ventCorrectAt(mBase, stride, width, tgtBase, tgtStride) = 0
+        NT_ventCorrectAt(mBase, stride, width, tgtBase, tgtStride) = 0
+        NL_gidneyModAddSub(bits, cb) = NL_gidneyAddNoCarry(bits + 1, cb)
+        NT_gidneyModAddSub(bits, cb) = NT_gidneyAddNoCarry(bits + 1, cb)
+        NL_gidneyModAddBack(bits, p, cb) = 19 + NL_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
+        NT_gidneyModAddBack(bits, p, cb) = NT_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
+        NL_gidneyModAddBackRec(bits, p, rOff, cb) = 19 + NL_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
+        NT_gidneyModAddBackRec(bits, p, rOff, cb) = NT_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
+        NL_gidneyAddMeasured(n, cb) = NL_gidneyForward(n) + NL_finalCxCascade(n) + NL_gidneyMeasReverse(n, cb)
+        NT_gidneyAddMeasured(n, cb) = NT_gidneyForward(n) + NT_finalCxCascade(n) + NT_gidneyMeasReverse(n, cb)
+        NL_gidneyMeasReverse(n, cb) = NL_gidneyMeasLastRev(max(0, n - 1), cb) + (Σ k < (if 0 < max(0, n - 2) then max(0, n - 2) else 0) . NL_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k + 1)) + NL_gidneyMeasFirstRev(max(0, cb + n - 1))
+        NT_gidneyMeasReverse(n, cb) = NT_gidneyMeasLastRev(max(0, n - 1), cb) + (Σ k < (if 0 < max(0, n - 2) then max(0, n - 2) else 0) . NT_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k + 1)) + NT_gidneyMeasFirstRev(max(0, cb + n - 1))
+        NL_gidneyMeasLastRev(i, cb) = 19 + (if i ≠ 0 then 9 else 0)
+        NT_gidneyMeasLastRev(i, cb) = if i ≠ 0 then 0 else 0
+        NL_prepMaskedP(W, p, flag) = Σ j < W . (if (p // 2^j % 2) = 1 then 9 else 0)
+        NT_prepMaskedP(W, p, flag) = Σ j < W . (if (p // 2^j % 2) = 1 then 0 else 0)
+        NL_prepConst(W, d) = Σ j < W . (if (d // 2^j % 2) = 1 then 0 else 0)
+        NT_prepConst(W, d) = Σ j < W . (if (d // 2^j % 2) = 1 then 0 else 0)
+        NL_conditionalAddPNC(W, flag, p, cb) = NL_prepMaskedP(W, p, flag) + NL_gidneyAddNoCarry(W, cb) + NL_prepMaskedP(W, p, flag)
+        NT_conditionalAddPNC(W, flag, p, cb) = NT_prepMaskedP(W, p, flag) + NT_gidneyAddNoCarry(W, cb) + NT_prepMaskedP(W, p, flag)
+        NL_addConstMeasured(W, d, cb) = NL_prepConst(W, d) + NL_gidneyAddMeasured(W, cb) + NL_prepConst(W, d)
+        NT_addConstMeasured(W, d, cb) = NT_prepConst(W, d) + NT_gidneyAddMeasured(W, cb) + NT_prepConst(W, d)
+        NL_addConstNoCarry(W, d, cb) = NL_prepConst(W, d) + NL_gidneyAddNoCarry(W, cb) + NL_prepConst(W, d)
+        NT_addConstNoCarry(W, d, cb) = NT_prepConst(W, d) + NT_gidneyAddNoCarry(W, cb) + NT_prepConst(W, d)
+        NL_gidneyCompare(n, cb) = 12 + NL_gidneyForward(n) + (Σ k < n . (19 + (if k ≠ 0 then 12 else 0) + (if max(0, n - (k + 1)) ≠ 0 then 9 else 0)))
+        NT_gidneyCompare(n, cb) = NT_gidneyForward(n) + (Σ k < n . ((if k ≠ 0 then 0 else 0) + (if max(0, n - (k + 1)) ≠ 0 then 0 else 0)))
+        NL_cxCascade(n, cStride, cBase, tStride, tBase) = Σ i < n . 9
+        NT_cxCascade(n, cStride, cBase, tStride, tBase) = 0
+        NL_tailAfterPrimes(cb) = NL_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P * primeStride, cb) + (Σ b < D . 1) + (Σ j < W1 . (NL_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase) + NL_powerProduct(w1 // 2, addrBase, ppBase) + NL_powerProduct(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2)) + (Σ mL < (2^(w1 // 2)) . (Σ mH < (2^max(0, w1 - w1 // 2)) . 9)) + NL_powerProductRelease(w1 // 2, addrBase, ppBase, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2))) + NL_powerProductRelease(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2), max(0, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + 2^(w1 // 2) - (w1 // 2 + 1))) + NL_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase)))
+        NT_tailAfterPrimes(cb) = NT_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P * primeStride, cb) + (Σ j < W1 . (NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase) + NT_powerProduct(w1 // 2, addrBase, ppBase) + NT_powerProduct(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2)) + NT_powerProductRelease(w1 // 2, addrBase, ppBase, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2))) + NT_powerProductRelease(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2), max(0, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + 2^(w1 // 2) - (w1 // 2 + 1))) + NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase)))
+        NL_scatterBand() = Σ b < maskBits . 9
+        NT_scatterBand() = 0
+        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 18)))))
+        NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 1)))
+        NL_powerProductRelease(k, addrBase, ppBase, cb) = (Σ i < k . (Σ S < (2^max(0, k - (i + 1))) . (if S < 1 then 0 else 19))) + (Σ i < k . 9)
+        NT_powerProductRelease(k, addrBase, ppBase, cb) = 0
+        NL_accYSwapG(bits, aBase, aStride, yBase, yStride) = NL_cxCascade(bits, aStride, aBase, yStride, yBase) + NL_cxCascade(bits, yStride, yBase, aStride, aBase) + NL_cxCascade(bits, aStride, aBase, yStride, yBase)
+        NT_accYSwapG(bits, aBase, aStride, yBase, yStride) = NT_cxCascade(bits, aStride, aBase, yStride, yBase) + NT_cxCascade(bits, yStride, yBase, aStride, aBase) + NT_cxCascade(bits, aStride, aBase, yStride, yBase)
+
+define bit(e, k)           = (e >> k) % 2
+define cliffAdd(n)                         = 14*n - 15
+define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
+define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
+define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
+define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
+define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
+  cxV(3*i+2, 3*(i+1),
+  cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
+define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
+define vFwd(0, x)         = vFirst(x)
+define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
+define vCas(0, x)         = x
+define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
+define relV(w, x) = if bit(x, w) = 1 then x - 2^w else x
+define vMInt(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
+define vMFirst(x) = relV(2, cxV(2, 3, cxV(2, 4, x)))
+define relCls(a, q0, q1, x) = bit(x, a) ⊕ (bit(x, q0)*(1 - bit(x, q1)))
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
+define mxPut(W, base, stride, y) = Σ k < W . bit(y, k)*2^(base+stride*k)
+define mxClean(W, base, stride, cb, z) = Π k < W . (1-bit(z, base+stride*k))*(1-bit(z, cb+k))
+define mxSign(W, mr, y) = (-1)^(Σ k < W . bit(mr, k)*bit(y, k))
+define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
+define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
+define modInv(a, p)                        = powMod(a, p - 2, p)
+define Mtrunc(nMod, tSh)                   = nMod // 2^tSh
+define contribOf(LL, p)                    = (LL // p) * modInv(LL // p, p)
+define bitXor(0, x, y)                     = 0
+define bitXor(n+1, x, y)                   = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define bitAnd(0, x, y)                     = 0
+define bitAnd(n+1, x, y)                   = bitAnd(n, x, y) + bit(x, n) * bit(y, n) * 2^n
+define isSubmask(0, s, a)                  = 1
+define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n) * (1 - bit(a, n)))
+define pAt(i)  = Pmod[i]
+define gpAt(i) = Gpr[i]
+define resProd(nP) = Π i < nP . pAt(i)
+define winBitG(wW, mxW, j, b)   = if j*wW + b < mxW then 2^(j*wW + b) else 0
+define winBitH(wW, mxW, j, b)   = (if j*wW + b < mxW then 0 else 2^(j*wW + b - mxW)) * (if j*wW + b < m then 1 else 0)
+define winProd(wW, mxW, j, a)   = (powMod(baseG, Σ b < wW . bit(a, b)*winBitG(wW, mxW, j, b), modN)
+  * powMod(baseH, Σ b < wW . bit(a, b)*winBitH(wW, mxW, j, b), modN)) % modN
+define dwAt(wW, i, j, a)        = DLW[(i*W1 + j)*2^wW + a]
+define dwAtP(nP, wW, i, j, a)   = if nP ≤ i then 0 else dwAt(wW, i, j, a)
+define dwPrev(nP, wW, i, j, a)  = if i = 0 then 0 else dwAtP(nP, wW, i - 1, j, a)
+define lookup1(nP, mxW, DW, wW, i, j, addr) = (dwAtP(nP, wW, i, j, addr) + 2^DW - dwPrev(nP, wW, i, j, addr) % 2^DW) % 2^DW
+define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
+define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
+define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
+define l2thr(clW, md, n)                   = md * 2^(n - clW)
+define l2sub(clW, md, x, n)                = (x - x % 2^(n+1)) + (x % 2^(n+1) + 2^(n+1) - l2thr(clW, md, n) % 2^(n+1)) % 2^(n+1)
+define l2fix(clW, md, y, n)                = if bit(y, n) = 1 then (y - y % 2^n) + (y % 2^n + l2thr(clW, md, n)) % 2^n else y
+define loop2Step(clW, md, x, n)            = l2fix(clW, md, l2sub(clW, md, x, n), n)
+define pyLoop2At(0, DW, clW, md, x0)       = x0
+define pyLoop2At(k+1, DW, clW, md, x0)     = loop2Step(clW, md, pyLoop2At(k, DW, clW, md, x0), DW - 1 - k)
+define pyLoop2(DW, clW, md, x0)            = pyLoop2At(DW - clW, DW, clW, md, x0)
+define u2borrow(clW, md, x, n)             = if bit(x, n) = 1 then (x - x % 2^n) + (x % 2^n + 2^n - l2thr(clW, md, n) % 2^n) % 2^n else x
+define u2add(clW, md, y, n)                = (y - y % 2^(n+1)) + (y % 2^(n+1) + l2thr(clW, md, n)) % 2^(n+1)
+define unloop2Step(clW, md, x, n)          = u2add(clW, md, u2borrow(clW, md, x, n), n)
+define pyUnloop2At(0, DW, clW, md, x0)     = x0
+define pyUnloop2At(k+1, DW, clW, md, x0)   = unloop2Step(clW, md, pyUnloop2At(k, DW, clW, md, x0), clW + k)
+define pyUnloop2(DW, clW, md, x0)          = pyUnloop2At(DW - clW, DW, clW, md, x0)
+define lookup3cVal(i, addr)                = powMod(gpAt(i), addr, pAt(i))
+define lookup3aVal(wW, i, j, k, addr)      = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(gpAt(i), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Round(0, wW, i, j, lHi, res)      = 0
+define l3Round(k+1, wW, i, j, lHi, res)    = (l3Round(k, wW, i, j, lHi, res) + lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i)
+define l3Outer(0, wW, WB, i, dlog, res)    = res
+define l3Outer(u+1, wW, WB, i, dlog, res)  = l3Round(WB, wW, i, u + 2, (dlog >> (u+2)*wW) % 2^wW, l3Outer(u, wW, WB, i, dlog, res))
+define pyLoop3(wW, WA, WB, i, dlog)        = l3Outer(WA - 2, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+define lookup3aInvVal(wW, i, j, k, addr)   = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(modInv(gpAt(i), pAt(i)), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Old(u, wW, WB, i, dlog)              = l3Outer(u, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+define l3Wrap(k, wW, i, j, lHi, res)          = if l3Round(k, wW, i, j, lHi, res) < (pAt(i) - lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i) then 1 else 0
+define l3PhaseRound(u, rec, wW, WA, WB, lW, i, dlog) = (Σ k < WB . bit(rec, u*WB + k) * l3Wrap(k, wW, i, u+2, (dlog >> (u+2)*wW) % 2^wW, l3Old(u, wW, WB, i, dlog))) + (Σ b < lW+1 . bit(rec, (WA-2)*WB + u*(lW+1) + b) * bit(l3Old(u, wW, WB, i, dlog), b))
+define l3Phase(rec, wW, WA, WB, lW, i, dlog)  = Σ u < WA - 2 . l3PhaseRound(u, rec, wW, WA, WB, lW, i, dlog)
+define l3RecPos(t, wW, WA, WB, lW, recB, cbF) = if t < (WA-2)*WB then recB + t else cbF + 2^(2*wW) - 2*wW - 1 + ((t - (WA-2)*WB) // (lW+1))*(WB*(2^(2*wW) - 2*wW + 3*lW) + lW + 1) + WB*(2^(2*wW) - 2*wW + 3*lW) + (t - (WA-2)*WB) % (lW+1)
+define l3RecOf(z, wW, WA, WB, lW, recB, cbF)  = Σ t < (WA-2)*(WB+lW+1) . bit(z, l3RecPos(t, wW, WA, WB, lW, recB, cbF)) * 2^t
+define u3Acc(0, wW, lW, md, WB, tB, a0, x, r)   = a0
+define u3Acc(n+1, wW, lW, md, WB, tB, a0, x, r) = modAddBackVal(lW, md, (u3Acc(n, wW, lW, md, WB, tB, a0, x, r) + lookupVal(2*wW, lW+1, tB + 2*(WB-1-n)*2^(2*wW), (r >> (WB-1-n)*wW) % 2^wW + 2^wW*x)) % 2^(lW+1))
+define u3Wrap(n, wW, lW, md, WB, tB, a0, x, r)  = bit((u3Acc(n, wW, lW, md, WB, tB, a0, x, r) + lookupVal(2*wW, lW+1, tB + 2*(WB-1-n)*2^(2*wW), (r >> (WB-1-n)*wW) % 2^wW + 2^wW*x)) % 2^(lW+1), lW)
+define ventSignM(W, mr, tB, ts, z)             = (-1)^(Σ b < W . bit(mr, b) * bit(z, tB + ts*b))
+define l3ResW(WB, wW, lW)                      = if WB*wW < lW + 1 then lW + 1 else WB*wW
+define lookup4Val(wW, i, j, addr)          = ((contribOf(resProd(P), pAt(i)) * 2^(j*wW) * addr % resProd(P) % modN) >> shT) % Mtrunc(modN, shT)
+define anfFold(0, a, W, tOff, addr)        = 0
+define anfFold(s+1, a, W, tOff, addr)      = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+define lookupVal(a, W, tOff, addr)         = anfFold(2^a, a, W, tOff, addr)
+define modAddBackVal(bits, p, b)           = (b + bit(b, bits) * p) % 2^(bits+1)
+define cmpCarry(n, a, b)                   = if 2^n ≤ a + b then 1 else 0
+define rzIndex(g, i)                       = g - i - 1
+define gnConst(g, w, j, mrec)              = Σ d < min(g, w - j) . (if d = 0 then 0 else bit(mrec, j + d) * 2^(g - d - 1))
+define ehSum(d)                            = d + 2
+define ehDisc(d, nMod)                     = ehSum(d) * ehSum(d) - 4*nMod
+define ehFactor(d, nMod)                   = (ehSum(d) - sqrt(ehDisc(d, nMod))) / 2
+define ekeraBalancedFactor(Delta, tB, tau) = if 2^(Delta+2) < 2^(2*tB) * 2^tau then 1 - 2^(Delta+2) / (2^(2*tB) * 2^tau) else 0
+define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then u % nMod else nMod - u % nMod
+define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
+define toffLk(a)                           = 2^a - a - 1
+define cliffPPTotal(k)                     = 5*(2^k - k - 1) + 2*k + 2
+define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
+define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
+define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
+define czParity(n)                         = 2^(n // 2) * 2^(n - n // 2)
+define cliffVent(n)                        = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czParity(n)
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
+define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
+define cliffCmp(n)                         = 11*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
+define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
+define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
+define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW + cxTable(wW, DW, tOff + j*2^wW))
+define cliffL2Step(n, clW, md)             = cliffAddConstNC(n+1, 2^(n+1) - md*2^(n - clW)) + cliffCondAdd(n, md*2^(n - clW))
+define cliffU2Step(n, clW, md)             = cliffCondAdd(n, 2^n - md*2^(n - clW)) + cliffAddConstNC(n+1, md*2^(n - clW))
+define toffL2(DW, clW)                     = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
+define cliffL2(DW, clW, md)                = Σ u < DW - clW . cliffL2Step(DW - 1 - u, clW, md)
+define toffU2(DW, clW)                     = Σ u < DW - clW . (2*(clW + u) - 1)
+define cliffU2(DW, clW, md)                = Σ u < DW - clW . cliffU2Step(clW + u, clW, md)
+define toffL3Step(wW, ellW)                = toffLk(2*wW) + 2*ellW
+define measL3Step(wW, ellW)                = toffLk(2*wW) + 3*ellW + 2
+define cliffL3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + cxTable(2*wW, ellW+1, tOff)
+define toffL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*WB*toffL3Step(wW, ellW)
+define measL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*(WB*measL3Step(wW, ellW) + ellW + 1) + ellW + 1
+define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + (Σ j < WA - 2 . Σ k < WB . cliffL3Step(wW, ellW, md, tOff + 2^(2*wW) + ((j+2)*WB + k)*2^(2*wW))) + (WA - 2)*5*(ellW+1) + ellW + 1
+define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
+define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW) + 3*czParity(wW)
+define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
+define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
+define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
+define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
+define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW) + 3*czParity(2*wW) + 2*(ellW+1)
+define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
+define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW)
+define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride + offL1) + cliffL2(D, cl, pAt(i) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, i*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3b, i*primeStride + offL3a, i*primeStride + offL3c) + cliffU2(D, cl, pAt(i) - 1)
+define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
+define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*min(w1, m - j*w1) + cliffVent(w1)))
+define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
+define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
+define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
+define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+define toffPP(k) = 2^k - k - 1
+define cliffPP(k) = k + 1
+define dlogAfter(0, y)   = 0
+define dlogAfter(i+1, y) = pyLoop1(P, mx, D, w1, W1, i, dlogAfter(i, y), y)
+define resAt(i, y)       = powMod(gpAt(i), dlogAfter(i+1, y), pAt(i))
+define accContrib(i, r)  = Σ j < W4 . lookup4Val(w4, i, j, (r >> j*w4) % 2^w4)
+define approxResidue(nP, y) = Σ i < nP . accContrib(i, resAt(i, y))
+define cWidthPrimes(nP) = nP*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))
+define cWidthApprox(nP) = cWidthPrimes(nP) + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+define vMLast(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
+define vRevSeg(0, j, x) = x
+define vRevSeg(m+1, j, x) = vMInt(j-m, vRevSeg(m, j, x))
+define getRegS(z, base, stride, n) = Σ i < n . bit(z, base + stride*i)*2^i
+define xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)
+define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
+
+spec gidneyAddNoCarry:
+  ∀ base < dim . ∀α .
+  requires     2 ≤ n ∧ base + 3*n ≤ cb ∧ cb + (n-1) ≤ dim
+  assumes      {{ Σ z < 2^dim . (Σ a < 2^n . (Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) * (
+  |z⟩_q[0, base)
+  ⊗ |a⟩_q[base+0, base+3*n+0 : 3) ⊗ |b⟩_q[base+1, base+3*n+1 : 3)
+  ⊗ |0⟩_q[base+2, base+3*n+2 : 3)
+  ⊗ |z >> (base+3*n)⟩_q[base+3*n, cb)
+  ⊗ |0⟩_q[cb, cb+(n-1))
+  ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim) ))) }}
+  ensures {{ Σ z < 2^dim . (Σ a < 2^n . (Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) * ( |z⟩_q[0, base) ⊗ |a⟩_q[base+0, base+3*n+0 : 3) ⊗ |(a+b) % 2^n⟩_q[base+1, base+3*n+1 : 3) ⊗ |0⟩_q[base+2, base+3*n+2 : 3) ⊗ |z >> (base+3*n)⟩_q[base+3*n, cb) ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim) ))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyAddNoCarry(n, cb) + pT * NT_gidneyAddNoCarry(n, cb) + pI * N_I)
+  outcomes     none
+  resource   { meas: 6·n+110·(n-1), frame: 8·n+147·(n-1), magicT: 2·(n-1), synthEps: 0 }
+
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+  requires   2 ≤ n  ∧  3*n ≤ dim
+  assumes    {{ |x⟩_q[0, 3*n) }}
+  ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyForward(n) + pT * NT_gidneyForward(n) + pI * N_I)
+  outcomes   none
+  resource   { meas: 62·(n-1)+24, frame: 83·(n-1)+32, magicT: 2·(n-1)+1, synthEps: 0 }
+
+spec gidneyForwardProp:
+  ∀ base < dim . ∀α .
+  requires   1 ≤ nSeg  ∧  base + 3*nSeg + 2 ≤ dim
+  assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vFwd(nSeg-1, z >> base)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyForwardProp(nSeg) + pT * NT_gidneyForwardProp(nSeg) + pI * N_I)
+  outcomes   none
+  resource   { meas: 62·nSeg, frame: 83·nSeg, magicT: 2·nSeg, synthEps: 0 }
+
+spec gidneyFirst:
+  ∀ base < dim . ∀α .
+  requires   base + 5 ≤ dim
+  assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vFirst(z >> base)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyFirst() + pT * NT_gidneyFirst() + pI * N_I)
+  outcomes   none
+  resource   { meas: 30, frame: 40, magicT: 1, synthEps: 0 }
+
+spec gidneyInterior:
+  ∀ base < dim . ∀α .
+  requires   1 ≤ i  ∧  base + 3*i + 5 ≤ dim
+  assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vInt(i, z >> base)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyInterior(i) + pT * NT_gidneyInterior(i) + pI * N_I)
+  outcomes   none
+  resource   { meas: 32, frame: 43, magicT: 1, synthEps: 0 }
+
+spec gidneyLast:
+  ∀ x < 2^(3*i+3) .
+  requires   1 ≤ i  ∧  3*i + 3 ≤ dim
+  assumes    {{ |x⟩_q[0, 3*i+3) }}
+  ensures {{ |vLast(i, x)⟩_q[0, 3*i+3) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyLast(i) + pT * NT_gidneyLast(i) + pI * N_I)
+  outcomes   none
+  resource   { meas: 24, frame: 32, magicT: 1, synthEps: 0 }
+
+spec finalCxCascade:
+  ∀ base < dim . ∀α .
+  requires   1 ≤ n  ∧  base + 3*n - 1 ≤ dim
+  assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vCas(n, z >> base)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_finalCxCascade(n) + pT * NT_finalCxCascade(n) + pI * N_I)
+  outcomes   none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+
+spec gidneyMeasInteriorRev:
+  ∀ base < dim . ∀ s < 2 . ∀α .
+  requires 1 ≤ i ∧ base + 3*i+5 ≤ cb ∧ cb < dim
+  assumes {{ Σ z < 2^dim . (α(z)*(1 - (relCls(3*i+2, 3*i, 3*i+1,
+  cxV(3*(i-1)+2, 3*i+2, z >> base)) ⊕ s)))
+  * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb]) }}
+  ensures {{ Σ z < 2^dim . (α(z)*(1 - (relCls(3*i+2, 3*i, 3*i+1, cxV(3*(i-1)+2, 3*i+2, z >> base)) ⊕ s))) * (|z % 2^base + 2^base * vMInt(i, z >> base)⟩_q[0, cb) ⊗ |z >> (cb+1)⟩_q[cb+1, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasInteriorRev(i, cb) + pT * NT_gidneyMeasInteriorRev(i, cb) + pI * N_I)
+  outcomes none
+  resource   { meas: 27, frame: 36, magicT: 0, synthEps: 0 }
+
+spec gidneyMeasFirstRev:
+  ∀ base < dim . ∀ s < 2 . ∀α .
+  requires base + 5 ≤ cb ∧ cb < dim
+  assumes {{ Σ z < 2^dim . (α(z)*(1 - (relCls(2, 0, 1, z >> base) ⊕ s)))
+  * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb]) }}
+  ensures {{ Σ z < 2^dim . (α(z)*(1 - (relCls(2, 0, 1, z >> base) ⊕ s))) * (|z % 2^base + 2^base * vMFirst(z >> base)⟩_q[0, cb) ⊗ |z >> (cb+1)⟩_q[cb+1, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasFirstRev(cb) + pT * NT_gidneyMeasFirstRev(cb) + pI * N_I)
+  outcomes none
+  resource   { meas: 21, frame: 28, magicT: 0, synthEps: 0 }
+
+spec mzDescending:
+  ∀ x < 2^W . ∀α .
+  requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+  ∧ cb + W ≤ dim
+  ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+  assumes      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb, cb + W)
+  ⊗ |x⟩_q[base, base + stride*W : stride)) }}
+  ensures {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |x⟩_q[cb, cb + W) ⊗ |0⟩_q[base, base + stride*W : stride)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I)
+  outcomes Pr[ c[cb, cb + W) = x ]  ≥  1 - (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I) ∧ Pr[ c[cb, cb + W) = x ]  ≤  1 + (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I)
+  resource   { meas: W, frame: W, magicT: 0, synthEps: 0 }
+
+spec gidneyCompare:
+  ∀ base < dim . ∀α .
+  requires     2 ≤ n ∧ base + 3*n+3 ≤ cb ∧ cb+n ≤ dim
+  assumes      {{ Σ z < 2^dim . (Σ x < 2^(2*n) . α(z + 2^dim*x) * (
+  |z⟩_q[0, cb)
+  ⊗ |x%2^n⟩_q[base, base+3*n : 3) ⊗ |x >> n⟩_q[base+1, base+3*n+1 : 3)
+  ⊗ |0⟩_q[base+2, base+3*n+2 : 3) ⊗ |0⟩_q[base+3*n+2]
+  ⊗ |0⟩_q[cb, cb+n)
+  ⊗ |z >> (cb+n)⟩_q[cb+n, dim) )) }}
+  ensures {{ Σ z < 2^dim . (Σ x < 2^(2*n) . α(z + 2^dim*x) * (-1)^cmpCarry(n, x%2^n, x >> n) * ( |z⟩_q[0, cb) ⊗ |x%2^n⟩_q[base, base+3*n : 3) ⊗ |x >> n⟩_q[base+1, base+3*n+1 : 3) ⊗ |0⟩_q[base+2, base+3*n+2 : 3) ⊗ |0⟩_q[base+3*n+2] ⊗ |z >> (cb+n)⟩_q[cb+n, dim) )) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyCompare(n, cb) + pT * NT_gidneyCompare(n, cb) + pI * N_I)
+  outcomes     none
+  resource   { meas: 27·n+62·(n-1)+32, frame: 34·n+83·(n-1)+44, magicT: 2·(n-1)+1, synthEps: 0 }
+
+gadget gidneyAddNoCarry(n, cb):
+  gidneyForwardProp(n-1) @ id()
+  finalCxCascade(n) @ id()
+  for 0 <= k < n-1:
+    if n-(k+2) != 0:
+      gidneyMeasInteriorRev(n-(k+2), cb+k) @ id()
+    else:
+      gidneyMeasFirstRev(cb+k) @ id()
+
+gadget gidneyForward(n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1) @ id()
+
+gadget gidneyForwardProp(nSeg):
+  for 0 <= i < nSeg:
+    if i != 0:
+      gidneyInterior(i) @ id()
+    else:
+      gidneyFirst() @ id()
+
+gadget gidneyFirst():
+  prepare |AutoCCZ> -> anc[0]
+  measure Z q[0] Z anc[0] -> m[0]
+  measure Z q[1] Z anc[1] -> m[1]
+  measure X q[2] Z anc[2] -> m[2]
+  measure X anc[0] -> m[3]
+  measure X anc[1] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[0]:
+    measure Z anc[3] -> m[6]
+    measure Z anc[4] -> m[8]
+    when m[8]:
+      frame Z q[1]
+    when m[2]:
+      frame Z q[1]
+    when m[6]:
+      frame X q[2]
+    when m[1]:
+      frame X q[2]
+  when !m[0]:
+    measure X anc[3] -> m[7]
+    measure X anc[4] -> m[9]
+    when m[7]:
+      frame Z q[1]
+    when m[9]:
+      frame X q[2]
+  when m[1]:
+    measure Z anc[5] -> m[10]
+    measure Z anc[6] -> m[12]
+    when m[12]:
+      frame Z q[0]
+    when m[2]:
+      frame Z q[0]
+    when m[10]:
+      frame X q[2]
+    when m[0]:
+      frame X q[2]
+  when !m[1]:
+    measure X anc[5] -> m[11]
+    measure X anc[6] -> m[13]
+    when m[11]:
+      frame Z q[0]
+    when m[13]:
+      frame X q[2]
+  when m[2]:
+    measure Z anc[7] -> m[14]
+    measure Z anc[8] -> m[16]
+    when m[16]:
+      frame Z q[0]
+    when m[1]:
+      frame Z q[0]
+    when m[14]:
+      frame Z q[1]
+    when m[0]:
+      frame Z q[1]
+  when !m[2]:
+    measure X anc[7] -> m[15]
+    measure X anc[8] -> m[17]
+    when m[15]:
+      frame Z q[0]
+    when m[17]:
+      frame Z q[1]
+  when m[0]:
+    when m[1]:
+      frame X q[2]
+  when m[0]:
+    when m[2]:
+      frame Z q[1]
+  when m[1]:
+    when m[2]:
+      frame Z q[0]
+  when m[3]:
+    frame Z q[0]
+  when m[4]:
+    frame Z q[1]
+  when m[5]:
+    frame X q[2]
+  prepare |Y+> -> anc[9]
+  measure Z q[2] Z anc[9] -> m[18]
+  measure X anc[9] -> m[19]
+  when m[18]:
+    frame Z q[2]
+  when m[19]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[10]
+  measure Z q[2] X q[3] Z anc[10] -> m[20]
+  measure X anc[10] -> m[21]
+  when m[20]:
+    frame Z q[2] X q[3]
+  when m[21]:
+    frame Z q[2] X q[3]
+  prepare |Y+> -> anc[11]
+  measure X q[3] Z anc[11] -> m[22]
+  measure X anc[11] -> m[23]
+  when m[22]:
+    frame X q[3]
+  when m[23]:
+    frame X q[3]
+  frame X q[3]
+  prepare |Y+> -> anc[12]
+  measure Z q[2] X q[4] Z anc[12] -> m[24]
+  measure X anc[12] -> m[25]
+  when m[24]:
+    frame Z q[2] X q[4]
+  when m[25]:
+    frame Z q[2] X q[4]
+  prepare |Y+> -> anc[13]
+  measure Z q[2] Z anc[13] -> m[26]
+  measure X anc[13] -> m[27]
+  when m[26]:
+    frame Z q[2]
+  when m[27]:
+    frame Z q[2]
+  frame Z q[2]
+  prepare |Y+> -> anc[14]
+  measure X q[4] Z anc[14] -> m[28]
+  measure X anc[14] -> m[29]
+  when m[28]:
+    frame X q[4]
+  when m[29]:
+    frame X q[4]
+  frame X q[4]
+
+gadget gidneyInterior(i):
+  prepare |AutoCCZ> -> anc[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  measure Z q[3·i+1] Z anc[1] -> m[1]
+  measure X q[3·i+2] Z anc[2] -> m[2]
+  measure X anc[0] -> m[3]
+  measure X anc[1] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[0]:
+    measure Z anc[3] -> m[6]
+    measure Z anc[4] -> m[8]
+    when m[8]:
+      frame Z q[3·i+1]
+    when m[2]:
+      frame Z q[3·i+1]
+    when m[6]:
+      frame X q[3·i+2]
+    when m[1]:
+      frame X q[3·i+2]
+  when !m[0]:
+    measure X anc[3] -> m[7]
+    measure X anc[4] -> m[9]
+    when m[7]:
+      frame Z q[3·i+1]
+    when m[9]:
+      frame X q[3·i+2]
+  when m[1]:
+    measure Z anc[5] -> m[10]
+    measure Z anc[6] -> m[12]
+    when m[12]:
+      frame Z q[3·i]
+    when m[2]:
+      frame Z q[3·i]
+    when m[10]:
+      frame X q[3·i+2]
+    when m[0]:
+      frame X q[3·i+2]
+  when !m[1]:
+    measure X anc[5] -> m[11]
+    measure X anc[6] -> m[13]
+    when m[11]:
+      frame Z q[3·i]
+    when m[13]:
+      frame X q[3·i+2]
+  when m[2]:
+    measure Z anc[7] -> m[14]
+    measure Z anc[8] -> m[16]
+    when m[16]:
+      frame Z q[3·i]
+    when m[1]:
+      frame Z q[3·i]
+    when m[14]:
+      frame Z q[3·i+1]
+    when m[0]:
+      frame Z q[3·i+1]
+  when !m[2]:
+    measure X anc[7] -> m[15]
+    measure X anc[8] -> m[17]
+    when m[15]:
+      frame Z q[3·i]
+    when m[17]:
+      frame Z q[3·i+1]
+  when m[0]:
+    when m[1]:
+      frame X q[3·i+2]
+  when m[0]:
+    when m[2]:
+      frame Z q[3·i+1]
+  when m[1]:
+    when m[2]:
+      frame Z q[3·i]
+  when m[3]:
+    frame Z q[3·i]
+  when m[4]:
+    frame Z q[3·i+1]
+  when m[5]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[9]
+  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[9] -> m[18]
+  measure X anc[9] -> m[19]
+  when m[18]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  when m[19]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  prepare |Y+> -> anc[10]
+  measure Z q[3·(i-1)+2] Z anc[10] -> m[20]
+  measure X anc[10] -> m[21]
+  when m[20]:
+    frame Z q[3·(i-1)+2]
+  when m[21]:
+    frame Z q[3·(i-1)+2]
+  frame Z q[3·(i-1)+2]
+  prepare |Y+> -> anc[11]
+  measure X q[3·i+2] Z anc[11] -> m[22]
+  measure X anc[11] -> m[23]
+  when m[22]:
+    frame X q[3·i+2]
+  when m[23]:
+    frame X q[3·i+2]
+  frame X q[3·i+2]
+  prepare |Y+> -> anc[12]
+  measure Z q[3·i+2] X q[3·i+3] Z anc[12] -> m[24]
+  measure X anc[12] -> m[25]
+  when m[24]:
+    frame Z q[3·i+2] X q[3·i+3]
+  when m[25]:
+    frame Z q[3·i+2] X q[3·i+3]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[13]
+  measure X q[3·i+3] Z anc[13] -> m[26]
+  measure X anc[13] -> m[27]
+  when m[26]:
+    frame X q[3·i+3]
+  when m[27]:
+    frame X q[3·i+3]
+  frame X q[3·i+3]
+  prepare |Y+> -> anc[14]
+  measure Z q[3·i+2] X q[3·i+4] Z anc[14] -> m[28]
+  measure X anc[14] -> m[29]
+  when m[28]:
+    frame Z q[3·i+2] X q[3·i+4]
+  when m[29]:
+    frame Z q[3·i+2] X q[3·i+4]
+  prepare |Y+> -> anc[15]
+  measure X q[3·i+4] Z anc[15] -> m[30]
+  measure X anc[15] -> m[31]
+  when m[30]:
+    frame X q[3·i+4]
+  when m[31]:
+    frame X q[3·i+4]
+  frame X q[3·i+4]
+
+gadget gidneyLast(i):
+  prepare |AutoCCZ> -> anc[0]
+  measure Z q[3·i] Z anc[0] -> m[0]
+  measure Z q[3·i+1] Z anc[1] -> m[1]
+  measure X q[3·i+2] Z anc[2] -> m[2]
+  measure X anc[0] -> m[3]
+  measure X anc[1] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[0]:
+    measure Z anc[3] -> m[6]
+    measure Z anc[4] -> m[8]
+    when m[8]:
+      frame Z q[3·i+1]
+    when m[2]:
+      frame Z q[3·i+1]
+    when m[6]:
+      frame X q[3·i+2]
+    when m[1]:
+      frame X q[3·i+2]
+  when !m[0]:
+    measure X anc[3] -> m[7]
+    measure X anc[4] -> m[9]
+    when m[7]:
+      frame Z q[3·i+1]
+    when m[9]:
+      frame X q[3·i+2]
+  when m[1]:
+    measure Z anc[5] -> m[10]
+    measure Z anc[6] -> m[12]
+    when m[12]:
+      frame Z q[3·i]
+    when m[2]:
+      frame Z q[3·i]
+    when m[10]:
+      frame X q[3·i+2]
+    when m[0]:
+      frame X q[3·i+2]
+  when !m[1]:
+    measure X anc[5] -> m[11]
+    measure X anc[6] -> m[13]
+    when m[11]:
+      frame Z q[3·i]
+    when m[13]:
+      frame X q[3·i+2]
+  when m[2]:
+    measure Z anc[7] -> m[14]
+    measure Z anc[8] -> m[16]
+    when m[16]:
+      frame Z q[3·i]
+    when m[1]:
+      frame Z q[3·i]
+    when m[14]:
+      frame Z q[3·i+1]
+    when m[0]:
+      frame Z q[3·i+1]
+  when !m[2]:
+    measure X anc[7] -> m[15]
+    measure X anc[8] -> m[17]
+    when m[15]:
+      frame Z q[3·i]
+    when m[17]:
+      frame Z q[3·i+1]
+  when m[0]:
+    when m[1]:
+      frame X q[3·i+2]
+  when m[0]:
+    when m[2]:
+      frame Z q[3·i+1]
+  when m[1]:
+    when m[2]:
+      frame Z q[3·i]
+  when m[3]:
+    frame Z q[3·i]
+  when m[4]:
+    frame Z q[3·i+1]
+  when m[5]:
+    frame X q[3·i+2]
+  if i != 0:
+    prepare |Y+> -> anc[9]
+    measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[9] -> m[18]
+    measure X anc[9] -> m[19]
+    when m[18]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    when m[19]:
+      frame Z q[3·(i-1)+2] X q[3·i+2]
+    prepare |Y+> -> anc[10]
+    measure Z q[3·(i-1)+2] Z anc[10] -> m[20]
+    measure X anc[10] -> m[21]
+    when m[20]:
+      frame Z q[3·(i-1)+2]
+    when m[21]:
+      frame Z q[3·(i-1)+2]
+    frame Z q[3·(i-1)+2]
+    prepare |Y+> -> anc[11]
+    measure X q[3·i+2] Z anc[11] -> m[22]
+    measure X anc[11] -> m[23]
+    when m[22]:
+      frame X q[3·i+2]
+    when m[23]:
+      frame X q[3·i+2]
+    frame X q[3·i+2]
+
+gadget finalCxCascade(n):
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[3·i] X q[3·i+1] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[3·i] X q[3·i+1]
+    when m[6·i+1]:
+      frame Z q[3·i] X q[3·i+1]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[3·i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[3·i]
+    when m[6·i+3]:
+      frame Z q[3·i]
+    frame Z q[3·i]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[3·i+1] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[3·i+1]
+    when m[6·i+5]:
+      frame X q[3·i+1]
+    frame X q[3·i+1]
+
+gadget gidneyMeasInteriorRev(i, cb):
+  prepare |Y+> -> anc[0]
+  measure Z q[3·i+2] X q[3·i+4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·i+2] X q[3·i+4]
+  when m[1]:
+    frame Z q[3·i+2] X q[3·i+4]
+  frame Z q[3·i+2]
+  prepare |Y+> -> anc[1]
+  measure X q[3·i+4] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[3·i+4]
+  when m[3]:
+    frame X q[3·i+4]
+  frame X q[3·i+4]
+  prepare |Y+> -> anc[2]
+  measure Z q[3·i+2] X q[3·i+3] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[3·i+2] X q[3·i+3]
+  when m[5]:
+    frame Z q[3·i+2] X q[3·i+3]
+  prepare |Y+> -> anc[3]
+  measure X q[3·i+3] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame X q[3·i+3]
+  when m[7]:
+    frame X q[3·i+3]
+  frame X q[3·i+3]
+  prepare |Y+> -> anc[4]
+  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[4] -> m[8]
+  measure X anc[4] -> m[9]
+  when m[8]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  when m[9]:
+    frame Z q[3·(i-1)+2] X q[3·i+2]
+  prepare |Y+> -> anc[5]
+  measure Z q[3·(i-1)+2] Z anc[5] -> m[10]
+  measure X anc[5] -> m[11]
+  when m[10]:
+    frame Z q[3·(i-1)+2]
+  when m[11]:
+    frame Z q[3·(i-1)+2]
+  frame Z q[3·(i-1)+2]
+  prepare |Y+> -> anc[6]
+  measure X q[3·i+2] Z anc[6] -> m[12]
+  measure X anc[6] -> m[13]
+  when m[12]:
+    frame X q[3·i+2]
+  when m[13]:
+    frame X q[3·i+2]
+  frame X q[3·i+2]
+  prepare |Y+> -> anc[7]
+  measure Z q[3·i+2] Z anc[7] -> m[14]
+  measure X anc[7] -> m[15]
+  when m[14]:
+    frame Z q[3·i+2]
+  when m[15]:
+    frame Z q[3·i+2]
+  prepare |Y+> -> anc[8]
+  measure X q[3·i+2] Z anc[8] -> m[16]
+  measure X anc[8] -> m[17]
+  when m[16]:
+    frame X q[3·i+2]
+  when m[17]:
+    frame X q[3·i+2]
+  prepare |Y+> -> anc[9]
+  measure Z q[3·i+2] Z anc[9] -> m[18]
+  measure X anc[9] -> m[19]
+  when m[18]:
+    frame Z q[3·i+2]
+  when m[19]:
+    frame Z q[3·i+2]
+  measure Z q[3·i+2] -> c[cb]
+  when c[cb]:
+    frame X q[3·i+1]
+    prepare |Y+> -> anc[10]
+    measure Z q[3·i] Z anc[10] -> m[20]
+    measure X anc[10] -> m[21]
+    when m[20]:
+      frame Z q[3·i]
+    when m[21]:
+      frame Z q[3·i]
+    frame Z q[3·i]
+    prepare |Y+> -> anc[11]
+    measure Z q[3·i+1] Z anc[11] -> m[22]
+    measure X anc[11] -> m[23]
+    when m[22]:
+      frame Z q[3·i+1]
+    when m[23]:
+      frame Z q[3·i+1]
+    frame Z q[3·i+1]
+    prepare |Y+> -> anc[12]
+    measure Z q[3·i] Z q[3·i+1] Z anc[12] -> m[24]
+    measure X anc[12] -> m[25]
+    when m[24]:
+      frame Z q[3·i] Z q[3·i+1]
+    when m[25]:
+      frame Z q[3·i] Z q[3·i+1]
+    frame X q[3·i+1]
+    frame X q[3·i+2]
+
+gadget gidneyMeasFirstRev(cb):
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[4] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[4]
+  when m[1]:
+    frame Z q[2] X q[4]
+  frame Z q[2]
+  prepare |Y+> -> anc[1]
+  measure X q[4] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[4]
+  when m[3]:
+    frame X q[4]
+  frame X q[4]
+  prepare |Y+> -> anc[2]
+  measure Z q[2] X q[3] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[2] X q[3]
+  when m[5]:
+    frame Z q[2] X q[3]
+  prepare |Y+> -> anc[3]
+  measure X q[3] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame X q[3]
+  when m[7]:
+    frame X q[3]
+  frame X q[3]
+  prepare |Y+> -> anc[4]
+  measure Z q[2] Z anc[4] -> m[8]
+  measure X anc[4] -> m[9]
+  when m[8]:
+    frame Z q[2]
+  when m[9]:
+    frame Z q[2]
+  prepare |Y+> -> anc[5]
+  measure X q[2] Z anc[5] -> m[10]
+  measure X anc[5] -> m[11]
+  when m[10]:
+    frame X q[2]
+  when m[11]:
+    frame X q[2]
+  prepare |Y+> -> anc[6]
+  measure Z q[2] Z anc[6] -> m[12]
+  measure X anc[6] -> m[13]
+  when m[12]:
+    frame Z q[2]
+  when m[13]:
+    frame Z q[2]
+  measure Z q[2] -> c[cb]
+  when c[cb]:
+    frame X q[1]
+    prepare |Y+> -> anc[7]
+    measure Z q[0] Z anc[7] -> m[14]
+    measure X anc[7] -> m[15]
+    when m[14]:
+      frame Z q[0]
+    when m[15]:
+      frame Z q[0]
+    frame Z q[0]
+    prepare |Y+> -> anc[8]
+    measure Z q[1] Z anc[8] -> m[16]
+    measure X anc[8] -> m[17]
+    when m[16]:
+      frame Z q[1]
+    when m[17]:
+      frame Z q[1]
+    frame Z q[1]
+    prepare |Y+> -> anc[9]
+    measure Z q[0] Z q[1] Z anc[9] -> m[18]
+    measure X anc[9] -> m[19]
+    when m[18]:
+      frame Z q[0] Z q[1]
+    when m[19]:
+      frame Z q[0] Z q[1]
+    frame X q[1]
+    frame X q[2]
+
+gadget mzDescending(W, base, stride, cb):
+  for 0 <= k < W:
+    measure Z q[base+k·stride] -> c[cb+k]
+    when c[cb+k]:
+      frame X q[base+k·stride]
+
+gadget gidneyCompare(n, cb):
+  gidneyForward(n) @ id()
+  prepare |Y+> -> anc[0]
+  measure Z q[3·(n-1)+2] X q[3·n+2] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·(n-1)+2] X q[3·n+2]
+  when m[1]:
+    frame Z q[3·(n-1)+2] X q[3·n+2]
+  frame Z q[3·(n-1)+2]
+  prepare |Y+> -> anc[1]
+  measure X q[3·n+2] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[3·n+2]
+  when m[3]:
+    frame X q[3·n+2]
+  frame X q[3·n+2]
+  frame Z q[3·n+2]
+  prepare |Y+> -> anc[2]
+  measure Z q[3·(n-1)+2] X q[3·n+2] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[3·(n-1)+2] X q[3·n+2]
+  when m[5]:
+    frame Z q[3·(n-1)+2] X q[3·n+2]
+  prepare |Y+> -> anc[3]
+  measure X q[3·n+2] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame X q[3·n+2]
+  when m[7]:
+    frame X q[3·n+2]
+  frame X q[3·n+2]
+  for 0 <= k < n:
+    if k != 0:
+      prepare |Y+> -> anc[13·k+4]
+      measure Z q[3·(n-(k+1))+2] X q[3·(n-k)+1] Z anc[13·k+4] -> m[26·k+8]
+      measure X anc[13·k+4] -> m[26·k+9]
+      when m[26·k+8]:
+        frame Z q[3·(n-(k+1))+2] X q[3·(n-k)+1]
+      when m[26·k+9]:
+        frame Z q[3·(n-(k+1))+2] X q[3·(n-k)+1]
+      frame Z q[3·(n-(k+1))+2]
+      prepare |Y+> -> anc[13·k+5]
+      measure X q[3·(n-k)+1] Z anc[13·k+5] -> m[26·k+10]
+      measure X anc[13·k+5] -> m[26·k+11]
+      when m[26·k+10]:
+        frame X q[3·(n-k)+1]
+      when m[26·k+11]:
+        frame X q[3·(n-k)+1]
+      frame X q[3·(n-k)+1]
+      prepare |Y+> -> anc[13·k+6]
+      measure Z q[3·(n-(k+1))+2] X q[3·(n-k)] Z anc[13·k+6] -> m[26·k+12]
+      measure X anc[13·k+6] -> m[26·k+13]
+      when m[26·k+12]:
+        frame Z q[3·(n-(k+1))+2] X q[3·(n-k)]
+      when m[26·k+13]:
+        frame Z q[3·(n-(k+1))+2] X q[3·(n-k)]
+      prepare |Y+> -> anc[13·k+7]
+      measure X q[3·(n-k)] Z anc[13·k+7] -> m[26·k+14]
+      measure X anc[13·k+7] -> m[26·k+15]
+      when m[26·k+14]:
+        frame X q[3·(n-k)]
+      when m[26·k+15]:
+        frame X q[3·(n-k)]
+      frame X q[3·(n-k)]
+    if n-(k+1) != 0:
+      prepare |Y+> -> anc[13·k+8]
+      measure Z q[3·(n-(k+2))+2] X q[3·(n-(k+1))+2] Z anc[13·k+8] -> m[26·k+16]
+      measure X anc[13·k+8] -> m[26·k+17]
+      when m[26·k+16]:
+        frame Z q[3·(n-(k+2))+2] X q[3·(n-(k+1))+2]
+      when m[26·k+17]:
+        frame Z q[3·(n-(k+2))+2] X q[3·(n-(k+1))+2]
+      prepare |Y+> -> anc[13·k+9]
+      measure Z q[3·(n-(k+2))+2] Z anc[13·k+9] -> m[26·k+18]
+      measure X anc[13·k+9] -> m[26·k+19]
+      when m[26·k+18]:
+        frame Z q[3·(n-(k+2))+2]
+      when m[26·k+19]:
+        frame Z q[3·(n-(k+2))+2]
+      frame Z q[3·(n-(k+2))+2]
+      prepare |Y+> -> anc[13·k+10]
+      measure X q[3·(n-(k+1))+2] Z anc[13·k+10] -> m[26·k+20]
+      measure X anc[13·k+10] -> m[26·k+21]
+      when m[26·k+20]:
+        frame X q[3·(n-(k+1))+2]
+      when m[26·k+21]:
+        frame X q[3·(n-(k+1))+2]
+      frame X q[3·(n-(k+1))+2]
+    prepare |Y+> -> anc[13·k+11]
+    measure Z q[3·(n-(k+1))+2] Z anc[13·k+11] -> m[26·k+22]
+    measure X anc[13·k+11] -> m[26·k+23]
+    when m[26·k+22]:
+      frame Z q[3·(n-(k+1))+2]
+    when m[26·k+23]:
+      frame Z q[3·(n-(k+1))+2]
+    prepare |Y+> -> anc[13·k+12]
+    measure X q[3·(n-(k+1))+2] Z anc[13·k+12] -> m[26·k+24]
+    measure X anc[13·k+12] -> m[26·k+25]
+    when m[26·k+24]:
+      frame X q[3·(n-(k+1))+2]
+    when m[26·k+25]:
+      frame X q[3·(n-(k+1))+2]
+    prepare |Y+> -> anc[13·k+13]
+    measure Z q[3·(n-(k+1))+2] Z anc[13·k+13] -> m[26·k+26]
+    measure X anc[13·k+13] -> m[26·k+27]
+    when m[26·k+26]:
+      frame Z q[3·(n-(k+1))+2]
+    when m[26·k+27]:
+      frame Z q[3·(n-(k+1))+2]
+    measure Z q[3·(n-(k+1))+2] -> c[cb+k]
+    when c[cb+k]:
+      prepare |Y+> -> anc[13·k+14]
+      measure Z q[3·(n-(k+1))] Z anc[13·k+14] -> m[26·k+28]
+      measure X anc[13·k+14] -> m[26·k+29]
+      when m[26·k+28]:
+        frame Z q[3·(n-(k+1))]
+      when m[26·k+29]:
+        frame Z q[3·(n-(k+1))]
+      frame Z q[3·(n-(k+1))]
+      prepare |Y+> -> anc[13·k+15]
+      measure Z q[3·(n-(k+1))+1] Z anc[13·k+15] -> m[26·k+30]
+      measure X anc[13·k+15] -> m[26·k+31]
+      when m[26·k+30]:
+        frame Z q[3·(n-(k+1))+1]
+      when m[26·k+31]:
+        frame Z q[3·(n-(k+1))+1]
+      frame Z q[3·(n-(k+1))+1]
+      prepare |Y+> -> anc[13·k+16]
+      measure Z q[3·(n-(k+1))] Z q[3·(n-(k+1))+1] Z anc[13·k+16] -> m[26·k+32]
+      measure X anc[13·k+16] -> m[26·k+33]
+      when m[26·k+32]:
+        frame Z q[3·(n-(k+1))] Z q[3·(n-(k+1))+1]
+      when m[26·k+33]:
+        frame Z q[3·(n-(k+1))] Z q[3·(n-(k+1))+1]
+      frame X q[3·(n-(k+1))+2]
+
+program[q: 40, c: 4000]:
+  gidneyAddNoCarry(5, 0) @ id()
+  gidneyCompare(4, 2000) @ id()
+  mzDescending(5, 0, 3, 3000) @ id()

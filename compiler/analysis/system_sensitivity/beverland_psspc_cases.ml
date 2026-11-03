@@ -7,7 +7,7 @@ let check label condition = incr count;if not condition then failwith label
 let factor kind q={kind;qubit=Lit q;reg=Q;sel=None}
 let quarter ?(negative=false) axis =
   let rotation={rneg=negative;rexp=Lit 2;raxis=axis} in
-  Pbc_frame.{rotation;original=Ppmc.quarter_rot (Lit 0) (Lit 0) rotation}
+  Pbc_frame.{rotation;original=Ppmc.quarter_rot (Lit 0) (Lit 0) rotation;ctx=Plain}
 let axis n word = List.filter_map (fun q -> match (word lsr (2*q)) land 3 with
   | 0 -> None | 1 -> Some (factor X q) | 2 -> Some (factor Y q) | _ -> Some (factor Z q))
   (List.init n Fun.id)
@@ -127,7 +127,7 @@ let () =
     let q=quarter axis in
     let rotations=[z.rotation;q.rotation;q.rotation;z.rotation] in
     let body,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) rotations in
-    let pending=List.rev_map (fun rotation -> Pbc_frame.{rotation;original=Nop}) rotations in
+    let pending=List.rev_map (fun rotation -> Pbc_frame.{rotation;original=Nop;ctx=Plain}) rotations in
     check "signed generator images recover the full one- or two-wire Pauli"
       (Pbc_frame.pauli_frame pending=Some axis);
     let output,report=Pbc_frame.apply_generated(seq_all[body;Call("opaque",[],MapId)]) in
@@ -141,7 +141,7 @@ let () =
     (Pbc_frame.pauli_frame [quarter [unknown_a];quarter [unknown_b];
        quarter [unknown_b];quarter [unknown_a]]=None);
   check "a genuine Hadamard frame is not mistaken for a Pauli"
-    (Pbc_frame.pauli_frame(List.rev_map(fun rotation->Pbc_frame.{rotation;original=Nop})
+    (Pbc_frame.pauli_frame(List.rev_map(fun rotation->Pbc_frame.{rotation;original=Nop;ctx=Plain})
       (Ppmc.h_rots_sym(Lit 0)))=None);
   let retained=Beverland_psspc.transform(source h) in
   check "no-progress repetition retains the quantum-output frame and terminates"
@@ -884,4 +884,147 @@ let () =
   check "actual CCZ and scoped synthesis leave no opaque rotation requests" (report.requests=0);
   Printf.printf "Actual external CCZ: %d cores, %d remaining T sites, %d data quarters.\n"
     ccz.ccz_sites ccz.delegated_sites (Beverland_psspc.remaining_quarters ccz);
+  (* frame-unroll (C-frame): a loop of literal bounds whose body holds quarters is written out, so the
+     frame crosses its trips. *)
+  let hq q=let p,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) (Ppmc.h_rots_sym q) in p in
+  let sq ?(negative=false) q=let p,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0)
+      [{rneg=negative;rexp=Lit 2;raxis=[{kind=Z;qubit=q;reg=Q;sel=None}]}] in p in
+  let reads=seq_all (List.init 3 (fun k -> Meas(Lit k,Lit k))) in
+  let loop=seq_all [ForRange("frameI",Lit 0,Lit 3,hq (Var "frameI"));reads] in
+  let kept,report=Pbc_frame.apply_generated ~discard_final_quantum:true loop in
+  check "without frame-unroll a loop's quarters stay inside it"
+    (report.materialized=3 && List.assoc_opt "loop written out" report.boundaries=None
+     && Passes.flat kept<>Passes.flat (seq_all (List.init 3 (fun k -> MeasP([factor X k],{creg=C;cidx=Lit k})))));
+  let out,report=Pbc_frame.apply_generated ~discard_final_quantum:true ~unroll:3 loop in
+  check "frame-unroll: three trips of H, then Z reads, are three X reads"
+    (Passes.flat out=Passes.flat (seq_all (List.init 3 (fun k -> MeasP([factor X k],{creg=C;cidx=Lit k}))))
+     && report.absorbed=9 && report.materialized=0 && List.assoc_opt "loop written out" report.boundaries=Some 1);
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~unroll:2 loop in
+  check "frame-unroll keeps a loop of more trips than its limit" (Passes.flat out=Passes.flat kept);
+  let symbolic=seq_all [ForRange("frameI",Lit 0,Var "frameN",hq (Var "frameI"));reads] in
+  let out,report=Pbc_frame.apply_generated ~discard_final_quantum:true ~unroll:8 symbolic in
+  check "frame-unroll keeps a loop of symbolic bounds"
+    (List.assoc_opt "loop written out" report.boundaries=None
+     && Passes.flat out=Passes.flat (fst (Pbc_frame.apply_generated ~discard_final_quantum:true symbolic)));
+  (* a Clifford of finite order on one qubit: two trips of S are Z, four are the identity *)
+  let two,report=Pbc_frame.apply_generated ~unroll:4 (ForRange("frameI",Lit 0,Lit 2,sq (Lit 0))) in
+  check "frame-unroll: S over two trips is the Pauli frame Z" (Passes.flat two=FrameP [factor Z 0] && report.cancelled=2);
+  let four,report=Pbc_frame.apply_generated ~unroll:4 (ForRange("frameI",Lit 0,Lit 4,sq (Lit 0))) in
+  check "frame-unroll: S over four trips is the identity" (Passes.flat four=Nop && report.cancelled=4);
+  (* each trip's read goes through the quarters of the trips before it: S then an X read is a Y read *)
+  let reads_through=ForRange("frameI",Lit 0,Lit 2,seq_all [sq (Lit 0);MeasP([factor X 0],{creg=C;cidx=Var "frameI"})]) in
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~unroll:2 reads_through in
+  let expected,_=Pbc_frame.apply_generated ~discard_final_quantum:true
+      (seq_all [sq (Lit 0);MeasP([factor X 0],{creg=C;cidx=Lit 0});sq (Lit 0);MeasP([factor X 0],{creg=C;cidx=Lit 1})]) in
+  check "frame-unroll reads each trip through the earlier trips' quarters, as the written-out program"
+    (Passes.flat out=Passes.flat expected
+     && (match Passes.flat out with App(MeasP([{kind=Y;_}],_),_) | App(App(_,MeasP([{kind=Y;_}],_)),_) -> true | p -> Rules1.flatten_items p |> List.exists (function MeasP([{kind=Y;_}],_) -> true | _ -> false)));
+  (* frame-contracts (C-frame): a callee exports the frame it leaves; a caller that absorbs it reads as the
+     program with the callee written out *)
+  let exported=ref [] in
+  let callee,_=Pbc_frame.apply_generated ~export:exported (hq (Lit 0)) in
+  check "frame-contracts: a callee's trailing H quarters are exported, not materialized"
+    (Passes.flat callee=Nop && List.length !exported=3);
+  let marked=List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{q with original=import_marker "hCell"}) !exported in
+  let import=function Call ("hCell",[],MapId) -> Some marked | _ -> None in
+  let caller=seq_all [Call ("hCell",[],MapId);Meas (Lit 0,Lit 0)] in
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~import caller in
+  let inlined,_=Pbc_frame.apply_generated ~discard_final_quantum:true (seq_all [hq (Lit 0);Meas (Lit 0,Lit 0)]) in
+  check "frame-contracts: the caller reads X through the imported frame, as with the callee written out"
+    (Passes.flat out=Passes.flat (seq_all [Call ("hCell",[],MapId);MeasP([factor X 0],{creg=C;cidx=Lit 0})])
+     && Passes.flat inlined=MeasP([factor X 0],{creg=C;cidx=Lit 0}));
+  check "frame-contracts: a caller that would materialize an imported quarter refuses with the callee"
+    (match Pbc_frame.apply_generated ~import (Call ("hCell",[],MapId)) with
+     | exception Pbc_frame.Import_failed "hCell" -> true | _ -> false);
+  (* a recursion that leaves its quarters after its own call widens its exported frame on every pass: no
+     fixed point, which the generator caps *)
+  let rec_body=seq_all [Call ("recCell",[],MapId);sq (Lit 0)] in
+  let widths=ref [] and frame=ref [] in
+  for _=1 to 3 do
+    let import=function Call ("recCell",[],MapId) ->
+        Some (List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{q with original=import_marker "recCell"}) !frame) | _ -> None in
+    let next=ref [] in
+    ignore (Pbc_frame.apply_generated ~import ~export:next rec_body);
+    frame:= !next; widths:=List.length !next :: !widths
+  done;
+  check "frame-contracts: a self-call followed by an S has no fixed point" (List.rev !widths=[1;2;3]);
+  (* frame-entries: two cells.  cellA(x) leaves H on q[x]; cellB(y) reads X on q[y].  The caller's frame after cellA
+     enters cellB through a copy conjugated by it, and the caller reads its own Z read through the copy's exit frame *)
+  let cellB y=MeasP([{kind=X;qubit=y;reg=Q;sel=None}],{creg=C;cidx=Lit 1}) in
+  let exportA=ref [] in
+  ignore (Pbc_frame.apply_generated ~export:exportA (hq (Var "x")));
+  let at v a e=Grid_layers.subst v a e in
+  let mark name (qs : Pbc_frame.quarter list) subst=List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{
+      rotation={q.rotation with raxis=List.map (fun (f : pfactor) -> {f with qubit=subst f.qubit}) q.rotation.raxis};
+      original=import_marker name;ctx=q.ctx}) qs in
+  let import=function Call ("cellA",[a],MapId) -> Some (mark "cellA" !exportA (at "x" a)) | _ -> None in
+  let copy=ref None in
+  let entry a (frame : Pbc_frame.quarter list)=match a with
+    | Call ("cellB",[arg],MapId) ->
+        let pulled=mark "entry:cellB" frame (fun e -> if fold (Sub (e,arg))=Lit 0 then Var "y" else e) in
+        let exit=ref [] in
+        let body,_=Pbc_frame.apply_generated ~initial:pulled ~export:exit (cellB (Var "y")) in
+        copy:=Some body;
+        Some (Call ("cellB__frame1",[arg],MapId),mark "cellB__frame1" !exit (at "y" arg))
+    | _ -> None in
+  let two=seq_all [Call ("cellA",[Lit 0],MapId);Call ("cellB",[Lit 0],MapId);Meas (Lit 0,Lit 0)] in
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~import ~entry two in
+  let written,_=Pbc_frame.apply_generated ~discard_final_quantum:true (seq_all [hq (Lit 0);cellB (Lit 0);Meas (Lit 0,Lit 0)]) in
+  check "frame-entries: the second cell is the copy, and the caller reads X"
+    (Passes.flat out=Passes.flat (seq_all [Call ("cellA",[Lit 0],MapId);Call ("cellB__frame1",[Lit 0],MapId);
+                                            MeasP([factor X 0],{creg=C;cidx=Lit 0})]));
+  check "frame-entries: the copy reads Z through the entry frame"
+    (match !copy with Some b -> Passes.flat b=MeasP([{kind=Z;qubit=Var "y";reg=Q;sel=None}],{creg=C;cidx=Lit 1}) | None -> false);
+  check "frame-entries: with the copy's body written in, the program is the written-out one"
+    (Passes.flat written=Passes.flat (seq_all [MeasP([factor Z 0],{creg=C;cidx=Lit 1});MeasP([factor X 0],{creg=C;cidx=Lit 0})]));
+  check "frame-entries off: the imported frame would be materialized before the second cell, and refuses"
+    (match Pbc_frame.apply_generated ~discard_final_quantum:true ~import two with
+     | exception Pbc_frame.Import_failed "cellA" -> true | _ -> false);
+  (* frame-loops: a loop whose body leaves a Clifford C of order m carries C^k into trip k, as a choice on k mod m;
+     each trip's read is the read of the written-out loop (frame-unroll, the exact reference) *)
+  let reads p=List.filter_map (function MeasP(fs,c) -> Some (List.map (fun (f : pfactor) -> f.kind) fs,c) | _ -> None)
+      (Rules1.flatten_items p) in
+  let rec arms = function Ite (_,a,b) -> a :: arms b | a -> [a] in
+  let loop_body extra=seq_all ([MeasP([factor X 0],{creg=C;cidx=Var "fi"})]@extra) in
+  let check_loop name extra m=
+    let body=loop_body extra in
+    let concrete=seq_all [ForRange("fi",Lit 0,Lit 5,body);Meas (Lit 0,Lit 9)] in
+    let out,report=Pbc_frame.apply_generated ~discard_final_quantum:true ~frame_loops:true concrete in
+    let reference,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~unroll:8 concrete in
+    let expected=reads reference in
+    (match Passes.flat out with
+     | App (ForRange ("fi",_,_,choice),after) | App (App (ForRange ("fi",_,_,choice),after),Nop) ->
+         let a=arms choice in
+         check (name^": one arm per residue") (List.length a=m);
+         let trips=List.init 5 (fun k -> Grid_layers.subst_ast "fi" (Lit k) (List.nth a (k mod m))) in
+         check (name^": every trip reads what the written-out loop reads, kinds and records")
+           (List.concat_map reads trips @ reads after=expected);
+         check (name^": every trip is the written-out loop's trip, signs included")
+           (Rules1.flatten_items (Passes.flat (seq_all (trips@[after])))=Rules1.flatten_items (Passes.flat reference));
+         check (name^": the arms execute no quarter") (List.for_all (fun x -> Pbc_frame.data_quarters x=0) a);
+         check (name^": reported") (List.assoc_opt "loop frame carried" report.boundaries=Some 1)
+     | _ -> check (name^": the loop is a choice on its index") false);
+    (* symbolic count: the exit frame is materialized by a choice on n mod m *)
+    let symbolic=ForRange("fi",Lit 0,Var "fn",body) in
+    let out,_=Pbc_frame.apply_generated ~frame_loops:true symbolic in
+    (match Passes.flat out with
+     | App (ForRange ("fi",_,_,choice),exits) ->
+         check (name^", symbolic n: one arm per residue, and one exit per residue")
+           (List.length (arms choice)=m && List.length (arms exits)=m
+            && Pbc_frame.data_quarters (List.hd (arms exits))=0)
+     | _ -> check (name^", symbolic n: a loop and its exit choice") false) in
+  check_loop "frame-loops, H each trip (m = 2)" [hq (Lit 0)] 2;
+  check_loop "frame-loops, H then S each trip (m = 3)" [hq (Lit 0);sq (Lit 0)] 3;
+  let off,_=Pbc_frame.apply_generated ~discard_final_quantum:true (seq_all [ForRange("fi",Lit 0,Lit 5,loop_body [hq (Lit 0)]);Meas (Lit 0,Lit 9)]) in
+  check "frame-loops off: the loop materializes its quarters every trip" (Pbc_frame.data_quarters off>0);
+  (* branch joins *)
+  let join=seq_all [Ite (PNonzero (Var "fg"),hq (Lit 0),seq_all [hq (Lit 0)]);Meas (Lit 0,Lit 0)] in
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~frame_loops:true join in
+  check "frame-loops: two arms that leave H carry it past the join, and the read is X"
+    (Passes.flat out=Passes.flat (seq_all [Ite (PNonzero (Var "fg"),Nop,Nop);MeasP([factor X 0],{creg=C;cidx=Lit 0})]));
+  let differ=seq_all [Ite (PNonzero (Var "fg"),hq (Lit 0),sq (Lit 0));Meas (Lit 0,Lit 0)] in
+  let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~frame_loops:true differ in
+  let plain,_=Pbc_frame.apply_generated ~discard_final_quantum:true differ in
+  check "frame-loops: arms that leave different frames each materialize their own"
+    (Passes.flat out=Passes.flat plain);
   Printf.printf "PSSPC frame tests: %d checks passed (signed Paulis, coherent external synthesis, exact ordered words, scoped-loop admission, private allocation, actual-source opaque-request refusal, retained error obligations and negative controls).\n" !count

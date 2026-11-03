@@ -50,3 +50,11 @@ The parameter point of [Zhou2025.prog](../../Zhou2025.prog/sources), from its sp
 Not inputs: the storage QEC round every 8 ms (the VM maintains every idle block each round), the
 correlated decoding the paper assumes (the listing decodes each round's window), and the paper's
 pipelined measurement.
+
+## `Closure_idle/`
+
+The paper machine with the 8-ms storage cadence declared (`idle_period`, Sec. V.B: "a QEC round for storage qubits every 8 ms"), for the VM's idle cadence (feature F30). No stored row reads it; see its [README](Closure_idle/README.md).
+
+## `Closure_premise/`
+
+The paper machine with the one-round preparation declared as the paper's premise (`spec premise.one_round_prep`, main.tex:507–509, F18), for the premise layer (`qec_sys_staged --opt premise=one_round_prep`). A figure that uses it is conditional on it; no stored row reads it; see its [README](Closure_premise/README.md).

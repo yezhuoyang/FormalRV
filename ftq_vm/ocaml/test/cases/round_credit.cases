@@ -1,0 +1,129 @@
+listing credit
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b]
+|   @100 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  call rb(0)
+
+case credit_on
+  of credit
+  note rb(0) over block 0 is block 0's round: over its window on data[0] block 0's load in the rates of a round is not charged, so 4 blocks' background plus the call fits the ancilla bandwidth of 4; decoders stay charged (5)
+  expect status=RESOURCE_VALIDATED service_reservations.ancilla_bandwidth=4 service_reservations.max_parallel_gates=4 service_reservations.decoders=5
+
+case credit_off
+  of credit
+  note without round_credit the block is charged twice: today's verdict
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_other_gadget
+  of credit
+  note a gadget with the round body's text but another name is not the contract's round
+  after 5 | spec rc:
+  after 5 |   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  after 5 | gadget rc[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+  after 5 |   @0 ns  H  data[b]
+  after 5 |   @100 ns  H  data[b + 1]
+  after 5 |   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+  line 15 |   @0 ns  call rc(0)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_symbolic_block
+  of credit
+  note rb(2*k) under a loop names a block symbolically: no credit
+  line 15 |   for 0 <= k < 2 every 1000 ns:
+  after 15 |     @0 ns  call rb(2*k)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_unaligned
+  of credit
+  note rb(1) straddles blocks 0 and 1: no credit
+  line 15 |   @0 ns  call rb(1)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_loop_constant_block
+  of credit
+  note rb(0) on every trip of a loop whose trips do not overlap: each trip is block 0's round, credited once
+  line 15 |   for 0 <= k < 2 every 1000 ns:
+  after 15 |     @0 ns  call rb(0)
+  expect status=RESOURCE_VALIDATED service_reservations.ancilla_bandwidth=4
+
+case credit_overlapping_calls_refused
+  of credit
+  note two rb(0) calls whose windows on data[0] overlap: the qubit is held twice, refused before any credit could count twice
+  after 15 |   @100 ns  call rb(0)
+  expect status=ERROR
+
+case credit_two_blocks
+  of credit
+  note rb(0) and rb(2) at once: blocks 0 and 1 each credited once, two calls fit the background's 4
+  after 15 |   @0 ns  call rb(2)
+  expect status=RESOURCE_VALIDATED service_reservations.ancilla_bandwidth=4
+
+case credit_guarded
+  of credit
+  note a guarded round counts as taken; not taken, the frame's profile is never below 0, so the background alone is charged
+  line 15 |   when c[0]:
+  after 15 |     @0 ns  call rb(0)
+  expect status=RESOURCE_VALIDATED service_reservations.ancilla_bandwidth=4
+
+case credit_decoders_kept
+  of credit
+  note decoders are not credited: the block's last background batch may still be decoding
+  line 1 | machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 4 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_qubits_kept
+  of credit
+  note qubits are not credited: the peak stays 12 (8 data, 4 measure qubits) with the credit, against a limit of 11
+  line 1 | machine { qubits: 11 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_not_one
+  of credit
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 2 total }
+  expect status=ERROR code=MAINTENANCE
+
+case credit_with_phase
+  of credit
+  note a phase's round measures other checks: round_credit is for one code without phases
+  after 5 | spec maintenance.lattice:
+  after 5 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 2000 ns, round: 200 ns, syndrome_bits: 1 total }
+  after 5 |   round_body rb(0)
+  expect status=ERROR code=MAINTENANCE
+
+case credit_on_gadget_contract
+  of credit
+  line 7 |   resource { qubits: 2 total, runtime: 200 ns, round_credit: 1 total, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=SPEC_FIELD
+
+case credit_capped_by_the_call
+  of credit
+  note a block load of 2 against the call's own 1: the credit is the call's 1, never more, so the frame's demand stays at what it was without the call; 4 blocks x 2 = 8 fits a limit of 8
+  line 1 | machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 8 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 2 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+  expect status=RESOURCE_VALIDATED service_reservations.ancilla_bandwidth=8
+
+case credit_capped_off
+  of credit
+  note the same without round_credit: 9 against 8
+  line 1 | machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 8 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 2 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case credit_overlapping_trips_refused
+  of credit
+  note rb(0) on trips 100 ns apart, each trip 200 ns: the trips hold data[0] at once, refused before a block could be credited twice
+  line 15 |   for 0 <= k < 2 every 100 ns:
+  after 15 |     @0 ns  call rb(0)
+  expect status=ERROR code=LOOP_BORROW_OVERLAP

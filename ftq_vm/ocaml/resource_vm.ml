@@ -29,6 +29,30 @@ let (@) = List.append
 let () = if Sys.getenv_opt "OCAMLRUNPARAM"=None && Sys.getenv_opt "CAMLRUNPARAM"=None then
   Gc.set {(Gc.get ()) with Gc.minor_heap_size=8*1024*1024}
 exception Split_loop of string * int
+(* The frame table (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md, rule 1).  [frame_table_on]: the listing
+   has a `pauli_frame_update table`; a listing without one takes none of the paths below.  An update
+   writes the one cell of register [frame_table_reg] and every `when` reads it, through the record
+   rules, so a guard waits for every update issued before it on the clock.  One cell is enough: a guard
+   reads the whole table, so addresses would tell nothing apart.  A read of [frame_live_reg] is an
+   update's ancilla target: a port that leaves each frame until a frame that allocates the target
+   answers it, and that is refused if it reaches the program. *)
+let frame_table_on = ref false
+let frame_table_reg = "frame table"
+let frame_live_reg = "frame live"
+let is_frame_reg r = r=frame_table_reg || r=frame_live_reg
+(* Rule 2: the `factory_supply` field of the verdict; empty without a supply contract *)
+let supply_out : (string*string) list ref = ref []
+(* Rule 4, the reactive expected time (docs/design/VM_REACTIVE_EXPECTED_TIME.md; opt-in, `--reactive-uniform`).
+   [reactive_uniform]: the record bands whose bits are independent fair coins, each independent of the
+   other records (the premise of a measured uncomputation's outcome, declared by the caller).  [reactive_off]: the listing declares a factory supply, whose slot windows the
+   time shift below does not keep; no credit is then given. *)
+let reactive_uniform : (string * Z.t * Z.t) list ref = ref []
+let reactive_off = ref false
+(* Rule 4 runs as a pass of its own: the verdict is computed exactly as without `--reactive-uniform`
+   (the bands are set aside for it), then the VM runs itself again with `--reactive-pass T` (T the
+   verdict's runtime) and the bands, and that run prints only the `reactive_expected_runtime` object.
+   So the option never changes the verdict, and the second walk shares no state with the first. *)
+let reactive_pass : Z.t option ref = ref None
 (* Gap bases (see the statement rule in [walk_frame]). [gap_ok]: the `every` loop regions being
    walked whose index may carry a gap base, each with the depth of the call stack its body is
    walked at; [gap_hits]: the indices of the gap bases taken, newest first. *)
@@ -619,6 +643,12 @@ let with_binding v a run =
   (match saved_pins with [] -> () | ps -> pins := List.filter (fun (e,_) -> not (expr_mentions v e)) ps);
   Hashtbl.add !frame_bindings v a;
   Fun.protect ~finally:(fun () -> Hashtbl.remove !frame_bindings v; pins := saved_pins) run
+(* A contract's fields read the contract's own scope (its formals in [env], and the globals), never
+   the bindings of the frame being walked, which would shadow them. *)
+let with_contract_scope run =
+  let saved = !frame_bindings and saved_pins = !pins in
+  frame_bindings := Hashtbl.create 8; pins := [];
+  Fun.protect ~finally:(fun () -> frame_bindings := saved; pins := saved_pins) run
 let with_fresh_frame run =
   let saved = !frame_bindings and saved_pins = !pins in
   frame_bindings := Hashtbl.create 64; pins := [];
@@ -1437,6 +1467,34 @@ let spec_units = ["qubits","total";"runtime","ns";"qubits_min","total";"runtime_
  (* maintenance contract: the rounds of one decode batch of an idle block *)
  "decode_batch_rounds","total"]
 let window_lo="service_window.lo" and window_hi="service_window.hi"
+(* Rule 2's two fields belong to the factory contracts alone; a field no check reads is refused elsewhere. *)
+let factory_contract_names=["factory";"factory_ccz";"factory_autoccz";"factory_y"]
+(* The premise rule (docs/design/PREMISE_LAYER.md): `spec premise.NAME`, a paper's undemonstrated construction priced at its
+   own claim; a `premise name=NAME` operation is charged exactly these fields, and its `source` line is the claim *)
+let premise_units=["latency","ns";"workspace_qubits","total";"gates","total";"decoders","total";
+  "classical_data_bandwidth","bits/us";"qubit_routing_bandwidth","qubits/us";"ancilla_bandwidth","qubits/us"]
+let premise_name name=if String.length name>8 && String.sub name 0 8="premise." then Some (String.sub name 8 (String.length name-8)) else None
+let premise_source_of t=
+  let n=String.length t in
+  if n>=9 && String.sub t 0 8="source \"" && t.[n-1]='"' then
+    (let s=String.sub t 8 (n-9) in if String.contains s '"' || String.trim s="" then None else Some s) else None
+(* a premise's name: letters, digits and _ *)
+let premise_name_ok n=n<>"" && String.for_all (fun c->c='_' || (c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9')) n
+(* JSON text: every string the verdict prints is escaped *)
+let json_string s = "\"" ^ String.concat "" (List.init(String.length s)(fun i->match s.[i] with
+ | '"'->"\\\"" | '\\'->"\\\\" | '\n'->"\\n" | '\r'->"\\r" | '\t'->"\\t" | c when Char.code c<32->Printf.sprintf "\\u%04x" (Char.code c) | c->String.make 1 c)) ^ "\""
+let json_int n=string_of_int n
+let obj fields="{"^String.concat "," (List.map(fun(k,v)->json_string k^":"^v)fields)^"}"
+(* the listing's premises: name -> source, in the listing's order *)
+let premise_sources : (string*string) list ref = ref []
+(* the verdict's `premises_used` and `conditional_on_premises`, set once the program's counts are known *)
+let premise_verdict : (string*string) list ref = ref []
+let units_of_spec name=if premise_name name<>None then premise_units
+  else if List.mem name factory_contract_names
+  then spec_units @ ["output_period","ns";"delivery","ns"]
+  (* rule 3's field: the idle cadence of spec maintenance, one code's blocks; restated as a model input *)
+  else if name="maintenance" || name="inputs.maintenance" then spec_units @ ["idle_period","ns";"round_credit","total";"check_bases","total"]
+  else spec_units
 let optional_machine_units = ["decoder_bandwidth","bits/us";"classical_memory","bits";"decoder_window_rounds","total"]
 let fields line allowed s =
   let prefix,s=split_at line s "{" in let s,suffix=split_at line s "}" in
@@ -1502,7 +1560,77 @@ let stage_text dir =
   if List.exists (fun n->not (List.mem n present)) names || List.exists (fun n->not (List.mem n names)) present then
     fail 0 "STAGE_FOLDER" (dir^": `sources` must list exactly the folder's files");
   String.concat "" (List.map (fun n->read (Filename.concat dir n)) names)
+(* Rule 7 (owner approval of the table count certificate, 2 November 2026; Pinnacle F22): a listing
+   line `certificate T pop=P pos=Q base=B width=W [md5=H]` ties the listing tables P and Q to the
+   universally bounded table T: P[i] is the number of set bits of T[B + i], row i of Q (Q[i*W .. i*W + W))
+   lists those bits' positions from the top down, and H is the digest of T the evaluator that made them
+   computed.  The listing reads P and Q as it reads any listing table, so its verdict is the verdict of
+   the listing as written: a loop `for t < P[e - B]` over the certified set bits runs exactly P[e - B]
+   trips, each checked like any trip.  What no rule here can check is that T's words have these bits,
+   since T is known only by its bounds: that rests on the evaluator and is named in the verdict by H.
+   What contradicts T's declaration is refused (CERTIFICATE): T not universally bounded, P or Q not
+   listing tables, Q of the wrong length, words past T's extent, a count above W, positions not strictly
+   descending below W, or a certified word (the sum of 2^position over its row) outside T's bounds. *)
+let certificate_lines : (int * string) list ref = ref []
+(* the checked certificates: table, pop, pos, base, width, words, set bits, digest *)
+let certificates_checked : (string * string * string * Z.t * int * int * int * string option) list ref = ref []
+let check_certificates () =
+  (* the words certified so far, by table and index: two certificates of one table agree *)
+  let certified = Hashtbl.create 16 in
+  certificates_checked := List.rev_map (fun (line, rest) ->
+      match List.filter (fun w -> w <> "") (String.split_on_char ' ' (trim rest)) with
+      | [] -> fail line "CERTIFICATE" "a certificate names its table"
+      | t :: fields ->
+        let kv = List.map (fun f -> split_at line f "=") fields in
+        let get k = match List.assoc_opt k kv with
+          | Some v -> v | None -> fail line "CERTIFICATE" ("a certificate needs "^k^"=") in
+        (* every count and index in exact integers *)
+        let nat k = input_natural line (get k) in
+        let pop = get "pop" and pos = get "pos" and base = nat "base" and width = nat "width" in
+        let extent,lower,upper = match Hashtbl.find_opt bounded_tables t with
+          | Some b -> b | None -> fail line "CERTIFICATE" (t^" is not a universally bounded table") in
+        let entries name = match Hashtbl.find_opt input_tables name with
+          | Some x -> x.entries | None -> fail line "CERTIFICATE" (name^" is not a listing table") in
+        let p = entries pop and q = entries pos in
+        let words = Array.length p in
+        if Z.sign width <= 0 || not (Z.equal (Z.of_int (Array.length q)) (Z.mul width (Z.of_int words))) then
+          fail line "CERTIFICATE" (Printf.sprintf "%s holds %d entries; %d words of width %s need %s" pos (Array.length q) words
+                                     (Z.to_string width) (Z.to_string (Z.mul width (Z.of_int words))));
+        if Z.gt (Z.add base (Z.of_int words)) (Z.of_int extent) then
+          fail line "CERTIFICATE" (Printf.sprintf "words %s..%s are past %s's extent %d" (Z.to_string base)
+                                     (Z.to_string (Z.add base (Z.of_int (words-1)))) t extent);
+        if not (Z.fits_int width) then
+          fail line "CERTIFICATE" (Printf.sprintf "a width of %s is past the machine integers" (Z.to_string width));
+        let w = Z.to_int width in
+        let set = ref 0 in
+        Array.iteri (fun i c ->
+            if Z.sign c < 0 || Z.gt c width then
+              fail line "CERTIFICATE" (Printf.sprintf "%s[%d] = %s set bits in a word of width %d" pop i (Z.to_string c) w);
+            let c = Z.to_int c in
+            let v = ref Z.zero and prev = ref width in
+            for k = 0 to w - 1 do
+              let b = q.(i*w+k) in
+              if k < c then (
+                if Z.sign b < 0 || Z.geq b !prev then
+                  fail line "CERTIFICATE" (Printf.sprintf "row %d of %s is not strictly descending below %d" i pos w);
+                prev := b; v := Z.add !v (Z.shift_left Z.one (Z.to_int b)))
+              (* past the set bits, the row is padded with zeros *)
+              else if Z.sign b <> 0 then
+                fail line "CERTIFICATE" (Printf.sprintf "row %d of %s is not padded with zeros past its %d set bits" i pos c)
+            done;
+            let at = Z.add base (Z.of_int i) in
+            if Z.lt !v lower || Z.gt !v upper then
+              fail line "CERTIFICATE" (Printf.sprintf "the certified word %s = %s is outside %s's bounds [%s, %s]"
+                                         (Printf.sprintf "%s[%s]" t (Z.to_string at)) (Z.to_string !v) t (Z.to_string lower) (Z.to_string upper));
+            (match Hashtbl.find_opt certified (t, at) with
+             | Some u when not (Z.equal u !v) ->
+               fail line "CERTIFICATE" (Printf.sprintf "two certificates of %s disagree on %s[%s]: %s and %s" t t (Z.to_string at) (Z.to_string u) (Z.to_string !v))
+             | _ -> Hashtbl.replace certified (t, at) !v);
+            set := !set + c) p;
+        (t, pop, pos, base, w, words, !set, List.assoc_opt "md5" kv))
+      !certificate_lines
 let parse path =
+  premise_sources:=[];
   let folder=(try Sys.is_directory path with Sys_error _->false) in
   let channel=if folder then stdin else open_in_bin path in
   let pending=ref (if folder then
@@ -1556,7 +1684,18 @@ let parse path =
       if !i>=Array.length a then fail line "SPEC" "missing resource clause";
       let d,t,l=a.(!i) in incr i;
       if d=0 || not(starts "resource " t) then fail l "SPEC" "expected indented resource clause";
-      specs:=(name,fields l spec_units (closed t))::!specs;
+      specs:=(name,fields l (units_of_spec name) (closed t))::!specs;
+      (* the premise rule: a premise names the paper's claim it rests on *)
+      if premise_name name<>None then (
+        if not (premise_name_ok (Option.get (premise_name name))) then
+          fail l "PREMISE" ("spec "^name^": a premise's name is letters, digits and _");
+        let source=if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 then premise_source_of t else None) else None in
+        match source with
+        | Some s -> incr i;
+          (* at most 8, the counters [premise_slots] keeps *)
+          if List.length !premise_sources>=8 then fail l "PREMISE" "a listing declares at most 8 premises";
+          premise_sources:= !premise_sources @ [Option.get (premise_name name),s]
+        | None -> fail l "PREMISE" ("spec "^name^": the resource clause is followed by source \"<the paper's claim>\""));
       if !i<Array.length a then (let d,t,l=a.(!i) in if d>0 && starts "resource_interface " t then (
         interfaces:=(name,(t,l)):: !interfaces; incr i));
       (* `round_body <gadget>(<literal arguments>)`: one round of one maintained block is this call
@@ -1614,9 +1753,11 @@ let parse path =
       Hashtbl.add input_tables name {entries;prefix_max};
       Symsum.set_table name entries)
     else if starts "resource {" text then ()
+    else if starts "certificate " text then certificate_lines := (line, sub text 12 (String.length text)) :: !certificate_lines
     else fail line "SYNTAX" ("unsupported top-level construct: "^sub text 0 (min 100 (String.length text)))
   done;
   let machine=match !machine with Some m->m | None->fail 0 "MACHINE" "missing machine" in
+  check_certificates ();
   let widths,body=match !program with Some p->p | None->fail 0 "PROGRAM" "missing program" in
   let data=List.assoc "data" widths in
   if body=[] then fail 0 "PROGRAM" "empty program requires skip";
@@ -1853,6 +1994,23 @@ let parse_sites line env bounds ~records ?(fallback=1) text =
       with Exit -> every_pair ())
    | _ -> every_pair ());
   sites
+(* A record parity's family `⊕ v < n . (b₁ ∧ … ∧ mask)`: per term v below n whose mask is nonzero, its
+   bands as [band] reads them with v bound (a term whose mask is 0 is left out); None when the text has
+   no such family or [count], [mask] or [band] fails. *)
+let parity_family line ~count ~mask ~band rest=match find rest "\xe2\x8a\x95" with
+  | None->None
+  | Some i->(try
+      let body=trim (sub rest (i+3) (String.length rest)) in
+      let binder,after=split_at line body "<" in
+      let count_text,inner=split_at line after " . (" in
+      if not (ends ")" inner) then raise Exit;
+      let parts=List.map trim (Str.split (literal_re "\xe2\x88\xa7") (sub inner 0 (String.length inner-1))) in
+      let mask_text=List.nth parts (List.length parts-1) and bands=List.filteri(fun j _->j<List.length parts-1)parts in
+      let n=count count_text in
+      if n>4096 || bands=[] then raise Exit;
+      Some (List.filter ((<>) []) (List.init n (fun k->with_binding (trim binder) (scalar k) (fun ()->
+        if mask mask_text then List.map band bands else []))))
+    with Exit | Error _ | Not_found | Failure _ | Invalid_argument _->None)
 let site_count line sites = List.fold_left(fun n s->Z.add n s.count) Z.zero sites
 let site_count_int line sites = zint line "physical site count" (site_count line sites)
 
@@ -1915,13 +2073,76 @@ let pf_join (ps:(pf_ports*(site*Z.t) list) list) =
 type ports={borrowed:site list;returned:site list;consumed:site list;private_names:site list;
   windows:(site*Z.t*Z.t) list;unwindowed:site list;
   rreads:(site*(Z.t*Z.t)) list;rraw:(site*(Z.t*Z.t)) list;rwrites:(site*Z.t) list;rdecodes:(site*Z.t) list;
+  (* the frame table's updates: when each is issued and when it completes (a record's write keeps
+     only its completion; a guard in a pipelined loop is told from a later trip's update by both) *)
+  fw:(Z.t*Z.t) list;
   pf:pf_ports}
+(* Update windows: sorted, overlapping and abutting ones merged, at most 64 (the closest merged).
+   Wider windows refuse more, never less. *)
+let fw_compact l =
+  let rec merge=function
+    | (a,b)::(c,d)::r when Z.leq c b -> merge ((a,Z.max b d)::r)
+    | x::r -> x::merge r
+    | [] -> [] in
+  let rec cap l=if List.length l<=64 then l else (
+    let rec gap best=function
+      | (_,b)::((c,_)::_ as r) -> gap (match best with Some g when Z.leq g (Z.sub c b) -> best | _ -> Some (Z.sub c b)) r
+      | _ -> best in
+    let g=Option.get (gap None l) in
+    let rec close=function
+      | (a,b)::(c,d)::r when Z.equal (Z.sub c b) g -> (a,d)::r
+      | x::r -> x::close r
+      | [] -> [] in
+    cap (close l)) in
+  cap (merge (List.sort compare l))
 let no_ports={borrowed=[];returned=[];consumed=[];private_names=[];windows=[];unwindowed=[];
-  rreads=[];rraw=[];rwrites=[];rdecodes=[];pf=pf_none}
+  rreads=[];rraw=[];rwrites=[];rdecodes=[];fw=[];pf=pf_none}
 (* [akind]: 1 a route statement, 2 a two-qubit gate statement, 0 anything else (read for the
    protocol finding `gate_without_route` only). *)
 type frame_action={at_time:Z.t;until:Z.t;rank:int;at_line:int;owner:int;akind:int;
-  allocate:site list;borrow:site list;release:site list;private_frame:site list;give:site list;take:site list}
+  allocate:site list;borrow:site list;release:site list;private_frame:site list;give:site list;take:site list;
+  aslack:Z.t (* as [rec_event.rslack]: what leaves the frame starts this much earlier than laid *)}
+(* Rule 3: the program frame's actions, kept for the idle cadence (see [idle_cadence]) *)
+let root_frame_actions : frame_action list option ref = ref None
+(* Rule 3b: a program-frame `every` loop's window of an affine data site stands for every trip's use,
+   so for the idle cadence alone it is replaced by one window per trip (the hull window action, the
+   trips' actions). The qubit checker keeps the hull. Set from the program's `idle_period`. *)
+let idle_trips_on = ref false
+let idle_replace : (frame_action * frame_action list) list ref = ref []
+(* Rule 4b (`round_credit: 1 total` on spec maintenance): the round body gadget, block qubits, data
+   blocks and one block's service load of the one maintained code; None without the field. *)
+let round_credit : (string * int * int * int array) option ref = ref None
+(* the services a block's round carries in the rates of a round: gates, classical data, routing,
+   ancilla bandwidth (decoders and factories stay charged) *)
+let round_credit_services=[0;3;4;5]
+(* The hull over trips first .. first+count-1 of a site affine in [symbol] ([repeat_ports]' hull). *)
+let loop_hull_site symbol first count (s:site) =
+  let k=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
+  let offset=Z.mul k (Z.of_int (if Z.sign k>=0 then first else first+count-1)) in
+  {s with base={c=Z.add s.base.c offset;terms=List.remove_assoc symbol s.base.terms};
+    count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (count-1)));
+    top=(match s.top with Some tp when List.mem_assoc symbol tp.terms -> None | tp -> tp)}
+(* Rule 3b: a loop region's windows, keyed as [repeat_ports] lays them for an `every` loop (times from
+   the region's start, the last trip's at (count-1)*period), each with one window per trip when its
+   site is a data site affine in [symbol] alone with a nonzero coefficient: trip j (index first+j)
+   names data[c + k*(first+j), +count) over [f + j*period, l + j*period]. The trips start exactly
+   every [period] (the caller admits no charged period, gap base or residue class), so every use of
+   that site by trip j lies in its window. Other windows, and loops past the work cap, keep the hull. *)
+let idle_trip_windows symbol first count period origin stop (ports:ports) =
+  let budget=ref 1_000_000 in
+  (* one entry per window of [repeat_ports]' list, in its order: the window as laid, and its trips' *)
+  List.map (fun ((s:site),f,l) ->
+      let k=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
+      let f'=Z.sub f origin and l'=Z.sub l origin in
+      let key=(loop_hull_site symbol first count s,f',Z.add l' (Z.mul (Z.of_int (count-1)) period)) in
+      if s.reg<>"data" || Z.sign k=0 || List.length s.base.terms<>1 || count<1 || count> !budget then key,None
+      else (
+        budget:= !budget-count;
+        key,Some (List.init count (fun j ->
+            let shift=Z.mul (Z.of_int j) period in
+            ({s with base={c=Z.add s.base.c (Z.mul k (Z.of_int (first+j)));terms=[]};top=None},
+             Z.add f' shift,Z.add l' shift)))))
+    (ports.windows @ List.map (fun s->(s,origin,stop)) ports.unwindowed)
 
 (* Allocation summaries are checked independently of quantitative event counts.
    A callee exports required live inputs, exact returned allocations and a private
@@ -2635,7 +2856,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      List.iter(fun s->add_live s time false)a.give;
      List.iter free a.take)
    else (
-     List.iter(fun s->cover ~owner:a.owner line time s;uses:=(s,time,Z.max time a.until)::!uses)a.borrow;
+     List.iter(fun s->cover ~owner:a.owner line time s;uses:=(s,Z.sub time a.aslack,Z.max time a.until)::!uses)a.borrow;
      List.iter(fun s->
        if s.reg<>"ancilla" then fail line "ALLOCATION_SHAPE" "private allocation must be ancilla";
        if List.exists (fun e->not (disjoint_sites_refined line bounds e.isite s)) (live_overlapping line s) then (
@@ -2675,13 +2896,16 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
   returned=merge_sites 0 (List.filter_map(fun e->if snd e.ipay then None else Some e.isite)(index_all live));
   consumed=merge_sites 0 !consumed;
   private_names=merge_sites 0 !private_names;windows;unwindowed;
-  rreads=[];rraw=[];rwrites=[];rdecodes=[];pf=pf_none}
+  rreads=[];rraw=[];rwrites=[];rdecodes=[];fw=[];pf=pf_none}
 
 (* v42: record timing.  Events of one frame: kind 0 a read, 1 a decode's read,
    2 a write (time = completion), 3 a decode (time = completion).  [rissue] is
    when a write or decode is issued (a callee's: its call's start); for a read it
    equals [rtime]. *)
-type rec_event={rtime:Z.t;rlast:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;rline:int}
+(* [rtime], [rlast] and [rissue] are on the frame's laid clock, on which its statements keep their order.
+   [rslack]: how much earlier than laid the statement may really run, seen from outside the frame (a moved
+   base is laid at its upper bound); what leaves the frame is widened by it. *)
+type rec_event={rtime:Z.t;rlast:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;rline:int;rslack:Z.t}
 (* Fix R: [rlast] is the last time of a read (a statement's own read: [rtime]; a loop's, call's or
    guard's read port: the last time one of its reads of these bits can happen). *)
 (* Pieces with one time each: the earliest (reads) or latest (writes) of the
@@ -2840,7 +3064,7 @@ let pf_root_needs : pf_ports option ref = ref None
    inside cells already met (at equal starts, the later line). *)
 let pf_overwrites (events:rec_event list) =
   let groups=Hashtbl.create 8 in
-  List.iter (fun e->if e.rkind=2 && Z.sign e.rsite.count>0 && not (starts "source" e.rsite.reg) then (
+  List.iter (fun e->if e.rkind=2 && Z.sign e.rsite.count>0 && not (starts "source" e.rsite.reg) && not (is_frame_reg e.rsite.reg) then (
     let k=(e.rsite.reg,e.rsite.base.terms) in
     Hashtbl.replace groups k (e::Option.value ~default:[] (Hashtbl.find_opt groups k)))) events;
   Hashtbl.iter (fun (reg,terms) es->
@@ -2941,7 +3165,7 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
       port is one read: its cells count once, whatever the number of reads behind it. *)
    let order_refusal=ref None in
    (match pf with
-    | Some f when Z.sign e.rsite.count>0 ->
+    | Some f when Z.sign e.rsite.count>0 && not (is_frame_reg e.rsite.reg) ->
       (try
         let lo=e.rsite.base.c in
         let hi=Z.add lo e.rsite.count in
@@ -3022,11 +3246,12 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
       comparisons, so it stays sound; it keeps the number of ports small. *)
    let same=List.filter(fun x->x.isite.base.terms=e.rsite.base.terms && x.isite.reg=e.rsite.reg)ws in
    let covered=List.exists(fun c->contains_site line bounds c e.rsite)(merge_sites line (List.map(fun x->x.isite)same)) in
-   let item=(e.rsite,e.rtime,e.rlast) in
+   let item=(e.rsite,Z.sub e.rtime e.rslack,e.rlast) in
    if covered then (if e.rkind=0 then cov_reads:=item:: !cov_reads else cov_raw:=item:: !cov_raw)
    else if e.rkind=0 then ext_reads:=item::!ext_reads else ext_raw:=item::!ext_raw;
    (* a statement's own read (a child's reads come back below, as the needs it left) *)
    (match pf with
+    | Some f when is_frame_reg e.rsite.reg -> ()
     | Some f -> (match Hashtbl.find_opt f.pf_stmt e.rowner with
       | Some (value,text) ->
         let n={nsite=e.rsite;nfirst=e.rtime;nlast=e.rlast;nline=line;ntext=text;nvia=0} in
@@ -3034,7 +3259,8 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
         if value then need true e.rowner n (fun () -> []) (fun () -> ds)
       | None -> ())
     | None -> ())))events;
- let of_kind k=List.filter_map(fun e->if e.rkind=k then Some (e.rsite,e.rtime) else None)events in
+ let of_kind k=List.filter_map(fun e->if e.rkind=k && e.rsite.reg<>frame_table_reg then Some (e.rsite,e.rtime) else None)events in
+ let fw=fw_compact (List.filter_map(fun e->if e.rkind=2 && e.rsite.reg=frame_table_reg then Some (Z.sub e.rissue e.rslack,e.rtime) else None)events) in
  let pf_out=match pf with
    | None -> pf_none
    | Some f ->
@@ -3103,7 +3329,7 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
          (match out.nw with a::b::_ -> [a;b] | l -> l));
      out in
  {ports with rreads=rec_windows !ext_reads @ rec_windows_coarse !cov_reads;rraw=rec_windows !ext_raw @ rec_windows_coarse !cov_raw;
-   rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3);pf=pf_out}
+   rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3);fw;pf=pf_out}
 (* Trips k and k+j (1 <= j < overlap): trip k+j reads only after trip k's
    writes (and, for a value read, decodes) of the same bits complete. *)
 let repeat_record_check line bounds symbol first count period width origin ports =
@@ -3115,6 +3341,23 @@ let repeat_record_check line bounds symbol first count period width origin ports
    {s with base={c=Z.add s.base.c offset;terms=shape s};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (count-1)))} in
  let overlap=if Z.sign period=0 then count else
    (let o=Z.cdiv width period in if Z.lt o (Z.of_int count) then Z.to_int o else count) in
+ (* Rule 1: a guard's read in one trip against an update in another.  Trip k + j's update occupies
+    [i + j*period, c + j*period); a read port [tr, trl] of trip k meets it when i + j*period <= trl and
+    c + j*period > tr, for a j of either sign.  Not provable means partition, as below. *)
+ if count>1 then List.iter (fun ((r:site),(tr,trl))->if r.reg=frame_table_reg then List.iter (fun (i,c)->
+     let n=Z.of_int (count-1) in
+     let meets=
+       if Z.sign period=0 then Z.leq i trl && Z.gt c tr
+       else (
+         let lo=Z.max Z.one (Z.succ (Z.fdiv (Z.sub tr c) period)) and hi=Z.min n (Z.fdiv (Z.sub trl i) period) in
+         let lo'=Z.max Z.one (Z.cdiv (Z.sub i trl) period) and hi'=Z.min n (Z.pred (Z.cdiv (Z.sub c tr) period)) in
+         Z.leq lo hi || Z.leq lo' hi') in
+     if meets then (
+       if count>4096 then fail line "LOOP_RECORD_NOT_READY" (Printf.sprintf
+         "a guard in one loop trip reads the frame table at %s ns (first-trip clock) during another trip's update (period %s ns); the loop has more than 4096 trips and is not partitioned"
+         (Z.to_string tr) (Z.to_string period));
+       diag_bump diag_partitions (Printf.sprintf "frame-table line %d" line);
+       raise (split_request "frame-table" symbol (first+count/2)))) ports.fw) ports.rreads;
  if count>1 && overlap>1 then (
    let check reads producers =
      List.iter(fun ((r:site),(tr,_))->List.iter(fun ((w:site),tw)->
@@ -3192,7 +3435,7 @@ let repeat_record_check line bounds symbol first count period width origin ports
    fix A makes a read covered inside one frame leave it: an enclosing producer may rewrite the bits
    between that trip's write and this trip's read. (The search for the first covering trip that
    this replaced had no effect on the result: it was computed and then ignored.) *)
-let repeat_reads symbol first count origin span reads =
+let repeat_reads symbol first count origin last_trip reads =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let range s a b =
    let k=coefficient s in
@@ -3200,7 +3443,7 @@ let repeat_reads symbol first count origin span reads =
    {s with base={c=Z.add s.base.c (Z.mul k (Z.of_int at));terms=List.remove_assoc symbol s.base.terms};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (b-a-1)))} in
  (* Fix R: the reads run from the first trip's first to the last trip's last. *)
  List.map(fun ((r:site),(tr,trl))->
-   (range r first (first+count),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
+   (range r first (first+count),(Z.sub tr origin,last_trip trl)))reads
 (* A loop's findings ports (report only). A need of the body leaves for every trip: the hull of its
    cells, from the first trip's first read to the last trip's last. Except where an earlier trip
    produces the cells: a producer port of the body with the need's register, address shape and
@@ -3293,7 +3536,7 @@ let pf_repeat_overwrites line symbol count (p:ports) =
     (* [again]: the cells of the first such port that the next trip writes again (the report's `first`) *)
     let again=ref [] in
     let n=List.fold_left (fun n (s:site)->
-        if starts "source" s.reg then n else
+        if starts "source" s.reg || is_frame_reg s.reg then n else
         let c=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
         let k=Z.abs c in
         if Z.lt k s.count then (
@@ -3325,6 +3568,9 @@ let pf_repeat_overwrites line symbol count (p:ports) =
    at (ports have no order): the count leans up. A loop cut into regions is counted region by
    region here, and region against region by the frame ([check_records]). *)
 let pf_repeat_rewrites ?(modulus=1) line symbol first count period (p:ports) =
+  let p=if not !frame_table_on then p else
+    (let keep l=List.filter (fun ((s:site),_)->not (is_frame_reg s.reg)) l in
+     {p with rreads=keep p.rreads;rraw=keep p.rraw;rwrites=keep p.rwrites}) in
   if count<=1 || (p.rwrites=[] && p.rdecodes=[]) then Z.zero,false else
   try
     let coefficient (s:site)=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
@@ -3462,14 +3708,9 @@ let pf_repeat_rewrites ?(modulus=1) line symbol first count period (p:ports) =
       n,true)
     else n,!uncompared
   with Time_limit _ as e -> raise e | _ -> Z.zero,false
-let repeat_ports ?span line bounds symbol first count period width origin stop ports =
+let repeat_ports ?span ?horizon ?(exact_trips=false) line bounds symbol first count period width origin stop ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
- let hull s =
-   let k=coefficient s in
-   let offset=Z.mul k (Z.of_int (if Z.sign k>=0 then first else first+count-1)) in
-   {s with base={c=Z.add s.base.c offset;terms=List.remove_assoc symbol s.base.terms};
-     count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (count-1)));
-     top=(match s.top with Some tp when List.mem_assoc symbol tp.terms -> None | tp -> tp)} in
+ let hull s=loop_hull_site symbol first count s in
  (* Step W: a triangular loop (relational upper bound hi, affine) ends trip hi - 1's band at
     base(hi - 1) + count; for a positive stride the whole hull lies below it. *)
  let triangular_top s =
@@ -3665,16 +3906,25 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
      fail line "NONCONTIGUOUS_RETURN" "transferred loop allocations must form an exact contiguous interval";
    hull s) in
  let span=match span with Some s->s | None->Z.mul (Z.of_int (max 0 (count-1))) period in
+ (* [horizon]: every trip of a step loop has ended by it, whatever its steps *)
+ let last_trip t=let x=Z.add (Z.sub t origin) span in match horizon with Some h -> Z.min x h | None -> x in
  {borrowed=merge_sites line (List.rev_map hull ports.borrowed);returned=merge_sites line (exact ports.returned);
   consumed=merge_sites line (exact ports.consumed);
   private_names=merge_sites line (List.rev_map private_hull ports.private_names);
-  windows=List.map(fun (s,f,l)->(hull s,Z.sub f origin,Z.add (Z.sub l origin) span))
+  windows=List.map(fun (s,f,l)->(hull s,Z.sub f origin,last_trip l))
     (ports.windows @ List.map(fun s->(s,origin,stop))ports.unwindowed);
   unwindowed=[];
-  rreads=repeat_reads symbol first count origin span ports.rreads;
-  rraw=repeat_reads symbol first count origin span ports.rraw;
-  rwrites=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rwrites;
-  rdecodes=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rdecodes;
+  rreads=repeat_reads symbol first count origin last_trip ports.rreads;
+  rraw=repeat_reads symbol first count origin last_trip ports.rraw;
+  rwrites=List.map(fun (s,t)->(hull s,last_trip t))ports.rwrites;
+  fw=(if ports.fw=[] then [] else
+     (* every trip's window, where trips start at multiples of a declared period, while they are few; else
+        their hull *)
+     if exact_trips && count<=64 then
+       fw_compact (List.concat_map (fun (i,c)->List.init count (fun j->
+         let at=Z.mul (Z.of_int j) period in Z.add (Z.sub i origin) at,Z.add (Z.sub c origin) at)) ports.fw)
+     else fw_compact (List.map (fun (i,c)->Z.sub i origin,last_trip c) ports.fw));
+  rdecodes=List.map(fun (s,t)->(hull s,last_trip t))ports.rdecodes;
   pf=pf_repeat symbol first count period origin span ports}
 (* Additional exact interval check for a straight-line root scope. No qubit
    enumeration; structured programs use the compositional checker above. *)
@@ -3762,6 +4012,7 @@ let round_body_reach = ref 0
 (* whether the program's walk came to its end (a refusal inside it leaves no program summary) *)
 let program_walked = ref false
 type summary={start:Z.t;finish:Z.t;peak:int;minimum:int;retained:int;services:int array;ops:Z.t;bvol:Z.t;qvol:Z.t;qbvol:Z.t;opc:Z.t array;cpk:Z.t array;cpt:Z.t array;ctail:Z.t;cexp:(site*int) list;cimp:site list;calls:Z.t;loops:Z.t;compressed:bool;ports:ports;obligations:obligation list;reach:int;
+  first_off:Z.t option (* an upper bound of the first operation a run of this frame executes, from [start]; None: none known, a choice may run nothing first *);
   exact:Symsum.poly option (* the span finish - start, exactly, when it varies with a loop symbol; finish is then its upper bound *);
   select:(Symsum.poly * (Z.t * Symsum.poly) list) option (* a frame that is one symbolic case: selector and each arm's span *);
   envelope:((string * int * string) * Z.t) list (* bounded-table reads charged at their interval's upper end: (table, line, use), how often *);
@@ -3775,7 +4026,13 @@ type summary={start:Z.t;finish:Z.t;peak:int;minimum:int;retained:int;services:in
     summary lies inside it, lo a lower bound on its exact start and hi an upper bound on its exact end;
     in the coordinates of [ports.windows] and [ctail] (absolute for a walked frame, relative to the
     absorb start for a summary handed to [absorb]). None: no service is ever reserved. Where no window
-    can be derived soundly it is the whole span, the reservation held before windows were kept. *)}
+    can be derived soundly it is the whole span, the reservation held before windows were kept. *);
+  credit:(site * Z.t * Z.t * Z.t) list (* rule 4: the guards of this frame that are cuts, each its record bits,
+    the span a reactive run saves when the guard is not taken, how many times it runs (one, or a
+    loop's trips, whose bits the site then covers), and where the region its skip frees starts, from
+    this frame's start (the earliest trip's for a loop); empty unless `--reactive-uniform`; set only by
+    [walk_frame] for a frame at fixed times, kept through [instantiate], and read only where a call,
+    a guard or a loop is absorbed; a guard counts at the top once its bits are numbers in a uniform band *)}
 type summary_t=summary
 (* ---- Design T: the tail of a frame's qubit level (docs/design/VM_PEAK_STAIRCASE.md, section 9) ----
    A frame in flight is charged what it can still hold at its age, not its peak. A tail is a list
@@ -3882,6 +4139,9 @@ let table_argument_index : (string * int * string, Z.t * Z.t) Hashtbl.t = Hashtb
 let table_argument_declined : (int * string * int * string * string, int) Hashtbl.t = Hashtbl.create 16
 (* Lines of step loops whose trip count is charged at a bounded table's upper end. *)
 let envelope_trip_lines : (int, unit) Hashtbl.t = Hashtbl.create 16
+(* Loops whose declared period is an upper bound of the real one (a step read from a bounded table), with
+   the shortest step the table allows. *)
+let charged_period_lines : (int, Z.t) Hashtbl.t = Hashtbl.create 16
 (* Location counters (LOGICAL_NOISE_LOCATIONS.md): bvol is the time integral of live maintained
    blocks (block-ns) of the frame and everything it calls; opc counts instructions by opcode and
    magic states by kind. They compose like ops: sums, maxima over exclusive alternatives, and
@@ -3898,7 +4158,15 @@ let loc_ops=[|"H";"S";"X";"Z";"Sdg";"CNOT";"CZ";"CY";"measure";"request_ancilla"
 let pf_opc=Array.length loc_ops
 let pf_rewritten=pf_opc+2
 let pf_syndrome_written=pf_opc+3 and pf_syndrome_decoded=pf_opc+4
-let nopc=pf_opc+5
+(* the premise rule: the executions of each premise the listing declares, in its declaration order (at most 8),
+   counted as the opcodes are and reported in `premises_used` *)
+let premise_slots=8
+let premise_slot name=
+  let rec find i=function
+    | [] -> -1
+    | (n,_)::rest -> if n=name then pf_opc+5+i else find (i+1) rest in
+  find 0 !premise_sources
+let nopc=pf_opc+5+premise_slots
 let opc_index name=let r=ref (-1) in Array.iteri (fun i n->if n=name then r:=i) loc_ops; !r
 let opc_add a b=Array.init nopc (fun i->Z.add a.(i) b.(i))
 let opc_scale k a=Array.map (Z.mul k) a
@@ -3934,7 +4202,7 @@ let strip_cuts (p:ports) =
    private_names=List.map s p.private_names;windows=List.map (fun (x,f,l)->(s x,f,l)) p.windows;
    unwindowed=List.map s p.unwindowed;rreads=List.map (fun (x,u)->(s x,u)) p.rreads;
    rraw=List.map (fun (x,u)->(s x,u)) p.rraw;rwrites=List.map (fun (x,u)->(s x,u)) p.rwrites;
-   rdecodes=List.map (fun (x,u)->(s x,u)) p.rdecodes;pf=pf_map s Fun.id p.pf}
+   rdecodes=List.map (fun (x,u)->(s x,u)) p.rdecodes;fw=p.fw;pf=pf_map s Fun.id p.pf}
 (* The residue-class symbol s read as the loop symbol t again (step U). *)
 let rename_symbol s t (a:affine) = match List.assoc_opt s a.terms with
   | None -> a
@@ -3947,7 +4215,7 @@ let rename_summary s t (x:summary) =
      private_names=List.map site p.private_names;windows=List.map (fun (y,f,l)->(site y,f,l)) p.windows;
      unwindowed=List.map site p.unwindowed;rreads=List.map (fun (y,u)->(site y,u)) p.rreads;
      rraw=List.map (fun (y,u)->(site y,u)) p.rraw;rwrites=List.map (fun (y,u)->(site y,u)) p.rwrites;
-     rdecodes=List.map (fun (y,u)->(site y,u)) p.rdecodes;pf=pf_map site Fun.id p.pf};
+     rdecodes=List.map (fun (y,u)->(site y,u)) p.rdecodes;fw=p.fw;pf=pf_map site Fun.id p.pf};
    cexp=List.map (fun (y,k)->(site y,k)) x.cexp;cimp=List.map site x.cimp;
    obligations=List.map (fun (r,b,c)->(r,rename_symbol s t b,c)) x.obligations;
    exact=Option.map poly x.exact;
@@ -4335,7 +4603,7 @@ let merge_exclusive line (ss:summary list) =
     private_names=merge_sites line (merge (fun s->s.ports.private_names));
     windows=merge (fun s->s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
     rreads=merge (fun s->s.ports.rreads);rraw=merge (fun s->s.ports.rraw);
-    rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes);
+    rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes);fw=fw_compact (merge (fun s->s.ports.fw));
     pf=pf_join (List.map (fun s->(s.ports.pf,s.ports.rwrites)) ss)} in
   (* X15: one alternative runs on a trip; where every alternative starts at one time and has one
      exact span (residue classes whose walks differ only in which register they select), that
@@ -4345,6 +4613,8 @@ let merge_exclusive line (ss:summary list) =
         && List.for_all (fun (s:summary) -> Z.equal s.start s0.start && s.exact=s0.exact) rest -> s0.exact
     | _ -> None in
   cm_alternatives line ss {(List.hd ss) with start;finish;
+    (* the classes start at different trips: no first operation is known for all of them *)
+    first_off=None;credit=[];
     (* design T: one class runs on a trip; the largest of the classes' tails at each time of the
        body's clock (the classes are frames of one body, in one clock) *)
     tail=tail_join Z.zero (List.map (fun (s:summary)->s.tail) ss);
@@ -4356,7 +4626,7 @@ let merge_exclusive line (ss:summary list) =
     reach=List.fold_left (fun a (s:summary) -> reach_union a s.reach) 0 ss;exact;select=None;
     envelope=envelope_max (List.map (fun s->s.envelope) ss);busy=busy_hull (List.map (fun s->s.busy) ss)}
 let zero ()=Array.make 6 0
-let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy=None;tail=None}
+let empty={credit=[];first_off=None;start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy=None;tail=None}
 let validate_resources=ref true
 (* The most trips of a step loop walked one by one (per_trip) when only its step sum has no
    closed form (a table read at a table-valued index).  A loop of more trips has its body walked
@@ -4471,6 +4741,8 @@ let machine_given=ref false
    input: no body verifies it. `spec inputs.<contract>` restates such fields as authored input; it
    lives in the machine file, which pins it. *)
 let maintenance_verified=["round";"block_qubits";"measure_qubits";"gates";"classical_data_bandwidth";"ancilla_bandwidth";"qubit_routing_bandwidth";
+  (* rule 4b's switch: no quantity, the VM applies it itself *)
+  "round_credit";
   (* a phase's measure bits: at least the syndrome bits its round body writes *)
   "syndrome_bits";
   (* compared by the classical-memory rule: decoder_window_rounds = the machine's field, and
@@ -4574,7 +4846,7 @@ let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.
   let busy=List.fold_left (fun acc (e:event) -> if Array.exists ((<>) 0) e.services then
       (match acc with None -> Some (e.at,e.at) | Some (a,b) -> Some (Z.min a e.at,Z.max b e.at)) else acc) None events in
   let busy=Option.map (fun (a,b) -> (match lower with Some t -> Z.min a t | None -> a),b) busy in
-  {start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy;
+  {credit=[];first_off=None;start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy;
    (* design T: only where every event is at its exact time (no moved base: [lower] is then absent) *)
    tail=(if profile && lower=None then Some (tail_of_levels (max 0 !live) !peak (List.rev !levels)) else None)}
 
@@ -4943,7 +5215,8 @@ type mcontract={mc_code:string;          (* "" for `spec maintenance` *)
   mc_bq:int;mc_mq:int;mc_load:int array; (* block qubits; measure qubits and loads, phases included *)
   mc_base_mq:int;mc_round:int option;    (* the base contract alone *)
   mc_bits:int;                           (* measure bits of one round: base measure qubits + each phase's syndrome_bits *)
-  mc_ancilla:bool;mc_phases:mphase list}
+  mc_ancilla:bool;mc_phases:mphase list;
+  mc_one_basis:bool}                     (* rule 5: the base's rounds and its one phase's alternate on one set *)
 let maintenance_name name =
   if name="maintenance" then Some ("",None)
   else if starts "maintenance." name then Some ("",Some (sub name 12 (String.length name)))
@@ -4986,9 +5259,18 @@ let maintenance_contracts line specs value =
       | 0 -> false | 1 -> true
       | n -> refuse (Printf.sprintf "spec %s: logical_ancilla is %d; it is 1 on the one contract that patch allocations are charged to" name n)) in
     let mq=ref base_mq and bits=ref base_mq in
+    (* Rule 5, one check basis (CainXu2026 F22; owner approval 2 November 2026): `check_bases: 1 total` on the base
+       contract of a code with exactly one phase states that the base's rounds and the phase's alternate on one set
+       of measure qubits, a full syndrome being one of each.  The block then holds the larger of the two measure
+       pools, and at each instant one round's load: the larger of the two, not their sum.  The phase's period is the
+       full syndrome, at least both rounds. *)
+    let one_basis=List.mem_assoc "check_bases" spec && (match f "check_bases" with
+      | 1 -> true | 2 -> false
+      | n -> fail line "MAINTENANCE_BASES" (Printf.sprintf "spec %s: check_bases is %d; it is 1 (alternate rounds) or 2" name n)) in
+    let base_load=Array.copy d in
     let phases=List.filter_map (fun (pname,c,p,pspec)->match p with
       | Some id when c=code ->
-        forbid pname pspec (["block_qubits";"logical_ancilla"] @ (if code="" then ["blocks"] else []));
+        forbid pname pspec (["block_qubits";"logical_ancilla";"check_bases"] @ (if code="" then ["blocks"] else []));
         let g=need pname pspec in
         (match blocks with
          | Some b -> let pb=g "blocks" in
@@ -4999,21 +5281,37 @@ let maintenance_contracts line specs value =
           (Printf.sprintf "spec %s: round %d ns and period %d ns must be positive" pname round period);
         if round>period then fail line "MAINTENANCE_PERIOD"
           (Printf.sprintf "spec %s: one phase round of %d ns does not fit in its period of %d ns" pname round period);
+        if one_basis then begin
+          (* rule 5: one round at a time, so the larger load and the larger pool; but decoders for both
+             streams, since an X batch's decode runs on while the Z round and its decode follow *)
+          List.iter (fun (i,k)->d.(i)<-max base_load.(i) (g k)) [0,"gates";3,"classical_data_bandwidth";5,"ancilla_bandwidth"];
+          d.(2)<-add line base_load.(2) (g "decoders");
+          if List.mem_assoc "qubit_routing_bandwidth" pspec then d.(4)<-max base_load.(4) (g "qubit_routing_bandwidth");
+          mq:=max base_mq (g "measure_qubits");
+          (match List.assoc_opt "round" spec with
+           | Some _ when period < f "round" + round -> fail line "MAINTENANCE_PERIOD"
+               (Printf.sprintf "spec %s: check_bases 1: its period %d ns is below the full syndrome, %d ns of spec %s and %d ns of its own" pname period (f "round") name round)
+           | Some _ -> ()
+           | None -> fail line "MAINTENANCE_BASES" (Printf.sprintf "spec %s: check_bases 1 needs its round" name))
+        end else begin
         List.iter (fun (i,k)->d.(i)<-add line d.(i) (g k)) [0,"gates";2,"decoders";3,"classical_data_bandwidth";5,"ancilla_bandwidth"];
         (* F3: the phase's routing load, when declared, adds like its other loads *)
         if List.mem_assoc "qubit_routing_bandwidth" pspec then d.(4)<-add line d.(4) (g "qubit_routing_bandwidth");
-        mq:=add line !mq (g "measure_qubits");
+        mq:=add line !mq (g "measure_qubits")
+        end;
         let sb=g "syndrome_bits" in
         bits:=add line !bits sb;
         Some {ph_name=id;ph_period=period;ph_round=round;ph_bits=sb}
       | _ -> None) named in
+    if one_basis && List.length phases<>1 then
+      fail line "MAINTENANCE_BASES" (Printf.sprintf "spec %s: check_bases 1 alternates two rounds: the code has %d phases besides its base, not 1" name (List.length phases));
     (* a phased or per-code contract is counted in rounds of its own: its round is required *)
     let round=if code<>"" || phases<>[] then Some (need name spec "round")
       else if List.mem_assoc "round" spec then Some (f "round") else None in
     (match round with
      | Some r when r<=0 && (code<>"" || phases<>[]) -> refuse ("spec "^name^": round must be positive")
      | _ -> ());
-    Some {mc_code=code;mc_blocks=blocks;mc_bq=bq;mc_mq= !mq;mc_load=d;mc_base_mq=base_mq;mc_round=round;
+    Some {mc_one_basis=one_basis;mc_code=code;mc_blocks=blocks;mc_bq=bq;mc_mq= !mq;mc_load=d;mc_base_mq=base_mq;mc_round=round;
       mc_bits= !bits;mc_ancilla=ancilla;mc_phases=phases})) named in
   if List.length (List.filter (fun c->c.mc_ancilla) contracts)>1 then
     refuse "more than one maintenance contract declares logical_ancilla: patch allocations are charged to one code";
@@ -5042,8 +5340,79 @@ let maintenance_data initial contracts = match contracts with
 let maintenance_bit_rate c =
   List.fold_left (fun q p->Q.add q (Q.of_ints p.ph_bits p.ph_round))
     (match c.mc_round with Some r when r>0 -> Q.of_ints c.mc_base_mq r | _ -> Q.zero) c.mc_phases
+(* Rule 3, the idle cadence (`idle_period` on spec maintenance). Block j is data[j*bq, (j+1)*bq). It
+   is busy over [at_time - aslack, max at_time until] of every action of the program frame that names
+   one of its qubits: a statement's operands, and a child's windows and unwindowed borrows, which hold
+   every use under it (a loop's over all its trips, a guard's and a case's over every arm), at most
+   that much earlier than laid and never later. A site with a symbolic address makes every block busy.
+   An idle stretch is a gap between busy intervals, or between one and the run's ends (0 and
+   [horizon]). Of a stretch of s ns, n = floor(s / round) - 2 active rounds are removed, the rounds
+   into and out of active service kept; the block is stored over those n rounds' time, n round, and
+   counted ceil(n round / period) idle rounds; the rest of the stretch stays active. A stretch with
+   n <= 0 stays active throughout. n only grows as a stretch grows or two join, and so does
+   n - ceil(n round / period) when period >= round: a finer view never counts fewer active rounds,
+   nor fewer rounds in all, and the idle rounds cover the stored time. Returns, summed over blocks:
+   removed active rounds, idle rounds, stored ns (a diagnostic), counted stretches, blocks never
+   named; None when the sweep would exceed its work cap (then nothing is idle). *)
+let idle_cadence ~blocks ~bq ~horizon ~round ~period (actions:frame_action list) =
+  let bq=Z.of_int bq and r=Z.of_int round and p=Z.of_int period in
+  let uses=List.concat_map (fun (a:frame_action) ->
+      let t0=Z.max Z.zero (Z.sub a.at_time a.aslack) and t1=Z.max a.at_time a.until in
+      List.filter_map (fun (s:site) ->
+          if s.reg<>"data" || Z.sign s.count<=0 then None
+          else if s.base.terms<>[] then Some (0,blocks,t0,t1)
+          else (
+            let clip z=Z.to_int (Z.max Z.zero (Z.min z (Z.of_int blocks))) in
+            Some (clip (Z.fdiv s.base.c bq),clip (Z.succ (Z.fdiv (Z.pred (Z.add s.base.c s.count)) bq)),t0,t1)))
+        (a.borrow @ a.allocate @ a.release @ a.private_frame @ a.give @ a.take)) actions in
+  let uses=Array.of_list (List.filter (fun (lo,hi,_,_)->lo<hi) uses) in
+  let points=Array.of_list (List.sort_uniq compare
+      (0 :: blocks :: Array.fold_left (fun l (lo,hi,_,_)->lo::hi::l) [] uses)) in
+  let by_lo=Array.copy uses in Array.sort (fun (a,_,_,_) (b,_,_,_)->compare a b) by_lo;
+  let trace=Sys.getenv_opt "FORMALRV_VM_IDLE_TRACE"=Some "1" in
+  let work=ref 0 and next=ref 0 and active=ref [] in
+  let removed=ref Z.zero and idle_ns=ref Z.zero and rounds=ref Z.zero and stretches=ref Z.zero and untouched=ref 0 in
+  try
+    for i=0 to Array.length points-2 do
+      let lo=points.(i) and hi=points.(i+1) in
+      (* the uses over this segment: those starting at or before it and ending after it *)
+      while !next<Array.length by_lo && (let (l,_,_,_)=by_lo.(!next) in l<=lo) do active:=by_lo.(!next):: !active; incr next done;
+      active:=List.filter (fun (_,h,_,_)->h>lo) !active;
+      work:= !work+List.length !active;
+      if !work>50_000_000 then raise Exit;
+      let m=Z.of_int (hi-lo) in
+      if !active=[] then untouched:= !untouched+(hi-lo);
+      let busy=List.sort compare (List.map (fun (_,_,t0,t1)->t0,t1) !active) in
+      let stretch a b=
+        let gone=Z.sub (Z.fdiv (Z.sub b a) r) (Z.of_int 2) in
+        if Z.sign gone>0 then (
+          let stored=Z.mul gone r in
+          if trace then Printf.eprintf "IDLE %d %d %s %s\n%!" lo hi (Z.to_string (Z.add a r)) (Z.to_string (Z.add (Z.add a r) stored));
+          removed:=Z.add !removed (Z.mul m gone);
+          idle_ns:=Z.add !idle_ns (Z.mul m stored);
+          rounds:=Z.add !rounds (Z.mul m (Z.cdiv stored p));
+          stretches:=Z.add !stretches m) in
+      let cursor=List.fold_left (fun cursor (t0,t1)->
+          if Z.gt t0 cursor then stretch cursor (Z.min t0 horizon);
+          Z.max cursor t1) Z.zero busy in
+      if Z.gt horizon cursor then stretch cursor horizon
+    done;
+    Some (!removed,!rounds,!idle_ns,!stretches,!untouched)
+  with Exit -> None
+(* Rule 1: a listing uses the frame table when one of its statements names it *)
+let uses_frame_table (source:source)=
+  let names_table=Str.regexp "pauli_frame_update[ \t]+table\\b" in
+  let rec uses (n:node)=(try ignore (Str.search_forward names_table n.text 0); true with Not_found->false)
+    || List.exists uses n.children in
+  List.exists uses source.body || List.exists (fun (_,(g:gadget))->List.exists uses g.body) source.gadgets
 let interpret source =
- program_reach:=0; round_body_reach:=0; program_walked:=false;
+ program_reach:=0; round_body_reach:=0; program_walked:=false; root_frame_actions:=None; idle_trips_on:=false; idle_replace:=[]; round_credit:=None;
+ frame_table_on:=uses_frame_table source;
+ let frame_cell={reg=frame_table_reg;base={c=Z.zero;terms=[]};count=Z.one;top=None} in
+ (* A guard's selector is the guard's; an input table named like a register would be read as a value. *)
+ if !frame_table_on then List.iter (fun r->if Hashtbl.mem input_tables r || Hashtbl.mem bounded_tables r then
+     fail 0 "FRAME_TABLE" ("in a listing that uses the table, an input table cannot be named like register "^r))
+   ["c";"syndrome";"s";"data";"ancilla";"d";"a"];
  let machine k=List.assoc k source.machine in
  let actions=ref [] and structured=ref false in
  let widths=List.map(fun(k,e)->k,constant_z 0 (k^" register bound") (eval 0 source.env [] e))source.widths in
@@ -5055,7 +5424,7 @@ let interpret source =
      (* kept in every run: the end-of-run check of --require-specs reads it, also as a finding *)
      (match List.find_opt (fun (_,s)->s==spec) source.specs with
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
-     constant line key (without_wires_differ (fun () -> eval line env bounds e))
+     constant line key (with_contract_scope (fun () -> without_wires_differ (fun () -> eval line env bounds e)))
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
  (* A contract's times, in ns (`runtime` and the two ends of a service window, which lie within
     it): naturals of any size. A span is computed as one (an hours-long schedule times a loop of a
@@ -5066,13 +5435,41 @@ let interpret source =
    | Some e->
      (match List.find_opt (fun (_,s)->s==spec) source.specs with
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
-     constant_z line key (without_wires_differ (fun () -> eval line env bounds e))
+     constant_z line key (with_contract_scope (fun () -> without_wires_differ (fun () -> eval line env bounds e)))
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
  let spec_runtime line env bounds spec = spec_time line env bounds spec "runtime" in
+ (* A factory contract is the machine's: every field is read in the program's global scope, wherever
+    the request stands, so a loop binder or a formal named like a variable of the contract changes nothing. *)
+ let factory_values=Hashtbl.create 32 in
+ let factory_value line spec key=
+   let id=(match List.find_opt (fun (_,s)->s==spec) source.specs with Some (n,_)->n | None->""),key in
+   match Hashtbl.find_opt factory_values id with
+   | Some v -> v
+   | None ->
+     (* the frame's bindings shadow [env]: evaluated in a frame of its own *)
+     let v=with_fresh_frame (fun () -> spec_value line source.env [] spec key) in
+     Hashtbl.replace factory_values id v; v in
  let factory=List.assoc_opt "factory" source.specs in
  let factory_ccz=List.assoc_opt "factory_ccz" source.specs in
  let factory_autoccz=List.assoc_opt "factory_autoccz" source.specs in
  let factory_y=List.assoc_opt "factory_y" source.specs in
+ (* Rule 2: the contracts that declare their supply *)
+ let supply_contracts=List.filter (fun (name,spec)->
+     List.mem name factory_contract_names
+     && (List.mem_assoc "output_period" spec || List.mem_assoc "delivery" spec)) source.specs in
+ reactive_off:=supply_contracts<>[];
+ List.iter (fun (name,spec)->
+     if not (List.mem_assoc "output_period" spec && List.mem_assoc "delivery" spec) then
+       fail 0 "FACTORY_SUPPLY" ("spec "^name^": output_period and delivery are declared together");
+     (* every load the factory carries is declared, as for a request of the old rule *)
+     List.iter (fun k->if not (List.mem_assoc k spec) then fail 0 "MISSING_SPEC" ("spec "^name^": a supply contract declares "^k))
+       ["latency";"output_qubits";"workspace_qubits";"gates";"decoders";"classical_data_bandwidth";"qubit_routing_bandwidth"];
+     List.iter (fun k->if factory_value 0 spec k<=0 then
+         fail 0 "FACTORY_SUPPLY" ("spec "^name^": "^k^" must be positive"))
+       ["output_period";"delivery";"latency";"output_qubits";"workspace_qubits"];
+     (* a factory makes one state in a latency at best; a pipelined or batch factory declares more slots *)
+     if factory_value 0 spec "output_period"<factory_value 0 spec "latency" then
+       fail 0 "FACTORY_SUPPLY" ("spec "^name^": output_period is below latency: a factory makes one state per latency at best; declare more factories")) supply_contracts;
  let maintenance=List.assoc_opt "maintenance" source.specs in
  let decoder_bandwidth=List.assoc_opt "decoder_bandwidth" source.machine in
  let decoder_window_rounds=List.assoc_opt "decoder_window_rounds" source.machine in
@@ -5098,9 +5495,9 @@ let interpret source =
     contract, blocks on spec maintenance, ...) keep their own refusals in maintenance_contracts. *)
  (let used_maintenance=["block_qubits";"measure_qubits";"gates";"decoders";"classical_data_bandwidth";
      "ancilla_bandwidth";"qubit_routing_bandwidth";"round";"buffer_bits";"decoder_window_rounds";"period";
-     "syndrome_bits";"blocks";"logical_ancilla";"decode_batch_rounds"]
+     "syndrome_bits";"blocks";"logical_ancilla";"decode_batch_rounds";"idle_period";"round_credit";"check_bases"]
   and used_factory=["output_qubits";"workspace_qubits";"latency";"gates";"decoders";"classical_data_bandwidth";
-     "qubit_routing_bandwidth";"error_rate"] in
+     "qubit_routing_bandwidth";"error_rate";"output_period";"delivery"] in
   List.iter (fun (name,spec)->
     let used=if maintenance_name name<>None then Some used_maintenance
       else if List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] then Some used_factory else None in
@@ -5111,6 +5508,25 @@ let interpret source =
     (List.rev source.specs));
  (* phase or per-code contracts are present *)
  let mextended=List.exists (fun (name,_)->starts "maintenance." name || starts "maintenance@" name) source.specs in
+ (* Rule 3: the idle cadence, declared on spec maintenance alone ([units_of_spec]; a model input,
+    restated in spec inputs.maintenance under --require-specs): one code without phases, at least one
+    round, and the round body that names one block. *)
+ let idle_period=match maintenance with
+   | Some spec when List.mem_assoc "idle_period" spec ->
+     let refuse m=fail 0 "IDLE_MAINTENANCE" ("spec maintenance: "^m) in
+     let p=spec_value 0 source.env [] spec "idle_period" in
+     if p<=0 then refuse "idle_period must be positive";
+     (match maintenance_round with
+      | Some r when r>0 -> if p<r then refuse (Printf.sprintf
+          "idle_period %d ns is below the round of %d ns: an idle block is kept at most at the active cadence" p r)
+      | _ -> refuse "idle_period needs the round it slows: declare round");
+     if mextended then refuse
+       "idle_period is for one code without phases: a phase's rounds are not slowed, and the blocks of several codes have no declared places";
+     if not (List.mem_assoc "maintenance" source.round_bodies) then
+       refuse "idle_period needs the round body that names one block (round_body)";
+     Some p
+   | _ -> None in
+ idle_trips_on:=idle_period<>None;
  (* Classical memory is computed when the machine or a spec declares a memory field, or the command
     line asks. buffer_bits and decoder_window_rounds belong to spec maintenance only. *)
  List.iter (fun (name,spec)->List.iter (fun k->if name<>"maintenance" && List.mem_assoc k spec then
@@ -5247,6 +5663,32 @@ let interpret source =
        "oldest_round_age_at_job_end_ns",Z.to_string (Z.add (Z.mul (z r) (z between)) job);
        "decoder_window_rounds",string_of_int (List.assoc "decoder_window_rounds" source.machine)]:: !maintenance_decode
    | _ -> ()) (List.rev source.specs);
+ (* Rule 5: with one set of measure qubits a full syndrome (the phase's period P) holds one base round and
+    one phase round, so batches of both streams arrive every r x P and the block's decoders, both
+    contracts' together, keep up when job_base(r) + job_phase(r) <= (k_base + k_phase) x r x P; both
+    contracts batch r rounds. *)
+ List.iter (fun (name,spec)->match maintenance_name name with
+   | Some (code,None) when List.mem_assoc "check_bases" spec && spec_value 0 source.env [] spec "check_bases"=1 ->
+     let refuse m=fail 0 "MAINTENANCE_DECODE" ("spec "^name^": check_bases 1: "^m) in
+     (match List.filter (fun (n,_)->match maintenance_name n with Some (c,Some _) -> c=code | _ -> false) source.specs with
+      | [(pname,pspec)] when List.mem_assoc "decode_batch_rounds" spec && List.mem_assoc "decode_batch_rounds" pspec ->
+        let get sp k=if List.mem_assoc k sp then spec_value 0 source.env [] sp k else refuse ("both contracts need "^k) in
+        let r=get spec "decode_batch_rounds" and rp=get pspec "decode_batch_rounds" in
+        if r<>rp then refuse (Printf.sprintf "spec %s batches %d rounds and spec %s %d: one stream is decoded in batches of one size" name r pname rp);
+        let z=Z.of_int in
+        let job bits=if Z.sign bits=0 then Z.zero else
+          let latency=z (machine "decoder_latency_ns") in
+          (match decoder_bandwidth with
+           | None -> latency
+           | Some bw -> let need=Z.cdiv (Z.mul bits (z 1000)) (z (max 1 bw)) in if Z.leq need latency then latency else Z.add need latency) in
+        let jb=job (Z.mul (z r) (z (get spec "measure_qubits"))) and jp=job (Z.mul (z r) (z (get pspec "syndrome_bits"))) in
+        let k=get spec "decoders" + get pspec "decoders" and period=get pspec "period" in
+        let capacity=Z.mul (Z.mul (z k) (z r)) (z period) in
+        if Z.gt (Z.add jb jp) capacity then refuse (Printf.sprintf
+          "a batch of both streams (%s + %s ns) is more than the %s ns that %d decoders have for it (decoders x decode_batch_rounds x period = %d x %d x %d ns)"
+          (Z.to_string jb) (Z.to_string jp) (Z.to_string capacity) k k r period)
+      | _ -> ())
+   | _ -> ()) (List.rev source.specs);
  let gadget_read=["qubits";"runtime";"returned_ancilla_qubits";window_lo;window_hi] @ Array.to_list service_fields
  and program_read=["qubits";"runtime";"classical_memory"] in
  rs_check (fun () ->
@@ -5275,6 +5717,7 @@ let interpret source =
        (* 3. a field no check reads (the read marks are tested again when the run ends) *)
        List.iter (fun (k,_)->if not (List.mem k (if gadget then gadget_read else program_read)) then fail 0 "UNCHECKED_FIELD"
          (Printf.sprintf "spec %s declares %s, which no check reads" name k)) spec)
+     else if premise_name name<>None then ()
      else if maintenance_name name=None && not (is_factory name) && input_name name=None then
        (* 5. a contract of nothing *)
        fail 0 "UNCHECKED_SPEC" ("spec "^name^" names no gadget, program, maintenance or factory contract: nothing checks it")
@@ -5479,6 +5922,7 @@ let interpret source =
  let translate_template line bounds g args =
    match offset_shape g g.span_text, Hashtbl.find_opt templates g.name with
    | Some _, Some _ when Hashtbl.mem reuse_unsafe g.name -> None
+   | Some _, Some _ when !frame_table_on -> None
    | Some shape, Some t ->
      (try
        (* The template's obligations are replaced below by the register bounds of the formals'
@@ -5520,7 +5964,7 @@ let interpret source =
          windows=List.map(fun (s,f,l)->(move s,f,l))p.windows;unwindowed=List.map move p.unwindowed;
          rreads=List.map(fun (s,x)->(move s,x))p.rreads;rraw=List.map(fun (s,x)->(move s,x))p.rraw;
          rwrites=List.map(fun (s,x)->(move s,x))p.rwrites;rdecodes=List.map(fun (s,x)->(move s,x))p.rdecodes;
-         pf=pf_map move Fun.id p.pf};
+         fw=p.fw;pf=pf_map move Fun.id p.pf};
          cexp=List.map (fun (s,k)->(move s,k)) t.tsummary.cexp;cimp=List.map move t.tsummary.cimp}
      with Exit | Not_found | Error _ -> None)
    | _ -> None in
@@ -5580,8 +6024,9 @@ let interpret source =
      windows=List.map(fun (x,f,l)->(one x,f,l))p.windows;unwindowed=sites p.unwindowed;
      rreads=List.map(fun (x,t)->(one x,t))p.rreads;rraw=List.map(fun (x,t)->(one x,t))p.rraw;
      rwrites=List.map(fun (x,t)->(one x,t))p.rwrites;rdecodes=List.map(fun (x,t)->(one x,t))p.rdecodes;
-     pf=pf_map one Fun.id p.pf};
-     cexp=List.map (fun (x,k)->(one x,k)) s.cexp;cimp=List.map one s.cimp} in
+     fw=p.fw;pf=pf_map one Fun.id p.pf};
+     cexp=List.map (fun (x,k)->(one x,k)) s.cexp;cimp=List.map one s.cimp;
+     credit=List.map (fun (x,w,n,o)->(one x,w,n,o)) s.credit} in
  let summaries_old_t=ref (Hashtbl.create 1) in
  let param_summaries=Hashtbl.create 64 and param_summaries_old=ref (Hashtbl.create 1) and param_failures=Hashtbl.create 16 and param_successes=Hashtbl.create 16 in
  let wide_failed=Hashtbl.create 16 in
@@ -5675,6 +6120,8 @@ let interpret source =
     of its node (see the statement rule for an `every` loop whose trip count moves with a step loop). *)
  let every_read_plain=ref 0 and every_step_only=Sys.getenv_opt "FORMALRV_VM_EVERY_STEP_ONLY"=Some "1" in
  let abstract_case_on=Sys.getenv_opt "FORMALRV_VM_NO_ABSTRACT_CASE"<>Some "1" in
+ (* the record case (draft): a listing opts in by writing `case record ...`; no earlier listing can *)
+ let record_case_on=Sys.getenv_opt "FORMALRV_VM_NO_RECORD_CASE"<>Some "1" in
  let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
  let case_find key = match Hashtbl.find_opt case_memo key with
    | Some _ as r -> r
@@ -5711,6 +6158,11 @@ let interpret source =
  and walk_frame pending stack env bounds nodes =
   let events=ref [] and finish=ref Z.zero and ops=ref Z.zero and calls=ref Z.zero and loops=ref Z.zero and compressed=ref false and frames=ref [] and recs=ref [] in
   let reached=ref 0 in
+  (* rule 4: every span this frame lays, [lo, hi] with its credit, and whether all are at their exact times *)
+  let spans=ref [] and spans_exact=ref true in
+  (* rule 4: the record cells this frame's own statements surely write (no enclosing arm a run may skip),
+     each with the time its write completes, and the cells its children write *)
+  let stmt_writes=ref [] and child_writes=ref [] in
   let bvol=ref Z.zero and qvol=ref Z.zero and qbvol=ref Z.zero and opc=ref (Array.make nopc Z.zero) and envelope=ref [] in
   let cacc=ref [] and cevents=ref [] and cm_root= !cm_root_next in cm_root_next:=false;
   (* protocol findings (report only): this frame's record-reading statements, its children's
@@ -5730,13 +6182,39 @@ let interpret source =
   let newest ()=List.hd !bases in
   let current_base ()=if inherited<>None || List.length !bases>1 then Some (newest ()) else None in
   let has_base ()=current_base ()<>None || !inexact in
+  (* The base of this frame's own moves, against the inherited one: its laid position less a lower bound
+     of where it really is.  What this frame exports is widened by it ([rec_event.rslack]). *)
+  let slack_seen=ref None and extra_slack=ref Z.zero in
+  let slack_now ()=Z.add !extra_slack (match !bases with
+    | [_] | [] -> Z.zero
+    | ((b,lb)::_) as now ->
+      (match !slack_seen with
+       | Some (at,v) when at==now -> v
+       | _ ->
+         let ib,ilb=Option.value inherited ~default:(Symsum.zero,Z.zero) in
+         let v=try
+             (* a difference with no free symbol, only explicit tables, has one value: the true
+                distance of the two bases, so the slack is exactly what was laid beyond it; an
+                interval of it would bound each table read by the table's range *)
+             let d=Symsum.sub b ib in
+             let lo=match (try Some (Symsum.eval (fun _ -> raise Not_found) d)
+                           with Not_found | Symsum.Unsupported _ | Division_by_zero | Invalid_argument _ -> None) with
+               | Some q -> q
+               | None -> fst (sinterval 0 bounds d) in
+             Z.max Z.zero (Z.sub (Z.sub lb ilb) (q_floor lo))
+           with Error _ | Symsum.Unsupported _ | Not_found | Division_by_zero -> Z.max Z.zero (Z.sub lb ilb) in
+         slack_seen:=Some (now,v); v)) in
   let only_case=ref None and statements=ref 0 in
+  (* [first_off] of this frame; [optional]: a statement walked here that a run may skip *)
+  let first_bound=ref None and optional=ref 0 in
+  let note_first t=if !optional=0 then first_bound:=Some (match !first_bound with Some u -> Z.min u t | None -> t) in
   (* Step Z2: the frame state an abandoned attempt may have absorbed into, restorable. *)
   let snapshot () =
     let e= !events and f= !finish and o= !ops and c= !calls and l= !loops and cp= !compressed and bv= !bvol and qv0= !qvol and qbv0= !qbvol and oc0= !opc and ca0= !cacc and ce0= !cevents
     and fr= !frames and r= !recs and b= !bases and ix= !inexact and oc= !only_case and st= !statements and en= !envelope and fm= !first_moved
-    and pend=Hashtbl.copy pending and owner= !absorb_owner and pn= !pfneeds and pq= !pfdq and rc= !reached in
-    (fun () -> reached:=rc; pfneeds:=pn; pfdq:=pq; events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
+    and pend=Hashtbl.copy pending and owner= !absorb_owner and pn= !pfneeds and pq= !pfdq and rc= !reached
+    and sp= !spans and spx= !spans_exact and sw= !stmt_writes and cw= !child_writes in
+    (fun () -> spans:=sp; spans_exact:=spx; stmt_writes:=sw; child_writes:=cw; reached:=rc; pfneeds:=pn; pfdq:=pq; events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
        bases:=b; inexact:=ix; only_case:=oc; statements:=st; envelope:=en; first_moved:=fm; absorb_owner:=max owner !absorb_owner;
        Hashtbl.reset pending; Hashtbl.iter (Hashtbl.replace pending) pend) in
   (* A statement's numeric time for events, its exact time, and, when it is declared from an
@@ -5798,25 +6276,45 @@ let interpret source =
       cevents:={cat=at;ckey=line;cmem=memory;cd=[|Z.add cx.(0) (Z.mul (Z.of_int 2) (Z.of_int memory));cx.(1);cx.(2);cx.(3)|]}:: !cevents in
   let interval line start duration memory services =
     let stop=Z.add start duration in finish:=Z.max !finish stop;
+    if !reactive_uniform<>[] then spans:=(start,stop,[],-1):: !spans;
     if Z.sign duration>0 then (event start memory services line;event stop (-memory) (Array.map (~-) services) line)
     else if memory<>0 || Array.exists((<>)0)services then fail line "DURATION" "nonzero reservation with zero span" in
-  let absorb ?ramp ?mramp line start duration s =
+  let absorb ?ramp ?mramp ?owner ?(credit=[]) ?(trips=[]) line start duration s =
     List.iter defer s.obligations;
     reached:=reach_union !reached s.reach;
     let stop=Z.add start duration in finish:=Z.max !finish stop;
+    let owner=if !validate_resources then (match owner with Some o -> o | None -> incr absorb_owner; !absorb_owner) else -1 in
     if !validate_resources then (
-      incr absorb_owner;let owner= !absorb_owner in
-      frames:={at_time=start;until=stop;rank=line;at_line=line;owner;akind=0;
-        allocate=[];borrow=s.ports.unwindowed;release=[];private_frame=s.ports.private_names;give=s.ports.returned;take=s.ports.consumed}::!frames;
+      (* a region of a loop whose period is charged at its upper end is laid late: in this frame too, its
+         uses and reads start from the lower bound *)
+      let ein= !extra_slack in
+      let lowered x=Z.max Z.zero (Z.sub x ein) in
+      frames:={at_time=lowered start;until=stop;rank=line;at_line=line;owner;akind=0;
+        allocate=[];borrow=s.ports.unwindowed;release=[];private_frame=s.ports.private_names;give=s.ports.returned;take=s.ports.consumed;aslack=slack_now ()}::!frames;
       if Sys.getenv_opt "V44_TRACE"=Some "2" then List.iter (fun (site,f,l) -> Printf.eprintf "WINDOW line %d owner %d %s[%s+%s] [%s, %s] (start %s, duration %s)
 %!" line owner site.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) site.base.terms)) (Z.to_string site.base.c)
         (Z.to_string (Z.add start f)) (Z.to_string (Z.add start l)) (Z.to_string start) (Z.to_string duration)) s.ports.windows;
-      List.iter(fun (site,f,l)->
-        frames:={at_time=Z.add start f;until=Z.add start l;rank=line;at_line=line;owner;akind=0;
-          allocate=[];borrow=[site];release=[];private_frame=[];give=[];take=[]}::!frames)s.ports.windows;
-      let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rlast=Z.add start x;rissue=start;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
-      let add_reads kind items=List.iter(fun (site,(x,y))->recs:={rtime=Z.add start x;rlast=Z.add start y;rissue=Z.add start x;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
+      (* rule 3b: the trips' windows go with the window at the same place of the list, and only when the
+         list is the one they were made for, window by window *)
+      let trips=if cm_root && trips<>[] && List.length trips=List.length s.ports.windows
+                   && List.for_all2 (fun (k,_) w -> k=w) trips s.ports.windows then Array.of_list (List.map snd trips) else [||] in
+      List.iteri(fun index (site,f,l)->
+        (* storage the child allocated and gives back is its own until then: its uses are not moved *)
+        let own=Z.sign ein>0 && List.exists (fun r->contains_site line bounds r site) s.ports.returned in
+        let at f=if own then Z.add start f else lowered (Z.add start f) in
+        let fa={at_time=at f;until=Z.add start l;rank=line;at_line=line;owner;akind=0;
+          allocate=[];borrow=[site];release=[];private_frame=[];give=[];take=[];aslack=slack_now ()} in
+        frames:=fa::!frames;
+        (* rule 3b: the program frame's loop window, one per trip, for the idle cadence alone *)
+        if Array.length trips>0 then (match trips.(index) with
+          | Some per -> idle_replace:=(fa,List.map (fun (x,f,l)->{fa with at_time=at f;until=Z.add start l;borrow=[x]}) per):: !idle_replace
+          | None -> ()))s.ports.windows;
+      let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rlast=Z.add start x;rissue=lowered start;rowner=owner;rkind=kind;rsite=site;rline=line;rslack=slack_now ()}::!recs)items in
+      let add_reads kind items=List.iter(fun (site,(x,y))->
+          recs:={rtime=lowered (Z.add start x);rlast=Z.add start y;rissue=lowered (Z.add start x);rowner=owner;rkind=kind;rsite=site;rline=line;rslack=slack_now ()}::!recs)items in
       add_reads 0 s.ports.rreads;add_reads 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes;
+      if !reactive_uniform<>[] then child_writes:=List.map fst s.ports.rwrites @ !child_writes;
+      List.iter (fun (i,c)->recs:={rtime=Z.add start c;rlast=Z.add start c;rissue=lowered (Z.add start i);rowner=owner;rkind=2;rsite=frame_cell;rline=line;rslack=slack_now ()}::!recs) s.ports.fw;
       if s.ports.pf!=pf_none then (
         let needs kind=List.iter (fun (n:pf_need)->
           pfneeds:=(kind,owner,{n with nfirst=Z.add start n.nfirst;nlast=Z.add start n.nlast;nvia=line}):: !pfneeds) in
@@ -5824,6 +6322,13 @@ let interpret source =
         (match s.ports.pf.nall with Some mark -> Hashtbl.replace pfwhole owner mark | None -> ());
         List.iter (fun (site,t)->pfdq:=(site,Z.add start t,start,owner):: !pfdq) s.ports.pf.dq));
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
+    (* a region laid late (a period charged at its upper end) is charged from a lower bound of its real
+       start, as a box: in this frame its laid start is not on the clock of its siblings *)
+    let early= !extra_slack in
+    if !reactive_uniform<>[] then (
+      if Z.sign early>0 then spans_exact:=false;
+      spans:=(Z.max Z.zero (Z.sub start early),stop,credit,owner):: !spans);
+    let mramp=if Z.sign early>0 then None else mramp and ramp=if Z.sign early>0 then None else ramp in
     let stairs=if Z.sign duration>0 then (match mramp with Some m -> memory_staircase line duration s m | None -> None) else None in
     (* Design T (VM_PEAK_STAIRCASE.md, 9.5): a child that carries a tail and is laid at its exact
        time (no base has moved in this frame, so [start] is the child's clock 0 exactly) is charged
@@ -5853,7 +6358,7 @@ let interpret source =
       | _ -> stairs in
     if Z.sign duration>0 then (
       (match stairs with
-       | None -> event ~cx:(cm_part s.cpk s.peak) start s.peak (zero ()) line
+       | None -> event ~cx:(cm_part s.cpk s.peak) (Z.max Z.zero (Z.sub start early)) s.peak (zero ()) line
        | Some (steps,_) ->
          (* Only the qubit curve changes. The classical-memory events are the two the flat charge
             lays, with the same amounts and the same sort keys (the classical sweep orders one
@@ -5869,7 +6374,7 @@ let interpret source =
           | Some (b0,b1) -> let c x=Z.max Z.zero (Z.min x duration) in
             let b0=c b0 and b1=c b1 in if Z.lt b0 b1 then b0,b1 else Z.zero,duration
           | None -> Z.zero,duration in
-        let flat () = events:={at=Z.add start b0;memory=0;services=s.services;line;blocks=0;q=0;qb=0}
+        let flat () = events:={at=Z.max Z.zero (Z.sub (Z.add start b0) early);memory=0;services=s.services;line;blocks=0;q=0;qb=0}
           ::{at=Z.add start b1;memory=0;services=Array.map (~-) s.services;line;blocks=0;q=0;qb=0}:: !events in
         match ramp with
         | None -> flat ()
@@ -5902,9 +6407,9 @@ let interpret source =
     List.iter (fun x->cacc:=(stop,0,x,stop):: !cacc) s.cimp;
     compressed:= !compressed || s.compressed in
   (* A loop or guard: absorb it, then let a varying end become the base. *)
-  let absorb_timed line start duration s =
+  let absorb_timed ?credit line start duration s =
     let before= !finish and start_p=exact_at start in
-    absorb line start duration s;
+    absorb ?credit line start duration s;
     advance line ~before start start_p (match s.exact with Some w->w | None->Symsum.of_z duration) duration in
   (* A bounded-table read charged at its interval's upper end: counted once per execution of this
      frame, its interval [lo, hi] kept for the report. *)
@@ -5977,6 +6482,23 @@ let interpret source =
           natural_z arm.line (trim (sub arm.text 0 (String.length arm.text-1))), arm) node.children in
       if arms=[] then fail line "CASE" "a case needs an arm";
       if List.length (List.sort_uniq Z.compare (List.map fst arms))<>List.length arms then fail line "CASE" "duplicate arm label";
+      (* Record case (draft, awaiting the owner's approval): `case record b0, b1, ...:`
+         selects on the run-time value v = sum over i of parity(b_i)·2^i of its record bands.  Exactly one arm
+         runs per point, the one labelled v, or none when no arm is: the arms are exclusive alternatives,
+         joined as a bounded-table case joins them (one window, the largest arm's footprint at each instant,
+         every record an arm writes counted as written after the case).  The selector's bands are read as a
+         guard reads its bands: from the case's start until its first operation decides it, decoded and
+         complete there, and, with the frame table, after every earlier table update.  A label must be a
+         value the bands can take (below 2^k); a case with one arm is a guard, and is refused here. *)
+      let record_sel=record_case_on && starts "record " sel_text in
+      let record_text=if record_sel then trim (sub sel_text 7 (String.length sel_text)) else "" in
+      let record_sites=if record_sel then sites line ~records:true record_text else [] in
+      let record_bits=if record_sel then List.length (operand_list record_text) else 0 in
+      if record_sel then (
+        if record_bits=0 || record_bits>16 then fail line "CASE" "a record case reads 1 to 16 bands";
+        if List.length arms<2 then fail line "CASE" "a record case needs two arms; one arm is a guard";
+        List.iter (fun (l,(arm:node)) -> if Z.geq l (Z.shift_left Z.one record_bits) then
+          fail arm.line "CASE" "a record case's label is a value of its bands, below 2^k") arms);
       (* A selector that a residue class reads at two values, one on each side of a trip
          (`case 1 - (1 - m)`: the first trip against the rest), is constant on the class's trips on
          each side: the loop is cut there (one cut, an exact partition) rather than both arms charged
@@ -5994,7 +6516,7 @@ let interpret source =
                       with Error _ | Split_loop _ | Residue_split _ | Not_found | Param_refusal _ -> false) in
           side l (pivot-1) && side pivot h
         | _ -> false in
-      match (try Some (constant_z line "case selector" (value line env bounds sel_text))
+      match (if record_sel then None else try Some (constant_z line "case selector" (value line env bounds sel_text))
              with
              | Split_loop (v,pivot) as request when constant_apart v pivot ->
                diag_bump diag_partitions (Printf.sprintf "case-class-split line %d" line); raise request
@@ -6021,7 +6543,7 @@ let interpret source =
            written after the `case`, as in the program whose constants have every bit set.
            FORMALRV_VM_NO_ABSTRACT_CASE=1: refused as before. *)
         table_blocked:=None;
-        let sel_e=expression line sel_text in
+        let sel_e=expression line (if record_sel then "0" else sel_text) in
         let abstract_selector () = abstract_case_on &&
           (let symbols=List.concat_map (fun v -> match lookup_var env v with
                | Some (a:affine) -> List.map fst a.terms | None -> []) (expr_free [] [] sel_e) in
@@ -6031,18 +6553,26 @@ let interpret source =
               the refusal stands as before *)
            let plain v = starts abstract_prefix v && find v ".lift."=None && find v ".table."=None in
            symbols<>[] && List.for_all plain symbols) in
-        let sel_opt=try Some (seval line env bounds sel_e)
+        let sel_opt=if record_sel then None else try Some (seval line env bounds sel_e)
           with Error("NONUNIFORM_LOOP",_,_) when (match !table_blocked with Some (_,true) -> true | _ -> false)
                                                  || (abstract_selector ()
                                                      && (diag_bump diag_partitions (Printf.sprintf "abstract-case line %d" line); true)) -> None in
         let always=ref false in
+        (* whether a run may select no arm at all, so that nothing of the case runs *)
+        let may_miss=ref true in
+        let labels=List.map fst arms in
         let arms=match sel_opt with
           | None ->
             (* an interval the evaluator cannot give (it refuses, or has no rule for the form: a sum)
                charges every arm *)
-            (match (try Some (range_eval_z line env bounds (expression line sel_text))
+            (match (if record_sel then Some (Z.zero, Z.pred (Z.shift_left Z.one record_bits))
+                    else try Some (range_eval_z line env bounds (expression line sel_text))
                     with Error _ | Match_failure _ -> None) with
-             | Some (lo,hi) -> always:=Z.equal lo hi; List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
+             | Some (lo,hi) ->
+               always:=Z.equal lo hi;
+               may_miss:=Z.gt (Z.sub hi lo) (Z.of_int 4096)
+                 || (let rec gap x=Z.leq x hi && (not (List.exists (Z.equal x) labels) || gap (Z.succ x)) in gap lo);
+               List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
              | None -> arms)
           | Some sel ->
         (* Only arms whose label the selector takes somewhere in the region are charged. *)
@@ -6051,7 +6581,9 @@ let interpret source =
                    let x=Symsum.eval (fun v -> List.assoc v point) sel in
                    if not (List.exists (Q.equal x) !taken) then taken:=x :: !taken; true)
                  with Symsum.Unsupported _ | Not_found -> None) with
-          | Some true -> List.filter (fun (l,_) -> List.exists (Q.equal (Q.of_bigint l)) !taken) arms
+          | Some true ->
+            may_miss:=List.exists (fun x -> not (List.exists (fun l -> Q.equal (Q.of_bigint l) x) labels)) !taken;
+            List.filter (fun (l,_) -> List.exists (Q.equal (Q.of_bigint l)) !taken) arms
           | _ -> arms in
         (* An arm walked in place below must close its own storage, as alternatives and guards must
            (CASE_RETURNS_STORAGE, GUARD_RETURNS_STORAGE): when the arm may not run, an arm that
@@ -6063,13 +6595,14 @@ let interpret source =
           if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
             fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations" in
         (match sel_opt, arms with
-         | None, [(_,(arm:node))] ->
+         | None, [(_,(arm:node))] when not record_sel ->
            (* Bounded case with one reachable arm: the arm is walked as taken, like a guard. The
               alternative runs nothing, which adds no use, so this is the sound upper bound and keeps
               the arm's exact timing. *)
            if not !always then closes_own_storage arm;
-           walk_nodes env bounds arm.children
-         | _ when (sel_opt=None || List.length nodes>1)
+           if not !always then incr optional;
+           Fun.protect ~finally:(fun () -> if not !always then decr optional) (fun () -> walk_nodes env bounds arm.children)
+         | _ when not record_sel && (sel_opt=None || List.length nodes>1)
                   && (match List.partition (fun (_,(a:node)) -> is_skip_arm a) arms with
                       | _::_, [_] -> true | _ -> false) ->
            (* Skip-arm case (owner decision 2026-10-09): every reachable arm but one is a bare `skip`.
@@ -6081,7 +6614,8 @@ let interpret source =
               (`select`, below), which an arm walked in place would lose. *)
            let (_,(arm:node))=List.find (fun (_,(a:node)) -> not (is_skip_arm a)) arms in
            closes_own_storage arm;
-           walk_nodes env bounds arm.children
+           incr optional;
+           Fun.protect ~finally:(fun () -> decr optional) (fun () -> walk_nodes env bounds arm.children)
          | _ ->
         if arms<>[] then begin
         (* An arm's memo key, without walking it: nothing when the arm is not kept (see the arm memo).
@@ -6142,12 +6676,17 @@ let interpret source =
           windows=same_windows_once (merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows));unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
           rreads=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rreads);rraw=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rraw);
           rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes);
+          fw=fw_compact (merge (fun s->List.map (fun (a,b)->(rel a,rel b)) s.ports.fw));
           pf=pf_join (List.map (fun s->(pf_map Fun.id rel s.ports.pf,List.map (fun (x,a)->(x,rel a)) s.ports.rwrites)) ss)} in
         let spans=List.map (fun (label,s) -> label,
           (if idle s && spanning!=ss then Symsum.of_z Z.zero else
            match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
            | None->Symsum.of_z (Z.sub s.finish start))) arms in
         let combined=cm_alternatives line ss {(List.hd ss) with start;finish;
+          (* the latest of the arms' first operations; an arm with none may run nothing first *)
+          first_off=if !may_miss then None else List.fold_left (fun acc (s:summary)->match acc,s.first_off with
+              | Some a,Some o -> Some (Z.max a (Z.add (Z.sub s.start start) o))
+              | _ -> None) (Some Z.zero) ss;
           (* design T: one arm runs; the join holds at most the largest of the arms' tails at each
              age, read from the join's start (never the first arm's field) *)
           tail=tail_join start (List.map (fun (s:summary)->s.tail) ss);
@@ -6169,7 +6708,7 @@ let interpret source =
         let start,finish,spans,combined =
           if not case_join_on || List.exists (fun (_,_,k) -> k=None) keyed then joined (walk_arms ()) else (
             let keys=List.map (fun (_,_,k) -> Option.get k) keyed in
-            let key=List.fold_left (fun h k -> h*31+Hashtbl.hash k) line keys,keys in
+            let key=List.fold_left (fun h k -> h*31+Hashtbl.hash k) (line*2+(if !may_miss then 1 else 0)) keys,keys in
             match case_find key with
             | Some ((start,finish,spans,combined) as r) ->
               frame_base_in:=None;
@@ -6181,7 +6720,20 @@ let interpret source =
               diag_bump diag_walks "case join reused"; r
             | None -> let r=joined (walk_arms ()) in case_add key r; r) in
         only_case:=(match sel_opt with Some sel -> Some (sel, spans) | None -> None);
-        absorb line start (Z.sub finish start) combined
+        (* the selector's bits stay live until the arms decide, as a guard's do (classical memory) *)
+        if record_sel && !cm_on then (
+          let decided=match combined.first_off with Some off->Z.add start off | None->finish in
+          List.iter (fun s->cacc:=(decided,4,s,decided):: !cacc) record_sites);
+        if record_sel && !validate_resources then (
+          (* the selector's bands, read as a guard's: the arms' frame is the next owner *)
+          incr absorb_owner;let o= !absorb_owner in
+          Hashtbl.replace pfstmt o (true,record_text);
+          let decided=match combined.first_off with Some off->Z.add start off | None->finish in
+          List.iter(fun s->recs:={rtime=start;rlast=decided;rissue=start;rowner=o;rkind=0;rsite=s;rline=line;rslack=slack_now ()}::!recs)record_sites;
+          if !frame_table_on then
+            recs:={rtime=start;rlast=decided;rissue=start;rowner=o+1;rkind=0;rsite=frame_cell;rline=line;rslack=slack_now ()}::!recs);
+        absorb line start (Z.sub finish start) combined;
+        (match combined.first_off with Some off -> note_first (Z.add start off) | None -> ())
         end))
     else if starts "when " text && ends ":" text then (
       structured:=true;
@@ -6198,19 +6750,45 @@ let interpret source =
       let guard_sites=sites line ~records:true guard_text in
       if node.children=[] then fail line "GUARD" "guard requires a body";
       let child=(frame_base_in:=current_base (); walk stack env bounds node.children) in
+      (* A body that runs nothing (`skip`) has no time on this frame's clock: its summary starts and ends
+         at 0, the empty frame's default. Nothing depends on the choice, so the guard reads nothing and
+         is not absorbed (a read laid at 0 would be checked against every earlier write). *)
+      if Z.equal child.start child.finish && Z.sign child.ops=0 && child.peak=0 && child.retained=0
+         && child.ports.windows=[] && child.ports.unwindowed=[] && child.ports.borrowed=[] && child.ports.rwrites=[]
+         && child.ports.rreads=[] && child.ports.rraw=[] && child.ports.rdecodes=[] && child.ports.fw=[]
+         && Array.for_all ((=) 0) child.services then () else (
       if !cm_on then List.iter (fun s->cacc:=(child.start,4,s,child.start):: !cacc) guard_sites;
       if !validate_resources then (incr absorb_owner;let o= !absorb_owner in
         if guard_sites<>[] then Hashtbl.replace pfstmt o (true,guard_text);
-        List.iter(fun s->recs:={rtime=child.start;rlast=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
+        (* The guard is decided by the first operation its body runs.  A body that starts with a choice runs
+           that operation as late as the latest of its choices. *)
+        let decided=match child.first_off with Some off->Z.add child.start off | None->child.finish in
+        List.iter(fun s->recs:={rtime=child.start;rlast=decided;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line;rslack=slack_now ()}::!recs)guard_sites;
+        (* Rule 1: a guard reads the table.  With the owner [absorb_timed] gives its body just below: an
+           update in the guard's own body comes after the choice to run it. *)
+        if !frame_table_on then
+          recs:={rtime=child.start;rlast=decided;rissue=child.start;rowner=o+1;rkind=0;rsite=frame_cell;rline=line;rslack=slack_now ()}::!recs);
       if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then
         fail line "GUARD_RETURNS_STORAGE" "a conditional storage transfer needs an explicit branch contract, even when net storage is zero";
       (* Either execute this closed region or skip it. Reserve its entire envelope
-         for the all-taken upper bound; no record value is guessed. *)
-      absorb_timed line child.start (Z.sub child.finish child.start)
+         for the all-taken upper bound; no record value is guessed. Rule 4: a guard on one band, the
+         parity of its bits, is skipped with probability 1/2 when every bit lies in a uniform band (the
+         parity of independent fair coins is one), which saves its span where it is a cut. *)
+      (* a guard's bits are a coin only where they are surely written before it reads them: by a statement
+         of this frame that no skippable arm encloses, complete by the guard's start, and by no child of
+         the frame (a guarded or called writer may not run, or may write again) *)
+      let written (g:site)=List.exists (fun (w,t) -> Z.leq t child.start && (try contains_site line bounds w g with _ -> false)) !stmt_writes
+        && List.for_all (fun (w:site) -> w.reg<>g.reg || (try disjoint_sites_refined line bounds w g with _ -> false)) !child_writes in
+      let credit=if !reactive_uniform=[] || !reactive_off then [] else
+        match guard_sites with
+        | [g] when Z.sign g.count>0 && g.top=None && child.exact=None && written g -> [g,Z.sub child.finish child.start,Z.one,Z.zero]
+        | _ -> [] in
+      absorb_timed ~credit line child.start (Z.sub child.finish child.start)
         {child with cexp=List.map (fun (x,k)->(x,k land 4)) child.cexp;ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;tail=Option.map (tail_shift child.start) child.tail;ports={child.ports with windows=List.map(fun (s,f,l)->(s,Z.sub f child.start,Z.sub l child.start))child.ports.windows;
           rreads=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rraw;
           rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes;
-          pf=pf_map Fun.id (fun x->Z.sub x child.start) child.ports.pf}})
+          fw=List.map(fun (a,b)->(Z.sub a child.start,Z.sub b child.start))child.ports.fw;
+          pf=pf_map Fun.id (fun x->Z.sub x child.start) child.ports.pf}}))
     else if starts "for " text && ends ":" text && find text " every "<>None && find text " step "=None
          && (if !every_read_plain=line then (every_read_plain:=0; false) else every_as_step line env bounds text) then (
       (* An `every` loop whose trip count moves with an enclosing step loop cannot be split:
@@ -6296,12 +6874,28 @@ let interpret source =
             List.concat_map (fun a -> List.init (Z.to_int (Z.sub h l)+1) (fun k -> (e,Z.add l (Z.of_int k))::a)) acc)
           [[]] selected in
         let smin=ref None and smax=ref Z.zero in
+        (* The events of every trip, from its origin: a trip ends before the next trip's first event whatever
+           the table's values, when the widest extent fits the shortest step. A choice whose trip runs no
+           operation (a count read from the same pinned value is 0) has no events and needs no room: it
+           is left out of the extent and of the shortest step it is compared with ([sfit]). Between two
+           trips that run something lies at least the earlier one's own step, which is at least [sfit],
+           since steps are naturals. [smin] stays the shortest of all: it bounds how early a later trip
+           really starts. *)
+        let ext_lo=ref None and ext_hi=ref Z.zero and sfit=ref None in
+        let no_events (c:summary)=Z.sign c.ops=0 && c.peak=0 && c.retained=0 && Array.for_all ((=) 0) c.services
+          && c.ports.borrowed=[] && c.ports.windows=[] && c.ports.unwindowed=[] && c.ports.private_names=[]
+          && c.ports.rreads=[] && c.ports.rraw=[] && c.ports.rwrites=[] && c.ports.rdecodes=[] && c.ports.fw=[] in
         (* One trip at one choice of values: its body must end within the step those values give. *)
         let fit bounds' values =
           let saved= !pins in
           pins:=values @ saved;
           Fun.protect ~finally:(fun () -> pins:=saved) (fun () ->
             let child=(frame_base_in:=current_base (); walk stack env bounds' node.children) in
+            let runs=not (no_events child) in
+            if runs then (
+              let lo=Z.sub child.start (slack_now ()) in
+              ext_lo:=Some (match !ext_lo with Some x -> Z.min x lo | None -> lo);
+              ext_hi:=Z.max !ext_hi child.finish);
             let s_p=seval line env bounds' step_e in
             let shown ()=String.concat ", " (List.map (fun (_,z)->Z.to_string z) values) in
             (match child.exact, child.select with
@@ -6317,6 +6911,7 @@ let interpret source =
                    (Q.to_string slack_lo) (shown ())));
             let l,h=sinterval line bounds' s_p in
             smin:=Some (match !smin with Some x -> Z.min x (q_ceil l) | None -> q_ceil l);
+            if runs then sfit:=Some (match !sfit with Some x -> Z.min x (q_ceil l) | None -> q_ceil l);
             smax:=Z.max !smax (q_ceil h)) in
         (try with_binding binder index (fun () -> List.iter (fit inner) choices) with
          | (Error("NONUNIFORM_LOOP",_,_) | Split_loop _) as original ->
@@ -6329,7 +6924,13 @@ let interpret source =
            while Z.lt !v hmax do
              with_binding binder (scalar_z !v) (fun () -> List.iter (fit bounds) choices); v:=Z.succ !v
            done);
-        Some (Option.value ~default:Z.zero !smin, !smax)) in
+        let shortest=Option.value ~default:Z.zero !smin in
+        (match !ext_lo,!sfit with
+         | Some lo,Some fit when Z.gt (Z.sub !ext_hi lo) fit -> fail line "STEP_FIT"
+             (Printf.sprintf "a trip's events span %s ns, more than the shortest step %s ns the table allows a trip that runs: trips may overlap"
+                (Z.to_string (Z.sub !ext_hi lo)) (Z.to_string fit))
+         | _ -> ());
+        Some (shortest, !smax)) in
         let last=Z.pred hmax in
         List.iter (fun ((reg,(base:affine),n) as o) ->
           obligation_add frame_sink (match List.assoc_opt symbol base.terms with
@@ -6339,11 +6940,13 @@ let interpret source =
                Z.add n (Z.mul (Z.abs k) (Z.sub last lmin))))) (obligation_list examined);
         examined_range) in
       let step_text=match step_range with Some (_,h) -> Z.to_string h | None when step_reads<>[] -> "0" | None -> step_text in
-      if not (expr_mentions binder (expression line step_text)) then
-        walk_nodes env bounds [{node with text=Printf.sprintf "for %s <= %s < %s every %s ns:" lo_text binder hi_text step_text}]
+      if not (expr_mentions binder (expression line step_text)) then (
+        (match step_range with Some (l,_) -> Hashtbl.replace charged_period_lines line l | None -> ());
+        walk_nodes env bounds [{node with text=Printf.sprintf "for %s <= %s < %s every %s ns:" lo_text binder hi_text step_text}])
       else (
         (* The step still reads the index, not the table: the trip count is charged here. *)
         Hashtbl.replace envelope_trip_lines line ();
+        (match step_range with Some (l,_) -> Hashtbl.replace charged_period_lines line l | None -> ());
         walk_nodes env bounds [{node with text=Printf.sprintf "for %s <= %s < %s step %s ns:" lo_text binder (Z.to_string hmax) step_text}];
         if Z.gt hmax lmin then charge line "loop trip count" trip_reads (Z.max Z.zero (Z.sub hlo lmax)) (Z.sub hmax lmin));
       (match step_range with Some (l,h) -> charge line "loop step ns" step_reads l h | None -> ()))
@@ -6411,11 +7014,13 @@ let interpret source =
             if Z.gt width s_v && child.exact=None then fail line "STEP_FIT"
               (Printf.sprintf "trip %s runs %s ns, longer than its declared step %s ns" (Z.to_string !v) (Z.to_string width) (Z.to_string s_v));
             let rel x=Z.sub x child.start in
-            absorb_timed line (Z.add child.start !offset) width
+            absorb_timed ~credit:child.credit line (Z.add child.start !offset) width
               {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;tail=Option.map (tail_shift child.start) child.tail;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
                 rreads=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rraw;
                 rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes;
+                fw=List.map(fun (a,b)->(rel a,rel b))child.ports.fw;
                 pf=pf_map Fun.id rel child.ports.pf}};
+            (match child.first_off with Some off -> note_first (Z.add (Z.add child.start !offset) off) | None -> ());
             if Z.equal !v lo_v then first_start:=child.start;
             offset:=Z.add !offset s_v; v:=Z.succ !v
           done;
@@ -6553,7 +7158,10 @@ let interpret source =
         let peak=max (add line (mul line (count-1) (max 0 child.retained)) child.peak) (max 0 retained) in
         let width=Z.sub child.finish child.start in
         let ports=if !validate_resources then
-            repeat_ports ~span:(Z.max Z.zero (Z.sub horizon width)) line inner symbol first trips width width child.start child.finish child.ports
+            (* The last trip starts one step before the horizon, and a step may be shorter than [width]. *)
+            (let shortest=(try q_floor (fst (sinterval line inner s_p))
+                           with Error _ | Symsum.Unsupported _ | Not_found -> Z.zero) in
+             repeat_ports ~span:(Z.max Z.zero (Z.sub horizon (Z.max Z.zero (Z.min shortest width)))) ~horizon line inner symbol first trips width width child.start child.finish child.ports)
           else no_ports in
         let cm_er,cm_es,cm_exp,cm_imp=cm_loop ~may:(not numeric) ~seq:true bounds symbol first trips child in
         let s={child with finish=horizon;peak;retained;ports;tail=None;obligations=hull_obligations symbol first trips child.obligations;
@@ -6565,6 +7173,10 @@ let interpret source =
              to the horizon, by which every trip has ended *)
           busy=Option.map (fun (b0,_) -> b0,horizon) (busy_rel child.start child.busy)} in
         absorb_timed line (Z.add child.start offset) horizon s;
+        (* a loop that may run no trip binds nothing *)
+        (match child.first_off with
+         | Some off when Q.geq count_lo Q.one -> note_first (Z.add (Z.add child.start offset) off)
+         | _ -> ());
         horizon
         with
         | Residue_split(v,m) when v=symbol && b-a>1 && m<>modulus ->
@@ -6664,12 +7276,63 @@ let interpret source =
         diag_bump diag_partitions (Printf.sprintf "step-regions-refused line %d %s%s" line code (if !split_used () then "" else " (unsplit)"));
         actions:=saved_actions;restore_frame ();
         per_trip original)
+    else if starts "for " text && (
+        (* Rule 4: under --reactive-uniform an `every` loop of numeric bounds, at most 4096 trips, at fixed
+           times, is walked trip by trip with its index bound to each number, each trip one span of this
+           frame that carries its guards (the step loop's address fallback, [per_trip]); a trip longer
+           than the period, or any refusal, restores the frame and the loop is read as below. *)
+        !reactive_uniform<>[] && not !reactive_off && bounds=[] && not (has_base ()) && !extra_slack=Z.zero
+        (* a period charged at its upper end: trips may start earlier than every period apart *)
+        && not (Hashtbl.mem charged_period_lines line)
+        && (let restore=snapshot () and saved= !actions in
+            try
+              let t=replace "≤" "<=" text in
+              let lo_t,rest=split_at line (sub t 4 (String.length t)) "<=" in
+              let binder,rest=split_at line rest "<" in let hi_t,period=split_at line rest " every " in
+              if not (ends ":" period) || node.children=[] then raise Exit;
+              let p=qvalue_z line env bounds "ns" (sub period 0 (String.length period-1)) in
+              let lo_v=scalar_value (value line env bounds lo_t) and hi_v=scalar_value (value line env bounds hi_t) in
+              if Z.sign p<=0 || Z.gt (Z.sub hi_v lo_v) (Z.of_int 4096) then raise Exit;
+              let v=ref lo_v in
+              while Z.lt !v hi_v do
+                let child=with_binding (trim binder) (scalar_z !v) (fun () ->
+                  frame_base_in:=current_base (); walk stack env bounds node.children) in
+                if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then raise Exit;
+                let width=Z.sub child.finish child.start in
+                if Z.gt width p || child.exact<>None then raise Exit;
+                let offset=Z.mul (Z.sub !v lo_v) p in
+                let rel x=Z.sub x child.start in
+                absorb_timed ~credit:child.credit line (Z.add child.start offset) width
+                  {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;tail=Option.map (tail_shift child.start) child.tail;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
+                    rreads=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rraw;
+                    rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes;
+                    fw=List.map(fun (a,b)->(rel a,rel b))child.ports.fw;
+                    pf=pf_map Fun.id rel child.ports.pf}};
+                (match child.first_off with Some off -> note_first (Z.add (Z.add child.start offset) off) | None -> ());
+                v:=Z.succ !v
+              done;
+              loops:=Z.succ !loops; true
+            with Exit | Error _ | Split_loop _ | Not_found | Invalid_argument _ | Failure _ | Param_refusal _ | Symsum.Unsupported _ ->
+              restore (); actions:=saved; false)) then ()
     else if starts "for " text then (
       let text=replace "≤" "<=" text in
       let lo,rest=split_at line (sub text 4 (String.length text)) "<=" in
       let binder,rest=split_at line rest "<" in let hi,period=split_at line rest " every " in
       if not(ends ":" period) || node.children=[] then fail line "LOOP" "malformed loop";
-      let period=qvalue_z line env bounds "ns" (sub period 0 (String.length period-1)) in
+      let period_text=sub period 0 (String.length period-1) in
+      let period=qvalue_z line env bounds "ns" period_text in
+      (* trip j of a charged period starts at least j*(period - shortest) before it is laid *)
+      let period_short=Hashtbl.find_opt charged_period_lines line in
+      let period_charged=Hashtbl.mem charged_period_lines line
+        || (try bounded_reads [] (expression line (trim (sub period_text 0 (String.length period_text-3))))<>[] with Error _ | Invalid_argument _ -> true) in
+      (* the regions of such a loop are one statement's trips, which never overlap (STEP_FIT): one owner, so
+         they are not compared with each other at their lowered starts *)
+      let region_owner=if period_short<>None && !validate_resources then (incr absorb_owner; Some !absorb_owner) else None in
+      (* a loop that may run no trip binds nothing *)
+      let surely_runs=(try
+          let w=combine line (-1) (value line env bounds hi) (value line env bounds lo) in
+          let l,_=interval_affine line bounds w in Z.sign l>0
+        with Error _ | Split_loop _ | Not_found -> false) in
       (* Existing singleton loops can bind a shared expression, including an
          affine value of an enclosing loop index. Inline the body into this
          frame: introducing a summary envelope here would lose flat lifetime
@@ -6820,7 +7483,7 @@ let interpret source =
             let retained=signed_mul line count child.retained in
             let peak=add line (mul line (count-1) (max 0 child.retained)) (mul line overlap child.peak) in
             let peak=max peak (max 0 retained) in
-            let ports=if !validate_resources then repeat_ports line bounds symbol first count period width child.start child.finish child.ports else no_ports in
+            let ports=if !validate_resources then repeat_ports ~exact_trips:(not period_charged) line bounds symbol first count period width child.start child.finish child.ports else no_ports in
             (* Residue classes: a class's borrowed sites hold on its own trips (a quotient of the
                index read on the class: 338*(m/2) is 169*m + 338*(rho/2) - 169*rho there), so their
                hull is taken from its first to its last trip. Each trip's sites lie in its class's
@@ -6858,16 +7521,39 @@ let interpret source =
             let at=Z.add child.start (Z.mul (Z.of_int (first-lo)) period) in
             parts:=(at,horizon,s.exact) :: !parts;
             (* the staircase service charge of this region (F1, see [staircase]) *)
+            (* not for a period charged at its upper end, whose trips may start earlier than laid *)
             let ramp=match busy_c with
-              | Some w when Z.sign period>0 && service_overlap>1 -> Some (period,count,service_overlap,w,child.services)
+              | Some w when Z.sign period>0 && service_overlap>1 && not period_charged -> Some (period,count,service_overlap,w,child.services)
               | _ -> None in
             (* the memory staircase of this region (H, see [memory_staircase]); not for trips laid
                from a gap base, whose starts are upper bounds *)
-            let mramp=if gap_taken () || overlap<1 || child.peak<max 0 child.retained then None
+            let mramp=if gap_taken () || period_charged || overlap<1 || child.peak<max 0 child.retained then None
               else Some (period,count,overlap,child.peak,max 0 child.retained,width,
                          (* design T: the body's tail in the trip's own time (0 at the trip's start) *)
                          (if !memory_tails then Option.map (tail_shift child.start) child.tail else None)) in
-            absorb ?ramp ?mramp line at horizon s
+            let early=match period_short with
+              | Some l -> Z.mul (Z.of_int (first-lo)) (Z.max Z.zero (Z.sub period l)) | None -> Z.zero in
+            (* Rule 4: trips that fit the period never overlap, so a guard that is a cut of its trip is a cut
+               of the loop; one claim per guard covers the bits of every trip (its site's hull over the
+               index), [count] times. Not for residue classes, a gap base or a period charged at its end. *)
+            let credit=if child.credit=[] || modulus>1 || !residue_classes<>[] || gap_taken () || period_charged
+                          || Z.sign period<=0 || Z.gt width period || Z.sign early>0 then [] else
+              List.map (fun ((g:site),w,n,o) ->
+                let k=Option.value ~default:Z.zero (List.assoc_opt symbol g.base.terms) in
+                ({g with base={c=Z.add g.base.c (Z.mul k (Z.of_int (if Z.sign k>=0 then first else last-1)));
+                               terms=List.remove_assoc symbol g.base.terms};
+                         count=Z.add g.count (Z.mul (Z.abs k) (Z.of_int (last-1-first)))},w,Z.mul n (Z.of_int count),o)) child.credit in
+            (* Rule 3b: at the program frame, trips that start exactly every [period] give each affine data
+               window one window per trip, for the idle cadence alone *)
+            let trips=if not (cm_root && !idle_trips_on && !validate_resources) || modulus>1 || !residue_classes<>[]
+                         || gap_taken () || period_charged || Z.sign early>0 || Z.sign period<0 then []
+              else idle_trip_windows symbol first count period child.start child.finish child.ports in
+            extra_slack:=Z.add !extra_slack early;
+            Fun.protect ~finally:(fun () -> extra_slack:=Z.sub !extra_slack early)
+              (fun () -> absorb ?ramp ?mramp ?owner:region_owner ~credit ~trips line at horizon s);
+            (match child.first_off with
+             | Some off when surely_runs -> note_first (Z.add at off)
+             | _ -> ())
           with
           | (Error(code,_,_)) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" && gap_taken () ->
             (* A region walked with a gap base was refused: this loop is walked from here on
@@ -7321,8 +8007,51 @@ let interpret source =
         let ports={child.ports with windows=List.map (fun (s,f,l)->(s,clip f,clip l)) child.ports.windows;
           rreads=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rreads;rraw=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rraw;
           rwrites=List.map (fun (s,x)->(s,clip x)) child.ports.rwrites;rdecodes=List.map (fun (s,x)->(s,clip x)) child.ports.rdecodes;
+          fw=List.map (fun (a,b)->(clip a,clip b)) child.ports.fw;
           pf=pf_map Fun.id clip child.ports.pf} in
-        absorb line time duration {child with calls=Z.succ child.calls;exact=None;ports};
+        absorb ~credit:child.credit line time duration {child with calls=Z.succ child.calls;exact=None;ports};
+        (* Rule 4b: a call of the round body over the whole data block j measures every check of block j,
+           so over the call's window on the block's first qubit block j's background round is not needed:
+           its load in the rates of a round is taken off this frame's profile there. That qubit is the
+           call's alone over the window (the qubit checker), so a block is credited at most once at any
+           instant. Not for a block named symbolically, unaligned or outside the data register, and not
+           where this frame's times may run earlier than laid (a moved base or a charged period). *)
+        (match !round_credit,args with
+         | Some (rb,bq,blocks,load),[a] when name=rb && a.terms=[] && Z.sign a.c>=0 && Z.sign (slack_now ())=0
+             && Z.equal (Z.rem a.c (Z.of_int bq)) Z.zero && Z.lt (Z.div a.c (Z.of_int bq)) (Z.of_int blocks) ->
+           let holds ((x:site),f,l)=x.reg="data" && x.base.terms=[] && Z.leq x.base.c a.c
+             && Z.lt a.c (Z.add x.base.c x.count) && Z.lt f l in
+           (* the call's data sites, merged, are the block exactly: [j bq, (j+1) bq) *)
+           let data=List.filter (fun (x:site) -> x.reg="data")
+               (List.map (fun (x,_,_)->x) ports.windows @ ports.unwindowed @ ports.borrowed) in
+           let exact=data<>[] && List.for_all (fun (x:site) -> x.base.terms=[]) data
+             && (match merge_sites line data with
+                 | [m] -> Z.equal m.base.c a.c && Z.equal m.count (Z.of_int bq) | _ -> false) in
+           (match (if exact then List.filter holds ports.windows else []) with
+            | [] -> ()
+            | w::ws ->
+              let _,f,l=List.fold_left (fun ((_,f,l) as best) ((_,f',l') as w) ->
+                  if Z.gt (Z.sub l' f') (Z.sub l f) then w else best) w ws in
+              (* only where the call's services are held: [absorb] charges them over the callee's busy
+                 window, so outside it nothing of the call's covers the block *)
+              let b0,b1=match child.busy with
+                | Some (b0,b1) -> let c x=Z.max Z.zero (Z.min x duration) in
+                  let b0=c b0 and b1=c b1 in if Z.lt b0 b1 then b0,b1 else Z.zero,duration
+                | None -> Z.zero,duration in
+              (* Premise of `round_credit` (the machine's, not checked: background maintenance is charged
+                 as a rate, not a schedule): the controller runs no background round of a block while a
+                 program round holds the block's first qubit, a background round in flight when that
+                 window opens being stopped or done by then. *)
+              let f=Z.max f b0 and l=Z.min l b1 in
+              if Z.lt f l then (
+              (* at most the call's own charge, which this frame holds flat over the call's span: the
+                 frame's demand never falls below what it was without the call, and the run is charged
+                 at least max(load, call) for the block, its real use being the call alone *)
+              let off=Array.make (Array.length load) 0 and on=Array.make (Array.length load) 0 in
+              List.iter (fun i -> let c=min load.(i) child.services.(i) in off.(i)<- -c; on.(i)<-c) round_credit_services;
+              event (Z.add time f) 0 off line; event (Z.add time l) 0 on line))
+         | _ -> ());
+        (match child.first_off with Some off -> note_first (Z.add time (Z.add child.start off)) | None -> ());
         if List.length stack<=(match Sys.getenv_opt "V44_TRACE_DEPTH" with Some d->int_of_string d | None->1) && Sys.getenv_opt "V44_TRACE"=Some "4" then
           Printf.eprintf "CALL depth %d line %d %s at %s span %s body %s
 %!" (List.length stack) line name
@@ -7341,7 +8070,7 @@ let interpret source =
           | "measure"->"measure_ns" | "request_ancilla"->"reset_ns" | "route"->"route_latency_ns"
           | "decode_syndrome"->"decoder_latency_ns" | "request_magic"->"magic_state_latency_ns"
           | "pauli_frame_update"->"pauli_frame_update_ns" | "release_ancilla"->""
-          | "parity"->"pauli_frame_update_ns"
+          | "parity"->"pauli_frame_update_ns" | "premise"->""
           | _->fail line "OPCODE" ("unsupported opcode "^opcode) in
         let duration=if key="" then 0 else machine key in
         let rest,patch=if (opcode="request_ancilla" || opcode="release_ancilla") && find rest " patch "<>None then
@@ -7365,7 +8094,12 @@ let interpret source =
           let n=qvalue line env bounds "ns" a in if n=0 then fail line "DURATION" "zero decoder input interval";prefix,Some n else rest,None in
         let duration=add line duration (Option.value ~default:0 input) in
         if window<>None && not streamed then fail line "DECODE_INPUT" "window_ns belongs to a streamed decode";
-        let parity_bits=ref 0 and magic_state=ref "" in
+        (* Rule 1: `pauli_frame_update table <targets>` *)
+        let table_update,rest=if opcode="pauli_frame_update" && (rest="table" || starts "table " rest)
+          then true,trim (sub rest 5 (String.length rest)) else false,rest in
+        if table_update && rest="" then fail line "FRAME_TABLE" "a table update names its targets";
+        if table_update && not !frame_table_on then fail line "INTERNAL" "a table update in a listing not read as using the table";
+        let parity_bits=ref 0 and magic_state=ref "" and premise_op=ref "" in
         (* the contract serving this request: |CCZ> by factory_ccz and |Y+> by factory_y when declared,
            |AutoCCZ> by factory_autoccz only, otherwise factory *)
         let chosen_factory ()=if !magic_state="state=|CCZ>" && factory_ccz<>None then factory_ccz
@@ -7389,6 +8123,15 @@ let interpret source =
           if not(List.mem state ["state=|T>";"state=|CCZ>";"state=|AutoCCZ>";"state=|Y+>"]) then fail line "MAGIC_STATE" "expected state=|T>, state=|CCZ>, state=|AutoCCZ> or state=|Y+>";
           if pre<>"" && operands<>"" then fail line "OPERAND" "magic output specified twice";
           1,(if pre="" then operands else pre))
+        else if opcode="premise" then (
+          (* the premise rule: `premise name=NAME <the blocks it acts on> -> <the records it writes>` *)
+          if not (starts "name=" rest) then fail line "PREMISE" "premise requires name=NAME";
+          let after=sub rest 5 (String.length rest) in
+          let nm,ops=match String.index_opt after ' ' with Some i->let a,b=cut after i in a,trim b | None->after,"" in
+          if not (premise_name_ok nm) then fail line "PREMISE" "a premise's name is letters, digits and _";
+          premise_op:=nm;
+          if ops="" then fail line "PREMISE" "a premise names the blocks it acts on";
+          1,ops)
         else if opcode="parity" then (
           if not(starts "bits=" rest) then fail line "PARITY" "parity requires bits=N";
           (* N is the text after `bits=` up to the first space. (Until 2026-10-11 the last five
@@ -7404,6 +8147,9 @@ let interpret source =
           1,"")
         else 1,rest in
         let quantum=sites line ~records:false ~fallback:count operands and workspace_sites=sites line ~records:false work in
+        if table_update && List.exists (fun (s:site)->Z.sign s.count=0) quantum then fail line "FRAME_TABLE" "a table update target is empty";
+        let table_targets=if table_update then quantum else [] in
+        let quantum=if table_update then [] else quantum in
         let qubits=site_count_int line quantum and workspace=site_count_int line workspace_sites in
         if (opcode="request_ancilla" || opcode="release_ancilla") && List.exists(fun s->s.reg<>"ancilla")quantum then fail line "ALLOCATION_SHAPE" "allocation/release requires ancilla";
         if (opcode="request_ancilla" || opcode="release_ancilla") && qubits<>count then fail line "ALLOCATION_SHAPE" "count differs from physical range width";
@@ -7411,6 +8157,10 @@ let interpret source =
         if List.mem opcode ["CNOT";"CZ";"CY"] && qubits<>2 then fail line "ARITY" "two physical qubits required";
         if opcode="route" && qubits<2 then fail line "ARITY" "route requires at least two physical qubits";
         if workspace<>0 && opcode<>"request_magic" then fail line "WORKSPACE" "only request_magic acquires workspace";
+        (* Rule 2: the contract of this request declares its supply *)
+        let supply_period=if opcode<>"request_magic" then None else (match chosen_factory () with
+          | Some spec when List.mem_assoc "output_period" spec -> Some (factory_value line spec "output_period")
+          | _ -> None) in
         if List.exists(fun s->s.reg<>"ancilla")workspace_sites then fail line "FACTORY_WORKSPACE" "factory workspace must use ancilla storage";
         let read_sites=sites line ~records:true reads and write_sites=sites line ~records:true writes in
         let nr=site_count_int line read_sites and nw=site_count_int line write_sites in
@@ -7424,9 +8174,9 @@ let interpret source =
            | None -> duration
            | Some (_,f) -> add line (decoder_model_latency line f traffic) (Option.value ~default:0 input)) in
         if opcode="measure" && nw<>1 then fail line "MEASUREMENT_OUTPUT" "one explicit record output required";
-        if opcode<>"measure" && opcode<>"parity" && nw<>0 then fail line "RECORD_WRITER" "only measurement and record parity produce records";
+        if opcode<>"measure" && opcode<>"parity" && opcode<>"premise" && nw<>0 then fail line "RECORD_WRITER" "only measurement, record parity and a premise produce records";
         if opcode="decode_syndrome" && (traffic=0 || writes<>"") then fail line "DECODE_INPUT" "decoder requires nonempty record input and no writes";
-        if duration=0 && traffic<>0 then fail line "ZERO_DURATION_TRAFFIC" "release cannot transfer records";
+        if duration=0 && traffic<>0 && opcode<>"premise" then fail line "ZERO_DURATION_TRAFFIC" "release cannot transfer records";
         (* Stage SD: a streamed decode consumes its input while the rounds run: it needs its
            window, and k decoders keep up with N bits over it (docs/design/STREAMED_DECODE.md). *)
         let stream_window=if not streamed then 0 else (match window with
@@ -7470,32 +8220,60 @@ let interpret source =
         let duration=if opcode<>"request_magic" then duration else (
           let chosen=chosen_factory () in
           match chosen with
+          | Some spec when supply_period<>None -> factory_value line spec "delivery"
           | Some spec when List.mem_assoc "latency" spec ->
-            let l=spec_value line env bounds spec "latency" in if l>0 then l else duration
+            let l=factory_value line spec "latency" in if l>0 then l else duration
           | _ -> duration) in
+        (* the premise rule: the premise the machine file declares, charged exactly *)
+        let premise_spec=if opcode<>"premise" then None else (match List.assoc_opt ("premise."^ !premise_op) source.specs with
+          | Some spec -> Some spec
+          | None -> fail line "PREMISE_UNDECLARED" ("premise "^ !premise_op^": the listing declares no spec premise."^ !premise_op)) in
+        let premise_workspace=match premise_spec with Some spec -> factory_value line spec "workspace_qubits" | None -> 0 in
+        let duration=match premise_spec with
+          | Some spec -> let l=factory_value line spec "latency" in
+            if l<=0 then fail line "PREMISE" "a premise's latency is positive"; l
+          | None -> duration in
         let demand=zero() in
         demand.(3)<-(if traffic=0 || streamed then 0 else rate line traffic (Option.value ~default:duration input));
         demand.(5)<-(if opcode="request_ancilla" then rate line qubits duration else if workspace=0 then 0 else rate line workspace duration);
         if key="gate1q_ns" || key="gate2q_ns" then demand.(0)<-1;
         if opcode="decode_syndrome" then demand.(2)<-(if streamed then 0 else 1);
         if opcode="route" then demand.(4)<-rate line qubits duration;
+        (match premise_spec with
+         | Some spec ->
+           if qubits=0 then fail line "PREMISE" "a premise acts on at least one qubit";
+           List.iter(fun(i,k)->demand.(i)<-add line demand.(i) (factory_value line spec k))
+             [0,"gates";2,"decoders";3,"classical_data_bandwidth";4,"qubit_routing_bandwidth";5,"ancilla_bandwidth"]
+         | None -> ());
         if opcode="request_magic" then (
           let chosen=chosen_factory () in
           let spec=match chosen with Some f->f|None->fail line "FACTORY_SPEC" "request_magic needs spec factory" in
-          let f=spec_value line env bounds spec in
+          let f=factory_value line spec in
           if qubits=0 || qubits<>f "output_qubits" then fail line "FACTORY_OUTPUT" "output width differs from factory spec";
-          if workspace=0 || workspace<f "workspace_qubits" then fail line "FACTORY_WORKSPACE" "explicit workspace is below factory spec";
-          let latency=f "latency" in if latency=0 || latency>duration then fail line "FACTORY_LATENCY" "factory latency does not fit";
-          demand.(1)<-1;
-          List.iter(fun(i,k)->demand.(i)<-add line demand.(i) (f k))[0,"gates";2,"decoders";3,"classical_data_bandwidth";4,"qubit_routing_bandwidth"]);
-        within line deadline (Symsum.of_int duration);
+          (* A supply request names no factory work of its own: the factories' load is carried for the
+             whole run ([supply_load]). Workspace a listing does name is charged as written. *)
+          if supply_period=None then (
+            if workspace=0 || workspace<f "workspace_qubits" then fail line "FACTORY_WORKSPACE" "explicit workspace is below factory spec";
+            let latency=f "latency" in if latency=0 || latency>duration then fail line "FACTORY_LATENCY" "factory latency does not fit";
+            demand.(1)<-1;
+            List.iter(fun(i,k)->demand.(i)<-add line demand.(i) (f k))[0,"gates";2,"decoders";3,"classical_data_bandwidth";4,"qubit_routing_bandwidth"]));
+        within line deadline (Symsum.of_int (match supply_period with Some p -> max p duration | None -> duration));
         if streamed then (
           let w=Z.of_int stream_window in
-          if Z.lt time w then fail line "DECODE_WINDOW"
-            "a streamed decode's input window starts before its frame";
+          (* The window reaches back before the decode, past a base that moved: from a lower bound of the
+             real start, since earlier statements of this frame are on the clock of the real one *)
+          let lower=Z.max Z.zero (Z.sub time (slack_now ())) in
+          if Z.lt lower w then fail line "DECODE_WINDOW"
+            "a streamed decode's input window may start before its frame";
           let d=zero() in d.(2)<- !stream_decoders;
-          interval line (Z.sub time w) (Z.add w (Z.of_int duration)) 0 d);
+          interval line (Z.sub lower w) (Z.add (Z.sub time lower) (Z.add w (Z.of_int duration))) 0 d);
         interval line time (Z.of_int duration) 0 demand;
+        (* One factory slot over [t, t + P): it extends this frame's finish, so a caller's box over the
+           frame's span holds the whole window. *)
+        (match supply_period with
+         | Some p -> let d=zero() in d.(1)<-1; interval line time (Z.of_int p) 0 d
+         | None -> ());
+        if duration>0 then note_first time;
         let delta=if opcode="request_ancilla" then qubits else if opcode="release_ancilla" then -qubits else workspace in
         if patch then (
           let bq,mq,load=block_load line in
@@ -7504,36 +8282,41 @@ let interpret source =
           let sign=if opcode="request_ancilla" then 1 else -1 in
           event ~blocks:(sign*blocks) ~q:delta ~qb:delta time (signed_add line delta (sign*blocks*mq)) (Array.map (fun n->sign*blocks*n) load) line)
         else if delta<>0 then event ~q:delta ~qb:(if abs delta>=loc_block then delta else 0) time delta (zero()) line;
+        (* the premise rule: a premise's workspace is held over its latency *)
+        if premise_workspace>0 then (
+          let w=premise_workspace in
+          event ~q:w ~qb:(if w>=loc_block then w else 0) time w (zero()) line;
+          event ~q:(-w) ~qb:(if w>=loc_block then -w else 0) (Z.add time (Z.of_int duration)) (-w) (zero()) line);
         if !validate_resources then frames:={at_time=time;until=Z.add time (Z.of_int duration);rank=line;at_line=line;owner=0;
           akind=(if opcode="route" then 1 else if key="gate2q_ns" then 2 else 0);
           allocate=(if opcode="request_ancilla" then quantum else workspace_sites);
           borrow=(if opcode="request_ancilla" || opcode="release_ancilla" then [] else quantum);
-          release=(if opcode="release_ancilla" then quantum else []);private_frame=[];give=[];take=[]}::!frames;
-        if !validate_resources && (read_sites<>[] || write_sites<>[]) then (
-          let family ()=match find rest "\xe2\x8a\x95" with
-            | None->None
-            | Some i->(try
-                let body=trim (sub rest (i+3) (String.length rest)) in
-                let binder,after=split_at line body "<" in
-                let count_text,inner=split_at line after " . (" in
-                if not (ends ")" inner) then raise Exit;
-                let parts=List.map trim (Str.split (literal_re "\xe2\x88\xa7") (sub inner 0 (String.length inner-1))) in
-                let mask=List.nth parts (List.length parts-1) and bands=List.filteri(fun j _->j<List.length parts-1)parts in
-                let n=natural line env bounds "parity terms" count_text in
-                if n>4096 || bands=[] then raise Exit;
-                Some (List.concat (List.init n (fun k->with_binding (trim binder) (scalar k) (fun ()->
-                  if Z.sign (constant_z line "parity mask" (value line env bounds mask))=0 then []
-                  else List.concat_map(fun b->sites line ~records:true b)bands))))
-              with Exit | Error _ | Not_found | Failure _ | Invalid_argument _->None) in
+          release=(if opcode="release_ancilla" then quantum else []);private_frame=[];give=[];take=[];aslack=slack_now ()}::!frames;
+        let plain_update= !frame_table_on && opcode="pauli_frame_update" && not table_update && quantum<>[] in
+        (* a zero-target update is how a guard's selection is printed: it reads the whole table *)
+        let table_read= !frame_table_on && opcode="pauli_frame_update" && not table_update && quantum=[] in
+        if !validate_resources && (read_sites<>[] || write_sites<>[] || table_update || plain_update || table_read) then (
+          let family ()=Option.map (fun terms->List.concat (List.concat terms))
+            (parity_family line ~count:(natural line env bounds "parity terms")
+               ~mask:(fun m->Z.sign (constant_z line "parity mask" (value line env bounds m))<>0)
+               ~band:(sites line ~records:true) rest) in
           let reads_at=if opcode="parity" then Option.value ~default:read_sites (family ()) else read_sites in
           incr absorb_owner;let owner= !absorb_owner in
           let decode=opcode="decode_syndrome" and stop=Z.add time (Z.of_int duration) in
           if reads_at<>[] then Hashtbl.replace pfstmt owner (not decode,trim reads);
           if opcode="parity" then List.iter (fun s->pfdq:=(s,stop,time,owner):: !pfdq) write_sites;
-          List.iter(fun s->recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line}::!recs;
-            if decode then recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line}::!recs)reads_at;
+          List.iter(fun s->recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line;rslack=slack_now ()}::!recs;
+            if decode then recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line;rslack=slack_now ()}::!recs)reads_at;
           if write_sites<>[] then Hashtbl.replace pfwr owner (trim writes);
-          List.iter(fun s->recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=2;rsite=s;rline=line}::!recs)write_sites);
+          List.iter(fun s->recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=2;rsite=s;rline=line;rslack=slack_now ()}::!recs)write_sites;
+          if !reactive_uniform<>[] && !optional=0 then stmt_writes:=List.map (fun s->(s,stop)) write_sites @ !stmt_writes;
+          if table_read then
+            recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=0;rsite=frame_cell;rline=line;rslack=slack_now ()}::!recs;
+          (* In a listing that uses the table, an update that names targets the old way writes it too. *)
+          if table_update || plain_update then (
+            recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=2;rsite=frame_cell;rline=line;rslack=slack_now ()}::!recs;
+            List.iter (fun (s:site)->if s.reg="ancilla" then
+                recs:={rtime=time;rlast=Z.max time (Z.pred stop);rissue=time;rowner=owner;rkind=1;rsite={s with reg=frame_live_reg};rline=line;rslack=slack_now ()}::!recs) table_targets));
         if !cm_on then (let stop=Z.add time (Z.of_int duration) in
           let reads=if opcode<>"parity" then read_sites else
             match cm_parity_family line env bounds rest with
@@ -7547,12 +8330,13 @@ let interpret source =
         opc:=(let a=Array.copy !opc in
           let bump name=let i=opc_index name in if i>=0 then a.(i)<-Z.succ a.(i) in
           bump opcode;
+          if opcode="premise" then (let i=premise_slot !premise_op in if i>=0 then a.(i)<-Z.succ a.(i));
           if opcode="request_magic" then (let s= !magic_state in
             bump ("magic "^(if String.length s>6 then String.sub s 6 (String.length s-6) else s));
             match chosen_factory () with
             | Some spec when List.mem_assoc "error_rate" spec ->
               let i=opc_index "magic error ppq" in
-              a.(i)<-Z.add a.(i) (Z.of_int (spec_value line env bounds spec "error_rate"))
+              a.(i)<-Z.add a.(i) (Z.of_int (factory_value line spec "error_rate"))
             | _ -> ());
           if opcode="decode_syndrome" then (let i=opc_index "decoded rounds" in a.(i)<-Z.add a.(i) (Z.of_int !decode_rounds));
           let syndrome_bits l=site_count line (List.filter (fun (x:site)->x.reg="syndrome") l) in
@@ -7577,6 +8361,43 @@ let interpret source =
   let summary=match !only_case with
     | Some c when !statements=1 -> {summary with select=Some c}
     | _ -> summary in
+  (* Rule 4: the credit of this frame, the sum over the spans that are cuts (every other span ends
+     by its start or starts at its end) of their credit; only for a frame with no inexact end and no
+     slack.  Statements laid from a moved or inherited base keep their order, overlaps and gaps exact
+     (CHAIN refuses one declared from an older base that could run past a newer one), so the laid
+     relations of two spans are their relations at every point of the region; a guard of varying
+     span claims nothing (its real span may be shorter than laid). *)
+  let credit=
+    if !reactive_uniform=[] || !reactive_off || not !spans_exact || !inexact then [] else
+    let sp=Array.of_list !spans in
+    let base=match !events with [] -> Z.zero | _ -> List.fold_left (fun m (e:event) -> Z.min m e.at) (List.hd !events).at !events in
+    (* spans with claims, in order of start; a span overlapping one taken already is passed over, so the
+       ones taken are disjoint and a skipped one's moves compose *)
+    let cands=List.sort (fun (_,(l1,_,_,_)) (_,(l2,_,_,_)) -> Z.compare l1 l2)
+        (List.filter (fun (_,(_,_,c,_)) -> c<>[]) (List.mapi (fun i x -> i,x) (Array.to_list sp))) in
+    let acc=ref [] and last=ref None in
+    List.iter (fun (i,(lo,hi,c,own)) ->
+      if (match !last with Some h -> Z.geq lo h | None -> true) then (
+        last:=Some hi;
+        (* what a skip can free at this level: the span's end less the latest end of another span that
+           starts before it (that one is not moved); everything starting at the end or later moves *)
+        let latest=ref None in
+        Array.iteri (fun j (lo',hi',_,_) -> if j<>i && Z.lt lo' hi then
+          latest:=Some (match !latest with Some m -> Z.max m hi' | None -> hi')) sp;
+        let room=ref (match !latest with Some m -> Z.max Z.zero (Z.sub hi m) | None -> hi) in
+        List.iter (fun ((g:site),w,n,o) ->
+          (* the freed region starts at lo + o inside the span: what moves there must meet nothing of
+             another span or another owner's record that is still open then. Every other span that
+             starts before this one ends has ended by lo + o, and every record event of another owner
+             issued before the end is complete by lo + o (writes, decodes and reads alike) *)
+          let free=Z.add lo o in
+          let clear=Array.for_all (fun x -> x)
+              (Array.mapi (fun j (lo',hi',_,_) -> j=i || Z.geq lo' hi || Z.leq hi' free) sp)
+            && List.for_all (fun (r:rec_event) -> r.rowner=own || Z.geq r.rissue hi || Z.leq (Z.max r.rtime r.rlast) free) !recs in
+          let w'=if clear then Z.min w (Z.fdiv !room n) else Z.zero in
+          if Z.sign w'>0 then (acc:=(g,w',n,Z.sub free base):: !acc; room:=Z.sub !room (Z.mul n w'))) c)) cands;
+    !acc in
+  let summary={summary with credit;first_off=Option.map (fun t->Z.max Z.zero (Z.sub t summary.start)) !first_bound} in
   (* The frame ends at base + (latest laid end - its laid position); it starts at its earliest
      event, exact through the inherited base. *)
   let summary=match newest () with
@@ -7620,9 +8441,35 @@ let interpret source =
          | _ -> cell:=forbid lo hi !cell));
       true)
     else false in
+  if cm_root && idle_period<>None then root_frame_actions:=Some !frames;
   let ports=check_records ~defer_overlap:(defer_kind "D")
       ~pf:{pf_root=cm_root;pf_stmt=pfstmt;pf_wr=pfwr;pf_whole=pfwhole;pf_needs= !pfneeds;pf_dq= !pfdq} bounds !recs
       (check_frame ~defer_overlap:(defer_kind "E") bounds !frames) in
+  (* Rule 1: an ancilla target's read port.  Inside a block this frame holds at that time, it is
+     answered here.  Apart from everything this frame allocates or frees, it goes on to the caller.
+     Anything else is refused: the check an ordinary operand gets from its borrow. *)
+  let ports=if not !frame_table_on then ports else (
+    let live,others=List.partition (fun ((s:site),_)->s.reg=frame_live_reg) ports.rraw in
+    if live=[] then ports else (
+      let line_of=match nodes with (n:node)::_->n.line | []->0 in
+      (* an allocation holds from the end of its reset, as a plain update would be held busy; a child gives
+         storage at its end and may take it at any time from its start *)
+      let held=List.concat_map (fun a->List.map (fun s->s,a.until) a.allocate @ List.map (fun s->s,a.until) a.give) !frames
+      and freed=List.concat_map (fun a->List.map (fun s->s,Z.sub a.at_time a.aslack) a.release @ List.map (fun s->s,Z.sub a.at_time a.aslack) a.take
+          @ List.map (fun s->s,Z.sub a.at_time a.aslack) a.private_frame) !frames in
+      let apart (x:site) (t:site)=disjoint_sites_refined line_of bounds x t || defer_kind "E" x t in
+      let left=List.filter (fun ((s:site),(first,last))->
+          let t={s with reg="ancilla"} in
+          let meets=List.exists (fun (x,_)->not (apart x t)) in
+          let within=List.exists (fun (x,at)->Z.leq at first && contains_site_refined line_of bounds x t) held in
+          if within then (
+            if List.exists (fun (x,at)->Z.leq at last && not (apart x t)) freed then
+              fail line_of "USE_AFTER_RELEASE" "a table update names an ancilla already released";
+            false)
+          else if meets held || meets freed then
+            fail line_of "USE_BEFORE_ALLOCATION" "a table update names an ancilla this frame does not hold at that time"
+          else true) live in
+      {ports with rraw=left @ others})) in
   (* this frame's own findings, beside the counts its children brought *)
   let opc=if Z.sign pf_frame.(0)=0 && Z.sign pf_frame.(1)=0 && Z.sign pf_frame.(2)=0 then summary.opc else (
     let a=Array.copy summary.opc in
@@ -7827,6 +8674,26 @@ let interpret source =
      fail l "SPEC_SYNTAX" "round_body arguments are literal naturals") args;
    let g=match List.assoc_opt gname source.gadgets with Some g->g | None->refuse ("round_body names no gadget: "^gname) in
    if List.length args<>List.length g.formals then refuse ("round_body has the wrong argument count for "^gname);
+   (* Rule 1: a round body runs outside the program's clock, in every round of every block; an update of the
+      frame table there would be a write no guard is ordered after *)
+   (let names_table=if !frame_table_on then Str.regexp "pauli_frame_update" else Str.regexp "pauli_frame_update[ \t]+table\\b" in
+    let rec has names_table seen (g:gadget)=
+      let rec node (n:node)=(try ignore (Str.search_forward names_table n.text 0); true with Not_found->false)
+        || List.exists node n.children
+        || (match find n.text "call " with
+            | Some i -> (try
+                let after=String.sub n.text (i+5) (String.length n.text-i-5) in
+                let callee=trim (fst (split_at n.line after "(")) in
+                not (List.mem callee seen) && (match List.assoc_opt callee source.gadgets with
+                  | Some c -> has names_table (callee::seen) c | None -> false)
+              with Error _ -> false)
+            | None -> false) in
+      List.exists node g.body in
+    if has names_table [gname] g then refuse ("the round body "^gname^" updates or reads the frame table: a round body may not");
+    (* the premise rule: a round body is charged for every block in every round, apart from the run's
+       counts, so a premise there would price maintenance at a claim no verdict lists as used *)
+    if has (Str.regexp "\\(^\\|[ \t]\\)premise[ \t]+name=") [gname] g then
+      fail l "PREMISE" ((if explicit then cname else "spec "^cname)^": the round body "^gname^" runs a premise: a premise is not a maintenance round's"));
    (* The load is charged for every maintained block, wherever it lies. One measured call covers them
       all only when the body is one fixed list of statements placed by its arguments: no loop, guard
       or call, and each formal only a register offset (then timing, services, peaks and counts do
@@ -7904,6 +8771,12 @@ let interpret source =
         refuse (Printf.sprintf "the data qubits %s touches are not one contiguous block" gname);
       if not explicit && not (Z.equal (Z.of_int (declared "block_qubits")) borrowed) then
         refuse (Printf.sprintf "block_qubits %d differs from the %s data qubits %s borrows" (declared "block_qubits") (Z.to_string borrowed) gname);
+      (* rule 3: idle blocks are told apart by place, so the block a round names is one of them *)
+      (match idle_period,borrowed_sites with
+       | Some _,[s] when cname<>"maintenance" || (s.base.terms=[] && Z.sign (Z.erem s.base.c borrowed)=0) -> ()
+       | Some _,_ when cname="maintenance" -> fail l "IDLE_MAINTENANCE" (Printf.sprintf
+           "spec maintenance: the round body %s names data qubits that do not start at a multiple of block_qubits: idle_period tells blocks by place, block j being data[j*block_qubits, (j+1)*block_qubits)" gname)
+       | _ -> ());
       (* explicit: the data register is whole blocks of this round *)
       if explicit && (Z.sign borrowed=0 || Z.sign (Z.rem (Z.of_int initial) borrowed)<>0) then
         refuse (Printf.sprintf "the data register of %d qubits is not whole blocks of the %s data qubits %s touches" initial (Z.to_string borrowed) gname);
@@ -7946,13 +8819,49 @@ let interpret source =
    (List.rev source.round_bodies @ (match source.mround with Some c -> [explicit_name,c] | None -> []));
  (* from here on: the program's own calls of the explicit round gadget *)
  explicit_round:=Option.map (fun (call,l)->fst (split_at l call "(")) source.mround;
- cm_root_next:=true;
+ (* Rule 4b: a program's call of the round body over one whole data block is that block's round *)
+ round_credit:=(match maintenance with
+   | Some spec when List.mem_assoc "round_credit" spec ->
+     let refuse m=fail 0 "MAINTENANCE" ("spec maintenance: round_credit "^m) in
+     if spec_value 0 source.env [] spec "round_credit"<>1 then refuse "is 1 total";
+     if mextended then refuse "is for one code without phases: a phase's or another code's round measures other checks";
+     (match List.assoc_opt "maintenance" source.round_bodies, mcontracts 0 with
+      | Some (call,_),[c] when c.mc_code="" && c.mc_bq>0 && initial mod c.mc_bq=0 ->
+        let rb=trim (fst (split_at 0 call "(")) in
+        (* the round body names its block only through its argument: every data operand of every line
+           mentions its one formal, so a call names the block its argument names, and nothing else *)
+        (match List.assoc_opt rb source.gadgets with
+         | Some (g:gadget) ->
+           (match g.formals with [f] ->
+              let mentions t=let n=String.length f in
+                let rec at i=i+n<=String.length t && ((String.sub t i n=f
+                  && (i=0 || not (match t.[i-1] with 'A'..'Z'|'a'..'z'|'0'..'9'|'_' -> true | _ -> false))
+                  && (i+n=String.length t || not (match t.[i+n] with 'A'..'Z'|'a'..'z'|'0'..'9'|'_' -> true | _ -> false))) || at (i+1)) in at 0 in
+              let rec operands t i acc=match (try Some (Str.search_forward (Str.regexp_string "data[") t i) with Not_found -> None) with
+                | None -> acc
+                | Some j -> (match String.index_from_opt t j ']' with
+                    | Some k -> operands t (k+1) (String.sub t (j+5) (k-j-5)::acc) | None -> acc) in
+              let rec lines (n:node)=n.text :: List.concat_map lines n.children in
+              List.iter (fun t -> List.iter (fun x -> if not (mentions x) then
+                  refuse (Printf.sprintf "needs a round body whose data operands all name its block argument %s; %s names data[%s]" f rb x))
+                  (operands t 0 [])) (List.concat_map lines g.body)
+            | _ -> refuse "needs a round body of one formal, the block's first data qubit")
+         | None -> refuse ("names no gadget "^rb));
+        Some (rb,c.mc_bq,initial/c.mc_bq,c.mc_load)
+      | None,_ -> refuse "needs the round body (round_body)"
+      | _ -> refuse "needs one maintained code whose blocks tile the data register")
+   | _ -> None);
+ cm_root_next:=true; root_frame_actions:=None; idle_replace:=[];
  let s=walk [] source.env [] source.body in
  program_reach:=s.reach; program_walked:=true;
+ (* rule 3: the program's own end, before the factories' warm-up is added *)
+ let program_finish=s.finish in
  if s.obligations<>[] then fail 0 "INTERNAL" "unresolved parameter obligations at program scope";
  if !validate_resources then List.iter(fun site->
    if site.reg<>"data" || not(contains_site 0 [] {reg="data";base=scalar 0;count=Z.of_int initial;top=None} site) then
      fail 0 "USE_BEFORE_ALLOCATION" "program requires an unallocated input outside its initial data register")s.ports.borrowed;
+ if !validate_resources then List.iter (fun ((site:site),_)->if site.reg=frame_live_reg then
+     fail 0 "USE_BEFORE_ALLOCATION" "a table update names an ancilla that no frame allocates") s.ports.rraw;
  if not !structured then check_flat_lifetimes initial !actions;
  if s.minimum<0 then fail 0 "UNBALANCED_RELEASE" "program releases more ancillas than allocated";
  if s.retained<>0 then fail 0 "ANCILLA_LEAK" (Printf.sprintf "%d allocated ancillas/workspace remain at program return" s.retained);
@@ -7960,7 +8869,33 @@ let interpret source =
  let s,maintained,maintained_bits=List.fold_left (fun (s,mq,bits) (c,blocks)->
      {s with services=Array.mapi (fun i n->add 0 n (blocks*c.mc_load.(i))) s.services},
      add 0 mq (blocks*c.mc_mq),add 0 bits (blocks*c.mc_bits)) (s,0,0) mdata in
+ (* Rule 2: every factory of every supply contract runs for the whole program and keeps one finished
+    state until a request takes it; the first state is ready at the program's start because the
+    factories start one latency before it. *)
+ let supply_slots=if supply_contracts=[] then 0 else machine "factories" in
+ let supply_field spec k=factory_value 0 spec k in
+ (* a factory's qubits: its workspace, and the finished state it keeps until a request takes it *)
+ let supply_held spec=add 0 (supply_field spec "workspace_qubits") (supply_field spec "output_qubits") in
+ let supply_qubits=List.fold_left (fun n (_,spec)->add 0 n (mul 0 supply_slots (supply_held spec))) 0 supply_contracts in
+ let supply_warmup=List.fold_left (fun n (_,spec)->max n (supply_field spec "latency")) 0 supply_contracts in
+ let s=if supply_contracts=[] then s else {s with
+   finish=Z.add s.finish (Z.of_int supply_warmup);
+   qvol=Z.add s.qvol (Z.mul (Z.of_int supply_qubits) (Z.add s.finish (Z.of_int supply_warmup)));
+   qbvol=Z.add s.qbvol (List.fold_left (fun v (_,spec)->let w=supply_held spec in
+       if w>=loc_block then Z.add v (Z.mul (Z.of_int (mul 0 supply_slots w)) (Z.add s.finish (Z.of_int supply_warmup))) else v) Z.zero supply_contracts);
+   services=Array.mapi (fun i n->List.fold_left (fun n (_,spec)->
+       let per=match i with
+         | 0->supply_field spec "gates" | 2->supply_field spec "decoders"
+         | 3->supply_field spec "classical_data_bandwidth" | 4->supply_field spec "qubit_routing_bandwidth"
+         | 5->rate 0 (supply_held spec) (supply_field spec "latency")
+         | _->0 in
+       add 0 n (mul 0 supply_slots per)) n supply_contracts) s.services} in
+ let maintained=add 0 maintained supply_qubits in
  let peak=add 0 (add 0 initial maintained) s.peak in
+ if supply_contracts<>[] then supply_out:=[
+   "contracts","["^String.concat "," (List.map (fun (n,_)->"\""^n^"\"") supply_contracts)^"]";
+   "factories",string_of_int supply_slots;"constant_qubits",string_of_int supply_qubits;
+   "warmup_ns",string_of_int supply_warmup];
  (* classical memory: the data register's Pauli frame and its blocks' decoder buffers for the whole
     run, the stored tables, and the root frame's peak; live record and syndrome bits never exceed
     their registers' declared widths *)
@@ -8013,6 +8948,9 @@ let interpret source =
   let mvol c blocks=Z.add (Z.mul (Z.of_int blocks) s.finish)
     (match maintenance_patch (mcontracts 0) with Some p when p==c -> s.bvol | _ -> Z.zero) in
   let mrounds v round=match round with Some r when r>0 -> Some (Z.cdiv v (Z.of_int r)) | _ -> None in
+  (* rule 5: with one set of measure qubits a block completes one base round per full syndrome, the
+     phase's period, not one per base round *)
+  let cadence (c:mcontract)=if c.mc_one_basis then (match c.mc_phases with [p] -> Some p.ph_period | _ -> c.mc_round) else c.mc_round in
   let mcoded=List.exists (fun (c,_)->c.mc_code<>"") mdata in
   let vol=Z.add s.bvol (Z.mul (Z.of_int data_blocks) s.finish) in
   let whole=Z.mul (Z.of_int initial) s.finish in
@@ -8024,17 +8962,53 @@ let interpret source =
     "initial_data_qubits",string_of_int initial;
     "block_rounds",(if mcoded then
         (* blocks of several codes: each code's blocks counted in rounds of its own contract *)
-        Z.to_string (List.fold_left (fun n (c,blocks)->Z.add n (Option.value ~default:Z.zero (mrounds (mvol c blocks) c.mc_round))) Z.zero mdata)
-      else match maintenance_round with Some r when r>0 -> Z.to_string (Z.cdiv vol (Z.of_int r)) | _ -> "null")]
+        Z.to_string (List.fold_left (fun n (c,blocks)->Z.add n (Option.value ~default:Z.zero (mrounds (mvol c blocks) (cadence c)))) Z.zero mdata)
+      else match mdata,maintenance_round with
+        | [(c,_)],_ when c.mc_one_basis -> (match mrounds vol (cadence c) with Some n -> Z.to_string n | None -> "null")
+        | _,Some r when r>0 -> Z.to_string (Z.cdiv vol (Z.of_int r)) | _ -> "null")]
     @ List.concat (List.map (fun (c,blocks)->
         let v=mvol c blocks and tag=if c.mc_code="" then "" else "@"^c.mc_code in
         (if c.mc_code="" then [] else ["block_ns"^tag,Z.to_string v;"data_blocks"^tag,string_of_int blocks;
-           "block_rounds"^tag,(match mrounds v c.mc_round with Some n -> Z.to_string n | None -> "null");
+           "block_rounds"^tag,(match mrounds v (cadence c) with Some n -> Z.to_string n | None -> "null");
            "round_ns"^tag,(match c.mc_round with Some r -> string_of_int r | None -> "null")])
         @ List.map (fun p->"block_rounds"^tag^"."^p.ph_name,Z.to_string (Z.cdiv v (Z.of_int p.ph_period))) c.mc_phases) mdata)
     @ ["round_ns",(match maintenance_round with Some r -> string_of_int r | None -> "null");
-    "data_blocks",string_of_int data_blocks;
-    "opcode_counts","{"^String.concat "," (Array.to_list (Array.mapi (fun i n->"\""^loc_ops.(i)^"\":"^Z.to_string n) (Array.sub s.opc 0 pf_opc)))^"}"]);
+    "data_blocks",string_of_int data_blocks]
+    (* rule 3: the rounds of the data blocks at the active cadence and at the idle one; block_rounds
+       above stays the count with every round at the active cadence. Active: block_rounds less the
+       rounds the idle stretches remove. Services stay charged at the active cadence for the whole run. *)
+    @ (match idle_period,maintenance_round,mdata with
+       | None,_,_ -> []
+       | Some p,Some r,[(c,blocks)] ->
+         let found=if not !validate_resources then None else (match !root_frame_actions with
+           | Some actions ->
+             (* rule 3b: each recorded loop window stands down for its trips' windows *)
+             let per=Hashtbl.create 64 in
+             List.iter (fun ((a:frame_action),r) -> Hashtbl.add per (Hashtbl.hash (a.at_line,a.at_time,a.until)) (a,r)) !idle_replace;
+             let actions=if !idle_replace=[] then actions else List.concat_map (fun (a:frame_action) ->
+                 match List.find_opt (fun (b,_)->b==a) (Hashtbl.find_all per (Hashtbl.hash (a.at_line,a.at_time,a.until))) with
+                 | Some (_,r) -> r | None -> [a]) actions in
+             idle_cadence ~blocks ~bq:c.mc_bq ~horizon:program_finish ~round:r ~period:p actions
+           | None -> fail 0 "INTERNAL" "idle_period: the program frame's actions were not kept") in
+         let gone,idle,idle_ns,stretches,unused=Option.value found ~default:(Z.zero,Z.zero,Z.zero,Z.zero,0) in
+         ["idle_period_ns",string_of_int p;"idle_checked",string_of_bool (found<>None);
+          "block_idle_ns",Z.to_string idle_ns;"idle_stretches",Z.to_string stretches;
+          "idle_blocks_never_used",string_of_int unused;"block_rounds_idle",Z.to_string idle;
+          "block_rounds_active",Z.to_string (Z.sub (Z.cdiv vol (Z.of_int r)) gone)]
+       | Some _,_,_ -> fail 0 "INTERNAL" "idle_period without one maintained code and its round")
+    @ ["opcode_counts","{"^String.concat "," (Array.to_list (Array.mapi (fun i n->"\""^loc_ops.(i)^"\":"^Z.to_string n) (Array.sub s.opc 0 pf_opc)))^"}"]
+    (* the premise rule: every premise the listing declares, its claim and how often the run used it; a verdict that
+       used one is conditional on it, and the figure without premises stays the audited one *)
+    @ (if !premise_sources=[] then [] else (
+       let used=List.map (fun (n,src)->n,src,s.opc.(premise_slot n)) !premise_sources in
+       (* what each execution is charged: the declared latency, workspace and services *)
+       let charged n=match List.assoc_opt ("premise."^n) source.specs with
+         | Some spec -> obj (List.map (fun (k,u)->k,obj ["value",json_int (factory_value 0 spec k);"unit",json_string u]) premise_units)
+         | None -> "null" in
+       premise_verdict:=["premises_used","["^String.concat "," (List.map (fun (n,src,c)->
+           obj ["name",json_string n;"source",json_string src;"count",Z.to_string c;"charged",charged n]) used)^"]";
+        "conditional_on_premises",string_of_bool (List.exists (fun (_,_,c)->Z.sign c>0) used)];
+       [])));
  program_measure:=Some (Printf.sprintf "PROGRAM qubits=%d runtime_ns=%s initial=%d %s" peak (Z.to_string s.finish) initial
    (String.concat " " (Array.to_list (Array.mapi (fun i n -> Printf.sprintf "%s=%d" service_names.(i) n) s.services))));
  budget_check 0 "CAPACITY_NOT_ADMITTED" "peak qubits upper bound" peak (machine "qubits");
@@ -8078,12 +9052,17 @@ let interpret source =
      (Printf.sprintf "the program has a data register of %d qubits, no maintenance contract and no maintenance declaration (`maintenance explicit` or `maintenance none`): its blocks would be charged no maintenance, unsaid" initial));
  initial,peak,s,not !structured
 
-let json_string s = "\"" ^ String.concat "" (List.init(String.length s)(fun i->match s.[i] with
- | '"'->"\\\"" | '\\'->"\\\\" | '\n'->"\\n" | '\r'->"\\r" | '\t'->"\\t" | c when Char.code c<32->Printf.sprintf "\\u%04x" (Char.code c) | c->String.make 1 c)) ^ "\""
-let json_int n=string_of_int n
-let obj fields="{"^String.concat "," (List.map(fun(k,v)->json_string k^":"^v)fields)^"}"
 (* Fields a new option adds to the report, also to a refusal's. Empty without the options. *)
 let verdict_extras : (string * string) list ref = ref []
+(* rule 7: the checked set-bit certificates, as fields of the report *)
+let certificate_extras () =
+  if !certificates_checked<>[] then verdict_extras := !verdict_extras @
+    ["certificates","["^String.concat "," (List.map (fun (t,pop,pos,base,width,words,set,md5) ->
+        obj ["table",json_string t;"pop",json_string pop;"pos",json_string pos;"base",Z.to_string base;"width",json_int width;
+             "words",json_int words;"set_bits",json_int set;
+             "table_md5",(match md5 with Some h -> json_string h | None -> "null")]) !certificates_checked)^"]";
+     (* rule 7's premise, not checked here: what P and Q say of T's words, and that the listing reads them so *)
+     "certificates_premise",json_string "the evaluator named by table_md5 computed each certificate's tables from its bounded table's words: P[i] the number of set bits of T[B + i], row i of Q their positions from the top down, padded with zeros; and the listing's loops that run the set bits read P and Q so (a loop bound P[e - B], a bit index Q[(e - B) * W + t]). Neither is checked here"]
 (* `--memory-tails` changes what a verdict's peak means (see [memory_tails]): a verdict taken with
    it says so; one taken without it has no such field. *)
 let mode_extras () = if !memory_tails then ["memory_tails","true"] else []
@@ -8233,7 +9212,7 @@ let stage_bytes dir =
 let check_machine_input (source:source) listing path =
   let refuse m=fail 0 "MACHINE_MISMATCH" m in
   let bytes=try read_bytes path with Sys_error m -> refuse ("machine file: "^m) in
-  let machine=ref None and specs=ref [] and rounds=ref [] in
+  let machine=ref None and specs=ref [] and rounds=ref [] and msources=ref [] in
   (try
     let lines=List.filter_map (fun (n,s)->
         let s=List.hd (String.split_on_char '#' s) in
@@ -8259,7 +9238,11 @@ let check_machine_input (source:source) listing path =
         if !i>=Array.length a then fail line "SPEC" "missing resource clause";
         let d,t,l=a.(!i) in incr i;
         if d=0 || not(starts "resource " t) then fail l "SPEC" "expected indented resource clause";
-        specs:=(name,fields l spec_units (closed t)):: !specs;
+        specs:=(name,fields l (units_of_spec name) (closed t)):: !specs;
+        if premise_name name<>None then (
+          match (if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 then premise_source_of t else None) else None) with
+          | Some s -> incr i; msources:=(Option.get (premise_name name),s):: !msources
+          | None -> fail l "PREMISE" ("spec "^name^": the resource clause is followed by source \"<the paper's claim>\""));
         if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 && starts "resource_interface " t then incr i);
         if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 && starts "round_body " t then (
           incr i; rounds:=(name,trim(sub t 11 (String.length t))):: !rounds)))
@@ -8286,8 +9269,11 @@ let check_machine_input (source:source) listing path =
         refuse (Printf.sprintf "spec %s of the listing differs from the machine file in: %s" name (differing spec s));
       if List.assoc_opt name !rounds<>Option.map fst (List.assoc_opt name source.round_bodies) then
         refuse ("spec "^name^": round_body of the listing differs from the machine file")) !specs;
-  List.iter (fun (name,_)->if (List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] || input_name name<>None) && not (List.mem_assoc name !specs) then
+  List.iter (fun (name,_)->if (List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] || input_name name<>None || premise_name name<>None) && not (List.mem_assoc name !specs) then
     refuse ("the listing's spec "^name^" is not in the machine file")) source.specs;
+  (* the premise rule: a premise's claim is the machine file's, word for word *)
+  List.iter (fun (n,s)->if List.assoc_opt n !msources<>Some s then
+    refuse ("spec premise."^n^": the listing's source line differs from the machine file's")) !premise_sources;
   (if (try Sys.is_directory listing with Sys_error _ -> false) then
      match List.filter ((<>) "") (List.map String.trim (String.split_on_char '\n' (read_bytes (Filename.concat listing "sources")))) with
      | first :: _ when ends ".machine" first ->
@@ -8316,19 +9302,33 @@ let () =
    "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
    "--exact-footprints",Arg.Set exact_footprints,"measure every gadget footprint at the called instances: a parametric walk whose borrowed sites may coincide is not used (slower)";
    "--provenance",Arg.Set provenance,"add the provenance block to the report: md5 of the listing text, the machine file and the inputs file, the mode and the VM source (always added under --require-specs)";
-   "--collect-contract-violations",Arg.Set collect_violations,"list every contract field below its measurement instead of stopping at the first; never a validated status"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
+   "--reactive-uniform",Arg.String (fun t ->
+     reactive_uniform:=List.map (fun part ->
+       let part=String.trim part in
+       match String.index_opt part '[', String.index_opt part ':', String.index_opt part ']' with
+       | Some a, Some c, Some b when a<c && c<b && b=String.length part-1 ->
+         (String.trim (String.sub part 0 a),Z.of_string (String.trim (String.sub part (a+1) (c-a-1))),
+          Z.of_string (String.trim (String.sub part (c+1) (b-c-1))))
+       | _ -> raise (Arg.Bad ("--reactive-uniform: a band is NAME[LO:HI], not "^part)))
+       (String.split_on_char ',' t)),
+   "rule 4 (docs/design/VM_REACTIVE_EXPECTED_TIME.md): record bands \"m[LO:HI], ...\" whose bits are independent fair coins; the verdict adds reactive_expected_runtime, an upper bound on the expected time of a reactive run that skips the guards on one such band at cuts";
+  "--reactive-pass",Arg.String (fun t -> reactive_pass:=Some (Z.of_string t)),
+   "internal: the second pass of rule 4, run by the VM itself; prints only reactive_expected_runtime";
+  "--collect-contract-violations",Arg.Set collect_violations,"list every contract field below its measurement instead of stopping at the first; never a validated status"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
  let started=Sys.time() in
  try
   if !file="" then fail 0 "INPUT" "one SysProg file required";
   if !inputs<>"" then read_inputs !inputs;
+  (* the md5 of the exact text validated (a stage folder: its files joined in `sources` order) *)
+  let listing_hex ()=Digest.to_hex (if (try Sys.is_directory !file with Sys_error _ -> false)
+    then Digest.string (stage_bytes !file) else Digest.file !file) in
   if !require_specs || !provenance then (
     (* What this verdict is about, computed here so that a checker can recompute it: the md5 of the
        exact text validated (a stage folder: its files joined in `sources` order), of the machine
        file and of the inputs file as given; the charging mode and the switches that change what a
        verdict means; the sha1 of the VM sources this binary was built from. In a refusal too. *)
     let md5_of path=if path="" then "null" else json_string (Digest.to_hex (Digest.file path)) in
-    let listing_md5=json_string (Digest.to_hex (if (try Sys.is_directory !file with Sys_error _ -> false)
-      then Digest.string (stage_bytes !file) else Digest.file !file)) in
+    let listing_md5=json_string (listing_hex ()) in
     let inputs_md5=md5_of !inputs in
     verdict_extras:=(if !require_specs then ["require_specs","true";"listing_md5",listing_md5;"inputs_md5",inputs_md5] else [])
       ; provenance_fields:=(["listing_md5",listing_md5;"machine_md5",md5_of !machine_file;"inputs_md5",inputs_md5;
@@ -8344,6 +9344,7 @@ let () =
           "exact_footprints",string_of_bool !exact_footprints;
           "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
   let source=parse !file in
+  certificate_extras ();
   let source=if !only_statement=0 then source else (
     let n=List.length source.body and k= !only_statement in
     verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
@@ -8477,17 +9478,52 @@ let () =
   pf_source:=Some source;
   machine_given:= !machine_file<>"";
   if !machine_file<>"" then check_machine_input source !file !machine_file;
+  (* rule 4: the main pass walks without the bands *)
+  let bands= !reactive_uniform in
+  if !reactive_pass=None then reactive_uniform:=[];
   let initial,peak,s,lifetimes=
     (* a strict parameter's refusal is taken by the parametric walk that owns the parameter
        ([Param_refusal]); one that reached no such walk is a defect of the VM, reported as one *)
     try interpret source with Param_refusal (reason,at) ->
       raise (Error("INTERNAL","a refusal on a strict parameter reached no parametric walk: "^reason,at)) in
-  let result=obj (["status",json_string(if loc_count_only then "LOCATION_COUNT_ONLY" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND");"mode",json_string "resource-only-upper-bound";
+  (* rule 4, the second pass: only the reactive object, bounded by the verdict's runtime *)
+  (match !reactive_pass with
+   | Some main_finish ->
+     let counted=List.filter (fun ((g:site),_,_,_) -> g.base.terms=[] && g.top=None
+         && List.exists (fun (r,lo,hi) -> r=g.reg && Z.leq lo g.base.c && Z.leq (Z.add g.base.c g.count) hi) bands) s.credit in
+     let c=List.fold_left (fun a (_,w,n,_) -> Q.add a (Q.make (Z.mul n w) (Z.of_int 2))) Q.zero counted in
+     let e=Q.min (Q.sub (Q.of_bigint s.finish) c) (Q.of_bigint main_finish) in
+     print_endline (obj ["status",json_string "COMPUTED";"upper_bound_ns",json_string (Q.to_string e);
+       "upper_bound_ns_float",Printf.sprintf "%.3f" (Q.to_float e);
+       "saving_ns",json_string (Q.to_string (Q.sub (Q.of_bigint main_finish) e));
+       "second_pass_runtime_ns",Z.to_string s.finish;
+       "guards_counted",Z.to_string (List.fold_left (fun a (_,_,n,_) -> Z.add a n) Z.zero counted);
+       "guards_at_cuts",Z.to_string (List.fold_left (fun a (_,_,n,_) -> Z.add a n) Z.zero s.credit);
+       "premise",json_string "the bits of the declared bands are independent fair coins when written, independent of the other records";
+       "bands","["^String.concat "," (List.map (fun (r,lo,hi) -> json_string (Printf.sprintf "%s[%s:%s]" r (Z.to_string lo) (Z.to_string hi))) bands)^"]";
+       "off",string_of_bool !reactive_off]);
+     exit 0
+   | None -> ());
+  let reactive_field=if bands=[] || not !json then [] else (
+    (* the same command line, with the second pass's flag; its one line of output is the object *)
+    let out=Filename.temp_file "resource_vm_reactive" ".json" in
+    let args=List.tl (Array.to_list Sys.argv) @ ["--reactive-pass";Z.to_string s.finish] in
+    let cmd=String.concat " " (List.map Filename.quote (Sys.executable_name :: args)) ^ " > " ^ Filename.quote out ^ " 2> /dev/null" in
+    let _=Sys.command cmd in
+    let text=try let ic=open_in_bin out in let n=in_channel_length ic in let t=really_input_string ic n in close_in ic; String.trim t with Sys_error _ -> "" in
+    (try Sys.remove out with Sys_error _ -> ());
+    let text=if text<>"" && text.[0]='{' then text
+      else obj ["status",json_string "NOT_COMPUTED";"reason",json_string "the second pass printed no object"] in
+    ["reactive_expected_runtime",text]) in
+  let result=obj ((if !supply_out=[] then [] else ["factory_supply",obj !supply_out]) @ !premise_verdict @ ["status",json_string(if loc_count_only then "LOCATION_COUNT_ONLY" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND");"mode",json_string "resource-only-upper-bound";
     "full_resource_validation",string_of_bool !validate_resources;
     "allocation_lifetimes",json_string(if !validate_resources then "checked_compositionally" else if lifetimes then "checked_straight_line" else "not_validated_structured");
     "source",json_string !file;"initial_data_qubits",json_int initial;
     "machine",obj(List.map(fun(k,n)->k,obj["value",json_int n;"unit",json_string(List.assoc k (machine_units @ optional_machine_units))])source.machine);
-    "peak_qubits_upper_bound",json_int peak;"location",obj !location_out;"runtime_upper_bound_ns",Z.to_string s.finish;
+    "peak_qubits_upper_bound",json_int peak;"location",obj !location_out;"runtime_upper_bound_ns",Z.to_string s.finish]
+    (* Rule 4: present only under --reactive-uniform, from its own pass *)
+    @ reactive_field
+    @ [
     "service_reservations",obj(Array.to_list(Array.mapi(fun i n->service_names.(i),json_int n)s.services));
     "dynamic_instruction_count",Z.to_string s.ops;"dynamic_call_count",Z.to_string s.calls;
     "instruction_count_interpretation",json_string "upper bounds, including optional branches";
@@ -8566,6 +9602,8 @@ let () =
     if !cm_on then Printf.printf "classical_memory peak_bits=%s syndrome_register_peak_bits=%s %s\n" (Z.to_string !cm_total) (Z.to_string !cm_backlog)
       (String.concat " " (List.map (fun (k,v)->k^"="^v) !cm_breakdown)))
  with
+ | Error(code,message,line) when !reactive_pass<>None ->
+   print_endline (obj ["status",json_string "REFUSED";"code",json_string code;"message",json_string message;"line",json_int line]); exit 0
  | Error(code,message,line)->
    print_endline(obj(["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
      "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);

@@ -1,0 +1,4 @@
+kind=factory_ccz
+reject_ppm=10000
+stall_ppm=1000
+phase run states=1591270856 window_ns=1759968000000000

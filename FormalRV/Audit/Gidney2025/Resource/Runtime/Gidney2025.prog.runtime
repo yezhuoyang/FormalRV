@@ -13,4 +13,4 @@ timed powerProduct lattice_surgery_toffoli
 reserve Pmod
 reserve Pm1
 specialize FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args
-bound 13471868200000 ns
+bound 13027321700000 ns

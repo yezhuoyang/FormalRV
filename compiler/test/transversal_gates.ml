@@ -334,4 +334,118 @@ spec program:
   check "without the option a quarter rotation is surgery"
     (let src, _, _ = Ppmc.rots_to_ppm_from (Gexpr.Lit 0) (Gexpr.Lit 0) [ rot Qppm_ast.Z 2 false ] in
      tv_gates (lower_r1 [] false src) = []);
+  (* `transversal-autoccz`: M(Z_f Z_x) -> r, M(X_x) -> s, Z_f^s equals CX(f -> x), M(Z_x) -> r on f and a
+     spectator entangled with x (the routing pair's part), for every r and s; without the frame it does not *)
+  let autoccz_pair ~frame =
+    let dim = 8 in (* qubits f = 1, x = 2, y = 4 *)
+    let module C = Complex in
+    let bit v i = (i lsr v) land 1 in
+    let project v value (st : C.t array) = Array.mapi (fun i a -> if bit v i = value then a else C.zero) st in
+    let parity_project u v value (st : C.t array) = Array.mapi (fun i a -> if bit u i lxor bit v i = value then a else C.zero) st in
+    let hadamard v (st : C.t array) =
+      let r = { C.re = sqrt 0.5; im = 0. } in
+      Array.init dim (fun i ->
+          let j = i lxor (1 lsl v) in
+          let a, b = if bit v i = 0 then st.(i), st.(j) else st.(j), C.neg st.(i) in
+          C.mul r (C.add a b)) in
+    let z v (st : C.t array) = Array.mapi (fun i a -> if bit v i = 1 then C.neg a else a) st in
+    let cx c t (st : C.t array) = Array.init dim (fun i -> if bit c i = 1 then st.(i lxor (1 lsl t)) else st.(i)) in
+    let drop_x (st : C.t array) = (* the amplitudes of f and y, x summed out by its fixed value *)
+      Array.init 4 (fun k -> let i0 = (k land 1) lor ((k lsr 1) lsl 2) in C.add st.(i0) st.(i0 lor 2)) in
+    let close (a : C.t array) (b : C.t array) =
+      let nrm v = sqrt (Array.fold_left (fun m x -> m +. C.norm2 x) 0. v) in
+      let na = nrm a and nb = nrm b in
+      if na < 1e-9 || nb < 1e-9 then na < 1e-9 && nb < 1e-9 else
+      let ip = Array.fold_left C.add C.zero (Array.map2 (fun x y -> C.mul (C.conj x) y) a b) in
+      Float.abs (C.norm ip /. (na *. nb) -. 1.) < 1e-9 in
+    (* a state of f, x, y with x and y entangled *)
+    let st0 = Array.init dim (fun i -> { C.re = float_of_int (((i * 7) + 3) mod 11) -. 5.; im = float_of_int (((i * 5) + 1) mod 7) -. 3. }) in
+    List.for_all (fun r ->
+        (* the transversal form: U then Z_x = r *)
+        let b = drop_x (project 1 r (cx 0 1 st0)) in
+        List.for_all (fun s ->
+            (* the surgery form: M(Z_f Z_x) = r, M(X_x) = s (H, Z_x = s, H), then Z_f^s *)
+            let a = parity_project 0 1 r st0 in
+            let a = project 1 s (hadamard 1 a) in
+            let a = if frame && s = 1 then z 0 a else a in
+            close (drop_x a) b) [ 0; 1 ]) [ 0; 1 ] in
+  check "AutoCCZ pair: U and a Z readout equals the surgery pair and its frame, spectator included" (autoccz_pair ~frame:true);
+  check "and without the frame it does not" (not (autoccz_pair ~frame:false));
+  let autoccz_src =
+    let open Qppm_ast in
+    let q k i = { reg = Q; kind = k; qubit = Gexpr.Lit i; sel = None } and a k i = { reg = Anc; kind = k; qubit = Gexpr.Lit i; sel = None } in
+    let m i = { creg = M; cidx = Gexpr.Lit i } in
+    seq_all
+      [ PrepMagic (AutoCczState, Gexpr.Lit 0)
+      ; MeasP ([ q Z 0; a Z 0 ], m 0); MeasP ([ q Z 1; a Z 1 ], m 1); MeasP ([ q X 2; a Z 2 ], m 2)
+      ; MeasP ([ a X 0 ], m 3); MeasP ([ a X 1 ], m 4); MeasP ([ a X 2 ], m 5)
+      ; Cond (m 0, FrameP [ q Z 1 ])
+      ; Cond (m 3, FrameP [ q Z 0 ]); Cond (m 4, FrameP [ q Z 1 ]); Cond (m 5, FrameP [ q X 2 ]) ] in
+  let auto_on = lower_r1 [ Optional_passes.transversal_autoccz.cell ] true autoccz_src in
+  check "an AutoCCZ consumption: three transversal couplings, no merge"
+    (tv_gates auto_on = [ "CX LogicData LogicalAncilla"; "CX LogicData LogicalAncilla"; "XCX LogicData LogicalAncilla" ]
+     && count (function Qec_ast.MergeOp _ -> true | _ -> false) auto_on = 0);
+  check "without the option it is surgery"
+    (tv_gates (lower_r1 [] true autoccz_src) = []);
+  (* `transversal-ghz`, on a state vector: the protocol of Rules1.lower_fanout_ghz with two members equals
+     CX(c -> t_0) CX(c -> t_1) on every outcome, and without the prefix frame or the Z frame it does not *)
+  let ghz_fanout ~x_frames ~z_frame =
+    (* bits: c 0; t0 1; t1 2; g0 3; g1 4; p0 5; p1 6 *)
+    let dim = 128 in
+    let module C = Complex in
+    let bit v i = (i lsr v) land 1 in
+    let cx a b st = Array.init dim (fun i -> if bit a i = 1 then st.(i lxor (1 lsl b)) else st.(i)) in
+    let x v st = Array.init dim (fun i -> st.(i lxor (1 lsl v))) in
+    let z v st = Array.mapi (fun i a -> if bit v i = 1 then C.neg a else a) st in
+    let h v st =
+      let r = { C.re = sqrt 0.5; im = 0. } in
+      Array.init dim (fun i ->
+          let j = i lxor (1 lsl v) in
+          let a, b = if bit v i = 0 then st.(i), st.(j) else st.(j), C.neg st.(i) in
+          C.mul r (C.add a b)) in
+    let project v value st = Array.mapi (fun i a -> if bit v i = value then a else C.zero) st in
+    let close a b =
+      let nrm w = sqrt (Array.fold_left (fun m y -> m +. C.norm2 y) 0. w) in
+      let na = nrm a and nb = nrm b in
+      na > 1e-9 && nb > 1e-9
+      && (let ip = Array.fold_left C.add C.zero (Array.map2 (fun y w -> C.mul (C.conj y) w) a b) in
+          Float.abs (C.norm ip /. (na *. nb) -. 1.) < 1e-9) in
+    (* c, t0, t1 hold a generic state; the rest |0> *)
+    let st0 = Array.init dim (fun i -> if i land 0b1111000 <> 0 then C.zero else
+        { C.re = float_of_int (((i * 7) + 3) mod 11) -. 5.; im = float_of_int (((i * 5) + 1) mod 7) -. 3. }) in
+    let want = cx 0 2 (cx 0 1 st0) in
+    let reduced st = (* the amplitudes on c, t0, t1 once the helpers are fixed *)
+      let k = ref (-1) in
+      Array.iteri (fun i a -> if !k < 0 && C.norm a > 1e-12 then k := i land 0b1111000) st;
+      Array.init 8 (fun i -> st.(i lor !k)) in
+    let outcomes = [ 0; 1 ] in
+    List.for_all (fun a0 -> List.for_all (fun a1 -> List.for_all (fun b0 -> List.for_all (fun b1 ->
+        let s = h 4 (h 3 st0) in
+        let s = project 5 a0 (cx 3 5 (cx 0 5 s)) in
+        let s = project 6 a1 (cx 4 6 (cx 3 6 s)) in
+        let s = cx 4 2 (cx 3 1 s) in
+        let s = if x_frames && a0 = 1 then x 1 s else s in
+        let s = if x_frames && (a0 + a1) land 1 = 1 then x 2 s else s in
+        let s = project 3 b0 (h 3 s) in
+        let s = project 4 b1 (h 4 s) in
+        let s = if z_frame && (b0 + b1) land 1 = 1 then z 0 s else s in
+        close (reduced s) (Array.init 8 (fun i -> want.(i)))) outcomes) outcomes) outcomes) outcomes in
+  check "GHZ fan-out equals the two CNOTs on every outcome" (ghz_fanout ~x_frames:true ~z_frame:true);
+  check "and the prefix frames are needed" (not (ghz_fanout ~x_frames:false ~z_frame:true));
+  check "and the Z frame is needed" (not (ghz_fanout ~x_frames:true ~z_frame:false));
+  (* `transversal-layers`: two blocks of one gate are apart, inside the blocks only *)
+  let declared_blocks () =
+    let open Gexpr in
+    Sysc_lin.reset_apart ();
+    check "no block is declared at first" (not (Sysc_lin.has_apart ()));
+    Sysc_lin.declare_apart (Mul (Lit 9, Var "a")) (Mul (Lit 9, Var "b")) 9;
+    check "a declaration is seen" (Sysc_lin.has_apart ());
+    let sa, _ = Sysc_lin.split (Mul (Lit 9, Var "a")) and sb, _ = Sysc_lin.split (Mul (Lit 9, Var "b")) in
+    let apart = Sysc_lin.declared_apart in
+    check "qubits of the two blocks are apart" (apart sa 0 1 sb 8 9 && apart sb 3 4 sa 0 9);
+    check "a qubit past a block is not" (not (apart sa 9 10 sb 0 1) && not (apart sa 0 1 sb 8 10));
+    check "another signature is not" (not (apart sa 0 1 "9*c" 0 1));
+    Sysc_lin.reset_apart ();
+    check "a reset forgets the blocks" (not (apart sa 0 1 sb 0 1) && not (Sysc_lin.has_apart ())) in
+  declared_blocks ();
   Printf.printf "ok   transversal gates: %d checks (CX on surface d=3,5 and Steane, CZ on Steane; H̄, CZ and XCX through H̄ on surface d=3,5,7; Steane S̄† and XCX; refusals; LogicalAncilla blocks; the CCZ and Toffoli protocols on every branch; the port coupling on every outcome; the statement's text; the lowerings of CX, CZ, a CX pair, CCZ, Toffoli, quarter rotations, a T injection and nondestructive measurements with, without and refused)\n" !checked

@@ -125,6 +125,10 @@ The file is in the canonical form `qec_sys_staged --canonical-machine` prints.
 The 18 µs latency is the nominal period, not a deterministic delivery bound:
 the paper's 2% rejection is stochastic.
 
+## `Closure_premise/` (the paper's premises)
+
+The assumed machine with the paper's undemonstrated measurements declared as premises (`spec premise.bridged_measure`, F19; `spec premise.in_block_measure`, F18), for the premise layer (`qec_sys_staged --opt premise=NAME`). A figure that uses one is conditional on it; no stored row reads it; see its [README](Closure_premise/README.md).
+
 ## Gaps found while choosing the point
 
 1. **Residue size.** The paper's count `⌈n·m/(ell·w1)⌉` assumes primes of

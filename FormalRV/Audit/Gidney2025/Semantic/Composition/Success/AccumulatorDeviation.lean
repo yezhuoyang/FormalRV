@@ -65,8 +65,8 @@ theorem c64 : conj 64 trow.requires = crtClause := rfl
 `δ = A·(1 + (T+1)/2^f) + 1`, rounded down, at `A = P·W4` table entries and `T = trunc`. -/
 def accDelta (u : String → Nat) : Nat := devDelta (u "P" * u "W4") (u "trunc") (u "f")
 
-/-- The budget at the RSA-2048 point: `P = 21696`, `W4 = 5`, `trunc = N >> 2015`, `f = 33`. -/
-theorem devDelta_paper_point : devDelta (21696 * 5) 4753864465 33 = 168516 := by decide
+/-- The budget at the RSA-2048 point: `P = 20980`, `W4 = 5`, `trunc = N >> 2015`, `f = 33`. -/
+theorem devDelta_paper_point : devDelta (20980 * 5) 4753864465 33 = 162955 := by decide
 
 /-- The top's fuel (`topFuel F u = aFuel (F + 1) (uA u)`) covers the evaluation of every prime's
 residue label. -/

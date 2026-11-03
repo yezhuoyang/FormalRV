@@ -31,7 +31,7 @@ run recovers the logarithm (GidneyEkera2021's single-shot event, proved for this
 | `f`, `maskBits`, `gradBits` | 33, 28, 32 | 35, 30, 32 | the masked-state distance `√(2·accDelta / 2^maskBits)` and the mask share `2^maskBits / (N >> 2013)` fit the `0.887` margin |
 | `w3, W3a, W3b`, `w4, W4` | 3, 7, 7, 5, 5 | the same | unchanged |
 | register bases | `dlogBase = 1280` … `top = 1695`: 415 hot logical qubits | `dlogBase = 3033` … `top = 3457`: 424 hot logical qubits | the program's layout clauses |
-| `P` | 21,696 | 50,064 | the residue system below |
+| `P` | 20,980 (21,696 until 2026-11-02) | 50,064 | the residue system below |
 | `primeStride`, table offsets | 32,768; `offL3c = 13,696` | 65,536; `offL3c = 32,384` (`W1·2^w1`), `offL3b`, `offL3a`, `offL4` | each prime's loop-1, loop-3 and loop-4 tables in one stride |
 | `cb`, `recBase`, `recTop`, `trunc`, `shT` | …; `N >> 2015`; 2015 | 4,249,297,913; 4,249,398,364; 4,251,250,732; `N >> 2013`; 2013 | the record layout the `requires` states |
 

@@ -1,0 +1,1267 @@
+listing c01_rec_read_moved
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @200 ns  measure  basis=Z  data[1]  -> c[1]
+|   for 0 <= k < 2 step (100*k + 100) ns:
+|     for 0 <= j < k step 100 ns:
+|       @220 ns  H  data[0]
+|     when c[1]:
+|       @(220 + 100*k) ns  H  data[2]
+
+case c01_rec_read_moved_verdict
+  of c01_rec_read_moved
+  note old defect: a record read in a moved frame was laid later than it reads; written out it is refused
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing c02_rec_write_hull_short_last
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 2 step (300 - 190*k) ns:
+|     @200 ns  measure  basis=Z  data[1]  -> c[1]
+|     for 0 <= j < 1 - k step 100 ns:
+|       @300 ns  H  data[0]
+|   when c[1]:
+|     @520 ns  H  data[2]
+
+case c02_rec_write_hull_short_last_verdict
+  of c02_rec_write_hull_short_last
+  note old defect: a step loop hull ended before its last write
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing c02w_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @200 ns  measure  basis=Z  data[1]  -> c[1]
+|   @300 ns  H  data[0]
+|   @500 ns  measure  basis=Z  data[1]  -> c[1]
+|   when c[1]:
+|     @520 ns  H  data[2]
+
+case c02w_written_verdict
+  of c02w_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing c03_rec_case_under_guard
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @300 ns  measure  basis=Z  data[1]  -> c[1]
+|   for 0 <= k < 2 every 10 ns:
+|     when c[1]:
+|       case k:
+|         0:
+|           @210 ns  pauli_frame_update
+|         1:
+|           @320 ns  pauli_frame_update
+
+case c03_rec_case_under_guard_verdict
+  of c03_rec_case_under_guard
+  note old defect: a guard read at its earliest arm only
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing c03w_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @300 ns  measure  basis=Z  data[1]  -> c[1]
+|   when c[1]:
+|     @210 ns  pauli_frame_update
+|   when c[1]:
+|     @330 ns  pauli_frame_update
+
+case c03w_written_verdict
+  of c03w_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing c04_rec_uniform_step
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 3 step (150 + 100*k) ns:
+|     @200 ns  measure  basis=Z  data[1]  -> c[1]
+|     for 0 <= j < k step 100 ns:
+|       @300 ns  H  data[0]
+|   when c[1]:
+|     @370 ns  H  data[2]
+
+case c04_rec_uniform_step_verdict
+  of c04_rec_uniform_step
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing a30c_record_control
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @300 ns  measure  basis=Z  data[1]  -> c[1]
+|   for 0 <= k < 2 every 10 ns:
+|     when c[1]:
+|       case k:
+|         0:
+|           @420 ns  pauli_frame_update
+|         1:
+|           @410 ns  pauli_frame_update
+
+case a30c_record_control_verdict
+  of a30c_record_control
+  note no write in the way: accepted
+  expect status=RESOURCE_VALIDATED
+
+listing fuzz1
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k1 < 3 step (710 + 100*k1) ns:
+|     for 0 <= j210 < 1*k1 step 200 ns:
+|       @(260) ns  H  data[210 + 1*k1]
+|     when c[1]:
+|       @(280 + 200*k1) ns  H  data[410 + 1*k1]
+|     @(390 + 200*k1) ns  measure  basis=Z  data[610 + 1*k1]  -> c[1]
+|     @(540 + 200*k1) ns  measure  basis=Z  data[810 + 1*k1]  -> c[1]
+|     for 0 <= j1010 < 2 - k1 step 100 ns:
+|       @(700 + 200*k1) ns  H  data[1010 + 1*k1]
+|   @(2152) ns  measure  basis=Z  data[1610]  -> c[1]
+|   when c[1]:
+|     @(2660) ns  H  data[1210]
+|   when c[1]:
+|     @(2910) ns  H  data[1410]
+
+case fuzz1_record_shape
+  of fuzz1
+  note found by the differential fuzz of 2026-11-02 in the VM before these fixes: accepted, refused written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz1_written
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @280 ns  H  data[410]
+|   @390 ns  measure  basis=Z  data[610]  -> c[1]
+|   @540 ns  measure  basis=Z  data[810]  -> c[1]
+|   @700 ns  H  data[1010]
+|   @800 ns  H  data[1010]
+|   @970 ns  H  data[211]
+|   when c[1]:
+|     @1190 ns  H  data[411]
+|   @1300 ns  measure  basis=Z  data[611]  -> c[1]
+|   @1450 ns  measure  basis=Z  data[811]  -> c[1]
+|   @1610 ns  H  data[1011]
+|   @1780 ns  H  data[212]
+|   @1980 ns  H  data[212]
+|   @2152 ns  measure  basis=Z  data[1610]  -> c[1]
+|   when c[1]:
+|     @2200 ns  H  data[412]
+|   @2310 ns  measure  basis=Z  data[612]  -> c[1]
+|   @2460 ns  measure  basis=Z  data[812]  -> c[1]
+|   when c[1]:
+|     @2660 ns  H  data[1210]
+|   when c[1]:
+|     @2910 ns  H  data[1410]
+
+case fuzz1_written_out
+  of fuzz1_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz2
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k1 < 4 every 2000 ns:
+|     for 0 <= j210 < 1*k1 step 200 ns:
+|       @(250) ns  H  data[210 + 1*k1]
+|     for 0 <= k2 < 2 step (380 + 350*k2) ns:
+|       for 0 <= j410 < 1*k2 step 200 ns:
+|         @(310 + 200*k1) ns  H  data[410 + 5*k2 + 1*k1]
+|       when c[1]:
+|         for 0 <= j610 < k2 step 150 ns:
+|           @(310 + 200*k2 + 200*k1) ns  H  data[610 + 5*k2 + 1*k1]
+|         @(310 + 350*k2 + 200*k1) ns  H  data[610 + 5*k2 + 1*k1]
+|       @(410 + 350*k2 + 200*k1) ns  measure  basis=Z  data[810 + 5*k2 + 1*k1]  -> c[1]
+|       @(530 + 350*k2 + 200*k1) ns  measure  basis=Z  data[1010 + 5*k2 + 1*k1]  -> c[1]
+|   for 0 <= k3 < 2 step (710 - 150*k3) ns:
+|     for 0 <= k4 < 3 every 50 ns:
+|       for 0 <= j1210 < 1*k3 step 100 ns:
+|         @(7960) ns  H  data[1210 + 5*k4 + 1*k3]
+|       @(7960 + 100*k3) ns  measure  basis=Z  data[1410 + 5*k4 + 1*k3]  -> c[1]
+|       @(8210 + 100*k3) ns  measure  basis=Z  data[1610 + 5*k4 + 1*k3]  -> c[1]
+|     for 0 <= j1810 < 1 - k3 step 150 ns:
+|       @(8510) ns  H  data[1810 + 1*k3]
+|   when c[1]:
+|     @(9095) ns  H  data[2210]
+|   when c[1]:
+|     @(9260) ns  H  data[2010]
+
+case fuzz2_record_shape
+  of fuzz2
+  note found by the differential fuzz of 2026-11-02 in the VM before these fixes: accepted, refused written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz2_written
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @310 ns  H  data[610]
+|   @410 ns  measure  basis=Z  data[810]  -> c[1]
+|   @530 ns  measure  basis=Z  data[1010]  -> c[1]
+|   @690 ns  H  data[415]
+|   when c[1]:
+|     @890 ns  H  data[615]
+|     @1040 ns  H  data[615]
+|   @1140 ns  measure  basis=Z  data[815]  -> c[1]
+|   @1260 ns  measure  basis=Z  data[1015]  -> c[1]
+|   @2250 ns  H  data[211]
+|   when c[1]:
+|     @2510 ns  H  data[611]
+|   @2610 ns  measure  basis=Z  data[811]  -> c[1]
+|   @2730 ns  measure  basis=Z  data[1011]  -> c[1]
+|   @2890 ns  H  data[416]
+|   when c[1]:
+|     @3090 ns  H  data[616]
+|     @3240 ns  H  data[616]
+|   @3340 ns  measure  basis=Z  data[816]  -> c[1]
+|   @3460 ns  measure  basis=Z  data[1016]  -> c[1]
+|   @4250 ns  H  data[212]
+|   @4450 ns  H  data[212]
+|   when c[1]:
+|     @4710 ns  H  data[612]
+|   @4810 ns  measure  basis=Z  data[812]  -> c[1]
+|   @4930 ns  measure  basis=Z  data[1012]  -> c[1]
+|   @5090 ns  H  data[417]
+|   when c[1]:
+|     @5290 ns  H  data[617]
+|     @5440 ns  H  data[617]
+|   @5540 ns  measure  basis=Z  data[817]  -> c[1]
+|   @5660 ns  measure  basis=Z  data[1017]  -> c[1]
+|   @6250 ns  H  data[213]
+|   @6450 ns  H  data[213]
+|   @6650 ns  H  data[213]
+|   when c[1]:
+|     @6910 ns  H  data[613]
+|   @7010 ns  measure  basis=Z  data[813]  -> c[1]
+|   @7130 ns  measure  basis=Z  data[1013]  -> c[1]
+|   @7290 ns  H  data[418]
+|   when c[1]:
+|     @7490 ns  H  data[618]
+|     @7640 ns  H  data[618]
+|   @7740 ns  measure  basis=Z  data[818]  -> c[1]
+|   @7860 ns  measure  basis=Z  data[1018]  -> c[1]
+|   @7960 ns  measure  basis=Z  data[1410]  -> c[1]
+|   @8010 ns  measure  basis=Z  data[1415]  -> c[1]
+|   @8060 ns  measure  basis=Z  data[1420]  -> c[1]
+|   @8210 ns  measure  basis=Z  data[1610]  -> c[1]
+|   @8260 ns  measure  basis=Z  data[1615]  -> c[1]
+|   @8310 ns  measure  basis=Z  data[1620]  -> c[1]
+|   @8510 ns  H  data[1810]
+|   @8670 ns  H  data[1211]
+|   @8720 ns  H  data[1216]
+|   @8770 ns  measure  basis=Z  data[1411]  -> c[1]
+|   @8770 ns  H  data[1221]
+|   @8820 ns  measure  basis=Z  data[1416]  -> c[1]
+|   @8870 ns  measure  basis=Z  data[1421]  -> c[1]
+|   @9020 ns  measure  basis=Z  data[1611]  -> c[1]
+|   @9070 ns  measure  basis=Z  data[1616]  -> c[1]
+|   when c[1]:
+|     @9095 ns  H  data[2210]
+|   @9120 ns  measure  basis=Z  data[1621]  -> c[1]
+|   when c[1]:
+|     @9260 ns  H  data[2010]
+
+case fuzz2_written_out
+  of fuzz2_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz3
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @(1574) ns  measure  basis=Z  data[1010]  -> c[1]
+|   when c[1]:
+|     @(200) ns  H  data[210]
+|   for 0 <= k1 < 3 step (430 + 50*k1) ns:
+|     for 0 <= j410 < 1*k1 step 150 ns:
+|       @(350) ns  H  data[410 + 1*k1]
+|     when c[1]:
+|       @(380 + 150*k1) ns  H  data[610 + 1*k1]
+|     for 0 <= j810 < 2 - k1 step 100 ns:
+|       @(480 + 150*k1) ns  H  data[810 + 1*k1]
+
+case fuzz3_record_shape
+  of fuzz3
+  note found by the differential fuzz of 2026-11-02 in the VM before these fixes: accepted, refused written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz3_written
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @200 ns  H  data[210]
+|   when c[1]:
+|     @380 ns  H  data[610]
+|   @480 ns  H  data[810]
+|   @580 ns  H  data[810]
+|   @780 ns  H  data[411]
+|   when c[1]:
+|     @960 ns  H  data[611]
+|   @1060 ns  H  data[811]
+|   @1260 ns  H  data[412]
+|   @1410 ns  H  data[412]
+|   @1574 ns  measure  basis=Z  data[1010]  -> c[1]
+|   when c[1]:
+|     @1590 ns  H  data[612]
+
+case fuzz3_written_out
+  of fuzz3_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz4
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @(500) ns  H  data[210]
+|   @(860) ns  measure  basis=Z  data[1210]  -> c[1]
+|   for 0 <= k1 < 2 step (410 + 200*k1) ns:
+|     @(750) ns  measure  basis=Z  data[410 + 1*k1]  -> c[1]
+|     for 0 <= j610 < 1*k1 step 200 ns:
+|       @(910) ns  H  data[610 + 1*k1]
+|     when c[1]:
+|       @(910 + 200*k1) ns  H  data[810 + 1*k1]
+|   when c[1]:
+|     @(1770) ns  H  data[1010]
+
+case fuzz4_record_shape
+  of fuzz4
+  note found by the differential fuzz of 2026-11-02 in the VM before these fixes: accepted, refused written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing fuzz4_written
+| machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 200 total, decoders: 80 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 100000 total, runtime: 9000000 ns }
+| program[data: 40000, ancilla: 2000, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @500 ns  H  data[210]
+|   @750 ns  measure  basis=Z  data[410]  -> c[1]
+|   @860 ns  measure  basis=Z  data[1210]  -> c[1]
+|   when c[1]:
+|     @910 ns  H  data[810]
+|   @1160 ns  measure  basis=Z  data[411]  -> c[1]
+|   @1320 ns  H  data[611]
+|   when c[1]:
+|     @1520 ns  H  data[811]
+|   when c[1]:
+|     @1770 ns  H  data[1010]
+
+case fuzz4_written_out
+  of fuzz4_written
+  note written out
+  expect status=ERROR code=RECORD_NOT_READY
+
+
+listing r2_bm3
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 2 step (T[k]*400 + 0*k) ns:
+|     @(810 - 800*k) ns  H  data[k]
+
+case r2_bm3_verdict
+  of r2_bm3
+  note V1: a bounded step: trips laid at the upper step, though an earlier trip may overlap
+  options --require-specs
+  inputs | T=bound[2,1,3]
+  expect status=ERROR code=STEP_FIT
+
+listing r2_bm3w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @810 ns  H  data[0]
+|   @810 ns  H  data[1]
+
+case r2_bm3w_verdict
+  of r2_bm3w
+  note written out
+  options --require-specs
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r2_bm3x
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 2 step (T[k]*400 + 0*k) ns:
+|     @(810 - 800*k) ns  H  data[0]
+
+case r2_bm3x_verdict
+  of r2_bm3x
+  note V1: the same on one qubit
+  options --require-specs
+  inputs | T=bound[2,1,3]
+  expect status=ERROR code=STEP_FIT
+
+listing r2_bm3xw
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @810 ns  H  data[0]
+|   @810 ns  H  data[0]
+
+case r2_bm3xw_verdict
+  of r2_bm3xw
+  note written out
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r2_bm5
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 2 step (T[k]*400 + 0*k) ns:
+|     @(810 - 800*k) ns  measure  basis=Z  data[k]  -> c[1 + k]
+|     when c[2 - k]:
+|       @(820 - 800*k) ns  H  data[5 + k]
+
+case r2_bm5_verdict
+  of r2_bm5
+  note V1: records in a bounded step
+  options --require-specs
+  inputs | T=bound[2,1,3]
+  expect status=ERROR code=STEP_FIT
+
+listing r2_bm5w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @810 ns  measure  basis=Z  data[0]  -> c[1]
+|   @810 ns  measure  basis=Z  data[1]  -> c[2]
+|   when c[2]:
+|     @820 ns  H  data[5]
+|   when c[1]:
+|     @820 ns  H  data[6]
+
+case r2_bm5w_verdict
+  of r2_bm5w
+  note written out
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_r2
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[1]
+|   @450 ns  measure  basis=Z  data[1]  -> c[1]
+|   when c[1]:
+|     for 1 <= k < 13 every 1000 ns:
+|       @(100 + 400*(k%2)) ns  H  data[2]
+
+case r2_r2_verdict
+  of r2_r2
+  note V2: residue classes under a guard: no first operation is known for all classes
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_r2w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[1]
+|   @450 ns  measure  basis=Z  data[1]  -> c[1]
+|   when c[1]:
+|     @500 ns  H  data[2]
+|     @1100 ns  H  data[2]
+|     @2500 ns  H  data[2]
+|     @3100 ns  H  data[2]
+|     @4500 ns  H  data[2]
+|     @5100 ns  H  data[2]
+|     @6500 ns  H  data[2]
+|     @7100 ns  H  data[2]
+|     @8500 ns  H  data[2]
+|     @9100 ns  H  data[2]
+|     @10500 ns  H  data[2]
+|     @11100 ns  H  data[2]
+
+case r2_r2w_verdict
+  of r2_r2w
+  note written out
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_r4
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @470 ns  measure  basis=Z  data[0]  -> c[1]
+|   when c[1]:
+|     for 1 <= k < 13 step (1000 + 0*k) ns:
+|       @(100 + 400*(k%2)) ns  H  data[2]
+
+case r2_r4_verdict
+  of r2_r4
+  note V2: the same in a step loop
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_u1
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @2450 ns  measure  basis=Z  data[0]  -> c[1]
+|   for 0 <= k < 3 every 1000 ns:
+|     when c[1]:
+|       case k % 3:
+|         0:
+|           @100 ns  H  data[1]
+|         1:
+|           @200 ns  H  data[1]
+|       @500 ns  H  data[2]
+
+case r2_u1_verdict
+  of r2_u1
+  note V3: a case whose selector can take a value with no arm
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_u1w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   when c[1]:
+|     @100 ns  H  data[1]
+|     @500 ns  H  data[2]
+|   when c[1]:
+|     @1200 ns  H  data[1]
+|     @1500 ns  H  data[2]
+|   @2450 ns  measure  basis=Z  data[0]  -> c[1]
+|   when c[1]:
+|     @2500 ns  H  data[2]
+
+case r2_u1w_verdict
+  of r2_u1w
+  note written out
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_u3
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @450 ns  measure  basis=Z  data[0]  -> c[1]
+|   when c[1]:
+|     case T[0]:
+|       0:
+|         @100 ns  H  data[1]
+|       1:
+|         @200 ns  H  data[1]
+|     @500 ns  H  data[2]
+
+case r2_u3_verdict
+  of r2_u3
+  note V3: a selector bounded by an input table counts as possibly missing
+  options --require-specs
+  inputs | T=bound[1,0,3]
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_u3w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @450 ns  measure  basis=Z  data[0]  -> c[1]
+|   when c[1]:
+|     @500 ns  H  data[2]
+
+case r2_u3w_verdict
+  of r2_u3w
+  note written out
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_u4
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec g:
+|   resource { qubits: 40 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget g[data: 40, ancilla: 4, c: 8, syndrome: 0](q) spans 1000 ns:
+|   case q % 3:
+|     0:
+|       @100 ns  H  data[1]
+|     1:
+|       @200 ns  H  data[1]
+|   @500 ns  H  data[2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @2450 ns  measure  basis=Z  data[0]  -> c[1]
+|   for 0 <= k < 3 every 1000 ns:
+|     when c[1]:
+|       @0 ns  call g(k)
+
+case r2_u4_verdict
+  of r2_u4
+  note V3: the same through a call
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r2_q1
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 5 every 710 ns:
+|     @300 ns  H  data[1]
+|     @(460 + 10*k) ns  H  data[0]
+|   @361 ns  H  data[0]
+
+case r2_q1_verdict
+  of r2_q1
+  note V4: a gap base lays a qubit use at its upper bound
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r2_q1w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @300 ns  H  data[1]
+|   @361 ns  H  data[0]
+|   @460 ns  H  data[0]
+
+case r2_q1w_verdict
+  of r2_q1w
+  note written out
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r2_q5
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 3 step (1000 + 10*k) ns:
+|     for 0 <= j < k step 100 ns:
+|       @100 ns  H  data[10 + k + 10*j]
+|     @(100 + 100*k) ns  H  data[0]
+|   @150 ns  H  data[0]
+
+case r2_q5_verdict
+  of r2_q5
+  note V4: a moved base in a step loop
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r2_q5w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @100 ns  H  data[0]
+|   @150 ns  H  data[0]
+
+case r2_q5w_verdict
+  of r2_q5w
+  note written out
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r2_q6
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   for 0 <= k < 3 step (1000 + 10*k) ns:
+|     for 0 <= j < k step 100 ns:
+|       @100 ns  H  data[10 + k + 10*j]
+|     @(100 + 100*k) ns  H  ancilla[0]
+|   @150 ns  request_ancilla  count=1  ancilla[0]
+|   @9000 ns  release_ancilla  count=1  ancilla[0]
+
+case r2_q6_verdict
+  of r2_q6
+  note V4: a use before allocation through a moved base
+  options --require-specs
+  expect status=ERROR code=DOUBLE_ALLOCATION
+
+listing r2_m3p
+| params x
+| machine { qubits: 100 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 4 total, measure_qubits: (x*2) total, gates: (x+1) total, decoders: (x-1) total, classical_data_bandwidth: (x*20) bits/us, ancilla_bandwidth: x qubits/us, qubit_routing_bandwidth: x qubits/us, round: 300 ns, decode_batch_rounds: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 4 total, runtime: 300 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec program:
+|   resource { qubits: 500 total, runtime: 900000 ns }
+| gadget rb[data: 4, ancilla: 0, c: 0, syndrome: 4](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> syndrome[0]
+|   @0 ns  measure  basis=Z  data[1]  -> syndrome[1]
+|   @0 ns  measure  basis=Z  data[2]  -> syndrome[2]
+|   @0 ns  measure  basis=Z  data[3]  -> syndrome[3]
+| program[data: 4, ancilla: 8, c: 8, syndrome: 4]:
+|   for 0 <= x < 1 every 0 ns:
+|     @0 ns  request_ancilla  count=4 patch ancilla[0:3]
+|     @200 ns  release_ancilla  count=4 patch ancilla[0:3]
+
+case r2_m3p_verdict
+  of r2_m3p
+  note V5: a binder named like a maintenance field does not change it
+  options --require-specs
+  inputs | x = 60
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r2_m3cp
+| params x
+| machine { qubits: 100 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 4 total, measure_qubits: (x*2) total, gates: (x+1) total, decoders: (x-1) total, classical_data_bandwidth: (x*20) bits/us, ancilla_bandwidth: x qubits/us, qubit_routing_bandwidth: x qubits/us, round: 300 ns, decode_batch_rounds: 1 total }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 4 total, runtime: 300 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec program:
+|   resource { qubits: 500 total, runtime: 900000 ns }
+| gadget rb[data: 4, ancilla: 0, c: 0, syndrome: 4](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> syndrome[0]
+|   @0 ns  measure  basis=Z  data[1]  -> syndrome[1]
+|   @0 ns  measure  basis=Z  data[2]  -> syndrome[2]
+|   @0 ns  measure  basis=Z  data[3]  -> syndrome[3]
+| program[data: 4, ancilla: 8, c: 8, syndrome: 4]:
+|   for 0 <= y < 1 every 0 ns:
+|     @0 ns  request_ancilla  count=4 patch ancilla[0:3]
+|     @200 ns  release_ancilla  count=4 patch ancilla[0:3]
+
+case r2_m3cp_verdict
+  of r2_m3cp
+  note control
+  options --require-specs
+  inputs | x = 60
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r2_m2
+| params x
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 4 total, measure_qubits: (x*100) total, gates: x total, decoders: x total, classical_data_bandwidth: x bits/us, ancilla_bandwidth: x qubits/us, qubit_routing_bandwidth: x qubits/us, round: 300 ns }
+| spec program:
+|   resource { qubits: 500 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 8, c: 8, syndrome: 4]:
+|   for 0 <= x < 1 every 0 ns:
+|     @0 ns  request_ancilla  count=4 patch ancilla[0:3]
+|     @200 ns  release_ancilla  count=4 patch ancilla[0:3]
+
+case r2_m2_verdict
+  of r2_m2
+  note V5: the same without --require-specs
+  inputs | x = 60
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r2_m2c
+| params x
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 4 total, measure_qubits: (x*100) total, gates: x total, decoders: x total, classical_data_bandwidth: x bits/us, ancilla_bandwidth: x qubits/us, qubit_routing_bandwidth: x qubits/us, round: 300 ns }
+| spec program:
+|   resource { qubits: 500 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 8, c: 8, syndrome: 4]:
+|   for 0 <= y < 1 every 0 ns:
+|     @0 ns  request_ancilla  count=4 patch ancilla[0:3]
+|     @200 ns  release_ancilla  count=4 patch ancilla[0:3]
+
+case r2_m2c_verdict
+  of r2_m2c
+  note control
+  inputs | x = 60
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+
+listing r3_cj2
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec G:
+|   resource { qubits: 4 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget G[data: 4, ancilla: 2, c: 8, syndrome: 0](n) spans 1000 ns:
+|   when c[0]:
+|     case n:
+|       0:
+|         @0 ns  H  data[1]
+|       1:
+|         @0 ns  H  data[1]
+|     @600 ns  H  data[2]
+|   @580 ns  measure  basis=Z  data[3]  -> c[0]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 2 every 1000 ns:
+|     @200 ns  call G(k)
+|   for 0 <= j < 3 every 1000 ns:
+|     @3000 ns  call G(j)
+
+case r3_cj2_verdict
+  of r3_cj2
+  note round 3, 1: the same with records
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r3_cj2b
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec G:
+|   resource { qubits: 4 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget G[data: 4, ancilla: 2, c: 8, syndrome: 0](n) spans 1000 ns:
+|   when c[0]:
+|     case n:
+|       0:
+|         @0 ns  H  data[1]
+|       1:
+|         @0 ns  H  data[1]
+|     @600 ns  H  data[2]
+|   @580 ns  measure  basis=Z  data[3]  -> c[0]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= j < 3 every 1000 ns:
+|     @3000 ns  call G(j)
+
+case r3_cj2b_verdict
+  of r3_cj2b
+  options --require-specs
+  expect status=ERROR code=RECORD_NOT_READY
+
+listing r3_bs2
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 3 step (T[k]*1000 + 0*k) ns:
+|     @0 ns  H  data[0]
+|     for 0 <= j < k step 100 ns:
+|       @100 ns  H  data[1]
+|   @1050 ns  H  data[0]
+
+case r3_bs2_verdict
+  of r3_bs2
+  note round 3, 2: a bounded step partitioned into trips is laid late: qubits
+  options --require-specs
+  inputs | T=bound[3,1,3]
+  expect status=ERROR code=QUBIT_BUSY
+
+case r3_bs2r_realised_verdict
+  of r3_bs2
+  note the same at one realisation
+  options --require-specs
+  inputs | T=[1,1,1]
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r3_bs4
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 400, c: 8, syndrome: 0]:
+|   for 0 <= k < 3 step (T[k]*1000 + 0*k) ns:
+|     @0 ns  request_ancilla  count=100  ancilla[100*k:100*k+99]
+|     for 0 <= j < k step 100 ns:
+|       @100 ns  H  data[1]
+|   @1050 ns  request_ancilla  count=10  ancilla[350:359]
+|   @1200 ns  release_ancilla  count=10  ancilla[350:359]
+|   @9000 ns  release_ancilla  count=300  ancilla[0:299]
+
+case r3_bs4_verdict
+  of r3_bs4
+  note round 3, 2: the ancilla bandwidth of a laid-late trip: charged from its lower start (2000 against 1100 at a realisation)
+  options --require-specs
+  inputs | T=bound[3,1,3]
+  expect status=RESOURCE_VALIDATED
+
+listing r3_sd4
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 1 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 1 <= k < 4 step (10000 + 0*k) ns:
+|     @0 ns  measure  basis=Z  data[0]  -> c[k]
+|     @100 ns  c[k] -> decode_syndrome  rounds=1
+|     for 0 <= j < k every 100 ns:
+|       @200 ns  H  data[1]
+|     @(200 + 100*k) ns  c[k] -> decode_syndrome  rounds=1 bits=1 streamed window_ns=150 ns
+
+case r3_sd4_verdict
+  of r3_sd4
+  note round 3, 3: a streamed decode after a moved base: its window charged from the lower start
+  options --require-specs
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r3_sd4w
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 1 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[1]
+|   @100 ns  c[1] -> decode_syndrome  rounds=1
+|   @200 ns  H  data[1]
+|   @300 ns  c[1] -> decode_syndrome  rounds=1 bits=1 streamed window_ns=150 ns
+|   @10000 ns  measure  basis=Z  data[0]  -> c[2]
+|   @10100 ns  c[2] -> decode_syndrome  rounds=1
+|   @10200 ns  H  data[1]
+|   @10300 ns  H  data[1]
+|   @10400 ns  c[2] -> decode_syndrome  rounds=1 bits=1 streamed window_ns=150 ns
+|   @20000 ns  measure  basis=Z  data[0]  -> c[3]
+|   @20100 ns  c[3] -> decode_syndrome  rounds=1
+|   @20200 ns  H  data[1]
+|   @20300 ns  H  data[1]
+|   @20400 ns  H  data[1]
+|   @20500 ns  c[3] -> decode_syndrome  rounds=1 bits=1 streamed window_ns=150 ns
+
+case r3_sd4w_verdict
+  of r3_sd4w
+  note written out
+  options --require-specs
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing r3_mp1
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 5000 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 4 total, measure_qubits: 4 total, gates: (T[0]) total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 300 ns }
+| spec program:
+|   resource { qubits: 500 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 8, c: 8, syndrome: 4]:
+|   for 0 <= k < 2 step (T[0]) ns:
+|     @0 ns  request_ancilla  count=4 patch ancilla[4*k:4*k+3]
+|     @200 ns  release_ancilla  count=4 patch ancilla[4*k:4*k+3]
+
+case r3_mp1_verdict
+  of r3_mp1
+  note round 3, 5: a maintenance field reading a bounded table is not read at a pinned step
+  inputs | T=bound[1,1000,1003]
+  expect status=ERROR code=NONUNIFORM_LOOP
+
+case r3_mp1r_realised_verdict
+  of r3_mp1
+  note the same at one realisation
+  inputs | T=[1003]
+  expect status=RESOURCE_VALIDATED
+
+
+listing r3_fz_decoders
+| machine { qubits: 9000000 total, factories: 4 total, max_parallel_gates: 2000 total, decoders: 2000 total, classical_data_bandwidth: 100000000 bits/us, qubit_routing_bandwidth: 100000000 qubits/us, ancilla_bandwidth: 100000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| gadget g1[data: 3000000, ancilla: 900000, c: 256, syndrome: 0](q) spans 170 ns:
+|   @(0 + 50) ns  H  data[20100 + 1*q]
+|   @(0 + 70) ns  c[3] -> decode_syndrome  rounds=1
+| spec program:
+|   resource { qubits: 9000000 total, runtime: 900000000 ns }
+| program[data: 3000000, ancilla: 900000, c: 256, syndrome: 0]:
+|   @(2110) ns  H  data[20102]
+|   for 0 <= k1 < 3 step (T[k1]*620 + 0*k1) ns:
+|     when c[1]:
+|       @(0 + 300) ns  c[2] -> decode_syndrome  rounds=1
+|       @(0 + 300) ns  call g1(k1)
+|     for 0 <= j2 < k1 step 50 ns:
+|       @(0 + 470) ns  H  data[40100 + 1*k1 + 8000*j2]
+|   @(891) ns  c[3] -> decode_syndrome  rounds=1
+
+case r3_fz_decoders_bounded
+  of r3_fz_decoders
+  note round 3, 2: found by the reviewer's fuzz: compact decoders 2 below written 3; refused now
+  inputs | T=bound[64,1,3]
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r3_fz_decoders_written
+| machine { qubits: 9000000 total, factories: 4 total, max_parallel_gates: 2000 total, decoders: 2000 total, classical_data_bandwidth: 100000000 bits/us, qubit_routing_bandwidth: 100000000 qubits/us, ancilla_bandwidth: 100000000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 9000000 total, runtime: 900000000 ns }
+| program[data: 3000000, ancilla: 900000, c: 256, syndrome: 0]:
+|   when c[1]:
+|     @300 ns  c[2] -> decode_syndrome  rounds=1
+|     @350 ns  H  data[20100]
+|     @370 ns  c[3] -> decode_syndrome  rounds=1
+|   @891 ns  c[3] -> decode_syndrome  rounds=1
+|   when c[1]:
+|     @920 ns  c[2] -> decode_syndrome  rounds=1
+|     @970 ns  H  data[20101]
+|     @990 ns  c[3] -> decode_syndrome  rounds=1
+|   @1090 ns  H  data[40101]
+|   @2110 ns  H  data[20102]
+|   when c[1]:
+|     @2160 ns  c[2] -> decode_syndrome  rounds=1
+|     @2210 ns  H  data[20102]
+|     @2230 ns  c[3] -> decode_syndrome  rounds=1
+|   @2330 ns  H  data[40102]
+|   @2380 ns  H  data[48102]
+
+case r3_fz_decoders_written_out
+  of r3_fz_decoders_written
+  note written out at a realisation: decoders 3
+  inputs | T=[1, 2, 3, 3, 3, 1, 3, 3, 3, 2, 3, 3, 3, 2, 2, 2, 2, 1, 3, 2, 1, 3, 3, 3, 2, 1, 1, 3, 3, 2, 1, 2, 1, 1, 1, 3, 3, 2, 3, 3, 2, 2, 1, 3, 3, 1, 1, 1, 1, 1, 2, 1, 1, 3, 2, 2, 1, 1, 2, 1, 3, 2, 3, 1]
+  expect status=RESOURCE_VALIDATED
+
+
+listing r4_fan
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 4 step 50*(T[k]%2) ns:
+|     for 0 <= g < T[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+|     for 0 <= e < 1 - T[k]%2 every 0 ns:
+|       skip
+
+case r4_fan_verdict
+  of r4_fan
+  note round 4, STEP_FIT: trip-clocks' frame fan, a step of 50 x a table bit and a body count of the same bit. A trip whose bit is 0 runs nothing and needs no room; it was compared from the frame's origin
+  options --require-specs
+  inputs | T=bound[4,0,1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200
+
+listing r4_fan_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @1000 ns  pauli_frame_update  Z data[0]
+|   @1050 ns  pauli_frame_update  Z data[0]
+|   @1100 ns  pauli_frame_update  Z data[0]
+
+case r4_fan_written_out
+  of r4_fan_written
+  note written out at T = [1, 0, 1, 1]
+  options --require-specs
+  expect status=RESOURCE_VALIDATED
+
+listing r4_fan_after
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 4 step 50*(T[k]%2) ns:
+|     for 0 <= g < T[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+|   @1210 ns  H  data[0]
+
+case r4_fan_after_verdict
+  of r4_fan_after
+  note a use after the loop's laid end
+  options --require-specs
+  inputs | T=bound[4,0,1]
+  expect status=RESOURCE_VALIDATED
+
+listing r4_fan_lowered
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 4 step 50*(T[k]%2) ns:
+|     for 0 <= g < T[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+|     for 0 <= e < 1 - T[k]%2 every 0 ns:
+|       skip
+|   @1020 ns  H  data[0]
+
+case r4_fan_lowered_verdict
+  of r4_fan_lowered
+  note the loop's late trips are still lowered by the shortest step of all, 0: a use at 1020 ns meets trip 0's update when trips 1 to 3 run nothing
+  options --require-specs
+  inputs | T=bound[4,0,1]
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r4_fan_lowered_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @1000 ns  pauli_frame_update  Z data[0]
+|   @1020 ns  H  data[0]
+
+case r4_fan_lowered_written_out
+  of r4_fan_lowered_written
+  note written out at T = [1, 0, 0, 0]
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY
+
+listing r4_fan_other_bit
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 4 step 50*(T[k]%2) ns:
+|     for 0 <= g < U[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+
+case r4_fan_other_bit_verdict
+  of r4_fan_other_bit
+  note the body's count reads another table: a trip with step 0 may run
+  options --require-specs
+  inputs | T=bound[4,0,1]
+  inputs | U=bound[4,0,1]
+  expect status=ERROR code=STEP_FIT
+
+listing r4_fan_unconditional
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 4 step 50*(T[k]%2) ns:
+|     @1000 ns  pauli_frame_update  Z data[1]
+|     for 0 <= g < T[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+
+case r4_fan_unconditional_verdict
+  of r4_fan_unconditional
+  note an update on every trip, also where the step is 0
+  options --require-specs
+  inputs | T=bound[4,0,1]
+  expect status=ERROR code=STEP_FIT
+
+listing r4_fan_both_run
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   for 0 <= k < 2 step (50 + 50*(T[k]%2)) ns:
+|     for 0 <= g < T[k]%2 every 50 ns:
+|       @1000 ns  pauli_frame_update  Z data[0]
+|     for 0 <= e < 1 - T[k]%2 every 50 ns:
+|       @1060 ns  pauli_frame_update  Z data[0]
+
+case r4_fan_both_run_verdict
+  of r4_fan_both_run
+  note both values run, at different offsets: the extent over both, 110 ns, exceeds the shorter step, 50 ns (the round-2 rule, kept)
+  options --require-specs
+  inputs | T=bound[2,0,1]
+  expect status=ERROR code=STEP_FIT
+
+listing r4_fan_both_run_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 2, c: 8, syndrome: 0]:
+|   @1060 ns  pauli_frame_update  Z data[0]
+|   @1050 ns  pauli_frame_update  Z data[0]
+
+case r4_fan_both_run_written_out
+  of r4_fan_both_run_written
+  note written out at T = [0, 1]
+  options --require-specs
+  expect status=ERROR code=QUBIT_BUSY

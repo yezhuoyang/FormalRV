@@ -151,7 +151,37 @@ The [registry](lib/qppm_to_qec/optional_passes.ml) is authoritative.
 | `fuse-cx-pair`, `fuse-fanout` | Combine CNOTs sharing a control |
 | `reset-read` | Fuse Hadamard, readout and correction into X read/reset |
 | `dead-port-read`, `port-read-any-k` | Use transversal readout for eligible terminal ports |
-| `pipeline-carry` | Teleport a carried block between loop iterations |
+| `pipeline-carry` | Teleport a carried block between loop iterations; on a box lowered by transversal gates, by transversal CX and destructive reads, frames conjugated past the gates |
+| `transversal-autoccz` | With `transversal-gates`, couple a written-out AutoCCZ consumption by transversal gates and Z readouts |
+| `toggle-fold` | Fold a CNOT right before an X readout of its target into a Z frame on its control |
+| `read-frames` | Read an X readout with a lone frame or no correction destructively, with a reset |
+| `pauli-autoccz` | Turn seven π/8 helpers on three commuting Pauli axes into one AutoCCZ consumption |
+| `carry-fold` | Fold a Gidney adder's carry CNOTs into the next CCZ products; use with `merge-batches` |
+| `merge-batches` | Make a run of surgeries on commuting products, two sharing a block, one `mergebatch` |
+| `transversal-s` | Lower a Z quarter rotation on a k = 1 code that declares S or Sdg to that gate and one round |
+| `record-fanout` | Make a row of record-guarded CZs or CNOTs from one control one product (`mask=record`) |
+| `gradient-readout` | Replace a readout's guarded rotations with one addition onto a phase gradient made once |
+| `case-rotations` | Make a readout's guarded rotations one rotation per bit, an arm of a case over the last m outcomes; drop the deeper ones (approximate transform) |
+| `ancilla-rotations` | Run a synthesised Z rotation's word on a fresh ancilla and teleport it by one Z⊗Z coupling, correcting at twice the angle down to a Pauli frame |
+| `zone-to-use` | With `--point`: an address zone every window shares (`zoneBase` is its first parameter) takes one window's zone, the registers above it move down, and its reservation `M*zoneStride(...)` is restated as `zoneStride(...)` (CainXu2026 F22) |
+| `compact-layout` | With `--point`: place registers at their smallest, reusing wires between non-overlapping top-level statements |
+| `rank-copies`, `shape-copies` | With `--point`: one gadget per recursion level, or per value of a formal that reaches a loop bound; a shape copy's `requires` states its values |
+| `root-inline` | Replace the program body's calls with their gadgets' bodies (`FORMALRV_ROOT_INLINE_DEPTH` levels), so each phase is a statement of the program frame (the VM's idle cadence sees idle blocks only there) |
+| `clone-fan-widths` | One gadget copy per word width its calls pass, so a family merge has a literal size |
+| `merge-grids`, `pending-release`, `half-lookup` | Merge phase grids, leave a release's corrections to the next phaseup, run a lookup over two half products |
+| `parallel-copies` | Start the CNOT trips of a nest on separate wires together |
+| `semiclassical-readout`, `recycle-exponent`, `drop-read-copies` | Read the inverse Fourier readout bit by bit, reuse exponent wires, drop a readout's coherent copy |
+| `prefetch-requests` | Move a gadget's first top-level magic request to its callers |
+| `boundary-contacts` | With `merge-batches`: commuting products that touch a shared block with different Paulis join one batch, their contacts ordered only on the qubits they share |
+| `factory-ancillas` | Take a fix-up's \|+⟩ ancilla from a block of the magic state its teleport has read in X, with a frame Z on that outcome |
+| `interleave-carry` | Run Draper's carry tree and its inverse as two interleaved sweeps, about 4 log n layers per addition |
+| `clifford-frames` | Keep a body's unconditional quarters as a compile-time Clifford frame (`Pbc_frame`), flushed at its boundaries |
+| `frame-families` | With or without `clifford-frames`: a loop whose trips leave commuting Cliffords on wires affine in its index carries them as one frame family; a join whose arms leave different frames carries them selected on its index predicate or record; a read the frame cannot decide becomes a classical choice; a loop over a literal range with piecewise-affine wires is split by piece |
+| `frame-contracts`, `frame-entries` | With `clifford-frames` or `frame-families`: gadgets export the frame they leave and callers carry it; a gadget called under a frame (a family too) gets a conjugated copy, at most 4 a gadget, so the frame crosses calls, T and CCZ helpers included (`Pbc_frame.across`, shared with `prepare_beverland_psspc`) |
+| `record-frames` | Keep a body's record-guarded quarters as a run-time Clifford frame; later measurements are measured conjugated |
+| `defer-frames` | Move a loop's frame updates to a loop of their own after it, when every later operation on their blocks commutes with them; not with `frame-layers` |
+| `carry-ahead` | Run each trip's trailing CNOTs of a ripple chain after the next trip's body; not with `pipeline-carry` |
+| `defer-fixups` | With `--point`: an in-place CZ fix-up of a measured uncomputation joins a later phaseup grid with a cell on its two wires, when nothing in between has an X factor on them |
 
 The production dispatcher selects the pass chain where supported and reports
 R1 fallback for options implemented only there. Currently `ccz-twist`, `autoccz`,
@@ -160,6 +190,24 @@ that fallback. A selectable pass is not automatically a covered Lean theorem.
 See [pass coverage](../FormalRV/Compile/Passes/README.md).
 
 ## Machine inputs and contracts
+
+`bin/distance_budget.exe pick` reads a VM verdict and a paper's error model and
+prints the smallest odd code distance whose logical failure on that run stays
+within the budget; `scale` writes the machine at that distance by the distance
+rule (`FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`). Recompiling at the
+picked distance until it repeats is the fixed point. `bin/service_check.exe
+factory` with `requests=N` prices a factory's rejections over a run the VM
+checked under the supply rule: the reserve of finished states each slot keeps,
+and its run time and qubits.
+
+A machine file may declare a paper's premise, a construction the paper relies
+on and does not demonstrate, priced at the paper's claim with its source line
+(`spec premise.NAME`; [premise layer](../docs/design/PREMISE_LAYER.md)).
+`qec_sys_staged --opt premise=NAME` lowers that construction to one `premise`
+operation (`bridged_measure`, `in_block_measure`, `one_round_prep`); a verdict
+that uses one lists it and is conditional on it, and the audited figure is the
+one without. `bin/premise_attribution.exe` turns the verdicts with and without
+into the table of each premise's share of the gap.
 
 Every quantity has a unit: `qubits: 100 total`, `gate2q_ns: 200 ns`,
 `classical_data_bandwidth: 64 bits/us`. Time is normalized to nanoseconds.

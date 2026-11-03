@@ -24,6 +24,8 @@ status are stated there.
 - [RecoverEvent.lean](RecoverEvent.lean)
 - [OffsetReduction.lean](OffsetReduction.lean)
 - [ArithmeticBudget.lean](ArithmeticBudget.lean)
+- [MultiRun.lean](MultiRun.lean): factoring from several samples: good samples give the factors with no lattice (`recover_factors`, `recoverAny_factors`); the classical cost is the named premise `EkeraEnumeration`
+- [MultiRunUnique.lean](MultiRunUnique.lean): on the ideal distribution, `n` good samples leave a second candidate with probability at most `2^m·q^n` (`wrong_candidate_mass_le`)
 
 <details>
 <summary>Additional modules in this directory</summary>

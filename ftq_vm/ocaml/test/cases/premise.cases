@@ -1,0 +1,101 @@
+listing premise
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec premise.bridged_measure:
+|   resource { latency: 1000 ns, workspace_qubits: 10 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   source "test paper, line 1: any product of blocks in one cycle"
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| program[data: 8, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  premise  name=bridged_measure  data[0:3], data[4:7]  -> c[0:1]
+|   @1000 ns  c[0:1] -> decode_syndrome  rounds=1
+|   @1100 ns  H  data[0]
+
+case premise_charged
+  of premise
+  note the premise holds its blocks for its declared 1000 ns, its 10 workspace qubits over that time, its 2 gates and 1 decoder; its outcome is decoded after it; the verdict names it and is conditional on it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=18 services=2,0,1,20,0,0 premises_used.0.name=bridged_measure premises_used.0.count=1 conditional_on_premises=true
+
+case premise_source_reported
+  of premise
+  contains premises_used.0.source | test paper, line 1
+  expect status=RESOURCE_VALIDATED
+
+case premise_undeclared
+  of premise
+  note a premise the listing does not declare has no cost to charge: refused
+  line 9 |   @0 ns  premise  name=other  data[0:3], data[4:7]  -> c[0:1]
+  expect status=ERROR code=PREMISE_UNDECLARED
+
+case premise_holds_its_blocks
+  of premise
+  note a gate on a block the premise holds, before it ends
+  line 11 |   @500 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY
+
+case premise_record_after_it_ends
+  of premise
+  note its outcome is written when it ends, not before
+  line 10 |   @900 ns  c[0:1] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY
+
+case premise_workspace_counted
+  of premise
+  note 8 data qubits and the 10 workspace qubits do not fit 17
+  machine qubits 17
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case premise_services_counted
+  of premise
+  note its declared gates count against the machine's 16
+  line 4 |   resource { latency: 1000 ns, workspace_qubits: 10 total, gates: 17 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case premise_needs_its_source
+  of premise
+  note a premise without the paper's claim it rests on
+  drop 5
+  expect status=ERROR code=PREMISE
+
+case premise_needs_latency
+  of premise
+  line 4 |   resource { latency: 0 ns, workspace_qubits: 10 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=PREMISE
+
+case premise_needs_targets
+  of premise
+  line 9 |   @0 ns  premise  name=bridged_measure  -> c[0:1]
+  expect status=ERROR code=PREMISE
+
+case premise_unknown_field
+  of premise
+  line 4 |   resource { latency: 1000 ns, workspace_qubits: 10 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us, output_qubits: 3 total }
+  expect status=ERROR code=SPEC_FIELD
+
+case premise_declared_unused
+  of premise
+  note declared and never used: listed with count 0, the verdict not conditional
+  drop 9-10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=8 premises_used.0.count=0 conditional_on_premises=false
+
+case premise_in_a_loop
+  of premise
+  note counted once per trip
+  drop 9-11
+  after 8 |   for 0 <= i < 3 every 2000 ns:
+  after 8 |     @0 ns  premise  name=bridged_measure  data[0:3], data[4:7]  -> c[i:i]
+  after 8 |   @6000 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6100 premises_used.0.count=3 conditional_on_premises=true
+
+case premise_strict
+  of premise
+  note --require-specs reads the premise contract: not a contract of nothing
+  options --require-specs
+  expect status=RESOURCE_VALIDATED conditional_on_premises=true
+
+case no_premise_no_field
+  of premise
+  note a listing without premises carries neither field
+  drop 3-5
+  drop 9-10
+  expect status=RESOURCE_VALIDATED premises_used=<absent> conditional_on_premises=<absent>

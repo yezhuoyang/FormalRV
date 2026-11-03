@@ -1,0 +1,11 @@
+machine { qubits: 86031 total, decoders: 166 total, factories: 1 total, classical_data_bandwidth: 23984930 bits/us, qubit_routing_bandwidth: 84136 qubits/us, ancilla_bandwidth: 207295 qubits/us, max_parallel_gates: 40132 total, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 200 ns, reset_ns: 200 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 18000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total }
+spec factory:
+  resource { output_qubits: 254 total, workspace_qubits: 1807 total, latency: 18000 ns, gates: 904 total, decoders: 4 total, classical_data_bandwidth: 4520 bits/us, qubit_routing_bandwidth: 254 qubits/us }
+spec premise.bridged_measure:
+  resource { latency: 18000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2602.11457v2 (Pinnacle), bridged gadgets: any Pauli product across bridged blocks measured in one logical cycle, 18 code cycles of 1 us at p = 1e-4 (Table I); not demonstrated in the paper, which shows single-block surgery only (feature guide P26 F19)"
+spec premise.in_block_measure:
+  resource { latency: 18000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2602.11457v2 (Pinnacle), in-block gadget system: four seed gadgets per block, cyclically shifted, measure any logical Pauli of the block in one logical cycle, 18 code cycles of 1 us at p = 1e-4 (Table I) (feature guide P26 F18)"
+spec inputs.maintenance@PinnacleGB254:
+  resource { logical_ancilla: 1 total }

@@ -9,8 +9,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopWordMass
 nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
 
 * `paper_point_masked_distance`: the program's masked state and the ideal masked state are at
-  squared distance at most `2 · 168516 / 2^28` (about `1.26e-3`);
-* `paper_point_sqrt_progMass`: `√progMass ≥ √(wordMass eI) − √(2 · 168516 / 2^28)`, the readout
+  squared distance at most `2 · 162955 / 2^28` (about `1.26e-3`);
+* `paper_point_sqrt_progMass`: `√progMass ≥ √(wordMass eI) − √(2 · 162955 / 2^28)`, the readout
   on both sides the program's own;
 * `paper_point_sqrt_loss`: that loss is at most `71/2000 = 0.0355`.
 
@@ -37,7 +37,7 @@ open TopFramed (trow trow_requires eA eI accDelta devDelta_paper_point wordDist 
   wordDist_eA_eI_le_of_top sqrt_progMass_ge_of_top)
 
 /-- the parsed `requires` at the point, at a fuel that covers the residue labels -/
-theorem paper_point_requires : SProp'.holds gDefs (0 + 44000) pctx trow.requires := by
+theorem paper_point_requires : SProp'.holds gDefs (0 + 43000) pctx trow.requires := by
   have h := paper_point_satisfies_parsed_requires 0
   rw [gAdmDefs_is_gDefs, gAdmTopReq_is_gTopReq] at h
   exact trow_requires ▸ h
@@ -51,20 +51,20 @@ theorem value_eq (name : String) (n : Nat) (h : pctx.lookupVar name = ((n : Nat)
     u name = n := by
   exact_mod_cast (hu name).symm.trans h
 
-/-- the point's deviation budget and mask: `accDelta u = 168516`, `maskBits = 28` -/
-theorem paper_point_budget : accDelta u = 168516 ∧ u "maskBits" = 28 := by
+/-- the point's deviation budget and mask: `accDelta u = 162955`, `maskBits = 28` -/
+theorem paper_point_budget : accDelta u = 162955 ∧ u "maskBits" = 28 := by
   refine ⟨?_, value_eq u hu "maskBits" 28 pv_maskBits⟩
   unfold accDelta
-  rw [value_eq u hu "P" 21696 pv_P, value_eq u hu "W4" 5 pv_W4,
+  rw [value_eq u hu "P" 20980 pv_P, value_eq u hu "W4" 5 pv_W4,
     value_eq u hu "trunc" 4753864465 pv_trunc, value_eq u hu "f" 33 pv_f, devDelta_paper_point]
 
 /-- **T5 at the RSA-2048 paper point, with no hypothesis left.** The masked state the
-program holds after the approximate modexp is within squared distance `2 · 168516 / 2^28` of the
+program holds after the approximate modexp is within squared distance `2 · 162955 / 2^28` of the
 ideal masked state. -/
 theorem paper_point_masked_distance :
-    wordDist u (eA TR u) (eI u) ≤ 2 * (168516 : ℝ) / (2 : ℝ) ^ 28 := by
-  have h := wordDist_eA_eI_le_of_top (0 + 44000) pctx TR u hu tables_at paper_point_requires
-    (by rw [value_eq u hu "P" 21696 pv_P, value_eq u hu "W1" 214 pv_W1,
+    wordDist u (eA TR u) (eI u) ≤ 2 * (162955 : ℝ) / (2 : ℝ) ^ 28 := by
+  have h := wordDist_eA_eI_le_of_top (0 + 43000) pctx TR u hu tables_at paper_point_requires
+    (by rw [value_eq u hu "P" 20980 pv_P, value_eq u hu "W1" 214 pv_W1,
       value_eq u hu "w1" 6 pv_w1]; norm_num)
   obtain ⟨hδ, hmb⟩ := paper_point_budget u hu
   rw [hδ, hmb] at h
@@ -72,15 +72,15 @@ theorem paper_point_masked_distance :
 
 /-- **T5 and T6 at the RSA-2048 paper point, with no hypothesis left.** The root of the
 program's good-outcome mass is at least the root of the ideal word's mass under the program's
-readout, less `√(2 · 168516 / 2^28)`. -/
+readout, less `√(2 · 162955 / 2^28)`. -/
 theorem paper_point_sqrt_progMass :
-    Real.sqrt (wordMass u (eI u)) - Real.sqrt (2 * (168516 : ℝ) / (2 : ℝ) ^ 28) ≤
+    Real.sqrt (wordMass u (eI u)) - Real.sqrt (2 * (162955 : ℝ) / (2 : ℝ) ^ 28) ≤
       Real.sqrt (progMass TR u) := by
   have hrb : pctx.recBase = u "top" := by
     rw [value_eq u hu "top" 1695 pv_top]; exact pctx_rbase
-  have h := sqrt_progMass_ge_of_top (0 + 44000) pctx TR u hu hrb tables_at
+  have h := sqrt_progMass_ge_of_top (0 + 43000) pctx TR u hu hrb tables_at
     paper_point_requires
-    (by rw [value_eq u hu "P" 21696 pv_P, value_eq u hu "W1" 214 pv_W1,
+    (by rw [value_eq u hu "P" 20980 pv_P, value_eq u hu "W1" 214 pv_W1,
       value_eq u hu "w1" 6 pv_w1]; norm_num)
   obtain ⟨hδ, hmb⟩ := paper_point_budget u hu
   rw [hδ, hmb] at h
@@ -90,7 +90,7 @@ end point
 
 /-- the loss at the point is at most `0.0355` in amplitude -/
 theorem paper_point_sqrt_loss :
-    Real.sqrt (2 * (168516 : ℝ) / (2 : ℝ) ^ 28) ≤ 71 / 2000 := by
+    Real.sqrt (2 * (162955 : ℝ) / (2 : ℝ) ^ 28) ≤ 71 / 2000 := by
   rw [Real.sqrt_le_iff]
   norm_num
 

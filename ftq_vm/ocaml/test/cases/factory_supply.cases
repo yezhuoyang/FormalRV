@@ -1,0 +1,812 @@
+listing flat
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| program[data: 4, ancilla: 12, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   @100 ns  request_ancilla  count=3  ancilla[3:5]
+|   @100 ns  request_ancilla  count=3  ancilla[6:8]
+|   @200 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @300 ns  H  ancilla[0]
+|   @400 ns  request_magic  state=|CCZ>  ancilla[3:5]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=3  ancilla[3:5]
+|   @2000 ns  release_ancilla  count=3  ancilla[6:8]
+
+case two_requests_two_factories
+  of flat
+  note runtime = 2000 + one warm-up latency; qubits = 4 data + 9 + 2 x (10 workspace + 3 kept output); one gate + 2 x 1 per factory
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=39 services=3,2,2,2,2,86 factory_supply.factories=2 factory_supply.constant_qubits=26 factory_supply.warmup_ns=1000
+
+case burst_flat
+  of flat
+  note a third request inside the same period, two factories
+  after 13 |   @500 ns  request_magic  state=|CCZ>  ancilla[6:8]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case third_request_after_one_period
+  of flat
+  after 13 |   @1200 ns  request_magic  state=|CCZ>  ancilla[6:8]
+  expect status=RESOURCE_VALIDATED services=3,2,2,2,2,86
+
+case third_request_just_inside_the_period
+  of flat
+  note [200, 1200) still holds a slot at 1199
+  after 13 |   @1199 ns  request_magic  state=|CCZ>  ancilla[6:8]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case output_held_for_delivery
+  of flat
+  note the output is busy over [200, 300)
+  line 12 |   @299 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY
+
+case period_without_delivery
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case delivery_without_period
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, delivery: 100 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case period_zero
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 0 ns, delivery: 100 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case delivery_zero
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 0 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case latency_zero
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 0 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case wrong_output_width
+  of flat
+  line 11 |   @200 ns  request_magic  state=|CCZ>  ancilla[0:1]
+  expect status=ERROR code=FACTORY_OUTPUT
+
+case no_contract_for_the_state
+  of flat
+  line 11 |   @200 ns  request_magic  state=|T>  ancilla[0:2]
+  expect status=ERROR code=FACTORY_SPEC
+
+case warmup_over_the_program_budget
+  of flat
+  note a runtime budget that holds the run but not the warm-up
+  line 6 |   resource { qubits: 400 total, runtime: 2999 ns }
+  expect status=ERROR code=PROGRAM_BUDGET
+
+case workspace_over_the_program_budget
+  of flat
+  line 6 |   resource { qubits: 38 total, runtime: 20000 ns }
+  expect status=ERROR code=PROGRAM_BUDGET
+
+case constant_qubits_over_the_machine
+  of flat
+  machine qubits 38
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case constant_decoders_over_the_machine
+  of flat
+  machine decoders 1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case constant_gates_over_the_machine
+  of flat
+  machine max_parallel_gates 2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case workspace_named_is_charged_as_written
+  of flat
+  note the listing names a workspace too: charged on top of the constant load
+  line 11 |   @200 ns  ancilla[0:2] request_magic  state=|CCZ> with ancilla[9:10]
+  after 13 |   @300 ns  release_ancilla  count=2  ancilla[9:10]
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=41
+
+case second_supply_contract_is_carried_too
+  of flat
+  note every declared supply contract is charged, requested or not; warm-up is the longest latency
+  after 4 | spec factory_y:
+  after 4 |   resource { output_qubits: 1 total, workspace_qubits: 10 total, latency: 7000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 7000 ns, delivery: 100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9000 peak_qubits_upper_bound=61 factory_supply.constant_qubits=48
+
+listing loop
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   for 0 <= k < 6 every 1000 ns:
+|     @0 ns  request_ancilla  count=3  ancilla[3*k:3*k + 2]
+|     @100 ns  request_magic  state=|CCZ>  ancilla[3*k:3*k + 2]
+|     @500 ns  release_ancilla  count=3  ancilla[3*k:3*k + 2]
+
+case loop_one_slot_per_trip
+  of loop
+  note trips one period apart hold at most 2 slots (the windows abut at most one)
+  expect status=RESOURCE_VALIDATED
+
+case loop_burst
+  of loop
+  note every 400 ns: 3 windows of 1000 ns overlap, two factories
+  line 8 |   for 0 <= k < 6 every 400 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case loop_over_approximates_the_limit
+  of loop
+  note every 500 ns the true peak is 2, but the summary charges a trip's span of 1100 ns as 3 at once: a false refusal, on the safe side
+  line 8 |   for 0 <= k < 6 every 500 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case loop_one_factory_overlapping_trips
+  of loop
+  machine factories 1
+  note trip period 900 ns below the slot 1000 ns: refused at one factory
+  line 8 |   for 0 <= k < 6 every 900 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing call
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec cell:
+|   resource { qubits: 3 total, runtime: 1000 ns, gates: 0 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 100 qubits/us }
+| gadget cell[data: 4, ancilla: 30, c: 4, syndrome: 0](a) spans 1000 ns:
+|   @0 ns  request_ancilla  count=3  ancilla[a:a + 2]
+|   @500 ns  request_magic  state=|CCZ>  ancilla[a:a + 2]
+|   @700 ns  release_ancilla  count=3  ancilla[a:a + 2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  call cell(0)
+|   @300 ns  call cell(3)
+
+case call_span_shorter_than_its_window
+  of call
+  note window [500, 1500) past the declared span of 1000 ns must not be dropped
+  expect status=ERROR code=CALL_SPAN
+
+listing calls
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec cell:
+|   resource { qubits: 3 total, runtime: 1500 ns, gates: 0 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 100 qubits/us }
+| gadget cell[data: 4, ancilla: 30, c: 4, syndrome: 0](a) spans 1500 ns:
+|   @0 ns  request_ancilla  count=3  ancilla[a:a + 2]
+|   @500 ns  request_magic  state=|CCZ>  ancilla[a:a + 2]
+|   @700 ns  release_ancilla  count=3  ancilla[a:a + 2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  call cell(0)
+|   @300 ns  call cell(3)
+
+case calls_two_within_two_factories
+  of calls
+  expect status=RESOURCE_VALIDATED services=2,2,2,2,2,226
+
+case calls_burst_three_overlapping_calls
+  of calls
+  note three calls: windows [500,1500), [800,1800), [1100,2100)
+  after 15 |   @600 ns  call cell(6)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case calls_one_factory_overlapping
+  of calls
+  machine factories 1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case calls_contract_understates_the_slot
+  of calls
+  note a gadget contract that claims no factory is below what was measured
+  line 6 |   resource { qubits: 3 total, runtime: 1500 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 100 qubits/us }
+  options --require-specs
+  expect status=ERROR
+
+case calls_loop_of_overlapping_calls
+  of calls
+  note a loop of calls, pipelined: four windows at once
+  line 14 |   for 0 <= k < 4 every 100 ns:
+  line 15 |     @0 ns  call cell(3*k)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing arms
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   for 0 <= k < 4 every 300 ns:
+|     case k % 2:
+|       0:
+|         @0 ns  request_ancilla  count=3  ancilla[3*k:3*k + 2]
+|         @100 ns  request_magic  state=|CCZ>  ancilla[3*k:3*k + 2]
+|         @250 ns  release_ancilla  count=3  ancilla[3*k:3*k + 2]
+|       1:
+|         @0 ns  request_ancilla  count=3  ancilla[3*k:3*k + 2]
+|         @150 ns  request_magic  state=|CCZ>  ancilla[3*k:3*k + 2]
+|         @250 ns  release_ancilla  count=3  ancilla[3*k:3*k + 2]
+
+case arms_burst
+  of arms
+  note requests in both arms, every 300 ns: four windows of 1000 ns overlap
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case arms_spaced
+  of arms
+  line 8 |   for 0 <= k < 4 every 600 ns:
+  expect status=RESOURCE_VALIDATED
+
+listing guarded
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   @0 ns  request_ancilla  count=3  ancilla[3:5]
+|   @0 ns  request_ancilla  count=3  ancilla[6:8]
+|   when c[0]:
+|     @200 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   when c[0]:
+|     @300 ns  request_magic  state=|CCZ>  ancilla[3:5]
+|   when c[0]:
+|     @400 ns  request_magic  state=|CCZ>  ancilla[6:8]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=3  ancilla[3:5]
+|   @2000 ns  release_ancilla  count=3  ancilla[6:8]
+
+case guarded_requests_are_charged_taken
+  of guarded
+  note a guard that may not run still charges its slot
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+case guarded_requests_spaced
+  of guarded
+  line 18 |     @1300 ns  request_magic  state=|CCZ>  ancilla[6:8]
+  expect status=RESOURCE_VALIDATED
+
+listing pipelined
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=18  ancilla[0:17]
+|   for 0 <= k < 6 every 500 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[3*k:3*k + 2]
+|   @5000 ns  release_ancilla  count=18  ancilla[0:17]
+
+case pipelined_at_the_limit
+  of pipelined
+  note every 500 ns: windows of 1000 ns, a trip's window starts at the loop's offset, 2 at once
+  expect status=RESOURCE_VALIDATED services=2,2,2,2,2,206
+
+case pipelined_above_the_limit
+  of pipelined
+  line 9 |   for 0 <= k < 6 every 499 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing a1_zero_load
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 0 total, latency: 5000 ns, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| program[data: 4, ancilla: 12, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case a1_zero_load_refused
+  of a1_zero_load
+  note a contract that declares its load away
+  expect status=ERROR code=MISSING_SPEC
+
+case a1_zero_load_workspace_zero
+  of a1_zero_load
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 0 total, latency: 1000 ns, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+listing a2b_shadow_formal
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000
+| params p
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+| spec cell:
+|   resource { qubits: 3 total, runtime: 100 ns, gates: 0 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget cell[data: 4, ancilla: 30, c: 4, syndrome: 0](a, p) spans 100 ns:
+|   @0 ns  request_magic  state=|CCZ>  ancilla[a:a + 2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=12  ancilla[0:11]
+|   @100 ns  call cell(0, 1)
+|   @200 ns  call cell(3, 1)
+|   @300 ns  call cell(6, 1)
+|   @400 ns  call cell(9, 1)
+|   @2000 ns  release_ancilla  count=12  ancilla[0:11]
+
+case a2b_shadow_formal_period_below_latency
+  of a2b_shadow_formal
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a2b_shadow_formal_at_the_latency
+  of a2b_shadow_formal
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+  note the formal named like the period: the window is still 1000 ns, past the span
+  expect status=ERROR code=CALL_SPAN
+
+listing a3_shadow_loop
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000
+| params p
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=12  ancilla[0:11]
+|   for 1 <= p < 2 every 0 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|     @300 ns  request_magic  state=|CCZ>  ancilla[3:5]
+|     @500 ns  request_magic  state=|CCZ>  ancilla[6:8]
+|     @700 ns  request_magic  state=|CCZ>  ancilla[9:11]
+|   @2000 ns  release_ancilla  count=12  ancilla[0:11]
+
+case a3_shadow_loop_period_below_latency
+  of a3_shadow_loop
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a3_shadow_loop_at_the_latency
+  of a3_shadow_loop
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+  note the binder named like the period: four windows of 1000 ns
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing a3_control
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000
+| params p
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=12  ancilla[0:11]
+|   for 1 <= q < 2 every 0 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|     @300 ns  request_magic  state=|CCZ>  ancilla[3:5]
+|     @500 ns  request_magic  state=|CCZ>  ancilla[6:8]
+|     @700 ns  request_magic  state=|CCZ>  ancilla[9:11]
+|   @2000 ns  release_ancilla  count=12  ancilla[0:11]
+
+case a3_control_period_below_latency
+  of a3_control
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a3_control_at_the_latency
+  of a3_control
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+listing a4_shadow_delivery
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000, d=100
+| params p, d
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: d ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   for 1 <= p < 2 every 0 ns:
+|     for 0 <= d < 1 every 0 ns:
+|       @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|       @100 ns  H ancilla[0]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case a4_shadow_delivery_period_below_latency
+  of a4_shadow_delivery
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a4_shadow_delivery_at_the_latency
+  of a4_shadow_delivery
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: d ns }
+  note binders named like the period and the delivery: the output is held 100 ns
+  expect status=ERROR code=QUBIT_BUSY
+
+listing a4_control
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000, d=100
+| params p, d
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: d ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   for 1 <= q < 2 every 0 ns:
+|     for 0 <= r < 1 every 0 ns:
+|       @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|       @100 ns  H ancilla[0]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case a4_control_period_below_latency
+  of a4_control
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a4_control_at_the_latency
+  of a4_control
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: p ns, delivery: d ns }
+  expect status=ERROR code=QUBIT_BUSY
+
+listing a6_workspace_below_output
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 1 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 20000 ns }
+| program[data: 4, ancilla: 12, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case a6_workspace_below_output_period_below_latency
+  of a6_workspace_below_output
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case a6_workspace_below_output_at_the_latency
+  of a6_workspace_below_output
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 1 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  note the factory keeps its finished state: 1 x (1 + 3) qubits carried
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=11 factory_supply.constant_qubits=4
+
+listing b6_pipeline
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 1 total, latency: 5000 ns, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, output_period: 1 ns, delivery: 1 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 60, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=30  ancilla[0:29]
+|   for 0 <= k < 10 every 1 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[3*k:3*k + 2]
+|   @9000 ns  release_ancilla  count=30  ancilla[0:29]
+
+case b6_pipeline_refused
+  of b6_pipeline
+  note P < L: a factory makes one state per latency at best
+  expect status=ERROR code=FACTORY_SUPPLY
+
+listing b8_gadget_fields
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec foo:
+|   resource { output_period: 5 ns, delivery: 5 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 60, c: 4, syndrome: 0]:
+|   @0 ns  H data[0]
+
+case b8_gadget_fields_refused
+  of b8_gadget_fields
+  note the two fields belong to the factory contracts
+  expect status=ERROR code=SPEC_FIELD
+
+listing e1_old_rule_shadow
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness l=5000
+| params l
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 2 total, latency: l ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=6  ancilla[0:5]
+|   for 1 <= l < 2 every 0 ns:
+|     @100 ns  ancilla[0:2] request_magic  state=|CCZ> with ancilla[6:7]
+|     @300 ns  ancilla[3:5] request_magic  state=|CCZ> with ancilla[8:9]
+|     @400 ns  release_ancilla  count=4  ancilla[6:9]
+|   @2000 ns  release_ancilla  count=6  ancilla[0:5]
+
+case e1_old_rule_shadow_refused
+  of e1_old_rule_shadow
+  note a loop binder named like the latency: held 5000 ns, as with any other name
+  expect status=ERROR code=QUBIT_BUSY
+
+listing e2_error_shadow
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness e=1000
+| params e
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: e ppq, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=6  ancilla[0:5]
+|   for 0 <= e < 1 every 0 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=6  ancilla[0:5]
+
+case e2_error_shadow_period_below_latency
+  of e2_error_shadow
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case e2_error_shadow_at_the_latency
+  of e2_error_shadow
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: e ppq, output_period: 1000 ns, delivery: 100 ns }
+  note a binder named like the error rate: the rate is still charged
+  contains location.opcode_counts.magic error ppq | 1000
+  expect status=RESOURCE_VALIDATED
+
+listing e2_control
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness e=1000
+| params e
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: e ppq, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 40000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=6  ancilla[0:5]
+|   for 0 <= q < 1 every 0 ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @2000 ns  release_ancilla  count=6  ancilla[0:5]
+
+case e2_control_period_below_latency
+  of e2_control
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case e2_control_at_the_latency
+  of e2_control
+  line 6 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: e ppq, output_period: 1000 ns, delivery: 100 ns }
+  contains location.opcode_counts.magic error ppq | 1000
+  expect status=RESOURCE_VALIDATED
+
+listing g8_guard_late_decision
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 1 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 60, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[0]:
+|     @200 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @9000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case g8_guard_late_decision_period_below_latency
+  of g8_guard_late_decision
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case g8_guard_late_decision_at_the_latency
+  of g8_guard_late_decision
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 1 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  note a guard that decides late: the factory has its state ready regardless; 1 x (1 + 3) qubits carried
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=11 runtime_upper_bound_ns=10000 factory_supply.constant_qubits=4
+
+case period_below_latency_refused_beside_a_plain_contract
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1001 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=FACTORY_SUPPLY
+
+case delivery_above_latency_allowed
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 1050 ns }
+  line 12 |   @1300 ns  H  ancilla[0]
+  expect status=RESOURCE_VALIDATED
+
+case period_above_latency_allowed
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 500 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500
+
+case missing_gates
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=MISSING_SPEC
+
+case missing_decoders
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=MISSING_SPEC
+
+case missing_classical_data_bandwidth
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=MISSING_SPEC
+
+case missing_qubit_routing_bandwidth
+  of flat
+  line 4 |   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, output_period: 1000 ns, delivery: 100 ns }
+  expect status=ERROR code=MISSING_SPEC
+
+listing d05_factory_flip_to_accept
+| params x
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: (x*100) ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec g:
+|   resource { qubits: 8 total, runtime: 2000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 10000 qubits/us }
+| gadget g[data: 4, ancilla: 4, c: 8, syndrome: 0](x) spans 2000 ns:
+|   @0 ns  request_ancilla count=1 ancilla[0]
+|   @100 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+|   @300 ns  release_ancilla  count=3  ancilla[0:2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  call g(5)
+
+case d05_factory_flip_to_accept_verdict
+  of d05_factory_flip_to_accept
+  note a formal named like a variable of the contract does not change it: latency reads the global x
+  inputs | x=1
+  expect status=RESOURCE_VALIDATED
+
+listing d03_factory_binder_only
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: (y*100 + 100) ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec g:
+|   resource { qubits: 8 total, runtime: 2000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 10000 qubits/us }
+| gadget g[data: 4, ancilla: 4, c: 8, syndrome: 0](y) spans 2000 ns:
+|   @0 ns  request_ancilla count=1 ancilla[0]
+|   @100 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+|   @1900 ns  release_ancilla  count=3  ancilla[0:2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  call g(5)
+
+case d03_factory_binder_only_verdict
+  of d03_factory_binder_only
+  note a variable only a formal binds is not in the contract's scope
+  expect status=ERROR code=UNBOUND_PARAMETER
+
+listing d01_factory_formal
+| params x
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: (x*100) ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec g:
+|   resource { qubits: 8 total, runtime: 2000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 10000 qubits/us }
+| gadget g[data: 4, ancilla: 4, c: 8, syndrome: 0](x) spans 2000 ns:
+|   @0 ns  request_ancilla count=1 ancilla[0]
+|   @100 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+|   @1900 ns  release_ancilla  count=3  ancilla[0:2]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  call g(5)
+
+case d01_factory_formal_verdict
+  of d01_factory_formal
+  inputs | x=1
+  expect status=RESOURCE_VALIDATED
+
+
+listing r2_sb1
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 500 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 700 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  request_ancilla  count=2  ancilla[0:1]
+|   for 0 <= k < 2 step (T[k]*800 + 0*k) ns:
+|     @(900 - 800*k) ns  request_magic  state=|CCZ>  ancilla[k]
+|   @90000 ns  release_ancilla  count=2  ancilla[0:1]
+
+case r2_sb1_verdict
+  of r2_sb1
+  note V1: the supply in a bounded step
+  options --require-specs
+  inputs | T=bound[2,1,3]
+  expect status=ERROR code=STEP_FIT
+
+listing r2_sb1w
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 500 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 700 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  request_ancilla  count=2  ancilla[0:1]
+|   @900 ns  request_magic  state=|CCZ>  ancilla[0]
+|   @900 ns  request_magic  state=|CCZ>  ancilla[1]
+|   @90000 ns  release_ancilla  count=2  ancilla[0:1]
+
+case r2_sb1w_verdict
+  of r2_sb1w
+  note written out
+  options --require-specs
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+
+listing r3_bs5
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec factory_ccz:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 500 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 700 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 10, c: 8, syndrome: 0]:
+|   @0 ns  request_ancilla  count=10  ancilla[0:9]
+|   for 0 <= k < 3 step (T[k]*1000 + 0*k) ns:
+|     @100 ns  request_magic  state=|CCZ>  ancilla[k]
+|     for 0 <= j < k step 100 ns:
+|       @900 ns  H  data[1]
+|   @1500 ns  request_magic  state=|CCZ>  ancilla[5]
+|   @9000 ns  release_ancilla  count=10  ancilla[0:9]
+
+case r3_bs5_verdict
+  of r3_bs5
+  note round 3, 2: the supply in a laid-late bounded trip
+  options --require-specs
+  inputs | T=bound[3,1,3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED
+
+
+listing r4_s01_factory_shadow
+| machine { qubits: 400 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| witness p=1000
+| params p
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: p ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 4, ancilla: 30, c: 4, syndrome: 0]:
+|   @0 ns  request_ancilla  count=3  ancilla[0:2]
+|   for 0 <= p < 1 every 1 ns:
+|     @100 ns  ancilla[0:2] request_magic  state=|CCZ>  with ancilla[12:21]
+|     @6000 ns  release_ancilla  count=10  ancilla[12:21]
+|   @7000 ns  release_ancilla  count=3  ancilla[0:2]
+
+case r4_s01_factory_shadow_verdict
+  of r4_s01_factory_shadow
+  note round 4 (fourth review): the one listing these rules newly accept. Rule 2's scope fix reads the factory's latency p in the global scope (1000 ns); the old VM read the loop binder p = 0 and refused it (FACTORY_LATENCY)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000
