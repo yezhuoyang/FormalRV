@@ -36,7 +36,7 @@ A merge's blocks are decided as its own lowering decides them (`Qec_ast.distinct
 
 **The `call` kind's sites.** The operation holds every data qubit the callee's body touches, its callees' included, so nothing can use them while it runs. A round helper of a data block stands for that block. Each address is taken as a hull over the loops around it:
 - The address must grow or shrink with each loop index.
-- A loop's bounds are taken at their least start and largest end over the loops around it. A presence loop is taken at its bound's shape (`1 - (…)`, `x % 2`).
+- A loop's bounds are taken at their least start and largest end over the loops around it. A presence loop is taken at its bound's shape (`1 - (…)`, `x % 2`), whether it reads an enclosing index or a value of the caller.
 - The hull must have a literal width at the call. Otherwise the call is refused, naming the address or the loop. A generic gadget called with symbolic widths is such a case: lower its copies instead.
 
 The operation writes every c-register band the callee writes (a superset of those read outside it). The callee's ancillas, factory states, syndrome and decodes are what it replaces, and its workspace is the declared one. A gadget that is itself a premise, or that only a premise's body calls, keeps its body, and nothing runs it. L2 takes no call demand from a premised call (`call:NAME`).
@@ -57,6 +57,7 @@ The resource VM reads `spec premise.NAME` (fields as above, then the `source` li
 
 **The compiler's contracts under a premise** (`derive-contracts`).
 - **Workspace and latency.** The qubit walk charges a premise's declared `workspace_qubits` from its start to its end, and takes its `latency` as its duration (`Sysc.op_hold`), as the VM's rule 2 charges them.
+- **Record traffic.** A premise's demand is its declared services plus the classical traffic of the records it writes over its latency (`Sysc_schedule.facts`), as the VM charges any operation that writes records.
 - **Issue #35.** A loop of zero or one trip over the loops around it (a presence loop `x/2^k%2` of an enclosing index `k`) is charged its trip at every index, as the VM's compressed walk of the enclosing loop charges it. Before the fix, a trip walked at its own index read the bit 0 there and charged nothing. Gidney2025's `prepMaskedP__s5` then printed 15,198 qubits against the VM's 17,694, once `bridged_measure` removed the merge that had hidden the gap. The fix also applies with every premise off: Gidney2025's small point changes one printed contract, 17,797 → 17,695, the VM's own measure; its figures are unchanged.
 
 ## Reporting

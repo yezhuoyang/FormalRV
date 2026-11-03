@@ -3912,6 +3912,12 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                         else refuse "premise call `%s`: the loop over %s in `%s` has the bound %s, which neither grows nor shrinks with %s"
                             what v u.uname (pp e) x) loops) e) in
                   (least_most lo false, least_most hi true) in
+            (* a bound that is no number at the call (a presence loop on a value of the caller, `1 - (…)`):
+               its shape's bound, so every trip it may make is covered *)
+            let hi' = match Sysc_lin.simplify (Sub (hi', lo')), fold lo', upper_literal hi' with
+              | Lit _, _, _ -> hi'
+              | _, Lit l, Some h -> Lit (max l h)
+              | _ -> hi' in
             (match Sysc_lin.simplify (Sub (hi', lo')) with
              | Lit 0 -> ()
              | Lit _ -> go ((v, Var v') :: env) (loops @ [ (v', lo', hi') ]) b

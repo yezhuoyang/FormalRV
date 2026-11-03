@@ -377,3 +377,42 @@ let () =
     (match compile_t 2 (declared ^ premise "expected_fixup" 2100) [ "premise=expected_fixup" ] with
      | _ -> false | exception Sysc_ir.Refused _ -> true);
   if !fails > 0 then exit 1
+
+(* A premise's demand is the declared services and, as for any operation, the classical traffic of the records it
+   writes over its latency (the VM's demand of an operation; the derived contracts read it): 20 bits written over
+   2,500 ns are 8 bits/us. *)
+let () =
+  let m = Sysc_machine.of_text (declared ^ premise "pair_op" 2500) in
+  let ctx = { Sysc_schedule.m; spans = Hashtbl.create 1; formals = Hashtbl.create 1; batch_limit = 1; helper = false; counter = 0 } in
+  let f = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [ Sysc_ir.BQ (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 20) ])) in
+  check "premise demand: its records' traffic is classical bandwidth (20 bits over 2.5 us: 8 bits/us)"
+    (match f.Sysc_schedule.demand with Some d -> d.(3) = 8 | None -> false);
+  let g = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [])) in
+  check "premise demand: no records, the declared classical bandwidth only (0)"
+    (match g.Sysc_schedule.demand with Some d -> d.(3) = 0 | None -> false);
+  if !fails > 0 then exit 1
+
+(* The `call` kind takes a loop whose bound is no number at the call but has a literal bound by its shape (a presence
+   loop on a value of the caller, `1 - (1 - x % 32)`) at that bound: every trip it may make is covered. *)
+let () =
+  let text = String.concat "\n"
+    [ "params  n, x"; "witness n=2, x=3"; ""; "codes:"; "  Surface [[1,1,1]]:"; "    logX[0] X[0]"; "    logZ[0] Z[0]"; ""
+    ; "gadget opg[LogicData: 2, c: 2, ancilla: 0](n, x, rv_database, rv_ancillabase, rv_logicalancillabase, \
+       rv_synbase, rv_recbase, Surface[2] LogicData, Surface[n] LogicalAncilla):"
+    ; "  for 0 <= j < 1 - (1 - x % 32):"; "    measure Z[LogicData[rv_database + 1][0]] -> c[1,2)"
+    ; "  measure Z[LogicData[rv_database][0]] -> c[0,1)"; ""
+    ; "program[LogicData: 2, c: 2, ancilla: 0] (Surface[2] LogicData, Surface[n] LogicalAncilla):"
+    ; "  opg(n, x, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)"; "" ] in
+  let spec = "spec opg:\n  resource { qubits: 32 total, runtime: 1000000 ns, gates: 4 total, factories: 0 total, decoders: 2 total, \
+     classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }\n\
+     spec program:\n  resource { qubits_min: 1 total, qubits: 32 total, runtime_min: 1 ns, runtime: 1000000 ns }\n" in
+  match (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=op:opg" ]
+           ~machine:(Sysc_machine.of_text (declared ^ premise "op" 2500)) ~spec_text:spec (Qec_text_input.parse text)).Sysc.file with
+  | f ->
+      let width (s : site) = match s.shi with
+        | Some h -> (match Gexpr.fold (Gexpr.Sub (h, s.sidx)) with Gexpr.Lit w -> w + 1 | _ -> -1) | None -> 1 in
+      check "call: a presence loop on a caller's value is covered (both data qubits held)"
+        (match List.filter (fun o -> o.kind = Premise "op") (ops f.body) with
+         | [ o ] -> List.fold_left (fun a s -> a + width s) 0 o.sites = 2 | _ -> false);
+      if !fails > 0 then exit 1
+  | exception Sysc_ir.Refused msg -> check ("call: a presence loop on a caller's value is covered (" ^ msg ^ ")") false; exit 1
