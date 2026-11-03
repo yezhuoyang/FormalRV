@@ -225,8 +225,8 @@ S − C is what our closure features removed, C − A the premises' share (the a
 
 | Paper | P | S | C | A | S − C | C − A | A − P, named |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Jacinto2026, per run | 20.37 d | 37.21 d | 19.53 d (VM, strict) | = C until the A run (no class-(b) premise; the one class-(c) claim, F09's expected fix-ups, is `expected_fixup`, built in 048b629fa, its paper-point run pending) | 17.68 d | 0 | −0.84 d: our routing model's credit (F22: the paper's layout moves one routing patch at a time; the guide prices 0.93 s a step) |
-| Jacinto2026, expected time | 20.72 d | 75.35 d | 30.32 d | = C | 45.03 d | 0 | +9.60 d: the success bound (our proved source success and idle Λ against the paper's 0.983; F31's linear count does not follow) |
+| Jacinto2026, per run | 20.37 d | 37.21 d | 19.53 d (VM, strict) | 17.22 d (VM, strict, `conditional_on_premises`; no class-(b) premise, the one class-(c) claim granted: F09's 1.5 expected corrections per Toffoli, `expected_fixup`) | 17.68 d | 2.31 d | −3.15 d: our routing model's credit (F22: the paper's layout moves one routing patch at a time; the guide prices 0.93 s a step, about 5.4 d), less about 2.3 d of ours (our lookup and unlookup are slower than the paper's) |
+| Jacinto2026, expected time | 20.72 d | 75.35 d | 30.32 d | 25.83 d | 45.03 d | 4.50 d | +5.11 d: the success bound (our proved source success and idle Λ against the paper's 0.983; F31's linear count does not follow) |
 
 ## Small-point recipes
 

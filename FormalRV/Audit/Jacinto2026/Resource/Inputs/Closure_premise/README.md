@@ -21,17 +21,32 @@ Each claim has one of four classes:
 | Coset deviation per step (F31) | the coset representation's deviation bound, App. on Shor | a deviation per step, summed linearly | (d) for the premise layer: a success-model claim, not an operation. Its linear count does not follow from the deviation bound (`PaperPointCompl.linear_count_not_implied_at_point`); it bears on expected time through the shot count |
 | Seam surgery, the 377 + 2 processor chain, the Bell-pair service (F18, F27, F28) | `Definition_seam.tex`; architecture appendix | outside the monolithic point | not priced at the audited point |
 
-So no claim of class (b) exists. With no new kind built, A (the closure recipe plus every stated premise) equals C (the closure recipe).
+So no claim of class (b) exists, and A (the closure recipe plus every stated premise) is C plus the one class-(c) premise, `expected_fixup`.
 
-## The draft for class (c): `expected_fixup`
+## Class (c): `expected_fixup`
 
-[`monolithic_premise.machine`](monolithic_premise.machine) is the monolithic machine plus `spec premise.expected_fixup`.
-- **Latency:** 210,000 ns, the paper's 1.5 `T_CX` at d = 35 and `t_c` = 1 µs.
-- **Workspace and services:** 0. These are **ours**; the premise holds the blocks its corrections name.
+[`monolithic_premise.machine`](monolithic_premise.machine) is the monolithic machine plus two premise specs:
+- **`spec premise.expected_fixup`:** latency 210,000 ns, the paper's 1.5 `T_CX` at d = 35 and `t_c` = 1 µs, for a group of three corrections (a Toffoli's).
+- **`spec premise.expected_fixup2`:** latency 140,000 ns, **ours**, for a group of two corrections (a lookup node's AND): 1 `T_CX`, our reading of the paper's 1.5 per Toffoli, since the paper states no cost for two. No group of two occurs at the paper point: each lookup node's AND in `jcQROM` is a CCZ injection with three corrections. The run uses it 0 times and the figure does not depend on it. It is declared because `--opt premise=expected_fixup` enables both kinds.
+- **Workspace and services:** 0 for both. These are **ours**; the premise holds the blocks its corrections name.
 
-The lowering was built after this draft, in the shared batch 048b629fa (`--opt premise=expected_fixup`, with `expected_fixup2` for a two-correction run; `docs/design/PREMISE_LAYER.md`). The paper-point A run with it is pending. The sketch it was built from:
-- **What it matches:** after each CCZ injection, the group of record-guarded CZ corrections, three in `jcAdder`'s cells and two in a lookup node's AND. Each is guarded by a fresh X-measurement record of the injection, `when c[r]: CZ …`.
-- **What it emits:** one premise op naming the corrections' blocks, at the declared cost of 1.5 CNOTs for the cell's three corrections. A two-correction group (a node) would get its own declaration at 1 CNOT, since the paper states 1.5 only per Toffoli.
-- **Order:** the records the corrections read must still be complete before the op starts, so the op waits for the injection's decode, as today.
+The lowering is in the shared batch 048b629fa (`docs/design/PREMISE_LAYER.md`).
+- **What it matches:** after a CCZ injection, the run of consecutive record-guarded surgery corrections, `when c[r]: …` with a merge in each body.
+- **What it emits:** one premise op on the data blocks the merges name. The records the bodies write (the merge outcomes and logical readouts) are written at its end.
+- **Order:** the op starts after a classical read of every record its guards read, so it waits for the injection's decode, as the guards did.
 
-A figure compiled this way is `conditional_on_premises`. Its difference from C is the paper's claim that a reactive controller applies only the corrections that fire.
+## The A run (3 November 2026)
+
+- **Recipe:** C's, the closure recipe at the paper point ([Two-lane split](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), Jacinto2026), plus System `premise=expected_fixup`, on this machine with [`monolithic.inputs`](../monolithic.inputs) and background maintenance. The QEC listing is C's: the compiler at verify-mac 6b10e7645 prepares it byte for byte (md5 `f6d0332d`).
+- **Compile:** 14 constructions lowered to `expected_fixup`, 0 to `expected_fixup2`. It took 1,200 s and 10.0 GB.
+- **Strict VM** (`070b95d3`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`): `RESOURCE_VALIDATED`, `conditional_on_premises`, at **1,487,738,672,010,228 ns = 17.219 d** with 22,790,265 peak qubits (C's peak), in 981 CPU-s and 13.3 GB. Listing md5 `1667396a`, machine md5 `966a48ad`, in scratch.
+- **Coverage:** `expected_fixup` runs 1,604,348,336 times, the VM's count of CCZ injections, so each injection's fix-ups are priced once.
+- **Per step** (`jcLookupAdd`, contract), C to A:
+  - lookup 1.218 s to 1.099 s;
+  - adder 1.921 s to 1.680 s;
+  - unlookup 0.199 s to 0.162 s;
+  - in all, 3.338 s to 2.942 s.
+- **C − A = 2.308 d,** 11.8% of C. It is the paper's claim that a reactive controller applies only the corrections that fire, where C reserves all three. That claim is the authors' to demonstrate.
+- **Expected time:** 25.83 d (Λ 0.266, success 0.6666, 1.500 attempts), against C's 30.32 d.
+
+A figure compiled this way is never a figure of record.

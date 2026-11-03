@@ -256,14 +256,22 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 - **Gap attribution:** the inventory is [`Closure_premise/README.md`](../../FormalRV/Audit/Jacinto2026/Resource/Inputs/Closure_premise/README.md).
   - **(a):** factory 4, `t_c` = 1 µs and `t_r` = 10 µs, already in `monolithic.machine`.
   - **(b):** none.
-  - **(c):** the fix-ups at their expectation, 1.5 CNOTs per Toffoli (F09). This would be `expected_fixup` at 210 µs. A draft machine exists. The lowering was built in 048b629fa, after this run, and the paper-point A run with it is pending.
+  - **(c):** the fix-ups at their expectation, 1.5 CNOTs per Toffoli (F09): `expected_fixup` at 210 µs, lowered by `--opt premise=expected_fixup` (048b629fa) on [`Closure_premise/monolithic_premise.machine`](../../FormalRV/Audit/Jacinto2026/Resource/Inputs/Closure_premise/monolithic_premise.machine). The machine also declares `expected_fixup2` at 140 µs (1 `T_CX`, **ours**) for a group of two corrections. None occurs at this point, since each lookup node's AND in `jcQROM` is a CCZ injection with three corrections, so it is used 0 times.
   - **(d):** the compact layout with moves (F22, a credit), the decoder counts, the F31 coset deviation (a success-model claim), and the seam and distributed items.
-  - **Until that run, A = C,** and the split is degenerate per run: P 20.37 d, S 37.21 d, C = A 19.53 d. S − C = 17.68 d was removed by our closure features. C − A = 0. A − P = −0.84 d is our routing credit (F22).
-  - In expected time the residual is 30.32 − 20.72 = 9.60 d, the success model's (F31 and ours).
-  - `premise_attribution.exe --base C --all C --paper 1759680597366400` prints that table.
+  - **The A run:** C's recipe plus System `premise=expected_fixup`, compiled at verify-mac 6b10e7645 from C's QEC listing, which the new compiler prepares byte for byte.
+    - Compile: 14 constructions lowered, 1,200 s, 10.0 GB.
+    - Strict VM `070b95d3` (the structure limit as for C): **`RESOURCE_VALIDATED`, `conditional_on_premises`, 1,487,738,672,010,228 ns = 17.219 d**, 22,790,265 peak qubits, 981 CPU-s, 13.3 GB.
+    - `expected_fixup` runs 1,604,348,336 times, the VM's count of CCZ injections.
+  - **The split per run:** P 20.37 d, S 37.21 d, C 19.53 d, A 17.22 d.
+    - S − C = 17.68 d was removed by our closure features.
+    - C − A = 2.31 d (11.8% of C) is the premise's share: the paper's claim that a reactive controller applies only the corrections that fire, where C reserves all three CZs. It is the authors' to demonstrate.
+    - A − P = −3.15 d. Per step A takes 2.942 s (lookup 1.099, adder 1.680, unlookup 0.162 s) against the paper's about 3.49 s (0.905, 2.562, about 0.07 s). The adder's 0.88 s is the parallel CNOTs on our any-to-any routing, F22's credit, which the guide prices at 0.93 s a step (about 5.4 d). Our lookup and unlookup are 0.19 s and 0.09 s slower. With F22's credit, A would be about 22.6 d, about 2.3 d above the paper; that remainder is ours.
+  - **In expected time:** A is 25.83 d (Λ 0.266, success 0.6666, 1.500 attempts).
+    - C − A = 4.50 d.
+    - A − P = 25.83 − 20.72 = 5.11 d, the success model's (F31 and ours).
+  - `premise_attribution.exe --base C --with expected_fixup=A --all A --paper 1759680597366400` prints the per-run rows. Its share column is empty because C and A are both below the paper.
 - **Not done:**
   - the `Counterfactual_ready_magic` rerun (no listing);
-  - the `expected_fixup` lowering (class (c), shared code, to be announced in #27 first);
   - the final figure with lane big's #34 fix. #34 is not hit at this point, so the figure stands as it is.
 
 ## Lane big

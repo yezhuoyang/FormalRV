@@ -6,3 +6,6 @@ spec factory_ccz:
 spec premise.expected_fixup:
   resource { latency: 210000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
   source "arXiv:2504.08891v2 appendix_magic_state_v2.tex:159,173 (Jacinto 2026): the fix-ups after a CCZ injection cost 1.5 expected logical CNOTs, T_CCX = 7d + 1.5 T_CX + t_r with T_CX = 4 d t_c (appendix_lattice_surgery.tex:24); at d = 35, t_c = 1 us: 1.5 x 140 us = 210,000 ns, on a reactive controller that applies only the corrections that fire"
+spec premise.expected_fixup2:
+  resource { latency: 140000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "ours, not the paper's: a group of two corrections (a lookup node's AND) at 1 T_CX = 4 d t_c = 140,000 ns at d = 35, t_c = 1 us, our reading for two corrections of the 1.5 expected logical CNOTs per Toffoli of arXiv:2504.08891v2 appendix_magic_state_v2.tex:159,173 (T_CX: appendix_lattice_surgery.tex:24)"
