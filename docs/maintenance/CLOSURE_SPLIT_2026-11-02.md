@@ -129,6 +129,13 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 ### Gidney2025 and Gidney2025Fixed (2 November 2026)
 
+- **R1 against the chain lowerer at the small point (3 November 2026, compiler 47e6eb929, VM `070b95d3`).** With the options off they differ in two patterns, and both differences are ours.
+  - **The CX with its `Z_c` quarter first** (as the Toffoli fusion leaves it). R1 fuses it under `fuse-cx-pair` (`Rules1.match_fused`, second case), and `Lower_fuse.match_fused` has no such case.
+    - On the final check's baseline recipe, the chain gives 90,455,357 ns and R1 81,758,722 ns, the same 189,306 qubits, both `RESOURCE_VALIDATED`.
+    - On the closure recipe, porting the case changes `gidneyFirst` only (24 `|Y+>` preparations against 27) and leaves the verdict at 37,693,044 ns and 369,032 qubits: the CNOT is off the critical path.
+    - The port was not installed. It does not move C. Under `fuse-cx-pair` it would change stored-recipe listings on both lanes when they are regenerated.
+  - **The reset read whose guard holds only the correction** (`mxDescending`). R1 reads it, while the chain reads it only under `read-frames` or `reset-read-transported`, so the closure recipe already has it.
+
 - **Stored verdicts on the VM of record (`4323ff7e`):**
 
   | Point | Stored | Rerun |
