@@ -6192,6 +6192,13 @@ let interpret source =
        | Some (at,v) when at==now -> v
        | _ ->
          let ib,ilb=Option.value inherited ~default:(Symsum.zero,Z.zero) in
+         (* No base lies before the start of the statement that first moved one, however loose [lo]
+            is: that start is exact (a call declared from the oldest base at an offset >= 0, CHAIN; a
+            loop or guard at its child's earliest event), every later base is the end of a statement
+            declared from the newest one at an offset >= 0 whose duration [advance] has checked covers
+            the newest base's laid end, every value being a natural number, and a gap base is at
+            least the lower bound it was laid from.  So b - ib >= [first_moved] - ilb. *)
+         let least=match !first_moved with Some t -> Z.sub t ilb | None -> Z.zero in
          let v=try
              (* a difference with no free symbol, only explicit tables, has one value: the true
                 distance of the two bases, so the slack is exactly what was laid beyond it; an
@@ -6201,8 +6208,8 @@ let interpret source =
                            with Not_found | Symsum.Unsupported _ | Division_by_zero | Invalid_argument _ -> None) with
                | Some q -> q
                | None -> fst (sinterval 0 bounds d) in
-             Z.max Z.zero (Z.sub (Z.sub lb ilb) (q_floor lo))
-           with Error _ | Symsum.Unsupported _ | Not_found | Division_by_zero -> Z.max Z.zero (Z.sub lb ilb) in
+             Z.max Z.zero (Z.sub (Z.sub lb ilb) (Z.max least (q_floor lo)))
+           with Error _ | Symsum.Unsupported _ | Not_found | Division_by_zero -> Z.max Z.zero (Z.sub (Z.sub lb ilb) least) in
          slack_seen:=Some (now,v); v)) in
   let only_case=ref None and statements=ref 0 in
   (* [first_off] of this frame; [optional]: a statement walked here that a run may skip *)

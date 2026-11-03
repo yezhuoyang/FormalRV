@@ -1265,3 +1265,297 @@ case r4_fan_both_run_written_out
   note written out at T = [0, 1]
   options --require-specs
   expect status=ERROR code=QUBIT_BUSY
+
+listing i28_z4
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| table wLen = [0, 2, 1, 3, 2, 2]
+| table wStart = [0, 0, 2, 3, 6, 8]
+| table wStep = [100, 150, 100, 200, 120, 130, 110, 100, 140, 160]
+| gadget words[data: 3, ancilla: 0, c: 0, syndrome: 0](e, w0) spans (Σ s < wLen[e] . wStep[s + wStart[e]]) ns:
+|   for 0 <= w < wLen[e] step wStep[w + wStart[e]] ns:
+|     @0 ns  H  data[w0]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 3, ancilla: 0, c: 3, syndrome: 0]:
+|   @0 ns  H  data[0]
+|   for 0 <= i < 3 step (Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 100 ns:
+|     for 1 <= d < i + 4 step (Σ s < wLen[d] . wStep[s + wStart[d]]) ns:
+|       @100 ns  call words(d, i)
+|     @(Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 100 ns  measure  basis=X  data[i]  -> c[i]
+
+case i28_z4_verdict
+  of i28_z4
+  note issue #28: the trip's measurement is laid from the base the inner loop moved, whose interval bound lies 1,010 ns below its least value; a moved base is never before the start of the statement that first moved it (100 ns), so the loop's window starts at 100 ns, when H data[0] has ended
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3520
+
+case i28_z4_overlap
+  of i28_z4
+  note the H still holds data[0] at 100 ns, the inner loop's first use of it: refused, as written out
+  line 11 |   @1 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+listing i28_z4_written
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 3, ancilla: 0, c: 3, syndrome: 0]:
+|   @0 ns  H  data[0]
+|   @100 ns  H  data[0]
+|   @200 ns  H  data[0]
+|   @350 ns  H  data[0]
+|   @450 ns  H  data[0]
+|   @650 ns  H  data[0]
+|   @770 ns  H  data[0]
+|   @900 ns  measure  basis=X  data[0]  -> c[0]
+|   @1000 ns  H  data[1]
+|   @1100 ns  H  data[1]
+|   @1250 ns  H  data[1]
+|   @1350 ns  H  data[1]
+|   @1550 ns  H  data[1]
+|   @1670 ns  H  data[1]
+|   @1800 ns  H  data[1]
+|   @1910 ns  H  data[1]
+|   @2010 ns  measure  basis=X  data[1]  -> c[1]
+|   @2110 ns  H  data[2]
+|   @2210 ns  H  data[2]
+|   @2360 ns  H  data[2]
+|   @2460 ns  H  data[2]
+|   @2660 ns  H  data[2]
+|   @2780 ns  H  data[2]
+|   @2910 ns  H  data[2]
+|   @3020 ns  H  data[2]
+|   @3120 ns  H  data[2]
+|   @3260 ns  H  data[2]
+|   @3420 ns  measure  basis=X  data[2]  -> c[2]
+
+case i28_z4_written_verdict
+  of i28_z4_written
+  note written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3520
+
+case i28_z4_written_overlap
+  of i28_z4_written
+  note written out, the H at 1 ns
+  line 5 |   @1 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+listing i28_z3
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| table wLen = [0, 2, 1, 3, 2, 2, 3]
+| table wStart = [0, 0, 2, 3, 6, 8, 10]
+| table wStep = [100, 150, 100, 200, 120, 130, 110, 100, 140, 160, 100, 180, 100]
+| gadget words[data: 4, ancilla: 0, c: 0, syndrome: 0](e, w0) spans (Σ s < wLen[e] . wStep[s + wStart[e]]) ns:
+|   for 0 <= w < wLen[e] step wStep[w + wStart[e]] ns:
+|     @0 ns  H  data[w0]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[3]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @200 ns  H  data[0]
+|   @200 ns  H  data[1]
+|   @200 ns  H  data[2]
+|   for 0 <= i < 3 step (Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]]) + 40) + 100 ns:
+|     for 1 <= d < i + 4 step (Σ s < wLen[d] . wStep[s + wStart[d]]) + 40 ns:
+|       @300 ns  c[0] -> pauli_frame_update
+|       when c[0]:
+|         @340 ns  call words(d, i)
+|     @(Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]]) + 40) + 300 ns  measure  basis=X  data[i]  -> c[1 + i]
+
+case i28_z3_verdict
+  of i28_z3
+  note the same under a guard and a frame update: the loop's window began before the H on data[0..2] at 200 ns had ended
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4200
+
+listing i28_floor
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| table wLen = [0, 2, 1, 3, 2, 2]
+| table wStart = [0, 0, 2, 3, 6, 8]
+| table wStep = [100, 150, 100, 200, 120, 130, 110, 100, 140, 160]
+| gadget words[data: 4, ancilla: 0, c: 0, syndrome: 0](e, w0) spans (Σ s < wLen[e] . wStep[s + wStart[e]]) ns:
+|   for 0 <= w < wLen[e] step wStep[w + wStart[e]] ns:
+|     @0 ns  H  data[w0]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  H  data[0]
+|   for 0 <= i < 3 step (Σ r < i . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 200 ns:
+|     for 1 <= d < i + 1 step (Σ s < wLen[d] . wStep[s + wStart[d]]) ns:
+|       @100 ns  call words(d, i)
+|     @(Σ r < i . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 100 ns  measure  basis=X  data[i]  -> c[i]
+
+case i28_floor_verdict
+  of i28_floor
+  note the inner loop runs no trip at i = 0, so the measurement of data[0] is at the floor itself, 100 ns: an H that ends then is accepted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300
+
+case i28_floor_overlap
+  of i28_floor
+  note an H that ends 1 ns after the floor is refused: the floor is not above the real use
+  line 11 |   @1 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+listing i28_floor_written
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  H  data[0]
+|   @100 ns  measure  basis=X  data[0]  -> c[0]
+|   @300 ns  H  data[1]
+|   @400 ns  H  data[1]
+|   @550 ns  measure  basis=X  data[1]  -> c[1]
+|   @750 ns  H  data[2]
+|   @850 ns  H  data[2]
+|   @1000 ns  H  data[2]
+|   @1100 ns  measure  basis=X  data[2]  -> c[2]
+
+case i28_floor_written_verdict
+  of i28_floor_written
+  note written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200
+
+case i28_floor_written_overlap
+  of i28_floor_written
+  note written out, the H at 1 ns
+  line 5 |   @1 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+listing i28_guard_read
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| table wLen = [0, 2, 1, 3, 2, 2]
+| table wStart = [0, 0, 2, 3, 6, 8]
+| table wStep = [100, 150, 100, 200, 120, 130, 110, 100, 140, 160]
+| gadget words[data: 4, ancilla: 0, c: 0, syndrome: 0](e, w0) spans (Σ s < wLen[e] . wStep[s + wStart[e]]) ns:
+|   for 0 <= w < wLen[e] step wStep[w + wStart[e]] ns:
+|     @0 ns  H  data[w0]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[3]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= i < 3 step (Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 400 ns:
+|     for 1 <= d < i + 4 step (Σ s < wLen[d] . wStep[s + wStart[d]]) ns:
+|       @300 ns  call words(d, i)
+|     when c[0]:
+|       @(Σ r < i + 3 . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 300 ns  measure  basis=X  data[i]  -> c[1 + i]
+
+case i28_guard_read_verdict
+  of i28_guard_read
+  note records: the guard's read of c[0] was widened to 0 ns, before c[0] is written; the same floor puts it at 300 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4620
+
+listing i28_guard_read_floor
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| table wLen = [0, 2, 1, 3, 2, 2]
+| table wStart = [0, 0, 2, 3, 6, 8]
+| table wStep = [100, 150, 100, 200, 120, 130, 110, 100, 140, 160]
+| gadget words[data: 4, ancilla: 0, c: 0, syndrome: 0](e, w0) spans (Σ s < wLen[e] . wStep[s + wStart[e]]) ns:
+|   for 0 <= w < wLen[e] step wStep[w + wStart[e]] ns:
+|     @0 ns  H  data[w0]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[3]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= i < 3 step (Σ r < i . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 400 ns:
+|     for 1 <= d < i + 1 step (Σ s < wLen[d] . wStep[s + wStart[d]]) ns:
+|       @300 ns  call words(d, i)
+|     when c[0]:
+|       @(Σ r < i . (Σ s < wLen[r + 1] . wStep[s + wStart[r + 1]])) + 300 ns  measure  basis=X  data[i]  -> c[1 + i]
+
+case i28_guard_read_floor_verdict
+  of i28_guard_read_floor
+  note the guard at i = 0 reads c[0] at the floor, 300 ns, the inner loop running no trip: a decode complete by then is accepted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100
+
+case i28_guard_read_floor_late
+  of i28_guard_read_floor
+  note a decode that completes 1 ns after the floor is refused
+  line 12 |   @201 ns  c[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_UNDECODED line=13
+
+listing i28_guard_read_floor_written
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 2 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 100 qubits/us, ancilla_bandwidth: 100 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 40 ns }
+| spec program:
+|   resource { qubits: 64 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 0, c: 4, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[3]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[0]:
+|     @300 ns  measure  basis=X  data[0]  -> c[1]
+|   @700 ns  H  data[1]
+|   @800 ns  H  data[1]
+|   when c[0]:
+|     @950 ns  measure  basis=X  data[1]  -> c[2]
+|   @1350 ns  H  data[2]
+|   @1450 ns  H  data[2]
+|   @1600 ns  H  data[2]
+|   when c[0]:
+|     @1700 ns  measure  basis=X  data[2]  -> c[3]
+
+case i28_guard_read_floor_written_verdict
+  of i28_guard_read_floor_written
+  note written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800
+
+case i28_guard_read_floor_written_late
+  of i28_guard_read_floor_written
+  note written out, the decode at 201 ns
+  line 6 |   @201 ns  c[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_UNDECODED line=7
+
+listing i28_call_moved
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| gadget g[data: 40, ancilla: 4, c: 8, syndrome: 0](n) spans (100*n + 200) ns:
+|   for 0 <= j < n step 100 ns:
+|     @100 ns  H  data[10 + j]
+|   @(100 + 100*n) ns  H  data[0]
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @200 ns  H  data[0]
+|   for 0 <= k < 3 step (1000 + 10*k) ns:
+|     @200 ns  call g(k)
+
+case i28_call_moved_verdict
+  of i28_call_moved
+  note in the call at k = 0, H data[0] is laid at 500 ns but runs at 300 ns, after the call's start at 200 ns: the window keeps its widening, back to the floor, the start of the callee's inner loop
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3230
+
+case i28_call_moved_overlap
+  of i28_call_moved
+  note an H on data[0] that ends at 301 ns is refused: the use runs earlier than laid, though not before its frame's start
+  line 10 |   @201 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+listing i28_guard_inherited
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns }
+| maintenance none
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| program[data: 40, ancilla: 4, c: 8, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[3]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @200 ns  H  data[0]
+|   for 0 <= k < 3 step (2000 + 10*k) ns:
+|     for 0 <= j < k step 100 ns:
+|       @300 ns  H  data[10 + k + 10*j]
+|     when c[0]:
+|       for 0 <= m < k step 100 ns:
+|         @(300 + 100*k) ns  H  data[20 + k + 10*m]
+|       @(300 + 200*k) ns  H  data[0]
+
+case i28_guard_inherited_verdict
+  of i28_guard_inherited
+  note a guard walked with the base the trip's inner loop moved, and moving it again by its own inner loop: at k = 0 neither runs a trip and H data[0] runs at 300 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6330
+
+case i28_guard_inherited_overlap
+  of i28_guard_inherited
+  note an H on data[0] that ends at 301 ns is refused: both frames' floors compose to the real use
+  line 8 |   @201 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=9

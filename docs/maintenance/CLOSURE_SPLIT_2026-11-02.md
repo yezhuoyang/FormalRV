@@ -28,7 +28,7 @@ Shared code is everything outside the claimed audit folders: `compiler/`, `ftq_v
 - **How:** it is done by one lane only, after the claim is posted in the coordination issue. It lands on `closure/missing-features` as one commit that names the new sha1.
 - **A false refusal or a soundness hole found in the VM:** post it as a `closure-shared` issue with the listing. It is not patched locally.
 
-The VM of record for this verification is sha1 `4323ff7eb52d84fd59a0d03011f62d9711e5bb06` (`symsum.ml` `0ef7819a…`).
+The VM of record for this verification is sha1 `070b95d3f3b96d9708a0d409b227c0b9cfe762ae` (`symsum.ml` `0ef7819a…`), from 3 November 2026: `4323ff7e` plus the #28 fix (owner's approval and an independent review; `docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md`, "A false refusal of the frame's slack, fixed"). Verdicts on `4323ff7e` are superseded and are rerun on it.
 
 ## Stored verdicts
 
