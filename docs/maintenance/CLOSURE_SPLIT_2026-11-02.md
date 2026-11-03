@@ -189,6 +189,79 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - `Shape_copies`' guard (70c21c20c) also stops at a conditional (`IfLt`). Its log now says why a copy is not made. Test: `compiler/test/rank_copies.ml`.
   - Issues: #30 (`record-fanout`, open), #31 (closed by 70c21c20c), #33 (`factory-supply`, open).
 
+### Jacinto2026 (3 November 2026)
+
+- **Stored verdicts on the VM of record (`070b95d3`, the #28 fix):** every point that holds a listing is `RESOURCE_VALIDATED` with its stored runtime and peak. Each was installed by the folder's recipe: `point_folder install-paper --replace` for the paper point, and `point_folder install` for the sensitivity points, after moving the old folder aside. `point_folder verify` reports no errors on all five.
+
+  | Point | Stored (VM) | Rerun on `070b95d3` |
+  |---|---|---|
+  | PaperPoint | 3,214,528,353,010,346 ns (37.21 d), 22,786,922 qubits (`0919f047`) | the same, 792 CPU-s, 12 GB |
+  | `decoders_12361_bandwidth_1224` | 3,778,199,541,184,573 ns, 22,786,922 (`36c8cf47`) | the same, 810 CPU-s, 12 GB |
+  | `floor_route_1000_factories_1` | 6,279,671,302,599,985 ns, 20,524,970 (`36c8cf47`) | the same, 692 CPU-s, 12 GB |
+  | `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 (`36c8cf47`) | the same, 798 CPU-s, 13 GB |
+  | `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 (`36c8cf47`) | the same, 803 CPU-s, 12 GB |
+  | `Counterfactual_ready_magic` | holds no listing; its recompile needs 11.6 GB | not rerun |
+
+  - **On the VM before the fix (`4323ff7e`):** all five were refused with `QUBIT_BUSY` at line 62043. That line is the semiclassical readout loop right after `call jcMultiplication`, in `jcRecycled`'s `for m` step loop: #28's shape.
+  - **The #28 probe:** a scratch copy of `4323ff7e` with a use's window at `time` validated the paper point with the stored figures, 789 CPU-s, 13.3 GB ([#28](https://github.com/yezhuoyang/FormalRV/issues/28#issuecomment-6600160656)).
+- **Closure recipe at the paper point:** **`RESOURCE_VALIDATED`**, strict, at **1,687,143,379,409,388 ns = 19.527 d**, 22,790,265 peak qubits (contract 25,446,694). That is 47.5% below the stored row.
+  - The VM run: VM `070b95d3`, 1,060 CPU-s, 14.3 GB footprint, with `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`. With the default limit it stops at 26 s with `STRUCTURE_LIMIT` (2,000,000 summary nodes at line 77844). The limit bounds the walk's size, not a rule.
+  - The compiler: `closure/verify-mac` 6673b255a; the merge to 73de41246 changes no compiler file. Listing md5 in scratch.
+  - **The recipe:** the stored one plus QEC `reset-read-linear`, `toggle-fold`, `record-fanout` and System `seam-layer`, `merge-prep`, `stream-decodes`, `cell-decode`, `prompt-releases`, `heavy-route`, `late-prep`, `wide-loops`, `guard-windows`, `software-frames`, `reset-once`.
+  - **How it was found:** greedily, largest single gain first, keeping an option only if the compile passed and was faster. Every one of the eight gainers was kept: 2,791.1 → 2,428.6 → 2,121.0 → 1,947.8 → 1,834.8 → 1,790.9 → 1,743.9 → 1,687.1 (·10¹² ns).
+  - **The full small-point recipe:** stopped at the 16 GB cap after 2,170 s. With `SYSC_CLEAN_MEMO=1` and `FORMALRV_HEAP_BUDGET_MB=10000`, each greedy compile peaked at 7.6–9.6 GB.
+  - **Each option alone,** on the stored recipe (contract, compile only; the stored row is 3,214,528,353,010,346 ns):
+
+    | Option | Contract | Change |
+    |---|---:|---:|
+    | System `seam-layer` | 2,791,069,953,017,598 | −13.2% |
+    | QEC `reset-read-linear` | 2,804,276,614,868,906 | −12.8% |
+    | System `merge-prep` | 2,906,896,187,583,306 | −9.6% |
+    | QEC `toggle-fold` | 2,974,775,518,085,546 | −7.5% |
+    | System `stream-decodes`, `cell-decode`, `prompt-releases`, `heavy-route`, `late-prep`, `wide-loops`, `guard-windows` | 3,101,574,345,298,346 | −3.5% |
+    | System `software-frames` | 3,113,756,064,186,756 | −3.1% |
+    | QEC `record-fanout` | 3,133,741,173,268,394 | −2.5% |
+    | System `reset-once` | 3,157,655,593,955,346 | −1.8% |
+    | QEC `parallel-copies` | 3,172,158,506,190,890 | −1.3%, but contract qubits 37,571,568 against the machine's 32,040,090; not kept |
+    | QEC `defer-frames` | 3,214,590,168,428,226 | +0.002% |
+    | QEC `merge-grids`, `pending-release`; System `call-windows` | unchanged | 0 |
+    | System `seam-rounds` | 39,905,582,621,246,944 | ×12.4 |
+    | QEC `clone-fan-widths` | refused at C6 (`jcRecycled`'s span) | |
+
+- **Checks of the figure:**
+  - **Machine:** `monolithic.machine`, md5 `1c0ba694`, the stored point's own; the same execution inputs (`f37fd3d3`) and background maintenance. No machine value differs, so only compiler options changed.
+  - **`software-frames`:** the strict VM validates with it, so #34 is not hit here.
+  - **Why 19.53 d is below the paper's 20.37 d.** The paper's model applies "logical gates … sequentially" (`appendix_shor.tex`:100), at `T_CX = 4 d t_c` (`appendix_lattice_surgery.tex`:24) and `T_CCX = 7d + 1.5 T_CX + t_r` (`appendix_magic_state_v2.tex`:173). Its gate counts (`appendix_shor.tex`:66–98) at n = 2048, c_pad = 28, w = 10, with initializations upstream, give per step:
+    - lookup 0.905 s, adder 2.562 s (1.598 s of it its 11,410 sequential CNOTs), unlookup about 0.07 s;
+    - about 3.5 s in all (20.37 d over 504,192 steps is 3.49 s).
+
+    Ours, VM-validated, per step (`jcLookupAdd`):
+    - lookup 1.218 s, adder 1.921 s, unlookup 0.199 s;
+    - 3.338 s in all.
+
+    So the whole saving is in the adder, where our schedule runs the CNOTs on disjoint patches together. On fix-ups we are more conservative than the paper: we reserve all three CZs, where it prices 1.5. The parallel CNOTs rest on our machine: any-to-any links with non-binding routing, a value of ours since the paper states none. The paper's compact layout moves "one routing patch at a time" (F22), and the guide prices that difference as a credit of 501.1 ms for patch moves plus 429.5 ms for interaction access per step. With those, our step would be about 4.27 s, above the paper's. **The per-run figure below the paper is therefore our routing model's credit (F22), not a gap the paper owes**, and should not be quoted as beating it.
+  - **Expected time** (`export_hierarchy --expected-attempts --system-runtime`, the closure runtime as the System row):
+
+    | Row | Λ | Success | Attempts | Expected time |
+    |---|---:|---:|---:|---:|
+    | paper | — | 0.983 | 1.017 | 20.72 d |
+    | stored | 0.566 | 0.4937 | 2.025 | 75.35 d |
+    | closure | 0.301 | 0.6439 | 1.553 | **30.32 d** (×1.46 the paper's) |
+
+    The expected-time gap is the success bound: our proved source success and the idle Λ over the run, against the paper's 0.983, including F31's linear count, which does not follow (`PaperPointCompl.linear_count_not_implied_at_point`).
+- **Gap attribution:** the inventory is [`Closure_premise/README.md`](../../FormalRV/Audit/Jacinto2026/Resource/Inputs/Closure_premise/README.md).
+  - **(a):** factory 4, `t_c` = 1 µs and `t_r` = 10 µs, already in `monolithic.machine`.
+  - **(b):** none.
+  - **(c):** the fix-ups at their expectation, 1.5 CNOTs per Toffoli (F09). This would be `expected_fixup` at 210 µs. A draft machine exists. The lowering was built in 048b629fa, after this run, and the paper-point A run with it is pending.
+  - **(d):** the compact layout with moves (F22, a credit), the decoder counts, the F31 coset deviation (a success-model claim), and the seam and distributed items.
+  - **Until that run, A = C,** and the split is degenerate per run: P 20.37 d, S 37.21 d, C = A 19.53 d. S − C = 17.68 d was removed by our closure features. C − A = 0. A − P = −0.84 d is our routing credit (F22).
+  - In expected time the residual is 30.32 − 20.72 = 9.60 d, the success model's (F31 and ours).
+  - `premise_attribution.exe --base C --all C --paper 1759680597366400` prints that table.
+- **Not done:**
+  - the `Counterfactual_ready_magic` rerun (no listing);
+  - the `expected_fixup` lowering (class (c), shared code, to be announced in #27 first);
+  - the final figure with lane big's #34 fix. #34 is not hit at this point, so the figure stands as it is.
+
 ## Lane big
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle go here.

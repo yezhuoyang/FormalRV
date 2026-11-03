@@ -13,7 +13,7 @@ report, the listing and the VM's verdict, or only the report of a refused compil
 Every listing is compiled by the staged compiler at `b18dd39a3` from `Jacinto2026.qec` with the paper
 point's 27 options. Where the VM refused a first plan with `CAPACITY_NOT_ADMITTED`, the machine was
 compiled again with the compiler's `<service>-headroom=K` option, K at least the excess. The verdicts
-are the VM's at `0e7da3f5b` (resource_vm.ml sha1 `36c8cf47`); `point_folder verify <point> --root . --rerun RESOURCE_VM` runs it again.
+were the VM's at `0e7da3f5b` (resource_vm.ml sha1 `36c8cf47`). On 3 November 2026 the four points with a listing were rerun on the VM of record (`resource_vm.ml` sha1 `070b95d3`, the #28 fix) and reinstalled by `point_folder install`: the same verdicts, runtimes and peaks, 692–810 CPU-s and 12–13 GB footprint each. `point_folder verify <point> --root . --rerun RESOURCE_VM` runs it again.
 ResourceVC's supplement (table `j26-tightened`) also lists six machines that were compiled but not
 judged by the VM (gate slots, ancilla bandwidth and classical bandwidth near the maintenance floor,
 GE2021's classical bandwidth alone, 9,000 decoders, one factory); they have no folder here.

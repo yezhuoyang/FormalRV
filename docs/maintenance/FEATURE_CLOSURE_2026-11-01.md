@@ -186,7 +186,7 @@ Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is
 |---|---|---|---|---|---|
 | Zhou2025 | 5.573 d | 4,376.5 d | none: the VM of record refuses the stored listing, a false refusal (#28, pending the owner's VM decision); the closure recipe exceeds 13 GB on the VM | 880.2 d (×158), the round-5 recipe at the paper point, compiler `a4a827721` (lane mac; 285.5 d with round 1's) | below |
 | GidneyEkera2021 | 5.05 h | 341.6 h | 297.5 h (×59) | 266.5 h (×52.8) | below |
-| Jacinto2026 | 20.37 d | 37.21 d | 32.46 d (×1.59) | 27.7 d (×1.36) | below |
+| Jacinto2026 | 20.37 d | 37.21 d (rerun on VM `070b95d3`: the same) | 19.53 d per run (×0.96), strict, round 7's closure recipe on the stored machine; below the paper only through our routing model (F22's credit), and 30.32 d expected against the paper's 20.72 d (×1.46) ([lane mac](CLOSURE_SPLIT_2026-11-02.md#jacinto2026-3-november-2026)) | 19.53 d, the same listing | below |
 | Gidney2025 | 12.07 h | 162.8 h (168.4 h before the round-5 instance) | 141.7 h (×11.7), strict, round 7's closure recipe at the 20,980-prime instance ([lane mac](CLOSURE_SPLIT_2026-11-02.md#gidney2025-and-gidney2025fixed-2-november-2026)) | 141.7 h, the same listing | below |
 | Pinnacle | 54.08 h | 117,618 h | none | none: refused at C6 after 6.6 h, fixed at gadget level by `patch-loads` | |
 | Beverland2022 | 17.72 h | 11,864 h | none | 2,331 h (×131) | below |
@@ -212,6 +212,21 @@ Recipes, as options added to each paper's stored recipe:
 - Jacinto2026, VM: QEC `reset-read-linear`. Compile: System also `stream-decodes`, `cell-decode`, `prompt-releases`, `heavy-route`, `late-prep`, `wide-loops`, `guard-windows`.
 - Gidney2025 (round 7, VM and compile): the stored strict recipe (`Strict_q1054k_shares`) plus QEC `clone-fan-widths`, `defer-frames`, `toggle-fold`, `parallel-copies` and System `merge-prep`. Round 1's 151.4 h was QEC `reset-read-linear`, `toggle-fold` and System `factory-holds`.
 - Beverland2022: QEC `reset-read-linear`, `toggle-fold`; System `pipeline-loops` (off in the stored recipe after a VM refusal, `RECORD_NOT_READY` in `powerProductRelease`, which this figure does not resolve), `clone-requires`, `reset-once`, `frame-layers`, `merge-prep`.
+
+## Gap attribution
+
+Owner decision, 3 November 2026; method in [`CLOSURE_SPLIT_2026-11-02.md`](CLOSURE_SPLIT_2026-11-02.md#gap-attribution). The columns:
+- **P:** the published figure.
+- **S:** the stored row.
+- **C:** the closure recipe at the paper point.
+- **A:** C with every stated premise (never a figure of record).
+
+S − C is what our closure features removed, C − A the premises' share (the authors' to demonstrate), and A − P the residual. Each lane fills its papers' rows.
+
+| Paper | P | S | C | A | S − C | C − A | A − P, named |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Jacinto2026, per run | 20.37 d | 37.21 d | 19.53 d (VM, strict) | = C until the A run (no class-(b) premise; the one class-(c) claim, F09's expected fix-ups, is `expected_fixup`, built in 048b629fa, its paper-point run pending) | 17.68 d | 0 | −0.84 d: our routing model's credit (F22: the paper's layout moves one routing patch at a time; the guide prices 0.93 s a step) |
+| Jacinto2026, expected time | 20.72 d | 75.35 d | 30.32 d | = C | 45.03 d | 0 | +9.60 d: the success bound (our proved source success and idle Λ against the paper's 0.983; F31's linear count does not follow) |
 
 ## Small-point recipes
 

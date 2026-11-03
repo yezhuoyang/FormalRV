@@ -107,7 +107,7 @@ The VM: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the paper's monoli
 32,040,090), runtime **3,214,528,353,010,346 ns** (37.2 days, the contract), 325,289 summary
 nodes, 1,029 cpu seconds, 12.7 GB (2026-10-21, VM source `0919f047`; the same peak, runtime and
 location counts as the listing of 2026-10-20). `point_folder verify
-FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` passes.
+FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` passes. Rerun on 3 November 2026 on the VM of record (`resource_vm.ml` sha1 `070b95d3`, after the #28 fix): the same verdict, peak and runtime, 792 CPU-s, 12 GB footprint, reinstalled by `point_folder install-paper --replace`. The VM before that fix (`4323ff7e`) refused this listing at line 62043, the readout loop after `jcMultiplication`, with `QUBIT_BUSY`, which was [#28](https://github.com/yezhuoyang/FormalRV/issues/28)'s false refusal.
 
 The previous listing (from the `.qppm` before the certified stage; 12,774,925 bytes, md5
 `997db52a14004fb8783d57136faa7791`) was admitted at the same peak and 2,822,755,148,309,546 ns
