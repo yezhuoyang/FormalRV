@@ -193,6 +193,25 @@ let () =
      && List.exists (fun l -> String.length l >= 9 && String.sub l 0 9 = "wide: no ") wlog);
   check "a gadget the program never calls (a synthesis item the System compiler names) is kept"
     (List.mem "synthItemX" wnames);
+  (* a conditional the index language cannot hold (`IfLt`, Gidney2025's paper point, which refused the whole
+     prepare before): no copy either; with no copy made the file comes back as it was *)
+  let cond = Qppm_parse.parse_file (String.concat "\n"
+    [ "code surface d=3"
+    ; "gadget inner(n, x):"
+    ; "  for 0 <= j < n:"
+    ; "    measure Z q[x+j] -> m[j]"
+    ; "  inner2(if n < 3 then n else 3, x) @ id()"
+    ; ""
+    ; "gadget inner2(k, x):"
+    ; "  measure Z q[x+k] -> m[0]"
+    ; ""
+    ; "program[q: 9, c: 64]:"
+    ; "  inner(2, 0) @ id()"
+    ; "" ]) in
+  let conds, _ = Shape_copies.apply cond in
+  let cnames = List.map (fun g -> g.gname) conds.gadgets in
+  check "a conditional in the body does not refuse the pass: no copy, the call keeps its gadget"
+    (List.mem "inner" cnames && not (List.mem "inner__s2" cnames));
   let nop = Qppm_parse.parse_file (String.concat "\n"
     [ "code surface d=3"; "gadget g(x):"; "  measure Z q[x] -> m[0]"; ""; "program[q: 1, c: 1]:"; "  g(0) @ id()"; "" ]) in
   let same, _ = Shape_copies.apply nop in
