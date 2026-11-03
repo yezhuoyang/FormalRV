@@ -77,7 +77,7 @@ let identity () =
 
 let surface d = Code.resolve ~declared:[] "surface" d
 
-let lowered ?(on = true) w =
+let lowered ?(on = true) ?(production = false) w =
   let cell = Optional_passes.record_fanout.Optional_passes.cell in
   let cz = Optional_passes.fuse_cz.Optional_passes.cell in
   cell := on; cz := true;
@@ -87,10 +87,38 @@ let lowered ?(on = true) w =
   let src = row w gate_cz in
   let src = Str.global_replace (Str.regexp_string (t "program[q: %d, c: %d]:\n" (w + 1) (2 * w)))
       (t "program[q: %d, c: %d]:\n%s" (3 * w + 1) (2 * w) measures) src in
-  let r = Qec_lowering.compile_with (Qec_lowering.R1 "test") (surface 3) (Qppm_parse.parse_file src) in
+  let r = if production then Qec_lowering.compile (surface 3) (Qppm_parse.parse_file src)
+    else Qec_lowering.compile_with (Qec_lowering.R1 "test") (surface 3) (Qppm_parse.parse_file src) in
   Qec_print.render r.Rules1.file
 
 let has = Prog.contains_sub
+
+(* #30: the option is R1's alone, and R1 refuses a call shifted under a multi-family layout, which the chain lowers
+   (Gidney2025's `gLoop1`, whose `stream-z` call sits at a shift).  The option applies where R1 lowers the program;
+   elsewhere the program lowers as with it off, and the driver is told so (Qec_lowering.compile_local). *)
+let local_application () =
+  let cell = Optional_passes.record_fanout.Optional_passes.cell in
+  let layout = Code_layout.parse ~declared:[] "Hot surface d=3 wires=[0, 4)\nCold surface d=3 wires=[4, 8)\n" in
+  let src () = Qppm_parse.parse_file
+      "code surface d=3\ngadget single():\n  measure Z data[0] -> c[0]\nprogram[q: 8, c: 1]:\n  single() @ shift(1)\n  single() @ shift(5)\n" in
+  let render r = Qec_print.render r.Rules1.file in
+  cell := false;
+  let off = render (Qec_lowering.compile ~layout (surface 3) (src ())) in
+  check "with the option off the chain lowers the shifted calls" (!Qec_lowering.last_used = Some Qec_lowering.Chain);
+  cell := true;
+  Fun.protect ~finally:(fun () -> cell := false) @@ fun () ->
+  check "R1 refuses them" (match Qec_lowering.compile_with (Qec_lowering.R1 "test") ~layout (surface 3) (src ()) with
+    | _ -> false | exception Rules1.Refuse1 why -> has "shifted calls need specialization" why);
+  let on = render (Qec_lowering.compile ~layout (surface 3) (src ())) in
+  check "with the option on the program lowers as with it off" (on = off);
+  check "by the chain, and the option is reported not applied"
+    (!Qec_lowering.last_used = Some Qec_lowering.Chain && !Qec_lowering.record_fanout_fallback <> None);
+  check "the option stays on for the next program" !cell;
+  (* where R1 lowers the program the option applies as before *)
+  let row = lowered ~production:true 4 in
+  check "where R1 lowers, the row is one product" (has "mask=record" row && !Qec_lowering.record_fanout_fallback = None
+    && (match !Qec_lowering.last_used with Some (Qec_lowering.R1 _) -> true | _ -> false));
+  check "the same bytes as R1 forced" (row = lowered 4)
 
 let lowering () =
   let on = lowered 4 and off = lowered ~on:false 4 in
@@ -215,6 +243,7 @@ let gradient () =
 let () =
   identity ();
   lowering ();
+  local_application ();
   system ();
   gradient ();
   Printf.printf "record fanout: %d checks\n" !checked

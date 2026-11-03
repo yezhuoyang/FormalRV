@@ -348,7 +348,7 @@ let () = try
   if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
   let lower ~quiet =
-    let lowered=Qec_lowering.compile_with lowering ?layout code input in
+    let lowered=Qec_lowering.compile_local lowering ?layout code input in
     (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
        QEC; a symmetry is declared only where surgery-windows uses one, as before them. *)
     let lowered={lowered with Rules1.file={lowered.file with Qec_ast.fsurgery=
@@ -413,6 +413,8 @@ let () = try
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));
+  (* the lowering that ran: `record-fanout` falls back to the chain where R1 refuses (Qec_lowering.compile_local) *)
+  let lowering=Option.value ~default:lowering !Qec_lowering.last_used in
   (match lowering with
    | Qec_lowering.Chain ->
        let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
