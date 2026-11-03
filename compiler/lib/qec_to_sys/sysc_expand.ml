@@ -3755,9 +3755,15 @@ let rec merged_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
    - `one_round_prep`: a |0> or |+> preparation of a fresh block, or of an existing one (a reset), whose
      re-encoding becomes one SE round (Zhou2025 F18, resting on correlated decoding).
    The outcome decode of a measurement stays ours; the premise writes the records the construction wrote. *)
-let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep" ]
+let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep"; "pipelined_round"; "expected_fixup" ]
 let premises : string list ref = ref []
 let premise_on (k : string) = List.mem k !premises
+(* `premise=NAME@CODE`: the kind lowers only a construction whose blocks are all of code CODE *)
+let premise_codes : (string * string) list ref = ref []
+let premise_code_ok (k : string) (codes : Code.block list) =
+  match List.assoc_opt k !premise_codes with
+  | None -> true
+  | Some c -> List.for_all (fun (b : Code.block) -> b.Code.name = c) codes
 let premise_counts : (string, int) Hashtbl.t = Hashtbl.create 4
 (* What a premise replaced, by unit, for L2's demand census (Sysc_listing): `merge:NAME` (its extraction),
    `syndrome:LO` (the syndrome decode it swallowed), `prep:LO` (a fresh block's preparation), `prep:FAMILY:PATCH`
@@ -3779,6 +3785,229 @@ let premise_slots (tgt : Qec_ast.ltarget) : (Qec_ast.lfactor list * (Qec_ast.lfa
   | [ (f, first, _) ] -> Some (sure, Some (f, fold first))
   | _ -> None
 let qband (b : Qec_ast.band) : band = BQ (Rec, fold b.Qec_ast.lo, width_of b)
+
+(* `expected_fixup` (Jacinto2026's fix-ups after a CCZ injection): a guard whose body corrects by surgery (it
+   merges), its merge's name keying it for L2 *)
+let rec first_merge_name : Qec_ast.prog -> string option = function
+  | Qec_ast.Stmt (Qec_ast.MergeOp (_, Some m)) -> Some m.Qec_ast.mname
+  | Qec_ast.Seq (a, b) -> (match first_merge_name a with Some n -> Some n | None -> first_merge_name b)
+  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> first_merge_name b
+  | _ -> None
+let rec merge_factors : Qec_ast.prog -> Qec_ast.lfactor list = function
+  | Qec_ast.Stmt (Qec_ast.MergeOp (tgt, Some _)) -> tgt
+  | Qec_ast.Seq (a, b) -> merge_factors a @ merge_factors b
+  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> merge_factors b
+  | _ -> []
+let fixup_guard : Qec_ast.prog -> bool = function
+  | Qec_ast.Guard (sels, b) ->
+      sels <> [] && List.for_all (function Qec_ast.SelNot _ -> false | _ -> true) sels && first_merge_name b <> None
+  | _ -> false
+(* the run of such guards at the head of [items], and what follows it *)
+let rec fixup_run (items : Qec_ast.prog list) : Qec_ast.prog list * Qec_ast.prog list =
+  match items with
+  | g :: rest when fixup_guard g -> let run, after = fixup_run rest in (g :: run, after)
+  | rest -> ([], rest)
+
+(* `premise=NAME:GADGET`, the `call` kind: each call of GADGET, or of a copy of it (a unit named GADGET or
+   GADGET__…), becomes one `premise name=NAME` priced by `spec premise.NAME` (an operation the paper prices as a
+   whole: Gidney2025's addition, lookup and phaseup times).  The operation holds every data qubit the callee's
+   body touches, its callees' included, so nothing can use them while it runs; it writes, at its end, every
+   record band of the c register the callee writes (a superset of those read outside it).  The callee's own
+   ancillas, factory states and syndrome decodes are what it replaces: its workspace is the declared one.  Each
+   address is taken over the callee's loops as a hull, which needs it affine in the loop indices, with literal
+   loop bounds once the call's values are in: otherwise the call is refused, naming the address. *)
+let premise_calls : (string * string) list ref = ref []
+let premise_call_for (callee : string) : string option =
+  List.find_map (fun (name, g) ->
+      let n = String.length g in
+      if callee = g || (String.length callee > n + 2 && String.sub callee 0 (n + 2) = g ^ "__") then Some name else None)
+    !premise_calls
+
+(* the expression split into its part without a literal term (and that part's signature, which keys it) and that
+   term *)
+let split_const (e : idx) : idx * string * int =
+  let s, c = Sysc_lin.split (Sysc_lin.simplify e) in
+  (Sysc_lin.simplify (Sub (e, Lit c)), s, c)
+
+(* whether [e] grows ([up]) or shrinks (not [up]) with each of [vars] (an address, a loop bound): sums,
+   products by a factor free of them, a truncated difference (the subtrahend the other way), a floor quotient
+   by a divisor free of them; terms free of them either way *)
+let rec monotone_in ?(up = true) (vars : string list) (e : idx) : bool =
+  let free x = not (List.exists (fun v -> Gexpr.mentions v x) vars) in
+  free e || match e with
+  | Var _ -> up
+  | Add (a, b) -> monotone_in ~up vars a && monotone_in ~up vars b
+  | Mul (a, b) -> (free a && monotone_in ~up vars b) || (free b && monotone_in ~up vars a)
+  | Sub (a, b) -> monotone_in ~up vars a && monotone_in ~up:(not up) vars b
+  | Div (a, b) -> free b && monotone_in ~up vars a
+  | Pow (Lit b, x) when b >= 1 -> monotone_in ~up vars x
+  | _ -> false
+
+(* a literal bound of [e] from its shape alone (a truncated difference is at most its minuend, a remainder below
+   its divisor), whatever its variables: a presence loop's `1 - (…)` or `x % 2` *)
+let rec upper_literal (e : idx) : int option =
+  match fold e with
+  | Lit c -> Some c
+  | Sub (a, _) -> upper_literal a
+  | Mod (_, Lit m) when m > 0 -> Some (m - 1)
+  | Add (a, b) -> (match upper_literal a, upper_literal b with Some x, Some y -> Some (x + y) | _ -> None)
+  | Mul (a, b) -> (match upper_literal a, upper_literal b with Some x, Some y -> Some (x * y) | _ -> None)
+  | Div (a, Lit d) when d > 0 -> Option.map (fun x -> x / d) (upper_literal a)
+  | _ -> None
+
+let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list =
+  if !premise_calls = [] then units else begin
+    let by_name = Hashtbl.create 64 in
+    List.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
+    let lowered = ref [] and fresh = ref 0 in
+    (* the hulls of one call: (space, the address without its literal term) -> the least and the largest literal *)
+    let note (tbl : (string * string, idx * int * int) Hashtbl.t) space (lo : idx) (width : int) =
+      let sym, s, c = split_const lo in
+      let key = (space, s) in
+      match Hashtbl.find_opt tbl key with
+      | Some (s, a, b) -> Hashtbl.replace tbl key (s, min a c, max b (c + width))
+      | None -> Hashtbl.replace tbl key (sym, c, c + width) in
+    (* the sites and record bands of a call of [u] with [args] (in the caller's names), inside the loops [outer]
+       (binder, least start, largest end); the body is walked once, its expressions substituted as they are read *)
+    let rec collect ~(depth : int) ~(what : string) ~(outer : (string * idx * idx) list) ~(seen : (string, unit) Hashtbl.t) (u : unit_) (args : idx list)
+        (frame : idx) (qs : (string * string, idx * int * int) Hashtbl.t) (bs : (string * string, idx * int * int) Hashtbl.t) : unit =
+      if depth > 64 then refuse "premise call `%s`: calls nested deeper than 64" what;
+      if List.length args <> List.length u.uformals then refuse "premise call `%s`: `%s` takes %d values, %d given" what u.uname (List.length u.uformals) (List.length args);
+      let hull loops (x : idx) : idx * int =
+        let x = fold x in
+        (* each loop index at the end of its range where the address is least, and where it is most *)
+        let ends = List.filter_map (fun (v, lo, hi) ->
+            if not (Gexpr.mentions v x) then None else
+            let last = fold (Sub (hi, Lit 1)) in
+            if monotone_in [ v ] x then Some (v, lo, last)
+            else if monotone_in ~up:false [ v ] x then Some (v, last, lo)
+            else refuse "premise call `%s`: the address %s in `%s` neither grows nor shrinks with %s" what (pp x) u.uname v) loops in
+        let low = fold (subst_env (List.map (fun (v, a, _) -> (v, a)) ends) x)
+        and high = fold (subst_env (List.map (fun (v, _, b) -> (v, b)) ends) x) in
+        (match Sysc_lin.simplify (Sub (high, low)) with
+         | Lit w -> (Sysc_lin.simplify low, w)
+         | w -> refuse "premise call `%s`: the address %s in `%s` spans %s, not a number" what (pp x) u.uname (pp w)) in
+      let rec go env loops (p : prog) = let sub x = fold (subst_env env x) in match p with
+        | Skip | Def _ | IDef _ -> ()
+        | Seq _ -> List.iter (go env loops) (items p)
+        | For (v, lo, hi, b) ->
+            (* a binder of its own, apart from the loops of the callers around it; its bounds over the loops
+               around it, the least start and the largest end, so every trip it may make is covered *)
+            incr fresh;
+            let v' = Printf.sprintf "%s#%d" v !fresh in
+            let lo = sub lo and hi = sub hi in
+            let lo', hi' = match fold lo, upper_literal hi with
+              (* a loop of at most a few trips by its bound's shape (a presence loop): all of them *)
+              | Lit l, Some h when not (List.for_all (fun (x, _, _) -> monotone_in [ x ] hi) loops) -> (Lit l, Lit (max l h))
+              | _ ->
+                  let least_most (e : idx) (most : bool) =
+                    fold (subst_env (List.filter_map (fun (x, l, h) ->
+                        if not (Gexpr.mentions x e) then None else
+                        let last = fold (Sub (h, Lit 1)) in
+                        if monotone_in [ x ] e then Some (x, if most then last else l)
+                        else if monotone_in ~up:false [ x ] e then Some (x, if most then l else last)
+                        else refuse "premise call `%s`: the loop over %s in `%s` has the bound %s, which neither grows nor shrinks with %s"
+                            what v u.uname (pp e) x) loops) e) in
+                  (least_most lo false, least_most hi true) in
+            (match Sysc_lin.simplify (Sub (hi', lo')) with
+             | Lit 0 -> ()
+             | Lit _ -> go ((v, Var v') :: env) (loops @ [ (v', lo', hi') ]) b
+             | w -> refuse "premise call `%s`: the loop over %s in `%s` has %s trips, not a number at the call" what v u.uname (pp w))
+        | Guard (_, b) | GuardNot (_, b) -> go env loops b
+        | Cases (_, arms) -> List.iter (fun (_, b) -> go env loops b) arms
+        | Call (n, a) when is_round_helper n ->
+            (* a round of a data block (its base the first value): that block's qubits; a port's round is on
+               logical ancillas, the callee's own *)
+            (match round_helper_info n, List.map sub a with
+             | Some { hport = false; _ }, d :: _ ->
+                 let lo, w = hull loops d in note qs "data" lo (w + (helper_code code n).Code.n - 1)
+             | _ -> ())
+        | Call (n, a) ->
+            (match Hashtbl.find_opt by_name n with
+             | None -> refuse "premise call `%s`: `%s` calls `%s`, which is no unit" what u.uname n
+             | Some c ->
+                 (* its values may name the loops around it: those loops stay around its body.  A call met again
+                    with the same values in the same loops adds nothing *)
+                 let a = List.map sub a in
+                 let key = String.concat ";" (n :: List.map pp a
+                     @ List.concat_map (fun (v, l, h) -> if List.exists (Gexpr.mentions v) a then [ v; pp l; pp h ] else []) loops) in
+                 if not (Hashtbl.mem seen key) then begin
+                   Hashtbl.replace seen key ();
+                   let cframe = match List.find_index (( = ) qec_rec_frame) c.uformals with
+                     | Some i -> List.nth a i | None -> Lit 0 in
+                   collect ~depth:(depth + 1) ~what ~outer:loops ~seen c a cframe qs bs
+                 end)
+        | Op o ->
+            List.iter (function
+              | QD x -> let lo, w = hull loops (sub x) in note qs "data" lo w
+              | QG _ | QA _ | QP _ -> ()) (op_qubits o);
+            let written = match o with
+              | Meas (_, _, r) -> [ r ] | Parity (_, _, _, _, d, _) -> [ d ] | Premise (_, _, w) -> w | _ -> [] in
+            List.iter (function
+              | BQ (Rec, lo, n) ->
+                  let lo, w = hull loops (Add (frame, sub lo)) in
+                  (match fold (sub n) with
+                   | Lit k when k > 0 -> note bs "c" lo (w + k - 1)
+                   | Lit _ -> ()
+                   | k -> refuse "premise call `%s`: a record band of `%s` has width %s, not a number" what u.uname (pp k))
+              | BQ (Syn, _, _) | BI _ | BS _ | BA _ -> ()) written in
+      go (List.combine u.uformals args) outer u.ubody in
+    let merged (tbl : (string * string, idx * int * int) Hashtbl.t) =
+      List.sort compare (Hashtbl.fold (fun (_, k) (sym, lo, hi) acc -> (k, (sym, lo, hi)) :: acc) tbl [])
+      |> List.map snd in
+    let lower_unit (caller : unit_) : unit_ =
+      let frame = if List.mem qec_rec_frame caller.uformals then Var qec_rec_frame else Lit 0 in
+      let rec go = function
+        | Call (n, args) as p ->
+            (match premise_call_for n, Hashtbl.find_opt by_name n with
+             | Some name, Some callee ->
+                 let what = Printf.sprintf "%s in %s" n caller.uname in
+                 let qs = Hashtbl.create 16 and bs = Hashtbl.create 16 in
+                 let cframe = match List.find_index (( = ) qec_rec_frame) callee.uformals with
+                   | Some i -> List.nth args i | None -> Lit 0 in
+                 collect ~depth:0 ~what ~outer:[] ~seen:(Hashtbl.create 64) callee args cframe qs bs;
+                 if Hashtbl.length qs = 0 then refuse "premise call `%s`: the callee touches no data qubit, so the operation has no site" what;
+                 let sites = List.concat_map (fun (sym, lo, hi) ->
+                     List.init (hi - lo + 1) (fun i -> QD (fold (Add (sym, Lit (lo + i)))))) (merged qs) in
+                 let bands = List.map (fun (sym, lo, hi) ->
+                     BQ (Rec, Sysc_lin.simplify (Sub (Add (sym, Lit lo), frame)), Lit (hi - lo + 1))) (merged bs) in
+                 premise_noted name;
+                 lowered := name :: !lowered;
+                 Printf.eprintf "[sysc] premise %s: call of `%s` in `%s`: %d data qubits held (%s), %d record bands written\n%!"
+                   name n caller.uname (List.length sites)
+                   (String.concat ", " (List.map (fun (sym, lo, hi) -> Printf.sprintf "data[%s + %d .. %d]" (pp sym) lo hi) (merged qs)))
+                   (List.length bands);
+                 Hashtbl.replace premised (caller.uname, "call:" ^ n) ();
+                 Op (Premise (name, sites, bands))
+             | Some _, None -> refuse "premise call: `%s` (called in `%s`) is no unit" n caller.uname
+             | None, _ -> p)
+        | Seq _ as p -> seq_all (List.map go (items p))
+        | For (v, lo, hi, b) -> For (v, lo, hi, go b)
+        | Guard (r, b) -> Guard (r, go b)
+        | GuardNot (r, b) -> GuardNot (r, go b)
+        | Cases (s, arms) -> Cases (s, List.map (fun (j, b) -> (j, go b)) arms)
+        | p -> p in
+      { caller with ubody = go caller.ubody } in
+    (* the units the run reaches from the program, not through a premise: only their calls are lowered; a gadget
+       that is itself a premise, or that only a premise's body calls, keeps its body (nothing runs it) *)
+    let reached = Hashtbl.create 64 in
+    let rec reach (u : unit_) =
+      if not (Hashtbl.mem reached u.uname) then begin
+        Hashtbl.replace reached u.uname ();
+        let rec calls = function
+          | Call (n, _) -> if premise_call_for n = None then Option.iter reach (Hashtbl.find_opt by_name n)
+          | Seq _ as p -> List.iter calls (items p)
+          | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> calls b
+          | Cases (_, arms) -> List.iter (fun (_, b) -> calls b) arms
+          | _ -> () in
+        calls u.ubody
+      end in
+    List.iter (fun (u : unit_) -> if u.uprogram then reach u) units;
+    let out = List.map (fun (u : unit_) -> if Hashtbl.mem reached u.uname then lower_unit u else u) units in
+    List.iter (fun (name, g) -> if not (List.mem name !lowered) then
+        Printf.eprintf "[sysc] premise %s: no call of `%s` (or a copy) was found\n%!" name g) !premise_calls;
+    out
+  end
 
 let seam_fused = ref 0
 let batch_fused = ref 0
@@ -3815,7 +4044,9 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
                                           || (List.length sure = 1 && premise_on "in_block_measure")
                    | Some (sure, Some _) -> List.length sure + 1 >= 2 && premise_on "bridged_measure"
                                             || List.length sure = 1 && premise_on "in_block_measure"
-                   | None -> false) ->
+                   | None -> false)
+               && (let codes = List.map (factor_code e) tgt in
+                   premise_code_ok "bridged_measure" codes && premise_code_ok "in_block_measure" codes) ->
             let pre = flush_pending e in
             (* the measurement on these distinct blocks: across two or more blocks the bridged premise, on one block
                the in-block one (a product of two logicals of one block), else, without that premise, ours *)
@@ -3853,6 +4084,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
           :: Qec_ast.Stmt (Qec_ast.SplitSurgery (_, _, split, readout)) :: rest
           when premise_on "in_block_measure" && s.pfam = None && s.bfam = None
                && name = s.wname && split = s.wname && List.length s.blocks = 1
+               && premise_code_ok "in_block_measure" (List.map (fun (fam, _) -> code_of_family e fam) s.blocks)
                && lit_eq using.Qec_ast.lo checks.Qec_ast.lo && lit_eq syndrome.Qec_ast.lo syn.Qec_ast.lo
                && lit_eq out.Qec_ast.lo s.sout.Qec_ast.lo && lit_eq out.Qec_ast.hi s.sout.Qec_ast.hi ->
             let pre = flush_pending e in
@@ -3868,8 +4100,69 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             (* the split's readout is decoded, as the split decodes it (split_window): ours, not the premise's *)
             let readout_decode = expand_stmt e (Qec_ast.Decode (rounds, Some (Qec_ast.CRec, readout))) in
             go (readout_decode :: expand_prog e out_decode :: op :: pre :: acc) rest
+        | (Qec_ast.Stmt (Qec_ast.Transversal _) as tr) :: Qec_ast.Stmt (Qec_ast.Extract (rounds, Some st)) :: rest
+          when premise_on "pipelined_round" && lit_eq rounds (Lit 1) && e.families = None && e.seam = None
+               && st.Qec_ast.erange = None && st.Qec_ast.ephase = None
+               && premise_code_ok "pipelined_round" [ e.code ] ->
+            (* the SE round after a transversal gate (Zhou2025, the round's gates pipelined with the next move):
+               the premise on each block's data qubits and its measure qubits, writing nothing, then our readout
+               of the measure qubits, writing the round's syndrome bits.  The measure qubits are one group,
+               requested before the premise and released after the readout, so they stay held through it; the
+               data qubits are free once the premise ends, and the block's next route may run beside the
+               readout.  The decode of the band stays ours; the round helpers' workspace band (`using`) is not
+               needed. *)
+            let pre = flush_pending e in
+            let gate = expand_prog e tr in
+            let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name:None
+                ~last_parents:None (Some st) with
+              | Ok p -> p | Error m -> refuse "%s: pipelined_round: %s" e.unit_name m in
+            let slots, _ = Qec_extraction_targets.slots plan in
+            let per = per_round e in
+            let one (f, first, prefix) =
+              let m = fresh e "rv_pm" in
+              premise_noted "pipelined_round";
+              when_present e first (seq_all
+                ([ Def (m, Lit per, GPhys)
+                 ; Op (Premise ("pipelined_round", premise_blocks e [ f ] @ List.init per (fun i -> QG (m, Lit i)), [])) ]
+                 @ List.init per (fun i ->
+                     Op (Meas (Sys_ast.BZ, QG (m, Lit i),
+                               BQ (Syn, fold (Add (st.Qec_ast.edst.Qec_ast.lo, Add (Mul (prefix, Lit per), Lit i))), Lit 1)))))) in
+            Hashtbl.replace premised (e.unit_name, "extract:" ^ pp (fold st.Qec_ast.edst.Qec_ast.lo)) ();
+            go (seq_all (List.map one slots) :: gate :: pre :: acc) rest
+        | (Qec_ast.Guard _ :: _) as here when premise_on "expected_fixup" && List.length (fst (fixup_run here)) >= 2 ->
+            (* the record-guarded surgery corrections after a CCZ injection (Jacinto2026): the group is one premise
+               on the data blocks its merges name, at the paper's expected cost of the group, after the classical
+               read of every record its guards read (it waits for the injection's decode, as the guards did);
+               the records the bodies write are written at its end.  Three corrections (a Toffoli's) are
+               `spec premise.expected_fixup`, two (a lookup node's AND) `spec premise.expected_fixup2` *)
+            let run, rest = fixup_run here in
+            let name = match List.length run with
+              | 3 -> "expected_fixup" | 2 -> "expected_fixup2"
+              | n -> refuse "%s: expected_fixup: a run of %d guarded surgery corrections; the premise prices a group of three (a Toffoli's) or two (a node's AND)" e.unit_name n in
+            ignore (Sysc_machine.premise e.machine name);
+            let pre = flush_pending e in
+            let reads = List.concat_map (function Qec_ast.Guard (sels, _) -> sel_bands e sels | _ -> []) run in
+            let data = List.filter (fun (f : Qec_ast.lfactor) -> not (is_port f) && f.Qec_ast.lfam <> "LogicalAncilla")
+                (List.concat_map (function Qec_ast.Guard (_, b) -> merge_factors b | _ -> []) run) in
+            let blocks = List.sort_uniq compare (List.map (fun (f : Qec_ast.lfactor) -> (f.Qec_ast.lfam, pp (fold f.Qec_ast.patch), f)) data) in
+            let blocks = List.fold_left (fun acc (fam, patch, f) ->
+                if List.exists (fun (fam', patch', _) -> fam = fam' && patch = patch') acc then acc else (fam, patch, f) :: acc) [] blocks in
+            if blocks = [] then refuse "%s: expected_fixup: the guarded corrections merge no data block" e.unit_name;
+            (* the records the bodies write: their merges' outcomes and their logical readouts *)
+            let rec writes acc = function
+              | Qec_ast.Stmt (Qec_ast.MergeOp (_, Some m)) -> qband m.Qec_ast.mout :: acc
+              | Qec_ast.Stmt (Qec_ast.MeasLogical (_, b)) -> qband b :: acc
+              | Qec_ast.Seq (a, b) -> writes (writes acc a) b
+              | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> writes acc b
+              | _ -> acc in
+            let written = List.rev (List.fold_left (fun acc g -> match g with Qec_ast.Guard (_, b) -> writes acc b | _ -> acc) [] run) in
+            List.iter (function Qec_ast.Guard (_, b) ->
+                Option.iter (fun n -> Hashtbl.replace premised (e.unit_name, "fixup:" ^ n) ()) (first_merge_name b) | _ -> ()) run;
+            premise_noted name;
+            let op = Op (Premise (name, premise_blocks e (List.rev_map (fun (_, _, f) -> f) blocks), written)) in
+            go (op :: Op (Frame (reads, [])) :: pre :: acc) rest
         | Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)) :: rest
-          when premise_on "one_round_prep" && lit_eq (width_of b) (Lit 1) ->
+          when premise_on "one_round_prep" && lit_eq (width_of b) (Lit 1) && premise_code_ok "one_round_prep" [ e.code ] ->
             let pre = flush_pending e in
             let g, off = port_of e b.Qec_ast.lo in
             let n = (e.code).Code.n in
@@ -3878,7 +4171,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             let op = Op (Premise ("one_round_prep", List.init n (fun i -> QG (g, fold (Add (off, Lit i)))), [])) in
             go (op :: pre :: acc) rest
         | Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PLogical f)) :: rest
-          when premise_on "one_round_prep" ->
+          when premise_on "one_round_prep" && premise_code_ok "one_round_prep" [ factor_code e f ] ->
             (* an existing block prepared again (a reset): the re-encoding is the premise's one round *)
             let pre = flush_pending e in
             let qs = premise_blocks e [ f ] in
@@ -4267,6 +4560,8 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   premises := [];
+  premise_codes := [];
+  premise_calls := [];
   Hashtbl.reset premise_counts;
   Hashtbl.reset premised;
   batch_fused := 0;

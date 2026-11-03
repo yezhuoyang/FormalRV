@@ -2132,6 +2132,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     (* a premise (docs/design/PREMISE_LAYER.md) replaced this extraction, or this syndrome decode: no rounds *)
     | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "merge:" ^ st.Qec_ast.eblk.Qec_ast.fam) -> []
     | Qec_ast.Decode (_, Some (Qec_ast.CSyn, b)) when Hashtbl.mem Sysc_expand.premised (e.dunit, "syndrome:" ^ pp (fold b.Qec_ast.lo)) -> []
+    | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "extract:" ^ pp (fold st.Qec_ast.edst.Qec_ast.lo)) -> []
     | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)
       when Hashtbl.mem Sysc_expand.premised (e.dunit, "prep:" ^ pp (fold b.Qec_ast.lo)) -> []
     | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PLogical f)
@@ -2278,11 +2279,16 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         let c = at_step ("qec loop " ^ v) (fun () -> go b) in
         if e.dseam != seam then e.dseam <- None;
         at_step ("qec sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
+    (* an `expected_fixup` premise replaced this guarded correction *)
+    | Qec_ast.Guard (_, b) when (match Sysc_expand.first_merge_name b with
+        | Some n -> Hashtbl.mem Sysc_expand.premised (e.dunit, "fixup:" ^ n) | None -> false) -> []
     | Qec_ast.Guard (_, b) ->
         let seam = e.dseam in
         let c = go b in
         if e.dseam != seam then e.dseam <- None;
         under_guard c
+    (* a `call` premise replaced this call (Sysc_expand.lower_premise_calls): no call of it in the listing *)
+    | Qec_ast.Call (n, _) when Hashtbl.mem Sysc_expand.premised (e.dunit, "call:" ^ n) -> []
     | Qec_ast.Call (n, _) -> [ (call_key n, Lit 1) ] in
   go p
 
