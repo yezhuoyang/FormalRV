@@ -75,15 +75,17 @@ let apply (file : qppm_file) : qppm_file * string list =
   and copy_of (g : gadget) (values : (string * int) list) : string =
     let key = (g.gname, List.sort compare values) in
     let sub = List.map (fun (f, v) -> (f, Lit v)) values in
+    let why = ref "" in
     match Hashtbl.find_opt copies key with
     | Some n -> n
     | None when (try ignore (map_exprs (fun e -> Gexpr.fold (subst_idx sub e)) g.gbody); false
-                 with Gexpr.Refused _ -> true) ->
-        (* a value that makes a term of the body leave the native integers (2^n at n = 2048) has no
-           copy: the call keeps its gadget, which means the same *)
+                 with Gexpr.Refused r -> why := r; true) ->
+        (* a value that makes a term of the body leave the native integers (2^n at n = 2048), or a body
+           term the index language cannot hold (a conditional, `IfLt`), has no copy: the call keeps its
+           gadget, which means the same *)
         Hashtbl.replace copies key g.gname;
-        log := Printf.sprintf "%s: no copy at %s (a term past the native integers)" g.gname
-            (String.concat ", " (List.map (fun (f, v) -> Printf.sprintf "%s = %d" f v) values)) :: !log;
+        log := Printf.sprintf "%s: no copy at %s (%s)" g.gname
+            (String.concat ", " (List.map (fun (f, v) -> Printf.sprintf "%s = %d" f v) values)) !why :: !log;
         g.gname
     | None ->
         if Hashtbl.length copies >= max_copies then

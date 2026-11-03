@@ -1774,3 +1774,8 @@
  (name frame_families)
  (modules frame_families)
  (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name requires_renames)
+ (modules requires_renames)
+ (libraries formalrv_compile))

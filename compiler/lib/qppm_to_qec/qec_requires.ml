@@ -20,6 +20,39 @@ let source_formals (text : string) : (string * string list) list =
       | _ -> None
     else None) (String.split_on_char '\n' text)
 
+(* The renamed formals (`qecParamN`) of a lowered gadget, paired with the source formals [ps] they
+   stand for.  [names]: the lowered scalar formals (frame formals removed); [consts]: the formals the
+   specializer fixed, by the name it saw; [cloned]: the formals a copy was made for (`Shape_copies`).
+   The lowered formals keep the source's order, renamed or not, so walking the two lists together
+   pairs each source formal the gadget no longer names with the next lowered formal that is no
+   source name; a fixed or cloned formal consumes nothing, and a source formal with no counterpart
+   before the next source name is gone.  The numbers of the renamed names are not their order once
+   two hygiene runs renamed them (a run after `compact-layout` numbers its names after every name of
+   the first).  A renamed formal the specializer fixed is no formal any more, so where there is one
+   the order is unknown and the names are paired in the order of their numbers, as one hygiene run
+   gives them. *)
+let pair_renamed ~(ps : string list) ~(names : string list) ~(consts : (string * int) list)
+    ~(cloned : string list) : (string * string) list =
+  let known n = List.mem n names || List.mem_assoc n consts in
+  let fixed_renamed = List.filter (fun (n, _) -> not (List.mem n ps)) consts in
+  if fixed_renamed = [] then begin
+    let rec merge src low = match src, low with
+      | [], _ | _, [] -> []
+      | p :: src', q :: low' when q = p -> merge src' low'
+      | p :: src', _ when known p || List.mem p cloned -> merge src' low
+      | p :: src', q :: low' when not (List.mem q ps) -> (p, q) :: merge src' low'
+      | _ :: src', _ -> merge src' low in
+    merge ps names
+  end else begin
+    let rec pair a b = match a, b with
+      | x :: xs, y :: ys -> (x, y) :: pair xs ys
+      | _ -> [] in
+    let open_src = List.filter (fun p -> not (known p)) ps in
+    let all = List.filter (fun n -> not (List.mem n ps)) (names @ List.map fst consts) in
+    let num n = try int_of_string (String.sub n 8 (String.length n - 8)) with _ -> max_int in
+    pair open_src (List.stable_sort (fun a b -> compare (num a) (num b)) all)
+  end
+
 (* `placed-requires` ([placed]): a spec's placement variable (`Requires.placement_binders`: `∀ base
    < dim` in its header) that is no formal of the source gadget is the base its calls embed it at,
    which the lowered gadget has as its data base; the conjuncts that read it are carried with the
@@ -75,23 +108,14 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
              formals (`rv_database`, ...) may stand among them.  Pair by NAME: a source formal that is
              still a formal of the gadget keeps its name; the source formals that are not
              (a shadowing formal, renamed `qecParamN`) take the lowered names that are no source
-             name, in order; a fixed formal is its constant; any other is gone, and a conjunct that
+             name, in the formals' order (`pair_renamed`); a fixed formal is its constant; any other is gone, and a conjunct that
              mentions a gone formal is dropped (a weaker precondition is sound). *)
           let consts = fixed source_name in
           let placed_here = placed_env source_name ps names in
           let names = List.filter (fun n -> not (is_frame n)) names in
           let known n = List.mem n names || List.mem_assoc n consts in
-          let open_src = List.filter (fun p -> not (known p)) ps in
-          (* the renamed formals (`qecParamN`): those the gadget still has and those the specializer
-             fixed under their new name, in the order of their numbers *)
-          let renamed_names =
-            let all = List.filter (fun n -> not (List.mem n ps)) (names @ List.map fst consts) in
-            let num n = try int_of_string (String.sub n 8 (String.length n - 8)) with _ -> max_int in
-            List.stable_sort (fun a b -> compare (num a) (num b)) all in
-          let rec pair a b = match a, b with
-            | x :: xs, y :: ys -> (x, y) :: pair xs ys
-            | _ -> [] in
-          let renamed = pair open_src renamed_names in
+          let cloned = List.map fst (Option.value ~default:[] (List.assoc_opt g.Qec_ast.gname !Code_layout.clone_values)) in
+          let renamed = pair_renamed ~ps ~names ~consts ~cloned in
           let gone = List.filter (fun p -> not (List.mem_assoc p renamed) && not (known p)) ps in
           let env = List.filter_map (fun p -> match List.assoc_opt p consts with
                       | Some v -> Some (p, Gexpr.Lit v) | None -> None) ps
@@ -126,3 +150,49 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
     let fresh = List.filter (fun c -> not (List.mem c g.Qec_ast.grequires)) clauses in
     if fresh = [] then g else { g with Qec_ast.grequires = g.Qec_ast.grequires @ fresh }) gadgets in
   ({ f with Qec_ast.gadgets = gadgets }, !carried)
+
+(* `compact-layout`: a carried conjunct false at a call.  The source `requires` state the registers'
+   declared layout (`resBase + 15 <= helpBase`); `compact-layout` places each register on the wires it
+   touches at the point, so such a conjunct can be false at the call values, and a false precondition
+   would let the staged compiler's provers conclude anything.  Each conjunct with no quantifier is
+   evaluated at every call of its gadget whose arguments the point closes (the point's scalars and
+   tables, written `T[i]=v`); one that is false at one of them is dropped, which only weakens the
+   precondition.  A conjunct with a quantifier, or one a call leaves open, is kept: the checker
+   `check_qec_requires` decides it at the point. *)
+let drop_false_at_calls ~(point : (string * int) list) (f : Qec_ast.qec_file)
+    : Qec_ast.qec_file * (string * string) list =
+  let calls = ref [] in
+  let rec walk (p : Qec_ast.prog) = match p with
+    | Qec_ast.Skip | Qec_ast.Stmt _ -> ()
+    | Qec_ast.Seq (a, b) -> walk a; walk b
+    | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> walk b
+    | Qec_ast.Call (nm, args) -> calls := (nm, args) :: !calls in
+  walk f.Qec_ast.body;
+  List.iter (fun (g : Qec_ast.gadget) -> walk g.Qec_ast.gbody) f.Qec_ast.gadgets;
+  let at_point v = match List.assoc_opt v point with Some n -> Z.of_int n | None -> raise Not_found in
+  let value env e = Gexpr.idx_eval_z (fun v -> match List.assoc_opt v env with Some z -> z | None -> at_point v) e in
+  let holds (a : Requires.atom) env = let x = value env a.Requires.lhs and y = value env a.Requires.rhs in
+    match a.Requires.rel with
+    | Requires.Lt -> Z.lt x y | Requires.Le -> Z.leq x y | Requires.Ne -> not (Z.equal x y) | Requires.Eq -> Z.equal x y in
+  (* false at this call: every premise atom holds and no disjunct does; [None] when undecided *)
+  let false_at env (c : Requires.clause) =
+    if c.Requires.qvars <> [] then None else
+    try Some (List.for_all (fun a -> holds a env) c.Requires.premise
+              && not (List.exists (fun a -> holds a env) c.Requires.disj))
+    with Not_found | Gexpr.Refused _ | Failure _ | Invalid_argument _ | Division_by_zero -> None in
+  let dropped = ref [] in
+  let gadgets = List.map (fun (g : Qec_ast.gadget) ->
+    if g.Qec_ast.grequires = [] then g else begin
+      let envs = List.filter_map (fun (nm, args) ->
+          if nm <> g.Qec_ast.gname then None else
+          match Qec_call_arguments.project g.Qec_ast.gformals args with
+          | Error _ -> None
+          | Ok pairs -> Some (List.filter_map (fun (n, e) ->
+              try Some (n, value [] e) with Not_found | Gexpr.Refused _ | Failure _ | Invalid_argument _ | Division_by_zero -> None) pairs))
+          !calls in
+      let keep c = not (List.exists (fun env -> false_at env c = Some true) envs) in
+      let kept = List.filter keep g.Qec_ast.grequires in
+      List.iter (fun c -> if not (keep c) then dropped := (g.Qec_ast.gname, Requires.clause_text c) :: !dropped) g.Qec_ast.grequires;
+      { g with Qec_ast.grequires = kept }
+    end) f.Qec_ast.gadgets in
+  ({ f with Qec_ast.gadgets }, List.rev !dropped)
