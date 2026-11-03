@@ -184,7 +184,7 @@ Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is
 
 | Paper | Published | Stored row | Latest VM | Latest compile | Recipe |
 |---|---|---|---|---|---|
-| Zhou2025 | 5.573 d | 4,376.5 d | none: the VM of record refuses the stored listing (#28) | 886.0 d (×159), the round-5 recipe at the paper point (lane mac; 285.5 d with round 1's) | below |
+| Zhou2025 | 5.573 d | 4,376.5 d | none: the VM of record refuses the stored listing, a false refusal (#28, pending the owner's VM decision); the closure recipe exceeds 13 GB on the VM | 880.2 d (×158), the round-5 recipe at the paper point, compiler `a4a827721` (lane mac; 285.5 d with round 1's) | below |
 | GidneyEkera2021 | 5.05 h | 341.6 h | 297.5 h (×59) | 266.5 h (×52.8) | below |
 | Jacinto2026 | 20.37 d | 37.21 d | 32.46 d (×1.59) | 27.7 d (×1.36) | below |
 | Gidney2025 | 12.07 h | 162.8 h (168.4 h before the round-5 instance) | 141.7 h (×11.7), strict, round 7's closure recipe at the 20,980-prime instance ([lane mac](CLOSURE_SPLIT_2026-11-02.md#gidney2025-and-gidney2025fixed-2-november-2026)) | 141.7 h, the same listing | below |

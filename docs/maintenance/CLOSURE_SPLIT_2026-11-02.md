@@ -48,19 +48,28 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 - **Stored verdict:** the VM of record (`4323ff7e`) refuses the stored paper point. Its stored verdict, from VM `0919f047`, is `RESOURCE_VALIDATED` at 378,129,354,174,176,400 ns.
   - The refusal: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s at 5.8 GB footprint ([#28](https://github.com/yezhuoyang/FormalRV/issues/28)).
-  - `main`'s VM (`9f5f11ea`) gets further but passed 9 GB after 1,810 s.
-  - A small point that reaches the same readout depth (`nA = 34`, `numMults = 18`) validates identically on both VMs.
-  - So the stored row is not refreshed. The full-size bisection needs a solo run of about 12 GB.
-- **Closure recipe at the paper point:** the stored recipe plus the closure options of the ledger's small-point recipe for Zhou2025 (`SYSC_C4=report`). Compiler contracts only: each VM run passes 9 GB (variant A was stopped at 9.0 GB after 1,755 s).
+  - It is a false refusal, introduced between `main`'s VM (`9f5f11ea`) and round-3 (`d83cdcea`) ([#28, bisection](https://github.com/yezhuoyang/FormalRV/issues/28#issuecomment-6596355132)).
+    - In trip m = 4 the readout loop starts when the multiplication (line 28694) ends. The multiplication's last use of the exponent patches ends 188.4 s before that.
+    - The VM of record lays the loop's windows on those patches from 222.1 s *before* the loop's start, so they meet the multiplication's hold.
+    - The cause is round-3's widening of a use's window by its frame's base slack (`uses` start at `time - a.aslack`). After an inner loop whose span varies over the region, the slack is computed from a lower bound of the base far below its least value.
+    - A 15-line listing reproduces it. `main` validates it at 3,520 ns, round-3 and record refuse it, and a scratch copy of the record VM without the widening validates it at 3,520 ns.
+    - `main`'s VM lays the same loop's windows from the loop's start (traced on the stored listing past the trips the record VM refuses). It cannot finish the stored listing in 13 GB: it was stopped at 13.3 GB after 2,405 s.
+  - It is probably Beverland2022's refusal too ([#29](https://github.com/yezhuoyang/FormalRV/issues/29)). The VM change is the owner's decision (#27), so the stored row stays unrefreshed: "#28, pending the owner's VM decision".
+- **Closure recipe at the paper point:** the stored recipe plus the closure options of the ledger's small-point recipe for Zhou2025 (`SYSC_C4=report`). These are compiler contracts only; no variant has a VM verdict.
+  - A, built before `rank-copies` at paper points (f06c6cc06): stopped at 9.0 GB after 1,755 s.
+  - A2, the same recipe rebuilt after it: on the VM of record, stopped at the 13 GB cap (13.3 GB after 5,620 s), with no refusal before then.
+  - B and C were not run on the VM, since A does not fit.
 
-  | Recipe | Machine | Contract | Contract qubits | Λ | Success | Expected time |
-  |---|---|---:|---:|---:|---:|---:|
-  | stored | `paper.machine` | 4,376.5 d (VM) | 19,959,960 | 4.10 | 0.0164 | 267,020 d |
-  | A: closure, `late-requests` | `paper.machine` | 886.0 d | 24,062,487 | 0.98 | 0.371 | 2,388 d |
-  | B: closure, `factory-supply` | `paper.machine` + `output_period`/`delivery` 34 ms / 500 µs | 1,850.6 d | 38,615,516 | 1.84 | 0.157 | 11,812 d |
-  | C: A + `premise=one_round_prep` | `Closure_premise/paper_premise.machine` | 772.2 d, conditional on the premise | 24,032,353,871 (a loose contract bound) | 0.88 | 0.411 | 1,880 d |
+  | Recipe | Compiler | Machine | Contract | Contract qubits | Λ | Success | Expected time |
+  |---|---|---|---:|---:|---:|---:|---:|
+  | stored | stored | `paper.machine` | 4,376.5 d (VM `0919f047`) | 19,959,960 | 4.10 | 0.0164 | 267,020 d |
+  | A: closure, `late-requests` | `069ee71ba` | `paper.machine` | 886.0 d | 24,062,487 | 0.98 | 0.371 | 2,388 d |
+  | A2: A, rebuilt | `a4a827721` (with `rank-copies` at paper points) | `paper.machine` | 880.2 d | 24,062,487 | 0.97 | 0.373 | 2,360 d |
+  | B: closure, `factory-supply` | `069ee71ba` | `paper.machine` + `output_period`/`delivery` 34 ms / 500 µs | 1,850.6 d | 38,615,516 | 1.84 | 0.157 | 11,812 d |
+  | C: A + `premise=one_round_prep` | `069ee71ba` | `Closure_premise/paper_premise.machine` | 772.2 d, conditional on the premise | 24,032,353,871 (a loose contract bound) | 0.88 | 0.411 | 1,880 d |
 
   - The paper's figure is 5.573 d. Λ and success are `export_hierarchy --expected-attempts` with each contract as the System runtime, at the stored `.qec`'s register.
+  - B and C were built before `rank-copies` at paper points and were not rebuilt.
   - The premise's share of A is 113.8 d a run (12.8%).
   - Round 1's compile figure, 285.5 d, used a smaller recipe. The difference has not been attributed (no ablation).
   - `root-inline` inlines nothing at the paper point (`zhRecycled`'s body names the frame's ancillas and records), so the 8 ms storage cadence (rule 3b) has no program-frame loop to refine. That variant's `.qec` is byte-identical to A's.

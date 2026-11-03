@@ -29,6 +29,7 @@ are not checked.
 
 **2 November 2026: the stored verdict is stale and is not refreshed.**
 - **The rerun:** the VM of record of the feature closure (`resource_vm.ml` `4323ff7e`) refuses this listing: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28)).
+- **A false refusal:** the multiplication before the loop releases the exponent patches 188.4 s before the loop starts. The VM of record lays the loop's windows from 222.1 s before its start, because of round-3's widening of a use's window by its frame's base slack. `main`'s VM (`9f5f11ea`) lays them from the loop's start. A 15-line reproducer is in the issue. The VM change is the owner's decision.
 - **Stands until resolved:** the verdict below, from VM `0919f047`.
 - **Where it is tracked:** [`docs/maintenance/CLOSURE_SPLIT_2026-11-02.md`](../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), lane mac.
 
