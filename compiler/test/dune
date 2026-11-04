@@ -1398,6 +1398,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name seam_surgery)
+ (modules seam_surgery)
+ (libraries formalrv_compile))
+
+(test
  (name merge_phase)
  (modules merge_phase)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)

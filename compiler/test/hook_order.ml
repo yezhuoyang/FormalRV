@@ -86,9 +86,9 @@ let hook_safe_round label (out : Sysc.output) =
   check (label ^ ": C2 accepts the round") (c2 <> None)
 
 let () =
-  check "the tiles are the patch" (Sysc_expand.face_width code.Code.n code.Code.stabs = Some d);
-  check "Z̄ runs along a row" (Sysc_expand.logical_direction code ~w:d Code.PZ = Some `Row);
-  check "X̄ runs along a column" (Sysc_expand.logical_direction code ~w:d Code.PX = Some `Col);
+  check "the tiles are the patch" (Code.face_width code.Code.n code.Code.stabs = Some d);
+  check "Z̄ runs along a row" (Code.logical_direction code ~w:d Code.PZ = Some `Row);
+  check "X̄ runs along a column" (Code.logical_direction code ~w:d Code.PX = Some `Col);
   check "the declared Z faces end on a row (the order that halves the distance)"
     (List.for_all (fun (o : Code.oper) -> match Code.uniform_kind o, Code.support o with
        | Some Code.PZ, [ _; _; a; b ] -> a / d = b / d | _ -> true) code.Code.stabs);
@@ -99,7 +99,7 @@ let () =
   hook_safe_round "layered" layered;
   (* logicals in no single direction: Z̄ bent over two rows; the declared order stays *)
   let bent = { code with Code.log_z = [ { Code.negative = false; sites = [ (0, Code.PZ); (1, Code.PZ); (6, Code.PZ); (7, Code.PZ) ] } ] } in
-  check "a bent logical has no direction" (Sysc_expand.logical_direction bent ~w:d Code.PZ = None);
+  check "a bent logical has no direction" (Code.logical_direction bent ~w:d Code.PZ = None);
   check "its Z faces keep their declared order"
     (List.for_all (fun ((h' : Code.oper), set) -> Code.uniform_kind h' <> Some Code.PZ || not set)
        (Sysc_expand.hook_safe bent bent.Code.stabs));

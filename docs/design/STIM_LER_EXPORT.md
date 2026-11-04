@@ -346,6 +346,29 @@ A fault-tolerant product needs lattice surgery: a seam of new data qubits betwee
 merged patch's stabilizers measured for d rounds together with the patches' own, and a seam readout
 whose outcomes the last round's checks protect.
 
+### Lattice surgery
+
+`Seam_surgery` builds the fault-tolerant product of two same-letter logicals of one planar code, read
+from the declaration (face width, the direction of the product letter's logical). A strip of w new
+qubits lies between the blocks along that logical. Along each interface the faces alternate: a block's
+weight-2 boundary check of the other letter is deformed by the other letter on the two strip qubits
+beside it, and between them a new check of the product's letter covers two boundary qubits and two
+strip qubits (the end faces are kept when the alternation makes them that letter). The strip starts in
+the other letter's basis, so the deformed checks keep their values; the new checks are random, and with
+the blocks' checks of that letter they multiply to the product, so every merged round measures it. The
+split reads the strip in the other basis: the last round's deformed checks check those outcomes, and
+their parity on one strip qubit is the byproduct, the product letter's logical of A in the frame.
+`certify` checks the rows commute, the product rows multiply to the product, nothing else is measured
+(the strip-free part of the merged group lies in the blocks' checks and the product and contains the
+product), and the joint logical of the other letter with the byproduct line commutes with every row.
+
+As a circuit (`compiler/test/seam_surgery.ml`: d merged rounds, hook-safe ladders in merged coordinates,
+the strip read, the byproduct in the frame), Stim's shortest graph-like logical error of a ZZ product is
+3 and 5 in the X basis and 5 and 9 in the Z basis at d = 3 and 5: the full distance, where the ladder
+had 1. Remaining before the papers use it: lowering the compiler's canonical merges to it (with C2),
+mixed products through a transversal H̄ on one factor, products of three or more blocks and fans
+through a strip along every factor, single-logical measurements, and Y factors.
+
 ## 9. Implementation
 
 | Piece | Where |
