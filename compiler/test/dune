@@ -1534,3 +1534,13 @@
  (name sys_stim_memory)
  (modules sys_stim_memory)
  (libraries formalrv_compile))
+
+(test
+ (name sys_stim_scale)
+ (modules sys_stim_scale)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_stim_program)
+ (modules sys_stim_program)
+ (libraries formalrv_compile))

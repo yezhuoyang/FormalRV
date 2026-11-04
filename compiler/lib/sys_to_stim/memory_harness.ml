@@ -27,8 +27,8 @@ type spec = {
 
 type built = {
   expanded : E.result;
-  observables : int list list;
-  role_of : string * int -> int option;   (* the check an ancilla stands for: its offset in the call *)
+  observables : Noisy_circuit.observable list;
+  role_of : site:string -> string * int -> int option;   (* the check an ancilla stands for: its offset in the call *)
   span_ns : int;
   period_ns : int;
 }
@@ -74,7 +74,8 @@ let build (file : A.sys_file) ~machine ~tables ~bindings (s : spec) : built =
   let calls = List.init s.rounds (fun k -> (prep_end + (k * period), args k)) in
   let expanded = E.expand_calls file ~machine ~tables ~bindings ~name:s.gadget ~calls ~prelude ~epilogue in
   let observable = List.map (fun i -> Hashtbl.find expanded.cells ("final", i)) support in
-  let role_of = function
+  let role_of ~site:_ = function
     | ("ancilla", j) when anc_width > 0 -> Some (j mod anc_width)
     | _ -> None in
-  { expanded; observables = [ observable ]; role_of; span_ns = span; period_ns = period }
+  { expanded; observables = [ { Noisy_circuit.cells = observable; reads = Some [ 0 ] } ]; role_of; span_ns = span;
+    period_ns = period }

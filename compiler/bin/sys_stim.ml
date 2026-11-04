@@ -4,7 +4,12 @@
      sys_stim memory LISTING --gadget NAME --code CODE --distance D --rounds R --basis Z|X
                      --noise PROFILE [--period NS] [--bind NAME=VALUE]... [--drop TAG]...
                      [-o OUT.stim] [--summary OUT.json]
+     sys_stim program LISTING --block BASE:CODE:D:Z|X... [--logical K,K...]... [--outcome REG[I],REG[J]...]...
+                     [--call 'GADGET(ARG,...)'] --noise PROFILE
+                     [--bind NAME=VALUE]... [--drop TAG]... [-o OUT.stim] [--summary OUT.json]
      sys_stim distance MODEL.dem
+     sys_stim census LISTING [--units NAME,NAME...]
+     sys_stim fit STATS.csv [--confidence C] [--target-distance D] [--circuit-distance DC] [--volume V]
 
    `memory` builds the memory experiment of a round gadget: the data block prepared in the basis, R
    calls at the cadence (default: the gadget's span), every data qubit measured. The circuit is
@@ -14,8 +19,27 @@
    size and the noise instructions per origin. The command fails when the declared detectors do not
    span the detector space, unless --allow-incomplete-detectors.
 
+   `program` runs the listing's program body (a merge, a product measurement), or with --call one call of
+   a gadget with literal arguments, between the preparation and the readout of the listed blocks (data[BASE + i], code CODE at distance D, in basis Z or X):
+   each block's logical is an observable, or with --logical K,K the product of the listed blocks'
+   logicals (blocks numbered from 0 in the order given), and each --outcome (the record cells of one
+   product measurement) is one; every observable must be constant up to the blocks' hidden bits, and
+   the summary says which bits each reads (Program_harness). The same checks, refusals and summary as `memory`.
+
    `distance` reads `stim analyze_errors --decompose_errors` output and prints its graph-like
-   distance. *)
+   distance.
+
+   `census` lists, per round gadget, the intervals at which the listing calls it again on the same
+   block, with the call sites of each, and the longest numeric interval per gadget: the worst context,
+   which `memory --period` then simulates (Context_census). The gadgets are the round helpers, or
+   those named by --units.
+
+   `fit` reads sinter's CSV (circuit files named `d=..,r=..[,lam=..][,b=..].stim`, collected with
+   `--metadata_func auto`) and prints each point's per-round rate with its Clopper-Pearson upper bound
+   (default confidence 0.999), per basis and noise scale the distance fit extrapolated to
+   --target-distance, per basis at the target distance the bound with the exponent pinned to
+   --circuit-distance, and with --volume V (block-rounds, from the VM) the location bound's term
+   V * eps for each (Ler_fit). *)
 
 open Formalrv_compile
 
@@ -51,12 +75,113 @@ let () =
         exit 0
     | exception Dem_distance.Dem_error e -> Printf.eprintf "sys_stim: %s\n" e; exit 1
   end;
-  if mode <> "memory" then usage ();
+  if mode = "fit" then begin
+    let conf = ref 0.999 and target = ref None and dc = ref None and volume = ref None in
+    let rec parse = function
+      | "--confidence" :: v :: r -> conf := float_of_string v; parse r
+      | "--target-distance" :: v :: r -> target := Some (int_of_string v); parse r
+      | "--circuit-distance" :: v :: r -> dc := Some (int_of_string v); parse r
+      | "--volume" :: v :: r -> volume := Some (float_of_string v); parse r
+      | [] -> ()
+      | a :: _ -> Printf.eprintf "sys_stim: unknown argument %s\n" a; usage () in
+    parse rest;
+    try
+      let pts = List.map (Ler_fit.rate ~conf:!conf) (Ler_fit.read_sinter_csv (Artifact_io.read_file listing)) in
+      let basis (r : Ler_fit.rated) = Option.value ~default:"" (List.assoc_opt "b" r.pt.meta) in
+      let num x = if Float.is_nan x then "null" else Printf.sprintf "%.6g" x in
+      let point (r : Ler_fit.rated) =
+        Printf.sprintf "    {\"d\": %d, \"rounds\": %d, \"lam\": %s, \"basis\": %s, \"shots\": %d, \"errors\": %d, \"eps\": %s, \"eps_upper\": %s}"
+          r.pt.d r.pt.rounds (num r.pt.lam) (json_string (basis r)) r.pt.shots r.pt.errors (num r.eps) (num r.eps_upper) in
+      let groups key = List.sort_uniq compare (List.map key pts) in
+      let terms = ref [] in
+      let charge what eps = match !volume with
+        | Some v -> terms := Printf.sprintf "    {\"from\": %s, \"eps\": %s, \"L\": %s}" (json_string what) (num eps) (num (v *. eps)) :: !terms
+        | None -> () in
+      let fits = List.filter_map (fun (b, lam) ->
+          let mine = List.filter (fun r -> basis r = b && r.Ler_fit.pt.lam = lam) pts in
+          match Ler_fit.fit_distance (List.map (fun r -> (r.Ler_fit.pt.d, r.Ler_fit.eps)) mine),
+                Ler_fit.fit_distance (List.map (fun r -> (r.Ler_fit.pt.d, r.Ler_fit.eps_upper)) mine) with
+          | f, fu ->
+              let at = match !target with
+                | Some d -> charge (Printf.sprintf "distance fit, basis %s, lam %s" b (num lam)) (fu.predict d);
+                    Printf.sprintf ", \"target\": %d, \"eps_target\": %s, \"eps_target_upper_fit\": %s" d (num (f.predict d)) (num (fu.predict d))
+                | None -> "" in
+              Some (Printf.sprintf "    {\"basis\": %s, \"lam\": %s, \"points\": %d, \"Lambda\": %s, \"A\": %s, \"Lambda_upper_fit\": %s%s}"
+                      (json_string b) (num lam) f.used (num f.lambda) (num f.prefactor) (num fu.lambda) at)
+          | exception Ler_fit.Fit_error _ -> None) (groups (fun r -> (basis r, r.Ler_fit.pt.lam))) in
+      let pinned = match !dc, !target with
+        | Some dc, Some d ->
+            List.filter_map (fun b ->
+              let mine = List.filter (fun r -> basis r = b && r.Ler_fit.pt.d = d) pts in
+              match Ler_fit.pinned_bound ~circuit_distance:dc
+                      (List.map (fun r -> (r.Ler_fit.pt.lam, r.Ler_fit.eps, r.Ler_fit.eps_upper)) mine) with
+              | pb ->
+                  charge (Printf.sprintf "pinned bound, basis %s" b) pb.bound;
+                  Some (Printf.sprintf "    {\"basis\": %s, \"distance\": %d, \"t\": %d, \"eps_bound\": %s, \"from_lam\": %s, \"premise_holds_on_samples\": %b}"
+                          (json_string b) d pb.t (num pb.bound) (num pb.from_lambda) pb.monotone)
+              | exception Ler_fit.Fit_error _ -> None) (groups basis)
+        | _ -> [] in
+      let block name rows = Printf.sprintf "  %s: [\n%s\n  ]" (json_string name) (String.concat ",\n" rows) in
+      Printf.printf "{\n  \"stats\": %s,\n  \"confidence\": %s,\n%s\n}\n" (json_string listing) (num !conf)
+        (String.concat ",\n" [ block "points" (List.map point pts); block "distance_fits" fits; block "pinned_bounds" pinned;
+                                block "location_terms" (List.rev !terms) ]);
+      exit 0
+    with
+    | Ler_fit.Fit_error m -> Printf.eprintf "sys_stim: %s\n" m; exit 1
+  end;
+  if mode = "census" then begin
+    let raw = Artifact_io.read_file listing in
+    let parsed = try Sys_text_input.parse raw
+      with Sys_text_input.Parse_error (l, m) -> Printf.eprintf "sys_stim: %s:%d: %s\n" listing l m; exit 1 in
+    let units = match rest with
+      | [ "--units" ; names ] -> let l = String.split_on_char ',' names in fun n -> List.mem n l
+      | [] -> Sysc_expand.is_round_helper
+      | _ -> usage () in
+    let cs = Context_census.census ~env:parsed.file.witness parsed.file ~raw ~units in
+    let interval = function
+      | Context_census.Every n -> string_of_int n
+      | Context_census.Symbolic e -> json_string e
+      | Context_census.Single -> "null" in
+    let row (c : Context_census.context) =
+      Printf.sprintf "    {\"gadget\": %s, \"span_ns\": %s, \"interval_ns\": %s, \"idle_ns\": %s, \"caller\": %s, \"sites\": %d}"
+        (json_string c.gadget) (match c.span_ns with Some n -> string_of_int n | None -> "null")
+        (interval c.interval)
+        (match c.interval, c.span_ns with Context_census.Every n, Some s -> string_of_int (n - s) | _ -> "null")
+        (json_string c.caller) c.sites in
+    let worst = List.map (fun (g, n) -> Printf.sprintf "    %s: %d" (json_string g) n) (Context_census.worst cs) in
+    Printf.printf "{\n  \"listing\": %s,\n  \"listing_md5\": %s,\n  \"contexts\": [\n%s\n  ],\n  \"worst_interval_ns\": {\n%s\n  }\n}\n"
+      (json_string listing) (json_string (Digest.to_hex (Digest.string raw)))
+      (String.concat ",\n" (List.map row cs)) (String.concat ",\n" worst);
+    exit 0
+  end;
+  if mode <> "memory" && mode <> "program" then usage ();
   let gadget = ref None and code = ref None and distance = ref 0 and rounds = ref 0 and basis = ref None
   and noise = ref None and period = ref None and bindings = ref [] and drop = ref [] and out = ref None
-  and summary = ref None and allow_incomplete = ref false in
+  and summary = ref None and allow_incomplete = ref false and blocks = ref [] and outcomes = ref [] and logicals = ref []
+  and call = ref None in
+  let cell_key k = match String.index_opt k '[' with
+    | Some i when k.[String.length k - 1] = ']' ->
+        (String.sub k 0 i, int_of_string (String.sub k (i + 1) (String.length k - i - 2)))
+    | _ -> Printf.eprintf "sys_stim: an outcome cell is REG[INDEX], not %s\n" k; exit 2 in
   let rec parse = function
     | [] -> ()
+    | "--block" :: v :: r ->
+        (match String.split_on_char ':' v with
+         | [ b; c; d; ("Z" | "X" as x) ] ->
+             blocks := { Program_harness.base = int_of_string b; code = Code.of_name c (int_of_string d);
+                         basis = (if x = "X" then Memory_harness.X else Memory_harness.Z) } :: !blocks
+         | _ -> Printf.eprintf "sys_stim: a block is BASE:CODE:DISTANCE:Z|X, not %s\n" v; exit 2);
+        parse r
+    | "--outcome" :: v :: r -> outcomes := List.map cell_key (String.split_on_char ',' v) :: !outcomes; parse r
+    | "--logical" :: v :: r -> logicals := List.map int_of_string (String.split_on_char ',' v) :: !logicals; parse r
+    | "--call" :: v :: r ->
+        (match String.index_opt v '(' with
+         | Some i when v.[String.length v - 1] = ')' ->
+             let inner = String.sub v (i + 1) (String.length v - i - 2) in
+             call := Some (String.sub v 0 i, if String.trim inner = "" then []
+                                              else List.map (fun a -> int_of_string (String.trim a)) (String.split_on_char ',' inner))
+         | _ -> Printf.eprintf "sys_stim: --call is GADGET(ARG,...), not %s\n" v; exit 2);
+        parse r
     | "--gadget" :: v :: r -> gadget := Some v; parse r
     | "--code" :: v :: r -> code := Some v; parse r
     | "--distance" :: v :: r -> distance := int_of_string v; parse r
@@ -80,21 +205,39 @@ let () =
     | a :: _ -> Printf.eprintf "sys_stim: unknown argument %s\n" a; usage () in
   parse rest;
   let need name = function Some v -> v | None -> Printf.eprintf "sys_stim: %s is required\n" name; exit 2 in
-  let gadget = need "--gadget" !gadget and code_name = need "--code" !code
-  and basis = need "--basis" !basis and noise_path = need "--noise" !noise in
-  if !rounds <= 0 then (prerr_endline "sys_stim: --rounds must be positive"; exit 2);
+  let noise_path = need "--noise" !noise in
+  if mode = "memory" && !rounds <= 0 then (prerr_endline "sys_stim: --rounds must be positive"; exit 2);
+  if mode = "program" && !blocks = [] then (prerr_endline "sys_stim: program needs a --block"; exit 2);
   try
     let listing_text = Artifact_io.read_file listing in
     let parsed = Sys_text_input.parse listing_text in
-    let code = Code.of_name code_name !distance in
     let profile_text = Artifact_io.read_file noise_path in
     let profile = Noise_profile.parse profile_text in
     let bound = Noise_profile.bind profile ~machine:parsed.machine in
-    let spec = { Memory_harness.gadget; rounds = !rounds; period_ns = !period; code; basis } in
-    let built = Memory_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables
-        ~bindings:(List.rev !bindings) spec in
-    let text, s = Noisy_circuit.build ~drop:!drop bound built.expanded ~observables:built.observables
-        ~role_of:built.role_of in
+    let expanded, observables, role_of, experiment =
+      if mode = "memory" then begin
+        let gadget = need "--gadget" !gadget and code_name = need "--code" !code and basis = need "--basis" !basis in
+        let code = Code.of_name code_name !distance in
+        let spec = { Memory_harness.gadget; rounds = !rounds; period_ns = !period; code; basis } in
+        let built = Memory_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables
+            ~bindings:(List.rev !bindings) spec in
+        (built.expanded, built.observables, built.role_of,
+         [ ("gadget", json_string gadget); ("code", json_string code.name); ("distance", string_of_int code.d);
+           ("rounds", string_of_int !rounds); ("basis", json_string (if basis = Memory_harness.Z then "Z" else "X"));
+           ("span_ns", string_of_int built.span_ns); ("period_ns", string_of_int built.period_ns) ])
+      end else begin
+        let spec = { Program_harness.call = !call; blocks = List.rev !blocks; logicals = List.rev !logicals;
+                     outcomes = List.rev !outcomes } in
+        let built = Program_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables
+            ~bindings:(List.rev !bindings) spec in
+        let block (b : Program_harness.block) =
+          Printf.sprintf "{\"base\": %d, \"code\": %s, \"distance\": %d, \"basis\": %s}" b.base
+            (json_string b.code.name) b.code.d (json_string (if b.basis = Memory_harness.Z then "Z" else "X")) in
+        (built.expanded, built.observables, built.role_of,
+         [ ("blocks", "[" ^ String.concat ", " (List.map block spec.blocks) ^ "]");
+           ("span_ns", string_of_int built.span_ns) ])
+      end in
+    let text, s = Noisy_circuit.build ~drop:!drop bound expanded ~observables ~role_of in
     if s.detectors <> s.detector_space && not !allow_incomplete then begin
       Printf.eprintf "sys_stim: %d detectors declared, the detector space has dimension %d; a decoder \
                       given fewer detectors overstates the logical error rate \
@@ -107,12 +250,11 @@ let () =
     let fields = [
       ("listing", json_string listing); ("listing_md5", json_string (Digest.to_hex (Digest.string listing_text)));
       ("profile", json_string profile.name); ("profile_md5", json_string (Digest.to_hex (Digest.string profile_text)));
-      ("gadget", json_string gadget); ("code", json_string code.name); ("distance", string_of_int code.d);
-      ("rounds", string_of_int !rounds); ("basis", json_string (if basis = Memory_harness.Z then "Z" else "X"));
-      ("span_ns", string_of_int built.span_ns); ("period_ns", string_of_int built.period_ns);
+      ("experiment", json_string mode) ] @ experiment @ [
       ("qubits", string_of_int s.qubits); ("operations", string_of_int s.operations);
       ("detectors", string_of_int s.detectors); ("detector_space", string_of_int s.detector_space);
       ("records", string_of_int s.records);
+      ("observables_read", "[" ^ String.concat ", " (List.map (fun ks -> "[" ^ String.concat ", " (List.map string_of_int ks) ^ "]") s.observable_reads) ^ "]");
       ("duration_ns", string_of_int s.duration_ns); ("idle_fraction", Printf.sprintf "%.6f" s.idle_fraction);
       ("dropped", "[" ^ String.concat ", " (List.map json_string (List.rev !drop)) ^ "]");
       ("noise_instructions", "{" ^ String.concat ", " (List.map (fun (t, n) -> json_string t ^ ": " ^ string_of_int n) s.channels) ^ "}");

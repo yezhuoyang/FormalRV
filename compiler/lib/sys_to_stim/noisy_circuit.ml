@@ -10,11 +10,20 @@
    released carries no idle noise in between. Every noise instruction is tagged with its origin; tags
    listed in [drop] are left out (the ablation that attributes the logical error rate).
 
-   Detectors are declared from the checks' roles ([role_of] a measured qubit's name): a measurement is
-   compared with the previous measurement of the same role, and after the final readout each role's
-   last measurement with the final records of the data its ladder touched. The record tracker checks
-   each declared detector (a parity that is not constant is not declared) and counts the deterministic
-   measurements, the dimension of the detector space, so an incomplete set is visible.
+   Detectors are declared from roles ([role_of] an event's site and its qubit's name, or a record
+   parity's cell): a measurement or record parity is compared with the previous one of the same role
+   (or, when that gives no detector, with another role's last outcome it equals without noise), and
+   after the final readout each role's last measurement with the final records of the data its
+   ladder touched. A role whose last outcome reads hidden logical bits (a product measurement's) is
+   compared with the observables that read those bits alone. The record tracker checks each declared
+   detector (a parity that is not constant is not declared) and counts the deterministic measurements,
+   the dimension of the detector space; a declared parity in the span of the earlier ones is left out,
+   so the declared detectors span the space exactly when their number equals its dimension.
+
+   An observable is the parity of record cells, corrected by the listing's Pauli frame updates: a frame
+   update whose Paulis anticommute with an odd number of the observable's later measurements adds the
+   records it reads. It must read exactly the hidden logical bits it names, or any nonempty set of them
+   when it names none (a product measurement's outcome); the summary reports which.
 
    Entry points: [build] gives the Stim text and a summary; [tag_names] lists the tags. *)
 
@@ -25,6 +34,10 @@ module R = Record_tracker
 
 let tag_names = [ "idle"; "busy"; "gate"; "measure"; "reset"; "route"; "spectator"; "erase" ]
 
+(* the cells whose parity is the observable, and the hidden logicals (by [E.Inject] index) it must
+   read exactly; None: any nonempty set of them *)
+type observable = { cells : int list; reads : int list option }
+
 type summary = {
   qubits : int;
   operations : int;
@@ -33,6 +46,7 @@ type summary = {
   records : int;
   duration_ns : int;
   observable_values : bool list;
+  observable_reads : int list list;  (* per observable, the hidden logicals it reads *)
   channels : (string * int) list;   (* tag -> noise instructions *)
   idle_fraction : float;            (* the share of live qubit-time that is idle *)
 }
@@ -51,8 +65,8 @@ type slot = {
 
 let fmt x = Printf.sprintf "%.12g" x
 
-let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list list)
-    ~(role_of : string * int -> int option) : string * summary =
+let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observable list)
+    ~(role_of : site:string -> string * int -> int option) : string * summary =
   let b = Buffer.create (1 lsl 20) in
   let line s = Buffer.add_string b s; Buffer.add_char b '\n' in
   let counts = Hashtbl.create 8 in
@@ -121,7 +135,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list
     | E.Gate1 (_, q) | E.Measure (_, q, _, _) | E.Reset q | E.Release q | E.Guarded (_, q, _, _) -> [ q ]
     | E.Gate2 (_, a, c) -> [ a; c ]
     | E.Route qs -> qs
-    | E.Parity _ | E.Classical _ | E.Inject _ -> [] in
+    | E.Parity _ | E.Classical _ | E.Inject _ | E.Frame _ -> [] in
   let logicals : (int, int) Hashtbl.t = Hashtbl.create 4 in
   let stim_gate1 = function
     | "H" -> "H" | "S" -> "S" | "Sdg" -> "S_DAG" | "X" -> "X" | "Y" -> "Y" | "Z" -> "Z"
@@ -138,9 +152,38 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list
     List.iter (fun r -> Hashtbl.replace t r (not (Option.value ~default:false (Hashtbl.find_opt t r)))) rs;
     List.sort compare (Hashtbl.fold (fun r odd acc -> if odd then r :: acc else acc) t []) in
   let rec_ref m = Printf.sprintf "rec[-%d]" (tr.records - m) in
+  (* declared detectors, kept independent: a parity in the span of the declared ones is not declared
+     again, so their number is their rank and equals the detector space exactly when they span it *)
   let detectors = ref 0 in
-  let detector rs = incr detectors; line ("DETECTOR " ^ String.concat " " (List.map rec_ref rs)) in
-  let last_role : (int, int) Hashtbl.t = Hashtbl.create 256 in
+  let det_basis : (int, int list) Hashtbl.t = Hashtbl.create 4096 in
+  let rec independent rs = match List.rev rs with
+    | [] -> false
+    | pivot :: _ -> (match Hashtbl.find_opt det_basis pivot with
+        | Some row -> independent (xor_records (rs @ row))
+        | None -> Hashtbl.replace det_basis pivot rs; true) in
+  let detector rs =
+    if independent rs then begin
+      incr detectors; line ("DETECTOR " ^ String.concat " " (List.map rec_ref rs))
+    end in
+  let last_role : (int, int list) Hashtbl.t = Hashtbl.create 256 in
+  let rec_info : (int, int * Sys_ast.basis) Hashtbl.t = Hashtbl.create 4096 in
+  let frames : ((Sys_ast.paxis * int) list * int list * int) list ref = ref [] in
+  (* a role's outcome against its previous one, or alone; failing both, against another role's last
+     outcome that it equals without noise (the same operator measured again from another instruction,
+     as an unrolled loop's trips are) *)
+  let by_outcome : (int list, int list) Hashtbl.t = Hashtbl.create 4096 in
+  let compare_role i rs =
+    let candidates = match Hashtbl.find_opt last_role i with
+      | Some prev -> [ xor_records (rs @ prev); rs ] | None -> [ rs ] in
+    let e = (R.expression tr rs).vs in
+    (match List.find_opt (fun c -> c <> [] && R.constant tr c) candidates with
+     | Some c -> detector c
+     | None ->
+         (match Hashtbl.find_opt by_outcome e with
+          | Some prev when e <> [] -> detector (xor_records (rs @ prev))
+          | _ -> ()));
+    if e <> [] then Hashtbl.replace by_outcome e rs;
+    Hashtbl.replace last_role i rs in
   let support : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
   let final_rec : (string * int, int) Hashtbl.t = Hashtbl.create 256 in
   let ops = List.stable_sort (fun (a : E.op) (c : E.op) -> compare (a.start, a.seq) (c.start, c.seq)) x.ops in
@@ -239,17 +282,15 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list
          line (if p > 0. then Printf.sprintf "%s(%s) %d" instr (fmt p) q else Printf.sprintf "%s %d" instr q);
          let m = R.measure tr (match basis with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ) q in
          Hashtbl.replace cell_records cell [ m ];
-         (match role_of name with
+         Hashtbl.replace rec_info m (q, basis);
+         (match role_of ~site:o.site name with
           | Some i ->
               if not (Hashtbl.mem support i) then
                 Hashtbl.replace support i (List.sort_uniq compare (List.filter_map (fun p ->
-                  match Hashtbl.find_opt x.slot_name p with Some (("data", _) as d) -> Some d | _ -> None)
-                  slots.(q).partners));
-              let candidates = match Hashtbl.find_opt last_role i with
-                | Some prev -> [ [ m; prev ]; [ m ] ] | None -> [ [ m ] ] in
-              (match List.find_opt (R.constant tr) candidates with Some rs -> detector rs | None -> ());
-              Hashtbl.replace last_role i m
-          | None -> Hashtbl.replace final_rec name m);
+                  Hashtbl.find_opt x.slot_name p) slots.(q).partners));
+              compare_role i [ m ]
+          | None -> ());
+         Hashtbl.replace final_rec name m;
          slots.(q).post_measure <- true;
          let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
      | E.Route rs ->
@@ -263,7 +304,10 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list
          if s.live then live_ns := !live_ns +. float (o.start - s.live_since);
          s.live <- false; s.post_measure <- false; s.spectator <- PL.zero_weights; s.route_group <- []
      | E.Parity (target, sources) ->
-         Hashtbl.replace cell_records target (xor_records (List.concat_map records_of sources))
+         let rs = xor_records (List.concat_map records_of sources) in
+         Hashtbl.replace cell_records target rs;
+         (match role_of ~site:o.site ("parity", target) with Some i -> compare_role i rs | None -> ())
+     | E.Frame (paulis, cells) -> frames := (paulis, cells, tr.records) :: !frames
      | E.Guarded (p, q, cells, negated) ->
          let rs = xor_records (List.concat_map records_of cells) in
          let letter, name = match p with
@@ -294,22 +338,78 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list
     ops;
   close_moment ();
   Array.iteri (fun _ s -> if s.live then live_ns := !live_ns +. float (!last - s.live_since)) slots;
-  (* boundary detectors: each role's last measurement with the final records of its data *)
-  List.iter (fun (i, m) ->
-    match Hashtbl.find_opt support i with
-    | Some ds when ds <> [] && List.for_all (Hashtbl.mem final_rec) ds ->
-        let rs = m :: List.map (Hashtbl.find final_rec) ds in
-        if R.constant tr rs then detector rs
-    | _ -> ()) (List.sort compare (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role []));
-  let values = List.mapi (fun i cells ->
-    let rs = xor_records (List.concat_map records_of cells) in
-    let v = R.observable tr ?logical:(Hashtbl.find_opt logicals i) rs in
+  (* observables: their records corrected by the frame updates before their measurements *)
+  let anticommutes (p : Sys_ast.paxis) (b : Sys_ast.basis) = match p, b with
+    | Sys_ast.PaY, _ | Sys_ast.PaX, Sys_ast.BZ | Sys_ast.PaZ, Sys_ast.BX -> true
+    | _ -> false in
+  let framed rs =
+    List.fold_left (fun rs (paulis, cells, from) ->
+      let odd = List.fold_left (fun odd r -> match Hashtbl.find_opt rec_info r with
+          | Some (q, b) when r >= from ->
+              List.fold_left (fun odd (p, q') -> if q' = q && anticommutes p b then not odd else odd) odd paulis
+          | _ -> odd) false rs in
+      if odd then xor_records (rs @ List.concat_map records_of cells) else rs) rs (List.rev !frames) in
+  let bit k = match Hashtbl.find_opt logicals k with
+    | Some u -> u | None -> raise (E.Unsupported (Printf.sprintf "observable reads logical %d, which was not injected" k)) in
+  let hidden = Hashtbl.fold (fun k u acc -> (u, k) :: acc) logicals [] in
+  let obs = List.map (fun (o : observable) ->
+    let rs = framed (xor_records (List.concat_map records_of o.cells)) in
+    let e = R.expression tr rs in
+    let reads = match o.reads with
+      | Some ks ->
+          let expect = List.sort compare (List.map bit ks) in
+          if e.vs <> expect then
+            raise (R.Not_deterministic (Printf.sprintf "an observable of %d records depends on %d outcomes, not exactly the logicals %s"
+                                          (List.length rs) (List.length e.vs) (String.concat "," (List.map string_of_int ks))));
+          ks
+      | None ->
+          if e.vs = [] || not (List.for_all (fun v -> List.mem_assoc v hidden) e.vs) then
+            raise (R.Not_deterministic (Printf.sprintf "an observable of %d records depends on outcomes other than hidden logicals" (List.length rs)));
+          List.sort compare (List.map (fun v -> List.assoc v hidden) e.vs) in
+    (rs, reads, e.c)) observables in
+  (* boundary detectors: each role's last outcome with the final records of its data, or, when it
+     reads hidden logicals, with observables whose logicals add up to the same (elimination over GF(2)
+     on bitmasks of the hidden logicals) *)
+  let mask_of vs = List.fold_left (fun m v -> match List.assoc_opt v hidden with
+      | Some k when k < 62 -> m lor (1 lsl k) | _ -> -1) 0 vs in
+  let rows = List.filter_map (fun (rs, reads, _) ->
+      let m = List.fold_left (fun m k -> if k < 62 then m lxor (1 lsl k) else m) 0 reads in
+      if m = 0 then None else Some (m, rs)) obs in
+  (* a reduced basis: (pivot bit, mask, records) *)
+  let basis = List.fold_left (fun basis (m, rs) ->
+      let m, rs = List.fold_left (fun (m, rs) (p, bm, brs) ->
+          if m land p <> 0 then (m lxor bm, xor_records (rs @ brs)) else (m, rs)) (m, rs) basis in
+      if m = 0 then basis else (m land (- m), m, rs) :: basis) [] rows in
+  let combine target =
+    if target <= 0 then None
+    else
+      let m, rs = List.fold_left (fun (m, rs) (p, bm, brs) ->
+          if m land p <> 0 then (m lxor bm, xor_records (rs @ brs)) else (m, rs)) (target, []) basis in
+      if m = 0 then Some rs else None in
+  List.iter (fun (i, last) ->
+    (* the data it touched, else every qubit it touched (a patch held in the ancilla register) *)
+    let by_support = match Hashtbl.find_opt support i with
+      | Some all ->
+          let data = List.filter (fun (r, _) -> r = "data") all in
+          List.exists (fun ds ->
+            ds <> [] && List.for_all (Hashtbl.mem final_rec) ds &&
+            (let rs = xor_records (last @ List.map (Hashtbl.find final_rec) ds) in
+             R.constant tr rs && (detector rs; true))) (if data = all then [ all ] else [ data; all ])
+      | None -> false in
+    if not by_support then begin
+      let e = R.expression tr last in
+      if e.vs <> [] then
+        match combine (mask_of e.vs) with
+        | Some ors -> let rs = xor_records (last @ ors) in if R.constant tr rs then detector rs
+        | None -> ()
+    end) (List.sort compare (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role []));
+  let values = List.mapi (fun i (rs, _, v) ->
     line (Printf.sprintf "OBSERVABLE_INCLUDE(%d) %s" i (String.concat " " (List.map rec_ref rs)));
-    v) observables in
+    v) obs in
   let summary = {
     qubits = x.slots; operations = List.length ops; detectors = !detectors; detector_space = tr.deterministic;
     records = tr.records;
-    duration_ns = !last; observable_values = values;
+    duration_ns = !last; observable_values = values; observable_reads = List.map (fun (_, r, _) -> r) obs;
     channels = List.map (fun t -> (t, Option.value ~default:0 (Hashtbl.find_opt counts t))) tag_names;
     idle_fraction = (if !live_ns > 0. then !idle_ns /. !live_ns else 0.) } in
   (Buffer.contents b, summary)

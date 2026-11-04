@@ -50,6 +50,18 @@ on the operation kind, its duration, accumulated hardware state and what runs at
 formalism is a time-dependent sparse Pauli–Lindblad model (van den Berg et al., Nature Physics 19, 1116,
 2023) driven by the schedule.
 
+Every probability is computed from a few measurable parameters (coherence times under the decoupling the
+hardware runs, benchmarked gate errors, readout and reset errors, heating and loss rates) and the compiled
+schedule's real durations, never from a per-layer constant: a paper's per-layer idle probability is
+converted to a rate over its own layer's duration, and the compiled schedule then sets how long each qubit
+waits. [SCHEDULE_NOISE_JUSTIFICATION.md](SCHEDULE_NOISE_JUSTIFICATION.md) gives the literature behind
+each step (Lindblad dynamics, the Pauli twirling approximation and when it is pessimistic, the failure of
+linear accumulation under 1/f noise, coherent errors), the parameters each platform needs, and the
+standard models (SD6, SI1000, Google's error budgets, trapped-ion and neutral-atom models) as special
+cases. Two of its conversions apply to every profile built from hardware figures: a randomized-benchmarking
+infidelity `r` is a depolarizing parameter of `1.5 r` for one-qubit and `1.25 r` for two-qubit gates, and
+`T2` is the coherence time under the decoupling actually compiled.
+
 ### 3.1 Activities
 
 Every interval in which a qubit is live is covered by exactly one activity: busy with an operation of a
@@ -113,10 +125,13 @@ its idle noise.
 
 ### 3.6 Program-level terms
 
-Rare correlated events are not simulated in a gadget circuit. A burst rate `λ` (per unit time) contributes
-`1 − exp(−λ·T_run)` to `L`, with `T_run` the VM's runtime of the whole program, in its own column. For
-superconducting papers this is the cosmic-ray term (McEwen et al., Nature Physics 18, 107, 2022), so a
-slower schedule pays for it as well.
+Rare correlated events are not simulated in a gadget circuit. A burst rate `λ` (per unit time) whose
+bursts each cause a logical failure with probability `q` contributes `1 − exp(−λ·q·T_run)` to `L`, with
+`T_run` the VM's runtime of the whole program, in its own column. For superconducting papers this is the
+cosmic-ray term (McEwen et al., Nature Physics 18, 107, 2022), so a slower schedule pays for it as well.
+With `q = 1` the term is the probability of any burst at all; Google measures about one correlated burst
+per hour (Acharya et al., arXiv:2408.13687), so over a run of days the term approaches 1 unless `q` comes
+from a time-local simulation of a burst.
 
 ### 3.7 Origin tags
 
@@ -226,7 +241,58 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
   the paper's cycle; rates simulated on the compiled schedule. The difference between the last two is the
   cost of the schedule.
 
-## 8. Implementation
+## 8. What to simulate
+
+A paper-scale program runs about 10^12 block-rounds and thousands of product measurements, and in
+principle each sees its own schedule. Simulating them all is out of reach; what is simulated is chosen
+from the listing.
+
+- **Units.** A listing is built from few gadgets: per code its round helpers, per merge its
+  product-measurement code, per magic-state consumption its gadget. A unit's circuit is fixed; what
+  differs between its calls is the context, above all how long its block idles before the next call.
+- **The census.** `sys_stim census` reads the listing without unrolling and lists, per round gadget, the
+  intervals (start to start) at which a call is repeated on one block: the period of the innermost loop
+  with more than one trip whose variable the call's block argument does not mention, the longest gap when
+  that loop's body calls it more than once, and the maintenance round for background maintenance
+  (`Context_census`). Only direct calls are seen, so a loop body that also runs another gadget on the
+  block makes the census overstate the idle time, which errs on the safe side.
+- **The worst context first.** Idle noise composes: a longer interval is the shorter one followed by more
+  idle noise. Per gadget the longest interval is the worst context, and `memory --period` simulates it.
+  That it bounds the other contexts rests on the premise that the logical error rate does not fall when
+  noise is added; the sampled points check it, nothing proves it.
+- **Scaling to the target.** At the target distance and noise the rate is too small to sample (`Ler_fit`,
+  `sys_stim fit`): a fit across distances at one noise strength, `ε(d) = A / Λ^((d+1)/2)`, the papers'
+  method and an estimate; and a bound at the target distance from rates sampled with every rate of the
+  profile scaled by `λ > 1`, with the exponent pinned to the measured circuit distance `d_c`:
+  `ε(1) ≤ ε(λ)·λ^(−⌈d_c/2⌉)` whenever `ε(λ)/λ^⌈d_c/2⌉` does not decrease on `[1, λ]`. Leading-order
+  fault counting gives that shape; the sampled points check it. Each point carries a one-sided
+  Clopper–Pearson upper bound (default confidence 0.999).
+- **Composition.** The location bound charges every block-round the worst rate, `L_QEC = V_total · ε`
+  (owner decision: the safe bound until the VM counts rounds per context class).
+- **Merges are units too.** `sys_stim program` runs a program body, or one call of a gadget, between the
+  preparation and the readout of the listed blocks: each block's logical and each named product
+  outcome is an observable, constant up to the blocks' hidden bits; detectors pair the same instruction
+  on the same block (its site), repeated measurements of one operator from unrolled instructions, record
+  parities, and a product's last outcome with the observables that read the same bits.
+
+Census of the listings of record (round gadget, its span, the longest interval at which it is repeated on
+one block):
+
+| Listing | Round span | Longest interval | Where |
+|---|---|---|---|
+| GE2021, GE2021Fixed, Textbook | 1,075 ns | 2,250 ns | magic-state items (`synthItemZZ*`) |
+| Beverland2022 | 600 ns | 1,800 ns | |
+| Jacinto2026 | 1,000 ns | 2,000 ns | |
+| Gidney2025 | 1,075 ns | 21,325 ns | a hot patch held through the yoked block's 44 inner rounds |
+| Zhou2025 | 1.003 ms | 54.2 ms, and symbolic intervals growing as `2^k` | |
+
+Product measurements as compiled. The compiler measures a product of logicals through one check qubit
+laddering CZ onto both logical rows (and, with `cat-checks`, through a cat state for more than eight
+sites). The ladder is not fault-tolerant: an X fault on the check qubit between the two blocks puts Z̄ on
+the second block. Stim's shortest graph-like error of the `ZZmerge` example (the program harness, X basis,
+the joint logical X̄aX̄b) is one fault at d = 3 and at d = 5; in the Z basis it is d.
+
+## 9. Implementation
 
 | Piece | Where |
 |---|---|
@@ -237,15 +303,19 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
 | Records, detector checks, observables | `compiler/lib/sys_to_stim/record_tracker.ml` (on `Sysc_stab`) |
 | Timeline, noise, Stim text | `compiler/lib/sys_to_stim/noisy_circuit.ml` |
 | Memory experiment of a round gadget | `compiler/lib/sys_to_stim/memory_harness.ml` |
+| Experiment of a program body or gadget call (merges) | `compiler/lib/sys_to_stim/program_harness.ml` |
 | Graph-like distance | `compiler/lib/sys_to_stim/dem_distance.ml` |
-| Command line | `compiler/bin/sys_stim.ml` (`memory`, `distance`) |
-| Tests and preset profiles | `compiler/test/sys_stim_*.ml`, `compiler/test/fixtures/sys_stim/` |
+| Round contexts of a listing, the worst one | `compiler/lib/sys_to_stim/context_census.ml` |
+| Rates, bounds, extrapolations, `V·ε` | `compiler/lib/sys_to_stim/ler_fit.ml` |
+| Command line | `compiler/bin/sys_stim.ml` (`memory`, `program`, `census`, `fit`, `distance`) |
+| Tests and preset profiles | `compiler/test/sys_stim_*.ml`, `compiler/test/hook_order.ml`, `compiler/test/fixtures/sys_stim/` |
 
 Supported operations: one- and two-qubit Clifford gates, measurements, routes, requests and releases,
-linear record parities, `case` on a parameter, guards of Pauli gates on one record band. Refused by name:
-`request_magic`, `ppm_rotate`, `idle_extract`, guards over several bands or of non-Pauli bodies.
+linear record parities, `case` on a parameter, guards of Pauli gates on one record band, Pauli frame
+updates (applied to the observables they reinterpret). Refused by name: `request_magic`, `ppm_rotate`,
+`idle_extract`, guards over several bands or of non-Pauli bodies.
 
-## 9. Hook order
+## 10. Hook order
 
 The first exports showed that the compiled rounds did not have the distance of their code. A fault on a
 check's ancilla between two of its CNOTs spreads the check's Pauli onto the data qubits the ladder has
@@ -278,14 +348,20 @@ refuse; accepting it would need checkers that simulate the whole round.
 The listings of record were compiled before this change (their VM verdicts pin their md5), so they keep
 the halved distance until they are compiled again and the VM is run on them again.
 
-## 10. Open items
+## 11. Open items
 
 - Leakage (phase 2): a leakage-aware sampler in the style of Google's Pauli+ (`leaky`), with leakage and
   seepage channels and leakage-removal operations. The profile reader refuses `leak` until it exists.
-- Harnesses beyond memory: lattice-surgery merges (observable from the `parity` record), transversal
-  gates, `|Y+>` preparation, and magic-state consumption with a stabilizer stand-in for the state.
-- The rates' fits (distance scan with the target idle profile, physical-rate scan at the target distance)
-  and their composition into `L`, in OCaml.
+- Harnesses beyond memory and products: transversal gates, `|Y+>` preparation, and magic-state
+  consumption with a stabilizer stand-in for the state (`request_magic` is refused today).
+- A fault-tolerant product measurement in the compiler (the ladder has distance 1 against X̄ errors of the
+  second block), and the distance of the `cat-checks` measurement at the paper's sizes.
+- The formalism's extensions the literature asks for, in its order: a continuous loss or erasure rate
+  per waiting time (photonic delay lines, atom-trap lifetime), weight-2 spectator Pauli terms for
+  crosstalk, a burst as a time-local state with its own simulated `q`, polynomial state laws (the `n̄²`
+  term of trapped-ion gates), dephasing tied to the time since the last echo for 1/f platforms.
+- Each paper's own noise premise as a profile beside its machine, for the paper's rates on its own
+  compiled schedule.
 - Coherent errors: results assume Pauli-twirled noise. Pauli twirling can underestimate the logical error
   rate (Tomita and Svore, arXiv:1404.3747), so each result states that premise, which randomized compiling
   makes exact in expectation (Wallman and Emerson, arXiv:1512.01098).

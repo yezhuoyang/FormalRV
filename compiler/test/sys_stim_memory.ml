@@ -49,7 +49,7 @@ let () =
     check "24 detectors: 4 first-round, 16 between rounds, 4 at the readout" (s.detectors = 24);
     check "the declared detectors span the detector space" (s.detectors = s.detector_space);
     check "the observable reads the logical, which starts at 0" (s.observable_values = [ false ]);
-    check "detector and observable lines" (contains text "DETECTOR rec[-1] rec[-9]" && contains text "OBSERVABLE_INCLUDE(0)");
+    check "detector and observable lines" (contains text "DETECTOR rec[-9] rec[-1]" && contains text "OBSERVABLE_INCLUDE(0)");
     check "origin tags" (List.for_all (fun t -> contains text ("[" ^ t ^ "]")) [ "idle"; "route"; "spectator"; "gate"; "reset" ]);
     check "most of a live qubit's time is idle in this serialized round" (s.idle_fraction > 0.7))
     [ Memory_harness.Z; Memory_harness.X ];
@@ -65,7 +65,7 @@ let () =
   check "a slower schedule keeps its detectors" (s_slow.detectors = 24);
 
   (* without roles only the readout comparisons remain undeclared: the gap is visible *)
-  let _, (_, s_norole) = run ~role_of:(fun _ -> None) Memory_harness.Z in
+  let _, (_, s_norole) = run ~role_of:(fun ~site:_ _ -> None) Memory_harness.Z in
   check "an incomplete detector set is visible" (s_norole.detectors < s_norole.detector_space);
 
   (* two ancillas reset and read out together: an idle data qubit sees one reset window and one

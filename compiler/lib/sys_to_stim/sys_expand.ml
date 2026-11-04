@@ -12,7 +12,13 @@
 
    Supported: one- and two-qubit gates, measurements, routes, requests and releases, record parities
    that are linear (one band per term), `case` on a parameter, and guards of Pauli gates on one record
-   band. Classical bookkeeping (decodes, frame updates) is kept as events without quantum effect.
+   band. A Pauli frame update is kept as an event (its Paulis and the records it reads): it changes no
+   state, and a consumer applies it to the measurements it reinterprets. Decodes are kept as events
+   without quantum effect.
+
+   Every event carries its site: the operation's place in the listing (the gadget it is written in
+   and its position there) and the first argument of the call it runs in (the block of a round). Two
+   events with one site are the same instruction on the same block, as a repeated check is.
    Refused by name: magic-state requests, abstract rotations (`ppm_rotate`), abstract maintenance
    (`idle_extract`), guards over several bands or with non-Pauli bodies.
 
@@ -34,11 +40,12 @@ type event =
   | Release of int
   | Parity of int * int list                   (* target cell, source cells (each counted once mod 2) *)
   | Guarded of A.paxis * int * int list * bool (* Pauli, slot, record cells, negated *)
-  | Classical of string                        (* a decode or frame update: time, no quantum effect *)
+  | Classical of string                        (* a decode: time, no quantum effect *)
+  | Frame of (A.paxis * int) list * int list   (* Paulis on slots, applied when the records' parity is 1 *)
   | Inject of int * (int * Code.pauli) list    (* harness only: observable k's logical, flipped by a
                                                   hidden random bit in the noiseless simulation *)
 
-type op = { ev : event; start : int; dur : int; seq : int }
+type op = { ev : event; start : int; dur : int; seq : int; site : string }
 
 type result = {
   ops : op list;                                 (* in program order *)
@@ -55,6 +62,7 @@ type ctx = {
   mutable out : op list;
   names : (string * int, int) Hashtbl.t;         (* live physical name -> its instance *)
   mutable next_inst : int;                       (* events name instances; [finish] gives slots *)
+  mutable here : string;                         (* the site of the operation being expanded *)
   inst_name : (int, string * int) Hashtbl.t;
   cells : (string * int, int) Hashtbl.t;
 }
@@ -99,7 +107,7 @@ let band_cells ctx env (b : A.rec_band) : int list =
   List.init (max 0 len) (fun i -> cell ctx (creg_name b.rreg, base + i))
 
 let emit ctx ev start dur =
-  ctx.out <- { ev; start; dur; seq = ctx.seq } :: ctx.out;
+  ctx.out <- { ev; start; dur; seq = ctx.seq; site = ctx.here } :: ctx.out;
   ctx.seq <- ctx.seq + 1
 
 (* Cells xored with multiplicity: a cell named twice cancels. *)
@@ -126,7 +134,8 @@ let rec op ctx env offset ?guard (o : A.op) =
    | Some (cells, neg), A.Gate1q (("X" | "Y" | "Z") as g) ->
        let p = match g with "X" -> A.PaX | "Y" -> A.PaY | _ -> A.PaZ in
        List.iter (fun n -> emit ctx (Guarded (p, slot ctx n, cells, neg)) start dur) (names ())
-   | Some _, (A.PauliFrameUpdate | A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
+   | Some _, A.PauliFrameUpdate -> unsupported "a guarded frame update"
+   | Some _, (A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
        emit ctx (Classical (A.opkind_pretty o.kind)) start dur
    | Some _, k -> unsupported "a guard over `%s`: only Pauli gates and frame updates can be guarded here" (A.opkind_pretty k)
    | None, A.Gate1q g -> List.iter (fun n -> emit ctx (Gate1 (g, slot ctx n)) start dur) (names ())
@@ -159,32 +168,43 @@ let rec op ctx env offset ?guard (o : A.op) =
        (match List.concat_map (band_cells ctx env) o.writes with
         | [ target ] -> emit ctx (Parity (target, xor_cells sources)) start dur
         | cs -> unsupported "a record parity writes %d bits" (List.length cs))
-   | None, (A.PauliFrameUpdate | A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
+   | None, A.PauliFrameUpdate ->
+       let paulis = List.concat_map (fun (s : A.site) ->
+         let p = match s.spauli with Some p -> p | None -> unsupported "a frame update operand without a Pauli" in
+         List.map (fun n -> (p, slot ctx n)) (site_names ctx env s)) o.sites in
+       let cells = xor_cells (List.concat_map (band_cells ctx env) (o.reads @ o.writes)) in
+       emit ctx (Frame (paulis, cells)) start dur
+   | None, (A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
        emit ctx (Classical (A.opkind_pretty o.kind)) start dur
    | None, (A.RequestMagic _ | A.PpmRotate _ | A.IdleExtract _) ->
        unsupported "`%s` is abstract at this layer and has no physical circuit to simulate" (A.opkind_pretty o.kind))
 
-and body ctx env offset ?guard (p : A.prog) =
+(* [path]: the place of [p] in the gadget being expanded, `.i` per item of a sequence, `f` per loop,
+   `cK` per case arm and `g` per guard; [block]: the first argument of the call being expanded *)
+and body ctx env offset ?guard ?(path = "") ?(block = "") (p : A.prog) =
+  let rec items = function A.Seq (a, b) -> items a @ items b | A.Skip -> [] | q -> [ q ] in
   match p with
   | A.Skip -> ()
-  | A.Op o -> op ctx env offset ?guard o
-  | A.Seq (a, b) -> body ctx env offset ?guard a; body ctx env offset ?guard b
+  | A.Op o -> ctx.here <- path ^ "@" ^ block; op ctx env offset ?guard o
+  | A.Seq _ -> List.iteri (fun i q -> body ctx env offset ?guard ~path:(path ^ "." ^ string_of_int i) ~block q) (items p)
   | A.ForRange (v, lo, hi, per, b) ->
       let lo = eval ctx env lo and hi = eval ctx env hi in
       for i = lo to hi - 1 do
         let env' = (v, i) :: env in
-        body ctx env' (offset + (i - lo) * eval ctx env' per) ?guard b
+        body ctx env' (offset + (i - lo) * eval ctx env' per) ?guard ~path:(path ^ "f") ~block b
       done
   | A.Case (sel, arms) ->
       let k = eval ctx env sel in
-      (match List.assoc_opt k arms with Some b -> body ctx env offset ?guard b | None -> ())
+      (match List.assoc_opt k arms with
+       | Some b -> body ctx env offset ?guard ~path:(path ^ "c" ^ string_of_int k) ~block b
+       | None -> ())
   | A.Guard (bands, b) | A.GuardNot (bands, b) ->
       if guard <> None then unsupported "nested guards";
       let cells = match bands with
         | [ band ] -> xor_cells (band_cells ctx env band)
         | _ -> unsupported "a guard over a conjunction of record bands is not a Pauli feedback" in
       let neg = (match p with A.GuardNot _ -> true | _ -> false) in
-      body ctx env offset ~guard:(cells, neg) b
+      body ctx env offset ~guard:(cells, neg) ~path:(path ^ "g") ~block b
   | A.Call (name, args, at) ->
       if guard <> None then unsupported "a guarded call";
       call ctx (offset + eval ctx env at) name (List.map (eval ctx env) args)
@@ -194,7 +214,8 @@ and call ctx start name (args : int list) =
   | None -> unsupported "no gadget named %s" name
   | Some g ->
       if List.length g.gformals <> List.length args then unsupported "%s takes %d arguments" name (List.length g.gformals);
-      body ctx (List.combine g.gformals args) start g.gbody
+      let block = match args with a :: _ -> string_of_int a | [] -> "" in
+      body ctx (List.combine g.gformals args) start ~path:(name ^ ":") ~block g.gbody
 
 let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : (string * int array) list)
     ~(bindings : (string * int) list) : ctx =
@@ -207,7 +228,7 @@ let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : 
   List.iter (fun (k, v) -> Hashtbl.replace globals k v) file.witness;
   List.iter (fun (k, v) -> Hashtbl.replace globals k v) bindings;
   List.iter (fun (nm, a) -> Array.iteri (fun i v -> Hashtbl.replace globals (Printf.sprintf "%s[%d]" nm i) v) a) tables;
-  { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; next_inst = 0;
+  { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; next_inst = 0; here = "";
     inst_name = Hashtbl.create 1024; cells = Hashtbl.create 1024 }
 
 let map_slots f = function
@@ -219,6 +240,7 @@ let map_slots f = function
   | Release s -> Release (f s)
   | Guarded (p, s, cs, neg) -> Guarded (p, f s, cs, neg)
   | Inject (k, l) -> Inject (k, List.map (fun (s, p) -> (f s, p)) l)
+  | Frame (l, cs) -> Frame (List.map (fun (p, s) -> (p, f s)) l, cs)
   | (Parity _ | Classical _) as e -> e
 
 (* Slots in time order: an instance takes a free slot at its first event and returns it at its
@@ -245,7 +267,16 @@ let finish ctx =
 (* The program body under [bindings]. *)
 let expand file ~machine ~tables ~bindings : result =
   let ctx = make_ctx file ~machine ~tables ~bindings in
-  body ctx [] 0 file.body;
+  body ctx [] 0 ~path:"program:" file.body;
+  finish ctx
+
+(* A harness around the program body: [prelude], the body under [bindings] from [offset] ns,
+   [epilogue]. *)
+let expand_program file ~machine ~tables ~bindings ~(offset : int) ~(prelude : ctx -> unit) ~(epilogue : ctx -> unit) : result =
+  let ctx = make_ctx file ~machine ~tables ~bindings in
+  prelude ctx;
+  body ctx [] offset ~path:"program:" file.body;
+  epilogue ctx;
   finish ctx
 
 (* A harness: [prelude] runs first on the context (it may claim data slots and emit preparation),
