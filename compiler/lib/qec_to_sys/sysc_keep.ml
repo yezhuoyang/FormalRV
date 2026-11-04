@@ -2825,7 +2825,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     | None -> false
     | Some env ->
         let sub, ranged = point_subst env in
-        let r = f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged)) in
+        (* a value that leaves the native integers at the point (a long loop's count times its period) is not
+           proved there, not a failed compile *)
+        let r = try f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged))
+          with Gexpr.Refused _ -> false in
         if r then incr c6_point_proved;
         r in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
