@@ -69,3 +69,8 @@
  (target stack_flags.sexp)
  (enabled_if (<> %{os_type} Win32))
  (action (with-stdout-to %{target} (echo "()"))))
+
+(executable
+ (name sys_stim)
+ (modules sys_stim)
+ (libraries formalrv_compile))

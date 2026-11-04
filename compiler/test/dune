@@ -1514,3 +1514,18 @@
 (rule
  (alias slow)
  (action (run %{exe:fused_cx.exe})))
+
+(test
+ (name sys_text_input)
+ (modules sys_text_input)
+ (libraries formalrv_compile unix))
+
+(test
+ (name sys_stim_noise)
+ (modules sys_stim_noise)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_stim_memory)
+ (modules sys_stim_memory)
+ (libraries formalrv_compile))

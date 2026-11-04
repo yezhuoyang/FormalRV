@@ -1,0 +1,263 @@
+# Simulated logical error rates from `.sysprog` schedules
+
+[Design index](../README.md) · [Logical noise by location](LOGICAL_NOISE_LOCATIONS.md) ·
+[`.qec` → `.sysprog`](QEC_TO_SYS_PASSES.md) · [Conventions](../reference/CONVENTIONS.md)
+
+## 1. Purpose
+
+The location bound of [LOGICAL_NOISE_LOCATIONS.md](LOGICAL_NOISE_LOCATIONS.md) proves
+
+`Pr_noisy[success] ≥ Pr_ideal[success] − L`, with `L = Σ_k V_k·ε_k + Σ_r M_r·q_r + Σ_s Q_s·μ_s`.
+
+The VM counts `V`, `M` and `Q` on the compiled schedule. The rates `ε` (per block-round) and `q` (per
+logical measurement) have so far been the papers' asserted figures. This design replaces them with rates
+simulated on the physical circuit the `.sysprog` actually prints, under a noise model whose parameters are
+computed from that schedule's durations, idle gaps, routes and concurrency.
+
+The schedule matters. The GE2021 distance-27 round component
+(`FormalRV/Examples/GE2021Round/round.sysprog`, on its component machine) measures its checks six
+ancillas at a time, each with a 1,500 ns route and its whole CNOT ladder, so one round spans 353.8 µs and
+every data qubit is idle for almost all of it; the location bound's first GE2021 figures used that
+listing. A rate fitted to a 1 µs cycle does not describe such a round.
+
+## 2. Pipeline
+
+```
+.sysprog (printed artifact) ─┐
+.qec codes: (logical rows)  ─┼─► Sys_text_input ─► expand one gadget at a point ─► activity timeline
+machine latencies           ─┤                                                     │
+.noise profile              ─┘   harness (preparation, cadence, readout) ─────────┤
+                                 detectors and observables (Sysc_stab) ───────────┤ deterministic without noise
+                                                                                   ▼
+                                 .stim + provenance ─► Stim error model ─► circuit distance and witness (OCaml)
+                                                    └► sinter (Stim + PyMatching, BP-OSD for LP codes) ─► counts
+                                 OCaml: rates with confidence bounds, Λ fit ─► the location bound L
+```
+
+- The reader works on the printed text, like the VM, so a result describes the artifact of record and
+  covers listings from both `.qec` → `.sysprog` compilers.
+- Stim, sinter, PyMatching and a BP-OSD decoder are external tools run as command-line programs at pinned
+  versions; no Python file is added to the repository. Everything that decides correctness is OCaml with
+  dune tests: detector and observable determinism, distance witnesses, statistics and composition.
+- `resource_vm.ml` is not touched. Rates are per block-round, matched to the unit `V` counts. Until the VM
+  counts rounds per block kind, `L` uses `V_total · max_k ε_k`.
+
+## 3. Noise formalism
+
+No single published noise model covers every platform, but every platform model has the same shape: a
+Pauli channel at each location, plus erasure or leakage where the hardware has them, whose rate depends
+on the operation kind, its duration, accumulated hardware state and what runs at the same time. The
+formalism is a time-dependent sparse Pauli–Lindblad model (van den Berg et al., Nature Physics 19, 1116,
+2023) driven by the schedule.
+
+### 3.1 Activities
+
+Every interval in which a qubit is live is covered by exactly one activity: busy with an operation of a
+given kind (`gate1q`, `gate2q`, `measure`, `reset`, `route`), or idle. Durations come from the operations'
+start times and the machine latencies (`gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns`,
+`route_latency_ns`). A qubit is live from its `request_ancilla` (or, for data, from the harness's
+preparation) to its measurement or release. The exporter checks that the activities of each qubit cover
+its lifetime exactly once.
+
+### 3.2 Continuous noise
+
+An activity carries Pauli–Lindblad rates `r_X, r_Y, r_Z` (per ns) on each qubit it covers. Over a window
+the integrated weights `w_P = ∫ r_P dt` give the Pauli fidelities
+
+`f_X = exp(−2(w_Y + w_Z))`, `f_Y = exp(−2(w_X + w_Z))`, `f_Z = exp(−2(w_X + w_Y))`,
+
+and the channel `p_X = (1 + f_X − f_Y − f_Z)/4` (and cyclically), emitted as one `PAULI_CHANNEL_1`.
+Windows compose by adding weights, which is exact, so a longer idle gap is exactly a larger channel.
+The exporter integrates each qubit's idle noise over the gap since its last activity and emits it just
+before the qubit's next operation; a qubit that was measured and is next reset or released carries none
+in between.
+
+Primitives, each with its derivation:
+
+| Primitive | Rates | Source |
+|---|---|---|
+| `relax t1=T1 t2=T2` | `r_X = r_Y = 1/(4T1)`, `r_Z = 1/(2T2) − 1/(4T1)`; requires `T2 ≤ 2T1` | Pauli-twirled amplitude and phase damping (Ghosh, Fowler, Geller, PRA 86, 062318, 2012) |
+| `dephase t2=T2` | `r_Z = 1/(2T2)` | Jones and Murali, arXiv:2510.23519, channel e1 |
+| `depolarize1 p per D` | `r = −ln(1 − 4p/3)/(4D)` on each Pauli | equal-rate case |
+| `pauli1 px py pz per D` | solved from the fidelities; refused when a rate would be negative | general Markovian Pauli process |
+
+### 3.3 Discrete noise
+
+At an operation's start or end: `depolarize1 p`, `depolarize2 p`, `pauli1 px py pz`, `pauli2` (15
+probabilities, Stim's order), `flip p` (an outcome or preparation flip), `erase p heralded` (Stim
+`HERALDED_ERASE`; the error model then needs `--approximate_disjoint_errors`) and `erase p unheralded`
+(a fully mixing error with probability `p`).
+
+### 3.4 Hardware state
+
+Per-qubit counters declared by the profile, for example motional quanta `n`. Operations update them
+(`n += 2` on a route, `n = 0` on a reset), and later rates read them: a trapped-ion two-qubit gate error
+`p0 + Γτ + A(2n + 1)` (Murali et al., arXiv:2004.04706; Jones and Murali). A rate on an operation reads
+the largest value over its operands.
+
+### 3.5 Context
+
+The IR has no geometry, so the only neighbourhoods are those the listing shows:
+
+- `all_live`: every live qubit that is not an operand;
+- `routed_with`: the other qubits named by the same `route`;
+- `parallel_ops`: operands of other operations overlapping in time.
+
+A spectator rule adds continuous rates to the qubits in one of these relations for the duration of an
+operation: measurement-induced dephasing, or idling during a long readout (SI1000's `2p` during
+measurement and reset, Gidney, Newman and McEwen, Quantum 6, 813, 2022). A rate applies over the union of
+the windows of the operations that expose a qubit, not their sum: 728 simultaneous readouts are one
+readout window for an idle data qubit, and a qubit busy in the same time slot is not a spectator. A rule
+marked `replaces idle` suspends the qubit's idle rate for the window, as SI1000's resonator idle replaces
+its idle noise.
+
+### 3.6 Program-level terms
+
+Rare correlated events are not simulated in a gadget circuit. A burst rate `λ` (per unit time) contributes
+`1 − exp(−λ·T_run)` to `L`, with `T_run` the VM's runtime of the whole program, in its own column. For
+superconducting papers this is the cosmic-ray term (McEwen et al., Nature Physics 18, 107, 2022), so a
+slower schedule pays for it as well.
+
+### 3.7 Origin tags
+
+Every noise instruction carries its origin as a Stim tag: `[idle]`, `[busy]`, `[gate]`, `[measure]`,
+`[reset]`, `[route]`, `[spectator]`, `[erase]`. Sampling again with one class removed gives that class's
+share of the logical error rate; the route share is reported for every result.
+
+## 4. Routing noise
+
+A `route` names a set of qubits the scheduler makes mutually interactable, and the VM charges its routing
+bandwidth per named qubit. There is one route rule, and every route carries noise:
+
+1. **Transit.** Each named qubit is busy with `route` for `route_latency_ns`, under the profile's route
+   rates. Other live qubits keep accruing their own idle noise meanwhile.
+2. **Per-route channel.** A discrete channel on each named qubit. A platform whose routes are SWAP chains
+   writes it as an expression in the declared latency, for example
+   `1 − (1 − p2)^(route_latency_ns / gate2q_ns)`.
+3. **Heating.** State increments that raise later gate error until a declared cooling resets them.
+4. **Loss.** Heralded or unheralded erasure per route.
+5. **Contention.** Bandwidth delays are longer idle windows; the schedule already contains them.
+
+No route parameter is a distance, speed or acceleration: route noise is a function of the declared route
+latency, per-route constants and hardware state, as the machine model requires. The profile reader refuses
+a profile whose route rule is absent or has no effect.
+
+## 5. The `.noise` profile
+
+A profile is the hardware assumption. A paper's stated noise model is that paper's premise and lives in
+`Audit/<paper>/Resource/Inputs/`; platform presets live with the exporter's tests. Like the program stages,
+a profile carries no `#` comments; its provenance is an adjacent Markdown or JSON file.
+
+```
+noise si1000:
+  const p = 0.001
+  idle: depolarize1 p/10 per 25 ns
+  after gate1q: depolarize1 p/10
+  after gate2q: depolarize2 p
+  before measure: flip 5*p
+  after measure: depolarize1 p
+  after reset: flip 2*p
+  spectator measure all_live: depolarize1 2*p per measure_ns; replaces idle
+  spectator reset all_live: depolarize1 2*p per reset_ns; replaces idle
+  busy route: depolarize1 p/10 per 25 ns
+  after route: depolarize1 0.75*(1 - (1 - 4*p/3)^(route_latency_ns / gate2q_ns))
+```
+
+```
+noise trapped_ion_qccd:
+  const A = 0.0001
+  state n = 0
+  idle: dephase t2=2.2 s
+  busy route: dephase t2=2.2 s
+  after route: n += 6
+  after gate2q: depolarize2 0.001 + A*(2*n + 1)
+  after gate1q: depolarize1 0.0001 + A*(2*n + 1)/10
+  before measure: flip 0.001
+  after reset: flip 0.005; n = 0
+```
+
+Grammar, one rule per line under `noise NAME:`:
+
+- `const NAME = EXPR` and `state NAME = EXPR` (a per-qubit counter);
+- `TRIGGER: CHANNEL; CHANNEL; …` with `TRIGGER` one of `idle`, `busy KIND`, `before KIND`, `after KIND`,
+  `spectator KIND RELATION`, `program`; `KIND` one of `gate1q`, `gate2q`, `measure`, `reset`, `route` or a
+  gate name (`CZ`, `H`, …), a gate name taking precedence over its kind;
+- channels as in 3.2 and 3.3, state updates `NAME += EXPR` and `NAME = EXPR`, `replaces idle` (spectator
+  rules only) and `burst EXPR per DURATION` (program trigger only);
+- `EXPR`: numbers, constants, state counters, the machine latencies in ns (`gate2q_ns`, …), `tau` (the
+  operation's duration in ns), `+ − * / ^`, `exp`, `ln`, `sqrt`, `min`, `max`;
+- durations with units `ns`, `us`, `ms`, `s`, `min`, or a latency name.
+
+## 6. Detectors and observables
+
+The harness names the gadget, the code, the preparation basis, the number of repetitions and the cadence
+of the program (the period of the loop that calls the gadget). Data qubit `i` of the block is `data[i]`.
+
+- **Detectors are declared from the checks' roles and checked.** A check's role is its ancilla's offset
+  in the gadget call. A measurement is compared with the previous measurement of the same role; after the
+  final readout each role's last measurement is compared with the final records of the data its ladder
+  touched (read from the gadget's two-qubit gates). The stabilizer simulator `Sysc_stab`, with signs
+  affine in the outcomes, gives every record an expression in the free random variables; a declared
+  parity is a detector only when its expression is constant.
+- **Completeness is checked.** A record whose expression lies in the span of the earlier records'
+  expressions closes one more independent detector; the number of such records is the dimension of the
+  detector space. An export whose declared detectors do not reach it is refused, since a decoder given
+  fewer detectors overstates the logical error rate. Detectors found directly from the tableau's forms are
+  valid but mix many records, which makes the error model non-graph-like; the roles give the local basis.
+- **The observable reads the logical, exactly.** After preparation the harness flips the logical operator
+  conjugate to the observable by a hidden random bit in the noiseless simulation. No detector can then
+  depend on the logical, and the observable's expression must be exactly that bit. Observables come from
+  the code's logical rows, and for a merge from the listing's own `parity` record.
+- Resets are a Z measurement whose outcome is internal, followed by X conditioned on it
+  (`Sysc_stab.apply_pauli_if`); a guarded Pauli on one record band is the same rule, and Stim's
+  `CX rec[-k] q`.
+
+## 7. Rates and composition
+
+- Circuit distance: the shortest graph-like logical error of Stim's error model
+  (`stim analyze_errors --decompose_errors`), found in OCaml by a breadth-first search over
+  (detector, observable parity) (`sys_stim distance`). It counts decomposed components, as Stim's
+  `shortest_graphlike_error` does, so it bounds the circuit distance from above. An independent OCaml
+  error model, to re-check the witness by fault injection, is open.
+- At a target distance and a realistic rate, logical errors are too rare to sample. Two fits check each
+  other: distances 3 to 13 with the target distance's idle profile, and a scan in the physical rate at the
+  target distance. Results are estimates with stated confidence, not certificates.
+- Reports give three columns: the paper's asserted rates; rates simulated on the same gadget compiled for
+  the paper's cycle; rates simulated on the compiled schedule. The difference between the last two is the
+  cost of the schedule.
+
+## 8. Implementation
+
+| Piece | Where |
+|---|---|
+| `.sysprog` text → `Sys_ast` | `compiler/lib/syntax/sys_text_input.ml` |
+| Pauli-Lindblad calculus | `compiler/lib/sys_to_stim/pauli_lindblad.ml` |
+| `.noise` profiles | `compiler/lib/sys_to_stim/noise_profile.ml` |
+| Unrolling a gadget into timed operations | `compiler/lib/sys_to_stim/sys_expand.ml` |
+| Records, detector checks, observables | `compiler/lib/sys_to_stim/record_tracker.ml` (on `Sysc_stab`) |
+| Timeline, noise, Stim text | `compiler/lib/sys_to_stim/noisy_circuit.ml` |
+| Memory experiment of a round gadget | `compiler/lib/sys_to_stim/memory_harness.ml` |
+| Graph-like distance | `compiler/lib/sys_to_stim/dem_distance.ml` |
+| Command line | `compiler/bin/sys_stim.ml` (`memory`, `distance`) |
+| Tests and preset profiles | `compiler/test/sys_stim_*.ml`, `compiler/test/fixtures/sys_stim/` |
+
+Supported operations: one- and two-qubit Clifford gates, measurements, routes, requests and releases,
+linear record parities, `case` on a parameter, guards of Pauli gates on one record band. Refused by name:
+`request_magic`, `ppm_rotate`, `idle_extract`, guards over several bands or of non-Pauli bodies.
+
+## 9. Open items
+
+- Leakage (phase 2): a leakage-aware sampler in the style of Google's Pauli+ (`leaky`), with leakage and
+  seepage channels and leakage-removal operations. The profile reader refuses `leak` until it exists.
+- Harnesses beyond memory: lattice-surgery merges (observable from the `parity` record), transversal
+  gates, `|Y+>` preparation, and magic-state consumption with a stabilizer stand-in for the state.
+- The rates' fits (distance scan with the target idle profile, physical-rate scan at the target distance)
+  and their composition into `L`, in OCaml.
+- Coherent errors: results assume Pauli-twirled noise. Pauli twirling can underestimate the logical error
+  rate (Tomita and Svore, arXiv:1404.3747), so each result states that premise, which randomized compiling
+  makes exact in expectation (Wallman and Emerson, arXiv:1512.01098).
+- Rounds per block kind in the VM, to replace `V_total · max_k ε_k`; a VM edit needs the owner's approval.
+- Modular links: Bell-pair noise on routes that cross a module boundary needs an annotation of which
+  routes cross one.
+- Retire `FormalRV/QEC/LatticeSurgery/StimEmit.lean` and `boardStim`/`surgeryStim` once the exporter covers
+  them.

@@ -1,0 +1,229 @@
+(* Unrolling of a `.sysprog` gadget or program body into concrete timed operations
+   (docs/design/STIM_LER_EXPORT.md, section 2).
+
+   Times follow the listing's semantics, as the VMs read them: a loop trip adds `(i - lo) * period` to
+   the time offset, a callee's times are relative to its call's start, and a callee sees the witness
+   and its own formals only. Physical qubits become slots: a data qubit keeps its slot, an ancilla
+   takes a free slot at its `request_ancilla` and returns it at its `release_ancilla`, so the number
+   of slots is the peak number of live qubits, not the number of names. Record cells are numbered in
+   order of first appearance.
+
+   Supported: one- and two-qubit gates, measurements, routes, requests and releases, record parities
+   that are linear (one band per term), `case` on a parameter, and guards of Pauli gates on one record
+   band. Classical bookkeeping (decodes, frame updates) is kept as events without quantum effect.
+   Refused by name: magic-state requests, abstract rotations (`ppm_rotate`), abstract maintenance
+   (`idle_extract`), guards over several bands or with non-Pauli bodies.
+
+   Entry points: [expand] (a body under an environment), [expand_call] (one call of a gadget). *)
+
+open Gexpr
+module A = Sys_ast
+
+exception Unsupported of string
+
+let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt
+
+type event =
+  | Gate1 of string * int                      (* gate name, slot *)
+  | Gate2 of string * int * int                (* control, target *)
+  | Measure of A.basis * int * int * (string * int)  (* basis, slot, record cell, the qubit's name *)
+  | Reset of int                               (* request_ancilla: the slot is prepared in |0> *)
+  | Route of int list                          (* the slots a route names *)
+  | Release of int
+  | Parity of int * int list                   (* target cell, source cells (each counted once mod 2) *)
+  | Guarded of A.paxis * int * int list * bool (* Pauli, slot, record cells, negated *)
+  | Classical of string                        (* a decode or frame update: time, no quantum effect *)
+  | Inject of int * (int * Code.pauli) list    (* harness only: observable k's logical, flipped by a
+                                                  hidden random bit in the noiseless simulation *)
+
+type op = { ev : event; start : int; dur : int; seq : int }
+
+type result = {
+  ops : op list;                                 (* in program order *)
+  slots : int;
+  slot_name : (int, string * int) Hashtbl.t;     (* slot -> the last physical name it held *)
+  cells : (string * int, int) Hashtbl.t;         (* (register, index) -> cell *)
+}
+
+type ctx = {
+  file : A.sys_file;
+  latency : string -> int;                       (* a machine latency in ns *)
+  globals : (string, int) Hashtbl.t;             (* witness, parameters and table entries `nm[k]` *)
+  mutable seq : int;
+  mutable out : op list;
+  names : (string * int, int) Hashtbl.t;         (* live physical name -> slot *)
+  mutable free : int list;
+  mutable next_slot : int;
+  slot_name : (int, string * int) Hashtbl.t;
+  cells : (string * int, int) Hashtbl.t;
+}
+
+let eval (ctx : ctx) (env : (string * int) list) (e : idx) : int =
+  try idx_eval (fun v -> match List.assoc_opt v env with
+    | Some x -> x
+    | None -> (match Hashtbl.find_opt ctx.globals v with
+        | Some x -> x
+        | None -> unsupported "unbound name `%s` (bind it with the witness or the harness)" v)) e
+  with Failure m -> unsupported "index evaluation failed: %s" m
+
+let reg_name = function A.RPatch | A.RData -> "data" | A.RAnc | A.RAncPatch | A.RSurg -> "ancilla" | A.RSyn -> "syndrome"
+
+let creg_name = function
+  | A.CSyn | A.CSeam -> "syndrome" | A.CRec | A.CScratch -> "c"
+  | A.CSrc r -> "source " ^ Qppm_ast.creg_pretty r
+
+let new_slot ctx name =
+  let s = match ctx.free with
+    | s :: rest -> ctx.free <- rest; s
+    | [] -> let s = ctx.next_slot in ctx.next_slot <- s + 1; s in
+  Hashtbl.replace ctx.names name s;
+  Hashtbl.replace ctx.slot_name s name;
+  s
+
+let slot ctx name = match Hashtbl.find_opt ctx.names name with
+  | Some s -> s
+  | None -> new_slot ctx name   (* a borrowed qubit: data, or an ancilla the caller holds *)
+
+let cell ctx key = match Hashtbl.find_opt ctx.cells key with
+  | Some c -> c
+  | None -> let c = Hashtbl.length ctx.cells in Hashtbl.replace ctx.cells key c; c
+
+let site_names ctx env (s : A.site) : (string * int) list =
+  let r = reg_name s.sreg and lo = eval ctx env s.sidx in
+  match s.shi with
+  | None -> [ (r, lo) ]
+  | Some h -> let hi = eval ctx env h in List.init (max 0 (hi - lo + 1)) (fun i -> (r, lo + i))
+
+let band_cells ctx env (b : A.rec_band) : int list =
+  let base = eval ctx env b.rbase and len = eval ctx env b.rlen in
+  List.init (max 0 len) (fun i -> cell ctx (creg_name b.rreg, base + i))
+
+let emit ctx ev start dur =
+  ctx.out <- { ev; start; dur; seq = ctx.seq } :: ctx.out;
+  ctx.seq <- ctx.seq + 1
+
+(* Cells xored with multiplicity: a cell named twice cancels. *)
+let xor_cells cs =
+  let t = Hashtbl.create 16 in
+  List.iter (fun c -> Hashtbl.replace t c (not (Option.value ~default:false (Hashtbl.find_opt t c)))) cs;
+  List.sort compare (Hashtbl.fold (fun c odd acc -> if odd then c :: acc else acc) t [])
+
+let duration ctx = function
+  | A.Gate1q _ -> ctx.latency "gate1q_ns"
+  | A.Gate2q _ -> ctx.latency "gate2q_ns"
+  | A.Measure _ -> ctx.latency "measure_ns"
+  | A.RequestAncilla _ -> ctx.latency "reset_ns"
+  | A.Route -> ctx.latency "route_latency_ns"
+  | A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _ -> ctx.latency "decoder_latency_ns"
+  | A.PauliFrameUpdate -> ctx.latency "pauli_frame_update_ns"
+  | _ -> 0
+
+let rec op ctx env offset ?guard (o : A.op) =
+  let start = offset + eval ctx env o.at in
+  let dur = duration ctx o.kind in
+  let names () = List.concat_map (site_names ctx env) o.sites in
+  (match guard, o.kind with
+   | Some (cells, neg), A.Gate1q (("X" | "Y" | "Z") as g) ->
+       let p = match g with "X" -> A.PaX | "Y" -> A.PaY | _ -> A.PaZ in
+       List.iter (fun n -> emit ctx (Guarded (p, slot ctx n, cells, neg)) start dur) (names ())
+   | Some _, (A.PauliFrameUpdate | A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
+       emit ctx (Classical (A.opkind_pretty o.kind)) start dur
+   | Some _, k -> unsupported "a guard over `%s`: only Pauli gates and frame updates can be guarded here" (A.opkind_pretty k)
+   | None, A.Gate1q g -> List.iter (fun n -> emit ctx (Gate1 (g, slot ctx n)) start dur) (names ())
+   | None, A.Gate2q g ->
+       (match names () with
+        | [ a; b ] -> emit ctx (Gate2 (g, slot ctx a, slot ctx b)) start dur
+        | ns -> unsupported "%s on %d qubits" g (List.length ns))
+   | None, A.Measure b ->
+       let ns = names () and cs = List.concat_map (band_cells ctx env) o.writes in
+       if List.length ns <> List.length cs then
+         unsupported "a measurement of %d qubits writes %d record bits" (List.length ns) (List.length cs);
+       List.iter2 (fun n c -> emit ctx (Measure (b, slot ctx n, c, n)) start dur) ns cs
+   | None, A.RequestAncilla _ ->
+       List.iter (fun n ->
+         if Hashtbl.mem ctx.names n then unsupported "%s[%d] is requested while live" (fst n) (snd n);
+         emit ctx (Reset (new_slot ctx n)) start dur) (names ())
+   | None, A.ReleaseAncilla _ ->
+       List.iter (fun n -> match Hashtbl.find_opt ctx.names n with
+         | Some s -> emit ctx (Release s) start 0; Hashtbl.remove ctx.names n; ctx.free <- s :: ctx.free
+         | None -> unsupported "%s[%d] is released but not live" (fst n) (snd n)) (names ())
+   | None, A.Route -> emit ctx (Route (List.map (slot ctx) (names ()))) start dur
+   | None, A.ParityRecord (v, n, m, bands, _) ->
+       let count = eval ctx env n in
+       let sources = List.concat (List.init count (fun w ->
+         let env' = (v, w) :: env in
+         if eval ctx env' m land 1 = 0 then []
+         else match bands with
+           | [ b ] -> band_cells ctx env' b
+           | _ -> unsupported "a record parity over a conjunction of bands is not linear")) in
+       (match List.concat_map (band_cells ctx env) o.writes with
+        | [ target ] -> emit ctx (Parity (target, xor_cells sources)) start dur
+        | cs -> unsupported "a record parity writes %d bits" (List.length cs))
+   | None, (A.PauliFrameUpdate | A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
+       emit ctx (Classical (A.opkind_pretty o.kind)) start dur
+   | None, (A.RequestMagic _ | A.PpmRotate _ | A.IdleExtract _) ->
+       unsupported "`%s` is abstract at this layer and has no physical circuit to simulate" (A.opkind_pretty o.kind))
+
+and body ctx env offset ?guard (p : A.prog) =
+  match p with
+  | A.Skip -> ()
+  | A.Op o -> op ctx env offset ?guard o
+  | A.Seq (a, b) -> body ctx env offset ?guard a; body ctx env offset ?guard b
+  | A.ForRange (v, lo, hi, per, b) ->
+      let lo = eval ctx env lo and hi = eval ctx env hi in
+      for i = lo to hi - 1 do
+        let env' = (v, i) :: env in
+        body ctx env' (offset + (i - lo) * eval ctx env' per) ?guard b
+      done
+  | A.Case (sel, arms) ->
+      let k = eval ctx env sel in
+      (match List.assoc_opt k arms with Some b -> body ctx env offset ?guard b | None -> ())
+  | A.Guard (bands, b) | A.GuardNot (bands, b) ->
+      if guard <> None then unsupported "nested guards";
+      let cells = match bands with
+        | [ band ] -> xor_cells (band_cells ctx env band)
+        | _ -> unsupported "a guard over a conjunction of record bands is not a Pauli feedback" in
+      let neg = (match p with A.GuardNot _ -> true | _ -> false) in
+      body ctx env offset ~guard:(cells, neg) b
+  | A.Call (name, args, at) ->
+      if guard <> None then unsupported "a guarded call";
+      call ctx (offset + eval ctx env at) name (List.map (eval ctx env) args)
+
+and call ctx start name (args : int list) =
+  match List.find_opt (fun (g : A.gadget) -> g.gname = name) ctx.file.gadgets with
+  | None -> unsupported "no gadget named %s" name
+  | Some g ->
+      if List.length g.gformals <> List.length args then unsupported "%s takes %d arguments" name (List.length g.gformals);
+      body ctx (List.combine g.gformals args) start g.gbody
+
+let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : (string * int array) list)
+    ~(bindings : (string * int) list) : ctx =
+  let latency k = match List.assoc_opt k machine with
+    | Some v -> (match Noise_profile.latency_ns v with
+        | Some x -> int_of_float (Float.round x)
+        | None -> unsupported "machine field %s = %s is not a duration" k v)
+    | None -> unsupported "the machine declares no %s" k in
+  let globals = Hashtbl.create 64 in
+  List.iter (fun (k, v) -> Hashtbl.replace globals k v) file.witness;
+  List.iter (fun (k, v) -> Hashtbl.replace globals k v) bindings;
+  List.iter (fun (nm, a) -> Array.iteri (fun i v -> Hashtbl.replace globals (Printf.sprintf "%s[%d]" nm i) v) a) tables;
+  { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; free = []; next_slot = 0;
+    slot_name = Hashtbl.create 1024; cells = Hashtbl.create 1024 }
+
+let finish ctx = { ops = List.rev ctx.out; slots = ctx.next_slot; slot_name = ctx.slot_name; cells = ctx.cells }
+
+(* The program body under [bindings]. *)
+let expand file ~machine ~tables ~bindings : result =
+  let ctx = make_ctx file ~machine ~tables ~bindings in
+  body ctx [] 0 file.body;
+  finish ctx
+
+(* A harness: [prelude] runs first on the context (it may claim data slots and emit preparation),
+   then each call [(start, args)] of gadget [name], then [epilogue]. *)
+let expand_calls file ~machine ~tables ~bindings ~name ~(calls : (int * int list) list)
+    ~(prelude : ctx -> unit) ~(epilogue : ctx -> unit) : result =
+  let ctx = make_ctx file ~machine ~tables ~bindings in
+  prelude ctx;
+  List.iter (fun (start, args) -> call ctx start name args) calls;
+  epilogue ctx;
+  finish ctx

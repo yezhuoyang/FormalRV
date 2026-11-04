@@ -1,0 +1,315 @@
+(* A noisy Stim circuit from expanded operations, a bound noise profile and the stabilizer record
+   tracker (docs/design/STIM_LER_EXPORT.md, sections 3, 4 and 6).
+
+   Operations are taken in order of start time (program order among equal starts); a `TICK` separates
+   distinct start times. Each qubit's idle noise is integrated lazily over the gap since its last
+   activity ended and emitted just before its next operation, so a longer gap is exactly a larger
+   channel. Busy noise is integrated over the operation's duration and emitted with it, discrete
+   channels before or after it, and spectator rates are added to the qubits in the rule's relation.
+   A route is a busy activity of every qubit it names. A qubit that was measured and is next reset or
+   released carries no idle noise in between. Every noise instruction is tagged with its origin; tags
+   listed in [drop] are left out (the ablation that attributes the logical error rate).
+
+   Detectors are declared from the checks' roles ([role_of] a measured qubit's name): a measurement is
+   compared with the previous measurement of the same role, and after the final readout each role's
+   last measurement with the final records of the data its ladder touched. The record tracker checks
+   each declared detector (a parity that is not constant is not declared) and counts the deterministic
+   measurements, the dimension of the detector space, so an incomplete set is visible.
+
+   Entry points: [build] gives the Stim text and a summary; [tag_names] lists the tags. *)
+
+module E = Sys_expand
+module P = Noise_profile
+module PL = Pauli_lindblad
+module R = Record_tracker
+
+let tag_names = [ "idle"; "busy"; "gate"; "measure"; "reset"; "route"; "spectator"; "erase" ]
+
+type summary = {
+  qubits : int;
+  operations : int;
+  detectors : int;
+  detector_space : int;             (* deterministic measurements: what a complete set has *)
+  records : int;
+  duration_ns : int;
+  observable_values : bool list;
+  channels : (string * int) list;   (* tag -> noise instructions *)
+  idle_fraction : float;            (* the share of live qubit-time that is idle *)
+}
+
+type slot = {
+  mutable live : bool;
+  mutable post_measure : bool;
+  mutable last_end : int;
+  mutable spectator : PL.weights;
+  mutable route_group : int list;
+  state : (string, float) Hashtbl.t;
+  mutable live_since : int;
+  mutable partners : int list;      (* qubits it shared a two-qubit gate with since its reset *)
+  mutable replaced : int;           (* ns of the current gap spent in windows that replace idle *)
+}
+
+let fmt x = Printf.sprintf "%.12g" x
+
+let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : int list list)
+    ~(role_of : string * int -> int option) : string * summary =
+  let b = Buffer.create (1 lsl 20) in
+  let line s = Buffer.add_string b s; Buffer.add_char b '\n' in
+  let counts = Hashtbl.create 8 in
+  let noise tag text = if not (List.mem tag drop) then begin
+      Hashtbl.replace counts tag (1 + Option.value ~default:0 (Hashtbl.find_opt counts tag));
+      line text end in
+  let n = max 1 x.slots in
+  let tr = R.create n in
+  let slots = Array.init n (fun _ -> {
+    live = false; post_measure = false; last_end = 0; spectator = PL.zero_weights; route_group = [];
+    state = Hashtbl.create 4; live_since = 0; partners = []; replaced = 0 }) in
+  let state_of q name = match Hashtbl.find_opt slots.(q).state name with
+    | Some v -> v | None -> P.initial_state bound name in
+  let state_max qs name = List.fold_left (fun acc q -> Float.max acc (state_of q name)) neg_infinity qs in
+  let state_fn qs = fun name -> if qs = [] then P.initial_state bound name else state_max qs name in
+  let idle_ns = ref 0. and live_ns = ref 0. in
+  let pauli1 tag q (px, py, pz) =
+    if px > 0. || py > 0. || pz > 0. then
+      noise tag (Printf.sprintf "PAULI_CHANNEL_1[%s](%s, %s, %s) %d" tag (fmt px) (fmt py) (fmt pz) q) in
+  let weights_out tag q w = if not (PL.is_zero_weights w) then pauli1 tag q (PL.channel w) in
+  (* idle and spectator noise accrued since the qubit's last activity, before an operation at [t] *)
+  let flush q t ~discard =
+    let s = slots.(q) in
+    if s.live then begin
+      let gap = t - s.last_end in
+      if gap > 0 then idle_ns := !idle_ns +. float gap;
+      let idle = max 0 (gap - s.replaced) in
+      if not (discard && s.post_measure) then begin
+        if idle > 0 then weights_out "idle" q (PL.weights (P.idle_rates bound ~state:(state_fn [ q ])) (float idle));
+        weights_out "spectator" q s.spectator
+      end;
+      s.spectator <- PL.zero_weights; s.replaced <- 0
+    end in
+  let discrete tag qs (ds : P.discrete list) =
+    List.iter (fun d ->
+      let targets = String.concat " " (List.map string_of_int qs) in
+      match d with
+      | P.D_depolarize1 p -> if p > 0. then noise tag (Printf.sprintf "DEPOLARIZE1[%s](%s) %s" tag (fmt p) targets)
+      | P.D_depolarize2 p -> if p > 0. then noise tag (Printf.sprintf "DEPOLARIZE2[%s](%s) %s" tag (fmt p) targets)
+      | P.D_pauli1 (px, py, pz) -> List.iter (fun q -> pauli1 tag q (px, py, pz)) qs
+      | P.D_pauli2 a ->
+          if Array.exists (fun p -> p > 0.) a then
+            noise tag (Printf.sprintf "PAULI_CHANNEL_2[%s](%s) %s" tag
+              (String.concat ", " (Array.to_list (Array.map fmt a))) targets)
+      | P.D_flip p -> if p > 0. then noise tag (Printf.sprintf "X_ERROR[%s](%s) %s" tag (fmt p) targets)
+      | P.D_erase (p, true) ->
+          if p > 0. && not (List.mem "erase" drop) then begin
+            noise "erase" (Printf.sprintf "HERALDED_ERASE[%s](%s) %s" tag (fmt p) targets);
+            List.iter (fun _ -> R.herald tr) qs
+          end
+      | P.D_erase (p, false) -> List.iter (fun q -> pauli1 "erase" q (p /. 4., p /. 4., p /. 4.)) qs)
+      ds in
+  let updates qs (us : P.update list) =
+    List.iter (fun q -> List.iter (function
+      | P.U_set (v, x) -> Hashtbl.replace slots.(q).state v x
+      | P.U_incr (v, x) -> Hashtbl.replace slots.(q).state v (state_of q v +. x)) us) qs in
+  let kind_of = function
+    | E.Gate1 (g, _) -> Some (P.Gate1q, Some g)
+    | E.Gate2 (g, _, _) -> Some (P.Gate2q, Some g)
+    | E.Measure _ -> Some (P.Measure, None)
+    | E.Reset _ -> Some (P.Reset, None)
+    | E.Route _ -> Some (P.Route, None)
+    | E.Guarded (p, _, _, _) -> Some (P.Gate1q, Some (match p with Sys_ast.PaX -> "X" | Sys_ast.PaY -> "Y" | Sys_ast.PaZ -> "Z"))
+    | _ -> None in
+  let operands = function
+    | E.Gate1 (_, q) | E.Measure (_, q, _, _) | E.Reset q | E.Release q | E.Guarded (_, q, _, _) -> [ q ]
+    | E.Gate2 (_, a, c) -> [ a; c ]
+    | E.Route qs -> qs
+    | E.Parity _ | E.Classical _ | E.Inject _ -> [] in
+  let logicals : (int, int) Hashtbl.t = Hashtbl.create 4 in
+  let stim_gate1 = function
+    | "H" -> "H" | "S" -> "S" | "Sdg" -> "S_DAG" | "X" -> "X" | "Y" -> "Y" | "Z" -> "Z"
+    | g -> raise (E.Unsupported ("no Stim gate for " ^ g)) in
+  let stim_gate2 = function
+    | "CNOT" -> "CX" | "CZ" -> "CZ" | "CY" -> "CY"
+    | g -> raise (E.Unsupported ("no Stim gate for " ^ g)) in
+  let cell_records : (int, int list) Hashtbl.t = Hashtbl.create 1024 in
+  let records_of c = match Hashtbl.find_opt cell_records c with
+    | Some rs -> rs
+    | None -> raise (E.Unsupported (Printf.sprintf "record cell %d is read before it is written" c)) in
+  let xor_records rs =
+    let t = Hashtbl.create 16 in
+    List.iter (fun r -> Hashtbl.replace t r (not (Option.value ~default:false (Hashtbl.find_opt t r)))) rs;
+    List.sort compare (Hashtbl.fold (fun r odd acc -> if odd then r :: acc else acc) t []) in
+  let rec_ref m = Printf.sprintf "rec[-%d]" (tr.records - m) in
+  let detectors = ref 0 in
+  let detector rs = incr detectors; line ("DETECTOR " ^ String.concat " " (List.map rec_ref rs)) in
+  let last_role : (int, int) Hashtbl.t = Hashtbl.create 256 in
+  let support : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
+  let final_rec : (string * int, int) Hashtbl.t = Hashtbl.create 256 in
+  let ops = List.stable_sort (fun (a : E.op) (c : E.op) -> compare (a.start, a.seq) (c.start, c.seq)) x.ops in
+  let active : (E.op * int list) list ref = ref [] in
+  (* A spectator rate applies over the union of the windows of the operations that expose a qubit,
+     not their sum: 728 simultaneous readouts are one readout window for an idle data qubit. *)
+  let exposed : (int * P.kind * P.relation, int) Hashtbl.t = Hashtbl.create 4096 in
+  let expose (k, g, st) rel ~from_qs lo hi targets =
+    List.iter (fun r ->
+      if slots.(r).live && not (List.mem r from_qs) then begin
+        let until = Option.value ~default:min_int (Hashtbl.find_opt exposed (r, k, rel)) in
+        let cover = hi - max lo until in
+        if cover > 0 then begin
+          let w = PL.weights (P.spectator_rates bound ~state:st ~tau:(float (hi - lo)) k g rel) (float cover) in
+          if not (PL.is_zero_weights w) then slots.(r).spectator <- PL.add_weights slots.(r).spectator w;
+          if P.spectator_replaces_idle bound k g rel then slots.(r).replaced <- slots.(r).replaced + cover;
+          Hashtbl.replace exposed (r, k, rel) (max until hi)
+        end
+      end) targets in
+  let moment_ops : (E.op * int list * P.kind * string option * (string -> float)) list ref = ref [] in
+  let busy_now : (int, unit) Hashtbl.t = Hashtbl.create 1024 in
+  let close_moment () =
+    let idle_targets = List.filter (fun r -> not (Hashtbl.mem busy_now r)) (List.init n Fun.id) in
+    List.iter (fun ((o : E.op), qs, k, g, st) ->
+      let lo = o.start and hi = o.start + o.dur in
+      expose (k, g, st) P.All_live ~from_qs:qs lo hi idle_targets;
+      let routed = List.sort_uniq compare (List.concat_map (fun q -> slots.(q).route_group) qs) in
+      expose (k, g, st) P.Routed_with ~from_qs:qs lo hi
+        (List.filter (fun r -> not (Hashtbl.mem busy_now r)) routed)) (List.rev !moment_ops);
+    moment_ops := [];
+    Hashtbl.reset busy_now in
+  let now = ref (-1) and last = ref 0 in
+  List.iter (fun (o : E.op) ->
+    if o.start <> !now then begin
+      close_moment ();
+      if !now >= 0 then line "TICK";
+      now := o.start
+    end;
+    last := max !last (o.start + o.dur);
+    let qs = operands o.ev in
+    let discard = match o.ev with E.Reset _ | E.Release _ -> true | _ -> false in
+    List.iter (fun q -> flush q o.start ~discard) qs;
+    let kind = kind_of o.ev in
+    let tau = float o.dur in
+    let st = state_fn qs in
+    let rule_tag k = match k with P.Route -> "route" | P.Measure -> "measure" | P.Reset -> "reset" | _ -> "gate" in
+    let busy () = match kind with
+      | Some (k, g) when o.dur > 0 ->
+          let w = PL.weights (P.busy_rates bound ~state:st ~tau k g) tau in
+          let tag = if k = P.Route then "route" else "busy" in
+          List.iter (fun q -> weights_out tag q w) qs
+      | _ -> () in
+    let before_after which = match kind with
+      | Some (k, g) ->
+          let ds, us = (if which = `Before then P.before else P.after_op) bound ~state:st ~tau k g in
+          (ds, us, rule_tag k)
+      | None -> ([], [], "gate") in
+    (match o.ev with
+     | E.Reset q ->
+         let ds, us, tag = before_after `Before in discrete tag qs ds; updates qs us;
+         line (Printf.sprintf "R %d" q);
+         R.reset tr q;
+         let s = slots.(q) in
+         s.live <- true; s.post_measure <- false; s.live_since <- o.start; s.spectator <- PL.zero_weights;
+         s.partners <- [];
+         busy ();
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
+     | E.Gate1 (g, q) ->
+         let ds, us, tag = before_after `Before in discrete tag qs ds; updates qs us;
+         if not slots.(q).live then (slots.(q).live <- true; slots.(q).live_since <- o.start);
+         line (Printf.sprintf "%s %d" (stim_gate1 g) q);
+         R.gate1 tr g q;
+         slots.(q).post_measure <- false;
+         busy ();
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
+     | E.Gate2 (g, a, c) ->
+         let ds, us, tag = before_after `Before in discrete tag qs ds; updates qs us;
+         List.iter (fun q -> if not slots.(q).live then (slots.(q).live <- true; slots.(q).live_since <- o.start)) qs;
+         line (Printf.sprintf "%s %d %d" (stim_gate2 g) a c);
+         slots.(a).partners <- c :: slots.(a).partners; slots.(c).partners <- a :: slots.(c).partners;
+         R.gate2 tr g a c;
+         List.iter (fun q -> slots.(q).post_measure <- false) qs;
+         busy ();
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
+     | E.Measure (basis, q, cell, name) ->
+         let ds, us, tag = before_after `Before in
+         let flips, others = List.partition (function P.D_flip _ -> true | _ -> false) ds in
+         discrete tag qs others; updates qs us;
+         busy ();
+         let p = List.fold_left (fun acc d -> match d with
+           | P.D_flip f when not (List.mem "measure" drop) ->
+               Hashtbl.replace counts "measure" (1 + Option.value ~default:0 (Hashtbl.find_opt counts "measure"));
+               acc *. (1. -. f) +. f *. (1. -. acc)
+           | _ -> acc) 0. flips in
+         let instr = match basis with Sys_ast.BX -> "MX" | Sys_ast.BZ -> "M" in
+         line (if p > 0. then Printf.sprintf "%s(%s) %d" instr (fmt p) q else Printf.sprintf "%s %d" instr q);
+         let m = R.measure tr (match basis with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ) q in
+         Hashtbl.replace cell_records cell [ m ];
+         (match role_of name with
+          | Some i ->
+              if not (Hashtbl.mem support i) then
+                Hashtbl.replace support i (List.sort_uniq compare (List.filter_map (fun p ->
+                  match Hashtbl.find_opt x.slot_name p with Some (("data", _) as d) -> Some d | _ -> None)
+                  slots.(q).partners));
+              let candidates = match Hashtbl.find_opt last_role i with
+                | Some prev -> [ [ m; prev ]; [ m ] ] | None -> [ [ m ] ] in
+              (match List.find_opt (R.constant tr) candidates with Some rs -> detector rs | None -> ());
+              Hashtbl.replace last_role i m
+          | None -> Hashtbl.replace final_rec name m);
+         slots.(q).post_measure <- true;
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
+     | E.Route rs ->
+         List.iter (fun q -> if not slots.(q).live then (slots.(q).live <- true; slots.(q).live_since <- o.start)) rs;
+         let ds, us, tag = before_after `Before in discrete tag qs ds; updates qs us;
+         busy ();
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us;
+         List.iter (fun q -> slots.(q).route_group <- rs) rs
+     | E.Release q ->
+         let s = slots.(q) in
+         if s.live then live_ns := !live_ns +. float (o.start - s.live_since);
+         s.live <- false; s.post_measure <- false; s.spectator <- PL.zero_weights; s.route_group <- []
+     | E.Parity (target, sources) ->
+         Hashtbl.replace cell_records target (xor_records (List.concat_map records_of sources))
+     | E.Guarded (p, q, cells, negated) ->
+         let rs = xor_records (List.concat_map records_of cells) in
+         let letter, name = match p with
+           | Sys_ast.PaX -> (Code.PX, "CX") | Sys_ast.PaY -> (Code.PY, "CY") | Sys_ast.PaZ -> (Code.PZ, "CZ") in
+         if negated then line (Printf.sprintf "%s %d" (match p with Sys_ast.PaX -> "X" | Sys_ast.PaY -> "Y" | Sys_ast.PaZ -> "Z") q);
+         List.iter (fun m -> line (Printf.sprintf "%s %s %d" name (rec_ref m) q)) rs;
+         R.apply_if tr q letter ~negated rs;
+         let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us
+     | E.Inject (k, sites) -> Hashtbl.replace logicals k (R.inject tr sites)
+     | E.Classical _ -> ());
+    List.iter (fun q -> slots.(q).last_end <- max slots.(q).last_end (o.start + o.dur)) qs;
+    (* spectators of all_live and routed_with are charged when the time slot closes; parallel_ops
+       pairs are charged as they overlap *)
+    (match kind with
+     | Some (k, g) when o.dur > 0 ->
+         moment_ops := (o, qs, k, g, st) :: !moment_ops;
+         List.iter (fun q -> Hashtbl.replace busy_now q ()) qs;
+         active := List.filter (fun ((a : E.op), _) -> a.start + a.dur > o.start) !active;
+         List.iter (fun ((a : E.op), aqs) ->
+           match kind_of a.ev with
+           | Some (ak, ag) ->
+               let lo = o.start and hi = min (a.start + a.dur) (o.start + o.dur) in
+               expose (ak, ag, state_fn aqs) P.Parallel_ops ~from_qs:aqs lo hi qs;
+               expose (k, g, st) P.Parallel_ops ~from_qs:qs lo hi aqs
+           | None -> ()) !active;
+         active := (o, qs) :: !active
+     | _ -> ()))
+    ops;
+  close_moment ();
+  Array.iteri (fun _ s -> if s.live then live_ns := !live_ns +. float (!last - s.live_since)) slots;
+  (* boundary detectors: each role's last measurement with the final records of its data *)
+  List.iter (fun (i, m) ->
+    match Hashtbl.find_opt support i with
+    | Some ds when ds <> [] && List.for_all (Hashtbl.mem final_rec) ds ->
+        let rs = m :: List.map (Hashtbl.find final_rec) ds in
+        if R.constant tr rs then detector rs
+    | _ -> ()) (List.sort compare (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role []));
+  let values = List.mapi (fun i cells ->
+    let rs = xor_records (List.concat_map records_of cells) in
+    let v = R.observable tr ?logical:(Hashtbl.find_opt logicals i) rs in
+    line (Printf.sprintf "OBSERVABLE_INCLUDE(%d) %s" i (String.concat " " (List.map rec_ref rs)));
+    v) observables in
+  let summary = {
+    qubits = x.slots; operations = List.length ops; detectors = !detectors; detector_space = tr.deterministic;
+    records = tr.records;
+    duration_ns = !last; observable_values = values;
+    channels = List.map (fun t -> (t, Option.value ~default:0 (Hashtbl.find_opt counts t))) tag_names;
+    idle_fraction = (if !live_ns > 0. then !idle_ns /. !live_ns else 0.) } in
+  (Buffer.contents b, summary)

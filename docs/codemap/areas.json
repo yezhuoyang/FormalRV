@@ -1157,11 +1157,21 @@
   },
   {
     "name": ".sysprog AST and system-layer helpers shared by R2 and staged",
-    "paths": "compiler/lib/syntax/sys_ast.ml, compiler/lib/qec_to_sys/{sys_scope,ancilla_prepare,decode_batch,routing_ladder,css_prep}.ml, compiler/lib/inputs/service_ports.ml",
+    "paths": "compiler/lib/syntax/{sys_ast,sys_text_input}.ml, compiler/lib/qec_to_sys/{sys_scope,ancilla_prepare,decode_batch,routing_ladder,css_prep}.ml, compiler/lib/inputs/service_ports.ml",
     "status": "core",
-    "purpose": "Sys_ast = .sysprog AST + printer (mirrors System/SysProg.lean); Sys_scope = structural admission; Decode_batch/Ancilla_prepare/Routing_ladder = bandwidth batching rules; Css_prep = encoded |Y+> preparation.",
+    "purpose": "Sys_ast = .sysprog AST + printer (mirrors System/SysProg.lean); Sys_text_input = .sysprog text reader into Sys_ast (stage folders through Artifact_io), checked by a line-level round trip against the printer; Sys_scope = structural admission; Decode_batch/Ancilla_prepare/Routing_ladder = bandwidth batching rules; Css_prep = encoded |Y+> preparation.",
     "add_here": "",
-    "entry_points": "Sys_ast, Sys_scope, Decode_batch",
+    "entry_points": "Sys_ast, Sys_text_input, Sys_scope, Decode_batch",
+    "level": "component",
+    "inventory": "ocaml-compiler"
+  },
+  {
+    "name": "Stim export and simulated logical error rates (.sysprog -> noisy Stim)",
+    "paths": "compiler/lib/sys_to_stim/*.ml, compiler/bin/sys_stim.ml, compiler/test/sys_stim_*.ml, compiler/test/fixtures/sys_stim/**",
+    "status": "active",
+    "purpose": "Unrolls a .sysprog gadget into timed Clifford operations, applies a schedule-derived noise model (.noise profile: time-dependent Pauli-Lindblad rates for idle and busy activities, discrete channels, hardware state, spectator relations, one route rule that always carries noise, origin tags), declares detectors from check roles and verifies them and their completeness with Sysc_stab, checks that the observable reads exactly the logical, and writes Stim text. Also reads Stim detector error models for the graph-like distance. Sampling runs in the external sinter/PyMatching CLIs; nothing here samples. Design: docs/design/STIM_LER_EXPORT.md.",
+    "add_here": "New harnesses (surgery merges, transversal gates, preparations) beside memory_harness.ml; new noise primitives in pauli_lindblad.ml and noise_profile.ml; a paper's noise premise in its Audit Resource/Inputs, platform presets in compiler/test/fixtures/sys_stim. Leakage is phase 2.",
+    "entry_points": "bin/sys_stim (memory, distance), Noise_profile.parse/bind, Memory_harness.build, Noisy_circuit.build, Dem_distance",
     "level": "component",
     "inventory": "ocaml-compiler"
   },

@@ -326,3 +326,16 @@ let sign_of_cols (t : t) (c : cols) ?(negative = false) (sites : (int * Code.pau
       else None
     end
   end
+
+(* ---- conditional Paulis (docs/design/STIM_LER_EXPORT.md, section 6) ----
+
+   [apply_pauli_if t q letter a] applies the Pauli [letter] on qubit [q] when the affine form [a] is 1:
+   every row that anticommutes with it has its sign xored with [a].  A reset is a Z measurement
+   followed by [apply_pauli_if t q PX outcome]; a guarded Pauli on a record band is the same rule. *)
+
+let apply_pauli_if (t : t) (q : int) (letter : Code.pauli) (a : aff) : unit =
+  if a.c || a.vs <> [] then begin
+    let anti (r : row) = let x = get r.x q and z = get r.z q in
+      match letter with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z in
+    Array.iter (fun (r : row) -> if anti r then r.s <- axor r.s a) t.rows
+  end
