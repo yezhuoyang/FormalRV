@@ -79,7 +79,7 @@ is what the program needs.
 
 ## The VM's verdict at the paper point
 
-The resource VM of `b18dd39a` (`ftq_vm/ocaml/resource_vm.ml`, source sha1 `0919f047`), `--json
+The resource VM of record (`ftq_vm/ocaml/resource_vm.ml`, source sha1 `070b95d3`, 7912a1f15), `--json
 --validate-resources --provenance --inputs` the paper point, `FORMALRV_VM_ACTUAL_SERVICES=1
 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, judged the installed listing by the program's 18 pieces: statements 1-5,
 7 and 8 (`--statement K`) and the eleven statements of `cxIQFT`, which statement 6 calls
