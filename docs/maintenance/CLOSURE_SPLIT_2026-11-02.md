@@ -212,7 +212,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - The recipe has no `patch-loads`, so #36 does not apply. The figures predate lane big's fix.
 - **Gap attribution, phase 3 (3 November 2026):**
   - **Why A does not fit:** loop 1's lookup is inline in the source (`Gidney2025.prog`, `gLoop1`). Its uncomputation follows the addition, so no recipe makes it a `lookupPP` call, and the `lookup` premise cannot cover the paper's largest lookup.
-  - **The raised machine (ours, declared in `Closure_premise/`):** 1.2 M qubits and 1,800 decoders. At 1.2 M qubits with 1,550 decoders the VM refuses A on decoders: a reservation of 1,738, which the compiler had admitted within 1,550.
+  - **The raised machine (ours, declared in `Closure_premise/`):** 1.2 M qubits and 1,800 decoders. At 1.2 M qubits with 1,550 decoders the VM refuses A on decoders: a reservation of 1,738. That is the compiler's root bound too (880 for the program, 858 for the background maintenance), printed `ABOVE` and not refused because it is not exact.
   - **Figures on it,** strict on `070b95d3`, `ancilla-headroom=4000`, compiler 47e6eb929 + r12:
     - C, 5.644 d;
     - A, **2.664 d** (`conditional_on_premises`);

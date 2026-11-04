@@ -143,7 +143,7 @@ The compiler is `closure/missing-features` 47e6eb929 with the shared fixes r12; 
 **The raised machine (ours): [`local_q1200k_d1800_premise.machine`](local_q1200k_d1800_premise.machine).** It is this folder's premise machine with two fields raised, and nothing else changed:
 - **`qubits: 1200000`.** A's peak is 1,184,698 qubits, so 1.2 M is the smallest round figure that admits it.
 - **`decoders: 1800`.** On 1.2 M qubits with 1,550 decoders, the strict VM refuses A on decoders: a reservation of 1,738 against 1,550.
-  - The compiler admitted the same listing within 1,550. Its decoder count under the premises is below the VM's; this is not investigated here.
+  - The compiler's root check prints the same 1,738 (`C1 root … decoders 1738/1550 ABOVE`): 880 for the program at its callees' printed peaks and 858 for the background maintenance. The bound is not exact, so the compiler does not refuse on it, and the VM decides. The compiler and the VM agree.
   - The paper states no decoder count (item 20), so 1,800 is ours, the smallest round figure that admits A.
 
 The reason for both raises is the uncovered inline lookup and its consequence. They are our assumptions, not the paper's.
