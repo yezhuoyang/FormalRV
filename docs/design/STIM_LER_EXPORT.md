@@ -378,9 +378,22 @@ parity and the helper's X (0) to the outcome band's two bits; L2 counts a block-
 round of that block. The split reads the strip, decodes it and applies the byproduct. Compiled and run
 through the program harness, the ZZ and XX merges at d = 3 and 5 have complete detectors and Stim's
 shortest graph-like logical error 3 and 5 in both bases (test: `compiler/test/lattice_merge.ml`).
-Remaining before the papers use it: mixed products through a transversal H̄ on one factor, products of
-three or more blocks and fans through a strip along every factor, single-logical measurements, Y
-factors, and making it the default.
+
+A product of two letters turns B by H on every qubit before the merge and back after the split: its code
+is then the Hadamard view of A's (`Seam_surgery.hadamard`), its logical of the other letter one of the
+product's letter along its columns, and B is attached mirrored along the strip when its boundary checks
+sit at A's positions (the two interfaces of one merged patch alternate oppositely). One logical alone
+has a strip of its own, whose far side is the product's letter on the strip's pairs and single qubits.
+Compiled and measured the same way, at d = 3 and 5: a Z̄·X̄ product has distance 3 and 5 in both basis
+pairs, and a single Z̄ measurement 3 and 5.
+
+On the papers' `.qec` these shapes are 92% (GE2021) to 94% (Beverland2022) of the merge sites. Still on
+the canonical construction under `lattice-surgery`: products of three or four blocks, fans (runtime-masked
+members), and Y factors. Products of three or more need a bus thicker than one strip: a one-row bus along
+several patches measures the products of neighbouring patches as well. Two ways are open: a bus of d
+rows along every factor (one merge, Litinski's multi-patch measurement), or k logical ancillas in a GHZ
+state of the other letter built by two-block merges, each factor merged with its ancilla and the ancillas
+read out (2k - 1 merges). Y factors need in-place Y access (Gidney, arXiv:2302.07395) or twists.
 
 ## 9. Implementation
 

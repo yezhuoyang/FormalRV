@@ -1,7 +1,8 @@
 (* Lattice surgery's seam strip (Seam_surgery, docs/design/STIM_LER_EXPORT.md "Lattice surgery").
 
    Algebra: built from the declaration and certified for Z and X products of two rotated surface-code patches
-   at d = 3, 5, 7: one new check per strip face, one byproduct line.
+   at d = 3, 5, 7 (one new check per strip face, one byproduct line), for one patch's logical alone (no
+   byproduct), and for a product of two letters (B in the code's Hadamard view).
 
    Circuit: the merged rounds as a program, run through the program harness (Program_harness, the
    exporter's stabilizer tracker): blocks A at data[0, n) and B at data[n, 2n) prepared with hidden logical
@@ -34,6 +35,7 @@ let band reg base len = { A.rreg = reg; rbase = base; rlen = lit len }
 let program (t : Seam_surgery.t) ~(g1 : int) ~(g2 : int) ~(meas : int) ~(reset : int) : A.prog * (string * int array) list =
   let n = t.Seam_surgery.code.Code.n and w = t.Seam_surgery.w in
   let rows = t.Seam_surgery.rows in
+  ignore n;
   let nr = Array.length rows in
   let letter = t.Seam_surgery.letter in
   let o = Seam_surgery.other letter in
@@ -84,11 +86,21 @@ let () =
   List.iter (fun d ->
     let code = Code.rotated_surface d in
     List.iter (fun letter ->
-      let t = Seam_surgery.build code letter in
+      let t = Seam_surgery.build ~b:code code letter in
       Seam_surgery.certify t;
       let news = Array.length t.Seam_surgery.rows - (2 * List.length code.Code.stabs) in
       check (Printf.sprintf "d=%d: one new check per face of the strip (%d)" d news) (news = d + 1);
-      check "the byproduct is one line" (List.length t.Seam_surgery.byproduct = 1)) [ Code.PZ; Code.PX ]) [ 3; 5; 7 ];
+      check "the byproduct is one line" (List.length t.Seam_surgery.byproduct = 1);
+      let certified what t = try Seam_surgery.certify t with Seam_surgery.Refused m ->
+        failwith (Printf.sprintf "seam_surgery: d=%d %s %s: %s" d (Code.pauli_pretty letter) what m) in
+      (* one block: a strip of its own measures its logical, no byproduct *)
+      let one = Seam_surgery.build code letter in
+      certified "one block" one;
+      check "one block: no byproduct" (one.Seam_surgery.byproduct = []);
+      (* two letters: B in the Hadamard view of the code *)
+      let mixed = Seam_surgery.build ~b:(Seam_surgery.hadamard code) code letter in
+      certified "two letters" mixed;
+      check "a mixed product: a byproduct line" (mixed.Seam_surgery.byproduct <> [])) [ Code.PZ; Code.PX ]) [ 3; 5; 7 ];
   let root = find_root (Sys.getcwd ()) in
   let base = Sys_text_input.read (Filename.concat root "FormalRV/Examples/QParamPPM/ZZmerge.sysprog") in
   let bound = Noise_profile.bind (Noise_profile.read (Filename.concat root "compiler/test/fixtures/sys_stim/si1000.noise"))
@@ -97,7 +109,7 @@ let () =
   List.iter (fun d ->
     let code = Code.rotated_surface d in
     let n = code.Code.n in
-    let t = Seam_surgery.build code Code.PZ in
+    let t = Seam_surgery.build ~b:code code Code.PZ in
     let body, tables = program t ~g1:25 ~g2:50 ~meas:550 ~reset:250 in
     let file = { base.Sys_text_input.file with A.gadgets = []; body } in
     let run basis logicals outcomes =
