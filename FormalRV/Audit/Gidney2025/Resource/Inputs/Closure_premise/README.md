@@ -133,6 +133,53 @@ The compiler is `closure/missing-features` 47e6eb929 with the shared fixes r12; 
 
 **Not affected by issue #36.** This recipe has no `patch-loads`. The figures predate lane big's fix for it, which can only raise printed contracts.
 
+## Phase 3: a like-for-like pair on a raised machine (3 November 2026)
+
+**Why A does not fit the stored machine: loop 1's lookup is inline in the source.** The source program writes it into `gLoop1`'s own body (`Gidney2025.prog`, `gadget gLoop1`): the power product, the table's CX fan-out, then `gidneyAddNoCarry`, then the measured uncomputation (`mxDescending`, the Z fix-ups, `powerProductRelease`).
+- No pass inlines it, and no recipe makes it a call. Its uncomputation follows the addition, so one `lookupPP` call cannot hold it.
+- Making it a call would change the program: a compute gadget and an uncompute gadget around the addition. That is not a premise.
+- So the `lookup` premise cannot reach the paper's largest lookup, and the addition premise's 170,352-qubit region sits beside the inline lookup's live qubits.
+
+**The raised machine (ours): [`local_q1200k_d1800_premise.machine`](local_q1200k_d1800_premise.machine).** It is this folder's premise machine with two fields raised, and nothing else changed:
+- **`qubits: 1200000`.** A's peak is 1,184,698 qubits, so 1.2 M is the smallest round figure that admits it.
+- **`decoders: 1800`.** On 1.2 M qubits with 1,550 decoders, the strict VM refuses A on decoders: a reservation of 1,738 against 1,550.
+  - The compiler admitted the same listing within 1,550. Its decoder count under the premises is below the VM's; this is not investigated here.
+  - The paper states no decoder count (item 20), so 1,800 is ours, the smallest round figure that admits A.
+
+The reason for both raises is the uncovered inline lookup and its consequence. They are our assumptions, not the paper's.
+
+**Figures on the raised machine.** Compiler `closure/missing-features` 47e6eb929 + r12; VM `070b95d3`, `--require-specs`. C and A share the C recipe, `ancilla-headroom=4000` and the machine:
+
+| Figure | Premises | Runtime | Peak qubits | Executions | Share of the gap C − P closed |
+|---|---|---:|---:|---:|---:|
+| C | none | 487,662,731,234,294 ns = **5.644 d** | 1,100,791 | | |
+| the surgery premise alone | `bridged_measure@Surface` | 370,473,302,060,422 ns = 4.288 d | 1,124,353 | 8,397,478,196 | 26.4% |
+| the call premises alone | `addition`, `lookup` | 275,885,782,056,942 ns = 3.193 d | 1,184,698 | 11,603,432, 3,167,980 | 47.7% |
+| **A** | all three | 230,201,992,095,578 ns = **2.664 d** | 1,184,698 | 3,346,692,724, 11,603,432, 3,167,980 | **58.0%** |
+
+All are `RESOURCE_VALIDATED`; the premise figures are `conditional_on_premises`. The shares are `premise_attribution`'s, against the paper's 12.07 h. C on the 1.2 M machine with 1,550 decoders is the same: 5.644 d, 1,100,791 qubits.
+
+**The split.**
+- **C − A = 2.980 d,** the premises' share: the authors' to demonstrate. Alone, the surgery step gives 1.356 d and the operation costs 2.451 d; the savings do not add.
+- **A − P = 2.161 d,** the residual, against the paper's 0.503 d. It is named:
+  - the constructions the premises cannot reach: loop 1's inline lookup, the paper's largest, and every phaseup, all inline;
+  - our steps' extra additions (three per step of loop 4 and of unloop 3, against the tallies' 1.5 and 2.5);
+  - the cold-storage streaming the paper leaves to future work (item 15);
+  - the rest of our schedule and maintenance.
+- **The raise's effect on C: 0.262 d** (ours, declared). C on the stored premise machine with the same headroom is 510,299,656,074,194 ns = 5.906 d, 1,053,667 qubits, the round-7 C exactly; on the raised machine it is 5.644 d.
+
+**Expected time** (`export_hierarchy --expected-attempts --system-runtime`, nine useful samples):
+
+| Figure | Λ | Success per useful sample | Expected time |
+|---|---:|---:|---:|
+| the paper's | | 0.913 | 4.96 d |
+| C, stored machine | 0.910 | 0.372 | 142.8 d |
+| C, raised machine | 0.870 | 0.388 | 131.1 d |
+| A, raised machine | 0.414 | 0.612 | 39.2 d |
+
+**A on the stored machine stays refused.** `CAPACITY_NOT_ADMITTED`: it needs 1,184,698 qubits against 1,054,000, with 1,738 decoders against 1,550. That refusal is the finding.
+
 | File | What it is | md5 (LF) |
 |---|---|---|
 | `local_q1054k_premise.machine` | the strict point's machine with `spec premise.bridged_measure`, `spec premise.addition` and `spec premise.lookup`, in the canonical order `derive-contracts` reads (the premises after the factory contracts) | `9f92dc8ef476612a603460b9a09880df` |
+| `local_q1200k_d1800_premise.machine` | the same with `qubits: 1200000` and `decoders: 1800` (ours, phase 3) | `f8a81675c037c742df7c900c3255c8fd` |

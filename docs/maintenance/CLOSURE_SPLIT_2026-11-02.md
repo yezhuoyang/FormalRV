@@ -210,6 +210,19 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
     - The surgery premise alone is 177 qubits over (1,054,177).
     - All three needed `ancilla-headroom=4000`: without it, C6 refuses at an ancilla bandwidth of 167,116 against 166,776.
   - The recipe has no `patch-loads`, so #36 does not apply. The figures predate lane big's fix.
+- **Gap attribution, phase 3 (3 November 2026):**
+  - **Why A does not fit:** loop 1's lookup is inline in the source (`Gidney2025.prog`, `gLoop1`). Its uncomputation follows the addition, so no recipe makes it a `lookupPP` call, and the `lookup` premise cannot cover the paper's largest lookup.
+  - **The raised machine (ours, declared in `Closure_premise/`):** 1.2 M qubits and 1,800 decoders. At 1.2 M qubits with 1,550 decoders the VM refuses A on decoders: a reservation of 1,738, which the compiler had admitted within 1,550.
+  - **Figures on it,** strict on `070b95d3`, `ancilla-headroom=4000`, compiler 47e6eb929 + r12:
+    - C, 5.644 d;
+    - A, **2.664 d** (`conditional_on_premises`);
+    - the surgery premise alone, 4.288 d;
+    - the call premises alone, 3.193 d.
+  - **Attribution** (`premise_attribution`): A closes 58.0% of C − P (2.980 d). The surgery step alone closes 26.4%, the operation costs alone 47.7%.
+  - **The residual A − P = 2.161 d:** the inline lookup and phaseups, our extra additions, and cold streaming.
+  - **The raise's effect on C:** 0.262 d. C on the stored machine with the same headroom is 5.906 d, the round-7 C exactly.
+  - **Expected time** (nine samples): C 142.8 d (131.1 d raised), A 39.2 d, the paper's 4.96 d.
+  - **A on the stored machine stays refused:** 1,184,698 qubits against 1,054,000.
 - **Shared code:**
   - `Shape_copies`' guard (70c21c20c) also stops at a conditional (`IfLt`). Its log now says why a copy is not made. Test: `compiler/test/rank_copies.ml`.
   - Issues: #30 (`record-fanout`, open), #31 (closed by 70c21c20c), #33 (`factory-supply`, open).
