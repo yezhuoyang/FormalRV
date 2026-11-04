@@ -3,8 +3,9 @@
 
    Checked: the declared detectors are complete (as many as the detector space has) and constant
    without noise, the observable reads exactly the logical, the noise carries its origin tags and
-   `drop` removes them, a slower cadence gives strictly more idle noise, an incomplete detector set is
-   visible, and abstract operations and observables that do not read the logical are refused. *)
+   `drop` removes them, a slower cadence gives strictly more idle noise, the tracker's span detectors complete
+   a set the roles leave short, and abstract operations and observables that do not read the logical are
+   refused. *)
 open Formalrv_compile
 
 let check name ok = if not ok then failwith ("sys_stim_memory: " ^ name)
@@ -64,9 +65,9 @@ let () =
   check "a slower schedule carries more idle noise" (tag_mass slow "idle" > tag_mass fast "idle");
   check "a slower schedule keeps its detectors" (s_slow.detectors = 24);
 
-  (* without roles only the readout comparisons remain undeclared: the gap is visible *)
+  (* without roles the tracker's span detectors still complete the set (less local, but constant) *)
   let _, (_, s_norole) = run ~role_of:(fun ~site:_ _ -> None) Memory_harness.Z in
-  check "an incomplete detector set is visible" (s_norole.detectors < s_norole.detector_space);
+  check "without roles the span detectors complete the set" (s_norole.detectors = s_norole.detector_space);
 
   (* two ancillas reset and read out together: an idle data qubit sees one reset window and one
      readout window (SI1000: 2p each), not one per ancilla *)

@@ -27,6 +27,9 @@ type t = {
   free_expr : (int, S.aff) Hashtbl.t;  (* variable -> expression in the free variables *)
   internal : (int, unit) Hashtbl.t;    (* reset outcomes and injected logical bits *)
   basis : (int, int list) Hashtbl.t;   (* pivot variable -> a reduced record expression (sorted) *)
+  combo : (int, int list) Hashtbl.t;   (* pivot variable -> the records whose expressions add up to that row *)
+  span_detectors : (int, int list) Hashtbl.t;
+      (* a record in the span of the earlier ones -> the records (itself included) whose parity is constant *)
   mutable deterministic : int;
   in_span_records : (int, unit) Hashtbl.t;  (* records whose expression was in the span of earlier ones *)
 }
@@ -34,7 +37,7 @@ type t = {
 let create n = {
   tab = S.create n; records = 0; rec_var = Hashtbl.create 4096; free_expr = Hashtbl.create 4096;
   internal = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
-  in_span_records = Hashtbl.create 4096 }
+  in_span_records = Hashtbl.create 4096; combo = Hashtbl.create 4096; span_detectors = Hashtbl.create 4096 }
 
 let free_of t (a : S.aff) : S.aff =
   List.fold_left (fun acc v -> match Hashtbl.find_opt t.free_expr v with
@@ -43,14 +46,26 @@ let free_of t (a : S.aff) : S.aff =
 
 let fresh_since before (a : S.aff) = List.filter (fun v -> v >= before) a.vs
 
-(* Insert a record's expression into the span of the earlier ones; true when it was already in it. *)
-let in_span t (vs : int list) : bool =
-  let rec reduce vs = match List.rev vs with
-    | [] -> true
+let xor_lists a b =
+  let t = Hashtbl.create 16 in
+  List.iter (fun r -> Hashtbl.replace t r (not (Option.value ~default:false (Hashtbl.find_opt t r)))) (a @ b);
+  List.sort compare (Hashtbl.fold (fun r odd acc -> if odd then r :: acc else acc) t [])
+
+(* Insert record [m]'s expression into the span of the earlier ones; true when it was already in it, and then
+   the records whose expressions cancel with it are its span detector. *)
+let in_span t ?(record = -1) (vs : int list) : bool =
+  let rec reduce vs combo = match List.rev vs with
+    | [] ->
+        if record >= 0 then Hashtbl.replace t.span_detectors record (xor_lists combo [ record ]);
+        true
     | pivot :: _ -> (match Hashtbl.find_opt t.basis pivot with
         | Some row -> reduce (S.axor { S.c = false; vs } { S.c = false; vs = row }).vs
-        | None -> Hashtbl.replace t.basis pivot vs; false) in
-  reduce vs
+                        (xor_lists combo (Option.value ~default:[] (Hashtbl.find_opt t.combo pivot)))
+        | None ->
+            Hashtbl.replace t.basis pivot vs;
+            Hashtbl.replace t.combo pivot (xor_lists combo (if record >= 0 then [ record ] else []));
+            false) in
+  reduce vs []
 
 let reset t q =
   let before = t.tab.next_var in
@@ -74,7 +89,7 @@ let measure t (letter : Code.pauli) q : int =
         let e = free_of t a in
         Hashtbl.replace t.free_expr v e; Hashtbl.replace t.rec_var m v; e
     | _ -> invalid_arg "Record_tracker.measure: more than one fresh variable" in
-  if in_span t e.vs then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
+  if in_span t ~record:m e.vs then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
   m
 
 (* A heralded erasure writes a record that is 0 without noise. *)

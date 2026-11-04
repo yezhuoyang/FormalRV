@@ -39,7 +39,7 @@ type t = {
   letter : Code.pauli;                (* L: the product's letter *)
   rows : Code.oper array;             (* A's checks, B's checks (deformed where they meet the strip), new checks *)
   owner : (int * int) option array;   (* a block's row: (block 0 or 1, declared check index); None: a new check *)
-  product : int list;                 (* rows whose outcomes multiply to L̄_A L̄_B *)
+  product : int list;                 (* rows whose outcomes multiply to L̄_A L̄_B: A's and new ones, never B's *)
   byproduct : int list;               (* strip qubits whose readout parity applies L̄_A in the frame *)
   coords : int -> int * int;          (* merged index -> (across, along): A 0..w-1, strip w, B w+1..2w *)
 }
@@ -64,6 +64,7 @@ let build (code : Code.block) (letter : Code.pauli) : t =
   let uv q = let r = q / w and c = q mod w in if dir = `Row then (r, c) else (c, r) in
   let q_of u v = if dir = `Row then (u * w) + v else (v * w) + u in
   let stabs = Array.of_list code.Code.stabs in
+  let ns = Array.length stabs in
   (* along one block's boundary line u0: b -> the declared weight-2 check of the other letter on {b-1, b} *)
   let boundary u0 =
     let t = Hashtbl.create 16 in
@@ -105,7 +106,6 @@ let build (code : Code.block) (letter : Code.pauli) : t =
            ; sites = List.map (fun v -> (strip_q v, letter)) (along_pair b)
                      @ List.map (fun v -> (n + q_of 0 v, letter)) (along_pair b) }) ib in
   let rows = Array.of_list (a_rows @ b_rows @ new_rows) in
-  let ns = Array.length stabs in
   let owner = Array.init (Array.length rows) (fun i ->
       if i < ns then Some (0, i) else if i < 2 * ns then Some (1, i - ns) else None) in
   let nq = (2 * n) + w in
@@ -115,7 +115,9 @@ let build (code : Code.block) (letter : Code.pauli) : t =
     | [] -> refuse "code `%s` declares no %s logical" code.Code.name (Code.pauli_pretty l)
     | s -> s in
   let target = logical letter @ List.map (fun q -> q + n) (logical letter) in
-  let cands = List.filter (fun i -> Code.uniform_kind rows.(i) = Some letter) (List.init (Array.length rows) Fun.id) in
+  (* A's checks and the new ones: B's own rows stay out of the product, so it never reads them *)
+  let cands = List.filter (fun i -> Code.uniform_kind rows.(i) = Some letter && not (i >= ns && i < 2 * ns))
+      (List.init (Array.length rows) Fun.id) in
   let nc = List.length cands in
   let cand = Array.of_list cands in
   let eq = Array.init nq (fun _ -> SA.bv nc) in

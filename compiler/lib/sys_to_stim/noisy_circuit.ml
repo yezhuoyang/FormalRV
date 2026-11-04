@@ -15,7 +15,8 @@
    (or, when that gives no detector, with another role's last outcome it equals without noise), and
    after the final readout each role's last measurement with the final records of the data its
    ladder touched. A role whose last outcome reads hidden logical bits (a product measurement's) is
-   compared with the observables that read those bits alone. The record tracker checks each declared
+   compared with observables whose bits add up to the same. Any deterministic record still uncovered
+   gets the detector the tracker found for it: the earlier records its expression cancels with. The record tracker checks each declared
    detector (a parity that is not constant is not declared) and counts the deterministic measurements,
    the dimension of the detector space; a declared parity in the span of the earlier ones is left out,
    so the declared detectors span the space exactly when their number equals its dimension.
@@ -414,6 +415,11 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
         | Some ors -> let rs = xor_records (last @ ors) in if R.constant tr rs then detector rs
         | None -> ()
     end) (List.sort compare (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role []));
+  (* last, for any deterministic record no declared detector covers: the records its expression cancels with,
+     a constant parity by construction (less local than a role's, so only where the roles leave a gap) *)
+  List.iter (fun m -> match Hashtbl.find_opt tr.R.span_detectors m with
+      | Some rs when R.constant tr rs -> detector rs
+      | _ -> ()) (List.sort compare (Hashtbl.fold (fun m () acc -> m :: acc) tr.R.in_span_records []));
   let values = List.mapi (fun i (rs, _, v) ->
     line (Printf.sprintf "OBSERVABLE_INCLUDE(%d) %s" i (String.concat " " (List.map rec_ref rs)));
     v) obs in

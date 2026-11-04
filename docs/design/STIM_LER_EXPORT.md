@@ -365,9 +365,22 @@ product), and the joint logical of the other letter with the byproduct line comm
 As a circuit (`compiler/test/seam_surgery.ml`: d merged rounds, hook-safe ladders in merged coordinates,
 the strip read, the byproduct in the frame), Stim's shortest graph-like logical error of a ZZ product is
 3 and 5 in the X basis and 5 and 9 in the Z basis at d = 3 and 5: the full distance, where the ladder
-had 1. Remaining before the papers use it: lowering the compiler's canonical merges to it (with C2),
-mixed products through a transversal H̄ on one factor, products of three or more blocks and fans
-through a strip along every factor, single-logical measurements, and Y factors.
+had 1.
+
+The compiler lowers a canonical merge of two same-letter logicals (logical 0) of two distinct blocks of
+one planar code to the strip under `lattice-surgery` (`Sysc_expand.expand_lattice_merge`; the `.qec`
+is unchanged). The strip is the window bridges of four round units: each block's own checks (deformed
+where they meet the strip) and each side's strip faces, Hadamard-rotated into the windows' convention for
+a Z product, laddered hook-safe in the merged patch's coordinates; C2 checks their rows as window rows.
+The blocks' rows go to the declared syndrome band, laid out slot-major as the canonical extraction lays
+it, block B under its presence; the strip faces to an invented band; each round writes the product's
+parity and the helper's X (0) to the outcome band's two bits; L2 counts a block-checks unit's call as a
+round of that block. The split reads the strip, decodes it and applies the byproduct. Compiled and run
+through the program harness, the ZZ and XX merges at d = 3 and 5 have complete detectors and Stim's
+shortest graph-like logical error 3 and 5 in both bases (test: `compiler/test/lattice_merge.ml`).
+Remaining before the papers use it: mixed products through a transversal H̄ on one factor, products of
+three or more blocks and fans through a strip along every factor, single-logical measurements, Y
+factors, and making it the default.
 
 ## 9. Implementation
 

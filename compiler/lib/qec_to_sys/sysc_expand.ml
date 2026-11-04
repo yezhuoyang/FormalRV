@@ -167,12 +167,26 @@ let dispatch_units : (string, unit_) Hashtbl.t = Hashtbl.create 8
 let port_groups : (string * string) list ref = ref []
 let unverified : string list ref = ref []
 
+(* An open merge measured by lattice surgery (`lattice-surgery`): the seam strip of Seam_surgery between
+   its two blocks, the round units of the two slots, and, once extracted, the invented syndrome band its
+   rounds write (the declared band's decodes read it). *)
+type lattice =
+  { lt : Seam_surgery.t
+  ; lfactors : Qec_ast.lfactor * Qec_ast.lfactor   (* A and B, at the product's letter *)
+  ; lgroup : string                                 (* the strip: w physical qubits *)
+  ; lunits : string array                          (* A's checks, B's checks, A's strip faces, B's strip faces *)
+  ; lrows : int array                               (* rows a round of each unit *)
+  ; lmask : (int * int) list                        (* product rows: (unit, offset in its rows) *)
+  ; lout : Qec_ast.band                             (* the merge's outcome band: two bits a round *)
+  ; mutable lsyn : (string * idx * Qec_ast.band) option }   (* invented band, rounds, the declared band *)
+
 type seam =
   { helper : qubit
   ; parity : band
   ; target : Qec_ast.ltarget
   ; mname : string option
-  ; fan : Qec_ast.fan option }   (* a merge's parametric family: its extraction covers every member *)
+  ; fan : Qec_ast.fan option     (* a merge's parametric family: its extraction covers every member *)
+  ; lattice : lattice option }
 
 type env =
   { code : Code.block
@@ -1546,7 +1560,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
         [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v) (member_ladder f j)) ] in
   let ladders = ladders @ fan_ladder in
   e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
-                 ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan };
+                 ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; lattice = None };
   (* cat checks: a family merge whose fixed factors name literal representatives *)
   let cat = match m.Qec_ast.mfan with
     | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps
@@ -3083,6 +3097,202 @@ let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : 
       | _ -> None) w.w_sys.Qec_ast.srows) in
   seq_all (reads @ [ decode ] @ slot_frames @ system_frames)
 
+(* ---- lattice surgery (`lattice-surgery`; owner decision 2026-11-04) ----
+
+   A canonical merge of two same-letter logicals (X or Z, logical 0) of two blocks of one planar code is
+   measured by lattice surgery: the seam strip of Seam_surgery, built from the declaration and certified
+   (rows commute, they measure the product and nothing else, the byproduct is right).  The ladder or cat
+   of the canonical product spreads one fault along the logical (Stim: circuit distance 1); the strip's
+   checks are low weight and measured every round (distance d, compiler/test/seam_surgery.ml).
+   The strip is the window bridges of two slots, each slot a round unit as a surgery window's (its rows the
+   block's checks, deformed with the bridges, and its side's new checks; C2 checks each row's circuit as a
+   window row's, Sysc_templates.check_window).  For a Z product the strip is Hadamard-rotated into the
+   windows' convention: prepared |0>, X in the new checks, Z in the deformed ones, read in Z.
+   - The merge prepares the strip.
+   - The extraction runs the merged rounds: the blocks' own rows (deformed where they meet the strip) into
+     the declared syndrome band, slot-major as the canonical extraction lays it out, and the strip faces into
+     an invented band, each in a round unit of its own; each round writes its product's parity to the
+     outcome band's even bit and the helper's X (|+>: 0) to its odd bit, so the last two bits read the
+     product, as the canonical merge's do.
+   - The split reads the strip in Z, decodes it, applies the byproduct (the letter's logical on A) on the
+     parity of its line, and reads the helper in Z as the canonical split does. *)
+let lattice_surgery = ref false
+let lattice_memo : (string * Code.pauli, Seam_surgery.t option) Hashtbl.t = Hashtbl.create 4
+(* the seam round units that measure a block's own checks (deformed where they meet the strip), with
+   whether the block is an encoded ancilla: L2 counts a call as a round of that block *)
+let lattice_block_units : (string, bool) Hashtbl.t = Hashtbl.create 4
+
+(* the strip of a merge, when it is one lattice surgery measures *)
+let lattice_of (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) =
+  if not !lattice_surgery || m.Qec_ast.mfan <> None || e.families <> None then None else
+  match tgt with
+  | [ fa; fb ] when fa.Qec_ast.lkind = fb.Qec_ast.lkind
+                    && (fa.Qec_ast.lkind = Qppm_ast.X || fa.Qec_ast.lkind = Qppm_ast.Z)
+                    && fold fa.Qec_ast.logical = Lit 0 && fold fb.Qec_ast.logical = Lit 0
+                    && fa.Qec_ast.lsel = None && fb.Qec_ast.lsel = None ->
+      let same = is_port fa = is_port fb && fold fa.Qec_ast.patch = fold fb.Qec_ast.patch in
+      let ca = factor_code e fa and cb = factor_code e fb in
+      if same || ca.Code.name <> cb.Code.name then None
+      else begin
+        let letter = if fa.Qec_ast.lkind = Qppm_ast.Z then Code.PZ else Code.PX in
+        let t = match Hashtbl.find_opt lattice_memo (ca.Code.name, letter) with
+          | Some t -> t
+          | None ->
+              let t = try let t = Seam_surgery.build ca letter in Seam_surgery.certify t; Some t
+                with Seam_surgery.Refused _ -> None in
+              Hashtbl.replace lattice_memo (ca.Code.name, letter) t; t in
+        Option.map (fun t -> (t, fa, fb)) t
+      end
+  | _ -> None
+
+let expand_lattice_merge (e : env) (t : Seam_surgery.t) (fa : Qec_ast.lfactor) (fb : Qec_ast.lfactor)
+    (m : Qec_ast.merged_blk) : prog =
+  let r = rounds_of e in
+  require_width "canonical surgery ancilla" m.manc (Lit 1);
+  require_width "canonical surgery outcomes" m.mout (Lit (2 * r));
+  let gh, oh = anc_group e m.manc in
+  let code = t.Seam_surgery.code in
+  let n = code.Code.n and w = t.Seam_surgery.w and ns = List.length code.Code.stabs in
+  let rows = t.Seam_surgery.rows in
+  let o = Seam_surgery.other t.Seam_surgery.letter in
+  (* a row on one slot: its block's data local, the strip as the slot's bridge sites n + j, rotated for a Z product;
+     laddered hook-safe in the merged patch's coordinates (rows of the product's letter last across its
+     logical, as the compiled rounds' faces are, hook_safe) *)
+  let on_slot off (h : Code.oper) =
+    let key q = let u, v = t.Seam_surgery.coords q in
+      if Code.uniform_kind h = Some t.Seam_surgery.letter then (v, u) else (u, v) in
+    let h = { h with Code.sites = List.sort (fun (a, _) (b, _) -> compare (key a) (key b)) h.Code.sites } in
+    { h with Code.sites = List.map (fun (q, p) ->
+        if q >= 2 * n then (n + (q - (2 * n)), (if o = Code.PX then (if p = Code.PX then Code.PZ else Code.PX) else p))
+        else (q - off, p)) h.Code.sites } in
+  let news = List.filter (fun i -> t.Seam_surgery.owner.(i) = None) (List.init (Array.length rows) Fun.id) in
+  let touches_a i = List.exists (fun (q, _) -> q < n) rows.(i).Code.sites in
+  let news_a = List.filter touches_a news and news_b = List.filter (fun i -> not (touches_a i)) news in
+  let unit_rows off ids = Array.of_list (List.map (fun i -> on_slot off rows.(i)) ids) in
+  let groups = [| ("A", fa, 0, List.init ns Fun.id); ("B", fb, n, List.init ns (fun j -> ns + j));
+                  ("Anew", fa, 0, news_a); ("Bnew", fb, n, news_b) |] in
+  let wname = fresh e "seam" in
+  let unit_of tag (f : Qec_ast.lfactor) (rs : Code.oper array) =
+    let port = is_port f in
+    let letter = Code.pauli_pretty t.Seam_surgery.letter in
+    let unit = Printf.sprintf "seamRound_%s_%s%s_%s" code.Code.name letter (if port then "_port" else "") tag in
+    if not (Hashtbl.mem dispatch_units unit) then begin
+      let part = { Qec_ast.pname = unit; pcode = code.Code.name; psites = 0; pancilla = 0; pcokernel = 0; prows = []
+                 ; pfamily = None } in
+      register_window_unit e wname part ~n ~base:rs ~news:[||] ~unit ~nb:w ~port;
+      let qubit i =
+        if i < n then (let a = fold (Add (Var "dbase", Lit i)) in if port then QP a else QD a)
+        else QP (Var (bq_formal (i - n))) in
+      let wk = "sw" in
+      let crows = List.mapi (fun j (h : Code.oper) ->
+          (check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)) h,
+           QG (wk, Lit j), List.map (fun (q, p) -> (qubit q, p)) h.Code.sites, h.Code.negative)) (Array.to_list rs) in
+      window_certs := { wc_unit = unit; wc_name = wname; wc_rows = crows; wc_layered = false } :: !window_certs;
+      let bqs = List.init w bq_formal in
+      (match Hashtbl.find_opt window_units unit with
+       | Some u -> u.wu_facts <- ("wtop", "pbase", Lit 0)
+                                 :: List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit 0) ]) bqs
+       | None -> ());
+      Hashtbl.replace dispatch_units unit
+        { uname = unit; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
+        ; ubody = seq_all (Def (wk, Lit (Array.length rs), GPhys) :: List.map (fun (c, _, _, _) -> c) crows)
+        ; uprogram = false };
+      if tag = "A" || tag = "B" then Hashtbl.replace lattice_block_units unit port
+    end;
+    unit in
+  let units = Array.map (fun (tag, f, off, ids) -> unit_of tag f (unit_rows off ids)) groups in
+  let pos = Hashtbl.create 64 in
+  Array.iteri (fun u (_, _, _, ids) -> List.iteri (fun k i -> Hashtbl.replace pos i (u, k)) ids) groups;
+  let lmask = List.map (Hashtbl.find pos) t.Seam_surgery.product in
+  let g = fresh e "strip" in
+  e.seam <- Some { helper = QG (gh, oh); parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
+                 ; target = [ fa; fb ]; mname = Some m.mname; fan = None
+                 ; lattice = Some { lt = t; lfactors = (fa, fb); lgroup = g; lunits = units
+                                  ; lrows = Array.map (fun (_, _, _, ids) -> List.length ids) groups; lmask
+                                  ; lout = m.mout; lsyn = None } };
+  Def (g, Lit w, GPhys)
+
+let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
+  let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
+  let fa, fb = l.lfactors in
+  let per = l.lrows.(0) and na = l.lrows.(2) and nb = l.lrows.(3) in
+  let nn = na + nb in
+  (* the declared band counts the second block with a distinct-block presence, 1 under the canonical product's
+     `blocks=distinct` (as the canonical extraction accepts it, with the assumption reported) *)
+  let required = fold (Mul (Lit (2 * per), rounds)) in
+  let b = st.Qec_ast.edst in
+  if not (lit_eq (width_of b) required) then begin
+    if lit_eq (fold (bound_all_presence (fold (width_of b)))) required then
+      family_conditions := Printf.sprintf "%s: a lattice extraction band counts its blocks assuming they are distinct (the canonical product's `blocks=distinct`)" e.unit_name :: !family_conditions
+    else require_width "lattice extraction syndrome band" b required
+  end;
+  let w = l.lt.Seam_surgery.w in
+  let syn = fresh e "s" and tmp = fresh e "seamp" and rr = fresh e "rv_r" in
+  let strip = Var (base_var l.lgroup) in
+  let bridges = List.init w (fun j -> fold (Add (strip, Lit j))) in
+  let cbase = fold (Add (qframe e Syn, st.Qec_ast.edst.Qec_ast.lo)) in
+  (* the canonical extraction's slots: each block's presence and the blocks before it (B is present when the
+     two blocks differ, as the declared band counts it) *)
+  let last_name, last_parents = match e.seam with Some s -> s.mname, Some s.target | None -> None, None in
+  let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name ~last_parents site with
+    | Ok p -> p | Error m -> refuse "%s" m in
+  let (first_b, prefix_a, prefix_b) = match Qec_extraction_targets.slots plan with
+    | [ (_, _, pa); (_, fb', pb) ], _ -> (fb', pa, pb)
+    | _ -> refuse "%s: a lattice merge's extraction must cover its two blocks" e.unit_name in
+  (* outcome bases: the blocks' rows slot-major in the declared band, the strip faces in the invented one *)
+  let base_of u = match u with
+    | 0 -> fold (Add (cbase, Add (Mul (rounds, Mul (prefix_a, Lit per)), Mul (Var rr, Lit per))))
+    | 1 -> fold (Add (cbase, Add (Mul (rounds, Mul (prefix_b, Lit per)), Mul (Var rr, Lit per))))
+    | 2 -> fold (Add (Var (base_var syn), Mul (Var rr, Lit nn)))
+    | _ -> fold (Add (Var (base_var syn), Add (Mul (Var rr, Lit nn), Lit na))) in
+  let call u (f : Qec_ast.lfactor) =
+    Call (l.lunits.(u), [ block_base e f; strip; base_of u; fold (Add (strip, Lit w)) ] @ bridges) in
+  let helper = match e.seam with Some s -> s.helper | None -> refuse "a lattice extraction with no open merge" in
+  let out k = BQ (Rec, fold (Add (l.lout.Qec_ast.lo, Add (Mul (Var rr, Lit 2), Lit k))), Lit 1) in
+  (* the product: the parity of the rows it reads in the declared band, of those in the invented band, then of
+     the two *)
+  let rows_in us = List.filter_map (fun (u, k) -> if List.mem u us then Some (u, k) else None) l.lmask in
+  let lit_rounds = match fold rounds with Lit r -> r | _ -> refuse "%s: a lattice merge needs a literal count of rounds" e.unit_name in
+  ignore lit_rounds;
+  if rows_in [ 1 ] <> [] then refuse "%s: a lattice product reads B's own rows" e.unit_name;
+  let declared = List.map snd (rows_in [ 0 ])
+  and invented = List.map (fun (u, k) -> if u = 2 then k else na + k) (rows_in [ 2; 3 ]) in
+  let part bits at dst = if bits = [] then [] else [ parity_of_bits e ~at bits dst ] in
+  let t k = BI (tmp, fold (Add (Mul (Var rr, Lit 2), Lit k)), Lit 1) in
+  let product =
+    part declared (fun k len -> BQ (Syn, fold (Add (st.Qec_ast.edst.Qec_ast.lo,
+                                                     Add (Mul (rounds, Mul (prefix_a, Lit per)), Add (Mul (Var rr, Lit per), k)))), len)) (t 0)
+    @ part invented (fun k len -> BI (syn, fold (Add (Mul (Var rr, Lit nn), k)), len)) (t 1)
+    @ [ Op (Parity (fresh e "rv_parity", Lit 1, Lit 1,
+                    [ BI (tmp, fold (Add (Mul (Var rr, Lit 2), Lit (if declared = [] then 1 else 0))),
+                          Lit (if declared = [] || invented = [] then 1 else 2)) ], out 0, Lit 2)) ] in
+  Hashtbl.replace window_calls (e.unit_name, l.lunits.(0)) (Array.to_list (Array.map (fun u -> (u, 1)) l.lunits));
+  l.lsyn <- Some (syn, rounds, st.Qec_ast.edst);
+  let covered = List.filter_map (fun (f : Qec_ast.lfactor) -> if is_port f then None else Some (Lit 1, f.Qec_ast.patch)) [ fa; fb ] in
+  seq_all [ IDef (syn, fold (Mul (rounds, Lit nn)), Syn); IDef (tmp, fold (Mul (rounds, Lit 2)), Rec)
+          ; For (rr, Lit 0, rounds,
+              seq_all ([ call 0 fa; when_present e first_b (call 1 fb); call 2 fa; call 3 fb ] @ product
+                       @ [ Op (Meas (Sys_ast.BX, helper, out 1)) ]))
+          ; Op (Decode (rounds, [ BI (syn, Lit 0, fold (Mul (rounds, Lit nn))) ], None))
+          ; idle_maintenance e rounds covered ]
+
+let expand_lattice_split (e : env) (l : lattice) : prog =
+  let w = l.lt.Seam_surgery.w in
+  let fa, _ = l.lfactors in
+  let rd = fresh e "seamrd" and v = fresh e "rv_read" in
+  let helper = match e.seam with Some s -> s.helper | None -> refuse "a lattice split with no open merge" in
+  e.seam <- None;
+  let by = fresh e "sby" in
+  let factor = { fa with Qec_ast.logical = Lit 0 } in
+  let r = fresh e "o" in
+  seq_all [ IDef (rd, Lit w, Rec)
+          ; For (v, Lit 0, Lit w, Op (Meas (Sys_ast.BZ, QG (l.lgroup, Var v), BI (rd, Var v, Lit 1))))
+          ; Op (Decode (Lit 1, [ BI (rd, Lit 0, Lit w) ], None))
+          ; IDef (by, Lit 1, Rec)
+          ; parity_of_bits e ~at:(fun k len -> BI (rd, k, len)) l.lt.Seam_surgery.byproduct (BI (by, Lit 0, Lit 1))
+          ; window_frame_calls e (BI (by, Lit 0, Lit 1)) [ factor ]
+          ; IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]
+
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
   | Qec_ast.Alloc (Qec_ast.APhys, b) ->
@@ -3102,10 +3312,19 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       let g, off = anc_group e b in
       let v = fresh e "rv_plus" in
       For (v, Lit 0, width_of b, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
-  | Qec_ast.MergeOp (tgt, Some m) -> expand_merge e tgt m
+  | Qec_ast.MergeOp (tgt, Some m) ->
+      (match lattice_of e tgt m with
+       | Some (t, fa, fb) -> expand_lattice_merge e t fa fb m
+       | None -> expand_merge e tgt m)
   | Qec_ast.MergeOp (_, None) -> refuse "merge requires an explicit canonical-product descriptor"
-  | Qec_ast.Extract (rounds, site) -> expand_extract e rounds site
-  | Qec_ast.Split site -> expand_split e site
+  | Qec_ast.Extract (rounds, site) ->
+      (match e.seam with
+       | Some { lattice = Some l; _ } when l.lsyn = None -> expand_lattice_extract e l rounds site
+       | _ -> expand_extract e rounds site)
+  | Qec_ast.Split site ->
+      (match e.seam with
+       | Some { lattice = Some l; _ } -> expand_lattice_split e l
+       | _ -> expand_split e site)
   | Qec_ast.Decode (_, None) -> refuse "decode requires an explicit record band"
   | Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, b)) when window_of_syndrome e b <> None ->
       let n, w = Option.get (window_of_syndrome e b) in
@@ -3716,6 +3935,9 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
 let reset () =
   file_codes := [];
   merge_certs := [];
+  lattice_surgery := false;
+  Hashtbl.reset lattice_memo;
+  Hashtbl.reset lattice_block_units;
   Hashtbl.reset unit_requires;
   Hashtbl.reset dispatch_units;
   port_groups := [];
