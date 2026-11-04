@@ -387,13 +387,59 @@ has a strip of its own, whose far side is the product's letter on the strip's pa
 Compiled and measured the same way, at d = 3 and 5: a Z̄·X̄ product has distance 3 and 5 in both basis
 pairs, and a single Z̄ measurement 3 and 5.
 
-On the papers' `.qec` these shapes are 92% (GE2021) to 94% (Beverland2022) of the merge sites. Still on
-the canonical construction under `lattice-surgery`: products of three or four blocks, fans (runtime-masked
-members), and Y factors. Products of three or more need a bus thicker than one strip: a one-row bus along
-several patches measures the products of neighbouring patches as well. Two ways are open: a bus of d
-rows along every factor (one merge, Litinski's multi-patch measurement), or k logical ancillas in a GHZ
-state of the other letter built by two-block merges, each factor merged with its ancilla and the ancillas
-read out (2k - 1 merges). Y factors need in-place Y access (Gidney, arXiv:2302.07395) or twists.
+A product of three or more blocks, or of a family (a fan: the fixed factors and every member whose mask
+bit is 1), is measured through a bus (`Seam_surgery.bus`, owner decision 2026-11-04): a patch of new
+qubits w rows deep along every block, one segment a block (a gap column, then the block's w columns; a
+gap column after the last), its outer edges of the product's letter. A strip along several blocks would
+measure the products of neighbouring blocks too (an L string from its far edge to the corner between two
+blocks is one qubit long); w rows put the far edge d away from every gap. Each block faces the bus with
+the line of its declared logical, so the product is all the bus's faces of the product's letter and reads
+no block's own checks; a factor of the other letter is turned by H as on the strip. A member whose mask
+bit is 0 is left alone and the bus keeps its own near edge along it. The byproduct of block b is the
+parity of a riser in the first block's segment, the row-1 run of the segments between and a riser in
+b's segment (one shape a block), and L̄_b goes in the frame on it; for a family the run is a prefix of
+segment parities, one loop. `certify` holds for every bus, and for a family for every pattern of three
+representative members read or not; it also checks that no logical lives on the ancilla (the merged
+code keeps exactly the read blocks' logicals but one).
+
+Hooks on the bus: strings of the product's letter run along the bus (a block's logical moved onto it)
+and across it (from the far edge to a gap), so an axis-aligned hook halves one of them. The bus's rows
+are laddered with their last two sites diagonal, which advances a string along neither axis: the
+three-block bus at d = 3 measured 2 with the blocks' axis rule and 3 with the diagonal one.
+
+The lowering (`Sysc_expand.expand_lattice_merge`) gives each block its own checks and its faces with the
+bus as round units, each bus segment its faces, the faces past the last segment one more, and a member's
+near edge one (a bus segment is the block of its units; the bus qubits a unit reaches outside it are its
+bridge sites); units of one shape are one unit, named by a digest of their rows. A family's members run
+in three loops (segments, members read, members not read) so each call has one time in its trip, as L3's
+clocks need; the invented band is one region per unit, round by round. As in the canonical extraction, a
+member's slots are decoded whether it is read or not (L3 reports them as masked slots); the product reads
+only what was written. A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
+multi-code file the lowering does not take) or a compile under explicit maintenance (which would maintain
+the members read with their undeformed checks) keeps the canonical product.
+
+Compiled, run through the program harness (complete detectors, every observable reading its blocks'
+bits) and measured with Stim (`compiler/test/lattice_merge.ml`, `compiler/test/seam_surgery.ml`):
+
+| Merge | d = 3 | d = 5 |
+|---|---|---|
+| Z̄Z̄ (strip) | 3, 3 | 5, 5 |
+| Z̄·X̄ (strip, B turned) | 3, 3 | 5, 5 |
+| Z̄Z̄Z̄ (bus) | 3, 3 | 5, 5 |
+| X̄Z̄Z̄ (bus, the X factor turned) | 3, 3 | 5, 5 |
+| X̄_0 · PROD X̄_(1+i), three members, masks 5, 7 (bus) | 3, 3 | 5, 5 |
+| the same, mask 0 (X̄_0 alone) | 3 | 5 |
+| Z̄Z̄Z̄Z̄ (bus, algebra and circuit only) | 3, 3 | |
+
+(both basis patterns of each; the canonical ladder's is 1.)
+
+On the papers' `.qec` every X/Z product is now one of these shapes: one to four blocks, mixed letters, and
+the fans (all with masks fixed at compile time). The remaining canonical products are those with a Y
+factor, `merge Y[w0] Z[|Y+> port]` (and in GE2021 `Y[w0] Z[w1] Z[port]`), one or two sites a paper, in the
+gadgets that apply a phase correction from a |Y+> state. Ȳ = iX̄Z̄ on one block needs both of its
+boundaries on the bus with a twist defect (Litinski), in-place Y-basis access (Gidney, arXiv:2302.07395)
+or the twist-free scheme (Chamberland and Campbell, arXiv:2109.02746); none is built, so those sites stay
+at circuit distance 1 and are reported as the authors' and this lowering's open gap.
 
 ## 9. Implementation
 
@@ -457,9 +503,9 @@ the halved distance until they are compiled again and the VM is run on them agai
   seepage channels and leakage-removal operations. The profile reader refuses `leak` until it exists.
 - Harnesses beyond memory and products: transversal gates, `|Y+>` preparation, and magic-state
   consumption with a stabilizer stand-in for the state (`request_magic` is refused today).
-- Lattice surgery for surface-code products (seam strip, merged rounds interleaved with the patches',
-  seam readout checked by the last round), replacing the ladder, cat and window measurements; the
-  windows' correction type, if the windows stay.
+- Lattice surgery for products with a Y factor (twist, in-place Y access or twist-free); the surgery
+  windows' correction type, if the windows stay; `lattice-surgery` as the default once the listings of
+  record are regenerated with it.
 - The formalism's extensions the literature asks for, in its order: a continuous loss or erasure rate
   per waiting time (photonic delay lines, atom-trap lifetime), weight-2 spectator Pauli terms for
   crosstalk, a burst as a time-local state with its own simulated `q`, polynomial state laws (the `n̄²`

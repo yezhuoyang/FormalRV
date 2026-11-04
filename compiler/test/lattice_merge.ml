@@ -1,12 +1,18 @@
-(* `lattice-surgery`: a canonical ZZ merge of two d = 3 rotated surface-code blocks lowered to the seam strip
-   (Sysc_expand.expand_lattice_merge, docs/design/STIM_LER_EXPORT.md "Lattice surgery").
+(* `lattice-surgery`: canonical merges of d = 3 rotated surface-code blocks lowered to the seam strip and the
+   bus (Sysc_expand.expand_lattice_merge, docs/design/STIM_LER_EXPORT.md "Lattice surgery").
 
-   Checked: the listing compiles (C2 checks the seam round units' rows as window rows; L2 counts the blocks'
-   merged rounds; L3 the bands); the seam round units replace the canonical ladder (no CZ from one check qubit
-   onto the logical rows); run through the program harness, the detectors are complete in both bases, each
-   block's Z logical is constant up to the hidden bits and the joint X logical reads both.  Stim's shortest
-   graph-like logical error of this listing is 3 in both bases, where the canonical ladder's is 1 in the X
-   basis (measured by hand; Stim is not a dependency of the tests). *)
+   Cases: a ZZ merge (the strip; blocks named by parameters, distinct by the canonical product's
+   `blocks=distinct`), a Z̄·X̄ merge (the strip, B turned by H), a Z̄Z̄Z̄ merge and an X̄Z̄Z̄ merge (the bus;
+   the X factor turned), and a family X̄_0 · PROD X̄_(1+i) over three members selected by the bits of a
+   parameter (the bus, a member not read keeping its near edge), run with every member, none, and two.
+
+   Checked for each: the listing compiles (C2 checks the round units' rows as window rows; L2 counts the
+   blocks' merged rounds; L3 the bands); the round units replace the canonical ladder (no CZ from a check
+   qubit onto the logical rows); run through the program harness, the detectors are complete in both basis
+   patterns, each block's logical is constant up to the hidden bits, the product reads the blocks it
+   measures and each conserved joint logical its two.  Stim's shortest graph-like logical error of each
+   listing is d (3, and 5 with LATTICE_D=5), where the canonical ladder's is 1 (measured by hand with
+   LATTICE_STIM_OUT=DIR, which writes the circuits; Stim is not a dependency of the tests). *)
 open Formalrv_compile
 
 let check label ok = if not ok then (Printf.printf "FAIL lattice merge: %s\n" label; exit 1)
@@ -17,27 +23,36 @@ let rec find_root dir =
     let parent = Filename.dirname dir in
     if parent = dir then failwith "lattice merge: repository root not found" else find_root parent
 
-let d = 3
+(* LATTICE_D=5 compiles and runs the cases at another distance (by hand, for Stim) *)
+let d = match Sys.getenv_opt "LATTICE_D" with Some v -> int_of_string v | None -> 3
 let code = Code.rotated_surface d
+let n = code.Code.n
 let row (o : Code.oper) =
   String.concat "" (List.map (fun (i, p) -> Printf.sprintf "%s[%d]" (Code.pauli_pretty p) i) o.Code.sites)
 let per = List.length code.Code.stabs
-let qec = String.concat "\n" (
-  [ "params  a, b"; "witness a=0, b=1"; ""; "codes:"; Printf.sprintf "  Surface [[%d,1,%d]]:" (d * d) d ]
+let template k = Printf.sprintf
+    "  merged%d = canonical_product base=Surface factors=%d requires=commuting_factors(P) blocks=distinct(family,block) \
+     n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) \
+     check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z" k k
+
+(* a program of [blocks] data blocks whose body is [body], under [params] *)
+let qec ~params ~blocks body = String.concat "\n" (
+  (if params = [] then [] else
+     [ "params  " ^ String.concat ", " (List.map fst params)
+     ; "witness " ^ String.concat ", " (List.map (fun (p, v) -> Printf.sprintf "%s=%d" p v) params); "" ])
+  @ [ "codes:"; Printf.sprintf "  Surface [[%d,1,%d]]:" n d ]
   @ List.map (fun o -> "    stab    " ^ row o) code.Code.stabs
-  @ [ "    logX[0] " ^ row (List.hd code.Code.log_x); "    logZ[0] " ^ row (List.hd code.Code.log_z);
-      "  merged2 = canonical_product base=Surface factors=2 requires=commuting_factors(P) blocks=distinct(family,block) \
-       n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) \
-       check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"; "";
-      "program[LogicData: 2, c: 48, ancilla: 300] (Surface[2] LogicData, Surface[0] LogicalAncilla):";
-      "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; Printf.sprintf "  alloc ancilla[1,%d)" (2 * d + 1);
-      Printf.sprintf "  merged2 LogicDataMerged0 = merge Z[LogicData[a][0]] Z[LogicData[b][0]] with ancilla[0,1) checks ancilla[1,%d) -> c[0,%d) commuting=proved" (2 * d + 1) (2 * d);
-      Printf.sprintf "  extract LogicDataMerged0[0][0] rounds=%d using ancilla[%d,%d*(1 - (1 - (a - b + (b - a)))) + %d) -> syndrome[0,%d*(1 - (1 - (a - b + (b - a)))) + %d)"
-        d (2 * d + 1) (d * per) ((d * per) + (2 * d) + 1) (d * per) (d * per);
-      Printf.sprintf "  decode rounds=%d syndrome[0,%d*(1 - (1 - (a - b + (b - a)))) + %d)" d (d * per) (d * per);
-      Printf.sprintf "  decode rounds=%d c[0,%d)" d (2 * d);
-      "  Z[LogicData[a][0]] Z[LogicData[b][0]] = split LogicDataMerged0";
-      Printf.sprintf "  frame on c[%d,%d) X[LogicData[b][0]]" ((2 * d) - 2) (2 * d); "" ])
+  @ [ "    logX[0] " ^ row (List.hd code.Code.log_x); "    logZ[0] " ^ row (List.hd code.Code.log_z) ]
+  @ List.map template [ 1; 2; 3 ] @ [ "";
+      Printf.sprintf "program[LogicData: %d, c: 48, ancilla: 600] (Surface[%d] LogicData, Surface[0] LogicalAncilla):" blocks blocks ]
+  @ body @ [ "" ])
+
+(* a fixed-factor merge [k] blocks wide of the literal blocks [0, k) *)
+let merge_body ~k ~factors ~band =
+  [ "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; Printf.sprintf "  alloc ancilla[1,%d)" ((2 * d) + 1);
+    Printf.sprintf "  merged%d M = merge %s with ancilla[0,1) checks ancilla[1,%d) -> c[0,%d) commuting=proved" k factors ((2 * d) + 1) (2 * d);
+    Printf.sprintf "  extract M[0][0] rounds=%d using ancilla[%d,%s) -> syndrome[0,%s)" d ((2 * d) + 1) (band (2 * d + 1)) (band 0);
+    Printf.sprintf "  decode rounds=%d syndrome[0,%s)" d (band 0); Printf.sprintf "  decode rounds=%d c[0,%d)" d (2 * d) ]
 
 let rec ops : Sys_ast.prog -> Sys_ast.op list = function
   | Sys_ast.Skip | Sys_ast.Call _ -> []
@@ -46,30 +61,95 @@ let rec ops : Sys_ast.prog -> Sys_ast.op list = function
   | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> ops b
   | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> ops b) arms
 
-let () =
-  let root = find_root (Sys.getcwd ()) in
-  let machine_text = Artifact_io.read_file (Filename.concat root "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine") in
-  let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100000 total, runtime_min: 1 ns, runtime: 100000000000 ns }\n" in
+let root = find_root (Sys.getcwd ())
+let machine_text = Artifact_io.read_file (Filename.concat root "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine")
+let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100000 total, runtime_min: 1 ns, runtime: 100000000000 ns }\n"
+let out_dir = Sys.getenv_opt "LATTICE_STIM_OUT"
+
+(* compile [text]; check its units of [prefix] and C2; run each experiment (block bases, joint logicals,
+   outcomes, the observables' expected reads) under [bindings] *)
+let case name ~prefix ~units text experiments =
+  (match Sys.getenv_opt "LATTICE_QEC_DUMP" with
+   | Some dir -> Out_channel.with_open_bin (Filename.concat dir (name ^ ".qec")) (fun oc -> output_string oc text) | None -> ());
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "lattice-surgery" ] ~machine:(Sysc_machine.of_text machine_text)
-      ~spec_text (Qec_text_input.parse qec) in
+      ~spec_text (Qec_text_input.parse text) in
   let gadgets = out.Sysc.file.Sys_ast.gadgets in
-  let seam = List.filter (fun (g : Sys_ast.gadget) -> String.length g.Sys_ast.gname > 9 && String.sub g.Sys_ast.gname 0 9 = "seamRound") gadgets in
-  check (Printf.sprintf "four seam round units (%d)" (List.length seam)) (List.length seam = 4);
-  check "no CZ ladder onto the logical rows" (not (List.exists (fun (o : Sys_ast.op) -> o.Sys_ast.kind = Sys_ast.Gate2q "CZ") (ops out.Sysc.file.Sys_ast.body)));
-  check "C2 accepts the seam rows" (List.exists (fun l -> String.length l > 12 && String.sub l 0 12 = "C2 templates") out.Sysc.report);
+  let mine = List.filter (fun (g : Sys_ast.gadget) -> String.starts_with ~prefix g.Sys_ast.gname) gadgets in
+  check (Printf.sprintf "%s: %d round units of %s (%d)" name units prefix (List.length mine)) (List.length mine = units);
+  check (name ^ ": no CZ ladder onto the logical rows")
+    (not (List.exists (fun (o : Sys_ast.op) -> o.Sys_ast.kind = Sys_ast.Gate2q "CZ") (ops out.Sysc.file.Sys_ast.body)));
+  check (name ^ ": C2 accepts the round units' rows")
+    (List.exists (fun l -> String.starts_with ~prefix:"C2 templates" l) out.Sysc.report);
   (* through the printed text, as the exporter reads listings *)
   let parsed = Sys_text_input.parse (Sys_ast.render out.Sysc.file) in
   let machine = if parsed.machine <> [] then parsed.machine
     else (Sys_text_input.parse (machine_text ^ "\nprogram:\n")).machine in
   let bound = Noise_profile.bind (Noise_profile.read (Filename.concat root "compiler/test/fixtures/sys_stim/si1000.noise")) ~machine in
-  let run basis logicals =
-    let blocks = [ { Program_harness.base = 0; code; basis }; { Program_harness.base = d * d; code; basis } ] in
-    let built = Program_harness.build parsed.file ~machine ~tables:parsed.tables ~bindings:[]
-        { Program_harness.call = None; blocks; logicals; outcomes = [] } in
-    snd (Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of) in
-  let sz = run Memory_harness.Z [] in
-  check (Printf.sprintf "Z basis complete (%d of %d)" sz.detectors sz.detector_space) (sz.detectors = sz.detector_space);
-  let sx = run Memory_harness.X [ [ 0; 1 ] ] in
-  check (Printf.sprintf "X basis complete (%d of %d)" sx.detectors sx.detector_space) (sx.detectors = sx.detector_space);
-  check "the joint X logical reads both bits" (sx.observable_reads = [ [ 0; 1 ] ]);
-  print_endline (Printf.sprintf "lattice merge: d = %d ZZ merge lowered to the seam strip; complete in both bases" d)
+  List.iter (fun (label, bindings, bases, logicals, outcomes, reads) ->
+    let blocks = List.mapi (fun b basis -> { Program_harness.base = b * n; code; basis }) bases in
+    let built = Program_harness.build parsed.file ~machine ~tables:parsed.tables ~bindings
+        { Program_harness.call = None; blocks; logicals; outcomes } in
+    let text, s = Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
+    let what = Printf.sprintf "%s %s" name label in
+    check (Printf.sprintf "%s: complete (%d of %d)" what s.detectors s.detector_space) (s.detectors = s.detector_space);
+    check (Printf.sprintf "%s: the observables read their bits" what) (s.observable_reads = reads);
+    match out_dir with
+    | Some dir -> Out_channel.with_open_bin (Filename.concat dir (Printf.sprintf "%s_%s.stim" name label)) (fun oc -> output_string oc text)
+    | None -> ()) experiments;
+  Printf.printf "lattice merge: %s compiled, %d experiments complete\n" name (List.length experiments)
+
+let z = Memory_harness.Z and x = Memory_harness.X
+let c0 = [ [ ("c", 0) ] ]
+
+let () =
+  (* the strip: ZZ of two blocks named by parameters *)
+  case "zz" ~prefix:"seamRound" ~units:4
+    (qec ~params:[ ("a", 0); ("b", 1) ] ~blocks:2
+       ([ "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; Printf.sprintf "  alloc ancilla[1,%d)" (2 * d + 1);
+          Printf.sprintf "  merged2 M = merge Z[LogicData[a][0]] Z[LogicData[b][0]] with ancilla[0,1) checks ancilla[1,%d) -> c[0,%d) commuting=proved" (2 * d + 1) (2 * d);
+          Printf.sprintf "  extract M[0][0] rounds=%d using ancilla[%d,%d*(1 - (1 - (a - b + (b - a)))) + %d) -> syndrome[0,%d*(1 - (1 - (a - b + (b - a)))) + %d)"
+            d (2 * d + 1) (d * per) ((d * per) + (2 * d) + 1) (d * per) (d * per);
+          Printf.sprintf "  decode rounds=%d syndrome[0,%d*(1 - (1 - (a - b + (b - a)))) + %d)" d (d * per) (d * per);
+          Printf.sprintf "  decode rounds=%d c[0,%d)" d (2 * d);
+          "  Z[LogicData[a][0]] Z[LogicData[b][0]] = split M" ]))
+    [ ("Z", [], [ z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [ [ 0; 1 ] ], [], [ [ 0; 1 ] ]) ];
+  (* the strip: Z̄·X̄, B turned *)
+  let band k off = string_of_int ((k * d * per) + off) in
+  case "zx" ~prefix:"seamRound" ~units:4
+    (qec ~params:[] ~blocks:2
+       (merge_body ~k:2 ~factors:"Z[LogicData[0][0]] X[LogicData[1][0]]" ~band:(band 2)
+        @ [ "  Z[LogicData[0][0]] X[LogicData[1][0]] = split M" ]))
+    [ ("ZX", [], [ z; x ], [], c0, [ [ 0 ]; [ 1 ]; [ 0; 1 ] ]); ("XZ", [], [ x; z ], [ [ 0; 1 ] ], [], [ [ 0; 1 ] ]) ];
+  (* the bus: Z̄Z̄Z̄ *)
+  case "zzz" ~prefix:"busRound" ~units:5
+    (qec ~params:[] ~blocks:3
+       (merge_body ~k:3 ~factors:"Z[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]]" ~band:(band 3)
+        @ [ "  Z[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]] = split M" ]))
+    [ ("Z", [], [ z; z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 2 ]; [ 0; 1; 2 ] ])
+    ; ("X", [], [ x; x; x ], [ [ 0; 1 ]; [ 0; 2 ] ], [], [ [ 0; 1 ]; [ 0; 2 ] ]) ];
+  (* the bus: X̄Z̄Z̄, the X factor turned *)
+  case "xzz" ~prefix:"busRound" ~units:7
+    (qec ~params:[] ~blocks:3
+       (merge_body ~k:3 ~factors:"X[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]]" ~band:(band 3)
+        @ [ "  X[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]] = split M" ]))
+    [ ("XZZ", [], [ x; z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 2 ]; [ 0; 1; 2 ] ])
+    ; ("ZXX", [], [ z; x; x ], [ [ 0; 1 ]; [ 0; 2 ] ], [], [ [ 0; 1 ]; [ 0; 2 ] ]) ];
+  (* the bus of a family: X̄_0 and the members X̄_(1+i) whose bit i of m is 1 *)
+  let members = 3 in
+  case "fan" ~prefix:"busRound" ~units:6
+    (qec ~params:[ ("m", 5) ] ~blocks:(1 + members)
+       ([ "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; Printf.sprintf "  alloc ancilla[1,%d)" (2 * d + 1);
+          Printf.sprintf "  merged1 M = merge X[LogicData[0][0]] * PROD i from 0 to %d if m/2^i%%2 . X[LogicData[1 + i][0]] with ancilla[0,1) checks ancilla[1,%d) -> c[0,%d) commuting=proved"
+            members (2 * d + 1) (2 * d);
+          Printf.sprintf "  extract M[0][0] rounds=%d using ancilla[%d,%s) -> syndrome[0,%s)" d (2 * d + 1) (band (1 + members) (2 * d + 1)) (band (1 + members) 0);
+          Printf.sprintf "  decode rounds=%d syndrome[0,%s)" d (band (1 + members) 0); Printf.sprintf "  decode rounds=%d c[0,%d)" d (2 * d);
+          "  X[LogicData[0][0]] = split M" ]))
+    (List.concat_map (fun mask ->
+       let read = List.filter (fun i -> mask land (1 lsl (i - 1)) <> 0) (List.init members (fun i -> i + 1)) in
+       let all = List.init (1 + members) Fun.id in
+       (* in Z, the first block's logical joined with each member read, and each member not read alone *)
+       let joints = List.map (fun i -> if List.mem i read then [ 0; i ] else [ i ]) (List.tl all) in
+       [ (Printf.sprintf "m%d_X" mask, [ ("m", mask) ], List.map (fun _ -> x) all, [], c0,
+          List.map (fun i -> [ i ]) all @ [ 0 :: read ])
+       ; (Printf.sprintf "m%d_Z" mask, [ ("m", mask) ], List.map (fun _ -> z) all, joints, [], joints) ])
+      [ 5; 7; 0 ])

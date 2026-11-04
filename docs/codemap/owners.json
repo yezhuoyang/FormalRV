@@ -3,7 +3,7 @@
   "session": "claude-ler-b27acf35 (Stim export and simulated logical error rates, owner decisions 2026-11-03)",
   "lane": "Read .sysprog text, export gadgets as noisy Stim circuits under a schedule-derived noise model, simulate logical error rates (docs/design/STIM_LER_EXPORT.md)",
   "rule": "in flight: do not move, rename or delete; ask in the owner's session",
-  "paths": "compiler/lib/syntax/sys_text_input.ml, compiler/lib/sys_to_stim/**, compiler/bin/sys_stim.ml, compiler/test/sys_text_input*.ml, compiler/test/sys_stim*.ml, compiler/test/fixtures/sys_stim/**, docs/design/STIM_LER_EXPORT.md, docs/design/SCHEDULE_NOISE_JUSTIFICATION.md, compiler/lib/qec_to_sys/sysc_expand.ml (hook_safe, layer_ladders), compiler/test/hook_order.ml, compiler/lib/qec_admission/seam_surgery.ml, compiler/test/seam_surgery.ml, compiler/test/logical_readout.ml, FormalRV/QEC/LatticeSurgery/StimEmit.lean",
+  "paths": "compiler/lib/syntax/sys_text_input.ml, compiler/lib/sys_to_stim/**, compiler/bin/sys_stim.ml, compiler/test/sys_text_input*.ml, compiler/test/sys_stim*.ml, compiler/test/fixtures/sys_stim/**, docs/design/STIM_LER_EXPORT.md, docs/design/SCHEDULE_NOISE_JUSTIFICATION.md, compiler/lib/qec_to_sys/sysc_expand.ml (hook_safe, layer_ladders, the lattice-surgery section), compiler/test/lattice_merge.ml, compiler/test/hook_order.ml, compiler/lib/qec_admission/seam_surgery.ml, compiler/test/seam_surgery.ml, compiler/test/logical_readout.ml, FormalRV/QEC/LatticeSurgery/StimEmit.lean",
   "since": "2026-11-03"
  }
 ]
