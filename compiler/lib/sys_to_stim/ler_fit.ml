@@ -16,7 +16,9 @@
    Composition: the location bound charges every block-round the worst rate, L_QEC = V * eps.
 
    Input: sinter's CSV (`sinter collect ... --metadata_func auto` on files named `k=v,k=v.stim`), whose
-   json_metadata must give `d` and `r` and may give `lam` (noise scale) and `b` (basis).
+   json_metadata must give `d` and `r` and may give `lam` (noise scale) and `b` (basis). Rows with the
+   same metadata and decoder are one point, their shots and failures added (a resume file holds a row
+   per batch).
 
    Entry points: [read_sinter_csv], [clopper_pearson_upper], [per_round], [fit_distance],
    [pinned_bound]. *)
@@ -99,14 +101,23 @@ let read_sinter_csv (text : string) : point list =
       let idx name = match List.find_index (( = ) name) cols with
         | Some i -> i | None -> fail "the CSV has no column %s" name in
       let ishots = idx "shots" and ierr = idx "errors" and imeta = idx "json_metadata" in
-      List.map (fun row ->
+      let idec = List.find_index (( = ) "decoder") cols in
+      let sums = Hashtbl.create 16 and order = ref [] in
+      List.iter (fun row ->
         let f = Array.of_list (List.map String.trim (csv_fields row)) in
-        let meta = flat_json f.(imeta) in
+        let key = (f.(imeta), match idec with Some i -> f.(i) | None -> "") in
+        let n = int_of_string f.(ishots) and k = int_of_string f.(ierr) in
+        match Hashtbl.find_opt sums key with
+        | Some (n0, k0) -> Hashtbl.replace sums key (n0 + n, k0 + k)
+        | None -> Hashtbl.replace sums key (n, k); order := key :: !order) rows;
+      List.map (fun ((m, _) as key) ->
+        let shots, errors = Hashtbl.find sums key in
+        let meta = flat_json m in
         let num k = match List.assoc_opt k meta with
           | Some v -> (match int_of_string_opt v with Some x -> x | None -> fail "metadata %s = %s is not an integer" k v)
           | None -> fail "metadata has no %s (name the circuit files d=..,r=..)" k in
-        { meta; shots = int_of_string f.(ishots); errors = int_of_string f.(ierr); d = num "d"; rounds = num "r";
-          lam = (match List.assoc_opt "lam" meta with Some v -> float_of_string v | None -> 1.) }) rows
+        { meta; shots; errors; d = num "d"; rounds = num "r";
+          lam = (match List.assoc_opt "lam" meta with Some v -> float_of_string v | None -> 1.) }) (List.rev !order)
 
 (* ── Statistics ──────────────────────────────────────────────────────────── *)
 
@@ -176,7 +187,7 @@ type pinned = {
   t : int;                         (* ceil(d_c / 2) *)
   bound : float;                   (* min over sampled lambda >= 1 of eps_upper * lambda^-t *)
   from_lambda : float;
-  monotone : bool;                 (* g = eps / lambda^t does not decrease over the sampled lambdas *)
+  monotone : bool;                 (* g = eps / lambda^t does not decrease over the sampled lambdas up to from_lambda *)
 }
 
 (* [pts]: (lambda, eps, eps_upper) at one distance *)
@@ -186,6 +197,7 @@ let pinned_bound ~(circuit_distance : int) (pts : (float * float * float) list) 
   if pts = [] then fail "a pinned bound needs a point with lambda >= 1";
   let bound, from_lambda = List.fold_left (fun (b, bl) (l, _, u) ->
       let v = u *. (l ** (-. float t)) in if v < b then (v, l) else (b, bl)) (infinity, nan) pts in
-  let g = List.filter_map (fun (l, e, _) -> if e > 0. then Some (e /. (l ** float t)) else None) pts in
+  (* the premise is needed on [1, lambda] only: points above it (past threshold, saturated) are not checked *)
+  let g = List.filter_map (fun (l, e, _) -> if e > 0. && l <= from_lambda then Some (e /. (l ** float t)) else None) pts in
   let rec nondecreasing = function a :: (b :: _ as tl) -> a <= b *. (1. +. 1e-9) && nondecreasing tl | _ -> true in
   { t; bound; from_lambda; monotone = nondecreasing g }

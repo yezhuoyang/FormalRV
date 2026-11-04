@@ -28,11 +28,13 @@ type t = {
   internal : (int, unit) Hashtbl.t;    (* reset outcomes and injected logical bits *)
   basis : (int, int list) Hashtbl.t;   (* pivot variable -> a reduced record expression (sorted) *)
   mutable deterministic : int;
+  in_span_records : (int, unit) Hashtbl.t;  (* records whose expression was in the span of earlier ones *)
 }
 
 let create n = {
   tab = S.create n; records = 0; rec_var = Hashtbl.create 4096; free_expr = Hashtbl.create 4096;
-  internal = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0 }
+  internal = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
+  in_span_records = Hashtbl.create 4096 }
 
 let free_of t (a : S.aff) : S.aff =
   List.fold_left (fun acc v -> match Hashtbl.find_opt t.free_expr v with
@@ -72,7 +74,7 @@ let measure t (letter : Code.pauli) q : int =
         let e = free_of t a in
         Hashtbl.replace t.free_expr v e; Hashtbl.replace t.rec_var m v; e
     | _ -> invalid_arg "Record_tracker.measure: more than one fresh variable" in
-  if in_span t e.vs then t.deterministic <- t.deterministic + 1;
+  if in_span t e.vs then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
   m
 
 (* A heralded erasure writes a record that is 0 without noise. *)

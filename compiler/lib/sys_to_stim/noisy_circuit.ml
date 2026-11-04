@@ -47,6 +47,7 @@ type summary = {
   duration_ns : int;
   observable_values : bool list;
   observable_reads : int list list;  (* per observable, the hidden logicals it reads *)
+  uncovered : string list;           (* deterministic records no declared detector ends on (first few) *)
   channels : (string * int) list;   (* tag -> noise instructions *)
   idle_fraction : float;            (* the share of live qubit-time that is idle *)
 }
@@ -167,6 +168,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
     end in
   let last_role : (int, int list) Hashtbl.t = Hashtbl.create 256 in
   let rec_info : (int, int * Sys_ast.basis) Hashtbl.t = Hashtbl.create 4096 in
+  let rec_where : (int, string) Hashtbl.t = Hashtbl.create 4096 in
   let frames : ((Sys_ast.paxis * int) list * int list * int) list ref = ref [] in
   (* a role's outcome against its previous one, or alone; failing both, against another role's last
      outcome that it equals without noise (the same operator measured again from another instruction,
@@ -283,6 +285,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let m = R.measure tr (match basis with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ) q in
          Hashtbl.replace cell_records cell [ m ];
          Hashtbl.replace rec_info m (q, basis);
+         Hashtbl.replace rec_where m (Printf.sprintf "%s[%d] at %d ns, %s" (fst name) (snd name) o.start o.site);
          (match role_of ~site:o.site name with
           | Some i ->
               if not (Hashtbl.mem support i) then
@@ -410,6 +413,10 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
     qubits = x.slots; operations = List.length ops; detectors = !detectors; detector_space = tr.deterministic;
     records = tr.records;
     duration_ns = !last; observable_values = values; observable_reads = List.map (fun (_, r, _) -> r) obs;
+    uncovered =
+      (let l = List.sort compare (Hashtbl.fold (fun m () acc -> if Hashtbl.mem det_basis m then acc else m :: acc)
+                                    tr.in_span_records []) in
+       List.filteri (fun i _ -> i < 8) (List.map (fun m -> Option.value ~default:"?" (Hashtbl.find_opt rec_where m)) l));
     channels = List.map (fun t -> (t, Option.value ~default:0 (Hashtbl.find_opt counts t))) tag_names;
     idle_fraction = (if !live_ns > 0. then !idle_ns /. !live_ns else 0.) } in
   (Buffer.contents b, summary)

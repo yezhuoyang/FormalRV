@@ -87,10 +87,13 @@ let () =
     parse rest;
     try
       let pts = List.map (Ler_fit.rate ~conf:!conf) (Ler_fit.read_sinter_csv (Artifact_io.read_file listing)) in
-      let basis (r : Ler_fit.rated) = Option.value ~default:"" (List.assoc_opt "b" r.pt.meta) in
+      (* a point's context: its metadata apart from d, r and lam (basis, interval, ...) *)
+      let basis (r : Ler_fit.rated) =
+        String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ v)
+          (List.sort compare (List.filter (fun (k, _) -> not (List.mem k [ "d"; "r"; "lam" ])) r.pt.meta))) in
       let num x = if Float.is_nan x then "null" else Printf.sprintf "%.6g" x in
       let point (r : Ler_fit.rated) =
-        Printf.sprintf "    {\"d\": %d, \"rounds\": %d, \"lam\": %s, \"basis\": %s, \"shots\": %d, \"errors\": %d, \"eps\": %s, \"eps_upper\": %s}"
+        Printf.sprintf "    {\"d\": %d, \"rounds\": %d, \"lam\": %s, \"context\": %s, \"shots\": %d, \"errors\": %d, \"eps\": %s, \"eps_upper\": %s}"
           r.pt.d r.pt.rounds (num r.pt.lam) (json_string (basis r)) r.pt.shots r.pt.errors (num r.eps) (num r.eps_upper) in
       let groups key = List.sort_uniq compare (List.map key pts) in
       let terms = ref [] in
@@ -103,10 +106,10 @@ let () =
                 Ler_fit.fit_distance (List.map (fun r -> (r.Ler_fit.pt.d, r.Ler_fit.eps_upper)) mine) with
           | f, fu ->
               let at = match !target with
-                | Some d -> charge (Printf.sprintf "distance fit, basis %s, lam %s" b (num lam)) (fu.predict d);
+                | Some d -> charge (Printf.sprintf "distance fit, %s, lam %s" b (num lam)) (fu.predict d);
                     Printf.sprintf ", \"target\": %d, \"eps_target\": %s, \"eps_target_upper_fit\": %s" d (num (f.predict d)) (num (fu.predict d))
                 | None -> "" in
-              Some (Printf.sprintf "    {\"basis\": %s, \"lam\": %s, \"points\": %d, \"Lambda\": %s, \"A\": %s, \"Lambda_upper_fit\": %s%s}"
+              Some (Printf.sprintf "    {\"context\": %s, \"lam\": %s, \"points\": %d, \"Lambda\": %s, \"A\": %s, \"Lambda_upper_fit\": %s%s}"
                       (json_string b) (num lam) f.used (num f.lambda) (num f.prefactor) (num fu.lambda) at)
           | exception Ler_fit.Fit_error _ -> None) (groups (fun r -> (basis r, r.Ler_fit.pt.lam))) in
       let pinned = match !dc, !target with
@@ -116,8 +119,8 @@ let () =
               match Ler_fit.pinned_bound ~circuit_distance:dc
                       (List.map (fun r -> (r.Ler_fit.pt.lam, r.Ler_fit.eps, r.Ler_fit.eps_upper)) mine) with
               | pb ->
-                  charge (Printf.sprintf "pinned bound, basis %s" b) pb.bound;
-                  Some (Printf.sprintf "    {\"basis\": %s, \"distance\": %d, \"t\": %d, \"eps_bound\": %s, \"from_lam\": %s, \"premise_holds_on_samples\": %b}"
+                  charge (Printf.sprintf "pinned bound, %s" b) pb.bound;
+                  Some (Printf.sprintf "    {\"context\": %s, \"distance\": %d, \"t\": %d, \"eps_bound\": %s, \"from_lam\": %s, \"premise_holds_on_samples\": %b}"
                           (json_string b) d pb.t (num pb.bound) (num pb.from_lambda) pb.monotone)
               | exception Ler_fit.Fit_error _ -> None) (groups basis)
         | _ -> [] in
@@ -242,6 +245,7 @@ let () =
       Printf.eprintf "sys_stim: %d detectors declared, the detector space has dimension %d; a decoder \
                       given fewer detectors overstates the logical error rate \
                       (--allow-incomplete-detectors to write it anyway)\n" s.detectors s.detector_space;
+      List.iter (fun w -> Printf.eprintf "  a deterministic record no declared detector ends on: %s\n" w) s.uncovered;
       exit 1
     end;
     (match !out with

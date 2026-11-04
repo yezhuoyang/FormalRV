@@ -286,6 +286,21 @@ one block):
 | Gidney2025 | 1,075 ns | 21,325 ns | a hot patch held through the yoked block's 44 inner rounds |
 | Zhou2025 | 1.003 ms | 54.2 ms, and symbolic intervals growing as `2^k` | |
 
+The worst context of GE2021's listing of record (md5 `a91094b0…`, compiled before the hook-safe order:
+circuit distance 26 against X̄, 14 against Z̄), its `surfaceRound` under the SI1000 preset scaled to
+`p = λ·10⁻³`, 27 rounds, PyMatching, per-round rates (2026-11-04):
+
+| `λ` | Z memory, back to back (1,075 ns) | Z memory, worst (2,250 ns) | X memory, back to back | X memory, worst |
+|---|---|---|---|---|
+| 2 | 0 in 30,000 shots | 1.2·10⁻⁵ | 1.2·10⁻⁶ | 2.2·10⁻⁵ |
+| 3 | 6.1·10⁻⁵ | 3.1·10⁻³ | 1.6·10⁻⁴ | 4.1·10⁻³ |
+
+Near threshold the worst context costs 18 to 50 times the back-to-back rate. At `λ = 1` the pinned bounds
+are, per round, 4.8·10⁻¹¹ (Z, back to back) and 2.3·10⁻⁹ (Z, worst) with `t = 13`, and 8.9·10⁻⁸ and
+3.4·10⁻⁷ for X with the hook-limited `t = 7`. Charged to 10¹² block-rounds, none of them certifies the
+run: the conservative bound needs the hook-safe rounds and the distance fit. SI1000 is a platform preset,
+not the paper's premise.
+
 Product measurements as compiled. The compiler measures a product of logicals through one check qubit
 laddering CZ onto both logical rows (and, with `cat-checks`, through a cat state for more than eight
 sites). The ladder is not fault-tolerant: an X fault on the check qubit between the two blocks puts Z̄ on

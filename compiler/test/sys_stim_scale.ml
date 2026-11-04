@@ -75,6 +75,8 @@ let () =
   check "the bound covers the rate at lam = 1" (pb.bound >= e 1. && pb.from_lambda = 2.);
   let bent = F.pinned_bound ~circuit_distance:14 [ (2., 1e-3, 1e-3); (3., 1e-3, 1e-3) ] in
   check "a rate flatter than lam^t contradicts the premise" (not bent.monotone);
+  let saturated = F.pinned_bound ~circuit_distance:14 (List.map (fun l -> (l, e l, e l)) [ 2.; 3. ] @ [ (8., 0.5, 0.5) ]) in
+  check "a saturated point above the one used is not held to the premise" (saturated.monotone && saturated.from_lambda = 2.);
   (* sinter's CSV *)
   let csv = "     shots,    errors,  discards, seconds,decoder,strong_id,json_metadata,custom_counts\n\
             \      4369,       869,         0,   0.010,pymatching,2ab4,\"{\"\"b\"\":\"\"Z\"\",\"\"d\"\":5,\"\"r\"\":5,\"\"lam\"\":2.5}\",\n" in
@@ -82,6 +84,10 @@ let () =
    | [ p ] -> check "CSV fields and metadata" (p.shots = 4369 && p.errors = 869 && p.d = 5 && p.rounds = 5 && p.lam = 2.5
                                                && List.assoc "b" p.meta = "Z")
    | _ -> check "one CSV row" false);
+  let resume = "shots,errors,decoder,json_metadata\n10,1,pymatching,\"{\"\"d\"\":5,\"\"r\"\":5}\"\n30,2,pymatching,\"{\"\"d\"\":5,\"\"r\"\":5}\"\n7,0,pymatching,\"{\"\"d\"\":7,\"\"r\"\":7}\"\n" in
+  (match F.read_sinter_csv resume with
+   | [ a; b ] -> check "a resume file's batches add up" (a.shots = 40 && a.errors = 3 && a.d = 5 && b.shots = 7)
+   | _ -> check "two points from three rows" false);
   check "metadata without d is refused"
     (match F.read_sinter_csv "shots,errors,json_metadata\n10,1,\"{\"\"r\"\":3}\"\n" with _ -> false | exception F.Fit_error _ -> true);
   print_endline "sys_stim_scale: ok"
