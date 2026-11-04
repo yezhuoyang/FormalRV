@@ -963,7 +963,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* P4 and C4 *)
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
       Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && (Sysc_expand.is_round_helper u.uname
-                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)))
+                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)
+                                       || Sysc_expand.is_lattice_unit u.uname))
         ?local:(p4_local u) ~limit:(p4_limit u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls ?local_rounds:(c4_local u) u
@@ -1075,10 +1076,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
      the band is the one every call has (none when the calls disagree: slower, never unsound). *)
   let unit_calls = Hashtbl.create 8 in
-  (* each call with the ranges of the loops around it (lo <= v <= hi - 1), as its prover context *)
+  (* each call with the ranges of the loops around it (lo <= v and v + 1 <= hi: inside the body the loop has
+     a trip, which `v <= hi - 1` with a truncated subtraction does not say where hi may be 0), as its prover
+     context *)
   let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
     | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
-    | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (fold (Sub (hi, Lit 1)), Var v) :: ranges) b
+    | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (hi, fold (Add (Var v, Lit 1))) :: ranges) b
     | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
     | Call (name, args) when Sysc_expand.is_window_unit name ->
