@@ -2175,12 +2175,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           | None, _ -> printed.(i)
           (* `patch-loads`: the sweep reads one trip of a loop, so it is printed only where the sum of the peak and
              the patches' load does not fit the machine; a sweep too low for overlapping trips is a refused listing *)
-          | Some (_, _, load, _, _), Some b
-            when Hashtbl.mem Sysc_schedule.patches_in_printed name
-                 && printed.(i) + b * load.(i)
-                    + (match !Sysc_schedule.background_reserve with Some r -> r.(i) | None -> 0) <= cap.(i) ->
-              printed.(i) + b * load.(i)
-          | Some _, _ when Hashtbl.mem Sysc_schedule.patches_in_printed name -> printed.(i)
+          | Some _, _ when Hashtbl.mem Sysc_schedule.patches_in_printed name ->
+              (* P6 decided it (`Sysc_schedule.patch_extra`), so that callers charged what is printed here *)
+              printed.(i) + (match Hashtbl.find_opt Sysc_schedule.patch_extra name with Some e -> e.(i) | None -> 0)
           | Some (_, _, load, _, _), Some b -> printed.(i) + b * load.(i)
           | Some (_, _, load, _, _), None ->
               if load.(i) = 0 then printed.(i)

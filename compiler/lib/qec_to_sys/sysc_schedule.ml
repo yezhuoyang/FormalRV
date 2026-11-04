@@ -638,6 +638,11 @@ let patch_loads = ref false
    printed services already hold their patches' maintenance.  `patch_combined`: the unit's sweep so
    far; `patch_tight_ok`: every patch below it is counted in that sweep. *)
 let patches_in_printed : (string, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and what such a unit's printed contract adds over that sweep: its blocks' load, where the sum fits the
+   machine less the background reserve (Sysc's `services` prints exactly this).  A caller's sweep with its patches
+   charges a callee its contract, as the VM does: charged its sweep alone, GidneyEkera2021's `unaryQROMSegCoh__r7`
+   printed 2,727 decoders over a call of r6, whose contract is 2,767 (VM: 2,782). *)
+let patch_extra : (string, int array) Hashtbl.t = Hashtbl.create 16
 let patch_combined : int array = Array.make M.n_services 0
 let patch_tight_ok = ref true
 let segment_sweep : (int * int * int array * int) list ref = ref []
@@ -3979,8 +3984,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               && not (Hashtbl.mem patches_in_printed pk.pname) then patch_tight_ok := false
           | SLoop lp when dur > 0 -> if lp.lpatch <> Some 0 && not lp.lpatch_tight then patch_tight_ok := false
           | _ -> ()) !infos;
+        let extras = List.filter_map (fun (it, t, dur, _, _, _) -> match it with
+            | SCall pk when dur > 0 -> (match Hashtbl.find_opt patch_extra pk.pname with
+                | Some e when Array.exists (( <> ) 0) e ->
+                    let l = if e.(2) > 0 && tracks_holds () then item_lead it else 0 in Some (t - l, dur + l, e, 0)
+                | _ -> None)
+            | _ -> None) !infos in
         Array.iteri (fun i x -> patch_combined.(i) <- max patch_combined.(i) x)
-          (trip_peaks (held_loads @ !segment_sweep))
+          (trip_peaks (held_loads @ !segment_sweep @ extras))
       end;
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
@@ -4869,7 +4880,21 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  note_patch (match !patch, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
                    | Some l, Some k -> Some (l + k) | _ -> None);
                  match Hashtbl.find_opt printed_services name with
-                 | Some d -> raise_printed d
+                 | Some d ->
+                     raise_printed d;
+                     (* `patch-loads`: the call runs alone, beside the patches this unit holds; the callee at its
+                        contract (`patch_extra`).  A callee whose patches its sweep does not hold leaves the unit's
+                        sweep without them, as a packed call does *)
+                     if !patch_loads && !derive_contracts then
+                       (match !patch_maintenance, !patch with
+                        | Some (bn, load), Some l ->
+                            if Option.join (Hashtbl.find_opt printed_patch_peaks name) <> Some 0
+                               && not (Hashtbl.mem patches_in_printed name) then patch_tight_ok := false;
+                            let e = Hashtbl.find_opt patch_extra name and held = (l + bn - 1) / bn in
+                            Array.iteri (fun i x -> if i < Array.length load then
+                              patch_combined.(i) <- max patch_combined.(i)
+                                  (x + (match e with Some e -> e.(i) | None -> 0) + held * load.(i))) d
+                        | _ -> patch_tight_ok := false)
                  | None -> printed_mark [ 0; 1; 2; 3; 4; 5 ] ("call " ^ name)
                end
              end;
@@ -5025,6 +5050,14 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       if i < 6 && List.exists (fun (j, _) -> j = i) !unit_fallback then cap.(i) else x) unit_printed);
     Hashtbl.replace printed_fallbacks u.uname (List.rev !unit_fallback);
     Hashtbl.replace printed_patch_peaks u.uname !unit_patch_peak;
+    (match !patch_maintenance, !unit_patch_peak with
+     | Some (bn, load), Some q when Hashtbl.mem patches_in_printed u.uname ->
+         let b = (q + bn - 1) / bn and pr = Hashtbl.find printed_services u.uname in
+         let bg i = match !background_reserve with Some r -> r.(i) | None -> 0 in
+         Hashtbl.replace patch_extra u.uname (Array.mapi (fun i x ->
+           if i >= Array.length load || List.exists (fun (j, _) -> j = i) !unit_fallback then 0
+           else if x + b * load.(i) + bg i <= cap.(i) then b * load.(i) else 0) pr)
+     | _ -> Hashtbl.remove patch_extra u.uname);
     (* the service window: from the earliest start of an item that holds a service, but no later
        than the first statement the VM may time by intervals (everything after it is laid at an
        upper bound); the ends are bounded over the instance box by the driver *)
@@ -5124,6 +5157,7 @@ type unit_checkpoint =
   ; ck_printed_patch_peaks : int option option; ck_printed_windows : (int * idx list) option
   ; ck_contract_footprints : fp list option option; ck_footprints : fp list option option
   ; ck_windows : (int * int) array option; ck_contract_services : int array option
+  ; ck_patches_in_printed : unit option; ck_patch_extra : int array option
   ; ck_counter : int; ck_sum_counter : int; ck_trip_conditions : string list }
 
 let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_checkpoint =
@@ -5136,6 +5170,7 @@ let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_check
   ; ck_printed_patch_peaks = f printed_patch_peaks; ck_printed_windows = f printed_windows
   ; ck_contract_footprints = f contract_footprints; ck_footprints = f footprints
   ; ck_windows = f windows; ck_contract_services = f contract_services
+  ; ck_patches_in_printed = f patches_in_printed; ck_patch_extra = f patch_extra
   ; ck_counter = ctx.counter; ck_sum_counter = !sum_counter; ck_trip_conditions = !trip_conditions }
 
 let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
@@ -5162,6 +5197,7 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   put printed_patch_peaks c.ck_printed_patch_peaks; put printed_windows c.ck_printed_windows;
   put contract_footprints c.ck_contract_footprints; put footprints c.ck_footprints;
   put windows c.ck_windows; put contract_services c.ck_contract_services;
+  put patches_in_printed c.ck_patches_in_printed; put patch_extra c.ck_patch_extra;
   ctx.counter <- c.ck_counter; sum_counter := c.ck_sum_counter; trip_conditions := c.ck_trip_conditions;
   (c.ck_body, c.ck_span)
 
@@ -5256,6 +5292,7 @@ let reset () =
   decoder_bw_bound := None;
   derive_contracts := false;
   Hashtbl.reset printed_services;
+  Hashtbl.reset patch_extra;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := [];
   holds := []; stmt_decoders := 0; streamed_placed := 0; longest_window := 0;
