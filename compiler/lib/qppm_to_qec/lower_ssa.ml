@@ -62,12 +62,17 @@ type leaf =
   | Ccz of { za : operand; zb : operand; zc : operand }
   | Fan of
       { ctrl : operand; binder : string; lo : idx; hi : idx; mask : idx; targ : operand }
+  (* `record-fanout` (Lower_ir.RowFan): the parity loop resolved, or the copied record's read and the
+     copy's bracket *)
+  | RowFan of
+      { ctrl : operand; binder : string; lo : idx; hi : idx; targ : operand
+      ; parity : prog option; copy : (read * (idx, exn) result) option }
   | Parity of
       { label : int; binder : string; count : idx; src : read; src_site : Qppm_ast.csite
       ; mask : (idx, exn) result; dst : Qppm_ast.csite; slot : slot; store : bool }
   | Refused of exn * operand list            (* raised after resolving the operands, in order *)
 
-type prog =
+and prog =
   | Skip
   | Leaf of leaf
   | Seq of prog * prog

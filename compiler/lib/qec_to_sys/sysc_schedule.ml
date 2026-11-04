@@ -308,11 +308,18 @@ let facts (ctx : ctx) (o : op) : facts =
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction
          time.  The VM refuses the opcode too (IMPLEMENTATION_REQUIRED). *)
       refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with               `prepare_qec --opt synth-rotations`" 
-  | Premise (name, _, _) ->
-      (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it *)
+  | Premise (name, _, bs) ->
+      (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it: the declared services, and
+         the classical traffic of the records it writes over its latency, as for any operation *)
       let p = M.premise m name in
       let f = Premise_decl.field p in
-      d.(0) <- f "gates"; d.(2) <- f "decoders"; d.(3) <- f "classical_data_bandwidth";
+      let bits = List.fold_left (fun acc b ->
+          let w = match b with BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1 in
+          match fold w with
+          | Lit k -> acc + k
+          | w -> refuse "premise `%s` writes a record band of width %s, not a number" name (pp w)) 0 bs in
+      d.(0) <- f "gates"; d.(2) <- f "decoders";
+      d.(3) <- f "classical_data_bandwidth" + (if bits = 0 then 0 else M.rate bits (f "latency"));
       d.(4) <- f "qubit_routing_bandwidth"; d.(5) <- f "ancilla_bandwidth";
       { kind = S.Premise name; dur = Lit (f "latency"); demand = Some d; live = Lit (f "workspace_qubits") }
   | Req _ | Rel _ -> refuse "an unallocated request reached scheduling"
@@ -508,7 +515,12 @@ let ready (a : access) : int =
           let e = max st.all_w (if a.write then st.all_r else 0) in
           if e <= m || apart sg lo (lo + n) s' st then m else e) sp.sigs 0
     | _ -> fast) in
-  let take w rd = r := max !r (max w (if a.write then rd else 0)) in
+  (* `software-frames`: a guard reads the frame table up to its last read inclusive, and the VM takes an update
+     issued at that instant as issued by the read (a producer issued by a read port's last time must be complete
+     by its first), so what follows a guard's write of the ledger starts one ns after it.  A packed call's ledger
+     entry is a write when its body holds a guard, though its first use of the ledger may be an update (#34). *)
+  let after_guard = if a.space = ledger_space then 1 else 0 in
+  let take w rd = r := max !r (max (if w > 0 then w + after_guard else w) (if a.write then rd else 0)) in
   (match Hashtbl.find_opt sp.sigs sg with
    | None -> ()
    | Some st ->
@@ -626,6 +638,11 @@ let patch_loads = ref false
    printed services already hold their patches' maintenance.  `patch_combined`: the unit's sweep so
    far; `patch_tight_ok`: every patch below it is counted in that sweep. *)
 let patches_in_printed : (string, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and what such a unit's printed contract adds over that sweep: its blocks' load, where the sum fits the
+   machine less the background reserve (Sysc's `services` prints exactly this).  A caller's sweep with its patches
+   charges a callee its contract, as the VM does: charged its sweep alone, GidneyEkera2021's `unaryQROMSegCoh__r7`
+   printed 2,727 decoders over a call of r6, whose contract is 2,767 (VM: 2,782). *)
+let patch_extra : (string, int array) Hashtbl.t = Hashtbl.create 16
 let patch_combined : int array = Array.make M.n_services 0
 let patch_tight_ok = ref true
 let segment_sweep : (int * int * int array * int) list ref = ref []
@@ -1239,6 +1256,62 @@ let footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
 (* `derive-contracts`: the footprints the printed qubit bound reads, filled whether or not
    `pack-calls` is on (`footprints` feeds scheduling decisions and is filled only with it) *)
 let contract_footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
+
+(* `software-frames`: the units whose body writes the frame ledger (a guard, a guard's decision read, or a call
+   of such a unit).  The VM takes an update issued at the instant of a guard's last read of the table as issued
+   by the read (a producer issued by a read port's last time must be complete by its first), and a statement
+   placed after such a unit starts where the unit ends, which may be that read; so such a unit's declared span
+   ends one ns after its last operation.  Callers' spans, step tables and closed forms read the declared span,
+   so they all keep the gap (#34). *)
+let ledger_writers : (string, unit) Hashtbl.t = Hashtbl.create 16
+let rec writes_ledger (p : prog) : bool = match p with
+  | Guard _ | GuardNot _ | Op (Frame (_, [])) -> true
+  | Call (name, _) -> Hashtbl.mem ledger_writers name
+  | Seq _ -> List.exists writes_ledger (items p)
+  | For (_, _, _, b) -> writes_ledger b
+  | Cases (_, arms) -> List.exists (fun (_, b) -> writes_ledger b) arms
+  | Skip | Op _ | Def _ | IDef _ -> false
+(* ... and whether a body may touch the ledger at its very start: its first statement a table update or a guard, or
+   a dispatch whose arm starts so.  The VM bounds a stepped loop region's reads up to its horizon, the next
+   trip's start, so a unit called there whose first operation is an update would be issued at that instant: such a
+   unit starts its body one ns after its own start.  A call at the start needs nothing: the callee starts so itself. *)
+let rec starts_with_ledger (p : prog) : bool =
+  match List.filter (fun q -> q <> Skip) (items p) with
+  | [] -> false
+  | first :: _ -> (match first with
+      | Guard _ | GuardNot _ | Op (Frame _) -> true
+      (* not a loop: its trips are laid from the loop's origin, so a lead before its body would move every trip *)
+      | Cases (_, arms) -> List.exists (fun (_, b) -> starts_with_ledger b) arms
+      | _ -> false)
+(* ... and the span of a `case` whose arms neither provably bounds.  The ledger's ns make arms that were equal
+   differ by a few ns (one arm 2^kL trips of 2^kH, the other 2^kH of 2^kL), and the sum of the arms doubled the case.
+   Atoms denote naturals, so the coefficient-wise maximum of the arms' sums of atoms bounds both arms. *)
+let case_max (a : idx) (b : idx) : idx =
+  let rec summands k e acc = match e with
+    | Add (x, y) -> summands k x (summands k y acc)
+    | Mul (Lit c, x) | Mul (x, Lit c) -> summands (k * c) x acc
+    | Lit n -> ("", Lit 1, k * n) :: acc
+    | e -> (Sysc_lin.atom_name e, e, k) :: acc in
+  let coeffs e = List.fold_left (fun m (key, at, k) ->
+      let k0 = match List.assoc_opt key m with Some (_, k0) -> k0 | None -> 0 in
+      (key, (at, k0 + k)) :: List.remove_assoc key m) [] (summands 1 e []) in
+  if not !software_frames then Sysc_alloc.wmax a b else
+  match fold a, fold b with
+  | Lit x, Lit y -> Lit (max x y)
+  | x, y when Sysc_lin.geq x y -> x
+  | x, y when Sysc_lin.geq y x -> y
+  | x, y ->
+      let cx = coeffs x and cy = coeffs y in
+      if List.exists (fun (_, (_, k)) -> k < 0) (cx @ cy) then Sysc_alloc.wmax x y
+      else
+        let keys = List.sort_uniq compare (List.map fst cx @ List.map fst cy) in
+        Sysc_alloc.exact (List.fold_left (fun acc key ->
+          let at, k = match List.assoc_opt key cx, List.assoc_opt key cy with
+            | Some (at, i), Some (_, j) -> at, max i j
+            | Some (at, i), None | None, Some (at, i) -> at, i
+            | None, None -> Lit 0, 0 in
+          if k = 0 then acc else Add (acc, Mul (Lit k, at))) (Lit 0) keys)
+
 
 (* The most ancillas a unit holds live at once, counting its callees' reservations
    (None when a symbolic request or release leaves the count unknown): the private
@@ -3911,8 +3984,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               && not (Hashtbl.mem patches_in_printed pk.pname) then patch_tight_ok := false
           | SLoop lp when dur > 0 -> if lp.lpatch <> Some 0 && not lp.lpatch_tight then patch_tight_ok := false
           | _ -> ()) !infos;
+        let extras = List.filter_map (fun (it, t, dur, _, _, _) -> match it with
+            | SCall pk when dur > 0 -> (match Hashtbl.find_opt patch_extra pk.pname with
+                | Some e when Array.exists (( <> ) 0) e ->
+                    let l = if e.(2) > 0 && tracks_holds () then item_lead it else 0 in Some (t - l, dur + l, e, 0)
+                | _ -> None)
+            | _ -> None) !infos in
         Array.iteri (fun i x -> patch_combined.(i) <- max patch_combined.(i) x)
-          (trip_peaks (held_loads @ !segment_sweep))
+          (trip_peaks (held_loads @ !segment_sweep @ extras))
       end;
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
@@ -3961,11 +4040,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       base := fold (Add (!base, Lit !finish))
     end;
     stmt_decoders := 0 in
-  let barrier ?(what = "") (prog, span) =
+  let barrier ?(what = "") ?(ledger = false) (prog, span) =
     let own = !stmt_decoders in
     flush (); incr barriers; out := prog :: !out;
     let start = !base in
     base := clean (Add (!base, span_bound span));
+    (* `software-frames`: a loop, guard or dispatch whose body writes the ledger exports its guards' reads up to
+       its end; what follows starts one ns later (`ledger_writers`, #34) *)
+    if ledger && !software_frames then base := fold (Add (!base, Lit 1));
     (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
     if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
     if !derive_contracts && !win_depth = 1 then begin
@@ -4501,7 +4583,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       | false, ([ (1, _, s1); (0, _, s0) ] | [ (0, _, s0); (1, _, s1) ]) when bit <> None ->
           let b = Option.get bit in fold (Add (Mul (b, s1), Mul (Sub (Lit 1, b), s0)))
       | false, [ (1, _, s1) ] when bit <> None -> fold (Mul (Option.get bit, s1))
-      | _ -> prof "case wmax" (fun () -> List.fold_left (fun acc (_, _, sp) -> Sysc_alloc.wmax acc sp) (Lit 0) arms) in
+      | _ -> prof "case wmax" (fun () -> List.fold_left (fun acc (_, _, sp) -> case_max acc sp) (Lit 0) arms) in
     (* The listing's `case` (docs/design/DECLARED_TRIP_CLOCKS.md): the VM runs the one
        arm whose literal equals the selector, so the arms' services are a maximum, not
        a sum. *)
@@ -4721,7 +4803,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let step = Option.get (declared_step ctx v body) in
         let w = fresh_sum "rv_step" in
         let total = Sum (w, count_bound lo hi, fold (subst_idx [ v, Add (lo, Var w) ] step)) in
-        barrier ~what:("step " ^ v) (S.ForRange (v, lo, hi, step, b), total)
+        barrier ~what:("step " ^ v) ~ledger:(writes_ledger it) (S.ForRange (v, lo, hi, step, b), total)
     | For (v, lo, hi, Skip) when !case_windows || !frame_layers ->
         (* an empty presence takes no time and separates nothing: it stays in the listing (K6) but
            is no barrier, so a bit test with an empty else stays one presence to the pipeliner *)
@@ -4738,7 +4820,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
          | None ->
              flush ();
              let what, prog, total, _ = printed_unless dead (fun () -> loop_at !base v lo hi body) in
-             barrier ~what (prog, total))
+             barrier ~what ~ledger:(writes_ledger it) (prog, total))
     | Guard (bs, body) | GuardNot (bs, body) ->
         let neg = (match it with GuardNot _ -> true | _ -> false) in
         (match (if !guard_cuts && one_band_guard bs then None else try_pack_guard ~neg bs body) with
@@ -4746,14 +4828,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
          | None ->
              flush ();
              let b, finish, _ = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) !base body in
-             barrier (sguard neg (List.map rband bs) b, relative_span finish !base))
+             barrier ~ledger:(writes_ledger it) (sguard neg (List.map rband bs) b, relative_span finish !base))
     | Cases (sel, alts) ->
         (match try_pack_case sel alts with
          | Some lp -> seg := SLoop lp :: !seg
          | None ->
              flush ();
              let what, prog, span, _ = case_at !base sel alts in
-             barrier ~what (prog, span))
+             barrier ~what ~ledger:(writes_ledger it) (prog, span))
     | Call (name, args) ->
         (match pack ctx ~room:(match budget, !live with Some b, Some l -> Some (b - l) | _ -> None) name args with
          | Some pk -> seg := SCall pk :: !seg
@@ -4798,7 +4880,21 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  note_patch (match !patch, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
                    | Some l, Some k -> Some (l + k) | _ -> None);
                  match Hashtbl.find_opt printed_services name with
-                 | Some d -> raise_printed d
+                 | Some d ->
+                     raise_printed d;
+                     (* `patch-loads`: the call runs alone, beside the patches this unit holds; the callee at its
+                        contract (`patch_extra`).  A callee whose patches its sweep does not hold leaves the unit's
+                        sweep without them, as a packed call does *)
+                     if !patch_loads && !derive_contracts then
+                       (match !patch_maintenance, !patch with
+                        | Some (bn, load), Some l ->
+                            if Option.join (Hashtbl.find_opt printed_patch_peaks name) <> Some 0
+                               && not (Hashtbl.mem patches_in_printed name) then patch_tight_ok := false;
+                            let e = Hashtbl.find_opt patch_extra name and held = (l + bn - 1) / bn in
+                            Array.iteri (fun i x -> if i < Array.length load then
+                              patch_combined.(i) <- max patch_combined.(i)
+                                  (x + (match e with Some e -> e.(i) | None -> 0) + held * load.(i))) d
+                        | _ -> patch_tight_ok := false)
                  | None -> printed_mark [ 0; 1; 2; 3; 4; 5 ] ("call " ^ name)
                end
              end;
@@ -4911,9 +5007,11 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   exact_ranks := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some r -> [ r.Sysc_alloc.rank ] | None -> []);
   win_log := []; win_ok := true; win_item := None;
+  let lead = if !software_frames && not (Hashtbl.mem Sysc_alloc.recursions u.uname) && starts_with_ledger u.ubody
+    then 1 else 0 in
   let body, finish, _ =
     Fun.protect ~finally:(fun () -> exact_ranks := [])
-      (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit 0) u.ubody) in
+      (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit lead) u.ubody) in
   Hashtbl.replace live_peaks u.uname !unit_live_peak;
   Hashtbl.replace peak_exact u.uname (!unit_peak_exact && !unit_live_peak <> None);
   (* `bounded-peaks`: with symbolic sizes the literal peak is no bound; the expression is *)
@@ -4952,6 +5050,14 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       if i < 6 && List.exists (fun (j, _) -> j = i) !unit_fallback then cap.(i) else x) unit_printed);
     Hashtbl.replace printed_fallbacks u.uname (List.rev !unit_fallback);
     Hashtbl.replace printed_patch_peaks u.uname !unit_patch_peak;
+    (match !patch_maintenance, !unit_patch_peak with
+     | Some (bn, load), Some q when Hashtbl.mem patches_in_printed u.uname ->
+         let b = (q + bn - 1) / bn and pr = Hashtbl.find printed_services u.uname in
+         let bg i = match !background_reserve with Some r -> r.(i) | None -> 0 in
+         Hashtbl.replace patch_extra u.uname (Array.mapi (fun i x ->
+           if i >= Array.length load || List.exists (fun (j, _) -> j = i) !unit_fallback then 0
+           else if x + b * load.(i) + bg i <= cap.(i) then b * load.(i) else 0) pr)
+     | _ -> Hashtbl.remove patch_extra u.uname);
     (* the service window: from the earliest start of an item that holds a service, but no later
        than the first statement the VM may time by intervals (everything after it is laid at an
        upper bound); the ends are bounded over the instance box by the driver *)
@@ -5016,6 +5122,16 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       (derived_services ctx.m ~walk:(Sysc_expand.is_walk u.uname) u.uname);
   let finish = match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some _ -> Hashtbl.find ctx.spans u.uname   (* the declared span is the solved bound *)
+    | None when !software_frames && writes_ledger u.ubody ->
+        Hashtbl.replace ledger_writers u.uname ();
+        let padded = fold (Add (finish, Lit 1)) in
+        (* the declared service window keeps the ns: the VM holds a last stepped loop's services to the
+           unit's end (its horizon), GidneyEkera2021's `synthRotpZZ`: busy to 128,029,476 ns, declared to
+           128,029,475 (GADGET_WINDOW) *)
+        (match Hashtbl.find_opt printed_windows u.uname with
+         | Some (lo, (_ :: _ as ends)) -> Hashtbl.replace printed_windows u.uname (lo, padded :: ends)
+         | _ -> ());
+        padded
     | None -> finish in
   Hashtbl.replace ctx.spans u.uname finish;
   Hashtbl.replace ctx.formals u.uname u.uformals;
@@ -5041,6 +5157,7 @@ type unit_checkpoint =
   ; ck_printed_patch_peaks : int option option; ck_printed_windows : (int * idx list) option
   ; ck_contract_footprints : fp list option option; ck_footprints : fp list option option
   ; ck_windows : (int * int) array option; ck_contract_services : int array option
+  ; ck_patches_in_printed : unit option; ck_patch_extra : int array option
   ; ck_counter : int; ck_sum_counter : int; ck_trip_conditions : string list }
 
 let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_checkpoint =
@@ -5053,6 +5170,7 @@ let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_check
   ; ck_printed_patch_peaks = f printed_patch_peaks; ck_printed_windows = f printed_windows
   ; ck_contract_footprints = f contract_footprints; ck_footprints = f footprints
   ; ck_windows = f windows; ck_contract_services = f contract_services
+  ; ck_patches_in_printed = f patches_in_printed; ck_patch_extra = f patch_extra
   ; ck_counter = ctx.counter; ck_sum_counter = !sum_counter; ck_trip_conditions = !trip_conditions }
 
 let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
@@ -5079,6 +5197,7 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   put printed_patch_peaks c.ck_printed_patch_peaks; put printed_windows c.ck_printed_windows;
   put contract_footprints c.ck_contract_footprints; put footprints c.ck_footprints;
   put windows c.ck_windows; put contract_services c.ck_contract_services;
+  put patches_in_printed c.ck_patches_in_printed; put patch_extra c.ck_patch_extra;
   ctx.counter <- c.ck_counter; sum_counter := c.ck_sum_counter; trip_conditions := c.ck_trip_conditions;
   (c.ck_body, c.ck_span)
 
@@ -5122,6 +5241,7 @@ let reset () =
   Hashtbl.reset point_tables;
   Hashtbl.reset bits_registered;
   software_frames := false;
+  Hashtbl.reset ledger_writers;
   frames_only_loop := false;
   stream_records := false;
   sum_counter := 0;
@@ -5172,6 +5292,7 @@ let reset () =
   decoder_bw_bound := None;
   derive_contracts := false;
   Hashtbl.reset printed_services;
+  Hashtbl.reset patch_extra;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := [];
   holds := []; stmt_decoders := 0; streamed_placed := 0; longest_window := 0;

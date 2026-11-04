@@ -347,6 +347,8 @@ let () = try
     Printf.printf "  (%s)\n%!" Qec_lowering.s_accx_status;
   if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
+  if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
+    Printf.printf "  (%s)\n%!" Qec_lowering.record_fanout_status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
     (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
@@ -475,6 +477,8 @@ let () = try
     Buffer.add_string notes ("# " ^ Qec_lowering.s_accx_status ^ "\n");
   if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
     Buffer.add_string notes ("# " ^ Qec_lowering.reset_read_status ^ "\n");
+  if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
+    Buffer.add_string notes ("# " ^ Qec_lowering.record_fanout_status ^ "\n");
   List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
     !Code_layout.obligations;
   (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)

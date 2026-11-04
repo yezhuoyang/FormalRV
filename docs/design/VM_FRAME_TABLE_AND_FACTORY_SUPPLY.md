@@ -362,6 +362,66 @@ Step loops whose step reads a table in the stored audit listings (a grep):
 - Only Gidney2025 and Gidney2025Fixed hold a step read from a universally bounded table: `Tanf` fans of the form above, two in each main listing (6 and 2 over all their listings), which the fixed check accepts.
 - The others read `synth*` and `rv*` tables, which the stored inputs give as concrete values, not bounds, so this check does not apply to them: Beverland2022 21, CainXu2026 18, Gidney2025 12, Gidney2025Fixed 4, GidneyEkera2021 14, GidneyEkera2021Fixed 28, Jacinto2026 40, Pinnacle 1, Textbook 7, Zhou2025 8.
 
+### A false refusal of the frame's slack, fixed (issue #28; owner's approval, 3 November 2026)
+
+The second round widened every exported use of a frame whose base moved by the frame's slack (`q1`, `q5`, `q6`). The slack is the laid base less a lower bound of the real one. That lower bound is `sinterval` of b − ib over the region, and after an inner loop whose span is a nested table sum it can lie far below the base's least value. Then a later use is widened to before the loop itself. In z4, Zhou2025's readout loop cut to 15 lines, the bound is 1,010 ns low. The trip's measurement of data[0] was widened to −910 ns, onto the H that holds data[0] over [0, 100). The VM refused at the loop with `QUBIT_BUSY`, though no two operations overlap. On Zhou2025's listing the window starts 222.1 s before its readout loop. Records had the same defect: a guard's read was widened to before the write it reads (`RECORD_NOT_READY`).
+
+The fix bounds the base from below by structure as well: no base lies before the start of the statement that first moved one (`first_moved`). The slack is therefore at most the laid base less that start. Every user of the slack gets the tighter value:
+
+- qubit windows, borrows and allocation windows (`frame_action.aslack`);
+- records (`rec_event.rslack`);
+- streamed decode windows;
+- a step loop's fit;
+- the idle cadence.
+
+Each uses the slack only as a bound of how much earlier than laid an action may run, so a smaller bound that still holds keeps each of them sound.
+
+Why it holds, in the frame's own clock, whose oldest base is the inherited one (ib, laid at ilb) or the frame's 0:
+
+0. **No value is negative.** Every value of the language is a natural number: subtraction stops at 0 (`@(100 - 200) ns` is `@0`), and a negative table value is refused (`INPUT_VALUE`). So every offset, step, span and duration is ≥ 0.
+1. **The first move is exact.**
+   - A call that moves the base is declared from the oldest base at an offset c ≥ 0 (`CHAIN` refuses c < 0). Its laid start ilb + c is where it really starts, ib + c.
+   - A loop or guard that moves the base is laid at its child's earliest event (`child.start`). That event is exact, or pulled earlier by the child's late regions, which only lowers the floor.
+   - A gap base is laid only in a frame with no base at all. It is at least the lower bound it was laid from, which is what `first_moved` keeps for it.
+2. **Bases never go back.** Every later move comes from a statement declared from the newest base at an offset ≥ 0; a statement declared from an older base never moves the base.
+   - The guarantee is the end-of-statement check in `advance`: a move is made only when the statement's duration is at least `before − time` at every point of the region, where `before` is at least the newest base's laid end.
+   - `STEP_FIT` is not what guarantees it. The per-trip path skips `STEP_FIT` when a trip's end is symbolic.
+   - The first move needs only a duration ≥ 0, which point 0 gives.
+3. **Hence** b − ib ≥ `first_moved` − ilb ≥ 0 at every point of the region. (lb − ilb) less the larger of the two lower bounds is still at least the laid-minus-real of every statement of the frame, since the newest base's is at least an older one's, as before. The fallback for a difference with no interval, which assumed b ≥ ib, takes the same floor.
+4. **Inherited bases.** A child walked with its parent's base measures its own slack against that base, and the parent widens the child's ports by its own slack. Each floor is stated in its own frame's terms, so they compose as the two slacks did (`i28_guard_inherited`).
+5. **Late regions.** A late region's `extra_slack` is added to the slack as before and is not floored. Its windows keep `lowered`, which already stops at 0.
+
+A floor at the frame's own start would not clear z4. The loop's trips start at clock 0, as the H does, and only the start of the inner loop, 100 ns, clears the H. The rule keeps the widening of uses that really run earlier than laid but after their frame's start (`i28_call_moved_overlap`), and of a use at the floor itself (`i28_floor_overlap`).
+
+Cases in `record_windows.cases`:
+
+| Case | Expected | VM of record |
+|---|---|---|
+| `i28_z4` and its twin `i28_z4_written` | accepted, 3,520 ns | `i28_z4` refused |
+| `i28_z4_overlap` and its twin: the H ends at 101 ns, after the inner loop's first use | `QUBIT_BUSY` at the loop | refused at the H |
+| `i28_z3`: the same under a guard and a frame update | accepted, 4,200 ns | refused |
+| `i28_floor` and its twin: no inner trip at i = 0, so the measurement is at the floor itself | accepted | refused |
+| `i28_floor_overlap` and its twin: the H ends 1 ns after the floor | `QUBIT_BUSY` | refused at the H |
+| `i28_guard_read`, `i28_guard_read_floor` and its twin: a guard's read in such a loop | accepted | `RECORD_NOT_READY` |
+| `i28_guard_read_floor_late` and its twin: the decode completes 1 ns after the floor | `RECORD_UNDECODED` | `RECORD_NOT_READY` |
+| `i28_call_moved` and `i28_call_moved_overlap`: in a call, a use laid at 500 ns runs at 300 ns, after the call's start at 200 ns | accepted at 200 ns; `QUBIT_BUSY` at 201 ns | the same |
+| `i28_guard_inherited` and `i28_guard_inherited_overlap`: a guard walked with a moved base moves it again | accepted at 200 ns; `QUBIT_BUSY` at 201 ns | the same |
+
+Checks:
+
+- The `ftq_vm/ocaml` dune tests pass (3,698 rows and cases).
+- `vm_equiv` against the VM of record moves no verdict on the fixtures, the 1,002 case listings, or the 560 listings of `FormalRV/Examples` under 1 MiB.
+- A differential fuzz writes each program out at its numeric times. It ran 1,800 programs in z4's shape: an inner loop of calls with table spans, its trip count growing with k, and the use inline, under a guard or in a call. It ran 1,800 more with one table sum, including guard bodies that move the base again.
+  - No program the draft accepts is refused written out.
+  - In z4's shape, the VM of record refuses 789 of 1,198 valid programs, 157 of them with every H ended before the loop, and 107 with `RECORD_NOT_READY`. The draft refuses 501, none of either kind. Its remaining refusals are inside the loop's span: the hull of a window over all its trips, and the widening still left between the floor and a use that really runs later.
+  - With the widening removed, the same fuzz finds 15 false acceptances in 600 programs.
+- **The independent adversarial review** found no false acceptance.
+  - **The floor itself:** a probed copy of the VM checked the floor at every base move and every slack: about 40,000 checks, none below the real b − ib.
+  - **Its fuzz:** about 10,700 programs, each with a written-out twin. They covered nested table sums, guards and calls as movers, second moves, calls longer than their body, loops with no trip, statements declared from the older base, and gap bases in `every` loops. The case suite and 25 hand-built listings were run too, including `case` arms and three levels of inherited, re-moved bases.
+  - **Precision:** no program the VM of record accepts is refused by the fix. 62 that it refused are accepted, all valid when written out.
+  - **What it changed here:** points 0, 1 and 2 above, the argument corrected as it asked.
+- No paper's listing was run with this rule before its install. The paper-scale probes on #28 (Jacinto2026's stored figures exactly, Beverland2022 past its refused line) used the widening removed, not this rule.
+
 ### Not covered by either review
 
 The two reviews and the fuzzers exercised records, the frame table, qubits, gates, factories and the supply in step, `every` and residue loops, moved and gap bases, `case`, guards and calls. They did not cover the following, which the rules touch or sit beside:

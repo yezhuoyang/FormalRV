@@ -175,7 +175,7 @@ let fused_block (st : state) (cf : lfactor) (tfs : lfactor list) : prog =
     checks and outcomes and extraction for 1 + (hi - lo) parents; the readout of Z_x -> m3;
     frames Z_c^m2 and, for every selected v, X_t(v)^m1 and X_t(v)^m3.  The family's code is the
     ancilla code (`Lower_fuse.match_fan` declines otherwise), so every parent has its width. *)
-let fan_block (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (mask : idx)
+let fan_block ?(select : idx option) (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (mask : idx)
     (tf : lfactor) : prog =
   let start = cursors st in
   let block = { lo = start.logical; hi = fold (Add (start.logical, Lit 1)) } in
@@ -198,7 +198,7 @@ let fan_block (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (ma
     { at with syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi };
   (* The verified chain's mask is a parameter expression at the point (the Lean model's `fanGround`);
      host-input selection bits (`finput`, R1's option for array masks) are not proved here. *)
-  let fam = { fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = tf; finput = false; fsrc = None; frec = None } in
+  let fam = { fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = tf; finput = false; fsrc = None; frec = select } in
   let fixed = [ port Qppm_ast.X ] in
   let merged =
     { mty = (match st.layout with None -> Code.merged_type_name st.code 1
@@ -223,8 +223,13 @@ let fan_block (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (ma
   seq_all
     [ Stmt (Alloc (ALogical, block)); Stmt (PrepState (PSPlus, PFresh block)); zz; fanout; readout
     ; Stmt (CondFrame ([ m2 ], [ cf ]))
-    ; ForRange (v, lo, hi, ForRange (guard, Lit 0, mask,
-        seq_all [ Stmt (CondFrame ([ m1 ], [ tf ])); Stmt (CondFrame ([ m3 ], [ tf ])) ])) ]
+    ; (let frames = seq_all [ Stmt (CondFrame ([ m1 ], [ tf ])); Stmt (CondFrame ([ m3 ], [ tf ])) ] in
+       ForRange (v, lo, hi, match select with
+         | None -> ForRange (guard, Lit 0, mask, frames)
+         (* `record-fanout`: member v's frames under its parity bit *)
+         | Some sel ->
+             let bit = fold (Add (sel, Sub (Var v, lo))) in
+             Guard ([ SelBits (CRec, { lo = bit; hi = fold (Add (bit, Lit 1)) }, st.depth) ], frames))) ]
 
 (* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
 
@@ -327,6 +332,27 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   | L.Leaf (L.CondFrameNot (r, ops)) ->                                      (* A-ReadNot *)
       let sel = negate (selector st r) in
       (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), drops_zero, n)
+  | L.Leaf (L.RowFan { ctrl; binder = v; lo; hi; targ; parity; copy }) ->     (* A-RowFan *)
+      (* R1's `record-fanout` rule: the parities from the record cursor, one bit a trip, then the
+         product whose member v is present when bit v reads 1 *)
+      let select = st.c_next in
+      let parities, dp, n1 = match parity, copy with
+        | Some p, _ -> lower st n p
+        | None, Some (r, pred) ->
+            let sel = selector st r in
+            let bit = fold (Add (select, Sub (Var v, lo))) in
+            st.c_next <- fold (Add (st.c_next, Sub (hi, lo)));
+            let pred = match pred with Ok m -> m | Error e -> raise e in
+            (ForRange (v, lo, hi, Stmt (ParityRec ("rv_rowbit", Lit 1, pred, [ sel ],
+                                                   { lo = bit; hi = fold (Add (bit, Lit 1)) }))), drops_zero, n)
+        | None, None -> assert false in
+      let width = fold (Sub (st.c_next, select)) in
+      if fold (Sub (width, Sub (hi, lo))) <> Lit 0 || fold (Sub (Sub (hi, lo), width)) <> Lit 0 then
+        raise (R.Refuse1 (Printf.sprintf "record-fanout: the row's parities take %s records for %s trips"
+                            (pp width) (pp (fold (Sub (hi, lo))))));
+      let cf = operand st ctrl in
+      let tf = operand st targ in
+      (Seq (parities, fan_block ~select st cf v lo hi (fold (of_gpred (PNonzero (Lit 1)))) tf), dp, n1)
   | L.Leaf leaf -> let q, d = leaf_rule st leaf in (q, d, n)
 
 and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
@@ -488,7 +514,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let mask = match mask with Ok m -> m | Error e -> raise e in
       let bound = SelBits (CRec, bits, st.depth) in
       (store dst keep slot bound (Stmt (ParityRec (v, n', mask, [ sel ], bits))), drops_zero)
-  | L.CondFrame _ | L.CondFrameNot _ -> assert false   (* handled in [lower] *)
+  | L.CondFrame _ | L.CondFrameNot _ | L.RowFan _ -> assert false   (* handled in [lower] *)
 
 (** A unit's start: zero cursors in its own frame. *)
 let start ~code ~layout ~data_family ~logical_family ~find : state =

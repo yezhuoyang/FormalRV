@@ -77,20 +77,45 @@ let identity () =
 
 let surface d = Code.resolve ~declared:[] "surface" d
 
-let lowered ?(on = true) w =
+(* the row, the records it reads measured first; [width] widens the program, [gadgets] and [tail] add to it *)
+let row_source ?(width = 0) ?(gadgets = "") ?(tail = "") w =
+  let measures = t "  for 0 <= j < %d:\n    measure Z q[%d+j] -> c[j]\n" (2 * w) (w + 1) in
+  Str.global_replace (Str.regexp_string (t "program[q: %d, c: %d]:\n" (w + 1) (2 * w)))
+    (t "%sprogram[q: %d, c: %d]:\n%s" gadgets (max width (3 * w + 1)) (2 * w) measures) (row w gate_cz) ^ tail
+
+(* lowered by R1, the oracle, unless [lowering] says otherwise *)
+let lowered ?(on = true) ?(lowering = Qec_lowering.R1 "test") ?layout ?src w =
   let cell = Optional_passes.record_fanout.Optional_passes.cell in
   let cz = Optional_passes.fuse_cz.Optional_passes.cell in
   cell := on; cz := true;
   Fun.protect ~finally:(fun () -> cell := false; cz := false) @@ fun () ->
-  (* the records the row reads are measured first *)
-  let measures = t "  for 0 <= j < %d:\n    measure Z q[%d+j] -> c[j]\n" (2 * w) (w + 1) in
-  let src = row w gate_cz in
-  let src = Str.global_replace (Str.regexp_string (t "program[q: %d, c: %d]:\n" (w + 1) (2 * w)))
-      (t "program[q: %d, c: %d]:\n%s" (3 * w + 1) (2 * w) measures) src in
-  let r = Qec_lowering.compile_with (Qec_lowering.R1 "test") (surface 3) (Qppm_parse.parse_file src) in
+  let src = Option.value src ~default:(row_source w) in
+  let r = Qec_lowering.compile_with lowering ?layout (surface 3) (Qppm_parse.parse_file src) in
   Qec_print.render r.Rules1.file
 
 let has = Prog.contains_sub
+
+(* The chain's rule (Lower_fuse.match_row, 2026-11-03) against R1's: the same record product where R1 lowers;
+   and under a multi-family layout with a shifted call, which R1 refuses (#30, Gidney2025's `gLoop1`), the row
+   is still one product. *)
+let chain () =
+  let count sub s = List.length (List.filter (has sub) (String.split_on_char '\n' s)) in
+  check "the option is no longer R1's alone" (Qec_lowering.lowering_of ~layout:None = Qec_lowering.Chain);
+  List.iter (fun w ->
+      check (t "the chain gives R1's bytes, row of %d" w) (lowered ~lowering:Qec_lowering.Chain w = lowered w);
+      check (t "and without the option, row of %d" w)
+        (lowered ~on:false ~lowering:Qec_lowering.Chain w = lowered ~on:false w))
+    [ 2; 4 ];
+  let layout = Code_layout.parse ~declared:[] "Hot surface d=3 wires=[0, 13)\nCold surface d=3 wires=[13, 16)\n" in
+  let src = row_source ~width:16 ~gadgets:"gadget single():\n  measure Z data[0] -> c[0]\n\n"
+      ~tail:"  single() @ shift(14)\n" 4 in
+  check "R1 refuses the shifted call under the layout"
+    (match lowered ~layout ~src 4 with
+     | _ -> false | exception Rules1.Refuse1 why -> has "shifted calls need specialization" why);
+  let on = lowered ~lowering:Qec_lowering.Chain ~layout ~src 4 in
+  let off = lowered ~on:false ~lowering:Qec_lowering.Chain ~layout ~src 4 in
+  check "the chain lowers it, the row one product" (count "mask=record c[" on = 1 && has "single" on);
+  check "with the option off, no record product" (not (has "mask=record" off))
 
 let lowering () =
   let on = lowered 4 and off = lowered ~on:false 4 in
@@ -200,9 +225,11 @@ let gradient () =
       (* with `record-fanout` a row of the load is one product *)
       let cell = Optional_passes.record_fanout.Optional_passes.cell in
       cell := true;
-      let r = Fun.protect ~finally:(fun () -> cell := false) (fun () ->
-          Qec_lowering.compile_with (Qec_lowering.R1 "test") (surface 3) out) in
-      check "the load's row lowers to one product" (has "mask=record" (Qec_print.render r.Rules1.file)))
+      let r l = Fun.protect ~finally:(fun () -> cell := false) (fun () ->
+          cell := true; Qec_print.render (Qec_lowering.compile_with l (surface 3) out).Rules1.file) in
+      let r1 = r (Qec_lowering.R1 "test") in
+      check "the load's row lowers to one product" (has "mask=record" r1);
+      check "the chain gives R1's bytes for the load's rows" (r Qec_lowering.Chain = r1))
     [ 3; 4 ];
   Gradient_readout.bits := 32;
   (* without an adder, or another shape: nothing *)
@@ -215,6 +242,7 @@ let gradient () =
 let () =
   identity ();
   lowering ();
+  chain ();
   system ();
   gradient ();
   Printf.printf "record fanout: %d checks\n" !checked

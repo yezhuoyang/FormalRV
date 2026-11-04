@@ -420,14 +420,22 @@ let op_hold (m : Sysc_machine.t) (o : Sys_ast.op) : idx option =
       Some (fold (Add (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o), input)))
   | Sys_ast.DecodeSyndromeStreamed _ -> Some (Sysc_keep.durations_of m o)
   | Sys_ast.PauliFrameUpdate | Sys_ast.PauliFrameTable | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
+  (* a premise lasts its declared latency (docs/design/PREMISE_LAYER.md) *)
+  | Sys_ast.Premise n -> Some (Lit (Premise_decl.field (Sysc_machine.premise m n) "latency"))
   | _ -> None
+
+(* a premise's declared workspace, which the VM charges over its latency *)
+let premise_workspace (m : Sysc_machine.t) (n : string) : int =
+  match List.find_opt (fun (p : Premise_decl.t) -> p.Premise_decl.name = n) m.Sysc_machine.premises with
+  | Some p -> Premise_decl.field p "workspace_qubits"
+  | None -> 0
 
 let rec qubits_contracts ?(region = false) ~(machine : Sysc_machine.t) ~(patch : (int * int) option)
     ~(params : Sysc_box.env) ~(roots : string list) ~(footprint : string -> Sysc_schedule.fp list option)
     ~(data_register : int option) ~(helper : string -> int option) (gadgets : Sys_ast.gadget list)
     (program : Sys_ast.prog) : qubits_contracts =
   let machine_qubits = machine.Sysc_machine.qubits in
-  let c = Sysc_qubits.make ~region ~params ~patch ~hold:(op_hold machine) gadgets in
+  let c = Sysc_qubits.make ~region ~premise_workspace:(premise_workspace machine) ~params ~patch ~hold:(op_hold machine) gadgets in
   let d = Sysc_qubits.derive c ~roots ~footprint ~fixed:helper ~data_register gadgets program in
   { q_gadgets = List.map (fun (name, (b : Sysc_qubits.bound)) ->
       let value, why = match b.Sysc_qubits.qubits with
@@ -657,9 +665,36 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Sysc_expand.seam_rounds := List.mem "seam-rounds" opts;
   (* `premise=NAME` (docs/design/PREMISE_LAYER.md): a paper's undemonstrated construction lowered to the
      machine file's `spec premise.NAME`; a figure that uses one is conditional on it *)
-  Sysc_expand.premises := List.filter_map (fun o ->
-      if String.length o > 8 && String.sub o 0 8 = "premise=" then begin
+  (* `premise=NAME@CODE`: only the constructions whose blocks are all of code CODE, a code of the program *)
+  Sysc_expand.premise_codes := [];
+  (* `premise=NAME:GADGET` (the `call` kind): each call of GADGET or of a copy of it is the declared premise *)
+  Sysc_expand.premise_calls := List.filter_map (fun o ->
+      if String.length o > 8 && String.sub o 0 8 = "premise=" && String.contains o ':' then begin
         let k = String.sub o 8 (String.length o - 8) in
+        let i = String.index k ':' in
+        let name = String.sub k 0 i and g = String.sub k (i + 1) (String.length k - i - 1) in
+        if name = "" || g = "" then refuse "`premise=%s`: the call kind is `premise=NAME:GADGET`" k;
+        if List.mem name Sysc_expand.premise_kinds then
+          refuse "`premise=%s`: `%s` names a lowering of its own; a call premise needs a name of its own" k name;
+        if not (List.mem g (List.map (fun (x : Qec_ast.gadget) -> x.Qec_ast.gname) input.Qec_ast.gadgets)) then
+          refuse "`premise=%s`: the program has no gadget `%s`" k g;
+        ignore (Sysc_machine.premise machine name);
+        Some (name, g)
+      end else None) opts;
+  Sysc_expand.premises := List.filter_map (fun o ->
+      if String.length o > 8 && String.sub o 0 8 = "premise=" && String.contains o ':' then
+        Some (String.sub o 8 (String.index o ':' - 8))
+      else if String.length o > 8 && String.sub o 0 8 = "premise=" then begin
+        let k = String.sub o 8 (String.length o - 8) in
+        let k = match String.index_opt k '@' with
+          | None -> k
+          | Some i ->
+              let name = String.sub k 0 i and c = String.sub k (i + 1) (String.length k - i - 1) in
+              let codes = List.map (fun (b : Code.block) -> b.Code.name) input.Qec_ast.codes in
+              if not (List.mem c codes) then
+                refuse "`premise=%s@%s`: `%s` is not a code of the program (its codes: %s)" name c c (String.concat ", " codes);
+              Sysc_expand.premise_codes := (name, c) :: !Sysc_expand.premise_codes;
+              name in
         if not (List.mem k Sysc_expand.premise_kinds) then
           refuse "`premise=%s`: no lowering is named `%s` (known: %s)" k k (String.concat ", " Sysc_expand.premise_kinds);
         ignore (Sysc_machine.premise machine k);
@@ -898,6 +933,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* the word walks of synthesized rotations, after every item is expanded *)
   let ex = { ex with Sysc_expand.units =
     Sysc_expand.walk_units f @ ex.Sysc_expand.units } in
+  (* `premise=NAME:GADGET`: the calls of GADGET, and of its copies, become the premise *)
+  let ex = { ex with Sysc_expand.units = Sysc_expand.lower_premise_calls ~code ~units:ex.Sysc_expand.units } in
   let d2 = if keep_ir then [ dump_units "P2 expand (VPC)" ex.Sysc_expand.units ] else [] in
   (* C2: the emitted templates against the declared code. *)
   let c2 = try timed "C2 templates" (fun () -> Sysc_templates.check ~code ex.Sysc_expand.units)
@@ -911,7 +948,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   if !Sysc_expand.seam_rounds then
     Printf.eprintf "[sysc] seam-rounds: %d merges read their seam within their rounds\n%!" !Sysc_expand.seam_fused;
   List.iter (fun k -> Printf.eprintf "[sysc] premise %s: %d constructions lowered to `spec premise.%s` (a figure conditional on it)\n%!"
-      k (Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.premise_counts k)) k) !Sysc_expand.premises;
+      k (Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.premise_counts k)) k)
+    (List.concat_map (fun k -> if k = "expected_fixup" then [ k; "expected_fixup2" ] else [ k ]) (List.sort_uniq compare !Sysc_expand.premises));
   (* presences the carried preconditions decide (always on; Sysc_opt.decide_presences): the
      body is the same program at every call, where the precondition holds *)
   let units = List.map (fun (u : unit_) ->
@@ -2137,12 +2175,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           | None, _ -> printed.(i)
           (* `patch-loads`: the sweep reads one trip of a loop, so it is printed only where the sum of the peak and
              the patches' load does not fit the machine; a sweep too low for overlapping trips is a refused listing *)
-          | Some (_, _, load, _, _), Some b
-            when Hashtbl.mem Sysc_schedule.patches_in_printed name
-                 && printed.(i) + b * load.(i)
-                    + (match !Sysc_schedule.background_reserve with Some r -> r.(i) | None -> 0) <= cap.(i) ->
-              printed.(i) + b * load.(i)
-          | Some _, _ when Hashtbl.mem Sysc_schedule.patches_in_printed name -> printed.(i)
+          | Some _, _ when Hashtbl.mem Sysc_schedule.patches_in_printed name ->
+              (* P6 decided it (`Sysc_schedule.patch_extra`), so that callers charged what is printed here *)
+              printed.(i) + (match Hashtbl.find_opt Sysc_schedule.patch_extra name with Some e -> e.(i) | None -> 0)
           | Some (_, _, load, _, _), Some b -> printed.(i) + b * load.(i)
           | Some (_, _, load, _, _), None ->
               if load.(i) = 0 then printed.(i)
