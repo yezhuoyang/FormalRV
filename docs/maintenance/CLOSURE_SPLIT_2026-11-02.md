@@ -242,9 +242,10 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
   - **On the VM before the fix (`4323ff7e`):** all five were refused with `QUBIT_BUSY` at line 62043. That line is the semiclassical readout loop right after `call jcMultiplication`, in `jcRecycled`'s `for m` step loop: #28's shape.
   - **The #28 probe:** a scratch copy of `4323ff7e` with a use's window at `time` validated the paper point with the stored figures, 789 CPU-s, 13.3 GB ([#28](https://github.com/yezhuoyang/FormalRV/issues/28#issuecomment-6600160656)).
-- **Closure recipe at the paper point:** **`RESOURCE_VALIDATED`**, strict, at **1,687,143,379,409,388 ns = 19.527 d**, 22,790,265 peak qubits (contract 25,446,694). That is 47.5% below the stored row.
-  - The VM run: VM `070b95d3`, 1,060 CPU-s, 14.3 GB footprint, with `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`. With the default limit it stops at 26 s with `STRUCTURE_LIMIT` (2,000,000 summary nodes at line 77844). The limit bounds the walk's size, not a rule.
-  - The compiler: `closure/verify-mac` 6673b255a; the merge to 73de41246 changes no compiler file. Listing md5 in scratch.
+- **Closure recipe at the paper point:** **`RESOURCE_VALIDATED`**, strict, at **1,687,156,947,330,794 ns = 19.527 d**, 22,790,265 peak qubits (contract 25,446,694). That is 47.5% below the stored row.
+  - The VM run: VM `070b95d3`, 1,074 CPU-s, 14.3 GB footprint, with `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`. With the default limit it stops at 26 s with `STRUCTURE_LIMIT` (2,000,000 summary nodes at line 77844). The limit bounds the walk's size, not a rule.
+  - The compiler: lane big's #34 fix, `closure/missing-features` 3aef26d3f, on `closure/verify-mac` 0dc3004b8. The listing's md5 is `b57994f0`. Its compile took 1,445 s and 8.6 GB.
+  - **Before #34's fix:** the first run, at 6673b255a (listing `f48e29db`), validated at 1,687,143,379,409,388 ns, 1,060 CPU-s. Every line that differs between the two listings is a time. Frame-table updates that followed a guard's last read now start 1 ns later, and what comes after them moves. That adds 13.6 s over the run (+0.0008%).
   - **The recipe:** the stored one plus QEC `reset-read-linear`, `toggle-fold`, `record-fanout` and System `seam-layer`, `merge-prep`, `stream-decodes`, `cell-decode`, `prompt-releases`, `heavy-route`, `late-prep`, `wide-loops`, `guard-windows`, `software-frames`, `reset-once`.
   - **How it was found:** greedily, largest single gain first, keeping an option only if the compile passed and was faster. Every one of the eight gainers was kept: 2,791.1 → 2,428.6 → 2,121.0 → 1,947.8 → 1,834.8 → 1,790.9 → 1,743.9 → 1,687.1 (·10¹² ns).
   - **The full small-point recipe:** stopped at the 16 GB cap after 2,170 s. With `SYSC_CLEAN_MEMO=1` and `FORMALRV_HEAP_BUDGET_MB=10000`, each greedy compile peaked at 7.6–9.6 GB.
@@ -268,7 +269,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 - **Checks of the figure:**
   - **Machine:** `monolithic.machine`, md5 `1c0ba694`, the stored point's own; the same execution inputs (`f37fd3d3`) and background maintenance. No machine value differs, so only compiler options changed.
-  - **`software-frames`:** the strict VM validates with it, so #34 is not hit here.
+  - **`software-frames`:** the strict VM validates with it, both before and after #34's fix (3aef26d3f).
   - **Why 19.53 d is below the paper's 20.37 d.** The paper's model applies "logical gates … sequentially" (`appendix_shor.tex`:100), at `T_CX = 4 d t_c` (`appendix_lattice_surgery.tex`:24) and `T_CCX = 7d + 1.5 T_CX + t_r` (`appendix_magic_state_v2.tex`:173). Its gate counts (`appendix_shor.tex`:66–98) at n = 2048, c_pad = 28, w = 10, with initializations upstream, give per step:
     - lookup 0.905 s, adder 2.562 s (1.598 s of it its 11,410 sequential CNOTs), unlookup about 0.07 s;
     - about 3.5 s in all (20.37 d over 504,192 steps is 3.49 s).
@@ -284,7 +285,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
     |---|---:|---:|---:|---:|
     | paper | — | 0.983 | 1.017 | 20.72 d |
     | stored | 0.566 | 0.4937 | 2.025 | 75.35 d |
-    | closure | 0.301 | 0.6439 | 1.553 | **30.32 d** (×1.46 the paper's) |
+    | closure | 0.301 | 0.6439 | 1.553 | **30.33 d** (×1.46 the paper's) |
 
     The expected-time gap is the success bound: our proved source success and the idle Λ over the run, against the paper's 0.983, including F31's linear count, which does not follow (`PaperPointCompl.linear_count_not_implied_at_point`).
 - **Gap attribution:** the inventory is [`Closure_premise/README.md`](../../FormalRV/Audit/Jacinto2026/Resource/Inputs/Closure_premise/README.md).
@@ -292,9 +293,10 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - **(b):** none.
   - **(c):** the fix-ups at their expectation, 1.5 CNOTs per Toffoli (F09): `expected_fixup` at 210 µs, lowered by `--opt premise=expected_fixup` (048b629fa) on [`Closure_premise/monolithic_premise.machine`](../../FormalRV/Audit/Jacinto2026/Resource/Inputs/Closure_premise/monolithic_premise.machine). The machine also declares `expected_fixup2` at 140 µs (1 `T_CX`, **ours**) for a group of two corrections. None occurs at this point, since each lookup node's AND in `jcQROM` is a CCZ injection with three corrections, so it is used 0 times.
   - **(d):** the compact layout with moves (F22, a credit), the decoder counts, the F31 coset deviation (a success-model claim), and the seam and distributed items.
-  - **The A run:** C's recipe plus System `premise=expected_fixup`, compiled at verify-mac 6b10e7645 from C's QEC listing, which the new compiler prepares byte for byte.
-    - Compile: 14 constructions lowered, 1,200 s, 10.0 GB.
-    - Strict VM `070b95d3` (the structure limit as for C): **`RESOURCE_VALIDATED`, `conditional_on_premises`, 1,487,738,672,010,228 ns = 17.219 d**, 22,790,265 peak qubits, 981 CPU-s, 13.3 GB.
+  - **The A run:** C's recipe plus System `premise=expected_fixup`, compiled with 3aef26d3f (verify-mac 0dc3004b8) from C's QEC listing, which this compiler prepares byte for byte.
+    - Compile: 14 constructions lowered, 1,200 s, 8.6 GB.
+    - Strict VM `070b95d3` (the structure limit as for C): **`RESOURCE_VALIDATED`, `conditional_on_premises`, 1,487,740,536,997,510 ns = 17.219 d**, 22,790,265 peak qubits, 1,078 CPU-s, 14.3 GB. The listing's md5 is `a6088939`.
+    - Before #34's fix, at 6b10e7645 (listing `1667396a`), it validated at 1,487,738,672,010,228 ns. The change is of C's kind and adds 1.9 s.
     - `expected_fixup` runs 1,604,348,336 times, the VM's count of CCZ injections.
   - **The split per run:** P 20.37 d, S 37.21 d, C 19.53 d, A 17.22 d.
     - S − C = 17.68 d was removed by our closure features.
@@ -304,9 +306,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
     - C − A = 4.50 d.
     - A − P = 25.83 − 20.72 = 5.11 d, the success model's (F31 and ours).
   - `premise_attribution.exe --base C --with expected_fixup=A --all A --paper 1759680597366400` prints the per-run rows. Its share column is empty because C and A are both below the paper.
-- **Not done:**
-  - the `Counterfactual_ready_magic` rerun (no listing);
-  - the final figure with lane big's #34 fix. #34 is not hit at this point, so the figure stands as it is.
+- **Not done:** the `Counterfactual_ready_magic` rerun (no listing).
 
 ## Lane big
 

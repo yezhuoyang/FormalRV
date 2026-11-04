@@ -37,9 +37,10 @@ The lowering is in the shared batch 048b629fa (`docs/design/PREMISE_LAYER.md`).
 
 ## The A run (3 November 2026)
 
-- **Recipe:** C's, the closure recipe at the paper point ([Two-lane split](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), Jacinto2026), plus System `premise=expected_fixup`, on this machine with [`monolithic.inputs`](../monolithic.inputs) and background maintenance. The QEC listing is C's: the compiler at verify-mac 6b10e7645 prepares it byte for byte (md5 `f6d0332d`).
-- **Compile:** 14 constructions lowered to `expected_fixup`, 0 to `expected_fixup2`. It took 1,200 s and 10.0 GB.
-- **Strict VM** (`070b95d3`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`): `RESOURCE_VALIDATED`, `conditional_on_premises`, at **1,487,738,672,010,228 ns = 17.219 d** with 22,790,265 peak qubits (C's peak), in 981 CPU-s and 13.3 GB. Listing md5 `1667396a`, machine md5 `966a48ad`, in scratch.
+- **Recipe:** C's, the closure recipe at the paper point ([Two-lane split](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), Jacinto2026), plus System `premise=expected_fixup`, on this machine with [`monolithic.inputs`](../monolithic.inputs) and background maintenance. The QEC listing is C's: the compiler, lane big's #34 fix 3aef26d3f on verify-mac 0dc3004b8, prepares it byte for byte (md5 `f6d0332d`).
+- **Compile:** 14 constructions lowered to `expected_fixup`, 0 to `expected_fixup2`. It took 1,200 s and 8.6 GB.
+- **Strict VM** (`070b95d3`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`): `RESOURCE_VALIDATED`, `conditional_on_premises`, at **1,487,740,536,997,510 ns = 17.219 d** with 22,790,265 peak qubits (C's peak), in 1,078 CPU-s and 14.3 GB. Listing md5 `a6088939`, machine md5 `966a48ad`, in scratch.
+- **Before #34's fix:** at 6b10e7645 (listing `1667396a`) it validated at 1,487,738,672,010,228 ns. The fix starts frame-table updates that follow a guard's last read 1 ns later, which adds 1.9 s.
 - **Coverage:** `expected_fixup` runs 1,604,348,336 times, the VM's count of CCZ injections, so each injection's fix-ups are priced once.
 - **Per step** (`jcLookupAdd`, contract), C to A:
   - lookup 1.218 s to 1.099 s;
@@ -47,6 +48,6 @@ The lowering is in the shared batch 048b629fa (`docs/design/PREMISE_LAYER.md`).
   - unlookup 0.199 s to 0.162 s;
   - in all, 3.338 s to 2.942 s.
 - **C − A = 2.308 d,** 11.8% of C. It is the paper's claim that a reactive controller applies only the corrections that fire, where C reserves all three. That claim is the authors' to demonstrate.
-- **Expected time:** 25.83 d (Λ 0.266, success 0.6666, 1.500 attempts), against C's 30.32 d.
+- **Expected time:** 25.83 d (Λ 0.266, success 0.6666, 1.500 attempts), against C's 30.33 d.
 
 A figure compiled this way is never a figure of record.
