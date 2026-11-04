@@ -84,7 +84,9 @@ let () =
                basis = Memory_harness.Z } in
   let built = Memory_harness.build { parsed.file with gadgets = [ par ] } ~machine:parsed.machine
       ~tables:parsed.tables ~bindings:[] spec in
-  let text, _ = Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
+  let text, s_par = Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
+  (* program order releases ancilla 0 before it requests ancilla 1; in time they overlap *)
+  check "simultaneous ancillas hold separate slots: seven data qubits and two ancillas" (s_par.qubits = 9);
   let on_qubit0 = String.concat "\n" (List.filter (fun l ->
     String.length l > 2 && String.sub l (String.length l - 2) 2 = " 0") (String.split_on_char '\n' text)) in
   let mass = tag_mass on_qubit0 "spectator" in

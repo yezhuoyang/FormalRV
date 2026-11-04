@@ -981,27 +981,123 @@ let c4_local_rounds (code : Code.block) (name : string) : Code.block option =
    has no code at hand (P6's contract cap). *)
 let local_rounds_code : Code.block option ref = ref None
 
-let layer_ladders (stabs : Code.oper array) (orders : int list list)
+(* Hook-safe ladders (owner decision 2026-11-04; docs/design/STIM_LER_EXPORT.md, "Hook order").  A
+   fault on a check's ancilla between two of its gates spreads the check's Pauli onto the data
+   qubits the ladder has still to reach (a hook).  After two gates of a weight-4 face that is a
+   pair of data qubits, and when the pair lies along a logical of the same Pauli, hooks build that
+   logical from half as many faults: the d = 27 rounds compiled in declared order measured 14
+   against Z̄ (Stim's shortest graph-like error), their Z checks laddering one row's two sites
+   last while Z̄ runs along a row.  A face's ladder therefore takes last two sites that lie across
+   its Pauli's logical: one column when that logical runs along a row of the tile, one row when it
+   runs along a column (the N and Z orders of a surface patch).
+   Read from the declaration alone, as `faces_of_tiles` reads tiles: the tile width is one whose
+   faces the checks are, and the direction is where the code's declared logicals of the check's
+   Pauli meet a tile, in two or more sites of one row or of one column.  A check that is not a
+   weight-4 face, has mixed letters or a sign, or whose Pauli's logicals run in no single
+   direction keeps its declared order.  The gates of one check commute, so the order changes no
+   measured operator: C2 and L1 compare each check's simulated outcome and are unchanged. *)
+
+(* a width w >= 2 whose tiles the checks are faces of (one planar patch first) *)
+let face_width (n : int) (checks : Code.oper list) : int option =
+  let planar = int_of_float (Float.round (sqrt (float_of_int n))) in
+  if planar >= 2 && planar * planar = n && faces_of_tiles ~n ~w:planar checks then Some planar
+  else
+    let rec go w = if w * w > n then None
+      else if n mod (w * w) = 0 && faces_of_tiles ~n ~w checks then Some w else go (w + 1) in
+    go 2
+
+(* where the code's logicals of Pauli [p] run in its tiles of width [w] *)
+let logical_direction (code : Code.block) ~(w : int) (p : Code.pauli) : [ `Row | `Col ] option =
+  let area = w * w in
+  let logicals = List.filter (fun o -> Code.uniform_kind o = Some p)
+      (if p = Code.PX then code.Code.log_x else code.Code.log_z) in
+  let dirs = List.concat_map (fun (l : Code.oper) ->
+    let tiles = Hashtbl.create 8 in
+    List.iter (fun i -> Hashtbl.replace tiles (i / area)
+                  ((i mod area) :: Option.value ~default:[] (Hashtbl.find_opt tiles (i / area)))) (Code.support l);
+    Hashtbl.fold (fun _ pts acc ->
+      if List.length pts < 2 then acc
+      else
+        let one f = List.length (List.sort_uniq compare (List.map f pts)) = 1 in
+        (if one (fun x -> x / w) then `Row else if one (fun x -> x mod w) then `Col else `Mixed) :: acc) tiles [])
+    logicals in
+  match List.sort_uniq compare dirs with
+  | [ `Row ] -> Some `Row
+  | [ `Col ] -> Some `Col
+  | _ -> None
+
+(* [checks] in hook-safe ladder order, each with whether its order was set here *)
+let hook_safe (code : Code.block) (checks : Code.oper list) : (Code.oper * bool) list =
+  match face_width code.Code.n checks with
+  | None -> List.map (fun h -> (h, false)) checks
+  | Some w ->
+      let dir = function
+        | Code.PX -> logical_direction code ~w Code.PX
+        | Code.PZ -> logical_direction code ~w Code.PZ
+        | _ -> None in
+      let dx = dir Code.PX and dz = dir Code.PZ in
+      List.map (fun (h : Code.oper) ->
+        let d = match Code.uniform_kind h with Some Code.PX -> dx | Some Code.PZ -> dz | _ -> None in
+        match d, Code.uniform_kind h with
+        | Some d, Some p when (not h.Code.negative) && List.length h.Code.sites = 4 ->
+            let supp = List.sort compare (Code.support h) in
+            let base = List.hd supp / (w * w) * (w * w) in
+            let r x = (x - base) / w and c x = (x - base) mod w in
+            (* first the two sites of one column (logical along a row) or of one row *)
+            let key x = if d = `Row then (c x, r x) else (r x, c x) in
+            let ordered = List.sort (fun a b -> compare (key a) (key b)) supp in
+            ({ h with Code.sites = List.map (fun i -> (i, p)) ordered }, true)
+        | _ -> (h, false)) checks
+
+(* [split j]: the number of leading gates of check j's ladder that run before the rest (its
+   hook-safe first pair), or None when its gates may run in any order; either part of a split
+   ladder may go first, and the one that finishes sooner does.  The constraint costs steps: a
+   round is its checks one after another, so on a data qubit the gates of one Pauli wait for the
+   other's, and with every ladder split one step more (GE2021's machine, d = 27: 1,125 ns instead
+   of 1,075 ns; d = 5 unchanged, d = 7 25 ns).  Neither a uniform choice per Pauli (the textbook
+   schedules) nor reordering the last checks first removed it; the textbook four-step round
+   interleaves X and Z checks in no order of the checks, which C2 and L1 refuse. *)
+let layer_ladders ?(split : int -> int option = fun _ -> None) (stabs : Code.oper array) (orders : int list list)
     (ladder : int -> (int * char * prog) list) : int list * (int * int * prog) list =
-  let best = ref None in
-  List.iter (fun order ->
+  let run order =
     let occupied = Hashtbl.create 4096 and last = Hashtbl.create 4096 in
     let placed = ref [] and depth = ref 0 in
     List.iter (fun j ->
-      let used = Hashtbl.create 8 in
       let lb (q, c, _) = List.fold_left (fun m c' ->
         if c' = c then m else max m (Option.value ~default:0 (Hashtbl.find_opt last (q, c')))) 0 [ 'X'; 'Y'; 'Z' ] in
-      let gates = List.stable_sort (fun a b -> compare (lb a) (lb b)) (ladder j) in
-      List.iter (fun ((q, c, op) as g) ->
-        let rec free t = if Hashtbl.mem used t || Hashtbl.mem occupied (q, t) then free (t + 1) else t in
-        let t = free (lb g + 1) in
-        Hashtbl.replace used t (); Hashtbl.replace occupied (q, t) ();
+      let all = ladder j in
+      (* the steps a group order gets: each group after the one before, each gate at the least step
+         its data qubit and the check's ancilla have free (the gates of one check have distinct data
+         qubits, so only the ancilla's steps are tracked here) *)
+      let steps groups =
+        let taken = Hashtbl.create 8 in
+        List.rev (snd (List.fold_left (fun (floor, acc) group ->
+          let gates = List.stable_sort (fun a b -> compare (lb a) (lb b)) group in
+          List.fold_left (fun (top, acc) ((q, _, _) as g) ->
+            let rec free t = if Hashtbl.mem taken t || Hashtbl.mem occupied (q, t) then free (t + 1) else t in
+            let t = free (max (lb g) floor + 1) in
+            Hashtbl.replace taken t ();
+            (max top t, (t, g) :: acc)) (floor, acc) gates) (0, []) groups)) in
+      let finish l = List.fold_left (fun m (t, _) -> max m t) 0 l in
+      (* a hook-safe ladder keeps its two pairs apart; either pair may go first *)
+      let chosen = match split j with
+        | Some k ->
+            let a = List.filteri (fun i _ -> i < k) all and b = List.filteri (fun i _ -> i >= k) all in
+            let first = steps [ a; b ] and second = steps [ b; a ] in
+            if finish second < finish first then second else first
+        | None -> steps [ all ] in
+      List.iter (fun (t, (q, c, op)) ->
+        Hashtbl.replace occupied (q, t) ();
         Hashtbl.replace last (q, c) (max t (Option.value ~default:0 (Hashtbl.find_opt last (q, c))));
         depth := max !depth t;
-        placed := (t, j, op) :: !placed) gates) order;
+        placed := (t, j, op) :: !placed) chosen) order;
+    (!depth, List.rev !placed) in
+  let best = ref None in
+  List.iter (fun order ->
+    let d, placed = run order in
     match !best with
-    | Some (d, _, _) when d <= !depth -> ()
-    | _ -> best := Some (!depth, order, List.rev !placed)) orders;
+    | Some (d', _, _) when d' <= d -> ()
+    | _ -> best := Some (d, order, placed)) orders;
   ignore stabs;
   match !best with
   | Some (_, order, placed) -> (order, List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) placed)
@@ -1016,7 +1112,9 @@ let layer_ladders (stabs : Code.oper array) (orders : int list list)
 let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : unit_ =
   let name = round_helper_name ?code:(code_tag code) ~port phase in
   let checks = Code.phase_checks code phase in
-  let stabs = Array.of_list checks in
+  let safe = Array.of_list (hook_safe code checks) in
+  let stabs = Array.map fst safe in
+  let split j = if snd safe.(j) then Some 2 else None in
   let order = if !colour_rounds then colour_order ~checks code else List.init (Array.length stabs) Fun.id in
   let dq i = let e = fold (Add (Var "dbase", Lit i)) in if port then QP e else QD e in
   let grouped = !route_rounds &&
@@ -1052,7 +1150,7 @@ let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : u
                          by (fun j -> - support_key j);
                          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
                          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j)) ] in
-      let horder, placed = layer_ladders stabs candidates ladder in
+      let horder, placed = layer_ladders ~split stabs candidates ladder in
       let of_heavy j = Hashtbl.find is_heavy j in
       seq_all (List.map (fun (j, _) -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) light
                @ List.concat_map (fun (_, (p, _, _)) -> p) light
@@ -1081,7 +1179,7 @@ let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : u
                          by (fun j -> - support_key j);
                          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
                          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j)) ] in
-      let order, placed = layer_ladders stabs candidates ladder in
+      let order, placed = layer_ladders ~split stabs candidates ladder in
       seq_all (List.map (fun j -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) order
                @ List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
                @ List.map (fun (_, _, op) -> op) placed

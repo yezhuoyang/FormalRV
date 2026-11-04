@@ -5,8 +5,10 @@
    the time offset, a callee's times are relative to its call's start, and a callee sees the witness
    and its own formals only. Physical qubits become slots: a data qubit keeps its slot, an ancilla
    takes a free slot at its `request_ancilla` and returns it at its `release_ancilla`, so the number
-   of slots is the peak number of live qubits, not the number of names. Record cells are numbered in
-   order of first appearance.
+   of slots is the peak number of live qubits, not the number of names. Slots are given in time
+   order, after the unrolling: a round that requests its check ancillas together and releases them
+   one by one holds them together, whatever its program order. Record cells are numbered in order
+   of first appearance.
 
    Supported: one- and two-qubit gates, measurements, routes, requests and releases, record parities
    that are linear (one band per term), `case` on a parameter, and guards of Pauli gates on one record
@@ -51,10 +53,9 @@ type ctx = {
   globals : (string, int) Hashtbl.t;             (* witness, parameters and table entries `nm[k]` *)
   mutable seq : int;
   mutable out : op list;
-  names : (string * int, int) Hashtbl.t;         (* live physical name -> slot *)
-  mutable free : int list;
-  mutable next_slot : int;
-  slot_name : (int, string * int) Hashtbl.t;
+  names : (string * int, int) Hashtbl.t;         (* live physical name -> its instance *)
+  mutable next_inst : int;                       (* events name instances; [finish] gives slots *)
+  inst_name : (int, string * int) Hashtbl.t;
   cells : (string * int, int) Hashtbl.t;
 }
 
@@ -73,11 +74,10 @@ let creg_name = function
   | A.CSrc r -> "source " ^ Qppm_ast.creg_pretty r
 
 let new_slot ctx name =
-  let s = match ctx.free with
-    | s :: rest -> ctx.free <- rest; s
-    | [] -> let s = ctx.next_slot in ctx.next_slot <- s + 1; s in
+  let s = ctx.next_inst in
+  ctx.next_inst <- s + 1;
   Hashtbl.replace ctx.names name s;
-  Hashtbl.replace ctx.slot_name s name;
+  Hashtbl.replace ctx.inst_name s name;
   s
 
 let slot ctx name = match Hashtbl.find_opt ctx.names name with
@@ -145,7 +145,7 @@ let rec op ctx env offset ?guard (o : A.op) =
          emit ctx (Reset (new_slot ctx n)) start dur) (names ())
    | None, A.ReleaseAncilla _ ->
        List.iter (fun n -> match Hashtbl.find_opt ctx.names n with
-         | Some s -> emit ctx (Release s) start 0; Hashtbl.remove ctx.names n; ctx.free <- s :: ctx.free
+         | Some s -> emit ctx (Release s) start 0; Hashtbl.remove ctx.names n
          | None -> unsupported "%s[%d] is released but not live" (fst n) (snd n)) (names ())
    | None, A.Route -> emit ctx (Route (List.map (slot ctx) (names ()))) start dur
    | None, A.ParityRecord (v, n, m, bands, _) ->
@@ -207,10 +207,40 @@ let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : 
   List.iter (fun (k, v) -> Hashtbl.replace globals k v) file.witness;
   List.iter (fun (k, v) -> Hashtbl.replace globals k v) bindings;
   List.iter (fun (nm, a) -> Array.iteri (fun i v -> Hashtbl.replace globals (Printf.sprintf "%s[%d]" nm i) v) a) tables;
-  { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; free = []; next_slot = 0;
-    slot_name = Hashtbl.create 1024; cells = Hashtbl.create 1024 }
+  { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; next_inst = 0;
+    inst_name = Hashtbl.create 1024; cells = Hashtbl.create 1024 }
 
-let finish ctx = { ops = List.rev ctx.out; slots = ctx.next_slot; slot_name = ctx.slot_name; cells = ctx.cells }
+let map_slots f = function
+  | Gate1 (g, s) -> Gate1 (g, f s)
+  | Gate2 (g, a, b) -> Gate2 (g, f a, f b)
+  | Measure (b, s, c, n) -> Measure (b, f s, c, n)
+  | Reset s -> Reset (f s)
+  | Route ss -> Route (List.map f ss)
+  | Release s -> Release (f s)
+  | Guarded (p, s, cs, neg) -> Guarded (p, f s, cs, neg)
+  | Inject (k, l) -> Inject (k, List.map (fun (s, p) -> (f s, p)) l)
+  | (Parity _ | Classical _) as e -> e
+
+(* Slots in time order: an instance takes a free slot at its first event and returns it at its
+   release; events of one time keep program order. *)
+let finish ctx =
+  let ops = List.rev ctx.out in
+  let timed = List.stable_sort (fun (a : op) (b : op) -> compare (a.start, a.seq) (b.start, b.seq)) ops in
+  let slot_of = Hashtbl.create 1024 and slot_name = Hashtbl.create 1024 in
+  let free = ref [] and next = ref 0 in
+  let assign i = match Hashtbl.find_opt slot_of i with
+    | Some s -> s
+    | None ->
+        let s = match !free with s :: rest -> free := rest; s | [] -> let s = !next in incr next; s in
+        Hashtbl.replace slot_of i s;
+        Hashtbl.replace slot_name s (Hashtbl.find ctx.inst_name i);
+        s in
+  let placed = Hashtbl.create 4096 in
+  List.iter (fun (o : op) ->
+    let ev = map_slots assign o.ev in
+    (match ev with Release s -> free := s :: !free | _ -> ());
+    Hashtbl.replace placed o.seq ev) timed;
+  { ops = List.map (fun (o : op) -> { o with ev = Hashtbl.find placed o.seq }) ops; slots = !next; slot_name; cells = ctx.cells }
 
 (* The program body under [bindings]. *)
 let expand file ~machine ~tables ~bindings : result =

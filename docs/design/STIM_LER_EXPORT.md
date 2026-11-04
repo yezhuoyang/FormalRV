@@ -245,7 +245,40 @@ Supported operations: one- and two-qubit Clifford gates, measurements, routes, r
 linear record parities, `case` on a parameter, guards of Pauli gates on one record band. Refused by name:
 `request_magic`, `ppm_rotate`, `idle_extract`, guards over several bands or of non-Pauli bodies.
 
-## 9. Open items
+## 9. Hook order
+
+The first exports showed that the compiled rounds did not have the distance of their code. A fault on a
+check's ancilla between two of its CNOTs spreads the check's Pauli onto the data qubits the ladder has
+still to reach (a hook). The compiler laddered every face in the order the code declares its sites, row by
+row, so a Z check's hook was a pair along one row, the direction of Z̄; hooks then build Z̄ from half as
+many faults. The layered rounds (`layered-rounds`) re-sorted each ladder by when its data qubits were
+free, which put some X checks' hooks along X̄ as well.
+
+| Round (Stim's shortest graph-like error, Z / X memory) | declared order | hook-safe order |
+|---|---|---|
+| d = 3, `ZZmerge` example | 3 / 2 | 3 / 3 |
+| d = 5 sequential / layered | 5 / 3, 4 / 3 | 5 / 5, 5 / 5 |
+| d = 7 sequential / layered | 7 / 4, 6 / 4 | 7 / 7, 7 / 7 |
+| d = 27 on GE2021's paper machine (layered) | 26 / 14 | 27 / 27 |
+
+The compiler now ladders a weight-4 face so that its last two sites lie across the logical of the check's
+Pauli: one column when that logical runs along a row of the tile, one row when it runs along a column
+(`Sysc_expand.hook_safe`). Tiles and directions are read from the declaration, as `local-rounds` reads
+tiles; a check that is not such a face keeps its declared order. The layered scheduler keeps each face's
+two pairs apart and lets either pair go first (`layer_ladders ~split`). C2 and L1 are unchanged: the gates
+of one check commute, and both compare each check's simulated outcome. Test: `compiler/test/hook_order.ml`.
+
+The constraint costs time. A round is its checks one after another, so on a data qubit the gates of one
+Pauli wait for the other's, and with every ladder split the layering needs one step more: the d = 27 round
+on GE2021's machine takes 1,125 ns instead of 1,075 ns (d = 5 unchanged, d = 7 25 ns more). A uniform
+choice of pairs per Pauli and reordering the last checks first did not remove the step. The textbook
+four-step round is shorter, but it interleaves X and Z checks in no order of the checks, which C2 and L1
+refuse; accepting it would need checkers that simulate the whole round.
+
+The listings of record were compiled before this change (their VM verdicts pin their md5), so they keep
+the halved distance until they are compiled again and the VM is run on them again.
+
+## 10. Open items
 
 - Leakage (phase 2): a leakage-aware sampler in the style of Google's Pauli+ (`leaky`), with leakage and
   seepage channels and leakage-removal operations. The profile reader refuses `leak` until it exists.
