@@ -2520,11 +2520,10 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
                            Stmt (Decode (Lit 1, Some (CRec, bits))) ] in
       let tail = if body' = Nop then rest else App (Cond (sc, body'), rest) in
       let pr, dr, n1 = lower_in c declared lg n tail in
-      (* `reset-read-source-store`: the outcome is stored in a retained source register, as every
-         other measurement's is (without it the register keeps no copy of the read) *)
-      let read = if !(Optional_passes.reset_read_source_store.cell)
-        then store_after rc (SelBits (CRec, bits, c.depth)) read else read in
-      (mk_seq read pr, dr, n1)
+      (* the outcome is stored in a retained source register, as every other measurement's is and
+         as the chain's A-Readout does: the guard reads that cell, so without the store nothing
+         orders it after the read (issue #37; owner, 4 November 2026) *)
+      (mk_seq (store_after rc (SelBits (CRec, bits, c.depth)) read) pr, dr, n1)
   | _ ->
   match (if capture = None && !fuse_cx_pair_enabled then spine_take 23 p else None) with
   | Some (items, rest) when match_fused_pair items <> None ->
