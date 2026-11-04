@@ -366,8 +366,16 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
                                           (List.length rs) (List.length e.vs) (String.concat "," (List.map string_of_int ks))));
           ks
       | None ->
-          if e.vs = [] || not (List.for_all (fun v -> List.mem_assoc v hidden) e.vs) then
-            raise (R.Not_deterministic (Printf.sprintf "an observable of %d records depends on outcomes other than hidden logicals" (List.length rs)));
+          if e.vs = [] || not (List.for_all (fun v -> List.mem_assoc v hidden) e.vs) then begin
+            (* name the records whose own outcome is random, for the refusal *)
+            let random = List.filter (fun r ->
+                List.exists (fun v -> not (List.mem_assoc v hidden)) (R.expression tr [ r ]).vs) rs in
+            raise (R.Not_deterministic (Printf.sprintf
+              "an observable of %d records depends on outcomes other than hidden logicals; random records among them: %s"
+              (List.length rs) (String.concat "; " (List.map (fun r ->
+                  Option.value ~default:(Printf.sprintf "record %d" r) (Hashtbl.find_opt rec_where r))
+                  (List.filteri (fun i _ -> i < 6) random)))))
+          end;
           List.sort compare (List.map (fun v -> List.assoc v hidden) e.vs) in
     (rs, reads, e.c)) observables in
   (* boundary detectors: each role's last outcome with the final records of its data, or, when it

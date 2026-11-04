@@ -134,7 +134,14 @@ let rec op ctx env offset ?guard (o : A.op) =
    | Some (cells, neg), A.Gate1q (("X" | "Y" | "Z") as g) ->
        let p = match g with "X" -> A.PaX | "Y" -> A.PaY | _ -> A.PaZ in
        List.iter (fun n -> emit ctx (Guarded (p, slot ctx n, cells, neg)) start dur) (names ())
-   | Some _, A.PauliFrameUpdate -> unsupported "a guarded frame update"
+   | Some (cells, neg), A.PauliFrameUpdate ->
+       (* applied when the guard holds: linear only when the update reads nothing itself *)
+       if o.reads @ o.writes <> [] then unsupported "a guarded frame update that also reads records";
+       if neg then unsupported "a frame update under a negated guard";
+       let paulis = List.concat_map (fun (s : A.site) ->
+         let p = match s.spauli with Some p -> p | None -> unsupported "a frame update operand without a Pauli" in
+         List.map (fun n -> (p, slot ctx n)) (site_names ctx env s)) o.sites in
+       emit ctx (Frame (paulis, cells)) start dur
    | Some _, (A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
        emit ctx (Classical (A.opkind_pretty o.kind)) start dur
    | Some _, k -> unsupported "a guard over `%s`: only Pauli gates and frame updates can be guarded here" (A.opkind_pretty k)
@@ -206,16 +213,16 @@ and body ctx env offset ?guard ?(path = "") ?(block = "") (p : A.prog) =
       let neg = (match p with A.GuardNot _ -> true | _ -> false) in
       body ctx env offset ~guard:(cells, neg) ~path:(path ^ "g") ~block b
   | A.Call (name, args, at) ->
-      if guard <> None then unsupported "a guarded call";
-      call ctx (offset + eval ctx env at) name (List.map (eval ctx env) args)
+      (* a guarded call carries its guard into the callee (frame updates and Pauli gates) *)
+      call ?guard ctx (offset + eval ctx env at) name (List.map (eval ctx env) args)
 
-and call ctx start name (args : int list) =
+and call ?guard ctx start name (args : int list) =
   match List.find_opt (fun (g : A.gadget) -> g.gname = name) ctx.file.gadgets with
   | None -> unsupported "no gadget named %s" name
   | Some g ->
       if List.length g.gformals <> List.length args then unsupported "%s takes %d arguments" name (List.length g.gformals);
       let block = match args with a :: _ -> string_of_int a | [] -> "" in
-      body ctx (List.combine g.gformals args) start ~path:(name ^ ":") ~block g.gbody
+      body ctx (List.combine g.gformals args) start ?guard ~path:(name ^ ":") ~block g.gbody
 
 let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : (string * int array) list)
     ~(bindings : (string * int) list) : ctx =

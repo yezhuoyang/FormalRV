@@ -1393,6 +1393,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name logical_readout)
+ (modules logical_readout)
+ (libraries formalrv_compile))
+
+(test
  (name merge_phase)
  (modules merge_phase)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)

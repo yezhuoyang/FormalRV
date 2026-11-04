@@ -319,7 +319,32 @@ shortest graph-like logical error (Stim, and the OCaml search):
   not measured, so no check sees the error.
 - X basis, two faults: two-qubit gate faults on one qubit 1,755 ticks apart, each tripping the same
   two detectors, together flipping X̄cX̄t: the cat-state product measurement lets an error stand on a
-  block through the measurement undetected.
+  block through the measurement undetected. In `cPrepMasked` the 27 product measurements run first and
+  the 27 rounds of the merged code's base checks only after them.
+
+The readout is fixed: a destructive logical readout now measures every qubit of the block
+(`Sysc_expand.expand_measure`, `rest_of_block`; test `compiler/test/logical_readout.ml`). On a d = 3
+merge-and-readout program the readout error that was Stim's shortest X-basis logical error is gone;
+the one that remains is a gate fault in the ladder of the merge.
+
+No product measurement the compiler has is fault-tolerant at full distance:
+
+- the ladder (one check qubit) and the cat with four sites per cat qubit spread one fault along the
+  logical;
+- a cat with one site per cat qubit still spreads a preparation fault: after layer `l` of the doubling
+  tree it reaches the cat qubits `i + t·2^(l+1)`, Z on every other site of a row at `l = 0`, which about
+  `d/2` more faults complete to a logical; an unverified cat cannot measure a weight-`2d` product at
+  full distance, and verifying it needs postselection, which a fixed schedule does not express;
+- the surgery windows (`merge-windows`, a gauging measurement with new low-weight checks, certified for
+  the ideal circuit only) cover 32 of GE2021's 229 product sites at d = 5. On a ZZ window
+  (d = 3, 5, 7) the observables are not deterministic: the window's correction `by X[0.0]X[1.0]
+  bridge[0]` has the wrong Pauli type (Z̄x commutes with every measured operator, and the conserved
+  joint logical is X̄xX̄y with Z on the bridge). With a Z̄ correction on the bridge's bit both bases are
+  deterministic, and the X-basis distance is 1: the correction rests on one bridge readout.
+
+A fault-tolerant product needs lattice surgery: a seam of new data qubits between the patches, the
+merged patch's stabilizers measured for d rounds together with the patches' own, and a seam readout
+whose outcomes the last round's checks protect.
 
 ## 9. Implementation
 
@@ -383,8 +408,9 @@ the halved distance until they are compiled again and the VM is run on them agai
   seepage channels and leakage-removal operations. The profile reader refuses `leak` until it exists.
 - Harnesses beyond memory and products: transversal gates, `|Y+>` preparation, and magic-state
   consumption with a stabilizer stand-in for the state (`request_magic` is refused today).
-- A fault-tolerant product measurement in the compiler (the ladder has distance 1 against X̄ errors of the
-  second block), and the distance of the `cat-checks` measurement at the paper's sizes.
+- Lattice surgery for surface-code products (seam strip, merged rounds interleaved with the patches',
+  seam readout checked by the last round), replacing the ladder, cat and window measurements; the
+  windows' correction type, if the windows stay.
 - The formalism's extensions the literature asks for, in its order: a continuous loss or erasure rate
   per waiting time (photonic delay lines, atom-trap lifetime), weight-2 spectator Pauli terms for
   crosstalk, a burst as a time-local state with its own simulated `q`, polynomial state laws (the `n̄²`

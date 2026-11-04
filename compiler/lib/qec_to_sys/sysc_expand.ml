@@ -2066,6 +2066,21 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
   let r = fresh e "o" in
   seq_all [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, s.helper, BI (r, Lit 0, Lit 1))) ]
 
+(* A destructive logical readout measures the whole block (owner decision 2026-11-04;
+   docs/design/STIM_LER_EXPORT.md, "What to simulate").  The logical's support goes to the declared
+   band, as before, and every other qubit of the block, in the same basis, to an invented band.
+   Reading the support alone left a readout error on one of its d qubits invisible: the d outcomes
+   decide the logical, and nothing else of the block was measured to check them (GE2021's merge CNOT
+   reads its logical ancilla's Z this way: circuit distance 1).  With every qubit read, the parities of
+   the checks of the readout's type are rebuilt from the data and compared with the last round. *)
+let rest_of_block (e : env) (f : Qec_ast.lfactor) (code : Code.block) (basis : Sys_ast.basis) (supp : int list) : prog list =
+  let others = List.filter (fun q -> not (List.mem q supp)) (List.init code.Code.n Fun.id) in
+  if others = [] then []
+  else
+    let r = fresh e "o" in
+    IDef (r, Lit (List.length others), Rec)
+    :: List.mapi (fun i q -> Op (Meas (basis, block_qubit e f q, BI (r, Lit i, Lit 1)))) others
+
 let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog =
   let code = factor_code e f in
   if code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
@@ -2082,7 +2097,7 @@ let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog 
   let reads = List.mapi (fun i q ->
     Op (Meas (basis, block_qubit e f q, BQ (Rec, fold (Add (band.lo, Lit i)), Lit 1)))) supp in
   let tail = if is_port f then [] else [ reencode ~code e ~port:false (block_base e f) ] in
-  seq_all (reads @ tail)
+  seq_all (reads @ rest_of_block e f code basis supp @ tail)
 
 (* ---- a runtime if/else (owner-approved negated selectors, design 4.2) ----
 
@@ -2140,12 +2155,14 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
   let sa, basis_a = support fa ba and sb, basis_b = support fb bb in
   incr complementary_readouts;
   let union = List.sort_uniq compare (sa @ sb) in
+  (* every qubit of the block turns with the readout's basis, as every qubit is read *)
   let flip = if basis_a = basis_b then Skip
-    else Guard ([ sel_band e s ], seq_all (List.map (fun q -> Op (G1 ("H", block_qubit e fa q))) union)) in
+    else Guard ([ sel_band e s ], seq_all (List.init e.code.Code.n (fun q -> Op (G1 ("H", block_qubit e fa q))))) in
   let reads f supp (b : Qec_ast.band) =
     List.mapi (fun i q -> Op (Meas (basis_b, block_qubit e f q, BQ (Rec, fold (Add (b.lo, Lit i)), Lit 1)))) supp in
   let decode (b : Qec_ast.band) = Op (Decode (Lit 1, [ BQ (Rec, b.lo, width_of b) ], None)) in
   seq_all ([ Op (Frame ([ sel_band e s ], [])); flip ] @ reads fa sa ba @ reads fb sb bb
+           @ rest_of_block e fa e.code basis_b union
            @ (if da || db then [ decode ba; decode bb ] else []))
 
 (* A guard whose body is Pauli frames only. *)
