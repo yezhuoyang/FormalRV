@@ -307,6 +307,20 @@ sites). The ladder is not fault-tolerant: an X fault on the check qubit between 
 the second block. Stim's shortest graph-like error of the `ZZmerge` example (the program harness, X basis,
 the joint logical X̄aX̄b) is one fault at d = 3 and at d = 5; in the Z basis it is d.
 
+GE2021's own merge-based CNOT, `cPrepMasked` of the listing of record (`--call
+'cPrepMasked(0,1,1,1,0,0,0,0,0,0,2000000,1000000)'`, control and target blocks at d = 27, 735,000
+operations on 3,698 qubits): the detectors are complete (98,022 of 98,022) and, without noise, the
+observables read exactly a CNOT (Z̄c → u_c, Z̄t → u_c + u_t; X̄c → v_c + v_t, X̄t → v_t). Its
+shortest graph-like logical error (Stim, and the OCaml search):
+
+- Z basis, one fault: a readout error on one qubit of the logical ancilla's Z̄. The listing reads that
+  logical by measuring only the 27 qubits of its row (`measure basis=Z ancilla[rv_anc + k] ->
+  c[rv_qrec + 108 + k]`) and applies X̄ to the target on their parity; the patch's other 702 qubits are
+  not measured, so no check sees the error.
+- X basis, two faults: two-qubit gate faults on one qubit 1,755 ticks apart, each tripping the same
+  two detectors, together flipping X̄cX̄t: the cat-state product measurement lets an error stand on a
+  block through the measurement undetected.
+
 ## 9. Implementation
 
 | Piece | Where |
