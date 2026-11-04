@@ -38,6 +38,9 @@ A merge's blocks are decided as its own lowering decides them (`Qec_ast.distinct
 - The address must grow or shrink with each loop index.
 - A loop's bounds are taken at their least start and largest end over the loops around it. A presence loop is taken at its bound's shape (`1 - (…)`, `x % 2`), whether it reads an enclosing index or a value of the caller.
 - The hull must have a literal width at the call. Otherwise the call is refused, naming the address or the loop. A generic gadget called with symbolic widths is such a case: lower its copies instead.
+- A width is read with every truncated difference taken as a true one (multi-family data addresses `(rv_database + k - 1280)*625`). Monus is 1-Lipschitz, so that width bounds the true one, and the hull starts at the true least address.
+- A listing table read (`rvCatLayers[w]`) is its entry at a literal index, and at most the table's largest entry otherwise.
+- GADGET names the source gadget: a program that has only its copies (`GADGET__…`) is accepted.
 
 The operation writes every c-register band the callee writes (a superset of those read outside it). The callee's ancillas, factory states, syndrome and decodes are what it replaces, and its workspace is the declared one. A gadget that is itself a premise, or that only a premise's body calls, keeps its body, and nothing runs it. L2 takes no call demand from a premised call (`call:NAME`).
 

@@ -1763,7 +1763,7 @@
 (test
  (name premise_layer)
  (modules premise_layer)
- (libraries formalrv_compile))
+ (libraries formalrv_compile str))
 
 (test
  (name table_cert)
