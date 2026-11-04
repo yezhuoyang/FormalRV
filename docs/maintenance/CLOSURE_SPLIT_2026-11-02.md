@@ -46,4 +46,81 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 ## Lane big
 
-Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle go here.
+Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
+- **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
+- **VM of record:** `070b95d3` (`symsum` `0ef7819a`) since 7912a1f15 (3 November 2026, 06:24). Every stored point and row of the lane that holds a listing is rerun on it, at its stored figures (below).
+
+### Shared fixes (announced in #27)
+
+- **f06c6cc06 (#32):** `rank-copies` at paper points. It took time exponential in the rank and did not finish GidneyEkera2021's preparation; it now prepares in 11 s.
+- **3aef26d3f (#34):** `software-frames` at paper points.
+  - The scheduler had issued a frame-table update at the instant of a guard's last read of the table, which the VM refuses (`RECORD_NOT_READY`). Ledger accesses after a ledger write now start one ns later.
+  - A unit that writes the ledger declares its span, and its service window, one ns past its last operation.
+  - A case of uneven arms takes their coefficient-wise maximum, not their sum. The ns had doubled CainXu2026's `maskedPhaseParity` (+0.63%).
+- **744e75475 (#36):** `patch-loads` with `derive-contracts`. A caller now charges a callee at its printed contract, not at its sweep; GidneyEkera2021's `unaryQROMSegCoh__r7` had printed 2,727 decoders over a call whose contract is 2,767.
+
+### CainXu2026
+
+- **Closure recipe:** the stored recipe (`scripts/regenerate_paper_listings.py`) plus S and `late-requests`, without `transversal-layers`, `div-blocks` and `seam-layer`.
+- **Compile:** the stage compiled at the paper point (1,002 s, 10.7 GB, md5 `caafa778`).
+- **VM:** by pieces, as `reproduce.sh` runs it (`--provenance`).
+
+  | Recipe | VM | 18 pieces | Program end | Against the stored row |
+  |---|---|---|---:|---:|
+  | stored row | `070b95d3` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
+  | closure | `070b95d3` | all `RESOURCE_VALIDATED` | **78,758,064,367,700,976,954 ns (2,495.7 yr)** | ×0.982 |
+  | closure without `software-frames`, `call-windows` | `4323ff7e` | all `RESOURCE_VALIDATED` | 78,758,065,054,327,751,000 ns (2,495.7 yr) | ×0.982 |
+
+  - The paper's figure is 88.5 d, so the closure is still ×10,300.
+  - `software-frames` and `call-windows` are admitted since #34, and they save nothing here.
+  - The −1.8% is about the same in every piece.
+- **Features:**
+  - **F07** (semiclassical readout) is 0.02% of the System runtime.
+  - **F08** (exponent recycling) changes qubits only.
+  - **F10** (`record-frames`) finds no fix-up to conjugate: no gadget of the stored program measures after its fix-ups.
+- **Stored verdict:** the stored row's 18 pieces on `070b95d3`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr (d0fc219f2). Only CPU time, paths, provenance and cache counters move.
+
+### GidneyEkera2021
+
+- **Closure recipe:**
+  - QEC: the stored passes plus `toggle-fold`, `rank-copies`, `shape-copies`, `clone-fan-widths`, `parallel-copies`, `prefetch-requests`, `record-fanout`, `merge-batches`.
+  - System: the stored 25 options plus S, `seam-rounds`, `stream-decodes`, `cell-decode`, `literal-members`.
+- **Without `factory-supply`, on the title machine** (compiler 744e75475, 4,160 s, 14.5 GB):
+  - Contract: 875,861,276,416,733 ns (243.3 h), 18,020,326 qubits. The stored row is 341.6 h and the paper's figure 5.05 h.
+  - VM `070b95d3`, strict: every gadget contract and record check is admitted. The run is refused only at the root: `CAPACITY_NOT_ADMITTED decoders 12,285 > 12,276`.
+  - The 9 extra decoders are ours. Each level of the recursion `unaryQROMSegCoh` holds its 9-block patch while its child's call starts, and the VM charges the child's contract flat over the call's window, so each level adds 9. The VM's own count for r7's body is 2,782, within the 2,783 left to the program. `decoder-headroom=9` does not change it, since admission control does not place that pair.
+- **With `factory-supply` (the ledger's recipe), on the closure supply machines (`Resource/Inputs/Closure_supply/`):** **`RESOURCE_VALIDATED`.**
+  - **On `GE2021.machine`** (the owner's closure machine: every per-tile service raised by the 28 factories' whole-run load, the paper layout's 19,248,768 qubits): every gadget is admitted, and the run is refused at the root on qubits alone, 22,967,972. The factories' workspace held for the whole run (28 × 142,688 = 3,995,264) does not fit in the paper's layout beside the compiled program.
+  - **On `GE2021_qubits.machine`** (the same machine, qubits raised by exactly that workspace to 23,244,032; ours, declared): compiled in 900 s at 9.6 GB, VM `070b95d3`, strict, **842,041,222,388,460 ns (233.9 h), 22,967,972 qubits**.
+  - Against the stored row ×0.685 (−31.5%); against the paper's 5.05 h, still ×46.3.
+  - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
+- **F24:** `rank-copies` runs at the paper point (11 copies, ranks 0–10). Its share of the closure gain is not separated: there is no ablation at the paper point.
+- **Stored verdicts on `070b95d3`, all at their stored figures:**
+  - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h, each passing `verify --rerun` (3bdf88bdb).
+  - 73 Sensitivity points: 69 `RESOURCE_VALIDATED`, 4 reproducing their stored refusals (fa142486b). The owner decided (2 November) to restore each listing from git at `e4d8062db`.
+  - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
+
+### Beverland2022
+
+- **Stored verdict:** VM `4323ff7e` refused the stored row with a false `QUBIT_BUSY` (#29). On `070b95d3` it is `RESOURCE_VALIDATED` at the stored figures, 11,863.8 h and 3,124,970 qubits (00ac2f2b2).
+- **QEC stage:** today's compiler does not reproduce the installed stage from its recorded recipe (`1da8fa39` against `6d6bcdcc`; the record says it came from a codex branch's `prepare_qec`).
+- **Closure options with nothing to fold:** `toggle-fold`, `read-frames` and `merge-batches` find no site in Beverland2022's Pauli-product program. `parallel-copies` starts 8 nests together.
+- **Closure recipe:** the stored System recipe plus S, `pipeline-loops`, `independent-decodes`, `factory-supply` on `Assumed/Closure_supply`. Compiler 744e75475, VM `070b95d3` with the stored row's VM settings.
+
+  | Variant | QEC stage | Contract | Qubits | VM |
+  |---|---|---:|---:|---|
+  | stored row | installed | 11,863.8 h | 3,124,970 | `RESOURCE_VALIDATED` |
+  | A | installed | 5,208.7 h | 3,653,982 | stopped at the 17 GB cap after 1,121 s |
+  | B | the closure QEC passes | 5,356.3 h | 4,258,397 | refused: `RECORD_NOT_READY` by 2 ns (below) |
+  | **B without `software-frames`** | the closure QEC passes | 21,806,302,207,314,862 ns (6,057.3 h) | 3,807,215 (VM) | **`RESOURCE_VALIDATED`** (3,274 s, 14.3 GB) |
+
+  - The validated row is ×0.511 of the stored row (−49%). Against the paper's 17.72 h it is still ×342.
+- **`software-frames` is not admitted on Beverland2022, and the limitation is ours.** It would save 12% (5,356.3 h against 6,057.3 h), but the VM refuses the listing at `bvRecycled`'s semiclassical readout loops.
+  - #34's one-ns gaps after a ledger-writing loop count as frame slack where trip spans are symbolic table sums.
+  - The VM widens a stepped loop trip's table updates by that slack past the next trip's first guard read.
+  - Lengthening the trip changed nothing. Delaying its body cut the miss from 2 ns to 1 ns, and the miss then moved to the inner loop. Neither change is kept (#34).
+
+### Pinnacle
+
+- **Stored verdict:** `RESOURCE_VALIDATED` on `070b95d3` at the stored figures, 117,618 h and 83,596 qubits (55fef7e33).
+- **Closure recipe:** the stored recipe plus S and `late-requests`, compiler 744e75475. The compile and its VM run, with the stored VM settings, are running. An earlier compile spent more than an hour on `pnReverseStep` alone, in `Sysc_lin.exact`.

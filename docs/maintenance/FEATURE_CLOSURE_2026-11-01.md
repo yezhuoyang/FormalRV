@@ -185,12 +185,12 @@ Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is
 | Paper | Published | Stored row | Latest VM | Latest compile | Recipe |
 |---|---|---|---|---|---|
 | Zhou2025 | 5.573 d | 4,376.5 d | none | 285.5 d (×51) | below |
-| GidneyEkera2021 | 5.05 h | 341.6 h | 297.5 h (×59) | 266.5 h (×52.8) | below |
+| GidneyEkera2021 | 5.05 h | 341.6 h | 233.9 h (×46.3): the recipe below with `factory-supply`, on `Closure_supply/GE2021_qubits.machine` (VM `070b95d3`, lane big) | 233.9 h; without `factory-supply`, 243.3 h, refused at the root on the title machine by 9 decoders | below |
 | Jacinto2026 | 20.37 d | 37.21 d | 32.46 d (×1.59) | 27.7 d (×1.36) | below |
 | Gidney2025 | 12.07 h | 162.8 h (168.4 h before the round-5 instance) | 162.8 h, the stored recipe at the 20,980-prime instance (round 5) | 151.4 h (×12.5), at the 21,696-prime instance | below |
-| Pinnacle | 54.08 h | 117,618 h | none | none: refused at C6 after 6.6 h, fixed at gadget level by `patch-loads` | |
-| Beverland2022 | 17.72 h | 11,864 h | none | 2,331 h (×131) | below |
-| CainXu2026 | 88.5 d | 2,541 yr | none | none: compiled, but the run wrote no report | |
+| Pinnacle | 54.08 h | 117,618 h (VM `070b95d3`) | none | running: S and `late-requests`, compiler 744e75475 (lane big) | |
+| Beverland2022 | 17.72 h | 11,864 h (VM `070b95d3`; refused on `4323ff7e`, #29) | 6,057.3 h (×342): the recipe below without `software-frames`, the closure QEC stage (VM `070b95d3`, lane big) | 5,208.7 h (×294) on the installed stage, no VM verdict (more than 17 GB) | below |
+| CainXu2026 | 88.5 d | 2,541 yr (VM `070b95d3`) | 2,495.7 yr (×10,300): S and `late-requests`, all 18 pieces (VM `070b95d3`, lane big) | 2,495.7 yr | below |
 
 The steps on Zhou2025 (compile), each adding to the one before:
 
