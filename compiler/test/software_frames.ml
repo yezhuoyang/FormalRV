@@ -209,6 +209,44 @@ let () =
   List.iter (Printf.printf "frame-layers: a loop of guarded updates every %d ns\n") periods;
   check "frame-layers: trips that read the table do not overlap an update in flight"
     (periods <> [] && List.for_all (fun p -> p >= 2 * 25) periods);
+  (* #34: a guard reads the table up to its last read inclusive, and the VM takes an update issued at that instant as
+     issued by the read; found at CainXu2026's and GidneyEkera2021's paper points, where a packed call's first update
+     was issued at the instant the call before it made its last guard's read (RECORD_NOT_READY) *)
+  Sysc_schedule.reset ();
+  Sysc_schedule.software_frames := true;
+  let cell write = { Sysc_schedule.space = Sysc_schedule.ledger_space; sp = Sysc_lin.point (Gexpr.Lit 0); write } in
+  Sysc_schedule.record (cell true) 1000;
+  check "an update after a guard's last read starts one ns after it" (Sysc_schedule.ready (cell false) = 1001);
+  Sysc_schedule.record (cell false) 2000;
+  check "a guard after an update may read at the update's end" (Sysc_schedule.ready (cell true) = 2000);
+  Sysc_schedule.record (cell true) 3000;
+  check "a packed call holding guards (a ledger write) starts one ns after an earlier guard's read"
+    (Sysc_schedule.ready (cell true) = 3001);
+  (* a unit that writes the ledger (a guard, or a call of such a unit) declares its span one ns past its last
+     operation, so the statement after its call never starts at its last guard's read *)
+  let update = Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ],
+                                          [ (Sysc_ir.QD (Gexpr.Lit 2), Sys_ast.PaX) ])) in
+  check "a guard writes the ledger" (Sysc_schedule.writes_ledger guard);
+  check "a table update alone does not" (not (Sysc_schedule.writes_ledger update));
+  check "a call of a unit not known to write it does not" (not (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", []))));
+  Hashtbl.replace Sysc_schedule.ledger_writers "g" ();
+  check "a call of a unit that writes it does" (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", [])));
+  Sysc_schedule.reset ();
+  check "reset forgets the writers" (not (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", []))));
+  (* those ns make a case's arms that were equal differ (CainXu2026's maskedPhaseParity: 2^kL trips of 2^kH, or 2^kH
+     of 2^kL); the case is their coefficient-wise maximum, not their sum *)
+  Sysc_schedule.software_frames := true;
+  let grid = Gexpr.Mul (Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var "kH"), Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var "kL")) in
+  let arm extra = Gexpr.Add (Gexpr.Add (Gexpr.Mul (Gexpr.Lit 961252005, grid), Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var extra)), Gexpr.Lit 2) in
+  let both = Sysc_schedule.case_max (arm "kL") (arm "kH") in
+  let text = Gexpr.pp both in
+  Printf.printf "a case of arms %s and %s spans %s\n" (Gexpr.pp (arm "kL")) (Gexpr.pp (arm "kH")) text;
+  check "the case bounds both arms" (Sysc_lin.geq both (arm "kL") && Sysc_lin.geq both (arm "kH"));
+  check "the case is not the arms' sum"
+    (not (List.exists (fun i -> String.sub text i 10 = "1922504010") (List.init (max 0 (String.length text - 9)) Fun.id)));
+  Sysc_schedule.software_frames := false;
+  check "without software-frames a case's span is unchanged"
+    (Gexpr.pp (Sysc_schedule.case_max (arm "kL") (arm "kH")) = Gexpr.pp (Sysc_alloc.wmax (arm "kL") (arm "kH")));
   (match Sys.getenv_opt "SF_OUT" with
    | Some d ->
        write (d ^ "/off.sysprog") off; write (d ^ "/on.sysprog") on; write (d ^ "/ordered.sysprog") text;
