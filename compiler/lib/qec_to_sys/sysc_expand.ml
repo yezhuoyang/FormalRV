@@ -3846,6 +3846,40 @@ let rec monotone_in ?(up = true) (vars : string list) (e : idx) : bool =
   | Pow (Lit b, x) when b >= 1 -> monotone_in ~up vars x
   | _ -> false
 
+(* [high] - [low] as a number, when the two differ by a constant once every truncated difference is taken as a
+   true one: monus is 1-Lipschitz, so that span bounds the true one, and the hull starting at the true [low] covers
+   every value (multi-family data addresses `(rv_database + k - 1280)*625`) *)
+let span (high : idx) (low : idx) : int option =
+  let module M = Map.Make (String) in
+  let rec lin (e : idx) : int M.t * int = match fold e with
+    | Lit c -> (M.empty, c)
+    | Var v -> (M.singleton v 1, 0)
+    | Add (a, b) -> let (x, c) = lin a and (y, d) = lin b in (M.union (fun _ p q -> Some (p + q)) x y, c + d)
+    | Sub (a, b) -> let (x, c) = lin a and (y, d) = lin b in (M.union (fun _ p q -> Some (p + q)) x (M.map (fun k -> - k) y), c - d)
+    | Mul (Lit k, x) | Mul (x, Lit k) -> let (y, c) = lin x in (M.map (fun j -> k * j) y, k * c)
+    | x -> (M.singleton ("(" ^ pp x ^ ")") 1, 0) in
+  let (x, c) = lin high and (y, d) = lin low in
+  let clean m = M.filter (fun _ k -> k <> 0) m in
+  match Sysc_lin.simplify (Sub (high, low)) with
+  | Lit w -> Some w
+  | _ -> if M.equal ( = ) (clean x) (clean y) && c >= d then Some (c - d) else None
+
+(* [e] with every read of a listing table (`Sys_ast.listing_tables`, `rvCatLayers`) at a literal index as its value *)
+let rec tables_in (e : idx) : idx =
+  let r = tables_in in
+  match e with
+  | Lit _ | Var _ -> e
+  | Add (a, b) -> Add (r a, r b) | Sub (a, b) -> Sub (r a, r b) | Mul (a, b) -> Mul (r a, r b)
+  | Pow (a, b) -> Pow (r a, r b) | Div (a, b) -> Div (r a, r b) | Mod (a, b) -> Mod (r a, r b)
+  | Arr (n, i) ->
+      let i = fold (r i) in
+      (match i, Hashtbl.find_opt Sys_ast.listing_tables n with
+       | Lit k, Some tbl when k >= 0 && k < Array.length tbl -> Lit tbl.(k)
+       | _ -> Arr (n, i))
+  | TableMax (n, b) -> TableMax (n, r b)
+  | IfLt (a, b, c, d) -> IfLt (r a, r b, r c, r d)
+  | RecBand _ | Sum _ -> e
+
 (* a literal bound of [e] from its shape alone (a truncated difference is at most its minuend, a remainder below
    its divisor), whatever its variables: a presence loop's `1 - (…)` or `x % 2` *)
 let rec upper_literal (e : idx) : int option =
@@ -3856,6 +3890,9 @@ let rec upper_literal (e : idx) : int option =
   | Add (a, b) -> (match upper_literal a, upper_literal b with Some x, Some y -> Some (x + y) | _ -> None)
   | Mul (a, b) -> (match upper_literal a, upper_literal b with Some x, Some y -> Some (x * y) | _ -> None)
   | Div (a, Lit d) when d > 0 -> Option.map (fun x -> x / d) (upper_literal a)
+  | Arr (n, _) | TableMax (n, _) ->
+      (* a listing table's largest entry *)
+      Option.map (Array.fold_left max 0) (Hashtbl.find_opt Sys_ast.listing_tables n)
   | _ -> None
 
 let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list =
@@ -3887,10 +3924,11 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
             else refuse "premise call `%s`: the address %s in `%s` neither grows nor shrinks with %s" what (pp x) u.uname v) loops in
         let low = fold (subst_env (List.map (fun (v, a, _) -> (v, a)) ends) x)
         and high = fold (subst_env (List.map (fun (v, _, b) -> (v, b)) ends) x) in
-        (match Sysc_lin.simplify (Sub (high, low)) with
-         | Lit w -> (Sysc_lin.simplify low, w)
-         | w -> refuse "premise call `%s`: the address %s in `%s` spans %s, not a number" what (pp x) u.uname (pp w)) in
-      let rec go env loops (p : prog) = let sub x = fold (subst_env env x) in match p with
+        (match span high low with
+         | Some w -> (Sysc_lin.simplify low, w)
+         | None -> refuse "premise call `%s`: the address %s in `%s` spans %s, not a number" what (pp x) u.uname
+                     (pp (Sysc_lin.simplify (Sub (high, low))))) in
+      let rec go env loops (p : prog) = let sub x = fold (tables_in (subst_env env x)) in match p with
         | Skip | Def _ | IDef _ -> ()
         | Seq _ -> List.iter (go env loops) (items p)
         | For (v, lo, hi, b) ->
@@ -3914,14 +3952,15 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                   (least_most lo false, least_most hi true) in
             (* a bound that is no number at the call (a presence loop on a value of the caller, `1 - (…)`):
                its shape's bound, so every trip it may make is covered *)
-            let hi' = match Sysc_lin.simplify (Sub (hi', lo')), fold lo', upper_literal hi' with
-              | Lit _, _, _ -> hi'
-              | _, Lit l, Some h -> Lit (max l h)
+            let hi' = match span hi' lo', fold lo', upper_literal hi' with
+              | Some _, _, _ -> hi'
+              | None, Lit l, Some h -> Lit (max l h)
               | _ -> hi' in
-            (match Sysc_lin.simplify (Sub (hi', lo')) with
-             | Lit 0 -> ()
-             | Lit _ -> go ((v, Var v') :: env) (loops @ [ (v', lo', hi') ]) b
-             | w -> refuse "premise call `%s`: the loop over %s in `%s` has %s trips, not a number at the call" what v u.uname (pp w))
+            (match span hi' lo' with
+             | Some 0 -> ()
+             | Some _ -> go ((v, Var v') :: env) (loops @ [ (v', lo', hi') ]) b
+             | None -> refuse "premise call `%s`: the loop over %s in `%s` has %s trips, not a number at the call" what v u.uname
+                         (pp (Sysc_lin.simplify (Sub (hi', lo')))))
         | Guard (_, b) | GuardNot (_, b) -> go env loops b
         | Cases (_, arms) -> List.iter (fun (_, b) -> go env loops b) arms
         | Call (n, a) when is_round_helper n ->
@@ -3961,9 +4000,23 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                    | k -> refuse "premise call `%s`: a record band of `%s` has width %s, not a number" what u.uname (pp k))
               | BQ (Syn, _, _) | BI _ | BS _ | BA _ -> ()) written in
       go (List.combine u.uformals args) outer u.ubody in
+    (* the hulls, those whose starts differ by a number (`span`, the truncated differences of a multi-family
+       address taken as true ones) joined into one, so that no two ranges of an operation can overlap unseen *)
     let merged (tbl : (string * string, idx * int * int) Hashtbl.t) =
-      List.sort compare (Hashtbl.fold (fun (_, k) (sym, lo, hi) acc -> (k, (sym, lo, hi)) :: acc) tbl [])
-      |> List.map snd in
+      let entries = List.sort compare (Hashtbl.fold (fun (_, k) (sym, lo, hi) acc -> (k, (sym, lo, hi)) :: acc) tbl [])
+                    |> List.map snd in
+      let join (groups : (idx * int * int) list) ((sym, lo, hi) : idx * int * int) =
+        (* a group: its base, and the least and largest offsets from it *)
+        let start = Sysc_lin.simplify (Add (sym, Lit lo)) in
+        let rec go = function
+          | [] -> [ (start, 0, hi - lo) ]
+          | (base, a, b) :: rest ->
+              (match span start base, span base start with
+               | Some d, _ -> (base, min a d, max b (d + hi - lo)) :: rest
+               | None, Some d -> (start, 0, max (hi - lo) (d + b)) :: rest
+               | None, None -> (base, a, b) :: go rest) in
+        go groups in
+      List.map (fun (base, a, b) -> (base, a, b)) (List.fold_left join [] entries) in
     let lower_unit (caller : unit_) : unit_ =
       let frame = if List.mem qec_rec_frame caller.uformals then Var qec_rec_frame else Lit 0 in
       let rec go = function
