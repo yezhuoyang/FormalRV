@@ -58,8 +58,6 @@ let reset_read = make "reset-read" "FORMALRV_RESET_READ" "VQEC"
   "H, a Z readout and a conditional flip become a transversal X read and a reset to |0>"
 let reset_read_linear = make "reset-read-linear" "FORMALRV_RESET_READ_LINEAR" "VQEC"
   "with reset-read: records told apart by a nonzero constant difference of their indices (`m[6i]`, `m[6i+1]`), as the CX fusions tell theirs apart"
-let reset_read_source_store = make "reset-read-source-store" "FORMALRV_RESET_READ_SOURCE_STORE" "VQEC"
-  "with reset-read (R1): the read's outcome is also stored in the source record register when that register is retained, as every other measurement's outcome is"
 let reset_read_transported = make "reset-read-transported" "FORMALRV_RESET_READ_TRANSPORTED" "VQEC"
   "with reset-read: also its Clifford-transported orientation (`measure X q`, a guarded Z flip, then the H sequence) and a guard written as a conditional frame, as the PSSPC stages print them"
 let fuse_cx_pair = make "fuse-cx-pair" "FORMALRV_FUSE_CX_PAIR" "VQEC"
@@ -184,7 +182,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
 let all = [ root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
-            fuse_hcxh; reset_read; reset_read_linear; reset_read_source_store; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
+            fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 
