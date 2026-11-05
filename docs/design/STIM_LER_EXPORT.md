@@ -533,6 +533,12 @@ Compiling the papers with `lattice-surgery` is a test of the compiler, and it fo
   readout at 38.8 us after rounds ending at 18.6 us). A lattice merge now holds its decodes from its
   extraction to its split, which emits them after its readout, byproduct parities, turn-back and frames:
   the strip is read right after the last round.
+- The held decode of a merge's invented band (strip, faces, bus) was one job, so every row streamed
+  through one decoder at the machine's `decoder_bandwidth`: GE2021's merge CNOT fan `cPrepMasked` (n
+  targets, 40,824 bits a member at d = 27) took `n · 56 µs` of decoding, 123 ms a call against 0.48 ms
+  for the canonical listing, and GE2021's run 745 days. The band is now decoded a job per unit's region
+  and per fan member, each one unit's rows over the merge's rounds, as a block's own checks are decoded
+  block by block (a decoder per tile keeping pace, the papers' model).
 - A strip's two blocks had a merged unit each, called one after the other every round because both touch
   the strip (a merged round 1,650-1,700 ns on GE2021's machine, 4.7 ms on Zhou2025's, against rounds of
   1,125 ns and 1.1 ms). Where both blocks' slots are surely present (a data block and a port, or literal
@@ -635,10 +641,84 @@ GE2021's premise, `0.1 (100 p)^((d+1)/2)` a round a patch, is Λ = 10 and 10⁻�
 the paper's p = 10⁻³ the compiled round has Λ ≈ 5.7 (10⁻¹² at d = 27, a thousand times the premise), its
 worst idle context Λ ≈ 4.1 (10⁻¹⁰), a lattice merge round Λ ≈ 4 to 5.6 and the merge CNOT about 10⁻⁹. The
 canonical constructions do not improve with distance (circuit distance 2 to 3). Twice the noise, or the
-uniform profile (whose idle rate per 50 ns is harsh), brings everything near threshold. Before the pair
+uniform profile, brings everything near threshold. That profile charges idle `p` per `gate2q_ns` (50 ns),
+11p on a data qubit during one 550 ns measurement; it is not a standard uniform model, and its column
+measures a harsher rule than any paper states (the next section uses the paper's rule). Before the pair
 unit, background maintenance and the held decodes, a lattice merge round was idle-dominated: 2.9·10⁻² at
 d = 9, Λ 2.6. These are estimates from four distances (the fit's statistics are `sys_stim fit`'s); the
 volumes that turn them into the location bound are the next step.
+
+### The paper's own noise rule on the compiled schedule (2026-11-05)
+
+Two questions are kept apart. The premise gap: does the paper's stated noise rule describe the platform
+it targets? The compilation gap: under the paper's own rule, does the compiled schedule keep the paper's
+rate? Both are the authors' gaps, and they compound.
+
+**Textbook circuits.** Stim's generated rotated memory (`surface_code:rotated_memory_z`/`_x`, no
+FormalRV compiler), p = 10⁻³, d rounds, PyMatching, fitted over d = 5, 7, 9 (`sys_stim fit`), the larger
+of the two bases:
+
+| Model | Λ | ε at d = 27 |
+|---|---|---|
+| GE2021's premise, `0.1 (100 p)^((d+1)/2)` | 10 | 10⁻¹⁵ |
+| uniform as Stim generates it (p after each Clifford, on data qubits before each round, on each measurement and reset) | 10.3 | 1.7·10⁻¹⁶ |
+| SD6 (p on every operation and every idle layer) | 7.4 | 2.8·10⁻¹⁴ |
+| SI1000 by layers (measurement 5p, reset 2p, idle p/10, 2p beside a measurement or reset) | 6.0 | 4.8·10⁻¹³ |
+
+GE2021's premise is the uniform model's figure, seven times above it. SI1000 (Gidney, Newman, Fowler and
+Broughton, 2021, the first author's own group) is the accepted model of the platform GE2021 targets, and
+on it the textbook round is 480 times the premise at d = 27. The premise is SI1000 at p = 6.5·10⁻⁴
+(sampled: Λ 9.4 to 10.1, 1.0·10⁻¹⁵ at d = 27), hardware 1.5 times better than the stated p. This is the premise gap:
+p = 10⁻³ for every operation requires readout and reset as good as a two-qubit gate and no noise on the
+data qubits during a 550 ns readout. The compiled round of the study above, under SI1000, is 1.4 to 1.9
+times the textbook round at d = 3 to 9.
+
+**The paper's rule on the compiled schedule.** The profile charges `p` after every gate, before every
+measurement and after every reset, a route as two two-qubit gates, and idle depolarizing `q` per µs, the
+one parameter a per-operation rule leaves free once durations are real:
+
+```
+noise premise_q2:
+  const p = 0.001
+  const q = 0.002
+  idle: depolarize1 q per 1000 ns
+  after gate1q: depolarize1 p
+  after gate2q: depolarize2 p
+  before measure: flip p
+  after reset: flip p
+  busy route: depolarize1 q per 1000 ns
+  after route: depolarize1 0.75*(1 - (1 - 4*p/3)^(route_latency_ns/gate2q_ns))
+```
+
+The compiled back-to-back round meets the premise at d = 27 for `q` between 1 and 2·10⁻³ per µs. Inside
+that bracket each compiled context is compared with the paper's charge for it, priced at the back-to-back
+round's simulated rate under the same `q`: a round in the worst context as one block-round, a merged
+round as two, a CNOT as its three blocks for its compiled span in rounds (19.3 to 32.7 µs at d = 3 to 9;
+its length is a runtime cost the VM counts, not counted again here). The circuits of the study above,
+sampled under `q` = 1, 2 and 4·10⁻³ per µs (up to 3·10⁷ shots or 200 errors), fitted over d = 5, 7, 9,
+both bases:
+
+| Compiled context ÷ the paper's charge | q = 10⁻³/µs, d = 9 | d = 27 (fit) | q = 2·10⁻³/µs, d = 9 | d = 27 (fit) |
+|---|---|---|---|---|
+| back-to-back round ÷ the premise | 0.2 | 0.03–0.09 | 0.5–0.7 | 1.7–1.9 |
+| worst idle context (2,250 ns); Λ 9.0, 6.3–6.4 | 3.3–3.5 | 23–48 | 5–6 | 90–110 |
+| ZZ lattice merge, per merged round, X pattern (the Z pattern is at most 1) | 9.4 | 190 | 5.8 | 40 |
+| lattice CNOT | 2.7–4 | 25–170 | 1.7–3.4 | 5–37 |
+
+At `q` = 4·10⁻³ the back-to-back round itself misses the premise (25 to 40 times at d = 27) and the worst
+context is 890 to 1,400 times the round.
+
+- The gap is in the slope. At d = 3 and 5 every context is within a few times of the paper's charge; each
+  ratio grows with every two steps of distance, because the context's Λ is 6 to 9 where the round's is 9
+  to 12. The d = 9 columns are sampled; the d = 27 columns extrapolate three distances.
+- Where it comes from: rounds on one block 2,250 ns apart (the magic-state items of the census above)
+  leave its data qubits 1,175 ns idle; a merge routes its strip's part ancillas (550 routes at d = 5) and
+  its pair round spans 1,225 to 1,275 ns; the CNOT's qubits idle 44% of its span, with 1,100 routes at
+  d = 5.
+- The paper specifies none of these schedules. A better scheduler could narrow part of the gap; what is
+  shown is what the paper's machine gives the paper's program under this compiler.
+- Next: the share of a listing's block-rounds in each context, which turns the ratios into the location
+  bound `L`, and each paper's own rule as its profile.
 
 ## 9. Implementation
 
@@ -710,7 +790,8 @@ the halved distance until they are compiled again and the VM is run on them agai
   crosstalk, a burst as a time-local state with its own simulated `q`, polynomial state laws (the `n̄²`
   term of trapped-ion gates), dephasing tied to the time since the last echo for 1/f platforms.
 - Each paper's own noise premise as a profile beside its machine, for the paper's rates on its own
-  compiled schedule.
+  compiled schedule, calibrated as GE2021's rule is above (the idle rate at which the compiled
+  back-to-back round meets the paper's law at the paper's distance).
 - Coherent errors: results assume Pauli-twirled noise. Pauli twirling can underestimate the logical error
   rate (Tomita and Svore, arXiv:1404.3747), so each result states that premise, which randomized compiling
   makes exact in expectation (Wallman and Emerson, arXiv:1512.01098).

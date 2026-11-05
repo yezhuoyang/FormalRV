@@ -6,7 +6,8 @@
    interval is the longer gap), calls it once outside any loop (its callers set the interval), and the
    maintenance spec repeats it every round; the worst context is the longest interval.
    Statistics: Clopper-Pearson bounds against closed forms and a tabulated value, the per-round map,
-   a distance fit that recovers its law, the pinned bound and its premise, sinter's CSV. *)
+   a distance fit that recovers its law, the pinned bound and its premise, sinter's CSV, the location
+   bound by context. *)
 open Formalrv_compile
 module F = Ler_fit
 module C = Context_census
@@ -90,6 +91,25 @@ let () =
    | _ -> check "two points from three rows" false);
   check "metadata without d is refused"
     (match F.read_sinter_csv "shots,errors,json_metadata\n10,1,\"{\"\"r\"\":3}\"\n" with _ -> false | exception F.Fit_error _ -> true);
+  (* the location bound by context: one fit per context; a term charges its volume the upper-fit rate
+     of the worse matching basis at the target; a selector that matches nothing is refused *)
+  let rated kind b a d =
+    { F.pt = { F.meta = [ ("kind", kind); ("b", b); ("d", string_of_int d); ("r", string_of_int d) ];
+               shots = 1; errors = 1; d; rounds = d; lam = 1. };
+      eps = a *. (10. ** (-. float (d + 1) /. 2.)); eps_upper = 1.5 *. a *. (10. ** (-. float (d + 1) /. 2.)) } in
+  let pts = List.concat_map (fun d -> [ rated "mem" "Z" 0.1 d; rated "mem" "X" 0.2 d; rated "merge" "X" 4. d ]) [ 5; 7; 9 ] in
+  let fs = F.fits pts in
+  check "one fit per context" (List.length fs = 3);
+  check "contexts leave out d and r" (List.for_all (fun (f : F.fitted) -> not (List.mem_assoc "d" f.ctx)) fs);
+  let mem = F.charge ~target:27 fs { F.tname = "rounds"; volume = 1e15; select = [ ("kind", "mem") ] } in
+  check "the worse basis is charged" (List.assoc "b" mem.from = "X");
+  check "volume times the upper-fit rate" (close ~tol:1e-6 mem.l (1e15 *. 1.5 *. 0.2 *. 1e-14));
+  check "the estimate beside it" (close ~tol:1e-6 mem.rate_estimate (0.2 *. 1e-14));
+  let merge = F.charge ~target:27 fs { F.tname = "merges"; volume = 1e12; select = [ ("kind", "merge") ] } in
+  check "terms add up" (close ~tol:1e-6 (mem.l +. merge.l) (3. +. (1e12 *. 1.5 *. 4. *. 1e-14)));
+  check "a selector that matches nothing is refused"
+    (match F.charge ~target:27 fs { F.tname = "x"; volume = 1.; select = [ ("kind", "cnot") ] } with
+     | _ -> false | exception F.Fit_error _ -> true);
   (* the graph-like distance as Stim's shortest_graphlike_error counts it: a component of no detector
      inside a decomposed error is left out, an error of no detector alone is distance 1; detector lines
      without coordinates are read *)

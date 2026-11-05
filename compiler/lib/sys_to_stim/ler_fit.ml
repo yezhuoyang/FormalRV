@@ -13,7 +13,8 @@
      eps(1) <= eps(lambda) * lambda^-t whenever g(lambda) = eps(lambda) / lambda^t does not decrease on
      [1, lambda]; leading-order fault counting gives that shape (eps = sum over w >= t of c_w lambda^w)
      but it is a premise, checked on the sampled points and reported when they contradict it.
-   Composition: the location bound charges every block-round the worst rate, L_QEC = V * eps.
+   Composition: the location bound charges every block-round the worst rate, L_QEC = V * eps; or, by
+   context, each volume of a run the rate of its own context (L = sum_k V_k * eps_k, [charge]).
 
    Input: sinter's CSV (`sinter collect ... --metadata_func auto` on files named `k=v,k=v.stim`), whose
    json_metadata must give `d` and `r` and may give `lam` (noise scale) and `b` (basis). Rows with the
@@ -21,7 +22,7 @@
    per batch).
 
    Entry points: [read_sinter_csv], [clopper_pearson_upper], [per_round], [fit_distance],
-   [pinned_bound]. *)
+   [pinned_bound], [fits], [charge]. *)
 
 exception Fit_error of string
 
@@ -201,3 +202,39 @@ let pinned_bound ~(circuit_distance : int) (pts : (float * float * float) list) 
   let g = List.filter_map (fun (l, e, _) -> if e > 0. && l <= from_lambda then Some (e /. (l ** float t)) else None) pts in
   let rec nondecreasing = function a :: (b :: _ as tl) -> a <= b *. (1. +. 1e-9) && nondecreasing tl | _ -> true in
   { t; bound; from_lambda; monotone = nondecreasing g }
+
+(* ── Composition by context ──────────────────────────────────────────────── *)
+
+(* a point's context: its metadata apart from d, r and lam (basis, interval, profile, ...) *)
+let context (p : point) : (string * string) list =
+  List.sort compare (List.filter (fun (k, _) -> not (List.mem k [ "d"; "r"; "lam" ])) p.meta)
+
+type fitted = { ctx : (string * string) list; at_lam : float; fit : distance_fit; fit_upper : distance_fit }
+
+(* one distance fit per context and noise scale, of the rates and of their upper bounds; a group
+   without two distances with failures is left out *)
+let fits (rs : rated list) : fitted list =
+  let keys = List.sort_uniq compare (List.map (fun r -> (context r.pt, r.pt.lam)) rs) in
+  List.filter_map (fun (c, lam) ->
+    let mine = List.filter (fun r -> context r.pt = c && r.pt.lam = lam) rs in
+    match fit_distance (List.map (fun r -> (r.pt.d, r.eps)) mine),
+          fit_distance (List.map (fun r -> (r.pt.d, r.eps_upper)) mine) with
+    | f, fu -> Some { ctx = c; at_lam = lam; fit = f; fit_upper = fu }
+    | exception Fit_error _ -> None) keys
+
+(* A term of the location bound by context: a volume of a run (block-rounds, merged rounds, ...,
+   counted in the rounds of the experiment that simulated it) charged the rate of the contexts its
+   selector names at the target distance. Several contexts match a selector that leaves a key out (the
+   basis, say); the term takes the largest. The rate is the fit of the points' upper bounds; the fit of
+   the estimates is reported beside it. *)
+type term = { tname : string; volume : float; select : (string * string) list }
+type charged = { term : term; from : (string * string) list; rate : float; rate_estimate : float; l : float }
+
+let charge ~target ?(lam = 1.) (fs : fitted list) (t : term) : charged =
+  match List.filter (fun f -> f.at_lam = lam && List.for_all (fun kv -> List.mem kv f.ctx) t.select) fs with
+  | [] -> fail "no fitted context matches %s" (String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ v) t.select))
+  | f0 :: rest ->
+      let worst = List.fold_left (fun b f ->
+          if f.fit_upper.predict target > b.fit_upper.predict target then f else b) f0 rest in
+      let rate = worst.fit_upper.predict target in
+      { term = t; from = worst.ctx; rate; rate_estimate = worst.fit.predict target; l = t.volume *. rate }

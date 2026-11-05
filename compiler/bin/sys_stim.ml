@@ -10,6 +10,7 @@
      sys_stim distance MODEL.dem
      sys_stim census LISTING [--units NAME,NAME...]
      sys_stim fit STATS.csv [--confidence C] [--target-distance D] [--circuit-distance DC] [--volume V]
+                     [--term NAME:VOLUME:KEY=VALUE,...]... [--premise A,LAMBDA]
 
    `memory` builds the memory experiment of a round gadget: the data block prepared in the basis, R
    calls at the cadence (default: the gadget's span), every data qubit measured. The circuit is
@@ -39,7 +40,10 @@
    (default confidence 0.999), per basis and noise scale the distance fit extrapolated to
    --target-distance, per basis at the target distance the bound with the exponent pinned to
    --circuit-distance, and with --volume V (block-rounds, from the VM) the location bound's term
-   V * eps for each (Ler_fit). *)
+   V * eps for each (Ler_fit). Each --term charges one volume of the run, counted in its experiment's
+   rounds, the upper-fit rate at the target distance of the contexts the selector names (the largest of
+   them), and the terms' sum is the location bound by context. --premise A,LAMBDA is the paper's law
+   A / LAMBDA^((d+1)/2); each fit then reports its rate at the target over the law's. *)
 
 open Formalrv_compile
 
@@ -76,22 +80,38 @@ let () =
     | exception Dem_distance.Dem_error e -> Printf.eprintf "sys_stim: %s\n" e; exit 1
   end;
   if mode = "fit" then begin
-    let conf = ref 0.999 and target = ref None and dc = ref None and volume = ref None in
+    let conf = ref 0.999 and target = ref None and dc = ref None and volume = ref None
+    and cterms = ref [] and premise = ref None in
+    let pairs s = List.filter_map (fun kv -> match String.index_opt kv '=' with
+        | Some i -> Some (String.sub kv 0 i, String.sub kv (i + 1) (String.length kv - i - 1))
+        | None -> if kv = "" then None else (Printf.eprintf "sys_stim: a selector is KEY=VALUE,..., not %s\n" kv; exit 2))
+        (String.split_on_char ',' s) in
     let rec parse = function
       | "--confidence" :: v :: r -> conf := float_of_string v; parse r
       | "--target-distance" :: v :: r -> target := Some (int_of_string v); parse r
       | "--circuit-distance" :: v :: r -> dc := Some (int_of_string v); parse r
       | "--volume" :: v :: r -> volume := Some (float_of_string v); parse r
+      | "--term" :: v :: r ->
+          (match String.split_on_char ':' v with
+           | [ name; vol; sel ] ->
+               cterms := { Ler_fit.tname = name; volume = float_of_string vol; select = pairs sel } :: !cterms
+           | _ -> Printf.eprintf "sys_stim: --term NAME:VOLUME:KEY=VALUE,..., not %s\n" v; exit 2);
+          parse r
+      | "--premise" :: v :: r ->
+          (match String.split_on_char ',' v with
+           | [ a; l ] -> premise := Some (float_of_string a, float_of_string l)
+           | _ -> Printf.eprintf "sys_stim: --premise A,LAMBDA, not %s\n" v; exit 2);
+          parse r
       | [] -> ()
       | a :: _ -> Printf.eprintf "sys_stim: unknown argument %s\n" a; usage () in
     parse rest;
     try
       let pts = List.map (Ler_fit.rate ~conf:!conf) (Ler_fit.read_sinter_csv (Artifact_io.read_file listing)) in
-      (* a point's context: its metadata apart from d, r and lam (basis, interval, ...) *)
-      let basis (r : Ler_fit.rated) =
-        String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ v)
-          (List.sort compare (List.filter (fun (k, _) -> not (List.mem k [ "d"; "r"; "lam" ])) r.pt.meta))) in
+      let ctx_string c = String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ v) c) in
+      let basis (r : Ler_fit.rated) = ctx_string (Ler_fit.context r.pt) in
       let num x = if Float.is_nan x then "null" else Printf.sprintf "%.6g" x in
+      (* the paper's law A / LAMBDA^((d+1)/2), when given *)
+      let law d = Option.map (fun (a, l) -> a *. (l ** (-. (float (d + 1) /. 2.)))) !premise in
       let point (r : Ler_fit.rated) =
         Printf.sprintf "    {\"d\": %d, \"rounds\": %d, \"lam\": %s, \"context\": %s, \"shots\": %d, \"errors\": %d, \"eps\": %s, \"eps_upper\": %s}"
           r.pt.d r.pt.rounds (num r.pt.lam) (json_string (basis r)) r.pt.shots r.pt.errors (num r.eps) (num r.eps_upper) in
@@ -100,18 +120,29 @@ let () =
       let charge what eps = match !volume with
         | Some v -> terms := Printf.sprintf "    {\"from\": %s, \"eps\": %s, \"L\": %s}" (json_string what) (num eps) (num (v *. eps)) :: !terms
         | None -> () in
-      let fits = List.filter_map (fun (b, lam) ->
-          let mine = List.filter (fun r -> basis r = b && r.Ler_fit.pt.lam = lam) pts in
-          match Ler_fit.fit_distance (List.map (fun r -> (r.Ler_fit.pt.d, r.Ler_fit.eps)) mine),
-                Ler_fit.fit_distance (List.map (fun r -> (r.Ler_fit.pt.d, r.Ler_fit.eps_upper)) mine) with
-          | f, fu ->
-              let at = match !target with
-                | Some d -> charge (Printf.sprintf "distance fit, %s, lam %s" b (num lam)) (fu.predict d);
-                    Printf.sprintf ", \"target\": %d, \"eps_target\": %s, \"eps_target_upper_fit\": %s" d (num (f.predict d)) (num (fu.predict d))
-                | None -> "" in
-              Some (Printf.sprintf "    {\"context\": %s, \"lam\": %s, \"points\": %d, \"Lambda\": %s, \"A\": %s, \"Lambda_upper_fit\": %s%s}"
-                      (json_string b) (num lam) f.used (num f.lambda) (num f.prefactor) (num fu.lambda) at)
-          | exception Ler_fit.Fit_error _ -> None) (groups (fun r -> (basis r, r.Ler_fit.pt.lam))) in
+      let fitted = Ler_fit.fits pts in
+      let fits = List.map (fun (x : Ler_fit.fitted) ->
+          let b = ctx_string x.ctx and f = x.fit and fu = x.fit_upper in
+          let at = match !target with
+            | Some d -> charge (Printf.sprintf "distance fit, %s, lam %s" b (num x.at_lam)) (fu.predict d);
+                Printf.sprintf ", \"target\": %d, \"eps_target\": %s, \"eps_target_upper_fit\": %s%s" d (num (f.predict d)) (num (fu.predict d))
+                  (match law d with
+                   | Some p -> Printf.sprintf ", \"premise_target\": %s, \"eps_target_over_premise\": %s" (num p) (num (f.predict d /. p))
+                   | None -> "")
+            | None -> "" in
+          Printf.sprintf "    {\"context\": %s, \"lam\": %s, \"points\": %d, \"Lambda\": %s, \"A\": %s, \"Lambda_upper_fit\": %s%s}"
+            (json_string b) (num x.at_lam) f.used (num f.lambda) (num f.prefactor) (num fu.lambda) at) fitted in
+      let by_context = match !target, List.rev !cterms with
+        | _, [] -> []
+        | None, _ -> Printf.eprintf "sys_stim: --term needs --target-distance\n"; exit 2
+        | Some d, ts ->
+            let cs = List.map (Ler_fit.charge ~target:d fitted) ts in
+            let total = List.fold_left (fun a (c : Ler_fit.charged) -> a +. c.l) 0. cs in
+            List.map (fun (c : Ler_fit.charged) ->
+                Printf.sprintf "    {\"term\": %s, \"volume\": %s, \"select\": %s, \"from\": %s, \"eps\": %s, \"eps_estimate\": %s, \"L\": %s}"
+                  (json_string c.term.tname) (num c.term.volume) (json_string (ctx_string c.term.select))
+                  (json_string (ctx_string c.from)) (num c.rate) (num c.rate_estimate) (num c.l)) cs
+            @ [ Printf.sprintf "    {\"term\": \"total\", \"L\": %s, \"exp_minus_L\": %s}" (num total) (num (exp (-. total))) ] in
       let pinned = match !dc, !target with
         | Some dc, Some d ->
             List.filter_map (fun b ->
@@ -127,7 +158,7 @@ let () =
       let block name rows = Printf.sprintf "  %s: [\n%s\n  ]" (json_string name) (String.concat ",\n" rows) in
       Printf.printf "{\n  \"stats\": %s,\n  \"confidence\": %s,\n%s\n}\n" (json_string listing) (num !conf)
         (String.concat ",\n" [ block "points" (List.map point pts); block "distance_fits" fits; block "pinned_bounds" pinned;
-                                block "location_terms" (List.rev !terms) ]);
+                                block "location_terms" (List.rev !terms); block "context_terms" by_context ]);
       exit 0
     with
     | Ler_fit.Fit_error m -> Printf.eprintf "sys_stim: %s\n" m; exit 1
