@@ -144,4 +144,5 @@ let () =
   require "merged block-rounds: two blocks for 3 rounds, twice" (count "merged_block_rounds" = 12);
   require "a gadget's own block-rounds: 2 rounds a trip, 4 trips" (count "gadget_block_rounds" = 8);
   require "one logical measurement" (count "logical_measurements" = 1);
+  require "no phased extraction" (count "phased_rounds" = 0);
   print_endline "shot count: certified words, schedule exposure, attempts and per-request synthesis passed"
