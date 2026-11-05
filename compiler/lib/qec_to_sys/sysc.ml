@@ -1100,7 +1100,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let c0 = Sysc_prove.empty () in
         let ctx = List.fold_left (fun c (x, y) ->
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
-        Sysc_prove.geq ~ctx (arg a) (fold (Add (arg b, k)))) calls in
+        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k)))) calls in
     (* the frame above the window band, and above a port block *)
     let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
                 :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
@@ -1668,7 +1668,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       { Sys_ast.t_data = data_width
       ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
-      ; t_syn = fold (Add (Add (Var "cbase", Lit wu.Sysc_expand.wu_rows), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
+      ; t_syn = fold (Add ((match wu.Sysc_expand.wu_split with
+                            | None -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
+                            (* a lattice unit's two bands, summed (a bound) *)
+                            | Some k -> Add (Add (Var "cbase", Lit k), Add (Var "cbase2", Lit (wu.Sysc_expand.wu_rows - k)))),
+                           Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
     end
     else if Sysc_expand.is_derived_helper u.uname then begin
       (* absolute operands: the block at dbase, the check qubit cq, the read bands *)

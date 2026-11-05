@@ -105,7 +105,7 @@ let c0 = [ [ ("c", 0) ] ]
 
 let () =
   (* the strip: ZZ of two blocks named by parameters *)
-  case "zz" ~prefix:"seamRound" ~units:4
+  case "zz" ~prefix:"seamRound" ~units:3
     (qec ~params:[ ("a", 0); ("b", 1) ] ~blocks:2
        ([ "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; Printf.sprintf "  alloc ancilla[1,%d)" (2 * d + 1);
           Printf.sprintf "  merged2 M = merge Z[LogicData[a][0]] Z[LogicData[b][0]] with ancilla[0,1) checks ancilla[1,%d) -> c[0,%d) commuting=proved" (2 * d + 1) (2 * d);
@@ -117,20 +117,20 @@ let () =
     [ ("Z", [], [ z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [ [ 0; 1 ] ], [], [ [ 0; 1 ] ]) ];
   (* the strip: Z̄·X̄, B turned *)
   let band k off = string_of_int ((k * d * per) + off) in
-  case "zx" ~prefix:"seamRound" ~units:4
+  case "zx" ~prefix:"seamRound" ~units:2
     (qec ~params:[] ~blocks:2
        (merge_body ~k:2 ~factors:"Z[LogicData[0][0]] X[LogicData[1][0]]" ~band:(band 2)
         @ [ "  Z[LogicData[0][0]] X[LogicData[1][0]] = split M" ]))
     [ ("ZX", [], [ z; x ], [], c0, [ [ 0 ]; [ 1 ]; [ 0; 1 ] ]); ("XZ", [], [ x; z ], [ [ 0; 1 ] ], [], [ [ 0; 1 ] ]) ];
   (* the bus: Z̄Z̄Z̄ *)
-  case "zzz" ~prefix:"busRound" ~units:4
+  case "zzz" ~prefix:"busRound" ~units:3
     (qec ~params:[] ~blocks:3
        (merge_body ~k:3 ~factors:"Z[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]]" ~band:(band 3)
         @ [ "  Z[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]] = split M" ]))
     [ ("Z", [], [ z; z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 2 ]; [ 0; 1; 2 ] ])
     ; ("X", [], [ x; x; x ], [ [ 0; 1 ]; [ 0; 2 ] ], [], [ [ 0; 1 ]; [ 0; 2 ] ]) ];
   (* the bus: X̄Z̄Z̄, the X factor turned *)
-  case "xzz" ~prefix:"busRound" ~units:5
+  case "xzz" ~prefix:"busRound" ~units:3
     (qec ~params:[] ~blocks:3
        (merge_body ~k:3 ~factors:"X[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]]" ~band:(band 3)
         @ [ "  X[LogicData[0][0]] Z[LogicData[1][0]] Z[LogicData[2][0]] = split M" ]))

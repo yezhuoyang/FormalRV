@@ -407,28 +407,42 @@ and across it (from the far edge to a gap), so an axis-aligned hook halves one o
 are laddered with their last two sites diagonal, which advances a string along neither axis: the
 three-block bus at d = 3 measured 2 with the blocks' axis rule and 3 with the diagonal one.
 
-The lowering (`Sysc_expand.expand_lattice_merge`) gives each block two round units: its own checks
-(into the declared band) and its faces with the ancilla together with its bus segment's faces (into an
-invented band); a family's member not read gets its near edge and segment instead, and the faces past
-the last segment go with the last block (a family's are a unit of their own). The strip, or the unit's
-bus segment, is the unit's part ancilla (`pbase`); the bus qubits it reaches outside it are bridge sites;
-units of one shape are one unit, named by a digest of their rows. Each unit is one layered round, as the
-round helper's and `layered-windows`' (each row keeps its last pair, the hook it was ordered for, and the
-distances above were measured on these listings), routed as one under `route-rounds`. On a bus the own
-checks of different blocks share no qubit, and neither do the faces of two blocks two apart: the faces
-run even blocks first, then odd ones, and a family's members in loops of even and of odd members whose
-trips are independent; each loop's slots are a region of the invented band, round by round. As in the
-canonical extraction, a member's slots are decoded whether it is read or not (L3 reports them as masked
-slots); the product reads only what was written.
+The lowering (`Sysc_expand.expand_lattice_merge`) gives each block its own checks and its faces with the
+ancilla (on a bus with its segment's faces, and for the last block the faces past the last segment) as
+round units. A block whose slot is surely present has both in one unit, which writes its own checks to
+the declared band (`cbase`) and its faces to an invented band (`cbase2`); a block under a symbolic
+distinct-block presence keeps them apart, its own checks under the presence. A family's member has a unit
+of its own checks (one loop over the members, as the declared band lays their slots out), one of its faces
+and segment when read and one of its near edge and segment when not, the faces in loops of even and of odd
+members (two neighbours share a bus column, two members two apart nothing) whose trips are independent.
+The strip, or the unit's bus segment, is its part ancilla (`pbase`); the bus qubits it reaches outside it
+are bridge sites, with the facts that place them (below the part ancilla, above it, in increasing order:
+without them P6 could not tell two bridges, or a bridge and a part-ancilla qubit, apart and ran their gates
+one at a time); units of one shape are one unit, named by a digest of their rows. Each unit is one layered
+round, as the round helper's and `layered-windows`' (each row keeps its last pair, the hook it was ordered
+for; the distances above were measured on these listings), routed as one under `route-rounds`. Each loop's
+slots are a region of the invented band, round by round. As in the canonical extraction, a member's slots
+are decoded whether it is read or not (L3 reports them as masked slots); the product reads only what was
+written. A member's presence is written `1 - (1 - mask)` so that P5 reserves its frame at the bound.
 
-At paper scale the round units are not yet packed: a window round unit opens its check qubits itself,
-and P6 packs a call with private ancillas only within a known live budget, which a bus of symbolic size
-leaves unknown. Its calls then run one after another: a strip round is four unit spans (two of them
-small), a family round grows with its members, and Zhou2025's QROM fan of 2,048 members makes
-`zhRecycled`'s span overflow the 63-bit bound `derive-contracts` needs (2026-11-04). The round helpers
-are packed because their check qubits sit in a workspace the caller passes (`abase`, Sys_ast's
-frame-local convention, Sysc_schedule.round_frame); giving the lattice units the same convention is the
-open step before the listings of record are regenerated with `lattice-surgery`. A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
+Compiling the papers with `lattice-surgery` is a test of the compiler, and it found these (2026-11-04):
+- a window round unit ran its rows in program order, one row's ladder after another (a Zhou2025 strip unit
+  37 ms against a 1.1 ms round): now layered, about 1.7 ms;
+- P6 packs a call with private ancillas only within a known live budget, and a request of symbolic size
+  (a family's bus) leaves the count unknown, so every later call ran alone and Zhou2025's QROM fan of
+  2,048 members overflowed the 63-bit span `derive-contracts` bounds. Compiled with `bounded-peaks` (the
+  literal count kept, the symbolic sizes summed as a bound; the VM judges the qubits) the member trips
+  overlap. A listing with a family compiled with `lattice-surgery` is compiled with `bounded-peaks` too;
+- P5's facts check stated a loop range as `v <= hi - 1` with a truncated subtraction, which loses the
+  bound where `hi` may be 0: now `v + 1 <= hi`;
+- `Sysc_prove.geq` normalized `a mod g` as `a - g (a / g)`, so a remainder times another atom lost its
+  nonnegativity (`554 + 90 (1 - m%2) r + 170 (m%2) r >= 388` was not proved); its second attempt now keeps
+  remainders as atoms, reads the goal with a fresh memo (a caller's tier with `use_monus_facts` off met
+  the polynomials its first tier memoized), and a caller may ask for it under a context (`~retry`, the P5
+  facts check). The canonical Zhou2025 listing compiles byte for byte the same.
+- L2b could not prove an encoded block held across a merge whose times carry the pipelined member loops'
+  indicators, and routed that block's round helper (500 us more a round on Zhou2025's machine); the prover
+  fix is meant to close it (to be confirmed on the paper compile). A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
 multi-code file the lowering does not take) or a compile under explicit maintenance (which would maintain
 the members read with their undeformed checks) keeps the canonical product.
 

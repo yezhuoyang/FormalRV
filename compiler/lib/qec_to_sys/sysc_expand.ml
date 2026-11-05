@@ -170,10 +170,12 @@ let unverified : string list ref = ref []
 (* A round unit of a lattice merge (`lattice-surgery`, Sysc_expand.expand_lattice_merge): its name, rows a
    round, the rows of the product among them, and its bridge sites as offsets from its segment's first
    ancilla qubit (the strip's first, on a strip). *)
-type ltemplate = { tunit : string; trows : int; tprod : int list; tbridges : int list }
+type ltemplate = { tunit : string; trows : int; tprod : int list; tbridges : int list
+                  ; tsplit : int option }   (* rows written at `cbase` before the rest at `cbase2` *)
 
-(* a family member's round units: its own checks; when it is read, its faces with the bus and its segment's
-   faces; when it is not, its near edge and its segment's faces *)
+(* a family member's round units: its own checks (a loop over the members in order, as the declared band
+   lays their slots out); when it is read, its faces with the bus and its segment's faces; when it is not,
+   its near edge and its segment's faces *)
 type lmember = { m_own : ltemplate; m_read : ltemplate; m_unread : ltemplate }
 
 (* a fixed block's round units: its own checks (into the declared band), its faces with the ancilla and, on
@@ -191,7 +193,9 @@ type lattice =
   ; lgroup : string                                 (* the strip or bus *)
   ; lsize : idx                                     (* its qubits *)
   ; lsegq : int                                     (* a bus segment's qubits (0: a strip) *)
-  ; lunits : (lrole * ltemplate) list               (* the fixed blocks' units *)
+  ; lunits : (lrole * ltemplate Lazy.t) list        (* the fixed blocks' units, registered when called *)
+  ; lmerged : ltemplate Lazy.t option array         (* a fixed block's own checks and faces in one unit (used
+                                                       when its slot is surely present) *)
   ; lmember : lmember option
   ; ltail : ltemplate option
   ; lout : Qec_ast.band                             (* the merge's outcome band: two bits a round *)
@@ -2516,6 +2520,8 @@ let window_certs : window_cert list ref = ref []
    slots call it. *)
 type window_unit =
   { wu_rows : int; wu_n : int; wu_pancilla : int; wu_bridges : int; wu_port : bool
+  ; mutable wu_split : int option   (* rows at `cbase`, the rest at `cbase2` (a lattice unit's own checks
+                                       and its faces); None: every row at `cbase` *)
   ; mutable wu_facts : (string * string * idx) list }
     (* frame facts `a >= b + k` P6 and C6 read (Sysc_schedule.frame_facts), each proved at every
        call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
@@ -2562,7 +2568,7 @@ let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
                      e.unit_name wname r' r part.Qec_ast.pname) odd;
                List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
            Hashtbl.replace window_units unit
-             { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port
+             { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_split = None
              ; wu_facts = [] })
 
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
@@ -3233,7 +3239,7 @@ let lattice_of (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) =
    every one), offsets from [seg_first]; registered once by name, as a surgery window's round unit (C2
    checks its rows) *)
 let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : string -> string)
-    ~(home : int array) ~(port : bool) ~(own : bool) ~(part : int * int) ~(seg_first : int)
+    ~(home : int array) ~(port : bool) ~(own : bool) ~(part : int * int) ~(seg_first : int) ?(split : int option)
     (rows : (Code.oper * bool) list) : ltemplate =
   let ab = Seam_surgery.anc_base t in
   let o = Seam_surgery.other t.Seam_surgery.letter in
@@ -3254,7 +3260,8 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
   let row_text (h : Code.oper) =
     String.concat "" (List.map (fun (q, p) -> Printf.sprintf "%s%d" (Code.pauli_pretty p) q) h.Code.sites) in
   let unit = name (String.sub (Digest.to_hex (Digest.string (String.concat "|"
-      (Printf.sprintf "%d/%d/%d/%b" n pc nb port :: List.map row_text (Array.to_list rs))))) 0 8) in
+      (Printf.sprintf "%d/%d/%d/%b/%s" n pc nb port (match split with Some k -> string_of_int k | None -> "-")
+       :: List.map row_text (Array.to_list rs))))) 0 8) in
   if not (Hashtbl.mem dispatch_units unit) then begin
     let code = t.Seam_surgery.codes.(0) in
     let wpart = { Qec_ast.pname = unit; pcode = code.Code.name; psites = 0; pancilla = pc; pcokernel = 0; prows = []
@@ -3267,7 +3274,11 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
       else if i < n + pc then QP (fold (Add (Var "pbase", Lit (i - n))))
       else QP (Var (bq_formal (i - n - pc))) in
     let wk = "sw" in
-    let out j = BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1) in
+    (* a unit of a block's own checks and its faces writes the first to `cbase` (the declared band) and
+       the rest to `cbase2` (an invented band) *)
+    let out j = match split with
+      | Some k when j >= k -> BQ (Syn, fold (Add (Var "cbase2", Lit (j - k))), Lit 1)
+      | _ -> BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1) in
     let crows = List.mapi (fun j (h : Code.oper) ->
         (check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h,
          QG (wk, Lit j), List.map (fun (q, p) -> (qubit q, p)) h.Code.sites, h.Code.negative)) (Array.to_list rs) in
@@ -3284,36 +3295,48 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
       | Op (G2 (g, a, b)) when a = QG (wk, Lit j) -> (site b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
       | Op (G2 (_, a, _)) -> (site a, 'Z', op)
       | _ -> refuse "%s: a lattice round ladder holds a non-gate operation" unit) l in
-    let split j = let k = List.length rs.(j).Code.sites in if k >= 3 then Some (k - 2) else None in
+    let last_pair j = let k = List.length rs.(j).Code.sites in if k >= 3 then Some (k - 2) else None in
     let support_key j = match Code.support rs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
     let by f = List.stable_sort (fun a b -> compare (f a) (f b)) (List.init nr Fun.id) in
     let candidates = [ List.init nr Fun.id; List.rev (List.init nr Fun.id); by support_key; by (fun j -> - support_key j);
                        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PZ, support_key j));
                        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PX, support_key j)) ] in
-    let order, placed = layer_ladders ~split rs candidates ladder in
+    let order, placed = layer_ladders ~split:last_pair rs candidates ladder in
     let body = List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
                @ List.map (fun (_, _, op) -> op) placed
                @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order in
     let bqs = List.init nb bq_formal in
-    (* the frame facts every call establishes: the part ancilla and the bridges inside the strip or bus *)
+    (* the frame facts every call establishes, which let P6 tell the unit's qubits apart: the part ancilla
+       and the bridges inside the strip or bus, a bridge before the part ancilla (a previous bus column)
+       below it and one after it above it, and the bridges in increasing order (without them two bridges,
+       or a bridge and a part-ancilla qubit, might be one qubit, and P6 ran their gates one at a time) *)
+    let rels = List.map (fun q -> q - ab - seg_first) outside in
     (match Hashtbl.find_opt window_units unit with
-     | Some u -> u.wu_facts <- ("wtop", "pbase", Lit pc) :: List.map (fun q -> ("wtop", q, Lit 1)) bqs
+     | Some u -> u.wu_split <- split;
+                 u.wu_facts <- ("wtop", "pbase", Lit pc)
+                               :: List.concat (List.mapi (fun j (q, rel) ->
+                                   ("wtop", q, Lit 1)
+                                   :: (if rel < 0 then [ ("pbase", q, Lit 1) ] else [ (q, "pbase", Lit pc) ])
+                                   @ (if j = 0 then [] else [ (q, bq_formal (j - 1), Lit 1) ])) (List.combine bqs rels))
      | None -> ());
     Hashtbl.replace dispatch_units unit
-      { uname = unit; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
+      { uname = unit; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ (if split = None then [] else [ "cbase2" ]) @ bqs
       ; ubody = seq_all (Def (wk, Lit nr, GPhys) :: body); uprogram = false };
     Hashtbl.replace lattice_units unit ();
     if own then Hashtbl.replace lattice_block_units unit port
   end;
-  { tunit = unit; trows = nr; tprod; tbridges = List.map (fun q -> q - ab - seg_first) outside }
+  { tunit = unit; trows = nr; tprod; tbridges = List.map (fun q -> q - ab - seg_first) outside; tsplit = split }
 
 (* a call of a lattice round unit on segment [seg] (the strip: 0), whose first qubit is its part ancilla *)
-let lattice_call (l : lattice) (tp : ltemplate) ~(dbase : idx) ~(seg : idx) ~(cbase : idx) : prog =
+let lattice_call ?(cbase2 : idx option) (l : lattice) (tp : ltemplate) ~(dbase : idx) ~(seg : idx) ~(cbase : idx) : prog =
   let g = Var (base_var l.lgroup) in
   let first = fold (Add (g, Mul (seg, Lit l.lsegq))) in
   (* a bridge before the segment (its previous column) is below the segment's first qubit *)
   let at r = if r >= 0 then fold (Add (first, Lit r)) else fold (Sub (first, Lit (- r))) in
-  Call (tp.tunit, [ dbase; first; cbase; fold (Add (g, l.lsize)) ] @ List.map at tp.tbridges)
+  let second = match tp.tsplit, cbase2 with
+    | Some _, Some c -> [ c ] | None, None -> []
+    | _ -> invalid_arg "lattice_call: a unit's second band" in
+  Call (tp.tunit, [ dbase; first; cbase; fold (Add (g, l.lsize)) ] @ second @ List.map at tp.tbridges)
 
 (* H on every qubit of the turned fixed factors *)
 let lattice_turn (e : env) (l : lattice) : prog list =
@@ -3339,7 +3362,7 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
         (List.init (Array.length t.Seam_surgery.rows) Fun.id)) parts in
   let block_home b = Array.init n (fun q -> (b * n) + q) in
   let letter = Code.pauli_pretty t.Seam_surgery.letter in
-  let units, member, tail, size, segq = match t.Seam_surgery.bus with
+  let units, merged, member, tail, size, segq = match t.Seam_surgery.bus with
     | None ->
         (* the strip, the part ancilla of every unit; units named by their shape *)
         let shape = (if nfix = 1 then "1" else if turned.(1) then "2H" else "2") ^ letter in
@@ -3348,21 +3371,32 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
           match rows_of t [ p ] with
           | [] -> None
           | rows ->
-              Some (role, lattice_template e ~wname t ~home:(block_home b) ~port ~own:(p = Seam_surgery.Own b)
-                            ~part:(ab, w) ~seg_first:0 rows
-                            ~name:(fun _ -> Printf.sprintf "seamRound_%s_%s%s_%s" code.Code.name shape (if port then "_port" else "") tag)) in
+              Some (role, lazy (lattice_template e ~wname t ~home:(block_home b) ~port ~own:(p = Seam_surgery.Own b)
+                                  ~part:(ab, w) ~seg_first:0 rows
+                                  ~name:(fun _ -> Printf.sprintf "seamRound_%s_%s%s_%s" code.Code.name shape (if port then "_port" else "") tag))) in
         let units = List.filter_map Fun.id
             ([ tp 0 (Seam_surgery.Own 0) (LOwn 0) "A" ] @ (if nfix = 2 then [ tp 1 (Seam_surgery.Own 1) (LOwn 1) "B" ] else [])
              @ [ tp 0 (Seam_surgery.Face 0) (LFaces 0) "Anew" ] @ (if nfix = 2 then [ tp 1 (Seam_surgery.Face 1) (LFaces 1) "Bnew" ] else [])) in
-        (units, None, None, Lit w, 0)
+        (* a block's own checks and its faces in one unit: one call a block a round where the block's slot is
+           surely present *)
+        let merged = Array.init nfix (fun b ->
+            let own = rows_of t [ Seam_surgery.Own b ] and faces = rows_of t [ Seam_surgery.Face b ] in
+            if own = [] || faces = [] then None
+            else
+              let port = is_port fixed.(b) in
+              Some (lazy (lattice_template e ~wname t ~home:(block_home b) ~port ~own:true ~part:(ab, w) ~seg_first:0
+                            ~split:(List.length own) (own @ faces)
+                            ~name:(fun _ -> Printf.sprintf "seamRound_%s_%s%s_%s" code.Code.name shape (if port then "_port" else "")
+                                              (if b = 0 then "Ablock" else "Bblock"))))) in
+        (units, merged, None, None, Lit w, 0)
     | Some bus ->
         let segq = bus.Seam_surgery.depth * (bus.Seam_surgery.gap + w) and tailq = bus.Seam_surgery.depth * bus.Seam_surgery.gap in
         let segs = bus.Seam_surgery.segs in
-        let unit (t : Seam_surgery.t) ~seg ~home ~port ~own ~part parts tag =
+        let unit ?split (t : Seam_surgery.t) ~seg ~home ~port ~own ~part parts tag =
           match rows_of t parts with
           | [] -> None
           | rows ->
-              Some (lattice_template e ~wname t ~home ~port ~own ~part ~seg_first:(seg * segq) rows
+              Some (lattice_template e ~wname t ~home ~port ~own ~part ~seg_first:(seg * segq) ?split rows
                       ~name:(fun digest -> Printf.sprintf "busRound_%s_%s_%s%s_%s" code.Code.name letter tag
                                 (if port && home <> [||] then "_port" else "") digest)) in
         let seg_part b = (ab + (b * segq), segq) in
@@ -3370,16 +3404,23 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
            invented band); the last fixed block of a bus that is not a family's takes the faces past the last
            segment too *)
         let block_units (t : Seam_surgery.t) b ~port ~last =
-          List.filter_map Fun.id
-            [ Option.map (fun x -> (LOwn b, x))
-                (unit t ~seg:b ~home:(block_home b) ~port ~own:true ~part:(seg_part b) [ Seam_surgery.Own b ] "own")
-            ; Option.map (fun x -> (LFaces b, x))
-                (unit t ~seg:b ~home:(block_home b) ~port ~own:false
-                   ~part:(if last then (ab + (b * segq), segq + tailq) else seg_part b)
-                   ([ Seam_surgery.Face b; Seam_surgery.Seg b ] @ (if last then [ Seam_surgery.Tail ] else [])) "faces") ] in
+          let get = function Some x -> x | None -> refuse "%s: a lattice block without rows" e.unit_name in
+          [ (LOwn b, lazy (get (unit t ~seg:b ~home:(block_home b) ~port ~own:true ~part:(seg_part b) [ Seam_surgery.Own b ] "own")))
+          ; (LFaces b, lazy (get (unit t ~seg:b ~home:(block_home b) ~port ~own:false
+                                    ~part:(if last then (ab + (b * segq), segq + tailq) else seg_part b)
+                                    ([ Seam_surgery.Face b; Seam_surgery.Seg b ] @ (if last then [ Seam_surgery.Tail ] else [])) "faces"))) ] in
         let family = m.Qec_ast.mfan <> None in
         let units = List.concat (List.init nfix (fun b ->
             block_units t b ~port:(is_port fixed.(b)) ~last:(not family && b = nfix - 1))) in
+        let own_count b = List.length (rows_of t [ Seam_surgery.Own b ]) in
+        (* a block's own checks, its faces and its segment's in one unit *)
+        let block_unit (t : Seam_surgery.t) b ~port ~last =
+          unit t ~seg:b ~home:(block_home b) ~port ~own:true ~split:(own_count b)
+            ~part:(if last then (ab + (b * segq), segq + tailq) else seg_part b)
+            ([ Seam_surgery.Own b; Seam_surgery.Face b; Seam_surgery.Seg b ] @ (if last then [ Seam_surgery.Tail ] else [])) "block" in
+        let merged = Array.init nfix (fun b ->
+            Some (lazy (match block_unit t b ~port:(is_port fixed.(b)) ~last:(not family && b = nfix - 1) with
+                | Some x -> x | None -> refuse "%s: a lattice block without rows" e.unit_name))) in
         let member, tail, size = match m.Qec_ast.mfan, edge with
           | Some fn, Some te ->
               let port = is_port fn.Qec_ast.ffactor in
@@ -3399,10 +3440,10 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
               let members = fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) in
               (Some mem, tail, fold (Add (Mul (Add (Lit nfix, members), Lit segq), Lit tailq)))
           | _ -> (None, None, Lit (Seam_surgery.anc_size t)) in
-        (units, member, tail, size, segq) in
+        (units, merged, member, tail, size, segq) in
   let g = fresh e "strip" in
   let l = { lt = t; lfixed = fixed; lfan = m.Qec_ast.mfan; lturned = turned; lgroup = g; lsize = size; lsegq = segq
-          ; lunits = units; lmember = member; ltail = tail; lout = m.mout; lsyn = None } in
+          ; lunits = units; lmerged = merged; lmember = member; ltail = tail; lout = m.mout; lsyn = None } in
   e.seam <- Some { helper = QG (gh, oh); parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
                  ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; lattice = Some l };
   seq_all (lattice_turn e l @ [ Def (g, size, GPhys) ])
@@ -3442,29 +3483,47 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
   let count parity = if parity = 0 then evens else odds in
   let mslots = fold (Add (evens, odds)) in
   let rank parity j = if parity = 0 then j else fold (Add (evens, j)) in
+  (* the rows a unit writes to the invented band, and those of them the product reads (a unit of a block's
+     own checks and its faces writes its own checks to the declared band) *)
+  let inv_rows (tp : ltemplate) = tp.trows - Option.value ~default:0 tp.tsplit in
+  let inv_prod (tp : ltemplate) = let k0 = Option.value ~default:0 tp.tsplit in
+    List.filter_map (fun k -> if k >= k0 then Some (k - k0) else None) tp.tprod in
   (* the invented band: a region per unit (a member's region every member's), its rounds one after another *)
-  let faces = List.filter (fun (p, _) -> match p with LFaces _ -> true | LOwn _ -> false) l.lunits in
-  let regions = List.map (fun (p, tp) -> (`Fixed p, Lit tp.trows)) faces
+  (* a fixed block whose slot is surely present: one unit of its own checks and faces *)
+  let merged bk = match l.lmerged.(bk) with
+    | Some lz when fold (fst (slot_of l.lfixed.(bk))) = Lit 1 -> Some (Lazy.force lz)
+    | _ -> None in
+  (* each block's faces, by the unit that writes them *)
+  let faces = List.filter_map (fun (p, tp) -> match p with
+      | LFaces bk -> Some (p, (match merged bk with Some mt -> mt | None -> Lazy.force tp))
+      | LOwn _ -> None) l.lunits in
+  let regions = List.map (fun (p, tp) -> (`Fixed p, Lit (inv_rows tp))) faces
                 @ (match l.lmember with
                    | Some mb -> List.concat_map (fun p ->
-                       [ (`Read p, fold (Mul (count p, Lit mb.m_read.trows))); (`Unread p, fold (Mul (count p, Lit mb.m_unread.trows))) ]) [ 0; 1 ]
+                       [ (`Read p, fold (Mul (count p, Lit (inv_rows mb.m_read)))); (`Unread p, fold (Mul (count p, Lit mb.m_unread.trows))) ]) [ 0; 1 ]
                    | None -> [])
                 @ (match l.ltail with Some tp -> [ (`Tail, Lit tp.trows) ] | None -> []) in
   let starts = Hashtbl.create 8 in
   let total = List.fold_left (fun acc (key, width) ->
       Hashtbl.replace starts key acc; fold (Add (acc, Mul (rounds, width)))) (Lit 0) regions in
-  let off_unit key (tp : ltemplate) = fold (Add (Hashtbl.find starts key, Mul (Var rr, Lit tp.trows))) in
-  let off_member key parity (tp : ltemplate) j = fold (Add (Hashtbl.find starts key, Mul (Add (Mul (Var rr, count parity), j), Lit tp.trows))) in
+  let off_unit key (tp : ltemplate) = fold (Add (Hashtbl.find starts key, Mul (Var rr, Lit (inv_rows tp)))) in
+  let off_member key parity (tp : ltemplate) j = fold (Add (Hashtbl.find starts key, Mul (Add (Mul (Var rr, count parity), j), Lit (inv_rows tp)))) in
   let abs off = fold (Add (Var (base_var syn), off)) in
-  (* the fixed blocks: their own checks (each block's unit apart from the others'), then their faces, the
-     even blocks' and then the odd blocks' *)
+  (* the fixed blocks: a block whose slot is surely present in one unit of its own checks and faces;
+     another's own checks under its presence, apart, and its faces; the even blocks' faces and then the odd
+     blocks' (two neighbours on a bus share a column) *)
   let own_calls = List.filter_map (fun (p, tp) -> match p with
-      | LOwn bk ->
+      | LOwn bk when merged bk = None ->
           let first, prefix = slot_of l.lfixed.(bk) in
-          Some (when_present e first (lattice_call l tp ~dbase:(block_base e l.lfixed.(bk)) ~seg:(Lit bk) ~cbase:(decl prefix)))
-      | LFaces _ -> None) l.lunits in
+          Some (when_present e first (lattice_call l (Lazy.force tp) ~dbase:(block_base e l.lfixed.(bk)) ~seg:(Lit bk) ~cbase:(decl prefix)))
+      | _ -> None) l.lunits in
   let face_calls = List.map (fun (p, tp) -> match p with
-      | LFaces bk -> lattice_call l tp ~dbase:(block_base e l.lfixed.(bk)) ~seg:(Lit bk) ~cbase:(abs (off_unit (`Fixed p) tp))
+      | LFaces bk ->
+          (match merged bk with
+           | Some mt ->
+               lattice_call l mt ~dbase:(block_base e l.lfixed.(bk)) ~seg:(Lit bk) ~cbase:(decl (snd (slot_of l.lfixed.(bk))))
+                 ~cbase2:(abs (off_unit (`Fixed p) tp))
+           | None -> lattice_call l tp ~dbase:(block_base e l.lfixed.(bk)) ~seg:(Lit bk) ~cbase:(abs (off_unit (`Fixed p) tp)))
       | LOwn _ -> Skip)
       (List.stable_sort (fun (a, _) (b, _) -> compare (match a with LFaces x | LOwn x -> x land 1) (match b with LFaces x | LOwn x -> x land 1)) faces) in
   let tail_call = match l.ltail with
@@ -3473,28 +3532,40 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
         [ lattice_call l tp ~dbase:(Lit 0) ~seg:segs ~cbase:(abs (off_unit `Tail tp)) ]
     | None -> [] in
   (* the product: per round, the parities of its parts, then of those *)
+  (* a block's own rows the product reads: the separate unit's, or the first band of its merged one *)
+  let own_prod bk tp = match merged bk with
+    | Some mt -> List.filter (fun k -> k < Option.value ~default:0 mt.tsplit) mt.tprod
+    | None -> (Lazy.force tp).tprod in
   let declared = List.concat_map (fun (p, tp) -> match p with
-      | LOwn bk when tp.tprod <> [] && bk > 0 ->
+      | LOwn bk when own_prod bk tp <> [] && bk > 0 ->
           (* its rows are written under its presence *)
           refuse "%s: a lattice product reads block %d's own rows" e.unit_name bk
-      | LOwn bk when tp.tprod <> [] ->
+      | LOwn bk when own_prod bk tp <> [] ->
+          let prod = own_prod bk tp in
           let _, prefix = slot_of l.lfixed.(bk) in
-          [ (fun dst -> parity_of_bits e tp.tprod dst ~at:(fun k len ->
+          [ (fun dst -> parity_of_bits e prod dst ~at:(fun k len ->
                 BQ (Syn, fold (Add (b.Qec_ast.lo, Add (Mul (rounds, Mul (prefix, Lit per)), Add (Mul (Var rr, Lit per), k)))), len))) ]
       | _ -> []) l.lunits in
-  let invented = List.filter_map (fun (key, tp) -> if tp.tprod = [] then None else
-      Some (fun dst -> parity_of_bits e tp.tprod dst ~at:(fun k len -> BI (syn, fold (Add (off_unit key tp, k)), len))))
+  let invented = List.filter_map (fun (key, tp) -> if inv_prod tp = [] then None else
+      Some (fun dst -> parity_of_bits e (inv_prod tp) dst ~at:(fun k len -> BI (syn, fold (Add (off_unit key tp, k)), len))))
       (List.map (fun (p, tp) -> (`Fixed p, tp)) faces @ (match l.ltail with Some tp -> [ (`Tail, tp) ] | None -> [])) in
   (* a family: each member's own checks (every member's unit apart from the others'), then in pairs its faces
      and segment when it is read, its near edge and segment when it is not; the parity of the rows it wrote
      goes to [mp], the product reads those *)
   let member_calls, fan_parts = match l.lfan, l.lmember with
     | Some fn, Some mb ->
-        let lead tp = tp.tprod = List.init (List.length tp.tprod) Fun.id in
+        let lead tp = inv_prod tp = List.init (List.length (inv_prod tp)) Fun.id in
         if not (lead mb.m_read && lead mb.m_unread) then
           refuse "%s: a member's lattice units do not lead with the product's rows" e.unit_name;
         let factor_at at = { fn.Qec_ast.ffactor with Qec_ast.patch = fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.ffactor.Qec_ast.patch)
                                                    ; logical = Lit 0 } in
+        (* a member read, or not, as a 0/1 presence `1 - (1 - y)` (the mask is 0 or 1, so the same count):
+           P5 reserves a presence's frame at its bound, so the frames of the calls do not depend on the mask
+           (as the mask itself, `m/2^v % 2` times a later trip's index is a product P5's facts check cannot
+           bound) *)
+        let mask_at at = fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask) in
+        let read at body = when_present e (Sub (Lit 1, Sub (Lit 1, mask_at at))) body
+        and unread at body = when_present e (Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, mask_at at)))) body in
         (* each loop's trips touch qubits no other trip of the loop touches (a member's block and its own bus
            segment and columns: the own checks of two members, and the faces of two members two apart, share
            none) and each trip gets a frame of its own (P5): a matching, as a cat layer is *)
@@ -3506,23 +3577,23 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
           let v = fresh e "rv_fan" in
           independent v;
           let idx = fold (Sub (Var v, fn.Qec_ast.flo)) in
-          For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v)
+          For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, read (Var v)
             (lattice_call l mb.m_own ~dbase:(block_base e (factor_at (Var v))) ~seg:(fold (Add (Lit nfix, idx)))
                ~cbase:(decl (fold (Add (parents, idx)))))) in
-        let pair_loop ~read parity =
+        let pair_loop ~read:read_ parity =
           let j = fresh e "rv_pair" in
           independent j;
           let idx = fold (Add (Mul (Lit 2, Var j), Lit parity)) in
           let slot = rank parity (Var j) in
           let at = fold (Add (fn.Qec_ast.flo, idx)) in
           let s = fold (Add (Lit nfix, idx)) in
-          let key, tp = if read then (`Read parity, mb.m_read) else (`Unread parity, mb.m_unread) in
-          let call = lattice_call l tp ~dbase:(if read then block_base e (factor_at at) else Lit 0) ~seg:s
+          let key, tp = if read_ then (`Read parity, mb.m_read) else (`Unread parity, mb.m_unread) in
+          let call = lattice_call l tp ~dbase:(if read_ then block_base e (factor_at at) else Lit 0) ~seg:s
               ~cbase:(abs (off_member key parity tp (Var j))) in
           let bit = Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (syn, off_member key parity tp (Var j), Lit (List.length tp.tprod)) ],
                                 BI (mp, fold (Add (Mul (Var rr, mslots), slot)), Lit 1), Lit (List.length tp.tprod))) in
           For (j, Lit 0, (if parity = 0 then evens else odds),
-               (if read then member_present else member_absent) e fn at (seq_all [ call; bit ])) in
+               (if read_ then read else unread) at (seq_all [ call; bit ])) in
         ( [ own_loop; pair_loop ~read:true 0; pair_loop ~read:true 1; pair_loop ~read:false 0; pair_loop ~read:false 1 ],
           [ (fun dst -> Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (mp, fold (Mul (Var rr, mslots)), members) ], dst, members))) ] )
     | _ -> ([], []) in
@@ -3541,7 +3612,9 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
   seq_all ([ IDef (syn, total, Syn); IDef (tmp, fold (Mul (rounds, Lit kp)), Rec) ]
            @ (if l.lfan = None then [] else [ IDef (mp, fold (Mul (rounds, mslots)), Rec) ])
            @ [ For (rr, Lit 0, rounds,
-                 seq_all (own_calls @ face_calls @ member_calls @ tail_call @ product @ [ Op (Meas (Sys_ast.BX, helper, out 1)) ]))
+                 (* the tail before the members: its frame is then the round's own, not one past every member's
+                    presence-dependent width (which P5's facts check has to bound) *)
+                 seq_all (own_calls @ face_calls @ tail_call @ member_calls @ product @ [ Op (Meas (Sys_ast.BX, helper, out 1)) ]))
              ; Op (Decode (rounds, [ BI (syn, Lit 0, total) ], None))
              ; idle_maintenance e rounds covered ])
 
