@@ -560,9 +560,12 @@ Compiling the papers with `lattice-surgery` is a test of the compiler, and it fo
 - With `late-items` the late pass moved measurements to the end of their segment: a split's strip readout
   waited for the classical work after it (the CNOT's M1 strip, 8 us), the qubits idle, and background
   maintenance then ran rounds on a port still joined to its strip. Option `early-readouts` (P6): under
-  `late-items` a measurement keeps its list-scheduled start; gates, frames, requests, releases and packed
-  calls still move. A measurement moved late saves nothing, since its qubit stays allocated until its
-  release either way.
+  `late-items` a measurement of the program or a gadget keeps its list-scheduled start; gates, frames,
+  requests, releases and packed calls still move, and so do a round helper's or a merge round unit's own
+  check measurements (their place is the round's layout: kept, Zhou2025's merged rounds lost their overlap,
+  1.2 to 1.5 ms a round, +1.3% in all). A readout moved late saves nothing, since its qubit stays allocated
+  until its release either way. Zhou2025 with `lattice-surgery`, `defer-frames` and `early-readouts`:
+  3.756e17 ns (lattice surgery alone 3.752e17, the canonical listing 3.89e17).
 - The two together on the merge CNOT (GE2021's machine, d = 3): M0 at 3.65 us, its split at 6.1 us, M1
   at once, its split at 8.5 us, the port read at 8.5 us; before, M1 started at 16.7 us and the port was read
   at 26.3 us. Detectors complete, the logical action the same, circuit distance d (3, 5), with and without

@@ -678,10 +678,12 @@ let max_level_in (m : int IM.t) (a : int) (b : int) : int =
    anyway (merges before a magic state's arrival) then uses its blocks late, which shortens the
    port windows a pipelined caller sees. *)
 let late_items = ref false
-(* `early-readouts` (with `late-items`): a measurement keeps its list-scheduled start. Moved late, a
-   qubit whose work is done waits unmeasured (a lattice split's strip, a merge's helper, a block's rest
-   of readout), which costs idle noise and saves nothing: the qubit stays allocated until its release
-   either way. *)
+(* `early-readouts` (with `late-items`): a measurement of the program or a gadget keeps its list-scheduled
+   start. Moved late, a qubit whose work is done waits unmeasured (a lattice split's strip, a merge's
+   helper, a block's rest of readout), which costs idle noise and saves nothing: the qubit stays allocated
+   until its release either way. A round helper's or a merge round unit's own check measurements still
+   move: their place is the round's layout, which the calls' overlap depends on (Zhou2025's merged rounds
+   lost their overlap, 1.2 to 1.5 ms a round, when they stayed). *)
 let early_readouts = ref false
 
 (* `prompt-releases` (with `late-items`): a release stays where the list scheduler placed it,
@@ -3347,9 +3349,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             | S.ForRange (v, _, _, _, _) -> String.starts_with ~prefix:Sysc_expand.reencode_binder v
             | _ -> false)
         && List.for_all (fun (a : access) -> a.space <> "data") lp.lacc in
+      let round_unit n = Sysc_expand.is_round_helper n || Sysc_expand.is_window_unit n || Sysc_expand.is_lattice_unit n in
       let movable = function
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
-        | SOp (Meas _, _) when !early_readouts -> false
+        | SOp (Meas _, _) when !early_readouts && not (round_unit !current_unit) -> false
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
         | SOp (RelA _, _) when !prompt_releases -> false
         | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
