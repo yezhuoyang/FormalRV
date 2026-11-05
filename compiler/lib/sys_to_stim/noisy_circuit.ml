@@ -181,11 +181,16 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   let final_rec : (string * int, int) Hashtbl.t = Hashtbl.create 256 in
   let support : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
   let touching : (string * int, int list) Hashtbl.t = Hashtbl.create 1024 in  (* qubit -> roles whose ladder touched it *)
-  let set_support i names =
+  (* a role's qubits for its neighbourhood: its ladder's and the one it measures (a strip qubit's readout
+     meets the checks that touched the strip) *)
+  let near : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
+  let set_support i ~own names =
     Hashtbl.replace support i names;
+    let names = List.sort_uniq compare (own :: names) in
+    Hashtbl.replace near i names;
     List.iter (fun n -> Hashtbl.replace touching n (i :: Option.value ~default:[] (Hashtbl.find_opt touching n))) names in
-  (* the roles whose ladders share a qubit with role i's *)
-  let neighbours i = match Hashtbl.find_opt support i with
+  (* the roles whose qubits meet role i's *)
+  let neighbours i = match Hashtbl.find_opt near i with
     | None -> []
     | Some names -> List.filter (( <> ) i) (List.sort_uniq compare
                       (List.concat_map (fun n -> Option.value ~default:[] (Hashtbl.find_opt touching n)) names)) in
@@ -227,16 +232,32 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   let solve_recent rs pool =
     List.find_map (fun from -> solve ~from rs pool)
       (List.sort_uniq (fun a b -> compare b a) (List.map (List.fold_left min max_int) pool)) in
-  let compare_role i rs =
+  (* the gadget of a site, and per qubit the latest record of each gadget's checks on it: a role whose
+     qubits another gadget's checks measured since its previous outcome (a block's maintenance rounds
+     around a merge's round units) is stale, and its own previous outcome is then one option among the
+     others below *)
+  let gadget_of site = match String.index_opt site ':' with Some k -> String.sub site 0 k | None -> site in
+  let measured_by : (string * int, (string * int) list) Hashtbl.t = Hashtbl.create 1024 in
+  let latest rs = List.fold_left max (-1) rs in
+  let stale i g since = List.exists (fun q ->
+      List.exists (fun (g', m) -> g' <> g && m > since) (Option.value ~default:[] (Hashtbl.find_opt measured_by q)))
+      (Option.value ~default:[] (Hashtbl.find_opt support i)) in
+  let note i g m = List.iter (fun q ->
+      let l = Option.value ~default:[] (Hashtbl.find_opt measured_by q) in
+      Hashtbl.replace measured_by q ((g, m) :: List.remove_assoc g l)) (Option.value ~default:[] (Hashtbl.find_opt support i)) in
+  let compare_role ~site i rs =
     let e = (R.expression tr rs).vs in
-    let same = match Hashtbl.find_opt last_role i with
+    let g = gadget_of site in
+    let prev = Hashtbl.find_opt last_role i in
+    let same = match prev with
       | Some prev -> let c = xor_records (rs @ prev) in if c <> [] && R.constant tr c then Some c else None
       | None -> None in
+    let is_stale = match prev with Some p -> stale i g (latest p) | None -> false in
     (match same with
-     | Some c -> detector c
-     | None ->
-         (* failing its own previous outcome, the option that reaches back least far (Record_tracker.reach),
-            in this order on a tie: the outcome alone, against its preparations; against another role's last
+     | Some c when not is_stale -> detector c
+     | _ ->
+         (* failing its own previous outcome (or with it, when stale), the option that reaches back least
+            far (Record_tracker.reach), in this order on a tie: its own previous outcome; the outcome alone, against its preparations; against another role's last
             outcome it equals without noise (the same operator measured again from another instruction, as
             an unrolled loop's trips are); with the last outcome of each role it shares qubits with and the
             records of that role's qubits since (a merge's first round, whose new checks read the blocks'
@@ -246,20 +267,27 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let equal = match Hashtbl.find_opt by_outcome e with
            | Some prev when e <> [] -> Some (xor_records (rs @ prev)) | _ -> None in
          let local () =
+           (* each neighbour's last outcome, the records of its qubits since and the later outcomes of the
+              roles that share its qubits (the other block's boundary check, measured again after the
+              split before the strip was read) *)
            let pool = List.concat_map (fun j -> match Hashtbl.find_opt last_role j with
                | None -> []
                | Some l ->
                    let after = List.fold_left max (-1) l in
-                   l :: List.filter_map (fun n -> match Hashtbl.find_opt final_rec n with
+                   (l :: List.filter_map (fun n -> match Hashtbl.find_opt final_rec n with
                        | Some m when m > after -> Some [ m ] | _ -> None)
-                       (Option.value ~default:[] (Hashtbl.find_opt support j))) (neighbours i) in
-           solve_recent rs pool in
-         let options = List.filter_map Fun.id [ alone; equal; local () ] in
+                       (Option.value ~default:[] (Hashtbl.find_opt support j)))
+                   @ List.filter_map (fun k -> match Hashtbl.find_opt last_role k with
+                       | Some lk when k <> i && latest lk > after -> Some lk | _ -> None) (neighbours j))
+               (neighbours i) in
+           solve_recent rs (List.sort_uniq compare pool) in
+         let options = List.filter_map Fun.id [ same; alone; equal; local () ] in
          match options with
          | [] -> ()
          | first :: rest ->
              detector (List.fold_left (fun best c -> if R.reach tr c > R.reach tr best then c else best) first rest));
     if e <> [] then Hashtbl.replace by_outcome e rs;
+    note i g (latest rs);
     Hashtbl.replace last_role i rs in
   let ops = List.stable_sort (fun (a : E.op) (c : E.op) -> compare (a.start, a.seq) (c.start, c.seq)) x.ops in
   let active : (E.op * int list) list ref = ref [] in
@@ -361,8 +389,8 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          Hashtbl.replace rec_where m (Printf.sprintf "%s[%d] at %d ns, %s" (fst name) (snd name) o.start o.site);
          (match role_of ~site:o.site name with
           | Some i ->
-              if not (Hashtbl.mem support i) then set_support i (List.sort_uniq compare slots.(q).partners);
-              compare_role i [ m ]
+              if not (Hashtbl.mem support i) then set_support i ~own:name (List.sort_uniq compare slots.(q).partners);
+              compare_role ~site:o.site i [ m ]
           | None -> ());
          Hashtbl.replace final_rec name m;
          slots.(q).post_measure <- true;
@@ -381,7 +409,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
      | E.Parity (target, sources) ->
          let rs = xor_records (List.concat_map records_of sources) in
          Hashtbl.replace cell_records target rs;
-         (match role_of ~site:o.site ("parity", target) with Some i -> compare_role i rs | None -> ())
+         (match role_of ~site:o.site ("parity", target) with Some i -> compare_role ~site:o.site i rs | None -> ())
      | E.Frame (paulis, cells) ->
          let letter = function Sys_ast.PaX -> Code.PX | Sys_ast.PaY -> Code.PY | Sys_ast.PaZ -> Code.PZ in
          frames := (R.frame tr (List.map (fun (p, q) -> (q, letter p)) paulis), cells) :: !frames

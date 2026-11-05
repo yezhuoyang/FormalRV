@@ -29,7 +29,7 @@ let () =
   let run ?(logicals = []) ?(outcomes = []) basis =
     let blocks = [ { Program_harness.base = 0; code; basis }; { Program_harness.base = 9; code; basis } ] in
     let built = Program_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables ~bindings:[]
-        { Program_harness.call = None; blocks; logicals; outcomes } in
+        { Program_harness.call = None; blocks; logicals; outcomes; maintain = false } in
     Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
   let text, s = run ~outcomes:[ [ ("c", 0); ("c", 1) ] ] Memory_harness.Z in
   check "Z basis: complete" (s.detectors = s.detector_space && s.detectors > 0);

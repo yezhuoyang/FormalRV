@@ -95,7 +95,7 @@ let case name ~prefix ~units text experiments =
   List.iter (fun (label, bindings, bases, logicals, outcomes, reads) ->
     let blocks = List.mapi (fun b basis -> { Program_harness.base = b * n; code; basis }) bases in
     let built = Program_harness.build parsed.file ~machine ~tables:parsed.tables ~bindings
-        { Program_harness.call = None; blocks; logicals; outcomes } in
+        { Program_harness.call = None; blocks; logicals; outcomes; maintain = false } in
     let text, s = Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
     let what = Printf.sprintf "%s %s" name label in
     check (Printf.sprintf "%s: complete (%d of %d)" what s.detectors s.detector_space) (s.detectors = s.detector_space);

@@ -145,7 +145,7 @@ let () =
     let run basis logicals outcomes =
       let blocks = List.init k (fun b -> { Program_harness.base = b * n; code = t.Seam_surgery.codes.(b); basis }) in
       let built = Program_harness.build file ~machine:base.machine ~tables:(tables @ base.tables) ~bindings:[]
-          { Program_harness.call = None; blocks; logicals; outcomes } in
+          { Program_harness.call = None; blocks; logicals; outcomes; maintain = false } in
       Noisy_circuit.build bound built.expanded ~observables:built.observables ~role_of:built.role_of in
     let what s = Printf.sprintf "%s d=%d: %s" name d s in
     let tz, sz = run Memory_harness.Z [] [ [ ("c", 0) ] ] in

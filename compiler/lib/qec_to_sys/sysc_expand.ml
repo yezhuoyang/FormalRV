@@ -199,7 +199,11 @@ type lattice =
   ; lmember : lmember option
   ; ltail : ltemplate option
   ; lout : Qec_ast.band                             (* the merge's outcome band: two bits a round *)
-  ; mutable lsyn : (string * idx * Qec_ast.band) option }   (* invented band, rounds, the declared band *)
+  ; mutable lsyn : (string * idx * Qec_ast.band) option    (* invented band, rounds, the declared band *)
+  ; mutable ldecodes : prog list }
+    (* the merge's decodes, held from its extraction to its split, which emits them after its readout: a
+       decode is classical, so the strip is read right after the last merged round, not a decoder latency
+       later (a loop of decodes is a barrier of P6) *)
 
 type seam =
   { helper : qubit
@@ -2522,11 +2526,13 @@ type window_unit =
   { wu_rows : int; wu_n : int; wu_pancilla : int; wu_bridges : int; wu_port : bool
   ; mutable wu_split : int option   (* rows at `cbase`, the rest at `cbase2` (a lattice unit's own checks
                                        and its faces); None: every row at `cbase` *)
-  ; mutable wu_facts : (string * string * idx) list }
+  ; mutable wu_facts : (string * string * idx) list
+  ; mutable wu_optional : (string * string * idx) list }
     (* frame facts `a >= b + k` P6 and C6 read (Sysc_schedule.frame_facts), each proved at every
        call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
        part ancilla and the bridge sites inside the band; a port block and the band in the order
-       every call places them *)
+       every call places them.  [wu_optional]: facts kept only where every call establishes them
+       (otherwise left out: slower, never unsound) *)
 let window_units : (string, window_unit) Hashtbl.t = Hashtbl.create 4
 let window_unit_qubits n = match Hashtbl.find_opt window_units n with
   | Some u -> Some (u.wu_n + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
@@ -2569,7 +2575,7 @@ let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
                List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
            Hashtbl.replace window_units unit
              { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_split = None
-             ; wu_facts = [] })
+             ; wu_facts = []; wu_optional = [] })
 
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
     ~(blocks : (string * idx) list) ~(sanc : Qec_ast.band) ~(sout : Qec_ast.band) : prog =
@@ -3302,9 +3308,13 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
                        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PZ, support_key j));
                        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PX, support_key j)) ] in
     let order, placed = layer_ladders ~split:last_pair rs candidates ladder in
+    (* the measurements band by band, the block's own rows first: where no call shows the invented band
+       above the declared one (the optional fact), P6 keeps the bands apart in time but still runs each
+       band's measurements together *)
+    let own_rows, face_rows = List.partition (fun j -> match split with Some k -> j < k | None -> true) order in
     let body = List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
                @ List.map (fun (_, _, op) -> op) placed
-               @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order in
+               @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) (own_rows @ face_rows) in
     let bqs = List.init nb bq_formal in
     (* the frame facts every call establishes, which let P6 tell the unit's qubits apart: the part ancilla
        and the bridges inside the strip or bus, a bridge before the part ancilla (a previous bus column)
@@ -3313,10 +3323,12 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
     let rels = List.map (fun q -> q - ab - seg_first) outside in
     (match Hashtbl.find_opt window_units unit with
      | Some u -> u.wu_split <- split;
-                 (* the invented band above the declared one: without it P6 could not tell a write of the
-                    first from one of the second and ran the measurements one at a time *)
-                 u.wu_facts <- (match split with Some k -> [ ("cbase2", "cbase", Lit k) ] | None -> [])
-                               @ ("wtop", "pbase", Lit pc)
+                 (* the invented band above the declared one: without it P6 cannot tell a write of the
+                    first from one of the second and runs the measurements one at a time.  Inside a
+                    gadget only `frame-order` shows it (the bands are at the invented and the `.qec`
+                    frame), so it is optional *)
+                 u.wu_optional <- (match split with Some k -> [ ("cbase2", "cbase", Lit k) ] | None -> []);
+                 u.wu_facts <- ("wtop", "pbase", Lit pc)
                                :: List.concat (List.mapi (fun j (q, rel) ->
                                    ("wtop", q, Lit 1)
                                    :: (if rel < 0 then [ ("pbase", q, Lit 1) ] else [ (q, "pbase", Lit pc) ])
@@ -3446,7 +3458,7 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
         (units, merged, member, tail, size, segq) in
   let g = fresh e "strip" in
   let l = { lt = t; lfixed = fixed; lfan = m.Qec_ast.mfan; lturned = turned; lgroup = g; lsize = size; lsegq = segq
-          ; lunits = units; lmerged = merged; lmember = member; ltail = tail; lout = m.mout; lsyn = None } in
+          ; lunits = units; lmerged = merged; lmember = member; ltail = tail; lout = m.mout; lsyn = None; ldecodes = [] } in
   e.seam <- Some { helper = QG (gh, oh); parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
                  ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; lattice = Some l };
   seq_all (lattice_turn e l @ [ Def (g, size, GPhys) ])
@@ -3618,7 +3630,7 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
                  (* the tail before the members: its frame is then the round's own, not one past every member's
                     presence-dependent width (which P5's facts check has to bound) *)
                  seq_all (own_calls @ face_calls @ tail_call @ member_calls @ product @ [ Op (Meas (Sys_ast.BX, helper, out 1)) ]))
-             ; Op (Decode (rounds, [ BI (syn, Lit 0, total) ], None))
+             ; (l.ldecodes <- [ Op (Decode (rounds, [ BI (syn, Lit 0, total) ], None)) ]; Skip)
              ; idle_maintenance e rounds covered ])
 
 let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site option) : prog =
@@ -3681,7 +3693,7 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
           [ For (v2, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v2)
               (window_frame_calls e (BI (mb, fold (Sub (Var v2, fn.Qec_ast.flo)), Lit 1)) [ f2 ])) ] )
     | _ -> ([], []) in
-  seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames)
+  seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames @ l.ldecodes)
 
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
@@ -3720,6 +3732,11 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       let n, w = Option.get (window_of_syndrome e b) in
       Sysc_ir.timed_hook ("window decode " ^ n) (fun () -> census ("decode " ^ n) (decode_window e rounds n w))
   | Qec_ast.Decode (rounds, Some (reg, b)) ->
+      (* an open lattice merge's: held for its split *)
+      let hold p = match e.seam with
+        | Some { lattice = Some l; _ } when l.lsyn <> None -> l.ldecodes <- l.ldecodes @ [ p ]; Skip
+        | _ -> p in
+      hold @@
       let k = match reg with Qec_ast.CSyn -> Syn | Qec_ast.CRec -> Rec in
       (* `cell-decode`: the jobs of the band's extraction, slot by slot and cell by cell *)
       let by_cells = if not (!cell_decode && !parallel_decode) || k <> Syn then None else

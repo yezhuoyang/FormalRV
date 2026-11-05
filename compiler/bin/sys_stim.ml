@@ -161,7 +161,7 @@ let () =
   let gadget = ref None and code = ref None and distance = ref 0 and rounds = ref 0 and basis = ref None
   and noise = ref None and period = ref None and bindings = ref [] and drop = ref [] and out = ref None
   and summary = ref None and allow_incomplete = ref false and blocks = ref [] and outcomes = ref [] and logicals = ref []
-  and call = ref None in
+  and call = ref None and maintenance = ref None and maintain_with = ref None in
   let cell_key k = match String.index_opt k '[' with
     | Some i when k.[String.length k - 1] = ']' ->
         (String.sub k 0 i, int_of_string (String.sub k (i + 1) (String.length k - i - 2)))
@@ -185,6 +185,9 @@ let () =
                                               else List.map (fun a -> int_of_string (String.trim a)) (String.split_on_char ',' inner))
          | _ -> Printf.eprintf "sys_stim: --call is GADGET(ARG,...), not %s\n" v; exit 2);
         parse r
+    | "--no-maintenance" :: r -> maintenance := Some false; parse r
+    | "--maintain" :: r -> maintenance := Some true; parse r
+    | "--maintain-with" :: v :: r -> maintain_with := Some v; parse r
     | "--gadget" :: v :: r -> gadget := Some v; parse r
     | "--code" :: v :: r -> code := Some v; parse r
     | "--distance" :: v :: r -> distance := int_of_string v; parse r
@@ -229,16 +232,29 @@ let () =
            ("rounds", string_of_int !rounds); ("basis", json_string (if basis = Memory_harness.Z then "Z" else "X"));
            ("span_ns", string_of_int built.span_ns); ("period_ns", string_of_int built.period_ns) ])
       end else begin
+        (* background maintenance as the listing declares it (--maintain, --no-maintenance: as told); a
+           listing that prints no round helper of the data register borrows one compiled for the same code
+           and machine (--maintain-with) *)
+        let background = List.mem "maintenance background" (List.map String.trim parsed.directives) in
+        let file = match !maintain_with with
+          | None -> parsed.file
+          | Some other ->
+              let o = Sys_text_input.parse (Artifact_io.read_file other) in
+              let have = List.map (fun (g : Sys_ast.gadget) -> g.gname) parsed.file.gadgets in
+              { parsed.file with gadgets = parsed.file.gadgets @ List.filter (fun (g : Sys_ast.gadget) ->
+                    g.gformals = [ "dbase"; "abase"; "cbase" ] && not (List.mem g.gname have)) o.file.gadgets } in
         let spec = { Program_harness.call = !call; blocks = List.rev !blocks; logicals = List.rev !logicals;
-                     outcomes = List.rev !outcomes } in
-        let built = Program_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables
+                     outcomes = List.rev !outcomes; maintain = Option.value ~default:background !maintenance } in
+        let built = Program_harness.build file ~machine:parsed.machine ~tables:parsed.tables
             ~bindings:(List.rev !bindings) spec in
         let block (b : Program_harness.block) =
           Printf.sprintf "{\"base\": %d, \"code\": %s, \"distance\": %d, \"basis\": %s}" b.base
             (json_string b.code.name) b.code.d (json_string (if b.basis = Memory_harness.Z then "Z" else "X")) in
         (built.expanded, built.observables, built.role_of,
          [ ("blocks", "[" ^ String.concat ", " (List.map block spec.blocks) ^ "]");
-           ("span_ns", string_of_int built.span_ns) ])
+           ("span_ns", string_of_int built.span_ns);
+           ("maintenance", if not spec.maintain then "null" else
+              "{" ^ String.concat ", " (List.map (fun (b, n) -> Printf.sprintf "%s: %d" (json_string b) n) built.maintained) ^ "}") ])
       end in
     let text, s = Noisy_circuit.build ~drop:!drop bound expanded ~observables ~role_of in
     if s.detectors <> s.detector_space && not !allow_incomplete then begin

@@ -253,6 +253,32 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
   Z experiment, which Stim refused, decomposes. Memory experiments keep the same detectors. The canonical
   cat-state ZZ product at d = 5 still has one fault Stim cannot decompose (the cat readout in three
   detectors); it is the construction that lattice surgery replaces.
+- **Background maintenance is simulated, not left out.** Every paper listing declares `maintenance
+  background`: the VM keeps each live block alive by a reservation whose round body the listing need not
+  print. The program harness therefore runs it (`Program_harness`, `maintain`; `sys_stim program` follows
+  the listing's declaration, `--maintain` and `--no-maintenance` override it). A block is each listed
+  block and each port a round helper was called on; its idle time is its life (a listed block up to the
+  final readout, a port up to its readout's first measurement) less every operation on its qubits and
+  less each merge it is in (from the first to the last round-unit call on it with one strip: between a
+  merge's units the block belongs to the merged patch). Every idle interval of a round or more runs the
+  block's round helper back to back on fresh check qubits; the calls are expanded after the program, so
+  the block's names are bound to its own qubits during each. A listing that prints no round helper of the
+  data register (lattice-surgery listings touch data blocks only through merge units) borrows one compiled
+  for the same code and machine (`--maintain-with LISTING`); the summary records the rounds run per block.
+  Before this, a block waiting for a decoder idled bare: a merge's per-round logical error rate was 10 to
+  20 times higher with idle noise than without (d = 5, 7; memory changed by 1.1 times).
+  The final readout follows the last operation on the listed blocks' data (not a decode, a record parity,
+  a release or an operation on other qubits), and a frame update placed after it (it waits for its
+  decode) takes effect at the readout: the readout stands for the end of the program.
+- **A stale role is not compared with itself.** A role's own previous outcome is taken at once unless
+  another gadget's checks measured its qubits since (a block's maintenance rounds around a merge's units);
+  then it is one option among those above, and the most recent wins. A role's neighbourhood includes the
+  qubit it measures (a strip readout meets the checks that touched the strip), and the pool includes the
+  roles that share a neighbour's qubits and were measured after it (the other block's boundary check,
+  measured again after the split before the strip was read). Residue, d = 3 merge CNOT with maintenance:
+  4 (Z) and 48 (X) of about 14,600 fault mechanisms decompose only with a bare observable; at d = 5 one
+  component a basis does not decompose (an outcome on block c in M0's first round taken against its
+  preparation). The ZZ merges are clean at d = 3 and 5.
 - **The observable reads the logical, exactly.** After preparation the harness flips the logical operator
   conjugate to the observable by a hidden random bit in the noiseless simulation. No detector can then
   depend on the logical, and the observable's expression must be exactly that bit. Observables come from
@@ -489,7 +515,30 @@ Compiling the papers with `lattice-surgery` is a test of the compiler, and it fo
   facts check). The canonical Zhou2025 listing compiles byte for byte the same.
 - L2b could not prove an encoded block held across a merge whose times carry the pipelined member loops'
   indicators, and routed that block's round helper (500 us more a round on Zhou2025's machine); the prover
-  fix is meant to close it (to be confirmed on the paper compile). A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
+  fix is meant to close it (to be confirmed on the paper compile).
+- A merged round unit writes its own rows to the declared band (`cbase`, the `.qec` frame) and its faces
+  to an invented band (`cbase2`). P6 cannot tell a write of one from one of the other unless a fact says
+  the bands are apart, and ran the unit's measurements one at a time (Zhou2025's d = 27 unit 14.9 ms,
+  1.6 ms with the fact). The fact `cbase2 >= cbase + k` is true everywhere (`Sysc_alloc` puts every
+  invented record above the program's `.qec` records), but inside a gadget the two bases are unrelated
+  formals (`rv_is`, `rv_qsyn`) and P5 cannot prove it: the first version refused Zhou2025. The fact is now
+  optional (kept where every call establishes it, by the prover or by the `frame-order` rule,
+  `Sysc_lin.frame_above`), and the unit measures its own rows first and its faces after, so without the
+  fact P6 still runs each band's measurements together (one measurement more a round, not one per row).
+  `frame-order` does not yet compile Zhou2025 (C4c refuses 157 `.qec` frames of its QROM gadget).
+- The split waited for the merge's decodes: a loop of decodes is a barrier of P6, so the strip was read a
+  decoder latency (or two) after the last merged round and sat bare meanwhile (the d = 5 ZZ test: strip
+  readout at 38.8 us after rounds ending at 18.6 us). A lattice merge now holds its decodes from its
+  extraction to its split, which emits them after its readout, byproduct parities, turn-back and frames:
+  the strip is read right after the last round.
+- A byproduct frame on a block waits for the decode of the strip readout it reads, and P6 treats a frame
+  update as occupying the block's qubits, so the next merge on that block waits a decoder latency (the
+  merge CNOT: M1 starts 10 us after M0's split). Open: a frame update reinterprets later outcomes and could
+  be carried through the next merge instead (a `.sysprog` semantics decision).
+- With `late-items` a block's logical readout is placed late (the CNOT's port: its rest-of-block readout
+  10 us after its row), which keeps the qubits idle. Open.
+
+A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
 multi-code file the lowering does not take) or a compile under explicit maintenance (which would maintain
 the members read with their undeformed checks) keeps the canonical product.
 

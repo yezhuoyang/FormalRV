@@ -1071,8 +1071,27 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
         if !accepted then ck_write b.uname ".k5" true
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
+  (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
+     and above the callee's own `.qec` frame where the caller hosts that in an invented group;
+     then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
+  let c4c_cursors, c4c_hosted = match c4c with
+    | None -> (0, 0)
+    | Some r ->
+        let counts = List.fold_left (fun (n, h) (u : unit_) ->
+          let bases = if u.uprogram then (qec_syn, qec_rec)
+            else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic) in
+          let k, hk, bad = Sysc_check.frame_cursors ~formals:(unit_formals al.Sysc_alloc.aunits)
+              ~extents:r.Sysc_check.rf_extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
+              ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame
+              ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic ~bases
+              ~program_hosts:r.Sysc_check.rf_program_hosts u in
+          c4c_refuse bad;
+          (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
+        Sysc_lin.frame_atoms := [ (Sysc_expand.qec_rec_frame, Sysc_alloc.frame_ic); (Sysc_expand.qec_syn_frame, Sysc_alloc.frame_is) ];
+        counts in
   (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
-     placed; then P6 and C6 read them.  Without them P6 serialized every row touching the window
+     placed (after C4c, whose rule can show an invented band above a `.qec` one); then P6 and C6
+     read them.  Without them P6 serialized every row touching the window
      band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
      the band is the one every call has (none when the calls disagree: slower, never unsound). *)
   let unit_calls = Hashtbl.create 8 in
@@ -1100,11 +1119,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let c0 = Sysc_prove.empty () in
         let ctx = List.fold_left (fun c (x, y) ->
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
-        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k)))) calls in
+        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k))) || Sysc_lin.frame_above (arg a) (arg b)) calls in
     (* the frame above the window band, and above a port block *)
     let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
                 :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
                 @ wu.Sysc_expand.wu_facts in
+    let optional = List.filter holds wu.Sysc_expand.wu_optional in
     List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
         refuse "P5: a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
     let order = if not wu.Sysc_expand.wu_port then [] else
@@ -1112,25 +1132,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
                   :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
       if List.for_all holds above then above else if List.for_all holds below then below else [] in
-    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ order)) Sysc_expand.window_units;
-  (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
-     and above the callee's own `.qec` frame where the caller hosts that in an invented group;
-     then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
-  let c4c_cursors, c4c_hosted = match c4c with
-    | None -> (0, 0)
-    | Some r ->
-        let counts = List.fold_left (fun (n, h) (u : unit_) ->
-          let bases = if u.uprogram then (qec_syn, qec_rec)
-            else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic) in
-          let k, hk, bad = Sysc_check.frame_cursors ~formals:(unit_formals al.Sysc_alloc.aunits)
-              ~extents:r.Sysc_check.rf_extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
-              ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame
-              ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic ~bases
-              ~program_hosts:r.Sysc_check.rf_program_hosts u in
-          c4c_refuse bad;
-          (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
-        Sysc_lin.frame_atoms := [ (Sysc_expand.qec_rec_frame, Sysc_alloc.frame_ic); (Sysc_expand.qec_syn_frame, Sysc_alloc.frame_is) ];
-        counts in
+    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ optional @ order)) Sysc_expand.window_units;
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths

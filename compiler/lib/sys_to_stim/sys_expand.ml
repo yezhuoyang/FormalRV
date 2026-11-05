@@ -67,7 +67,12 @@ type ctx = {
   mutable here : string;                         (* the site of the operation being expanded *)
   inst_name : (int, string * int) Hashtbl.t;
   cells : (string * int, int) Hashtbl.t;
+  mutable round_calls : round_call list;         (* the calls of round helpers and window units, latest first *)
 }
+
+(* A call of a round helper (formals dbase, abase, cbase) or a window unit (a merge's round unit, with a
+   `wtop` formal): what the harness's background maintenance reads to find a block's idle time *)
+and round_call = { rc_name : string; rc_args : int list; rc_window : bool; rc_lo : int; rc_hi : int; rc_insts : int list }
 
 let eval (ctx : ctx) (env : (string * int) list) (e : idx) : int =
   try idx_eval (fun v -> match List.assoc_opt v env with
@@ -224,7 +229,23 @@ and call ?guard ctx start name (args : int list) =
   | Some g ->
       if List.length g.gformals <> List.length args then unsupported "%s takes %d arguments" name (List.length g.gformals);
       let block = match args with a :: _ -> string_of_int a | [] -> "" in
-      body ctx (List.combine g.gformals args) start ?guard ~path:(name ^ ":") ~block g.gbody
+      let window = List.mem "wtop" g.gformals and helper = g.gformals = [ "dbase"; "abase"; "cbase" ] in
+      let before = ctx.out in
+      body ctx (List.combine g.gformals args) start ?guard ~path:(name ^ ":") ~block g.gbody;
+      if window || helper then begin
+        let rec since acc l = if l == before then acc else match l with o :: rest -> since (o :: acc) rest | [] -> acc in
+        let ops = since [] ctx.out in
+        let insts = List.sort_uniq compare (List.concat_map (fun (o : op) -> match o.ev with
+            | Gate1 (_, a) | Measure (_, a, _, _) | Reset a | Release a | Guarded (_, a, _, _) -> [ a ]
+            | Gate2 (_, a, b) -> [ a; b ]
+            | Route l -> l
+            | _ -> []) ops) in
+        let lo = List.fold_left (fun m (o : op) -> min m o.start) max_int ops
+        and hi = List.fold_left (fun m (o : op) -> max m (o.start + o.dur)) min_int ops in
+        if ops <> [] then
+          ctx.round_calls <- { rc_name = name; rc_args = args; rc_window = window; rc_lo = lo; rc_hi = hi; rc_insts = insts }
+                             :: ctx.round_calls
+      end
 
 let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : (string * int array) list)
     ~(bindings : (string * int) list) : ctx =
@@ -238,7 +259,7 @@ let make_ctx (file : A.sys_file) ~(machine : (string * string) list) ~(tables : 
   List.iter (fun (k, v) -> Hashtbl.replace globals k v) bindings;
   List.iter (fun (nm, a) -> Array.iteri (fun i v -> Hashtbl.replace globals (Printf.sprintf "%s[%d]" nm i) v) a) tables;
   { file; latency; globals; seq = 0; out = []; names = Hashtbl.create 1024; next_inst = 0; here = "";
-    inst_name = Hashtbl.create 1024; cells = Hashtbl.create 1024 }
+    inst_name = Hashtbl.create 1024; cells = Hashtbl.create 1024; round_calls = [] }
 
 let map_slots f = function
   | Gate1 (g, s) -> Gate1 (g, f s)
