@@ -678,6 +678,11 @@ let max_level_in (m : int IM.t) (a : int) (b : int) : int =
    anyway (merges before a magic state's arrival) then uses its blocks late, which shortens the
    port windows a pipelined caller sees. *)
 let late_items = ref false
+(* `early-readouts` (with `late-items`): a measurement keeps its list-scheduled start. Moved late, a
+   qubit whose work is done waits unmeasured (a lattice split's strip, a merge's helper, a block's rest
+   of readout), which costs idle noise and saves nothing: the qubit stays allocated until its release
+   either way. *)
+let early_readouts = ref false
 
 (* `prompt-releases` (with `late-items`): a release stays where the list scheduler placed it,
    after the last use of its ancillas.  A release that moves later frees nothing sooner and
@@ -3344,6 +3349,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         && List.for_all (fun (a : access) -> a.space <> "data") lp.lacc in
       let movable = function
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
+        | SOp (Meas _, _) when !early_readouts -> false
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
         | SOp (RelA _, _) when !prompt_releases -> false
         | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
@@ -4670,6 +4676,7 @@ let reset () =
   live_profile := IM.empty;
   live_events := [];
   late_items := false;
+  early_readouts := false;
   prompt_releases := false;
   late_prep := false;
   wide_loops := false;

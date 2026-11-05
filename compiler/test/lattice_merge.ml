@@ -8,7 +8,9 @@
    And a CNOT by merges (Horsman et al.): a port block in |+>, Z̄_c Z̄_p, X̄_p X̄_t (the port first), Z̄_p
    read, the corrections as frames at the end. The ZZ split leaves a Z̄ byproduct on the port before the
    XX merge, which flips that merge's product: the harness must carry the frame through the round
-   units' ladders to the seam checks for the control's X̄ to come out constant.
+   units' ladders to the seam checks for the control's X̄ to come out constant. The same CNOT under
+   `defer-frames` and `early-readouts`: the byproduct is held and folded into the second merge's outcome,
+   so no guard stands between the two merges, and the logical action is the same.
 
    Checked for each: the listing compiles (C2 checks the round units' rows as window rows; L2 counts the
    blocks' merged rounds; L3 the bands); the round units replace the canonical ladder (no CZ from a check
@@ -73,10 +75,18 @@ let out_dir = Sys.getenv_opt "LATTICE_STIM_OUT"
 
 (* compile [text]; check its units of [prefix] and C2; run each experiment (block bases, joint logicals,
    outcomes, the observables' expected reads) under [bindings] *)
-let case name ~prefix ~units text experiments =
+let rec guards_between_units ~prefix (p : Sys_ast.prog) : (bool * bool) list =
+  match p with
+  | Sys_ast.Call (n, _, _) when String.starts_with ~prefix n -> [ (true, false) ]
+  | Sys_ast.Guard _ | Sys_ast.GuardNot _ -> [ (false, true) ]
+  | Sys_ast.Seq (a, b) -> guards_between_units ~prefix a @ guards_between_units ~prefix b
+  | Sys_ast.ForRange (_, _, _, _, b) -> guards_between_units ~prefix b
+  | _ -> []
+
+let case ?(opts = [ "lattice-surgery" ]) ?(no_guard_between = false) name ~prefix ~units text experiments =
   (match Sys.getenv_opt "LATTICE_QEC_DUMP" with
    | Some dir -> Out_channel.with_open_bin (Filename.concat dir (name ^ ".qec")) (fun oc -> output_string oc text) | None -> ());
-  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "lattice-surgery" ] ~machine:(Sysc_machine.of_text machine_text)
+  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text)
       ~spec_text (Qec_text_input.parse text) in
   let gadgets = out.Sysc.file.Sys_ast.gadgets in
   let mine = List.filter (fun (g : Sys_ast.gadget) -> String.starts_with ~prefix g.Sys_ast.gname) gadgets in
@@ -87,6 +97,16 @@ let case name ~prefix ~units text experiments =
     (not (List.exists (fun (o : Sys_ast.op) -> o.Sys_ast.kind = Sys_ast.Gate2q "CZ") (ops out.Sysc.file.Sys_ast.body)));
   check (name ^ ": C2 accepts the round units' rows")
     (List.exists (fun l -> String.starts_with ~prefix:"C2 templates" l) out.Sysc.report);
+  if no_guard_between then begin
+    let marks = guards_between_units ~prefix out.Sysc.file.Sys_ast.body in
+    let rec after_unit seen_unit = function
+      | [] -> []
+      | (true, _) :: rest -> after_unit true rest
+      | (_, true) :: rest -> (if seen_unit then [ rest ] else []) @ after_unit seen_unit rest
+      | _ :: rest -> after_unit seen_unit rest in
+    check (name ^ ": no guard between two merges' round units")
+      (List.for_all (fun rest -> not (List.exists fst rest)) (after_unit false marks))
+  end;
   (* through the printed text, as the exporter reads listings *)
   let parsed = Sys_text_input.parse (Sys_ast.render out.Sysc.file) in
   let machine = if parsed.machine <> [] then parsed.machine
@@ -175,13 +195,17 @@ let () =
   (* a CNOT from block 0 to block 1 by two merges through a port block *)
   let r = 2 * d * per in
   let p = "Z[LogicalAncilla[0][0]]" and px = "X[LogicalAncilla[0][0]]" in
-  case "cnot" ~prefix:"seamRound" ~units:2
-    (qec ~ports:1 ~params:[] ~blocks:2
-       ([ "  alloc LogicalAncilla[0,1)"; "  prepare |+> -> LogicalAncilla[0,1)" ]
-        @ merge_split ~h:0 ~cbase:0 ~sbase:0 "Z[LogicData[0][0]]" p
-        @ merge_split ~h:(1 + (2 * d) + r) ~cbase:(2 * d) ~sbase:r px "X[LogicData[1][0]]"
-        @ [ Printf.sprintf "  measure %s -> c[%d,%d)" p (4 * d) (5 * d); Printf.sprintf "  decode rounds=1 c[%d,%d)" (4 * d) (5 * d);
-            Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" ((2 * d) - 2) (2 * d);
-            Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" (4 * d) (5 * d);
-            Printf.sprintf "  frame on c[%d,%d) Z[LogicData[0][0]]" ((4 * d) - 2) (4 * d) ]))
+  let cnot_text () =
+    qec ~ports:1 ~params:[] ~blocks:2
+      ([ "  alloc LogicalAncilla[0,1)"; "  prepare |+> -> LogicalAncilla[0,1)" ]
+       @ merge_split ~h:0 ~cbase:0 ~sbase:0 "Z[LogicData[0][0]]" p
+       @ merge_split ~h:(1 + (2 * d) + r) ~cbase:(2 * d) ~sbase:r px "X[LogicData[1][0]]"
+       @ [ Printf.sprintf "  measure %s -> c[%d,%d)" p (4 * d) (5 * d); Printf.sprintf "  decode rounds=1 c[%d,%d)" (4 * d) (5 * d);
+           Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" ((2 * d) - 2) (2 * d);
+           Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" (4 * d) (5 * d);
+           Printf.sprintf "  frame on c[%d,%d) Z[LogicData[0][0]]" ((4 * d) - 2) (4 * d) ]) in
+  case "cnot" ~prefix:"seamRound" ~units:2 (cnot_text ())
+    [ ("Z", [], [ z; z ], [], [], [ [ 0 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [], [], [ [ 0; 1 ]; [ 1 ] ]) ];
+  case "cnot_defer" ~prefix:"seamRound" ~units:2 ~opts:[ "lattice-surgery"; "defer-frames"; "early-readouts" ] ~no_guard_between:true
+    (cnot_text ())
     [ ("Z", [], [ z; z ], [], [], [ [ 0 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [], [], [ [ 0; 1 ]; [ 1 ] ]) ]

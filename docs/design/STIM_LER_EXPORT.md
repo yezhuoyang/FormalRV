@@ -542,12 +542,32 @@ Compiling the papers with `lattice-surgery` is a test of the compiler, and it fo
   call as a round of each block. Blocks named by parameters keep a unit each (the second is under its
   presence). Zhou2025 with `lattice-surgery` before the pair and the held decodes: 4.28e17 ns (the
   canonical listing 3.89e17; 8.12e17 with every measurement serialized).
-- A byproduct frame on a block waits for the decode of the strip readout it reads, and P6 treats a frame
-  update as occupying the block's qubits, so the next merge on that block waits a decoder latency (the
-  merge CNOT: M1 starts 10 us after M0's split). Open: a frame update reinterprets later outcomes and could
-  be carried through the next merge instead (a `.sysprog` semantics decision).
-- With `late-items` a block's logical readout is placed late (the CNOT's port: its rest-of-block readout
-  10 us after its row), which keeps the qubits idle. Open.
+- A frame update on a block (a lattice split's byproduct, a `.qec` `frame on`) waits for its condition's
+  decode, and it is a guarded call on the block's qubits, so the next merge on the block waited a decoder
+  latency (the merge CNOT: M1 started 10 us after M0's split). In every paper's model a Pauli frame is
+  classical and nothing physical waits for it (only a non-Clifford correction waits for the decoder). Option
+  `defer-frames` (P2, owner decision 2026-11-04; any `.qec`, not one paper's): a frame update with a
+  one-band condition is held instead of written. A later lattice merge whose product it anticommutes with
+  gets the condition folded into its outcome: applying P and then measuring Q is measuring Q, flipping the
+  outcome, then applying P. The merge's rounds write raw products to a scratch band and its split writes
+  each round's corrected product into the outcome cells next to the held decodes, so no round waits for the
+  condition and every reader (a frame, a guard, a caller) sees the corrected value. A destructive readout
+  the frame commutes with ends it with the block. Anything else that may involve its blocks writes it first,
+  as before: a canonical merge on a block it may share, a family merge, a readout it anticommutes with, a
+  logical preparation of a port, a call, a loop, a guard, a transversal gate, a magic state, the end of a
+  loop or guard body and the end of the unit. Blocks whose indices may coincide count as shared. Neither
+  the VM nor the exporter changes: the frame updates that remain are written where they act.
+- With `late-items` the late pass moved measurements to the end of their segment: a split's strip readout
+  waited for the classical work after it (the CNOT's M1 strip, 8 us), the qubits idle, and background
+  maintenance then ran rounds on a port still joined to its strip. Option `early-readouts` (P6): under
+  `late-items` a measurement keeps its list-scheduled start; gates, frames, requests, releases and packed
+  calls still move. A measurement moved late saves nothing, since its qubit stays allocated until its
+  release either way.
+- The two together on the merge CNOT (GE2021's machine, d = 3): M0 at 3.65 us, its split at 6.1 us, M1
+  at once, its split at 8.5 us, the port read at 8.5 us; before, M1 started at 16.7 us and the port was read
+  at 26.3 us. Detectors complete, the logical action the same, circuit distance d (3, 5), with and without
+  maintenance. Test: the `cnot_defer` case of `compiler/test/lattice_merge.ml` (no guard between the two
+  merges' round units; the check fails without `defer-frames`).
 
 A family whose mask is read at run time (`mask=input`, CainXu2026 only, a
 multi-code file the lowering does not take) or a compile under explicit maintenance (which would maintain

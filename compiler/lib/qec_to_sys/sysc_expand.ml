@@ -212,7 +212,9 @@ type lattice =
   ; ltail : ltemplate option
   ; lout : Qec_ast.band                             (* the merge's outcome band: two bits a round *)
   ; mutable lsyn : (string * idx * Qec_ast.band) option    (* invented band, rounds, the declared band *)
-  ; mutable ldecodes : prog list }
+  ; mutable ldecodes : prog list
+  ; lfold : band list                               (* held frames' conditions that flip its product *)
+  ; mutable lraw : (string * idx) option }          (* with [lfold]: the band of the rounds' raw products *)
     (* the merge's decodes, held from its extraction to its split, which emits them after its readout: a
        decode is classical, so the strip is read right after the last merged round, not a decoder latency
        later (a loop of decodes is a barrier of P6) *)
@@ -224,6 +226,10 @@ type seam =
   ; mname : string option
   ; fan : Qec_ast.fan option     (* a merge's parametric family: its extraction covers every member *)
   ; lattice : lattice option }
+
+(* `defer-frames`: a logical frame update held instead of written at its place (see [release_held]): its
+   condition (one record band), its logicals, and how it is written *)
+type held = { hcond : band; htgt : Qec_ast.ltarget; hemit : Qec_ast.ltarget -> prog }
 
 type env =
   { code : Code.block
@@ -241,6 +247,7 @@ type env =
   ; mutable seam : seam option
   ; mutable helpers : string list
   ; mutable pending : prog list        (* a cat check's decode and parities, deferred past its extraction *)
+  ; mutable held : held list           (* `defer-frames`: frame updates held, in their order *)
   ; qec_gadgets : (string * Qec_ast.formal list) list
   ; data_count : idx option            (* the blocks of the unit's data register *)
   ; data_base : idx                    (* the patch index of its first block *)
@@ -250,6 +257,49 @@ type env =
 let flush_pending (e : env) : prog =
   let p = seq_all e.pending in
   e.pending <- []; p
+
+(* `defer-frames` (owner decision 2026-11-04). A Pauli frame is classical: in every paper's model a later
+   physical operation does not wait for it (only a non-Clifford correction waits for the decoder). Written
+   at its place, a frame update on a block waits for its condition's decode, and the next operation on the
+   block waits for it (a lattice split's byproduct held the next merge on its block a decoder latency).
+   So a frame update with a one-band condition is held. A later lattice merge whose product it
+   anticommutes with has its outcome corrected by the condition (applying P and then measuring Q is
+   measuring Q, flipping the outcome, then applying P), and a destructive readout it commutes with ends it
+   with the block. Every other statement that may involve its blocks, the end of a loop or guard body and
+   the end of the unit write the held frames first, as without the option. *)
+let defer_frames = ref false
+
+(* write the held frames, in their order, except those [keep] holds *)
+let release_held ?(keep = fun (_ : held) -> false) (e : env) : prog =
+  let out, stay = List.partition (fun h -> not (keep h)) e.held in
+  e.held <- stay;
+  seq_all (List.map (fun h -> h.hemit h.htgt) out)
+
+(* two logicals: the same one, two that commute as operators on distinct logicals, or not known (indices
+   that may coincide) *)
+type logical_rel = LSame | LApart | LUnknown
+let logical_rel ?(block_only = false) (a : Qec_ast.lfactor) (b : Qec_ast.lfactor) : logical_rel =
+  if a.Qec_ast.lsel <> None || b.Qec_ast.lsel <> None then LUnknown
+  else if not (String.equal a.Qec_ast.lfam b.Qec_ast.lfam) then LApart
+  else
+    let pa = fold a.Qec_ast.patch and pb = fold b.Qec_ast.patch in
+    let la = fold a.Qec_ast.logical and lb = fold b.Qec_ast.logical in
+    if pa = pb && (block_only || la = lb) then LSame
+    else match pa, pb, la, lb with
+      | Lit x, Lit y, _, _ when x <> y -> LApart
+      | _, _, Lit x, Lit y when x <> y && pa = pb -> LApart
+      | _ -> LUnknown
+
+(* how a held frame meets a measured product: it flips the outcome (an odd number of its logicals
+   anticommute with the product's), passes, or may share a block that is not known *)
+let meets (h : held) (product : Qec_ast.ltarget) : [ `Flip | `Pass | `Unknown ] =
+  let unknown = ref false and odd = ref false in
+  List.iter (fun (a : Qec_ast.lfactor) -> List.iter (fun (b : Qec_ast.lfactor) ->
+      match logical_rel a b with
+      | LUnknown -> unknown := true
+      | LSame -> if a.Qec_ast.lkind <> b.Qec_ast.lkind then odd := not !odd
+      | LApart -> ()) product) h.htgt;
+  if !unknown then `Unknown else if !odd then `Flip else `Pass
 
 let fresh (e : env) (stem : string) : string =
   let rec go () =
@@ -3400,7 +3450,7 @@ let lattice_turn (e : env) (l : lattice) : prog list =
   List.concat (List.mapi (fun b f -> if l.lturned.(b) then List.init n (fun q -> Op (G1 ("H", block_qubit e f q))) else [])
                  (Array.to_list l.lfixed))
 
-let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t option) (turned : bool array)
+let expand_lattice_merge ?(folds : band list = []) (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t option) (turned : bool array)
     (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
   let r = rounds_of e in
   require_width "canonical surgery ancilla" m.manc (Lit 1);
@@ -3515,7 +3565,8 @@ let expand_lattice_merge (e : env) (t : Seam_surgery.t) (edge : Seam_surgery.t o
         (units, merged, None, member, tail, size, segq) in
   let g = fresh e "strip" in
   let l = { lt = t; lfixed = fixed; lfan = m.Qec_ast.mfan; lturned = turned; lgroup = g; lsize = size; lsegq = segq
-          ; lunits = units; lmerged = merged; lpair = pair; lmember = member; ltail = tail; lout = m.mout; lsyn = None; ldecodes = [] } in
+          ; lunits = units; lmerged = merged; lpair = pair; lmember = member; ltail = tail; lout = m.mout; lsyn = None; ldecodes = [];
+            lfold = folds; lraw = None } in
   e.seam <- Some { helper = QG (gh, oh); parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
                  ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; lattice = Some l };
   seq_all (lattice_turn e l @ [ Def (g, size, GPhys) ])
@@ -3691,13 +3742,19 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
   let helper = match e.seam with Some s -> s.helper | None -> refuse "a lattice extraction with no open merge" in
   let out k = BQ (Rec, fold (Add (l.lout.Qec_ast.lo, Add (Mul (Var rr, Lit 2), Lit k))), Lit 1) in
   let tbit j = BI (tmp, fold (Add (Mul (Var rr, Lit kp), Lit j)), Lit 1) in
+  (* with held frames that flip the product: the rounds' raw products apart, corrected at the split (where
+     reading the frames' conditions holds no round) *)
+  let raw = if l.lfold = [] then None else Some (fresh e "seamraw") in
+  let product_dst = match raw with Some g -> BI (g, Var rr, Lit 1) | None -> out 0 in
   let product = List.mapi (fun j part -> part (tbit j)) parts
-                @ [ Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (tmp, fold (Mul (Var rr, Lit kp)), Lit kp) ], out 0, Lit kp)) ] in
+                @ [ Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (tmp, fold (Mul (Var rr, Lit kp)), Lit kp) ], product_dst, Lit kp)) ] in
+  l.lraw <- Option.map (fun g -> (g, rounds)) raw;
   l.lsyn <- Some (syn, rounds, b);
   (* the coupled blocks are measured by their own units every round: covered, whatever their presence *)
   let covered = List.filter_map (fun (f : Qec_ast.lfactor) -> if is_port f then None else Some (Lit 1, f.Qec_ast.patch))
       (Array.to_list l.lfixed) in
   seq_all ([ IDef (syn, total, Syn); IDef (tmp, fold (Mul (rounds, Lit kp)), Rec) ]
+           @ (match raw with Some g -> [ IDef (g, rounds, Rec) ] | None -> [])
            @ (if l.lfan = None then [] else [ IDef (mp, fold (Mul (rounds, mslots)), Rec) ])
            @ [ For (rr, Lit 0, rounds,
                  (* the tail before the members: its frame is then the round's own, not one past every member's
@@ -3714,8 +3771,13 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
   let t = l.lt in
   let nfix = Array.length l.lfixed in
   let rd = fresh e "seamrd" and v = fresh e "rv_read" in
+  (* a strip's readout written out (a loop is a barrier of P6: it would wait for the classical work before it,
+     a decoder latency) *)
+  let measure_at i = Op (Meas (Sys_ast.BZ, QG (l.lgroup, i), BI (rd, i, Lit 1))) in
   let read = [ IDef (rd, l.lsize, Rec)
-             ; For (v, Lit 0, l.lsize, Op (Meas (Sys_ast.BZ, QG (l.lgroup, Var v), BI (rd, Var v, Lit 1))))
+             ; (match fold l.lsize with
+                | Lit k when k <= 64 -> seq_all (List.init k (fun i -> measure_at (Lit i)))
+                | _ -> For (v, Lit 0, l.lsize, measure_at (Var v)))
              ; Op (Decode (Lit 1, [ BI (rd, Lit 0, l.lsize) ], None)) ] in
   let r = fresh e "o" in
   let helper = [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, s.helper, BI (r, Lit 0, Lit 1))) ] in
@@ -3728,7 +3790,10 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
     else
       ( IDef (by, Lit (List.length fixed_by), Rec)
         :: List.mapi (fun j (_, line) -> parity_of_bits e ~at:(fun k len -> BI (rd, k, len)) line (BI (by, Lit j, Lit 1))) fixed_by,
-        List.mapi (fun j (bk, _) -> window_frame_calls e (BI (by, Lit j, Lit 1)) [ factor l.lfixed.(bk) ]) fixed_by ) in
+        List.mapi (fun j (bk, _) ->
+          let cond = BI (by, Lit j, Lit 1) and tgt = [ factor l.lfixed.(bk) ] in
+          if !defer_frames then (e.held <- e.held @ [ { hcond = cond; htgt = tgt; hemit = window_frame_calls e cond } ]; Skip)
+          else window_frame_calls e cond tgt) fixed_by ) in
   (* a member's: the first block's riser, the run along row [run_row] of the segments before its own (a
      prefix of segment parities), its riser *)
   let member_par, member_frames = match l.lfan, t.Seam_surgery.bus with
@@ -3766,7 +3831,21 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
           [ For (v2, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v2)
               (window_frame_calls e (BI (mb, fold (Sub (Var v2, fn.Qec_ast.flo)), Lit 1)) [ f2 ])) ] )
     | _ -> ([], []) in
-  seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames @ l.ldecodes)
+  (* the outcome of each round: its raw product and the held frames' conditions that flip it *)
+  let corrections = match l.lraw with
+    | None -> []
+    | Some (g, rounds) ->
+        let k = 1 + List.length l.lfold in
+        let c = fresh e "seamfix" and v = fresh e "rv_fix" in
+        let one band dst = Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ band ], dst, band_len band)) in
+        let bit r j = BI (c, fold (Add (Mul (r, Lit k), Lit j)), Lit 1) in
+        let round r = seq_all
+            (one (BI (g, r, Lit 1)) (bit r 0) :: List.mapi (fun j cond -> one cond (bit r (j + 1))) l.lfold
+             @ [ Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (c, fold (Mul (r, Lit k)), Lit k) ],
+                             BQ (Rec, fold (Add (l.lout.Qec_ast.lo, Mul (r, Lit 2))), Lit 1), Lit k)) ]) in
+        (* one loop, as the rounds write the band's other bits (L3 reads the band as tiled by the two) *)
+        [ IDef (c, fold (Mul (rounds, Lit k)), Rec); For (v, Lit 0, rounds, round (Var v)) ] in
+  seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames @ corrections @ l.ldecodes)
 
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
@@ -3789,8 +3868,18 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       For (v, Lit 0, width_of b, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
   | Qec_ast.MergeOp (tgt, Some m) ->
       (match lattice_of e tgt m with
-       | Some (t, edge, turned) -> expand_lattice_merge e t edge turned tgt m
-       | None -> expand_merge e tgt m)
+       | Some (t, edge, turned) ->
+           (* held frames: written first where a block may coincide or a family's member may be one of
+              theirs; folded into the product where they flip it *)
+           let fam = Option.map (fun (fn : Qec_ast.fan) -> fn.Qec_ast.ffactor.Qec_ast.lfam) m.Qec_ast.mfan in
+           let pre = release_held e ~keep:(fun h ->
+               meets h tgt <> `Unknown
+               && (match fam with
+                   | Some f -> not (List.exists (fun (a : Qec_ast.lfactor) -> String.equal a.Qec_ast.lfam f) h.htgt)
+                   | None -> true)) in
+           let folds = List.filter_map (fun h -> if meets h tgt = `Flip then Some h.hcond else None) e.held in
+           seq pre (expand_lattice_merge ~folds e t edge turned tgt m)
+       | None -> seq (release_held e ~keep:(fun h -> meets h tgt = `Pass)) (expand_merge e tgt m))
   | Qec_ast.MergeOp (_, None) -> refuse "merge requires an explicit canonical-product descriptor"
   | Qec_ast.Extract (rounds, site) ->
       (match e.seam with
@@ -3862,8 +3951,23 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Magic (k, count, dst) -> expand_magic e k count dst
   | Qec_ast.PrepState (st, dst) -> expand_prepare e st dst
   | Qec_ast.Frame tgt -> frame_ops e [] tgt
-  | Qec_ast.CondFrame (sels, tgt) -> frame_ops e (sel_bands e sels) tgt
-  | Qec_ast.MeasLogical (f, b) -> expand_measure e f b
+  | Qec_ast.CondFrame (sels, tgt) ->
+      (match sel_bands e sels with
+       | [ cond ] when !defer_frames && List.for_all (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lsel = None) tgt ->
+           e.held <- e.held @ [ { hcond = cond; htgt = tgt; hemit = frame_ops e [ cond ] } ]; Skip
+       | reads -> frame_ops e reads tgt)
+  | Qec_ast.MeasLogical (f, b) ->
+      (* the readout ends the block: a held frame on it that commutes with the readout ends with it, one that
+         does not (or may be on it, or on another of its logicals) is written first *)
+      let pre = release_held e ~keep:(fun h -> List.for_all (fun (a : Qec_ast.lfactor) ->
+          match logical_rel ~block_only:true a f with
+          | LApart -> true
+          | LSame -> logical_rel a f = LSame && a.Qec_ast.lkind = f.Qec_ast.lkind
+          | LUnknown -> false) h.htgt) in
+      e.held <- List.filter_map (fun h ->
+          match List.filter (fun (a : Qec_ast.lfactor) -> logical_rel ~block_only:true a f <> LSame) h.htgt with
+          | [] -> None | rest -> Some { h with htgt = rest }) e.held;
+      seq pre (expand_measure e f b)
   | Qec_ast.Transversal { tgate; tblocks } -> expand_transversal e tgate tblocks
   | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
       let fv = fresh e "rv_parity" in
@@ -4060,16 +4164,27 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.Skip -> Skip
   | Qec_ast.Stmt (Qec_ast.Extract _ as s) -> expand_stmt e s
   | Qec_ast.Stmt s when e.pending <> [] -> let pre = flush_pending e in seq pre (expand_prog e (Qec_ast.Stmt s))
+  | Qec_ast.Stmt s when e.held <> [] ->
+      (* the statements a held frame passes (or that handle it themselves: merges, readouts); before any other,
+         the held frames are written. A physical surgery ancilla's preparation touches no block; a logical
+         preparation writes those on ports first (it may bring one of their blocks online) *)
+      (match s with
+       | Qec_ast.Alloc _ | Qec_ast.PrepPlus _ | Qec_ast.Extract _ | Qec_ast.Split _ | Qec_ast.Decode _ | Qec_ast.Frame _
+       | Qec_ast.CondFrame _ | Qec_ast.ParityRec _ | Qec_ast.MergeOp _ | Qec_ast.MeasLogical _ -> expand_stmt e s
+       | Qec_ast.PrepState _ ->
+           let pre = release_held e ~keep:(fun h -> not (List.exists is_port h.htgt)) in
+           seq pre (expand_stmt e s)
+       | _ -> let pre = release_held e in seq pre (expand_stmt e s))
   | Qec_ast.Stmt s -> expand_stmt e s
   | Qec_ast.Seq _ as p ->
       (* flattened, so that a runtime if/else of two readouts is seen as one pair *)
       let rec go acc items = match surgery_residue_dispatch e items with
         | Some(selector,arms,rest) ->
-            let pre=flush_pending e in
+            let pre=seq (release_held e) (flush_pending e) in
             let alternatives=List.map(fun(j,body)->
               let saved=snapshot e in
               let b=Fun.protect ~finally:(fun()->restore e saved)
-                (fun()->let b=expand_prog e body in seq b (flush_pending e)) in
+                (fun()->let b=expand_prog e body in seq (seq b (release_held e)) (flush_pending e)) in
               j,b)arms in
             go (Cases(selector,alternatives)::pre::acc) rest
         | None -> match items with
@@ -4081,32 +4196,32 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             if name <> split_name || not (lit_eq out.Qec_ast.lo w.w_out.Qec_ast.lo)
                 || not (lit_eq out.Qec_ast.hi w.w_out.Qec_ast.hi) then
               refuse "%s: graph window `%s` requires its own adjacent outcome decode and split" e.unit_name name;
-            let pre = flush_pending e in
+            let pre = seq (release_held e) (flush_pending e) in
             let outcome = decode_window ~joint_split:true e rounds name w in
             let outcome = seq outcome (expand_stmt e out_decode) in
             let body = split_window ~graph_outcome:outcome e name readout in
             go (body :: pre :: acc) rest
         | a :: b :: rest when readout_pair a b <> None ->
             let s, rx, ry = Option.get (readout_pair a b) in
-            let pre = flush_pending e in
+            let pre = seq (release_held e) (flush_pending e) in
             go (expand_readout_pair e s rx ry :: pre :: acc) rest
         | x :: rest -> go (expand_prog e x :: acc) rest
         | [] -> seq_all (List.rev acc) in
       go [] (Qec_magic_in.flatten p)
   | Qec_ast.ForRange (v, lo, hi, body) ->
-      let pre = flush_pending e in
+      let pre = seq (release_held e) (flush_pending e) in
       let s = snapshot e in
       let outer = e.loops in
       e.loops <- (v, lo, hi) :: outer;
       let b = Fun.protect ~finally:(fun () -> e.loops <- outer) (fun () -> expand_prog e body) in
-      let b = seq b (flush_pending e) in
+      let b = seq (seq b (release_held e)) (flush_pending e) in
       restore e s;
       seq pre (For (v, lo, hi, b))
   | Qec_ast.Guard (sels, body)
     when List.exists (function Qec_ast.SelNot _ -> true | _ -> false) sels && frames_only body ->
       expand_prog e (positive_frame_guards sels body)
   | Qec_ast.Guard (sels, body) ->
-      let pre = flush_pending e in
+      let pre = seq (release_held e) (flush_pending e) in
       (* Negated selectors of any other body: the negated guard (user decision, 2026-10-19),
          inside the guard of the positive ones. *)
       let neg, pos = List.partition_map (function
@@ -4117,14 +4232,14 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
       and neg = List.map (sel_band e) neg in
       let s = snapshot e in
       let b = expand_prog e body in
-      let b = seq b (flush_pending e) in
+      let b = seq (seq b (release_held e)) (flush_pending e) in
       restore e s;
       (* Each guard after the classical read of its own bands, then the guarded body. *)
       if neg = [] then seq pre (seq (Op (Frame (pos, []))) (Guard (pos, b)))
       else
         let b = seq (Op (Frame (neg, []))) (GuardNot (neg, b)) in
         seq pre (if pos = [] then b else seq (Op (Frame (pos, []))) (Guard (pos, b)))
-  | Qec_ast.Call (name, args) -> let pre = flush_pending e in seq pre (expand_call e name args)
+  | Qec_ast.Call (name, args) -> let pre = seq (release_held e) (flush_pending e) in seq pre (expand_call e name args)
 
 (* ---- files ---- *)
 
@@ -4159,7 +4274,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
     let reserved = names_of_prog (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (_, _, v) -> v) formals) body in
     let e = { code; machine; data_family; unit_name = name; program; reserved
             ; formals = Qec_call_arguments.scalar_names formals; counter = 0
-            ; anc = []; port = []; port_bands = []; loops = []; seam = None; helpers = []; qec_gadgets; pending = []
+            ; anc = []; port = []; port_bands = []; loops = []; seam = None; helpers = []; qec_gadgets; pending = []; held = []
             ; data_count = List.find_map (function
                 | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals
             ; data_base = (if List.mem "rv_database" (Qec_call_arguments.scalar_names formals)
@@ -4169,7 +4284,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
                 | Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None) formals) } in
     enter_magic_inputs e name;
     let b = expand_prog e body in
-    let b = seq b (flush_pending e) in
+    let b = seq (seq b (release_held e)) (flush_pending e) in
     let clauses = match Hashtbl.find_opt magic_inputs name with Some c -> c | None -> [] in
     (* the clause blocks' qubits become absolute, and their base address (passed to the round
        helpers) the address formal *)
@@ -4416,6 +4531,7 @@ let reset () =
   file_codes := [];
   merge_certs := [];
   lattice_surgery := false;
+  defer_frames := false;
   Hashtbl.reset lattice_memo;
   Hashtbl.reset lattice_block_units;
   Hashtbl.reset lattice_units;
