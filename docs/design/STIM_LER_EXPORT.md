@@ -793,8 +793,32 @@ of the estimates in brackets).
 - Gidney2025's test merge on blocks named by parameters is refused by C4 under its recipe's
   `frame-order`, canonical or lattice alike (the second block's band, under its presence, is not proved
   inside the extent when the blocks may coincide); its study uses the literal-block merge's rounds.
-- Next: the lattice listings' VM block-rounds, and the worst context's
-  volume from the listing rather than the estimate.
+
+**Without a premise.** The same compiled circuits under SI1000 at each paper's stated p, untuned (a
+route one operation at p; Beverland2022 sampled at p = 4 and 8·10⁻⁴ against its law at the same p, the
+ratio stable between them), fitted over d = 5, 7, 9, against each paper's own rate at its distance; then
+the distance at which the QEC part of the location bound over the run (the VM's block-rounds, growing
+with d) is at most 0.05, under the paper's law and under the compiled rates, and their ratio as time per
+run (about linear in d) and qubits (d²). Zhou2025 runs on neutral atoms, outside SI1000, and is not
+included.
+
+| Paper | back-to-back round | worst idle context | merged round (per round) | d for L ≤ 0.05: law, compiled | time per run, qubits |
+|---|---|---|---|---|---|
+| GE2021Fixed (31) | 2.5·10³ (at 27) | 3.3·10⁵ | 4.6·10⁴ | 31, 43 | 1.39, 1.92 |
+| GE2021 (27) | 2.5·10³ | 3.3·10⁵ | 4.6·10⁴ | 33, 45 | 1.36, 1.86 |
+| Textbook (27) | 3.3·10³ | 3.9·10⁵ | 2.0·10⁴ | (no VM block-rounds read) | |
+| Jacinto2026 (35) | 230 | 1.9·10⁴ | 6.5·10³ | 39, 45 | 1.15, 1.33 |
+| Gidney2025 (25) | 1.3·10⁶ | 6·10¹³ (Λ 1.0) | 3.5·10⁵ | 27, 51 (hot rounds only) | 1.89, 3.57, and its transfers at no distance |
+| Beverland2022 (13) | 5·10³ to 7·10³ | 1.4 to 2.7·10⁴ | 1·10³ to 2.9·10⁴ | 17, 21 (slope taken as half the law's, as sampled) | 1.24, 1.53 |
+
+- The compiled back-to-back round under SI1000 has Λ 5.2 to 5.4 on the superconducting machines (3.6 on
+  Gidney2025's, whose round is longer), against the laws' 7.4 to 12; at the papers' distances that is a
+  factor of 230 to 10⁶, and the runs do not succeed at the audited distances (QEC budgets of 130 to
+  3·10⁵).
+- Gidney2025's transfer context is above threshold under SI1000 (Λ 1.0, 6.5% a round at d = 25): no
+  distance absorbs it as compiled.
+- Next: the lattice listings' VM block-rounds, and the worst context's volume from the listing rather
+  than the estimate.
 
 ## 9. Implementation
 
