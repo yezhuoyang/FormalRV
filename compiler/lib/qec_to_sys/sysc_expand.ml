@@ -3750,6 +3750,21 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
                 @ [ Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (tmp, fold (Mul (Var rr, Lit kp)), Lit kp) ], product_dst, Lit kp)) ] in
   l.lraw <- Option.map (fun g -> (g, rounds)) raw;
   l.lsyn <- Some (syn, rounds, b);
+  (* the invented band's decode, held for the split: a job per unit's region and, in a member's region,
+     per member, each one unit's rows over the merge's rounds, as a block's own checks are decoded block
+     by block (a decoder per tile keeping pace); one job for the whole band would stream every member's
+     rows through one decoder. A member's rows lie round by round, so its job reads them strided (a
+     literal round count; else its region is one job). *)
+  let held_jobs = List.concat_map (fun (key, width) ->
+      let s = Hashtbl.find starts key in
+      match key, l.lmember, fold rounds with
+      | _, _, _ when fold width = Lit 0 -> []
+      | (`Read p | `Unread p), Some mb, Lit r when r >= 1 && r <= 256 ->
+          let rows = match key with `Read _ -> inv_rows mb.m_read | _ -> mb.m_unread.trows in
+          let j = fresh e "rv_job" in
+          [ For (j, Lit 0, count p, Op (Decode (rounds, List.init r (fun k ->
+                BI (syn, fold (Add (s, Mul (Add (Mul (Lit k, count p), Var j), Lit rows))), Lit rows)), None))) ]
+      | _ -> [ Op (Decode (rounds, [ BI (syn, s, fold (Mul (rounds, width))) ], None)) ]) regions in
   (* the coupled blocks are measured by their own units every round: covered, whatever their presence *)
   let covered = List.filter_map (fun (f : Qec_ast.lfactor) -> if is_port f then None else Some (Lit 1, f.Qec_ast.patch))
       (Array.to_list l.lfixed) in
@@ -3760,7 +3775,7 @@ let expand_lattice_extract (e : env) (l : lattice) (rounds : idx) (site : Qec_as
                  (* the tail before the members: its frame is then the round's own, not one past every member's
                     presence-dependent width (which P5's facts check has to bound) *)
                  seq_all (own_calls @ face_calls @ tail_call @ member_calls @ product @ [ Op (Meas (Sys_ast.BX, helper, out 1)) ]))
-             ; (l.ldecodes <- [ Op (Decode (rounds, [ BI (syn, Lit 0, total) ], None)) ]; Skip)
+             ; (l.ldecodes <- held_jobs; Skip)
              ; idle_maintenance e rounds covered ])
 
 let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site option) : prog =
