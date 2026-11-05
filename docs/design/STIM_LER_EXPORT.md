@@ -576,6 +576,47 @@ boundaries on the bus with a twist defect (Litinski), in-place Y-basis access (G
 or the twist-free scheme (Chamberland and Campbell, arXiv:2109.02746); none is built, so those sites stay
 at circuit distance 1 and are reported as the authors' and this lowering's open gap.
 
+### The study on GE2021's machine (2026-11-04)
+
+Compiled on GE2021's paper machine (`RuntimeGap/paper_title.machine`) at d = 3, 5, 7, 9, exported with
+background maintenance, decoded with PyMatching through sinter (up to 10⁶ shots, 200 errors): memory of
+the compiled round back to back and in GE2021's worst idle context (2,250 ns), a ZZ merge of two literal
+blocks (the pair unit) against the canonical cat product, and the merge CNOT through a port block
+(Z̄_c Z̄_p, X̄_p X̄_t, Z̄_p read) with lattice and canonical merges. Every lattice model has circuit distance
+d (Stim) and decomposes without a bare observable (up to 267,000 fault mechanisms at d = 9); the canonical
+ZZ has 1, 2, 3, 3 and the canonical CNOT 1, 2, 2, 2. Per round (memory, ZZ: rounds = d) or per CNOT,
+the larger of the two basis patterns, SI1000 at p = 10⁻³ (λ = 1):
+
+| | d = 3 | d = 5 | d = 7 | d = 9 |
+|---|---|---|---|---|
+| memory | 1.6·10⁻³ | 3.2·10⁻⁴ | 5.1·10⁻⁵ | 9.4·10⁻⁶ |
+| memory, worst context | 3.5·10⁻³ | 8.6·10⁻⁴ | 2.1·10⁻⁴ | 4.9·10⁻⁵ |
+| ZZ merge, lattice (pair unit) | 9.2·10⁻³ | 2.1·10⁻³ | 5.4·10⁻⁴ | 1.5·10⁻⁴ |
+| ZZ merge, canonical | 1.3·10⁻² | 4.8·10⁻³ | 3.2·10⁻³ | 2.6·10⁻³ |
+| CNOT, lattice (per CNOT) | 1.5·10⁻¹ | 4.8·10⁻² | 1.9·10⁻² | 5.6·10⁻³ |
+| CNOT, canonical (per CNOT) | 1.2·10⁻¹ | 1.8·10⁻¹ | 1.7·10⁻¹ | 1.8·10⁻¹ |
+
+Fitted Λ (the factor per two steps of distance, `sys_stim fit`) and the extrapolation to d = 27, Z / X
+pattern:
+
+| | SI1000, λ = 1 | SI1000, λ = 2 | uniform, λ = 1 |
+|---|---|---|---|
+| memory | 5.7, 1·10⁻¹² / 5.6, 2·10⁻¹² | 2.7, 4·10⁻⁸ / 2.6, 6·10⁻⁸ | 2.7, 4·10⁻⁸ / 2.6, 6·10⁻⁸ |
+| memory, worst context | 4.1, 1·10⁻¹⁰ / 4.1, 1·10⁻¹⁰ | 2.0, 2·10⁻⁶ / 1.9, 4·10⁻⁶ | 1.6, 5·10⁻⁵ / 1.7, 4·10⁻⁵ |
+| ZZ merge, lattice | 5.6, 3·10⁻¹² / 3.9, 6·10⁻¹⁰ | 2.5, 2·10⁻⁷ / 1.9, 1·10⁻⁵ | 3.2, 7·10⁻⁹ / 2.2, 2·10⁻⁶ |
+| ZZ merge, canonical | 2.0, 7·10⁻⁷ / 1.7, 2·10⁻⁵ | 1.1, 2·10⁻³ / 1.3, 1·10⁻³ | 0.8 / 1.1 (no suppression) |
+| CNOT, lattice | 4.1, 2·10⁻⁹ / 4.6, 6·10⁻¹⁰ | 2.1, 2·10⁻⁵ / 2.2, 2·10⁻⁵ | 2.0, 3·10⁻⁵ / 3.3, 6·10⁻⁸ |
+| CNOT, canonical | 1.3 / 1.2 (no suppression) | below 1 | below 1 |
+
+GE2021's premise, `0.1 (100 p)^((d+1)/2)` a round a patch, is Λ = 10 and 10⁻¹⁵ at d = 27. Under SI1000 at
+the paper's p = 10⁻³ the compiled round has Λ ≈ 5.7 (10⁻¹² at d = 27, a thousand times the premise), its
+worst idle context Λ ≈ 4.1 (10⁻¹⁰), a lattice merge round Λ ≈ 4 to 5.6 and the merge CNOT about 10⁻⁹. The
+canonical constructions do not improve with distance (circuit distance 2 to 3). Twice the noise, or the
+uniform profile (whose idle rate per 50 ns is harsh), brings everything near threshold. Before the pair
+unit, background maintenance and the held decodes, a lattice merge round was idle-dominated: 2.9·10⁻² at
+d = 9, Λ 2.6. These are estimates from four distances (the fit's statistics are `sys_stim fit`'s); the
+volumes that turn them into the location bound are the next step.
+
 ## 9. Implementation
 
 | Piece | Where |
