@@ -275,10 +275,12 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
   then it is one option among those above, and the most recent wins. A role's neighbourhood includes the
   qubit it measures (a strip readout meets the checks that touched the strip), and the pool includes the
   roles that share a neighbour's qubits and were measured after it (the other block's boundary check,
-  measured again after the split before the strip was read). Residue, d = 3 merge CNOT with maintenance:
-  4 (Z) and 48 (X) of about 14,600 fault mechanisms decompose only with a bare observable; at d = 5 one
-  component a basis does not decompose (an outcome on block c in M0's first round taken against its
-  preparation). The ZZ merges are clean at d = 3 and 5.
+  measured again after the split before the strip was read). A record's own preparation (the latest
+  reset of the qubit it measures) is excused in the solve only for a check qubit (a qubit in no ladder);
+  a strip or data qubit's preparation is a reference that must cancel. A check's pool holds only checks
+  prepared before it: two new checks of one round share their references (the fresh strip) and their
+  parity sees no fault on them. With the pair units, the merge CNOT and the ZZ merge decompose without a
+  bare observable at d = 3 and 5, with and without maintenance, at circuit distance d.
 - **The observable reads the logical, exactly.** After preparation the harness flips the logical operator
   conjugate to the observable by a hidden random bit in the noiseless simulation. No detector can then
   depend on the logical, and the observable's expression must be exactly that bit. Observables come from
@@ -531,6 +533,15 @@ Compiling the papers with `lattice-surgery` is a test of the compiler, and it fo
   readout at 38.8 us after rounds ending at 18.6 us). A lattice merge now holds its decodes from its
   extraction to its split, which emits them after its readout, byproduct parities, turn-back and frames:
   the strip is read right after the last round.
+- A strip's two blocks had a merged unit each, called one after the other every round because both touch
+  the strip (a merged round 1,650-1,700 ns on GE2021's machine, 4.7 ms on Zhou2025's, against rounds of
+  1,125 ns and 1.1 ms). Where both blocks' slots are surely present (a data block and a port, or literal
+  blocks) one pair unit now measures both blocks' own checks and faces as one layered round (formals
+  `dbase`, `dbase2`; bands `cbase`, `cbaseB` for the second block's declared band, `cbase2`): 1,225-1,275
+  ns, and consecutive merged rounds overlap (fresh check qubits), a loop period of 550 ns. L2 counts a
+  call as a round of each block. Blocks named by parameters keep a unit each (the second is under its
+  presence). Zhou2025 with `lattice-surgery` before the pair and the held decodes: 4.28e17 ns (the
+  canonical listing 3.89e17; 8.12e17 with every measurement serialized).
 - A byproduct frame on a block waits for the decode of the strip readout it reads, and P6 treats a frame
   update as occupying the block's qubits, so the next merge on that block waits a decoder latency (the
   merge CNOT: M1 starts 10 us after M0's split). Open: a frame update reinterprets later outcomes and could

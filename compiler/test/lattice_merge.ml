@@ -134,7 +134,7 @@ let () =
     [ ("Z", [], [ z; z ], [], c0, [ [ 0 ]; [ 1 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [ [ 0; 1 ] ], [], [ [ 0; 1 ] ]) ];
   (* the strip: Z̄·X̄, B turned *)
   let band k off = string_of_int ((k * d * per) + off) in
-  case "zx" ~prefix:"seamRound" ~units:2
+  case "zx" ~prefix:"seamRound" ~units:1
     (qec ~params:[] ~blocks:2
        (merge_body ~k:2 ~factors:"Z[LogicData[0][0]] X[LogicData[1][0]]" ~band:(band 2)
         @ [ "  Z[LogicData[0][0]] X[LogicData[1][0]] = split M" ]))
@@ -175,7 +175,7 @@ let () =
   (* a CNOT from block 0 to block 1 by two merges through a port block *)
   let r = 2 * d * per in
   let p = "Z[LogicalAncilla[0][0]]" and px = "X[LogicalAncilla[0][0]]" in
-  case "cnot" ~prefix:"seamRound" ~units:4
+  case "cnot" ~prefix:"seamRound" ~units:2
     (qec ~ports:1 ~params:[] ~blocks:2
        ([ "  alloc LogicalAncilla[0,1)"; "  prepare |+> -> LogicalAncilla[0,1)" ]
         @ merge_split ~h:0 ~cbase:0 ~sbase:0 "Z[LogicData[0][0]]" p

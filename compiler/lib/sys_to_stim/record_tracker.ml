@@ -24,7 +24,7 @@
    from its qubit ([frame], [flips]).
 
    Entry points: [create], [reset], [release], [gate1], [gate2], [measure], [herald], [apply_if],
-   [inject], [frame], [flips], [expression], [flow], [is_prep], [prep_time], [reach], [constant], [observable]. *)
+   [inject], [frame], [flips], [expression], [flow], [is_prep], [prep_time], [own_prep], [reach], [constant], [observable]. *)
 
 module S = Sysc_stab
 
@@ -40,6 +40,8 @@ type t = {
   free_expr : (int, S.aff) Hashtbl.t;  (* variable -> expression in the free variables *)
   internal : (int, unit) Hashtbl.t;    (* reset outcomes and injected logical bits *)
   prep : (int, int) Hashtbl.t;         (* a preparation's variable -> the number of records before it *)
+  last_prep : (int, int) Hashtbl.t;    (* qubit -> the variable of its latest preparation *)
+  own_prep : (int, int) Hashtbl.t;     (* record -> the variable of its qubit's preparation (a check qubit's) *)
   basis : (int, int list) Hashtbl.t;   (* pivot variable -> a reduced record expression (sorted) *)
   combo : (int, int list) Hashtbl.t;   (* pivot variable -> the records whose expressions add up to that row *)
   span_detectors : (int, int list) Hashtbl.t;
@@ -51,7 +53,8 @@ type t = {
 
 let create n = {
   tab = S.create n; records = 0; rec_var = Hashtbl.create 4096; free_expr = Hashtbl.create 4096;
-  internal = Hashtbl.create 1024; prep = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
+  internal = Hashtbl.create 1024; prep = Hashtbl.create 1024; last_prep = Hashtbl.create 1024;
+  own_prep = Hashtbl.create 4096; basis = Hashtbl.create 4096; deterministic = 0;
   in_span_records = Hashtbl.create 4096; combo = Hashtbl.create 4096; span_detectors = Hashtbl.create 4096;
   frames = [] }
 
@@ -94,7 +97,7 @@ let reset t q =
   List.iter (fun v -> Hashtbl.replace t.internal v (); Hashtbl.replace t.free_expr v (S.avar v)) (fresh_since before a);
   S.apply_pauli_if t.tab q Code.PX a;
   let p = S.fresh_var t.tab in
-  Hashtbl.replace t.prep p t.records; Hashtbl.replace t.free_expr p (S.avar p);
+  Hashtbl.replace t.prep p t.records; Hashtbl.replace t.free_expr p (S.avar p); Hashtbl.replace t.last_prep q p;
   S.apply_pauli_if t.tab q Code.PX (S.avar p);
   release t q
 
@@ -122,6 +125,7 @@ let measure t (letter : Code.pauli) q : int =
   let a = S.measure t.tab [ (q, letter) ] in
   let m = t.records in
   t.records <- m + 1;
+  (match Hashtbl.find_opt t.last_prep q with Some p -> Hashtbl.replace t.own_prep m p | None -> ());
   let e = match fresh_since before a with
     | [ v ] -> Hashtbl.replace t.free_expr v (S.avar v); Hashtbl.replace t.rec_var m v; S.avar v
     | [] ->
@@ -149,6 +153,7 @@ let flow t (records : int list) : S.aff =
 
 let is_prep t v = Hashtbl.mem t.prep v
 let prep_time t v = Hashtbl.find_opt t.prep v
+let own_prep t m = Hashtbl.find_opt t.own_prep m
 
 (* How far back a parity of [records] reaches: its earliest record, or the earliest preparation its flow
    rests on (counted in records before it), whichever is earlier. *)

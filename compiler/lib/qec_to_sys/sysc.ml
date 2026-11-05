@@ -1670,10 +1670,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       { Sys_ast.t_data = data_width
       ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
-      ; t_syn = fold (Add ((match wu.Sysc_expand.wu_split with
-                            | None -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
-                            (* a lattice unit's two bands, summed (a bound) *)
-                            | Some k -> Add (Add (Var "cbase", Lit k), Add (Var "cbase2", Lit (wu.Sysc_expand.wu_rows - k)))),
+      ; t_syn = fold (Add ((match wu.Sysc_expand.wu_bands with
+                            | [] -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
+                            (* a lattice unit's bands, summed (a bound) *)
+                            | bands -> List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0) bands),
                            Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
     end
     else if Sysc_expand.is_derived_helper u.uname then begin

@@ -184,8 +184,11 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   (* a role's qubits for its neighbourhood: its ladder's and the one it measures (a strip qubit's readout
      meets the checks that touched the strip) *)
   let near : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
+  let in_ladders : (string * int, unit) Hashtbl.t = Hashtbl.create 1024 in  (* qubits some check's ladder touched *)
+  let rec_name : (int, string * int) Hashtbl.t = Hashtbl.create 4096 in
   let set_support i ~own names =
     Hashtbl.replace support i names;
+    List.iter (fun n -> Hashtbl.replace in_ladders n ()) names;
     let names = List.sort_uniq compare (own :: names) in
     Hashtbl.replace near i names;
     List.iter (fun n -> Hashtbl.replace touching n (i :: Option.value ~default:[] (Hashtbl.find_opt touching n))) names in
@@ -196,26 +199,25 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
                       (List.concat_map (fun n -> Option.value ~default:[] (Hashtbl.find_opt touching n)) names)) in
   (* [rs] with a part of [pool] (record sets) whose parity is constant without noise, by elimination over
      GF(2) (pivot: the largest variable); None when there is none. The pool is local by construction.
-     The elimination runs on flows (Record_tracker.flow) and must cancel the preparations that two of the
-     records rest on, so a combination cannot skip a pool outcome that is constant only because its
-     preparation is known (the last merged round's check before a split's readout); a preparation only
-     one record rests on is that record's own reference (its check qubit's). With [from], only pool
-     records from that record on are used and only preparations before it must cancel: a merge's fresh
-     strip, prepared after the boundary checks its new checks are compared with, is their reference. *)
+     The elimination runs on flows (Record_tracker.flow) and must cancel the preparations they rest on, so
+     a combination cannot skip a pool outcome that is constant only because its preparation is known (the
+     last merged round's check before a split's readout); a check qubit's own preparation (a qubit in no
+     ladder) is its record's own reference, a data or strip qubit's is not. With [from], only pool records from that record on are used and only
+     preparations before it must cancel: a merge's fresh strip, prepared after the boundary checks its new
+     checks are compared with, is their reference. *)
   let solve ?(from = -1) rs pool =
-    (* shared or private: counted over the whole pool, before the start leaves some of it out *)
-    let count = Hashtbl.create 64 in
-    List.iter (fun c -> List.iter (fun v -> if R.is_prep tr v then
-                                      Hashtbl.replace count v (1 + Option.value ~default:0 (Hashtbl.find_opt count v)))
-                          (R.flow tr c).vs) (rs :: pool);
+    let own = Hashtbl.create 64 in
+    List.iter (fun c -> List.iter (fun m -> match R.own_prep tr m with
+        | Some p when not (Hashtbl.mem in_ladders (Option.value ~default:("", -1) (Hashtbl.find_opt rec_name m))) ->
+            Hashtbl.replace own p ()
+        | _ -> ()) c) (rs :: pool);
     let pool = List.filter (fun c -> List.fold_left min max_int c >= from) pool in
     (* latest first: of records that rest on the same, the elimination keeps the first as its row *)
     let pool = List.stable_sort (fun a b -> compare (List.fold_left max (-1) b) (List.fold_left max (-1) a)) pool in
-    let all = (R.flow tr rs).vs :: List.map (fun c -> (R.flow tr c).vs) pool in
     let keep vs = List.filter (fun v -> match R.prep_time tr v with
         | None -> true
-        | Some k -> Hashtbl.find count v >= 2 && (from < 0 || k < from)) vs in
-    let target, flows = match all with t :: f -> (keep t, List.map2 (fun vs c -> (keep vs, c)) f pool) | [] -> assert false in
+        | Some k -> not (Hashtbl.mem own v) && (from < 0 || k < from)) vs in
+    let target = keep (R.flow tr rs).vs and flows = List.map (fun c -> (keep (R.flow tr c).vs, c)) pool in
     let rows = Hashtbl.create 16 in
     let rec reduce vs recs = match List.rev vs with
       | p :: _ when Hashtbl.mem rows p ->
@@ -267,6 +269,15 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let equal = match Hashtbl.find_opt by_outcome e with
            | Some prev when e <> [] -> Some (xor_records (rs @ prev)) | _ -> None in
          let local () =
+           (* a check qubit's outcome (its qubit in no ladder) is compared with checks prepared before it:
+              one of the same round shares its references (a merge's fresh strip) and sees no fault on them *)
+           let prepared m = match R.own_prep tr m with Some p -> R.prep_time tr p | None -> None in
+           let earlier = match rs with
+             | [ m ] when not (Hashtbl.mem in_ladders (Option.value ~default:("", -1) (Hashtbl.find_opt rec_name m))) ->
+                 (match prepared m with
+                  | Some t0 -> (fun c -> List.for_all (fun r -> match prepared r with Some k -> k < t0 | None -> true) c)
+                  | None -> fun _ -> true)
+             | _ -> fun _ -> true in
            (* each neighbour's last outcome, the records of its qubits since and the later outcomes of the
               roles that share its qubits (the other block's boundary check, measured again after the
               split before the strip was read) *)
@@ -280,7 +291,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
                    @ List.filter_map (fun k -> match Hashtbl.find_opt last_role k with
                        | Some lk when k <> i && latest lk > after -> Some lk | _ -> None) (neighbours j))
                (neighbours i) in
-           solve_recent rs (List.sort_uniq compare pool) in
+           solve_recent rs (List.filter earlier (List.sort_uniq compare pool)) in
          let options = List.filter_map Fun.id [ same; alone; equal; local () ] in
          match options with
          | [] -> ()
@@ -387,6 +398,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let m = R.measure tr (match basis with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ) q in
          Hashtbl.replace cell_records cell [ m ];
          Hashtbl.replace rec_where m (Printf.sprintf "%s[%d] at %d ns, %s" (fst name) (snd name) o.start o.site);
+         Hashtbl.replace rec_name m name;
          (match role_of ~site:o.site name with
           | Some i ->
               if not (Hashtbl.mem support i) then set_support i ~own:name (List.sort_uniq compare slots.(q).partners);

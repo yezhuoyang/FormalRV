@@ -1991,8 +1991,9 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
              [ (key, Lit 1) ]
          | None ->
              (match Hashtbl.find_opt Sysc_expand.lattice_block_units n with
-              (* a lattice merge's round of a block's own checks (Sysc_expand.expand_lattice_extract) *)
-              | Some port -> [ (round_key ~port ~code:None ~phase:None, Lit 1) ]
+              (* a lattice merge's round of blocks' own checks (Sysc_expand.expand_lattice_extract): a round
+                 of each block the unit measures *)
+              | Some ports -> List.map (fun port -> (round_key ~port ~code:None ~phase:None, Lit 1)) ports
               | None ->
                   if Sysc_expand.is_derived_helper n then []
                   else [ (call_key n, Lit 1) ])) in
