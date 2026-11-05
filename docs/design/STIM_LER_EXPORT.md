@@ -745,8 +745,37 @@ decides the run is the idle rate. A qubit idle for `t` under amplitude and phase
 T1 = T2 = T has Pauli error `3t/(4T)` to first order, so `q` a round of 1,075 ns is coherence
 `T ≈ 3·1,075 ns/(4q)`: the premise holds with T ≳ 0.4 ms, and at T = 0.2 ms the run fails. The idle rate
 the premise needs is a statement about the hardware the paper leaves implicit.
-- Next: the lattice listings' VM block-rounds, the worst context's volume from the listing rather than
-  the estimate, and each paper's own rule as its profile (running).
+
+**Each paper's own rule.** The same study on each paper's machine with its recipe (and the lattice
+options), its law at its distance and its census's worst interval: the plain rule at the paper's `p`, `q`
+= 0.5, 1, 2, 4 times `p` a round, d = 3 to 9, fitted over d = 5, 7, 9. The calibration is the bracket of
+sampled `q` in which the compiled back-to-back round meets the paper's law at the paper's distance (`T`
+as above). Ratios are to the paper's charge (a merged round as two block-rounds); the budget is the QEC
+part of the location bound by context over the VM's block-rounds of the listing of record and the
+`.qec`'s counts at the point, against the paper's law over the same volumes (the fit of the upper bounds;
+of the estimates in brackets).
+
+| Paper (law, d) | calibrating `q` a round (T) | worst idle context | merged round | QEC budget ÷ the paper's |
+|---|---|---|---|---|
+| GE2021 (`0.1 (100p)^((d+1)/2)`, 27) | 1 to 2·10⁻³ (0.8 to 0.4 ms) | 1.8 to 140 | 0.2 to 2.8 | 1.3 (0.45) to 2.2 (1.3) |
+| Textbook (the same, 27) | 1 to 2·10⁻³ | 5 to 150 | 0.5 to 1.2 | (no VM report read) |
+| Jacinto2026 (`2α (p/p_th)^((d+1)/2)`, Λ 7.43, 35) | 2 to 4·10⁻³ (0.4 to 0.2 ms) | 1.7 to 810 | 0.05 to 0.65 | 0.07 (0.05) to 4.8 (3.8) |
+| Zhou2025 (`0.1·10^(−(d+1)/2)`, 27; 1 ms rounds) | 1 to 2·10⁻³ (0.75 to 0.4 s) | not used (below) | 7 to 500 | 0.24 (0.05) to 4.8 (2.8) |
+| Gidney2025 (10⁻¹⁵ at 25) | running | | | |
+| Beverland2022 (`0.03 (p/0.01)^((d+1)/2)` a cycle, p = 10⁻⁴, 13) | not sampled: at p = 10⁻⁴, 2·10⁷ shots fail only at d = 5 and a few times at 7; it needs the scaled-noise bound | | | |
+
+- Merges hold 0.15% to 0.28% of the block-rounds and the worst contexts fewer, so the budget follows
+  the back-to-back round, and so the idle rate: across each bracket the budget moves by a factor of 2
+  (GE2021) to 70 (Jacinto2026). Zhou2025 is the exception: a merged round on its machine moves atoms for 500 µs, its data idle for
+  milliseconds, and at `q` = 2·10⁻³ its merged rounds carry 5.7 of its 18.7.
+- Zhou2025's census interval of 54 ms (in `powerProductRelease`, whose body works on other blocks
+  between a block's rounds) is the census's safe overstatement, not a measured wait; its worst-context
+  rates (no suppression) are not used.
+- Gidney2025's test merge on blocks named by parameters is refused by C4 under its recipe's
+  `frame-order`, canonical or lattice alike (the second block's band, under its presence, is not proved
+  inside the extent when the blocks may coincide); its study uses the literal-block merge's rounds.
+- Next: Gidney2025 and Beverland2022, the lattice listings' VM block-rounds, and the worst context's
+  volume from the listing rather than the estimate.
 
 ## 9. Implementation
 
