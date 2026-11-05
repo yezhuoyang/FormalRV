@@ -762,7 +762,7 @@ of the estimates in brackets).
 | Jacinto2026 (`2α (p/p_th)^((d+1)/2)`, Λ 7.43, 35) | 2 to 4·10⁻³ (0.4 to 0.2 ms) | 1.7 to 810 | 0.05 to 0.65 | 0.07 (0.05) to 4.8 (3.8) |
 | Zhou2025 (`0.1·10^(−(d+1)/2)`, 27; 1 ms rounds) | 1 to 2·10⁻³ (0.75 to 0.4 s) | not used (below) | 7 to 500 | 0.24 (0.05) to 4.8 (2.8) |
 | Gidney2025 (10⁻¹⁵ at 25) | 0.5 to 1·10⁻³ (1.6 to 0.8 ms) | 6·10⁵ to 2·10⁸ (21,325 ns, a transfer) | 2.3 to 2.5 | 11 (7) to 2,400 (1,900) |
-| Beverland2022 (`0.03 (p/0.01)^((d+1)/2)` a cycle, p = 10⁻⁴, 13) | not sampled: at p = 10⁻⁴, 2·10⁷ shots fail only at d = 5 and a few times at 7; it needs the scaled-noise bound | | | |
+| Beverland2022 (`0.03 (p/0.01)^((d+1)/2)` a cycle of d rounds, p = 10⁻⁴, 13), sampled at p = 4 and 8·10⁻⁴ against the law at the same p | none: at `q` = p the round is 7.7 times the law | 110 to 1,300 (1,800 ns) | 280 to 1,800 | (not composed) |
 
 - Merges hold 0.15% to 0.28% of the block-rounds and the worst contexts fewer, so the budget follows
   the back-to-back round, and so the idle rate: across each bracket the budget moves by a factor of 2
@@ -778,13 +778,22 @@ of the estimates in brackets).
   storage, 0.32, is not simulated here). The paper does not state the transfer's schedule; a lowering
   that kept the partner's own checks back to back while the yoked block finishes its inner round would
   remove most of it, and the context is to be measured again after such a change.
+- Beverland2022 at p = 10⁻⁴: 2·10⁷ shots fail only at d = 5 and a few times at 7, so its circuits were
+  sampled at p = 4 and 8·10⁻⁴ (`q` = 1 and 2 times p a 600 ns round) against its law at the same p. The
+  back-to-back round has the law's slope (Λ 28 against 25, 12.7 against 12.5) and 7.7 to 23 times its
+  rate at d = 13, at the lowest idle rate sampled: the law's prefactor per round (0.03/d) is about ten
+  times below the textbook circuit under uniform noise at the same p (the calibration above, 9 times at
+  d = 13 and 14 at 27), so Beverland's premise is short before any compilation. Its worst idle context
+  (1,800 ns) is 110 to 1,300 times the law and a merged round 280 to 1,800 times two block-rounds, with
+  slopes below the law's, so the contexts' ratios grow with distance; with the same slope the round's
+  prefactor gap carries to p = 10⁻⁴.
 - Zhou2025's census interval of 54 ms (in `powerProductRelease`, whose body works on other blocks
   between a block's rounds) is the census's safe overstatement, not a measured wait; its worst-context
   rates (no suppression) are not used.
 - Gidney2025's test merge on blocks named by parameters is refused by C4 under its recipe's
   `frame-order`, canonical or lattice alike (the second block's band, under its presence, is not proved
   inside the extent when the blocks may coincide); its study uses the literal-block merge's rounds.
-- Next: Beverland2022, the lattice listings' VM block-rounds, and the worst context's
+- Next: the lattice listings' VM block-rounds, and the worst context's
   volume from the listing rather than the estimate.
 
 ## 9. Implementation
