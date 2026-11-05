@@ -3313,7 +3313,10 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
     let rels = List.map (fun q -> q - ab - seg_first) outside in
     (match Hashtbl.find_opt window_units unit with
      | Some u -> u.wu_split <- split;
-                 u.wu_facts <- ("wtop", "pbase", Lit pc)
+                 (* the invented band above the declared one: without it P6 could not tell a write of the
+                    first from one of the second and ran the measurements one at a time *)
+                 u.wu_facts <- (match split with Some k -> [ ("cbase2", "cbase", Lit k) ] | None -> [])
+                               @ ("wtop", "pbase", Lit pc)
                                :: List.concat (List.mapi (fun j (q, rel) ->
                                    ("wtop", q, Lit 1)
                                    :: (if rel < 0 then [ ("pbase", q, Lit 1) ] else [ (q, "pbase", Lit pc) ])

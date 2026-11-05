@@ -13,12 +13,20 @@
    A logical operator can be flipped by a hidden random bit ([inject]); a detector then never mentions
    the logical, and [observable] requires a set of records to read exactly that bit.
 
-   Entry points: [create], [reset], [gate1], [gate2], [measure], [herald], [apply_if], [inject],
-   [constant], [observable]. *)
+   A Pauli frame update changes no state: it says how later outcomes are read. Its Pauli is carried
+   forward through the gates as a frame tracker conjugates it, and flips every later measurement it
+   anticommutes with (an ancilla's too, when a ladder carried it there); a reset or a release drops it
+   from its qubit ([frame], [flips]).
+
+   Entry points: [create], [reset], [release], [gate1], [gate2], [measure], [herald], [apply_if],
+   [inject], [frame], [flips], [constant], [observable]. *)
 
 module S = Sysc_stab
 
 exception Not_deterministic of string
+
+(* a frame update's Pauli now (qubit -> X and Z bits) and the records it flipped *)
+type frame = { fsites : (int, bool * bool) Hashtbl.t; flipped : (int, unit) Hashtbl.t }
 
 type t = {
   tab : S.t;
@@ -32,12 +40,14 @@ type t = {
       (* a record in the span of the earlier ones -> the records (itself included) whose parity is constant *)
   mutable deterministic : int;
   in_span_records : (int, unit) Hashtbl.t;  (* records whose expression was in the span of earlier ones *)
+  mutable frames : frame list;
 }
 
 let create n = {
   tab = S.create n; records = 0; rec_var = Hashtbl.create 4096; free_expr = Hashtbl.create 4096;
   internal = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
-  in_span_records = Hashtbl.create 4096; combo = Hashtbl.create 4096; span_detectors = Hashtbl.create 4096 }
+  in_span_records = Hashtbl.create 4096; combo = Hashtbl.create 4096; span_detectors = Hashtbl.create 4096;
+  frames = [] }
 
 let free_of t (a : S.aff) : S.aff =
   List.fold_left (fun acc v -> match Hashtbl.find_opt t.free_expr v with
@@ -67,14 +77,35 @@ let in_span t ?(record = -1) (vs : int list) : bool =
             false) in
   reduce vs []
 
+let fget f q = Option.value ~default:(false, false) (Hashtbl.find_opt f.fsites q)
+let fset f q (x, z) = if x || z then Hashtbl.replace f.fsites q (x, z) else Hashtbl.remove f.fsites q
+
+let release t q = List.iter (fun f -> Hashtbl.remove f.fsites q) t.frames
+
 let reset t q =
   let before = t.tab.next_var in
   let a = S.measure t.tab [ (q, Code.PZ) ] in
   List.iter (fun v -> Hashtbl.replace t.internal v (); Hashtbl.replace t.free_expr v (S.avar v)) (fresh_since before a);
-  S.apply_pauli_if t.tab q Code.PX a
+  S.apply_pauli_if t.tab q Code.PX a;
+  release t q
 
-let gate1 t g q = S.gate1 t.tab g q
-let gate2 t g a b = S.gate2 t.tab g a b
+(* the frames conjugated by a gate (the gates Sysc_stab knows; S and Sdg agree up to a sign) *)
+let frame_gate1 f g q = match g, Hashtbl.find_opt f.fsites q with
+  | "H", Some (x, z) -> fset f q (z, x)
+  | ("S" | "Sdg"), Some (x, z) -> fset f q (x, z <> x)
+  | _ -> ()
+let frame_gate2 f g a b =
+  if Hashtbl.mem f.fsites a || Hashtbl.mem f.fsites b then begin
+    let cnot () = let xa, za = fget f a and xb, zb = fget f b in fset f b (xb <> xa, zb); fset f a (xa, za <> zb) in
+    match g with
+    | "CNOT" -> cnot ()
+    | "CZ" -> let xa, za = fget f a and xb, zb = fget f b in fset f b (xb, zb <> xa); fset f a (xa, za <> xb)
+    | "CY" -> frame_gate1 f "S" b; cnot (); frame_gate1 f "S" b
+    | _ -> ()
+  end
+
+let gate1 t g q = S.gate1 t.tab g q; List.iter (fun f -> frame_gate1 f g q) t.frames
+let gate2 t g a b = S.gate2 t.tab g a b; List.iter (fun f -> frame_gate2 f g a b) t.frames
 
 (* A measurement of qubit [q] in basis [letter]; the new record's index. *)
 let measure t (letter : Code.pauli) q : int =
@@ -90,6 +121,9 @@ let measure t (letter : Code.pauli) q : int =
         Hashtbl.replace t.free_expr v e; Hashtbl.replace t.rec_var m v; e
     | _ -> invalid_arg "Record_tracker.measure: more than one fresh variable" in
   if in_span t ~record:m e.vs then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
+  List.iter (fun f -> match Hashtbl.find_opt f.fsites q with
+    | Some (x, z) when (match letter with Code.PZ -> x | Code.PX -> z | Code.PY -> x <> z) -> Hashtbl.replace f.flipped m ()
+    | _ -> ()) t.frames;
   m
 
 (* A heralded erasure writes a record that is 0 without noise. *)
@@ -117,6 +151,17 @@ let inject t (sites : (int * Code.pauli) list) : int =
   Hashtbl.replace t.free_expr u (S.avar u);
   List.iter (fun (q, l) -> S.apply_pauli_if t.tab q l (S.avar u)) sites;
   u
+
+(* A frame update of [sites] from now on; [flips] tells which of the later records it flipped. *)
+let frame t (sites : (int * Code.pauli) list) : frame =
+  let f = { fsites = Hashtbl.create 16; flipped = Hashtbl.create 16 } in
+  List.iter (fun (q, l) ->
+    let x, z = match l with Code.PX -> (true, false) | Code.PZ -> (false, true) | Code.PY -> (true, true) in
+    let x0, z0 = fget f q in fset f q (x <> x0, z <> z0)) sites;
+  t.frames <- f :: t.frames;
+  f
+
+let flips (f : frame) (m : int) : bool = Hashtbl.mem f.flipped m
 
 (* Whether the parity of [records] is constant without noise. *)
 let constant t (records : int list) : bool = (expression t records).vs = []

@@ -223,6 +223,17 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
   conjugate to the observable by a hidden random bit in the noiseless simulation. No detector can then
   depend on the logical, and the observable's expression must be exactly that bit. Observables come from
   the code's logical rows, and for a merge from the listing's own `parity` record.
+- **A frame update is read as a frame tracker reads it.** `pauli_frame_update` changes no state; it says
+  how later outcomes are read. Its Pauli is carried forward through the gates (conjugated by each one,
+  dropped from a qubit at its reset or release) and flips every later measurement it anticommutes with,
+  an ancilla's included once a ladder carried it there. An observable takes a frame's records when the
+  frame flips an odd number of the observable's records; the frames are applied newest first, since a
+  frame's records were written before it and only older frames flip them. The first version flipped only
+  the readouts of the framed qubits themselves. That is enough for corrections at the end of a program
+  and not for a byproduct in the middle: the lattice ZZ split leaves Z̄ on its second block, and when an
+  XX merge follows on that block, its product (the seam checks' parity) is flipped. Test: the `cnot` case
+  of `compiler/test/lattice_merge.ml` (Z̄_c Z̄_p, then X̄_p X̄_t, port first), which the first version
+  refused as nondeterministic.
 - Resets are a Z measurement whose outcome is internal, followed by X conditioned on it
   (`Sysc_stab.apply_pauli_if`); a guarded Pauli on one record band is the same rule, and Stim's
   `CX rec[-k] q`.
@@ -489,7 +500,7 @@ at circuit distance 1 and are reported as the authors' and this lowering's open 
 
 Supported operations: one- and two-qubit Clifford gates, measurements, routes, requests and releases,
 linear record parities, `case` on a parameter, guards of Pauli gates on one record band, Pauli frame
-updates (applied to the observables they reinterpret). Refused by name: `request_magic`, `ppm_rotate`,
+updates (carried through the gates to the observables they reinterpret). Refused by name: `request_magic`, `ppm_rotate`,
 `idle_extract`, guards over several bands or of non-Pauli bodies.
 
 ## 10. Hook order

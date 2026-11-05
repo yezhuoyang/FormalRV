@@ -5,6 +5,10 @@
    `blocks=distinct`), a Z̄·X̄ merge (the strip, B turned by H), a Z̄Z̄Z̄ merge and an X̄Z̄Z̄ merge (the bus;
    the X factor turned), and a family X̄_0 · PROD X̄_(1+i) over three members selected by the bits of a
    parameter (the bus, a member not read keeping its near edge), run with every member, none, and two.
+   And a CNOT by merges (Horsman et al.): a port block in |+>, Z̄_c Z̄_p, X̄_p X̄_t (the port first), Z̄_p
+   read, the corrections as frames at the end. The ZZ split leaves a Z̄ byproduct on the port before the
+   XX merge, which flips that merge's product: the harness must carry the frame through the round
+   units' ladders to the seam checks for the control's X̄ to come out constant.
 
    Checked for each: the listing compiles (C2 checks the round units' rows as window rows; L2 counts the
    blocks' merged rounds; L3 the bands); the round units replace the canonical ladder (no CZ from a check
@@ -35,8 +39,8 @@ let template k = Printf.sprintf
      n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) \
      check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z" k k
 
-(* a program of [blocks] data blocks whose body is [body], under [params] *)
-let qec ~params ~blocks body = String.concat "\n" (
+(* a program of [blocks] data blocks (and [ports] port blocks) whose body is [body], under [params] *)
+let qec ?(ports = 0) ~params ~blocks body = String.concat "\n" (
   (if params = [] then [] else
      [ "params  " ^ String.concat ", " (List.map fst params)
      ; "witness " ^ String.concat ", " (List.map (fun (p, v) -> Printf.sprintf "%s=%d" p v) params); "" ])
@@ -44,7 +48,8 @@ let qec ~params ~blocks body = String.concat "\n" (
   @ List.map (fun o -> "    stab    " ^ row o) code.Code.stabs
   @ [ "    logX[0] " ^ row (List.hd code.Code.log_x); "    logZ[0] " ^ row (List.hd code.Code.log_z) ]
   @ List.map template [ 1; 2; 3 ] @ [ "";
-      Printf.sprintf "program[LogicData: %d, c: 48, ancilla: 600] (Surface[%d] LogicData, Surface[0] LogicalAncilla):" blocks blocks ]
+      Printf.sprintf "program[LogicData: %d, c: %d, ancilla: %d] (Surface[%d] LogicData, Surface[%d] LogicalAncilla):"
+        blocks (max 48 ((6 * d) + 2)) (max 600 ((4 * d * per) + (8 * d) + 10)) blocks ports ]
   @ body @ [ "" ])
 
 (* a fixed-factor merge [k] blocks wide of the literal blocks [0, k) *)
@@ -100,6 +105,18 @@ let case name ~prefix ~units text experiments =
     | None -> ()) experiments;
   Printf.printf "lattice merge: %s compiled, %d experiments complete\n" name (List.length experiments)
 
+(* a merge of [fa] and [fb] and its split: its port qubit at ancilla [h], its outcomes at c[cbase, +2d),
+   its blocks' syndromes at syndrome[sbase, +2 d per) *)
+let merge_split ~h ~cbase ~sbase fa fb =
+  let chk = h + 1 and work = h + 1 + (2 * d) and r = 2 * d * per in
+  [ Printf.sprintf "  alloc ancilla[%d,%d)" h (h + 1); Printf.sprintf "  prepare |+> -> ancilla[%d,%d)" h (h + 1);
+    Printf.sprintf "  alloc ancilla[%d,%d)" chk work;
+    Printf.sprintf "  merged2 M%d = merge %s %s with ancilla[%d,%d) checks ancilla[%d,%d) -> c[%d,%d) commuting=proved"
+      cbase fa fb h (h + 1) chk work cbase (cbase + (2 * d));
+    Printf.sprintf "  extract M%d[0][0] rounds=%d using ancilla[%d,%d) -> syndrome[%d,%d)" cbase d work (work + r) sbase (sbase + r);
+    Printf.sprintf "  decode rounds=%d syndrome[%d,%d)" d sbase (sbase + r); Printf.sprintf "  decode rounds=%d c[%d,%d)" d cbase (cbase + (2 * d));
+    Printf.sprintf "  %s %s = split M%d" fa fb cbase ]
+
 let z = Memory_harness.Z and x = Memory_harness.X
 let c0 = [ [ ("c", 0) ] ]
 
@@ -154,4 +171,17 @@ let () =
        [ (Printf.sprintf "m%d_X" mask, [ ("m", mask) ], List.map (fun _ -> x) all, [], c0,
           List.map (fun i -> [ i ]) all @ [ 0 :: read ])
        ; (Printf.sprintf "m%d_Z" mask, [ ("m", mask) ], List.map (fun _ -> z) all, joints, [], joints) ])
-      [ 5; 7; 0 ])
+      [ 5; 7; 0 ]);
+  (* a CNOT from block 0 to block 1 by two merges through a port block *)
+  let r = 2 * d * per in
+  let p = "Z[LogicalAncilla[0][0]]" and px = "X[LogicalAncilla[0][0]]" in
+  case "cnot" ~prefix:"seamRound" ~units:4
+    (qec ~ports:1 ~params:[] ~blocks:2
+       ([ "  alloc LogicalAncilla[0,1)"; "  prepare |+> -> LogicalAncilla[0,1)" ]
+        @ merge_split ~h:0 ~cbase:0 ~sbase:0 "Z[LogicData[0][0]]" p
+        @ merge_split ~h:(1 + (2 * d) + r) ~cbase:(2 * d) ~sbase:r px "X[LogicData[1][0]]"
+        @ [ Printf.sprintf "  measure %s -> c[%d,%d)" p (4 * d) (5 * d); Printf.sprintf "  decode rounds=1 c[%d,%d)" (4 * d) (5 * d);
+            Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" ((2 * d) - 2) (2 * d);
+            Printf.sprintf "  frame on c[%d,%d) X[LogicData[1][0]]" (4 * d) (5 * d);
+            Printf.sprintf "  frame on c[%d,%d) Z[LogicData[0][0]]" ((4 * d) - 2) (4 * d) ]))
+    [ ("Z", [], [ z; z ], [], [], [ [ 0 ]; [ 0; 1 ] ]); ("X", [], [ x; x ], [], [], [ [ 0; 1 ]; [ 1 ] ]) ]

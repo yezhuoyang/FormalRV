@@ -22,8 +22,9 @@
    so the declared detectors span the space exactly when their number equals its dimension.
 
    An observable is the parity of record cells, corrected by the listing's Pauli frame updates: a frame
-   update whose Paulis anticommute with an odd number of the observable's later measurements adds the
-   records it reads. It must read exactly the hidden logical bits it names, or any nonempty set of them
+   update that flips an odd number of the observable's records (its Pauli carried forward through the
+   gates, so a merge's check outcomes count when the frame reaches their ancillas) adds the records it
+   reads, and those records are corrected the same way by the frames before them. It must read exactly the hidden logical bits it names, or any nonempty set of them
    when it names none (a product measurement's outcome); the summary reports which.
 
    Entry points: [build] gives the Stim text and a summary; [tag_names] lists the tags. *)
@@ -168,9 +169,8 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
       incr detectors; line ("DETECTOR " ^ String.concat " " (List.map rec_ref rs))
     end in
   let last_role : (int, int list) Hashtbl.t = Hashtbl.create 256 in
-  let rec_info : (int, int * Sys_ast.basis) Hashtbl.t = Hashtbl.create 4096 in
   let rec_where : (int, string) Hashtbl.t = Hashtbl.create 4096 in
-  let frames : ((Sys_ast.paxis * int) list * int list * int) list ref = ref [] in
+  let frames : (R.frame * int list) list ref = ref [] in  (* newest first *)
   (* a role's outcome against its previous one, or alone; failing both, against another role's last
      outcome that it equals without noise (the same operator measured again from another instruction,
      as an unrolled loop's trips are) *)
@@ -285,7 +285,6 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          line (if p > 0. then Printf.sprintf "%s(%s) %d" instr (fmt p) q else Printf.sprintf "%s %d" instr q);
          let m = R.measure tr (match basis with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ) q in
          Hashtbl.replace cell_records cell [ m ];
-         Hashtbl.replace rec_info m (q, basis);
          Hashtbl.replace rec_where m (Printf.sprintf "%s[%d] at %d ns, %s" (fst name) (snd name) o.start o.site);
          (match role_of ~site:o.site name with
           | Some i ->
@@ -304,6 +303,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let ds, us, tag = before_after `After in discrete tag qs ds; updates qs us;
          List.iter (fun q -> slots.(q).route_group <- rs) rs
      | E.Release q ->
+         R.release tr q;
          let s = slots.(q) in
          if s.live then live_ns := !live_ns +. float (o.start - s.live_since);
          s.live <- false; s.post_measure <- false; s.spectator <- PL.zero_weights; s.route_group <- []
@@ -311,7 +311,9 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let rs = xor_records (List.concat_map records_of sources) in
          Hashtbl.replace cell_records target rs;
          (match role_of ~site:o.site ("parity", target) with Some i -> compare_role i rs | None -> ())
-     | E.Frame (paulis, cells) -> frames := (paulis, cells, tr.records) :: !frames
+     | E.Frame (paulis, cells) ->
+         let letter = function Sys_ast.PaX -> Code.PX | Sys_ast.PaY -> Code.PY | Sys_ast.PaZ -> Code.PZ in
+         frames := (R.frame tr (List.map (fun (p, q) -> (q, letter p)) paulis), cells) :: !frames
      | E.Guarded (p, q, cells, negated) ->
          let rs = xor_records (List.concat_map records_of cells) in
          let letter, name = match p with
@@ -343,16 +345,11 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   close_moment ();
   Array.iteri (fun _ s -> if s.live then live_ns := !live_ns +. float (!last - s.live_since)) slots;
   (* observables: their records corrected by the frame updates before their measurements *)
-  let anticommutes (p : Sys_ast.paxis) (b : Sys_ast.basis) = match p, b with
-    | Sys_ast.PaY, _ | Sys_ast.PaX, Sys_ast.BZ | Sys_ast.PaZ, Sys_ast.BX -> true
-    | _ -> false in
+  (* newest frame first: a frame's cells were written before it, so only older frames flip them *)
   let framed rs =
-    List.fold_left (fun rs (paulis, cells, from) ->
-      let odd = List.fold_left (fun odd r -> match Hashtbl.find_opt rec_info r with
-          | Some (q, b) when r >= from ->
-              List.fold_left (fun odd (p, q') -> if q' = q && anticommutes p b then not odd else odd) odd paulis
-          | _ -> odd) false rs in
-      if odd then xor_records (rs @ List.concat_map records_of cells) else rs) rs (List.rev !frames) in
+    List.fold_left (fun rs (f, cells) ->
+      let odd = List.fold_left (fun odd r -> if R.flips f r then not odd else odd) false rs in
+      if odd then xor_records (rs @ List.concat_map records_of cells) else rs) rs !frames in
   let bit k = match Hashtbl.find_opt logicals k with
     | Some u -> u | None -> raise (E.Unsupported (Printf.sprintf "observable reads logical %d, which was not injected" k)) in
   let hidden = Hashtbl.fold (fun k u acc -> (u, k) :: acc) logicals [] in
