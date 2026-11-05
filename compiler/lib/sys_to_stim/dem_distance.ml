@@ -3,7 +3,9 @@
 
    The model is read from `stim analyze_errors --decompose_errors` text: each `error(p)` line is split
    at `^` into components; a component with one detector is an edge to the boundary, with two an edge
-   between them, with none and an observable an undetectable logical error by itself. A breadth-first
+   between them. An error of no detector and an observable is an undetectable logical error by itself;
+   a component of no detector inside a decomposed error is left out, as Stim leaves it out (Stim writes
+   one when the error's other components already carry the observables it lacks). A breadth-first
    search over (node, observable parity) from the boundary finds the shortest path back to the
    boundary with odd parity. Counting components, not faults, this is the distance Stim's
    `shortest_graphlike_error` reports: an upper bound on the circuit distance, exact for errors that
@@ -33,15 +35,19 @@ let parse (text : string) : model =
     | _ -> raise (Dem_error ("unknown target " ^ t)) in
   List.iter (fun raw ->
     let s = String.trim raw in
+    (* the targets after the instruction's name and its arguments, if any *)
     let after_paren s = match String.index_opt s ')' with
-      | Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s in
+      | Some k -> String.sub s (k + 1) (String.length s - k - 1)
+      | None -> (match String.index_opt s ' ' with Some k -> String.sub s k (String.length s - k) | None -> "") in
     if s = "" || s.[0] = '#' then ()
     else if String.length s >= 6 && String.sub s 0 5 = "error" && (s.[5] = '(' || s.[5] = '[') then
-      List.iter (fun part ->
-        let ds, obs = List.fold_left (fun (ds, obs) t -> match read_target t with
-          | `D d -> (d :: ds, obs) | `L l -> (ds, obs lxor (1 lsl l))) ([], 0) (targets part) in
-        if List.length ds > 2 then incr hyper else comps := { dets = List.rev ds; obs } :: !comps)
-        (String.split_on_char '^' (after_paren s))
+      (let parts = String.split_on_char '^' (after_paren s) in
+       List.iter (fun part ->
+         let ds, obs = List.fold_left (fun (ds, obs) t -> match read_target t with
+           | `D d -> (d :: ds, obs) | `L l -> (ds, obs lxor (1 lsl l))) ([], 0) (targets part) in
+         if List.length ds > 2 then incr hyper
+         else if ds <> [] || List.length parts = 1 then comps := { dets = List.rev ds; obs } :: !comps)
+         parts)
     else if String.length s >= 8 && String.sub s 0 8 = "detector" && (String.length s = 8 || s.[8] <> '_') then
       List.iter (fun t -> ignore (read_target t)) (targets (after_paren s))
     else if String.length s >= 18 && String.sub s 0 18 = "logical_observable" then

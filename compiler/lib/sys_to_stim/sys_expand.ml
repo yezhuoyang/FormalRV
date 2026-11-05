@@ -50,7 +50,9 @@ type op = { ev : event; start : int; dur : int; seq : int; site : string }
 type result = {
   ops : op list;                                 (* in program order *)
   slots : int;
-  slot_name : (int, string * int) Hashtbl.t;     (* slot -> the last physical name it held *)
+  gate_names : (int, (string * int) * (string * int)) Hashtbl.t;
+      (* a two-qubit gate's op -> the physical names of its operands then (a slot is reused after a release) *)
+  slot_names : (int, (string * int) list) Hashtbl.t;  (* slot -> the physical names it held, first first *)
   cells : (string * int, int) Hashtbl.t;         (* (register, index) -> cell *)
 }
 
@@ -255,21 +257,26 @@ let map_slots f = function
 let finish ctx =
   let ops = List.rev ctx.out in
   let timed = List.stable_sort (fun (a : op) (b : op) -> compare (a.start, a.seq) (b.start, b.seq)) ops in
-  let slot_of = Hashtbl.create 1024 and slot_name = Hashtbl.create 1024 in
+  let slot_of = Hashtbl.create 1024 and slot_names = Hashtbl.create 1024 and gate_names = Hashtbl.create 4096 in
   let free = ref [] and next = ref 0 in
   let assign i = match Hashtbl.find_opt slot_of i with
     | Some s -> s
     | None ->
         let s = match !free with s :: rest -> free := rest; s | [] -> let s = !next in incr next; s in
         Hashtbl.replace slot_of i s;
-        Hashtbl.replace slot_name s (Hashtbl.find ctx.inst_name i);
+        Hashtbl.replace slot_names s (Hashtbl.find ctx.inst_name i :: Option.value ~default:[] (Hashtbl.find_opt slot_names s));
         s in
   let placed = Hashtbl.create 4096 in
   List.iter (fun (o : op) ->
+    (match o.ev with
+     | Gate2 (_, a, b) -> Hashtbl.replace gate_names o.seq (Hashtbl.find ctx.inst_name a, Hashtbl.find ctx.inst_name b)
+     | _ -> ());
     let ev = map_slots assign o.ev in
     (match ev with Release s -> free := s :: !free | _ -> ());
     Hashtbl.replace placed o.seq ev) timed;
-  { ops = List.map (fun (o : op) -> { o with ev = Hashtbl.find placed o.seq }) ops; slots = !next; slot_name; cells = ctx.cells }
+  { ops = List.map (fun (o : op) -> { o with ev = Hashtbl.find placed o.seq }) ops; slots = !next; gate_names;
+    slot_names = Hashtbl.fold (fun k l acc -> Hashtbl.replace acc k (List.rev l); acc) slot_names (Hashtbl.create 1024);
+    cells = ctx.cells }
 
 (* The program body under [bindings]. *)
 let expand file ~machine ~tables ~bindings : result =

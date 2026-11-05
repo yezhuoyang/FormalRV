@@ -219,6 +219,40 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
   detector space. An export whose declared detectors do not reach it is refused, since a decoder given
   fewer detectors overstates the logical error rate. Detectors found directly from the tableau's forms are
   valid but mix many records, which makes the error model non-graph-like; the roles give the local basis.
+- **Detectors are local across merges.** A program runs a block's checks under several roles: its own
+  round gadget, then one merge's round unit, then another's. A detector must still compare each outcome
+  with the most recent outcomes it rests on, or one fault lights three detectors and the matching decoder
+  sees a hyperedge (Stim refuses to decompose it, or decomposes it with a bare observable component). The
+  rules, all in `Noisy_circuit`:
+  - A role's outcome is compared with its own previous outcome. Failing that, three options are
+    considered and the one that reaches back least far wins (`Record_tracker.reach`: its earliest record,
+    or the earliest preparation it rests on): the outcome alone (against its preparations), another
+    role's last outcome of the same value, and a combination from the neighbourhood. The neighbourhood
+    is each role whose ladder shares a qubit with this one, through its last outcome and the records of its
+    qubits since (a split's strip readout). The combination is found by elimination over GF(2), with
+    starts tried latest first (only pool records from the start on).
+  - Values alone cannot tell two combinations apart when a record in them is constant only because its
+    preparation is known: the last merged round's seam check is constant in the X experiment, so a
+    combination of the next round's boundary check with the strip readout alone is valid, and it skips the
+    merged rounds. Each preparation therefore carries a variable of its own in the tracker (X to its power
+    on the fresh |0>, 0 in the circuit). The values set it to 0; the elimination keeps it when two of the
+    records rest on it and it is older than the start, which forces the seam check into the combination. A
+    preparation newer than the start, or only one record's (a check qubit's), is the detector's own
+    reference: a merge's fresh strip for its first round.
+  - At the final readout each role closes on the final records of its qubits, the role with the latest last
+    outcome first: when one stabilizer was measured under two roles, the later one closes and the earlier
+    one's parity, which would span the later rounds, is dependent. Then each outcome that reads hidden
+    logicals (a product's) is compared with observables of the same logicals, with every check in it that
+    closed on its own data replaced by that data.
+  - A check's qubits are the names its ladder's partners had at the time of the gate. The first version
+    read the last name a Stim qubit held, which is wrong once a released strip qubit is reused.
+
+  Effect at d = 3 and 5 on GE2021's machine (SI1000): the merge CNOT through a port block (Z̄_c Z̄_p, then
+  X̄_p X̄_t) had 181 (Z) and 203 (X) of about 4,100 fault mechanisms that Stim could decompose only with a
+  bare observable; now none, in the lattice ZZ and CNOT at both distances, and the d = 5 lattice ZZ in the
+  Z experiment, which Stim refused, decomposes. Memory experiments keep the same detectors. The canonical
+  cat-state ZZ product at d = 5 still has one fault Stim cannot decompose (the cat readout in three
+  detectors); it is the construction that lattice surgery replaces.
 - **The observable reads the logical, exactly.** After preparation the harness flips the logical operator
   conjugate to the observable by a hidden random bit in the noiseless simulation. No detector can then
   depend on the logical, and the observable's expression must be exactly that bit. Observables come from
@@ -243,7 +277,9 @@ of the program (the period of the loop that calls the gadget). Data qubit `i` of
 - Circuit distance: the shortest graph-like logical error of Stim's error model
   (`stim analyze_errors --decompose_errors`), found in OCaml by a breadth-first search over
   (detector, observable parity) (`sys_stim distance`). It counts decomposed components, as Stim's
-  `shortest_graphlike_error` does, so it bounds the circuit distance from above. An independent OCaml
+  `shortest_graphlike_error` does, so it bounds the circuit distance from above. As Stim does, it leaves
+  out a component of no detector inside a decomposed error (the first version counted one as a distance-1
+  error and reported 1 for the lattice CNOT, whose distance is 3). An independent OCaml
   error model, to re-check the witness by fault injection, is open.
 - At a target distance and a realistic rate, logical errors are too rare to sample. Two fits check each
   other: distances 3 to 13 with the target distance's idle profile, and a scan in the physical rate at the

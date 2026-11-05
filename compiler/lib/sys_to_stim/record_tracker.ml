@@ -10,6 +10,11 @@
    pivoting on the largest variable) closes one more detector; their number is the dimension of the
    detector space, which tells whether the declared detectors are complete.
 
+   A preparation carries a variable of its own (X to the power of it on the fresh |0>, 0 in the
+   circuit): an outcome's [flow] names the preparations and earlier outcomes it rests on, which tells
+   two detectors of equal value apart by how far back they reach. Every value above ([expression],
+   [constant], the span) sets those variables to 0.
+
    A logical operator can be flipped by a hidden random bit ([inject]); a detector then never mentions
    the logical, and [observable] requires a set of records to read exactly that bit.
 
@@ -19,7 +24,7 @@
    from its qubit ([frame], [flips]).
 
    Entry points: [create], [reset], [release], [gate1], [gate2], [measure], [herald], [apply_if],
-   [inject], [frame], [flips], [constant], [observable]. *)
+   [inject], [frame], [flips], [expression], [flow], [is_prep], [prep_time], [reach], [constant], [observable]. *)
 
 module S = Sysc_stab
 
@@ -34,6 +39,7 @@ type t = {
   rec_var : (int, int) Hashtbl.t;      (* record -> variable whose expression is the record's *)
   free_expr : (int, S.aff) Hashtbl.t;  (* variable -> expression in the free variables *)
   internal : (int, unit) Hashtbl.t;    (* reset outcomes and injected logical bits *)
+  prep : (int, int) Hashtbl.t;         (* a preparation's variable -> the number of records before it *)
   basis : (int, int list) Hashtbl.t;   (* pivot variable -> a reduced record expression (sorted) *)
   combo : (int, int list) Hashtbl.t;   (* pivot variable -> the records whose expressions add up to that row *)
   span_detectors : (int, int list) Hashtbl.t;
@@ -45,7 +51,7 @@ type t = {
 
 let create n = {
   tab = S.create n; records = 0; rec_var = Hashtbl.create 4096; free_expr = Hashtbl.create 4096;
-  internal = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
+  internal = Hashtbl.create 1024; prep = Hashtbl.create 1024; basis = Hashtbl.create 4096; deterministic = 0;
   in_span_records = Hashtbl.create 4096; combo = Hashtbl.create 4096; span_detectors = Hashtbl.create 4096;
   frames = [] }
 
@@ -87,6 +93,9 @@ let reset t q =
   let a = S.measure t.tab [ (q, Code.PZ) ] in
   List.iter (fun v -> Hashtbl.replace t.internal v (); Hashtbl.replace t.free_expr v (S.avar v)) (fresh_since before a);
   S.apply_pauli_if t.tab q Code.PX a;
+  let p = S.fresh_var t.tab in
+  Hashtbl.replace t.prep p t.records; Hashtbl.replace t.free_expr p (S.avar p);
+  S.apply_pauli_if t.tab q Code.PX (S.avar p);
   release t q
 
 (* the frames conjugated by a gate (the gates Sysc_stab knows; S and Sdg agree up to a sign) *)
@@ -120,7 +129,7 @@ let measure t (letter : Code.pauli) q : int =
         let e = free_of t a in
         Hashtbl.replace t.free_expr v e; Hashtbl.replace t.rec_var m v; e
     | _ -> invalid_arg "Record_tracker.measure: more than one fresh variable" in
-  if in_span t ~record:m e.vs then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
+  if in_span t ~record:m (List.filter (fun v -> not (Hashtbl.mem t.prep v)) e.vs) then (t.deterministic <- t.deterministic + 1; Hashtbl.replace t.in_span_records m ());
   List.iter (fun f -> match Hashtbl.find_opt f.fsites q with
     | Some (x, z) when (match letter with Code.PZ -> x | Code.PX -> z | Code.PY -> x <> z) -> Hashtbl.replace f.flipped m ()
     | _ -> ()) t.frames;
@@ -133,10 +142,22 @@ let herald t =
   let v = S.fresh_var t.tab in
   Hashtbl.replace t.free_expr v (S.aconst false); Hashtbl.replace t.rec_var m v
 
-let expression t (records : int list) : S.aff =
+let flow t (records : int list) : S.aff =
   List.fold_left (fun acc m -> match Hashtbl.find_opt t.rec_var m with
     | Some v -> S.axor acc (Hashtbl.find t.free_expr v)
     | None -> invalid_arg "Record_tracker: an unknown record") (S.aconst false) records
+
+let is_prep t v = Hashtbl.mem t.prep v
+let prep_time t v = Hashtbl.find_opt t.prep v
+
+(* How far back a parity of [records] reaches: its earliest record, or the earliest preparation its flow
+   rests on (counted in records before it), whichever is earlier. *)
+let reach t (records : int list) : int =
+  List.fold_left (fun acc v -> match Hashtbl.find_opt t.prep v with Some k -> min acc k | None -> acc)
+    (List.fold_left min max_int records) (flow t records).vs
+
+let expression t (records : int list) : S.aff =
+  let a = flow t records in { a with vs = List.filter (fun v -> not (Hashtbl.mem t.prep v)) a.vs }
 
 let form_of_records t ~negated (records : int list) : S.aff =
   List.fold_left (fun acc m -> S.axor acc (S.avar (Hashtbl.find t.rec_var m))) (S.aconst negated) records

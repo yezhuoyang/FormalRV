@@ -11,11 +11,14 @@
    listed in [drop] are left out (the ablation that attributes the logical error rate).
 
    Detectors are declared from roles ([role_of] an event's site and its qubit's name, or a record
-   parity's cell): a measurement or record parity is compared with the previous one of the same role
-   (or, when that gives no detector, with another role's last outcome it equals without noise), and
-   after the final readout each role's last measurement with the final records of the data its
-   ladder touched. A role whose last outcome reads hidden logical bits (a product measurement's) is
-   compared with observables whose bits add up to the same. Any deterministic record still uncovered
+   parity's cell): a measurement or record parity is compared with the previous one of the same role,
+   or, when that gives no detector, with whichever reaches back least far of: nothing (its
+   preparations), another role's last outcome it equals without noise, and a combination of the outcomes
+   and readouts around it (a merge's first round, the round after a split; docs/design/STIM_LER_EXPORT.md
+   section 6). After the final readout each role's last measurement, latest first, is compared with the
+   final records of the data its ladder touched. A role whose last outcome reads hidden logical bits (a
+   product measurement's) is compared with observables whose bits add up to the same, its checks that
+   closed on their own data replaced by that data. Any deterministic record still uncovered
    gets the detector the tracker found for it: the earlier records its expression cancels with. The record tracker checks each declared
    detector (a parity that is not constant is not declared) and counts the deterministic measurements,
    the dimension of the detector space; a declared parity in the span of the earlier ones is left out,
@@ -62,7 +65,7 @@ type slot = {
   mutable route_group : int list;
   state : (string, float) Hashtbl.t;
   mutable live_since : int;
-  mutable partners : int list;      (* qubits it shared a two-qubit gate with since its reset *)
+  mutable partners : (string * int) list;  (* qubits it shared a two-qubit gate with since its reset *)
   mutable replaced : int;           (* ns of the current gap spent in windows that replace idle *)
 }
 
@@ -175,20 +178,89 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
      outcome that it equals without noise (the same operator measured again from another instruction,
      as an unrolled loop's trips are) *)
   let by_outcome : (int list, int list) Hashtbl.t = Hashtbl.create 4096 in
+  let final_rec : (string * int, int) Hashtbl.t = Hashtbl.create 256 in
+  let support : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
+  let touching : (string * int, int list) Hashtbl.t = Hashtbl.create 1024 in  (* qubit -> roles whose ladder touched it *)
+  let set_support i names =
+    Hashtbl.replace support i names;
+    List.iter (fun n -> Hashtbl.replace touching n (i :: Option.value ~default:[] (Hashtbl.find_opt touching n))) names in
+  (* the roles whose ladders share a qubit with role i's *)
+  let neighbours i = match Hashtbl.find_opt support i with
+    | None -> []
+    | Some names -> List.filter (( <> ) i) (List.sort_uniq compare
+                      (List.concat_map (fun n -> Option.value ~default:[] (Hashtbl.find_opt touching n)) names)) in
+  (* [rs] with a part of [pool] (record sets) whose parity is constant without noise, by elimination over
+     GF(2) (pivot: the largest variable); None when there is none. The pool is local by construction.
+     The elimination runs on flows (Record_tracker.flow) and must cancel the preparations that two of the
+     records rest on, so a combination cannot skip a pool outcome that is constant only because its
+     preparation is known (the last merged round's check before a split's readout); a preparation only
+     one record rests on is that record's own reference (its check qubit's). With [from], only pool
+     records from that record on are used and only preparations before it must cancel: a merge's fresh
+     strip, prepared after the boundary checks its new checks are compared with, is their reference. *)
+  let solve ?(from = -1) rs pool =
+    (* shared or private: counted over the whole pool, before the start leaves some of it out *)
+    let count = Hashtbl.create 64 in
+    List.iter (fun c -> List.iter (fun v -> if R.is_prep tr v then
+                                      Hashtbl.replace count v (1 + Option.value ~default:0 (Hashtbl.find_opt count v)))
+                          (R.flow tr c).vs) (rs :: pool);
+    let pool = List.filter (fun c -> List.fold_left min max_int c >= from) pool in
+    (* latest first: of records that rest on the same, the elimination keeps the first as its row *)
+    let pool = List.stable_sort (fun a b -> compare (List.fold_left max (-1) b) (List.fold_left max (-1) a)) pool in
+    let all = (R.flow tr rs).vs :: List.map (fun c -> (R.flow tr c).vs) pool in
+    let keep vs = List.filter (fun v -> match R.prep_time tr v with
+        | None -> true
+        | Some k -> Hashtbl.find count v >= 2 && (from < 0 || k < from)) vs in
+    let target, flows = match all with t :: f -> (keep t, List.map2 (fun vs c -> (keep vs, c)) f pool) | [] -> assert false in
+    let rows = Hashtbl.create 16 in
+    let rec reduce vs recs = match List.rev vs with
+      | p :: _ when Hashtbl.mem rows p ->
+          let bv, br = Hashtbl.find rows p in
+          reduce (Sysc_stab.axor { c = false; vs } { c = false; vs = bv }).vs (xor_records (recs @ br))
+      | _ -> (vs, recs) in
+    List.iter (fun (vs, c) -> match reduce vs c with
+      | [], _ -> ()
+      | vs, recs -> Hashtbl.replace rows (List.hd (List.rev vs)) (vs, recs)) flows;
+    match reduce target rs with
+    | [], recs when recs <> [] && R.constant tr recs -> Some recs
+    | _ -> None in
+  (* the latest start that gives one: starts at the pool records' first records *)
+  let solve_recent rs pool =
+    List.find_map (fun from -> solve ~from rs pool)
+      (List.sort_uniq (fun a b -> compare b a) (List.map (List.fold_left min max_int) pool)) in
   let compare_role i rs =
-    let candidates = match Hashtbl.find_opt last_role i with
-      | Some prev -> [ xor_records (rs @ prev); rs ] | None -> [ rs ] in
     let e = (R.expression tr rs).vs in
-    (match List.find_opt (fun c -> c <> [] && R.constant tr c) candidates with
+    let same = match Hashtbl.find_opt last_role i with
+      | Some prev -> let c = xor_records (rs @ prev) in if c <> [] && R.constant tr c then Some c else None
+      | None -> None in
+    (match same with
      | Some c -> detector c
      | None ->
-         (match Hashtbl.find_opt by_outcome e with
-          | Some prev when e <> [] -> detector (xor_records (rs @ prev))
-          | _ -> ()));
+         (* failing its own previous outcome, the option that reaches back least far (Record_tracker.reach),
+            in this order on a tie: the outcome alone, against its preparations; against another role's last
+            outcome it equals without noise (the same operator measured again from another instruction, as
+            an unrolled loop's trips are); with the last outcome of each role it shares qubits with and the
+            records of that role's qubits since (a merge's first round, whose new checks read the blocks'
+            boundary checks measured before it, and the round after a split, whose boundary checks read the
+            last merged round and the strip's readout) *)
+         let alone = if R.constant tr rs then Some rs else None in
+         let equal = match Hashtbl.find_opt by_outcome e with
+           | Some prev when e <> [] -> Some (xor_records (rs @ prev)) | _ -> None in
+         let local () =
+           let pool = List.concat_map (fun j -> match Hashtbl.find_opt last_role j with
+               | None -> []
+               | Some l ->
+                   let after = List.fold_left max (-1) l in
+                   l :: List.filter_map (fun n -> match Hashtbl.find_opt final_rec n with
+                       | Some m when m > after -> Some [ m ] | _ -> None)
+                       (Option.value ~default:[] (Hashtbl.find_opt support j))) (neighbours i) in
+           solve_recent rs pool in
+         let options = List.filter_map Fun.id [ alone; equal; local () ] in
+         match options with
+         | [] -> ()
+         | first :: rest ->
+             detector (List.fold_left (fun best c -> if R.reach tr c > R.reach tr best then c else best) first rest));
     if e <> [] then Hashtbl.replace by_outcome e rs;
     Hashtbl.replace last_role i rs in
-  let support : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
-  let final_rec : (string * int, int) Hashtbl.t = Hashtbl.create 256 in
   let ops = List.stable_sort (fun (a : E.op) (c : E.op) -> compare (a.start, a.seq) (c.start, c.seq)) x.ops in
   let active : (E.op * int list) list ref = ref [] in
   (* A spectator rate applies over the union of the windows of the operations that expose a qubit,
@@ -266,7 +338,8 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          let ds, us, tag = before_after `Before in discrete tag qs ds; updates qs us;
          List.iter (fun q -> if not slots.(q).live then (slots.(q).live <- true; slots.(q).live_since <- o.start)) qs;
          line (Printf.sprintf "%s %d %d" (stim_gate2 g) a c);
-         slots.(a).partners <- c :: slots.(a).partners; slots.(c).partners <- a :: slots.(c).partners;
+         let na, nc = Hashtbl.find x.gate_names o.seq in
+         slots.(a).partners <- nc :: slots.(a).partners; slots.(c).partners <- na :: slots.(c).partners;
          R.gate2 tr g a c;
          List.iter (fun q -> slots.(q).post_measure <- false) qs;
          busy ();
@@ -288,9 +361,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
          Hashtbl.replace rec_where m (Printf.sprintf "%s[%d] at %d ns, %s" (fst name) (snd name) o.start o.site);
          (match role_of ~site:o.site name with
           | Some i ->
-              if not (Hashtbl.mem support i) then
-                Hashtbl.replace support i (List.sort_uniq compare (List.filter_map (fun p ->
-                  Hashtbl.find_opt x.slot_name p) slots.(q).partners));
+              if not (Hashtbl.mem support i) then set_support i (List.sort_uniq compare slots.(q).partners);
               compare_role i [ m ]
           | None -> ());
          Hashtbl.replace final_rec name m;
@@ -395,23 +466,37 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
       let m, rs = List.fold_left (fun (m, rs) (p, bm, brs) ->
           if m land p <> 0 then (m lxor bm, xor_records (rs @ brs)) else (m, rs)) (target, []) basis in
       if m = 0 then Some rs else None in
-  List.iter (fun (i, last) ->
+  (* latest last outcome first: a stabilizer measured under two roles (a block's checks in one merge's
+     round unit, then in another's) closes on its latest measurement, and the earlier role's boundary
+     parity, which would span the later rounds, is then dependent and left out *)
+  let roles = (let latest rs = List.fold_left max (-1) rs in
+               List.sort (fun (i, a) (j, b) -> compare (latest b, j) (latest a, i))
+                 (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role [])) in
+  let closing : (int, int list) Hashtbl.t = Hashtbl.create 256 in  (* a check's last record -> its boundary parity *)
+  let unclosed = List.filter (fun (i, last) ->
     (* the data it touched, else every qubit it touched (a patch held in the ancilla register) *)
-    let by_support = match Hashtbl.find_opt support i with
-      | Some all ->
-          let data = List.filter (fun (r, _) -> r = "data") all in
-          List.exists (fun ds ->
-            ds <> [] && List.for_all (Hashtbl.mem final_rec) ds &&
-            (let rs = xor_records (last @ List.map (Hashtbl.find final_rec) ds) in
-             R.constant tr rs && (detector rs; true))) (if data = all then [ all ] else [ data; all ])
-      | None -> false in
-    if not by_support then begin
-      let e = R.expression tr last in
-      if e.vs <> [] then
-        match combine (mask_of e.vs) with
-        | Some ors -> let rs = xor_records (last @ ors) in if R.constant tr rs then detector rs
-        | None -> ()
-    end) (List.sort compare (Hashtbl.fold (fun i m acc -> (i, m) :: acc) last_role []));
+    match Hashtbl.find_opt support i with
+    | Some all ->
+        let data = List.filter (fun (r, _) -> r = "data") all in
+        not (List.exists (fun ds ->
+          ds <> [] && List.for_all (Hashtbl.mem final_rec) ds &&
+          (let rs = xor_records (last @ List.map (Hashtbl.find final_rec) ds) in
+           R.constant tr rs && (detector rs; (match last with [ r ] -> Hashtbl.replace closing r rs | _ -> ()); true)))
+          (if data = all then [ all ] else [ data; all ]))
+    | None -> true) roles in
+  (* then the outcomes that read hidden logicals (a product's), with observables of the same logicals,
+     each check in them that closed on its own data replaced by that data: a fault on such a check then
+     meets its own two detectors, not a third *)
+  List.iter (fun (_, last) ->
+    let e = R.expression tr last in
+    if e.vs <> [] then
+      match combine (mask_of e.vs) with
+      | Some ors ->
+          let rs = xor_records (last @ ors) in
+          let rs = List.fold_left (fun rs r -> match Hashtbl.find_opt closing r with
+              | Some b when List.mem r rs -> xor_records (rs @ b) | _ -> rs) rs rs in
+          if R.constant tr rs then detector rs
+      | None -> ()) unclosed;
   (* last, for any deterministic record no declared detector covers: the records its expression cancels with,
      a constant parity by construction (less local than a role's, so only where the roles leave a gap) *)
   List.iter (fun m -> match Hashtbl.find_opt tr.R.span_detectors m with

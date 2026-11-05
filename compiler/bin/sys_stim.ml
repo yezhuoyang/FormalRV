@@ -262,6 +262,10 @@ let () =
       ("duration_ns", string_of_int s.duration_ns); ("idle_fraction", Printf.sprintf "%.6f" s.idle_fraction);
       ("dropped", "[" ^ String.concat ", " (List.map json_string (List.rev !drop)) ^ "]");
       ("noise_instructions", "{" ^ String.concat ", " (List.map (fun (t, n) -> json_string t ^ ": " ^ string_of_int n) s.channels) ^ "}");
+      (* Stim qubit k: the listing qubits it stood for, in order (a released qubit's slot is reused) *)
+      ("stim_qubits", "[" ^ String.concat ", " (List.init expanded.Sys_expand.slots (fun k ->
+           json_string (String.concat " " (List.map (fun (r, i) -> Printf.sprintf "%s[%d]" r i)
+             (Option.value ~default:[] (Hashtbl.find_opt expanded.Sys_expand.slot_names k)))))) ^ "]");
     ] in
     let json = "{\n" ^ String.concat ",\n" (List.map (fun (k, v) -> "  " ^ json_string k ^ ": " ^ v) fields) ^ "\n}\n" in
     (match !summary with

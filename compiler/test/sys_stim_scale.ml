@@ -90,4 +90,12 @@ let () =
    | _ -> check "two points from three rows" false);
   check "metadata without d is refused"
     (match F.read_sinter_csv "shots,errors,json_metadata\n10,1,\"{\"\"r\"\":3}\"\n" with _ -> false | exception F.Fit_error _ -> true);
+  (* the graph-like distance as Stim's shortest_graphlike_error counts it: a component of no detector
+     inside a decomposed error is left out, an error of no detector alone is distance 1; detector lines
+     without coordinates are read *)
+  let dist text = Dem_distance.distance (Dem_distance.parse text) in
+  check "a bare observable inside a decomposition is not an error by itself"
+    (dist "error(0.1) D0 ^ L0\nerror(0.1) D0 D1\nerror(0.1) D1\ndetector D0\ndetector D1\n" = None);
+  check "an error of no detector is distance 1" (dist "error(0.1) L0\nerror(0.1) D0\ndetector D0\n" = Some 1);
+  check "a path through the detectors" (dist "error(0.1) D0 L0\nerror(0.1) D0 D1\nerror(0.1) D1\ndetector(0, 1) D0\ndetector D1\n" = Some 3);
   print_endline "sys_stim_scale: ok"
