@@ -90,7 +90,7 @@ The references were checked against their arXiv, DOI or Crossref records on 2026
 
 ### 4.2 Extensions worth adding (in priority order)
 
-1. **Continuous loss/erasure rate** r_E per idle or route window, flagged heralded or unheralded. Survival e^{−∫r_E} composes exactly like the Pauli weights. Needed for photonic delays [53], atom trap lifetime [46] and ion loss [35].
+1. **Continuous loss/erasure rate** r_E per idle or route window, flagged heralded or unheralded. Survival e^{−∫r_E} composes exactly like the Pauli weights. Needed for photonic delays [53], atom trap lifetime [46] and ion loss [35]. Implemented (2026-11-05): `erase p per D heralded|unheralded` in idle, busy and spectator rules; the neutral-atom preset uses it for the trap lifetime.
 2. **Weight-2 spectator Pauli terms** (SPL [3]) for CZ crosstalk and ZZ coupling: 11–17% of Google's budget [29].
 3. **Burst as a time-local state** (a chip-wide rate multiplier for ≈0.5 ms [29]) in place of a single program-level probability.
 4. **Polynomial counter laws**, so gate error can include the n̄² term of [33].

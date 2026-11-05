@@ -92,7 +92,16 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   let pauli1 tag q (px, py, pz) =
     if px > 0. || py > 0. || pz > 0. then
       noise tag (Printf.sprintf "PAULI_CHANNEL_1[%s](%s, %s, %s) %d" tag (fmt px) (fmt py) (fmt pz) q) in
-  let weights_out tag q w = if not (PL.is_zero_weights w) then pauli1 tag q (PL.channel w) in
+  (* accrued weights: their Pauli channel, and a heralded loss as its own erasure *)
+  let weights_out tag q (w : PL.weights) =
+    if not (PL.is_zero_weights w) then begin
+      pauli1 tag q (PL.channel w);
+      let e = PL.erasure w in
+      if e > 0. && not (List.mem "erase" drop) then begin
+        noise "erase" (Printf.sprintf "HERALDED_ERASE[%s](%s) %d" tag (fmt e) q);
+        R.herald tr
+      end
+    end in
   (* idle and spectator noise accrued since the qubit's last activity, before an operation at [t] *)
   let flush q t ~discard =
     let s = slots.(q) in

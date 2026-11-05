@@ -87,4 +87,27 @@ let () =
   check "a gate-name rule takes precedence"
     (fst (P.after_op g ~state ~tau:50. P.Gate2q (Some "CZ")) = [ P.D_depolarize2 0.002 ]
      && fst (P.after_op g ~state ~tau:50. P.Gate2q (Some "CNOT")) = [ P.D_depolarize2 0.001 ]);
+  (* loss as a rate: heralded, its own weight, 1 - (1 - p)^k over k windows; unheralded, the fully
+     mixing process, X, Y and Z each p/4 over one window *)
+  let lh = PL.of_erase_per 0.01 ~duration_ns:1000. ~heralded:true in
+  check "heralded loss over one window" (close (PL.erasure (PL.weights lh 1000.)) 0.01);
+  check "heralded loss composes" (close (PL.erasure (PL.weights lh 3000.)) (1. -. (0.99 ** 3.)));
+  check "heralded loss is no Pauli" (PL.channel (PL.weights lh 1000.) = (0., 0., 0.));
+  let ux, uy, uz = PL.channel (PL.weights (PL.of_erase_per 0.01 ~duration_ns:1000. ~heralded:false) 1000.) in
+  check "unheralded loss mixes fully" (close ux 0.0025 && close uy 0.0025 && close uz 0.0025);
+  refuses "loss needs p < 1" (fun () -> PL.of_erase_per 1. ~duration_ns:1. ~heralded:true);
+  let lossy = P.bind (P.parse (base ^ "  busy route: erase 0.001 per 1 ms heralded\n")) ~machine in
+  check "a heralded loss rate in a window" ((P.busy_rates lossy ~state ~tau:1000. P.Route None).PL.re > 0.);
+  refuses "a loss rate on an event" (fun () -> P.parse (base ^ "  after route: erase 0.001 per 1 ms heralded\n"));
+  (* the neutral-atom preset on a neutral-atom machine: a route is the move's 0.1% and idle over its
+     latency; the idle rule loses atoms at the trap lifetime *)
+  let atoms = [ ("gate1q_ns", "1000 ns"); ("gate2q_ns", "100000 ns"); ("measure_ns", "500000 ns"); ("reset_ns", "1000 ns");
+                ("route_latency_ns", "500000 ns"); ("qubits", "100 total") ] in
+  let na = P.bind (fixture "neutral_atom.noise") ~machine:atoms in
+  check "a move: depolarizing and loss, 0.05% each"
+    (fst (P.after_op na ~state ~tau:500_000. P.Route None) = [ P.D_depolarize1 0.0005; P.D_erase (0.0005, false) ]);
+  let px, _, pz = PL.channel (PL.weights (P.idle_rates na ~state) 1e9) in
+  check "a second idle: loss mixes, dephasing at T2 = 1.5 s"
+    (close ~tol:1e-6 px (0.000725 /. 4.) && pz > px);
+  check "a CZ at 1.25 r" (fst (P.after_op na ~state ~tau:100_000. P.Gate2q (Some "CZ")) = [ P.D_depolarize2 0.00625 ]);
   print_endline "sys_stim_noise: ok"

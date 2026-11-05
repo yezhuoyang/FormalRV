@@ -92,6 +92,8 @@ Primitives, each with its derivation:
 | `dephase t2=T2` | `r_Z = 1/(2T2)` | Jones and Murali, arXiv:2510.23519, channel e1 |
 | `depolarize1 p per D` | `r = −ln(1 − 4p/3)/(4D)` on each Pauli | equal-rate case |
 | `pauli1 px py pz per D` | solved from the fidelities; refused when a rate would be negative | general Markovian Pauli process |
+| `erase p per D heralded` | a loss rate `r_E = −ln(1 − p)/D` of its own: over a window the qubit is erased with probability `1 − exp(−∫r_E)`, emitted as `HERALDED_ERASE` with the window's Pauli channel | trap lifetime of an atom, loss in a delay line; windows compose by adding `∫r_E` |
+| `erase p per D unheralded` | the fully mixing process, `r_X = r_Y = r_Z = r_E/4` | a loss nobody sees until the qubit is read |
 
 ### 3.3 Discrete noise
 
@@ -150,7 +152,7 @@ bandwidth per named qubit. There is one route rule, and every route carries nois
    writes it as an expression in the declared latency, for example
    `1 − (1 − p2)^(route_latency_ns / gate2q_ns)`.
 3. **Heating.** State increments that raise later gate error until a declared cooling resets them.
-4. **Loss.** Heralded or unheralded erasure per route.
+4. **Loss.** Heralded or unheralded erasure per route, and a loss rate over its transit.
 5. **Contention.** Bandwidth delays are longer idle windows; the schedule already contains them.
 
 No route parameter is a distance, speed or acceleration: route noise is a function of the declared route
@@ -817,6 +819,32 @@ included.
   3·10⁵).
 - Gidney2025's transfer context is above threshold under SI1000 (Λ 1.0, 6.5% a round at d = 25): no
   distance absorbs it as compiled.
+
+**Neutral atoms.** The machine is hardware-agnostic: a neutral-atom machine is its latencies (Zhou2025's:
+two-qubit gates 100 µs including the move into the entangling zone, imaging 500 µs, a route, an atom's
+move between traps, 500 µs) and a platform profile (`compiler/test/fixtures/sys_stim/neutral_atom.noise`,
+its sources in that folder's README): CZ 99.5%, one-qubit gates 99.912%, readout 99.8%, dephasing at
+`T2` = 1.5 s and loss at the trap lifetime (`erase p per D unheralded`, the loss rate added for it) while
+idle, moving or in a gate's window, a move's 0.1% at its end, imaging loss, and up to 0.1% per 500 µs on
+every live atom while others are imaged. `s` scales them together. Zhou2025's compiled round, ZZ merge
+and lattice CNOT (d = 3 to 9, its recipe), against its own `10⁻¹⁵` at d = 27:
+
+| Profile | back-to-back round | ZZ merge, per round | lattice CNOT, per round of its span |
+|---|---|---|---|
+| `s = 1`, the published hardware | Λ 1.7 to 1.8, 3 to 5·10⁹ | 3·10⁷ to 3·10¹⁰ | 3 to 5·10¹⁰ |
+| `s = 0.2`, CZ at 10⁻³ with the platform's proportions | Λ 10.6 to 11.9, 0.03 to 0.11 | 0.003 to 0.6 | 0.7 to 3 |
+
+- With the published figures the compiled code barely suppresses (Λ < 2): no distance gives a run, and
+  the gap at d = 27 is 10⁹ to 10¹⁰. At the paper's p in the platform's proportions the premise holds:
+  readout is 0.4 of the CZ error (SI1000 takes 5), idling costs little at `T2` = 7.5 s, and the plain round
+  is ten times below the premise. Zhou2025's gap is the hardware's: a CZ error five times smaller than
+  the published 0.5%.
+- Attribution at `s = 0.2`, d = 5 and 7 (`--drop`, one origin at a time): without the gates' noise the
+  merge and the CNOT lose 98 to 100% of their logical errors, without the imaging spectators 20 to 45%;
+  without the routes' noise (transit and the move's depolarizing; its loss is tagged `erase`) or without
+  idle the change is +18 to −19%, inside the sampling spread. Moves cost these circuits time, not fidelity,
+  as Bluvstein et al. report; the census's 54 ms context, an overstatement, is not simulated.
+
 - Next: the lattice listings' VM block-rounds, and the worst context's volume from the listing rather
   than the estimate.
 
@@ -885,8 +913,8 @@ the halved distance until they are compiled again and the VM is run on them agai
 - Lattice surgery for products with a Y factor (twist, in-place Y access or twist-free); the surgery
   windows' correction type, if the windows stay; `lattice-surgery` as the default once the listings of
   record are regenerated with it.
-- The formalism's extensions the literature asks for, in its order: a continuous loss or erasure rate
-  per waiting time (photonic delay lines, atom-trap lifetime), weight-2 spectator Pauli terms for
+- The formalism's extensions the literature asks for, in its order (the loss rate per waiting time is
+  done, `erase p per D`): weight-2 spectator Pauli terms for
   crosstalk, a burst as a time-local state with its own simulated `q`, polynomial state laws (the `n̄²`
   term of trapped-ion gates), dephasing tied to the time since the last echo for 1/f platforms.
 - Each paper's own noise premise as a profile beside its machine, for the paper's rates on its own

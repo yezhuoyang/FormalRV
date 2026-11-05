@@ -41,6 +41,7 @@ type channel =
   | Pauli2 of expr list                        (* 15 probabilities, Stim's order *)
   | Flip of expr
   | Erase of expr * bool                       (* probability, heralded *)
+  | Erase_per of expr * expr * bool           (* probability, duration in ns, heralded: a loss rate *)
   | Set of string * expr
   | Incr of string * expr
   | Burst of expr * expr                       (* events per duration in ns *)
@@ -258,11 +259,13 @@ let parse_channel line states (s : string) : channel =
       (match String.rindex_opt a ' ' with
        | Some k ->
            let mode = String.sub a (k + 1) (String.length a - k - 1) in
-           let p = parse_expr line (String.sub a 0 k) in
-           (match mode with
-            | "heralded" -> Erase (p, true)
-            | "unheralded" -> Erase (p, false)
-            | m -> fail line "erase ends with heralded or unheralded, not `%s`" m)
+           let heralded = match mode with
+             | "heralded" -> true
+             | "unheralded" -> false
+             | m -> fail line "erase ends with heralded or unheralded, not `%s`" m in
+           (match split_per line (String.sub a 0 k) with
+            | p, None -> Erase (parse_expr line p, heralded)
+            | p, Some d -> Erase_per (parse_expr line p, d, heralded))
        | None -> fail line "erase needs a probability and heralded or unheralded: `%s`" s)
   | "replaces" when trim (args ()) = "idle" -> Replaces_idle
   | "burst" ->
@@ -278,7 +281,7 @@ let parse_channel line states (s : string) : channel =
            | _ -> fail line "unknown channel `%s`" s))
 
 let continuous = function
-  | Relax _ | Dephase _ | Depolarize1_per _ | Pauli1_per _ -> true
+  | Relax _ | Dephase _ | Depolarize1_per _ | Pauli1_per _ | Erase_per _ -> true
   | _ -> false
 
 let check_rule (r : rule) =
@@ -288,7 +291,7 @@ let check_rule (r : rule) =
     | (Idle | Busy _ | Spectator _), c when continuous c -> ()
     | Spectator _, Replaces_idle -> ()
     | (Idle | Busy _ | Spectator _), _ ->
-        fail line "%s takes continuous channels only (relax, dephase, depolarize1 … per, pauli1 … per)"
+        fail line "%s takes continuous channels only (relax, dephase, depolarize1 … per, pauli1 … per, erase … per)"
           (trigger_name r.trigger)
     | (Before _ | After _), c when continuous c -> fail line "%s takes discrete channels and state updates" (trigger_name r.trigger)
     | (Before _ | After _), Burst _ -> fail line "burst belongs to the program trigger"
@@ -420,6 +423,7 @@ let continuous_rates (b : bound) ~state ~tau (r : rule) : PL.rates =
       | Dephase t2 -> PL.of_dephase ~t2_ns:(ev t2)
       | Depolarize1_per (p, d) -> PL.of_depolarize_per (ev p) ~duration_ns:(ev d)
       | Pauli1_per (x, y, z, d) -> PL.of_pauli_per (ev x, ev y, ev z) ~duration_ns:(ev d)
+      | Erase_per (p, d, heralded) -> PL.of_erase_per (ev p) ~duration_ns:(ev d) ~heralded
       | _ -> PL.zero_rates)
       with PL.Not_representable m -> fail r.line "%s" m in
     PL.add_rates acc rates) PL.zero_rates r.channels
@@ -507,11 +511,11 @@ let bind (p : t) ~(machine : (string * string) list) : bound =
     { b with const_values = b.const_values @ [ (v, eval b ~state:(fun _ -> 0.) ~tau:0. 0 e) ] }) b0 p.consts in
   let state = initial_state b in
   (* A slow schedule and a route are never free. *)
-  let PL.{ rx; ry; rz } = idle_rates b ~state in
-  if rx +. ry +. rz <= 0. then fail 0 "profile %s: the idle rule has no effect" p.name;
+  let PL.{ rx; ry; rz; re } = idle_rates b ~state in
+  if rx +. ry +. rz +. re <= 0. then fail 0 "profile %s: the idle rule has no effect" p.name;
   let tau = Option.value ~default:0. (kind_duration b Route) in
-  let PL.{ rx; ry; rz } = busy_rates b ~state ~tau Route None in
-  let transit = rx +. ry +. rz > 0. in
+  let PL.{ rx; ry; rz; re } = busy_rates b ~state ~tau Route None in
+  let transit = rx +. ry +. rz +. re > 0. in
   let has_discrete mk = let ds, us = (match find_rule p mk Route None with
     | Some r -> discrete_of b ~state ~tau r | None -> ([], [])) in
     List.exists discrete_effect ds || us <> [] in
