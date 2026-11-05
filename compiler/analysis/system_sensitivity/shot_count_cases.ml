@@ -111,4 +111,37 @@ let () =
   require "gidney2025fixed factory rates are Gidney2025's" (Q.equal gf.ccz g.ccz && Q.equal gf.t g.t);
   require "gidney2025fixed bound: 0.887 less 2e-9 per gradient bit"
     (Q.equal gf.bound (Q.sub gf.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
+  (* Context volumes of a .qec: a merge CNOT at d = 3 (two merges, 3 rounds each on two blocks) and a
+     gadget's own 2 rounds on a block, under a loop of 4 trips: block-rounds are syndrome bits over the
+     code's 8 checks a round. *)
+  let qec = String.concat "\n" [
+      "params  c, t"; "witness c=0, t=1"; "";
+      "codes:"; "  Surface [[9,1,3]]:";
+      "    stab    X[1]X[2]"; "    stab    X[0]X[1]X[3]X[4]"; "    stab    X[4]X[5]X[7]X[8]"; "    stab    X[6]X[7]";
+      "    stab    Z[0]Z[3]"; "    stab    Z[1]Z[2]Z[4]Z[5]"; "    stab    Z[3]Z[4]Z[6]Z[7]"; "    stab    Z[5]Z[8]";
+      "    logX[0] X[0]X[3]X[6]"; "    logZ[0] Z[0]Z[1]Z[2]";
+      "  merged2 = canonical_product base=Surface factors=2 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z";
+      "";
+      "program[LogicData: 2, c: 15, ancilla: 110] (Surface[2] LogicData, Surface[1] LogicalAncilla):";
+      "  alloc LogicalAncilla[0,1)"; "  prepare |+> -> LogicalAncilla[0,1)";
+      "  for 0 <= k < 4:";
+      "    extract LogicData[0][0] rounds=2 using ancilla[0,16) -> syndrome[0,16)";
+      "    decode rounds=2 syndrome[0,16)";
+      "  alloc ancilla[0,1)"; "  prepare |+> -> ancilla[0,1)"; "  alloc ancilla[1,7)";
+      "  merged2 M0 = merge Z[LogicData[c][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved";
+      "  extract M0[0][0] rounds=3 using ancilla[7,55) -> syndrome[16,64)";
+      "  decode rounds=3 syndrome[16,64)"; "  decode rounds=3 c[0,6)";
+      "  Z[LogicData[c][0]] Z[LogicalAncilla[0][0]] = split M0";
+      "  alloc ancilla[55,56)"; "  prepare |+> -> ancilla[55,56)"; "  alloc ancilla[56,62)";
+      "  merged2 M1 = merge X[LogicalAncilla[0][0]] X[LogicData[t][0]] with ancilla[55,56) checks ancilla[56,62) -> c[6,12) commuting=proved";
+      "  extract M1[0][0] rounds=3 using ancilla[62,110) -> syndrome[64,112)";
+      "  decode rounds=3 syndrome[64,112)"; "  decode rounds=3 c[6,12)";
+      "  X[LogicalAncilla[0][0]] X[LogicData[t][0]] = split M1";
+      "  measure Z[LogicalAncilla[0][0]] -> c[12,15)"; "" ] in
+  let counts = qec_context_counts ~point:["c",0;"t",1] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Formalrv_compile.Qec_text_input.parse qec) in
+  let count k = Z.to_int (List.assoc k counts) in
+  require "two merges" (count "merges" = 2);
+  require "merged block-rounds: two blocks for 3 rounds, twice" (count "merged_block_rounds" = 12);
+  require "a gadget's own block-rounds: 2 rounds a trip, 4 trips" (count "gadget_block_rounds" = 8);
+  require "one logical measurement" (count "logical_measurements" = 1);
   print_endline "shot count: certified words, schedule exposure, attempts and per-request synthesis passed"
