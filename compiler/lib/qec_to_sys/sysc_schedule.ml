@@ -1283,6 +1283,16 @@ let rec starts_with_ledger (p : prog) : bool =
       (* not a loop: its trips are laid from the loop's origin, so a lead before its body would move every trip *)
       | Cases (_, arms) -> List.exists (fun (_, b) -> starts_with_ledger b) arms
       | _ -> false)
+(* ... and how far after a trip's start its first operation may lie: a leading loop of the body that writes the
+   ledger may run no trip (Jacinto2026's and Beverland2022's semiclassical readouts: the guards on earlier outcomes,
+   none in the first trip), and the ns after it still moves what follows.  The VM lays a loop's last region from its
+   first event and for the sum of its steps, so the loop may end that much after the sum; what follows a loop that
+   writes the ledger waits for it too (#34). *)
+let rec ledger_lead (body : prog) : int =
+  let rec go n = function
+    | (For (_, _, _, b) as it) :: rest when writes_ledger it -> go (n + 1 + ledger_lead b) rest
+    | _ -> n in
+  go 0 (List.filter (fun q -> q <> Skip) (items body))
 (* ... and the span of a `case` whose arms neither provably bounds.  The ledger's ns make arms that were equal
    differ by a few ns (one arm 2^kL trips of 2^kH, the other 2^kH of 2^kL), and the sum of the arms doubled the case.
    Atoms denote naturals, so the coefficient-wise maximum of the arms' sums of atoms bounds both arms. *)
@@ -4040,14 +4050,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       base := fold (Add (!base, Lit !finish))
     end;
     stmt_decoders := 0 in
-  let barrier ?(what = "") ?(ledger = false) (prog, span) =
+  let barrier ?(what = "") ?(ledger = false) ?(lead = 0) (prog, span) =
     let own = !stmt_decoders in
     flush (); incr barriers; out := prog :: !out;
     let start = !base in
     base := clean (Add (!base, span_bound span));
     (* `software-frames`: a loop, guard or dispatch whose body writes the ledger exports its guards' reads up to
-       its end; what follows starts one ns later (`ledger_writers`, #34) *)
-    if ledger && !software_frames then base := fold (Add (!base, Lit 1));
+       its end; what follows starts one ns later (`ledger_writers`, #34), and after a loop also its trips' lead
+       (`ledger_lead`) *)
+    if ledger && !software_frames then base := fold (Add (!base, Lit (1 + lead)));
     (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
     if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
     if !derive_contracts && !win_depth = 1 then begin
@@ -4803,7 +4814,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let step = Option.get (declared_step ctx v body) in
         let w = fresh_sum "rv_step" in
         let total = Sum (w, count_bound lo hi, fold (subst_idx [ v, Add (lo, Var w) ] step)) in
-        barrier ~what:("step " ^ v) ~ledger:(writes_ledger it) (S.ForRange (v, lo, hi, step, b), total)
+        barrier ~what:("step " ^ v) ~ledger:(writes_ledger it) ~lead:(ledger_lead body) (S.ForRange (v, lo, hi, step, b), total)
     | For (v, lo, hi, Skip) when !case_windows || !frame_layers ->
         (* an empty presence takes no time and separates nothing: it stays in the listing (K6) but
            is no barrier, so a bit test with an empty else stays one presence to the pipeliner *)
@@ -4820,7 +4831,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
          | None ->
              flush ();
              let what, prog, total, _ = printed_unless dead (fun () -> loop_at !base v lo hi body) in
-             barrier ~what ~ledger:(writes_ledger it) (prog, total))
+             barrier ~what ~ledger:(writes_ledger it) ~lead:(ledger_lead body) (prog, total))
     | Guard (bs, body) | GuardNot (bs, body) ->
         let neg = (match it with GuardNot _ -> true | _ -> false) in
         (match (if !guard_cuts && one_band_guard bs then None else try_pack_guard ~neg bs body) with
