@@ -717,8 +717,36 @@ context is 890 to 1,400 times the round.
   d = 5.
 - The paper specifies none of these schedules. A better scheduler could narrow part of the gap; what is
   shown is what the paper's machine gives the paper's program under this compiler.
-- Next: the share of a listing's block-rounds in each context, which turns the ratios into the location
-  bound `L`, and each paper's own rule as its profile.
+- Routes: the table prices a route as two two-qubit gates. Priced as one operation (`after route:
+  depolarize1 p`, the plain form of the paper's rule, used for every paper below), at `q` = 2·10⁻³ a
+  round the compiled round meets the premise at d = 27 (1.0 to 1.3 times), the worst idle context is 69
+  to 140 times the premise at d = 27 and 140 to 350 times at d = 31, the ZZ merge's X pattern 2.8 times its
+  two block-rounds at d = 27 (the Z pattern below them) and the CNOT within its charge. The merges' gap is
+  the routes' price; the idle context's is not.
+
+**The location bound by context, GidneyEkera2021Fixed (d = 31).** Volumes: the VM's block-rounds of
+the listing of record (4.07·10¹⁵; the lattice listing's VM run is pending), and the `.qec`'s at its
+point (`export_hierarchy --context-counts`): 1.015·10¹³ merged block-rounds (5.07·10¹² merged rounds of
+two blocks), 1.45·10¹¹ logical measurements (d rounds each), no gadget rounds; the worst idle context
+taken as each of the 6.91·10⁹ CCZ-type states' three blocks for d rounds (6.4·10¹¹, an estimate: the
+census places the 2,250 ns interval in the magic-state items). The rest of the block-rounds are
+background maintenance, back to back. Rates under the plain rule, fitted over d = 5, 7, 9 (`sys_stim fit
+--term`, the fit of the upper bounds; the estimates' fit in brackets), plus the factory's 0.0071:
+
+| Idle `q` a round (T1 = T2 = T) | maintenance | merged rounds | worst idle context | L | success `e^−L` |
+|---|---|---|---|---|---|
+| 10⁻³ (0.8 ms) | 0.067 | 2·10⁻⁵ | 2·10⁻⁵ | 0.074 | 0.93 |
+| 2·10⁻³ (0.4 ms) | 0.113 (0.061) | 4·10⁻⁴ | 0.003 | 0.12 (0.071) | 0.88 (0.93) |
+| 4·10⁻³ (0.2 ms) | 10.1 | 0.011 | 0.71 | 10.9 | 2·10⁻⁵ |
+
+The paper's own budget is 0.051 (success 0.95). Under the paper's rule the compiled schedule's bad
+contexts are rare (99.7% of block-rounds are maintenance), so the budget grows 1.4 to 2.4 times; what
+decides the run is the idle rate. A qubit idle for `t` under amplitude and phase damping with
+T1 = T2 = T has Pauli error `3t/(4T)` to first order, so `q` a round of 1,075 ns is coherence
+`T ≈ 3·1,075 ns/(4q)`: the premise holds with T ≳ 0.4 ms, and at T = 0.2 ms the run fails. The idle rate
+the premise needs is a statement about the hardware the paper leaves implicit.
+- Next: the lattice listings' VM block-rounds, the worst context's volume from the listing rather than
+  the estimate, and each paper's own rule as its profile (running).
 
 ## 9. Implementation
 
