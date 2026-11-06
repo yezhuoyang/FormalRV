@@ -380,8 +380,8 @@ listing idle_route
 
 case idle_moved_base_verdict
   of idle_moved_base
-  note a use after a moved base inside a step loop's trip is charged from its earliest time: block 1 is idle until 6000 - 200 ns, trip 1's real time, as written out (without the frame's slack, until 7000 - 200)
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=40000 location.block_rounds=800 location.block_idle_ns=89400 location.idle_stretches=4 location.idle_blocks_never_used=2 location.block_rounds_idle=91 location.block_rounds_active=353
+  note a use after a moved base inside a step loop's trip is charged from its earliest time: block 1 is idle until 6000 - 200 ns, trip 1's real time, as written out (without the frame's slack, until 7000 - 200); the last trip is placed at the horizon less its step (#34), so blocks 0 and 1 are idle from its last uses, 21200 and 27100 ns, to the horizon 40000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=40000 location.block_rounds=800 location.block_idle_ns=115600 location.idle_stretches=5 location.idle_blocks_never_used=2 location.block_rounds_idle=118 location.block_rounds_active=222
 
 case idle_moved_base_written_out
   of idle_moved_base_written

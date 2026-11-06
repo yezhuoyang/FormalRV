@@ -74,3 +74,34 @@ loop_case_skip_arm_overlap.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubi
 loop_power_selector.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=3 runtime_upper_bound_ns=31200 protocol_findings.complete=true no-findings
 loop_power_selector_formal.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=3 runtime_upper_bound_ns=32000 protocol_findings.complete=true no-findings
 loop_power_selector.v.sysprog	plain	-	status=ERROR code=DOUBLE_ALLOCATION line=9
+src_store_guard.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=2600 protocol_findings.read_unwritten.count=0
+src_guard_initial_value.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=2600 protocol_findings.read_unwritten.count=1
+src_store_after_guard.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=12
+src_store_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=13
+src_parity_members.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=3750 protocol_findings.read_unwritten.count=0
+src_parity_member_initial_value.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=3750 protocol_findings.read_unwritten.count=1
+src_shape_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=12
+src_call_store_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=13
+src_callee_read_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=14
+src_guarded_store_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=13
+src_loop_read_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=10
+src_loop_store_stale.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=12
+src_loop_store_const_read.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=2200
+src_gadget_formal_read.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=1200
+src_gadget_formal_store.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=1200
+src_writes_out_of_order.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=8
+src_writes_out_of_order_calls.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=10
+src_overlapping_calls.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=13300
+src_read_before_store.v.sysprog	plain	-	status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+src_loop_read_before_store.v.sysprog	plain	-	status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+src_trip_read_before_write.v.sysprog	plain	-	status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+src_callee_read_before_call.v.sysprog	plain	-	status=ERROR code=SOURCE_RECORD_UNWRITTEN line=10
+src_gadget_guard_before_measure.v.sysprog	plain	-	status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+src_trip_writes_out_of_order.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=8
+src_strided_read_stored.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5650 protocol_findings.read_unwritten.count=0
+src_loop_carried.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=2900 protocol_findings.read_unwritten.count=0
+src_trip_shapes_report.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5000 protocol_findings.read_unwritten.count=3
+step_lead_read.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=1253
+step_lead_read_late.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=8
+step_lead_tail.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=2710
+step_lead_tail_unpadded.v.sysprog	plain	-	status=ERROR code=STEP_FIT line=10
