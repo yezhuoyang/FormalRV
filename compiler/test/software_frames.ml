@@ -233,6 +233,15 @@ let () =
   check "a call of a unit that writes it does" (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", [])));
   Sysc_schedule.reset ();
   check "reset forgets the writers" (not (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", []))));
+  (* a readout trip whose loops of guards on earlier outcomes run no trip in the first trip starts its first
+     operation two ns into the trip; the ns after a loop of such trips grow by that lead *)
+  let guards = Sysc_ir.For ("d", Gexpr.Lit 1, Gexpr.Var "i", guard) in
+  let readout = Sysc_ir.Seq (guards, Sysc_ir.Seq (guards, update)) in
+  check "a trip that starts with two loops of guards may start its first operation two ns late"
+    (Sysc_schedule.ledger_lead readout = 2);
+  check "a trip that starts with a guard starts it on time" (Sysc_schedule.ledger_lead (Sysc_ir.Seq (guard, guards)) = 0);
+  check "the lead of a leading loop's own trips adds"
+    (Sysc_schedule.ledger_lead (Sysc_ir.For ("i", Gexpr.Lit 0, Gexpr.Lit 3, readout)) = 3);
   (* those ns make a case's arms that were equal differ (CainXu2026's maskedPhaseParity: 2^kL trips of 2^kH, or 2^kH
      of 2^kL); the case is their coefficient-wise maximum, not their sum *)
   Sysc_schedule.software_frames := true;

@@ -45,7 +45,7 @@ listing guarded_product
 | program[data: 8, ancilla: 0, c: 200, syndrome: 0]:
 |   for 0 <= m < 100 step 2000 + (m - m) ns:
 |     for 0 <= i < 2 step 1000 + (i - i) ns:
-|       @0 ns  measure  basis=Z  data[i]  -> c[2*m + i]
+|       @0 ns  measure  basis=Z  data[i]  -> source c[2*m + i]
 |       when source c[2*m + i]:
 |         @7*(i*m*(1 - (1 - (1 - N)))) + 400 ns H data[i]
 
@@ -85,5 +85,5 @@ case inner_count_moves_with_the_window.readout_tail.short_step
 case a_guard_factor_zero_ends_a_product
   of guarded_product
   inputs | N=5
-  note the compiler's form of a guarded term, 7*(i*m*(1 - (1 - (1 - N)))): its guard is 0, so the product is 0 although two loop indices meet before the guard (the affine evaluator folds a product's constant factors first); the time is 400 ns into each trip as written
+  note the compiler's form of a guarded term, 7*(i*m*(1 - (1 - (1 - N)))): its guard is 0, so the product is 0 although two loop indices meet before the guard (the affine evaluator folds a product's constant factors first); the time is 400 ns into each trip as written; the measurement writes the guard's cell, since a source cell read with no write is refused (issue #37)
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200000 peak_qubits_upper_bound=8 dynamic_instruction_count=400
