@@ -759,6 +759,19 @@ let () =
       "md5",text (Digest.to_hex (Digest.string body));"counts",counts]));
     exit 0
   end;
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--context-counts" then begin
+    (* The volumes of a .qec's noise contexts at a point: merges, merged and gadget block-rounds,
+       logical measurements, magic states (Shot_count.qec_context_counts), for `sys_stim fit --term`. *)
+    let path=Sys.argv.(2) in
+    let point,arrays,unknown_tables=inputs Sys.argv.(3) in
+    let body=Artifact_io.read_file path in
+    if not (Filename.check_suffix path ".qec") then refuse "context counts read a .qec";
+    let counts=Shot_count.qec_context_counts ~point ~arrays ~unknown_tables (Qec_text_input.parse body) in
+    print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;
+      "md5",text (Digest.to_hex (Digest.string body));
+      "counts",`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) counts)]));
+    exit 0
+  end;
   if Array.length Sys.argv>=4 && Sys.argv.(1)="--expected-attempts" then begin
     let root=Sys.argv.(2) and output=Sys.argv.(3) in
     (* `--system-runtime STEM NS SOURCE` gives STEM's System row a runtime and its source. *)
@@ -779,5 +792,6 @@ let () =
   prerr_endline "usage: export_hierarchy --hrs (generate|check|both|settle|pin) STAGE.runtime ROOT REPORT.json CERT\n\
 \       export_hierarchy --hrs (busy|count) CERT.plan\n\
 \       export_hierarchy --expected-attempts ROOT OUTPUT.json [--system-runtime STEM NS SOURCE] RUNTIME_STEM...\n\
-\       export_hierarchy --state-counts ARTIFACT INPUTS";
+\       export_hierarchy --state-counts ARTIFACT INPUTS\n\
+\       export_hierarchy --context-counts ARTIFACT.qec INPUTS";
   exit 2

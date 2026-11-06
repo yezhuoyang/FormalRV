@@ -348,7 +348,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms" ]
+let optimizations = ["table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -785,6 +785,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Sysc_expand.independent_decodes := List.mem "independent-decodes" opts;
   Sysc_expand.cell_decode := List.mem "cell-decode" opts;
   Sysc_expand.cat_checks := List.mem "cat-checks" opts;
+  Sysc_expand.lattice_surgery := List.mem "lattice-surgery" opts;
+  Sysc_expand.defer_frames := List.mem "defer-frames" opts;
+  Sysc_schedule.early_readouts := List.mem "early-readouts" opts;
   Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
   Sysc_expand.fan_literals := List.mem "fan-literals" opts;
   (* `factory-holds` is read by P2 (the request check), P6 and C6: set before all of them *)
@@ -1115,7 +1118,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* P4 and C4 *)
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
       Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && (Sysc_expand.is_round_helper u.uname
-                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)))
+                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)
+                                       || Sysc_expand.is_lattice_unit u.uname))
         ?local:(p4_local u) ~limit:(p4_limit u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls ?local_rounds:(c4_local u) u
@@ -1226,46 +1230,6 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
         if !accepted then ck_write b.uname ".k5" true
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
-  (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
-     placed; then P6 and C6 read them.  Without them P6 serialized every row touching the window
-     band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
-     the band is the one every call has (none when the calls disagree: slower, never unsound). *)
-  let unit_calls = Hashtbl.create 8 in
-  (* each call with the ranges of the loops around it (lo <= v <= hi - 1), as its prover context *)
-  let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
-    | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
-    | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (fold (Sub (hi, Lit 1)), Var v) :: ranges) b
-    | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
-    | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
-    | Call (name, args) when Sysc_expand.is_window_unit name ->
-        let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
-          | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
-        let bound = try List.combine callee.uformals args with Invalid_argument _ ->
-          refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args) (List.length callee.uformals) in
-        Hashtbl.replace unit_calls name ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
-    | _ -> () in
-  List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
-  Hashtbl.iter (fun name (wu : Sysc_expand.window_unit) ->
-    let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
-    let holds (a, b, k) = List.for_all (fun (caller, bound, ranges) ->
-        let arg f = match List.assoc_opt f bound with
-          | Some x -> x | None -> refuse "the call of `%s` in `%s` passes no `%s`" name caller f in
-        let c0 = Sysc_prove.empty () in
-        let ctx = List.fold_left (fun c (x, y) ->
-            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
-        Sysc_prove.geq ~ctx (arg a) (fold (Add (arg b, k)))) calls in
-    (* the frame above the window band, and above a port block *)
-    let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
-                :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
-                @ wu.Sysc_expand.wu_facts in
-    List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
-        refuse "P5: a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
-    let order = if not wu.Sysc_expand.wu_port then [] else
-      let above = [ ("dbase", "wtop", Lit 0) ]
-      and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
-                  :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
-      if List.for_all holds above then above else if List.for_all holds below then below else [] in
-    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ order)) Sysc_expand.window_units;
   (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
      and above the callee's own `.qec` frame where the caller hosts that in an invented group;
      then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
@@ -1284,6 +1248,50 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
         Sysc_lin.frame_atoms := [ (Sysc_expand.qec_rec_frame, Sysc_alloc.frame_ic); (Sysc_expand.qec_syn_frame, Sysc_alloc.frame_is) ];
         counts in
+  (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
+     placed (after C4c, whose rule can show an invented band above a `.qec` one); then P6 and C6
+     read them.  Without them P6 serialized every row touching the window
+     band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
+     the band is the one every call has (none when the calls disagree: slower, never unsound). *)
+  let unit_calls = Hashtbl.create 8 in
+  (* each call with the ranges of the loops around it (lo <= v and v + 1 <= hi: inside the body the loop has
+     a trip, which `v <= hi - 1` with a truncated subtraction does not say where hi may be 0), as its prover
+     context *)
+  let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
+    | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
+    | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (hi, fold (Add (Var v, Lit 1))) :: ranges) b
+    | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
+    | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
+    | Call (name, args) when Sysc_expand.is_window_unit name ->
+        let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
+          | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
+        let bound = try List.combine callee.uformals args with Invalid_argument _ ->
+          refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args) (List.length callee.uformals) in
+        Hashtbl.replace unit_calls name ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
+    | _ -> () in
+  List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
+  Hashtbl.iter (fun name (wu : Sysc_expand.window_unit) ->
+    let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
+    let holds (a, b, k) = List.for_all (fun (caller, bound, ranges) ->
+        let arg f = match List.assoc_opt f bound with
+          | Some x -> x | None -> refuse "the call of `%s` in `%s` passes no `%s`" name caller f in
+        let c0 = Sysc_prove.empty () in
+        let ctx = List.fold_left (fun c (x, y) ->
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
+        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k))) || Sysc_lin.frame_above (arg a) (arg b)) calls in
+    (* the frame above the window band, and above a port block *)
+    let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
+                :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
+                @ wu.Sysc_expand.wu_facts in
+    let optional = List.filter holds wu.Sysc_expand.wu_optional in
+    List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
+        refuse "P5: a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
+    let order = if not wu.Sysc_expand.wu_port then [] else
+      let above = [ ("dbase", "wtop", Lit 0) ]
+      and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
+                  :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
+      if List.for_all holds above then above else if List.for_all holds below then below else [] in
+    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ optional @ order)) Sysc_expand.window_units;
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
@@ -1836,7 +1844,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       { Sys_ast.t_data = data_width
       ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
-      ; t_syn = fold (Add (Add (Var "cbase", Lit wu.Sysc_expand.wu_rows), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
+      ; t_syn = fold (Add ((match wu.Sysc_expand.wu_bands with
+                            | [] -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
+                            (* a lattice unit's bands, summed (a bound) *)
+                            | bands -> List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0) bands),
+                           Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
     end
     else if Sysc_expand.is_derived_helper u.uname then begin
       (* absolute operands: the block at dbase, the check qubit cq, the read bands *)
