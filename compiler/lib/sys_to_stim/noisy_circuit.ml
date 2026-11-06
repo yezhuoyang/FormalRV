@@ -195,17 +195,27 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   let near : (int, (string * int) list) Hashtbl.t = Hashtbl.create 256 in
   let in_ladders : (string * int, unit) Hashtbl.t = Hashtbl.create 1024 in  (* qubits some check's ladder touched *)
   let rec_name : (int, string * int) Hashtbl.t = Hashtbl.create 4096 in
+  (* each role's neighbours, kept until a new role touches one of its qubits (a code whose checks meet
+     dozens of others, LP24's, asks for them thousands of times a round) *)
+  let neighbour_cache : (int, int list) Hashtbl.t = Hashtbl.create 1024 in
   let set_support i ~own names =
     Hashtbl.replace support i names;
     List.iter (fun n -> Hashtbl.replace in_ladders n ()) names;
     let names = List.sort_uniq compare (own :: names) in
     Hashtbl.replace near i names;
-    List.iter (fun n -> Hashtbl.replace touching n (i :: Option.value ~default:[] (Hashtbl.find_opt touching n))) names in
+    List.iter (fun n ->
+      let ts = Option.value ~default:[] (Hashtbl.find_opt touching n) in
+      List.iter (Hashtbl.remove neighbour_cache) ts;
+      Hashtbl.replace touching n (i :: ts)) names in
   (* the roles whose qubits meet role i's *)
-  let neighbours i = match Hashtbl.find_opt near i with
-    | None -> []
-    | Some names -> List.filter (( <> ) i) (List.sort_uniq compare
-                      (List.concat_map (fun n -> Option.value ~default:[] (Hashtbl.find_opt touching n)) names)) in
+  let neighbours i = match Hashtbl.find_opt neighbour_cache i with
+    | Some l -> l
+    | None ->
+        let l = match Hashtbl.find_opt near i with
+          | None -> []
+          | Some names -> List.filter (( <> ) i) (List.sort_uniq compare
+                            (List.concat_map (fun n -> Option.value ~default:[] (Hashtbl.find_opt touching n)) names)) in
+        Hashtbl.replace neighbour_cache i l; l in
   (* [rs] with a part of [pool] (record sets) whose parity is constant without noise, by elimination over
      GF(2) (pivot: the largest variable); None when there is none. The pool is local by construction.
      The elimination runs on flows (Record_tracker.flow) and must cancel the preparations they rest on, so
@@ -314,28 +324,36 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   (* A spectator rate applies over the union of the windows of the operations that expose a qubit,
      not their sum: 728 simultaneous readouts are one readout window for an idle data qubit. *)
   let exposed : (int * P.kind * P.relation, int) Hashtbl.t = Hashtbl.create 4096 in
+  (* only where a rule charges the relation; the rate is the operation's, the same for every target *)
   let expose (k, g, st) rel ~from_qs lo hi targets =
-    List.iter (fun r ->
-      if slots.(r).live && not (List.mem r from_qs) then begin
-        let until = Option.value ~default:min_int (Hashtbl.find_opt exposed (r, k, rel)) in
-        let cover = hi - max lo until in
-        if cover > 0 then begin
-          let w = PL.weights (P.spectator_rates bound ~state:st ~tau:(float (hi - lo)) k g rel) (float cover) in
-          if not (PL.is_zero_weights w) then slots.(r).spectator <- PL.add_weights slots.(r).spectator w;
-          if P.spectator_replaces_idle bound k g rel then slots.(r).replaced <- slots.(r).replaced + cover;
-          Hashtbl.replace exposed (r, k, rel) (max until hi)
-        end
-      end) targets in
+    if P.has_spectator_rule bound k g rel then begin
+      let rates = P.spectator_rates bound ~state:st ~tau:(float (hi - lo)) k g rel in
+      let replaces = P.spectator_replaces_idle bound k g rel in
+      List.iter (fun r ->
+        if slots.(r).live && not (List.mem r from_qs) then begin
+          let until = Option.value ~default:min_int (Hashtbl.find_opt exposed (r, k, rel)) in
+          let cover = hi - max lo until in
+          if cover > 0 then begin
+            let w = PL.weights rates (float cover) in
+            if not (PL.is_zero_weights w) then slots.(r).spectator <- PL.add_weights slots.(r).spectator w;
+            if replaces then slots.(r).replaced <- slots.(r).replaced + cover;
+            Hashtbl.replace exposed (r, k, rel) (max until hi)
+          end
+        end) targets
+    end in
+  let parallel = P.uses_relation bound P.Parallel_ops in
   let moment_ops : (E.op * int list * P.kind * string option * (string -> float)) list ref = ref [] in
   let busy_now : (int, unit) Hashtbl.t = Hashtbl.create 1024 in
   let close_moment () =
-    let idle_targets = List.filter (fun r -> not (Hashtbl.mem busy_now r)) (List.init n Fun.id) in
+    let idle_targets = lazy (List.filter (fun r -> not (Hashtbl.mem busy_now r)) (List.init n Fun.id)) in
     List.iter (fun ((o : E.op), qs, k, g, st) ->
       let lo = o.start and hi = o.start + o.dur in
-      expose (k, g, st) P.All_live ~from_qs:qs lo hi idle_targets;
-      let routed = List.sort_uniq compare (List.concat_map (fun q -> slots.(q).route_group) qs) in
-      expose (k, g, st) P.Routed_with ~from_qs:qs lo hi
-        (List.filter (fun r -> not (Hashtbl.mem busy_now r)) routed)) (List.rev !moment_ops);
+      if P.has_spectator_rule bound k g P.All_live then expose (k, g, st) P.All_live ~from_qs:qs lo hi (Lazy.force idle_targets);
+      if P.has_spectator_rule bound k g P.Routed_with then begin
+        let routed = List.sort_uniq compare (List.concat_map (fun q -> slots.(q).route_group) qs) in
+        expose (k, g, st) P.Routed_with ~from_qs:qs lo hi
+          (List.filter (fun r -> not (Hashtbl.mem busy_now r)) routed)
+      end) (List.rev !moment_ops);
     moment_ops := [];
     Hashtbl.reset busy_now in
   let now = ref (-1) and last = ref 0 in
@@ -451,6 +469,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
      | Some (k, g) when o.dur > 0 ->
          moment_ops := (o, qs, k, g, st) :: !moment_ops;
          List.iter (fun q -> Hashtbl.replace busy_now q ()) qs;
+         if parallel then begin
          active := List.filter (fun ((a : E.op), _) -> a.start + a.dur > o.start) !active;
          List.iter (fun ((a : E.op), aqs) ->
            match kind_of a.ev with
@@ -460,6 +479,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
                expose (k, g, st) P.Parallel_ops ~from_qs:qs lo hi aqs
            | None -> ()) !active;
          active := (o, qs) :: !active
+         end
      | _ -> ()))
     ops;
   close_moment ();

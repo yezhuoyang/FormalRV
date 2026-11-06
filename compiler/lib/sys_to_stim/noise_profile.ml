@@ -479,6 +479,12 @@ let spectator_replaces_idle (b : bound) k gate rel =
   | Some r -> List.mem Replaces_idle r.channels
   | None -> false
 
+(* Whether a spectator rule covers an operation of kind [k] (gate [gate]) in relation [rel], and whether
+   any rule uses [rel] at all: the exporter skips the neighbourhoods no rule charges. *)
+let has_spectator_rule (b : bound) k gate rel = find_rule b.profile (fun k -> Spectator (k, rel)) k gate <> None
+let uses_relation (b : bound) rel =
+  List.exists (fun r -> match r.trigger with Spectator (_, x) -> x = rel | _ -> false) b.profile.rules
+
 let spectator_rates (b : bound) ~state ~tau k gate rel =
   match find_rule b.profile (fun k -> Spectator (k, rel)) k gate with
   | Some r -> continuous_rates b ~state ~tau r

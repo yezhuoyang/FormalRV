@@ -3,7 +3,7 @@
 
      sys_stim memory LISTING --gadget NAME --code CODE --distance D --rounds R --basis Z|X
                      --noise PROFILE [--period NS] [--bind NAME=VALUE]... [--drop TAG]...
-                     [-o OUT.stim] [--summary OUT.json]
+                     [--codes-from FILE.qec] [-o OUT.stim] [--summary OUT.json]
      sys_stim program LISTING --block BASE:CODE:D:Z|X... [--logical K,K...]... [--outcome REG[I],REG[J]...]...
                      [--call 'GADGET(ARG,...)'] --noise PROFILE
                      [--bind NAME=VALUE]... [--drop TAG]... [-o OUT.stim] [--summary OUT.json]
@@ -19,6 +19,9 @@
    route, spectator, erase), for attribution. The summary records the inputs' digests, the circuit's
    size and the noise instructions per origin. The command fails when the declared detectors do not
    span the detector space, unless --allow-incomplete-detectors.
+
+   `--codes-from FILE.qec` resolves --code and the codes of --block against that `.qec`'s declared codes
+   (`codes:`, the listing's stage above), for codes the registry does not hold (LP24, BB18).
 
    `program` runs the listing's program body (a merge, a product measurement), or with --call one call of
    a gadget with literal arguments, between the preparation and the readout of the listed blocks (data[BASE + i], code CODE at distance D, in basis Z or X):
@@ -197,12 +200,21 @@ let () =
     | Some i when k.[String.length k - 1] = ']' ->
         (String.sub k 0 i, int_of_string (String.sub k (i + 1) (String.length k - i - 2)))
     | _ -> Printf.eprintf "sys_stim: an outcome cell is REG[INDEX], not %s\n" k; exit 2 in
+  (* a code the registry does not hold is resolved against a `.qec`'s declared codes (--codes-from) *)
+  let declared = let rec find = function "--codes-from" :: v :: _ -> Some v | _ :: r -> find r | [] -> None in
+    match find rest with
+    | Some path ->
+        (try (Qec_text_input.parse (Artifact_io.read_file path)).codes
+         with e -> Printf.eprintf "sys_stim: %s: %s\n" path (Printexc.to_string e); exit 1)
+    | None -> [] in
+  let code_of c d = try Code.resolve ~declared c d with Failure m -> Printf.eprintf "sys_stim: %s\n" m; exit 2 in
   let rec parse = function
     | [] -> ()
+    | "--codes-from" :: _ :: r -> parse r
     | "--block" :: v :: r ->
         (match String.split_on_char ':' v with
          | [ b; c; d; ("Z" | "X" as x) ] ->
-             blocks := { Program_harness.base = int_of_string b; code = Code.of_name c (int_of_string d);
+             blocks := { Program_harness.base = int_of_string b; code = code_of c (int_of_string d);
                          basis = (if x = "X" then Memory_harness.X else Memory_harness.Z) } :: !blocks
          | _ -> Printf.eprintf "sys_stim: a block is BASE:CODE:DISTANCE:Z|X, not %s\n" v; exit 2);
         parse r
@@ -254,7 +266,7 @@ let () =
     let expanded, observables, role_of, experiment =
       if mode = "memory" then begin
         let gadget = need "--gadget" !gadget and code_name = need "--code" !code and basis = need "--basis" !basis in
-        let code = Code.of_name code_name !distance in
+        let code = code_of code_name !distance in
         let spec = { Memory_harness.gadget; rounds = !rounds; period_ns = !period; code; basis } in
         let built = Memory_harness.build parsed.file ~machine:parsed.machine ~tables:parsed.tables
             ~bindings:(List.rev !bindings) spec in
