@@ -65,6 +65,39 @@ Owner decision (3 November 2026): after the #28 VM fix is installed, each lane a
 
 Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
+### VM of record `3e1d8ee4` (6 November 2026)
+
+- **Stored points rerun** at `closure/verify-mac` d317c1c68, one at a time. Each has its stored status, runtime and peak:
+
+  | Point | Stored (VM) | Rerun on `3e1d8ee4` |
+  |---|---|---|
+  | Gidney2025 `Strict_q1054k_shares` (the System row) | 586,232,220,930,274 ns, 1,053,667 qubits (`070b95d3`) | the same, 1,868 CPU-s, 5.7 GB |
+  | Gidney2025 `Counterfactual_q1054k_guard_windows` (`--memory-tails`) | 574,585,943,241,604 ns, 1,053,667 (`070b95d3`) | the same, 219 CPU-s, 5.7 GB |
+  | Gidney2025 `Counterfactual_q2M`, at 1.5 M and 2 M qubits | 4,939,112,097,804,232 ns, 1,116,399 (`070b95d3`) | the same, 119 and 117 CPU-s, 6.8 GB |
+  | Jacinto2026 PaperPoint | 3,214,528,353,010,346 ns, 22,786,922 (`070b95d3`) | the same, 809 CPU-s, 12 GB |
+  | Jacinto2026 `decoders_12361_bandwidth_1224` | 3,778,199,541,184,573 ns, 22,786,922 | the same, 795 CPU-s, 12 GB |
+  | Jacinto2026 `floor_route_1000_factories_1` | 6,279,671,302,599,985 ns, 20,524,970 | the same, 859 CPU-s, 12 GB |
+  | Jacinto2026 `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 | the same, 1,053 CPU-s, 12 GB |
+  | Jacinto2026 `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 | the same, 950 CPU-s, 13 GB |
+
+  - Gidney2025's points ran by their folders' recipes; the `_070b95d3` verdicts are renamed `_3e1d8ee4` and replaced, and the hierarchy's System row names `3e1d8ee4`. Jacinto2026's ran as `point_folder` reruns a point, and `point_folder verify` passes on all five.
+  - The new field `source_record_reads` is "not shown written" on all of them, none refused: at most 1.02–1.06·10⁹ bits (Gidney2025) and 2,625,059,092 bits (Jacinto2026) of source records whose write the VM cannot show to come first. The Jacinto2026 listings predate the source-record stores of f0391c323.
+- **Not rerun:**
+  - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s.
+  - Zhou2025 PaperPoint (4,376.5 d, `0919f047`), for memory: it needs 25–30 GB.
+  - Gidney2025Fixed `Steps/1_s8_d27` (`0919f047`) and Jacinto2026 `Counterfactual_ready_magic` (`e2d72522`): they hold no listing.
+- **Jacinto2026's closure,** strict, 22,790,265 qubits each:
+
+  | Run | Runtime |
+  |---|---:|
+  | C without `software-frames` | 1,728,288,411,095,918 ns (20.00 d) |
+  | C with `software-frames` (compiler b00d4a233) | 1,687,156,980,535,958 ns (19.53 d) |
+  | A without `software-frames` | 1,546,430,093,697,158 ns (17.90 d) |
+  | A with `software-frames` (compiler b00d4a233) | 1,487,740,570,202,674 ns (17.22 d) |
+
+  - With the source-record stores of f0391c323 but before #34's fixes, the listing with `software-frames` was refused by 2 ns (`RECORD_NOT_READY`). The old 19.53 d (1,687,156,947,330,794 ns, 3 November, compiled before f0391c323) rested on unchecked guards.
+  - All four come from lane mac's gate on the candidate v11 `c5b941ba` (listings in scratch, md5 `0da2f9c7`, `c0e46b15`, `378ef80e`, `b652dceb`); `3e1d8ee4` is v11 with the twelfth review's two fixes. The two with `software-frames` were rerun on `3e1d8ee4` with the same figures (1,301 and 1,236 CPU-s, 14 GB; A `conditional_on_premises`). Their `source_record_reads` is "not shown written", at most 3,779 bits.
+
 ### Zhou2025 (2 November 2026)
 
 - **Stored verdict:** the VM of record (`4323ff7e`) refuses the stored paper point. Its stored verdict, from VM `0919f047`, is `RESOURCE_VALIDATED` at 378,129,354,174,176,400 ns.
