@@ -845,6 +845,33 @@ and lattice CNOT (d = 3 to 9, its recipe), against its own `10⁻¹⁵` at d = 2
   idle the change is +18 to −19%, inside the sampling spread. Moves cost these circuits time, not fidelity,
   as Bluvstein et al. report; the census's 54 ms context, an overstatement, is not simulated.
 
+
+**CainXu2026's LP24 blocks on neutral atoms.** CainXu2026 runs high-rate lifted-product blocks, LP24
+`[[5278,1480,≤24]]` with weight-10 checks, at an assumed block error of `10⁻¹¹` a 1 ms cycle at physical
+error 10⁻³. Its listing's round gadget (5,278 data and 3,822 check qubits, 951 µs) was cut verbatim into
+a small listing (the joined listing's md5 kept beside it), its code read from the `.qec` (`--codes-from`),
+every one of the 1,480 logicals an observable (a block fails when any does), one round in the Z basis
+under the neutral-atom profile, decoded with BP-LSD (`stimbposd` 0.2.0 on `ldpc` 2.4.1, minimum-sum,
+30 iterations, LSD order 0; PyMatching cannot decode a weight-10 code). A one-round experiment carries
+the block's preparation and readout as well, so it errs high against a steady round.
+
+| `s` (CZ error) | shots | block failures | rate |
+|---|---|---|---|
+| 1 (0.5%, published) | 5 | 5 | ≳ 0.5 (21% of detectors fire) |
+| 0.8 | 30 | 20 | 0.67 |
+| 0.6 | 120 | 18 | 0.15 |
+| 0.4 | 800 | 2 | 2.5·10⁻³ (95%: 3·10⁻⁴ to 9·10⁻³) |
+| 0.2 (CZ 10⁻³, the paper's p) | 4,000 | 0 | < 7.5·10⁻⁴ (95%) |
+
+- With the published figures the block is above threshold.
+- Between `s` = 0.6 and 0.4 the rate falls as `s^10`, an effective distance near 20. Extrapolated from
+  `s` = 0.4 with that slope (to 12), the block error at the paper's p is 6·10⁻⁷ to 2.4·10⁻⁶ a round
+  (7·10⁻⁸ to 9·10⁻⁶ with the point's spread): 10⁴ to 10⁶ times the paper's `10⁻¹¹`, an estimate from
+  an empirical slope, not a bound (LP24's circuit distance is not computed). Unlike Zhou2025's surface
+  code, CainXu2026's premise does not hold at the paper's p in the platform's proportions.
+- A decoder better than BP-LSD (higher OSD order, correlated decoding) would lower the rates by a
+  factor, not by five orders.
+
 - Next: the lattice listings' VM block-rounds, and the worst context's volume from the listing rather
   than the estimate.
 
