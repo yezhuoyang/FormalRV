@@ -2586,6 +2586,8 @@ let window_certs : window_cert list ref = ref []
    slots call it. *)
 type window_unit =
   { wu_rows : int; wu_n : int; wu_pancilla : int; wu_bridges : int; wu_port : bool
+  ; mutable wu_more : int                    (* a lattice unit's qubits in its homes after the first (a pair's
+                                                second block): in its footprint, not in the facts on `dbase` *)
   ; mutable wu_bands : (string * int) list   (* a lattice unit's bands in row order (its own checks at
                                                 `cbase`, faces at `cbase2`; a pair's B at `cbaseB`); []:
                                                 every row at `cbase` *)
@@ -2598,7 +2600,7 @@ type window_unit =
        (otherwise left out: slower, never unsound) *)
 let window_units : (string, window_unit) Hashtbl.t = Hashtbl.create 4
 let window_unit_qubits n = match Hashtbl.find_opt window_units n with
-  | Some u -> Some (u.wu_n + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
+  | Some u -> Some (u.wu_n + u.wu_more + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
 let is_window_unit n = Hashtbl.mem window_units n
 let bq_formal j = "bq" ^ string_of_int j
 (* the calls of round units an `extract surgery` emits, per (unit, window): (round unit, slots) *)
@@ -2637,7 +2639,7 @@ let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
                      e.unit_name wname r' r part.Qec_ast.pname) odd;
                List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
            Hashtbl.replace window_units unit
-             { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_bands = []
+             { wu_rows = nrows; wu_n = n; wu_more = 0; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_bands = []
              ; wu_facts = []; wu_optional = [] })
 
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
@@ -3348,6 +3350,8 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
     let wpart = { Qec_ast.pname = unit; pcode = code.Code.name; psites = 0; pancilla = pc; pcokernel = 0; prows = []
                 ; pfamily = None } in
     register_window_unit e wname wpart ~n:n0 ~base:rs ~news:[||] ~unit ~nb ~port;
+    (* the VM reserves every home's qubits: a pair unit's second block counts in its `qubits` *)
+    (match Hashtbl.find_opt window_units unit with Some u -> u.wu_more <- n - n0 | None -> ());
     (* the block at dbase (a pair's second at dbase2), the strip or the unit's bus segment as its part
        ancilla at pbase, the qubits it reaches beyond them as bridges *)
     let qubit i =
