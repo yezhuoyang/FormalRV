@@ -9,8 +9,10 @@ strict mode (`--require-specs`, its default rule). This is the System row of the
 (feature G25 F02, owner's approval), meets its written program specification:
 **586,232,220,930,274 ns = 6.785 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
 and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`; on the VM of
-record, source sha1 `070b95d3…`, 2,130 CPU-s and 5.6 GB, rerun 2026-11-03 at `closure/verify-mac` 57511e671; the
-same figures on `4323ff7e…` on 2026-11-02 and as the first run on the BASE7 VM `d83cdcea…`, 1,818 CPU-s, 6.3 GB). Listing md5 `bd062f266deb12dc74f139c0925e62a4` (joined, LF); it differs from the
+record, source sha1 `3e1d8ee4…`, 1,868 CPU-s and 5.7 GB, rerun 2026-11-06 at `closure/verify-mac` d317c1c68; the
+same figures on `070b95d3…` on 2026-11-03, on `4323ff7e…` on 2026-11-02 and as the first run on the BASE7 VM
+`d83cdcea…`, 1,818 CPU-s, 6.3 GB). The VM of record adds `source_record_reads`: "not shown written", at most
+1,021,380,997 bits of source records whose write it cannot show to come first; it refuses none. Listing md5 `bd062f266deb12dc74f139c0925e62a4` (joined, LF); it differs from the
 2026-10-20 listing only in three contract lines, the program's (288,807,644 → 280,931,644 qubits, the
 compositional bound) and the two maintenance phases' windows. The service reservations are unchanged.
 
