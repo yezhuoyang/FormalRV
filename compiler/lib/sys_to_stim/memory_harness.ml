@@ -1,7 +1,8 @@
 (* The memory experiment of a round gadget (docs/design/STIM_LER_EXPORT.md, section 6): the data block
    of a declared code is prepared in a basis, the gadget is called a number of rounds at the program's
-   cadence, and every data qubit is measured in the same basis. The observable is the code's logical
-   representative of that basis, read from the final measurements. A check's role is its ancilla's
+   cadence, and every data qubit is measured in the same basis. The observables are the code's logical
+   representatives of that basis, one per logical qubit (a high-rate code's block fails when any of them
+   does), read from the final measurements, each against its own injected conjugate. A check's role is its ancilla's
    offset in the call, which is what pairs its measurements across rounds into detectors.
 
    Data qubit i of the block is `data[i]` (the gadget is called with `dbase = 0`). For the extraction
@@ -52,11 +53,12 @@ let build (file : A.sys_file) ~machine ~tables ~bindings (s : spec) : built =
   let reset_ns = ctx0.latency "reset_ns" and g1 = ctx0.latency "gate1q_ns" and meas = ctx0.latency "measure_ns" in
   let prep_end = reset_ns + (if s.basis = X then g1 else 0) in
   let n = s.code.n in
-  (* the logical the observable reads, and the one that flips it (injected after preparation) *)
+  (* per logical qubit, the logical an observable reads and the one that flips it (injected after
+     preparation, under its own hidden bit) *)
   let read_letter, flip_letter = if s.basis = X then (Code.PX, Code.PZ) else (Code.PZ, Code.PX) in
-  let support = Code.logical_support s.code read_letter 0 in
-  let flip = Code.logical_support s.code flip_letter 0 in
-  if support = [] || flip = [] then
+  let logicals = List.init s.code.k (fun i ->
+      (i, Code.logical_support s.code read_letter i, Code.logical_support s.code flip_letter i)) in
+  if logicals = [] || List.exists (fun (_, support, flip) -> support = [] || flip = []) logicals then
     E.unsupported "code %s declares no logical representatives for this basis" s.code.name;
   let prelude (ctx : E.ctx) =
     for i = 0 to n - 1 do
@@ -64,7 +66,8 @@ let build (file : A.sys_file) ~machine ~tables ~bindings (s : spec) : built =
       E.emit ctx (E.Reset q) 0 reset_ns;
       if s.basis = X then E.emit ctx (E.Gate1 ("H", q)) reset_ns g1
     done;
-    E.emit ctx (E.Inject (0, List.map (fun i -> (E.slot ctx ("data", i), flip_letter)) flip)) prep_end 0 in
+    List.iter (fun (k, _, flip) ->
+      E.emit ctx (E.Inject (k, List.map (fun i -> (E.slot ctx ("data", i), flip_letter)) flip)) prep_end 0) logicals in
   let t_end = prep_end + (s.rounds * period) in
   let epilogue (ctx : E.ctx) =
     for i = 0 to n - 1 do
@@ -73,9 +76,11 @@ let build (file : A.sys_file) ~machine ~tables ~bindings (s : spec) : built =
     done in
   let calls = List.init s.rounds (fun k -> (prep_end + (k * period), args k)) in
   let expanded = E.expand_calls file ~machine ~tables ~bindings ~name:s.gadget ~calls ~prelude ~epilogue in
-  let observable = List.map (fun i -> Hashtbl.find expanded.cells ("final", i)) support in
+  let observables = List.map (fun (k, support, _) ->
+      { Noisy_circuit.cells = List.map (fun i -> Hashtbl.find expanded.cells ("final", i)) support; reads = Some [ k ] })
+      logicals in
   let role_of ~site:_ = function
     | ("ancilla", j) when anc_width > 0 -> Some (j mod anc_width)
     | _ -> None in
-  { expanded; observables = [ { Noisy_circuit.cells = observable; reads = Some [ 0 ] } ]; role_of; span_ns = span;
+  { expanded; observables; role_of; span_ns = span;
     period_ns = period }

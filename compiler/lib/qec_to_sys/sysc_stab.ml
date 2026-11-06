@@ -231,8 +231,13 @@ let measure (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
       (* Random outcome. *)
       (* Row pr - n (pr's own destabilizer) is overwritten below; it anticommutes
          with row pr, so it is not multiplied. *)
+      (* No outcome reads a destabilizer's sign (a deterministic outcome is a product of stabilizers, and a
+         destabilizer only ever takes a stabilizer's copy), so destabilizers multiply by their bits alone: on a
+         code of thousands of qubits the signs are long affine forms and the destabilizers most of the rows. *)
       for r = 0 to 2 * n - 1 do
-        if r <> pr && r <> pr - n && anti_p t.rows.(r) then rowmul n t.rows.(r) t.rows.(pr)
+        if r <> pr && r <> pr - n && anti_p t.rows.(r) then
+          if r < n then (xor_into t.rows.(r).x t.rows.(pr).x; xor_into t.rows.(r).z t.rows.(pr).z)
+          else rowmul n t.rows.(r) t.rows.(pr)
       done;
       t.rows.(pr - n) <- copy_row t.rows.(pr);
       let v = fresh_var t in
@@ -337,5 +342,6 @@ let apply_pauli_if (t : t) (q : int) (letter : Code.pauli) (a : aff) : unit =
   if a.c || a.vs <> [] then begin
     let anti (r : row) = let x = get r.x q and z = get r.z q in
       match letter with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z in
-    Array.iter (fun (r : row) -> if anti r then r.s <- axor r.s a) t.rows
+    (* the stabilizers' signs: no outcome reads a destabilizer's *)
+    for i = t.n to 2 * t.n - 1 do let r = t.rows.(i) in if anti r then r.s <- axor r.s a done
   end
