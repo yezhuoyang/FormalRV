@@ -867,10 +867,18 @@ the block's preparation and readout as well, so it errs high against a steady ro
 - Between `s` = 0.6 and 0.4 the rate falls as `s^10`, an effective distance near 20. Extrapolated from
   `s` = 0.4 with that slope (to 12), the block error at the paper's p is 6·10⁻⁷ to 2.4·10⁻⁶ a round
   (7·10⁻⁸ to 9·10⁻⁶ with the point's spread): 10⁴ to 10⁶ times the paper's `10⁻¹¹`, an estimate from
-  an empirical slope, not a bound (LP24's circuit distance is not computed). Unlike Zhou2025's surface
-  code, CainXu2026's premise does not hold at the paper's p in the platform's proportions.
-- A decoder better than BP-LSD (higher OSD order, correlated decoding) would lower the rates by a
-  factor, not by five orders.
+  an empirical slope, not a bound (LP24's circuit distance is not computed); see the withdrawal below.
+- Withdrawn as a gap (2026-11-06): the decoder above is weak. Under the paper's own noise model
+  (two-qubit depolarizing `p` after each CNOT, depolarizing `p` after preparation and before
+  measurement, nothing else), the X basis, one round, at p = 0.4%: 40 failures in 133 shots with the
+  decoder above, 3 in 400 (7.5·10⁻³) with the paper's BP (min-sum, serial schedule, 100 iterations; LSD
+  order 0). The paper decodes with an ensemble of five BP-LSD at LSD order 5 and converts a 12-round
+  experiment to a rate a cycle; its `10⁻¹¹` at 0.1% with slope 12 implies 1.7·10⁻⁴ a cycle at 0.4%,
+  40 times below the matched point, a factor those differences can account for. The paper's value is an
+  extrapolation: `y = a·p^12` (slope d/2, the steepest a distance-24 code allows, with 24 an upper
+  bound) through its smallest simulated p only. Our compiled one-round circuit has an undetectable
+  logical error of 26 faults (Stim's bounded search, an upper bound), no sign of a distance lost to hooks.
+  The slope at lower p under matched decoding is being measured.
 
 - Next: the lattice listings' VM block-rounds, and the worst context's volume from the listing rather
   than the estimate.
