@@ -411,6 +411,40 @@ let qec_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_as
   `Assoc ["CCZ_type",`String (Z.to_string ccz);"T",`String (Z.to_string t);"Y_plus",`String (Z.to_string y)],
   (y,ccz,t)
 
+(* The volumes of a run's noise contexts a .qec states at the point, for the location bound by context
+   (docs/design/STIM_LER_EXPORT.md, "The paper's own noise rule on the compiled schedule"): merges;
+   block-rounds of merged extractions (a merged code's band is its blocks' checks over its rounds, fan
+   members included) and of a gadget's own extractions on a block; logical measurements; requested magic
+   states. Block-rounds are syndrome bits over the code's checks per round, counted in a file of one
+   code. An extraction is merged when it names a block no family formal declares (a merge's bound name).
+   The rounds of an extraction of one check phase (`phase=`, a yoked code's inner or outer checks) are
+   counted apart, in any file: a block merged with a yoked one gets a round per phase round
+   (Gidney2025's cold-to-hot transfers). *)
+let qec_context_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
+  let leaf (codes : Code.block list) formals (s : Qec_ast.stmt) =
+    let per = match codes with [ c ] -> Some (List.length c.Code.stabs) | _ -> None in
+    let family name = List.exists (function Qec_ast.FFam (_, _, n) -> n = name | _ -> false) formals in
+    match s with
+    | Qec_ast.MergeOp _ | CondMerge _ -> [counted "merges" (Gexpr.Lit 1)]
+    | MergeBatch (ts, _) -> [counted "merges" (Gexpr.Lit (List.length ts))]
+    | Extract (rounds, Some site) ->
+        (match site.ephase with Some _ -> [counted "phased_rounds" rounds] | None -> [])
+        @ (match per with
+           | Some per ->
+               let block_rounds = Gexpr.Div (Gexpr.Sub (site.edst.hi, site.edst.lo), Gexpr.Lit per) in
+               [counted (if family site.eblk.fam then "gadget_block_rounds" else "merged_block_rounds") block_rounds]
+           | None -> [])
+    | MeasLogical _ -> [counted "logical_measurements" (Gexpr.Lit 1)]
+    | Magic ((MCczState | MAutoCczState),n,_) -> [counted "CCZ" n]
+    | Magic (MTState,n,_) -> [counted "T" n]
+    | PpmRot r -> [counted "T" r.rmagic]
+    | _ -> [] in
+  let tags = ["merges"; "merged_block_rounds"; "gadget_block_rounds"; "phased_rounds"; "logical_measurements"; "CCZ"; "T"] in
+  let profile = {Layer_walk.name="context volumes";prices=List.map (fun t -> t,Q.zero) tags;
+    ppm_leaf=(fun _ -> fail "a .qec has no PPM leaf");qec_leaf=leaf} in
+  let work=(Layer_walk.run_qec ?free_table_indices ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
+  List.map (fun t -> t,total work t) tags
+
 (* The |T> states a .qec requests, split: those it asks for as magic states
    (T gates, and the four of a four-T Toffoli) and a synthesized rotation's. *)
 let qec_t_split ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =

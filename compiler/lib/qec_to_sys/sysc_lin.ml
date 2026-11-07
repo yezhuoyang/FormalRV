@@ -836,6 +836,15 @@ let frame_apart (sa : string) (sb : string) : bool =
        if Hashtbl.length frame_apart_memo > 1_000_000 then Hashtbl.reset frame_apart_memo;
        Hashtbl.replace frame_apart_memo (sa, sb) r; r)
 
+(* [a] at or above the end of a band at [b], by the rule: [a] in a register's invented frame and [b] in
+   its `.qec` frame (C4c: an invented record is at or above the unit's whole `.qec` extent, which holds
+   every `.qec` band, also one a compiler-added unit writes through its formals) *)
+let frame_above (a : idx) (b : idx) : bool =
+  !frame_atoms <> [] &&
+  (let ta, _ = terms (fold a) and tb, _ = terms (fold b) in
+   let has t v = List.mem_assoc v t in
+   List.exists (fun (q, inv) -> has ta inv && not (has ta q) && has tb q && not (has tb inv)) !frame_atoms)
+
 let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (bhi : int) : bool =
   frame_apart sa sb ||
   let apart extra = geq_by_memo ~extra sa ahi sb blo || geq_by_memo ~extra sb bhi sa alo in

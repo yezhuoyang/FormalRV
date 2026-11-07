@@ -1388,6 +1388,26 @@
  (libraries formalrv_compile))
 
 (test
+ (name hook_order)
+ (modules hook_order)
+ (libraries formalrv_compile))
+
+(test
+ (name logical_readout)
+ (modules logical_readout)
+ (libraries formalrv_compile))
+
+(test
+ (name seam_surgery)
+ (modules seam_surgery)
+ (libraries formalrv_compile))
+
+(test
+ (name lattice_merge)
+ (modules lattice_merge)
+ (libraries formalrv_compile))
+
+(test
  (name merge_phase)
  (modules merge_phase)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
@@ -1778,4 +1798,29 @@
 (test
  (name requires_renames)
  (modules requires_renames)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_text_input)
+ (modules sys_text_input)
+ (libraries formalrv_compile unix))
+
+(test
+ (name sys_stim_noise)
+ (modules sys_stim_noise)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_stim_memory)
+ (modules sys_stim_memory)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_stim_scale)
+ (modules sys_stim_scale)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_stim_program)
+ (modules sys_stim_program)
  (libraries formalrv_compile))

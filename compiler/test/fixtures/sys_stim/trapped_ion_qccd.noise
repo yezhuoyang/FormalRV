@@ -1,0 +1,12 @@
+noise trapped_ion_qccd:
+  const A = 0.0001
+  const p2 = 0.001
+  const p1 = 0.0001
+  state n = 0
+  idle: dephase t2=2.2 s
+  busy route: dephase t2=2.2 s
+  after route: n += 6
+  after gate2q: depolarize2 min(0.75, p2 + A*(2*n + 1))
+  after gate1q: depolarize1 min(0.5, p1 + A*(2*n + 1)/10)
+  before measure: flip 0.001
+  after reset: flip 0.005; n = 0

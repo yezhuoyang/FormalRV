@@ -5,5 +5,12 @@
   "rule": "in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
   "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/Audit/Jacinto2026/**, FormalRV/Audit/Zhou2025/**",
   "since": "2026-11-02"
+ },
+ {
+  "session": "claude-ler-b27acf35 (Stim export and simulated logical error rates, owner decisions 2026-11-03)",
+  "lane": "Read .sysprog text, export gadgets as noisy Stim circuits under a schedule-derived noise model, simulate logical error rates (docs/design/STIM_LER_EXPORT.md)",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "compiler/lib/syntax/sys_text_input.ml, compiler/lib/sys_to_stim/**, compiler/bin/sys_stim.ml, compiler/test/sys_text_input*.ml, compiler/test/sys_stim*.ml, compiler/test/fixtures/sys_stim/**, docs/design/STIM_LER_EXPORT.md, docs/design/SCHEDULE_NOISE_JUSTIFICATION.md, compiler/lib/qec_to_sys/sysc_expand.ml (hook_safe, layer_ladders, the lattice-surgery section), compiler/test/lattice_merge.ml, compiler/lib/qec_to_sys/sysc.ml (P4 one route for lattice units, P5 loop ranges and retry, a window unit's second band), compiler/lib/qec_to_sys/sysc_prove.ml (geq's second attempt: remainders as atoms, fresh memo, ~retry), compiler/lib/qec_to_sys/sysc_lin.ml (frame_above), compiler/lib/qec_to_sys/sysc.ml (window facts after C4c, optional facts), compiler/lib/qec_to_sys/sysc_listing.ml (L2: a lattice unit counts a round of each block), compiler/lib/qec_to_sys/sysc_schedule.ml (early-readouts), FormalRV/Audit/{GidneyEkera2021/GE2021,GidneyEkera2021Fixed/GE2021Fixed,Gidney2025/Gidney2025,Gidney2025Fixed/Gidney2025Fixed,Zhou2025/Zhou2025,Jacinto2026/Jacinto2026,Textbook/Textbook,Beverland2022/Beverland2022}.sysprog (owner 2026-11-05: regenerate with lattice-surgery, defer-frames, early-readouts on branch regen/lattice-surgery; the VM run waits for lane mac's VM of record, #37), compiler/test/hook_order.ml, compiler/lib/qec_admission/seam_surgery.ml, compiler/test/seam_surgery.ml, compiler/test/logical_readout.ml, FormalRV/QEC/LatticeSurgery/StimEmit.lean",
+  "since": "2026-11-03"
  }
 ]

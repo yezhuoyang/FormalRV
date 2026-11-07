@@ -376,9 +376,12 @@ and poly_uncached (c : ctx) (e : idx) : poly =
       end
   | Pow (a, b) -> atom ("(" ^ pkey (poly c a) ^ " ^ " ^ pkey (poly c b) ^ ")") e
   | Div (a, Lit g) when g >= 1 -> quotient c a g e
-  | Mod (a, Lit g) when g >= 1 ->
+  | Mod (a, Lit g) when g >= 1 && !use_monus_facts ->
       let pa = poly c a in
       psub pa (pscale g (quotient c a g (Div (a, Lit g))))
+  (* the second attempt (`geq`): a remainder kept as an atom, a natural, so that its products keep a
+     nonnegative coefficient (as the polynomial `a - g (a / g)` it would need a product of facts) *)
+  | Mod (a, Lit g) when g >= 1 -> atom ("(" ^ pkey (poly c a) ^ " % " ^ string_of_int g ^ ")") e
   | Div (a, b) -> atom ("(" ^ pkey (poly c a) ^ " / " ^ pkey (poly c b) ^ ")") e
   | Mod (a, b) -> atom ("(" ^ pkey (poly c a) ^ " % " ^ pkey (poly c b) ^ ")") e
   | Arr (t, a) ->
@@ -630,14 +633,19 @@ let sample_violation ?(trials = 200) (a : idx) (b : idx) : string option =
   | None -> if !evaluated = 0 then Some "no valuation could be evaluated" else None
 
 (* a >= b at every valuation the context allows. *)
-let geq ?depth ?ctx (a : idx) (b : idx) : bool =
-  let attempt () = prove ?depth (match ctx with Some c -> c | None -> empty ())
+let geq ?depth ?ctx ?(retry = false) (a : idx) (b : idx) : bool =
+  (* an attempt with the presences and remainders kept as atoms reads the goal afresh: a polynomial is
+     memoized in its context, normalized as the attempt that put it there did (a caller's tier with
+     `use_monus_facts` off met the polynomials its first tier memoized) *)
+  let attempt ?(fresh = false) () = prove ?depth (match ctx with
+      | Some c -> if fresh || not !use_monus_facts then { c with memo = Phys.create 64 } else c | None -> empty ())
       (fun c -> let d = psub (poly c a) (poly c b) in (ge0 c d, [ d ])) in
   let r = attempt ()
-    (* a context-free goal not proved: once more with the presences kept as atoms *)
-    || (ctx = None && !use_monus_facts
+    (* a context-free goal not proved (or any, with [retry]): once more with the presences and the
+       remainders kept as atoms *)
+    || ((ctx = None || retry) && !use_monus_facts
         && (use_monus_facts := false;
-            Fun.protect ~finally:(fun () -> use_monus_facts := true) attempt)) in
+            Fun.protect ~finally:(fun () -> use_monus_facts := true) (attempt ~fresh:true))) in
   if r && ctx = None then control ">=" ( >= ) a b;
   r
 
