@@ -126,10 +126,11 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - #34's one-ns gaps after a ledger-writing loop count as frame slack where trip spans are symbolic table sums.
   - The VM widens a stepped loop trip's table updates by that slack past the next trip's first guard read.
   - Lengthening the trip changed nothing. Delaying its body cut the miss from 2 ns to 1 ns, and the miss then moved to the inner loop. Neither change is kept (#34).
-- **`software-frames` on the merged compiler (7bd9c33d5, b00d4a233): no verdict on this computer.**
-  - The QEC stage is new (`c7f3284b`; f0391c323 changes `reset-read`). The listing `e9ddd039` compiled in 778 s at 9.5 GB, with a contract of 19,282,654,331,262,330 ns (5,356.3 h) and 4,258,397 qubits.
-  - VM `3e1d8ee4`, with the stored row's settings, passed the point where 744e75475's listing was refused (164 s). It was killed at the memory floor after 1,653 s at 15.2 GB, beside Pinnacle's VM.
-  - Alone, it needs more memory than this computer has free (about 13 GB on 7 November).
+- **`software-frames` on the merged compiler (7bd9c33d5, b00d4a233): no VM verdict on either lane's computer.**
+  - The QEC stage is new (`c7f3284b`; f0391c323 changes `reset-read`). The listing `e9ddd039` compiled in 778 s at 9.5 GB, with a contract of 19,282,654,331,262,330 ns (5,356.3 h) and 4,258,397 qubits. Lane mac's computer produced both md5s again.
+  - VM `3e1d8ee4`, with the stored row's settings, passed the point where 744e75475's listing was refused (164 s).
+  - Here it was killed at the memory floor after 1,653 s at 15.2 GB. On lane mac's 24 GB computer it was stopped at a 20 GB cap after 1,150 s, still growing. Without `software-frames`, the row's VM peaks at 14.3 GB.
+  - The closure row stays the validated recipe without `software-frames`, and the post-merge recompile uses that recipe.
 
 ### Pinnacle
 
