@@ -48,7 +48,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). The closure verdicts on `070b95d3` are recompiled and rerun once after the main merge.
+- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021 and CainXu2026 are `RESOURCE_VALIDATED`. Beverland2022's VM waits for lane mac's computer. Pinnacle is not recompiled (owner).
 
 ### Shared fixes (announced in #27)
 
@@ -62,18 +62,20 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 ### CainXu2026
 
 - **Closure recipe:** the stored recipe (`scripts/regenerate_paper_listings.py`) plus S and `late-requests`, without `transversal-layers`, `div-blocks` and `seam-layer`.
-- **Compile:** the stage compiled at the paper point (1,002 s, 10.7 GB, md5 `caafa778`).
+- **Compile:** the stage compiled at the paper point (1,002 s, 10.7 GB, md5 `caafa778`). After the main merge (6e1efd006): 934 s, 10.5 GB, md5 `31d6abc8`.
 - **VM:** by pieces, as `reproduce.sh` runs it (`--provenance`).
 
   | Recipe | VM | 18 pieces | Program end | Against the stored row |
   |---|---|---|---:|---:|
   | stored row | `3e1d8ee4` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
-  | closure | `070b95d3` | all `RESOURCE_VALIDATED` | **78,758,064,367,700,976,954 ns (2,495.7 yr)** | ×0.982 |
+  | **closure, after the main merge** | `3e1d8ee4` | all `RESOURCE_VALIDATED` | **78,758,064,367,853,477,457 ns (2,495.7 yr)**, 400,371 qubits | ×0.982 |
+  | closure, before the main merge | `070b95d3` | all `RESOURCE_VALIDATED` | 78,758,064,367,700,976,954 ns (2,495.7 yr) | ×0.982 |
   | closure without `software-frames`, `call-windows` | `4323ff7e` | all `RESOURCE_VALIDATED` | 78,758,065,054,327,751,000 ns (2,495.7 yr) | ×0.982 |
 
   - The paper's figure is 88.5 d, so the closure is still ×10,300.
   - `software-frames` and `call-windows` are admitted since #34, and they save nothing here.
   - The −1.8% is about the same in every piece.
+  - The main merge adds 0.15 s over the 2,495.7 yr. The pieces took 15,979 CPU-s on `3e1d8ee4`, at most 4.3 GB a piece.
 - **Features:**
   - **F07** (semiclassical readout) is 0.02% of the System runtime.
   - **F08** (exponent recycling) changes qubits only.
@@ -94,6 +96,11 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **On `GE2021_qubits.machine`** (the same machine, qubits raised by exactly that workspace to 23,244,032; ours, declared): compiled in 900 s at 9.6 GB, VM `070b95d3`, strict, **842,041,222,388,460 ns (233.9 h), 22,967,972 qubits**.
   - Against the stored row ×0.685 (−31.5%); against the paper's 5.05 h, still ×46.3.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
+  - **After the main merge (6e1efd006), the same recipe and machine:** the QEC stage is `09af63b3` (before: `d1f05679`); it adds 14 `source` lines, as logical readouts now read the whole block. The listing `ee31869d` compiled in 1,986 s at 9.2 GB. VM `3e1d8ee4`, strict: **`RESOURCE_VALIDATED`, 866,988,541,590,344 ns (240.83 h), 22,967,972 qubits** (VM 509 s, 5.8 GB). Its `source_record_reads` is "checked": every read of a source record follows a write.
+  - That is +3.0% against 233.90 h. Against the stored row it is ×0.705 (−29.5%); against the paper's 5.05 h, ×47.7.
+  - The +3.0% comes from two soundness fixes on main, found on a one-gadget cut (the stage's header and `cxCascade__s38`, title machine, stored options; a few seconds a compile):
+    - 39e95f646 (hook-safe round ladders) lengthens each surface round from 1,075 to 1,125 ns (+4.7%). Each merge CNOT gains 2,700 ns (2 merges × 27 rounds × 50 ns); the gadgets on the hot path grow by 2.8% to 3.4%.
+    - efe1fac5c (a destructive logical readout measures the whole block) serializes loops of independent merge CNOTs: `cxCascade__s38` goes from 167,850 to 6,378,300 ns on the cut, 38 trips one after another. In the program, `cxCascade__s2048` goes from 1.6 ms to 196.7 ms and `accYSwapG__s2048` from 4.8 ms to 590.1 ms, a small share of the run. Reported on #27.
 - **F24 (`rank-copies`), ablation at the paper point:** the validated recipe without `rank-copies` (QEC md5 `5ce93cc3`) runs 270.47 h, against 233.90 h with it, so `rank-copies` removes 13.5%.
   - On compiler 744e75475 (listing `cc0bf4a6`, contract 973,695,258,367,523 ns), VM `070b95d3` refused the listing by 1 ns at a call of `gIdealIQFTRead` (`CALL_SPAN`, line 147,330).
   - On the merged compiler (7bd9c33d5, with b00d4a233's pad, #34), the QEC stage is byte-identical. The listing (`73229bfc`, 1,079 s, 9.5 GB) is **`RESOURCE_VALIDATED` on `3e1d8ee4`, 973,693,513,078,491 ns (270.47 h), 22,934,087 qubits** (VM 659 s, 5.4 GB). The 233.90 h with `rank-copies` is on 744e75475 and `070b95d3`. It is recompiled once after the main merge.
@@ -131,6 +138,9 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - VM `3e1d8ee4`, with the stored row's settings, passed the point where 744e75475's listing was refused (164 s).
   - Here it was killed at the memory floor after 1,653 s at 15.2 GB. On lane mac's 24 GB computer it was stopped at a 20 GB cap after 1,150 s, still growing. Without `software-frames`, the row's VM peaks at 14.3 GB.
   - The closure row stays the validated recipe without `software-frames`, and the post-merge recompile uses that recipe.
+- **After the main merge (6e1efd006), without `software-frames`:** the QEC stage is `c7f3284b`, the same as on 7bd9c33d5.
+  - The listing `346c4184` compiled in 712 s at 10.0 GB, with a contract of 21,872,248,850,883,838 ns (6,075.6 h) and 4,398,977 qubits at compile. That is +0.30% against the validated row's 6,057.3 h.
+  - The VM was not started here: 13.1 GB was available, and the row's VM peaked at 14.3 GB. Lane mac was asked on #27 to run it alone on the 24 GB computer.
 
 ### Pinnacle
 
