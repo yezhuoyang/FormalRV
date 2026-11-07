@@ -102,9 +102,9 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - The control (the same unrolling, no fold) compiles to 248.82 h.
   - In the folded program, the variant's toggles carry a two-qubit control, and neither the fused-CNOT matcher nor `toggle-fold` takes it: fused CNOT blocks fall from 43 to 23, and `toggle-fold` fires 0 times instead of 10. The compile exceeds 14 GB (the control's peak is 9.5 GB), so it has no figure on this computer.
   - **Finding:** the paper's 13.5 µs step rests on its d/2-cadence layout (F20, F21, F24): the rest of the node's span is each surgery's own window, decode and serial merge. Folding its Cliffords would remove a few per cent at most, once those three compiler pieces exist.
-- **Stored verdicts on `070b95d3`, all at their stored figures:**
-  - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h, each passing `verify --rerun` (3bdf88bdb).
-  - 73 Sensitivity points: 69 `RESOURCE_VALIDATED`, 4 reproducing their stored refusals (fa142486b). The owner decided (2 November) to restore each listing from git at `e4d8062db`.
+- **Stored verdicts:**
+  - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h passed `verify --rerun` on `070b95d3` (3bdf88bdb). Lane mac's gate is rerunning them on `3e1d8ee4` (branch `closure/big-reruns-mac`).
+  - 73 Sensitivity points on `3e1d8ee4`: 69 `RESOURCE_VALIDATED` and 4 reproducing their stored refusals, every verdict equal to the stored one. 69 add the new report field `source_record_reads`, which reports and refuses nothing. VM time 6.4 h, peak 4.95 GB a point. The owner decided (2 November) to restore each listing from git at `e4d8062db`.
   - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
 
 ### Beverland2022
