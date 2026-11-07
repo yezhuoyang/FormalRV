@@ -1824,3 +1824,8 @@
  (name sys_stim_program)
  (modules sys_stim_program)
  (libraries formalrv_compile))
+
+(test
+ (name presence_census)
+ (modules presence_census)
+ (libraries formalrv_compile))

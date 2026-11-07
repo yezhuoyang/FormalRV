@@ -259,11 +259,14 @@ let scaled_presences = ref false
    apart), as a symbolic count: a loop sums its body over its range, a dispatch on a presence
    counts arm 1 by the presence and arm 0 by its complement.  None when a dispatch is on
    anything else.  `presence-split` must keep it: compared before and after at sampled
-   valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs. *)
+   valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs.
+   Literal counts are added as they meet: a chain of one `+ 1` per operation (a whole-block
+   readout, one measurement per qubit of the block) was thousands deep in Gidney2025's program
+   unit, and comparing two such chains held P presence-split for hours. *)
 let census (p : prog) : (string * idx) list option =
   let depth = ref 0 in
   let add acc (k, e) = match List.assoc_opt k acc with
-    | Some x -> (k, Add (x, e)) :: List.remove_assoc k acc
+    | Some x -> (k, add_normalized x e) :: List.remove_assoc k acc
     | None -> (k, e) :: acc in
   let exception Opaque in
   let rec go (p : prog) : (string * idx) list = match p with
