@@ -94,9 +94,9 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **On `GE2021_qubits.machine`** (the same machine, qubits raised by exactly that workspace to 23,244,032; ours, declared): compiled in 900 s at 9.6 GB, VM `070b95d3`, strict, **842,041,222,388,460 ns (233.9 h), 22,967,972 qubits**.
   - Against the stored row ×0.685 (−31.5%); against the paper's 5.05 h, still ×46.3.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
-- **F24 (`rank-copies`), ablation at the paper point:** the validated recipe without `rank-copies` (QEC md5 `5ce93cc3`, listing `cc0bf4a6`) has a contract of 973,695,258,367,523 ns (270.47 h), against 233.90 h with it, so `rank-copies` removes 13.5%.
-  - This is a compile figure. VM `070b95d3` refuses that listing by 1 ns at a call of `gIdealIQFTRead` (`CALL_SPAN`, line 147,330).
-  - Its compiler, 744e75475, predates b00d4a233's pad (#34), so it is to be recompiled and rerun on `3e1d8ee4`.
+- **F24 (`rank-copies`), ablation at the paper point:** the validated recipe without `rank-copies` (QEC md5 `5ce93cc3`) runs 270.47 h, against 233.90 h with it, so `rank-copies` removes 13.5%.
+  - On compiler 744e75475 (listing `cc0bf4a6`, contract 973,695,258,367,523 ns), VM `070b95d3` refused the listing by 1 ns at a call of `gIdealIQFTRead` (`CALL_SPAN`, line 147,330).
+  - On the merged compiler (7bd9c33d5, with b00d4a233's pad, #34), the QEC stage is byte-identical. The listing (`73229bfc`, 1,079 s, 9.5 GB) is **`RESOURCE_VALIDATED` on `3e1d8ee4`, 973,693,513,078,491 ns (270.47 h), 22,934,087 qubits** (VM 659 s, 5.4 GB). The 233.90 h with `rank-copies` is on 744e75475 and `070b95d3`. It is recompiled once after the main merge.
 - **F08 (the lookup node), a fold measured on a scratch copy:** toggle 1 folded into child 1's products, with both toggles dropped. Alternate levels only: folding every level widens the products by one qubit a level.
   - `rank-copies` cannot split the folded node and its variant, which call each other, so both were unrolled by depth by hand.
   - The control (the same unrolling, no fold) compiles to 248.82 h.
