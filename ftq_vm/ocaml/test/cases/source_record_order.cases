@@ -1,0 +1,1287 @@
+listing split_regions_carried
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[0]
+|   for 0 <= k < 4 step T[0] ns:
+|     @400 ns  X  data[2 - k]
+|     @500 ns  source c[k] -> pauli_frame_update
+|     when source c[k]:
+|       @600 ns  X  data[3]
+|     @700 ns  measure  basis=Z  data[1]  -> source c[k + 1]
+
+listing split_regions_binder_step
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[0]
+|   for 0 <= k < 4 step 1000 + 10*(T[k]%2) ns:
+|     @400 ns  X  data[2 - k]
+|     @500 ns  source c[k] -> pauli_frame_update
+|     when source c[k]:
+|       @600 ns  X  data[3]
+|     @700 ns  measure  basis=Z  data[1]  -> source c[k + 1]
+
+listing callee_const_store_formal_read
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 8, syndrome: 4](q) spans 1500 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[0]
+|   @1000 ns  source c[q] -> pauli_frame_update
+|   when source c[q]:
+|     @1100 ns  X  data[2]
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call g(3)
+|   @2000 ns  call g(4)
+|   @5000 ns  measure  basis=Z  data[1]  -> source c[3]
+|   @5000 ns  measure  basis=Z  data[2]  -> source c[4]
+
+listing guard_before_own_store_formal
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget r1[data: 4, ancilla: 4, c: 8, syndrome: 4](q) spans 1000 ns:
+|   @0 ns  measure  basis=Z  data[3]  -> source c[0]
+|   @400 ns  source c[q] -> pauli_frame_update
+|   when source c[q]:
+|     @450 ns  X  data[2]
+|   @600 ns  measure  basis=X  data[q]  -> source c[q]
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call r1(1)
+
+listing cover_listed_later
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @1000 ns  source c[0] -> pauli_frame_update
+|   when source c[0]:
+|     @1100 ns  X  data[2]
+|   @0 ns  measure  basis=Z  data[1]  -> source c[0]
+
+listing strided_write_gap_read
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 3 every 400 ns:
+|     @0 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|   @2000 ns  source c[1] -> pauli_frame_update
+|   when source c[1]:
+|     @2100 ns  X  data[2]
+
+listing two_loops_odd_never
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 every 400 ns:
+|     @0 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|   for 0 <= k < 3 every 400 ns:
+|     @2000 ns  source c[2*k + 1] -> pauli_frame_update
+|     when source c[2*k + 1]:
+|       @2100 ns  X  data[2]
+
+listing strided_and_unit_writes
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 4096 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 every 500 ns:
+|     @0 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|     @600 ns  measure  basis=Z  data[1]  -> source c[k]
+|   @9000 ns  source c[0:6] -> pauli_frame_update
+
+listing trip_cover_by_inner_hull
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[1]  -> source c[1]
+|   for 1 <= k < 3 every 2000 ns:
+|     for 0 <= i < 2 every 400 ns:
+|       @0 ns  measure  basis=Z  data[0]  -> source c[4*k + 2*i]
+|     @1000 ns  source c[4*k - 3] -> pauli_frame_update
+|     when source c[4*k - 3]:
+|       @1100 ns  X  data[2]
+
+case split_regions_carried_verdict
+  of split_regions_carried
+  note the regions of a loop whose period is charged share one owner: an earlier region's store covers a later region's read (review 4, cp01)
+  inputs | T=bound[1,1000,1050]
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=4150 protocol_findings.read_unwritten.count=0
+
+case split_regions_binder_step_verdict
+  of split_regions_binder_step
+  note the same, a step that reads the table at the binder (review 4, cp03)
+  inputs | T=bound[8,0,1]
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=4030 protocol_findings.read_unwritten.count=0
+
+case callee_const_store_formal_read_verdict
+  of callee_const_store_formal_read
+  note a callee stores c[0] and reads c[q]; at q = 3 and 4 the pair is apart, so the read is before every write of its cell (review 4, h06)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+
+case guard_before_own_store_formal_verdict
+  of guard_before_own_store_formal
+  note issue #37's pattern beside an earlier constant store: the guard on c[q] before the gadget's own store of it (review 4, h07b)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+
+case cover_listed_later_verdict
+  of cover_listed_later
+  note a read covered on the clock by a store listed after it: the record order refuses it
+  expect status=ERROR code=RECORD_REWRITTEN line=9
+
+case cover_listed_later_no_record_order
+  of cover_listed_later
+  note without the record order, rule U1 still takes only writes listed before the read (review 4, n01)
+  options --no-record-order
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+
+case strided_write_gap_read_verdict
+  of strided_write_gap_read
+  note a loop stores c[2k]; c[1], between its trips' cells, is written by no trip: read at its initial value, admitted and reported (review 4, h01b; owner, 4 November 2026)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=2200 protocol_findings.read_unwritten.count=1
+
+case two_loops_odd_never_verdict
+  of two_loops_odd_never
+  note reads of odd cells after a loop that stores the even ones: no write meets them, read at their initial value (review 4, h03)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=3000 protocol_findings.read_unwritten.count=3
+
+case strided_and_unit_writes_verdict
+  of strided_and_unit_writes
+  note c[2k] and c[k] over four trips leave c[5] unwritten; the read of c[0:6] reads it at its initial value, the one bit reported (review 4, f04)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=9050 protocol_findings.read_unwritten.count=1
+
+case trip_cover_by_inner_hull_verdict
+  of trip_cover_by_inner_hull
+  note an inner loop's strided hull does not cover the outer trip's read, of a cell between its trips that no write meets (review 4, h05b)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=3200 protocol_findings.read_unwritten.count=1
+
+listing charged_read_before_own_store
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 step T[0] ns:
+|     @500 ns  source c[k] -> pauli_frame_update
+|     when source c[k]:
+|       @600 ns  X  data[3]
+|     @700 ns  measure  basis=Z  data[1]  -> source c[k]
+
+listing charged_binder_step_read_before_own_store
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 step 1000 + 10*(T[k]%2) ns:
+|     @500 ns  source c[k] -> pauli_frame_update
+|     when source c[k]:
+|       @600 ns  X  data[3]
+|     @700 ns  measure  basis=Z  data[1]  -> source c[k]
+
+listing charged_gadget_guard_before_own_measure
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget r1[data: 4, ancilla: 4, c: 8, syndrome: 4](q) spans 1000 ns:
+|   @400 ns  source c[q] -> pauli_frame_update
+|   when source c[q]:
+|     @450 ns  X  data[2]
+|   @600 ns  measure  basis=X  data[1]  -> source c[q]
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 step T[0] ns:
+|     @0 ns  call r1(k)
+
+listing charged_store_listed_after_lands_before
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 1 step T[0] ns:
+|     @800 ns  source c[0] -> pauli_frame_update
+|     when source c[0]:
+|       @900 ns  X  data[3]
+|     @0 ns  measure  basis=Z  data[1]  -> source c[0]
+
+listing residue_write_one_class
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 4 every 1000 ns:
+|     case k%2:
+|       0:
+|         @400 ns  measure  basis=Z  data[1]  -> source c[k]
+|       1:
+|         @400 ns  X  data[2]
+|   @5000 ns  source c[1] -> pauli_frame_update
+
+listing stride2_64_trips_read_gap
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 200, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 64 every 100 ns:
+|     @3000 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[2*k]
+|   @20000 ns  source c[1] -> pauli_frame_update
+
+listing two_strided_writes_read_written
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 200, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 4 every 200 ns:
+|     @3000 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[4*k]
+|     @3050 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[4*k + 2]
+|   @20000 ns  source c[2] -> pauli_frame_update
+
+listing seventeen_constant_stores
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 4096 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 64, syndrome: 4](q) spans 4000 ns:
+|   @0 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[0]
+|   @50 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[2]
+|   @100 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[4]
+|   @150 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[6]
+|   @200 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[8]
+|   @250 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[10]
+|   @300 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[12]
+|   @350 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[14]
+|   @400 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[16]
+|   @450 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[18]
+|   @500 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[20]
+|   @550 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[22]
+|   @600 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[24]
+|   @650 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[26]
+|   @700 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[28]
+|   @750 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[30]
+|   @800 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[32]
+|   @1500 ns  source c[q] -> pauli_frame_update
+|   @1600 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[q]
+| program[data: 4, ancilla: 4, c: 64, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   @3000 ns  call g(41)
+
+listing seventeen_contiguous_formal_stores
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 4096 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 64, syndrome: 4](q, p) spans 4000 ns:
+|   @0 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 0]
+|   @50 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 1]
+|   @100 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 2]
+|   @150 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 3]
+|   @200 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 4]
+|   @250 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 5]
+|   @300 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 6]
+|   @350 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 7]
+|   @400 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 8]
+|   @450 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 9]
+|   @500 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 10]
+|   @550 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 11]
+|   @600 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 12]
+|   @650 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 13]
+|   @700 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 14]
+|   @750 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 15]
+|   @800 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[p + 16]
+|   @1500 ns  source c[q] -> pauli_frame_update
+|   @1600 ns  c[0] -> parity  bits=1  ⊕ v < 1 . (c[0] ∧ 1)  -> source c[q]
+| program[data: 4, ancilla: 4, c: 64, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   @3000 ns  call g(41, 0)
+
+listing zero_trip_inner_loop_carried
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 8, ancilla: 4, c: 16, syndrome: 4]:
+|   for 0 <= i < 2 step 150*(i - (i - 1)) + 301 ns:
+|     for 1 <= d < i - (i - 1) + 1 step 150 ns:
+|       @50 ns  source c[4 + i - d] -> pauli_frame_update
+|       when source c[4 + i - d]:
+|         @100 ns  X  data[1]
+|     @150*(i - (i - 1)) + 51 ns  measure  basis=Z  data[0]  -> source c[4 + i]
+|   @802 ns  source c[5] -> pauli_frame_update
+
+case charged_read_before_own_store_verdict
+  of charged_read_before_own_store
+  note a loop whose step reads a bounded table: each trip reads its cell before its own store; a region's own store is never earlier (review 5, a02)
+  inputs | T=bound[1,1000,1050]
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+
+case charged_binder_step_read_before_own_store_verdict
+  of charged_binder_step_read_before_own_store
+  note the same with a step that reads the table at the binder, as Gidney2025's small listing does (review 5, a02b)
+  inputs | T=bound[8,0,1]
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+
+case charged_gadget_guard_before_own_measure_verdict
+  of charged_gadget_guard_before_own_measure
+  note issue #37's pattern through a call in such a loop (review 5, a06)
+  inputs | T=bound[1,1000,1050]
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+
+case charged_store_listed_after_no_record_order
+  of charged_store_listed_after_lands_before
+  note without the record order, a store listed after the read in the same trip does not cover it (review 5, a04)
+  inputs | T=bound[1,1000,1050]
+  options --no-record-order
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=9
+
+case residue_write_one_class_verdict
+  of residue_write_one_class
+  note only one class of a residue case stores c[k]: its writes may not run, so the read of c[1] is reported, never checked (review 5, a08)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5050 protocol_findings.read_unwritten.count=1
+
+case stride2_64_trips_read_gap_verdict
+  of stride2_64_trips_read_gap
+  note 64 trips store c[2k]; c[1] is written by none: read at its initial value (review 5, b01)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=20050 protocol_findings.read_unwritten.count=1
+
+case two_strided_writes_read_written_verdict
+  of two_strided_writes_read_written
+  note c[4k] and c[4k + 2]: the read of c[2] is covered by the second write, whose own gaps alone are cut (review 5, b10)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=20050 protocol_findings.read_unwritten.count=0
+
+case seventeen_constant_stores_verdict
+  of seventeen_constant_stores
+  note seventeen constant stores before a read of c[q]: one pair per run, as a hull above 16, decided at q = 41 (review 5, c08_17)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=25
+
+case seventeen_contiguous_formal_stores_verdict
+  of seventeen_contiguous_formal_stores
+  note seventeen contiguous stores through formals, united into one run (review 5, c09_17)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=25
+
+case zero_trip_inner_loop_carried_verdict
+  of zero_trip_inner_loop_carried
+  note an inner loop of i - (i - 1) trips runs none at i = 0: its reads may not happen, so they are not refused (the #34 review, e12_ok)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=8 runtime_upper_bound_ns=852 protocol_findings.read_unwritten.count=1
+
+listing read_in_gap_of_later_loop
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @1000 ns  source c[1] -> pauli_frame_update
+|   for 0 <= k < 3 every 400 ns:
+|     @3000 ns  measure  basis=Z  data[1]  -> source c[2*k]
+
+listing read_in_gap_of_later_long_loop
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 160, syndrome: 4]:
+|   @1000 ns  source c[1] -> pauli_frame_update
+|   for 0 <= k < 65 every 400 ns:
+|     @3000 ns  measure  basis=Z  data[1]  -> source c[2*k]
+
+case read_in_gap_of_later_loop_verdict
+  of read_in_gap_of_later_loop
+  note a read of c[1] before a loop that stores c[2k] on 3 trips: the loop writes no cell the read meets (its gaps are exact), so c[1] is read at its initial value (review 3, a3; owner, 4 November 2026)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=4100 protocol_findings.read_unwritten.count=1
+
+case read_in_gap_of_later_long_loop_verdict
+  of read_in_gap_of_later_long_loop
+  note the same loop of 65 trips: its gaps are not carried, so its later stores are not known exactly: the read is neither refused nor at its initial value, but reported (review 8; v3 to v7 refused it)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=28900 protocol_findings.read_unwritten.count=1
+  contains source_record_reads | not shown written
+
+listing hull_collision_read_before
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  source c[1] -> pauli_frame_update
+|   for 0 <= k < 3 every 3000 ns:
+|     @1000 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|     for 0 <= j < 5 every 400 ns:
+|       @1400 ns  measure  basis=Z  data[1]  -> source c[j]
+
+listing formals_collide_read_before
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 16, syndrome: 4](q, r) spans 4000 ns:
+|   for 0 <= m < 3 every 400 ns:
+|     @0 ns  measure  basis=Z  data[0]  -> source c[q + 2*m]
+|   for 0 <= m < 5 every 400 ns:
+|     @1400 ns  measure  basis=Z  data[1]  -> source c[r + m]
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  source c[1] -> pauli_frame_update
+|   @1000 ns  call g(0, 0)
+
+listing hull_collision_covered
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < 3 every 3000 ns:
+|     @1000 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|     for 0 <= j < 5 every 400 ns:
+|       @1400 ns  measure  basis=Z  data[1]  -> source c[j]
+|   @20000 ns  source c[1] -> pauli_frame_update
+|   @21000 ns  measure  basis=Z  data[2]  -> source c[1]
+
+listing guarded_strided_later_store_gap
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[2]  -> source c[15]
+|   @1000 ns  source c[3] -> pauli_frame_update
+|   for 0 <= k < 4 every 1000 ns:
+|     when source c[15]:
+|       @2000 ns  measure  basis=Z  data[0]  -> source c[2*k]
+
+listing residue_later_stores_gap
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @1000 ns  source c[2] -> pauli_frame_update
+|   for 0 <= k < 4 every 1000 ns:
+|     case k%2:
+|       0:
+|         @2000 ns  measure  basis=Z  data[0]  -> source c[4*k]
+|       1:
+|         @2000 ns  measure  basis=Z  data[1]  -> source c[4*k + 1]
+
+listing parity_reads_and_writes_same_cell
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   @3000 ns  source c[1] -> parity  bits=1  ⊕ v < 1 . (source c[1] ∧ 1)  -> source c[1]
+
+listing guard_store_then_read_then_store
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[2]  -> source c[0]
+|   when source c[0]:
+|     @400 ns  measure  basis=Z  data[0]  -> source c[3]
+|   @5000 ns  source c[3] -> pauli_frame_update
+|   @6000 ns  measure  basis=Z  data[1]  -> source c[3]
+
+listing charged_count_loop_covers
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= k < N[0] every 1000 ns:
+|     @0 ns  measure  basis=Z  data[0]  -> source c[k]
+|   @10000 ns  source c[3] -> pauli_frame_update
+|   @11000 ns  measure  basis=Z  data[1]  -> source c[3]
+
+listing skip_arm_store_covers
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   case N[0]:
+|     0:
+|       skip
+|     1:
+|       @0 ns  measure  basis=Z  data[0]  -> source c[3]
+|   @5000 ns  source c[3] -> pauli_frame_update
+|   @6000 ns  measure  basis=Z  data[1]  -> source c[3]
+
+case hull_collision_read_before_verdict
+  of hull_collision_read_before
+  note a loop's strided store and its inner dense store have one hull: the dense piece's cells are not lost to the strided one's gaps, so the read before them is refused (review 6, h01)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+
+case formals_collide_read_before_verdict
+  of formals_collide_read_before
+  note the same through a call whose formals make the two pieces one site (review 6, h02)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=13
+
+case hull_collision_covered_verdict
+  of hull_collision_covered
+  note the dense piece of a colliding hull covers the read of c[1]: checked, not refused (review 6, h03)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=21300 protocol_findings.read_unwritten.count=0
+
+case guarded_strided_later_store_gap_verdict
+  of guarded_strided_later_store_gap
+  note a guarded strided loop stores later, but never c[3]: a conditional piece keeps its exact gaps for meeting, so the read is at its initial value (review 6, g03)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5300 protocol_findings.read_unwritten.count=1
+
+case residue_later_stores_gap_verdict
+  of residue_later_stores_gap
+  note the same with later stores in residue classes (review 6, g04)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5300 protocol_findings.read_unwritten.count=1
+
+case parity_reads_and_writes_same_cell_verdict
+  of parity_reads_and_writes_same_cell
+  note a parity reads and writes c[1], which nothing else writes: its own write is no later write, so the read is at its initial value (review 6, f01; decision applying the owner's rule)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=3050 protocol_findings.read_unwritten.count=1
+
+case guard_store_then_read_then_store_verdict
+  of guard_store_then_read_then_store
+  note a guarded store does not cover the read after the guard: reported, not checked (review 6, sk04)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=6300 protocol_findings.read_unwritten.count=1
+
+case charged_count_loop_covers_verdict
+  of charged_count_loop_covers
+  note a loop of a count that may be 0 to 4 trips does not cover the read of c[3]: reported, not checked (review 6, o01)
+  inputs | N=bound[1,0,4]
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=11300 protocol_findings.read_unwritten.count=1
+
+case skip_arm_store_covers_verdict
+  of skip_arm_store_covers
+  note a skip-arm case taken in place: its store covers only reads inside its arm, so the read after the case is reported (review 6, sk01)
+  inputs | N=bound[1,0,1]
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=6300 protocol_findings.read_unwritten.count=1
+
+listing one_arm_case_hull_read
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   for 0 <= k < 4 every 1000 ns:
+|     case k:
+|       0:
+|         @0 ns  measure  basis=Z  data[0]  -> source c[k + 3]
+|   @10000 ns  source c[5] -> pauli_frame_update
+
+listing one_arm_case_read_then_later_store
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   for 0 <= k < 4 every 1000 ns:
+|     case k:
+|       0:
+|         @0 ns  measure  basis=Z  data[0]  -> source c[k + 3]
+|   @10000 ns  source c[5] -> pauli_frame_update
+|   @11000 ns  measure  basis=Z  data[1]  -> source c[5]
+
+listing arm_trip3_read_after_stores
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   for 0 <= k < 4 every 1000 ns:
+|     case k:
+|       3:
+|         @0 ns  source c[5] -> pauli_frame_update
+|     @500 ns  measure  basis=Z  data[0]  -> source c[5]
+
+listing loop_parity_own_cell
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 3 every 1000 ns:
+|     @3000 ns  source c[k] -> parity  bits=1  ⊕ v < 1 . (source c[k] ∧ 1)  -> source c[k]
+
+listing loop_parity_reads_next_trips_cell
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 3 every 1000 ns:
+|     @3000 ns  source c[k + 1] -> parity  bits=1  ⊕ v < 1 . (source c[k + 1] ∧ 1)  -> source c[k]
+
+listing residue_class_cell_never_written
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @1000 ns  source c[2] -> pauli_frame_update
+|   for 0 <= k < 4 every 1000 ns:
+|     case k%2:
+|       0:
+|         @2000 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|       1:
+|         @2000 ns  measure  basis=Z  data[1]  -> source c[2*k + 9]
+
+listing residue_class_cell_written_later
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @1000 ns  source c[4] -> pauli_frame_update
+|   for 0 <= k < 4 every 1000 ns:
+|     case k%2:
+|       0:
+|         @2000 ns  measure  basis=Z  data[0]  -> source c[2*k]
+|       1:
+|         @2000 ns  measure  basis=Z  data[1]  -> source c[2*k + 9]
+
+listing nest_four_deep
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| program[data: 4, ancilla: 4, c: 33554440, syndrome: 4]:
+|   for 0 <= k4 < 64 every 262144000 ns:
+|     for 0 <= k3 < 64 every 4096000 ns:
+|       for 0 <= k2 < 64 every 64000 ns:
+|         for 0 <= k1 < 64 every 1000 ns:
+|           @0 ns  measure  basis=Z  data[0]  -> source c[2*k1 + 128*k2 + 8192*k3 + 524288*k4]
+|   @16777217000 ns  source c[2] -> pauli_frame_update
+
+case one_arm_case_hull_read_verdict
+  of one_arm_case_hull_read
+  note a case on k with one arm, on the join path: its store runs on trip 0 only (its trip tag), so the read of a cell it never writes is at its initial value (review 7, a01)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=10050 protocol_findings.read_unwritten.count=1
+
+case one_arm_case_read_then_later_store_verdict
+  of one_arm_case_read_then_later_store
+  note the same case cannot write c[5], so the read of c[5] is before its only write, listed later (review 7, a02)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=12
+
+case arm_trip3_read_after_stores_verdict
+  of arm_trip3_read_after_stores
+  note an arm that runs on trip 3 only reads c[5], stored on earlier trips: its read is never firm, so it is reported, not refused (review 7, a11)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=3800 protocol_findings.read_unwritten.count=1
+
+case loop_parity_own_cell_verdict
+  of loop_parity_own_cell
+  note a parity reads and writes c[k] on each of 3 trips: no other trip writes c[k], so each read is at its initial value (review 7, n01)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5050 protocol_findings.read_unwritten.count=3
+
+case loop_parity_reads_next_trips_cell_verdict
+  of loop_parity_reads_next_trips_cell
+  note a parity reads c[k + 1], which the next trip writes: refused (review 7, n08)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=11
+
+case residue_class_cell_never_written_verdict
+  of residue_class_cell_never_written
+  note the classes of case k%2 write c[2k] on even and c[2k + 9] on odd trips only (their trip tags): c[2] is at its initial value (review 7, r01)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=5300 protocol_findings.read_unwritten.count=1
+
+case residue_class_cell_written_later_verdict
+  of residue_class_cell_written_later
+  note a cell a class does write later is refused, as before (review 7, r01c)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=8
+
+case nest_four_deep_verdict
+  of nest_four_deep
+  note four loops of 64 trips: the gap lists stop at 4,096 runs, past which the piece may meet any of its cells and covers none (review 7, nest_d4_t64; v6 ran out of memory)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=16777217050 protocol_findings.read_unwritten.count=1
+
+listing window_reads_next_trips_own_cell
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 80, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 4 every 1000 ns:
+|     @3000 ns  source c[k:k + 1] -> parity  bits=2  ⊕ v < 2 . (source c[k + v] ∧ 1)  -> source c[k]
+
+case window_reads_next_trips_own_cell_verdict
+  of window_reads_next_trips_own_cell
+  note a parity reads c[k] and c[k + 1] and writes c[k]: the next trip's own write of c[k + 1] is a later write, refused (review 8, h1a)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=11
+
+listing window_65_trips
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 80, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 65 every 1000 ns:
+|     @3000 ns  source c[k:k + 1] -> parity  bits=2  ⊕ v < 2 . (source c[k + v] ∧ 1)  -> source c[k]
+
+case window_65_trips_verdict
+  of window_65_trips
+  note the same over 65 trips: refused by the offsets' arithmetic, without listing trips (review 8, h1e)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=11
+
+listing window_writes_middle
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 4096 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000 ns }
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 4 every 1000 ns:
+|     @3000 ns  source c[k:k + 2] -> parity  bits=3  ⊕ v < 3 . (source c[k + v] ∧ 1)  -> source c[k + 1]
+
+case window_writes_middle_verdict
+  of window_writes_middle
+  note a parity reads c[k:k + 2] and writes c[k + 1]: the previous trip wrote c[k], so no initial value; reported (review 8, h1c)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=6050 protocol_findings.read_unwritten.count=6
+  contains source_record_reads | not shown written
+
+listing own_cell_then_store_next
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 80, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 4 every 1000 ns:
+|     @3000 ns  source c[k] -> parity  bits=1  ⊕ v < 1 . (source c[k] ∧ 1)  -> source c[k]
+|     @3100 ns  measure  basis=Z  data[1]  -> source c[k + 1]
+
+case own_cell_then_store_next_verdict
+  of own_cell_then_store_next
+  note trip k reads and writes c[k], then stores c[k + 1]: only trip 0's read is left, and no trip that exists writes c[0] again (review 8, f1b; v6, v7 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=6400 protocol_findings.read_unwritten.count=1
+  contains source_record_reads | read at their initial value
+
+listing own_cell_65_trips
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 80, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 65 every 1000 ns:
+|     @3000 ns  source c[k] -> parity  bits=1  ⊕ v < 1 . (source c[k] ∧ 1)  -> source c[k]
+
+case own_cell_65_trips_verdict
+  of own_cell_65_trips
+  note a parity reads and writes c[k] on each of 65 trips: no other trip writes c[k] (review 8, f1e; v7 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=67050 protocol_findings.read_unwritten.count=65
+  contains source_record_reads | read at their initial value
+
+listing read_gap_before_capped_nest
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| program[data: 4, ancilla: 4, c: 9000, syndrome: 4]:
+|   @1000 ns  source c[1] -> pauli_frame_update
+|   for 0 <= k3 < 17 every 256000 ns:
+|     for 0 <= k2 < 16 every 16000 ns:
+|       for 0 <= k1 < 16 every 1000 ns:
+|         @2000 ns  measure  basis=Z  data[0]  -> source c[2*k1 + 32*k2 + 512*k3]
+
+case read_gap_before_capped_nest_verdict
+  of read_gap_before_capped_nest
+  note a read of a gap cell before a nest whose gap list passes 4,096 runs: the cap is not exact, reported, never refused (review 8, cap1; v7 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=4353300 protocol_findings.read_unwritten.count=1
+  contains source_record_reads | not shown written
+
+listing own_cell_nest_four_deep
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| program[data: 4, ancilla: 4, c: 16777216, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k4 < 64 every 262144000 ns:
+|     for 0 <= k3 < 64 every 4096000 ns:
+|       for 0 <= k2 < 64 every 64000 ns:
+|         for 0 <= k1 < 64 every 1000 ns:
+|           @3000 ns  source c[k1 + 64*k2 + 4096*k3 + 262144*k4] -> parity  bits=1  ⊕ v < 1 . (source c[k1 + 64*k2 + 4096*k3 + 262144*k4] ∧ 1)  -> source c[k1 + 64*k2 + 4096*k3 + 262144*k4]
+
+case own_cell_nest_four_deep_verdict
+  of own_cell_nest_four_deep
+  note own cells in four loops of 64 trips: no per-trip sets, at its initial value (review 8, k1; v7 ran out of memory)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=16777218050 protocol_findings.read_unwritten.count=16777216
+  contains source_record_reads | read at their initial value
+
+listing own_cell_then_formal_store
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 16, syndrome: 4](q, r) spans 1000 ns:
+|   @0 ns  source c[q] -> parity  bits=1  ⊕ v < 1 . (source c[q] ∧ 1)  -> source c[q]
+|   @100 ns  measure  basis=Z  data[1]  -> source c[r]
+| program[data: 4, ancilla: 4, c: 16, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @300 ns  c[0] -> decode_syndrome  rounds=1
+|   @3000 ns  call g(2, 3)
+
+case own_cell_then_formal_store_verdict
+  of own_cell_then_formal_store
+  note g(q, r)'s parity on c[q], then a store of c[r], called g(2, 3): the store meets only if the formals coincide, not exact; reported (review 8, n11c; v6, v7 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=4000 protocol_findings.read_unwritten.count=1
+  contains source_record_reads | not shown written
+
+listing outer_arm_tag_in_inner_loop
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[9]
+|   @0 ns  measure  basis=Z  data[1]  -> source c[10]
+|   for 0 <= k < 2 every 10000 ns:
+|     for 0 <= j < 2 every 2000 ns:
+|       @1000 ns  source c[8*k + j + 1] -> pauli_frame_update
+|       case k:
+|         1:
+|           @1500 ns  measure  basis=Z  data[2]  -> source c[8*k + j]
+
+case outer_arm_tag_in_inner_loop_verdict
+  of outer_arm_tag_in_inner_loop
+  note an arm of the outer loop's trip 1 writes c[8k + j] in an inner loop; trip 0's reads of c[1], c[2] meet no write: the arm's later-trip cells hold on trip 1 only (covered there); reported (review 9, a1; v8 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=13800 protocol_findings.read_unwritten.count=2
+  contains source_record_reads | not shown written
+
+listing outer_arm_tag_on_its_trip
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[9]
+|   @0 ns  measure  basis=Z  data[1]  -> source c[10]
+|   for 0 <= k < 2 every 10000 ns:
+|     for 0 <= j < 2 every 2000 ns:
+|       @1000 ns  source c[8*k + j + 1] -> pauli_frame_update
+|       case k:
+|         0:
+|           @1500 ns  measure  basis=Z  data[2]  -> source c[8*k + j]
+
+case outer_arm_tag_on_its_trip_verdict
+  of outer_arm_tag_on_its_trip
+  note the arm on trip 0 instead: its inner trip 1 writes c[1], which trip 0 read; refused, the arm's trips resolved at the outer loop (review 9, a1c)
+  expect status=ERROR code=SOURCE_RECORD_UNWRITTEN line=12
+
+listing piece_of_arm_and_plain_writes
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   for 0 <= k < 2 every 20000 ns:
+|     @0 ns  source c[4*k + 5] -> pauli_frame_update
+|     case k:
+|       0:
+|         for 0 <= j < 4 every 1000 ns:
+|           @1000 ns  measure  basis=Z  data[1]  -> source c[4*k + j]
+|     @10000 ns  measure  basis=Z  data[2]  -> source c[4*k]
+
+case piece_of_arm_and_plain_writes_verdict
+  of piece_of_arm_and_plain_writes
+  note an arm's inner loop writes c[4k:4k + 3], a plain store c[4k]: the piece of both is not exact; c[5] and c[9] are at their initial value (review 9, p1; v8 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=30300 protocol_findings.read_unwritten.count=2
+  contains source_record_reads | read at their initial value
+
+listing piece_covered_by_plain_writes
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   for 0 <= k < 2 every 20000 ns:
+|     for 0 <= j < 4 every 1000 ns:
+|       @0 ns  measure  basis=Z  data[1]  -> source c[4*k + j]
+|     case k:
+|       0:
+|         @10000 ns  measure  basis=Z  data[2]  -> source c[4*k + 2]
+|   @50000 ns  source c[6] -> pauli_frame_update
+
+case piece_covered_by_plain_writes_verdict
+  of piece_covered_by_plain_writes
+  note an inner loop writes c[4k:4k + 3] on every trip, an arm c[4k + 2] on trip 0: the piece covers what the loop writes; c[6] is covered (review 9, p2; v8 said initial value)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=50050 protocol_findings.read_unwritten.count=0
+  contains source_record_reads | checked
+
+listing long_loop_and_store_piece
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 160, syndrome: 4]() spans 40000 ns:
+|   for 0 <= k < 65 every 400 ns:
+|     @0 ns  measure  basis=Z  data[1]  -> source c[2*k]
+|   @30000 ns  measure  basis=Z  data[2]  -> source c[0]
+| program[data: 4, ancilla: 4, c: 160, syndrome: 4]:
+|   @1000 ns  source c[3] -> pauli_frame_update
+|   @3000 ns  call g()
+
+case long_loop_and_store_piece_verdict
+  of long_loop_and_store_piece
+  note a gadget's 65-trip strided loop and a store of c[0] in one piece: not exact, so the read of c[3] before the call is reported (review 9, p3; v7, v8 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=43000 protocol_findings.read_unwritten.count=1
+  contains source_record_reads | not shown written
+
+listing skip_arm_in_place_odd_trips
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[1]
+|   @0 ns  measure  basis=Z  data[1]  -> source c[3]
+|   for 0 <= k < 4 every 2000 ns:
+|     @1000 ns  source c[k] -> pauli_frame_update
+|     case 1 - (1 - (k + 1)%2):
+|       1:
+|         skip
+|       0:
+|         @1500 ns  measure  basis=Z  data[2]  -> source c[k]
+
+case skip_arm_in_place_odd_trips_verdict
+  of skip_arm_in_place_odd_trips
+  note a skip-arm case taken in place stores c[k] on odd trips only, after trip k's read of c[k]: the arm's trips are not known, so the store is not exact; reported (review 10, ip1; v8, v9 refused c[0], c[2])
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=7800 protocol_findings.read_unwritten.count=2
+  contains source_record_reads | not shown written
+
+listing table_selector_arm
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| table T = [0, 1, 0, 0]
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[1]
+|   for 0 <= k < 4 every 2000 ns:
+|     @1000 ns  source c[k] -> pauli_frame_update
+|     case T[k]:
+|       1:
+|         @1500 ns  measure  basis=Z  data[2]  -> source c[k]
+|       0:
+|         skip
+
+case table_selector_arm_verdict
+  of table_selector_arm
+  note an arm whose selector reads a table runs on trips not known: not exact; reported (review 10, ip3; v8, v9 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=7800 protocol_findings.read_unwritten.count=3
+  contains source_record_reads | not shown written
+
+listing arm_of_4097_trips
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| program[data: 4, ancilla: 4, c: 8200, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[1]
+|   for 0 <= k < 4097 every 2000 ns:
+|     @1000 ns  source c[k] -> pauli_frame_update
+|     case k:
+|       1:
+|         @1500 ns  measure  basis=Z  data[1]  -> source c[k]
+
+case arm_of_4097_trips_verdict
+  of arm_of_4097_trips
+  note case k: 1 in a loop of 4,097 trips: the arm's trips are not listed, so its store is not exact; reported (review 10; v8, v9 refused 4,096 bits)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=8193800 protocol_findings.read_unwritten.count=4096
+  contains source_record_reads | not shown written
+
+listing inner_count_varies
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[1]
+|   for 0 <= k < 4 every 4000 ns:
+|     @1000 ns  source c[k + 1] -> pauli_frame_update
+|     for 0 <= j < 2 - k every 1000 ns:
+|       @1500 ns  measure  basis=Z  data[1]  -> source c[k + j]
+
+case inner_count_varies_verdict
+  of inner_count_varies
+  note an inner loop of 2 - k trips may not run all its trips: its stores are not exact, no refusal; c[4] is at its initial value (review 10, vc2; v8, v9 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=13050 protocol_findings.read_unwritten.count=3
+  contains source_record_reads | read at their initial value
+
+listing param_table_selector_in_gadget
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| table T = [0, 1, 0, 0]
+| gadget g[data: 4, ancilla: 4, c: 32, syndrome: 4](q) spans 1000 ns:
+|   case T[q]:
+|     1:
+|       @500 ns  measure  basis=Z  data[1]  -> source c[q]
+|     0:
+|       @500 ns  X  data[2]
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[1]
+|   for 0 <= k < 4 every 2000 ns:
+|     @1000 ns  source c[k] -> pauli_frame_update
+|     @1100 ns  call g(k)
+
+case param_table_selector_in_gadget_verdict
+  of param_table_selector_in_gadget
+  note a gadget's arm selected by a table of its formal, called in a loop: the arm's trips are not listed, and the tag follows the call's substitution to the loop's symbol; reported, never refused on such a tag (review 11, b1; v9, v10 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=8100 protocol_findings.read_unwritten.count=3
+  contains source_record_reads | not shown written
+
+listing in_place_arm_read
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   for 0 <= k < 4 every 2000 ns:
+|     case k:
+|       3:
+|         @1000 ns  source c[k + 1] -> pauli_frame_update
+|       0:
+|         skip
+|       1:
+|         skip
+|       2:
+|         skip
+|     @1500 ns  measure  basis=Z  data[2]  -> source c[k]
+
+case in_place_arm_read_verdict
+  of in_place_arm_read
+  note a read inside an arm taken in place runs on some trips only: not firm, reported (review 11, c1; v10 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=7800 protocol_findings.read_unwritten.count=4
+  contains source_record_reads | not shown written
+
+listing skip_arm_read_table_selector
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| table T = [0, 0, 0, 1, 1, 1, 1, 0]
+| program[data: 4, ancilla: 4, c: 64, syndrome: 4]:
+|   for 0 <= k < 4 every 2200 ns:
+|     case (k/2)%2:
+|       0:
+|         @1000 ns  source c[2] -> pauli_frame_update
+|       1:
+|         @1000 ns  X  data[3]
+|     case T[k]:
+|       0:
+|         @1400 ns  source c[2*k + 3] -> pauli_frame_update
+|       1:
+|         skip
+|   @13800 ns  measure  basis=Z  data[0]  -> source c[9]
+
+case skip_arm_read_table_selector_verdict
+  of skip_arm_read_table_selector
+  note a skip arm's read with a table selector, before a later store: not firm (review 11, c4; v10 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=14100 protocol_findings.read_unwritten.count=8
+  contains source_record_reads | read at their initial value
+
+listing call_in_in_place_arm
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| gadget g[data: 4, ancilla: 4, c: 32, syndrome: 4](q) spans 400 ns:
+|   @0 ns  source c[q] -> pauli_frame_update
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   for 0 <= k < 4 every 2000 ns:
+|     case k:
+|       3:
+|         @1000 ns  call g(k + 1)
+|       0:
+|         skip
+|       1:
+|         skip
+|       2:
+|         skip
+|     @1500 ns  measure  basis=Z  data[2]  -> source c[k]
+
+case call_in_in_place_arm_verdict
+  of call_in_in_place_arm
+  note a call inside an arm taken in place: its needs run on trips not known, neither firm nor dense; reported (review 12, a1; v10, v11 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=7800 protocol_findings.read_unwritten.count=4
+  contains source_record_reads | not shown written
+
+listing guard_in_in_place_arm
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| program[data: 4, ancilla: 4, c: 32, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[20]
+|   for 0 <= k < 4 every 2000 ns:
+|     case k:
+|       3:
+|         when source c[20]:
+|           @1000 ns  source c[k + 1] -> pauli_frame_update
+|       0:
+|         skip
+|       1:
+|         skip
+|       2:
+|         skip
+|     @1500 ns  measure  basis=Z  data[2]  -> source c[k]
+
+case guard_in_in_place_arm_verdict
+  of guard_in_in_place_arm
+  note a guard inside an arm taken in place, the same (review 12, a3; v10, v11 refused)
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=4 runtime_upper_bound_ns=7800 protocol_findings.read_unwritten.count=4
+  contains source_record_reads | not shown written

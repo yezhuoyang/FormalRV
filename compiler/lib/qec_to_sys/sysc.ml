@@ -676,8 +676,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         if name = "" || g = "" then refuse "`premise=%s`: the call kind is `premise=NAME:GADGET`" k;
         if List.mem name Sysc_expand.premise_kinds then
           refuse "`premise=%s`: `%s` names a lowering of its own; a call premise needs a name of its own" k name;
-        if not (List.mem g (List.map (fun (x : Qec_ast.gadget) -> x.Qec_ast.gname) input.Qec_ast.gadgets)) then
-          refuse "`premise=%s`: the program has no gadget `%s`" k g;
+        let n = String.length g in
+        if not (List.exists (fun (x : Qec_ast.gadget) -> let x = x.Qec_ast.gname in
+            x = g || (String.length x > n + 2 && String.sub x 0 (n + 2) = g ^ "__")) input.Qec_ast.gadgets) then
+          refuse "`premise=%s`: the program has no gadget `%s`, nor a copy of it (`%s__…`)" k g g;
         ignore (Sysc_machine.premise machine name);
         Some (name, g)
       end else None) opts;

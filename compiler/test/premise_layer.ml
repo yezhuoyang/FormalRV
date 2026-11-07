@@ -416,3 +416,29 @@ let () =
          | [ o ] -> List.fold_left (fun a s -> a + width s) 0 o.sites = 2 | _ -> false);
       if !fails > 0 then exit 1
   | exception Sysc_ir.Refused msg -> check ("call: a presence loop on a caller's value is covered (" ^ msg ^ ")") false; exit 1
+
+(* `premise=NAME:GADGET` names the source gadget: a program that has only copies of it (`GADGET__…`, as the
+   specializer leaves it) is accepted, and the copies' calls are the premise. *)
+let () =
+  let copies = Str.global_replace (Str.regexp_string "gadget pair[") "gadget pair__W_v2["
+      (Str.global_replace (Str.regexp_string "  pair(n,") "  pair__W_v2(n," qec) in
+  let spec = Str.global_replace (Str.regexp_string "spec pair:") "spec pair__W_v2:" spec_text in
+  match (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=pair_op:pair" ]
+           ~machine:(Sysc_machine.of_text (declared ^ premise "pair_op" 2500)) ~spec_text:spec (Qec_text_input.parse copies)).Sysc.file with
+  | f -> check "call: a program with only copies of the gadget, the copies' calls are the premise"
+           (List.exists (fun o -> o.kind = Premise "pair_op") (ops f.body)); if !fails > 0 then exit 1
+  | exception Sysc_ir.Refused m -> check ("call: a program with only copies of the gadget (" ^ m ^ ")") false; exit 1
+
+(* The `call` kind's hulls through a multi-family data address and a listing table: a span taken with every truncated
+   difference as a true one (monus is 1-Lipschitz, so it bounds the true span), and a table read at a literal index
+   as its value. *)
+let () =
+  let open Gexpr in
+  let addr k = Mul (Sub (Add (Var "rv_database", Lit k), Lit 1280), Lit 625) in
+  check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625" (Sysc_expand.span (addr 63) (addr 0) = Some 39375);
+  check "span: two addresses in different variables have none" (Sysc_expand.span (Var "a") (Var "b") = None);
+  Sys_ast.register_table "rvTestLayers" [| 0; 1; 1; 2; 2 |];
+  check "tables: a read at a literal index is its entry" (fold (Sysc_expand.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
+  check "tables: the shape bound of a read at any index is the table's largest entry"
+    (Sysc_expand.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
+  if !fails > 0 then exit 1
