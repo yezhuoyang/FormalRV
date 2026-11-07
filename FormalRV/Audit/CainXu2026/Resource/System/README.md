@@ -95,29 +95,29 @@ program, whose source records may be written outside it.
 | Runtime bound (the last statement's) | 80,178,156,211,480,799,000 ns (927,988 days, 2,541 years) |
 | Peak qubits | 400,371 (in the exponentiation); 211,120 of them data qubits in 40 LP24 blocks |
 | Largest reservations over the pieces | 147,837 concurrent gates, 58 decoders, 1 factory, 172,407 bits/µs of classical data, 27,300 qubits/µs of routing, 171,997 qubits/µs of ancilla bandwidth |
-| VM time | 12,421 cpu-seconds; 77 minutes of wall time with three pieces at a time on the performance cores, up to 4.6 GB a piece |
+| VM time | 7,608 cpu-seconds, up to 4.8 GB a piece |
 | Receipts | [Pieces/](Pieces): `summary.json` and one VM report per piece |
 
 | Piece | What | Runtime bound at its end (ns) | Peak qubits | VM cpu (s) |
 |---|---|---:|---:|---:|
-| 1 | first coset preparation | 44,390,001,390,710,000 | 400,052 | 437 |
-| 2 | second coset preparation | 88,780,002,781,420,000 | 400,052 | 416 |
-| 3 | Hadamards | 88,781,182,119,541,000 | 381,355 | 180 |
-| 4 | `X(ctrlWire)` | 88,781,182,119,542,000 | 364,000 | 7 |
-| 5 | the modular exponentiation `cxModExp` | 80,163,453,030,321,254,000 | 400,371 | 2,262 |
-| 6.1 | `cxIQFT` statement 1, wires [0, 1) | 80,178,152,974,900,198,000 | 381,355 | 79 |
-| 6.2 | `cxIQFT` statement 2, wires [1, 30) | 80,178,152,974,900,198,000 | 381,355 | 394 |
-| 6.3 | `cxIQFT` statement 3, wires [30, 31) | 80,178,152,974,900,198,000 | 381,355 | 116 |
-| 6.4 | `cxIQFT` statement 4, wires [31, 1476) | 80,178,152,974,900,198,000 | 381,355 | 3,418 |
-| 6.5 | `cxIQFT` statement 5, wires [1476, 1506) | 80,178,152,974,900,198,000 | 381,355 | 1,572 |
-| 6.6 | `cxIQFT` statement 6, wires [1506, 2026) | 80,178,152,974,900,198,000 | 381,355 | 236 |
-| 6.7 | `cxIQFT` statement 7, wires [2026, 2056) | 80,178,152,974,900,198,000 | 381,355 | 391 |
-| 6.8 | `cxIQFT` statement 8, wires [2056, 2057) | 80,178,152,974,900,198,000 | 381,355 | 118 |
-| 6.9 | `cxIQFT` statement 9, wires [2057, 2956) | 80,178,152,974,900,198,000 | 381,355 | 884 |
-| 6.10 | `cxIQFT` statement 10, wires [2956, 2986) | 80,178,152,974,900,198,000 | 381,355 | 1,558 |
-| 6.11 | `cxIQFT` statement 11, wires [2986, nE) | 80,178,152,974,900,198,000 | 381,355 | 132 |
-| 7 | the exponent measurement | 80,178,156,065,976,524,000 | 381,403 | 194 |
-| 8 | the final measurement loop | 80,178,156,211,480,799,000 | 372,254 | 26 |
+| 1 | first coset preparation | 44,390,001,390,710,000 | 400,052 | 282 |
+| 2 | second coset preparation | 88,780,002,781,420,000 | 400,052 | 272 |
+| 3 | Hadamards | 88,781,182,119,541,000 | 381,355 | 110 |
+| 4 | `X(ctrlWire)` | 88,781,182,119,542,000 | 364,000 | 5 |
+| 5 | the modular exponentiation `cxModExp` | 80,163,453,030,321,254,000 | 400,371 | 1,404 |
+| 6.1 | `cxIQFT` statement 1, wires [0, 1) | 80,178,152,974,900,198,000 | 381,355 | 53 |
+| 6.2 | `cxIQFT` statement 2, wires [1, 30) | 80,178,152,974,900,198,000 | 381,355 | 243 |
+| 6.3 | `cxIQFT` statement 3, wires [30, 31) | 80,178,152,974,900,198,000 | 381,355 | 72 |
+| 6.4 | `cxIQFT` statement 4, wires [31, 1476) | 80,178,152,974,900,198,000 | 381,355 | 1,951 |
+| 6.5 | `cxIQFT` statement 5, wires [1476, 1506) | 80,178,152,974,900,198,000 | 381,355 | 1,019 |
+| 6.6 | `cxIQFT` statement 6, wires [1506, 2026) | 80,178,152,974,900,198,000 | 381,355 | 141 |
+| 6.7 | `cxIQFT` statement 7, wires [2026, 2056) | 80,178,152,974,900,198,000 | 381,355 | 247 |
+| 6.8 | `cxIQFT` statement 8, wires [2056, 2057) | 80,178,152,974,900,198,000 | 381,355 | 72 |
+| 6.9 | `cxIQFT` statement 9, wires [2057, 2956) | 80,178,152,974,900,198,000 | 381,355 | 503 |
+| 6.10 | `cxIQFT` statement 10, wires [2956, 2986) | 80,178,152,974,900,198,000 | 381,355 | 1,021 |
+| 6.11 | `cxIQFT` statement 11, wires [2986, nE) | 80,178,152,974,900,198,000 | 381,355 | 82 |
+| 7 | the exponent measurement | 80,178,156,065,976,524,000 | 381,403 | 115 |
+| 8 | the final measurement loop | 80,178,156,211,480,799,000 | 372,254 | 16 |
 
 What it says. The compiled schedule meets every contract of the listing and the machine's capacities at the
 paper point. The runtime is the bound of this serial LP24 schedule, not the paper's 97 days: the paper's

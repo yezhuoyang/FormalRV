@@ -70,7 +70,7 @@
   "require_specs": true,
   "runtime_upper_bound_ns": 42709554377381104,
   "peak_qubits_upper_bound": 3124970,
-  "cpu_seconds": 955.672,
+  "cpu_seconds": 619.4,
   "service_reservations": {
    "max_parallel_gates": 1380813,
    "factories": 18,
@@ -93,5 +93,5 @@
   "qec_row": "not established (Beverland2022.qec.json: the walk of the installed QEC stage did not finish within the machine's memory)",
   "mechanism": "bvRecycled's 615 multiplications take 69,346 s each (2 passes x 419 lookup-additions of 82.75 s): the 1,024-entry lookup 69.26 s (64.7 ms per entry: the fan-out merge routes its ancilla to the entry's 2,048 targets one after another), the 2,092-bit Cuccaro adder 13.14 s (3.29 ms per cell: the four-T Jones Toffoli helper executes its Clifford quarter rotations, 44 |Y+> requests per Toffoli, about 300 surgery steps in series), the unlookup 0.34 s. Every gadget and pass named here was also validated alone by the VM at its contract."
  },
- "vm_run": "exit 0, 956 cpu-s (resource_vm of ecbc5646 + af63a2a1, FORMALRV_VM_CACHE_LIMIT=256, OCAMLRUNPARAM=b,o=20, FORMALRV_VM_CM_EXPORT_HULL=4096); rerun on the VM of record 3e1d8ee4 (7bd9c33d5, 2026-11-07) by the recipe: the same figures, exit 0, 619 cpu-s, 11.0 GB footprint; its source_record_reads: not shown written, at most 3,075 bits of source records"
+ "vm_run": "exit 0, 619 cpu-s, 11.0 GB footprint, on the VM of record 3e1d8ee4 (7bd9c33d5, 7 November 2026) by the recipe (FORMALRV_VM_CACHE_LIMIT=256, OCAMLRUNPARAM=b,o=20, FORMALRV_VM_CM_EXPORT_HULL=4096); source_record_reads: not shown written, at most 3,075 bits of source records"
 }

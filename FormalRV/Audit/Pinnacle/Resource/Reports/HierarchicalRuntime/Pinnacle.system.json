@@ -76,7 +76,7 @@
   "require_specs": true,
   "runtime_upper_bound_ns": "423424075527559260",
   "peak_qubits_upper_bound": 83596,
-  "cpu_seconds": 17076.735,
+  "cpu_seconds": 7430.894,
   "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
   "inputs_md5": "94f823e1a91b7be893d0a1ab8c9c9ddb",
   "service_reservations": {
@@ -99,7 +99,7 @@
   "mechanism": "99.996% of D_sys is pnAllPrimes: P = 29,960 primes one after another, 3.926 h each (82.9 s at the QEC row). 77% of a prime step is pnLoop1: W1 = 293 windows of 37.2 s; in a window each of 127 entries writes D = 32 table bits, each in a fixed 4.68 ms slot (three surgery sequences of about 1.4 ms, each 16 rounds of the block, of a logical-ancilla patch and of the merged code, and a 10 us reaction), serialized on the lookup's control, plus 119.8 ms of address decoding. A PinnacleGB254 round is 22,900 ns in the listing and a surgery round 33,900 ns, against the paper's 1 us code cycle at the QEC layer: a round's 254 checks are spread, the listing holding at most 127 gates and 147 qubits/us of routing for the block at once."
  },
  "compile": "exit 0, 11.5 GB, 1,968 s (all 94 units restored from P6 checkpoints; scheduling them took about 2 days of compute, the entry contract 58,915 s)",
- "vm_run": "exit 0, 17,077 cpu-s (17,463 s wall beside other jobs); the first run, by the VM of 92ef0525: 2.95 GB, 12,476 s; rerun on the VM of record 3e1d8ee4 (7bd9c33d5, 2026-11-07) by the recipe: the same figures, exit 0, 7,431 cpu-s, 2.9 GB footprint; its source_record_reads: not shown written, at most 62,533,943,942 bits of source records (the report's read_unwritten count, 49,599 bits on 070b95d3, is now the same bound)",
+ "vm_run": "exit 0, 7,431 cpu-s, 2.9 GB footprint, on the VM of record 3e1d8ee4 (7bd9c33d5, 7 November 2026) by the recipe; source_record_reads: not shown written, at most 62,533,943,942 bits of source records (the same bound as protocol_findings.read_unwritten)",
  "speed_and_memory": "The strict walk walks pnPrimeStep parametrically, falls back to an exact walk at the prime loop's index (its parametric walk of pnResidueForward refuses), cuts pnLoop1's 127-entry loops to single trips and walks pnReverseRound once per trip of pnReverseRounds' 5-trip loop; FORMALRV_VM_STRUCTURE_LIMIT=60000000 (Beverland's) was exceeded in the exact walk of pnPrimeStep.",
  "failures": [],
  "checks": {

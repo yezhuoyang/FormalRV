@@ -48,7 +48,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it. Lane mac's gate ran the lane's PaperPoints, Beverland2022's and Pinnacle's rows and CainXu2026's pieces, and installs them; this lane reruns the 73 GidneyEkera2021 Sensitivity points (below).
+- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). The closure verdicts on `070b95d3` are recompiled and rerun once after the main merge.
 
 ### Shared fixes (announced in #27)
 
@@ -67,7 +67,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 
   | Recipe | VM | 18 pieces | Program end | Against the stored row |
   |---|---|---|---:|---:|
-  | stored row | `070b95d3` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
+  | stored row | `3e1d8ee4` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
   | closure | `070b95d3` | all `RESOURCE_VALIDATED` | **78,758,064,367,700,976,954 ns (2,495.7 yr)** | ×0.982 |
   | closure without `software-frames`, `call-windows` | `4323ff7e` | all `RESOURCE_VALIDATED` | 78,758,065,054,327,751,000 ns (2,495.7 yr) | ×0.982 |
 
@@ -78,7 +78,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **F07** (semiclassical readout) is 0.02% of the System runtime.
   - **F08** (exponent recycling) changes qubits only.
   - **F10** (`record-frames`) finds no fix-up to conjugate: no gadget of the stored program measures after its fix-ups.
-- **Stored verdict:** the stored row's 18 pieces on `070b95d3`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr (d0fc219f2). Only CPU time, paths, provenance and cache counters move.
+- **Stored verdict:** the stored row's 18 pieces on `3e1d8ee4`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr, in 7,608 CPU-s (820fd4630). Each piece's `source_record_reads` is "not checked", since a piece walks part of the program.
 
 ### GidneyEkera2021
 
@@ -103,13 +103,13 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - In the folded program, the variant's toggles carry a two-qubit control, and neither the fused-CNOT matcher nor `toggle-fold` takes it: fused CNOT blocks fall from 43 to 23, and `toggle-fold` fires 0 times instead of 10. The compile exceeds 14 GB (the control's peak is 9.5 GB), so it has no figure on this computer.
   - **Finding:** the paper's 13.5 µs step rests on its d/2-cadence layout (F20, F21, F24): the rest of the node's span is each surgery's own window, decode and serial merge. Folding its Cliffords would remove a few per cent at most, once those three compiler pieces exist.
 - **Stored verdicts:**
-  - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h passed `verify --rerun` on `070b95d3` (3bdf88bdb). Lane mac's gate is rerunning them on `3e1d8ee4` (branch `closure/big-reruns-mac`).
+  - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h are `RESOURCE_VALIDATED` on `3e1d8ee4` at their stored figures. `verify` and `verify --rerun` pass on each (77e77a6e3, 7f7ca6f31, d29faf069).
   - 73 Sensitivity points on `3e1d8ee4`: 69 `RESOURCE_VALIDATED` and 4 reproducing their stored refusals, every verdict equal to the stored one. 69 add the new report field `source_record_reads`, which reports and refuses nothing. VM time 6.4 h, peak 4.95 GB a point. The owner decided (2 November) to restore each listing from git at `e4d8062db`.
   - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
 
 ### Beverland2022
 
-- **Stored verdict:** VM `4323ff7e` refused the stored row with a false `QUBIT_BUSY` (#29). On `070b95d3` it is `RESOURCE_VALIDATED` at the stored figures, 11,863.8 h and 3,124,970 qubits (00ac2f2b2).
+- **Stored verdict:** `RESOURCE_VALIDATED` on `3e1d8ee4` at the stored figures, 11,863.8 h and 3,124,970 qubits (1ffa978ba). Its `source_record_reads` is "not shown written", at most 3,075 bits.
 - **QEC stage:** today's compiler does not reproduce the installed stage from its recorded recipe (`1da8fa39` against `6d6bcdcc`; the record says it came from a codex branch's `prepare_qec`).
 - **Closure options with nothing to fold:** `toggle-fold`, `read-frames` and `merge-batches` find no site in Beverland2022's Pauli-product program. `parallel-copies` starts 8 nests together.
 - **Closure recipe:** the stored System recipe plus S, `pipeline-loops`, `independent-decodes`, `factory-supply` on `Assumed/Closure_supply`. Compiler 744e75475, VM `070b95d3` with the stored row's VM settings.
@@ -133,7 +133,8 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 
 ### Pinnacle
 
-- **Stored verdict:** `RESOURCE_VALIDATED` on `070b95d3` at the stored figures, 117,618 h and 83,596 qubits (55fef7e33).
+- **Stored verdict:** `RESOURCE_VALIDATED` on `3e1d8ee4` at the stored figures, 117,618 h and 83,596 qubits (88f24de3a).
+  - Its `protocol_findings.read_unwritten` went from 49,599 to 62,533,943,942 bits. That is the new "not shown written" bound of `source_record_reads`; the first such read is `source c[r0] -> pauli_frame_update` in `logicalFrameX_srcc__PinnacleGB254`. It is a report, not a refusal.
 - **Closure recipe:** the stored recipe plus S and `late-requests`, compiler 744e75475.
 - **Compile:** 194,069 s (54 h) at 13.7 GB peak; listing md5 `dbb7010b`.
   - `qecEntryContract0` alone takes 126,378 s and `pnPrimeStep` 25,578 s, almost all in case-arm placement (`Sysc_lin.exact`).

@@ -15,7 +15,7 @@
   "sysspec_md5": "f92f628ce84892a0369c8d2235eb6d93"
  },
  "vm": {
-  "source": "ftq_vm/ocaml/resource_vm.ml of b18dd39a3, sha1 0919f047321b7a1525c494d5014c39c79892eeb6",
+  "source": "ftq_vm/ocaml/resource_vm.ml of 7bd9c33d5, sha1 3e1d8ee4511dff742038a4811732b26bf325c0c4",
   "flags": "--json --validate-resources --provenance --inputs <paper point> --statement K [--inner J]",
   "environment": "FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 OCAMLRUNPARAM=s=8M,o=30"
  },
@@ -30,7 +30,7 @@
   "qubit_routing_bandwidth": 27300,
   "ancilla_bandwidth": 171997
  },
- "cpu_seconds": 12420.7,
+ "cpu_seconds": 7608.0,
  "pieces": {
   "1": {
    "program_statement": "1/8",
@@ -46,7 +46,7 @@
     "qubit_routing_bandwidth": 27300,
     "ancilla_bandwidth": 171997
    },
-   "cpu_seconds": 437.156,
+   "cpu_seconds": 282.422,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -70,7 +70,7 @@
     "qubit_routing_bandwidth": 27300,
     "ancilla_bandwidth": 171997
    },
-   "cpu_seconds": 416.281,
+   "cpu_seconds": 271.679,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -94,7 +94,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 180.218,
+   "cpu_seconds": 109.886,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -118,7 +118,7 @@
     "qubit_routing_bandwidth": 0,
     "ancilla_bandwidth": 152880
    },
-   "cpu_seconds": 7.328,
+   "cpu_seconds": 5.079,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -142,7 +142,7 @@
     "qubit_routing_bandwidth": 27300,
     "ancilla_bandwidth": 171997
    },
-   "cpu_seconds": 2261.672,
+   "cpu_seconds": 1404.391,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -166,7 +166,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 79.438,
+   "cpu_seconds": 52.778,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -190,7 +190,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 394.484,
+   "cpu_seconds": 242.976,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -214,7 +214,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 115.625,
+   "cpu_seconds": 72.077,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -238,7 +238,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 3418.468,
+   "cpu_seconds": 1950.697,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -262,7 +262,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 1571.703,
+   "cpu_seconds": 1019.251,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -286,7 +286,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 235.703,
+   "cpu_seconds": 141.388,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -310,7 +310,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 390.703,
+   "cpu_seconds": 246.808,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -334,7 +334,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 118.265,
+   "cpu_seconds": 71.973,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -358,7 +358,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 883.516,
+   "cpu_seconds": 502.855,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -382,7 +382,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 1557.875,
+   "cpu_seconds": 1021.18,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -406,7 +406,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164348
    },
-   "cpu_seconds": 132.156,
+   "cpu_seconds": 81.639,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -430,7 +430,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 164351
    },
-   "cpu_seconds": 194.406,
+   "cpu_seconds": 115.229,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -454,7 +454,7 @@
     "qubit_routing_bandwidth": 18200,
     "ancilla_bandwidth": 160524
    },
-   "cpu_seconds": 25.656,
+   "cpu_seconds": 15.714,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
