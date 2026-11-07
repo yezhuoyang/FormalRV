@@ -48,7 +48,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `070b95d3` (`symsum` `0ef7819a`) since 7912a1f15 (3 November 2026, 06:24). Every stored point and row of the lane that holds a listing is rerun on it, at its stored figures (below).
+- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it. Lane mac's gate ran the lane's PaperPoints, Beverland2022's and Pinnacle's rows and CainXu2026's pieces, and installs them; this lane reruns the 73 GidneyEkera2021 Sensitivity points (below).
 
 ### Shared fixes (announced in #27)
 
@@ -94,7 +94,14 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **On `GE2021_qubits.machine`** (the same machine, qubits raised by exactly that workspace to 23,244,032; ours, declared): compiled in 900 s at 9.6 GB, VM `070b95d3`, strict, **842,041,222,388,460 ns (233.9 h), 22,967,972 qubits**.
   - Against the stored row ×0.685 (−31.5%); against the paper's 5.05 h, still ×46.3.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
-- **F24:** `rank-copies` runs at the paper point (11 copies, ranks 0–10). Its share of the closure gain is not separated: there is no ablation at the paper point.
+- **F24 (`rank-copies`), ablation at the paper point:** the validated recipe without `rank-copies` (QEC md5 `5ce93cc3`, listing `cc0bf4a6`) has a contract of 973,695,258,367,523 ns (270.47 h), against 233.90 h with it, so `rank-copies` removes 13.5%.
+  - This is a compile figure. VM `070b95d3` refuses that listing by 1 ns at a call of `gIdealIQFTRead` (`CALL_SPAN`, line 147,330).
+  - Its compiler, 744e75475, predates b00d4a233's pad (#34), so it is to be recompiled and rerun on `3e1d8ee4`.
+- **F08 (the lookup node), a fold measured on a scratch copy:** toggle 1 folded into child 1's products, with both toggles dropped. Alternate levels only: folding every level widens the products by one qubit a level.
+  - `rank-copies` cannot split the folded node and its variant, which call each other, so both were unrolled by depth by hand.
+  - The control (the same unrolling, no fold) compiles to 248.82 h.
+  - In the folded program, the variant's toggles carry a two-qubit control, and neither the fused-CNOT matcher nor `toggle-fold` takes it: fused CNOT blocks fall from 43 to 23, and `toggle-fold` fires 0 times instead of 10. The compile exceeds 14 GB (the control's peak is 9.5 GB), so it has no figure on this computer.
+  - **Finding:** the paper's 13.5 µs step rests on its d/2-cadence layout (F20, F21, F24): the rest of the node's span is each surgery's own window, decode and serial merge. Folding its Cliffords would remove a few per cent at most, once those three compiler pieces exist.
 - **Stored verdicts on `070b95d3`, all at their stored figures:**
   - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h, each passing `verify --rerun` (3bdf88bdb).
   - 73 Sensitivity points: 69 `RESOURCE_VALIDATED`, 4 reproducing their stored refusals (fa142486b). The owner decided (2 November) to restore each listing from git at `e4d8062db`.
@@ -123,4 +130,12 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 ### Pinnacle
 
 - **Stored verdict:** `RESOURCE_VALIDATED` on `070b95d3` at the stored figures, 117,618 h and 83,596 qubits (55fef7e33).
-- **Closure recipe:** the stored recipe plus S and `late-requests`, compiler 744e75475. The compile and its VM run, with the stored VM settings, are running. An earlier compile spent more than an hour on `pnReverseStep` alone, in `Sysc_lin.exact`.
+- **Closure recipe:** the stored recipe plus S and `late-requests`, compiler 744e75475.
+- **Compile:** 194,069 s (54 h) at 13.7 GB peak; listing md5 `dbb7010b`.
+  - `qecEntryContract0` alone takes 126,378 s and `pnPrimeStep` 25,578 s, almost all in case-arm placement (`Sysc_lin.exact`).
+- **Contract:** 423,424,197,221,884,430 ns, the stored row's plus 122 s. S and `late-requests` remove nothing on Pinnacle.
+  - Its gap sits in full-layer extraction (F26), Pauli-based computation (F13) and reaction time (F27), which these options do not touch.
+- **Owner (6 November 2026):** no recompile after the main merge. The closure cell is this listing's verdict on `3e1d8ee4`.
+  - It lacks main's two fixes and f0391c323's stores, so its R1 reset-read guards report as not shown written.
+- **VM `3e1d8ee4`:** running, with the stored row's settings and `FORMALRV_VM_STRUCTURE_LIMIT=2000000000`.
+  - With the stored limit of 500,000,000, VM `070b95d3` stops at the root's first loop with `STRUCTURE_LIMIT`, after 39 of 93 gadgets.
