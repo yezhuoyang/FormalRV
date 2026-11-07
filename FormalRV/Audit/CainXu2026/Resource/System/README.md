@@ -79,12 +79,14 @@ is what the program needs.
 
 ## The VM's verdict at the paper point
 
-The resource VM of record (`ftq_vm/ocaml/resource_vm.ml`, source sha1 `070b95d3`, 7912a1f15), `--json
+The resource VM of record (`ftq_vm/ocaml/resource_vm.ml`, source sha1 `3e1d8ee4`, 7bd9c33d5), `--json
 --validate-resources --provenance --inputs` the paper point, `FORMALRV_VM_ACTUAL_SERVICES=1
 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, judged the installed listing by the program's 18 pieces: statements 1-5,
 7 and 8 (`--statement K`) and the eleven statements of `cxIQFT`, which statement 6 calls
 (`--statement 6 --inner J`; the plan is `../Tools/Sensitivity/cx_plan.py`). The runtime bound a piece reports is
 the program's time at the end of its top-level statement, so the last statement's bound is the program's.
+Every piece's `source_record_reads` report is "not checked", with no bit count: a piece walks a part of the
+program, whose source records may be written outside it.
 
 **Every piece is `RESOURCE_VALIDATED`, with no gadget contract inferred and no record rewritten before it is read.****
 
