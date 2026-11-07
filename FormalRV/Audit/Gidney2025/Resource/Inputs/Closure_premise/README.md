@@ -148,7 +148,7 @@ The compiler is `closure/missing-features` 47e6eb929 with the shared fixes r12; 
 
 The reason for both raises is the uncovered inline lookup and its consequence. They are our assumptions, not the paper's.
 
-**Figures on the raised machine.** Compiler `closure/missing-features` 47e6eb929 + r12; VM `070b95d3`, `--require-specs`. C and A share the C recipe, `ancilla-headroom=4000` and the machine:
+**Figures on the raised machine.** Compiler `closure/missing-features` 47e6eb929 + r12; VM `070b95d3`, `--require-specs`. All four, and C on the stored premise machine below, were rerun on the VM of record `3e1d8ee4` on 6–7 November 2026 with the same status, runtime and peak ([lane mac](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md#vm-of-record-3e1d8ee4-6-november-2026)). C and A share the C recipe, `ancilla-headroom=4000` and the machine:
 
 | Figure | Premises | Runtime | Peak qubits | Executions | Share of the gap C − P closed |
 |---|---|---:|---:|---:|---:|

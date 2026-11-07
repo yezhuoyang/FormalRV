@@ -86,6 +86,18 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s.
   - Zhou2025 PaperPoint (4,376.5 d, `0919f047`), for memory: it needs 25–30 GB.
   - Gidney2025Fixed `Steps/1_s8_d27` (`0919f047`) and Jacinto2026 `Counterfactual_ready_magic` (`e2d72522`): they hold no listing.
+- **Gidney2025's closure listings** (phase 3 below: compiler 47e6eb929 + r12, `ancilla-headroom=4000`, listings in lane mac's scratch), rerun on 6–7 November 2026, strict, `--require-specs`, one at a time. Each has its stored status, runtime and peak (1,519–1,583 CPU-s, 4.2–5.6 GB each):
+
+  | Figure (listing md5) | Machine | Runtime | Peak qubits |
+  |---|---|---:|---:|
+  | C (`fe06100f`) | the premise machine, 1,054,000 qubits | 510,299,656,074,194 ns = 5.906 d | 1,053,667 |
+  | C (`051e075a`) | raised, 1.2 M qubits and 1,800 decoders | 487,662,731,234,294 ns = 5.644 d | 1,100,791 |
+  | the surgery premise alone (`fad10f7f`) | raised | 370,473,302,060,422 ns = 4.288 d | 1,124,353 |
+  | the call premises alone (`9a25f947`) | raised | 275,885,782,056,942 ns = 3.193 d | 1,184,698 |
+  | A (`48edbfef`) | raised | 230,201,992,095,578 ns = 2.664 d | 1,184,698 |
+
+  - The three premise figures are `conditional_on_premises`. `source_record_reads` is "not shown written" on all five, at most 1,021,380,997 bits.
+  - Not rerun: phase 2's refusals, and round 7's listing on the stored machine (md5 `25c4c94a`, the same 5.906 d on `070b95d3`).
 - **Jacinto2026's closure,** strict, 22,790,265 qubits each:
 
   | Run | Runtime |
@@ -246,7 +258,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 - **Gap attribution, phase 3 (3 November 2026):**
   - **Why A does not fit:** loop 1's lookup is inline in the source (`Gidney2025.prog`, `gLoop1`). Its uncomputation follows the addition, so no recipe makes it a `lookupPP` call, and the `lookup` premise cannot cover the paper's largest lookup.
   - **The raised machine (ours, declared in `Closure_premise/`):** 1.2 M qubits and 1,800 decoders. At 1.2 M qubits with 1,550 decoders the VM refuses A on decoders: a reservation of 1,738. That is the compiler's root bound too (880 for the program, 858 for the background maintenance), printed `ABOVE` and not refused because it is not exact.
-  - **Figures on it,** strict on `070b95d3`, `ancilla-headroom=4000`, compiler 47e6eb929 + r12:
+  - **Figures on it,** strict on `070b95d3` (rerun on `3e1d8ee4` with the same figures, above), `ancilla-headroom=4000`, compiler 47e6eb929 + r12:
     - C, 5.644 d;
     - A, **2.664 d** (`conditional_on_premises`);
     - the surgery premise alone, 4.288 d;
