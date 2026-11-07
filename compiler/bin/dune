@@ -94,3 +94,8 @@
  (name premise_attribution)
  (modules premise_attribution)
  (libraries formalrv_compile yojson))
+
+(executable
+ (name sys_stim)
+ (modules sys_stim)
+ (libraries formalrv_compile))

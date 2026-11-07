@@ -63,12 +63,12 @@ let () =
       check "the outer phase is not" (not (Sysc_expand.local_round yoked "surfaceRound__outer"));
       check "the all-checks helper is not" (not (Sysc_expand.local_round yoked "surfaceRound"));
       let inner = Code.phase_checks yoked (Some "inner") in
-      check "the inner checks are faces of 3 x 3 tiles" (Sysc_expand.faces_of_tiles ~n:yoked.Code.n ~w:3 inner);
-      check "but not of 6 x 6 ones" (not (Sysc_expand.faces_of_tiles ~n:yoked.Code.n ~w:6 inner));
+      check "the inner checks are faces of 3 x 3 tiles" (Code.faces_of_tiles ~n:yoked.Code.n ~w:3 inner);
+      check "but not of 6 x 6 ones" (not (Code.faces_of_tiles ~n:yoked.Code.n ~w:6 inner));
       let moved = List.mapi (fun i (s : Code.oper) ->
           if i <> 1 then s else { s with Code.sites = List.map (fun (q, p) -> (q + 1, p)) s.Code.sites }) inner in
       check "an inner check moved across a tile's edge is not a face"
-        (not (Sysc_expand.faces_of_tiles ~n:yoked.Code.n ~w:3 moved));
+        (not (Code.faces_of_tiles ~n:yoked.Code.n ~w:3 moved));
       let base = [ "derive-contracts"; "local-rounds"; "reserve-maintenance" ] in
       (* without a share the outer round, compiled alone on the whole machine, takes the routing the
          program's own outer extraction then lacks *)

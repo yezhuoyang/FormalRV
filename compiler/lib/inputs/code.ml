@@ -877,3 +877,75 @@ let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
              b.name b.n b.k b.d d);
       b
   | None -> of_name nm d
+
+(* ── Planar geometry read from a declaration (faces of tiles, logical directions). ── *)
+
+(* Are [checks], on a block of [n] data qubits, faces of w x w planar patches
+   tiling the block?  Read from the declared `[[n,k,d]]` and `stab` rows only:
+     - w * w divides n: tile t holds the block's data qubits t * w^2 .. (t + 1) * w^2 - 1 on its
+       own w x w grid, offset r * w + c at row r, column c (the index convention of
+       [rotated_surface], per tile);
+     - every check's support is exactly the data qubits of one face (a, b), 0 <= a, b <= w, of
+       one tile's grid: the grid points (r, c) with r in {a - 1, a} and c in {b - 1, b} (a face
+       on the border keeps the points inside the grid), each qubit at most once;
+     - no two checks have the same face of the same tile, so each check's measure qubit has a
+       face of its own, at distance one from every data qubit it couples to.
+   `local-rounds` (Sysc_expand.local_round), hook-safe ladders and lattice surgery read it.  Such a
+   round's two-qubit gates are each between a measure qubit and a data qubit of its own
+   face (C2 holds every gate of a round helper to its check's template): the native
+   nearest-neighbour couplers of one patch, which the owner's decision does not route.  A check
+   over several tiles, a long-range check or two checks on one face is not one, and the rounds
+   that measure it keep their routes.  No code is named: the test is the same function of the
+   declaration for every code. *)
+let faces_of_tiles ~(n : int) ~(w : int) (checks : oper list) : bool =
+  checks <> [] && n >= 1 && w >= 1 && n mod (w * w) = 0 &&
+  let area = w * w in
+  let faces : (int list, unit) Hashtbl.t = Hashtbl.create (2 * (w + 1) * (w + 1)) in
+  for a = 0 to w do
+    for b = 0 to w do
+      let pts = List.concat_map (fun r -> List.filter_map (fun col ->
+          if r >= 0 && r < w && col >= 0 && col < w then Some (r * w + col) else None) [ b - 1; b ])
+          [ a - 1; a ] in
+      if pts <> [] then Hashtbl.replace faces (List.sort compare pts) ()
+    done
+  done;
+  let used : (int * int list, unit) Hashtbl.t = Hashtbl.create 64 in
+  List.for_all (fun (s : oper) ->
+    let q = List.map fst s.sites in
+    let supp = List.sort_uniq compare q in
+    List.length supp = List.length q && supp <> [] &&
+    (let t = List.hd supp / area in
+     List.for_all (fun x -> x >= 0 && x < n && x / area = t) supp &&
+     let local = List.map (fun x -> x - t * area) supp in
+     Hashtbl.mem faces local && not (Hashtbl.mem used (t, local))
+     && (Hashtbl.replace used (t, local) (); true))) checks
+
+(* a width w >= 2 whose tiles the checks are faces of (one planar patch first) *)
+let face_width (n : int) (checks : oper list) : int option =
+  let planar = int_of_float (Float.round (sqrt (float_of_int n))) in
+  if planar >= 2 && planar * planar = n && faces_of_tiles ~n ~w:planar checks then Some planar
+  else
+    let rec go w = if w * w > n then None
+      else if n mod (w * w) = 0 && faces_of_tiles ~n ~w checks then Some w else go (w + 1) in
+    go 2
+
+(* where the code's logicals of Pauli [p] run in its tiles of width [w] *)
+let logical_direction (code : block) ~(w : int) (p : pauli) : [ `Row | `Col ] option =
+  let area = w * w in
+  let logicals = List.filter (fun o -> uniform_kind o = Some p)
+      (if p = PX then code.log_x else code.log_z) in
+  let dirs = List.concat_map (fun (l : oper) ->
+    let tiles = Hashtbl.create 8 in
+    List.iter (fun i -> Hashtbl.replace tiles (i / area)
+                  ((i mod area) :: Option.value ~default:[] (Hashtbl.find_opt tiles (i / area)))) (support l);
+    Hashtbl.fold (fun _ pts acc ->
+      if List.length pts < 2 then acc
+      else
+        let one f = List.length (List.sort_uniq compare (List.map f pts)) = 1 in
+        (if one (fun x -> x / w) then `Row else if one (fun x -> x mod w) then `Col else `Mixed) :: acc) tiles [])
+    logicals in
+  match List.sort_uniq compare dirs with
+  | [ `Row ] -> Some `Row
+  | [ `Col ] -> Some `Col
+  | _ -> None
+

@@ -1,0 +1,9 @@
+noise uniform_depolarizing:
+  const p = 0.001
+  idle: depolarize1 p per gate2q_ns
+  after gate1q: depolarize1 p
+  after gate2q: depolarize2 p
+  before measure: flip p
+  after reset: flip p
+  busy route: depolarize1 p per gate2q_ns
+  after route: depolarize1 0.75*(1 - (1 - 4*p/3)^(route_latency_ns/gate2q_ns))

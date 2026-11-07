@@ -1,0 +1,17 @@
+noise neutral_atom:
+  const s = 1
+  const r2 = 0.005*s
+  const r1 = 0.00088*s
+  const pm = 0.002*s
+  const t2 = 1.5/s
+  const loss = 0.000725*s
+  idle: dephase t2=t2 s; erase loss per 1 s unheralded
+  busy route: dephase t2=t2 s; erase loss per 1 s unheralded
+  busy gate2q: dephase t2=t2 s; erase loss per 1 s unheralded
+  after route: depolarize1 0.0005*s; erase 0.0005*s unheralded
+  after gate1q: depolarize1 1.5*r1
+  after gate2q: depolarize2 1.25*r2
+  before measure: flip pm
+  after measure: erase 0.000105*s unheralded
+  after reset: flip pm
+  spectator measure all_live: depolarize1 0.001*s per 500 us
