@@ -122,10 +122,14 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   | **B without `software-frames`** | the closure QEC passes | 21,806,302,207,314,862 ns (6,057.3 h) | 3,807,215 (VM) | **`RESOURCE_VALIDATED`** (3,274 s, 14.3 GB) |
 
   - The validated row is ×0.511 of the stored row (−49%). Against the paper's 17.72 h it is still ×342.
-- **`software-frames` is not admitted on Beverland2022, and the limitation is ours.** It would save 12% (5,356.3 h against 6,057.3 h), but the VM refuses the listing at `bvRecycled`'s semiclassical readout loops.
+- **`software-frames` on compiler 744e75475: refused.** It would save 12% (5,356.3 h against 6,057.3 h), but the VM refuses the listing at `bvRecycled`'s semiclassical readout loops.
   - #34's one-ns gaps after a ledger-writing loop count as frame slack where trip spans are symbolic table sums.
   - The VM widens a stepped loop trip's table updates by that slack past the next trip's first guard read.
   - Lengthening the trip changed nothing. Delaying its body cut the miss from 2 ns to 1 ns, and the miss then moved to the inner loop. Neither change is kept (#34).
+- **`software-frames` on the merged compiler (7bd9c33d5, b00d4a233): no verdict on this computer.**
+  - The QEC stage is new (`c7f3284b`; f0391c323 changes `reset-read`). The listing `e9ddd039` compiled in 778 s at 9.5 GB, with a contract of 19,282,654,331,262,330 ns (5,356.3 h) and 4,258,397 qubits.
+  - VM `3e1d8ee4`, with the stored row's settings, passed the point where 744e75475's listing was refused (164 s). It was killed at the memory floor after 1,653 s at 15.2 GB, beside Pinnacle's VM.
+  - Alone, it needs more memory than this computer has free (about 13 GB on 7 November).
 
 ### Pinnacle
 
@@ -135,7 +139,10 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - `qecEntryContract0` alone takes 126,378 s and `pnPrimeStep` 25,578 s, almost all in case-arm placement (`Sysc_lin.exact`).
 - **Contract:** 423,424,197,221,884,430 ns, the stored row's plus 122 s. S and `late-requests` remove nothing on Pinnacle.
   - Its gap sits in full-layer extraction (F26), Pauli-based computation (F13) and reaction time (F27), which these options do not touch.
-- **Owner (6 November 2026):** no recompile after the main merge. The closure cell is this listing's verdict on `3e1d8ee4`.
-  - It lacks main's two fixes and f0391c323's stores, so its R1 reset-read guards report as not shown written.
-- **VM `3e1d8ee4`:** running, with the stored row's settings and `FORMALRV_VM_STRUCTURE_LIMIT=2000000000`.
-  - With the stored limit of 500,000,000, VM `070b95d3` stops at the root's first loop with `STRUCTURE_LIMIT`, after 39 of 93 gadgets.
+- **Owner (6 November 2026):** no recompile after the main merge.
+  - The listing lacks main's two fixes and f0391c323's stores, so its R1 reset-read guards report as not shown written.
+- **VM `3e1d8ee4`: no verdict.** With the stored row's settings and `FORMALRV_VM_STRUCTURE_LIMIT=2000000000`, the VM stops with `STRUCTURE_LIMIT` (more than 2,000,000,000 distinct summary nodes) after 28,971 s at 0.88 GB.
+  - The stop is at `qecEntryContract0`'s first loop (`for qecSpecial152 < m`, line 188,737). With the stored limit of 500,000,000, VM `070b95d3` stops there too, after 6,321 s and 39 of 93 gadgets.
+  - The stored row's whole run visits 62,153,832 summary nodes.
+  - In that loop, the listing differs from the stored one by `software-frames`' frame-table updates (`pauli_frame_update table`) and a trip 6 ns longer (4,262,466 ns against 4,262,460).
+- **Owner (7 November 2026):** the closure cell is "no VM verdict". It records the compile figure above and this finding. The stored row's validated 117,618 h stays the best figure.
