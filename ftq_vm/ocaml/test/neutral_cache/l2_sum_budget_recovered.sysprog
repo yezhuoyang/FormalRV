@@ -1,0 +1,8 @@
+machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec program:
+  resource { qubits: 256 total, runtime: 10000000 ns }
+gadget g[data: 128, ancilla: 0, c: 0, syndrome: 0](p) spans 100 ns:
+  @0 ns  H  data[(Σ v < 12 . (v * p) / 2)]
+program[data: 128, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call g(2)
+  @1000 ns  call g(2)

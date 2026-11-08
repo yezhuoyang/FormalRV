@@ -1,0 +1,24 @@
+machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 8 total, decoders: 1 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+
+spec g2:
+  resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+gadget g2[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 200 ns:
+  @0 ns  H  data[q]
+  @100 ns  H  data[5]
+
+spec bad:
+  resource { qubits: 1 total, runtime: 50 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+gadget bad[data: 8, ancilla: 0, c: 0, syndrome: 0]() spans 100 ns:
+  @0 ns  H  data[7]
+
+spec top:
+  resource { qubits: 3 total, runtime: 300 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+gadget top[data: 8, ancilla: 0, c: 0, syndrome: 0](x) spans 300 ns:
+  @0 ns  call g2(x)
+  @200 ns  call bad()
+
+spec program:
+  resource { qubits_min: 1 total, qubits: 8 total, runtime_min: 1 ns, runtime: 10000 ns }
+program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call top(5)
+  @1000 ns  call top(6)

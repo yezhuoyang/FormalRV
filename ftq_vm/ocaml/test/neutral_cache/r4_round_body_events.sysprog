@@ -1,0 +1,16 @@
+machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+maintenance background
+spec maintenance:
+  resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 2 total, decoders: 1 total, classical_data_bandwidth: 100 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+  round_body rb(0)
+spec rb:
+  resource { qubits: 2 total, runtime: 200 ns, gates: 2 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 100 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+spec program:
+  resource { qubits: 400 total, runtime: 900000 ns }
+gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 2](b) spans 200 ns:
+  @0 ns  measure  basis=Z  data[b]  -> syndrome[0]
+  @100 ns  H  data[b]
+  @100 ns  H  data[b + 1]
+  @120 ns  syndrome[0] -> parity  bits=1  ⊕ v < 1 . (syndrome[1] ∧ 1)  -> syndrome[0]
+program[data: 8, ancilla: 0, c: 2, syndrome: 2]:
+  @0 ns  call rb(0)

@@ -1,0 +1,74 @@
+machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec factory:
+  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+maintenance none
+spec program:
+  resource { qubits: 16 total, runtime: 1000000000 ns }
+gadget g0[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 100 ns:
+  @0 ns  H  data[q]
+gadget a[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 100 ns:
+  @0 ns  H  data[q]
+gadget b[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 100 ns:
+  @0 ns  H  data[q]
+gadget g1[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 400 ns:
+  @0 ns  call g0(q)
+  @100 ns  call a(q)
+  @200 ns  call b(q)
+  @300 ns  call g0(q)
+gadget g2[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 1000 ns:
+  @0 ns  call g1(q)
+  @400 ns  call a(q)
+  @500 ns  call b(q)
+  @600 ns  call g1(q)
+gadget g3[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 2200 ns:
+  @0 ns  call g2(q)
+  @1000 ns  call a(q)
+  @1100 ns  call b(q)
+  @1200 ns  call g2(q)
+gadget g4[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 4600 ns:
+  @0 ns  call g3(q)
+  @2200 ns  call a(q)
+  @2300 ns  call b(q)
+  @2400 ns  call g3(q)
+gadget g5[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 9400 ns:
+  @0 ns  call g4(q)
+  @4600 ns  call a(q)
+  @4700 ns  call b(q)
+  @4800 ns  call g4(q)
+gadget g6[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 19000 ns:
+  @0 ns  call g5(q)
+  @9400 ns  call a(q)
+  @9500 ns  call b(q)
+  @9600 ns  call g5(q)
+gadget g7[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 38200 ns:
+  @0 ns  call g6(q)
+  @19000 ns  call a(q)
+  @19100 ns  call b(q)
+  @19200 ns  call g6(q)
+gadget g8[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 76600 ns:
+  @0 ns  call g7(q)
+  @38200 ns  call a(q)
+  @38300 ns  call b(q)
+  @38400 ns  call g7(q)
+gadget g9[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 153400 ns:
+  @0 ns  call g8(q)
+  @76600 ns  call a(q)
+  @76700 ns  call b(q)
+  @76800 ns  call g8(q)
+gadget g10[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 307000 ns:
+  @0 ns  call g9(q)
+  @153400 ns  call a(q)
+  @153500 ns  call b(q)
+  @153600 ns  call g9(q)
+gadget g11[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 614200 ns:
+  @0 ns  call g10(q)
+  @307000 ns  call a(q)
+  @307100 ns  call b(q)
+  @307200 ns  call g10(q)
+gadget g12[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans 1228600 ns:
+  @0 ns  call g11(q)
+  @614200 ns  call a(q)
+  @614300 ns  call b(q)
+  @614400 ns  call g11(q)
+program[data: 8, ancilla: 4, c: 16, syndrome: 8]:
+  @0 ns  call g12(0)

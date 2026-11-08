@@ -431,6 +431,26 @@ let level_tests () =
     (fun w -> edit_json w.verdict (fun f -> set "code" (Str "CAPACITY") (set "status" (Str "ERROR") f)))
     (fun _ -> [ not_validated "ERROR CAPACITY" ]);
   case "a validated point recorded as refused" ~recorded:"ERROR CAPACITY" Sensitivity unchanged (fun _ -> [ "verdict RESOURCE_VALIDATED, recorded ERROR CAPACITY" ]);
+  case "a run a work limit ended, recorded" ~recorded:"INCONCLUSIVE STRUCTURE_LIMIT" Sensitivity
+    (fun w -> edit_json w.verdict (fun f -> set "code" (Str "STRUCTURE_LIMIT") (set "status" (Str "INCONCLUSIVE") f)))
+    none;
+  case "a run a work limit ended, not recorded" Sensitivity
+    (fun w -> edit_json w.verdict (fun f -> set "code" (Str "STRUCTURE_LIMIT") (set "status" (Str "INCONCLUSIVE") f)))
+    (fun _ -> [ not_validated "INCONCLUSIVE STRUCTURE_LIMIT" ]);
+  case "a refusal after a local work limit, recorded" ~recorded:"ERROR CAPACITY after SUM_TERMS_LIMIT" Sensitivity
+    (fun w -> edit_json w.verdict (fun f -> set "work_limits_raised" (Arr [ Obj [ "code", Str "SUM_TERMS_LIMIT"; "line", Num "5" ] ])
+                                              (set "code" (Str "CAPACITY") (set "status" (Str "ERROR") f))))
+    none;
+  case "a refusal after a local work limit, recorded as a plain refusal" ~recorded:"ERROR CAPACITY" Sensitivity
+    (fun w -> edit_json w.verdict (fun f -> set "work_limits_raised" (Arr [ Obj [ "code", Str "SUM_TERMS_LIMIT"; "line", Num "5" ] ])
+                                              (set "code" (Str "CAPACITY") (set "status" (Str "ERROR") f))))
+    (fun _ -> [ "verdict ERROR CAPACITY after SUM_TERMS_LIMIT, recorded ERROR CAPACITY" ]);
+  case "a failure of the VM is no stored verdict" ~recorded:"VM_FAILURE" Sensitivity
+    (fun w -> edit_json w.verdict (fun f -> set "code" (Str "SPILL_IO") (set "status" (Str "VM_FAILURE") f)))
+    (fun _ -> [ "vm.json: status VM_FAILURE is neither RESOURCE_VALIDATED nor a refusal" ]);
+  expect "a rerun is compared without provenance.environment"
+    (P.comparable [ "status", Str "RESOURCE_VALIDATED"; "provenance", Obj [ "mode", Str "default"; "environment", Obj [ "memory", Arr [] ] ] ]
+     = P.comparable [ "status", Str "RESOURCE_VALIDATED"; "provenance", Obj [ "mode", Str "default"; "environment", Obj [ "memory", Arr [ Str "TMPDIR=set" ] ] ] ]);
   (* the folder *)
   expect_lines "no such folder" ~want:[ (root // "nowhere") ^ ": no such folder" ] (P.check_point ~root (root // "nowhere"));
   (let w = world Sensitivity in
