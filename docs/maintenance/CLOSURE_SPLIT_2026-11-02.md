@@ -48,7 +48,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021 and CainXu2026 are `RESOURCE_VALIDATED`. Beverland2022's VM waits for lane mac's computer. Pinnacle is not recompiled (owner).
+- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021, CainXu2026 and Beverland2022 (its VM on lane mac's computer) are `RESOURCE_VALIDATED`. Pinnacle is not recompiled (owner).
 
 ### Shared fixes (announced in #27)
 
@@ -141,7 +141,15 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - The closure row stays the validated recipe without `software-frames`, and the post-merge recompile uses that recipe.
 - **After the main merge (6e1efd006), without `software-frames`:** the QEC stage is `c7f3284b`, the same as on 7bd9c33d5.
   - The listing `346c4184` compiled in 712 s at 10.0 GB, with a contract of 21,872,248,850,883,838 ns (6,075.6 h) and 4,398,977 qubits at compile. That is +0.30% against the validated row's 6,057.3 h.
-  - The VM was not started here: 13.1 GB was available, and the row's VM peaked at 14.3 GB. Lane mac recompiles it with main's readout fix 33231d593 and runs its VM alone on the 24 GB computer (#27).
+  - The VM was not started here, since only 13.1 GB was available. **Lane mac's computer: `RESOURCE_VALIDATED` on `3e1d8ee4`, strict, 21,872,248,850,883,838 ns (6,075.6 h), 3,808,669 qubits**, with the row's VM settings and `--provenance` (#27):
+
+    | Compiler | Listing | Compile | VM | Verdict |
+    |---|---|---|---|---|
+    | 6e1efd006 (lane mac's eeab42399) | `346c4184`, the same as here | 770 s, 9.5 GB | 2,805 s, 16.4 GB | `RESOURCE_VALIDATED` |
+    | with main's readout fix 33231d593 | `0816f1dd` (135,248 → 119,694 lines) | 765 s, 10.2 GB | 2,540 s, 16.4 GB | `RESOURCE_VALIDATED` |
+
+  - Both verdicts give the same runtime, peak and 94 gadget contracts; the fix changes no Beverland2022 timing. `source_record_reads` is "not shown written", at most 2,083 bits, in both.
+  - Against the pre-merge row (6,057.3 h) it is +0.30%; against the stored row ×0.512; against the paper's 17.72 h, ×343.
 
 ### Pinnacle
 
