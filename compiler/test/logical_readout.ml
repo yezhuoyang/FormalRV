@@ -6,8 +6,9 @@
    only the logical's three qubits left one readout error undetectable (Stim's shortest graph-like error
    of the X-basis experiment was that one measurement); with all nine read, the checks of the readout's
    type are rebuilt from the data. Checked: the readout measures every qubit of the ancilla block in X,
-   the declared band gets the logical's support in order, the other six go to an invented band, and
-   C2 accepts the listing. *)
+   the declared band gets the logical's support in order, the other six go to an invented band, read
+   as one loop per run of consecutive qubits, and C2 accepts the listing. With `late-items` and
+   `early-readouts`, a run's loop starts with the support's reads (`late-items` alone moves it late). *)
 open Formalrv_compile
 
 let check label ok = if not ok then (Printf.printf "FAIL logical readout: %s\n" label; exit 1)
@@ -40,12 +41,43 @@ let machine = Sysc_machine.of_text
       decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n")
 let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100000 total, runtime_min: 1 ns, runtime: 100000000000 ns }\n"
 
+(* the operations, a loop with literal bounds counted once per trip *)
 let rec ops : Sys_ast.prog -> Sys_ast.op list = function
   | Sys_ast.Skip | Sys_ast.Call _ -> []
   | Sys_ast.Op o -> [ o ]
   | Sys_ast.Seq (a, b) -> ops a @ ops b
-  | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> ops b
+  | Sys_ast.ForRange (_, lo, hi, _, b) ->
+    (match Gexpr.fold lo, Gexpr.fold hi with
+     | Gexpr.Lit l, Gexpr.Lit h -> List.concat (List.init (max 0 (h - l)) (fun _ -> ops b))
+     | _ -> ops b)
+  | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> ops b
   | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> ops b) arms
+
+(* loops whose body is one X measurement: the runs of the readout *)
+let rec run_loops : Sys_ast.prog -> int = function
+  | Sys_ast.ForRange (_, _, _, _, Sys_ast.Op { Sys_ast.kind = Sys_ast.Measure Sys_ast.BX; _ }) -> 1
+  | Sys_ast.Seq (a, b) -> run_loops a + run_loops b
+  | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> run_loops b
+  | Sys_ast.Case (_, arms) -> List.fold_left (fun n (_, b) -> n + run_loops b) 0 arms
+  | Sys_ast.Skip | Sys_ast.Call _ | Sys_ast.Op _ -> 0
+
+(* the readout's start times: the support's reads (into the declared band) and the runs' loops *)
+let readout_starts (opts : string list) : int list * int list =
+  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine ~spec_text (Qec_text_input.parse qec) in
+  let is_read (o : Sys_ast.op) = o.Sys_ast.kind = Sys_ast.Measure Sys_ast.BX
+    && List.for_all (fun (b : Sys_ast.rec_band) -> b.Sys_ast.rreg <> Sys_ast.CSyn) o.Sys_ast.writes
+    && List.exists (fun (s : Sys_ast.site) -> s.Sys_ast.sreg = Sys_ast.RAncPatch || s.Sys_ast.sreg = Sys_ast.RAnc) o.Sys_ast.sites in
+  let at (o : Sys_ast.op) = match Gexpr.fold o.Sys_ast.at with Gexpr.Lit t -> t | _ -> -1 in
+  let band (o : Sys_ast.op) = List.exists (fun (b : Sys_ast.rec_band) ->
+      match Gexpr.fold b.Sys_ast.rbase with Gexpr.Lit i -> i >= 6 && i < 9 | _ -> false) o.Sys_ast.writes in
+  let rec go = function
+    | Sys_ast.Op o when is_read o && band o -> ([ at o ], [])
+    | Sys_ast.ForRange (_, _, _, _, Sys_ast.Op o) when is_read o -> ([], [ at o ])
+    | Sys_ast.Seq (a, b) -> let (x, y) = go a and (z, w) = go b in (x @ z, y @ w)
+    | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> go b
+    | Sys_ast.Case (_, arms) -> List.fold_left (fun (x, y) (_, b) -> let (z, w) = go b in (x @ z, y @ w)) ([], []) arms
+    | Sys_ast.Skip | Sys_ast.Call _ | Sys_ast.Op _ -> ([], []) in
+  go out.Sysc.file.Sys_ast.body
 
 let () =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine ~spec_text (Qec_text_input.parse qec) in
@@ -60,6 +92,15 @@ let () =
   check (Printf.sprintf "the declared band gets the logical's three qubits (%d)" (List.length into_band)) (List.length into_band = d);
   check (Printf.sprintf "every qubit of the ancilla block is read in X (%d readout measurements)" (List.length readout))
     (List.length readout >= d * d);
+  let loops = run_loops out.Sysc.file.Sys_ast.body in
+  check (Printf.sprintf "the other qubits are read as runs, one loop each (%d loops)" loops) (loops >= 1 && loops < d * d - d);
   check "C2 accepts the listing" (List.exists (fun l -> String.length l > 12 && String.sub l 0 12 = "C2 templates") out.Sysc.report);
+  let show l = String.concat "," (List.map string_of_int l) in
+  let early_supp, early_runs = readout_starts [ "pack-loops"; "late-items"; "early-readouts" ] in
+  let late_supp, late_runs = readout_starts [ "pack-loops"; "late-items" ] in
+  Printf.printf "readout starts: early-readouts support %s runs %s; late-items alone support %s runs %s\n"
+    (show early_supp) (show early_runs) (show late_supp) (show late_runs);
+  check "early-readouts keeps the runs' loops with the support's reads"
+    (early_supp <> [] && early_runs <> [] && List.for_all (fun t -> t >= 0 && t <= List.fold_left max 0 early_supp) early_runs);
   print_endline (Printf.sprintf "logical readout: the d = %d ancilla block is read whole (%d measurements, %d into the declared band)"
                    d (List.length readout) (List.length into_band))
