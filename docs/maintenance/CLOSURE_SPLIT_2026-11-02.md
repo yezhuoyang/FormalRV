@@ -96,11 +96,12 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **On `GE2021_qubits.machine`** (the same machine, qubits raised by exactly that workspace to 23,244,032; ours, declared): compiled in 900 s at 9.6 GB, VM `070b95d3`, strict, **842,041,222,388,460 ns (233.9 h), 22,967,972 qubits**.
   - Against the stored row ×0.685 (−31.5%); against the paper's 5.05 h, still ×46.3.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
-  - **After the main merge (6e1efd006), the same recipe and machine:** the QEC stage is `09af63b3` (before: `d1f05679`); it adds 14 `source` lines, as logical readouts now read the whole block. The listing `ee31869d` compiled in 1,986 s at 9.2 GB. VM `3e1d8ee4`, strict: **`RESOURCE_VALIDATED`, 866,988,541,590,344 ns (240.83 h), 22,967,972 qubits** (VM 509 s, 5.8 GB). Its `source_record_reads` is "checked": every read of a source record follows a write.
-  - That is +3.0% against 233.90 h. Against the stored row it is ×0.705 (−29.5%); against the paper's 5.05 h, ×47.7.
-  - The +3.0% comes from two soundness fixes on main, found on a one-gadget cut (the stage's header and `cxCascade__s38`, title machine, stored options; a few seconds a compile):
-    - 39e95f646 (hook-safe round ladders) lengthens each surface round from 1,075 to 1,125 ns (+4.7%). Each merge CNOT gains 2,700 ns (2 merges × 27 rounds × 50 ns); the gadgets on the hot path grow by 2.8% to 3.4%.
-    - efe1fac5c (a destructive logical readout measures the whole block) serializes loops of independent merge CNOTs: `cxCascade__s38` goes from 167,850 to 6,378,300 ns on the cut, 38 trips one after another. In the program, `cxCascade__s2048` goes from 1.6 ms to 196.7 ms and `accYSwapG__s2048` from 4.8 ms to 590.1 ms, a small share of the run. Reported on #27.
+  - **After the main merge (6e1efd006), the same recipe and machine:** the QEC stage is `09af63b3` (before: `d1f05679`); it adds 14 `source` lines, as logical readouts now read the whole block. The listing `ee31869d` compiled in 1,986 s at 9.2 GB. VM `3e1d8ee4`, strict: `RESOURCE_VALIDATED`, 866,988,541,590,344 ns (240.83 h), 22,967,972 qubits (VM 509 s, 5.8 GB).
+  - **With main's readout fix 33231d593** (on the lane head 25bcfef3d; the fix is not yet on `closure/missing-features`): the QEC stage is unchanged (`09af63b3`). The listing `649af418` compiled in 1,111 s at 8.7 GB. VM `3e1d8ee4`, strict: **`RESOURCE_VALIDATED`, 866,400,793,145,876 ns (240.67 h), 22,967,972 qubits** (VM 607 s, 5.3 GB). Its `source_record_reads` is "checked": every read of a source record follows a write.
+  - That is +2.9% against 233.90 h. Against the stored row it is ×0.705 (−29.5%); against the paper's 5.05 h, ×47.7.
+  - Two commits on main account for the change, found on a one-gadget cut (the stage's header and `cxCascade__s38`, title machine, stored options; a few seconds a compile):
+    - 39e95f646 (hook-safe round ladders, a soundness fix) lengthens each surface round from 1,075 to 1,125 ns (+4.7%). Each merge CNOT gains 2,700 ns (2 merges × 27 rounds × 50 ns); the gadgets on the hot path grow by 2.8% to 3.4%. That is the whole +2.9%.
+    - efe1fac5c (a destructive logical readout measures the whole block) serialized loops of independent merge CNOTs: `cxCascade__s38` went from 167,850 to 6,378,300 ns on the cut. 33231d593 writes the rest of the block as loops and brings it back to 167,850 ns. In the program, `cxCascade__s2048` goes 1.60 → 196.7 → 1.65 ms and `accYSwapG__s2048` 4.8 → 590.1 → 4.9 ms. The serialization cost GidneyEkera2021 0.16 h.
 - **F24 (`rank-copies`), ablation at the paper point:** the validated recipe without `rank-copies` (QEC md5 `5ce93cc3`) runs 270.47 h, against 233.90 h with it, so `rank-copies` removes 13.5%.
   - On compiler 744e75475 (listing `cc0bf4a6`, contract 973,695,258,367,523 ns), VM `070b95d3` refused the listing by 1 ns at a call of `gIdealIQFTRead` (`CALL_SPAN`, line 147,330).
   - On the merged compiler (7bd9c33d5, with b00d4a233's pad, #34), the QEC stage is byte-identical. The listing (`73229bfc`, 1,079 s, 9.5 GB) is **`RESOURCE_VALIDATED` on `3e1d8ee4`, 973,693,513,078,491 ns (270.47 h), 22,934,087 qubits** (VM 659 s, 5.4 GB). The 233.90 h with `rank-copies` is on 744e75475 and `070b95d3`. It is recompiled once after the main merge.
@@ -140,7 +141,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - The closure row stays the validated recipe without `software-frames`, and the post-merge recompile uses that recipe.
 - **After the main merge (6e1efd006), without `software-frames`:** the QEC stage is `c7f3284b`, the same as on 7bd9c33d5.
   - The listing `346c4184` compiled in 712 s at 10.0 GB, with a contract of 21,872,248,850,883,838 ns (6,075.6 h) and 4,398,977 qubits at compile. That is +0.30% against the validated row's 6,057.3 h.
-  - The VM was not started here: 13.1 GB was available, and the row's VM peaked at 14.3 GB. Lane mac was asked on #27 to run it alone on the 24 GB computer.
+  - The VM was not started here: 13.1 GB was available, and the row's VM peaked at 14.3 GB. Lane mac recompiles it with main's readout fix 33231d593 and runs its VM alone on the 24 GB computer (#27).
 
 ### Pinnacle
 
