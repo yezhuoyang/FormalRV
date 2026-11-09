@@ -83,6 +83,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **F08** (exponent recycling) changes qubits only.
   - **F10** (`record-frames`) finds no fix-up to conjugate: no gadget of the stored program measures after its fix-ups.
 - **Stored verdict:** the stored row's 18 pieces on `3e1d8ee4`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr, in 7,608 CPU-s (820fd4630). Each piece's `source_record_reads` is "not checked", since a piece walks part of the program.
+  - The 18 again on `0a2ebfcc` (9 November), here, on the installed listing joined by `read_program` (`c1ed2927`): every piece `RESOURCE_VALIDATED` at its receipt's figures, each verdict equal to the receipt but for `cpu_seconds`, `source`, provenance and the VM's work counters (`summary_nodes_visited` on 9 pieces, cache hits and cached instances on 5). 8,193 CPU-s, at most 7.8 GB a piece. The receipts, `summary.json` and the README's VM rows are replaced.
 
 ### GidneyEkera2021
 

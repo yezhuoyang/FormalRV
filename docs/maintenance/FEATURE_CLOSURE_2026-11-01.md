@@ -190,7 +190,7 @@ Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is
 | Gidney2025 | 12.07 h | 162.8 h (168.4 h before the round-5 instance) | 162.8 h, the stored recipe at the 20,980-prime instance (round 5) | 151.4 h (×12.5), at the 21,696-prime instance | below |
 | Pinnacle | 54.08 h | 117,618 h (VM `3e1d8ee4`) | none: VM `3e1d8ee4` stops with `STRUCTURE_LIMIT` (more than 2·10^9 summary nodes, 8 h) at the entry gadget's first loop; the stored row's 117,618 h stays the best validated figure (owner, 7 November 2026; lane big) | 117,618 h (×2,175): S and `late-requests` remove nothing (the stored row + 122 s), compiler 744e75475, listing `dbb7010b`; no recompile after the main merge (owner, 6 November 2026) | |
 | Beverland2022 | 17.72 h | 11,864 h (VM `3e1d8ee4`) | 6,075.6 h (×343): the recipe below without `software-frames`, the closure QEC stage (VM `3e1d8ee4`, compiled after the main merge, 6e1efd006, with or without main's readout fix 33231d593; run on lane mac's computer; before the merge 6,057.3 h on VM `070b95d3`; lane big) | 6,075.6 h; 5,208.7 h (×294) on the installed stage, no VM verdict (more than 17 GB) | below |
-| CainXu2026 | 88.5 d | 2,541 yr (VM `3e1d8ee4`) | 2,495.7 yr (×10,300): S and `late-requests`, all 18 pieces (VM `0a2ebfcc`, as on `3e1d8ee4`; compiled after the main merge, 6e1efd006; lane big) | 2,495.7 yr | below |
+| CainXu2026 | 88.5 d | 2,541 yr (VM `0a2ebfcc`) | 2,495.7 yr (×10,300): S and `late-requests`, all 18 pieces (VM `0a2ebfcc`, as on `3e1d8ee4`; compiled after the main merge, 6e1efd006; lane big) | 2,495.7 yr | below |
 
 The steps on Zhou2025 (compile), each adding to the one before:
 
