@@ -1,6 +1,6 @@
-gadget relocUmaChainRev[data: 729*ctrl + 729, ancilla: rv_anc + 166616*(n - 1) + 166616*(n - (n - 1)), c: rv_ic + rv_qrec + 2271*(n - 1) + 1137*(n - (n - 1)) + 1134, syndrome: rv_is + rv_qsyn + 241696*(n - 1) + 241696](n, accBase, qecParam31, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 86289040*(n - 2) + 87289040*(n - (n - 1 + 1)) + 242580080 ns:
-  for 0 <= k < n - 1 every 86289040 ns:
-    @0 ns  call cuccaroUMA(n + qecParam31 - (k + 2), accBase + n - (k + 1), n + qecParam31 - (k + 1), rv_database, 242026*k + 121013, 18*k + 9, 241696*k + rv_qsyn + 120848, 1134*k + rv_qrec + 567, 166616*k + rv_anc, rv_is, 1137*k + rv_ic)
-  for n - 1 <= k < n every 87289040 ns:
-    @86289040*(n - 2) + 121290040 ns  call cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 242026*k, 18*k, 241696*k + rv_qsyn, 1134*k + rv_qrec, rv_anc + 166616*(k - (n - 1)) + 166616*(n - 1), rv_is, rv_ic + 1137*(k - (n - 1)) + 1137*(n - 1))
+gadget relocUmaChainRev[data: 729*ctrl + 729, ancilla: rv_anc + 167831*(n - 1) + 167831*(n - (n - 1)), c: rv_ic + rv_qrec + 7545*(n - 1) + 6411*(n - (n - 1)) + 1134, syndrome: rv_is + rv_qsyn + 243964*(n - 1) + 2268*(n - (n - 1)) + 241696](n, accBase, qecParam31, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 42533280*(n - 2) + 42534280*(n - (n - 1 + 1)) + 155070560 ns:
+  for 0 <= k < n - 1 every 42533280 ns:
+    @0 ns  call cuccaroUMA(n + qecParam31 - (k + 2), accBase + n - (k + 1), n + qecParam31 - (k + 1), rv_database, 242026*k + 121013, 18*k + 9, 241696*k + rv_qsyn + 120848, 1134*k + rv_qrec + 567, 167831*k + rv_anc, 2268*k + rv_is, 6411*k + rv_ic)
+  for n - 1 <= k < n every 42534280 ns:
+    @42533280*(n - 2) + 77535280 ns  call cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 242026*k, 18*k, 241696*k + rv_qsyn, 1134*k + rv_qrec, rv_anc + 167831*(k - (n - 1)) + 167831*(n - 1), rv_is + 2268*(k - (n - 1)) + 2268*(n - 1), rv_ic + 6411*(k - (n - 1)) + 6411*(n - 1))
 

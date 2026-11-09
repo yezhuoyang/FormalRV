@@ -1,0 +1,3 @@
+spec seamRound_Surface_2HX_pair_portB:
+  resource { qubits: 2969 total, runtime: 2302000 ns, service_window: 0 .. 2302000 ns, gates: 1367 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 1456 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1484 qubits/us }
+

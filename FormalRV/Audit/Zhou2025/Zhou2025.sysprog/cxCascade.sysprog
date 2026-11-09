@@ -1,10 +1,10 @@
-gadget cxCascade[data: 729*ctrl + 729, ancilla: 1456*n + rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 1456*(n - 1) + 1456](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 86*((n - 1)*(n - (n - 30340 + 30339))) + 2603000 ns:
-  for 0 <= i < n every 86*(n - (n - 30340 + 30339)) ns:
+gadget cxCascade[data: 729*ctrl + 729, ancilla: 1456*n + rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 1456*(n - 1) + 1456](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 89*((n - 1)*(n - (n - 30390 + 30389))) + 2702000 ns:
+  for 0 <= i < n every 89*(n - (n - 30390 + 30389)) ns:
     for 0 <= rv_tv1 < 729 every 0 ns:
       @0 ns  route  data[729*cBase + 729*(cStride*i) + 729*rv_database + rv_tv1], data[729*(i*tStride) + 729*rv_database + rv_tv1 + 729*tBase]
       @500000 ns  CNOT  data[729*cBase + 729*(cStride*i) + 729*rv_database + rv_tv1], data[729*(i*tStride) + 729*rv_database + rv_tv1 + 729*tBase]
     @600000 ns  call surfaceRound(729*cBase + 729*(cStride*i) + 729*rv_database, 1456*i + rv_anc, 1456*i + rv_qsyn)
     @600000 ns  call surfaceRound(729*(i*tStride) + 729*rv_database + 729*tBase, 1456*i + rv_anc + 728, 1456*i + rv_qsyn + 728)
-    @1603000 ns  syndrome[1456*i + rv_qsyn:1456*i + rv_qsyn + 727] -> decode_syndrome  rounds=1
-    @1603000 ns  syndrome[1456*i + rv_qsyn + 728:1456*i + rv_qsyn + 1455] -> decode_syndrome  rounds=1
+    @1702000 ns  syndrome[1456*i + rv_qsyn:1456*i + rv_qsyn + 727] -> decode_syndrome  rounds=1
+    @1702000 ns  syndrome[1456*i + rv_qsyn + 728:1456*i + rv_qsyn + 1455] -> decode_syndrome  rounds=1
 

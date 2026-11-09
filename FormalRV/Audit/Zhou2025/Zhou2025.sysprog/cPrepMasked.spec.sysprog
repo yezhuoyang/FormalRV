@@ -1,3 +1,3 @@
 spec cPrepMasked:
-  resource { qubits: 3048774 total, runtime: 593930725 ns, service_window: 0 .. 593930725 ns, gates: 1472768 total, factories: 0 total, decoders: 2093 total, classical_data_bandwidth: 1522976 bits/us, qubit_routing_bandwidth: 2091 qubits/us, ancilla_bandwidth: 1433020 qubits/us }
+  resource { qubits: 4630353 total, runtime: 718325896 ns, service_window: 0 .. 718325896 ns, gates: 1468585 total, factories: 0 total, decoders: 2093 total, classical_data_bandwidth: 10277678 bits/us, qubit_routing_bandwidth: 6273 qubits/us, ancilla_bandwidth: 1582264 qubits/us }
 

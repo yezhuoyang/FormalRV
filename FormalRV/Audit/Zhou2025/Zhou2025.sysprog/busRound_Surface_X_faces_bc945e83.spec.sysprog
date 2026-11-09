@@ -1,0 +1,3 @@
+spec busRound_Surface_X_faces_bc945e83:
+  resource { qubits: 1566 total, runtime: 3902000 ns, service_window: 0 .. 3902000 ns, gates: 717 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 756 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 756 qubits/us }
+

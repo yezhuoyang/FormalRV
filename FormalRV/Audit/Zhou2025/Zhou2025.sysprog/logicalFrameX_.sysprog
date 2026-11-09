@@ -1,0 +1,5 @@
+gadget logicalFrameX_[data: dbase + 729, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  pauli_frame_update  X data[dbase], X data[dbase + 27], X data[dbase + 54], X data[dbase + 81], X data[dbase + 108], X data[dbase + 135], X data[dbase + 162], X data[dbase + 189], X data[dbase + 216], X data[dbase + 243], X data[dbase + 270], X data[dbase + 297], X data[dbase + 324], X data[dbase + 351], X data[dbase + 378], X data[dbase + 405], X data[dbase + 432], X data[dbase + 459], X data[dbase + 486], X data[dbase + 513], X data[dbase + 540], X data[dbase + 567], X data[dbase + 594], X data[dbase + 621], X data[dbase + 648], X data[dbase + 675], X data[dbase + 702]
+

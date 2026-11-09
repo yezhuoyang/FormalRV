@@ -1,0 +1,5 @@
+gadget logicalFrameZLogicalAncilla_[data: 0, ancilla: dbase + 729, c: 0, syndrome: 0](sel, dbase) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  pauli_frame_update  Z ancilla[dbase:dbase + 26]
+

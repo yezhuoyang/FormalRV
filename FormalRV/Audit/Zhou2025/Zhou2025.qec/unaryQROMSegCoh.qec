@@ -129,6 +129,7 @@ gadget unaryQROMSegCoh[LogicData: ctrl + 1, c: (1 - (1 - d))*((2^(d - 1 + 1) - 1
     measure X[LogicData[rv_database + (ancBase + d - 1)][0]] -> c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 567,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594)
     prepare |0> -> LogicData[rv_database + (ancBase + d - 1)][0]
     decode rounds=1 c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 567,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594)
+    source c[qecParam56 + 2^d - 2] <- c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 567,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594)
     when source c[qecParam56 + 2^d - 2]:
       transversal CZ LogicData[rv_database + qecParam55] LogicData[rv_database + (addrBase + d - 1)]
       extract LogicData[rv_database + qecParam55][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121013,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121741) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120848,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 121576)
