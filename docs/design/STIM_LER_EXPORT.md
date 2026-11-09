@@ -404,6 +404,17 @@ The readout is fixed: a destructive logical readout now measures every qubit of 
 merge-and-readout program the readout error that was Stim's shortest X-basis logical error is gone;
 the one that remains is a gate fault in the ladder of the merge.
 
+The rest of the block is read as one loop per run of consecutive qubits (33231d593): written out flat,
+a block's readout had passed the pipeliner's 1,024-item cap in Gidney2025's loop bodies (its closure
+rows +19 to 46%). The loop is not timing-neutral. The pipeliner's least period is 1 ns (`floor_p` in
+`Sysc_schedule.pipeline`), so read `i` of the rest lands at `t + i`, and the block's release moves up to
+`n − d − 1` ns later (599 ns for Gidney2025's d = 25). Runtimes move by at most 0.01%. In Gidney2025's
+`bridged_measure` rows (Abr2, Ar2) the VM-measured decoders rise by 5/4: the patch's maintenance decoder
+now overlaps the readout's decode, times the 22 trips the VM charges together (`cxCascade` 88 → 110,
+`--root "cxCascade(22, 3, 1488, 3, 1557, 0, 0, 0, 0, 0, 0, 0, 100000)"`; lane mac's diagnosis on #27).
+A loop `every 0 ns` of the independent reads, with the release flat, restores the earlier timing
+exactly (the VM accepts period 0); it is proposed for the next compiler change, since it reruns every row.
+
 No product measurement the compiler has is fault-tolerant at full distance:
 
 - the ladder (one check qubit) and the cat with four sites per cat qubit spread one fault along the
@@ -882,6 +893,52 @@ the block's preparation and readout as well, so it errs high against a steady ro
 
 - Next: the lattice listings' VM block-rounds, and the worst context's volume from the listing rather
   than the estimate.
+
+**Distances 11 and 13 (7 to 9 November 2026).** The same test programs compiled at d = 11 and 13 by the
+same compiler and recipes, exported under the same profiles, decoded with PyMatching (100 to 150 errors a
+point; some Z-pattern points at d = 13 have under 30, and Gidney2025's ZZ merge at d = 13 none), fitted
+over d = 5 to 13. Ratios are a round of the experiment against one block-round of the paper's law (the
+paper charges a merged round as two block-rounds, a CNOT's span as three).
+
+Under SI1000 at each paper's p the gap splits in two: the noise model (Stim's textbook rotated memory, no
+FormalRV compiler, against the law) and the compilation (the compiled circuit against that textbook
+circuit, both under SI1000). Measured at d = 13, fitted to the paper's distance:
+
+| Paper (d) | noise model, d = 13 → d | compiled round ÷ textbook, d = 13 → d | ZZ merge, X pattern ÷ two textbook rounds, d = 13 → d |
+|---|---|---|---|
+| GidneyEkera2021 (27) | 14–15 → 470–580 | 1.8–2.2 → 2.7–4.6 | 26 → 220 |
+| Textbook (27) | 14–15 → 470–580 | 1.8 → 2.1–3.7 | 25 → 180 |
+| Jacinto2026 (35) | 1.8–1.9 → 17–23 | 1.8–2.1 → 3.4–7.9 | 23 → 660 |
+| Gidney2025 (25) | 49–53 → 2,800–3,500 | 17–20 → 270–330 | 26 → 180 |
+| Beverland2022 (13, sampled at p = 8·10⁻⁴) | 620 (textbook 3.0·10⁻⁸, law 4.8·10⁻¹¹) | 10 (3.0–3.3·10⁻⁷) | |
+
+- The ZZ merge's Z pattern is 1.5 to 2.2 times two textbook rounds for every paper.
+- The back-to-back round holds at least 99.7% of a run's block-rounds, so it sets the QEC budget, and its
+  gap is mostly the premise: the laws are what uniform per-operation noise gives (Stim's uniform model,
+  Λ 10.3, GE2021's law; SD6, Λ 7.4, Jacinto2026's 7.43), with readout and reset at `p` and nothing on
+  the data during a 550 ns readout. SI1000 charges readout `5p`, reset `2p`, `2p` on the waiting data,
+  and idle `p/10` per 25 ns (coherence about 0.2 ms).
+- The compilation's share is largest in the merges, 180 to 660 times at the papers' distances, but
+  merges are 0.15 to 0.28% of the block-rounds: an estimated 7 to 23% added to a run's budget.
+- Gidney2025 is the exception: its compiled round (Λ 3.8) is 270 to 330 times the textbook round, and
+  its transfer context decides its budget (above).
+
+Each paper's own rule at the top of its calibration bracket, so that the back-to-back round's ratio near
+1 holds by construction (X / Z pattern):
+
+| Paper (`q` a round) | back-to-back round | ZZ merge | lattice CNOT |
+|---|---|---|---|
+| GidneyEkera2021 (2·10⁻³) | 1.47 / 0.20 | 8.2 / 0.11 | 2.66 / 1.51 |
+| Textbook (2·10⁻³) | 1.05 / 0.67 | 7.9 / 0.046 | 4.3 / 1.8 |
+| Jacinto2026 (4·10⁻³) | 2.25 / 0.53 | 2.87 / 0.032 | 0.35 / 0.23 |
+| Gidney2025 (1·10⁻³) | 0.61 / 0.86 | 7.6 / 0.043 | 12.5 / 1.36 |
+| Zhou2025 (2·10⁻³) | 0.56 / 0.35 | 1,490 / 5.9 | 10.5 / 11.7 |
+
+- Zhou2025's X-pattern merge (1,490; 2,150 by the fit of the upper bounds; local Λ 4.7 from d = 9 to 11
+  and 7.1 from 11 to 13, 103 errors at d = 13) is at `q` = 2·10⁻³ a 1 ms round, coherence about 0.4 s.
+  At `q` = 0.5·10⁻³ (about 1.5 s, the platform's published `T2`) it is 2.3 (d ≤ 9), and under the
+  neutral-atom profile at the paper's p the merge is 0.003 to 0.6 of the paper's charge (above). The gap
+  holds only if the idle coherence is as short as the round allows; the paper does not state it.
 
 ## 9. Implementation
 
