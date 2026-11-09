@@ -68,3 +68,19 @@
   (glob_files fixtures/*))
  (action
   (run %{exe:progress_lines.exe} %{exe:../resource_vm.exe} fixtures/route_outside_gadget.c.sysprog fixtures/call_record_frames_apart.c.sysprog fixtures/loop_power_selector_formal.c.sysprog)))
+
+; neutral_cache VM DIR: the summary caches change nothing the VM reports (docs/design/VM_NEUTRAL_CACHE.md):
+; each listing of neutral_cache/ under every memory bound gives one and the same verdict, work counters
+; included, and the failure runs end in a VM failure, never in a verdict.
+(executable
+ (name neutral_cache)
+ (modules neutral_cache)
+ (libraries verdict_json unix str))
+
+(rule
+ (alias runtest)
+ (deps
+  ../resource_vm.exe
+  (glob_files neutral_cache/*))
+ (action
+  (run %{exe:neutral_cache.exe} %{exe:../resource_vm.exe} neutral_cache)))

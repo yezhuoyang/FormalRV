@@ -68,9 +68,11 @@
         sources: the binary reports its own source hash, the tool cannot derive it; the tool prints
         the sha1 of the binary it ran.
 
-   A verdict other than RESOURCE_VALIDATED (`ERROR <code>`, or `REFUSED` for a refused compile) is
-   accepted only when the caller passes it as the recorded verdict (the index of the points states
-   it).  Nothing is compiled; without --rerun no VM runs.  The tool never writes a verdict.
+   A verdict other than RESOURCE_VALIDATED (`ERROR <code>`, or `ERROR <code> after <limit>` when the
+   VM lists a local work limit raised before the refusal, `INCONCLUSIVE <code>` for a run that a work
+   limit ended, or `REFUSED` for a refused compile) is accepted only when the caller passes it as the
+   recorded verdict (the index of the points states it).  `VM_FAILURE` (the VM failed, exit 4)
+   is never a stored verdict.  Nothing is compiled; without --rerun no VM runs.  The tool never writes a verdict.
 
    INSTALLING.  `install-paper` builds the new stage folder and the new point folder beside their
    targets (`.NAME.<ext>.installing/NAME.<ext>`, `.PaperPoint.installing`), checks them, writes the
@@ -922,7 +924,12 @@ let referenced (folder : string) (ref_name : string) (root : string) (errors : e
 
 let vm_verdict (vm : (string * json) list) : string =
   match get vm "status" with
-  | Some (Str "ERROR") -> "ERROR " ^ shown_bare (get vm "code")
+  | Some (Str ("ERROR" | "INCONCLUSIVE" as status)) ->
+    status ^ " " ^ shown_bare (get vm "code")
+    (* a refusal met after a local work limit was raised (`work_limits_raised`) says so *)
+    ^ (match status, get vm "work_limits_raised" with
+       | "ERROR", Some (Arr (Obj first :: _)) -> " after " ^ shown_bare (get first "code")
+       | _ -> "")
   | status -> shown_bare status
 
 (* `C:\x`, `C:/x`, `/x`, `\x` *)
@@ -978,9 +985,13 @@ let without_local_paths (raw : string) (source : string) : string =
     Buffer.contents out
   | _ -> raw
 
-(* A verdict as two runs are compared: without the CPU time and without path strings (the
-   top-level `source`, and every text keyed `path`). *)
+(* A verdict as two runs are compared: without the CPU time, without path strings (the top-level
+   `source`, and every text keyed `path`) and without `provenance.environment`, the variables the
+   run was given (a rerun is given none of the VM's own). *)
 let comparable (vm : (string * json) list) : (string * json) list =
+  let vm = List.map (fun (k, v) -> match k, v with
+      | "provenance", Obj block -> k, Obj (List.filter (fun (k', _) -> k' <> "environment") (fields_of block))
+      | _ -> k, v) vm in
   let rec without_paths = function
     | Obj fields ->
       Obj
@@ -1125,7 +1136,7 @@ let check_parts ?(compact = false) ?(folder = "point") ~(machine : string) ~(inp
      | hidden -> add errors (Printf.sprintf "%s: absolute local path stored at %s" verdict_name (quoted_list (take 4 hidden))));
     add_all errors (provenance_errors vm root ~machine_md5:(Some (md5 member)) ~inputs_md5:(Some inputs_md5) ~listing_md5);
     let actual = vm_verdict vm in
-    if actual <> validated && get vm "status" <> Some (Str "ERROR") then
+    if actual <> validated && get vm "status" <> Some (Str "ERROR") && get vm "status" <> Some (Str "INCONCLUSIVE") then
       add errors (Printf.sprintf "%s: status %s is neither %s nor a refusal" verdict_name actual validated);
     actual in
   let actual =

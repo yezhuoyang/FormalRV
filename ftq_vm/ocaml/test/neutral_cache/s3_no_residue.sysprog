@@ -1,0 +1,30 @@
+machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec factory:
+  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+maintenance none
+spec program:
+  resource { qubits: 16 total, runtime: 10000000 ns }
+spec n:
+  resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+gadget n[data: 8, ancilla: 4, c: 16, syndrome: 8](a, b) spans 200 ns:
+  @0 ns  H  data[a]
+  @100 ns  H  data[b]
+gadget g[data: 8, ancilla: 4, c: 16, syndrome: 8](b) spans 12800 ns:
+  for 0 <= i < 64 every 200 ns:
+    @0 ns  call n(i % 4, b)
+gadget Q[data: 8, ancilla: 4, c: 16, syndrome: 8]() spans 12800 ns:
+  @0 ns  call g(0)
+gadget Q2[data: 8, ancilla: 4, c: 16, syndrome: 8]() spans 12800 ns:
+  @0 ns  call g(0)
+gadget h[data: 8, ancilla: 4, c: 16, syndrome: 8](q) spans (100 + 0 * q) ns:
+  @0 ns  H  data[q]
+gadget P[data: 8, ancilla: 4, c: 16, syndrome: 8]() spans 100000 ns:
+  for 0 <= j < 4 every 20000 ns:
+    @0 ns  H  data[j / 2]
+    @1000 ns  call g(j)
+program[data: 8, ancilla: 4, c: 16, syndrome: 8]:
+  @0 ns  call Q()
+  @20000 ns  call P()
+  @200000 ns  call h(1)
+  @210000 ns  call h(2)
+  @300000 ns  call Q2()

@@ -1,0 +1,13 @@
+machine { qubits: 40 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+spec program:
+  resource { qubits: 40 total, runtime: 100000 ns }
+program[data: 32, ancilla: 2, c: 32, syndrome: 0]:
+  for 0 <= i < 8 every 2000 ns:
+    @0 ns  call fix(i)
+  for 0 <= j < 8 every 2000 ns:
+    @16000 ns  call fix(j)
+gadget fix[data: 32, ancilla: 0, c: 32, syndrome: 0](k) spans 2000 ns:
+  @0 ns measure basis=Z data[k] -> c[k]
+  @300 ns c[k] -> decode_syndrome rounds=1
+  when c[k]:
+    @1000 ns H data[k+16]

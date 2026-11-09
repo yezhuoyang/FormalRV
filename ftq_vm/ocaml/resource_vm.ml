@@ -60,6 +60,50 @@ let gap_ok : (string * int) list ref = ref []
 let gap_hits : string list ref = ref []
 (* FORMALRV_VM_TIME_LIMIT: caught only at the top level, never by a fallback. *)
 exception Time_limit of int * string
+(* How a run ends (docs/design/VM_NEUTRAL_CACHE.md). A verdict exits 0, a refusal (ERROR) 2. A work
+   limit that ends the run gives INCONCLUSIVE, exit 3, with the fields of a refusal: STRUCTURE_LIMIT
+   and TIME_LIMIT whatever a caller made of them (they are noted where they are passed), and the local
+   limits (SUM_TERMS_LIMIT, the sum term budget; PARTITION_LIMIT; RECURSION_LIMIT) when the run's
+   final refusal is the limit's own exception. A local limit is raised as any refusal, so an attempt
+   that falls back on one goes on; a run that ends in another refusal stays ERROR and lists the
+   limits raised (work_limits_raised), a verdict those it recovered from (work_limits_recovered). A
+   failure of the VM itself is VM_FAILURE, exit 4, never a verdict: the spill file's I/O, the VM's
+   own temporary and diagnostic files, a reactive second pass that ended without its own object, an
+   exception nothing handles. A difference found by FORMALRV_VM_SPILL_CHECK exits 87, a signal
+   (SIGHUP, SIGINT, SIGTERM) 128 + its number. *)
+let limit_hit : (string * int * string) option ref = ref None
+let limit_passed code line message =
+  if !limit_hit = None then limit_hit := Some (code, line, message);
+  Time_limit (line, message)
+(* the local limits raised (code, line, message; once per place, in order), and for each place the
+   last exceptions it raised: the same values that go on, compared by identity at the end *)
+let local_limits : (string * int * string) list ref = ref []
+let local_limit_exns : (string * int * exn list ref) list ref = ref []
+let local_limit_raise code line e =
+  (match e with
+   | Error (_,m,_) when not (List.exists (fun (c,l,_) -> c=code && l=line) !local_limits) ->
+     local_limits := !local_limits @ [code,line,m]
+   | _ -> ());
+  let r=match List.find_opt (fun (c,l,_) -> c=code && l=line) !local_limit_exns with
+    | Some (_,_,r) -> r | None -> let r=ref [] in local_limit_exns:=(code,line,r):: !local_limit_exns; r in
+  r:=e::List.filteri (fun i _ -> i<7) !r;
+  raise e
+let local_limit_of e =
+  List.find_map (fun (c,l,r) -> if List.exists (fun x -> x == e) !r then Some (c,l) else None) !local_limit_exns
+(* The VM's own diagnostic files (FORMALRV_VM_DIAG, _MEASURE, _MEMPROF, V44_OBL): one that cannot be
+   written is a VM failure, found when the run starts; at exit, once the verdict is printed, it is
+   said on stderr only. [io_reason]: a Sys_error's reason without the file's name. *)
+let in_exit = ref false
+let io_reason m = match String.rindex_opt m ':' with
+  | Some i -> String.trim (String.sub m (i+1) (String.length m-i-1)) | None -> m
+let vm_failure_hook : (string -> string -> unit) ref = ref (fun _ _ -> exit 4)
+let open_diag_out what path =
+  try open_out path with Sys_error m ->
+    if !in_exit then (prerr_endline ("resource_vm: "^what^" cannot be written: "^io_reason m); open_out "/dev/null")
+    else (!vm_failure_hook "VM_IO" (what^" cannot be written: "^io_reason m); exit 4)
+let check_diag_out what path =
+  try close_out (open_out_gen [Open_wronly;Open_creat;Open_append] 0o644 path) with Sys_error m ->
+    !vm_failure_hook "VM_IO" (what^" cannot be written: "^io_reason m); exit 4
 let time_limit_early = Option.map float_of_string (Sys.getenv_opt "FORMALRV_VM_TIME_LIMIT")
 let time_probe_count = ref 0
 (* FORMALRV_VM_DIAG_EVERY: the periodic diagnostic writer, installed with the diag tables. *)
@@ -127,7 +171,7 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
         let fs = String.split_on_char ';' key in
         List.iter (fun f -> bump incl f !r) (List.sort_uniq compare fs);
         (match List.rev fs with f :: _ -> bump excl f !r | [] -> ())) stacks;
-      let o = open_out path in
+      let o = open_diag_out "FORMALRV_VM_MEMPROF" path in
       let dump label t = Hashtbl.fold (fun k n acc -> (n, k) :: acc) t [] |> List.sort compare |> List.rev
         |> List.iteri (fun i (n, k) -> if i < 300 then
              Printf.fprintf o "%s %d %.1f%% %s\n" label n (100. *. float n /. float (max 1 !total)) k) in
@@ -155,7 +199,7 @@ let time_probe where =
   incr time_probe_count;
   if !time_probe_count land 1023 = 0 then (!diag_tick (); Vm_progress.probe where);
   if !time_probe_count land 1023 = 0 then match time_limit_early with
-    | Some l when Sys.time () > l -> raise (Time_limit (0, Printf.sprintf "more than %.0f cpu seconds (%s)" l where))
+    | Some l when Sys.time () > l -> raise (limit_passed "TIME_LIMIT" 0 (Printf.sprintf "more than %.0f cpu seconds (%s)" l where))
     | _ -> ()
 (* Step U: an `every` loop walks its body once per residue class of its index (modulus). *)
 exception Residue_split of string * int
@@ -1223,7 +1267,8 @@ let rec seval line env bounds e =
       let count = if numeric then Q.num (Symsum.const_value bound) else Z.zero in
       let budget l reason =
         if Z.gt (Z.add (Z.of_int !sum_terms) count) (Z.of_int sum_terms_budget) then
-          fail l "NONUNIFORM_LOOP" (reason ^ " (its term-by-term value exceeds the sum term budget)") in
+          (try fail l "NONUNIFORM_LOOP" (reason ^ " (its term-by-term value exceeds the sum term budget)")
+           with Error _ as e -> local_limit_raise "SUM_TERMS_LIMIT" l e) in
       (* every term a number, by the affine evaluator (exact on numbers: the same monus, floor
          division, powers and table entries as here); None when a term is not a number *)
       let direct () =
@@ -1485,6 +1530,13 @@ let json_string s = "\"" ^ String.concat "" (List.init(String.length s)(fun i->m
  | '"'->"\\\"" | '\\'->"\\\\" | '\n'->"\\n" | '\r'->"\\r" | '\t'->"\\t" | c when Char.code c<32->Printf.sprintf "\\u%04x" (Char.code c) | c->String.make 1 c)) ^ "\""
 let json_int n=string_of_int n
 let obj fields="{"^String.concat "," (List.map(fun(k,v)->json_string k^":"^v)fields)^"}"
+(* the end of a run that is no verdict (exit 4) *)
+let vm_failure code message =
+  print_endline (obj ["status",json_string "VM_FAILURE";"code",json_string code;"message",json_string message]); exit 4
+let () = vm_failure_hook := (fun c m -> vm_failure c m)
+let local_limits_json () =
+  "["^String.concat "," (List.map (fun (c,l,_) -> obj ["code",json_string c;"line",json_int l]) !local_limits)^"]"
+let local_limits_raised () = if !local_limits=[] then [] else ["work_limits_raised",local_limits_json ()]
 (* the listing's premises: name -> source, in the listing's order *)
 let premise_sources : (string*string) list ref = ref []
 (* the verdict's `premises_used` and `conditional_on_premises`, set once the program's counts are known *)
@@ -1875,7 +1927,7 @@ let diag_timed k f =
 let write_diag () = match Sys.getenv_opt "FORMALRV_VM_DIAG" with
   | None -> ()
   | Some path ->
-    let o = open_out path in
+    let o = open_diag_out "FORMALRV_VM_DIAG" path in
     Printf.fprintf o "at line %d cpu %.1f\n" !diag_line (Sys.time ());
     Printf.fprintf o "active %s\n" (String.concat " > " (List.rev !diag_active));
     (* the 400 largest of each table; the uses of the abstract-case rule and the trip-by-trip
@@ -1900,7 +1952,7 @@ let measured_footprint : (string, Z.t) Hashtbl.t = Hashtbl.create 64
 let () = at_exit (fun () -> match Sys.getenv_opt "FORMALRV_VM_MEASURE" with
   | None -> ()
   | Some path ->
-    let o = open_out path in
+    let o = open_diag_out "FORMALRV_VM_MEASURE" path in
     Hashtbl.iter (fun name a -> Printf.fprintf o "%s qubits=%s %s
 " name
       (Z.to_string (Option.value ~default:Z.zero (Hashtbl.find_opt measured_footprint name)))
@@ -5204,25 +5256,196 @@ let partition_factor = match Option.bind (Sys.getenv_opt "FORMALRV_VM_PARTITION_
   | Some k when k >= 2 -> k | _ -> 2
 let seen_nodes=ref 0 and cache_hits=ref 0 and serial=ref 0
 let summaries=Hashtbl.create 64
-(* Proto F6: the summary caches are memo tables of walks that are sound on their own: a missing
-   entry is walked again. Above FORMALRV_VM_CACHE_LIMIT entries (default 4000) the current table
-   becomes the old generation (found entries are moved back) and the previous old one is dropped,
-   which bounds memory on walks with millions of distinct calls. [cache_adds] counts insertions,
-   the reported cached_gadget_instances (equal to the table size when nothing was dropped). *)
+(* Proto F6: the summary caches are memo tables of walks. Above FORMALRV_VM_CACHE_LIMIT entries
+   (default 4000) the current table becomes the old generation (found entries are moved back) and the
+   previous old one leaves RAM, which bounds memory on walks with millions of distinct calls. An entry
+   that leaves RAM is spilled, never dropped (see [spill_put]): no entry is walked again, so the walk
+   under every memory bound is the walk of the unbounded memo (docs/design/VM_NEUTRAL_CACHE.md).
+   [cache_adds] counts insertions, the reported cached_gadget_instances. *)
 let cache_limit = match Sys.getenv_opt "FORMALRV_VM_CACHE_LIMIT" with
   | Some n -> (try max 1 (int_of_string n) with Failure _ -> 4000) | None -> 4000
 let cache_adds = ref 0 and cache_drops = ref 0
-let gen_find (cur:('a,'b) Hashtbl.t) (old:('a,'b) Hashtbl.t ref) key =
+(* The spill file. An entry a memo table takes out of RAM (a generation that leaves, an entry the
+   region scope removes) is appended once; a lookup that misses in RAM reads it back, and the caller
+   counts a hit as for any other. Per table, a RAM index maps the digest of the key, marshalled
+   without sharing (equal keys give equal bytes), to where the key and the entry lie. Key and entry
+   are checked against their digests before an entry is unmarshalled; a damaged or unreadable one
+   ends the run where it is met (VM_FAILURE SPILL_IO), so no handler of the walk can take it for a
+   miss or a refusal. A summary whose [ports.pf] was [pf_none] itself has it again after a read:
+   [pf_none] is told by identity. The file lies in FORMALRV_VM_SPILL_DIR, else in a fresh directory
+   under the temporary directory; it is opened when the run starts, in every setting, and goes at
+   exit, with the directory. FORMALRV_VM_SPILL_CHECK=1: an entry read back is compared, beyond its
+   digest, with its own bytes marshalled again and with the entry spilled while that is alive, and at
+   the end every spilled entry still alive or collected is compared too; exit 87 on a difference.
+   FORMALRV_VM_CACHE_STATS=1: the counts, on stderr. FORMALRV_VM_TEST_SPILL_CORRUPT=key|value (a
+   test): one bit of what is written is flipped. *)
+type spilled={sp_off:int;sp_klen:int;sp_vlen:int;sp_none:bool;sp_digest:Digest.t;sp_alive:Obj.t Weak.t option}
+let spill_dir = Sys.getenv_opt "FORMALRV_VM_SPILL_DIR"
+let spill_check = Sys.getenv_opt "FORMALRV_VM_SPILL_CHECK" = Some "1"
+let spill_corrupt = Sys.getenv_opt "FORMALRV_VM_TEST_SPILL_CORRUPT"
+let spill_tables : (Obj.t * (Digest.t, spilled list) Hashtbl.t) list ref = ref []
+let spill_stats = Array.make 4 0 (* entries spilled, bytes written, entries read, bytes read *)
+let spill_end = ref 0
+let spill_chan : (out_channel * in_channel) option ref = ref None
+let spill_changed = ref ""
+let spill_check_failed m = prerr_endline ("FORMALRV_VM_SPILL_CHECK: "^m); exit 87
+let spill_open () = match !spill_chan with
+  | Some c -> c
+  | None -> try
+    let dir,own=match spill_dir with
+      | Some d -> d,false
+      | None -> let d=Filename.temp_file "resource_vm_spill" "" in Sys.remove d; Sys.mkdir d 0o700; d,true in
+    let file=Filename.temp_file ~temp_dir:dir "spill" ".bin" in
+    let c=(open_out_bin file,open_in_bin file) in
+    spill_chan:=Some c;
+    at_exit (fun () -> close_out_noerr (fst c); close_in_noerr (snd c);
+      (try Sys.remove file with Sys_error _ -> ()); if own then (try Sys.rmdir dir with Sys_error _ -> ()));
+    (* a signal ends the run through [exit], so that the files go *)
+    List.iter (fun (s,code) -> try Sys.set_signal s (Sys.Signal_handle (fun _ ->
+        prerr_endline (Printf.sprintf "resource_vm: stopped by a signal (exit %d)" code); exit code)) with _ -> ())
+      [Sys.sighup,129;Sys.sigint,130;Sys.sigterm,143];
+    c
+    with Sys_error m ->
+      vm_failure "SPILL_IO" ("the spill file cannot be made in "^(match spill_dir with Some d -> d | None -> "the temporary directory")^": "^io_reason m)
+let spill_read off n =
+  let oc,ic=spill_open () in
+  try flush oc; seek_in ic off; really_input_string ic n
+  with Sys_error m -> vm_failure "SPILL_IO" m | End_of_file -> vm_failure "SPILL_IO" "the spill file ends early"
+let spill_bad_read m = if spill_check then spill_check_failed m else vm_failure "SPILL_IO" m
+let spill_flip what s = if spill_corrupt<>Some what || s="" then s else (
+  let b=Bytes.of_string s and i=String.length s/2 in
+  Bytes.set b i (Char.chr (Char.code (Bytes.get b i) lxor 1)); Bytes.to_string b)
+let spill_loc tbl kb =
+  match List.assq_opt tbl !spill_tables with
+  | None -> None
+  | Some idx -> let d=Digest.string kb in
+    Option.bind (Hashtbl.find_opt idx d) (List.find_opt (fun l ->
+      let stored=spill_read l.sp_off l.sp_klen in
+      if Digest.string stored <> d then spill_bad_read "a spilled key reads back other than it was written";
+      stored = kb))
+let spill_put tbl key v none = try
+  let kb=Marshal.to_string key [Marshal.No_sharing] in
+  match spill_loc tbl kb with
+  | Some l ->
+    (* spilled before, read back and taken out again: the same entry, as nothing writes an entry *)
+    if spill_check && Digest.string (Marshal.to_string v []) <> l.sp_digest then
+      spill_check_failed "an entry taken out of RAM again differs from its spilled copy"
+  | None ->
+    let vb=Marshal.to_string v [] and oc,_=spill_open () in
+    (try output_string oc (spill_flip "key" kb); output_string oc (spill_flip "value" vb) with Sys_error m -> vm_failure "SPILL_IO" m);
+    let alive=if not spill_check then None else (let w=Weak.create 1 in Weak.set w 0 (Some (Obj.repr v)); Some w) in
+    let l={sp_off= !spill_end;sp_klen=String.length kb;sp_vlen=String.length vb;sp_none=none;sp_digest=Digest.string vb;sp_alive=alive} in
+    spill_end:= !spill_end+l.sp_klen+l.sp_vlen;
+    let idx=match List.assq_opt tbl !spill_tables with
+      | Some i -> i | None -> let i=Hashtbl.create 1024 in spill_tables:=(tbl,i):: !spill_tables; i in
+    let d=Digest.string kb in
+    Hashtbl.replace idx d (l::Option.value ~default:[] (Hashtbl.find_opt idx d));
+    spill_stats.(0)<-spill_stats.(0)+1; spill_stats.(1)<-spill_stats.(1)+l.sp_klen+l.sp_vlen;
+    if spill_check then (try Gc.finalise (fun v ->
+        if Digest.string (Marshal.to_string v []) <> l.sp_digest then spill_changed:="a spilled entry was changed in RAM after it was spilled") v
+      with Invalid_argument _ -> ())
+  with e -> vm_failure "SPILL_IO" ("an entry cannot be spilled: "^Printexc.to_string e)
+let spill_find tbl key =
+  if !spill_tables=[] then None else try
+  match spill_loc tbl (Marshal.to_string key [Marshal.No_sharing]) with
+  | None -> None
+  | Some l ->
+    let vb=spill_read (l.sp_off+l.sp_klen) l.sp_vlen in
+    spill_stats.(2)<-spill_stats.(2)+1; spill_stats.(3)<-spill_stats.(3)+l.sp_klen+l.sp_vlen;
+    if Digest.string vb <> l.sp_digest then spill_bad_read "a spilled entry reads back other than it was written";
+    let v=try Marshal.from_string vb 0 with e -> spill_bad_read ("a spilled entry cannot be read back: "^Printexc.to_string e) in
+    if spill_check then (
+      if Digest.string (Marshal.to_string v []) <> l.sp_digest then spill_check_failed "a spilled entry read back does not marshal to its bytes";
+      (match Option.bind l.sp_alive (fun w -> Weak.get w 0) with
+       | Some o when Digest.string (Marshal.to_string o []) <> l.sp_digest -> spill_check_failed "a spilled entry was changed in RAM after it was spilled"
+       | _ -> ()));
+    Some (v,l.sp_none)
+  with e -> spill_bad_read ("a spilled entry cannot be read back: "^Printexc.to_string e)
+(* the end of a checked run *)
+let spill_final () = if spill_check then (
+  Gc.full_major ();
+  List.iter (fun (_,idx) -> Hashtbl.iter (fun _ ls -> List.iter (fun l ->
+      match Option.bind l.sp_alive (fun w -> Weak.get w 0) with
+      | Some o when Digest.string (Marshal.to_string o []) <> l.sp_digest -> spill_changed:="a spilled entry was changed in RAM after it was spilled"
+      | _ -> ()) ls) idx) !spill_tables;
+  if !spill_changed<>"" then spill_check_failed !spill_changed)
+let () = at_exit (fun () -> if Sys.getenv_opt "FORMALRV_VM_CACHE_STATS"=Some "1" then
+  Printf.eprintf "resource_vm cache: %d entries spilled, %d bytes; %d read back, %d bytes%s\n%!" spill_stats.(0) spill_stats.(1)
+    spill_stats.(2) spill_stats.(3) (if spill_check then "; every read checked" else ""))
+let () = ignore (spill_open ())
+(* provenance.environment: the variables the VM reads that are set (a value that holds a path, with
+   a `/`, a `\` or a drive prefix such as `C:`, is shown as "set"); [memory] the memory bounds and
+   the run's memory parameters, which change no verdict by construction (a stack too small, or a full
+   disk, can only end the run as VM_FAILURE), [other] the rest *)
+let environment_provenance () =
+  let is_path v = String.contains v '/' || String.contains v '\\'
+    || (String.length v >= 2 && v.[1] = ':' && (match v.[0] with 'A'..'Z' | 'a'..'z' -> true | _ -> false)) in
+  let memory=["FORMALRV_VM_CACHE_LIMIT";"FORMALRV_VM_CACHE_WORDS";"FORMALRV_VM_CACHE_SCOPE";"FORMALRV_VM_CACHE_STATS";
+              "FORMALRV_VM_SPILL_DIR";"FORMALRV_VM_SPILL_CHECK";"TMPDIR";"OCAMLRUNPARAM";"CAMLRUNPARAM"]
+  and other=["FORMALRV_VM_ABSTRACT_TABLE_ARGS";"FORMALRV_VM_ACTUAL_SERVICES";"FORMALRV_VM_ARM_MEMO_CHECK";
+    "FORMALRV_VM_CM_EXPORT_HULL";"FORMALRV_VM_CM_TRACE";"FORMALRV_VM_DIAG";"FORMALRV_VM_DIAG_EVERY";
+    "FORMALRV_VM_EVERY_STEP_ONLY";"FORMALRV_VM_FINDINGS_TRACE";"FORMALRV_VM_FOOTPRINT_POINTS";"FORMALRV_VM_FRESH_LOOPS";
+    "FORMALRV_VM_IDLE_TRACE";"FORMALRV_VM_LOC_BLOCK";"FORMALRV_VM_LOC_COUNT_ONLY";"FORMALRV_VM_MEASURE";
+    "FORMALRV_VM_MEMORY_TAILS";"FORMALRV_VM_MEMPROF";"FORMALRV_VM_MEMPROF_LIVE";"FORMALRV_VM_MEMPROF_TIME";
+    "FORMALRV_VM_NO_ABSTRACT_CASE";"FORMALRV_VM_NO_ARM_MEMO";"FORMALRV_VM_NO_CASE_JOIN";"FORMALRV_VM_NO_FLOOR_CONSTANT";
+    "FORMALRV_VM_NO_MERGE_EXACT";"FORMALRV_VM_NO_PARAM";"FORMALRV_VM_NO_PRODUCT_ZERO";"FORMALRV_VM_NO_RECORD_CASE";
+    "FORMALRV_VM_NO_REUSE";"FORMALRV_VM_NO_WIRES_DIFFER";"FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS";
+    "FORMALRV_VM_PARTITION_FACTOR";"FORMALRV_VM_PROGRESS";"FORMALRV_VM_PROGRESS_EVERY";
+    "FORMALRV_VM_STAIRCASE_GROUPS";"FORMALRV_VM_STRUCTURE_LIMIT";"FORMALRV_VM_SUM_TERMS";"FORMALRV_VM_TIME_LIMIT";
+    "FORMALRV_VM_TEST_SPILL_CORRUPT";"FORMALRV_VM_TEST_CHILD_FAIL";"V44_OBL";"V44_TRACE";"V44_TRACE_DEPTH"] in
+  let set names="["^String.concat "," (List.filter_map (fun n -> match Sys.getenv_opt n with
+      | Some v -> Some (json_string (n^"="^(if is_path v then "set" else v))) | None -> None) names)^"]" in
+  obj ["memory",set memory;"other",set other]
+let pf_none_restored ((s:summary),none) = if none && s.ports.pf != pf_none then {s with ports={s.ports with pf=pf_none}} else s
+(* FORMALRV_VM_CACHE_WORDS=N: a generation also changes when the current one would hold more than
+   N/2 estimated words *)
+let cache_words = match Option.bind (Sys.getenv_opt "FORMALRV_VM_CACHE_WORDS") int_of_string_opt with
+  | Some n when n > 0 -> Some n | _ -> None
+let summary_words (s:summary) =
+  let p=s.ports and l=List.length in
+  64 + 28 * (l p.borrowed + l p.returned + l p.consumed + l p.private_names + l p.windows
+    + l p.unwindowed + l p.rreads + l p.rraw + l p.rwrites + l p.rdecodes + l p.fw + l p.pf.nw + l p.pf.nd
+    + l p.pf.np + l p.pf.dq + l p.pf.gw + l s.cexp + l s.cimp + l s.obligations + l s.credit + l s.envelope)
+let gen_words : (Obj.t * int ref) list ref = ref []
+let gen_words_of tbl = match List.assq_opt tbl !gen_words with
+  | Some r -> r | None -> let r=ref 0 in gen_words:=(tbl,r):: !gen_words; r
+let gen_words_add tbl s = if cache_words<>None then (let r=gen_words_of tbl in r:= !r+summary_words s)
+(* FORMALRV_VM_CACHE_SCOPE=1|2: the entries an outermost single-trip region of a step loop adds
+   (level 2: parametric ones too) leave RAM at its end *)
+let cache_scope_level = match Sys.getenv_opt "FORMALRV_VM_CACHE_SCOPE" with Some "1" -> 1 | Some "2" -> 2 | _ -> 0
+let cache_scope : (unit -> unit) list ref option ref = ref None
+let cache_scoped cond f =
+  if not (cache_scope_level>0 && cond && !cache_scope=None) then f () else begin
+    let log=ref [] in
+    cache_scope:=Some log;
+    let finish ()=cache_scope:=None; List.iter (fun k -> k ()) !log in
+    match f () with v -> finish (); v | exception e -> finish (); raise e
+  end
+let gen_find (cur:('a,summary) Hashtbl.t) (old:('a,summary) Hashtbl.t ref) key =
   match Hashtbl.find_opt cur key with
   | Some _ as r -> r
   | None -> (match Hashtbl.find_opt !old key with
-    | Some v as r -> Hashtbl.remove !old key; Hashtbl.add cur key v; r
-    | None -> None)
-let gen_add (cur:('a,'b) Hashtbl.t) (old:('a,'b) Hashtbl.t ref) key v =
-  if Hashtbl.length cur >= cache_limit then (
+    | Some v as r -> Hashtbl.remove !old key; Hashtbl.add cur key v; gen_words_add (Obj.repr cur) v; r
+    | None ->
+      (match spill_find (Obj.repr cur) key with
+       | Some x -> let v=pf_none_restored x in Hashtbl.add cur key v; gen_words_add (Obj.repr cur) v; Some v
+       | None -> None))
+let gen_add ?(param=false) (cur:('a,summary) Hashtbl.t) (old:('a,summary) Hashtbl.t ref) key v =
+  let tbl=Obj.repr cur in
+  let full=match cache_words with
+    | Some limit -> Hashtbl.length cur>0 && !(gen_words_of tbl)+summary_words v>limit/2 | None -> false in
+  if Hashtbl.length cur >= cache_limit || full then (
     cache_drops := !cache_drops + Hashtbl.length !old;
+    Hashtbl.iter (fun k (s:summary) -> spill_put tbl k s (s.ports.pf==pf_none)) !old;
+    if cache_words<>None then gen_words_of tbl:=0;
     old := Hashtbl.copy cur; Hashtbl.reset cur);
-  Hashtbl.add cur key v
+  Hashtbl.add cur key v; gen_words_add tbl v;
+  match !cache_scope with
+  | Some log when not param || cache_scope_level>=2 ->
+    log:=(fun () -> List.iter (fun (t:('a,summary) Hashtbl.t) -> match Hashtbl.find_opt t key with
+        | Some s -> Hashtbl.remove t key; spill_put tbl key s (s.ports.pf==pf_none)
+        | None -> ()) [cur; !old]) :: !log
+  | _ -> ()
 (* Printed contracts as the verdict's basis (specs/DESIGN_v2.md, 2026-10-05). All off by default.
    --require-specs: every called gadget has a complete constant contract and every printed contract
    was checked against a body in this run. --collect-contract-violations: contract refusals are
@@ -5743,7 +5966,7 @@ let rec param_formals gadgets (g:gadget) =
 let param_disabled = Sys.getenv_opt "FORMALRV_VM_NO_PARAM" = Some "1"
 let time_limit = Option.map float_of_string (Sys.getenv_opt "FORMALRV_VM_TIME_LIMIT")
 let time_check line where = match time_limit with
-  | Some l when Sys.time () > l -> raise (Time_limit (line, Printf.sprintf "more than %.0f cpu seconds (%s)" l where))
+  | Some l when Sys.time () > l -> raise (limit_passed "TIME_LIMIT" line (Printf.sprintf "more than %.0f cpu seconds (%s)" l where))
   | _ -> ()
 let obl_dumped : (string, unit) Hashtbl.t = Hashtbl.create 4
 (* A callee sees the caller's loop symbols only through its arguments. Bounds of
@@ -6681,14 +6904,21 @@ let interpret source =
  let abstract_case_on=Sys.getenv_opt "FORMALRV_VM_NO_ABSTRACT_CASE"<>Some "1" in
  (* the record case (draft): a listing opts in by writing `case record ...`; no earlier listing can *)
  let record_case_on=Sys.getenv_opt "FORMALRV_VM_NO_RECORD_CASE"<>Some "1" in
- let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
+ (* 24 joins in RAM, or FORMALRV_VM_CACHE_LIMIT; a join that leaves RAM is spilled *)
+ let case_limit=if Sys.getenv_opt "FORMALRV_VM_CACHE_LIMIT"<>None then cache_limit else 24 in
+ let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) in
  let case_find key = match Hashtbl.find_opt case_memo key with
    | Some _ as r -> r
    | None -> (match Hashtbl.find_opt !case_memo_old key with
      | Some v as r -> Hashtbl.remove !case_memo_old key; Hashtbl.add case_memo key v; r
-     | None -> None) in
+     | None ->
+       (match spill_find (Obj.repr case_memo) key with
+        | Some ((a,b,c,s),none) -> let v=(a,b,c,pf_none_restored (s,none)) in Hashtbl.add case_memo key v; Some v
+        | None -> None)) in
  let case_add key v =
-   if Hashtbl.length case_memo>=case_limit then (case_memo_old:=Hashtbl.copy case_memo; Hashtbl.reset case_memo);
+   if Hashtbl.length case_memo>=case_limit then (
+     Hashtbl.iter (fun k ((_,_,_,(s:summary)) as v) -> spill_put (Obj.repr case_memo) k v (s.ports.pf==pf_none)) !case_memo_old;
+     case_memo_old:=Hashtbl.copy case_memo; Hashtbl.reset case_memo);
    Hashtbl.add case_memo key v in
  let same_windows_once (l:(site*Z.t*Z.t) list) =
    if not case_join_on then l else (
@@ -7035,11 +7265,12 @@ let interpret source =
   Vm_progress.iter (match nodes with (n:node)::_ -> Printf.sprintf "@%d" n.line | [] -> "@") ~line:(fun (n:node) -> n.line) (fun (node:node)->
     incr statements;
     incr seen_nodes;
-    if !seen_nodes>structure_limit then fail node.line "STRUCTURE_LIMIT" (Printf.sprintf "more than %d distinct summary nodes" structure_limit);
+    if !seen_nodes>structure_limit then
+      raise (limit_passed "STRUCTURE_LIMIT" node.line (Printf.sprintf "more than %d distinct summary nodes" structure_limit));
     diag_line:=node.line;
     if !seen_nodes land 1023=0 then (!diag_tick (); Vm_progress.phase := ""; Vm_progress.tick ());
     if !seen_nodes land 1023=0 then (match time_limit with
-      | Some l when Sys.time () > l -> raise (Time_limit (node.line, Printf.sprintf "more than %.0f cpu seconds" l))
+      | Some l when Sys.time () > l -> raise (limit_passed "TIME_LIMIT" node.line (Printf.sprintf "more than %.0f cpu seconds" l))
       | _ -> ());
     if !seen_nodes mod 5000000=0 && Sys.getenv_opt "FORMALRV_VM_PROGRESS"=Some "1" then
       Printf.eprintf "PROGRESS nodes=%d line=%d cpu=%.1f partitions=%d walks=%d reuses=%d
@@ -7662,6 +7893,8 @@ let interpret source =
         let region_count=ref 0 and last_all=last and first_all=first in
         Hashtbl.replace residue_capable symbol ();
         let rec region ?(modulus=1) a b lo_p hi_p offset =
+          cache_scoped (b-a=1) (fun () -> region_body ~modulus a b lo_p hi_p offset)
+        and region_body ?(modulus=1) a b lo_p hi_p offset =
         Vm_progress.region ~before:(a-first_all) ~width:(b-a);
         let saved_actions= !actions in
         try
@@ -8046,7 +8279,8 @@ let interpret source =
         let rec region ?(modulus=1) first last =
           Vm_progress.region ~before:(first-lo) ~width:(last-first);
           time_check line "loop region";
-          incr partitions; if !partitions>max 256 (partition_factor*(hi-lo)+1) then fail line "PARTITION_LIMIT" "more symbolic loop regions than an exact partition of this loop";
+          incr partitions; if !partitions>max 256 (partition_factor*(hi-lo)+1) then (try fail line "PARTITION_LIMIT" "more symbolic loop regions than an exact partition of this loop"
+            with Error _ as e -> local_limit_raise "PARTITION_LIMIT" line e);
           let count=last-first in
           let loopvalue=if count=1 then scalar first else {c=Z.zero;terms=[symbol,Z.one]} in
           let loopvalue=match shift with None->loopvalue | Some base->combine line 1 base loopvalue in
@@ -8427,7 +8661,8 @@ let interpret source =
           | _ when List.exists(fun(parent,_,_)->parent=name) stack ->
               fail line "RECURSION" ("mutual recursion is unsupported: "^name)
           | _ -> List.init (List.length args) Fun.id in
-        if List.length stack>=256 then fail line "RECURSION_LIMIT" "more than 256 active gadget calls";
+        if List.length stack>=256 then (try fail line "RECURSION_LIMIT" "more than 256 active gadget calls"
+          with Error _ as e -> local_limit_raise "RECURSION_LIMIT" line e);
         let local=List.combine g.formals args @ source.env in
         let bounds=relevant_bounds bounds (List.map snd source.env @ args) in
         (* Rule E: the call is kept only if it was admitted whole and its summary is free of the
@@ -8538,7 +8773,9 @@ let interpret source =
            expressions are not erased speculatively. One symbolic loop invokes
            this once regardless of its trip count. *)
         let compute bounds =
-        let key=name,local,bounds in
+        (* The key holds whether the walk is speculative (parametric or whole-range), as the arm
+           memo's does: the contract step checks and measures otherwise there. *)
+        let key=(if !speculation>0 then name^"\000speculative" else name),local,bounds in
         match gen_find summaries summaries_old_t key with
           | Some s->incr cache_hits;s
           | None->match (if Sys.getenv_opt "FORMALRV_VM_NO_REUSE"=Some "1" then None
@@ -9203,7 +9440,7 @@ let interpret source =
             then raise (Error("NONUNIFORM_LOOP",reason,at))
             else raise (Param_refusal (reason,at))
           | exception e -> leave (); raise e) in
-        gen_add param_summaries param_summaries_old pkey s;
+        gen_add ~param:true param_summaries param_summaries_old pkey s;
         Hashtbl.replace param_successes name (wins+1); Some s
       with
       | Error("NONUNIFORM_LOOP",reason,at) when starts nonaffine_prefix reason
@@ -9283,7 +9520,7 @@ let interpret source =
       diag_bump diag_partitions (Printf.sprintf "obligations %s %d" name (List.length s.obligations / 100 * 100));
       if List.length s.obligations > 50000 && not (Hashtbl.mem obl_dumped name) then (
         Hashtbl.replace obl_dumped name ();
-        let oc=open_out ("obl_"^name^".txt") in
+        let oc=open_diag_out "V44_OBL" ("obl_"^name^".txt") in
         List.iter (fun (reg,base,count) -> Printf.fprintf oc "%s | %s | %s | %s
 " reg
           (String.concat " + " (List.map (fun (v,k)->Z.to_string k^"*"^v) base.terms)) (Z.to_string base.c) (Z.to_string count)) s.obligations;
@@ -9365,7 +9602,8 @@ let interpret source =
      Hashtbl.reset templates; Hashtbl.reset wide_failed;
      Hashtbl.reset arm_memo; arm_memo_old:=Hashtbl.create 1;
      Hashtbl.reset case_memo; case_memo_old:=Hashtbl.create 1;
-     Hashtbl.reset param_failures; Hashtbl.reset param_successes in
+     Hashtbl.reset param_failures; Hashtbl.reset param_successes;
+     spill_tables:=[]; gen_words:=[] in
    let saved_actions= !actions and saved_structured= !structured
    and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
    and saved_cm=(!cm_fallbacks,!cm_never_read,!cm_never_decoded,!cm_unwritten,!cm_family_outside,!cm_family_interval) in
@@ -9954,7 +10192,18 @@ let () =
    "internal: the second pass of rule 4, run by the VM itself; prints only reactive_expected_runtime";
   "--collect-contract-violations",Arg.Set collect_violations,"list every contract field below its measurement instead of stopping at the first; never a validated status"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
  let started=Sys.time() in
- try
+ (* a refusal met after a global limit was passed, kept beside the INCONCLUSIVE it becomes *)
+ let after_limit=ref None in
+ at_exit (fun () -> in_exit:=true);
+ List.iter (fun v -> match Sys.getenv_opt v with
+   | Some spec -> check_diag_out v (if v<>"FORMALRV_VM_MEMPROF" then spec else match String.rindex_opt spec ':' with
+       | Some i when i > 1 && Option.is_some (float_of_string_opt (String.sub spec (i+1) (String.length spec - i - 1))) -> String.sub spec 0 i
+       | _ -> spec)
+   | None -> ()) ["FORMALRV_VM_DIAG";"FORMALRV_VM_MEASURE";"FORMALRV_VM_MEMPROF"];
+ (try (try (try
+  (* a test: FORMALRV_VM_TEST_CHILD_FAIL=io, the reactive second pass cannot read its input *)
+  if !reactive_pass<>None && Sys.getenv_opt "FORMALRV_VM_TEST_CHILD_FAIL"=Some "io" then
+    raise (Sys_error "test hook: the second pass's input is gone");
   if !file="" then fail 0 "INPUT" "one SysProg file required";
   if !inputs<>"" then read_inputs !inputs;
   (* the md5 of the exact text validated (a stage folder: its files joined in `sources` order) *)
@@ -9980,7 +10229,8 @@ let () =
           "collect_contract_violations",string_of_bool !collect_violations;
           "report_contracts",string_of_bool !report_contracts;
           "exact_footprints",string_of_bool !exact_footprints;
-          "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
+          "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum;
+          "environment",environment_provenance ()]));
   let source=parse !file in
   certificate_extras ();
   let source=if !only_statement=0 then source else (
@@ -10131,7 +10381,9 @@ let () =
          && List.exists (fun (r,lo,hi) -> r=g.reg && Z.leq lo g.base.c && Z.leq (Z.add g.base.c g.count) hi) bands) s.credit in
      let c=List.fold_left (fun a (_,w,n,_) -> Q.add a (Q.make (Z.mul n w) (Z.of_int 2))) Q.zero counted in
      let e=Q.min (Q.sub (Q.of_bigint s.finish) c) (Q.of_bigint main_finish) in
-     print_endline (obj ["status",json_string "COMPUTED";"upper_bound_ns",json_string (Q.to_string e);
+     (match !limit_hit with Some (_,l,m) -> raise (Time_limit (l,m)) | None -> ());
+     spill_final ();
+     print_endline (obj (["status",json_string "COMPUTED";"upper_bound_ns",json_string (Q.to_string e);
        "upper_bound_ns_float",Printf.sprintf "%.3f" (Q.to_float e);
        "saving_ns",json_string (Q.to_string (Q.sub (Q.of_bigint main_finish) e));
        "second_pass_runtime_ns",Z.to_string s.finish;
@@ -10139,7 +10391,8 @@ let () =
        "guards_at_cuts",Z.to_string (List.fold_left (fun a (_,_,n,_) -> Z.add a n) Z.zero s.credit);
        "premise",json_string "the bits of the declared bands are independent fair coins when written, independent of the other records";
        "bands","["^String.concat "," (List.map (fun (r,lo,hi) -> json_string (Printf.sprintf "%s[%s:%s]" r (Z.to_string lo) (Z.to_string hi))) bands)^"]";
-       "off",string_of_bool !reactive_off]);
+       "off",string_of_bool !reactive_off]
+       @ (if !local_limits=[] then [] else ["work_limits_recovered",local_limits_json ()])));
      exit 0
    | None -> ());
   (* Rule U1 (docs/design/VM_SOURCE_RECORD_ORDER.md, issue #37): a source record cell is classical
@@ -10184,14 +10437,32 @@ let () =
           | [] -> "checked: every read of a source record is covered by a write before it"
           | parts -> String.concat "; " parts)]
       | None -> ()));
+  (* a global limit passed in the main pass ends the run before a second pass *)
+  (match !limit_hit with Some (_,l,m) -> raise (Time_limit (l,m)) | None -> ());
   let reactive_field=if bands=[] || not !json then [] else (
     (* the same command line, with the second pass's flag; its one line of output is the object *)
-    let out=Filename.temp_file "resource_vm_reactive" ".json" in
+    let out=try Filename.temp_file "resource_vm_reactive" ".json" with Sys_error m ->
+      vm_failure "TEMP_IO" ("the second pass's output file cannot be made in the temporary directory: "^io_reason m) in
+    at_exit (fun () -> try Sys.remove out with Sys_error _ -> ());
     let args=List.tl (Array.to_list Sys.argv) @ ["--reactive-pass";Z.to_string s.finish] in
-    let cmd=String.concat " " (List.map Filename.quote (Sys.executable_name :: args)) ^ " > " ^ Filename.quote out ^ " 2> /dev/null" in
-    let _=Sys.command cmd in
+    let cmd=String.concat " " (List.map Filename.quote (Sys.executable_name :: args)) ^ " > " ^ Filename.quote out in
+    let rc=Sys.command cmd in
     let text=try let ic=open_in_bin out in let n=in_channel_length ic in let t=really_input_string ic n in close_in ic; String.trim t with Sys_error _ -> "" in
     (try Sys.remove out with Sys_error _ -> ());
+    (* Only the second pass's own object is taken: COMPUTED or REFUSED (any refusal of its walk) with
+       exit 0, INCONCLUSIVE with exit 3, and with exit 2 only the loop partitions it could not
+       localize (NONUNIFORM_LOOP, its Split_loop and Residue_split ends). Any other end (IO, a VM
+       failure, a signal, an exception, no object) is a VM failure of this run. *)
+    let is st=let p="{\"status\":\""^st^"\"" in
+      String.length text>String.length p && String.sub text 0 (String.length p)=p
+      && text.[String.length text-1]='}' && not (String.contains text '\n') in
+    let partition=let p="{\"status\":\"ERROR\",\"code\":\"NONUNIFORM_LOOP\"" in
+      is "ERROR" && String.length text>String.length p && String.sub text 0 (String.length p)=p in
+    (* a second pass stopped by a signal (^C reaches the process group): this run stops with it *)
+    if rc>128 && rc<160 then (prerr_endline (Printf.sprintf "resource_vm: the reactive second pass was stopped by a signal (exit %d)" rc); exit rc);
+    if not ((rc=0 && (is "COMPUTED" || is "REFUSED")) || (rc=2 && partition) || (rc=3 && is "INCONCLUSIVE")) then
+      vm_failure "REACTIVE_PASS" (Printf.sprintf "the reactive second pass exited %d %s" rc
+        (if text="" then "with no output" else if text.[0]='{' then "with an object that is not a second pass's" else "with output that is no object"));
     let text=if text<>"" && text.[0]='{' then text
       else obj ["status",json_string "NOT_COMPUTED";"reason",json_string "the second pass printed no object"] in
     ["reactive_expected_runtime",text]) in
@@ -10271,6 +10542,13 @@ let () =
             if v<>"" && v.[0]='\001' then "["^String.concat "," (List.map json_string (List.filter ((<>) "") (String.split_on_char ',' (String.sub v 1 (String.length v-1)))))^"]"
             else json_string v) row)) !maintenance_rounds)^"]";
         "maintenance_routing",json_string (if !maintenance_routing_undeclared then "undeclared" else "checked")])) in
+  (match !limit_hit with Some (_,l,m) -> raise (Time_limit (l,m)) | None -> ());
+  spill_final ();
+  (* a verdict reached after recovering from a local limit lists it *)
+  let result=if !local_limits<>[] && String.length result>1 then
+    String.sub result 0 (String.length result-1)^",\"work_limits_recovered\":"^local_limits_json ()^"}" else result in
+  if not !json && !local_limits<>[] then
+    print_endline ("work limits recovered: "^String.concat ", " (List.map (fun (c,l,_) -> Printf.sprintf "%s at line %d" c l) !local_limits));
   if !json then print_endline result else (List.iter (fun (k,v)->Printf.printf "location %s=%s
 " k v) !location_out;
     Printf.printf "%s: %d qubits; %s ns\n" (if loc_count_only then "LOCATION_COUNT_ONLY (capacity and budget checks skipped)" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND (conditional)") peak (Z.to_string s.finish);
@@ -10281,13 +10559,49 @@ let () =
       else "Conditional quantitative accounting; allocation identities are not admitted.");
     if !cm_on then Printf.printf "classical_memory peak_bits=%s syndrome_register_peak_bits=%s %s\n" (Z.to_string !cm_total) (Z.to_string !cm_backlog)
       (String.concat " " (List.map (fun (k,v)->k^"="^v) !cm_breakdown)))
+ (* a global limit passed: INCONCLUSIVE whatever a caller made of it, with the limit's code; the
+    run's own refusal is kept. Only the VM's refusals and limits become INCONCLUSIVE: another
+    exception after a limit (a crash, a file that fails) is still a VM failure. *)
  with
- | Error(code,message,line) when !reactive_pass<>None ->
-   print_endline (obj ["status",json_string "REFUSED";"code",json_string code;"message",json_string message;"line",json_int line]); exit 0
- | Error(code,message,line)->
-   print_endline(obj(["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
-     "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
+ | e when (match e with Time_limit _ -> true | Error _ | Split_loop _ | Residue_split _ -> !limit_hit<>None | _ -> false) ->
+   spill_final ();
+   let c,l,m=match !limit_hit, e with
+     | Some x, _ -> x | None, Time_limit (l,m) -> "TIME_LIMIT",l,m | None, _ -> "TIME_LIMIT",0,"" in
+   (match e with
+    | Error (c',m',l') when c'<>c || l'<>l || m'<>m -> after_limit:=Some (c',m',l')
+    | Split_loop (v,pivot) -> after_limit:=Some ("NONUNIFORM_LOOP",Printf.sprintf "loop partition could not be localized (%s at %d)" v pivot,0)
+    | Residue_split _ -> after_limit:=Some ("NONUNIFORM_LOOP","loop residue partition could not be localized",0)
+    | _ -> ());
+   raise (Error (c,m,l))
+ | Sys_error m when !limit_hit<>None -> spill_final (); vm_failure "VM_IO" ("after a work limit: "^io_reason m)
+ | e -> spill_final (); raise e)
+ (* A refusal that is a local limit's own exception, reaching the top as raised, is INCONCLUSIVE
+    with the limit's code (the refusal's own in refusal_code); any other refusal is ERROR and lists
+    the local limits raised before it. *)
+ with
+ | (Error(code,message,line) as e) when !reactive_pass<>None ->
+   spill_final ();
+   let local=if !limit_hit=None then local_limit_of e else None in
+   let inconclusive= !limit_hit<>None || local<>None in
+   print_endline (obj (["status",json_string (if inconclusive then "INCONCLUSIVE" else "REFUSED");
+     "code",json_string (match local with Some (c,_) -> c | None -> code);"message",json_string message;"line",json_int line]
+     @ (match local with Some (c,_) when c<>code -> ["refusal_code",json_string code] | _ -> [])
+     @ local_limits_raised ()
+     @ (match !after_limit with
+        | Some (c,m,l) when inconclusive -> ["refusal_after_limit",obj ["code",json_string c;"message",json_string m;"line",json_int l]]
+        | _ -> [])));
+   exit (if inconclusive then 3 else 0)
+ | (Error(code,message,line) as e)->
+   spill_final ();
+   let local=if !limit_hit=None then local_limit_of e else None in
+   let inconclusive= !limit_hit<>None || local<>None in
+   print_endline(obj(["status",json_string (if inconclusive then "INCONCLUSIVE" else "ERROR");"mode",json_string "resource-only-upper-bound";"source",json_string !file;
+     "code",json_string (match local with Some (c,_) -> c | None -> code);"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
      "protocol_findings",pf_json None]
+     @ (match local with Some (c,_) when c<>code -> ["refusal_code",json_string code] | _ -> [])
+     @ local_limits_raised ()
+     @ (match !after_limit with None -> [] | Some (c,m,l) ->
+         ["refusal_after_limit",obj ["code",json_string c;"message",json_string m;"line",json_int l]])
      @ !verdict_extras @ mode_extras ()
     @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
         (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
@@ -10296,13 +10610,12 @@ let () =
      @ (if not (!require_specs || !report_contracts) then [] else ["contracts",contracts_json ()])
      @ (if not !collect_violations then [] else ["contract_violations","["^String.concat "," (List.map (fun ((gadget,field),(code,measured,limit,message))->
          obj["gadget",json_string gadget;"field",json_string field;"code",json_string code;"measured",Z.to_string measured;
-             "limit",Z.to_string limit;"message",json_string message]) (List.sort compare !violations))^"]"])));exit 2
+             "limit",Z.to_string limit;"message",json_string message]) (List.sort compare !violations))^"]"])));
+   exit (if inconclusive then 3 else 2)
  | Sys_error message->print_endline(obj["status",json_string "ERROR";"code",json_string "IO";"message",json_string message;"protocol_findings",pf_json None]);exit 2
- | Time_limit(line,message)->
-   print_endline(obj["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
-     "code",json_string "TIME_LIMIT";"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
-     "protocol_findings",pf_json None]);exit 2
  | Split_loop (v,pivot)->
    if Sys.getenv_opt "V44_TRACE"=Some "5" then prerr_endline (Printexc.get_backtrace ());
-   print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string (Printf.sprintf "loop partition could not be localized (%s at %d)" v pivot);"protocol_findings",pf_json None]);exit 2
- | Residue_split _->print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string "loop residue partition could not be localized";"protocol_findings",pf_json None]);exit 2
+   print_endline(obj(["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string (Printf.sprintf "loop partition could not be localized (%s at %d)" v pivot);"protocol_findings",pf_json None] @ local_limits_raised ()));exit 2
+ | Residue_split _->print_endline(obj(["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string "loop residue partition could not be localized";"protocol_findings",pf_json None] @ local_limits_raised ()));exit 2
+ | e -> vm_failure "UNCAUGHT_EXCEPTION" (Printexc.to_string e)
+ ) with e -> vm_failure "UNCAUGHT_EXCEPTION" ("while the run's end is printed: "^Printexc.to_string e))
