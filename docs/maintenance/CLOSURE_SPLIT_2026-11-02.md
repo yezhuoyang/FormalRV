@@ -65,6 +65,28 @@ Owner decision (3 November 2026): after the #28 VM fix is installed, each lane a
 
 Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
+### VM of record `0a2ebfcc` (9 November 2026)
+
+- **Stored points rerun** at `closure/verify-mac` 79064e54e and c1fc48bc3 (the same VM source), one at a time. Each has its stored status, runtime and peak:
+
+  | Point | Stored (VM) | Rerun on `0a2ebfcc` |
+  |---|---|---|
+  | Gidney2025 `Strict_q1054k_shares` (the System row) | 586,232,220,930,274 ns, 1,053,667 qubits (`3e1d8ee4`) | the same, 2,074 CPU-s, 5.9 GB |
+  | Gidney2025 `Counterfactual_q1054k_guard_windows` (`--memory-tails`) | 574,585,943,241,604 ns, 1,053,667 (`3e1d8ee4`) | the same, 231 CPU-s, 5.8 GB |
+  | Gidney2025 `Counterfactual_q2M`, at 1.5 M and 2 M qubits | 4,939,112,097,804,232 ns, 1,116,399 (`3e1d8ee4`) | the same, 163 and 165 CPU-s, 5.0 GB |
+  | Jacinto2026 PaperPoint | 3,214,528,353,010,346 ns, 22,786,922 (`3e1d8ee4`) | the same, 907 CPU-s, 7.6 GB |
+  | Jacinto2026 `decoders_12361_bandwidth_1224` | 3,778,199,541,184,573 ns, 22,786,922 | the same, 880 CPU-s, 7.6 GB |
+  | Jacinto2026 `floor_route_1000_factories_1` | 6,279,671,302,599,985 ns, 20,524,970 | the same, 763 CPU-s, 8.1 GB |
+  | Jacinto2026 `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 | the same, 864 CPU-s, 7.9 GB |
+  | Jacinto2026 `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 | the same, 864 CPU-s, 7.9 GB |
+
+  - Gidney2025's verdicts equal the stored ones in every field but `provenance.environment` and, at 1.5 M and 2 M, the cache counter `cached_gadget_instances` (7,363 → 7,365). The `_3e1d8ee4` verdicts are renamed `_0a2ebfcc` and replaced, and the hierarchy's System row names `0a2ebfcc`.
+  - Jacinto2026's ran as `point_folder` reruns a point, with `OCAMLRUNPARAM=s=8M,o=40` (a memory setting; `o=60` peaked at 14.3 GB), which the VM records in `provenance.environment`. Each has the stored verdict, runtime, peak and `source_record_reads`; the contract of `jcMultiplication` counts 31 instances (15 symbolic) where it counted 30 (14), and the cache counters move by one. `vm.json` is the VM's output with paths as file names; `point_folder verify` passes on all five.
+- **The closure rows with main's readout fix 33231d593** (posted on #27, listings in lane mac's scratch), strict, as run on `3e1d8ee4`:
+  - Gidney2025's six (C7, Ch, Cr2, Abr2, Acr2, Ar2; 230.90–517.76 T ns) are equal to their `3e1d8ee4` verdicts in every field but `provenance.environment`, 1,518–1,597 CPU-s and 4.2–5.8 GB each.
+  - Jacinto2026's C (1,740,074,766,102,483 ns = 20.14 d) and A (1,523,569,647,033,599 ns = 17.63 d, `conditional_on_premises`), 22,790,265 qubits: the same verdicts and runtimes, `jcMultiplication` at 31 instances where `3e1d8ee4` counted 30, as in the points above; 2,287 and 2,296 CPU-s, 14.3 and 12.3 GB. A cache bound of 64 M words spilled nothing on either before the runs were stopped at 12 GB: their memory is not the summary cache.
+- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below). **Gidney2025Fixed `PointOfRecord`:** queued.
+
 ### VM of record `3e1d8ee4` (6 November 2026)
 
 - **Stored points rerun** at `closure/verify-mac` d317c1c68, one at a time. Each has its stored status, runtime and peak:
