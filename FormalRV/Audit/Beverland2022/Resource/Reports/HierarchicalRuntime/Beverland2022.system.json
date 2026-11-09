@@ -6,8 +6,8 @@
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
  "source_revision": "b22-system-20261027 (codex/audit-logical-checkpoint ecbc5646 + af63a2a1, 78abbda7)",
- "binaries_built_from": "the QEC: prepare_qec of codex/audit-logical-checkpoint 6dbba33b with the fan-out fix of 78abbda7; the listing: qec_sys_staged of codex/audit-logical-checkpoint 6dbba33b (the branch's staged compiler before the merge of 2026-10-26; main's staged compiler is not claimed to regenerate it); the VM: resource_vm of ecbc5646 + af63a2a1 (vm_source_sha1 of the VM report)",
- "vm_source_sha1": "9f5f11ea0d8885243311baa632a61695105eb250",
+ "binaries_built_from": "the QEC: prepare_qec of codex/audit-logical-checkpoint 6dbba33b with the fan-out fix of 78abbda7; the listing: qec_sys_staged of codex/audit-logical-checkpoint 6dbba33b (the branch's staged compiler before the merge of 2026-10-26; main's staged compiler is not claimed to regenerate it); the VM: resource_vm of 7bd9c33d5 (vm_source_sha1 of the VM report)",
+ "vm_source_sha1": "3e1d8ee4511dff742038a4811732b26bf325c0c4",
  "recipe": {
   "qec": "the root QEC stage FormalRV/Audit/Beverland2022/Beverland2022.qec (joined md5 6d6bcdccb196fa0c5d0d8ddfa9bd6652): single-tile Surface [[169,1,13]] blocks for every wire, lowered from the PSSPC data-axis .qppm with four-T Jones Toffolis; prepare_qec FormalRV/Audit/Beverland2022/Beverland2022.qppm --closed-program --specialize bits=2048 --specialize wExp=5 --specialize wMul=5 --code surface --distance 13 --requires --entry-contract --opt synth-rotations --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h --opt clone-by-value --opt fuse-fanout (each lookup table entry one ZZ merge on the control and one multi-target merge)",
   "system": "qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine --maintenance background --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs --opt pack-calls,unroll-small,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges (GE2021's System options without pipeline-loops; OCAMLRUNPARAM=s=8M,o=40, SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=10000, SYSC_LISTING_REPORT_ONLY=1)",
@@ -70,7 +70,7 @@
   "require_specs": true,
   "runtime_upper_bound_ns": 42709554377381104,
   "peak_qubits_upper_bound": 3124970,
-  "cpu_seconds": 955.672,
+  "cpu_seconds": 619.4,
   "service_reservations": {
    "max_parallel_gates": 1380813,
    "factories": 18,
@@ -93,5 +93,5 @@
   "qec_row": "not established (Beverland2022.qec.json: the walk of the installed QEC stage did not finish within the machine's memory)",
   "mechanism": "bvRecycled's 615 multiplications take 69,346 s each (2 passes x 419 lookup-additions of 82.75 s): the 1,024-entry lookup 69.26 s (64.7 ms per entry: the fan-out merge routes its ancilla to the entry's 2,048 targets one after another), the 2,092-bit Cuccaro adder 13.14 s (3.29 ms per cell: the four-T Jones Toffoli helper executes its Clifford quarter rotations, 44 |Y+> requests per Toffoli, about 300 surgery steps in series), the unlookup 0.34 s. Every gadget and pass named here was also validated alone by the VM at its contract."
  },
- "vm_run": "exit 0, 956 cpu-s (resource_vm of ecbc5646 + af63a2a1, FORMALRV_VM_CACHE_LIMIT=256, OCAMLRUNPARAM=b,o=20, FORMALRV_VM_CM_EXPORT_HULL=4096)"
+ "vm_run": "exit 0, 619 cpu-s, 11.0 GB footprint, on the VM of record 3e1d8ee4 (7bd9c33d5, 7 November 2026) by the recipe (FORMALRV_VM_CACHE_LIMIT=256, OCAMLRUNPARAM=b,o=20, FORMALRV_VM_CM_EXPORT_HULL=4096); source_record_reads: not shown written, at most 3,075 bits of source records"
 }
