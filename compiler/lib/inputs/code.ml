@@ -203,6 +203,30 @@ let logical_per_block (b : block) : int = b.k
     authority, so a user-supplied qLDPC block works with no change here. *)
 let check_count (b : block) : int = List.length b.stabs
 
+(** THE ONE-BASIS MODEL (CainXu2026 F22, a machine input: `check_bases: 1 total`): one ancilla set measures a CSS
+    code's X checks in one round and its Z checks in the next.  A code without phases whose checks are all X-type,
+    then all Z-type, gets the two as check phases `x` and `z` of period 1; any other code is returned as it was. *)
+let basis_phase_names = ("x", "z")
+
+let with_basis_phases (b : block) : block =
+  let kinds = List.map uniform_kind b.stabs in
+  let nx = List.length (List.filter (( = ) (Some PX)) kinds) in
+  let n = List.length kinds in
+  let x_first = List.for_all (( = ) (Some PX)) (List.filteri (fun i _ -> i < nx) kinds)
+                && List.for_all (( = ) (Some PZ)) (List.filteri (fun i _ -> i >= nx) kinds) in
+  if b.phases <> [] || nx = 0 || nx = n || not x_first || List.exists (fun h -> h.negative) b.stabs then b
+  else
+    let x, z = basis_phase_names in
+    { b with phases = [ { pname = x; period = Gexpr.Lit 1; lo = 0; hi = nx }
+                      ; { pname = z; period = Gexpr.Lit 1; lo = nx; hi = n } ] }
+
+(** The measure qubits one block holds: one per check, or under the one-basis model the larger basis, which both
+    rounds share. *)
+let measure_count ~(one_basis : bool) (b : block) : int =
+  match b.phases with
+  | [ px; pz ] when one_basis && (px.pname, pz.pname) = basis_phase_names -> max (px.hi - px.lo) (pz.hi - pz.lo)
+  | _ -> check_count b
+
 (** The selected repetition count is the declaration's d field. This fixes the
     emitted schedule and its resource count; it is not a fault-tolerance proof.
     In particular, repetitions do not distinguish the Steane hook-fault witness

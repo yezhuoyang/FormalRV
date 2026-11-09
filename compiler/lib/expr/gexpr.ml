@@ -77,6 +77,10 @@ let checked_mul x y =
     raise (Refused "natural index multiplication overflow or negative operand");
   x * y
 
+(* `clone-fan-widths`, `seam-layer`: a word of literal width above 61 bits has a mask 2^W no machine integer
+   holds (`T % 2^2048`).  Such a power stays a symbolic term; the VM reads it exactly. *)
+let keep_wide_powers = ref false
+
 let checked_pow base exponent =
   if base < 0 || exponent < 0 then raise (Refused "negative natural index power");
   if exponent = 0 then 1 else if base = 0 then 0 else if base = 1 then 1 else
@@ -646,6 +650,7 @@ and fold_uncached (e : idx) : idx =
       | a', b' -> Mul (a', b'))
   | Pow (a, b) -> (
       match (fold a, fold b) with
+      | Lit x, Lit y when !keep_wide_powers && x >= 2 && y >= 62 -> Pow (Lit x, Lit y)
       | Lit x, Lit y ->
           Lit (checked_pow x y)
       | a', Lit 1 -> a'

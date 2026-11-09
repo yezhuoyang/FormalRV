@@ -24,7 +24,7 @@ point is at least `13/100` (`paper_point_success_mass`).
   (`Resource/Inputs/Instance/rsa2048.inputs`), its program array environment (`Tanf`, `Tbar`,
   `Pmod`, `Pm1`) and its program variable environment.
 * `paper_point_requires_at_top_fuel`: the parsed `requires` at the top row's own fuel
-  `topFuel F uP` (`≥ 44000`, `topFuel_ge`), from `PaperPointRequires`.
+  `topFuel F uP` (`≥ 43000`, `topFuel_ge`), from `PaperPointRequires`.
 * `paper_point_meets_spec_e2e`: `artifact_meets_spec_e2e` at `pctx`, every fuel `F`.
 * `PrintedSpec` additionally reads three context tables, `synthEps`, `synthBits`, `tSynth`, that
   `pctx` does not carry (there `lookupArr` gives `0`, below `ctDepthEps 33 > 0`).  `pctxS` is
@@ -319,8 +319,8 @@ def uP (s : String) : Nat := (GExpr.var s).eval params []
 noncomputable def aenvP : ArrEnv :=
   [ ("Tanf", tanfR), ("Tbar", tbarR), ("Pmod", prR), ("Pm1", fun k => prR k - 1) ]
 
-theorem uP_recTop : uP "recTop" = 1056339811 := rfl
-theorem uP_dim : uP "dim" = 36893488148475443044 := rfl
+theorem uP_recTop : uP "recTop" = 1021481351 := rfl
+theorem uP_dim : uP "dim" = 36893488148440584584 := rfl
 
 /-- **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
 region is the program's own `[0, recTop)`; above it a pool of `2^64` ancilla sites and then `2^64`
@@ -335,7 +335,7 @@ theorem paper_point_layout_satisfiable :
   ⟨uP "recTop", 2 ^ 64, 2 ^ 64, uP "recTop", uP "recTop" + 2 ^ 64, uP "recTop" + 2 ^ 64 + 2 ^ 64,
     le_rfl, le_rfl, le_rfl, le_rfl, by rw [uP_recTop, uP_dim]; norm_num, rfl, rfl⟩
 theorem uP_top : uP "top" = 1695 := rfl
-theorem uP_P : uP "P" = 21696 := rfl
+theorem uP_P : uP "P" = 20980 := rfl
 theorem uP_modN : uP "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
 
 theorem pctx_vars : pctx.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv params := rfl
@@ -363,9 +363,9 @@ theorem hv_P : ∀ s, (GExpr.var s).eval params aenvP = uP s := fun _ ↦ rfl
 
 /-! ## §3  The top row's fuel -/
 
-theorem topFuel_ge (F : Nat) : F + 44000 ≤ topFuel F uP := by
+theorem topFuel_ge (F : Nat) : F + 43000 ≤ topFuel F uP := by
   unfold topFuel ApproxFramed.aFuel PrimesFramed.pFuel OnePrimeFramed.ovh OnePrimeFramed.o5
-  have h0 : uA uP "P" = 21696 := rfl
+  have h0 : uA uP "P" = 20980 := rfl
   have h1 : uA uP "W3a" = 7 := rfl
   have h2 : uA uP "W3b" = 7 := rfl
   have h3 : uA uP "w3" = 3 := rfl
@@ -377,8 +377,8 @@ theorem topFuel_ge (F : Nat) : F + 44000 ≤ topFuel F uP := by
 /-- **The parsed top `requires` holds at the paper point at the top row's own fuel.** -/
 theorem paper_point_requires_at_top_fuel (F : Nat) :
     SProp'.holds gDefs (topFuel F uP) pctx trow.requires := by
-  obtain ⟨G, hG⟩ : ∃ G, topFuel F uP = G + 44000 :=
-    ⟨topFuel F uP - 44000, by have := topFuel_ge F; omega⟩
+  obtain ⟨G, hG⟩ : ∃ G, topFuel F uP = G + 43000 :=
+    ⟨topFuel F uP - 43000, by have := topFuel_ge F; omega⟩
   have h := paper_point_satisfies_parsed_requires G
   rw [WitnessPoint.gAdmDefs_is_gDefs, ← trow_is_gAdmTopReq] at h
   rw [hG]
@@ -393,16 +393,16 @@ theorem tModN_uP : tModN uP = 4753864465 := by
   exact FormalRV.Audit.Gidney2025.PaperPointTables.mtrunc_value
 
 /-- the deviation budget at the point -/
-theorem accDelta_uP : accDelta uP = 168516 := by
+theorem accDelta_uP : accDelta uP = 162955 := by
   unfold accDelta
   rw [uP_P, show uP "W4" = 5 from rfl, show uP "trunc" = 4753864465 from rfl,
     show uP "f" = 33 from rfl]
   exact devDelta_paper_point
 
 /-- **The losses at the RSA-2048 point, in numbers.** With `maskBits = 28`,
-`N >> 2015 = 4753864465`, `accDelta = 168516`, `mx + my = 1280` and `gradBits = 32`:
+`N >> 2015 = 4753864465`, `accDelta = 162955`, `mx + my = 1280` and `gradBits = 32`:
 `√(13/100) ≤ 0.3606`, the readout gap `2π·1280/2^32 ≤ 3·10^-6`, the masked-state distance
-`√(2·168516/2^28) ≤ 71/2000 = 0.0355`, and their sum `0.396103` is below
+`√(2·162955/2^28) ≤ 71/2000 = 0.0355`, and their sum `0.396103` is below
 `√((1 − 2^28/4753864465)/6) ≈ 0.39655`. -/
 theorem paper_point_margin_13 :
     Real.sqrt (13 / 100) + readoutEta uP +
@@ -457,7 +457,7 @@ theorem paper_point_success_mass (hA2 : Assumption2 uP) :
 /-! ## §4  `EndToEnd` at the paper point -/
 
 /-- **`artifact_meets_spec_e2e` AT THE RSA-2048 PAPER POINT.**  At the context `pctx`
-(`rsa2048.inputs`, `N = RSA2048.N`, `P = 21696` certified primes, the tables `TR`), at every fuel,
+(`rsa2048.inputs`, `N = RSA2048.N`, `P = 20980` certified primes, the tables `TR`), at every fuel,
 under the paper's Assumption 2 and on any machine layout whose data region covers the record
 register: the artifact's footprint is computed, and whenever it fits, the artifact meets the top
 row's contract within the certified synthesis budget. -/

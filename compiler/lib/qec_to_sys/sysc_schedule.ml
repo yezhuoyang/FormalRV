@@ -73,6 +73,19 @@ let block_sites (qs : qubit list) : S.site list =
         [ S.site_block reg base (Lit (List.length qs)) ]
       else List.map site qs
 
+(* A premise's blocks: the maximal runs of consecutive qubits of one register, each one site. *)
+let run_sites (qs : qubit list) : S.site list =
+  let next a b = match a, b with
+    | QA x, QA y | QP x, QP y | QD x, QD y -> fold (Sub (y, x)) = Lit 1 && fold (Add (x, Lit 1)) = fold y
+    | _ -> false in
+  let rec go acc run = function
+    | [] -> List.rev (match run with [] -> acc | r -> List.rev r :: acc)
+    | q :: rest -> (match run with
+        | p :: _ when next p q -> go acc (q :: run) rest
+        | [] -> go acc [ q ] rest
+        | r -> go (List.rev r :: acc) [ q ] rest) in
+  List.concat_map block_sites (go [] [] qs)
+
 (* ---- durations and service demands (the VM's model) ---- *)
 
 let lit (e : idx) = match fold e with Lit n -> Some n | _ -> None
@@ -172,6 +185,10 @@ type facts =
    (`fits_lead`), and with `derive-contracts` a window that opens before its statement is charged
    what the statements before it still hold (`holds`, F82).  Record and readout decodes stay batch. *)
 let stream_decodes = ref false
+(* `stream-records` (with `stream-decodes`): a record band written over several rounds (the parity of
+   a merge's cat checks, `decode rounds=27 c[..]`) is streamed like the syndrome of those rounds, so it
+   does not wait the whole window after them (GidneyEkera2021 F29).  A one-round readout stays batch. *)
+let stream_records = ref false
 (* the streamed decodes placed, and the longest window among them (F82, `loop_at`) *)
 let streamed_placed = ref 0
 let longest_window = ref 0
@@ -197,6 +214,14 @@ let request_live (n : idx) (patch : bool) : int option =
   | Some k, Some (block, measure) when patch && block > 0 -> Some (k + (k + block - 1) / block * measure)
   | v, _ -> v
 
+(* `software-frames` (Jacinto2026 F10): a Pauli frame update is a table the controller keeps, not an operation on its
+   qubit, so a gate or a surgery on that qubit need not wait for the decode the update reads.  What reads an outcome
+   does wait: the read that decides a guard (`Frame (bs, [])`, P2) comes after every earlier update, since the update
+   may flip what it reads.  So one classical cell, the frame ledger, that an update reads and a guard's read writes:
+   updates overlap each other, and guards stay in order with them.  The listing's update is
+   `pauli_frame_update table <targets>`, which holds no qubit, and the VM checks that a guard waits for it
+   (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md).  Not proved in Lean. *)
+let software_frames = ref false
 let facts (ctx : ctx) (o : op) : facts =
   let m = ctx.m in
   let d = M.zero_services () in
@@ -233,7 +258,12 @@ let facts (ctx : ctx) (o : op) : facts =
         | Some (Some s) -> (match lit s with Some x when x > 0 -> Some x | _ -> shortest_round ctx)
         | _ -> shortest_round ctx in
       let streamed =
-        if not !stream_decodes || bs = [] || not (List.for_all (function BA (Syn, _, _) -> true | _ -> false) bs)
+        let several = match lit r with Some x -> x >= 2 | None -> false in
+        if not !stream_decodes || bs = []
+           || not (List.for_all (function
+               | BA (Syn, _, _) -> true
+               | BA (Rec, _, _) -> !stream_records && several
+               | _ -> false) bs)
         then None
         else match lit r, lit bits with
           | Some x, Some b when x >= 1 && b >= 1 ->
@@ -255,10 +285,15 @@ let facts (ctx : ctx) (o : op) : facts =
       (match traffic_rate bits input with
        | Some rt -> d.(3) <- rt; { kind; dur; demand = (if lit dur = None then None else Some d); live = Lit 0 }
        | None -> { kind; dur; demand = None; live = Lit 0 }))
-  | Frame (bs, _) -> with_classical (bits_of bs) (Lit m.M.frame_ns) S.PauliFrameUpdate
+  | Frame (bs, sites) ->
+      with_classical (bits_of bs) (Lit m.M.frame_ns)
+        (if !software_frames && sites <> [] then S.PauliFrameTable else S.PauliFrameUpdate)
   | Parity (v, n, mask, bs, dst, bits) ->
       with_classical (fold (Add (bits, Lit 1))) (Lit m.M.frame_ns)
         (S.ParityRecord (v, n, mask, List.map rband bs, bits))
+  | Magic (k, _, work) when M.slot_ns m k <> None ->
+      (* `factory-supply`: [place_op] charges the factory slot; the factories' load is the reserve *)
+      { kind = S.RequestMagic k; dur = Lit (M.magic_hold m k); demand = Some d; live = Lit (List.length work) }
   | Magic (k, _, work) ->
       let f = M.factory_for m k in
       d.(1) <- 1;
@@ -273,9 +308,29 @@ let facts (ctx : ctx) (o : op) : facts =
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction
          time.  The VM refuses the opcode too (IMPLEMENTATION_REQUIRED). *)
       refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with               `prepare_qec --opt synth-rotations`" 
+  | Premise (name, _, bs) ->
+      (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it: the declared services, and
+         the classical traffic of the records it writes over its latency, as for any operation *)
+      let p = M.premise m name in
+      let f = Premise_decl.field p in
+      let bits = List.fold_left (fun acc b ->
+          let w = match b with BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1 in
+          match fold w with
+          | Lit k -> acc + k
+          | w -> refuse "premise `%s` writes a record band of width %s, not a number" name (pp w)) 0 bs in
+      d.(0) <- f "gates"; d.(2) <- f "decoders";
+      d.(3) <- f "classical_data_bandwidth" + (if bits = 0 then 0 else M.rate bits (f "latency"));
+      d.(4) <- f "qubit_routing_bandwidth"; d.(5) <- f "ancilla_bandwidth";
+      { kind = S.Premise name; dur = Lit (f "latency"); demand = Some d; live = Lit (f "workspace_qubits") }
   | Req _ | Rel _ -> refuse "an unallocated request reached scheduling"
 
 (* The listing's operation at time `at`. *)
+let ledger_space = "frame ledger"
+(* A table update's targets must be live at the update (the VM's USE_BEFORE_ALLOCATION, USE_AFTER_RELEASE): an update
+   reads the target's liveness, a request or release of the block writes it, so a release no longer moves ahead of
+   an update of its qubits.  Gates do not touch this space, so surgeries still do not wait for updates. *)
+let target_space (s : string) = "frame target " ^ s
+
 let emit (o : op) (f : facts) (at : idx) : S.prog =
   let mk = S.mk ~at in
   let op = match o with
@@ -289,7 +344,8 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
         let s = S.site_block S.RAnc b n in
         mk ~sites:[ (if p then { s with S.spauli = Some S.PaZ } else s) ] f.kind
     | Decode (_, bs, _) -> mk ~reads:(List.map rband bs) f.kind
-    | Frame (bs, sites) -> mk ~reads:(List.map rband bs) ~sites:(List.map site_ax sites) f.kind
+    | Frame (bs, sites) ->
+        mk ~reads:(List.map rband bs) ~sites:(List.map site_ax sites) f.kind
     | Parity (v, n, _, bs, dst, _) ->
         (* The read hull of the family, for bounds; `bits` counts what is read. *)
         let hull (b : S.rec_band) =
@@ -303,6 +359,7 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
         mk ~reads:(List.map (fun b -> hull (rband b)) bs) ~writes:[ rband dst ] f.kind
     | Magic (_, out, work) -> mk ~sites:(block_sites out) ~work:(block_sites work) f.kind
     | Rotate (_, _, _, _, _, sites) -> mk ~sites:(List.map site_ax sites) f.kind
+    | Premise (_, qs, bs) -> mk ~sites:(run_sites qs) ~writes:(List.map rband bs) f.kind
     | Req _ | Rel _ -> assert false in
   S.Op op
 
@@ -356,13 +413,20 @@ let band_at (v : string) (k : int) (b : band) : band =
   | BS (r, i) -> BS (r, s i)
   | b -> b
 
+
 let accesses ctx (o : op) : access list =
   let qs = List.map (qaccess ctx) in
   match o with
   | ReqA (b, n, _) | RelA (b, n, _) ->
-      [ { space = qspace ctx (QA b); sp = Sysc_lin.span_of b n; write = true } ]
+      { space = qspace ctx (QA b); sp = Sysc_lin.span_of b n; write = true }
+      :: (if !software_frames then [ { space = target_space (qspace ctx (QA b)); sp = Sysc_lin.span_of b n; write = true } ] else [])
   | Magic (_, out, work) -> qs out @ qs work
   | Decode (_, bs, _) -> List.map (baccess true) bs
+  | Frame (bs, sites) when !software_frames ->
+      List.map (baccess false) bs @ [ { space = ledger_space; sp = Sysc_lin.point (Lit 0); write = sites = [] } ]
+      @ List.filter_map (fun (x, _) -> match x with
+          | QD e | QA e | QP e -> Some { space = target_space (qspace ctx x); sp = Sysc_lin.point e; write = false }
+          | QG _ -> None) sites
   | Frame (bs, sites) -> List.map (baccess false) bs @ qs (List.map fst sites)
   | Parity (v, n, _, bs, d, _) ->
       (* A family band mentions its binder: over a small literal family each member band is
@@ -379,6 +443,7 @@ let accesses ctx (o : op) : access list =
                | None -> let a = baccess false b in [ { a with sp = { a.sp with Sysc_lin.len = None } } ])) bs
       @ [ baccess true d ]
   | Meas (_, q, r) -> [ qaccess ctx q; baccess true r ]
+  | Premise (_, q, bs) -> qs q @ List.map (baccess true) bs
   | o -> qs (op_qubits o)
 
 (* Per (space, signature): the latest end of writes and reads, per literal
@@ -433,7 +498,8 @@ let dominates (sa : string) (sb : string) : bool =
 let apart (sa : string) (alo : int) (ahi : int) (sb : string) (st : sigstate) : bool =
   Sysc_lin.frame_apart sa sb ||
   not st.unbounded && st.min_lo < st.max_hi
-  && (if Sysc_lin.has_facts () then Sysc_lin.separated sa alo ahi sb st.min_lo st.max_hi
+  && (Sysc_lin.declared_apart sa alo ahi sb st.min_lo st.max_hi
+      || if Sysc_lin.has_facts () then Sysc_lin.separated sa alo ahi sb st.min_lo st.max_hi
       else (dominates sa sb && st.min_lo >= ahi) || (dominates sb sa && alo >= st.max_hi))
 
 let ready (a : access) : int =
@@ -449,7 +515,12 @@ let ready (a : access) : int =
           let e = max st.all_w (if a.write then st.all_r else 0) in
           if e <= m || apart sg lo (lo + n) s' st then m else e) sp.sigs 0
     | _ -> fast) in
-  let take w rd = r := max !r (max w (if a.write then rd else 0)) in
+  (* `software-frames`: a guard reads the frame table up to its last read inclusive, and the VM takes an update
+     issued at that instant as issued by the read (a producer issued by a read port's last time must be complete
+     by its first), so what follows a guard's write of the ledger starts one ns after it.  A packed call's ledger
+     entry is a write when its body holds a guard, though its first use of the ledger may be an update (#34). *)
+  let after_guard = if a.space = ledger_space then 1 else 0 in
+  let take w rd = r := max !r (max (if w > 0 then w + after_guard else w) (if a.write then rd else 0)) in
   (match Hashtbl.find_opt sp.sigs sg with
    | None -> ()
    | Some st ->
@@ -555,6 +626,26 @@ let share_budget (name : string) (budget : int option) : int option =
      a trip's load from each `patch` request to its release (to the trip's end when it is not
      released in the segment). *)
 let patch_maintenance : (int * int array) option ref = ref None
+(* Option `patch-loads` (with `reserve-maintenance`): the list scheduler charges a `patch` request's
+   maintenance from its request to its release as well.  Only C6 and `superposed` counted it, so a
+   unit placed in its own segment could hold more patches than the machine maintains, and holding
+   back more of a service changed nothing (Pinnacle's `jonesFourT`: five |Y+> patches at once with a
+   factory's four decoders, against 8 decoders left by the 158 maintained blocks).  A request starts
+   only where its load fits from then on; its release gives the load back. *)
+let patch_loads = ref false
+(* With `patch-loads`, a unit's printed peaks can be its services and held patches swept together,
+   as the VM counts them, not the sum of the two peaks: `patches_in_printed` names the units whose
+   printed services already hold their patches' maintenance.  `patch_combined`: the unit's sweep so
+   far; `patch_tight_ok`: every patch below it is counted in that sweep. *)
+let patches_in_printed : (string, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and what such a unit's printed contract adds over that sweep: its blocks' load, where the sum fits the
+   machine less the background reserve (Sysc's `services` prints exactly this).  A caller's sweep with its patches
+   charges a callee its contract, as the VM does: charged its sweep alone, GidneyEkera2021's `unaryQROMSegCoh__r7`
+   printed 2,727 decoders over a call of r6, whose contract is 2,767 (VM: 2,782). *)
+let patch_extra : (string, int array) Hashtbl.t = Hashtbl.create 16
+let patch_combined : int array = Array.make M.n_services 0
+let patch_tight_ok = ref true
+let segment_sweep : (int * int * int array * int) list ref = ref []
 let background_reserve : int array option ref = ref None
 (* Admission control's planning margin: units of each service P6 holds back from what it plans
    with, besides the background reserve; C6 checks the machine less the reserve only.  Set by Sysc
@@ -597,19 +688,32 @@ let capacity_of = capacity_with ~margin:true
 (* What C6 checks against: the machine less the background reserve, without the margin *)
 let check_capacity_of = capacity_with ~margin:false
 
+(* the refusal of an operation no later start fits: what it asks of each service against what is planned with *)
+let unplaceable (cap : int array) (d : int array) (t : int) (dur : int) =
+  refuse "the service model cannot place an operation (%s from %d ns for %d ns)"
+    (String.concat ", " (List.filter_map (fun i -> if d.(i) > 0 then Some (Printf.sprintf "%s %d of %d" M.service_names.(i) d.(i) cap.(i)) else None)
+       (List.init (Array.length d) Fun.id))) t dur
 let place_probe ctx (d : int array) (earliest : int) (dur : int) : int =
   let cap = capacity_of ctx.m in
   let rec go t = match fits cap d t dur with
     | None -> t
-    | Some nt -> if nt = max_int || nt <= t then refuse "the service model cannot place an operation" else go nt in
+    | Some nt -> if nt = max_int || nt <= t then unplaceable cap d t dur else go nt in
   go earliest
 
 let add_range (m : int IM.t) (t : int) (u : int) (x : int) : int IM.t =
-  (* add x on [t, u), touching only the breakpoints inside the range *)
+  (* add x on [t, u), touching only the breakpoints inside the range: the range is split out, mapped
+     and joined back, rather than added key by key (an open range [t, infinity) of a request held
+     from early on reaches every later breakpoint, and a key-by-key rebuild of each made the record
+     fan-out of Jacinto2026's unlookup take minutes) *)
   let m = IM.add t (level m t) m in
   let m = if u = max_int then m else IM.add u (level m u) m in
-  IM.to_seq_from t m |> Seq.take_while (fun (k, _) -> k < u)
-  |> Seq.fold_left (fun acc (k, v) -> IM.add k (v + x) acc) m
+  if u <> max_int && u <= t then m else
+  let below, at_t, above = IM.split t m in
+  let mid, at_u, rest = if u = max_int then (above, None, IM.empty) else IM.split u above in
+  let disjoint _ a _ = Some a in
+  let low = match at_t with Some v -> IM.add t (v + x) below | None -> below in
+  let high = match at_u with Some v -> IM.add u v rest | None -> rest in
+  IM.union disjoint (IM.union disjoint low (IM.map (fun v -> v + x) mid)) high
 
 let commit (d : int array) (t : int) (dur : int) =
   Array.iteri (fun i x -> if x > 0 && dur > 0 then profile.(i) <- add_range profile.(i) t (t + dur) x) d
@@ -617,6 +721,18 @@ let commit (d : int array) (t : int) (dur : int) =
 let place ctx (d : int array) (earliest : int) (dur : int) : int =
   let t = place_probe ctx d earliest dur in
   commit d t dur; t
+
+(* `patch-loads`: a load held from [t] on, until a later `open_load` of its negative *)
+let open_load (d : int array) (t : int) (sign : int) =
+  Array.iteri (fun i x -> if x > 0 then profile.(i) <- add_range profile.(i) t max_int (sign * x)) d
+(* the first start from [t] where [d] fits for [dur] and [held] fits from then on *)
+let rec place_holding ctx (d : int array) (held : int array) (t : int) (dur : int) : int =
+  let cap = capacity_of ctx.m in
+  let t = place_probe ctx d t dur in
+  match fits cap held t (1 lsl 60) with
+  | None -> t
+  | Some nt when nt = max_int || nt <= t -> refuse "the machine cannot maintain this patch beside those already held"
+  | Some nt -> place_holding ctx d held nt dur
 
 (* Admission control: an operation waits for what the VM charges it.  The VM charges a streamed decode's decoders over [start - window, end], the decoder reading
    the rounds of its window while they run (docs/design/STREAMED_DECODE.md), and it counts a loop's
@@ -650,7 +766,7 @@ let probe_lead ctx (d : int array) (earliest : int) (dur : int) (lead : int) : i
     let cap = capacity_of ctx.m in
     let rec go t = match fits_lead cap d t dur lead with
       | None -> t
-      | Some nt -> if nt = max_int || nt <= t then refuse "the service model cannot place an operation" else go nt in
+      | Some nt -> if nt = max_int || nt <= t then unplaceable cap d t dur else go nt in
     go earliest
   end
 let place_lead ctx (d : int array) (earliest : int) (dur : int) (lead : int) : int =
@@ -678,6 +794,32 @@ let max_level_in (m : int IM.t) (a : int) (b : int) : int =
    anyway (merges before a magic state's arrival) then uses its blocks late, which shortens the
    port windows a pipelined caller sees. *)
 let late_items = ref false
+(* `late-holders` (with `late-items`): packed calls and loops that hold ancillas move as well, so a
+   gate and its rounds wait for a state the same cell is waiting for.  On surgery cells this made
+   GE2021's MAJ pitch worse (4.6d); on transversal cells it lets the cells overlap: measure per paper. *)
+let late_holders = ref false
+(* `late-requests` (with `late-items`): a magic request moves too, toward the item that uses its state, so a state
+   requested ahead (`prefetch-requests`) arrives a factory latency before its use instead of waiting in its blocks.
+   Its workspace release moves too, also under `prompt-releases`, to the unit's end: a cost in the peak the VM
+   checks, which a pass moving the release with its request would remove. *)
+let late_requests = ref false
+(* `frame-layers`: a loop whose body only updates Pauli frames has trips that commute whatever their
+   addresses, since Pauli frames commute and each trip only reads its records, so they overlap as far as
+   the classical service allows (GE21 F26, a word's targets updated one by one).  The VM decides. *)
+let frame_layers = ref false
+let frames_only_loop = ref false
+let rec only_frames : prog -> bool = function
+  | Skip -> true
+  (* `software-frames`: a guard's read of the table (its selection, the guard itself) waits for every earlier update,
+     so trips that read it do not commute with trips that update it *)
+  | Op (Frame (_, [])) | Guard _ | GuardNot _ when !software_frames -> false
+  (* without `software-frames` an update holds its targets (QUBIT_BUSY), so trips sharing one may not overlap *)
+  | Op (Frame (_, _ :: _)) when not !software_frames -> false
+  | Op (Frame _) -> true
+  | Seq _ as p -> List.for_all only_frames (items p)
+  | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> only_frames b
+  | Cases (_, arms) -> List.for_all (fun (_, b) -> only_frames b) arms
+  | _ -> false
 (* `early-readouts` (with `late-items`): a measurement of the program or a gadget keeps its list-scheduled
    start. Moved late, a qubit whose work is done waits unmeasured (a lattice split's strip, a merge's
    helper, a block's rest of readout), which costs idle noise and saves nothing: the qubit stays allocated
@@ -1128,6 +1270,72 @@ let footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
    `pack-calls` is on (`footprints` feeds scheduling decisions and is filled only with it) *)
 let contract_footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
 
+(* `software-frames`: the units whose body writes the frame ledger (a guard, a guard's decision read, or a call
+   of such a unit).  The VM takes an update issued at the instant of a guard's last read of the table as issued
+   by the read (a producer issued by a read port's last time must be complete by its first), and a statement
+   placed after such a unit starts where the unit ends, which may be that read; so such a unit's declared span
+   ends one ns after its last operation.  Callers' spans, step tables and closed forms read the declared span,
+   so they all keep the gap (#34). *)
+let ledger_writers : (string, unit) Hashtbl.t = Hashtbl.create 16
+let rec writes_ledger (p : prog) : bool = match p with
+  | Guard _ | GuardNot _ | Op (Frame (_, [])) -> true
+  | Call (name, _) -> Hashtbl.mem ledger_writers name
+  | Seq _ -> List.exists writes_ledger (items p)
+  | For (_, _, _, b) -> writes_ledger b
+  | Cases (_, arms) -> List.exists (fun (_, b) -> writes_ledger b) arms
+  | Skip | Op _ | Def _ | IDef _ -> false
+(* ... and whether a body may touch the ledger at its very start: its first statement a table update or a guard, or
+   a dispatch whose arm starts so.  The VM bounds a stepped loop region's reads up to its horizon, the next
+   trip's start, so a unit called there whose first operation is an update would be issued at that instant: such a
+   unit starts its body one ns after its own start.  A call at the start needs nothing: the callee starts so itself. *)
+let rec starts_with_ledger (p : prog) : bool =
+  match List.filter (fun q -> q <> Skip) (items p) with
+  | [] -> false
+  | first :: _ -> (match first with
+      | Guard _ | GuardNot _ | Op (Frame _) -> true
+      (* not a loop: its trips are laid from the loop's origin, so a lead before its body would move every trip *)
+      | Cases (_, arms) -> List.exists (fun (_, b) -> starts_with_ledger b) arms
+      | _ -> false)
+(* ... and how far after a trip's start its first operation may lie: a leading loop of the body that writes the
+   ledger may run no trip (Jacinto2026's and Beverland2022's semiclassical readouts: the guards on earlier outcomes,
+   none in the first trip), and the ns after it still moves what follows.  The VM lays a loop's last region from its
+   first event and for the sum of its steps, so the loop may end that much after the sum; what follows a loop that
+   writes the ledger waits for it too (#34). *)
+let rec ledger_lead (body : prog) : int =
+  let rec go n = function
+    | (For (_, _, _, b) as it) :: rest when writes_ledger it -> go (n + 1 + ledger_lead b) rest
+    | _ -> n in
+  go 0 (List.filter (fun q -> q <> Skip) (items body))
+(* ... and the span of a `case` whose arms neither provably bounds.  The ledger's ns make arms that were equal
+   differ by a few ns (one arm 2^kL trips of 2^kH, the other 2^kH of 2^kL), and the sum of the arms doubled the case.
+   Atoms denote naturals, so the coefficient-wise maximum of the arms' sums of atoms bounds both arms. *)
+let case_max (a : idx) (b : idx) : idx =
+  let rec summands k e acc = match e with
+    | Add (x, y) -> summands k x (summands k y acc)
+    | Mul (Lit c, x) | Mul (x, Lit c) -> summands (k * c) x acc
+    | Lit n -> ("", Lit 1, k * n) :: acc
+    | e -> (Sysc_lin.atom_name e, e, k) :: acc in
+  let coeffs e = List.fold_left (fun m (key, at, k) ->
+      let k0 = match List.assoc_opt key m with Some (_, k0) -> k0 | None -> 0 in
+      (key, (at, k0 + k)) :: List.remove_assoc key m) [] (summands 1 e []) in
+  if not !software_frames then Sysc_alloc.wmax a b else
+  match fold a, fold b with
+  | Lit x, Lit y -> Lit (max x y)
+  | x, y when Sysc_lin.geq x y -> x
+  | x, y when Sysc_lin.geq y x -> y
+  | x, y ->
+      let cx = coeffs x and cy = coeffs y in
+      if List.exists (fun (_, (_, k)) -> k < 0) (cx @ cy) then Sysc_alloc.wmax x y
+      else
+        let keys = List.sort_uniq compare (List.map fst cx @ List.map fst cy) in
+        Sysc_alloc.exact (List.fold_left (fun acc key ->
+          let at, k = match List.assoc_opt key cx, List.assoc_opt key cy with
+            | Some (at, i), Some (_, j) -> at, max i j
+            | Some (at, i), None | None, Some (at, i) -> at, i
+            | None, None -> Lit 0, 0 in
+          if k = 0 then acc else Add (acc, Mul (Lit k, at))) (Lit 0) keys)
+
+
 (* The most ancillas a unit holds live at once, counting its callees' reservations
    (None when a symbolic request or release leaves the count unknown): the private
    reservation of a packed call.  `live_offset` is what the enclosing scopes hold while a
@@ -1168,6 +1376,22 @@ let note_patch (v : int option) =
       | Some p, Some v -> Some (max p (!patch_offset + v)) | _ -> None)
 let printed_patch_peaks : (string, int option) Hashtbl.t = Hashtbl.create 16
 let contract_services : (string, int array) Hashtbl.t = Hashtbl.create 16
+(* Option `merge-maintenance` (opt-in; Pinnacle F20; needs the VM rule drafted in r4-fan-vm.patch,
+   not yet approved): a call of a block's round helper measures every check of that block, so while it
+   runs it is that block's maintenance round, and the block's maintenance, already held for it (a data
+   block's for the whole run, `background_reserve`; a live patch's from its request to its release,
+   `patch-loads`), is not charged again.  Its services are the contract's less one block's maintenance
+   load (`patch_maintenance`) in the rates of a round: gates, classical data, routing and ancilla
+   bandwidth.  Not its decoders (the block's last background batch may still be decoding when the call
+   starts), its factories or routes; its qubits are not a service here, and its measure qubits are its own. *)
+let merge_maintenance = ref false
+let credited_services = [ 0; 3; 4; 5 ]
+let call_services (name : string) : int array option =
+  match Hashtbl.find_opt contract_services name, !patch_maintenance with
+  | Some d, Some (_, load) when !merge_maintenance
+                                && Sysc_expand.round_helper_kind name <> None ->
+      Some (Array.mapi (fun i x -> if List.mem i credited_services && i < Array.length load then max 0 (x - load.(i)) else x) d)
+  | r, _ -> r
 (* the unit being scheduled *)
 let current_unit = ref ""
 (* The authored contract of the unit being scheduled: `late-items` moves an item only where
@@ -1233,10 +1457,16 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
     | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = write; fopen = false; fguard = [] }
     | bd -> refuse "unallocated band %s" (band_pretty bd) in
   match o with
-  | ReqA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = true; fguard = [] } ]
-  | RelA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] } ]
+  | ReqA (base, n, _) -> Some ({ fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = true; fguard = [] }
+                               :: (if !software_frames then [ { fspace = target_space "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] } ] else []))
+  | RelA (base, n, _) -> Some ({ fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] }
+                               :: (if !software_frames then [ { fspace = target_space "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] } ] else []))
   | Magic (_, out, work) -> Some (List.map (q false) out @ List.map (q true) work)
   | Decode (_, bs, _) -> Some (List.map (b true) bs)
+  | Frame (bs, sites) when !software_frames ->
+      Some (List.map (b false) bs
+            @ [ { fspace = ledger_space; fbase = Lit 0; flen = Lit 1; fwrite = sites = []; fopen = false; fguard = [] } ]
+            @ List.map (fun (x, _) -> let f = q false x in { f with fspace = target_space f.fspace; fwrite = false }) sites)
   | Frame (bs, sites) -> Some (List.map (b false) bs @ List.map (fun (x, _) -> q false x) sites)
   | Parity (v, n, _, bs, d, _) ->
       (* a small literal family: each member band exactly (as `accesses` reads them) *)
@@ -1248,6 +1478,7 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
              | None -> [ hull_over v (Lit 0) n (b false x) ])) bs in
       if List.mem None reads then None else Some (b true d :: List.filter_map Fun.id reads)
   | Meas (_, x, r) -> Some [ q false x; b true r ]
+  | Premise (_, qs, bs) -> Some (List.map (q false) qs @ List.map (b true) bs)
   | Req _ | Rel _ -> None
   | o -> Some (List.map (q false) (op_qubits o))
 
@@ -1274,6 +1505,18 @@ let fold_closed (f : fp) : fp =
       (match Sysc_lin.exact f.flen with
        | [], n when n >= 0 -> { f with flen = Lit n }
        | _ -> f)
+
+(* `spacelike-trips` (with `pipeline-carry`): a spacelike trip (`spacelikeTrip_`, `spacelikeFirst_`, `spacelikeLast_`)
+   keeps its footprint fine up to [spacelike_fine_limit] runs, not [fine_limit].  Its records are hundreds of one-bit
+   bands, so above [fine_limit] adjacent runs merged into one band written over the whole trip, the carry's exported
+   bits with the rest, and the next trip, which reads them, waited for the whole trip (period = span).  Kept apart,
+   the exported bits get their own port window (`call-windows`): the next trip may start once the carry is handed
+   over.  Only precision changes: every access is still an entry, the pipeliner and the VM decide every overlap. *)
+let spacelike_trips = ref false
+let spacelike_fine_now = ref false
+let spacelike_fine_limit = 4096
+let is_spacelike_trip (name : string) =
+  List.exists (fun p -> String.starts_with ~prefix:p name) [ "spacelikeTrip_"; "spacelikeFirst_"; "spacelikeLast_" ]
 
 let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun () ->
   let fps = List.map fold_closed fps in
@@ -1319,7 +1562,7 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
     end in
   (* the runs are counted before any entry is built: a large footprint builds only its merged ones *)
   let n_fine = List.fold_left (fun acc (_, ivs) -> acc + List.length (runs false ivs)) 0 groups in
-  let all = if n_fine + List.length rest <= fine_limit then List.rev_append (List.rev (merged false)) rest
+  let all = if n_fine + List.length rest <= (if !spacelike_fine_now then spacelike_fine_limit else fine_limit) then List.rev_append (List.rev (merged false)) rest
             else List.rev_append (List.rev (merged true)) rest in
   (* with `coarse-footprints` a footprint is hulled above 512 entries, the most `independent-trips`
      compares *)
@@ -1362,7 +1605,13 @@ let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string
         | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = false; fopen = false; fguard = [] }
         | BA (k, base, n) -> { fspace = ckind_pretty k; fbase = base; flen = n; fwrite = false; fopen = false; fguard = [] }
         | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = false; fopen = false; fguard = [] }
-        | bd -> refuse "unallocated band %s" (band_pretty bd)) bs @ fps)
+        | bd -> refuse "unallocated band %s" (band_pretty bd)) bs
+        (* `software-frames`: the VM reads the whole table at a guard's start, so an update of another item
+           issued by then must be complete by then; the guard writes the ledger, as its selector's read does *)
+        @ (if !software_frames then
+             [ { fspace = ledger_space; fbase = Lit 0; flen = Lit 1; fwrite = true; fopen = false; fguard = [] } ]
+           else [])
+        @ fps)
   | Cases (_, arms) -> let* fps = all (List.map snd arms) in compress fps
   | Call (name, args) ->
       (match Hashtbl.find_opt table name, Hashtbl.find_opt formals name with
@@ -1445,6 +1694,7 @@ type lpacked =
   ; lwin : (int * int) array option  (* `guard-windows`: a packed guard's window on each entry of `lfps` *)
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
   ; lpatch : int option      (* `derive-contracts`: the patch qubits it holds at most *)
+  ; lpatch_tight : bool      (* `patch-loads`: its printed peaks hold them *)
   ; llead : int }            (* how long before its start it holds decoders (`fits_lead`) *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
@@ -1760,7 +2010,7 @@ let pack ctx ~(room : int option) (name : string) (args : idx list) : packed opt
   if !derive_contracts && name = !current_unit then None else
   let tr m = (if Sys.getenv_opt "SYSC_PACK_TRACE" = Some name then
       Printf.eprintf "[pack] %s in %s: %s\n%!" name !current_unit m); None in
-  match Hashtbl.find_opt footprints name, Hashtbl.find_opt contract_services name with
+  match Hashtbl.find_opt footprints name, call_services name with
   | None, _ | Some None, _ -> tr "no footprint"
   | _, None -> tr "no contract services"
   | Some (Some _), Some d when not (Array.for_all2 ( <= ) d (capacity_of ctx.m)) ->
@@ -1949,6 +2199,28 @@ let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log 
    `gwin_depth`: the value of `win_depth` at which the body's items are logged (-1: no guard is
    being packed). *)
 let guard_windows = ref false
+(* `guard-cuts` (feature closure, C-react, 2 November 2026): a guard on one record band (the parity of its
+   bits) is never packed as a segment item; it is a barrier, so nothing of its unit overlaps it: everything before it has finished
+   when it starts and everything after it starts when it has finished.  A reactive run that skips it
+   (the VM's `--reactive-uniform`, docs/design/VM_REACTIVE_EXPECTED_TIME.md) then starts what follows
+   earlier.  The worst case can only lengthen; off by default. *)
+let guard_cuts = ref false
+let one_band_guard (bs : band list) = match bs with
+  | [ BA _ ] | [ BS _ ] -> true
+  | _ -> false
+(* `case-windows`: a `case`, or a presence loop, of a span that is a number is a segment item like a
+   packed guard: its footprint the union of its arms', its span the longest arm's, each footprint
+   entry used only in the window its arms use it.  Without it a `case` is a barrier, so trips whose
+   arms touch different blocks ran one after another.  Whether two arms of two trips may overlap
+   stays the prover's and the VM's question.  (A span that is not a number: `shape-copies`.) *)
+let case_windows = ref false
+(* `call-windows`: a packed call's accesses are placed at their windows (`windows`, a callee's
+   contract when every time in it is a number), not over the callee's whole span: a later call that
+   shares a block with an earlier one starts as soon as the earlier one's last use of that block has
+   ended less its own first use, so a node's work overlaps its children and one child the next.
+   A caller's own windows read its packed callees' windows.  The order on a shared cell is kept;
+   the VM reads every operation. *)
+let call_windows = ref false
 let gwin_depth = ref (-1)
 let gwin_item : prog option ref = ref None
 let gwin_log : (access list * idx * idx) list ref = ref []
@@ -2124,6 +2396,50 @@ let trip_clocks = ref false
    reads, bounded sums and floors or residues by a divisor free of it (split exactly at their
    breakpoints, DECLARED_TRIP_CLOCKS.md 2 and 5), never in a divisor, an exponent, a table
    maximum or a conditional (a bit of a constant, `c / 2^i % 2`, has no closed-form sum). *)
+(* Optimization `set-bits` (opt-in; Pinnacle F22): a `case` on a bit of a table the point gives
+   entry by entry, `T[e]/2^k % 2` or its presence form, lasts its selected arm, not the longer: its
+   span is B[e*w + k]*s1 + (1 - B[e*w + k])*s0, with B the table of T's bits (`rvBits_T_w`, entry
+   e*w + k = bit k of T[e], w above T's widest entry and every k, registered as a listing table).  An
+   enclosing loop then reads its index in that span only through a table read, so `trip-clocks`
+   declares its exact step and a word costs its set bits only.  The listing's selector still reads
+   T, and the VM checks each trip's declared step against the arm T selects there, so a B that
+   disagreed with T would be a refused listing, not a shorter figure.  [point_tables]: the point's
+   tables, from `--point`. *)
+let set_bits = ref false
+let point_tables : (string, int array) Hashtbl.t = Hashtbl.create 4
+let max_bit_entries = 1_000_000
+(* the bits tables registered by this compile: a later compile's point may give T other entries *)
+let bits_registered : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* the bits table of T at width w (at least T's widest entry): entry e*w + k = bit k of T[e] *)
+let bits_of_table (t : string) (need : int) : (string * int) option =
+  match Hashtbl.find_opt point_tables t with
+  | Some a when Array.length a > 0 && Array.for_all (fun x -> x >= 0) a ->
+      let widest = Array.fold_left max 0 a in
+      let rec width w = if w >= 62 || widest lsr w = 0 then w else width (w + 1) in
+      let w = max 1 (max need (width 0)) in
+      if w > 62 || Array.length a * w > max_bit_entries then None else begin
+        let name = Printf.sprintf "rvBits_%s_%d" t w in
+        if not (Hashtbl.mem bits_registered name) then begin
+          Hashtbl.replace bits_registered name ();
+          Sys_ast.register_table name (Array.init (Array.length a * w) (fun i -> (a.(i / w) lsr (i mod w)) land 1))
+        end;
+        Some (name, w)
+      end
+  | _ -> None
+(* The bit of a point table a selector tests, as that table's bits table read: B[e*w + k], w above every
+   value k takes ([upper]: k's largest value over the enclosing loops) *)
+let selected_bit ~(upper : idx -> int option) (sel : idx) : idx option =
+  if not !set_bits then None else
+  let bit = match fold sel with Sub (Lit 1, Sub (Lit 1, x)) -> fold x | x -> x in
+  match bit with
+  | Mod (Div (Arr (t, e), Pow (Lit 2, k)), Lit 2) ->
+      let top = match fold k with Lit n -> Some n | k' -> upper k' in
+      (match top with
+       | Some h when h >= 0 ->
+           Option.map (fun (name, w) -> fold (Arr (name, Add (Mul (e, Lit w), k)))) (bits_of_table t (h + 1))
+       | _ -> None)
+  | _ -> None
+
 let rec clockable (v : string) (e : idx) : bool =
   not (List.mem v (expr_vars e)) ||
   match e with
@@ -2155,6 +2471,14 @@ let rec clockable (v : string) (e : idx) : bool =
    table-clocked), and only when step >= trip span is proved here; C6 spans proves it again
    from the listing, and the loop's end from the telescoped sum. *)
 let dyadic_clocks = ref false
+(* `exact-clocks` (with `dyadic-clocks`): a constant subtracted from the trip span stays in the step
+   and in the total, where the step is proved at least that constant on every trip.  A power
+   product's level of 2^i - 1 pipelined trips lasts (2^i - 2) P + S; its clock kept 2^i P + S, an idle
+   tail of 2P after each level (Gidney2025 F16). *)
+let exact_clocks = ref false
+(* `level-clocks` (with `dyadic-clocks`): a trip span L 2^E with L falling by a constant per trip also telescopes
+   (CainXu2026 F05, the decoded lookup's copy tree); see `dyadic_clock`. *)
+let level_clocks = ref false
 
 (* e never decreases (`up`) or never increases (`not up`) in v, at every natural valuation *)
 let rec mono (up : bool) (v : string) (e : idx) : bool =
@@ -2210,7 +2534,8 @@ let dyadic_abstract (es : idx list) : idx -> idx =
   fun e -> go (fold e)
 
 (* The step and the closed-form total of a dyadic trip span, or None. *)
-let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) option =
+let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) option =
+  let kept = ref [] in
   let free e = not (List.mem v (expr_vars e)) in
   let at x e = fold (subst_idx [ (v, x) ] e) in
   let next e = at (Add (Var v, Lit 1)) e in
@@ -2221,6 +2546,24 @@ let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) o
     | Add (a, b) -> (match go a, go b with Some (sa, ta), Some (sb, tb) -> Some (Add (sa, sb), Add (ta, tb)) | _ -> None)
     | Mul (c, a) when free c -> Option.map (fun (sa, ta) -> (Mul (c, sa), Mul (c, ta))) (go a)
     | Mul (a, c) when free c -> Option.map (fun (sa, ta) -> (Mul (c, sa), Mul (c, ta))) (go a)
+    (* `level-clocks`: a count that falls by a constant per trip, times a power of two whose exponent rises by
+       one per trip (a copy tree's levels: level v copies a - v words of 2^v each):
+         L 2^E  =  P(v + 1) - P(v)  with  P = (L + 2 d) 2^E,  d = L - L[v + 1]      summed: P(hi) - P(lo)
+       as (L - d + 2 d) 2^(E+1) - (L + 2 d) 2^E = L 2^E.  The fit below proves it on the loop's range. *)
+    | Mul (l, (Pow (Lit 2, x) as p)) | Mul ((Pow (Lit 2, x) as p), l)
+      when !level_clocks && not (free l) && mono false v l && mono true v x ->
+        (* d read at the first trip; the fit below proves the step covers every trip, and the total is the
+           telescoped sum of the steps whatever d is *)
+        let d = match fold (Sub (l, next l)), fold (Sub (at lo l, at (Add (lo, Lit 1)) l)) with
+          | Lit d, _ | _, Lit d -> d
+          | _ -> 1 in
+        let pp = Mul (Add (l, Lit (2 * d)), p) in
+        Some (Sub (next pp, pp), Sub (at hi pp, at lo pp))
+    | Mul (l, Add (a, b)) | Mul (Add (a, b), l) when !level_clocks && not (free l) -> go (Add (Mul (l, a), Mul (l, b)))
+    | Mul (l, Mul (c, a)) | Mul (Mul (c, a), l) when !level_clocks && free c && not (free l) ->
+        Option.map (fun (sa, ta) -> (Mul (c, sa), Mul (c, ta))) (go (Mul (l, a)))
+    | Sub (a, c) when free c && keep ->
+        Option.map (fun (sa, ta) -> kept := (sa, c) :: !kept; (Sub (sa, c), Sub (ta, Mul (count, c)))) (go a)
     | Sub (a, c) when free c -> go a
     | Div (n, Pow (Lit 2, x)) when free n && mono true v x ->
         let h = Div (Mul (Lit 2, n), Pow (Lit 2, x)) in
@@ -2267,7 +2610,9 @@ let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) o
       let abs = dyadic_abstract (step :: trip :: List.concat_map (fun (x, y) -> [ x; y ]) facts) in
       let ctx = List.fold_left (fun c (x, y) ->
         Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (abs x)) (Sysc_prove.poly c0 (abs y)))) ctx facts in
-      let fits () = try Sysc_prove.geq ~ctx (abs step) (abs trip) with _ -> false in
+      let fits () = try Sysc_prove.geq ~ctx (abs step) (abs trip)
+                            && List.for_all (fun (sa, c) -> Sysc_prove.geq ~ctx (abs sa) (abs c)) !kept
+        with _ -> false in
       (* the facts on powers of two are the prover's strong ones *)
       let ok = fits () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) fits) in
       if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
@@ -2275,7 +2620,13 @@ let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) o
 %!" (pp x) (pp y)) (dyadic_facts ~equal [ step; trip ]);
       if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
         Printf.eprintf "[dyadic] loop %s: trip %s, step %s, total %s, fits %b\n%!" v (pp (fold trip)) (pp step) (pp (fold total)) ok;
-      if ok then Some (step, fold total) else None
+      if ok && !kept <> [] then
+        (* the sum of a step with a subtraction does not telescope: the loop lasts the sum itself *)
+        let w = fresh_sum "rv_trip" in
+        Some (step, Sum (w, count_bound lo hi, fold (subst_idx [ (v, Add (lo, Var w)) ] step)))
+      else if ok then Some (step, fold total)
+      else if keep then dyadic_clock ~keep:false v lo hi trip
+      else None
 
 type placed =
   { p_item : item; p_t : int; p_dur : int
@@ -2865,7 +3216,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     (* the least d*P over every conflicting pair at distance d *)
     let need d = match Hashtbl.find_opt memo d with
       | Some r -> r
-      | None when Hashtbl.mem Sysc_expand.independent_binders v -> 0
+      | None when !frames_only_loop || Sysc_expand.trips_independent v -> 0
       (* no pair that can meet at any distance overlaps in time: nothing to read (F56) *)
       | None when not (Array.exists Fun.id (Array.mapi (fun i x -> Array.exists Fun.id (Array.mapi (fun j _ ->
                          (Lazy.force suspect).(i).(j) && x.p_end - from.(j) > 0) arr)) arr)) ->
@@ -2938,8 +3289,11 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                           let show (a : access) = Printf.sprintf "%s%s[%s%+d, len %s]" (if a.write then "w " else "r ")
                               a.space a.sp.Sysc_lin.sig_ a.sp.Sysc_lin.lo
                               (match a.sp.Sysc_lin.len with Some n -> string_of_int n | None -> "?") in
-                          Printf.eprintf "[pipe] %s: loop %s d=%d: item %d vs %d (windowed, need %d): %s  ~  %s\n%!"
-                            !current_unit v d i j !m (show a) (show b)
+                          let kind it = match it with SCall pk -> "call " ^ pk.pname | SLoop _ -> "loop" | SOp _ -> "op" in
+                          Printf.eprintf "[pipe] %s: loop %s d=%d: item %d vs %d (windowed, need %d): %s  ~  %s [%s, %d accesses, window %s; access %d]\n%!"
+                            !current_unit v d i j !m (show a) (show b) (kind x.p_item)
+                            (List.length (Lazy.force base_acc.(i)))
+                            (match wx with Some w -> string_of_int (Array.length w) | None -> "none") p
                         end;
                         if !m >= cap then raise Capped
                       end
@@ -2952,7 +3306,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  When
        no pair conflicts there, no distance does, and only the services bound the period. *)
     let all_free =
-      Hashtbl.mem Sysc_expand.independent_binders v ||
+      !frames_only_loop || Sysc_expand.trips_independent v ||
       not (Array.exists (Array.exists Fun.id) (Lazy.force suspect)) in
     (* otherwise at most 64 distances are examined: a period is never below span/64 *)
     let reach = if n <= 4 then 4096 else 64 in
@@ -3158,13 +3512,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* with facts, a signature whose routed cells are provably apart from the access is
            skipped; otherwise every other signature of the space counts *)
         let other = match x.sp.Sysc_lin.len with
-          | Some n when n > 0 && Sysc_lin.has_facts () ->
+          | Some n when n > 0 && (Sysc_lin.has_facts () || Sysc_lin.has_apart ()) ->
+              let alo = x.sp.Sysc_lin.lo in
               Hashtbl.fold (fun (sp', sg') (lo', hi', unb) m ->
                 if sp' <> space || sg' = sg then m else
                 let e = Option.value ~default:0 (Hashtbl.find_opt sig_last (sp', sg')) in
                 if e <= m then m
                 else if not unb && lo' < hi'
-                        && Sysc_lin.separated sg x.sp.Sysc_lin.lo (x.sp.Sysc_lin.lo + n) sg' lo' hi' then m
+                        && (Sysc_lin.declared_apart sg alo (alo + n) sg' lo' hi'
+                            || Sysc_lin.separated sg alo (alo + n) sg' lo' hi') then m
                 else e) route_ext 0
           | _ -> other_max (Option.value ~default:[] (Hashtbl.find_opt space_top space)) sg in
         let whole = Option.value ~default:0 (Hashtbl.find_opt sig_last (space, sg)) in
@@ -3185,6 +3541,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let l0 = !live in
       let timed = ref [] in
       let infos = ref [] in                  (* item, start, duration, route, services, live *)
+      let held_at : (idx, int array) Hashtbl.t = Hashtbl.create 8 in
+      (* `patch-loads`: the blocks held when the segment starts, as C6 counts them *)
+      let carried = ref (match !held_patches, !patch_maintenance with
+        | Some h, Some _ when !patch_loads -> h
+        | _ -> 0) in
+      (match !patch_maintenance with
+       | Some (_, load) when !carried > 0 -> open_load (Array.map (fun v -> v * !carried) load) 0 1
+       | _ -> ());
       let place_op (o, f) =
         let dur = match lit f.dur with Some d -> d | None -> assert false in
         let acc = accesses ctx o in
@@ -3200,6 +3564,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let earliest = List.fold_left (fun r a -> max r (ready a)) 0 acc in
         let earliest = if invalidates then List.fold_left (fun r a -> max r (route_bound a)) earliest acc
                        else earliest in
+        (* `stream-records`: a band's rounds can run faster than the code's round its window is read at (a cat
+           at its own pitch), so the rounds do not place the decode past its window, which the VM asks of a frame *)
+        let earliest = if !stream_records then max earliest (item_lead (SOp (o, f))) else earliest in
         (match o with
          | Route qs ->
              let r = !next_route in
@@ -3208,9 +3575,22 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              List.iter (fun q -> Hashtbl.replace route_of (Sysc_syscall.qubit_key q) r) qs
          | _ -> ());
         let d = match f.demand with Some d -> d | None -> assert false in
+        (* `factory-supply`: one factory slot over [t, t + output_period), which the unit's span holds;
+           the output is held for `dur` only *)
+        let slot = match o with Magic (k, _, _) -> M.slot_ns ctx.m k | _ -> None in
+        let d = if slot = None then d else (let s = Array.copy d in s.(1) <- 1; s) in
+        let hold = dur in
+        let dur = match slot with Some p -> max p dur | None -> dur in
         let grow = match o with
           | ReqA (_, n, p) -> request_live n p | Magic (_, _, work) -> Some (List.length work) | _ -> Some 0 in
         (* The unit's live-ancilla budget, when one is known. *)
+        let held_load = match o, !patch_maintenance with
+          | ReqA (_, n, true), Some (block, load) when !patch_loads ->
+              Option.map (fun k -> Array.map (fun v -> v * ((k + block - 1) / block)) load) (lit n)
+          | _ -> None in
+        let earliest = match held_load with
+          | Some l -> place_holding ctx d l earliest dur
+          | None -> earliest in
         let t = match budget, !live, grow with
           | Some b, Some l0, Some n when n > 0 ->
               if l0 + n > b then
@@ -3224,6 +3604,21 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               let t = go earliest in
               commit d t dur; t
           | _ -> place_lead ctx d earliest dur (lead_of f) in
+        (match o, !patch_maintenance with
+         | ReqA (b, _, true), Some _ when !patch_loads ->
+             Option.iter (fun l -> open_load l t 1; Hashtbl.replace held_at (fold b) l) held_load
+         | RelA (b, n, true), Some _ when !patch_loads ->
+             (match Hashtbl.find_opt held_at (fold b) with
+              | Some l -> open_load l t (-1); Hashtbl.remove held_at (fold b)
+              | None ->
+                  (* a block of the segment's start: its load from here on *)
+                  (match lit n, !patch_maintenance with
+                   | Some k, Some (block, load) when !carried > 0 ->
+                       let blocks = min !carried ((k + block - 1) / block) in
+                       open_load (Array.map (fun v -> v * blocks) load) t (-1);
+                       carried := !carried - blocks
+                   | _ -> ()))
+         | _ -> ());
         (match o, grow with
          | (ReqA _ | Magic _), Some n when n > 0 -> note_live t n
          | RelA (_, n, p), _ -> (match request_live n p with
@@ -3231,8 +3626,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              | None -> release_sym ())
          | ReqA (_, n, _), None -> request_sym ~what:(pp n) ~size:n ()
          | _ -> ());
-        List.iter (fun a -> record a (t + dur)) acc;
-        (match license with Some r -> credit r (t + dur) | None -> ());
+        List.iter (fun a -> record a (t + hold)) acc;
+        (match license with Some r -> credit r (t + hold) | None -> ());
         let dl = (match o, grow with
           | (ReqA _ | Magic _), Some n -> n
           | RelA (_, n, p), _ -> (match request_live n p with Some k -> - k | None -> 0)
@@ -3249,7 +3644,12 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             Printf.eprintf "[peak] %s: inexact at the packed call of %s\n%!" !current_unit pk.pname;
           unit_peak_exact := false end;
         let acc = pk.pacc and dur = pk.pspan and d = pk.pdemand and n = pk.pslots in
-        let earliest = List.fold_left (fun r a -> max (max r (ready a)) (route_bound a)) 0 acc in
+        (* `call-windows`: access p is used in [fst w.(p), snd w.(p)) of the call's span *)
+        let win = if !call_windows then Hashtbl.find_opt windows pk.pname else None in
+        let win = match win with Some w when Array.length w = List.length acc -> Some w | _ -> None in
+        let opens p = match win with Some w -> fst w.(p) | None -> 0
+        and closes p = match win with Some w -> snd w.(p) | None -> dur in
+        let earliest = List.fold_left max 0 (List.mapi (fun p a -> max 0 (max (ready a) (route_bound a) - opens p)) acc) in
         let t = match budget, !live with
           | Some b, Some l0 when n > 0 ->
               if l0 + n > b then
@@ -3265,7 +3665,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           | _ when n > 0 -> refuse "a packed call opening ancillas needs a live budget"
           | _ -> place ctx d earliest dur in
         if n > 0 then (note_live t n; note_live (t + dur) (- n));
-        List.iter (fun a -> record a (t + dur)) acc;
+        List.iteri (fun p a -> record a (t + closes p)) acc;
         timed := (if n > 0 then [ (t, dur, d, n); (t + dur, 0, M.zero_services (), - n) ]
                   else [ (t, dur, d, 0) ]) @ !timed;
         infos := (if n > 0 then [ (SCall pk, t + dur, 0, None, M.zero_services (), - n) ] else [])
@@ -3355,17 +3755,40 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             | S.ForRange (v, _, _, _, _) -> String.starts_with ~prefix:Sysc_expand.reencode_binder v
             | _ -> false)
         && List.for_all (fun (a : access) -> a.space <> "data") lp.lacc in
+      (* `late-requests`: a release of a request's workspace *)
+      let workspace_release = lazy (
+        let bases = Array.fold_left (fun acc it -> match it with
+            | SOp (Magic (_, _, (QA e | QP e) :: _), _) -> fold e :: acc
+            | _ -> acc) [] items in
+        fun base -> !late_requests && List.mem (fold base) bases) in
+      (* `spacelike-trips`: whether some item of the segment reads a record band *)
+      let read_bands = lazy (
+        let reads = Array.to_list (Array.map (fun a -> List.filter (fun (x : access) -> not x.write) (Lazy.force a)) acc_of) in
+        let reads = List.concat reads in
+        fun (b : band) ->
+          let w = baccess true b in
+          List.exists (fun (x : access) -> x.space = w.space && Sysc_lin.may_overlap x.sp w.sp) reads) in
       let round_unit n = Sysc_expand.is_round_helper n || Sysc_expand.is_window_unit n || Sysc_expand.is_lattice_unit n in
       let movable = function
+        (* `call-windows`: an outcome another unit reads is published as soon as it is decoded *)
+        | SOp (Parity (_, _, _, _, BS _, _), _) when !call_windows -> false
+        (* `spacelike-trips`: in a trip, a parity whose record no item of the segment reads is the carry's frame
+           condition for the next trip (the export copy): it is published as soon as it is computed, so the next
+           trip may read it then, not at this trip's end *)
+        | SOp (Parity (_, _, _, _, dst, _), _) when !spacelike_trips && is_spacelike_trip !current_unit
+                                                    && not (Lazy.force read_bands dst) -> false
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
         | SOp (Meas _, _) when !early_readouts && not (round_unit !current_unit) -> false
         | SLoop lp when !early_readouts && not (round_unit !current_unit) && measures_only lp.lprog -> false
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
-        | SOp (RelA _, _) when !prompt_releases -> false
+        | SOp (Magic _, f) when late && !late_requests -> f.demand <> None && lit f.dur <> None
+        | SOp (RelA (base, _, _), _) when !prompt_releases && not (Lazy.force workspace_release base) -> false
+        (* a later release would hold a patch past the load `patch-loads` gave back *)
+        | SOp (RelA (_, _, true), _) when !patch_loads -> false
         | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
             f.demand <> None && lit f.dur <> None && lit n <> None
-        | SLoop lp when late -> lp.lslots = 0 || private_prep lp
-        | SCall pk when late -> pk.pslots = 0
+        | SLoop lp when late -> lp.lslots = 0 || !late_holders || private_prep lp
+        | SCall pk when late -> pk.pslots = 0 || !late_holders
         | _ -> false in
       (* the ancillas an item holds over its own window (a packed call or loop) *)
       let slots_of = function SCall pk -> pk.pslots | SLoop lp -> lp.lslots | SOp _ -> 0 in
@@ -3375,6 +3798,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let live_delta = function
         | SOp (ReqA (_, n, p), _) -> Option.value ~default:0 (request_live n p)
         | SOp (RelA (_, n, p), _) -> - (Option.value ~default:0 (request_live n p))
+        | SOp (Magic (_, _, work), _) when !late_requests -> List.length work
         | _ -> 0 in
       let moved = ref false in
       let tarr = Array.of_list (List.rev !timed) and iarr = Array.of_list (List.rev !infos) in
@@ -3511,6 +3935,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 !current_unit lead (List.length earlier);
             List.map (fun (a, b, n) -> let d = M.zero_services () in d.(2) <- n; (a, b - a, d, 0)) earlier @ windowed
           end in
+        segment_sweep := sweep;
         let printed_sweep = trip_peaks sweep in
         raise_printed printed_sweep;
         (* the reserved peaks stay at least the printed ones (a caller reserves a callee's) *)
@@ -3577,6 +4002,23 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              | _ -> held_patches := None; early @ own) in
       prof "c6_segment" (fun () -> c6_segment (check_capacity_of ctx.m)
         ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) (held_loads @ !timed));
+      if !patch_loads && !derive_contracts then begin
+        if !held_patches = None then patch_tight_ok := false;
+        List.iter (fun (it, _, dur, _, _, _) -> match it with
+          | SCall pk when dur > 0 ->
+              if Option.join (Hashtbl.find_opt printed_patch_peaks pk.pname) <> Some 0
+              && not (Hashtbl.mem patches_in_printed pk.pname) then patch_tight_ok := false
+          | SLoop lp when dur > 0 -> if lp.lpatch <> Some 0 && not lp.lpatch_tight then patch_tight_ok := false
+          | _ -> ()) !infos;
+        let extras = List.filter_map (fun (it, t, dur, _, _, _) -> match it with
+            | SCall pk when dur > 0 -> (match Hashtbl.find_opt patch_extra pk.pname with
+                | Some e when Array.exists (( <> ) 0) e ->
+                    let l = if e.(2) > 0 && tracks_holds () then item_lead it else 0 in Some (t - l, dur + l, e, 0)
+                | _ -> None)
+            | _ -> None) !infos in
+        Array.iteri (fun i x -> patch_combined.(i) <- max patch_combined.(i) x)
+          (trip_peaks (held_loads @ !segment_sweep @ extras))
+      end;
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
       if !restore && !sym_open = 0 then (live := !shadow; restore := false);
@@ -3584,10 +4026,33 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let e = match route with
           | Some r -> max (t + dur) (Option.value ~default:0 (Hashtbl.find_opt route_last r))
           | None -> t + dur in
-        if !win_depth = 1 then
-          win_log := (window_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !win_log;
-        if !win_depth = !gwin_depth then
-          gwin_log := (window_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log;
+        if !win_depth = 1 then begin
+          let acc = window_accesses ctx it in
+          match it with
+          | SCall pk when !call_windows && dur > 0
+                          && (match Hashtbl.find_opt windows pk.pname with
+                              | Some w -> Array.length w = List.length acc | None -> false) ->
+              (* the callee's own windows: its contract exports when it uses each block *)
+              let w = Hashtbl.find windows pk.pname in
+              List.iteri (fun p a ->
+                win_log := ([ a ], fold (Add (!base, Lit (t + fst w.(p)))), fold (Add (!base, Lit (t + snd w.(p))))) :: !win_log) acc
+          | _ -> win_log := (acc, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !win_log
+        end;
+        if !win_depth = !gwin_depth then begin
+          let acc = window_accesses ctx it in
+          match it with
+          (* `spacelike-trips`: a trip called inside a presence loop or a guard logs its own windows, so the
+             loop's window on the carry's records is the trip's (else the loop holds them over the whole trip) *)
+          | SCall pk when !spacelike_trips && !call_windows && is_spacelike_trip pk.pname && dur > 0
+                          && (match Hashtbl.find_opt windows pk.pname with
+                              | Some w -> Array.length w = List.length acc | None -> false) ->
+              let w = Hashtbl.find windows pk.pname in
+              List.iteri (fun p a ->
+                gwin_log := ([ a ], fold (Add (!base, Lit (t + fst w.(p)))), fold (Add (!base, Lit (t + snd w.(p))))) :: !gwin_log) acc
+          (* its release entry (zero duration) carries only the live count, as the pipeliner reads it *)
+          | SCall pk when !spacelike_trips && !call_windows && is_spacelike_trip pk.pname && dur = 0 -> ()
+          | _ -> gwin_log := (acc, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log
+        end;
         { p_item = it; p_t = t; p_dur = dur; p_end = e; p_d = d; p_dl = dl }) !infos :: !segments;
       out := List.rev_append placed !out;
       if tracks_holds () then
@@ -3601,11 +4066,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       base := fold (Add (!base, Lit !finish))
     end;
     stmt_decoders := 0 in
-  let barrier ?(what = "") (prog, span) =
+  let barrier ?(what = "") ?(ledger = false) ?(lead = 0) (prog, span) =
     let own = !stmt_decoders in
     flush (); incr barriers; out := prog :: !out;
     let start = !base in
     base := clean (Add (!base, span_bound span));
+    (* `software-frames`: a loop, guard or dispatch whose body writes the ledger exports its guards' reads up to
+       its end; what follows starts one ns later (`ledger_writers`, #34), and after a loop also its trips' lead
+       (`ledger_lead`) *)
+    if ledger && !software_frames then base := fold (Add (!base, Lit (1 + lead)));
     (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
     if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
     if !derive_contracts && !win_depth = 1 then begin
@@ -3673,7 +4142,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let cap = capacity_of ctx.m in
     let facts = List.map (fun (name, args) ->
         match Hashtbl.find_opt footprints name, Hashtbl.find_opt ctx.formals name,
-              Hashtbl.find_opt contract_services name, private_bound ctx name args with
+              call_services name, private_bound ctx name args with
         | Some (Some fps), Some fs, Some d, Some s
           when List.length fs = List.length args && Array.for_all2 ( <= ) d cap ->
             Some (fps, List.combine fs args, d, s)
@@ -3792,7 +4261,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       (* k trips at once, each call at its printed peaks *)
       printed_trips ~count k
         (Array.init M.n_services (fun i -> List.fold_left (fun m (name, _) ->
-           max m (printed_of name (Hashtbl.find contract_services name)).(i)) 0 calls))
+           max m (printed_of name (Option.get (call_services name))).(i)) 0 calls))
         (List.fold_left (fun acc (name, _) ->
            match acc, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
            | Some m, Some x -> Some (max m x) | _ -> None) (Some 0) calls);
@@ -3860,7 +4329,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let period_l = lazy (prof "period bound" (fun () -> Sysc_alloc.bound_over ~v ~lo ~hi (span_bound span))) in
     let inner_presence = !last_presence in
     let single = Sysc_ir.at_most_one lo hi in
-    let piped = if not !pipeline_loops then None else begin
+    frames_only_loop := !frame_layers && only_frames body;
+    (match Sys.getenv_opt "SYSC_PIPE_TRACE" with
+     | Some n when List.mem !current_unit (String.split_on_char '+' n) ->
+         Printf.eprintf "[pipe] %s: loop %s: body %d barriers, %d segments; clocked %b; period %s; inner presence %b\n%!"
+           !current_unit v (fst !last_body) (List.length (snd !last_body)) clocked
+           (match lit (Lazy.force period_l) with Some s -> string_of_int s | None -> "symbolic") (inner_presence <> None)
+     | _ -> ());
+    let piped = if (not !pipeline_loops && not (Hashtbl.mem Sysc_expand.decode_binders v))
+                   || Hashtbl.mem Sysc_expand.seam_staggered v then None else begin
       match !last_body, (if clocked then None else lit (Lazy.force period_l)), inner_presence with
       | (0, [ seg ]), Some s, _ | (1, []), Some s, Some seg
         when not (List.mem v (expr_vars lo @ expr_vars hi)) && not single ->
@@ -4031,7 +4508,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         end else
         (* `dyadic-clocks`: the fallback's own alternative, before the widest trip *)
         let dyadic = if !dyadic_clocks && not single && List.mem v (expr_vars trip)
-                        && not (List.mem v (expr_vars lo @ expr_vars hi)) && not (List.mem v body_plain)
+                        && not (List.mem v (expr_vars lo @ expr_vars hi))
+                        (* `level-clocks` lifts the veto of an inner pipelined count that reads the index (a copy
+                           tree's d - 1 - k words per level); the VM's step check decides whether its trips fit *)
+                        && (not (List.mem v body_plain) || !level_clocks)
           then dyadic_clock v lo hi trip else None in
         match dyadic with
         | Some (step, total) when S.declared_step v step ->
@@ -4041,7 +4521,21 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         ("loop " ^ v, S.ForRange (v, lo, hi, period, b), fold (Mul (count_bound lo hi, period)), live_after) in
   (* F82: the loop's holds are its trips' (`loop_trips`: k at once), else its body's; a serial loop
      whose trips issue streamed decodes opens each trip's windows over the trip before *)
-  let loop_at (at : idx) v lo hi body : string * S.prog * idx * int option =
+  (* `set-bits`: a presence loop on a point table's bit, `for v < T[e]/2^k % 2`, lasts its bound read
+     through the bits table, so an enclosing loop's trip span reads its index by a table read *)
+  let rec loop_at (at : idx) v lo hi body : string * S.prog * idx * int option =
+    let (what, prog, total, live) as r = loop_at_plain at v lo hi body in
+    match (if fold lo = Lit 0 then selected_bit ~upper:(fun k -> snd (Sysc_box.eval (loop_env ()) k)) hi else None) with
+    | Some b ->
+        let target = fold hi in
+        let hit = ref false in
+        let rec go e = if e = target then (hit := true; b) else match e with
+          | Add (x, y) -> Add (go x, go y) | Sub (x, y) -> Sub (go x, go y) | Mul (x, y) -> Mul (go x, go y)
+          | Div (x, y) -> Div (go x, go y) | Mod (x, y) -> Mod (go x, go y) | e -> e in
+        let total' = go (fold total) in
+        if !hit && not (List.mem v (expr_vars total')) then (what, prog, fold total', live) else r
+    | None -> r
+  and loop_at_plain (at : idx) v lo hi body : string * S.prog * idx * int option =
     if not (tracks_holds ()) then loop_at_body ~before:[] ~trips:(ref None) ~trip_span:(ref None) at v lo hi body
     else begin
       let before = !holds and trips = ref None and trip_span = ref None and streamed0 = !streamed_placed in
@@ -4077,12 +4571,57 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       stmt_decoders := 0;
       r
     end in
+  (* Exclusive alternatives: each is scheduled from the same entry; the construct lasts as long as
+     the longest. *)
+  let case_at (entry : idx) sel alts : string * S.prog * idx * int option =
+    (* an arm of a presence selector 1 - (1 - x) runs where x >= 1 (arm 1: 1 - x is 0) or
+       x = 0 (arm 0: 1 - x is 1), as the presence loop it replaces knew *)
+    let arm_facts j = match fold sel with
+      | Sub (Lit 1, Sub (Lit 1, x)) when Sysc_lin.has_facts () ->
+          let fx = Sysc_lin.form_of x and f1x = Sysc_lin.form_of (Sub (Lit 1, x)) in
+          if j = 1 then [ Sysc_lin.fadd fx ([], -1); Sysc_lin.fneg f1x ]
+          else if j = 0 then [ Sysc_lin.fneg fx; Sysc_lin.fadd f1x ([], -1) ] else []
+      | _ -> [] in
+    (* F82: each arm sees the holds before the entry; afterwards the arms' together *)
+    let entry_holds = !holds and arm_holds = ref [] and balanced = ref true in
+    let arms = List.map (fun (j, b) ->
+      holds := entry_holds;
+      let run () = prof "case arm" (fun () ->
+          printed_unless (!derive_contracts && not (Sysc_box.selects (loop_env ()) sel j))
+            (fun () -> nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b)) in
+      let body, finish, after = match arm_facts j with
+        | [] -> run ()
+        | fs -> with_more_facts ~frames:false fs run in
+      if after <> Some 0 then balanced := false;
+      arm_holds := holds_since entry_holds !holds @ !arm_holds;
+      (j, body, prof "case arm span" (fun () -> span_bound (relative_span finish entry)))) alts in
+    holds := !arm_holds @ entry_holds;
+    let rank = List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks in
+    let bit = if rank then None else
+        selected_bit ~upper:(fun k -> snd (Sysc_box.eval (loop_env ()) k)) sel in
+    if !set_bits && Sys.getenv_opt "SYSC_SETBITS_TRACE" <> None then
+      Printf.eprintf "[set-bits] case %s: %s, arms %s\n%!" (pp sel) (match bit with Some b -> pp b | None -> "no point bit")
+        (String.concat "," (List.map (fun (j, _, sp) -> Printf.sprintf "%d:%s" j (pp sp)) arms));
+    let span = match rank, arms with
+      | true, [ (1, _, s1); (0, _, s0) ] | true, [ (0, _, s0); (1, _, s1) ] ->
+          (* the selector is 0 or 1: the recursion's span stays the selected arm's *)
+          fold (Add (Mul (sel, s1), Mul (Sub (Lit 1, sel), s0)))
+      (* `set-bits`: the arm a point table's bit selects *)
+      | false, ([ (1, _, s1); (0, _, s0) ] | [ (0, _, s0); (1, _, s1) ]) when bit <> None ->
+          let b = Option.get bit in fold (Add (Mul (b, s1), Mul (Sub (Lit 1, b), s0)))
+      | false, [ (1, _, s1) ] when bit <> None -> fold (Mul (Option.get bit, s1))
+      | _ -> prof "case wmax" (fun () -> List.fold_left (fun acc (_, _, sp) -> case_max acc sp) (Lit 0) arms) in
+    (* The listing's `case` (docs/design/DECLARED_TRIP_CLOCKS.md): the VM runs the one
+       arm whose literal equals the selector, so the arms' services are a maximum, not
+       a sum. *)
+    ("case", S.Case (sel, List.map (fun (j, body, _) -> (j, body)) arms), span, if !balanced then Some 0 else None) in
   (* `pack-loops`: the loop as a segment item, when its trips are a literal count and its
      footprint, span, services and private ancillas are all known (see `pack_loops`).  The
      body is scheduled once from a fresh symbolic base; a loop that cannot be packed is
      scheduled again as a barrier. *)
   let rec try_pack_loop v lo hi body : lpacked option =
-    if not !pack_loops || ctx.helper || lit (fold (Sub (hi, lo))) = None
+    let presence = !case_windows && Sysc_ir.at_most_one lo hi in
+    if not !pack_loops || ctx.helper || (lit (fold (Sub (hi, lo))) = None && not presence)
        || List.mem v (expr_vars lo @ expr_vars hi) then None
     else try_pack (For (v, lo, hi, body)) (fun at -> loop_at at v lo hi body)
   (* A guard is packed the same way: its footprint (the bands it reads and its body's), its
@@ -4092,6 +4631,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     else try_pack (if neg then GuardNot (bs, body) else Guard (bs, body)) (fun at ->
       let b, finish, live_after = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body in
       ("guard", sguard neg (List.map rband bs) b, relative_span finish at, live_after))
+  (* `case-windows`: a `case` of a selector that reads no record, packed the same way *)
+  and try_pack_case sel alts : lpacked option =
+    if not !case_windows || not !pack_loops || ctx.helper
+       || List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks then None
+    else try_pack (Cases (sel, alts)) (fun at -> case_at at sel alts)
   and try_pack (src : prog) (sched : idx -> string * S.prog * idx * int option) : lpacked option =
     match Option.bind (summarize ctx.formals src) compress, !live with
     | None, _ | _, None -> None
@@ -4102,6 +4646,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let saved_printed = Array.copy unit_printed and saved_fallback = !unit_fallback in
         let saved_flag = !busy_flag in
         let saved_patch = !unit_patch_peak in
+        let saved_combined = Array.copy patch_combined and saved_tight = !patch_tight_ok in
+        Array.fill patch_combined 0 n 0; patch_tight_ok := true;
         (* F82: the item's windows are charged by the segment that places it (`llead`) *)
         let saved_holds = !holds and saved_stmt = !stmt_decoders in
         holds := []; stmt_decoders := 0;
@@ -4111,7 +4657,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let lv = fresh ctx "rv_lb" in
         (* `guard-windows`: the items of a guard's body are logged while it is scheduled (an inner
            guard has its own log) *)
-        let logging = !guard_windows && (match src with Guard _ | GuardNot _ -> true | _ -> false) in
+        let logging = match src with
+          | Guard _ | GuardNot _ -> !guard_windows
+          | Cases _ -> !case_windows
+          | For (_, lo, hi, _) -> !case_windows && Sysc_ir.at_most_one lo hi
+          | _ -> false in
         let outer_depth = !gwin_depth and outer_item = !gwin_item and outer_log = !gwin_log and outer_ok = !gwin_ok in
         gwin_depth := (if logging then !win_depth + 1 else -1); gwin_item := None; gwin_log := []; gwin_ok := true;
         let result, glog =
@@ -4126,6 +4676,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                     Option.map (List.map (fun f ->
                         { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }))
                       (summarize ctx.formals (Guard (bs, Skip)))
+                | Cases _ | For _ -> Some []
                 | _ -> None in
               (r, if logging && !gwin_ok then Option.map (fun sel -> (sel, !gwin_log)) selector else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
@@ -4139,6 +4690,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let lpatch = match !unit_patch_peak, !patch with
           | Some pk, Some l -> Some (max 0 (pk - (!patch_offset + l))) | _ -> None in
         unit_patch_peak := saved_patch;
+        (* `patch-loads`: its printed peaks and its demand hold the patches its body holds *)
+        let lpatch_tight = !patch_loads && !derive_contracts && !patch_tight_ok in
+        if lpatch_tight then
+          Array.iteri (fun i x -> printed.(i) <- max printed.(i) x; peaks.(i) <- max peaks.(i) x) patch_combined;
+        Array.blit saved_combined 0 patch_combined 0 n; patch_tight_ok := saved_tight;
         Array.blit saved_peaks 0 unit_peaks 0 n; Array.blit saved_sym 0 unit_symbolic 0 n;
         Array.blit saved_printed 0 unit_printed 0 n;
         holds := saved_holds; stmt_decoders := saved_stmt;
@@ -4163,7 +4719,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                      | Some a, Some b -> Some (acc, a, b) | _ -> None) glog in
                    if List.length log = List.length glog then Some (entry_windows ~opens fps span log) else None) in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
-                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin; llead
+                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lpatch_tight; lwin; llead
                       ; lsel = (match src with Guard (bs, _) | GuardNot (bs, _) -> bs | _ -> []) }
              | _ -> None)
         | _ -> None in
@@ -4274,7 +4830,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let step = Option.get (declared_step ctx v body) in
         let w = fresh_sum "rv_step" in
         let total = Sum (w, count_bound lo hi, fold (subst_idx [ v, Add (lo, Var w) ] step)) in
-        barrier ~what:("step " ^ v) (S.ForRange (v, lo, hi, step, b), total)
+        barrier ~what:("step " ^ v) ~ledger:(writes_ledger it) ~lead:(ledger_lead body) (S.ForRange (v, lo, hi, step, b), total)
+    | For (v, lo, hi, Skip) when !case_windows || !frame_layers ->
+        (* an empty presence takes no time and separates nothing: it stays in the listing (K6) but
+           is no barrier, so a bit test with an empty else stays one presence to the pipeliner *)
+        let presence = !last_presence and body = !last_body in
+        let _, prog, _, _ = loop_at !base v lo hi Skip in
+        last_presence := presence; last_body := body;
+        out := prog :: !out
     | For (v, lo, hi, body) ->
         let dead = never (Sub (hi, lo)) in
         (match printed_unless dead (fun () -> try_pack_loop v lo hi body) with
@@ -4284,51 +4847,22 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
          | None ->
              flush ();
              let what, prog, total, _ = printed_unless dead (fun () -> loop_at !base v lo hi body) in
-             barrier ~what (prog, total))
+             barrier ~what ~ledger:(writes_ledger it) ~lead:(ledger_lead body) (prog, total))
     | Guard (bs, body) | GuardNot (bs, body) ->
         let neg = (match it with GuardNot _ -> true | _ -> false) in
-        (match try_pack_guard ~neg bs body with
+        (match (if !guard_cuts && one_band_guard bs then None else try_pack_guard ~neg bs body) with
          | Some lp -> seg := SLoop lp :: !seg
          | None ->
              flush ();
              let b, finish, _ = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) !base body in
-             barrier (sguard neg (List.map rband bs) b, relative_span finish !base))
+             barrier ~ledger:(writes_ledger it) (sguard neg (List.map rband bs) b, relative_span finish !base))
     | Cases (sel, alts) ->
-        (* Exclusive alternatives: each is scheduled from the same entry; the construct
-           lasts as long as the longest. *)
-        flush ();
-        let entry = !base in
-        (* an arm of a presence selector 1 - (1 - x) runs where x >= 1 (arm 1: 1 - x is 0) or
-           x = 0 (arm 0: 1 - x is 1), as the presence loop it replaces knew *)
-        let arm_facts j = match fold sel with
-          | Sub (Lit 1, Sub (Lit 1, x)) when Sysc_lin.has_facts () ->
-              let fx = Sysc_lin.form_of x and f1x = Sysc_lin.form_of (Sub (Lit 1, x)) in
-              if j = 1 then [ Sysc_lin.fadd fx ([], -1); Sysc_lin.fneg f1x ]
-              else if j = 0 then [ Sysc_lin.fneg fx; Sysc_lin.fadd f1x ([], -1) ] else []
-          | _ -> [] in
-        (* F82: each arm sees the holds before the entry; afterwards the arms' together *)
-        let entry_holds = !holds and arm_holds = ref [] in
-        let arms = List.map (fun (j, b) ->
-          holds := entry_holds;
-          let run () = prof "case arm" (fun () ->
-              printed_unless (!derive_contracts && not (Sysc_box.selects (loop_env ()) sel j))
-                (fun () -> nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b)) in
-          let body, finish, _ = match arm_facts j with
-            | [] -> run ()
-            | fs -> with_more_facts ~frames:false fs run in
-          arm_holds := holds_since entry_holds !holds @ !arm_holds;
-          (j, body, prof "case arm span" (fun () -> span_bound (relative_span finish entry)))) alts in
-        holds := !arm_holds @ entry_holds;
-        let rank = List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks in
-        let span = match rank, arms with
-          | true, [ (1, _, s1); (0, _, s0) ] | true, [ (0, _, s0); (1, _, s1) ] ->
-              (* the selector is 0 or 1: the recursion's span stays the selected arm's *)
-              fold (Add (Mul (sel, s1), Mul (Sub (Lit 1, sel), s0)))
-          | _ -> prof "case wmax" (fun () -> List.fold_left (fun acc (_, _, sp) -> Sysc_alloc.wmax acc sp) (Lit 0) arms) in
-        (* The listing's `case` (docs/design/DECLARED_TRIP_CLOCKS.md): the VM runs the one
-           arm whose literal equals the selector, so the arms' services are a maximum, not
-           a sum. *)
-        barrier ~what:"case" (S.Case (sel, List.map (fun (j, body, _) -> (j, body)) arms), span)
+        (match try_pack_case sel alts with
+         | Some lp -> seg := SLoop lp :: !seg
+         | None ->
+             flush ();
+             let what, prog, span, _ = case_at !base sel alts in
+             barrier ~what ~ledger:(writes_ledger it) (prog, span))
     | Call (name, args) ->
         (match pack ctx ~room:(match budget, !live with Some b, Some l -> Some (b - l) | _ -> None) name args with
          | Some pk -> seg := SCall pk :: !seg
@@ -4373,7 +4907,21 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  note_patch (match !patch, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
                    | Some l, Some k -> Some (l + k) | _ -> None);
                  match Hashtbl.find_opt printed_services name with
-                 | Some d -> raise_printed d
+                 | Some d ->
+                     raise_printed d;
+                     (* `patch-loads`: the call runs alone, beside the patches this unit holds; the callee at its
+                        contract (`patch_extra`).  A callee whose patches its sweep does not hold leaves the unit's
+                        sweep without them, as a packed call does *)
+                     if !patch_loads && !derive_contracts then
+                       (match !patch_maintenance, !patch with
+                        | Some (bn, load), Some l ->
+                            if Option.join (Hashtbl.find_opt printed_patch_peaks name) <> Some 0
+                               && not (Hashtbl.mem patches_in_printed name) then patch_tight_ok := false;
+                            let e = Hashtbl.find_opt patch_extra name and held = (l + bn - 1) / bn in
+                            Array.iteri (fun i x -> if i < Array.length load then
+                              patch_combined.(i) <- max patch_combined.(i)
+                                  (x + (match e with Some e -> e.(i) | None -> 0) + held * load.(i))) d
+                        | _ -> patch_tight_ok := false)
                  | None -> printed_mark [ 0; 1; 2; 3; 4; 5 ] ("call " ^ name)
                end
              end;
@@ -4383,7 +4931,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 it.  The callee's contract when known, else every service symbolic (charged at
                 capacity); a self call is the recursion's own peak *)
              if name <> !current_unit then
-               (match Hashtbl.find_opt contract_services name with
+               (match call_services name with
                 | Some d -> Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) d
                 | None -> Array.fill unit_symbolic 0 (Array.length unit_symbolic) true);
              barrier ~what:("call " ^ name) (S.Call (name, call_args ctx name args, !base), span))
@@ -4397,9 +4945,18 @@ let self_span = "rv_selfspan"
 
 let requires_facts = Sysc_lin.facts_of_requires
 
+let rec calls_spacelike_trip (p : prog) = match p with
+  | Call (n, _) -> is_spacelike_trip n
+  | Seq _ -> List.exists calls_spacelike_trip (items p)
+  | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> calls_spacelike_trip b
+  | Cases (_, arms) -> List.exists (fun (_, b) -> calls_spacelike_trip b) arms
+  | _ -> false
+
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   current_unit := u.uname;
   current_unit_name := u.uname;
+  (* `spacelike-trips`: fine footprints in a trip and in a unit that calls one (its loop's entries) *)
+  spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
   Sysc_lin.reset_memos ();
@@ -4472,13 +5029,16 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   unit_fallback := [];
   holds := []; stmt_decoders := 0;
   unit_patch_peak := Some 0; patch_offset := 0;
+  Array.fill patch_combined 0 (Array.length patch_combined) 0; patch_tight_ok := true;
   busy_flag := false; busy_log := []; first_block := None;
   exact_ranks := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some r -> [ r.Sysc_alloc.rank ] | None -> []);
   win_log := []; win_ok := true; win_item := None;
+  let lead = if !software_frames && not (Hashtbl.mem Sysc_alloc.recursions u.uname) && starts_with_ledger u.ubody
+    then 1 else 0 in
   let body, finish, _ =
     Fun.protect ~finally:(fun () -> exact_ranks := [])
-      (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit 0) u.ubody) in
+      (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit lead) u.ubody) in
   Hashtbl.replace live_peaks u.uname !unit_live_peak;
   Hashtbl.replace peak_exact u.uname (!unit_peak_exact && !unit_live_peak <> None);
   (* `bounded-peaks`: with symbolic sizes the literal peak is no bound; the expression is *)
@@ -4501,6 +5061,13 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     (match unit_tail ctx body with
      | Some steps -> Hashtbl.replace live_tails u.uname steps
      | None -> Hashtbl.remove live_tails u.uname);
+  (* `patch-loads`: the patches swept with the services, for this unit's contract and its callers *)
+  if !patch_loads && !derive_contracts && !patch_tight_ok && !patch_maintenance <> None then begin
+    Hashtbl.replace patches_in_printed u.uname ();
+    Array.iteri (fun i x ->
+      unit_printed.(i) <- max unit_printed.(i) x;
+      unit_peaks.(i) <- max unit_peaks.(i) x) patch_combined
+  end;
   Hashtbl.replace last_peaks u.uname (Array.copy unit_peaks);
   Hashtbl.replace last_symbolic u.uname (Array.copy unit_symbolic);
   if !derive_contracts then begin
@@ -4510,6 +5077,14 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       if i < 6 && List.exists (fun (j, _) -> j = i) !unit_fallback then cap.(i) else x) unit_printed);
     Hashtbl.replace printed_fallbacks u.uname (List.rev !unit_fallback);
     Hashtbl.replace printed_patch_peaks u.uname !unit_patch_peak;
+    (match !patch_maintenance, !unit_patch_peak with
+     | Some (bn, load), Some q when Hashtbl.mem patches_in_printed u.uname ->
+         let b = (q + bn - 1) / bn and pr = Hashtbl.find printed_services u.uname in
+         let bg i = match !background_reserve with Some r -> r.(i) | None -> 0 in
+         Hashtbl.replace patch_extra u.uname (Array.mapi (fun i x ->
+           if i >= Array.length load || List.exists (fun (j, _) -> j = i) !unit_fallback then 0
+           else if x + b * load.(i) + bg i <= cap.(i) then b * load.(i) else 0) pr)
+     | _ -> Hashtbl.remove patch_extra u.uname);
     (* the service window: from the earliest start of an item that holds a service, but no later
        than the first statement the VM may time by intervals (everything after it is laid at an
        upper bound); the ends are bounded over the instance box by the driver *)
@@ -4548,6 +5123,11 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
          if List.length log = List.length !win_log then
            Hashtbl.replace windows u.uname (entry_windows fps span log);
      | _ -> ());
+    (match Sys.getenv_opt "SYSC_PIPE_TRACE" with
+     | Some n when List.mem u.uname (String.split_on_char '+' n) ->
+         Printf.eprintf "[pipe] %s: port windows %s (win_ok %b, %d logged, literal finish %b)\n%!" u.uname
+           (if Hashtbl.mem windows u.uname then "kept" else "none") !win_ok (List.length !win_log) (lit finish <> None)
+     | _ -> ());
     (* a compiler-introduced unit's profile is derived, as its contract is *)
     if (!actual_services && not u.uprogram)
        || (not (Hashtbl.mem contract_services u.uname)
@@ -4569,6 +5149,16 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       (derived_services ctx.m ~walk:(Sysc_expand.is_walk u.uname) u.uname);
   let finish = match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some _ -> Hashtbl.find ctx.spans u.uname   (* the declared span is the solved bound *)
+    | None when !software_frames && writes_ledger u.ubody ->
+        Hashtbl.replace ledger_writers u.uname ();
+        let padded = fold (Add (finish, Lit 1)) in
+        (* the declared service window keeps the ns: the VM holds a last stepped loop's services to the
+           unit's end (its horizon), GidneyEkera2021's `synthRotpZZ`: busy to 128,029,476 ns, declared to
+           128,029,475 (GADGET_WINDOW) *)
+        (match Hashtbl.find_opt printed_windows u.uname with
+         | Some (lo, (_ :: _ as ends)) -> Hashtbl.replace printed_windows u.uname (lo, padded :: ends)
+         | _ -> ());
+        padded
     | None -> finish in
   Hashtbl.replace ctx.spans u.uname finish;
   Hashtbl.replace ctx.formals u.uname u.uformals;
@@ -4594,6 +5184,7 @@ type unit_checkpoint =
   ; ck_printed_patch_peaks : int option option; ck_printed_windows : (int * idx list) option
   ; ck_contract_footprints : fp list option option; ck_footprints : fp list option option
   ; ck_windows : (int * int) array option; ck_contract_services : int array option
+  ; ck_patches_in_printed : unit option; ck_patch_extra : int array option
   ; ck_counter : int; ck_sum_counter : int; ck_trip_conditions : string list }
 
 let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_checkpoint =
@@ -4606,6 +5197,7 @@ let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_check
   ; ck_printed_patch_peaks = f printed_patch_peaks; ck_printed_windows = f printed_windows
   ; ck_contract_footprints = f contract_footprints; ck_footprints = f footprints
   ; ck_windows = f windows; ck_contract_services = f contract_services
+  ; ck_patches_in_printed = f patches_in_printed; ck_patch_extra = f patch_extra
   ; ck_counter = ctx.counter; ck_sum_counter = !sum_counter; ck_trip_conditions = !trip_conditions }
 
 let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
@@ -4613,6 +5205,7 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
      quantified clauses and frame facts) *)
   current_unit := u.uname;
   current_unit_name := u.uname;
+  spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
   Sysc_lin.reset_memos ();
@@ -4631,6 +5224,7 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   put printed_patch_peaks c.ck_printed_patch_peaks; put printed_windows c.ck_printed_windows;
   put contract_footprints c.ck_contract_footprints; put footprints c.ck_footprints;
   put windows c.ck_windows; put contract_services c.ck_contract_services;
+  put patches_in_printed c.ck_patches_in_printed; put patch_extra c.ck_patch_extra;
   ctx.counter <- c.ck_counter; sum_counter := c.ck_sum_counter; trip_conditions := c.ck_trip_conditions;
   (c.ck_body, c.ck_span)
 
@@ -4667,6 +5261,16 @@ let rederive_step_tables ctx (u : unit_) (body : S.prog) : bool =
   List.for_all (Hashtbl.mem Sys_ast.listing_tables) needed
 
 let reset () =
+  spacelike_trips := false;
+  spacelike_fine_now := false;
+  merge_maintenance := false;
+  set_bits := false;
+  Hashtbl.reset point_tables;
+  Hashtbl.reset bits_registered;
+  software_frames := false;
+  Hashtbl.reset ledger_writers;
+  frames_only_loop := false;
+  stream_records := false;
   sum_counter := 0;
   stream_decodes := false;
   derive_decoders := false;
@@ -4686,11 +5290,23 @@ let reset () =
   live_profile := IM.empty;
   live_events := [];
   late_items := false;
+  late_holders := false;
+  late_requests := false;
+  patch_loads := false;
+  Hashtbl.reset patches_in_printed;
+  Array.fill patch_combined 0 (Array.length patch_combined) 0;
+  patch_tight_ok := true;
+  segment_sweep := [];
+  frame_layers := false;
   early_readouts := false;
   prompt_releases := false;
   late_prep := false;
   wide_loops := false;
   guard_windows := false;
+  guard_cuts := false;
+  case_windows := false;
+  exact_clocks := false;
+  call_windows := false;
   gwin_depth := (-1);
   gwin_item := None;
   gwin_log := [];
@@ -4704,6 +5320,7 @@ let reset () =
   decoder_bw_bound := None;
   derive_contracts := false;
   Hashtbl.reset printed_services;
+  Hashtbl.reset patch_extra;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := [];
   holds := []; stmt_decoders := 0; streamed_placed := 0; longest_window := 0;
@@ -4764,6 +5381,7 @@ let reset () =
   barrier_calls := 0;
   trip_clocks := false;
   dyadic_clocks := false;
+  level_clocks := false;
   unit_share := 1;
   share_units := None;
   bounded_peaks := false;

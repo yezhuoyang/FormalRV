@@ -12,7 +12,7 @@
 
 (** The optional passes only R1 implements. *)
 let r1_only =
-  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates ]
+  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz ]
 
 (** Force R1 (`prepare_qec --r1`), to compare with it or to diagnose. *)
 let force_r1 = ref false
@@ -38,6 +38,12 @@ let layout_status =
     verified end to end. *)
 let reset_read_status =
   "`reset-read`: lowered by the chain, Lean pass pending, not verified end to end"
+
+(** `record-fanout` in the chain (2026-11-03, #30; `Lower_fuse.match_row`, the record row): R1's rule
+    and bytes, but no Lean pass covers it yet, so a program lowered with it is not verified end to
+    end.  In the chain it also lowers under a multi-family layout, where R1 refuses shifted calls. *)
+let record_fanout_status =
+  "`record-fanout`: lowered by the chain, Lean pass pending, not verified end to end"
 
 (** The S-ACCX constructs the chain lowers (`when !m`, `prepare |AutoCCZ>`;
     docs/design/CCZ_SELECTION_PASS.md §8.12): byte-identical to R1, but no Lean L4/L5 rule covers

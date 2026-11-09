@@ -16,6 +16,7 @@ The top-level proof chains the actual parsed statements from initialization to t
 - [TopRwFinal](TopRwFinal.lean)
 - [TopRwProg](TopRwProg.lean)
 - [TopRwRecover](TopRwRecover.lean)
+- [TopRwRecoverCompl](TopRwRecoverCompl.lean)
 - [TopRwReq](TopRwReq.lean)
 - [TopRwReqExact](TopRwReqExact.lean)
 - [TopRwTable](TopRwTable.lean)

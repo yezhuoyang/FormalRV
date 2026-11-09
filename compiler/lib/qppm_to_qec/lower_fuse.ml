@@ -219,7 +219,8 @@ let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) 
   let transported = !(Optional_passes.reset_read_transported.cell) in
   let guarded = function
     | When (s, body) -> Some (s, body)
-    | Leaf (CondFrame (s, factors)) when transported -> Some (s, Leaf (Frame factors))
+    (* `read-frames`: the correction alone, as R1 reads it; a guard with nothing else in it desugars to this. *)
+    | Leaf (CondFrame (s, factors)) when transported || !(Optional_passes.read_frames.cell) -> Some (s, Leaf (Frame factors))
     | _ -> None in
   let orientation = match items with
     | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14;
@@ -574,6 +575,48 @@ let match_fan ~(family_ok : string -> bool) (v : string) (lo : idx) (hi : idx) (
       | _ -> None)
   | _ -> None
 
+let enabled_row () = !(Optional_passes.record_fanout.cell)
+
+(** R1's `record_row` and the rule that calls it (`record-fanout`), on VQEC: the loop
+    `for v in [lo, hi): parity r(v) <- ...; when r(v): <ppmc's CX or CZ(c, t(v))>`, or a row whose
+    guard reads an earlier record (`when s: G`, `if p: when s: G`), the control not mentioning [v] and
+    the target mentioning it.  R1's predicate decides on the source body [src]; the operands are the
+    gate's selected factors, which carry no record selector, and under a layout the target's family
+    has the ancilla code, as for `fuse-fanout` ([family_ok]).  [one_logical]: the code has k = 1, R1's
+    condition.  [None] when a condition fails, or when selection kept no gate (a literal 0 bracket);
+    the loop is then lowered as with the pass off. *)
+let match_row ~(family_ok : string -> bool) ~(one_logical : bool) (v : string) (lo : idx) (hi : idx)
+    (b : prog) (src : Qppm_ast.ast) : leaf option =
+  if not one_logical then None else
+  match Rules1.record_row v src with
+  | None -> None
+  | Some (sparity, _, _) ->
+      let rec items = function Seq (x, y) -> items x @ items y | Skip -> [] | x -> [ x ] in
+      let free (f : Qec_ast.lfactor) = not (mentions v f.patch) && not (mentions v f.logical) in
+      let member (f : Qec_ast.lfactor) = not (free f) in
+      let operands x = match spine_take 17 x with
+        | Some (gate, Skip) -> (
+            match match_fused gate with
+            | Some (CX, (Data (c, None) as ctrl), (Data (t, None) as targ), _, _)
+              when free c && member t && family_ok t.lfam -> Some (ctrl, targ)
+            | Some (CZ, (Data (a, None) as x), (Data (t, None) as y), _, _)
+              when free a && member t && family_ok t.lfam -> Some (x, y)
+            | Some (CZ, (Data (t, None) as y), (Data (a, None) as x), _, _)
+              when member t && free a && family_ok t.lfam -> Some (x, y)
+            | _ -> None)
+        | _ -> None in
+      let row ctrl targ parity copy = Some (RowFan { ctrl; binder = v; lo; hi; targ; parity; copy }) in
+      match sparity, items b with
+      | Qppm_ast.ParityC _, [ (Leaf (Parity _) as par); When (_, x) ] -> (
+          match operands x with
+          | Some (c, t) -> row c t (Some (For (v, lo, hi, par, sparity))) None
+          | None -> None)
+      | Qppm_ast.Ite (p, Qppm_ast.Cond (s, _), _), ([ When (_, x) ] | [ If (_, When (_, x), (Skip | Dead)) ]) -> (
+          match operands x with
+          | Some (c, t) -> row c t None (Some (s, p))
+          | None -> None)
+      | _ -> None
+
 (** R1's `fusable_cx`, then `fusable_h`: which fused gate, if any, starts at this node. *)
 let rec fusable (p : prog) : (leaf * prog) option =
   match fusable_fused p with
@@ -621,7 +664,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
 (** Fusions made since [reset_counts], by kind, for the driver's report. *)
 let counts : (string * int ref) list =
   [ ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
-    ("h", ref 0); ("fan-out", ref 0); ("reset-read", ref 0) ]
+    ("h", ref 0); ("fan-out", ref 0); ("record-fan-out", ref 0); ("reset-read", ref 0) ]
 
 (** The applications of `reset-read` since [reset_counts], for the check of its side condition
     (`Reset_read_check`): the unit, the read qubit, the data qubits its guarded body names, and the
@@ -645,9 +688,9 @@ let kind_of : leaf -> string = function
   | Had _ -> "h"
   | _ -> ""
 
-let rec apply ?(family_ok = fun (_ : string) -> true)
+let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
     ?(reset_code = fun (_ : string) -> (None : Code.block option)) (p : prog) : prog =
-  let apply = apply ~family_ok ~reset_code in
+  let apply = apply ~family_ok ~one_logical ~reset_code in
   (* a loop's body, with the loop among the loops around *)
   let inside v lo hi b =
     let outer = !loops_around in
@@ -690,7 +733,11 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
   | None -> (
       match p with
       | Seq (a, b) -> Seq (apply a, apply b)
-      (* `fuse-fanout`, at R1's place: before the loop rule. *)
+      (* `record-fanout`, then `fuse-fanout`, at R1's place: before the loop rule. *)
+      | For (v, lo, hi, b, src)
+        when enabled_row () && match_row ~family_ok ~one_logical v lo hi b src <> None ->
+          count "record-fan-out";
+          Leaf (Option.get (match_row ~family_ok ~one_logical v lo hi b src))
       | For (v, lo, hi, b, src) -> (
           match (if enabled_fan () then match_fan ~family_ok v lo hi b src else None) with
           | Some (Fan f as fan) -> (

@@ -3,7 +3,7 @@ open Formalrv_compile
 let () = try
   let source=ref "" and report_path=ref "" and output=ref ""
   and materialize=ref false and check=ref false and scoped_synthesis=ref false
-  and ccz_synthesis=ref false and expand_qrom=ref false and data_axis=ref false in
+  and ccz_synthesis=ref false and expand_qrom=ref false and data_axis=ref false and frame_unroll=ref 0 and frame_contracts=ref false and frame_entries=ref false and frame_loops=ref false and frame_families=ref false in
   Arg.parse ["--report",Arg.Set_string report_path,"write the transformation report";
     "--canon",Arg.Unit Canon_emit.enable,"spell generated expressions with the existing verified normalizer service";
     "-o",Arg.Set_string output,"generated QPPM stage";
@@ -12,9 +12,14 @@ let () = try
     "--data-axis-synthesis",Arg.Set data_axis,"keep each symbolic rotation request on its source data axis, for prepare_qec --opt synth-rotations";
     "--external-ccz",Arg.Set ccz_synthesis,"synthesize recognized CCZ cores on private ancillas using the shared four-T Jones primitive";
     "--expand-qrom",Arg.Set expand_qrom,"outline one shared depth-10 QROM tree before P6 under the admitted source contract, keeping generic declarations";
+    "--frame-unroll",Arg.Set_int frame_unroll,"N: write out each loop of literal bounds and at most N trips whose body holds a quarter, so the compile-time frame crosses its trips (C-frame; off at 0)";
+    "--frame-contracts",Arg.Set frame_contracts,"each gadget's contract exports the frame it leaves; its callers carry it instead of materializing it at the gadget's exit, when they absorb or cancel it (C-frame; a fixed point over the call graph)";
+    "--frame-entries",Arg.Set frame_entries,"with --frame-contracts: a gadget called under an incoming frame gets a copy conjugated by it (at most 4 a gadget), so the frame crosses the call";
+    "--frame-families",Arg.Set frame_families,"a loop whose trips leave commuting Cliffords on wires affine in its index carries them as one family, and a join whose arms leave different frames carries them selected on its classical selector (C-frame, round 6)";
+    "--frame-loops",Arg.Set frame_loops,"a loop whose body leaves a Clifford of order m <= 8 carries the frame across its trips as a choice on the index mod m; a join whose arms leave the same frame carries it past the join (C-frame)";
     "--check",Arg.Set check,"compare the existing generated stage exactly"]
     (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
-    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis | --data-axis-synthesis] [--external-ccz] [--expand-qrom] [--canon] [--check]";
+    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis | --data-axis-synthesis] [--external-ccz] [--expand-qrom] [--frame-unroll N] [--frame-contracts [--frame-entries]] [--frame-loops] [--frame-families] [--canon] [--check]";
   let source= !source and report_path= !report_path in
   if not (Filename.check_suffix source ".prog") then failwith "expected a .prog source";
   if report_path="" then failwith "--report is required";
@@ -24,7 +29,7 @@ let () = try
   let expanded_before=Progc.load_prog source in
   let target_before=if !output="" then None else Artifact_io.read_optional !output in
   let result,contents=Beverland_psspc.compile ~scoped_synthesis:!scoped_synthesis ~data_axis_synthesis:!data_axis
-    ~ccz_synthesis:!ccz_synthesis ~expand_qrom:!expand_qrom source in
+    ~ccz_synthesis:!ccz_synthesis ~expand_qrom:!expand_qrom ~frame_unroll:!frame_unroll ~frame_contracts:!frame_contracts ~frame_entries:!frame_entries ~frame_loops:!frame_loops ~frame_families:!frame_families source in
   if Progc.load_prog source<>expanded_before then failwith "source include closure changed";
   let fields=match Beverland_psspc.report_json result with `Assoc fields -> fields
     | _ -> assert false in

@@ -16,7 +16,7 @@ This module proves `paper_point_satisfies_parsed_requires`: at the RSA-2048 pape
 `Gidney2025.prog` every one of the 65 conjuncts of the parsed top `requires` of `spec gidney2025` holds, so
 the top row's `requires` is satisfiable at the paper's instance: `N = RSA2048.N` (2048 bits),
 `baseG = g = 5`, `baseH = 5^(-ehD) mod N` (`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at
-`ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 21696` primes
+`ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 20980` primes
 below `2^21`, `trunc = N // 2^2015 = 4753864465` and `maskBits = 28`
 (`Resource/Inputs/Instance/rsa2048.inputs`). `PaperPointTables.tables_at` shows that the point's context carries
 the certified instance tables.
@@ -34,11 +34,11 @@ the certificate theorems `prod_bound` (`N^214 ≤ ∏ primes`) and `deviation_bo
 (`2^33 * |∏ primes bmod N| < N`), read at `resProd(P)` through `resProdN_eq_list_prod`; the relation of the
 two bases is `baseH_rel`. The kernel evaluates `N / 2^2015 = 4753864465` and the two instance literals `N`,
 `ehD` once. The last conjunct, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the
-primes are a residue system), is the reconstruction law `CrtUnits TR 21696`
-(`PaperPointAccumulator.paper_point_crtUnits`: the 21696 certified primes are distinct), read at the parsed
+primes are a residue system), is the reconstruction law `CrtUnits TR 20980`
+(`PaperPointAccumulator.paper_point_crtUnits`: the 20980 certified primes are distinct), read at the parsed
 clause through `HoareResidueReconstruction.holds_crtClause_iff`.
 
-The statement is at every fuel `F + 44000`: `dlogAfter(P+1, y)` unfolds `P + 1 = 21697` times.
+The statement is at every fuel `F + 43000`: `dlogAfter(P+1, y)` unfolds `P + 1 = 20981` times.
 -/
 
 set_option autoImplicit false
@@ -49,13 +49,13 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointAccumulator
 
-/-- **The paper point's prime table satisfies the reconstruction law**: its 21696 entries are
+/-- **The paper point's prime table satisfies the reconstruction law**: its 20980 entries are
 primes (`prime_and_order`, the Lucas certificates) and pairwise distinct (`primes_getD_inj`).
 It is stated in this module, ahead of `paper_point_satisfies_parsed_requires`, whose 65th conjunct
 it discharges (finding S12); the declaration keeps its name. -/
 theorem paper_point_crtUnits :
-    HoareResidueReconstruction.CrtUnits PaperPointTables.TR 21696 :=
-  HoareResidueReconstruction.crtUnits_of_distinct_primes PaperPointTables.TR 21696
+    HoareResidueReconstruction.CrtUnits PaperPointTables.TR 20980 :=
+  HoareResidueReconstruction.crtUnits_of_distinct_primes PaperPointTables.TR 20980
     (fun i hi => (FormalRV.Shor.Witness.RSA2048Residue.prime_and_order i hi).1)
     FormalRV.Shor.Witness.RSA2048Residue.primes_getD_inj
 
@@ -116,13 +116,13 @@ theorem ehD_lt : FormalRV.Shor.Witness.RSA2048.ehD < 2 ^ (1152 - 128) :=
 
 /-! ## §2 The certificate facts, in the instance tables `TR` -/
 
-theorem fermat_at (i : Nat) (hi : i < 21696) : TR.gr i ^ (TR.pr i - 1) % TR.pr i = 1 := by
+theorem fermat_at (i : Nat) (hi : i < 20980) : TR.gr i ^ (TR.pr i - 1) % TR.pr i = 1 := by
   show grR i ^ (prR i - 1) % prR i = 1
   exact FormalRV.Shor.Witness.RSA2048Residue.gens_fermat i hi
 
 /-- the window table law (`RSA2048Residue.dwT_law`) at `DLW[(i*W1 + j)*2^w1 + a]`: the entry is
 below `p_i - 1` and is a logarithm of the window product to the base `g_i` modulo `p_i` -/
-theorem dw_law (i j a : Nat) (hi : i < 21696) (hj : j < 214) (ha : a < 64) :
+theorem dw_law (i j a : Nat) (hi : i < 20980) (hj : j < 214) (ha : a < 64) :
     TR.dw ((i * 214 + j) * 2 ^ 6 + a) < TR.pr i - 1 ∧
       TR.gr i ^ TR.dw ((i * 214 + j) * 2 ^ 6 + a) % TR.pr i =
         winProd 5 FormalRV.Shor.Witness.RSA2048Residue.baseH FormalRV.Shor.Witness.RSA2048.N
@@ -133,7 +133,7 @@ theorem dw_law (i j a : Nat) (hi : i < 21696) (hj : j < 214) (ha : a < 64) :
 /-- the residue-system modulus `resProd(P)` at the point is the product of the certified primes,
 the number `prod_bound` and `deviation_bound` are stated about -/
 theorem resProd_point :
-    resProdN TR 21696 = FormalRV.Shor.Witness.RSA2048Residue.primes.prod := by
+    resProdN TR 20980 = FormalRV.Shor.Witness.RSA2048Residue.primes.prod := by
   have h := resProdN_eq_list_prod TR FormalRV.Shor.Witness.RSA2048Residue.primes
     (fun _ _ => rfl)
   rwa [FormalRV.Shor.Witness.RSA2048Residue.primes_length] at h
@@ -158,11 +158,11 @@ theorem point_entry (i j a : Nat) :
 
 /-- the binders of a window-table clause at the paper point: `i < P`, `j < W1`, `a < 2^w1` -/
 theorem point_entry_range (F i j a : Nat)
-    (hi : i < toN (SExpr.evalF gAdmDefs (F + 44000) pctx (.var "P")))
-    (hj : j < toN (SExpr.evalF gAdmDefs (F + 44000) (pctx.withVar "i" (i : ℂ)) (.var "W1")))
-    (ha : a < toN (SExpr.evalF gAdmDefs (F + 44000)
+    (hi : i < toN (SExpr.evalF gAdmDefs (F + 43000) pctx (.var "P")))
+    (hj : j < toN (SExpr.evalF gAdmDefs (F + 43000) (pctx.withVar "i" (i : ℂ)) (.var "W1")))
+    (ha : a < toN (SExpr.evalF gAdmDefs (F + 43000)
       ((pctx.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)) (.pow (.lit 2) (.var "w1")))) :
-    i < 21696 ∧ j < 214 ∧ a < 64 := by
+    i < 20980 ∧ j < 214 ∧ a < 64 := by
   have hW1 : (pctx.withVar "i" (i : ℂ)).lookupVar "W1" = ((214 : Nat) : ℂ) := rfl
   have hw1 : ((pctx.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((6 : Nat) : ℂ) := rfl
@@ -173,12 +173,12 @@ theorem point_entry_range (F i j a : Nat)
 /-! ## §3 `Mtrunc(modN, shT)` at the point -/
 
 theorem mtruncVal (F : Nat) :
-    SExpr.evalF gAdmDefs (F + 44000) pctx
+    SExpr.evalF gAdmDefs (F + 43000) pctx
       (SExpr.app "Mtrunc" [SExpr.var "modN", SExpr.var "shT"]) = ((4753864465 : Nat) : ℂ) := by
-  refine valNapp2 gAdmDefs (F + 43999) _ "Mtrunc" "nMod" "tSh" _ _ _
+  refine valNapp2 gAdmDefs (F + 42999) _ "Mtrunc" "nMod" "tSh" _ _ _
     FormalRV.Shor.Witness.RSA2048.N 2015 4753864465 mtruncDefn (valN_var _ _ _ _ _ pv_modN)
     (valN_var _ _ _ _ _ pv_shT) ?_
-  have h := valN_fdiv gAdmDefs (F + 43999)
+  have h := valN_fdiv gAdmDefs (F + 42999)
     { pctx with vars := [("nMod", ((FormalRV.Shor.Witness.RSA2048.N : Nat) : ℂ)),
       ("tSh", ((2015 : Nat) : ℂ))] ++ pctx.vars } (SExpr.var "nMod")
     (SExpr.pow (SExpr.lit 2) (SExpr.var "tSh")) FormalRV.Shor.Witness.RSA2048.N (2 ^ 2015)
@@ -193,9 +193,9 @@ theorem fdiv62 : Int.fdiv 6 2 = 3 := by decide
 /-! ## §4 Every conjunct of the parsed `requires` at the paper point -/
 
 /-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
-RSA-2048 PAPER POINT**, with the certified residue-system tables, at every fuel above `44000`. -/
+RSA-2048 PAPER POINT**, with the certified residue-system tables, at every fuel above `43000`. -/
 theorem paper_point_satisfies_parsed_requires (F : Nat) :
-    SProp'.holds gAdmDefs (F + 44000) pctx gAdmTopReq.requires := by
+    SProp'.holds gAdmDefs (F + 43000) pctx gAdmTopReq.requires := by
   refine ⟨
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?primeArrays, ?dlogB, ?dlogZ,
@@ -205,16 +205,16 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
   case t57 => exact leaf57_holds F
   case t58 => exact leaf58_holds F
   case mpos =>
-    exact holds_le gAdmDefs (F + 44000) pctx _ _ 1 4753864465 (evalF_lit_any _ _ _ _)
+    exact holds_le gAdmDefs (F + 43000) pctx _ _ 1 4753864465 (evalF_lit_any _ _ _ _)
       (mtruncVal F) (by norm_num)
   case tpin =>
-    exact holds_eq gAdmDefs (F + 44000) pctx _ _ 4753864465 4753864465
+    exact holds_eq gAdmDefs (F + 43000) pctx _ _ 4753864465 4753864465
       (valN_var _ _ _ _ _ pv_trunc) (mtruncVal F) rfl
   case lbound =>
     rw [gAdmDefs_is_gDefs]
-    refine holds_le gDefs (F + 44000) pctx _ _ (FormalRV.Shor.Witness.RSA2048.N ^ 214) _
+    refine holds_le gDefs (F + 43000) pctx _ _ (FormalRV.Shor.Witness.RSA2048.N ^ 214) _
       (valN_pow _ _ _ _ _ _ _ (valN_var _ _ _ _ _ pv_modN) (valN_var _ _ _ _ _ pv_W1))
-      (resProd_app_value (F + 43997) _ (.var "P") 21696 TR tables_at
+      (resProd_app_value (F + 42997) _ (.var "P") 20980 TR tables_at
         (valN_var _ _ _ _ _ pv_P)) ?_
     rw [resProd_point]
     exact FormalRV.Shor.Witness.RSA2048Residue.prod_bound
@@ -222,10 +222,10 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     rw [gAdmDefs_is_gDefs]
     have hd : gDefs.find? (fun p => p.1 == "bmodAbs") =
         some ("bmodAbs", ⟨["u", "nMod"], [], bmodAbsBody "u" "nMod"⟩) := rfl
-    have hres := resProd_app_value (F + 43996) pctx (.var "P") 21696 TR tables_at
+    have hres := resProd_app_value (F + 42996) pctx (.var "P") 20980 TR tables_at
       (valN_var _ _ _ _ _ pv_P)
     rw [resProd_point] at hres
-    have hb : SExpr.evalF gDefs (F + 44000) pctx
+    have hb : SExpr.evalF gDefs (F + 43000) pctx
         (.app "bmodAbs" [.app "resProd" [.var "P"], .var "modN"]) =
         (((if FormalRV.Shor.Witness.RSA2048Residue.primes.prod % FormalRV.Shor.Witness.RSA2048.N <
               (FormalRV.Shor.Witness.RSA2048.N + 1) / 2
@@ -233,24 +233,24 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
             else FormalRV.Shor.Witness.RSA2048.N -
               FormalRV.Shor.Witness.RSA2048Residue.primes.prod % FormalRV.Shor.Witness.RSA2048.N :
             Nat)) : ℂ) := by
-      rw [evalF_bmodAbs gDefs (F + 43999) pctx "u" "nMod" (by decide) _ _
+      rw [evalF_bmodAbs gDefs (F + 42999) pctx "u" "nMod" (by decide) _ _
         FormalRV.Shor.Witness.RSA2048Residue.primes.prod FormalRV.Shor.Witness.RSA2048.N
         (Nat.zero_lt_of_lt PointContext.N_gt_one) hd hres (valN_var _ _ _ _ _ pv_modN),
         ← bmodAbs_nat_eq_abs_cresid _ _ (Nat.zero_lt_of_lt PointContext.N_gt_one)]
       exact Int.cast_natCast _
-    exact holds_lt gDefs (F + 44000) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.N
+    exact holds_lt gDefs (F + 43000) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.N
       (evalF_mul_nat _ _ _ _ _ _ _
         (valN_pow _ _ _ _ _ 2 33 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ pv_f)) hb)
       (valN_var _ _ _ _ _ pv_modN) FormalRV.Shor.Witness.RSA2048Residue.deviation_bound
   case hrel =>
     rw [gAdmDefs_is_gDefs]
-    exact holds_eq gDefs (F + 44000) pctx _ _
+    exact holds_eq gDefs (F + 43000) pctx _ _
       (FormalRV.Shor.Witness.RSA2048.g ^ FormalRV.Shor.Witness.RSA2048.ehD %
         FormalRV.Shor.Witness.RSA2048.N * FormalRV.Shor.Witness.RSA2048Residue.baseH %
           FormalRV.Shor.Witness.RSA2048.N) 1
       (valN_mod _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _
-          (powMod_app_value (F + 43999) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.g
+          (powMod_app_value (F + 42999) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.g
             FormalRV.Shor.Witness.RSA2048.ehD FormalRV.Shor.Witness.RSA2048.N
             (valN_var _ _ _ _ _ pv_baseG) (valN_var _ _ _ _ _ pv_ehLogD)
             (valN_var _ _ _ _ _ pv_modN) PointContext.N_gt_one)
@@ -259,14 +259,14 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       (evalF_lit_any _ _ _ _) FormalRV.Shor.Witness.RSA2048Residue.baseH_rel
   case crt =>
     rw [gAdmDefs_is_gDefs]
-    change SProp'.holds gDefs ((F + 43996) + 4) pctx HoareResidueReconstruction.crtClause
-    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 43996) pctx TR tables_at 21696 pv_P
+    change SProp'.holds gDefs ((F + 42996) + 4) pctx HoareResidueReconstruction.crtClause
+    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 42996) pctx TR tables_at 20980 pv_P
       (fun i hi => (pr_bounds i hi).1)).mpr PaperPointAccumulator.paper_point_crtUnits
   case ehpos =>
-    exact holds_lt gAdmDefs (F + 44000) pctx _ _ 0 FormalRV.Shor.Witness.RSA2048.ehD
+    exact holds_lt gAdmDefs (F + 43000) pctx _ _ 0 FormalRV.Shor.Witness.RSA2048.ehD
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ pv_ehLogD) ehD_pos
   case ehlt =>
-    exact holds_lt gAdmDefs (F + 44000) pctx _ _ FormalRV.Shor.Witness.RSA2048.ehD
+    exact holds_lt gAdmDefs (F + 43000) pctx _ _ FormalRV.Shor.Witness.RSA2048.ehD
       (2 ^ (1152 - 128)) (valN_var _ _ _ _ _ pv_ehLogD)
       (valN_pow _ _ _ _ _ 2 (1152 - 128) (evalF_lit_any _ _ _ _)
         (valN_sub _ _ _ _ _ 1152 128 (valN_var _ _ _ _ _ pv_mx) (valN_var _ _ _ _ _ pv_my)
@@ -274,7 +274,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       ehD_lt
   case primeArrays =>
     intro i hi
-    have hi' : i < 21696 := by
+    have hi' : i < 20980 := by
       simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     obtain ⟨h2, hlt, hle⟩ := pr_bounds i hi'
     have hp1 : 1 < TR.pr i := pr_one_lt hi'
@@ -284,21 +284,21 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     have vi (f : Nat) : SExpr.evalF gDefs f c (.var "i") = (i : ℂ) := by
       rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     have hTc : TR.At c := tables_at
-    have hpi : SExpr.evalF gDefs (F + 44000) c (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) :=
-      pAt_app_value (F + 43998) c (.var "i") i (vi _) TR.pr hTc.1
-    have hgi : SExpr.evalF gDefs (F + 43999) c (.app "gpAt" [.var "i"]) =
+    have hpi : SExpr.evalF gDefs (F + 43000) c (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) :=
+      pAt_app_value (F + 42998) c (.var "i") i (vi _) TR.pr hTc.1
+    have hgi : SExpr.evalF gDefs (F + 42999) c (.app "gpAt" [.var "i"]) =
         ((TR.gr i : Nat) : ℂ) :=
-      gpAt_app_value (F + 43997) c (.var "i") i (vi _) TR.gr hTc.2.1
-    have hpi' : SExpr.evalF gDefs (F + 43999) c (.app "pAt" [.var "i"]) =
+      gpAt_app_value (F + 42997) c (.var "i") i (vi _) TR.gr hTc.2.1
+    have hpi' : SExpr.evalF gDefs (F + 42999) c (.app "pAt" [.var "i"]) =
         ((TR.pr i : Nat) : ℂ) :=
-      pAt_app_value (F + 43997) c (.var "i") i (vi _) TR.pr hTc.1
+      pAt_app_value (F + 42997) c (.var "i") i (vi _) TR.pr hTc.1
     have vD (f : Nat) : SExpr.evalF gDefs f c (.var "D") = ((32 : Nat) : ℂ) :=
       valN_var _ _ _ _ _ ((lv "D" (by decide)).trans pv_D)
     have vcl (f : Nat) : SExpr.evalF gDefs f c (.var "cl") = ((21 : Nat) : ℂ) :=
       valN_var _ _ _ _ _ ((lv "cl" (by decide)).trans pv_cl)
     have vell (f : Nat) : SExpr.evalF gDefs f c (.var "ell") = ((21 : Nat) : ℂ) :=
       valN_var _ _ _ _ _ ((lv "ell" (by decide)).trans pv_ell)
-    have vbound : SExpr.evalF gDefs (F + 44000) c
+    have vbound : SExpr.evalF gDefs (F + 43000) c
         (.mul (.sub (.app "pAt" [.var "i"]) (.lit 1))
           (.pow (.lit 2) (.sub (.var "D") (.var "cl"))))
         = (((TR.pr i - 1) * 2 ^ (32 - 21) : Nat) : ℂ) :=
@@ -306,30 +306,30 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ 32 21 (vD _) (vcl _) (by norm_num)))
     have hidx (s : String) :
-        SExpr.evalF gDefs (F + 44000) c (.idx s (.var "i")) = c.lookupArr s i := by
+        SExpr.evalF gDefs (F + 43000) c (.idx s (.var "i")) = c.lookupArr s i := by
       rw [evalF_idx_any, vi, toN_natCast]
     rw [gAdmDefs_is_gDefs]
     refine ⟨?two, ?width, ?cap, ?pmod, ?pm1, ?fermat, ?window, ?compat⟩
     case two =>
-      exact holds_le gDefs (F + 44000) c _ _ 2 (TR.pr i) (evalF_lit_any _ _ _ _) hpi h2
+      exact holds_le gDefs (F + 43000) c _ _ 2 (TR.pr i) (evalF_lit_any _ _ _ _) hpi h2
     case width =>
-      exact holds_lt gDefs (F + 44000) c _ _ (TR.pr i - 1) (2 ^ 21)
+      exact holds_lt gDefs (F + 43000) c _ _ (TR.pr i - 1) (2 ^ 21)
         (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega))
         (valN_pow _ _ _ _ _ 2 21 (evalF_lit_any _ _ _ _) (vcl _)) hlt
     case cap =>
-      exact holds_le gDefs (F + 44000) c _ _ (TR.pr i) (2 ^ 21) hpi
+      exact holds_le gDefs (F + 43000) c _ _ (TR.pr i) (2 ^ 21) hpi
         (valN_pow _ _ _ _ _ 2 21 (evalF_lit_any _ _ _ _) (vell _)) hle
     case pmod =>
-      refine holds_eq gDefs (F + 44000) c _ _ (TR.pr i) (TR.pr i) ?_ hpi rfl
+      refine holds_eq gDefs (F + 43000) c _ _ (TR.pr i) (TR.pr i) ?_ hpi rfl
       rw [hidx "Pmod"]; exact pa_Pmod i
     case pm1 =>
-      refine holds_eq gDefs (F + 44000) c _ _ (TR.pr i - 1) (TR.pr i - 1) ?_
+      refine holds_eq gDefs (F + 43000) c _ _ (TR.pr i - 1) (TR.pr i - 1) ?_
         (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega)) rfl
       rw [hidx "Pm1"]; exact pa_Pm1 i
     case fermat =>
-      apply holds_eq gDefs (F + 44000) c _ _ (TR.gr i ^ (TR.pr i - 1) % TR.pr i) 1 ?_
+      apply holds_eq gDefs (F + 43000) c _ _ (TR.gr i ^ (TR.pr i - 1) % TR.pr i) 1 ?_
         (evalF_lit_any _ _ _ _) (fermat_at i hi')
-      exact powMod_app_value (F + 43999) c _ _ _ (TR.gr i) (TR.pr i - 1) (TR.pr i) hgi
+      exact powMod_app_value (F + 42999) c _ _ _ (TR.gr i) (TR.pr i - 1) (TR.pr i) hgi
         (valN_sub _ _ _ _ _ _ 1 hpi' (evalF_lit_any _ _ _ _) (by omega)) hpi' hp1
     case window =>
       intro x0 hx0
@@ -345,16 +345,16 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
         valN_var _ _ _ _ _ ((lv' "D" (by decide)).trans ((lv "D" (by decide)).trans pv_D))
       have vcl' (f : Nat) : SExpr.evalF gDefs f c' (.var "cl") = ((21 : Nat) : ℂ) :=
         valN_var _ _ _ _ _ ((lv' "cl" (by decide)).trans ((lv "cl" (by decide)).trans pv_cl))
-      have hp' : SExpr.evalF gDefs (2 * (32 - 21) + (F + 43972) + 5) c'
+      have hp' : SExpr.evalF gDefs (2 * (32 - 21) + (F + 42972) + 5) c'
           (.sub (.app "pAt" [.var "i"]) (.lit 1)) = ((TR.pr i - 1 : Nat) : ℂ) := by
-        have h := pAt_app_value (F + 43997) c' (.var "i") i (vi' _) TR.pr hTc.1
-        rw [show F + 43997 + 2 = 2 * (32 - 21) + (F + 43972) + 5 by omega] at h
+        have h := pAt_app_value (F + 42997) c' (.var "i") i (vi' _) TR.pr hTc.1
+        rw [show F + 42997 + 2 = 2 * (32 - 21) + (F + 42972) + 5 by omega] at h
         exact valN_sub _ _ _ _ _ _ 1 h (evalF_lit_any _ _ _ _) (by omega)
-      have hloop := Loop2LoopValue.gPyLoop2_value (F + 43972) c' (.var "D") (.var "cl")
+      have hloop := Loop2LoopValue.gPyLoop2_value (F + 42972) c' (.var "D") (.var "cl")
         (.sub (.app "pAt" [.var "i"]) (.lit 1)) (.var "x0") 32 21 (TR.pr i - 1) x0
         (vD' _) (vcl' _) hp' (vx _) (by norm_num)
-      rw [show 2 * (32 - 21) + (F + 43972) + 6 = F + 44000 by omega] at hloop
-      apply holds_lt gDefs (F + 44000) c' _ _ _ (2 ^ 21) (valN_mod _ _ _ _ _ _ (2 ^ 21) hloop
+      rw [show 2 * (32 - 21) + (F + 42972) + 6 = F + 43000 by omega] at hloop
+      apply holds_lt gDefs (F + 43000) c' _ _ _ (2 ^ 21) (valN_mod _ _ _ _ _ _ (2 ^ 21) hloop
         (valN_pow _ _ _ _ _ 2 21 (evalF_lit_any _ _ _ _) (vcl' _)) (by positivity))
       · exact valN_pow _ _ _ _ _ 2 21 (evalF_lit_any _ _ _ _)
           (evalF_mul_nat _ _ _ _ _ 7 3
@@ -370,7 +370,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       have lv' (s : String) (hs : s ≠ "x0") (hs' : s ≠ "i") :
           c'.lookupVar s = pctx.lookupVar s :=
         (lv_withVar_ne c s "x0" _ hs).trans (lv s hs')
-      have h := HoarePrimeLoopCompatibility.source_compatibility (F + 43941) c' 32 21 3 7 7 i x0
+      have h := HoarePrimeLoopCompatibility.source_compatibility (F + 42941) c' 32 21 3 7 7 i x0
         ((lv' "D" (by decide) (by decide)).trans pv_D)
         ((lv' "cl" (by decide) (by decide)).trans pv_cl)
         ((lv' "w3" (by decide) (by decide)).trans pv_w3)
@@ -384,7 +384,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       exact h
   case dlogB =>
     intro i hi y _
-    have hi' : i < 21696 := by simpa only [evalF_var_any, pv_P, toN_natCast] using hi
+    have hi' : i < 20980 := by simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     set c := (pctx.withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") : c.lookupVar s = pctx.lookupVar s :=
       (lv_withVar_ne _ s "y" _ h2).trans (lv_withVar_ne pctx s "i" _ h1)
@@ -394,19 +394,19 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
       rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     rw [gAdmDefs_is_gDefs]
-    obtain ⟨G, hG⟩ : ∃ G, F + 44000 = G + 2 * (i + 1) + 214 + 6 + 10 :=
-      ⟨F + 44000 - (2 * (i + 1) + 230), by omega⟩
+    obtain ⟨G, hG⟩ : ∃ G, F + 43000 = G + 2 * (i + 1) + 214 + 6 + 10 :=
+      ⟨F + 43000 - (2 * (i + 1) + 230), by omega⟩
     rw [hG]
     have hTc : TR.At c := tables_at
     have hl := HoareDlogAfter.dlogAfter_app_value (i + 1) G c
-      (.add (.var "i") (.lit 1)) (.var "y") 21696 1152 32 6 214 y TR hTc
+      (.add (.var "i") (.lit 1)) (.var "y") 20980 1152 32 6 214 y TR hTc
       ((lv "P" (by decide) (by decide)).trans pv_P)
       ((lv "mx" (by decide) (by decide)).trans pv_mx)
       ((lv "D" (by decide) (by decide)).trans pv_D)
       ((lv "w1" (by decide) (by decide)).trans pv_w1)
       ((lv "W1" (by decide) (by decide)).trans pv_W1)
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
-    have hbound := HoareDlogBounds.current_sum_lt TR 214 6 y 21696 214 i 32 21
+    have hbound := HoareDlogBounds.current_sum_lt TR 214 6 y 20980 214 i 32 21
       (by norm_num) (pr_one_lt hi')
       (fun k hk a ha => (dw_law i k a hi' hk (by simpa using ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 214 + 6 + 10) c
@@ -426,9 +426,9 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
             (by norm_num)))
     apply holds_lt gDefs _ c _ _ _ _ hl hr
     calc _ ≤ HoareDlogTelescoping.weightedWindows 214 6 y
-            (HoareDlogValues.dPrevN TR 21696 214 6 (i + 1)) :=
+            (HoareDlogValues.dPrevN TR 20980 214 6 (i + 1)) :=
           Nat.mod_le _ _
-      _ = _ := HoareDlogTelescoping.previous_succ TR 214 21696 214 6 i y
+      _ = _ := HoareDlogTelescoping.previous_succ TR 214 20980 214 6 i y
       _ < _ := hbound
   case dlogZ =>
     intro y hy
@@ -438,29 +438,29 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
       rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     rw [gAdmDefs_is_gDefs]
-    rw [show F + 44000 = (F + 376) + 2 * (21696 + 1) + 214 + 6 + 10 by omega]
-    have hz := HoareDlogAfter.dlogAfter_tail_zero (F + 376) c
-      (.add (.var "P") (.lit 1)) (.var "y") 21696 1152 32 6 214 y TR tables_at
+    rw [show F + 43000 = (F + 808) + 2 * (20980 + 1) + 214 + 6 + 10 by omega]
+    have hz := HoareDlogAfter.dlogAfter_tail_zero (F + 808) c
+      (.add (.var "P") (.lit 1)) (.var "y") 20980 1152 32 6 214 y TR tables_at
       ((lv "P" (by decide)).trans pv_P)
       ((lv "mx" (by decide)).trans pv_mx)
       ((lv "D" (by decide)).trans pv_D)
       ((lv "w1" (by decide)).trans pv_w1)
       ((lv "W1" (by decide)).trans pv_W1)
-      (evalF_add_nat _ _ _ _ _ 21696 1
+      (evalF_add_nat _ _ _ _ _ 20980 1
         (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans pv_P)) (evalF_lit_any _ _ _ _))
       (vy _)
     exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (evalF_lit_any _ _ _ _) rfl
   case dwBound =>
     intro i hi j hj a ha
     obtain ⟨hi', hj', ha'⟩ := point_entry_range F i j a hi hj ha
-    change SProp'.holds gDefs ((F + 43997) + 3) _ entryBound
-    exact (entryBound_iff (F + 43997) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
+    change SProp'.holds gDefs ((F + 42997) + 3) _ entryBound
+    exact (entryBound_iff (F + 42997) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
       (pr_one_lt hi')).mpr (dw_law i j a hi' hj' ha').1
   case dwLaw =>
     intro i hi j hj a ha
     obtain ⟨hi', hj', ha'⟩ := point_entry_range F i j a hi hj ha
-    change SProp'.holds gDefs ((F + 43996) + 4) _ entryLaw
-    exact (entryLaw_iff (F + 43996) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
+    change SProp'.holds gDefs ((F + 42996) + 4) _ entryLaw
+    exact (entryLaw_iff (F + 42996) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
       (pr_one_lt hi') PointContext.N_gt_one).mpr (dw_law i j a hi' hj' ha').2
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, fdiv52, fdiv62]

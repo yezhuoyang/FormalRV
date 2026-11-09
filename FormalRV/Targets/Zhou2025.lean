@@ -2,6 +2,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.Zhou2025.Resource.Logical.PaperModel
 import FormalRV.Audit.Zhou2025.Resource.Logical.ToffoliCount
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.Zhou2025.Semantic.Compilation.IdleCadence
 import FormalRV.Audit.Zhou2025.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.SpecText
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.GadgetRows.Theorem

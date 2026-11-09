@@ -874,6 +874,48 @@ let rising (sa : string) (sb : string) : bool =
   let d = merge (sig_terms sb) (List.map (fun (v, k) -> (v, - k)) (sig_terms sa)) in
   d <> [] && List.for_all (fun (_, k) -> k > 0) d && not !fact_atoms && not (reads_quotient (d, 0))
 
+(* Two blocks of one gate, declared apart by the lowering that knows it (`declare_apart`, the option
+   `transversal-layers`): their `n` qubits from the two bases share no address, when the prover cannot
+   show that for symbolic bases.  The signatures are taken at the first question, under the scheduler's
+   `split`; a span counts only inside its block.  A scheduling hint: the VM decides overlaps itself. *)
+let apart_pending : (idx * idx * int) list ref = ref []
+let apart_blocks : (string * string, int * int * int) Hashtbl.t = Hashtbl.create 16
+let declare_apart (a : idx) (b : idx) (n : int) = apart_pending := (a, b, n) :: !apart_pending
+let reset_apart () = apart_pending := []; Hashtbl.reset apart_blocks
+(* `magic-in-apart`: a delivered state's blocks (`rv_magicin<i>`, in the caller's group, Sysc_expand.magic_in_args)
+   against the unit's own ancillas.  The caller's group stays live across the call, so the callee's frame cannot hold
+   it.  Not proved here; the VM decides every overlap, so a wrong hint is a refused listing, not a wrong figure. *)
+let magic_in_apart = ref false
+let names_magic_in (s : string) =
+  let w = "rv_magicin" in
+  let k = String.length w and n = String.length s in
+  let rec go i = i + k <= n && (String.sub s i k = w || go (i + 1)) in
+  go 0
+(* `contact-rounds`: in a contact round, the cat qubits the caller passes (`kbase`) against the block and the
+   round's own check ancillas.  The cat is a group of the caller's, live across the call.  Not proved here; the
+   VM decides every overlap. *)
+let kbase_apart = ref false
+let names_kbase (s : string) =
+  let w = "kbase" in
+  let k = String.length w and n = String.length s in
+  let rec go i = i + k <= n && (String.sub s i k = w || go (i + 1)) in
+  go 0
+let has_apart () = !magic_in_apart || !kbase_apart || !apart_pending <> [] || Hashtbl.length apart_blocks > 0
+let declared_apart (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (bhi : int) : bool =
+  if !magic_in_apart && sa <> sb && (names_magic_in sa || names_magic_in sb) then true else
+  if !kbase_apart && sa <> sb && names_kbase sa <> names_kbase sb then true else begin
+  List.iter (fun (ea, eb, n) ->
+      let s1, c1 = split ea and s2, c2 = split eb in
+      if s1 <> s2 then Hashtbl.replace apart_blocks (s1, s2) (c1, c2, n)) !apart_pending;
+  apart_pending := [];
+  let within lo hi c n = lo >= c && hi <= c + n in
+  (match Hashtbl.find_opt apart_blocks (sa, sb) with
+   | Some (ca, cb, n) -> within alo ahi ca n && within blo bhi cb n
+   | None -> false)
+  || (match Hashtbl.find_opt apart_blocks (sb, sa) with
+      | Some (cb, ca, n) -> within alo ahi ca n && within blo bhi cb n
+      | None -> false) end
+
 (* May the two spans share an address?  Same-signature spans with literal lengths are
    compared by their constants; spans of different signatures are separated when one lies
    provably above the other's end. *)
@@ -882,7 +924,8 @@ let may_overlap (a : span) (b : span) : bool =
   match a.len, b.len with
   | Some la, Some lb when a.sig_ = b.sig_ -> a.lo < b.lo + lb && b.lo < a.lo + la && la > 0 && lb > 0
   | Some la, Some lb when la > 0 && lb > 0 ->
-      not (separated a.sig_ a.lo (a.lo + la) b.sig_ b.lo (b.lo + lb))
+      not (declared_apart a.sig_ a.lo (a.lo + la) b.sig_ b.lo (b.lo + lb)
+           || separated a.sig_ a.lo (a.lo + la) b.sig_ b.lo (b.lo + lb))
   | Some 0, _ | _, Some 0 -> false
   | _ -> true
 
@@ -1358,6 +1401,10 @@ let simplify (e : idx) : idx =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  apart_pending := [];
+  magic_in_apart := false;
+  kbase_apart := false;
+  Hashtbl.reset apart_blocks;
   exact_quotients := false;
   fact_contexts := false;
   normal_keys := false;

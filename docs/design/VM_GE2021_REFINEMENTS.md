@@ -205,7 +205,8 @@ one trip.
 3. The summary caches (`summaries`, `param_summaries`) keep two generations of at most
    `FORMALRV_VM_CACHE_LIMIT` entries (default 4,000); an entry found in the old generation moves
    back. `cached_gadget_instances` reports insertions (equal to the table size when nothing is
-   dropped). (A first default of 60,000 let the full listing grow to 7.2 GB by the 1,003rd of
+   dropped). Since 8 November 2026 an entry that leaves RAM is spilled to disk and read back, never
+   walked again (docs/design/VM_NEUTRAL_CACHE.md). (A first default of 60,000 let the full listing grow to 7.2 GB by the 1,003rd of
    3,029 IQFT steps; 3,000-4,000 costs no time on the n = 200 extract: 404 s against 360-406 s.)
 4. A `Σ` binder's relational range is removed from the global `relational` table when its
    evaluation ends (the closed form does not mention the fresh `sum#` symbol, which is never used

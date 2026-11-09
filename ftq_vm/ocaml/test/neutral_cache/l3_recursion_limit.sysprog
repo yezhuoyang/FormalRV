@@ -1,0 +1,525 @@
+machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec program:
+  resource { qubits: 256 total, runtime: 10000000 ns }
+gadget n0[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n1(q)
+gadget n1[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n2(q)
+gadget n2[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n3(q)
+gadget n3[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n4(q)
+gadget n4[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n5(q)
+gadget n5[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n6(q)
+gadget n6[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n7(q)
+gadget n7[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n8(q)
+gadget n8[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n9(q)
+gadget n9[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n10(q)
+gadget n10[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n11(q)
+gadget n11[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n12(q)
+gadget n12[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n13(q)
+gadget n13[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n14(q)
+gadget n14[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n15(q)
+gadget n15[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n16(q)
+gadget n16[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n17(q)
+gadget n17[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n18(q)
+gadget n18[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n19(q)
+gadget n19[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n20(q)
+gadget n20[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n21(q)
+gadget n21[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n22(q)
+gadget n22[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n23(q)
+gadget n23[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n24(q)
+gadget n24[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n25(q)
+gadget n25[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n26(q)
+gadget n26[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n27(q)
+gadget n27[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n28(q)
+gadget n28[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n29(q)
+gadget n29[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n30(q)
+gadget n30[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n31(q)
+gadget n31[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n32(q)
+gadget n32[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n33(q)
+gadget n33[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n34(q)
+gadget n34[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n35(q)
+gadget n35[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n36(q)
+gadget n36[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n37(q)
+gadget n37[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n38(q)
+gadget n38[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n39(q)
+gadget n39[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n40(q)
+gadget n40[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n41(q)
+gadget n41[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n42(q)
+gadget n42[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n43(q)
+gadget n43[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n44(q)
+gadget n44[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n45(q)
+gadget n45[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n46(q)
+gadget n46[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n47(q)
+gadget n47[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n48(q)
+gadget n48[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n49(q)
+gadget n49[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n50(q)
+gadget n50[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n51(q)
+gadget n51[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n52(q)
+gadget n52[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n53(q)
+gadget n53[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n54(q)
+gadget n54[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n55(q)
+gadget n55[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n56(q)
+gadget n56[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n57(q)
+gadget n57[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n58(q)
+gadget n58[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n59(q)
+gadget n59[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n60(q)
+gadget n60[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n61(q)
+gadget n61[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n62(q)
+gadget n62[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n63(q)
+gadget n63[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n64(q)
+gadget n64[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n65(q)
+gadget n65[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n66(q)
+gadget n66[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n67(q)
+gadget n67[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n68(q)
+gadget n68[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n69(q)
+gadget n69[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n70(q)
+gadget n70[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n71(q)
+gadget n71[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n72(q)
+gadget n72[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n73(q)
+gadget n73[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n74(q)
+gadget n74[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n75(q)
+gadget n75[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n76(q)
+gadget n76[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n77(q)
+gadget n77[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n78(q)
+gadget n78[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n79(q)
+gadget n79[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n80(q)
+gadget n80[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n81(q)
+gadget n81[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n82(q)
+gadget n82[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n83(q)
+gadget n83[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n84(q)
+gadget n84[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n85(q)
+gadget n85[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n86(q)
+gadget n86[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n87(q)
+gadget n87[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n88(q)
+gadget n88[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n89(q)
+gadget n89[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n90(q)
+gadget n90[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n91(q)
+gadget n91[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n92(q)
+gadget n92[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n93(q)
+gadget n93[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n94(q)
+gadget n94[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n95(q)
+gadget n95[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n96(q)
+gadget n96[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n97(q)
+gadget n97[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n98(q)
+gadget n98[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n99(q)
+gadget n99[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n100(q)
+gadget n100[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n101(q)
+gadget n101[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n102(q)
+gadget n102[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n103(q)
+gadget n103[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n104(q)
+gadget n104[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n105(q)
+gadget n105[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n106(q)
+gadget n106[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n107(q)
+gadget n107[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n108(q)
+gadget n108[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n109(q)
+gadget n109[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n110(q)
+gadget n110[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n111(q)
+gadget n111[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n112(q)
+gadget n112[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n113(q)
+gadget n113[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n114(q)
+gadget n114[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n115(q)
+gadget n115[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n116(q)
+gadget n116[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n117(q)
+gadget n117[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n118(q)
+gadget n118[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n119(q)
+gadget n119[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n120(q)
+gadget n120[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n121(q)
+gadget n121[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n122(q)
+gadget n122[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n123(q)
+gadget n123[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n124(q)
+gadget n124[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n125(q)
+gadget n125[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n126(q)
+gadget n126[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n127(q)
+gadget n127[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n128(q)
+gadget n128[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n129(q)
+gadget n129[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n130(q)
+gadget n130[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n131(q)
+gadget n131[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n132(q)
+gadget n132[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n133(q)
+gadget n133[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n134(q)
+gadget n134[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n135(q)
+gadget n135[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n136(q)
+gadget n136[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n137(q)
+gadget n137[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n138(q)
+gadget n138[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n139(q)
+gadget n139[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n140(q)
+gadget n140[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n141(q)
+gadget n141[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n142(q)
+gadget n142[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n143(q)
+gadget n143[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n144(q)
+gadget n144[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n145(q)
+gadget n145[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n146(q)
+gadget n146[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n147(q)
+gadget n147[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n148(q)
+gadget n148[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n149(q)
+gadget n149[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n150(q)
+gadget n150[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n151(q)
+gadget n151[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n152(q)
+gadget n152[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n153(q)
+gadget n153[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n154(q)
+gadget n154[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n155(q)
+gadget n155[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n156(q)
+gadget n156[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n157(q)
+gadget n157[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n158(q)
+gadget n158[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n159(q)
+gadget n159[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n160(q)
+gadget n160[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n161(q)
+gadget n161[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n162(q)
+gadget n162[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n163(q)
+gadget n163[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n164(q)
+gadget n164[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n165(q)
+gadget n165[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n166(q)
+gadget n166[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n167(q)
+gadget n167[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n168(q)
+gadget n168[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n169(q)
+gadget n169[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n170(q)
+gadget n170[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n171(q)
+gadget n171[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n172(q)
+gadget n172[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n173(q)
+gadget n173[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n174(q)
+gadget n174[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n175(q)
+gadget n175[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n176(q)
+gadget n176[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n177(q)
+gadget n177[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n178(q)
+gadget n178[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n179(q)
+gadget n179[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n180(q)
+gadget n180[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n181(q)
+gadget n181[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n182(q)
+gadget n182[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n183(q)
+gadget n183[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n184(q)
+gadget n184[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n185(q)
+gadget n185[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n186(q)
+gadget n186[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n187(q)
+gadget n187[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n188(q)
+gadget n188[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n189(q)
+gadget n189[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n190(q)
+gadget n190[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n191(q)
+gadget n191[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n192(q)
+gadget n192[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n193(q)
+gadget n193[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n194(q)
+gadget n194[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n195(q)
+gadget n195[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n196(q)
+gadget n196[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n197(q)
+gadget n197[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n198(q)
+gadget n198[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n199(q)
+gadget n199[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n200(q)
+gadget n200[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n201(q)
+gadget n201[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n202(q)
+gadget n202[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n203(q)
+gadget n203[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n204(q)
+gadget n204[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n205(q)
+gadget n205[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n206(q)
+gadget n206[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n207(q)
+gadget n207[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n208(q)
+gadget n208[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n209(q)
+gadget n209[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n210(q)
+gadget n210[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n211(q)
+gadget n211[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n212(q)
+gadget n212[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n213(q)
+gadget n213[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n214(q)
+gadget n214[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n215(q)
+gadget n215[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n216(q)
+gadget n216[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n217(q)
+gadget n217[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n218(q)
+gadget n218[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n219(q)
+gadget n219[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n220(q)
+gadget n220[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n221(q)
+gadget n221[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n222(q)
+gadget n222[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n223(q)
+gadget n223[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n224(q)
+gadget n224[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n225(q)
+gadget n225[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n226(q)
+gadget n226[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n227(q)
+gadget n227[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n228(q)
+gadget n228[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n229(q)
+gadget n229[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n230(q)
+gadget n230[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n231(q)
+gadget n231[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n232(q)
+gadget n232[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n233(q)
+gadget n233[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n234(q)
+gadget n234[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n235(q)
+gadget n235[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n236(q)
+gadget n236[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n237(q)
+gadget n237[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n238(q)
+gadget n238[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n239(q)
+gadget n239[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n240(q)
+gadget n240[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n241(q)
+gadget n241[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n242(q)
+gadget n242[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n243(q)
+gadget n243[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n244(q)
+gadget n244[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n245(q)
+gadget n245[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n246(q)
+gadget n246[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n247(q)
+gadget n247[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n248(q)
+gadget n248[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n249(q)
+gadget n249[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n250(q)
+gadget n250[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n251(q)
+gadget n251[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n252(q)
+gadget n252[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n253(q)
+gadget n253[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n254(q)
+gadget n254[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n255(q)
+gadget n255[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n256(q)
+gadget n256[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n257(q)
+gadget n257[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n258(q)
+gadget n258[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  call n259(q)
+gadget n259[data: 8, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  H  data[q]
+program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call n0(0)

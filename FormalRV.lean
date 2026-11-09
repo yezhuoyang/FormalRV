@@ -207,6 +207,7 @@ import FormalRV.Descent.Passes.Noise.LocatedNoise
 import FormalRV.Descent.Passes.Noise.LocatedIdeal
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
 import FormalRV.Descent.Passes.Noise.StochasticValue
+import FormalRV.Descent.Passes.Noise.IdleCadence
 import FormalRV.Descent.Passes.SpecText
 import FormalRV.Descent.Passes.DefCongrExt
 import FormalRV.Descent.Passes.GadgetRow
@@ -559,6 +560,7 @@ import FormalRV.Compile.Passes.Fuse.FanObligation
 import FormalRV.Compile.Passes.ExtractBlocks
 import FormalRV.Compile.Passes.Fuse.FuseFan
 import FormalRV.Compile.Passes.Layout.LayoutSoundFanM
+import FormalRV.Resource.Runtime.FactorySupply
 import FormalRV.Resource.Runtime.LongestPath
 import FormalRV.Resource.Runtime.Regressions
 import FormalRV.Resource.Runtime.WrittenSpec

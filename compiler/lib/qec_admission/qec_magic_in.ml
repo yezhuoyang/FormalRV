@@ -6,7 +6,7 @@
    else (an unrecognised shape is refused, never trusted):
 
    - straight line: a `magic |K> -> LogicalAncilla[a,b)` of the caller, followed only by statements that do not
-     touch LogicalAncilla, then the call; [base + lo, base + hi) must lie inside [a, b), where base is the call's
+     touch that band (every LogicalAncilla block or band they name is provably outside it), then the call; [base + lo, base + hi) must lie inside [a, b), where base is the call's
      argument at the callee's formal `rv_logicalancillabase` (found by name: a gadget takes any number of
      family formals after its frame formals).  Each delivered state is consumed by one call.
    - passed on: the caller's own `magic_in` clause of kind K covers [base + lo, base + hi), and nothing in the
@@ -51,6 +51,37 @@ let touches_lanc (s : stmt) : bool =
       let rec go i = i + k <= n && (String.sub l i k = w || go (i + 1)) in go 0)
     (Qec_print.stmt_lines "LogicData" s)
 
+(* The LogicalAncilla blocks and bands a statement names, as (lo, hi); None when one cannot be read. *)
+let lanc_ranges (s : stmt) : (idx * idx) list option =
+  let w = "LogicalAncilla[" in
+  let k = String.length w in
+  let exception Unread in
+  let of_line (l : string) =
+    let n = String.length l in
+    let rec find i acc =
+      if i + k > n then acc
+      else if String.sub l i k <> w then find (i + 1) acc
+      else begin
+        (* to the bracket that closes it, a `)` closing a band *)
+        let rec close j depth comma =
+          if j >= n then raise Unread else
+          match l.[j] with
+          | '[' | '(' -> close (j + 1) (depth + 1) comma
+          | ']' when depth = 0 -> (j, comma)
+          | ')' when depth = 0 -> (j, comma)
+          | ']' | ')' -> close (j + 1) (depth - 1) comma
+          | ',' when depth = 0 -> close (j + 1) depth (Some j)
+          | _ -> close (j + 1) depth comma in
+        let stop, comma = close (i + k) 0 None in
+        let text a b = try Prog.parse_expr (String.trim (String.sub l a (b - a))) with _ -> raise Unread in
+        let range = match comma with
+          | Some c -> (text (i + k) c, text (c + 1) stop)
+          | None -> let e = text (i + k) stop in (e, Add (e, Lit 1)) in
+        find (stop + 1) (range :: acc)
+      end in
+    find 0 [] in
+  try Some (List.concat_map of_line (Qec_print.stmt_lines "LogicData" s)) with Unread -> None
+
 let rec touches_prog = function
   | Skip -> false
   | Stmt s -> touches_lanc s
@@ -92,7 +123,13 @@ let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (items : prog
       ignore loop;
       block clauses_of [] rest
   | Guard (_, body) :: rest -> block clauses_of [] (flatten body); block clauses_of [] rest
-  | Stmt s :: rest -> block clauses_of (if touches_lanc s then [] else avail) rest
+  | Stmt s :: rest ->
+      (* a delivered band stays delivered past a statement provably outside it *)
+      let keep = match lanc_ranges s with
+        | None -> []
+        | Some ranges ->
+            List.filter (fun (_, (a, b)) -> List.for_all (fun (lo, hi) -> le hi a || le b lo) ranges) avail in
+      block clauses_of (if touches_lanc s then keep else avail) rest
   | p :: rest -> if touches_prog p then block clauses_of [] rest else block clauses_of avail rest
 
 and loop_check clauses_of entry_avail v lo hi body =

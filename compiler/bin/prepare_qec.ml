@@ -84,9 +84,55 @@ let () = try
         (Gexpr.pp width)) wrapped.dimension;
       wrapped.source,wrapped.file,Some (wrapped.entry,wrapped.dimension) in
   let input,report=Qppm_specialize.apply ~bindings:!bindings input in
+  (* Root inlining (--opt root-inline): first, so every later pass sees the program's phases. *)
+  let input=if not (Root_inline.enabled ()) then input else (
+    let input,r=Root_inline.apply input in
+    Printf.eprintf "root-inline: %d calls inlined (%s)\n%!" (List.length r.Root_inline.inlined) (String.concat ", " r.Root_inline.inlined);
+    List.iter (fun (g,why) -> Printf.eprintf "root-inline: %s kept: %s\n%!" g why) r.Root_inline.kept;
+    input) in
+  (* Semiclassical readout (--opt semiclassical-readout, recycle-exponent): before rotation synthesis,
+     which counts the requests this changes. *)
+  let input=if not (Semiclassical_readout.enabled ()) then input else (
+    let input,r=Semiclassical_readout.apply input in
+    Printf.eprintf "semiclassical-readout: %d readouts read bit by bit, %d of them recycling the exponent's wires, %d dropping a coherent copy\n%!" r.readouts r.recycled r.copies;
+    List.iter (fun note -> Printf.eprintf "semiclassical-readout: %s\n%!" note) r.notes;
+    input) in
+  (* Zone to use (--opt zone-to-use, CainXu2026 F22): reads --point; it restates the specification text, so every
+     later reader of `contract_source` (the carried `requires`, the layout facts) reads the one zone. *)
+  let contract_source,input=if not (Zone_to_use.enabled ()) then contract_source,input else (
+    Zone_to_use.point := report.specialized @ (match !point_path with
+      | Some path -> Factory_rate.read_point path
+      | None -> failwith "--opt zone-to-use needs --point FILE");
+    let text,input,r=Zone_to_use.apply ~source:contract_source input in
+    Printf.eprintf "zone-to-use: zone %s, %d qubits reserved, %d a window, %d used; register %d wires to %d; %d reservations restated\n%!"
+      (if r.Zone_to_use.zone = "" then "-" else r.Zone_to_use.zone) r.Zone_to_use.reserved r.Zone_to_use.stride
+      r.Zone_to_use.used r.Zone_to_use.before r.Zone_to_use.after r.Zone_to_use.restated;
+    List.iter (Printf.eprintf "zone-to-use: %s\n%!") r.Zone_to_use.notes;
+    text,input) in
+  (* Compact layout (--opt compact-layout): reads --point, before rotation synthesis so its literals reach the items. *)
+  let input=if not (Compact_layout.enabled ()) then input else (
+    Compact_layout.point := report.specialized @ (match !point_path with
+      | Some path -> Factory_rate.read_point path
+      | None -> failwith "--opt compact-layout needs --point FILE");
+    let input,r=Compact_layout.apply input in
+    Printf.eprintf "compact-layout: %d wires to %d, %d wires reset\n%!" r.Compact_layout.before r.Compact_layout.after r.Compact_layout.resets;
+    List.iter (Printf.eprintf "compact-layout: %s\n%!") r.Compact_layout.notes;
+    input) in
   (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
      words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
      `ppm_rotate` reaches the system layer. *)
+  let input=if not (Gradient_readout.enabled ()) then input else (
+    let input,n=Gradient_readout.apply input in
+    Printf.eprintf "gradient-readout: %d readouts add onto a phase gradient\n%!" n;
+    input) in
+  let input=if not (Case_rotations.enabled ()) then input else (
+    let input,n=Case_rotations.apply input in
+    Printf.eprintf "case-rotations: %d readout rows to one rotation per bit over the last %d outcomes\n%!" n !Case_rotations.keep;
+    input) in
+  let input=if not (Ancilla_rotations.enabled ()) then input else (
+    let input,n=Ancilla_rotations.apply input in
+    Printf.eprintf "ancilla-rotations: %d rotations run on ancillas\n%!" n;
+    input) in
   let input=if not (Rotation_synthesis.enabled ()) then input else (
     let input,r=try Rotation_synthesis.apply input
       with Rotation_synthesis.Unsupported message -> failwith ("rotation synthesis: " ^ message) in
@@ -95,6 +141,106 @@ let () = try
     input) in
   (* Grid layers (--opt grid-layers): a grid of trips diagonal on the data register runs as
      layers of parallel trips, the same pairs in a different order. *)
+  let input=if not (Pauli_autoccz.enabled ()) then input else (
+    let input,n=Pauli_autoccz.apply input in
+    Printf.eprintf "pauli-autoccz: %d windows of seven rotations became one AutoCCZ consumption\n%!" n;
+    input) in
+  let input=if not (Carry_fold.enabled ()) then input else (
+    let input,r=Carry_fold.apply input in
+    Printf.eprintf "carry-fold: %d adders run no carry CNOT onto the next cell (%s)\n%!"
+      (List.length r.adders) (String.concat ", " r.adders);
+    List.iter (fun (g,why) -> Printf.eprintf "carry-fold: %s kept: %s\n%!" g why) r.skipped;
+    input) in
+  (* --opt clifford-frames (Clifford_frames): unconditional quarters become a compile-time Clifford frame per body *)
+  let input=if not (Clifford_frames.enabled ()) then input else (
+    let r=Clifford_frames.apply ~source:contract_source input in
+    Printf.eprintf "clifford-frames: %d quarters absorbed, %d re-emitted at boundaries, %d cancelled, %d measurements conjugated\n%!"
+      r.Clifford_frames.report.Pbc_frame.absorbed r.report.materialized r.report.cancelled r.report.conjugated_measurements;
+    List.iter (fun (g,why) -> Printf.eprintf "clifford-frames: %s left as it is: %s\n%!" g why) r.refused;
+    let quarters (f : Qppm_ast.qppm_file)=List.fold_left (fun n (g : Qppm_ast.gadget) -> n+Pbc_frame.data_quarters g.gbody)
+      (Option.fold ~none:0 ~some:Pbc_frame.data_quarters f.prog_body) f.gadgets in
+    if !(Optional_passes.frame_families.cell) || !(Optional_passes.frame_contracts.cell) then
+      Printf.eprintf "frame families: %d families, %d selections, %d split reads; %d gadgets export, %d copies; static data quarters %d -> %d\n%!"
+        r.report.families r.report.selections r.report.splits (List.length r.exports) (List.length r.copies)
+        (quarters input) (quarters r.file);
+    if r.exports<>[] || r.copies<>[] then
+      Printf.eprintf "frame families: exports %s; copies %s\n%!"
+        (String.concat ", " (List.map (fun (g,n) -> Printf.sprintf "%s (%d quarters)" g n) r.exports))
+        (if r.copies=[] then "none" else String.concat ", " (List.map (fun (c,g) -> c ^ " of " ^ g) r.copies));
+    r.file) in
+  (* --opt record-frames (Record_frames): record-guarded quarters become a run-time Clifford frame per body *)
+  let input=if not (Record_frames.enabled ()) then input else (
+    let r=Record_frames.apply ~source:contract_source input in
+    Printf.eprintf "record-frames: %d quarters joined a frame, %d operations conjugated (%d with record-selected factors, %d as two guarded measurements), %d frames executed at a boundary\n%!"
+      r.Record_frames.absorbed r.conjugated r.selected r.branched r.flushed;
+    List.iter (fun (g,why) -> Printf.eprintf "record-frames: %s left as it is: %s\n%!" g why) r.refused;
+    r.file) in
+  (* --opt interleave-carry (Interleave_carry): Draper's carry tree as two interleaved sweeps *)
+  let input=if not (Interleave_carry.enabled ()) then input else (
+    let input,done_=Interleave_carry.apply input in
+    Printf.eprintf "interleave-carry: %d carry trees interleaved (%s)\n%!" (List.length done_) (String.concat ", " done_);
+    input) in
+  (* --opt carry-ahead (Carry_ahead): a ripple chain's trailing carry CNOTs run one cell late *)
+  let input=if not (Carry_ahead.enabled ()) then input else (
+    if Spacelike_pass.enabled () then failwith "--opt carry-ahead and --opt pipeline-carry rewrite the same loops; select one";
+    let input,log=Carry_ahead.apply ~source:contract_source input in
+    List.iter (Printf.eprintf "carry-ahead: %s\n%!") log;
+    input) in
+  let input=if not (Read_frames.enabled ()) then input else (
+    let input,n=Read_frames.apply input in
+    Printf.eprintf "read-frames: %d X readouts with no reset took the frame pair\n%!" n;
+    input) in
+  let input=if not (Merge_grids.enabled ()) then input else (
+    let input,n=Merge_grids.apply input in
+    Printf.eprintf "merge-grids: %d pairs of phase grids merged\n%!" n;
+    input) in
+  let input=if not (Pending_release.enabled ()) then input else (
+    let from_file=match !point_path with None -> [] | Some path -> Factory_rate.read_point path in
+    let point=report.specialized @ from_file in
+    let input=if not (Half_lookup.enabled ()) then input else (
+      let input,n=Half_lookup.apply_pending ~point input in
+      Printf.eprintf "half-lookup with pending-release: %d lookups left every correction to the next phaseup\n%!" n;
+      input) in
+    let input,n=Pending_release.apply ~point input in
+    Printf.eprintf "pending-release: %d releases left their corrections to the next phaseup\n%!" n;
+    input) in
+  let input=if not (Half_lookup.enabled ()) then input else (
+    let input,n=Half_lookup.apply input in
+    Printf.eprintf "half-lookup: %d lookups run over half products\n%!" n;
+    input) in
+  let input=if not (Defer_fixups.enabled ()) then input else (
+    let from_file=match !point_path with None -> [] | Some path -> Factory_rate.read_point path in
+    let input,r=Defer_fixups.apply ~point:(report.specialized @ from_file) input in
+    Printf.eprintf "defer-fixups: %d fix-ups joined a later phaseup, %d kept in place\n%!" r.Defer_fixups.deferred (List.length r.Defer_fixups.kept);
+    List.iter (fun (g,why) -> Printf.eprintf "defer-fixups: %s kept: %s\n%!" g why) (List.sort_uniq compare r.Defer_fixups.kept);
+    input) in
+  (* the wandering wire's release gadgets carry their precondition (`--requires`), which `reset-read` reads *)
+  let contract_source=if not (Half_lookup.enabled ()) then contract_source
+    else contract_source ^ Half_lookup.spec_text input in
+  let input=if not (Parallel_copies.enabled ()) then input else (
+    let input,n=Parallel_copies.apply input in
+    Printf.eprintf "parallel-copies: %d nests start their separate trips together\n%!" n;
+    input) in
+  let input=if not (Toggle_fold.enabled ()) then input else (
+    let input,n=Toggle_fold.apply input in
+    Printf.eprintf "toggle-fold: %d readouts took a frame instead of a CNOT\n%!" n;
+    input) in
+  let point_bindings what=match !point_path with
+    | None -> failwith ("--opt " ^ what ^ " needs --point FILE")
+    | Some path -> List.filter_map (fun line ->
+        match String.split_on_char '=' (String.trim line) with
+        | [name;value] -> Option.map (fun n -> (String.trim name,n)) (int_of_string_opt (String.trim value))
+        | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file path)) in
+  let input=if not (Rank_copies.enabled ()) then input else (
+    Rank_copies.point := point_bindings "rank-copies";
+    let input,log=Rank_copies.apply input in
+    List.iter (Printf.eprintf "rank-copies: %s\n%!") log;
+    input) in
+  let input=if not (Shape_copies.enabled ()) then input else (
+    Shape_copies.point := point_bindings "shape-copies";
+    let input,log=Shape_copies.apply input in
+    List.iter (Printf.eprintf "shape-copies: %s\n%!") log;
+    input) in
   let input=if not (Grid_layers.enabled ()) then input else (
     let input,r=Grid_layers.apply input in
     Printf.eprintf "Grid layers: %d grids laid out as parallel layers\n%!" r.grids;
@@ -153,6 +299,7 @@ let () = try
       | _ -> None) code_symmetries;
     if !Split_residues.orbits=None then failwith ("--opt window-copies: no `symmetry` of " ^ code_name ^ " in the --codes-from files")
   end;
+  if !(Optional_passes.clone_fan_widths.cell) then Gexpr.keep_wide_powers := true;
   let input=if not (Split_residues.enabled ()) then input else (
     let input,log=Split_residues.apply input in
     List.iter (Printf.eprintf "Split residues: %s\n%!") log;
@@ -200,6 +347,8 @@ let () = try
     Printf.printf "  (%s)\n%!" Qec_lowering.s_accx_status;
   if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
+  if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
+    Printf.printf "  (%s)\n%!" Qec_lowering.record_fanout_status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
     (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
@@ -220,6 +369,12 @@ let () = try
             "requires: gadget %s: conjunct not carried (its specialized constants leave the native integers): %s\n%!"
             entry (Requires.clause_text clause)) in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
+      (* compact-layout: a carried conjunct false at a call the point closes is dropped *)
+      let file=if not (Compact_layout.enabled ()) then file else begin
+        let file,dropped=Qec_requires.drop_false_at_calls ~point:!Compact_layout.point file in
+        if not quiet then List.iter (fun (g, c) -> Printf.eprintf
+          "requires: gadget %s: conjunct false at a call after compact-layout, not carried: %s\n%!" g c) dropped;
+        file end in
       {lowered with Rules1.file=file} end in
     (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's
        hygiene gave the copy's formals (Split_residues.attach_pins) *)
@@ -229,8 +384,23 @@ let () = try
       if not quiet then List.iter (fun (g,pin) -> Printf.eprintf "window copies: pin %s of %s not carried (the lowered gadget has no such formal)\n%!" pin g) dropped;
       {lowered with Rules1.file=file} end in
     let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
+    (* --opt merge-batches (Merge_batches): runs of surgeries on commuting products become one mergebatch *)
+    let lowered=if not (Merge_batches.enabled ()) then lowered else begin
+      let file,n=Merge_batches.apply ~code ?layout lowered.Rules1.file in
+      if not quiet then Printf.eprintf "merge-batches: %d runs of surgeries became batches\n%!" n;
+      {lowered with Rules1.file=file} end in
+    (* --opt defer-frames (Defer_frames): a loop's frame updates move to a loop of their own right after it *)
+    let lowered=if not (Defer_frames.enabled ()) then lowered else begin
+      let file,n=Defer_frames.apply lowered.Rules1.file in
+      if not quiet then Printf.eprintf "defer-frames: %d loops left their frame updates to a loop after them\n%!" n;
+      {lowered with Rules1.file=file} end in
+    (* --opt factory-ancillas (Factory_ancillas): a fix-up's |+> ancilla is a block its teleport has just read in X *)
+    let lowered=if not (Factory_ancillas.enabled ()) then lowered else begin
+      let file,n=Factory_ancillas.apply lowered.Rules1.file in
+      if not quiet then Printf.eprintf "factory-ancillas: %d fix-ups took a block of their magic state\n%!" n;
+      {lowered with Rules1.file=file} end in
     (* --opt prefetch-magic (Prefetch_magic): a gadget's leading magic request moves to its callers *)
-    if not (Prefetch_magic.enabled ()) then lowered else begin
+    if not (Prefetch_magic.any_enabled ()) then lowered else begin
       let file,dropped=Prefetch_magic.apply lowered.Rules1.file in
       if not quiet then List.iter (fun (g,why) -> Printf.eprintf "prefetch-magic: `%s` left as it is: %s\n%!" g why) dropped;
       {lowered with Rules1.file=file} end in
@@ -307,6 +477,8 @@ let () = try
     Buffer.add_string notes ("# " ^ Qec_lowering.s_accx_status ^ "\n");
   if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
     Buffer.add_string notes ("# " ^ Qec_lowering.reset_read_status ^ "\n");
+  if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
+    Buffer.add_string notes ("# " ^ Qec_lowering.record_fanout_status ^ "\n");
   List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
     !Code_layout.obligations;
   (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)

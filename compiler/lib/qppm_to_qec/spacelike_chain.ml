@@ -19,7 +19,20 @@
    The rewrite then moves the box ahead of the Bell measurement (I1) and defers
    every frame (I2), so the Bell measurement of C waits for no classical tail.
    Merges and reads are cloned from the box's own statements, so rounds and
-   ancilla sizes are the code's. *)
+   ancilla sizes are the code's.
+
+   A box lowered by transversal gates (`transversal-gates`: no two-factor merge, a
+   transversal CX) teleports by transversal gates instead (Zhou2025 F14, its bridge
+   qubits B0, B1):
+
+     bell      A in |+>, B in |0>; transversal CX A B
+     out       transversal CX C A, then the box's rounds on C; read Z_A, X_C;
+               frames X_B, Z_B; C prepared in |0> at once
+     back      A' in |+>; transversal CX A' C, rounds on C; transversal CX B A';
+               read Z_A', X_B; frames X_C, Z_C
+
+   The rounds after a gate on C are the box's own first extraction and decode,
+   cloned; a LogicalAncilla block has none, as in the box. *)
 
 open Gexpr
 open Qec_ast
@@ -172,7 +185,11 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
   let box = expand_negated_frames box in
   let lanc = areg_pretty ALogical in
   let ext = extents box in
-  let m2 = merge2_template box and rd = read_template box in
+  let transversal = match merge2_template box with
+    | _ -> false
+    | exception Unsupported _ ->
+        List.exists (function Stmt (Transversal { tgate = "CX"; _ }) -> true | _ -> false) (flatten box) in
+  let m2 = if transversal then [] else merge2_template box and rd = read_template box in
   let depth = 0 in
   let la i k = { lfam = lanc; patch = Lit i; logical = Lit 0; lkind = k; bound_depth = depth; lsel = None } in
   let data p k = { lfam = data_fam; patch = p; logical = Lit 0; lkind = k; bound_depth = 0; lsel = None } in
@@ -197,11 +214,25 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
         | CondFrame (l, t) -> CondFrame (l, List.map to_b t)
         | MeasLogical (f, b) -> MeasLogical (to_b f, b)
         | PrepState (s, PLogical f) -> PrepState (s, PLogical (to_b f))
+        | Transversal t -> Transversal { t with tblocks = List.map to_b t.tblocks }
+        | Extract (r, Some si) when si.eblk.fam = data_fam && fold si.eblk.blk = fold a ->
+            Extract (r, Some { si with eblk = { si.eblk with fam = lanc; blk = Lit ib } })
         | x -> x) in
   let box' = map_factors box' in
   (* Cursors after the box. *)
   let bits = ref (box_bits + ext.bits) and anc = ref ext.anc and syn = ref ext.syn in
   let m2_ext = extents (seq_of m2) and rd_ext = extents (seq_of rd) in
+  (* the box's first extraction of a data block and its decode: the rounds after a transversal gate *)
+  let round_template = if not transversal then [] else
+    let rec find = function
+      | (Stmt (Extract (_, Some si)) as x) :: rest when si.eblk.fam = data_fam ->
+          (match List.find_opt (function Stmt (Decode (_, Some (CSyn, b))) -> fold b.lo = fold si.edst.lo | _ -> false) rest with
+           | Some dcd -> [ x; dcd ]
+           | None -> unsupported "the box's extraction has no decode")
+      | _ :: rest -> find rest
+      | [] -> unsupported "the box has no extraction of a data block to clone" in
+    find (flatten box) in
+  let r_ext = extents (seq_of round_template) in
   let merge f1 f2 =
     let g = merge2 m2 ~bits:!bits ~anc:!anc ~syn:!syn f1 f2 in
     bits := !bits + m2_ext.bits; anc := !anc + m2_ext.anc; syn := !syn + m2_ext.syn; g in
@@ -220,6 +251,36 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
     let conds = List.map (fun o -> sel { lo = Lit (import_at + o); hi = Lit (import_at + o + 1) }) offs in
     let t = List.map (fun (f : lfactor) -> c f.lkind) t in
     if conds = [] then Stmt (Frame t) else Stmt (CondFrame (conds, t))) imports in
+  let bell, out, back = if transversal then begin
+    (* rounds on C after a gate: the template's bands moved past this trip's cursors *)
+    let rounds_on_c () =
+      let lo = function Stmt (Extract (_, Some si)) -> Some (lit si.edst.lo, (match si.eanc with Some b -> lit b.lo | None -> 0)) | _ -> None in
+      let s0, a0 = Option.value ~default:(0, 0) (List.find_map lo round_template) in
+      let g = shift_all ~bits:0 ~la:0 ~anc:(!anc - a0) ~syn:(!syn - s0) (seq_of round_template) in
+      anc := !anc + (r_ext.anc - a0); syn := !syn + (r_ext.syn - s0);
+      List.map (function
+        | Stmt (Extract (r, Some si)) -> Stmt (Extract (r, Some { si with eblk = { si.eblk with blk = a } }))
+        | x -> x) (flatten g) in
+    let cx x y = Stmt (Transversal { tgate = "CX"; tblocks = [ x; y ] }) in
+    let blk i = block_factor ~depth lanc (Lit i) and cb = block_factor data_fam a in
+    let alloc_zero i = [ Stmt (Alloc (ALogical, { lo = Lit i; hi = Lit (i + 1) }));
+                         Stmt (PrepState (PSZero, PFresh { lo = Lit i; hi = Lit (i + 1) })) ] in
+    let bell = alloc_plus ia @ alloc_zero ib @ [ cx (blk ia) (blk ib) ] in
+    let out_cx = cx cb (blk ia) :: rounds_on_c () in
+    let out_za = read_ (la ia Qppm_ast.Z) in
+    let out_xc = read_ (c Qppm_ast.X) in
+    let out_xc_read, out_xc_decode = match out_xc with
+      | [ r; d ] -> r, d | _ -> unsupported "a read without its decode" in
+    let out = out_cx @ out_za @ [ out_xc_read; Stmt (PrepState (PSZero, prep_factor PSZero (c Qppm_ast.Z))); out_xc_decode ]
+      @ [ frame (read_out out_za) [ la ib Qppm_ast.X ]; frame (read_out out_xc) [ la ib Qppm_ast.Z ] ] in
+    let back_cx = cx (blk ia') cb :: rounds_on_c () in
+    let back_m = [ cx (blk ib) (blk ia') ] in
+    let back_za = read_ (la ia' Qppm_ast.Z) in
+    let back_xb = read_ (la ib Qppm_ast.X) in
+    let back = alloc_plus ia' @ back_cx @ back_m @ back_za @ back_xb
+      @ [ frame (read_out back_za) [ c Qppm_ast.X ]; frame (read_out back_xb) [ c Qppm_ast.Z ] ] in
+    bell, out, back
+  end else begin
   (* bell *)
   let bell_m = merge (la ia Qppm_ast.Z) (la ib Qppm_ast.Z) in
   let bell = alloc_plus ia @ alloc_plus ib @ bell_m @ [ frame (merge_out bell_m) [ la ib Qppm_ast.X ] ] in
@@ -245,6 +306,8 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
     @ back_m @ back_zb @ back_za
     @ [ frame (read_out back_zb) [ c Qppm_ast.X ]; frame (read_out back_za) [ c Qppm_ast.X ];
         frame (merge_out back_m) [ c Qppm_ast.Z ] ] in
+  bell, out, back
+  end in
   (* The specification: teleport C into B, the box on B, teleport B back into C. *)
   let program = seq_of (imports_stmts @ bell @ out @ flatten box' @ back) in
   let box_items = flatten box' and out_items = out in

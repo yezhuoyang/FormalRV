@@ -268,6 +268,8 @@ let k5 (vsc : unit_) (asc : unit_) : unit =
     | Rotate (ng, e, m, r, b, ss), Rotate (ng', e', m', r', b', ss') when ng = ng' && same e e' && same m m' && same r r' && same b b' ->
         list2 "sites" (fun (q, a) (q', a') -> if a <> a' then changed "%s: P5 changed a rotation axis" where; qubit q q') ss ss'
     | Route qs, Route qs' -> list2 "route qubits" qubit qs qs'
+    | Premise (n, qs, bs), Premise (n', qs', bs') when n = n' ->
+        list2 "premise qubits" qubit qs qs'; list2 "bands" band bs bs'
     | (Req g, ReqA (base, w, _) | Rel g, RelA (base, w, _)) ->
         at_base groups where g base (Lit 0);
         (match Hashtbl.find_opt widths g with
@@ -328,6 +330,41 @@ let request_key (base : idx) (n : idx) : string =
   let s = S.site_block S.RAnc base n in
   "request:ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n
 
+(* `monus-keys`: a magic request's first qubit is keyed after rewriting truncated subtractions to one form,
+   (a - b) - c = a - (b + c) and (x + m) - (y + n) = (x + (m - k)) - (y + (n - k)) with k = min(m, n), both exact
+   in the naturals.  A rotation word's offsets read its depth, min(i mod n + 1, 32), and the allocated program
+   and the listing write that minimum differently (`(1 + (s - q)) - 32` and `s - (31 + q)`). *)
+let monus_keys = ref false
+
+let rec monus_norm (e : idx) : idx =
+  let lit_parts e =
+    let rec go acc k = function
+      | Add (a, b) -> let acc, k = go acc k a in go acc k b
+      | Lit c -> (acc, k + c)
+      | x -> (x :: acc, k) in
+    let parts, k = go [] 0 e in
+    ((match List.rev parts with [] -> Lit 0 | x :: r -> List.fold_left (fun a b -> Add (a, b)) x r), k) in
+  let plus x k = if k = 0 then x else (match x with Lit 0 -> Lit k | _ -> Add (x, Lit k)) in
+  (* [a] and [b] already in this form *)
+  let rec sub a b = match a with
+    | Sub (x, y) -> sub x (Add (y, b))
+    | _ ->
+        let a', ka = lit_parts a and b', kb = lit_parts b in
+        let m = min ka kb in
+        if m = 0 then Sub (a, b) else sub (plus a' (ka - m)) (plus b' (kb - m)) in
+  match e with
+  | Sub (a, b) -> sub (monus_norm a) (monus_norm b)
+  | Add (a, b) -> Add (monus_norm a, monus_norm b)
+  | Mul (a, b) -> Mul (monus_norm a, monus_norm b)
+  | Div (a, b) -> Div (monus_norm a, monus_norm b)
+  | Mod (a, b) -> Mod (monus_norm a, monus_norm b)
+  | Pow (a, b) -> Pow (monus_norm a, monus_norm b)
+  | Arr (t, i) -> Arr (t, monus_norm i)
+  | TableMax (t, i) -> TableMax (t, monus_norm i)
+  | e -> e
+
+let magic_qkey (e : idx) : string = if !monus_keys then ck (fold (monus_norm (fold e))) else ck e
+
 (* The operation as a key; None for a request (P6 may split it into batches). *)
 let asc_key (o : op) : string option =
   match o with
@@ -350,8 +387,19 @@ let asc_key (o : op) : string option =
       Some ("parity:" ^ ck n ^ ":" ^ ck (r m) ^ ":" ^ String.concat "," (List.map (fun x -> bkey (b x)) bs)
             ^ "->" ^ bkey d ^ ":" ^ ck bits)
   | Magic (k, out, work) ->
-      Some (Printf.sprintf "magic:%d:%s:%d:%d" k (match out with q :: _ -> qkey q | [] -> "") (List.length out) (List.length work))
+      let first = match out with
+        | (QD e) :: _ -> "data:" ^ magic_qkey e
+        | (QA e | QP e) :: _ -> "ancilla:" ^ magic_qkey e
+        | q :: _ -> qkey q
+        | [] -> "" in
+      Some (Printf.sprintf "magic:%d:%s:%d:%d" k first (List.length out) (List.length work))
+  | Premise (n, qs, bs) ->
+      (* by name, register, width and records: a block's base prints as the printer normalizes a range's end,
+         which the key of one qubit does not reproduce; the VM checks the sites themselves *)
+      let reg = match qs with QD _ :: _ -> "data" | (QA _ | QP _) :: _ -> "ancilla" | q :: _ -> qkey q | [] -> "" in
+      Some (Printf.sprintf "premise:%s:%s:%d->%s" n reg (List.length qs) (String.concat "," (List.map bkey bs)))
   | Rotate _ | Req _ | Rel _ -> changed "an operation with no listing form reached scheduling: %s" (op_pretty o)
+
 
 let site_key (s : S.site) : string =
   (match s.S.sreg with
@@ -363,13 +411,81 @@ let band_key (b : S.rec_band) : string =
    | S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
    | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r) ^ "[" ^ ck b.S.rbase ^ "+" ^ ck b.S.rlen ^ "]"
 
+(* The width of a range whose ends differ by a literal that their linear forms do not show: a rotation word's
+   operands, whose offsets read the word's depth through truncated subtractions and table maxima, are printed
+   with two differently built ends.  The canonical normal form of the difference (and of the reverse difference,
+   for a single qubit) decides it; a width that is truly symbolic stays refused. *)
+let canonical_width (h : idx) (lo : idx) : int option =
+  (* the same summands, equal as shared expressions (a large one's key is its physical identity, so keys
+     would not do), plus two literals *)
+  let rec summands acc e = match e with
+    | Add (a, b) -> summands (summands acc a) b
+    | e -> e :: acc in
+  let peel e =
+    let parts = summands [] (fold e) in
+    (List.filter (function Lit _ -> false | _ -> true) parts,
+     List.fold_left (fun k -> function Lit c -> k + c | _ -> k) 0 parts) in
+  (* a key blind to how sums and products associate and order, and to (a - b) - c against a - (b + c) (the
+     printer hides the first, and a rotation word's depth, min(i mod n, 31), is built both ways) *)
+  let memo = Hashtbl.create 64 in
+  let rec akey e = match Hashtbl.find_opt memo e with
+    | Some k -> k
+    | None ->
+        let rec chain op e acc = match op, e with
+          | `Add, Add (a, b) | `Mul, Mul (a, b) -> chain op a (chain op b acc)
+          | _ -> akey e :: acc in
+        let k = match e with
+          | Lit n -> string_of_int n
+          | Var v -> v
+          | Add _ -> "(+ " ^ String.concat " " (List.sort compare (chain `Add e [])) ^ ")"
+          | Mul _ -> "(* " ^ String.concat " " (List.sort compare (chain `Mul e [])) ^ ")"
+          (* (a - b) - c = a - (b + c) in truncated subtraction: the base and the sum of what it loses *)
+          | Sub _ ->
+              let rec base e acc = match e with Sub (a, b) -> base a (chain `Add b acc) | a -> (a, acc) in
+              let a, lost = base e [] in
+              "(- " ^ akey a ^ " (+ " ^ String.concat " " (List.sort compare lost) ^ "))"
+          | Div (a, b) -> "(/ " ^ akey a ^ " " ^ akey b ^ ")"
+          | Mod (a, b) -> "(% " ^ akey a ^ " " ^ akey b ^ ")"
+          | Pow (a, b) -> "(^ " ^ akey a ^ " " ^ akey b ^ ")"
+          | Arr (t, i) -> t ^ "[" ^ akey i ^ "]"
+          | TableMax (t, i) -> "(tablemax " ^ t ^ " " ^ akey i ^ ")"
+          | IfLt (a, b, c, d) -> "(iflt " ^ String.concat " " (List.map akey [ a; b; c; d ]) ^ ")"
+          | RecBand (a, b, c) -> "(recband " ^ String.concat " " (List.map akey [ a; b; c ]) ^ ")"
+          | Sum (v, b, x) -> "(sum " ^ v ^ " " ^ akey b ^ " " ^ akey x ^ ")" in
+        Hashtbl.replace memo e k; k in
+  let keys parts = List.sort compare (List.map akey parts) in
+  let rh, kh = peel h and rl, kl = peel lo in
+  if Sys.getenv_opt "SYSC_K6_WIDTH_TRACE" <> None then
+    Printf.eprintf "[k6 width] %d .. %d\n  %s\n  %s\n%!" kl kh (String.concat " | " (keys rl)) (String.concat " | " (keys rh));
+  if kh >= kl && keys rh = keys rl then Some (kh - kl) else
+  match Gexpr.norm (fold (Sub (h, lo))) with
+  | Lit d when d >= 1 -> Some d
+  | Lit 0 -> (match Gexpr.norm (fold (Sub (lo, h))) with Lit 0 -> Some 0 | _ -> None)
+  | _ -> None
+  | exception _ -> None
+
 (* The qubits a listing operand list names, as (first, count) when it is one block. *)
 let sites_count (ss : S.site list) : int =
   List.fold_left (fun acc (s : S.site) -> match s.S.shi with
     | None -> acc + 1
     | Some h -> (match Sysc_listing.lit_diff h s.S.sidx with
         | Some d -> acc + d + 1
-        | None -> changed "a listing operand range of symbolic width")) 0 ss
+        | None -> (match canonical_width h s.S.sidx with
+            | Some d -> acc + d + 1
+            | None ->
+                let rec shape n e = if n = 0 then "_" else match e with
+                  | Lit k -> string_of_int k | Var v -> v
+                  | Add (a, b) -> "(+ " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Sub (a, b) -> "(- " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Mul (a, b) -> "(* " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Div (a, b) -> "(/ " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Mod (a, b) -> "(% " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Pow (a, b) -> "(^ " ^ shape (n - 1) a ^ " " ^ shape (n - 1) b ^ ")"
+                  | Arr (t, i) -> t ^ "[" ^ shape (n - 1) i ^ "]"
+                  | TableMax (t, i) -> "tablemax(" ^ t ^ "," ^ shape (n - 1) i ^ ")"
+                  | IfLt _ -> "iflt" | RecBand _ -> "recband" | Sum _ -> "sum" in
+                changed "a listing operand range of symbolic width: %s (folded ends %s .. %s)" (S.site_pretty s)
+                  (shape 4 (fold s.S.sidx)) (shape 4 (fold h))))) 0 ss
 
 let listing_key (o : S.op) : string option =
   match o.S.kind, o.S.sites with
@@ -385,7 +501,7 @@ let listing_key (o : S.op) : string option =
       Some ("release:ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n)
   | (S.DecodeSyndrome r | S.DecodeSyndromeInput (r, _) | S.DecodeSyndromeStreamed (r, _, _)), [] ->
       Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map band_key o.S.reads))
-  | S.PauliFrameUpdate, ss ->
+  | (S.PauliFrameUpdate | S.PauliFrameTable), ss ->
       Some ("frame:" ^ String.concat "," (List.map band_key o.S.reads) ^ ":"
             ^ String.concat "," (List.map (fun (s : S.site) ->
                 (match s.S.spauli with Some a -> axis a | None -> changed "a listing frame operand without its axis")
@@ -400,7 +516,18 @@ let listing_key (o : S.op) : string option =
                  ^ "->" ^ band_key d ^ ":" ^ ck bits)
        | _ -> changed "a listing record parity writes %d bands" (List.length o.S.writes))
   | S.RequestMagic k, (q :: _ as out) ->
-      Some (Printf.sprintf "magic:%d:%s:%d:%d" k (site_key q) (sites_count out) (sites_count o.S.work))
+      let first = if !monus_keys then
+          (match q.S.sreg with
+           | S.RData -> "data:" | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla:"
+           | S.RPatch | S.RSyn -> changed "a listing operand in a register that holds no qubit") ^ magic_qkey q.S.sidx
+        else site_key q in
+      Some (Printf.sprintf "magic:%d:%s:%d:%d" k first (sites_count out) (sites_count o.S.work))
+  | S.Premise n, (q :: _ as ss) ->
+      let reg = match q.S.sreg with
+        | S.RData -> "data" | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla"
+        | S.RPatch | S.RSyn -> changed "a listing premise operand in a register that holds no qubit" in
+      Some (Printf.sprintf "premise:%s:%s:%d->%s" n reg (sites_count ss) (String.concat "," (List.map band_key o.S.writes)))
+  | S.Premise n, [] -> changed "a listing premise `%s` names no qubit" n
   | k, _ -> changed "a listing operation with an unexpected shape: %s" (S.opkind_pretty k)
 
 (* The statements of a listing sequence, in order (a unit can hold hundreds of thousands). *)
@@ -465,7 +592,7 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : idx =
   | S.Gate1q _ -> Lit m.Sysc_machine.gate1q_ns | S.Gate2q _ -> Lit m.Sysc_machine.gate2q_ns
   | S.Measure _ -> Lit m.Sysc_machine.measure_ns | S.Route -> Lit m.Sysc_machine.route_ns
   | S.RequestAncilla _ -> Lit m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> Lit 0
-  | S.PauliFrameUpdate | S.ParityRecord _ -> Lit m.Sysc_machine.frame_ns
+  | S.PauliFrameUpdate | S.PauliFrameTable | S.ParityRecord _ -> Lit m.Sysc_machine.frame_ns
   | S.RequestMagic k -> Lit (Sysc_machine.magic_hold m k)
   | S.DecodeSyndrome _ -> latency ()
   | S.DecodeSyndromeInput (_, i) -> fold (Add (latency (), Lit (match fold i with Lit n -> n | _ -> 0)))
@@ -552,7 +679,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
               let n = match st.S.shi with
                 | Some h -> Option.map (fun d -> d + 1) (Sysc_listing.lit_diff h st.S.sidx)
                 | None -> Some 1 in
-              note (match st.S.sreg with S.RData -> "data" | _ -> "ancilla") st.S.sidx n) (o.S.sites @ o.S.work);
+              note (match st.S.sreg with S.RData -> "data" | _ -> "ancilla") st.S.sidx n) (S.held_sites o @ o.S.work);
             List.iter (fun (b : S.rec_band) ->
               let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
@@ -665,7 +792,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                        { b with S.rbase = at b.S.rbase; rlen = at b.S.rlen }) bd) (List.init k Fun.id)
                  | _ -> rep.not_compared <- rep.not_compared + 1; [])
             | _ -> o.S.reads in
-          List.map site (o.S.sites @ o.S.work)
+          List.map site (S.held_sites o @ o.S.work)
           @ List.filter_map (band true) o.S.writes
           @ List.filter_map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) reads in
         (* a time no earlier than another: by their literal difference, else by the prover *)
@@ -1297,7 +1424,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
           | Some n -> lin inner sp bd.S.rbase n write
           | None -> let l = fold bd.S.rlen in fail (Printf.sprintf "a symbolic length `%s`" (pp l)); lin inner sp bd.S.rbase 0 write in
         (S.op_line o, fold o.S.at, fold (Add (o.S.at, dur o)),
-         List.map site (o.S.sites @ o.S.work) @ List.map (band true) o.S.writes
+         List.map site (S.held_sites o @ o.S.work) @ List.map (band true) o.S.writes
          @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) o.S.reads) in
       (* a call: from its time over the span it charges, on its callee's footprint (every entry
          written: the footprint does not tell reads apart) *)
@@ -1713,6 +1840,15 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
          | For (v', lo', hi', b) :: rest when v = v' && same lo lo' && same hi hi' ->
              controls := rest; k6_scope ~recursive where b body
          | _ when batch it <> None -> batches := Option.get (batch it) :: !batches
+         (* an empty presence has no operation to keep in order, and `case-windows` and `frame-layers` place it
+            without closing the segment before it *)
+         | _ when body = S.Skip
+                  && List.exists (function For (v', lo', hi', Skip) -> v = v' && same lo lo' && same hi hi' | _ -> false) !controls ->
+             let rec drop = function
+               | For (v', lo', hi', Skip) :: rest when v = v' && same lo lo' && same hi hi' -> rest
+               | c :: rest -> c :: drop rest
+               | [] -> [] in
+             controls := drop !controls
          | _ -> match wrapped_op it with
            | Some k -> Hashtbl.replace wrapped k ()
            | None -> changed "%s: the listing has a loop over `%s` where the allocated program has none" where v)
@@ -2651,6 +2787,20 @@ let span_formal = "rv_span"
 let span_tracing (name : string) =
   match Sys.getenv_opt "SYSC_SPAN_TRACE" with Some u -> u = name || u = "*" | None -> false
 
+(* `point-ends`: C6 compares an end and a span that are closed at --point by their values (sums and the listing's
+   tables read).  `closed-spans` does this too, but it also packs every call whose span is closed, which on a Σ-heavy
+   program costs gigabytes; this option changes no schedule.  It proves the span at the point alone, as `with_point`
+   does for the rest of C6. *)
+let point_ends = ref false
+let closed_at_point (e : idx) (span : idx) : bool =
+  let saved = !Sysc_ir.closed_spans in
+  Sysc_ir.closed_spans := true;
+  let r = Fun.protect ~finally:(fun () -> Sysc_ir.closed_spans := saved) (fun () ->
+      match closed_value e, closed_value span with
+      | Some x, Some y -> x <= y
+      | _ -> false) in
+  r
+
 let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     ?(at_call : string -> idx list -> Sysc_prove.ctx -> unit = fun _ _ _ -> ())
     ?(check_ends = true) (rep : span_report) (name : string) (span : idx) (body : S.prog) : unit =
@@ -2675,7 +2825,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     | None -> false
     | Some env ->
         let sub, ranged = point_subst env in
-        let r = f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged)) in
+        (* a value that leaves the native integers at the point (a long loop's count times its period) is not
+           proved there, not a failed compile *)
+        let r = try f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged))
+          with Gexpr.Refused _ -> false in
         if r then incr c6_point_proved;
         r in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
@@ -3081,7 +3234,8 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                           holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) (sub e))
                           || (match remainders_at_most (sub e) with
                               | Some top -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) top)
-                              | None -> false))
+                              | None -> false)
+                          || (!point_ends && closed_at_point (sub e) (sub span)))
                   then rep.span_proved <- rep.span_proved + 1
                   else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
                       name (pp (fold e)) (pp (fold span)) :: rep.span_open) members) (List.rev !order)
@@ -3179,6 +3333,8 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  point_ends := false;
+  monus_keys := false;
   presence_cap := false;
   empty_ranges := false;
   point_env := (fun _ -> None);

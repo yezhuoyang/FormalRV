@@ -39,3 +39,9 @@ whose bits control gates of the coset initialiser: the VM charges each such gate
 The paper's serial cost model (13d + t_r per Toffoli, 4d per CNOT, App. I–J) is not an input: the
 VM would schedule the compiled program on this machine, so its runtime would answer a different question
 from the paper's estimate.
+
+## Closure inputs (feature closure, 2026)
+
+- [`Closure_services/`](Closure_services/): service models for the feature closure's evaluators.
+- [`Closure_premise/`](Closure_premise/README.md): the inventory of the paper's undemonstrated claims for the gap attribution (3 November 2026), with the machine for the one class-(c) claim (fix-ups at their expectation, `spec premise.expected_fixup`) and the A run on it: 17.219 d, `conditional_on_premises`, never a figure of record.
+- [`Counterfactual_ready_magic/`](Counterfactual_ready_magic/README.md): magic states ready within a round.

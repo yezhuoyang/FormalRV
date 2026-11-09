@@ -42,7 +42,7 @@ let mentions_name name body =
   let band b = index b.rbase || index b.rlen in
   let site s = index s.sidx || Option.fold ~none:false ~some:index s.shi in
   let kind = function
-    | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> false
+    | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable | Premise _ -> false
     | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
     | DecodeSyndromeInput (n, input) -> index n || index input
     | DecodeSyndromeStreamed (n, b, w) -> index n || index b || index w
@@ -111,7 +111,8 @@ let validate (file : sys_file) =
     | Guard (reads,body) | GuardNot (reads,body) ->
         List.iter (band where scope) reads; program (where ^ "/guard") scope body
     | Case (sel,arms) ->
-        expr where scope sel;
+        (* a record case's selector is its arms' band, checked with them (Sys_ast.record_case) *)
+        if Sys_ast.record_case sel arms = None then expr where scope sel;
         List.iter (fun (k,b) -> program (where ^ "/case " ^ string_of_int k) scope b) arms
     | Call (name,args,at) ->
         (match List.find_opt (fun g -> g.gname = name) file.gadgets with
@@ -127,7 +128,7 @@ let validate (file : sys_file) =
           (op.sites @ op.work @ op.consumes);
         List.iter (band where scope) (op.reads @ op.writes);
         match op.kind with
-        | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> ()
+        | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable | Premise _ -> ()
         | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
         | DecodeSyndromeInput (n, input) -> index n; index input
         | DecodeSyndromeStreamed (n, b, w) -> index n; index b; index w

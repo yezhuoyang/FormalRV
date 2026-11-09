@@ -9,3 +9,4 @@ recoverable outcome (`qpe_bound`). The readout itself (registers, branch amplitu
 [Audit/Semantic/Shared/Readout/Semiclassical](../../../../Semantic/Shared/Readout/Semiclassical).
 
 - [Reference](Reference.lean)
+- [ReferenceCompl](ReferenceCompl.lean): `qpe_bound` through the complement, with no padding guard

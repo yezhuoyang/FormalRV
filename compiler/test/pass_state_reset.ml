@@ -18,6 +18,8 @@
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
   [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
+                ; ("point_tables", "the caller sets it before a compile")
+                ; ("point_texts", "the caller sets it before a compile")
                 ; ("checkpoint_inputs", "the caller sets it before a compile") ])
   ; ("sysc_expand.ml",
      [ ("explicit_maintenance", "the caller sets it before a compile")
@@ -32,7 +34,8 @@ let kept : (string * (string * string) list) list =
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
      ; ("sum_bodies_equal", "a hook wired at start-up") ])
-  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass") ])
+  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass")
+                        ; ("factory_supply", "an option flag the driver assigns every pass") ])
   ; ("sysc_schedule.ml", [ ("peak_box", "a hook wired at start-up") ]) ]
 
 let state = Str.regexp

@@ -83,96 +83,6 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     hzr _ _ _ _ (x _ "addrZone") (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone") hzs),
     hzr _ _ _ _ (x _ "outBase") (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how), List.append_assoc]
 
-/-! ## The chain -/
-
-/-- **The prefix and the window loop leave the final branch family**: all `nE` exponent bits
-read, the multiplications' records forgotten, the registers GE2021's `physT` after `nM` windows. -/
-theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw wE ctrl R0 nE : Nat}
-    {P L nZ X wM nW tSize nM nA : Nat} (hP : P = (bits + G - 1) / G) (hL : L = G + cm)
-    (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob) (hoz : ob + P * (L + 1) ≤ az)
-    (hzx : az + nZ ≤ xw) (hxc : xw + wE ≤ ctrl) (hoa : ob + bits + cm ≤ add)
-    (hrec : ctrl + 1 + nM * X ≤ R0) (hfit : R0 + nE ≤ dim) (hfitPL : bits + cm ≤ P * L)
-    (hnA : 0 < nA) (h2 : nE ≤ 2 * nA) (hcov : ∀ k < nM, k * wE < nE) (hexp : nE ≤ nM * wE)
-    (C1 C2 : BaseCom dim) (Mf : Nat → BaseCom dim)
-    (p1 : PairAction C1 (fun z ↦ GERunway.prZ0N bits cm G pb ob add z)
-      (GERunway.prOut dim bits cm G N 1 pb ob add))
-    (p2 : PairAction C2 (fun z ↦ GERunway.prZ0N bits cm G wb ob add z)
-      (GERunway.prOut dim bits cm G N 0 wb ob add))
-    (hH : ∀ k < nM, PairAction (FormalRV.QParam.Ex1.hBandCom dim xw (qpeW wE nE k))
-      (fun z ↦ GEWordContract.setRegN z xw (qpeW wE nE k) 0)
-      (fun z ↦ GEFullStatePilot.hadS (qpeW wE nE k) • ∑ a ∈ Finset.range (2 ^ qpeW wE nE k),
-        word dim (GEWordContract.setRegN z xw (qpeW wE nE k) a)))
-    (hM : ∀ k < nM, GEWordContract.MargAction (Mf k)
-      (GERunway.mrPreN P L pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
-      (restWires dim (GEWordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
-      (mulOut T P G L pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)) :
-    forgetRest dim (qpeRecs dim (ctrl + 1) X nM)
-        (c_eval (qpeLoop dim xw R0 nA wE nE Mf nM) (c_eval (Com.embedU (BaseUCom.X ctrl))
-          (c_eval C2 (c_eval C1 (word dim 0 * (word dim 0)ᴴ))))) =
-      ∑ r ∈ Finset.range (2 ^ nE),
-        qpePhi dim (2 ^ ctrl) pb wb (P * L) xw wE R0 nE (qpeRegs T P G L cm N wE wM nW tSize nM)
-            (P * cm) nA nE r *
-          (qpePhi dim (2 ^ ctrl) pb wb (P * L) xw wE R0 nE
-            (qpeRegs T P G L cm N wE wM nW tSize nM) (P * cm) nA nE r)ᴴ := by
-  subst hL
-  have hPL1 : P * (G + cm + 1) = P * (G + cm) + P := by ring
-  have h0 := prefix_state (bits := bits) (G := G) (cm := cm) (N := N) (pb := pb) (wb := wb)
-    (ob := ob) (add := add) (xw := xw) (wE := wE) (ctrl := ctrl) (R0 := R0) (nE := nE) (dim := dim)
-    T wM nW tSize nA (by rw [← hP]; omega) (by rw [← hP]; omega) hoa (by rw [← hP]; omega) hxc
-    (by omega) (by omega) (by rw [← hP]; exact hfitPL) C1 C2 p1 p2
-  rw [← hP] at h0
-  have LY := zh_layout (pb := pb) (wb := wb) (xw := xw) (wE := wE) (ctrl := ctrl)
-    (PL := P * (G + cm)) (R0 := R0) (nE := nE) (by omega) (by omega) hxc (by omega)
-  have hnot : ∀ k (q : Nat), ctrl < q → q < ctrl + 1 + k * X →
-      ¬ MulWrites P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X q := by
-    intro k q h1 h2 h
-    unfold MulWrites at h
-    omega
-  have hloop := qpe_loop (dim := dim) (K := 2 ^ ctrl) LY (Nat.pow_lt_pow_right (by norm_num)
-      (by omega)) (by omega) (by omega) (by omega) hfit (Pcm := P * cm) (nM := nM)
-    (b0 := ctrl + 1) (c0 := ctrl + 1) (X := X) hnA h2 hcov (by omega) (Or.inr (by omega))
-    (Or.inl (by omega)) le_rfl [] (fun q hq ↦ by simp at hq)
-    (qpeRegs T P G (G + cm) cm N wE wM nW tSize) Mf
-    (fun k ↦ GERunway.mrPreN P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
-    (fun k ↦ mulOut T P G (G + cm) pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)
-    (fun k ↦ mulCells P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X) hH hM
-    (fun k hk regs a r ↦ zhWord_cells rfl hpw hwo hoz hzx hxc (by omega) (by
-      have : (k + 1) * X ≤ nM * X := Nat.mul_le_mul_right X hk
-      rw [show (k + 1) * X = k * X + X by ring] at this
-      omega) regs a r)
-    (fun k _ c hc ↦ by
-      unfold mulCells at hc
-      simp only [List.mem_append, List.mem_singleton] at hc
-      rcases hc with ((((hc | hc) | hc) | hc) | hc) | hc
-      all_goals first
-        | (obtain ⟨j, hj, rfl⟩ := (FormalRV.QParamSpec.Hoare.mem_zeroBandCells _ _ _).mp hc;
-            dsimp only; omega)
-        | (subst hc; dsimp only; omega))
-    (fun k _ x _ hx ↦ mulCells_pre x hx)
-    (fun k _ x _ _ q hq1 hq2 ↦ mulOut_off x q (hnot k q (by omega) hq2))
-    (fun k _ B hB x _ _ ↦ mulOut_clrN B x (fun q hq ↦ ⟨hnot k q (by have := hB q hq; omega)
-      (hB q hq).2, Or.inr (by have := hB q hq; omega)⟩))
-    (fun k _ x _ _ q hq1 hq2 ↦ mulOut_band x q hq1 hq2)
-    (fun k hk x hx a ha r ↦ by
-      obtain ⟨hp, -⟩ := FormalRV.Audit.Shared.Semiclassical.qpePos_window (hcov k hk)
-      have hx2 : x.2 < 2 ^ (k * wE) := by
-        simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
-        rw [← hp]; exact hx.2
-      have ha' : a < 2 ^ wE := lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
-        (qpeW_le wE nE k))
-      obtain ⟨b1, b2⟩ := qpeRegs_lt T P G (G + cm) cm N wE wM nW tSize rfl k x
-      have hkX : (k + 1) * X ≤ nM * X := Nat.mul_le_mul_right X hk
-      rw [show (k + 1) * X = k * X + X by ring] at hkX
-      simp only [mulOut]
-      rw [zhWord_mult T rfl hpw hwo hoz hzx hxc (by omega) (by omega) _ b1 b2 a r ha', hp,
-        qpeRegs_succ T P G (G + cm) cm N wE wM nW tSize k x a hx2 ha'])
-    _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
-      (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _))))
-    (by rw [forgetRest_nil]; exact h0) nM le_rfl
-  rw [show qpePos wE nE nM = nE by unfold qpePos; omega, List.append_nil] at hloop
-  rw [c_eval_qpeLoop]
-  exact hloop
-
 /-! ## The bound -/
 
 section Bound
@@ -595,7 +505,6 @@ end Row
 
 #verify_clean zhTop_ensures
 #verify_clean zh_ensures_iff_cells
-#verify_clean zh_chain
 #verify_clean zh_bound
 #verify_clean zh_top_semantic
 #verify_clean source_contract

@@ -5,7 +5,7 @@
    Each row of the table and each case of the case files runs the built VM once on a listing with
    `--json --validate-resources` and compares fields of the verdict it prints.  Checked for every
    run besides the fields: the VM prints exactly one JSON object, and its exit code is 2 for status
-   ERROR and 0 otherwise.  The test fails when any run differs.
+   ERROR, 3 for INCONCLUSIVE, 4 for VM_FAILURE and 0 otherwise.  The test fails when any run differs.
 
    THE TABLE.  Columns, separated by tabs (the first row is the header):
 
@@ -94,7 +94,8 @@ let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ?(texts 
   | verdict ->
     actual verdict;
     let status = shown (field verdict [ "status" ]) in
-    if code <> (if status = "ERROR" then 2 else 0) then complain (Printf.sprintf "exit code %d with status %s" code status);
+    let wanted = match status with "ERROR" -> 2 | "INCONCLUSIVE" -> 3 | "VM_FAILURE" -> 4 | _ -> 0 in
+    if code <> wanted then complain (Printf.sprintf "exit code %d with status %s" code status);
     List.iter (fun (wanted, path, text) ->
       let got = shown (field verdict (String.split_on_char '.' path)) in
       let n = String.length text and m = String.length got in
@@ -363,7 +364,8 @@ let () =
              let get p = shown (field verdict (String.split_on_char '.' p)) in
              let count r = get ("protocol_findings." ^ r ^ ".count") in
              let line =
-               if get "status" = "ERROR" then Printf.sprintf "status=ERROR code=%s line=%s" (get "code") (get "line")
+               if get "status" = "ERROR" || get "status" = "INCONCLUSIVE" then
+                 Printf.sprintf "status=%s code=%s line=%s" (get "status") (get "code") (get "line")
                else
                  Printf.sprintf "status=%s runtime_upper_bound_ns=%s peak_qubits_upper_bound=%s services=%s %s" (get "status")
                    (get "runtime_upper_bound_ns") (get "peak_qubits_upper_bound")

@@ -392,6 +392,11 @@ let leaf families templates active t =
           let hi,rest=pair " if " rest in
           let mask,member=pair " . " rest in
           (* `... . FACTOR mask=input`: the selection bits are host input (Qec_ast.fan.finput) *)
+          (* `... . FACTOR mask=record c[E]`: the selection bits are records of this unit (Qec_ast.fan.frec) *)
+          let member,frec=match split " mask=record c[" member with
+            | [m] -> m,None
+            | [m;r] when P.ends_with "]" r -> m,Some (expr (String.sub r 0 (String.length r-1)))
+            | _ -> bad "expected `. FACTOR mask=record c[E]`" in
           let member,finput,fsrc=match split " mask=input" member with
             | [m] -> m,false,None
             | [m;""] -> m,true,None
@@ -402,7 +407,7 @@ let leaf families templates active t =
           let fmask=expr mask in
           if finput && not (reads_array fmask) then
             bad "`mask=input` on a family whose mask reads no array: its selection is a compile-time value";
-          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask;ffactor=member;finput;fsrc}
+          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask;ffactor=member;finput;fsrc;frec}
       | _ -> bad "a merge target has at most one family" in
     let tgt=target families factors in
     if List.length tgt<>count then bad "merge factor count differs from its template";

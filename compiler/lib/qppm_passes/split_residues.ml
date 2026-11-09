@@ -41,8 +41,8 @@ open Qppm_ast
 
 exception Refused of string
 
-let enabled () = !(Optional_passes.split_residues.cell) || !(Optional_passes.clone_by_value.cell) || !(Optional_passes.window_copies.cell)
-let value_mode () = !(Optional_passes.clone_by_value.cell)
+let enabled () = !(Optional_passes.split_residues.cell) || !(Optional_passes.clone_by_value.cell) || !(Optional_passes.clone_fan_widths.cell) || !(Optional_passes.window_copies.cell)
+let value_mode () = !(Optional_passes.clone_by_value.cell) || !(Optional_passes.clone_fan_widths.cell)
 let window_mode () = !(Optional_passes.window_copies.cell)
 
 (* window copies: the parameter point they are made at, the orbits of the data code (its declared symmetry), and
@@ -208,6 +208,16 @@ let rec calls (b : ast) : (string * expr list) list =
   | Ite (_, x, y) -> calls x @ calls y
   | _ -> []
 
+(* `clone-fan-widths`: the bounds of the fan-outs of a body, `for v in [lo, hi): if p: <one CX>`, which is what
+   `fuse-fanout` fuses.  A fan-out of literal width is a family merge of literal size, which the scheduler can place
+   as one item (its cat `seam-layer`, its trips `seam-rounds`). *)
+let rec fan_bounds (b : ast) : expr list =
+  match b with
+  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Rules1.fanout_target v body <> None -> [ lo; hi ]
+  | App (x, y) | Ite (_, x, y) -> fan_bounds x @ fan_bounds y
+  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> fan_bounds x
+  | _ -> []
+
 (* ── relevance: (gadget, formal) -> moduli, a fixpoint over the call graph ────── *)
 let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t =
   let rel = Hashtbl.create 32 in
@@ -221,9 +231,13 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
       let es = exprs_of g.gbody in
       List.iter (fun x -> let ks = List.concat_map (mod_sites x) es in if ks <> [] then ignore (add g.gname x ks)) g.gparams;
       (* modulus 0 stands for "reaches a data-qubit address" (clone by value) *)
-      if value_mode () then begin
+      if !(Optional_passes.clone_by_value.cell) then begin
         let ad = addr_exprs g.gbody in
         List.iter (fun x -> if List.exists (mentions x) ad then ignore (add g.gname x [ 0 ])) g.gparams
+      end;
+      if !(Optional_passes.clone_fan_widths.cell) then begin
+        let ws = fan_bounds g.gbody in
+        List.iter (fun x -> if List.exists (mentions x) ws then ignore (add g.gname x [ 0 ])) g.gparams
       end;
       if window_mode () then begin
         let ws = window_sites g.gbody in

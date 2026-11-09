@@ -4,11 +4,13 @@
    two identities.
 
    (I1) Operations on disjoint blocks and records commute.
-   (I2) Frame deferral: [CondFrame(s, P); S] = [S'; CondFrame(s, P)], where S
-        holds only measurements, preparations, magic requests, record parities
-        and frames, P acts on no block S reads by a delayed choice, and S' reads
-        the outcome of every measurement M that anticommutes with P as
-        outcome XOR s.
+   (I2) Frame deferral: [CondFrame(s, P); S] = [S'; CondFrame(s, P')], where S
+        holds only measurements, preparations, magic requests, record parities,
+        frames and transversal Clifford gates, P acts on no block S reads by a
+        delayed choice, P' is P conjugated by the transversal gates of S it
+        passes ([P; U] = [U; U P U†], Zhou2025 F14), and S' reads the outcome
+        of every measurement M that anticommutes with the frame as it is where
+        M is (P before a gate, its conjugate after) as outcome XOR s.
 
    A frame's condition may be a conjunction (the AutoCCZ fixups fire on choice
    AND outcome); its correction is then a record AND, computed with the
@@ -120,6 +122,7 @@ let stmt_keys (s : stmt) : key list =
   | PrepState (_, PLogical f) -> [ block_key f ]
   | Frame t -> List.map block_key t
   | CondFrame (sels, t) -> List.concat_map sel_keys sels @ List.map block_key t
+  | Transversal { tblocks; _ } -> List.map block_key tblocks
   | _ -> unsupported "statement outside the spacelike rewrite's fragment"
 
 let rec prog_keys = function
@@ -228,6 +231,50 @@ let units_of ~(hoisted : prog -> bool) (p : prog) : unit_ list =
   List.rev !out
 
 (* ── Pauli algebra and record values. ────────────────────────────────────── *)
+
+(* A Pauli frame conjugated by a transversal Clifford gate (U P U†, up to sign): the gate acts on every
+   logical of its blocks at once (docs/design/TRANSVERSAL_GATES.md), so logical i of one block maps with
+   logical i of the other.  CX (control, target): X_c -> X_c X_t, Z_t -> Z_c Z_t; XCX: Z_c -> Z_c X_t,
+   Z_t -> X_c Z_t; CZ: X_a -> X_a Z_b, X_b -> Z_a X_b; H: X <-> Z; S, Sdg: X <-> Y.  Factors combine
+   letter by letter on one logical (X Z = Y up to phase); a record-selected factor or an unknown gate
+   is refused. *)
+let conjugate_frame (gate : string) (blocks : ltarget) (tg : ltarget) : ltarget =
+  let on b (f : lfactor) = f.lfam = b.lfam && fold f.patch = fold b.patch in
+  if List.exists (fun (f : lfactor) -> f.lsel <> None) tg then
+    unsupported "a record-selected frame factor past a transversal gate";
+  if not (List.exists (fun f -> List.exists (fun b -> on b f) blocks) tg) then tg else begin
+    (* the frame as (x, z) bits per (family, patch, logical), in first-seen order *)
+    let cells : ((string * idx * idx) * (lfactor * bool * bool)) list ref = ref [] in
+    let key (f : lfactor) = (f.lfam, fold f.patch, fold f.logical) in
+    let add (f : lfactor) x z =
+      match List.assoc_opt (key f) !cells with
+      | Some (g, x0, z0) -> cells := List.map (fun (k, v) -> if k = key f then (k, (g, x0 <> x, z0 <> z)) else (k, v)) !cells
+      | None -> cells := !cells @ [ (key f, (f, x, z)) ] in
+    let bits (f : lfactor) = match f.lkind with Qppm_ast.X -> (true, false) | Qppm_ast.Z -> (false, true) | Qppm_ast.Y -> (true, true) in
+    let at (b : lfactor) (f : lfactor) = { f with lfam = b.lfam; patch = b.patch; bound_depth = b.bound_depth } in
+    List.iter (fun (f : lfactor) ->
+      let x, z = bits f in
+      match gate, blocks with
+      | ("CX" | "XCX" | "CZ"), [ a; b ] when on a f || on b f ->
+          let first = on a f in
+          let other = if first then b else a in
+          (match gate, first with
+           | "CX", true -> add f x z; if x then add (at other f) true false
+           | "CX", false -> add f x z; if z then add (at other f) false true
+           | "XCX", true -> add f x z; if z then add (at other f) true false
+           | "XCX", false -> add f x z; if z then add (at other f) true false
+           | _ -> add f x z; if x then add (at other f) false true)
+      | ("H" | "S" | "Sdg"), [ a ] when on a f ->
+          if gate = "H" then add f z x else add f x (z <> x)
+      | (("CX" | "XCX" | "CZ"), [ _; _ ]) | (("H" | "S" | "Sdg"), [ _ ]) -> add f x z
+      | _ -> unsupported "a transversal %s on %d blocks has no frame conjugation" gate (List.length blocks)) tg;
+    List.filter_map (fun (_, ((f : lfactor), x, z)) ->
+      match x, z with
+      | false, false -> None
+      | true, false -> Some { f with lkind = Qppm_ast.X }
+      | false, true -> Some { f with lkind = Qppm_ast.Z }
+      | true, true -> Some { f with lkind = Qppm_ast.Y }) !cells
+  end
 
 let anticommute (a : ltarget) (b : ltarget) =
   let n = List.fold_left (fun n f -> List.fold_left (fun n g ->
@@ -373,8 +420,11 @@ let rewrite_exporting ~(hoisted : prog -> bool) ~(fresh_bits : int) ?(binder = "
           (* Originally later units it now follows. *)
           let tg = ref tg in
           let flip = match conds with [ x ] -> x | xs -> VAnd xs in
-          List.iteri (fun i (_, idx, meas, resets, _) ->
+          List.iteri (fun i (_, idx, meas, resets, stmts) ->
             if i < !at && idx > u.index then begin
+              List.iter (function
+                | Stmt (Transversal { tgate; tblocks }) -> tg := conjugate_frame tgate tblocks !tg
+                | _ -> ()) stmts;
               (match meas with
                | Some (m, out, destructive) when anticommute !tg m ->
                    corrections := (out, flip) :: !corrections;

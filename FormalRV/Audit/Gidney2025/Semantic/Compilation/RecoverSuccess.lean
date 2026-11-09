@@ -15,7 +15,8 @@ recovery. At Ekerå–Håstad `s = 1` a run is judged by recovery itself: the ro
   shares);
 * `rec_success_fault`: every realisation of the artifact with stochastic faults at rates below one
   and budget `Σ q/(1 − q) ≤ Λ` recovers with probability at least `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`
-  (`fault_event_ge`).
+  (`fault_event_ge`). `rec_success_fault_of_mass` is the same from any proved mass of the event, so
+  a sharper mass (`progMassOn_recEv_sharp`) carries over too.
 
 Nothing here is specific to a parameter point; `Gidney2025Fixed` instantiates it.
 -/
@@ -146,6 +147,43 @@ theorem rec_artifact_meets (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 
         hbv).mpr hmass))
     D Bmax Rmax ab mb ma n hD hA' hR hM hadm f F' sites r hfit hsites hrec
 
+/-- **`Gidney2025.qppm` under independent stochastic faults, from a recoverable mass.**  Every
+realisation `N` of the artifact with stochastic faults at rates `qs` below one and budget
+`Σ q/(1 − q) ≤ Λ` meets the recoverable event with probability at least
+`exp(−Λ)·(b − 2·10⁻⁹·gradBits)`, from every admitted input, whenever the program's mass of that
+event is at least `b` (`hmass`, from `progMassOn_recEv_ge` or `progMassOn_recEv_sharp`). -/
+theorem rec_success_fault_of_mass (A r₀ : Nat) (b : SExpr) (bv : ℝ)
+    (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv)
+    (hmass : bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u)
+    (D Bmax Rmax ab mb ma n : Nat) (hdata : u "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim")
+    (hadm : (dict g25SourceProgram).map (fun R ↦ admitLB D aenv
+      (admitCallB g25SourceGadgets D aenv (synthOKB D aenv) n) (synthOKB D aenv) env 0 R) =
+        some true)
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenv) g25Artifact.gadgets f F' aenv ab mb ma env
+      g25Artifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (N : Square (u "dim") → Square (u "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
+      g25Artifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (Λ : ℝ) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : DensityMat (u "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds gDefs (topFuel F u) c (u "dim") trow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (u "dim") (pool ma mb (mb + r)) ρ) :
+    Real.exp (-Λ) * (bv - 2 / 10 ^ 9 * u "gradBits") ≤
+      (eventProb gDefs (topFuel F u) c (u "dim") (N ρ) (recPred A r₀)).re :=
+  rec_success_fault_in g25_pins F c u aenv env hu hrb hr _ 72
+    (fun G ↦ by
+      rw [← gadgets_are_the_rows, ← program_is_the_row]
+      exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
+    A r₀ b bv hbv
+    (top_semantic_of_outcomes F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr _
+      ((rec_top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ b bv
+        hbv).mpr hmass))
+    (fun f _ h ↦ program_requests aenv f env u hv h) D Bmax Rmax ab mb ma n hdata hD hA' hR hM
+    hadm f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
+
 /-- **`Gidney2025.qppm` under independent stochastic faults, judged by single-shot
 recovery.**  Every realisation `N` of the artifact with stochastic faults at rates `qs` below one
 and budget `Σ q/(1 − q) ≤ Λ` recovers the logarithm with probability at least
@@ -176,21 +214,15 @@ theorem rec_success_fault (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 :
   have hmass : bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u :=
     progMassOn_recEv_ge (topFuel F u) c T u hu hrb hTab hr A r₀ h5 hA hr0 hr' htail
       (residue_fuel_le (F + 1) u) hA2 bv hmargin
-  exact rec_success_fault_in g25_pins F c u aenv env hu hrb hr _ 72
-    (fun G ↦ by
-      rw [← gadgets_are_the_rows, ← program_is_the_row]
-      exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
-    A r₀ b bv hbv
-    (top_semantic_of_outcomes F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr _
-      ((rec_top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ b bv
-        hbv).mpr hmass))
-    (fun f _ h ↦ program_requests aenv f env u hv h) D Bmax Rmax ab mb ma n hdata hD hA' hR hM
-    hadm f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
+  exact rec_success_fault_of_mass F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ b
+    bv hbv hmass D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm f F' sites r hfit hsites hrec N qs hN
+    hlt Λ hΛ ρ hvρ ha hcl
 
 end point
 
 #verify_clean rec_success_fault_in
 #verify_clean rec_artifact_meets
+#verify_clean rec_success_fault_of_mass
 #verify_clean rec_success_fault
 
 end FormalRV.Audit.Gidney2025.Compilation

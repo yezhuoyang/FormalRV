@@ -18,14 +18,14 @@ Gidney2025's machine at `d = 25` ([Inputs](../Inputs/README.md#the-machine)).
 
 | Stage | Bound (ns) | Hours | Report | Gidney2025 |
 |---|---:|---:|---|---:|
-| `.prog` | 60,519,016,971,000 | 16.81 | [`Gidney2025Fixed.prog.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json) | 3.74 h |
-| `.qppm` | 646,727,248,271,642 | 179.65 | [`Gidney2025Fixed.qppm.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json) | 41.05 h |
-| `.qec` | 737,579,721,344,906 | 204.88 | [`Gidney2025Fixed.qec.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json) | 45.85 h |
-| System `D_sys` | 2,826,285,906,761,919 | 785.08 | [`Gidney2025Fixed.system.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.system.json) (VM, `--require-specs`) | 168.40 h |
+| `.prog` | 60,519,016,971,000 | 16.81 | [`Gidney2025Fixed.prog.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json) | 3.62 h |
+| `.qppm` | 646,727,248,271,642 | 179.65 | [`Gidney2025Fixed.qppm.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json) | 39.75 h |
+| `.qec` | 737,579,721,344,906 | 204.88 | [`Gidney2025Fixed.qec.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json) | 44.34 h |
+| System `D_sys` | 2,826,285,906,761,919 | 785.08 | [`Gidney2025Fixed.system.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.system.json) (VM, `--require-specs`) | 162.84 h |
 
-**Program, 16.81 h, ×4.49 Gidney2025's.** The same program at `s = 1`: 506 windows of the exponent
-instead of 214 and 50,064 primes instead of 21,696, each Toffoli 27 µs instead of 25. **PPM, ×10.69**
-over the program (Gidney2025: ×10.97): the PPM program's lookups, fanouts and measurement-based
+**Program, 16.81 h, ×4.65 Gidney2025's.** The same program at `s = 1`: 506 windows of the exponent
+instead of 214 and 50,064 primes instead of 20,980, each Toffoli 27 µs instead of 25. **PPM, ×10.69**
+over the program (Gidney2025: ×10.98): the PPM program's lookups, fanouts and measurement-based
 uncomputation in joint measurements. **QEC, ×1.14** (Gidney2025: ×1.12): the lowering fuses the
 fanouts into merges. **System, ×3.83** (Gidney2025: ×3.67): the finite machine, its 12 factories,
 decoders and classical bandwidth ([Resource findings](../README.md)). The three walks took 1, 79 and

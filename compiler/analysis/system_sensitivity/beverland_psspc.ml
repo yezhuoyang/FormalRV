@@ -432,10 +432,12 @@ type result = {
   jones_sites : int;
   boundaries_by_body : (string * (string * int) list) list;
   source_expansion : (Map_inline.entry_plan * Map_inline.report) option;
+  frame_exports : (string * int) list;  (* `frame-contracts`: gadgets exporting their exit frame, its quarters *)
+  frame_copies : (string * string) list;  (* `frame-entries`: each copy and the gadget it conjugates *)
 }
 
 let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthesis=false)
-    ?(jones_synthesis=false) source =
+    ?(jones_synthesis=false) ?(frame_unroll=0) ?(frame_contracts=false) ?(frame_entries=false) ?(frame_loops=false) ?(frame_families=false) source =
   let diagonal,ccz_sites=Compile_profile.stage "PSSPC.delegate_ccz" (fun () ->
     if ccz_synthesis then delegate_ccz source else source,0) in
   let delegation=Compile_profile.stage "PSSPC.delegate_t" (fun () -> delegate_t diagonal) in
@@ -443,15 +445,30 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
   let jones_sites=ref 0 in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let cumulative=ref Pbc_frame.empty_report and passes=ref [] in
-  let body name p = Compile_profile.stage ("PSSPC.frame."^name) (fun () ->
+  (* One body's frame pass; `frame-contracts` and `frame-entries` are Pbc_frame.across.  A copy ([copy]) is one
+     pass from its entry frame, counted in no report. *)
+  let body ~name ~copy ~crossing ~export ~initial p = Compile_profile.stage ("PSSPC.frame."^name) (fun () ->
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
     let distinct=Pbc_frame.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
     let p,n=normalize_jones ~distinct ~bounds p in
-    jones_sites:= !jones_sites+n;
-    let apply=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls
-      ~call_transport in
-    let p,r=apply p in
+    if not copy then jones_sites:= !jones_sites+n;
+    let apply p=
+      let piece=ref [] in
+      let p,r=match crossing,export with
+        | None,_ ->
+            Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls ~call_transport ~unroll:frame_unroll ~frame_loops ~families:frame_families p
+        | Some (c : Pbc_frame.crossing),Some _ ->
+            Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls ~call_transport ~unroll:frame_unroll
+              ~import:c.import ~export:piece ~entry:c.entry ~initial ~frame_loops ~families:frame_families p
+        | Some c,None ->
+            (* with contracts the program keeps no final frame (it changes no record), as in the QPPM pass *)
+            Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls ~call_transport ~unroll:frame_unroll
+            ~discard_final_quantum:(name="program") ~import:c.import ~entry:c.entry ~initial ~frame_loops ~families:frame_families p in
+      (p,!piece),r in
+    let (p,piece),r=apply p in
+    if copy then (Option.iter (fun e -> e:=piece) export; p) else begin
+    let exported=ref piece in
     (* Materialization can expose a new quarter/Pauli combination that the
        same traversal can simplify. Reuse its transport registry, including
        generated CCZ variants. Accept each further pass only on strict descent
@@ -459,11 +476,13 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
        discarded, so this is not a claim of reaching an AST fixed point. *)
     let rec reduce p r count accepted events =
       if count=0 then p,r,accepted,events else
-      let next,next_report=apply p in
+      let (next,piece),next_report=apply p in
       let next_count=Pbc_frame.data_quarters next in
-      if next_count<count then
+      if next_count<count then (
+        (* a later pass's exit frame is earlier in time than the frame already exported *)
+        exported:= !exported @ piece;
         reduce next next_report next_count (accepted+1)
-          (Pbc_frame.combine events next_report)
+          (Pbc_frame.combine events next_report))
       else p,r,accepted,events in
     let p,r,accepted,events=reduce p r (Pbc_frame.data_quarters p) 1 r in
     cumulative:=Pbc_frame.combine !cumulative events;
@@ -472,9 +491,23 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
     if count>0 then remaining:=(name,count)::!remaining;
-    p) in
-  let gadgets=List.map (fun g -> {g with gbody=body g.gname g.gbody}) delegation.delegated.gadgets in
-  let prog_body=Option.map (body "program") delegation.delegated.prog_body in
+    Option.iter (fun e -> e:= !exported) export;
+    p end) in
+  let pass ~name ~copy ~crossing ~export ~initial p=
+    (* each pass of the settle loop starts every count again *)
+    if not copy && name=(match delegation.delegated.gadgets with g::_ -> g.gname | [] -> "program") then begin
+      report:=Pbc_frame.empty_report; remaining:=[]; boundaries:=[]; cumulative:=Pbc_frame.empty_report;
+      passes:=[]; jones_sites:=0 end;
+    body ~name ~copy ~crossing ~export ~initial p in
+  let crossed=Pbc_frame.across ~contracts:frame_contracts ~entries:frame_entries ~gadgets:delegation.delegated.gadgets ~pass
+      (List.map (fun g -> g.gname,g.gbody) delegation.delegated.gadgets
+       @ Option.fold ~none:[] ~some:(fun b -> ["program",b]) delegation.delegated.prog_body) in
+  let ngadgets=List.length delegation.delegated.gadgets in
+  let gadgets=List.mapi (fun i g -> {g with gbody=List.nth crossed.bodies i}) delegation.delegated.gadgets
+    @ crossed.copies in
+  let prog_body=Option.map (fun _ -> List.nth crossed.bodies ngadgets) delegation.delegated.prog_body in
+  let frame_exports=crossed.exports in
+  let frame_copies=crossed.copy_of in
   let calls=List.fold_left (fun acc g -> Qppm_call_scope.Names.union acc
       (Qppm_call_scope.callees g.gbody))
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
@@ -487,7 +520,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
     if data_axis_synthesis then kept,0 else delegate_synthesis ~scoped_synthesis kept) in
   {source;transformed;frame_report= !report;cumulative_frame_report= !cumulative;
    frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;data_axis_synthesis;ccz_synthesis;ccz_sites;
-   jones_sites= !jones_sites;
+   jones_sites= !jones_sites;frame_exports;frame_copies;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;source_expansion=None;
    precondition_separations=List.filter_map (fun (name,clauses) ->
@@ -534,7 +567,7 @@ let outlined_preconditions canonical_text source_lines outlines =
    parser. Only the generated bodies are transformed; authored source is never
    rewritten. Outlined source helpers retain their original full contracts;
    external synthesis helpers retain the separate unspecified-contract boundary. *)
-let compile ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) source_path =
+let compile ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) ?(frame_unroll=0) ?(frame_contracts=false) ?(frame_entries=false) ?(frame_loops=false) ?(frame_families=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
   let file=Progc.elaborate (Prog.parse_file expanded) in
@@ -578,8 +611,14 @@ let compile ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthes
   (* assemble carries the named source entry's full specification under
      "program". Reuse that emitted carrier; never borrow an inlined callee's
      preconditions as new entry assumptions. *)
-  let result=transform ~scoped_synthesis ~data_axis_synthesis ~ccz_synthesis ~preconditions source in
+  let result=transform ~scoped_synthesis ~data_axis_synthesis ~ccz_synthesis ~frame_unroll ~frame_contracts ~frame_entries ~frame_loops ~frame_families ~preconditions source in
   let result={result with source_expansion} in
+  (* a `frame-entries` copy carries its gadget's specification: the same contract over the same formals *)
+  let source_lines=if result.frame_copies=[] then source_lines else
+    let specs=Prog.spec_blocks source_lines in
+    source_lines@List.concat_map (fun (copy,n) -> match List.assoc_opt n specs with
+      | Some lines -> ""::("spec "^copy^":")::lines
+      | None -> failwith ("frame-entries: no specification to carry for "^n)) result.frame_copies in
   let gadgets=List.map (fun g -> Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})
     result.transformed.gadgets in
   let body=Option.value ~default:Nop result.transformed.prog_body in
@@ -679,6 +718,13 @@ let report_json r =
     "materialization_boundaries_by_body",`Assoc(List.map(fun (body,rows)->body,named rows) r.boundaries_by_body);
     "remaining_static_data_quarters",`Int (remaining_quarters r);
     "remaining_by_body",named r.remaining;
+    "frame_contract_exports",named r.frame_exports]
+    (* `--frame-families`: only when a family or a selection formed, so a default report is unchanged *)
+    @ (let c=r.cumulative_frame_report in
+       if c.families+c.selections+c.splits=0 then [] else
+       ["frame_families",`Int c.families;"frame_selections",`Int c.selections;"frame_split_reads",`Int c.splits])
+    @ [
+    "frame_entry_copies",`List (List.map (fun (c,n) -> `Assoc ["copy",`String c;"of",`String n]) r.frame_copies);
     "strict_elimination",(match require_eliminated r with Ok () -> `String "complete"
       | Error message -> `String message);
     "proof_boundary",`String "shared signed Pauli algebra and regression tests; FrameConjugation.lean proves matrix rules, not this OCaml traversal";

@@ -300,41 +300,52 @@ let ccx_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
     through M(X_t Z_z), so its frames are X_t.  A pair is read in Z when its choice record is 1
     (applying the fix-up) and in X when it is 0: the fix-ups are measurement bases, and no
     Clifford touches the data.  18 records: 3 surgeries, 3 X readouts, and two slots per
-    routing block (its Z and its X reading). *)
-let auto_ccx (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
+    routing block (its Z and its X reading).
+
+    `auto_ccz_axes` is the template on any three commuting Pauli products (`pauli-autoccz`):
+    CCZ on their eigenbits, [neg] saying which axis is measured with the opposite sign. *)
+let auto_ccz_axes ?(neg = (false, false, false)) (s : gexpr) (mb : gexpr)
+    (fa : pfactor list) (fb : pfactor list) (ft : pfactor list) : ast =
   let site i = fold_e (Add (s, Lit i)) in
   let anc k i = { qubit = site i; kind = k; reg = Anc; sel = None } in
   let m i = m_at mb i in
-  let fa = zq a and fb = zq b and ft = { (zq t) with kind = X } in
+  let na, nb, nt = neg in
+  (* The guard on a port's choice record, read as the bit of the axis it measures. *)
+  let on (r, flip) body = if flip then CondNot (r, body) else Cond (r, body) in
+  let off (r, flip) body = if flip then Cond (r, body) else CondNot (r, body) in
+  let ma = (m 0, na) and mb' = (m 1, nb) and mt = (m 2, nt) in
   (* A pair, branch by branch; each branch's frames read only records written in it, so no
      record is read after the guard that wrote it closes. *)
   let pair choice (u, pu) (v, pv) (k1, k2) r =
     let z1 = m r and x1 = m (r + 1) and z2 = m (r + 2) and x2 = m (r + 3) in
-    [ Cond (choice, seq_all
+    [ on choice (seq_all
         [ MeasP ([ anc Z k1 ], z1); MeasP ([ anc Z k2 ], z2)
-        ; Cond (z2, FrameP [ u ]); Cond (pv, FrameP [ u ])
-        ; Cond (z1, FrameP [ v ]); Cond (pu, FrameP [ v ]) ])
-    ; CondNot (choice, seq_all
+        ; Cond (z2, FrameP u); on pv (FrameP u)
+        ; Cond (z1, FrameP v); on pu (FrameP v) ])
+    ; off choice (seq_all
         [ MeasP ([ anc X k1 ], x1); MeasP ([ anc X k2 ], x2)
-        ; Cond (x1, FrameP [ u ]); Cond (x2, FrameP [ v ]) ]) ] in
-  let pair_bt = pair (m 0) (fb, m 1) (ft, m 2) (3, 4) 6 in
-  let pair_at = pair (m 1) (fa, m 0) (ft, m 2) (5, 6) 10 in
-  let pair_ab = pair (m 2) (fa, m 0) (fb, m 1) (7, 8) 14 in
+        ; Cond (x1, FrameP u); Cond (x2, FrameP v) ]) ] in
+  let pair_bt = pair ma (fb, mb') (ft, mt) (3, 4) 6 in
+  let pair_at = pair mb' (fa, ma) (ft, mt) (5, 6) 10 in
+  let pair_ab = pair mt (fa, ma) (fb, mb') (7, 8) 14 in
   seq_all
     ([ PrepMagic (AutoCczState, s)
-     ; MeasP ([ fa; anc Z 0 ], m 0)
-     ; MeasP ([ fb; anc Z 1 ], m 1)
-     ; MeasP ([ ft; anc Z 2 ], m 2)
+     ; MeasP (fa @ [ anc Z 0 ], m 0)
+     ; MeasP (fb @ [ anc Z 1 ], m 1)
+     ; MeasP (ft @ [ anc Z 2 ], m 2)
      ; MeasP ([ anc X 0 ], m 3)
      ; MeasP ([ anc X 1 ], m 4)
      ; MeasP ([ anc X 2 ], m 5) ]
      @ pair_bt @ pair_at @ pair_ab
-     @ [ Cond (m 0, Cond (m 1, FrameP [ ft ]))
-       ; Cond (m 0, Cond (m 2, FrameP [ fb ]))
-       ; Cond (m 1, Cond (m 2, FrameP [ fa ])) ]
+     @ [ on ma (on mb' (FrameP ft))
+       ; on ma (on mt (FrameP fb))
+       ; on mb' (on mt (FrameP fa)) ]
      (* the readout frames last: the scoper keeps the site bindings only through guards that
         read an ancilla, and the pairs read their sites after the surgeries *)
-     @ [ Cond (m 3, FrameP [ fa ]); Cond (m 4, FrameP [ fb ]); Cond (m 5, FrameP [ ft ]) ])
+     @ [ Cond (m 3, FrameP fa); Cond (m 4, FrameP fb); Cond (m 5, FrameP ft) ])
+
+let auto_ccx (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
+  auto_ccz_axes s mb [ zq a ] [ zq b ] [ { (zq t) with kind = X } ]
 
 (** THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
 let ppm_rot_synth (r : rot_sym) : ast =

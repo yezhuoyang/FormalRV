@@ -365,6 +365,9 @@ type opkind =
      which its rounds wrote them; the VM's streamed decode *)
   | DecodeSyndromeStreamed of idx * idx * idx
   | PauliFrameUpdate
+  (* `software-frames`: an update of the controller's table, naming its targets and touching no qubit
+     (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md) *)
+  | PauliFrameTable
   (* Record parity: write one record bit, the XOR over binder < count of
      (the AND of the bands' parities, AND the 0/1 mask).  A singleton list is
      the one-band form.  Bands and mask may mention the binder; the last field is
@@ -423,6 +426,9 @@ type opkind =
         `pauli_frame_update` already uses — so the loss is repaired without
         widening the opcode. *)
   | PpmRotate of { pneg : bool; pexp : idx; pmagic : idx; prounds : idx; pbits : idx }
+  (* A paper's premise (docs/design/PREMISE_LAYER.md): one operation priced by the machine file's
+     `spec premise.NAME`, holding its sites, writing its records; never a figure of record alone *)
+  | Premise of string
 
 (* Scratch (FORMALRV_STREAM_DECODE=1): decoder jobs are streamed, see rules2. *)
 let streamed_decodes () = Sys.getenv_opt "FORMALRV_STREAM_DECODE" = Some "1"
@@ -441,6 +447,7 @@ let opkind_pretty = function
   | DecodeSyndromeStreamed (r, bits, window) -> Printf.sprintf
       "decode_syndrome  rounds=%s  bits=%s  streamed  window_ns=%s ns" (pp (fold_pr r)) (pp (fold_pr bits)) (pp (fold_pr window))
   | PauliFrameUpdate -> "pauli_frame_update"
+  | PauliFrameTable -> "pauli_frame_update  table"
   | ParityRecord (v, n, m, bd, bits) ->
       Printf.sprintf "parity  bits=%s  \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
         (pp (fold_pr bits)) v (pp (fold_pr n))
@@ -454,6 +461,7 @@ let opkind_pretty = function
         (if r.pneg then "-" else "")
         (pp (fold_pr r.pexp)) (pp (fold_pr r.pmagic)) (pp (fold_pr r.prounds))
         (pp (fold_pr r.pbits))
+  | Premise n -> Printf.sprintf "premise  name=%s" n
 
 (* A record parity's family band relocates with the op's `reads` and `writes`. *)
 let map_parity_band f = function
@@ -488,6 +496,9 @@ type op =
 let mk ?(at = Lit 0) ?(sites = []) ?(writes = []) ?(reads = []) ?(consumes = [])
        ?(work = []) ?stream kind =
   { kind; at; sites; writes; reads; consumes; work; stream }
+
+(* The qubits an operation holds: a table update names targets and holds none. *)
+let held_sites (o : op) = match o.kind with PauliFrameTable -> [] | _ -> o.sites
 
 (* Whether this decode is printed (and charged) as streamed: the flag and a derived input. *)
 let streamed_op (o : op) = streamed_decodes () && o.stream <> None
@@ -558,6 +569,12 @@ let rec has_call : prog -> bool = function
     renderer prints the ones a listing reads as `table NAME = [n0, n1, ...]`. *)
 let listing_tables : (string, int array) Hashtbl.t = Hashtbl.create 8
 let register_table (name : string) (entries : int array) = Hashtbl.replace listing_tables name entries
+
+(** Set-bit certificates (`table-cert`): `certificate T pop=P pos=Q base=B width=W` lines, printed after the
+    listing tables when the listing reads P; the VM ties P and Q to the bounded table T. *)
+let certificates : string list ref = ref []
+let register_certificate (line : string) =
+  if not (List.mem line !certificates) then certificates := !certificates @ [ line ]
 
 (** FORMALRV_DECLARED_STEPS=1: a loop whose trip period varies is declared by its exact step
     (`step S ns`) and the clock after it is the sum of the steps, instead of the widest trip's
@@ -909,6 +926,20 @@ let op_line ?relative (o : op) : string =
     Buffer.add_string b ("  -> " ^ String.concat ", " (List.map (band_pretty ?relative) o.writes));
   Buffer.contents b
 
+(* `record-cases` (Sysc_record_cases): a case whose selector is a fresh `rv_rcase<n>` and whose arms 1 and 0 are a
+   guard and the negated guard on one band prints as `case record <band>:`, the VM's record case *)
+let record_case ?relative (sel : idx) (arms : (int * prog) list) : string option =
+  let rec first_guard = function
+    | Guard (bs, _) | GuardNot (bs, _) -> Some bs
+    | Seq (a, b) -> (match first_guard a with Some bs -> Some bs | None -> first_guard b)
+    | _ -> None in
+  match sel, arms with
+  | Var v, [ (1, a); (0, b) ] when String.length v > 8 && String.sub v 0 8 = "rv_rcase" ->
+      (match first_guard a, first_guard b with
+       | Some ba, Some bb when ba = bb -> Some (String.concat ", " (List.map (band_pretty ?relative) ba))
+       | _ -> None)
+  | _ -> None
+
 let rec prog_lines ?relative (ind : int) (p : prog) : string list =
   (* Explicit pending scopes preserve indentation and instruction order without
      repeatedly copying the prefix of a large, left-associated sequence. *)
@@ -925,7 +956,10 @@ let rec prog_lines ?relative (ind : int) (p : prog) : string list =
   | (ind,Case (sel, arms))::rest ->
       let arm_lines = List.concat_map (fun (k, b) ->
         (indent (ind+1) ^ string_of_int k ^ ":") :: prog_lines ?relative (ind+2) b) arms in
-      walk rest (List.rev_append arm_lines ((indent ind ^ "case " ^ pp (fold_pr sel) ^ ":")::result))
+      let head = match record_case ?relative sel arms with
+        | Some bands -> "case record " ^ bands ^ ":"
+        | None -> "case " ^ pp (fold_pr sel) ^ ":" in
+      walk rest (List.rev_append arm_lines ((indent ind ^ head)::result))
   (* THE GUARD IS A BLOCK, in the `.qec`'s own spelling one layer up.  Its
      bands print exactly as a `pauli_frame_update`'s `reads` do, so a reader sees
      the same record in the same form whether it gates one op or five. *)
@@ -943,11 +977,13 @@ let rec prog_lines ?relative (ind : int) (p : prog) : string list =
       let shown_args = match relative with
         | None -> List.map (fun e -> pp (fold_pr e)) args
         | Some(qbase,sbase) ->
+            (* a contact round (`contact-rounds`) also names its cat qubits, an ancilla base *)
             let bases = match extraction_role nm with
-              | Some RAncPatch -> [Some qbase;Some qbase;Some sbase]
-              | Some RData -> [None;Some qbase;Some sbase]
+              | Some RAncPatch -> [Some qbase;Some qbase;Some sbase;Some qbase]
+              | Some RData -> [None;Some qbase;Some sbase;Some qbase]
               | _ -> invalid_arg "relative operand printer: unsupported callee" in
-            if List.length args<>3 then invalid_arg "relative operand printer: call arity";
+            if List.length args<>3 && List.length args<>4 then invalid_arg "relative operand printer: call arity";
+            let bases = List.filteri (fun i _ -> i < List.length args) bases in
             List.map2 index_pretty bases args in
       let line=indent ind
         (* [!] THE DIRECTION SURVIVES TO THE PHYSICAL LAYER.  `uncompute g` is a
@@ -1004,7 +1040,7 @@ let rec count (a : counts) (p : prog) : counts =
       | Route -> { a with routes = a.routes + 1 }
       | DecodeSyndrome _ | DecodeSyndromeInput _ | DecodeSyndromeStreamed _ -> { a with decodes = a.decodes + 1 }
       | RequestMagic _ -> { a with magic = a.magic + 1 }
-      | PauliFrameUpdate ->
+      | PauliFrameUpdate | PauliFrameTable ->
           (* A frame update that READS a record band is OUTCOME-CONDITIONED — the
              split fixup.  One that reads nothing is an unconditional frame
              commutation.  Counted apart so the split guard has a number. *)
@@ -1015,7 +1051,7 @@ let rec count (a : counts) (p : prog) : counts =
       (* `releases` NAMES THIS NOW.  The field was `ReleaseRoute`'s and outlived it. *)
       | ReleaseAncilla _ -> { a with releases = a.releases + 1 }
       | PpmRotate _ -> { a with rots = a.rots + 1 }
-      | ParityRecord _ -> a)
+      | ParityRecord _ | Premise _ -> a)
 
 (* Declared register extents bound every named address plus one, including reads,
    writes, operands and factory workspace. They are not simultaneous physical
@@ -1166,7 +1202,7 @@ let counts_pretty (c : counts) : string =
    logical patch already names dbase and must not receive abase a second time. *)
 let extraction_body_for_export (g : gadget) : prog =
   if (extraction_role g.gname <> None)
-     && g.gformals = ["dbase"; "abase"; "cbase"] then
+     && (g.gformals = ["dbase"; "abase"; "cbase"] || g.gformals = ["dbase"; "abase"; "cbase"; "kbase"]) then
     let site (s : site) = match s.sreg with
       | RAnc -> {s with sidx=Add (Var "abase",s.sidx);
           shi=Option.map (fun h -> Add (Var "abase",h)) s.shi}
@@ -1216,7 +1252,8 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
       | [] when intrinsic && gadgets=[] -> canonical
       | [] -> invalid_arg ("gadget export needs callee declarations for " ^ name)
       | _ -> invalid_arg ("gadget export: ambiguous callee " ^ name) in
-    if intrinsic && formals<>canonical then
+    (* a contact round (`contact-rounds`): the base signature and its cat qubits' ancilla base *)
+    if intrinsic && formals<>canonical && formals<>canonical @ ["kbase"] then
       invalid_arg ("gadget export: reserved extraction signature for " ^ name);
     if preparation && formals<>["prep_abase";"prep_sbase"] then
       invalid_arg ("gadget export: reserved preparation signature for " ^ name);
@@ -1225,7 +1262,7 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
     if List.length (List.sort_uniq String.compare formals)<>List.length formals then
       invalid_arg ("gadget export: duplicate formals for " ^ name);
     List.map2 (fun formal value ->
-      if formal="rv_pabase" || (intrinsic && formal="abase") ||
+      if formal="rv_pabase" || (intrinsic && (formal="abase" || formal="kbase")) ||
           (preparation && formal="prep_abase") ||
           (extraction_role name=Some RAncPatch && formal="dbase") then add pa value
       else if formal=Qec_ast.syn_base_formal || (intrinsic && formal="cbase") ||
@@ -1338,7 +1375,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
       List.iter (fun name -> Hashtbl.replace tables name ()) references
     in
     let gk bound = function
-      | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> ()
+      | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable | Premise _ -> ()
       | DecodeSyndrome r -> ge bound r
       | DecodeSyndromeInput (r, input) -> ge bound r; ge bound input
       | DecodeSyndromeStreamed (r, bits, window) -> ge bound r; ge bound bits; ge bound window
@@ -1426,6 +1463,9 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
   let listed, tbl = List.partition (Hashtbl.mem listing_tables) tbl in
   List.iter (fun name -> add (Printf.sprintf "table %s = [%s]" name
     (String.concat ", " (List.map string_of_int (Array.to_list (Hashtbl.find listing_tables name)))))) listed;
+  List.iter (fun line -> match String.split_on_char ' ' line with
+      | _ :: _ :: pop :: _ when String.length pop > 4 && List.mem (String.sub pop 4 (String.length pop - 4)) listed -> add line
+      | _ -> ()) !certificates;
   if tbl <> [] then
     Printf.eprintf "System artifact contains unbindable table reads: %s\n" (String.concat ", " tbl);
   if escaped <> [] then
@@ -1581,14 +1621,15 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        owns `lanc_extraction_gadget_name`; the three checkers carry the same
        literal for the same reason. *)
   | Call (nm, args, t) ->
+      (* argument 3 of a contact round is the base of its cat qubits, physical ancillas *)
       if extraction_role nm = Some RData then
-        Call (nm, List.mapi (fun i e -> if i = 1 then moved e else e) args, t)
+        Call (nm, List.mapi (fun i e -> if i = 1 || (i = 3 && List.mem RAnc regs) then moved e else e) args, t)
       else if extraction_role nm = Some RAncPatch then
         Call
           ( nm
           , List.mapi
               (fun i e ->
-                if (i = 0 && List.mem RAncPatch regs) || (i = 1 && List.mem RAnc regs)
+                if (i = 0 && List.mem RAncPatch regs) || ((i = 1 || i = 3) && List.mem RAnc regs)
                 then moved e
                 else e)
               args

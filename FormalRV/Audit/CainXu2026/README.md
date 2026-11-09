@@ -31,6 +31,10 @@ The logarithmic number of logical layers helps only if the machine can perform t
 
 One program, in four stages: the whole Shor program for the time-efficient RSA point, with the decoded lookup
 (owner decision 2026-10-11) and one address zone shared by every lookup window (owner decision 2026-10-12).
+On 2 November 2026 the owner approved sizing that zone to its use (CX26 F22): `prepare_qec --opt zone-to-use --point`
+reserves one window's zone, 84 logical qubits, instead of 418 windows' 35,112, and moves the registers above it down; the
+stored stages keep the reservation, and the pass produces the sized variant. The one-basis machine model of the same
+feature is a machine input, [`Resource/System/Closure_one_basis/`](Resource/System/Closure_one_basis/README.md).
 Each stage is a folder; read its joined text through `scripts/program_sources.py`, never one member alone.
 
 | Stage | What it is | md5 of the joined text (LF) |

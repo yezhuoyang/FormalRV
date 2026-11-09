@@ -91,6 +91,9 @@ let origin_of (g : string) = Option.value ~default:g (List.assoc_opt g !clone_or
     are in [clone_origin] too; `Clone_by_family` keeps them when it starts afresh. *)
 let pre_clone_origin : (string * string) list ref = ref []
 let origin_of_pre (g : string) = Option.value ~default:g (List.assoc_opt g !pre_clone_origin)
+(** Copies made for given values of some formals (`Shape_copies`): (copy, [(formal, value)]).  The copy is
+    called only with those values, so its `requires` carries them (`Qec_requires`). *)
+let clone_values : (string * (string * int) list) list ref = ref []
 
 (** Facts of a gadget's formals that hold at every reachable call site (`Site_facts`). *)
 let site_facts : (string -> (idx * idx) list) ref = ref (fun _ -> [])

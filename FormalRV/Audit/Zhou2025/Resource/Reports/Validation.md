@@ -27,6 +27,13 @@ are not checked.
 
 ## System listing and VM verdict
 
+**2 November 2026: the stored verdict is stale and is not refreshed.**
+- **The rerun:** the VM of record of the feature closure (`resource_vm.ml` `4323ff7e`) refuses this listing: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28)).
+- **A false refusal:** the multiplication before the loop releases the exponent patches 188.4 s before the loop starts. The VM of record lays the loop's windows from 222.1 s before its start, because of round-3's widening of a use's window by its frame's base slack. `main`'s VM (`9f5f11ea`) lays them from the loop's start. A 15-line reproducer is in the issue. The VM change is the owner's decision.
+- **On the fixed VM (3 November 2026):** VM `070b95d3` (the #28 fix, 7912a1f15), strict, the point tool's rerun command. It ran past the point where the VM of record refused, then was stopped at the lane's 18 GB footprint cap (18,432 MB after 2,755 s, about 2,750 CPU-s), with no verdict and no refusal.
+- **Stands until resolved:** the verdict below, from VM `0919f047`, which needed 4,030 CPU-s. It needs a run on a machine with more than 18 GB to refresh.
+- **Where it is tracked:** [`docs/maintenance/CLOSURE_SPLIT_2026-11-02.md`](../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), lane mac.
+
 ```text
 prepare_qec FormalRV/Audit/Zhou2025/Zhou2025.qppm --code surface --distance 27 --requires
   --opt synth-rotations --opt grid-layers --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh

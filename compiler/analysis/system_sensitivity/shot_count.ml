@@ -71,8 +71,13 @@ let ge2021 = {
   assumed_source=None;per_request_error=None}
 
 (* Gidney2025/Semantic/Compilation/StochasticSuccess.lean, the g25Rate
-   definitions. The source success 1/8 for one useful pair, less the gradient
-   preparation's synthesis error E <= 32 * 2*10^-9. *)
+   definitions. The source success 0.9252 of one useful sample of the paper's
+   multi-run recovery (Ekerå, DCC 2020: s + 1 = 9 samples whose argument is
+   below 2^1034; at the 20,980-prime instance of 2026-11-02,
+   Gidney2025/Semantic/Validation/PaperPointMultiRun.lean,
+   paper_point_success_fault, under the paper's Assumption 2 for that event),
+   less the gradient preparation's synthesis error E <= 32 * 2*10^-9. Until
+   2 November 2026 it was 1/8 for one good pair. *)
 let gidney2025 = {
   paper="gidney2025";
   toffoli=Ccz_state;
@@ -80,10 +85,10 @@ let gidney2025 = {
          "YokedSurface2D_d11_w16_ws",{per_round=q "194/1000000000000000";logicals=194}];
   measurement=q "25/1000000000000000";
   ccz=q "1/1000000000000"; t=q "1/10000000";
-  source_success=q "1/8"; synthesis_error=q "64/1000000000";
-  bound=q "1249999/10000000";
-  event="one useful pair: ehGoodPair with a nonzero exponent register (the paper recovers from nine)";
-  source="FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Rate*, g25_value)";
+  source_success=q "9252/10000"; synthesis_error=q "64/1000000000";
+  bound=q "925199936/1000000000";
+  event="one useful sample: the two measured frequency words compatible with the logarithm, argument below 2^1034 (the paper recovers from s + 1 = 9)";
+  source="FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointMultiRun.lean (paper_point_success_fault, g25_value_useful); rates: FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Rate*)";
   assumed_source=None;per_request_error=None}
 
 (* CainXu2026/Semantic/Compilation/StochasticSuccess.lean, the cxRate

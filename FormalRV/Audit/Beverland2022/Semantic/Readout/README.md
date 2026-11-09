@@ -33,6 +33,7 @@ guard. It relates visited cells to their quantum/record bounds, separates every
 arithmetic record band from the readout records, and proves readout record injectivity.
 It identifies the exact arithmetic record span and derives every premise of the
 shared `RMGeom` layout for each multiplication from the actual top-level guard.
+`beverland_multiplication_fields` gives the guard's fixed widths and register separations as numbers.
 The physical record origin must lie above the quantum allocation, as stated in the
 geometry theorem. Address separation does not itself prove that a record starts at
 zero or that intervening arithmetic preserves its contents.

@@ -1,0 +1,71 @@
+listing trips_affine
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   for 0 <= k < 4 every 10000 ns:
+|     @0 ns  H  data[2*k]
+
+case trips_affine_equals_written_out
+  of trips_affine
+  note block k is named by trip k only: busy over [10000 k, 10000 k + 100], exactly the written-out listing (idle_loop_hull_written_out)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 location.block_rounds=602 location.block_idle_ns=117600 location.idle_stretches=6 location.idle_blocks_never_used=0 location.block_rounds_idle=120 location.block_rounds_active=14
+
+case trips_constant_site_is_the_hull
+  of trips_affine
+  note a site that does not move with k is busy over the loop's hull, as before: block 0 busy [0, 30100], blocks 1 to 3 never named
+  line 15 |     @0 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED location.idle_blocks_never_used=3 location.block_rounds_idle=90
+
+case trips_quotient_site_keeps_class_hulls
+  of trips_affine
+  note data[2*(k/2)] is walked by residue classes, where rule 3b does not apply: each class keeps its hull, 100 idle rounds against the 120 of the written-out listing (blocks 0 and 1 at trips {0,1} and {2,3}), never more
+  line 15 |     @0 ns  H  data[2*(k/2)]
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=100 location.idle_stretches=4
+
+case trips_two_per_block
+  of trips_affine
+  note data[k] names block k/2: blocks 0 and 1 are named by trips {0,1} and {2,3}, each busy over the hull of its two trips, [0, 10100] and [20000, 30100]
+  line 15 |     @0 ns  H  data[k]
+  expect status=RESOURCE_VALIDATED location.idle_blocks_never_used=2
+
+case trips_guarded_counts_taken
+  of trips_affine
+  note a guarded body action counts as taken in every trip that names its block
+  line 15 |     when c[0]:
+  after 15 |       @0 ns  H  data[2*k]
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=120
+
+case trips_bounded_step_uses_both_bounds
+  of trips_affine
+  note a step loop keeps rule 3's hull (rule 3b refines `every` loops only): checked, and sound
+  line 14 |   for 0 <= k < 4 step (10000 + 2000*T[k] + 0*k) ns:
+  inputs | T=bound[4,0,1]
+  expect status=RESOURCE_VALIDATED location.idle_checked=true
+
+case trips_negative_coefficient
+  of trips_affine
+  note data[6 - 2*k]: block 3 - k named by trip k; the same counts as the affine case
+  line 15 |     @0 ns  H  data[6 - 2*k]
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=120 location.block_rounds_active=14
+
+case trips_in_a_call_keep_the_hull
+  of trips_affine
+  note the same loop inside a called gadget is not at the program frame: the call's window holds every trip's use, as rule 3 takes a call
+  after 9 | spec g:
+  after 9 |   resource { qubits: 8 total, runtime: 30100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  after 9 | gadget g[data: 8, ancilla: 0, c: 0, syndrome: 0]() spans 30100 ns:
+  after 9 |   for 0 <= k < 4 every 10000 ns:
+  after 9 |     @0 ns  H  data[2*k]
+  line 14 |   @0 ns  call g()
+  drop 15
+  expect status=RESOURCE_VALIDATED location.block_rounds_idle=0

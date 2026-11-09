@@ -98,7 +98,7 @@ let duration (m : M.t) what (o : S.op) : int = match o.S.kind with
   | S.Route -> m.M.route_ns
   | S.RequestAncilla _ -> m.M.reset_ns
   | S.ReleaseAncilla _ -> 0
-  | S.PauliFrameUpdate -> m.M.frame_ns
+  | S.PauliFrameUpdate | S.PauliFrameTable -> m.M.frame_ns
   | k -> refusal "%s: `%s` inside a helper body" what (S.opkind_pretty k)
 
 (* A gate or measurement as the discipline walk hands it on: each operand with the
@@ -198,7 +198,7 @@ let walk_line ?(local = fun (_ : qubit) (_ : int option) -> false) ?(on_exempt =
              on_use { ev; operands = [ (a, ia) ] };
              Hashtbl.replace measured a.key ()
          | _ -> refusal "%s: a measurement does not name one qubit" what)
-    | S.PauliFrameUpdate ->
+    | S.PauliFrameUpdate | S.PauliFrameTable ->
         on_use { ev; operands = List.map (fun q -> (q, usable ev q)) qs }
     | k -> refusal "%s: `%s` inside a helper body" what (S.opkind_pretty k)) events;
   if Hashtbl.length live <> 0 then
@@ -249,7 +249,24 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
   (* per input qubit and Pauli, the checks that acted on it so far *)
   let seen : (string * char, int list) Hashtbl.t = Hashtbl.create 1024 in
   let before : (int * int, unit) Hashtbl.t = Hashtbl.create 1024 in
+  (* `contact-rounds`: a variant's contacts, from ancilla[kbase + j] onto a site of the block, each before every
+     operation of a check on its qubit; the rest is checked as the base round *)
+  let contacts = Option.map snd (Hashtbl.find_opt Sysc_expand.contact_variants g.S.gname) in
+  let touched : (string, unit) Hashtbl.t = Hashtbl.create 256 in
+  let met = ref 0 in
+  let is_contact (u : use) = contacts <> None && (match u.ev.op.S.kind, u.operands with
+    | S.Gate2q _, [ ((k : qubit), None); _ ] -> k.reg = "ancilla" && lit_diff k.index (Var "kbase") <> None
+    | _ -> false) in
   walk_line ~local m what (flatten what body) (fun (u : use) ->
+    if is_contact u then begin
+      (match u.operands with
+       | [ _; ((q : qubit), _) ] ->
+           if Hashtbl.mem touched q.key then
+             refusal "%s: a contact at %d ns comes after a check's operation on %s[%s]" what u.ev.at q.reg (pp q.index)
+       | _ -> ());
+      incr met
+    end else begin
+    List.iter (fun ((q : qubit), inst) -> if inst = None then Hashtbl.replace touched q.key ()) u.operands;
     let gate = match u.ev.op.S.kind with
       | S.Gate1q g | S.Gate2q g -> g
       | S.Measure _ -> "measure"
@@ -270,7 +287,11 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
               (Option.value ~default:[] (Hashtbl.find_opt seen (q.key, c')))) [ 'X'; 'Y'; 'Z' ];
         let l = Option.value ~default:[] (Hashtbl.find_opt seen (q.key, c)) in
         if not (List.mem owner l) then Hashtbl.replace seen (q.key, c) (owner :: l)
-      end) u.operands);
+      end) u.operands end);
+  (match contacts with
+   | Some cs when !met <> List.length cs ->
+       refusal "%s: %d contacts in the listing for %d registered" what !met (List.length cs)
+   | _ -> ());
   (* The timed round is the checks run one after another in some order exactly when the
      relation "an operation of A precedes a non-commuting operation of B on a shared qubit"
      has no cycle (operations of one Pauli on a qubit commute). *)
@@ -420,7 +441,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
             | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
           gates := (block_offset what ~port t, letter) :: !gates
       | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = cq_key -> incr signs
-      | S.PauliFrameUpdate, _ when not ladder -> frames := u.ev.op :: !frames
+      | (S.PauliFrameUpdate | S.PauliFrameTable), _ when not ladder -> frames := u.ev.op :: !frames
       | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
     if fan then ()
     else if ladder then begin
@@ -439,7 +460,8 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
             match s.S.spauli with
             | Some a -> (block_offset what ~port (qubit_of what s.S.sreg s.S.sidx), ax a)
             | None -> refusal "%s: a frame operand without its axis" what) o.S.sites) in
-          if got <> sites then refusal "%s: the frame update is not the declared row" what;
+          if got <> sites then
+            refusal "%s: the frame update is not the declared row" what;
           (* its condition is the bands the caller passes: read i is [r_i, r_i + n_i), or the
              source cell r_i *)
           List.iteri (fun i (r : S.rec_band) ->
@@ -785,6 +807,22 @@ let made_name (not_new : int ref) (base : string) (among : idx list) : string =
     next 2
   end
 
+(* `div-blocks`: a block argument (x / m) * n, in a family of [count] blocks of size n at base 0, is
+   one of its blocks when x < count * m: x / m < count, so its window [(x / m) * n, (x / m + 1) * n)
+   is block-aligned and inside the family.  The prover cannot reach this through the quotient.
+   A logical index read through the logicals per block (a yoked stream-in: the logical at `base + k`
+   of a block of 194, Gidney2025 F30). *)
+let div_blocks = ref false
+
+(* `site-blocks`: L2b also reads a formal every call of its gadget passes one literal (G25 F30) *)
+let site_blocks = ref false
+let divided_block ~(geq : idx -> idx -> bool) ~(n : int) (b : idx) (base : idx) (count : idx) : bool =
+  !div_blocks && fold base = Lit 0
+  && (match fold b with
+      | Mul (Div (x, Lit m), Lit k) | Mul (Lit k, Div (x, Lit m)) when k = n && m > 0 ->
+          geq (Mul (count, Lit m)) (Add (x, Lit 1))
+      | _ -> false)
+
 let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts =
   let data_extent = ref 0 and data_aligned = ref 0 and held = ref 0 and routed = ref 0 in
   let failed : (string * string) list ref = ref [] in
@@ -944,8 +982,39 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     List.combine g.S.gformals args in
   let span_at (callee : string) (args : idx list) : idx =
     let g = gadget callee in fold (subst_idx (bind g args) g.S.gspan) in
+  (* A formal every call of its gadget passes one literal, as an equality (G25 F30: a call that the streaming pass
+     moved into a hot family, `cx(2, 4, 1) @ shift(4)`, names its window through its formals and its data base).
+     A gadget runs only through its calls (`S.Call`, the listing's one way of running a gadget), so the fact holds
+     wherever the unit runs; a gadget with no call reads none. *)
+  let site_values : (string, (string * idx) list) Hashtbl.t Lazy.t = lazy begin
+    let sites : (string, idx list) Hashtbl.t = Hashtbl.create 64 in
+    let rec walk = function
+      | S.Skip | S.Op _ -> ()
+      | S.Seq (a, b) -> walk a; walk b
+      | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> walk b
+      | S.Case (_, arms) -> List.iter (fun (_, b) -> walk b) arms
+      | S.Call (n, args, _) -> Hashtbl.add sites n (List.map fold args) in
+    walk f.S.body;
+    List.iter (fun (g : S.gadget) -> walk g.S.gbody) f.S.gadgets;
+    let values = Hashtbl.create 64 in
+    List.iter (fun (g : S.gadget) ->
+        match Hashtbl.find_all sites g.S.gname with
+        | [] -> ()
+        | calls ->
+            let fixed = List.filteri (fun i _ -> i < List.length g.S.gformals) g.S.gformals
+              |> List.mapi (fun i x -> (i, x))
+              |> List.filter_map (fun (i, x) ->
+                  match List.map (fun args -> List.nth_opt args i) calls with
+                  | Some (Lit v) :: rest when List.for_all (( = ) (Some (Lit v))) rest -> Some (x, Lit v)
+                  | _ -> None) in
+            Hashtbl.replace values g.S.gname fixed) f.S.gadgets;
+    values end in
   (* a unit's carried precondition: its unconditional comparisons, as facts a >= b *)
   let requires_of (name : string) : (idx * idx) list =
+    (if not !site_blocks then [] else
+     List.concat_map (fun (x, v) -> [ (Var x, v); (v, Var x) ])
+       (Option.value ~default:[] (Hashtbl.find_opt (Lazy.force site_values) name)))
+    @
     match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) q.Qec_ast.gadgets with
     | None -> []
     | Some g -> List.concat_map (fun (cl : Requires.clause) -> match cl with
@@ -1446,7 +1515,9 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
             let mine = List.filter (fun (ty, _, _) -> ty = hc) fams in
             (* the data register's end in a layout of this code alone: n times the families' counts *)
             let total = List.fold_left (fun acc (_, _, count) -> Add (acc, Mul (count, Lit n))) (Lit 0) fams in
-            if List.exists (fun (_, base, count) -> aligned cctx base (Mul (count, Lit n))) mine then incr data_extent
+            if List.exists (fun (_, base, count) ->
+                   aligned cctx base (Mul (count, Lit n))
+                   || divided_block ~geq:(geq' cctx) ~n b base count) mine then incr data_extent
             (* In a layout of several codes only (there is no aligned-only verdict there, so these
                attempts can only turn a refusal into a proof): the unit's quantified conjuncts at
                the loops around the call, then the cases of those loops' bounds.  A layout of the
@@ -1976,6 +2047,10 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
         let c = at_step ("loop " ^ v) (fun () -> go b) in
         at_step ("sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
     | S.Guard (_, b) | S.GuardNot (_, b) -> under_guard (go b)
+    | S.Case (sel, arms) when Sys_ast.record_case sel arms <> None ->
+        (* a record case (`record-cases`): its arms are the two guards of the source, each counted as taken,
+           as the source's census counts them *)
+        List.fold_left (fun acc (_, b) -> cadd acc (go b)) [] arms
     | S.Case (sel, arms) ->
         List.fold_left (fun acc (j, b) ->
           cadd acc (cmap (fun x -> fold (Mul (Qec_ast.idx_equal sel (Lit j), x))) (go b))) [] arms
@@ -2057,7 +2132,16 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
           [] phases in
   let stmt (s : Qec_ast.stmt) : census = incr l2_count; match s with
     | Qec_ast.MergeOp (tgt, Some m) -> e.dseam <- Some (tgt, m.Qec_ast.mname, m.Qec_ast.mfan); []
+    | Qec_ast.MergeBatch (ts, Some m) -> e.dseam <- Some (List.concat ts, m.Qec_ast.mname, None); []
     | Qec_ast.Split _ -> e.dseam <- None; []
+    (* a premise (docs/design/PREMISE_LAYER.md) replaced this extraction, or this syndrome decode: no rounds *)
+    | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "merge:" ^ st.Qec_ast.eblk.Qec_ast.fam) -> []
+    | Qec_ast.Decode (_, Some (Qec_ast.CSyn, b)) when Hashtbl.mem Sysc_expand.premised (e.dunit, "syndrome:" ^ pp (fold b.Qec_ast.lo)) -> []
+    | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "extract:" ^ pp (fold st.Qec_ast.edst.Qec_ast.lo)) -> []
+    | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)
+      when Hashtbl.mem Sysc_expand.premised (e.dunit, "prep:" ^ pp (fold b.Qec_ast.lo)) -> []
+    | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PLogical f)
+      when Hashtbl.mem Sysc_expand.premised (e.dunit, "prep:" ^ f.Qec_ast.lfam ^ ":" ^ pp (fold f.Qec_ast.patch)) -> []
     | Qec_ast.Extract (rounds, site) ->
         let last_name, last_parents = match e.dseam with
           | Some (t, n, _) -> Some n, Some t | None -> None, None in
@@ -2173,9 +2257,13 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.SplitSurgery (_, _, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     (* a fresh |Y+> is one factory request (Sysc_expand.request_state), with no rounds *)
     | Qec_ast.PrepState (Qec_ast.PSYPlus, Qec_ast.PFresh _) -> [ (magic_key 3, Lit 1) ]
-    | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
+    | Qec_ast.PrepState (_, Qec_ast.PFresh b) ->
+        if Hashtbl.mem Sysc_expand.preps_before_merge (e.dunit, pp (fold b.Qec_ast.lo)) then []
+        else reencode ~port:true e.dcode
     | Qec_ast.PrepState (_, Qec_ast.PLogical f) -> reencode ~port:false (code_of f)
-    | Qec_ast.MeasLogical (f, _) -> if Sysc_expand.is_port f then [] else reencode ~port:false (code_of f)
+    | Qec_ast.MeasLogical (f, b) ->
+        if Sysc_expand.is_port f || Hashtbl.mem Sysc_expand.reads_before_reset (e.dunit, pp (fold b.Qec_ast.lo)) then []
+        else reencode ~port:false (code_of f)
     | Qec_ast.Magic (k, count, _) ->
         [ (magic_key (match k with Qec_ast.MTState -> 0 | Qec_ast.MCczState -> 1 | Qec_ast.MAutoCczState -> 2), count) ]
     | Qec_ast.PpmRot { rneg; raxis; _ } when e.dsynth && raxis <> [] ->
@@ -2196,11 +2284,16 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         let c = at_step ("qec loop " ^ v) (fun () -> go b) in
         if e.dseam != seam then e.dseam <- None;
         at_step ("qec sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
+    (* an `expected_fixup` premise replaced this guarded correction *)
+    | Qec_ast.Guard (_, b) when (match Sysc_expand.first_merge_name b with
+        | Some n -> Hashtbl.mem Sysc_expand.premised (e.dunit, "fixup:" ^ n) | None -> false) -> []
     | Qec_ast.Guard (_, b) ->
         let seam = e.dseam in
         let c = go b in
         if e.dseam != seam then e.dseam <- None;
         under_guard c
+    (* a `call` premise replaced this call (Sysc_expand.lower_premise_calls): no call of it in the listing *)
+    | Qec_ast.Call (n, _) when Hashtbl.mem Sysc_expand.premised (e.dunit, "call:" ^ n) -> []
     | Qec_ast.Call (n, _) -> [ (call_key n, Lit 1) ] in
   go p
 
@@ -3088,6 +3181,9 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
                ws := List.filter_map (band (fold (Add (o.S.at, Lit machine.M.measure_ns))) "a measurement") o.S.writes @ !ws
            | S.ParityRecord _ ->
                ws := List.filter_map (band (fold (Add (o.S.at, Lit machine.M.frame_ns))) "a record parity") o.S.writes @ !ws
+           | S.Premise n ->
+               let latency = Premise_decl.field (M.premise machine n) "latency" in
+               ws := List.filter_map (band (fold (Add (o.S.at, Lit latency))) "a premise") o.S.writes @ !ws
            | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
                rs := List.filter_map (band o.S.at "a decode") o.S.reads @ !rs
            | _ -> ())
@@ -3150,6 +3246,8 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  div_blocks := false;
+  site_blocks := false;
   l2_where := [];
   l2_count := 0;
   l2_point_envs := None;

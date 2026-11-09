@@ -19,10 +19,12 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
-| `.prog` | 13,471,868,200,000 | 3.742 | `Gidney2025.prog.json` |
-| `.qppm` | 147,793,275,582,000 | 41.054 | `Gidney2025.qppm.json` |
-| `.qec` (cold storage) | 165,074,860,067,000 | 45.854 | `Gidney2025.qec.json` |
-| System `D_sys` (strict VM) | 606,236,849,758,682 | 168.399 | `Gidney2025.system.json` |
+| `.prog` | 13,027,321,700,000 | 3.619 | `Gidney2025.prog.json` |
+| `.qppm` | 143,089,270,790,000 | 39.747 | `Gidney2025.qppm.json` |
+| `.qec` (cold storage) | 159,627,796,987,000 | 44.341 | `Gidney2025.qec.json` |
+| System `D_sys` (strict VM) | 586,232,220,930,274 | 162.842 | `Gidney2025.system.json` |
+
+**The instance of 2026-11-02 (feature G25 F02).** The rows are at the residue system of 20,980 primes ([`../Inputs/Instance/`](../Inputs/Instance/README.md)), installed with the owner's approval; at the 2026-10-10 instance's 21,696 primes they were 3.742 h, 41.054 h, 45.854 h and 168.399 h (7.017 d). The four reports were regenerated with `--hrs both` and `--hrs pin` at the closure snapshot BASE7 (15fb22e81), the System listing recompiled by the recipe of record and validated by the VM in strict mode (`../Inputs/Strict_q1054k_shares/`); only the listing's three contract lines change.
 
 The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing is the audit root's `Gidney2025.sysprog/`; the cold `.qec`, the machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
 
@@ -34,50 +36,59 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
 
 ## Why each row is what it is
 
-- **Program, 3.742 h, against the paper's 12.07 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
-- **PPM, ×10.97.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
-- **QEC, ×1.12.** The lowering fuses those fanouts into merges that reach many targets at once. Its 371 data blocks are busy 3.9 at a time on average (`--hrs busy`). Until 2026-10-23 this row was 30.599 h (×0.75): the QEC planner bound the data base `rv_database` to its relocation base, so the `Hot2` and `Cold` blocks the gadgets name through it (389 and 14 references) were not the same wires as the blocks the program names directly (232 and 29), and the dependencies between the two were left out (the same blocks under two names also gave the count of 607). With the data base keyed by its value (`compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml`, b74939be) the row is 45.854 h.
+- **Program, 3.619 h, against the paper's 12.07 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
+- **PPM, ×10.98.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
+- **QEC, ×1.12.** The lowering fuses those fanouts into merges that reach many targets at once. Its 371 data blocks are busy 3.9 at a time on average (`--hrs busy`). Until 2026-10-23 this row was 30.599 h (×0.75): the QEC planner bound the data base `rv_database` to its relocation base, so the `Hot2` and `Cold` blocks the gadgets name through it (389 and 14 references) were not the same wires as the blocks the program names directly (232 and 29), and the dependencies between the two were left out (the same blocks under two names also gave the count of 607). With the data base keyed by its value (`compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml`, b74939be) the row was 45.854 h at the 2026-10-10 instance; it is 44.341 h at the 2026-11-02 instance.
 - **System, ×3.67.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline was 11.10 days at the point before.
 
 ## Success probability, row by row
 
-The shot count is proved at the `.qppm` layer (`../../Semantic/Compilation/StochasticSuccess.lean`):
-`E[N] <= 1/(exp(-Λ)·b)`, `Λ` summed over the `.qppm`'s fault locations at the paper's published
-rates. The layers below are assumed to realise these rates; they supply only the time of an attempt,
+The shot count is proved at the `.qppm` layer (`../../Semantic/Compilation/StochasticSuccess.lean`,
+`../../Semantic/Validation/PaperPointMultiRun.lean`): `E[N] <= 1/(exp(-Λ)·b)` per useful sample, `Λ`
+summed over the `.qppm`'s fault locations at the paper's published rates, and nine useful samples in
+`9/(exp(-Λ)·b)` expected runs (`paper_point_expected_runs_fault`). The layers below are assumed to realise these rates; they supply only the time of an attempt,
 which fixes the idle locations (every logical qubit, one location per round). Each row changes one
 assumption of the row above, so each gap names its cause. The table is `export_hierarchy.exe
 --expected-attempts` (ResourceVC `figures/expected_attempts.json`); the paper's own model is [`Gidney2025.success`](Gidney2025.success).
 
-| Row | Λ | Success per useful pair | Expected attempts per useful pair | Gap | Expected time (nine pairs) |
+| Row | Λ | Success per useful sample | Expected attempts per useful sample | Gap | Expected time (nine samples) |
 |---|---:|---:|---:|---:|---:|
 | Paper's estimate |  | 0.9127 | 1.1 |  | 5.0 d |
 | Paper's formula, recomputed from its inputs |  | 0.9127 | 1.1 | ×1.00 | 5.0 d |
 | Paper's inputs as a stochastic-fault bound | 0.06912 | 0.9129 | 1.1 | ×1.00 | 5.0 d |
-| + proved source success | 0.06912 | 0.1167 | 8.57 | ×7.83 | 38.8 d |
-| + synthesis (approximation) error | 0.06912 | 0.1167 | 8.57 | ×1.00 | 38.8 d |
-| + the `.qppm`'s logical measurements and states | 0.07492 | 0.1160 | 8.62 | ×1.01 | 39.0 d |
-| + idle over the full program's longest path | 0.02968 | 0.1213 | 8.24 | ×0.96 | 11.6 d |
-| + idle over the PPM program's longest path | 1.171 | 0.0388 | 25.8 | ×3.13 | 397 d |
-| + idle over the QEC program's longest path | 0.2985 | 0.0927 | 10.8 | ×0.42 | 185 d |
-| + idle over the System deadline (VM) | 1.081 | 0.0424 | 23.6 | ×2.19 | 4.08 yr |
+| + proved source success | 0.06912 | 0.8634 | 1.16 | ×1.06 | 5.24 d |
+| + synthesis (approximation) error | 0.06912 | 0.8634 | 1.16 | ×1.00 | 5.24 d |
+| + the `.qppm`'s logical measurements and states | 0.07474 | 0.8586 | 1.17 | ×1.01 | 5.27 d |
+| + idle over the full program's longest path | 0.02872 | 0.8990 | 1.11 | ×0.95 | 1.51 d |
+| + idle over the PPM program's longest path | 1.119 | 0.3022 | 3.31 | ×2.98 | 49.3 d |
+| + idle over the QEC program's longest path | 0.2886 | 0.6932 | 1.44 | ×0.44 | 24.0 d |
+| + idle over the System deadline (VM) | 1.045 | 0.3254 | 3.07 | ×2.13 | 188 d |
 
 - **Paper's estimate, recomputed exactly.** `(1 − 10⁻¹⁵)^(6.912·10¹³)` = 0.93322 (1,600 logical qubits
   for 12 hours), printed as 93.3%, times the per-sample factor 9/9.2 (`E(shots)` = 9.2 for nine
-  samples): 8397/9200 per useful pair, the paper's 9.86 shots and 4.96 days.
+  samples): 8397/9200 per useful sample, the paper's 9.86 shots and 4.96 days.
 - **The same inputs as a stochastic-fault bound, ×1.00**, apart from the paper's rounding.
-- **Proved source success, ×7.83.** One useful pair (a nonzero first word meeting the Ekerå–Håstad
-  accuracy) is proved with probability at least 1/8. The paper assumes each shot is a usable sample with
-  probability 9/9.2; its multi-sample recovery is not proved. **Synthesis error, ×1.00:** `E ≤ 6.4·10⁻⁸`.
-- **The `.qppm`'s logical errors, ×1.01.** Each of its 809,082,306 Toffolis takes one CCZ-type state
-  (`|AutoCCZ>` or `|CCZ>`) at 10⁻¹², Λ 0.0008; its 1.88·10¹¹ logical measurements add 0.0047 and its
+- **Proved source success, ×1.06.** A run is a useful sample of the paper's multi-run recovery
+  (Ekerå, DCC 2020: its two frequency words compatible with the logarithm, argument below `2^1034`)
+  with probability at least 0.9252 (`PaperPointMultiRun.paper_point_useful_mass`, under the paper's
+  Assumption 2 for that event), and nine useful samples among any others give the factors
+  (`recoverAny_at_point`). The paper assumes 9/9.2 per shot; its linear count `1 − S − ε/S` does not
+  follow from the deviation bound (`linear_count_not_implied_at_point`), which is the ×1.06, the authors'
+  gap. The classical enumeration's cost is the paper's premise (`MultiRun.EkeraEnumeration`) and adds no
+  run. Until 2 November 2026 this row proved one good pair at 1/8 (×7.83, 4.08 years at the System
+  row). **Synthesis error, ×1.00:** `E ≤ 6.4·10⁻⁸`.
+- **The `.qppm`'s logical errors, ×1.01.** Each of its 782,383,382 Toffolis takes one CCZ-type state
+  (`|AutoCCZ>` or `|CCZ>`) at 10⁻¹², Λ 0.0008; its 1.82·10¹¹ logical measurements add 0.0046 and its
   2,849 synthesized `|T>` states 0.0003. This row first exposed our own compilation error: before
   `S-ACCX-OPEN` the `.qppm` kept the 12.0 million Toffolis of `gidneyFirst` as seven-T bodies, 84 million
   `|T>` states at 10⁻⁷ (Λ 8.40), and the row was ×4,471.
 - **Idle, each layer.** Every row charges the 415 hot blocks at 10⁻¹⁵ and the 7 cold blocks at
   194·10⁻¹⁵ per 1-µs round for that row's runtime, instead of 1,600 logical qubits for 12 hours. The
-  program's longest path (3.74 hours, Λ 0.030 against the paper's 0.069) lowers the bound and shortens
-  the attempt; the PPM program (41.1 hours, with its fresh qubits, Λ 1.17) raises it ×3.13, the QEC
-  program (45.9 hours) lowers it again, and the System deadline (7.02 days, Λ 1.08, of which 0.82 the
-  cold blocks) gives 23.6 shots per useful pair: 4.08 years for nine pairs, against the paper's 4.96
-  days. Of that ×300: ×7.83 is the recovery the paper assumes and we do not prove, ×13.95 the attempt
-  (7.02 days against 12.07 hours), and ×2.75 = exp(1.081 − 0.069) the idle errors of that longer attempt.
+  program's longest path (3.62 hours, Λ 0.029 against the paper's 0.069) lowers the bound and shortens
+  the attempt; the PPM program (39.7 hours, with its fresh qubits, Λ 1.12) raises it ×2.98, the QEC
+  program (44.3 hours) lowers it again, and the System deadline (6.79 days, Λ 1.045, of which 0.796 the
+  cold blocks) gives 3.07 shots per useful sample: 188 days for nine samples (27.7 runs), against the
+  paper's 4.96 days. Of that ×37.8: ×1.06 is the per-sample success the paper's linear count claims and
+  the deviation bound does not give, ×13.49 the attempt (6.79 days against 12.07 hours), and
+  ×2.65 = exp(1.045 − 0.069) the idle errors of that longer attempt. At the 2026-10-10 instance (21,696
+  primes, 7.02 days a run, Λ 1.081) the System row was 201 days.

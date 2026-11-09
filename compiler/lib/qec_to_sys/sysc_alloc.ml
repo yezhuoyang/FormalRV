@@ -224,6 +224,9 @@ let op (pl : place) (o : op) : op =
       if out' == out && work' == work then o else Magic (k, out', work')
   | Rotate (neg, e, m, r, bits, s) -> let s' = sites s in if s' == s then o else Rotate (neg, e, m, r, bits, s')
   | Route qs -> let qs' = map_same q qs in if qs' == qs then o else Route qs'
+  | Premise (n, qs, bs) ->
+      let qs' = map_same q qs in let bs' = map_same b bs in
+      if qs' == qs && bs' == bs then o else Premise (n, qs', bs')
   | Req g -> let base, w = Hashtbl.find pl.bases g in ReqA (base, w, pl.patch g)
   | Rel g -> let base, w = Hashtbl.find pl.bases g in RelA (base, w, pl.patch g)
   | ReqA _ | RelA _ -> o

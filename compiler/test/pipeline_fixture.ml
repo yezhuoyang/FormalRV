@@ -48,6 +48,31 @@ let compile (opts : string list) (text : string) : Sysc.output =
   Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
     (Qec_text_input.parse text)
 
+(* the program's runtime, from its printed contract *)
+let runtime (o : Sysc.output) : int =
+  let rec find = function
+    | l :: c :: _ when String.length l >= 13 && String.sub l 0 13 = "spec program:" ->
+        let key = "runtime: " in
+        let n = String.length key in
+        let rec at i =
+          if i + n > String.length c then failwith "the program contract has no runtime"
+          else if String.sub c i n = key && (i = 0 || c.[i - 1] = ' ') then
+            let j = String.index_from c (i + n) ' ' in
+            int_of_string (String.sub c (i + n) (j - i - n))
+          else at (i + 1) in
+        at 0
+    | _ :: r -> find r
+    | [] -> failwith "no program contract" in
+  find (String.split_on_char '\n' (render o.Sysc.file))
+
+(* with FORMALRV_TEST_LISTINGS=<dir>: the listing, for a run of the VM by hand *)
+let dump (name : string) (o : Sysc.output) =
+  match Sys.getenv_opt "FORMALRV_TEST_LISTINGS" with
+  | None -> ()
+  | Some dir ->
+      let oc = open_out (Filename.concat dir (String.map (fun c -> if c = ' ' then '_' else c) name ^ ".sysprog")) in
+      output_string oc (render o.Sysc.file); close_out oc
+
 (* the period of the program's loop over `t`, and the listing with that period replaced by 0 *)
 let trips ~(test : string) (f : sys_file) : int * string =
   let period = ref None in

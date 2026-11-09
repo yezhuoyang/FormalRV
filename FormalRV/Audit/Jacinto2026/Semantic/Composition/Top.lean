@@ -89,12 +89,12 @@ theorem source_outcomes :
     jcTop.outcomes = .prPred FormalRV.Audit.ReadBaseEvent.eventRec .ge
       FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound := rfl
 
-/-- **`jacinto2026`, from its new gadgets' contracts.**  For every context meeting the top
-`requires`, if the coset initialisers and the windowed multiplications meet their contracts
-(`JcContracts`), the parsed program lowers to a command that meets the parsed
-`assumes`/`ensures`/`outcomes` and keeps states valid: the recycled-window readout reads an
-outcome recoverable by Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`. -/
-theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+/-- **The final state of `jacinto2026`.** For every context meeting the top `requires`, if the
+contracts hold, the parsed program lowers to `jcProgCom`, and the state it leaves on `|0⟩`, the records
+off the readout forgotten, is the branch family of the recycled-window phase estimation after every
+exponent bit. The forgotten records lie below the readout. The outcome bound (`jc_top_semantic`,
+`TopCompl.jc_recoverable_compl`) is read off this. -/
+theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
     (v : String → Nat) (T : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -103,10 +103,29 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
     (hcon : JcContracts (v "dim") aenv v T f0) :
-    ∃ B : BaseCom (v "dim"),
+    ∃ (CA CB : BaseCom (v "dim")) (Mf : Nat → BaseCom (v "dim")),
       (elabAt jcGadgets aenv (fuel + f0 + 13) env jcProgram).toBaseCom aenv (v "dim") venv 0 =
-        some B ∧
-      SemanticAt jcTop jcDefs (F + 6) c (v "dim") B := by
+        some (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA") (v "wExp")
+          (jcNE v) (v "numFullExp") CA CB Mf) ∧
+      forgetRest (v "dim") (qpeRecs (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") ++
+        (recBand (v "dim") (jcRb v + v "initRec") (v "initRec") ++
+          recBand (v "dim") (jcRb v) (v "initRec")))
+        (c_eval (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA") (v "wExp")
+          (jcNE v) (v "numFullExp") CA CB Mf)
+          (word (v "dim") 0 * (word (v "dim") 0)ᴴ)) =
+      (∑ r ∈ Finset.range (2 ^ jcNE v),
+        qpePhi (v "dim") 0 (v "aBase") (v "bBase") (1 * v "jL") (v "expWire") (v "wExp")
+            (jcRb v + v "readBase") (jcNE v) (qpeRegs T 1 (v "bits") (v "jL") (v "cm") (v "N")
+              (v "wExp") (v "wMul") (v "numWinMul") (v "tSize") (v "numMults")) (1 * v "cm")
+            (v "nA") (jcNE v) r *
+          (qpePhi (v "dim") 0 (v "aBase") (v "bBase") (1 * v "jL") (v "expWire") (v "wExp")
+            (jcRb v + v "readBase") (jcNE v) (qpeRegs T 1 (v "bits") (v "jL") (v "cm") (v "N")
+              (v "wExp") (v "wMul") (v "numWinMul") (v "tSize") (v "numMults")) (1 * v "cm")
+            (v "nA") (jcNE v) r)ᴴ) ∧
+      (∀ w ∈ (qpeRecs (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") ++
+        (recBand (v "dim") (jcRb v + v "initRec") (v "initRec") ++
+          recBand (v "dim") (jcRb v) (v "initRec"))),
+        jcRb v ≤ w ∧ w < jcRb v + v "readBase") := by
   have R := jc_req_of_requires F c v T hv hT hreq
   -- the point
   have hb := R.bits
@@ -276,6 +295,82 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     rcases List.mem_append.mp hw with hw | hw
     · have := hrecs w hw; omega
     · have := hB0 w hw; omega
+  exact ⟨CA, CB, Mf, hlow, hρf ▸ hfam, hBall⟩
+
+/-- **`jacinto2026`, from its new gadgets' contracts.**  For every context meeting the top
+`requires`, if the coset initialisers and the windowed multiplications meet their contracts
+(`JcContracts`), the parsed program lowers to a command that meets the parsed
+`assumes`/`ensures`/`outcomes` and keeps states valid: the recycled-window readout reads an
+outcome recoverable by Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`. -/
+theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+    (v : String → Nat) (T : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, jcTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
+    (hcon : JcContracts (v "dim") aenv v T f0) :
+    ∃ B : BaseCom (v "dim"),
+      (elabAt jcGadgets aenv (fuel + f0 + 13) env jcProgram).toBaseCom aenv (v "dim") venv 0 =
+        some B ∧
+      SemanticAt jcTop jcDefs (F + 6) c (v "dim") B := by
+  have R := jc_req_of_requires F c v T hv hT hreq
+  -- the point
+  have hb := R.bits
+  have hwE := R.wExp
+  have hwM := R.wMul
+  have hnA := R.nA
+  have hL := R.ehL
+  have hM := R.ehM
+  have hjL := R.jL
+  have hcm0 := R.cm0
+  have hcmb := R.cmb
+  have hnE : v "nA" + v "ehL" = 3029 := by rw [hnA, hL, hM]
+  have hnM : v "numMults" = 606 := by rw [R.nM, hnE, hwE]
+  have hnF : v "numFullExp" = 605 := by have := R.nFE; omega
+  have hqF : ∀ k < v "numFullExp", qpeW (v "wExp") (jcNE v) k = v "wExp" := by
+    intro k hk
+    unfold qpeW jcNE
+    rw [hnE, hwE]
+    rw [hnF] at hk
+    split_ifs <;> omega
+  have hqL : qpeW (v "wExp") (jcNE v) (v "numFullExp") = jcNE v - v "numFullExp" * v "wExp" := by
+    unfold qpeW jcNE
+    rw [hnE, hwE, hnF]
+    decide
+  have hX := R.wr
+  have hrb := R.rb
+  have hiR := R.initRec
+  have hrecS := R.recS
+  have hxa := R.xa
+  have hab := R.ab
+  have hbc := R.bc
+  have htc := R.tc
+  have hfit := R.fit
+  have hN1 : 1 < v "N" := by have := R.g1; have := R.gN; omega
+  have hrec : c.recBase = jcRb v := by
+    obtain ⟨width, hw, hr⟩ := hrecord
+    have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
+    rw [hq] at hw
+    cases Option.some.inj hw
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
+  -- the program's final state
+  obtain ⟨CA, CB, Mf, hlow, hfam0, hBall⟩ := jc_final_family F fuel f0 env venv aenv c v T hv hargs
+    hrecord hT hreq hcon
+  have eRb : jcRb v = v "tBase" + v "bits" := rfl
+  have eNS : jcNS v = v "jL" - 1 + v "bits" := rfl
+  have eNE : jcNE v = v "nA" + v "ehL" := rfl
+  have eC0 : jcC0 v = v "tBase" + v "bits" + 2 * v "initRec" := rfl
+  have hL1 : 1 * v "jL" = v "jL" := Nat.one_mul _
+  obtain ⟨ρf, hρf⟩ : ∃ ρ, ρ = c_eval (jcProgCom (v "dim") (v "aBase") (v "expWire")
+      (jcRb v + v "readBase") (v "nA") (v "wExp") (jcNE v) (v "numFullExp") CA CB Mf)
+      (word (v "dim") 0 * (word (v "dim") 0)ᴴ) := ⟨_, rfl⟩
+  have hfam := hfam0
+  rw [← hρf] at hfam
+  have hpsd : ρf.PosSemidef := by
+    rw [hρf]
+    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
   -- the bound
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv

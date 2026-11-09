@@ -50,9 +50,10 @@ let rec powers (e : idx) : idx list = match e with
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> powers a @ powers b
   | _ -> []
 
-(* One application: the qubits of [body] proved apart from [q], and those not proved. *)
-let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_name, q, body, loops) :
-    string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) : verdict =
+(* Runs [k] with `differ a b`: two index expressions proved different, under the unit's carried preconditions, the
+   values the specializer fixed and the ranges of the enclosing loops. *)
+let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops : (string * idx * idx) list)
+    (k : (idx -> idx -> bool) -> 'a) : 'a =
   let ranges = List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
                @ List.concat_map (fun (n, k) -> [ (Var n, Lit k); (Lit k, Var n) ]) fixed in
   let ge0, ne0 = Sysc_lin.facts_of_requires requires in
@@ -67,12 +68,17 @@ let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_n
   let terms = Lit 0 :: List.concat_map (fun (v, _, _) -> [ Var v; Add (Var v, Lit 1) ]) loops in
   let qg, qn = Sysc_lin.instances terms in
   Sysc_lin.with_facts ~ge:qg ~ne:qn @@ fun () ->
-  let differ (a : idx) (b : idx) : bool =
+  k (fun (a : idx) (b : idx) ->
     let ones = List.map (fun p -> (p, Lit 1)) (List.sort_uniq compare (powers (fold a) @ powers (fold b))) in
     let pairs = Sysc_lin.ge_pairs requires @ ranges @ ones in
     Sysc_lin.with_facts ~ge:(facts ones) @@ fun () ->
     Sysc_lin.known_distinct a b
-    || at_least pairs a (fold (Add (b, Lit 1))) || at_least pairs b (fold (Add (a, Lit 1))) in
+    || at_least pairs a (fold (Add (b, Lit 1))) || at_least pairs b (fold (Add (a, Lit 1))))
+
+(* One application: the qubits of [body] proved apart from [q], and those not proved. *)
+let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_name, q, body, loops) :
+    string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) : verdict =
+  in_context ~requires ~fixed ~loops @@ fun differ ->
   let apart (x : Qec_ast.lfactor) : bool =
     not (String.equal x.Qec_ast.lfam q.Qec_ast.lfam)
     || differ x.Qec_ast.patch q.Qec_ast.patch || differ x.Qec_ast.logical q.Qec_ast.logical in

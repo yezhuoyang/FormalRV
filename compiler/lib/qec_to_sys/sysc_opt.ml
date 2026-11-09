@@ -99,6 +99,7 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
         Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
     | (Req _ | Rel _) as o -> o
     | Route qs -> Route (List.map q qs)
+    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
     | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
     | RelA (x, n, pt) -> RelA (s x, s n, pt) in
   match p with
@@ -144,6 +145,7 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
     | Rotate (neg, e, mg, r, bits, sites) -> Rotate (neg, e, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
     | Req g -> Req (f g) | Rel g -> Rel (f g)
     | Route qs -> Route (List.map q qs)
+    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
     | (ReqA _ | RelA _) as o -> o in
   match p with
   | Skip -> Skip
@@ -257,11 +259,14 @@ let scaled_presences = ref false
    apart), as a symbolic count: a loop sums its body over its range, a dispatch on a presence
    counts arm 1 by the presence and arm 0 by its complement.  None when a dispatch is on
    anything else.  `presence-split` must keep it: compared before and after at sampled
-   valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs. *)
+   valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs.
+   Literal counts are added as they meet: a chain of one `+ 1` per operation (a whole-block
+   readout, one measurement per qubit of the block) was thousands deep in Gidney2025's program
+   unit, and comparing two such chains held P presence-split for hours. *)
 let census (p : prog) : (string * idx) list option =
   let depth = ref 0 in
   let add acc (k, e) = match List.assoc_opt k acc with
-    | Some x -> (k, Add (x, e)) :: List.remove_assoc k acc
+    | Some x -> (k, add_normalized x e) :: List.remove_assoc k acc
     | None -> (k, e) :: acc in
   let exception Opaque in
   let rec go (p : prog) : (string * idx) list = match p with
@@ -982,6 +987,7 @@ let op_indices (o : op) : idx list =
   | Rotate (_, e, mg, r, bits, sites) -> e :: mg :: r :: bits :: List.map (fun (x, _) -> q x) sites
   | Req _ | Rel _ -> []
   | Route qs -> List.map q qs
+  | Premise (_, qs, bs) -> List.map q qs @ List.concat_map b bs
   | ReqA (x, n, _) | RelA (x, n, _) -> [ x; n ]
 
 (* the names a value reads that are not its own loops' indices *)

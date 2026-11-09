@@ -1,0 +1,4 @@
+kind=factory_ccz
+reject_ppm=0
+stall_ppm=1000
+phase adder_cells states=960 window_ns=25000000

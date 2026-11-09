@@ -179,7 +179,11 @@ type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfac
            (* with `finput`: member v's selection bit is source cell `fsrc + (v - flo)`, an absolute
               address (source cells are never relocated below the .qec), single-assignment over the
               program by R1's source frame (`rv_srcbase`); printed `mask=input source c[FSRC]` *)
-           ; fsrc : idx option }
+           ; fsrc : idx option
+           (* `mask=record c[FREC]` (`record-fanout`, by R1 and by the chain, `Lower_alloc.fan_block ~select`): member v's
+              selection bit is the record `frec + (v - flo)`, decoded before the merge, one record per member in
+              the unit's `c` frame.  The member runs under a guard on it; a guard is charged as taken. *)
+           ; frec : idx option }
 
 (* An expression that reads an array (a parameter table): `Arr` or `TableMax` anywhere in it. *)
 let rec reads_array (e : idx) : bool = match e with
@@ -1068,7 +1072,9 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
     | SplitSurgery (ts, pfam, w, rd) -> SplitSurgery (ts, pfam, w, b rd)
     | ParityRec (v, n, m, s, bd) -> ParityRec (v, n, m, selm CRec s, b bd)
     | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CRec [ s ]))
-    | MergeOp (t, Some m) -> MergeOp (t, Some { m with mout = b m.mout })
+    | MergeOp (t, Some m) ->
+        let fan fn = { fn with frec = Option.map (fun e -> Add (base, e)) fn.frec } in
+        MergeOp (t, Some { m with mout = b m.mout; mfan = Option.map fan m.mfan })
     | MergeBatch (t, Some m) -> MergeBatch (t, Some { m with mout = b m.mout })
     | Decode (r, Some (CRec, bd)) -> Decode (r, Some (CRec, b bd))
     | CondFrame (l, tg) -> CondFrame (selm CRec l, tg)

@@ -1,6 +1,6 @@
 (* The generator's formulas and checks against the installed instance
-   (FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs, the S2-repaired point:
-   21,696 primes, W1 = 214, f = 33): its scalar inputs are the formulas' values, and its primes
+   (FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs, installed 2026-11-02:
+   20,980 primes, W1 = 214, f = 33): its scalar inputs are the formulas' values, and its primes
    pass every check the generator imposes on a new instance. Then Gidney2025Fixed's instance
    (50,064 primes, W1 = 506, f = 35, certified in Lean by `FormalRV/Shor/Witness/RSA2048ResidueL16`):
    the scalar inputs of its two programs, `Gidney2025Fixed.inputs` (top = 3457) and the prime-lane

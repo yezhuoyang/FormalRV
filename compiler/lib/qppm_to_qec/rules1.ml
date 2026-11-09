@@ -1483,7 +1483,7 @@ let rec fan_interval (v : string) (lo : idx) (hi : idx) (e : idx) : (idx * idx) 
           (Lit 0, fold (Add (Mul (pos, Sub (m, Lit 1)), Mul (Sub (Lit 1, m), ah))))) (fan_interval v lo hi a)
   | _ -> None
 
-let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
+let lower_fanout ?(select : idx option) (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
     (ctrl : pfactor) (targ : pfactor) : prog =
   let lo' = of_gexpr lo and hi' = of_gexpr hi in
   let cf = of_factor c ctrl in
@@ -1582,7 +1582,7 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
       set_resource_cursors c { now with source = fold (Add (now.source, Sub (hi', lo'))) };
       Some (fold (Add (c.src_base, now.source)))
     end in
-  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask; ffactor = tf; finput; fsrc } in
+  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask; ffactor = tf; finput; fsrc; frec = select } in
   (* One canonical merge whose target is the fixed factor and the family; its
      extraction, decodes and split as for any merge. *)
   let fixed = [ port X ] in
@@ -1618,8 +1618,12 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
   seq_all
     [ Stmt (Alloc (ALogical, block)); Stmt (PrepState (PSPlus, PFresh block)); zz; fanout; readout
     ; Stmt (CondFrame ([ m2 ], [ cf ]))
-    ; ForRange (v, lo', hi', ForRange (guard, Lit 0, fam.fmask,
-        seq_all [ Stmt (CondFrame ([ m1 ], [ tf ])); Stmt (CondFrame ([ m3 ], [ tf ])) ])) ]
+    ; (let frames = seq_all [ Stmt (CondFrame ([ m1 ], [ tf ])); Stmt (CondFrame ([ m3 ], [ tf ])) ] in
+       ForRange (v, lo', hi', match select with
+         | None -> ForRange (guard, Lit 0, fam.fmask, frames)
+         | Some sel ->
+             let bit = fold (Add (sel, Sub (Var v, lo'))) in
+             Guard ([ SelBits (CRec, { lo = bit; hi = fold (Add (bit, Lit 1)) }, c.depth) ], frames))) ]
 
 (* Opt-in CCZ-state fusion (FORMALRV_FUSE_CCZ=1), the paper's Toffoli method.
    ppmc lowers CCZ(a,b,c) to seven pi/8 injections on Z_a, Z_b, Z_c (positive),
@@ -1889,6 +1893,132 @@ let port_partner (c : ctx) (f : lfactor) =
     | Some fs -> Code_layout.code_for fs ~ancilla:c.code f.lfam in
   f.lfam <> c.lanc_band.fam && fold f.logical = Lit 0 && f.lsel = None && code.Code.name = c.code.Code.name
 
+(* `transversal-ghz` (Zhou et al. Sec. III.8): the masked fan-out CX(c -> t_v), v in [lo, hi), through a
+   GHZ copy of the control, each member one transversal gate from its target:
+
+     g_v in |+> for every v; ports p_v in |0>;
+     CX(c -> p_0), CX(g_0 -> p_0), read Z p_0 -> a_0;  CX(g_(v-1) -> p_v), CX(g_v -> p_v), read Z p_v -> a_v;
+     CX(g_v -> t_v) where the mask holds, X_(t_v) when a_0 + ... + a_v is odd;
+     read X g_v -> b_v for every v, Z_c when b_0 + ... + b_(hi-lo-1) is odd.
+
+   The checks make g_v = c + a_0 + ... + a_v, and the X readouts erase the copies up to Z_c.  The checks
+   run in two layers (even and odd v), so the state takes constant depth.  A prefix's parity is the XOR of
+   one record band, so no parity statement is needed.  The ancilla blocks get no rounds between their gates
+   (`.qec` has no extraction of a LogicalAncilla block), so this form rests on correlated decoding, as the
+   paper's does.  Test on a state vector: compiler/test/transversal_gates.ml. *)
+(* `record-fanout` (R1's rule; the chain's is `Lower_fuse.match_row`, the same bytes): a row of CZs or CNOTs from one control, each guarded by its own parity (a phase leaf,
+   a phaseup row),
+
+     for v in [lo, hi): parity r(v) <- ...; when r(v): G(ctrl, t(v))
+
+   becomes the parities, then one product over the row whose member v is present when r(v) reads 1 (`lower_fanout`
+   with `select`): G^r on every member through one merge, as `Fused fan-out` does for a table known at compile time.
+   Its identity is the fan-out's, on the present members; test/record_fanout.ml runs it by state vector.
+   The record r(v) must have no reader but this row, which the source's shape shows only for the guard here: a later
+   read of r(v) finds no slot bound to it and is refused. *)
+let record_fanout_enabled = Optional_passes.record_fanout.cell
+
+let record_row (v : string) (body : ast) =
+  let rec spine = function App (a, b) -> spine a @ spine b | Nop -> [] | x -> [ x ] in
+  let row = match spine body with
+    | [ (ParityC (_, _, _, _, dst) as parity); Cond (s, gate) ]
+      when s.creg = dst.creg && norm (fold (of_gexpr s.cidx)) = norm (fold (of_gexpr dst.cidx)) -> Some (parity, gate)
+    (* a guard on an earlier record of its own, maybe only for some trips: `Ite` stands for a copy of it into the
+       row's band *)
+    | [ Cond (s, gate) ] -> Some (Ite (PNonzero (Lit 1), Cond (s, Nop), Nop), gate)
+    | [ Ite (p, Cond (s, gate), Nop) ] -> Some (Ite (p, Cond (s, Nop), Nop), gate)
+    | _ -> None in
+  match row with
+  | Some (parity, gate) ->
+      (match spine_take 17 gate with
+       | Some (items, Nop) ->
+           let free (f : pfactor) = not (mentions v (of_gexpr f.qubit))
+           and member (f : pfactor) = mentions v (of_gexpr f.qubit) in
+           (match match_fused items with
+            | Some (FusedCX, c, t) when free c && member t -> Some (parity, c, t)
+            | Some (FusedCZ, a, b) when free a && member b -> Some (parity, a, b)
+            | Some (FusedCZ, a, b) when member a && free b -> Some (parity, b, a)
+            | _ -> None)
+       | _ -> None)
+  | _ -> None
+
+let lower_fanout_ghz (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
+    (ctrl : pfactor) (targ : pfactor) : prog option =
+  let lo' = of_gexpr lo and hi' = of_gexpr hi in
+  let cf = of_factor c ctrl in
+  let tf = of_factor { c with c_binders = (v, lo', hi') :: c.c_binders } targ in
+  let eligible = !(Optional_passes.transversal_ghz.cell) && !(Optional_passes.transversal_gates.cell)
+                 && c.code.Code.k = 1 && ctrl.kind = Z && port_partner c cf && port_partner c tf in
+  match eligible, Sysc_transversal.realise c.code "CX",
+        Code.logical_row c.code Code.PZ 0, Code.logical_row c.code Code.PX 0 with
+  | true, Ok real, Some zr, Some xr when own_block_read c && rounds_of real 0 = 1
+                                         && Code.uniform_kind zr = Some Code.PZ && Code.uniform_kind xr = Some Code.PX
+                                         && not zr.Code.negative && not xr.Code.negative ->
+      let n = fold (Sub (hi', lo')) in
+      let zw = List.length (Code.support zr) and xw = List.length (Code.support xr) in
+      let start = resource_cursors c in
+      let g_base = start.logical in
+      let p_base = fold (Add (g_base, n)) in
+      let top = fold (Add (p_base, n)) in
+      let block_at base o kind = { lfam = c.lanc_band.fam; patch = fold (Add (base, o)); logical = Lit 0;
+                                   lkind = kind; bound_depth = c.depth; lsel = None } in
+      let alloc_one base o = { lo = fold (Add (base, o)); hi = fold (Add (base, Add (o, Lit 1))) } in
+      let a_base = start.records in
+      let b_base = fold (Add (a_base, Mul (n, Lit zw))) in
+      let records_top = fold (Add (b_base, Mul (n, Lit xw))) in
+      set_resource_cursors c { start with logical = top; records = records_top };
+      let band base w o = { lo = fold (Add (base, Mul (o, Lit w))); hi = fold (Add (base, Mul (Add (o, Lit 1), Lit w))) } in
+      let sel b = SelBits (CRec, b, c.depth) in
+      let read kind block bits = seq_all [ Stmt (MeasLogical ({ block with lkind = kind }, bits)); Stmt (Decode (Lit 1, Some (CRec, bits))) ] in
+      let plain gate x y = Stmt (Transversal { tgate = gate; tblocks =
+        [ Qec_ast.block_factor ~depth:x.bound_depth x.lfam x.patch; Qec_ast.block_factor ~depth:y.bound_depth y.lfam y.patch ] }) in
+      (* a loop over the trips t in [0, count), each at its own offset o(t) *)
+      let fresh_binder =
+        let k = c.blk_next in c.blk_next <- k + 1;
+        fun tag -> Printf.sprintf "rv_ghz%s%d" tag k in
+      let prep = let t = fresh_binder "p" in
+        ForRange (t, Lit 0, n, seq_all
+          [ Stmt (PrepState (PSPlus, PFresh (alloc_one g_base (Var t))));
+            Stmt (PrepState (PSZero, PFresh (alloc_one p_base (Var t)))) ]) in
+      let check o =
+        seq_all [ plain "CX" (block_at g_base (Sub (o, Lit 1)) Z) (block_at p_base o Z);
+                  plain "CX" (block_at g_base o Z) (block_at p_base o Z);
+                  read Z (block_at p_base o Z) (band a_base zw o) ] in
+      let first = seq_all
+        [ transversal_rounds c c.code "CX" cf (block_at p_base (Lit 0) Z) (rounds_of real 0) 0;
+          plain "CX" (block_at g_base (Lit 0) Z) (block_at p_base (Lit 0) Z);
+          read Z (block_at p_base (Lit 0) Z) (band a_base zw (Lit 0)) ] in
+      let even = let t = fresh_binder "e" in
+        ForRange (t, Lit 1, fold (Div (Add (n, Lit 1), Lit 2)), check (fold (Mul (Var t, Lit 2)))) in
+      let odd = let t = fresh_binder "o" in
+        ForRange (t, Lit 0, fold (Div (n, Lit 2)), check (fold (Add (Mul (Var t, Lit 2), Lit 1)))) in
+      (* the data layer: each member's gate and the round of its target, each trip its own bands *)
+      let checks = Code.check_count c.code in
+      let at = resource_cursors c in
+      (* the members' loops under their own binder, which the scheduler reads as independent trips *)
+      let w = fresh_binder "w" in
+      let on_w e = Gexpr.subst_env [ (v, Var w) ] e in
+      let tf = { tf with patch = on_w tf.patch; logical = on_w tf.logical } in
+      let offset = fold (Sub (Var w, lo')) in
+      set_resource_cursors c { at with physical = fold (Add (at.physical, Mul (offset, Lit checks)));
+                                       syndrome = fold (Add (at.syndrome, Mul (offset, Lit checks))) };
+      let member = transversal_rounds c c.code "CX" (block_at g_base offset Z) tf 0 1 in
+      set_resource_cursors c { at with physical = fold (Add (at.physical, Mul (n, Lit checks)));
+                                       syndrome = fold (Add (at.syndrome, Mul (n, Lit checks))) };
+      let fmask = on_w (fold (of_gpred pred)) in
+      let guard = Printf.sprintf "rv_ghz_g%d" c.blk_next in
+      c.blk_next <- c.blk_next + 1;
+      let writes = ForRange (w, lo', hi', ForRange (guard, Lit 0, fmask, member)) in
+      let erase = let t = fresh_binder "x" in
+        ForRange (t, Lit 0, n, read X (block_at g_base (Var t) X) (band b_base xw (Var t))) in
+      let all_b = sel { lo = b_base; hi = records_top } in
+      let prefix = sel { lo = a_base; hi = fold (Add (a_base, Mul (Add (offset, Lit 1), Lit zw))) } in
+      Some (seq_all
+        [ Stmt (Alloc (ALogical, { lo = g_base; hi = top })); prep; first; even; odd; writes; erase
+        ; Stmt (CondFrame ([ all_b ], [ cf ]))
+        ; ForRange (w, lo', hi', ForRange (guard, Lit 0, fmask, Stmt (CondFrame ([ prefix ], [ tf ])))) ])
+  | _ -> None
+
 let transversal_ccz (c : ctx) ~(toffoli : bool) (fa : lfactor) (fb : lfactor) (fc : lfactor)
     : (Code.block * (string * Sysc_transversal.realisation) list) option =
   if not !(Optional_passes.transversal_gates.cell) || c.code.Code.k <> 1
@@ -1932,6 +2062,96 @@ let transversal_port_window (c : ctx) (p : ast) : (prog * ast) option =
                 let coupling = transversal_rounds c c.code gate data port (rounds_of r 0) 0 in
                 Some (mk_seq coupling read, Qppm_ast.seq_all (others @ [ rest' ])))
        | _ -> None)
+  | _ -> None
+
+(* `transversal-s` (Zhou2025 F22, on a code that has the gate): the quarter rotation of a Z logical as ppmc writes it,
+   |Y+> port, M(Z_f Z_x), M(X_x) and its frames, is exp(-i pi/4 Z) up to phase: S (S-dagger for a negative rotation),
+   on a k = 1 code whose declared S has no move, then one round.  Its two records are not written, so the rule applies
+   only when neither has a reader yet that a kept register names.  The rotated surface code's S is the mid-round fold
+   (docs/design/TRANSVERSAL_GATES.md, stage 4): its code declares no such gate, and it keeps its surgery. *)
+let transversal_s_window (c : ctx) (p : ast) : (prog * ast) option =
+  if not !(Optional_passes.transversal_s.cell) || c.code.Code.k <> 1 then None else
+  let unwritten (r : csite) =
+    not (List.mem r.creg !store_regs)
+    && List.assoc_opt (slot_key r) c.c_slots = None
+    && List.find_map (fun e -> match_export c r.creg (fold (of_gexpr r.cidx)) e) c.c_exports = None in
+  let take k =
+    match spine_take k p with
+    | Some ((PrepMagic (YPlus, _) :: MeasP ([ f; _ ], r0) :: MeasP (_, r1) :: _ as items), rest)
+      when f.reg = Q && f.kind = Z && f.sel = None && quarter_items [ f ] (k = 6) items && unwritten r0 && unwritten r1 ->
+        Some (f, k = 6, rest)
+    | _ -> None in
+  match (match take 6 with Some x -> Some x | None -> take 5) with
+  | None -> None
+  | Some (f, neg, rest) ->
+      let gate = if neg then "Sdg" else "S" in
+      let data = of_factor c f in
+      (match c.layout, Sysc_transversal.realise c.code gate with
+       | None, Ok (Sysc_transversal.Declared { Code.trelabel = None; _ }) ->
+           let checks = Code.check_count c.code in
+           let at = resource_cursors c in
+           let band base = { lo = base; hi = fold (Add (base, Lit checks)) } in
+           set_resource_cursors c
+             { at with physical = fold (Add (at.physical, Lit checks)); syndrome = fold (Add (at.syndrome, Lit checks)) };
+           Some (seq_all
+             [ Stmt (Transversal { tgate = gate; tblocks = [ Qec_ast.block_factor ~depth:data.bound_depth data.lfam data.patch ] })
+             ; Stmt (Extract (Lit 1, Some { eblk = { fam = data.lfam; blk = data.patch; log = Lit 0 }
+                                          ; edst = band at.syndrome; eblocks = 1; eanc = Some (band at.physical)
+                                          ; eparents = None; ephase = None; erange = None }))
+             ; Stmt (Decode (Lit 1, Some (CSyn, band at.syndrome))) ], rest)
+       | _ -> None)
+
+(* `transversal-autoccz`: an AutoCCZ consumption as the source writes it (S-ACCX),
+     M(P_f Z_x) -> r  for the three state blocks x, then  M(X_x) -> s  for each,
+   with the frame P_f^s somewhere among what follows.  Each pair is U† M(X_x) M(Z_x) U as in
+   `transversal_port_window`, with U = CX(f -> x) for P = Z and XCX(f, x) for P = X.  M(Z_x) leaves x
+   a product with everything else, the routing pairs linked to it included, so M(X_x) only reads a
+   fresh bit s and U† is P_f^s, which the frame cancels.  So each block is U and its Z readout into r;
+   s is not written, and a later read of it is refused by name.  The routing pairs are read as before.
+   Returns the couplings and the rest, without those frames.  Test: compiler/test/transversal_gates.ml. *)
+let transversal_autoccz_window (c : ctx) (p : ast) : (prog * ast) option =
+  if not !(Optional_passes.transversal_autoccz.cell) || not !(Optional_passes.transversal_gates.cell)
+     || c.code.Code.k <> 1 then None else
+  let key f = norm (fold (of_gexpr f.qubit)) in
+  let same f g = f.reg = g.reg && f.kind = g.kind && f.sel = None && g.sel = None && key f = key g in
+  let same_record (r : csite) (r' : csite) = r.creg = r'.creg && norm (fold (of_gexpr r.cidx)) = norm (fold (of_gexpr r'.cidx)) in
+  match spine_take 6 p with
+  | Some ([ MeasP ([ f0; a0 ], r0); MeasP ([ f1; a1 ], r1); MeasP ([ f2; a2 ], r2);
+            MeasP ([ x0 ], s0); MeasP ([ x1 ], s1); MeasP ([ x2 ], s2) ], rest)
+    when List.for_all (fun (f, a, x) ->
+        f.reg = Q && (f.kind = Z || f.kind = X) && f.sel = None
+        && a.reg = Anc && a.kind = Z && a.sel = None && same x { a with kind = X })
+        [ (f0, a0, x0); (f1, a1, x1); (f2, a2, x2) ] ->
+      let trios = [ (f0, a0, r0, s0); (f1, a1, r1, s1); (f2, a2, r2, s2) ] in
+      let unwritten (s : csite) = not (List.mem s.creg !store_regs)
+        && List.assoc_opt (slot_key s) c.c_slots = None
+        && List.find_map (fun e -> match_export c s.creg (fold (of_gexpr s.cidx)) e) c.c_exports = None in
+      let is_frame item = List.exists (fun (f, _, _, s) -> match item with
+          | Cond (s', FrameP [ g ]) -> same_record s' s && same g f
+          | _ -> false) trios in
+      (* the whole spine, without the three frames: None unless exactly three were there *)
+      let rec strip kept found p = match spine_take 1 p with
+        | Some ([ item ], rest') when is_frame item -> strip kept (found + 1) rest'
+        | Some ([ item ], rest') when found < 3 -> strip (item :: kept) found rest'
+        | _ -> if found = 3 then Some (Qppm_ast.seq_all (List.rev_append kept [ p ])) else None in
+      let couple (f, a, r, s) =
+        let gate = if f.kind = Z then "CX" else "XCX" in
+        match Sysc_transversal.realise c.code gate with
+        | Ok real when unwritten s && port_partner c (of_factor c f) ->
+            (* the port first: its readout consumes it *)
+            let data = of_factor c f and port = of_factor c a in
+            Option.map (fun read -> (gate, real, data, port, read)) (port_readout c a r)
+        | _ -> None in
+      (match strip [] 0 rest with
+       | None -> None
+       | Some rest' ->
+           let plans = List.map couple trios in
+           if List.mem None plans then None else
+           let plans = List.filter_map Fun.id plans in
+           let couplings = List.map (fun (gate, real, data, port, _) ->
+               transversal_rounds c c.code gate data port (rounds_of real 0) 0) plans in
+           let reads = List.map (fun (_, _, _, _, read) -> read) plans in
+           Some (seq_all (couplings @ reads), rest'))
   | _ -> None
 
 (* `transversal-gates`: a nondestructive measurement of one Z or X factor f, logical 0 of a data
@@ -2300,11 +2520,10 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
                            Stmt (Decode (Lit 1, Some (CRec, bits))) ] in
       let tail = if body' = Nop then rest else App (Cond (sc, body'), rest) in
       let pr, dr, n1 = lower_in c declared lg n tail in
-      (* `reset-read-source-store`: the outcome is stored in a retained source register, as every
-         other measurement's is (without it the register keeps no copy of the read) *)
-      let read = if !(Optional_passes.reset_read_source_store.cell)
-        then store_after rc (SelBits (CRec, bits, c.depth)) read else read in
-      (mk_seq read pr, dr, n1)
+      (* the outcome is stored in a retained source register, as every other measurement's is and
+         as the chain's A-Readout does: the guard reads that cell, so without the store nothing
+         orders it after the read (issue #37; owner, 4 November 2026) *)
+      (mk_seq (store_after rc (SelBits (CRec, bits, c.depth)) read) pr, dr, n1)
   | _ ->
   match (if capture = None && !fuse_cx_pair_enabled then spine_take 23 p else None) with
   | Some (items, rest) when match_fused_pair items <> None ->
@@ -2326,6 +2545,16 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       let fused = lower_h c q in
       let pr, dr, n1 = lower_in c declared lg n rest in
       (mk_seq fused pr, dr, n1)
+  | None ->
+  match (if capture = None then transversal_autoccz_window c p else None) with
+  | Some (couplings, rest) ->
+      let pr, dr, n1 = lower_in c declared lg n rest in
+      (mk_seq couplings pr, dr, n1)
+  | None ->
+  match (if capture = None then transversal_s_window c p else None) with
+  | Some (gate, rest) ->
+      let pr, dr, n1 = lower_in c declared lg n rest in
+      (mk_seq gate pr, dr, n1)
   | None ->
   match (if capture = None then transversal_port_window c p else None) with
   | Some (coupling, rest) ->
@@ -2362,13 +2591,37 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
      WITHOUT THIS EVERY TRIP WROTE THE SAME BITS.  Measured: MeasAdder's
        `gidneyInterior(i)` decoded `c[9912,9936)` on every trip of its loop. *)
   (* R1.4 has the same iteration order, so both ascending forms share one allocator. *)
+  | ForRange (v, lo, hi, body)
+    when capture = None && !record_fanout_enabled && c.code.Code.k = 1 && record_row v body <> None ->
+      let parity, ctrl, targ = Option.get (record_row v body) in
+      incr fused_cx_obligations;
+      incr fused_fanout_count;
+      let select = (resource_cursors c).records in
+      let parities, dp, n1 = match parity with
+        | Ite (p, Cond (s, _), _) ->
+            (* the copies: one-bit parities of the records read, trip by trip *)
+            let scoped = { c with c_binders = (v, of_gexpr lo, of_gexpr hi) :: c.c_binders } in
+            let sel, ds = of_csite scoped s in
+            let bit = fold (Add (select, Sub (Var v, of_gexpr lo))) in
+            let at = resource_cursors c in
+            set_resource_cursors c { at with records = fold (Add (at.records, of_gexpr (Sub (hi, lo)))) };
+            (ForRange (v, of_gexpr lo, of_gexpr hi,
+                       Stmt (ParityRec ("rv_rowbit", Lit 1, fold (of_gpred p), [ sel ], { lo = bit; hi = fold (Add (bit, Lit 1)) }))), ds, n)
+        | _ -> lower_in c declared lg n (ForRange (v, lo, hi, parity)) in
+      let width = fold (Sub ((resource_cursors c).records, select)) in
+      if fold (Sub (width, of_gexpr (Sub (hi, lo)))) <> Lit 0 || fold (Sub (of_gexpr (Sub (hi, lo)), width)) <> Lit 0 then
+        refuse "record-fanout: the row's parities take %s records for %s trips" (pp width) (pp (fold (of_gexpr (Sub (hi, lo)))));
+      let fan = lower_fanout ~select c v lo hi (PNonzero (Lit 1)) ctrl targ in
+      (Seq (parities, fan), dp, n1)
   | ForRange (v, lo, hi, Ite (pred, body, Nop))
     when capture = None && !fuse_fanout_enabled && fanout_target v body <> None ->
       let ctrl, targ = Option.get (fanout_target v body) in
       (* c <> t(v) and distinct targets are the source's requirements, kept as obligations. *)
       incr fused_cx_obligations;
       incr fused_fanout_count;
-      (lower_fanout c v lo hi pred ctrl targ, drops_zero, n)
+      ((match lower_fanout_ghz c v lo hi pred ctrl targ with
+        | Some ghz -> ghz
+        | None -> lower_fanout c v lo hi pred ctrl targ), drops_zero, n)
   | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
       let lo' = of_gexpr lo and hi' = of_gexpr hi in
       let entry = loop_entry c lg ~v lo' hi' b in
@@ -2810,6 +3063,17 @@ let recursion_formal g = recursive_check (fun () ->
    grow like the expanded circuit. Keep only bindings that a later reader can
    still reach. Only a definite, unconditional literal writer shadows; loop,
    symbolic, opaque and unsupported entries remain conservative barriers. *)
+(* With `rank-copies` the latest literal writer shadows older writers of its slot even when it is
+   runtime-guarded.  A read takes the first export, newest first, that selects or may alias it
+   ([of_csite], [match_export]), and that depends only on the export's register, source, binder,
+   opacity and escape; two literal unbound exports of one slot agree on all five, so the newer one
+   answers every read the older one could (as a definition, or as a guarded barrier that asks for
+   the source register), and loop lifting ([lift_exports]) and calls treat the two alike.  Only
+   needed for the copies, whose summaries otherwise double per level (each node calls the level
+   below twice); off, the summaries are R1's, byte for byte. *)
+let shadowing_writer (maybe_written : bool) : bool =
+  not maybe_written || !(Optional_passes.rank_copies.cell)
+
 let compact_record_exports (exports : cexport list) : cexport list =
   let covered = Hashtbl.create 16 in
   List.filter (fun e ->
@@ -2818,7 +3082,7 @@ let compact_record_exports (exports : cexport list) : cexport list =
                  e.eunsupported_escape=None ->
         let key=e.esrc_reg,n in
         if Hashtbl.mem covered key then false else (
-          if not e.emaybe_written then
+          if shadowing_writer e.emaybe_written then
             Hashtbl.replace covered key ();
           true)
     | _ -> true) exports

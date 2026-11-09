@@ -84,5 +84,7 @@ See `GATE_R.md` in this folder.
 ## Not covered by R
 
 - A read of a bit that is never written anywhere stays admitted (existing convention; the independent
-  sweep objects to it in 194 of 600 generated runs).
+  sweep objects to it in 194 of 600 generated runs). Since issue #37 this holds for the `c` and
+  `syndrome` registers only: a source record read that no write covers is refused, and a store
+  written before a read must complete by it ([VM_SOURCE_RECORD_ORDER.md](VM_SOURCE_RECORD_ORDER.md)).
 - The address-disjointness obligations of parametric summaries are unchanged.

@@ -98,6 +98,7 @@ let () =
       |> List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       |> String.concat "
 " in
+    if List.mem "seam-layer" opts then Gexpr.keep_wide_powers := true;
     let input = Qec_text_input.parse text in
     let machine_text = Artifact_io.read_file machine_path in
     let machine = Sysc_machine.of_text machine_text in
@@ -127,6 +128,14 @@ let () =
            | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)) in
          Sysc.point := Some (List.filter_map (fun (k, v) ->
            Option.map (fun n -> (k, n)) (int_of_string_opt v)) entries);
+         Sysc.point_texts := entries;
+         (* a table given entry by entry, `T=[a, b, ...]` (`set-bits`); a bounded table is not one *)
+         Sysc.point_tables := List.filter_map (fun (k, v) ->
+           if String.length v >= 2 && v.[0] = '[' && v.[String.length v - 1] = ']' then
+             let cells = List.map (fun c -> int_of_string_opt (String.trim c))
+                 (String.split_on_char ',' (String.sub v 1 (String.length v - 2))) in
+             if cells <> [] && List.for_all Option.is_some cells then Some (k, Array.of_list (List.map Option.get cells)) else None
+           else None) entries;
          (match List.assoc_opt "tSynth" entries with
           | Some v when String.length v >= 2 && v.[0] = '[' && v.[String.length v - 1] = ']' ->
               let cells = String.split_on_char ',' (String.sub v 1 (String.length v - 2)) in

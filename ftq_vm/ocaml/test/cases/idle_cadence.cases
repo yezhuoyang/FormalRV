@@ -1,0 +1,1052 @@
+listing idle
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @10000 ns  H  data[0]
+|   @10000 ns  H  data[2]
+
+case idle_counts
+  of idle
+  note 4 blocks of 2 data qubits, round 200 ns, idle every 1000 ns. Block 0 is busy at 0 and 10000 ns: a stretch of 9900 ns removes floor(9900 / 200) - 2 = 47 active rounds and is stored 47 x 200 = 9400 ns, 10 idle rounds. Block 1, busy from 10000 ns: 48 rounds, 9600 ns, 10. Blocks 2 and 3, never: 48 rounds each, 10 idle rounds each. Active: 202 - 191 = 11
+  expect status=RESOURCE_VALIDATED location.block_rounds=202 location.idle_period_ns=1000 location.idle_checked=true location.block_idle_ns=38200 location.idle_stretches=4 location.idle_blocks_never_used=2 location.block_rounds_idle=40 location.block_rounds_active=11
+
+case idle_is_opt_in
+  of idle
+  note without the field nothing changes: the rounds at the active cadence, no idle count
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+  expect status=RESOURCE_VALIDATED location.block_rounds=202 location.block_rounds_idle=<absent> location.idle_period_ns=<absent>
+
+case idle_bounds_only
+  of idle
+  note --bounds-only keeps no actions: nothing is idle
+  options --bounds-only
+  expect status=RESOURCE_BOUND location.idle_checked=false location.block_rounds_idle=0 location.block_rounds_active=202
+
+case idle_below_round
+  of idle
+  note an idle block is kept at most at the active cadence
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 100 ns }
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_zero
+  of idle
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 0 ns }
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_without_round
+  of idle
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_with_phase
+  of idle
+  note a phase's rounds are not slowed: refused
+  after 5 | spec maintenance.lattice:
+  after 5 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 2000 ns, round: 200 ns, syndrome_bits: 1 total }
+  after 5 |   round_body rb(0)
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_with_phase_control
+  of idle
+  note the same phase without idle_period
+  after 5 | spec maintenance.lattice:
+  after 5 |   resource { measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, period: 2000 ns, round: 200 ns, syndrome_bits: 1 total }
+  after 5 |   round_body rb(0)
+  line 4 |   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total }
+  expect status=RESOURCE_VALIDATED
+
+case idle_on_code_contract
+  of idle
+  note idle_period belongs to spec maintenance alone
+  line 3 | spec maintenance@C:
+  expect status=ERROR code=SPEC_FIELD
+
+case idle_on_gadget_contract
+  of idle
+  line 7 |   resource { qubits: 2 total, runtime: 200 ns, idle_period: 1000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=SPEC_FIELD
+
+case idle_on_program_contract
+  of idle
+  line 9 |   resource { qubits: 400 total, runtime: 900000 ns, idle_period: 1000 ns }
+  expect status=ERROR code=SPEC_FIELD
+
+case idle_on_factory_contract
+  of idle
+  after 7 | spec factory:
+  after 7 |   resource { output_qubits: 1 total, workspace_qubits: 1 total, latency: 100 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, idle_period: 1000 ns }
+  expect status=ERROR code=SPEC_FIELD
+
+case idle_without_round_body
+  of idle
+  note blocks are told by place: the round body names one
+  drop 5
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_unaligned_round_body
+  of idle
+  note rb(1) names data[1:2], which starts inside block 0
+  line 5 |   round_body rb(1)
+  expect status=ERROR code=IDLE_MAINTENANCE
+
+case idle_aligned_round_body
+  of idle
+  note rb(2) names block 1
+  line 5 |   round_body rb(2)
+  expect status=RESOURCE_VALIDATED location.block_idle_ns=38200 location.block_rounds_idle=40
+
+case idle_is_a_model_input
+  of idle
+  note under --require-specs the cadence is restated in spec inputs.maintenance
+  options --require-specs
+  expect status=ERROR code=UNCHECKED_FIELD
+  contains message | idle_period is a model input
+
+case idle_input_pinned_by_machine_file
+  of idle
+  note and pinned by the machine file
+  after 7 | spec inputs.maintenance:
+  after 7 |   resource { idle_period: 1000 ns }
+  options --require-specs
+  expect status=ERROR code=UNCHECKED_FIELD
+  contains message | --require-specs needs the --machine file
+
+case idle_input_differs
+  of idle
+  after 7 | spec inputs.maintenance:
+  after 7 |   resource { idle_period: 2000 ns }
+  expect status=ERROR code=MAINTENANCE_INPUT
+
+listing idle_moved_base
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   for 1 <= k < 3 step (20000 + 0*k) ns:
+|     @0 ns  H  data[0]
+|     for 0 <= j < k step 1000 ns:
+|       @100 ns  H  data[0]
+|     @(5000 + 1000*k) ns  H  data[2]
+
+listing idle_moved_base_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @100 ns  H  data[0]
+|   @6000 ns  H  data[2]
+|   @20000 ns  H  data[0]
+|   @20100 ns  H  data[0]
+|   @21100 ns  H  data[0]
+|   @27000 ns  H  data[2]
+
+listing idle_bounded_step
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   for 0 <= k < 3 step (T[k]*1000 + 0*k) ns:
+|     @0 ns  H  data[0]
+|     for 0 <= j < k step 100 ns:
+|       @100 ns  H  data[2]
+|   @9000 ns  H  data[4]
+
+listing idle_bounded_step_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @1000 ns  H  data[0]
+|   @1100 ns  H  data[2]
+|   @2000 ns  H  data[0]
+|   @2100 ns  H  data[2]
+|   @2200 ns  H  data[2]
+|   @9000 ns  H  data[4]
+
+listing idle_call
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| spec g:
+|   resource { qubits: 400 total, runtime: 10000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget g[data: 8, ancilla: 0, c: 2, syndrome: 1]() spans 10000 ns:
+|   @1000 ns  H  data[0]
+|   @5000 ns  H  data[2]
+|   @9000 ns  H  data[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  call g()
+|   @30000 ns  call g()
+
+listing idle_call_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @1000 ns  H  data[0]
+|   @5000 ns  H  data[2]
+|   @9000 ns  H  data[0]
+|   @31000 ns  H  data[0]
+|   @35000 ns  H  data[2]
+|   @39000 ns  H  data[0]
+
+listing idle_guard_case
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= k < 2 every 10000 ns:
+|     when c[0]:
+|       case k:
+|         0:
+|           @5000 ns  H  data[2]
+|         1:
+|           @5000 ns  H  data[4]
+|   @30000 ns  H  data[6]
+
+listing idle_guard_case_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   when c[0]:
+|     @5000 ns  H  data[2]
+|   when c[0]:
+|     @15000 ns  H  data[4]
+|   @30000 ns  H  data[6]
+
+listing idle_loop_hull
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   for 0 <= k < 4 every 10000 ns:
+|     @0 ns  H  data[2*k]
+
+listing idle_loop_hull_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @10000 ns  H  data[2]
+|   @20000 ns  H  data[4]
+|   @30000 ns  H  data[6]
+
+listing idle_supply
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec factory_ccz:
+|   resource { output_qubits: 3 total, workspace_qubits: 10 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, output_period: 1000 ns, delivery: 100 ns }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 12, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @100 ns  request_ancilla  count=3  ancilla[0:2]
+|   @200 ns  request_magic  state=|CCZ>  ancilla[0:2]
+|   @10000 ns  H  data[0]
+|   @10000 ns  release_ancilla  count=3  ancilla[0:2]
+
+listing idle_route
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 12, c: 2, syndrome: 1]:
+|   @0 ns  route  data[0], data[2]
+|   @10000 ns  H  data[4]
+
+case idle_moved_base_verdict
+  of idle_moved_base
+  note a use after a moved base inside a step loop's trip is charged from its earliest time: block 1 is idle until 6000 - 200 ns, trip 1's real time, as written out (without the frame's slack, until 7000 - 200); the last trip is placed at the horizon less its step (#34), so blocks 0 and 1 are idle from its last uses, 21200 and 27100 ns, to the horizon 40000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=40000 location.block_rounds=800 location.block_idle_ns=115600 location.idle_stretches=5 location.idle_blocks_never_used=2 location.block_rounds_idle=118 location.block_rounds_active=222
+
+case idle_moved_base_written_out
+  of idle_moved_base_written
+  note written out: every stretch the loop form reports lies in one of these
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=27100 location.block_rounds=542 location.block_idle_ns=104400 location.idle_stretches=7 location.idle_blocks_never_used=2 location.block_rounds_idle=108 location.block_rounds_active=20
+
+case idle_bounded_step_verdict
+  of idle_bounded_step
+  note a step loop read from a bounded table is laid at its upper step; its late trips are lowered, so blocks 0 and 1 are busy from the earliest trip (written out at T = [1, 1, 1])
+  inputs | T=bound[3,1,3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9100 location.block_rounds=182 location.block_idle_ns=22200 location.idle_stretches=4 location.idle_blocks_never_used=1 location.block_rounds_idle=24 location.block_rounds_active=71
+
+case idle_bounded_step_written_out
+  of idle_bounded_step_written
+  note written out: every stretch the loop form reports lies in one of these
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9100 location.block_rounds=182 location.block_idle_ns=32000 location.idle_stretches=8 location.idle_blocks_never_used=1 location.block_rounds_idle=36 location.block_rounds_active=22
+
+case idle_call_verdict
+  of idle_call
+  note a call's uses of one piece are one window: the gap inside each call is not seen
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=40000 location.block_rounds=800 location.block_idle_ns=140000 location.idle_stretches=8 location.idle_blocks_never_used=2 location.block_rounds_idle=144 location.block_rounds_active=100
+
+case idle_call_written_out
+  of idle_call_written
+  note written out: every stretch the loop form reports lies in one of these
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=39100 location.block_rounds=782 location.block_idle_ns=151600 location.idle_stretches=9 location.idle_blocks_never_used=2 location.block_rounds_idle=156 location.block_rounds_active=24
+
+case idle_guard_case_verdict
+  of idle_guard_case
+  note a case under a guard, in a loop: every arm counts as taken, over the loop's trips
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 location.block_rounds=602 location.block_idle_ns=97600 location.idle_stretches=6 location.idle_blocks_never_used=0 location.block_rounds_idle=100 location.block_rounds_active=114
+
+case idle_guard_case_written_out
+  of idle_guard_case_written
+  note written out: every stretch the loop form reports lies in one of these
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 location.block_rounds=602 location.block_idle_ns=117600 location.idle_stretches=6 location.idle_blocks_never_used=0 location.block_rounds_idle=120 location.block_rounds_active=14
+
+case idle_loop_hull_verdict
+  of idle_loop_hull
+  note rule 3b: the program frame's `every` loop gives each affine data window one window per trip, so the loop form counts what the written-out listing does (before rule 3b: one window over the trips, 0 idle rounds)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 location.block_rounds=602 location.block_idle_ns=117600 location.idle_stretches=6 location.idle_blocks_never_used=0 location.block_rounds_idle=120 location.block_rounds_active=14
+
+case idle_loop_hull_written_out
+  of idle_loop_hull_written
+  note written out: every stretch the loop form reports lies in one of these
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 location.block_rounds=602 location.block_idle_ns=117600 location.idle_stretches=6 location.idle_blocks_never_used=0 location.block_rounds_idle=120 location.block_rounds_active=14
+
+case idle_supply_verdict
+  of idle_supply
+  note a factory supply's warm-up counts as active: block_ns holds it, the idle stretches lie in the program's own 10100 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11100 location.block_rounds=222 location.block_idle_ns=38200 location.idle_stretches=4 location.idle_blocks_never_used=3 location.block_rounds_idle=40 location.block_rounds_active=31
+
+case idle_route_verdict
+  of idle_route
+  note a route names both blocks it moves between: both are busy
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10100 location.block_rounds=202 location.block_idle_ns=38400 location.idle_stretches=4 location.idle_blocks_never_used=1 location.block_rounds_idle=40 location.block_rounds_active=10
+
+listing r4_j01_call_tiny_gap
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| spec g:
+|   resource { qubits: 400 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget g[data: 8, ancilla: 0, c: 2, syndrome: 1]() spans 1000 ns:
+|   @0 ns  H  data[0]
+|   @501 ns  H  data[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  call g()
+|   @10000 ns  H  data[0]
+
+case r4_j01_call_tiny_gap_verdict
+  of r4_j01_call_tiny_gap
+  note round 4 (fourth review): a call with a 401 ns gap inside. Each stretch removes floor(s / round) - 2 active rounds, so a stretch too short to remove one stays active; before, each stretch added a round and the compact form counted 16 active against 17 written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10100 location.block_rounds=202 location.block_rounds_active=14 location.block_rounds_idle=39 location.idle_stretches=4
+
+listing r4_j01_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  H  data[0]
+|   @501 ns  H  data[0]
+|   @10000 ns  H  data[0]
+
+case r4_j01_written_verdict
+  of r4_j01_written
+  note written out: the same counts
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10100 location.block_rounds=202 location.block_rounds_active=14 location.block_rounds_idle=39 location.idle_stretches=4
+
+listing r4_j02_loop_tiny_gaps
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   for 0 <= k < 200 every 501 ns:
+|     @0 ns  H  data[0]
+|   @200000 ns  H  data[0]
+
+case r4_j02_loop_tiny_gaps_verdict
+  of r4_j02_loop_tiny_gaps
+  note 200 trips 501 ns apart: the gaps between trips are too short to remove a round (before: 512 active against 710 written out)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200100 location.block_rounds=4002 location.block_rounds_active=509 location.block_rounds_idle=700 location.idle_stretches=4
+
+listing r4_j02_written
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  H  data[0]
+|   @501 ns  H  data[0]
+|   @1002 ns  H  data[0]
+|   @1503 ns  H  data[0]
+|   @2004 ns  H  data[0]
+|   @2505 ns  H  data[0]
+|   @3006 ns  H  data[0]
+|   @3507 ns  H  data[0]
+|   @4008 ns  H  data[0]
+|   @4509 ns  H  data[0]
+|   @5010 ns  H  data[0]
+|   @5511 ns  H  data[0]
+|   @6012 ns  H  data[0]
+|   @6513 ns  H  data[0]
+|   @7014 ns  H  data[0]
+|   @7515 ns  H  data[0]
+|   @8016 ns  H  data[0]
+|   @8517 ns  H  data[0]
+|   @9018 ns  H  data[0]
+|   @9519 ns  H  data[0]
+|   @10020 ns  H  data[0]
+|   @10521 ns  H  data[0]
+|   @11022 ns  H  data[0]
+|   @11523 ns  H  data[0]
+|   @12024 ns  H  data[0]
+|   @12525 ns  H  data[0]
+|   @13026 ns  H  data[0]
+|   @13527 ns  H  data[0]
+|   @14028 ns  H  data[0]
+|   @14529 ns  H  data[0]
+|   @15030 ns  H  data[0]
+|   @15531 ns  H  data[0]
+|   @16032 ns  H  data[0]
+|   @16533 ns  H  data[0]
+|   @17034 ns  H  data[0]
+|   @17535 ns  H  data[0]
+|   @18036 ns  H  data[0]
+|   @18537 ns  H  data[0]
+|   @19038 ns  H  data[0]
+|   @19539 ns  H  data[0]
+|   @20040 ns  H  data[0]
+|   @20541 ns  H  data[0]
+|   @21042 ns  H  data[0]
+|   @21543 ns  H  data[0]
+|   @22044 ns  H  data[0]
+|   @22545 ns  H  data[0]
+|   @23046 ns  H  data[0]
+|   @23547 ns  H  data[0]
+|   @24048 ns  H  data[0]
+|   @24549 ns  H  data[0]
+|   @25050 ns  H  data[0]
+|   @25551 ns  H  data[0]
+|   @26052 ns  H  data[0]
+|   @26553 ns  H  data[0]
+|   @27054 ns  H  data[0]
+|   @27555 ns  H  data[0]
+|   @28056 ns  H  data[0]
+|   @28557 ns  H  data[0]
+|   @29058 ns  H  data[0]
+|   @29559 ns  H  data[0]
+|   @30060 ns  H  data[0]
+|   @30561 ns  H  data[0]
+|   @31062 ns  H  data[0]
+|   @31563 ns  H  data[0]
+|   @32064 ns  H  data[0]
+|   @32565 ns  H  data[0]
+|   @33066 ns  H  data[0]
+|   @33567 ns  H  data[0]
+|   @34068 ns  H  data[0]
+|   @34569 ns  H  data[0]
+|   @35070 ns  H  data[0]
+|   @35571 ns  H  data[0]
+|   @36072 ns  H  data[0]
+|   @36573 ns  H  data[0]
+|   @37074 ns  H  data[0]
+|   @37575 ns  H  data[0]
+|   @38076 ns  H  data[0]
+|   @38577 ns  H  data[0]
+|   @39078 ns  H  data[0]
+|   @39579 ns  H  data[0]
+|   @40080 ns  H  data[0]
+|   @40581 ns  H  data[0]
+|   @41082 ns  H  data[0]
+|   @41583 ns  H  data[0]
+|   @42084 ns  H  data[0]
+|   @42585 ns  H  data[0]
+|   @43086 ns  H  data[0]
+|   @43587 ns  H  data[0]
+|   @44088 ns  H  data[0]
+|   @44589 ns  H  data[0]
+|   @45090 ns  H  data[0]
+|   @45591 ns  H  data[0]
+|   @46092 ns  H  data[0]
+|   @46593 ns  H  data[0]
+|   @47094 ns  H  data[0]
+|   @47595 ns  H  data[0]
+|   @48096 ns  H  data[0]
+|   @48597 ns  H  data[0]
+|   @49098 ns  H  data[0]
+|   @49599 ns  H  data[0]
+|   @50100 ns  H  data[0]
+|   @50601 ns  H  data[0]
+|   @51102 ns  H  data[0]
+|   @51603 ns  H  data[0]
+|   @52104 ns  H  data[0]
+|   @52605 ns  H  data[0]
+|   @53106 ns  H  data[0]
+|   @53607 ns  H  data[0]
+|   @54108 ns  H  data[0]
+|   @54609 ns  H  data[0]
+|   @55110 ns  H  data[0]
+|   @55611 ns  H  data[0]
+|   @56112 ns  H  data[0]
+|   @56613 ns  H  data[0]
+|   @57114 ns  H  data[0]
+|   @57615 ns  H  data[0]
+|   @58116 ns  H  data[0]
+|   @58617 ns  H  data[0]
+|   @59118 ns  H  data[0]
+|   @59619 ns  H  data[0]
+|   @60120 ns  H  data[0]
+|   @60621 ns  H  data[0]
+|   @61122 ns  H  data[0]
+|   @61623 ns  H  data[0]
+|   @62124 ns  H  data[0]
+|   @62625 ns  H  data[0]
+|   @63126 ns  H  data[0]
+|   @63627 ns  H  data[0]
+|   @64128 ns  H  data[0]
+|   @64629 ns  H  data[0]
+|   @65130 ns  H  data[0]
+|   @65631 ns  H  data[0]
+|   @66132 ns  H  data[0]
+|   @66633 ns  H  data[0]
+|   @67134 ns  H  data[0]
+|   @67635 ns  H  data[0]
+|   @68136 ns  H  data[0]
+|   @68637 ns  H  data[0]
+|   @69138 ns  H  data[0]
+|   @69639 ns  H  data[0]
+|   @70140 ns  H  data[0]
+|   @70641 ns  H  data[0]
+|   @71142 ns  H  data[0]
+|   @71643 ns  H  data[0]
+|   @72144 ns  H  data[0]
+|   @72645 ns  H  data[0]
+|   @73146 ns  H  data[0]
+|   @73647 ns  H  data[0]
+|   @74148 ns  H  data[0]
+|   @74649 ns  H  data[0]
+|   @75150 ns  H  data[0]
+|   @75651 ns  H  data[0]
+|   @76152 ns  H  data[0]
+|   @76653 ns  H  data[0]
+|   @77154 ns  H  data[0]
+|   @77655 ns  H  data[0]
+|   @78156 ns  H  data[0]
+|   @78657 ns  H  data[0]
+|   @79158 ns  H  data[0]
+|   @79659 ns  H  data[0]
+|   @80160 ns  H  data[0]
+|   @80661 ns  H  data[0]
+|   @81162 ns  H  data[0]
+|   @81663 ns  H  data[0]
+|   @82164 ns  H  data[0]
+|   @82665 ns  H  data[0]
+|   @83166 ns  H  data[0]
+|   @83667 ns  H  data[0]
+|   @84168 ns  H  data[0]
+|   @84669 ns  H  data[0]
+|   @85170 ns  H  data[0]
+|   @85671 ns  H  data[0]
+|   @86172 ns  H  data[0]
+|   @86673 ns  H  data[0]
+|   @87174 ns  H  data[0]
+|   @87675 ns  H  data[0]
+|   @88176 ns  H  data[0]
+|   @88677 ns  H  data[0]
+|   @89178 ns  H  data[0]
+|   @89679 ns  H  data[0]
+|   @90180 ns  H  data[0]
+|   @90681 ns  H  data[0]
+|   @91182 ns  H  data[0]
+|   @91683 ns  H  data[0]
+|   @92184 ns  H  data[0]
+|   @92685 ns  H  data[0]
+|   @93186 ns  H  data[0]
+|   @93687 ns  H  data[0]
+|   @94188 ns  H  data[0]
+|   @94689 ns  H  data[0]
+|   @95190 ns  H  data[0]
+|   @95691 ns  H  data[0]
+|   @96192 ns  H  data[0]
+|   @96693 ns  H  data[0]
+|   @97194 ns  H  data[0]
+|   @97695 ns  H  data[0]
+|   @98196 ns  H  data[0]
+|   @98697 ns  H  data[0]
+|   @99198 ns  H  data[0]
+|   @99699 ns  H  data[0]
+|   @200000 ns  H  data[0]
+
+case r4_j02_written_verdict
+  of r4_j02_written
+  note written out: the same counts
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200100 location.block_rounds=4002 location.block_rounds_active=509 location.block_rounds_idle=700 location.idle_stretches=4
+
+listing r4_j03_one_block
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 2, ancilla: 0, c: 2, syndrome: 1]:
+|   @0 ns  H  data[0]
+|   @501 ns  H  data[0]
+|   @1002 ns  H  data[0]
+|   @1503 ns  H  data[0]
+|   @2004 ns  H  data[0]
+|   @2505 ns  H  data[0]
+|   @3006 ns  H  data[0]
+|   @3507 ns  H  data[0]
+|   @4008 ns  H  data[0]
+|   @4509 ns  H  data[0]
+|   @5010 ns  H  data[0]
+|   @5511 ns  H  data[0]
+|   @6012 ns  H  data[0]
+|   @6513 ns  H  data[0]
+|   @7014 ns  H  data[0]
+|   @7515 ns  H  data[0]
+|   @8016 ns  H  data[0]
+|   @8517 ns  H  data[0]
+|   @9018 ns  H  data[0]
+|   @9519 ns  H  data[0]
+|   @10020 ns  H  data[0]
+|   @10521 ns  H  data[0]
+|   @11022 ns  H  data[0]
+|   @11523 ns  H  data[0]
+|   @12024 ns  H  data[0]
+|   @12525 ns  H  data[0]
+|   @13026 ns  H  data[0]
+|   @13527 ns  H  data[0]
+|   @14028 ns  H  data[0]
+|   @14529 ns  H  data[0]
+|   @15030 ns  H  data[0]
+|   @15531 ns  H  data[0]
+|   @16032 ns  H  data[0]
+|   @16533 ns  H  data[0]
+|   @17034 ns  H  data[0]
+|   @17535 ns  H  data[0]
+|   @18036 ns  H  data[0]
+|   @18537 ns  H  data[0]
+|   @19038 ns  H  data[0]
+|   @19539 ns  H  data[0]
+|   @20040 ns  H  data[0]
+|   @20541 ns  H  data[0]
+|   @21042 ns  H  data[0]
+|   @21543 ns  H  data[0]
+|   @22044 ns  H  data[0]
+|   @22545 ns  H  data[0]
+|   @23046 ns  H  data[0]
+|   @23547 ns  H  data[0]
+|   @24048 ns  H  data[0]
+|   @24549 ns  H  data[0]
+|   @25050 ns  H  data[0]
+|   @25551 ns  H  data[0]
+|   @26052 ns  H  data[0]
+|   @26553 ns  H  data[0]
+|   @27054 ns  H  data[0]
+|   @27555 ns  H  data[0]
+|   @28056 ns  H  data[0]
+|   @28557 ns  H  data[0]
+|   @29058 ns  H  data[0]
+|   @29559 ns  H  data[0]
+|   @30060 ns  H  data[0]
+|   @30561 ns  H  data[0]
+|   @31062 ns  H  data[0]
+|   @31563 ns  H  data[0]
+|   @32064 ns  H  data[0]
+|   @32565 ns  H  data[0]
+|   @33066 ns  H  data[0]
+|   @33567 ns  H  data[0]
+|   @34068 ns  H  data[0]
+|   @34569 ns  H  data[0]
+|   @35070 ns  H  data[0]
+|   @35571 ns  H  data[0]
+|   @36072 ns  H  data[0]
+|   @36573 ns  H  data[0]
+|   @37074 ns  H  data[0]
+|   @37575 ns  H  data[0]
+|   @38076 ns  H  data[0]
+|   @38577 ns  H  data[0]
+|   @39078 ns  H  data[0]
+|   @39579 ns  H  data[0]
+|   @40080 ns  H  data[0]
+|   @40581 ns  H  data[0]
+|   @41082 ns  H  data[0]
+|   @41583 ns  H  data[0]
+|   @42084 ns  H  data[0]
+|   @42585 ns  H  data[0]
+|   @43086 ns  H  data[0]
+|   @43587 ns  H  data[0]
+|   @44088 ns  H  data[0]
+|   @44589 ns  H  data[0]
+|   @45090 ns  H  data[0]
+|   @45591 ns  H  data[0]
+|   @46092 ns  H  data[0]
+|   @46593 ns  H  data[0]
+|   @47094 ns  H  data[0]
+|   @47595 ns  H  data[0]
+|   @48096 ns  H  data[0]
+|   @48597 ns  H  data[0]
+|   @49098 ns  H  data[0]
+|   @49599 ns  H  data[0]
+|   @50100 ns  H  data[0]
+|   @50601 ns  H  data[0]
+|   @51102 ns  H  data[0]
+|   @51603 ns  H  data[0]
+|   @52104 ns  H  data[0]
+|   @52605 ns  H  data[0]
+|   @53106 ns  H  data[0]
+|   @53607 ns  H  data[0]
+|   @54108 ns  H  data[0]
+|   @54609 ns  H  data[0]
+|   @55110 ns  H  data[0]
+|   @55611 ns  H  data[0]
+|   @56112 ns  H  data[0]
+|   @56613 ns  H  data[0]
+|   @57114 ns  H  data[0]
+|   @57615 ns  H  data[0]
+|   @58116 ns  H  data[0]
+|   @58617 ns  H  data[0]
+|   @59118 ns  H  data[0]
+|   @59619 ns  H  data[0]
+|   @60120 ns  H  data[0]
+|   @60621 ns  H  data[0]
+|   @61122 ns  H  data[0]
+|   @61623 ns  H  data[0]
+|   @62124 ns  H  data[0]
+|   @62625 ns  H  data[0]
+|   @63126 ns  H  data[0]
+|   @63627 ns  H  data[0]
+|   @64128 ns  H  data[0]
+|   @64629 ns  H  data[0]
+|   @65130 ns  H  data[0]
+|   @65631 ns  H  data[0]
+|   @66132 ns  H  data[0]
+|   @66633 ns  H  data[0]
+|   @67134 ns  H  data[0]
+|   @67635 ns  H  data[0]
+|   @68136 ns  H  data[0]
+|   @68637 ns  H  data[0]
+|   @69138 ns  H  data[0]
+|   @69639 ns  H  data[0]
+|   @70140 ns  H  data[0]
+|   @70641 ns  H  data[0]
+|   @71142 ns  H  data[0]
+|   @71643 ns  H  data[0]
+|   @72144 ns  H  data[0]
+|   @72645 ns  H  data[0]
+|   @73146 ns  H  data[0]
+|   @73647 ns  H  data[0]
+|   @74148 ns  H  data[0]
+|   @74649 ns  H  data[0]
+|   @75150 ns  H  data[0]
+|   @75651 ns  H  data[0]
+|   @76152 ns  H  data[0]
+|   @76653 ns  H  data[0]
+|   @77154 ns  H  data[0]
+|   @77655 ns  H  data[0]
+|   @78156 ns  H  data[0]
+|   @78657 ns  H  data[0]
+|   @79158 ns  H  data[0]
+|   @79659 ns  H  data[0]
+|   @80160 ns  H  data[0]
+|   @80661 ns  H  data[0]
+|   @81162 ns  H  data[0]
+|   @81663 ns  H  data[0]
+|   @82164 ns  H  data[0]
+|   @82665 ns  H  data[0]
+|   @83166 ns  H  data[0]
+|   @83667 ns  H  data[0]
+|   @84168 ns  H  data[0]
+|   @84669 ns  H  data[0]
+|   @85170 ns  H  data[0]
+|   @85671 ns  H  data[0]
+|   @86172 ns  H  data[0]
+|   @86673 ns  H  data[0]
+|   @87174 ns  H  data[0]
+|   @87675 ns  H  data[0]
+|   @88176 ns  H  data[0]
+|   @88677 ns  H  data[0]
+|   @89178 ns  H  data[0]
+|   @89679 ns  H  data[0]
+|   @90180 ns  H  data[0]
+|   @90681 ns  H  data[0]
+|   @91182 ns  H  data[0]
+|   @91683 ns  H  data[0]
+|   @92184 ns  H  data[0]
+|   @92685 ns  H  data[0]
+|   @93186 ns  H  data[0]
+|   @93687 ns  H  data[0]
+|   @94188 ns  H  data[0]
+|   @94689 ns  H  data[0]
+|   @95190 ns  H  data[0]
+|   @95691 ns  H  data[0]
+|   @96192 ns  H  data[0]
+|   @96693 ns  H  data[0]
+|   @97194 ns  H  data[0]
+|   @97695 ns  H  data[0]
+|   @98196 ns  H  data[0]
+|   @98697 ns  H  data[0]
+|   @99198 ns  H  data[0]
+|   @99699 ns  H  data[0]
+
+case r4_j03_one_block_verdict
+  of r4_j03_one_block
+  note one block used every 501 ns: no stretch removes a round, so active is block_rounds (before: 697 active + 199 idle against 499)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=99799 location.block_rounds=499 location.block_rounds_active=499 location.block_rounds_idle=0 location.idle_stretches=0
+
+listing r4_p01_guard_split
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[6]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @0 ns  H  data[2]
+|   when c[0]:
+|     @1600 ns  H  data[2]
+|   @3500 ns  H  data[2]
+
+case r4_p01_guard_split_verdict
+  of r4_p01_guard_split
+  note a guard counts as taken and splits block 1's stretch: the compact count keeps more active rounds than without the guard (r4_p01_not_taken), and as many idle ones
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 location.block_rounds=72 location.block_rounds_active=13 location.block_rounds_idle=14 location.idle_stretches=5
+
+listing r4_p01_not_taken
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  measure  basis=Z  data[6]  -> c[0]
+|   @100 ns  c[0] -> decode_syndrome  rounds=1
+|   @0 ns  H  data[2]
+|   @3500 ns  H  data[2]
+
+case r4_p01_not_taken_verdict
+  of r4_p01_not_taken
+  note the same without the guarded use
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 location.block_rounds=72 location.block_rounds_active=10 location.block_rounds_idle=14 location.idle_stretches=4
+
+listing r4_h01_bt_tail
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  H  data[2]
+|   for 0 <= k < 3 step (T[k]*5000 + 0*k) ns:
+|     @200 ns  H  data[0]
+
+case r4_h01_bt_tail_verdict
+  of r4_h01_bt_tail
+  note a bounded step loop: idle time is measured to the upper-bound runtime, so the counts exceed those of any realisation (r4_h01_at_T1); the counts are bounds, the idle time is not a figure to report
+  inputs | T=bound[3,1,3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30300 location.block_rounds=606 location.block_rounds_active=159 location.block_rounds_idle=90 location.idle_stretches=3
+
+listing r4_h01_at_T1
+| machine { qubits: 400 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 8 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 100000 qubits/us, ancilla_bandwidth: 100000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 100 ns, measure_ns: 100 ns, reset_ns: 100 ns, route_latency_ns: 100 ns, decoder_latency_ns: 100 ns, magic_state_latency_ns: 100 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 1 total }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, idle_period: 1000 ns }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 400 total, runtime: 900000 ns }
+| gadget rb[data: b + 2, ancilla: 0, c: 0, syndrome: 1](b) spans 200 ns:
+|   @0 ns  H  data[b + 1]
+|   @100 ns  measure  basis=Z  data[b]  -> syndrome[0]
+| program[data: 8, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  H  data[2]
+|   @200 ns  H  data[0]
+|   @5200 ns  H  data[0]
+|   @10200 ns  H  data[0]
+
+case r4_h01_at_T1_verdict
+  of r4_h01_at_T1
+  note written out at T = [1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10300 location.block_rounds=206 location.block_rounds_active=15 location.block_rounds_idle=40 location.idle_stretches=5

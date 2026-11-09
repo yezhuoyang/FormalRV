@@ -1,0 +1,469 @@
+gadget cuccaroMAJ(a, b, cin):
+  frame Z q[cin]
+  frame X q[a] X q[b] X q[cin]
+  psspcExternalT3(a, cin) @ id()
+  psspcExternalT3(b, cin) @ id()
+  psspcExternalT4(a, b, cin) @ id()
+  psspcExternalT1(a, b) @ id()
+  psspcExternalT5(a, b, cin) @ id()
+  psspcExternalT6(a, b, cin) @ id()
+  psspcExternalT7(a, b, cin) @ id()
+  frame X q[a] X q[b] Y q[cin]
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cin] X q[b] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cin] X q[b]
+  when m[1]:
+    frame Z q[cin] X q[b]
+  prepare |Y+> -> anc[0+1]
+  measure X q[b] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[b]
+  when m[3]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[0+2]
+  measure Z q[cin] X q[a] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame Z q[cin] X q[a]
+  when m[5]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[0+3]
+  measure X q[a] Z anc[0+3] -> m[6]
+  measure X anc[0+3] -> m[7]
+  when m[6]:
+    frame X q[a]
+  when m[7]:
+    frame X q[a]
+  frame X q[a]
+  frame Z q[cin]
+
+gadget cuccaroUMA(a, b, cin):
+  frame X q[cin]
+  psspcExternalT2(a) @ id()
+  psspcExternalT2(b) @ id()
+  psspcExternalT8(cin) @ id()
+  psspcExternalT1(a, b) @ id()
+  psspcExternalT9(a, cin) @ id()
+  psspcExternalT9(b, cin) @ id()
+  psspcExternalT10(a, b, cin) @ id()
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cin] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  frame X q[cin]
+  prepare |Y+> -> anc[0+24]
+  measure Z q[cin] X q[a] Z anc[0+24] -> m[40]
+  measure X anc[0+24] -> m[41]
+  when m[40]:
+    frame Z q[cin] X q[a]
+  when m[41]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[0+25]
+  measure X q[a] Z anc[0+25] -> m[42]
+  measure X anc[0+25] -> m[43]
+  when m[42]:
+    frame X q[a]
+  when m[43]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+26]
+  measure Z q[a] X q[b] Z anc[0+26] -> m[44]
+  measure X anc[0+26] -> m[45]
+  when m[44]:
+    frame Z q[a] X q[b]
+  when m[45]:
+    frame Z q[a] X q[b]
+  prepare |Y+> -> anc[0+27]
+  measure Z q[a] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame Z q[a]
+  when m[47]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0+28]
+  measure X q[b] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame X q[b]
+  when m[49]:
+    frame X q[b]
+  frame X q[b]
+
+gadget psspcExternalT1(psspcWire0, psspcWire1):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] Z q[psspcWire1] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when !m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Z q[psspcWire0] Z q[psspcWire1]
+
+gadget psspcExternalT2(psspcWire0):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Z q[psspcWire0]
+
+gadget psspcExternalT3(psspcWire0, psspcWire1):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] Z q[psspcWire1] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Z q[psspcWire0] Z q[psspcWire1]
+
+gadget psspcExternalT4(psspcWire0, psspcWire1, psspcWire2):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure X q[psspcWire0] X q[psspcWire1] X q[psspcWire2] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when !m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame X q[psspcWire0] X q[psspcWire1] X q[psspcWire2]
+
+gadget psspcExternalT5(psspcWire0, psspcWire1, psspcWire2):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Y q[psspcWire0] X q[psspcWire1] Y q[psspcWire2] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when !m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Y q[psspcWire0] X q[psspcWire1] Y q[psspcWire2]
+
+gadget psspcExternalT6(psspcWire0, psspcWire1, psspcWire2):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure X q[psspcWire0] Y q[psspcWire1] Y q[psspcWire2] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when !m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame X q[psspcWire0] Y q[psspcWire1] Y q[psspcWire2]
+
+gadget psspcExternalT7(psspcWire0, psspcWire1, psspcWire2):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Y q[psspcWire0] Y q[psspcWire1] X q[psspcWire2] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Y q[psspcWire0] Y q[psspcWire1] X q[psspcWire2]
+
+gadget psspcExternalT8(psspcWire0):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure X q[psspcWire0] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame X q[psspcWire0]
+
+gadget psspcExternalT9(psspcWire0, psspcWire1):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] X q[psspcWire1] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when !m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Z q[psspcWire0] X q[psspcWire1]
+
+gadget psspcExternalT10(psspcWire0, psspcWire1, psspcWire2):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] Z q[psspcWire1] X q[psspcWire2] Z anc[0] -> m[2]
+  prepare |T> -> anc[2]
+  measure Z anc[0] Z anc[2] -> m[3]
+  measure X anc[2] -> m[4]
+  when m[4]:
+    frame Z anc[0]
+  when m[3]:
+    prepare |Y+> -> anc[3]
+    measure Z anc[0] Z anc[3] -> m[5]
+    measure X anc[3] -> m[6]
+    when m[5]:
+      frame Z anc[0]
+    when m[6]:
+      frame Z anc[0]
+  when m[2]:
+    prepare |Y+> -> anc[4]
+    measure Z anc[0] Z anc[4] -> m[7]
+    measure X anc[4] -> m[8]
+    when m[7]:
+      frame Z anc[0]
+    when m[8]:
+      frame Z anc[0]
+    frame Z anc[0]
+  measure X anc[0] -> m[9]
+  when m[9]:
+    frame Z q[psspcWire0] Z q[psspcWire1] X q[psspcWire2]
+

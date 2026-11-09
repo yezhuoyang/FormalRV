@@ -29,7 +29,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
 rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
 own locations and its idle locations for the System row's time, `g25_budget` and `g25_value` give
-the useful-pair event a probability of at least `0.0424` per run.
+the useful-pair event a probability of at least `0.0439` per run.
 -/
 
 set_option autoImplicit false
@@ -210,25 +210,27 @@ proved at the `.qppm` layer: its locations are the installed `.qppm`'s, at the p
 rates, as `compiler/analysis/system_sensitivity/shot_count.ml` reads them
 (`export_hierarchy.exe --expected-attempts`).  The layers below are assumed to realise these rates
 and supply only the time of an attempt; here, that of the System row, the written deadline
-`606,236,849,758,682 ns` = 7.02 days of the strict-mode listing
+`586,232,220,930,274 ns` = 6.79 days of the strict-mode listing
 (`Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`):
-* the `.qppm`'s printed counts: `N_L = 188,188,714,982` logical measurements and `|Y+>`
+* the `.qppm`'s printed counts: `N_L = 182,061,360,886` logical measurements and `|Y+>`
   preparations, each one logical measurement's `d = 25` rounds at the memory rate, `25·10⁻¹⁵`;
-  `809,082,306` CCZ-type states (`|CCZ>` or `|AutoCCZ>`, one per Toffoli) at `10⁻¹²`
+  `782,383,382` CCZ-type states (`|CCZ>` or `|AutoCCZ>`, one per Toffoli) at `10⁻¹²`
   (`28·(10⁻⁷)²`); and `2,849` `|T>` states at `10⁻⁷`, the synthesized rotations'.  Every Toffoli of
   the program takes one CCZ-type state since `S-ACCX-OPEN` (`docs/design/CCZ_SELECTION_PASS.md`
   §8.16); before it, the `11,999,380` Toffolis of `gidneyFirst` were seven-`T` bodies, `83,995,660`
   `|T>` states, and `Λ` was `9.4862`;
 * its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 µs` cycle: the
-  program's `415` hot surface blocks for the attempt, `251,588,292,649,854` rounds at `10⁻¹⁵`
-  (Sec. 3.2), and its `7` cold `[[34969, 194, 44]]` blocks, `4,243,657,948,311` rounds at
+  program's `415` hot surface blocks for the attempt, `243,286,371,686,064` rounds at `10⁻¹⁵`
+  (Sec. 3.2), and its `7` cold `[[34969, 194, 44]]` blocks, `4,103,625,546,512` rounds at
   `194·10⁻¹⁵` (the paper's per-logical-qubit target for its 430-qubit cold code, assumed for this
   360-qubit one).
 The noiseless bound is `1/8 − E ≥ 0.1249999` (`E ≤ 32 · 2·10⁻⁹` at the paper point's
-`gradBits = 32`).  With these, `success_probability_printed` at `Λ = 1.0807` gives the useful-pair
-event a probability of at least `0.0424` per run (`g25_value`), so at most `23.6` runs are expected
-per useful pair (`expected_runs_printed`).  The cold blocks' rounds are `0.823` of `Λ`, the hot
-blocks' `0.252`. -/
+`gradBits = 32`).  With these, `success_probability_printed` at `Λ = 1.0451` gives the useful-pair
+event a probability of at least `0.0439` per run (`g25_value`), so at most `22.8` runs are expected
+per useful pair (`expected_runs_printed`).  The cold blocks' rounds are `0.796` of `Λ`, the hot
+blocks' `0.243`.  These are the counts and the System time at the instance of 2026-11-02 (20,980
+primes); the shot count of the rows reads the multi-run event instead
+(`Validation/PaperPointMultiRun.g25_value_useful`). -/
 
 noncomputable def g25RateHot : ℝ := 1 / 10 ^ 15
 noncomputable def g25RateCold : ℝ := 194 / 10 ^ 15
@@ -239,26 +241,26 @@ noncomputable def g25RateL : ℝ := 25 / 10 ^ 15
 
 /-- The rate caps of the `.qppm`'s locations over the System row's time. -/
 noncomputable def g25Caps : List ℝ :=
-  capsOf [(251588292649854, g25RateHot), (4243657948311, g25RateCold), (809082306, g25RateCCZ),
-    (2849, g25RateT), (188188714982, g25RateL)]
+  capsOf [(243286371686064, g25RateHot), (4103625546512, g25RateCold), (782383382, g25RateCCZ),
+    (2849, g25RateT), (182061360886, g25RateL)]
 
 /-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
 theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 :=
   capsOf_mem (by norm_num [g25RateHot, g25RateCold, g25RateCCZ, g25RateT, g25RateL])
 
-/-- **The budget of the `.qppm`'s locations** is at most `1.0807`. -/
-theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 10807 / 10000 := by
+/-- **The budget of the `.qppm`'s locations** is at most `1.0451`. -/
+theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 10451 / 10000 := by
   rw [g25Caps, capsOf_budget]; norm_num [g25RateHot, g25RateCold, g25RateCCZ, g25RateT, g25RateL]
 
-/-- `exp(0.0807) ≤ 1.0841`. -/
-theorem exp_807_le : Real.exp (807 / 10000) ≤ 10841 / 10000 :=
+/-- `exp(0.0451) ≤ 1.0462`. -/
+theorem exp_451_le : Real.exp (451 / 10000) ≤ 10462 / 10000 :=
   exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- **The bound at the published rates**: `exp(−1.0807) · s ≥ 0.0424` for a noiseless bound
+/-- **The bound at the published rates**: `exp(−1.0451) · s ≥ 0.0439` for a noiseless bound
 `s ≥ 0.1249999`. -/
 theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
-    (424 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10807 / 10000)) * s :=
-  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_807_le) (by norm_num)
+    (439 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10451 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_451_le) (by norm_num)
     (by norm_num) hs
 
 #verify_clean fault_clauses
@@ -267,7 +269,7 @@ theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
 #verify_clean success_probability_fault
 #verify_clean g25_caps_mem
 #verify_clean g25_budget
-#verify_clean exp_807_le
+#verify_clean exp_451_le
 #verify_clean g25_value
 
 end FormalRV.Audit.Gidney2025.Compilation

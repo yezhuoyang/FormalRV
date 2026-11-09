@@ -69,7 +69,9 @@ let () =
             "  alloc LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))";
             "  (1 - (1 - (n - 1 - j))) magic |CCZ> -> LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))" ]);
   expect_refused "no delivery" (file [ call "0" ]);
-  expect_refused "a LogicalAncilla statement between delivery and call"
+  expect_refused "a statement on the delivered band between delivery and call"
+    (file [ "alloc LogicalAncilla[0,4)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "prepare |Y+> -> LogicalAncilla[2,3)"; call "0" ]);
+  expect_ok "a LogicalAncilla statement outside the delivered band"
     (file [ "alloc LogicalAncilla[0,4)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "prepare |Y+> -> LogicalAncilla[3,4)"; call "0" ]);
   expect_refused "wrong kind" (file [ "alloc LogicalAncilla[0,3)"; "3 magic |T> -> LogicalAncilla[0,3)"; call "0" ]);
   expect_refused "wrong band" (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "3" ]);

@@ -3,6 +3,7 @@ import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
 import FormalRV.Audit.Jacinto2026.Resource.Logical.ToffoliCount
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Top
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
+import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointCompl
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.AdderLower
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.LookupLower

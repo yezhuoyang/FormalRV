@@ -111,6 +111,9 @@ let () =
   require "gidney2025fixed factory rates are Gidney2025's" (Q.equal gf.ccz g.ccz && Q.equal gf.t g.t);
   require "gidney2025fixed bound: 0.887 less 2e-9 per gradient bit"
     (Q.equal gf.bound (Q.sub gf.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
+  require "gidney2025 bound: the useful sample's 0.9252 less 2e-9 per gradient bit"
+    (Q.equal g.source_success (q "9252/10000")
+     && Q.equal g.bound (Q.sub g.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
   (* Context volumes of a .qec: a merge CNOT at d = 3 (two merges, 3 rounds each on two blocks) and a
      gadget's own 2 rounds on a block, under a loop of 4 trips: block-rounds are syndrome bits over the
      code's 8 checks a round. *)

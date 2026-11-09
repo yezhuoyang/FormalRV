@@ -255,6 +255,30 @@ theorem beverland_multiplication_geometry (F : Nat) (c : Ctx) (v : String → Na
 
 #verify_clean beverland_multiplication_geometry
 
+/-- **The multiplication's layout clauses of the parsed requirements, as numbers**: the point's
+fixed widths and window sizes, the coset padding's range, the derived widths, and the register
+bases' separations. -/
+theorem beverland_multiplication_fields (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hreq : SProp'.holds bvDefs F c bvTopArithmetic.requires) :
+    v "bits" = 2048 ∧ v "wExp" = 5 ∧ v "wMul" = 5 ∧ 0 < v "cm" ∧ v "cm" < v "bits" ∧
+      v "W" = v "bits" ∧ v "gSep" = v "bits" ∧ v "pieceLen" = v "bits" + v "cm" ∧
+      v "pBase" + v "bits" + v "cm" + 1 ≤ v "wBase" ∧
+      v "wBase" + v "bits" + v "cm" + 1 ≤ v "outBase" ∧
+      v "outBase" + v "bits" + v "cm" ≤ v "addBase" ∧
+      v "addBase" + v "bits" + v "cm" + 1 ≤ v "addrZone" := by
+  have hf : SProp'.holds bvDefs F c multiplicationFields := by
+    unfold bvTopArithmetic at hreq
+    simp only [multiplicationFields, List.foldr, SProp'.holds] at hreq ⊢
+    tauto
+  simp only [multiplicationFields, List.foldr, SProp'.holds, CmpOp.rel,
+    evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toI_natCast] at hf
+  norm_cast at hf
+  obtain ⟨hb, hwe, hwm, hcm, hcmb, hW, hg, hL, hpw, hwo, hoa, haz, _⟩ := hf
+  exact ⟨hb, hwe, hwm, hcm, hcmb, hW, hg, hL, hpw, hwo, hoa, haz⟩
+
+#verify_clean beverland_multiplication_fields
+
 open FormalRV.Shor.Program.GateLang
 
 /-- Bounds of the actual outer window loop after the three preparation statements. -/
