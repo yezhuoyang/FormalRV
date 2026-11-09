@@ -116,6 +116,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Stored verdicts:**
   - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h are `RESOURCE_VALIDATED` on `3e1d8ee4` at their stored figures. `verify` and `verify --rerun` pass on each (77e77a6e3, 7f7ca6f31, d29faf069).
   - 73 Sensitivity points on `3e1d8ee4`: 69 `RESOURCE_VALIDATED` and 4 reproducing their stored refusals, every verdict equal to the stored one. 69 add the new report field `source_record_reads`, which reports and refuses nothing. VM time 6.4 h, peak 4.95 GB a point. The owner decided (2 November) to restore each listing from git at `e4d8062db`.
+  - The 73 again on `0a2ebfcc` (9 November), restored and run the same way: every verdict equal to the stored one, the VM's work counters included; each installed compact and passing `verify`. VM time 22,610 s, peak 4.95 GB a point.
   - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
 
 ### Beverland2022
