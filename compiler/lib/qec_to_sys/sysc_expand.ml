@@ -2504,14 +2504,27 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
    Reading the support alone left a readout error on one of its d qubits invisible: the d outcomes
    decide the logical, and nothing else of the block was measured to check them (GE2021's merge CNOT
    reads its logical ancilla's Z this way: circuit distance 1).  With every qubit read, the parities of
-   the checks of the readout's type are rebuilt from the data and compared with the last round. *)
+   the checks of the readout's type are rebuilt from the data and compared with the last round.
+   Each run of consecutive qubits is one loop, not one measurement per qubit: the same operations,
+   bits and order, but a block of hundreds of qubits read inside a loop body would otherwise push
+   that body past the pipeliner's item cap (Sysc_schedule.pipeline), and its trips stop overlapping. *)
 let rest_of_block (e : env) (f : Qec_ast.lfactor) (code : Code.block) (basis : Sys_ast.basis) (supp : int list) : prog list =
   let others = List.filter (fun q -> not (List.mem q supp)) (List.init code.Code.n Fun.id) in
+  (* (first qubit, its position among the others, length), in order *)
+  let runs = List.rev (snd (List.fold_left (fun (i, acc) q -> match acc with
+      | (q0, i0, len) :: rest when q = q0 + len -> (i + 1, (q0, i0, len + 1) :: rest)
+      | _ -> (i + 1, (q, i, 1) :: acc)) (0, []) others)) in
   if others = [] then []
   else
     let r = fresh e "o" in
     IDef (r, Lit (List.length others), Rec)
-    :: List.mapi (fun i q -> Op (Meas (basis, block_qubit e f q, BI (r, Lit i, Lit 1)))) others
+    :: List.map (fun (q0, i0, len) ->
+        if len = 1 then Op (Meas (basis, block_qubit e f q0, BI (r, Lit i0, Lit 1)))
+        else
+          let v = fresh e "rv_rest" in
+          For (v, Lit 0, Lit len,
+               Op (Meas (basis, block_qubit_at e f (Add (Lit q0, Var v)), BI (r, fold (Add (Lit i0, Var v)), Lit 1)))))
+      runs
 
 let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog =
   let code = factor_code e f in

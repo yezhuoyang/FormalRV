@@ -823,10 +823,16 @@ let rec only_frames : prog -> bool = function
 (* `early-readouts` (with `late-items`): a measurement of the program or a gadget keeps its list-scheduled
    start. Moved late, a qubit whose work is done waits unmeasured (a lattice split's strip, a merge's
    helper, a block's rest of readout), which costs idle noise and saves nothing: the qubit stays allocated
-   until its release either way. A round helper's or a merge round unit's own check measurements still
-   move: their place is the round's layout, which the calls' overlap depends on (Zhou2025's merged rounds
-   lost their overlap, 1.2 to 1.5 ms a round, when they stayed). *)
+   until its release either way. A loop of measurements only (a block's rest of readout, one loop per run
+   of qubits, Sysc_expand.rest_of_block) stays too. A round helper's or a merge round unit's own check
+   measurements still move: their place is the round's layout, which the calls' overlap depends on
+   (Zhou2025's merged rounds lost their overlap, 1.2 to 1.5 ms a round, when they stayed). *)
 let early_readouts = ref false
+let rec measures_only : S.prog -> bool = function
+  | S.Op o -> (match o.S.kind with S.Measure _ -> true | _ -> false)
+  | S.Seq (a, b) -> measures_only a && measures_only b
+  | S.ForRange (_, _, _, _, b) -> measures_only b
+  | _ -> false
 
 (* `prompt-releases` (with `late-items`): a release stays where the list scheduler placed it,
    after the last use of its ancillas.  A release that moves later frees nothing sooner and
@@ -3773,6 +3779,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                                                     && not (Lazy.force read_bands dst) -> false
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
         | SOp (Meas _, _) when !early_readouts && not (round_unit !current_unit) -> false
+        | SLoop lp when !early_readouts && not (round_unit !current_unit) && measures_only lp.lprog -> false
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
         | SOp (Magic _, f) when late && !late_requests -> f.demand <> None && lit f.dur <> None
         | SOp (RelA (base, _, _), _) when !prompt_releases && not (Lazy.force workspace_release base) -> false
