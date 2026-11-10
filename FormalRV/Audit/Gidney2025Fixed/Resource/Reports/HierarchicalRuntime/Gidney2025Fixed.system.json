@@ -6,8 +6,8 @@
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
  "source_revision": "ae8cf3810",
- "binaries_built_from": "qec_sys_staged and resource_vm: the tree at ae8cf3810 (compiler and VM sources as at 328924f5f; resource_vm.ml sha1 0919f047, the VM of every installed verdict), built with dune in compiler/_build and ftq_vm/ocaml/_build; the listing digest identifies the compiled program",
- "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "binaries_built_from": "qec_sys_staged: the tree at ae8cf3810 (compiler sources as at 328924f5f), built with dune in compiler/_build; the listing digest identifies the compiled program. resource_vm: the VM of record of cdab305a4 (resource_vm.ml sha1 0a2ebfcc, the vm_source_sha1 of the VM report); the verdict before it was from ae8cf3810's VM (sha1 0919f047)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qppm": "Gidney2025's .qppm after the line `code surface d=27` (Semantic/Compilation/ArtifactIsG25: the parsed artifact is Gidney2025's)",
   "qec": "prepare_qec Gidney2025Fixed.qppm --code surface --distance 27 --layout Resource/Inputs/gidney2025fixed.layout --codes-from Resource/Inputs/yoked13_ws.qec $(cat Resource/Inputs/spec.args) --opt synth-rotations,fuse-toffoli,fuse-ccz,fuse-hcxh,fuse-cx-pair,fuse-cx,fuse-cz,dead-port-read,stream-z,fuse-fanout,family-extents,gadget-read,reset-read,merge-phase,placed-requires --requires",
@@ -58,8 +58,9 @@
  },
  "failures": [],
  "compile_seconds": 520,
- "vm_seconds": 918,
- "vm_peak_gb": 5.27,
+ "vm_seconds": 668,
+ "vm_peak_gb": 1.7,
+ "vm_run": "exit 0, 668 cpu-s, 1.7 GB footprint, on the VM of record 0a2ebfcc (cdab305a4, 8 November 2026) by the recipe (with FORMALRV_VM_CACHE_WORDS=64000000, FORMALRV_VM_CACHE_SCOPE=1 and a spill folder, memory settings), on 10 November 2026: the stored status, runtime, peak and service reservations; source_record_reads: not shown written, at most 4,251,019,687 bits of source records. The verdict before it (0919f047, 2026-10-26) took 918 s and 5.27 GB",
  "assumptions": [
   {
    "name": "machine",

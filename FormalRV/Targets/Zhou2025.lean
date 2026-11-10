@@ -16,7 +16,7 @@ estimation): the parsed source and its reuse of GE2021's gadgets, the Toffoli co
 source at the paper point, the paper-model certificate, and the logical stage's success
 probability: `Zhou2025.qppm` is the pass chain's compilation of the source, is admitted at every
 point of the row's layout, and meets its printed row (additive form `1 − ehTail − 2^{−ehB} − E − L`
-and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0175` per run;
+and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0254` per run;
 each Toffoli through one `|AutoCCZ>`, as the paper's MAJ and UMA).
 The source contract (`Compilation.SourceContract`) is proved by the recycled-window driver's
 semantic proof (`Semantic/Composition`, `Driver.source_contract`): the semiclassical readout's records

@@ -65,6 +65,37 @@ Owner decision (3 November 2026): after the #28 VM fix is installed, each lane a
 
 Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
+### VM of record `0a2ebfcc` (9 November 2026)
+
+- **Stored points rerun** at `closure/verify-mac` 79064e54e and c1fc48bc3 (the same VM source), one at a time. Each has its stored status, runtime and peak:
+
+  | Point | Stored (VM) | Rerun on `0a2ebfcc` |
+  |---|---|---|
+  | Gidney2025 `Strict_q1054k_shares` (the System row) | 586,232,220,930,274 ns, 1,053,667 qubits (`3e1d8ee4`) | the same, 2,074 CPU-s, 5.9 GB |
+  | Gidney2025 `Counterfactual_q1054k_guard_windows` (`--memory-tails`) | 574,585,943,241,604 ns, 1,053,667 (`3e1d8ee4`) | the same, 231 CPU-s, 5.8 GB |
+  | Gidney2025 `Counterfactual_q2M`, at 1.5 M and 2 M qubits | 4,939,112,097,804,232 ns, 1,116,399 (`3e1d8ee4`) | the same, 163 and 165 CPU-s, 5.0 GB |
+  | Jacinto2026 PaperPoint | 3,214,528,353,010,346 ns, 22,786,922 (`3e1d8ee4`) | the same, 907 CPU-s, 7.6 GB |
+  | Jacinto2026 `decoders_12361_bandwidth_1224` | 3,778,199,541,184,573 ns, 22,786,922 | the same, 880 CPU-s, 7.6 GB |
+  | Jacinto2026 `floor_route_1000_factories_1` | 6,279,671,302,599,985 ns, 20,524,970 | the same, 763 CPU-s, 8.1 GB |
+  | Jacinto2026 `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 | the same, 864 CPU-s, 7.9 GB |
+  | Jacinto2026 `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 | the same, 864 CPU-s, 7.9 GB |
+  | Zhou2025 PaperPoint, the listing before (md5 `bb4ad956`) | 378,129,354,174,176,400 ns, 18,115,704 (`0919f047`) | the same, 3,363 CPU-s, 1.67 GB; replaced as the listing of record by 56723ca20 |
+  | Gidney2025Fixed `PointOfRecord` | 2,826,285,906,761,919 ns (32.71 d), 2,287,136 (`0919f047`) | the same, 668 CPU-s, 1.7 GB |
+
+  - Gidney2025's verdicts equal the stored ones in every field but `provenance.environment` and, at 1.5 M and 2 M, the cache counter `cached_gadget_instances` (7,363 → 7,365). The `_3e1d8ee4` verdicts are renamed `_0a2ebfcc` and replaced, and the hierarchy's System row names `0a2ebfcc`.
+  - Jacinto2026's ran as `point_folder` reruns a point, with `OCAMLRUNPARAM=s=8M,o=40` (a memory setting; `o=60` peaked at 14.3 GB), which the VM records in `provenance.environment`. Each has the stored verdict, runtime, peak and `source_record_reads`; the contract of `jcMultiplication` counts 31 instances (15 symbolic) where it counted 30 (14), and the cache counters move by one. `vm.json` is the VM's output with paths as file names; `point_folder verify` passes on all five.
+- **The closure rows with main's readout fix 33231d593** (posted on #27, listings in lane mac's scratch), strict, as run on `3e1d8ee4`:
+  - Gidney2025's six (C7, Ch, Cr2, Abr2, Acr2, Ar2; 230.90–517.76 T ns) are equal to their `3e1d8ee4` verdicts in every field but `provenance.environment`, 1,518–1,597 CPU-s and 4.2–5.8 GB each.
+  - Jacinto2026's C (1,740,074,766,102,483 ns = 20.14 d) and A (1,523,569,647,033,599 ns = 17.63 d, `conditional_on_premises`), 22,790,265 qubits: the same verdicts and runtimes, `jcMultiplication` at 31 instances where `3e1d8ee4` counted 30, as in the points above; 2,287 and 2,296 CPU-s, 14 and 12 GB. A cache bound of 64 M words spilled nothing on either before the runs were stopped at 12 GB: their memory is not the summary cache.
+- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below); the hierarchy's QEC row, rechecked on its re-lowered stage, rose to 411.9 d.
+- **Gidney2025Fixed `PointOfRecord`:** ran by its written recipe (`system.json` `recipe.vm`: `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`, `--validate-resources --provenance`), with the cache bound of the points above.
+  - Its stored status, runtime, peak and service reservations hold; `vm.json` and the `system.json` VM fields are replaced.
+  - The new `source_record_reads`: not shown written, at most 4,251,019,687 bits. The report-only `protocol_findings.read_unwritten` counts the same bits; it counted 1,855,282 on `0919f047`, before rule U1.
+  - **Lane mac's earlier reruns left out `ABSTRACT_TABLE_ARGS=1`**, which is off by default since 9351f04ae. Without it the VM walks the 50,064-prime loop one prime at a time (40 `gOnePrime` instances where the recipe has 1).
+    - That explains the stops at 15 GB (`2657a0fd`) and 20 GB (`3e1d8ee4`, below), and on `0a2ebfcc` `INCONCLUSIVE` at the default 2,000,000 summary nodes after 1,097 CPU-s.
+    - The 9.5 GB stops in the `4323ff7e` table below were probably of the same kind; their settings are not recorded.
+    - The point never needed a bigger computer.
+
 ### VM of record `3e1d8ee4` (6 November 2026)
 
 - **Stored points rerun** at `closure/verify-mac` d317c1c68, one at a time. Each has its stored status, runtime and peak:
@@ -83,7 +114,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - Gidney2025's points ran by their folders' recipes; the `_070b95d3` verdicts are renamed `_3e1d8ee4` and replaced, and the hierarchy's System row names `3e1d8ee4`. Jacinto2026's ran as `point_folder` reruns a point, and `point_folder verify` passes on all five.
   - The new field `source_record_reads` is "not shown written" on all of them, none refused: at most 1.02–1.06·10⁹ bits (Gidney2025) and 2,625,059,092 bits (Jacinto2026) of source records whose write the VM cannot show to come first. The Jacinto2026 listings predate the source-record stores of f0391c323.
 - **Not rerun:**
-  - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s.
+  - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s. The run left out the recipe's `ABSTRACT_TABLE_ARGS=1`; by the recipe it validates on `0a2ebfcc` in 1.7 GB (above).
   - Zhou2025 PaperPoint (4,376.5 d, `0919f047`), for memory: it needs 25–30 GB.
   - Gidney2025Fixed `Steps/1_s8_d27` (`0919f047`) and Jacinto2026 `Counterfactual_ready_magic` (`e2d72522`): they hold no listing.
 - **Gidney2025's closure listings** (phase 3 below: compiler 47e6eb929 + r12, `ancilla-headroom=4000`, listings in lane mac's scratch), rerun on 6–7 November 2026, strict, `--require-specs`, one at a time. Each has its stored status, runtime and peak (1,519–1,583 CPU-s, 4.2–5.6 GB each):
@@ -112,6 +143,15 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 ### Zhou2025 (2 November 2026)
 
+- **9 November 2026: the listing of record has a verdict on the VM of record `0a2ebfcc`.**
+  - Lane ler installed the listing with lattice surgery at full distance as the listing of record (56723ca20; the owner's regeneration of 4–5 November): 376,623,343,989,959,696 ns (4,359.1 d) and 18,176,493 qubits, `RESOURCE_VALIDATED`, 4,242 CPU-s and 1.9 GB with the summary cache bounded. Its encoded stage is re-lowered at f0391c323 (#37).
+  - The listing before (md5 `bb4ad956`) validates on `0a2ebfcc` at its stored 378,129,354,174,176,400 ns and 18,115,704 qubits, in 3,363 CPU-s and 1.67 GB (lane mac). The bounded cache changes no result and ends the memory limit below.
+  - The closure recipes A, A2, B and C below were compiled without `lattice-surgery` and have no VM verdict. Their contracts compare with the listing before, not with the listing of record.
+  - The figures pinned on the listing of record (lane mac):
+    - The hierarchy's System row is 4,359.1 d (`systemNs`).
+    - Its QEC row, checked again on the stage re-lowered at f0391c323, is 35,590,912,855,000,000 ns (411.9 d, pinned). On the stage before it was 388.2 d. The three new `source` lines make the guards that read them wait for their measurement. The binary changed too, and the +6.1% is not split between the two causes.
+    - The success table: Λ 4.083, success 0.0166, 60 expected attempts at the System deadline.
+    - The Lean bound `success_at_point` is ≥ 0.0254 (Λ ≤ 3.66 over the VM's own location counts). It was 0.0175 and Λ ≤ 4.03.
 - **Stored verdict:** the VM of record (`4323ff7e`) refuses the stored paper point. Its stored verdict, from VM `0919f047`, is `RESOURCE_VALIDATED` at 378,129,354,174,176,400 ns.
   - The refusal: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s at 5.8 GB footprint ([#28](https://github.com/yezhuoyang/FormalRV/issues/28)).
   - It is a false refusal, introduced between `main`'s VM (`9f5f11ea`) and round-3 (`d83cdcea`) ([#28, bisection](https://github.com/yezhuoyang/FormalRV/issues/28#issuecomment-6596355132)).
@@ -357,7 +397,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021, CainXu2026 and Beverland2022 (its VM on lane mac's computer) are `RESOURCE_VALIDATED`. Pinnacle is not recompiled (owner).
+- **VM of record:** `0a2ebfcc` (`symsum` `0ef7819a`) since cdab305a4 (8 November 2026), merged into the lane as b59aa3d75; each verdict below on `3e1d8ee4` is rerun on it once. On `0a2ebfcc`, GidneyEkera2021's and CainXu2026's closure rows are `RESOURCE_VALIDATED` at the same figures; Beverland2022's needs more memory than this computer has (lane mac's computer, #27). Before it, `3e1d8ee4` since 7bd9c33d5 (6 November 2026): every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021, CainXu2026 and Beverland2022 (its VM on lane mac's computer) are `RESOURCE_VALIDATED`. Pinnacle is not recompiled (owner).
 
 ### Shared fixes (announced in #27)
 
@@ -377,7 +417,8 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   | Recipe | VM | 18 pieces | Program end | Against the stored row |
   |---|---|---|---:|---:|
   | stored row | `3e1d8ee4` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
-  | **closure, after the main merge** | `3e1d8ee4` | all `RESOURCE_VALIDATED` | **78,758,064,367,853,477,457 ns (2,495.7 yr)**, 400,371 qubits | ×0.982 |
+  | **closure, after the main merge** | `0a2ebfcc` | all `RESOURCE_VALIDATED` | **78,758,064,367,853,477,457 ns (2,495.7 yr)**, 400,371 qubits | ×0.982 |
+  | closure, after the main merge | `3e1d8ee4` | all `RESOURCE_VALIDATED` | 78,758,064,367,853,477,457 ns (2,495.7 yr), 400,371 qubits | ×0.982 |
   | closure, before the main merge | `070b95d3` | all `RESOURCE_VALIDATED` | 78,758,064,367,700,976,954 ns (2,495.7 yr) | ×0.982 |
   | closure without `software-frames`, `call-windows` | `4323ff7e` | all `RESOURCE_VALIDATED` | 78,758,065,054,327,751,000 ns (2,495.7 yr) | ×0.982 |
 
@@ -385,11 +426,13 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - `software-frames` and `call-windows` are admitted since #34, and they save nothing here.
   - The −1.8% is about the same in every piece.
   - The main merge adds 0.15 s over the 2,495.7 yr. The pieces took 15,979 CPU-s on `3e1d8ee4`, at most 4.3 GB a piece.
+  - On `0a2ebfcc` every piece has the status, runtime, qubits and contracts it had on `3e1d8ee4`. Only the VM's work counters moved: `summary_nodes_visited` on 9 pieces (at most 119,137,599 → 9,637,925, piece 6.4), the cache hits and cached instances on 5. The pieces took 12,951 CPU-s, at most 5.6 GB a piece.
 - **Features:**
   - **F07** (semiclassical readout) is 0.02% of the System runtime.
   - **F08** (exponent recycling) changes qubits only.
   - **F10** (`record-frames`) finds no fix-up to conjugate: no gadget of the stored program measures after its fix-ups.
 - **Stored verdict:** the stored row's 18 pieces on `3e1d8ee4`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr, in 7,608 CPU-s (820fd4630). Each piece's `source_record_reads` is "not checked", since a piece walks part of the program.
+  - The 18 again on `0a2ebfcc` (9 November), here, on the installed listing joined by `read_program` (`c1ed2927`): every piece `RESOURCE_VALIDATED` at its receipt's figures, each verdict equal to the receipt but for `cpu_seconds`, `source`, provenance and the VM's work counters (`summary_nodes_visited` on 9 pieces, cache hits and cached instances on 5). 8,193 CPU-s, at most 7.8 GB a piece. The receipts, `summary.json` and the README's VM rows are replaced.
 
 ### GidneyEkera2021
 
@@ -407,6 +450,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
   - **After the main merge (6e1efd006), the same recipe and machine:** the QEC stage is `09af63b3` (before: `d1f05679`); it adds 14 `source` lines, as logical readouts now read the whole block. The listing `ee31869d` compiled in 1,986 s at 9.2 GB. VM `3e1d8ee4`, strict: `RESOURCE_VALIDATED`, 866,988,541,590,344 ns (240.83 h), 22,967,972 qubits (VM 509 s, 5.8 GB).
   - **With main's readout fix 33231d593** (on the lane head 25bcfef3d; the fix is not yet on `closure/missing-features`): the QEC stage is unchanged (`09af63b3`). The listing `649af418` compiled in 1,111 s at 8.7 GB. VM `3e1d8ee4`, strict: **`RESOURCE_VALIDATED`, 866,400,793,145,876 ns (240.67 h), 22,967,972 qubits** (VM 607 s, 5.3 GB). Its `source_record_reads` is "checked": every read of a source record follows a write.
+  - On `0a2ebfcc` the same listing is `RESOURCE_VALIDATED`, its verdict identical in every field but `cpu_seconds` and paths (VM 631 s, 5.3 GB).
   - That is +2.9% against 233.90 h. Against the stored row it is ×0.705 (−29.5%); against the paper's 5.05 h, ×47.7.
   - Two commits on main account for the change, found on a one-gadget cut (the stage's header and `cxCascade__s38`, title machine, stored options; a few seconds a compile):
     - 39e95f646 (hook-safe round ladders, a soundness fix) lengthens each surface round from 1,075 to 1,125 ns (+4.7%). Each merge CNOT gains 2,700 ns (2 merges × 27 rounds × 50 ns); the gadgets on the hot path grow by 2.8% to 3.4%. That is the whole +2.9%.
@@ -421,7 +465,9 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **Finding:** the paper's 13.5 µs step rests on its d/2-cadence layout (F20, F21, F24): the rest of the node's span is each surgery's own window, decode and serial merge. Folding its Cliffords would remove a few per cent at most, once those three compiler pieces exist.
 - **Stored verdicts:**
   - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h are `RESOURCE_VALIDATED` on `3e1d8ee4` at their stored figures. `verify` and `verify --rerun` pass on each (77e77a6e3, 7f7ca6f31, d29faf069).
+  - The three again on `0a2ebfcc` (9 November), here: each verdict equal to the stored one in every field but `cpu_seconds`, paths and provenance, the VM's work counters included; installed (`install-paper --replace`, `install` for the d31 point), and `verify --rerun` passes on each. VM 324 s at 4.9 GB, 730 s at 6.6 GB, 475 s at 6.3 GB.
   - 73 Sensitivity points on `3e1d8ee4`: 69 `RESOURCE_VALIDATED` and 4 reproducing their stored refusals, every verdict equal to the stored one. 69 add the new report field `source_record_reads`, which reports and refuses nothing. VM time 6.4 h, peak 4.95 GB a point. The owner decided (2 November) to restore each listing from git at `e4d8062db`.
+  - The 73 again on `0a2ebfcc` (9 November), restored and run the same way: every verdict equal to the stored one, the VM's work counters included; each installed compact and passing `verify`. VM time 22,610 s, peak 4.95 GB a point.
   - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
 
 ### Beverland2022
@@ -458,6 +504,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
     | with main's readout fix 33231d593 | `0816f1dd` (135,248 → 119,694 lines) | 765 s, 10.2 GB | 2,540 s, 16.4 GB | `RESOURCE_VALIDATED` |
 
   - Both verdicts give the same runtime, peak and 94 gadget contracts; the fix changes no Beverland2022 timing. `source_record_reads` is "not shown written", at most 2,083 bits, in both.
+  - On `0a2ebfcc` the memory guard stopped the VM here after 1,334 s at 13.9 GB (10.8 GB was available): it grew to 6.8 GB, then to 13.9 GB within three minutes. The rerun is for lane mac's computer (#27).
   - Against the pre-merge row (6,057.3 h) it is +0.30%; against the stored row ×0.512; against the paper's 17.72 h, ×343.
 
 ### Pinnacle

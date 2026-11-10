@@ -40,7 +40,7 @@ change of the staged compiler between the two compiles (`c0eb276e` → `432e1c2d
 
 ## Status of the figures
 
-- **VM.** Rerun 2026-11-06 on the VM of record `3e1d8ee4` (and on `070b95d3` on 2026-11-03, on `4323ff7e` on 2026-11-02), by step 3 below with `--provenance`: the same figures, 4,939,112,097,804,232 ns and 1,116,399 peak qubits, at both qubit counts. Its `source_record_reads` is "not shown written", at most 1,053,513,097 bits. Verdicts before: the installed VM `9dabe3ba` (source sha1 `f6c2b2bf…`). The first verdicts came from
+- **VM.** Rerun 2026-11-09 on the VM of record `0a2ebfcc` (and on `3e1d8ee4` on 2026-11-06, on `070b95d3` on 2026-11-03, on `4323ff7e` on 2026-11-02), by step 3 below with `--provenance`: the same figures, 4,939,112,097,804,232 ns and 1,116,399 peak qubits, at both qubit counts. Its `source_record_reads` is "not shown written", at most 1,053,513,097 bits. Verdicts before: the installed VM `9dabe3ba` (source sha1 `f6c2b2bf…`). The first verdicts came from
   sha1 `ff89f6cb…`, the VM before fix A3 and the bounded-case rule were installed. Both runs used
   measured-services mode with table arguments abstracted, so every figure is an upper bound over the table
   ranges.
@@ -57,8 +57,8 @@ change of the staged compiler between the two compiles (`c0eb276e` → `432e1c2d
 | `paper_q2M.machine` | the same with `qubits` 2,000,000 | |
 | `vm_fan8_q1500k_9dabe3ba.json` | installed VM on the listing as compiled: `RESOURCE_VALIDATED`, 57.17 d, 1,116,399 peak qubits | |
 | `vm_fan8_q2M_9dabe3ba.json` | installed VM with `qubits` set to 2,000,000: the same figures | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
-| `vm_fan8_q1500k_3e1d8ee4.json` | the VM of record `3e1d8ee4` (2026-11-06, with `--provenance`) on the listing as compiled: the same figures, 119 CPU-s, 6.8 GB | |
-| `vm_fan8_q2M_3e1d8ee4.json` | the VM of record with `qubits` set to 2,000,000: the same figures | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
+| `vm_fan8_q1500k_0a2ebfcc.json` | the VM of record `0a2ebfcc` (2026-11-09, with `--provenance`) on the listing as compiled: the same figures, 163 CPU-s, 5.0 GB | |
+| `vm_fan8_q2M_0a2ebfcc.json` | the VM of record with `qubits` set to 2,000,000: the same figures | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
 | `vm_fan8_q1500k.json` | first verdict (VM `ff89f6cb`) on the listing as compiled: `CAPACITY_NOT_ADMITTED`, peak qubits 1,602,223 > 1,500,000 | |
 | `vm_fan8_q2M.json` | first verdict (VM `ff89f6cb`) with `qubits` 2,000,000: `RESOURCE_VALIDATED`, 1,602,223 peak qubits | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
 

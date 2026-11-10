@@ -41,16 +41,18 @@ flowchart LR
 | `ehTail(1003, 1023, 2^1030, 2^1006)` | `0.00414` | Ekerå–Håstad's lattice step, GE2021's parameters (`noiseless_at_point`) |
 | `2^{−ehB}` | `2^{−7}` | the padding guard with the coset-index floor `J0 ≤ 2^13` (`guard_at_point`) |
 | `E` | `≤ 10⁻⁴` | 3029 bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`printed_budget_at_point`) |
-| `Λ` | `≤ 4.03` | `3.92` memory (3.91·10¹⁵ block-rounds and 8.98·10¹² qubit-time chunks at `10⁻¹⁵`, the paper's `C·Λ_p^{−(d+1)/2}`), `0.111` magic states (6.90·10⁹ `\|AutoCCZ>` and 3.03·10⁷ `\|T>` at `1.6·10⁻¹¹`), `0.0002` `\|Y+>` (`zh_budget`) |
-| success per run | `≥ exp(−4.03)·0.9879 ≥ 0.0175` | `zh_value`, `success_at_point` |
+| `Λ` | `≤ 3.66` | `3.54` memory (3.54·10¹⁵ block-rounds of 1,102 µs and 1.16·10¹¹ qubit-time chunks at `10⁻¹⁵`, the paper's `C·Λ_p^{−(d+1)/2}`), `0.111` magic states (6.90·10⁹ `\|AutoCCZ>` and 3.03·10⁷ `\|T>` at `1.6·10⁻¹¹`), `0.0002` `\|Y+>` (`zh_budget`) |
+| success per run | `≥ exp(−3.66)·0.9879 ≥ 0.0254` | `zh_value`, `success_at_point` |
 
 The location counts are the VM's counters for the listing of record
-([PaperPoint/vm.json](../../Resource/Reports/PaperPoint/vm.json)); the rates are the paper's. Both
-are stated inputs. Rounds that carry a transversal gate are charged at the memory rate. Charging
-every block-round at the paper's per-CNOT rate (Eq. (4), `1.73·10⁻¹⁴` at one CNOT per round) gives
-`Λ ≈ 58` and no useful bound. The listing's 4,376 days, 782 times the paper's 5.6 days, enter only
-through the block-round count. With the stage before S-ACCX-OPEN (seven-T Toffolis re-fused by the
-lowering, a 3,770-day listing) the same accounting gave `Λ ≤ 3.48` and `0.0304`. The success
+([PaperPoint/vm.json](../../Resource/Reports/PaperPoint/vm.json); merges by lattice surgery at full
+distance, VM `0a2ebfcc`); the rates are the paper's. Both are stated inputs. Rounds that carry a
+transversal gate are charged at the memory rate. Charging every block-round at the paper's per-CNOT
+rate (Eq. (4), `1.73·10⁻¹⁴` at one CNOT per round) gives `Λ ≈ 61` and no useful bound. The
+listing's 4,359 days, 778 times the paper's 5.6 days, enter only through the block-round count.
+With the listing before (products measured by ladders and cats, 1,003 µs rounds, 4,376 days) the
+same accounting gave `Λ ≤ 4.03` and `0.0175`; with the stage before S-ACCX-OPEN (seven-T Toffolis
+re-fused by the lowering, a 3,770-day listing), `Λ ≤ 3.48` and `0.0304`. The success
 probability row by row, from the paper's own budget down to the System deadline, is in
 [Resource/Runtime](../../Resource/Runtime/README.md#success-probability-row-by-row).
 

@@ -8,7 +8,7 @@ verdict. The listing was at the audit root until 2026-10-20, when the strict poi
 `S-ACCX-OPEN`, and its staged recipe below is refused by the compiler since `14263282`, which charges the
 yoked blocks' background rounds their classical data (931,480 bits/µs against the machine's 922,272).
 
-**Result (VM built at `c814a79d`, mode `--memory-tails`; rerun 2026-11-06 on the VM of record `3e1d8ee4` with the same figures, by step 3 below; also on `070b95d3` on 2026-11-03 and on `4323ff7e` on 2026-11-02).** On 1,054,000 qubits (`local_q1054k.machine`) the
+**Result (VM built at `c814a79d`, mode `--memory-tails`; rerun 2026-11-09 on the VM of record `0a2ebfcc` with the same figures, by step 3 below; also on `3e1d8ee4` on 2026-11-06, on `070b95d3` on 2026-11-03 and on `4323ff7e` on 2026-11-02).** On 1,054,000 qubits (`local_q1054k.machine`) the
 listing is **validated: 574,585,943,241,604 ns = 6.65 d, 1,053,667 peak qubits**, all six factories in use at
 the peak, 1,300 decoders. No record is rewritten before it is read (`record_rewritten_before_read`: 0, no pair
 left uncompared). The machine is 5.4% over the paper's one million qubits.
@@ -90,7 +90,7 @@ the mode. The whole program's verdict is the one above.
 | `Gidney2025.qec/` | the cold `.qec` | `c537e62f2cab560addf8e6f943775b7a` |
 | `Gidney2025.sysprog/` | the listing as compiled (at the audit root until 2026-10-20) | `435ce8a55ae9537720dda18fdfa7cb87` |
 | `vm_local_q1054k_c814a79d_memory_tails.json` | the VM's verdict in the mode: `RESOURCE_VALIDATED` | |
-| `vm_local_q1054k_3e1d8ee4_memory_tails.json` | the same verdict on the VM of record `3e1d8ee4` (2026-11-06): `RESOURCE_VALIDATED`, the same figures, 219 CPU-s, 5.7 GB; `source_record_reads` "not shown written", at most 1,056,239,457 bits | |
+| `vm_local_q1054k_0a2ebfcc_memory_tails.json` | the same verdict on the VM of record `0a2ebfcc` (2026-11-09): `RESOURCE_VALIDATED`, the same figures, 231 CPU-s, 5.8 GB; `source_record_reads` "not shown written", at most 1,056,239,457 bits | |
 
 `gadgets.sysspec` is `../Counterfactual_q1051k_ws/`'s (md5 `cb8b7d5d`); the instance is
 `../Instance/rsa2048_2026-10-10.inputs` (md5 `93f5c785d4855f9e91f16c7be37bebf7`; `rsa2048.inputs` until 2026-11-02), for the compile's `--point` and the VM's

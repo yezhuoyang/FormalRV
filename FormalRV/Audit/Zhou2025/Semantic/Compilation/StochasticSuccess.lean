@@ -33,18 +33,19 @@ off the row's own premises, so no theorem here assumes it: `artifact_meets_row` 
   (`ctDepthEps`), the printed `E` is at most `10^{−4}` (`3029` bits, each at most
   `29·10⁻⁹ + 2⁻²⁸`).
 * `zh_budget`, `zh_value`: the locations of the listing of record `Zhou2025.sysprog` at the paper
-  point (VM verdict `RESOURCE_VALIDATED`, 378,129,354,174,176,400 ns = 4,376 days,
-  `Resource/Reports/PaperPoint/vm.json`; every Toffoli through one `|AutoCCZ>`), at the paper's
-  rates, give `Λ ≤ 4.03`, and then the run recovers with probability at least `0.0175`.
+  point (merges by lattice surgery at full distance; VM `0a2ebfcc` verdict `RESOURCE_VALIDATED`,
+  376,623,343,989,959,696 ns = 4,359 days, `Resource/Reports/PaperPoint/vm.json`; every Toffoli
+  through one `|AutoCCZ>`), at the paper's rates, give `Λ ≤ 3.66`, and then the run recovers with
+  probability at least `0.0254`.
 
 The location counts and the rates are stated inputs, not proved here:
-* `3,907,808,077,122,805` rounds of the maintained `d = 27` blocks (`1,003,000 ns` rounds) and the
-  other allocated qubit-time, `6,566,072,113,270,989,319,000` qubit-ns, in `8,980,017,578,638`
+* `3,540,132,105,115,519` rounds of the maintained `d = 27` blocks (`1,102,000 ns` rounds) and the
+  other allocated qubit-time, `93,237,839,551,067,205,856` qubit-ns, in `116,060,137,014`
   chunks of one block-round (`729` qubits), at `10⁻¹⁵` each: the paper's law
   `C·Λ_p^{−(d+1)/2}` with `C = 0.1`, `Λ_p = 10` (Sec. 3.4), GE2021's `geRateBlock`.  Rounds that
   carry a transversal gate are charged at this memory rate; the paper's Eq. (4) charges a CNOT
   `1.73·10⁻¹⁴` at one CNOT per round, and charging every block-round at that rate gives
-  `Λ ≈ 58` and no useful bound;
+  `Λ ≈ 61` and no useful bound;
 * `6,902,206,416` `|AutoCCZ>` states (one per Toffoli) and `30,279,832` `|T>` states at the paper's
   per-CCZ target `1.6·10⁻¹¹` (Sec. 3.6); the `|T>` states of the readout's rotations are charged as
   CCZ states;
@@ -351,33 +352,33 @@ noncomputable def zhRateMagic : ℝ := 16 / 10 ^ 12
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def zhCaps : List ℝ :=
-  capsOf [(3907808077122805 + 8980017578638, geRateBlock), (6902206416 + 30279832, zhRateMagic),
+  capsOf [(3540132105115519 + 116060137014, geRateBlock), (6902206416 + 30279832, zhRateMagic),
     (6812096143, geRateL)]
 
 /-- Every rate cap of the recorded run's locations lies in `[0, 1)`. -/
 theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 :=
   capsOf_mem (by norm_num [geRateBlock, zhRateMagic, geRateL])
 
-/-- **The budget of the recorded run's locations** is at most `4.03`. -/
-theorem zh_budget : (zhCaps.map (fun q ↦ q / (1 - q))).sum ≤ 403 / 100 := by
+/-- **The budget of the recorded run's locations** is at most `3.66`. -/
+theorem zh_budget : (zhCaps.map (fun q ↦ q / (1 - q))).sum ≤ 366 / 100 := by
   rw [zhCaps, capsOf_budget]; norm_num [geRateBlock, zhRateMagic, geRateL]
 
-/-- `exp(0.03) ≤ 1.0305`. -/
-theorem exp_3_le : Real.exp (3 / 100) ≤ 10305 / 10000 :=
+/-- `exp(0.66) ≤ 1.9348`. -/
+theorem exp_66_le : Real.exp (66 / 100) ≤ 19348 / 10000 :=
   exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- **The bound at the paper's rates**: `exp(−4.03) · s ≥ 0.0175` for a noiseless bound
+/-- **The bound at the paper's rates**: `exp(−3.66) · s ≥ 0.0254` for a noiseless bound
 `s ≥ 0.9879`. -/
 theorem zh_value (s : ℝ) (hs : 9879 / 10000 ≤ s) :
-    (175 : ℝ) / 10 ^ 4 ≤ Real.exp (-(403 / 100)) * s :=
-  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 4) (by norm_num) exp_3_le) (by norm_num)
+    (254 : ℝ) / 10 ^ 4 ≤ Real.exp (-(366 / 100)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 3) (by norm_num) exp_66_le) (by norm_num)
     (by norm_num) hs
 
 /-- **The success probability at Table II.**  At the paper
 point of `zhou2025` (Table II, `ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 7`), with
 the context's `synthEps` table the certified per-depth error, every realisation of the artifact
-whose locations' fault budget is at most `4.03` (the listing of record at the paper's rates,
-`zh_budget`) recovers the period's lattice pair with probability at least `0.0175` per run. -/
+whose locations' fault budget is at most `3.66` (the listing of record at the paper's rates,
+`zh_budget`) recovers the period's lattice pair with probability at least `0.0254` per run. -/
 theorem success_at_point
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
@@ -404,11 +405,11 @@ theorem success_at_point
     (N : Square (v "dim") → Square (v "dim")) (qs : List ℝ)
     (hN : FaultGround (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
       zhArtifact.prog N qs)
-    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 403 / 100)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 366 / 100)
     (ρ : DensityMat (v "dim")) (hvρ : ValidState ρ)
     (ha : StateAssertionHolds zhRow_defs (F + 6) (zeroCtx F c) (v "dim") zhRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (v "dim") (pool ma mb (mb + r)) ρ) :
-    (175 : ℝ) / 10 ^ 4 ≤
+    (254 : ℝ) / 10 ^ 4 ≤
       (eventProb zhRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ) eventRec).re := by
   have hreq' := hreq
   rw [row_clauses.1, row_defs] at hreq'
@@ -446,7 +447,7 @@ theorem success_at_point
 #verify_clean printed_budget_at_point
 #verify_clean zh_caps_mem
 #verify_clean zh_budget
-#verify_clean exp_3_le
+#verify_clean exp_66_le
 #verify_clean zh_value
 #verify_clean success_at_point
 
