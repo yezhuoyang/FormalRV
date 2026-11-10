@@ -389,7 +389,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
 - **Computer:** Windows, 32 GB shared, about 17 GB free for this lane.
-- **VM of record:** `3e1d8ee4` (`symsum` `0ef7819a`) since 7bd9c33d5 (6 November 2026). Every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021, CainXu2026 and Beverland2022 (its VM on lane mac's computer) are `RESOURCE_VALIDATED`. Pinnacle is not recompiled (owner).
+- **VM of record:** `0a2ebfcc` (`symsum` `0ef7819a`) since cdab305a4 (8 November 2026), merged into the lane as b59aa3d75; each verdict below on `3e1d8ee4` is rerun on it once. On `0a2ebfcc`, GidneyEkera2021's and CainXu2026's closure rows are `RESOURCE_VALIDATED` at the same figures; Beverland2022's needs more memory than this computer has (lane mac's computer, #27). Before it, `3e1d8ee4` since 7bd9c33d5 (6 November 2026): every stored point and row of the lane that holds a listing is rerun on it, each at its stored figures. Lane mac reran the six stored rows (GidneyEkera2021's PaperPoint, GidneyEkera2021Fixed's PaperPoint and `ge2021_point_d31`, Beverland2022, CainXu2026's pieces, Pinnacle) on `closure/big-reruns-mac`, merged as a9a4d6d23. This lane reran the 73 GidneyEkera2021 Sensitivity points (26755b1d0). After the main merge (6e1efd006), the closure rows were recompiled once and rerun on `3e1d8ee4`: GidneyEkera2021, CainXu2026 and Beverland2022 (its VM on lane mac's computer) are `RESOURCE_VALIDATED`. Pinnacle is not recompiled (owner).
 
 ### Shared fixes (announced in #27)
 
@@ -409,7 +409,8 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   | Recipe | VM | 18 pieces | Program end | Against the stored row |
   |---|---|---|---:|---:|
   | stored row | `3e1d8ee4` | `RESOURCE_VALIDATED` | 80,178,156,211,480,799,000 ns (2,540.7 yr) | |
-  | **closure, after the main merge** | `3e1d8ee4` | all `RESOURCE_VALIDATED` | **78,758,064,367,853,477,457 ns (2,495.7 yr)**, 400,371 qubits | ×0.982 |
+  | **closure, after the main merge** | `0a2ebfcc` | all `RESOURCE_VALIDATED` | **78,758,064,367,853,477,457 ns (2,495.7 yr)**, 400,371 qubits | ×0.982 |
+  | closure, after the main merge | `3e1d8ee4` | all `RESOURCE_VALIDATED` | 78,758,064,367,853,477,457 ns (2,495.7 yr), 400,371 qubits | ×0.982 |
   | closure, before the main merge | `070b95d3` | all `RESOURCE_VALIDATED` | 78,758,064,367,700,976,954 ns (2,495.7 yr) | ×0.982 |
   | closure without `software-frames`, `call-windows` | `4323ff7e` | all `RESOURCE_VALIDATED` | 78,758,065,054,327,751,000 ns (2,495.7 yr) | ×0.982 |
 
@@ -417,11 +418,13 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - `software-frames` and `call-windows` are admitted since #34, and they save nothing here.
   - The −1.8% is about the same in every piece.
   - The main merge adds 0.15 s over the 2,495.7 yr. The pieces took 15,979 CPU-s on `3e1d8ee4`, at most 4.3 GB a piece.
+  - On `0a2ebfcc` every piece has the status, runtime, qubits and contracts it had on `3e1d8ee4`. Only the VM's work counters moved: `summary_nodes_visited` on 9 pieces (at most 119,137,599 → 9,637,925, piece 6.4), the cache hits and cached instances on 5. The pieces took 12,951 CPU-s, at most 5.6 GB a piece.
 - **Features:**
   - **F07** (semiclassical readout) is 0.02% of the System runtime.
   - **F08** (exponent recycling) changes qubits only.
   - **F10** (`record-frames`) finds no fix-up to conjugate: no gadget of the stored program measures after its fix-ups.
 - **Stored verdict:** the stored row's 18 pieces on `3e1d8ee4`, as `reproduce.sh` runs them: every piece is `RESOURCE_VALIDATED` at its receipt's figures, 2,540.7 yr, in 7,608 CPU-s (820fd4630). Each piece's `source_record_reads` is "not checked", since a piece walks part of the program.
+  - The 18 again on `0a2ebfcc` (9 November), here, on the installed listing joined by `read_program` (`c1ed2927`): every piece `RESOURCE_VALIDATED` at its receipt's figures, each verdict equal to the receipt but for `cpu_seconds`, `source`, provenance and the VM's work counters (`summary_nodes_visited` on 9 pieces, cache hits and cached instances on 5). 8,193 CPU-s, at most 7.8 GB a piece. The receipts, `summary.json` and the README's VM rows are replaced.
 
 ### GidneyEkera2021
 
@@ -439,6 +442,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - Under supply, the compile takes 15 minutes against 69 without it: K5's time is almost all `relocUmaChainRev` under the stored factory model.
   - **After the main merge (6e1efd006), the same recipe and machine:** the QEC stage is `09af63b3` (before: `d1f05679`); it adds 14 `source` lines, as logical readouts now read the whole block. The listing `ee31869d` compiled in 1,986 s at 9.2 GB. VM `3e1d8ee4`, strict: `RESOURCE_VALIDATED`, 866,988,541,590,344 ns (240.83 h), 22,967,972 qubits (VM 509 s, 5.8 GB).
   - **With main's readout fix 33231d593** (on the lane head 25bcfef3d; the fix is not yet on `closure/missing-features`): the QEC stage is unchanged (`09af63b3`). The listing `649af418` compiled in 1,111 s at 8.7 GB. VM `3e1d8ee4`, strict: **`RESOURCE_VALIDATED`, 866,400,793,145,876 ns (240.67 h), 22,967,972 qubits** (VM 607 s, 5.3 GB). Its `source_record_reads` is "checked": every read of a source record follows a write.
+  - On `0a2ebfcc` the same listing is `RESOURCE_VALIDATED`, its verdict identical in every field but `cpu_seconds` and paths (VM 631 s, 5.3 GB).
   - That is +2.9% against 233.90 h. Against the stored row it is ×0.705 (−29.5%); against the paper's 5.05 h, ×47.7.
   - Two commits on main account for the change, found on a one-gadget cut (the stage's header and `cxCascade__s38`, title machine, stored options; a few seconds a compile):
     - 39e95f646 (hook-safe round ladders, a soundness fix) lengthens each surface round from 1,075 to 1,125 ns (+4.7%). Each merge CNOT gains 2,700 ns (2 merges × 27 rounds × 50 ns); the gadgets on the hot path grow by 2.8% to 3.4%. That is the whole +2.9%.
@@ -453,7 +457,9 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
   - **Finding:** the paper's 13.5 µs step rests on its d/2-cadence layout (F20, F21, F24): the rest of the node's span is each surgery's own window, decode and serial merge. Folding its Cliffords would remove a few per cent at most, once those three compiler pieces exist.
 - **Stored verdicts:**
   - PaperPoint 341.6 h, GidneyEkera2021Fixed PaperPoint 117.0 h and `ge2021_point_d31` 397.6 h are `RESOURCE_VALIDATED` on `3e1d8ee4` at their stored figures. `verify` and `verify --rerun` pass on each (77e77a6e3, 7f7ca6f31, d29faf069).
+  - The three again on `0a2ebfcc` (9 November), here: each verdict equal to the stored one in every field but `cpu_seconds`, paths and provenance, the VM's work counters included; installed (`install-paper --replace`, `install` for the d31 point), and `verify --rerun` passes on each. VM 324 s at 4.9 GB, 730 s at 6.6 GB, 475 s at 6.3 GB.
   - 73 Sensitivity points on `3e1d8ee4`: 69 `RESOURCE_VALIDATED` and 4 reproducing their stored refusals, every verdict equal to the stored one. 69 add the new report field `source_record_reads`, which reports and refuses nothing. VM time 6.4 h, peak 4.95 GB a point. The owner decided (2 November) to restore each listing from git at `e4d8062db`.
+  - The 73 again on `0a2ebfcc` (9 November), restored and run the same way: every verdict equal to the stored one, the VM's work counters included; each installed compact and passing `verify`. VM time 22,610 s, peak 4.95 GB a point.
   - Four Sensitivity points are compile-time refusals with no listing, so they have no VM verdict to rerun: `classical_bandwidth_13900000`, `decoders_9493`, `decoders_9600`, `gates_in_flight_x0.76`. GidneyEkera2021Fixed's four `Steps/*` records hold no listings.
 
 ### Beverland2022
@@ -490,6 +496,7 @@ Paper-level results of GidneyEkera2021, CainXu2026, Beverland2022 and Pinnacle.
     | with main's readout fix 33231d593 | `0816f1dd` (135,248 → 119,694 lines) | 765 s, 10.2 GB | 2,540 s, 16.4 GB | `RESOURCE_VALIDATED` |
 
   - Both verdicts give the same runtime, peak and 94 gadget contracts; the fix changes no Beverland2022 timing. `source_record_reads` is "not shown written", at most 2,083 bits, in both.
+  - On `0a2ebfcc` the memory guard stopped the VM here after 1,334 s at 13.9 GB (10.8 GB was available): it grew to 6.8 GB, then to 13.9 GB within three minutes. The rerun is for lane mac's computer (#27).
   - Against the pre-merge row (6,057.3 h) it is +0.30%; against the stored row ×0.512; against the paper's 17.72 h, ×343.
 
 ### Pinnacle
