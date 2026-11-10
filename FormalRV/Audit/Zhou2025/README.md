@@ -7,12 +7,12 @@ windowed arithmetic at the paper's Table II parameters (`w_exp = 3`, `w_mul = 4`
 `r_pad = 43`, distance 27), executed with transversal gates, one syndrome round per gate and atom
 movement. It is an incomplete audit: the logical program is authored, counted and compiled, with
 transversal logical gates, down to a timed system listing at the paper's point, which the resource
-VM admits (18.1 million qubits at peak, 4,376 days); atom movement is the `route` system call at a
+VM admits (18.2 million qubits at peak, 4,359 days); atom movement is the `route` system call at a
 constant latency, and the factories, the decoding and the error model are assumptions. Every
 Toffoli takes one auto-corrected CCZ state, as the paper's MAJ and UMA do. The layer runtimes from
 the paper's estimate down to the listing, and the success probability row by row, are in
 [Resource/Runtime](Resource/Runtime/README.md). The
-logical stage's success probability at Table II is proved to be at least 0.0175 per run, from the
+logical stage's success probability at Table II is proved to be at least 0.0254 per run, from the
 recycled-window driver's semantic proof and the listing's location counts and the paper's rates
 (stated inputs); the source row's `requires` holds at Table II with an RSA-2048 witness.
 

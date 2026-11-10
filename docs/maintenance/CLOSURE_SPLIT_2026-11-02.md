@@ -79,13 +79,14 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   | Jacinto2026 `floor_route_1000_factories_1` | 6,279,671,302,599,985 ns, 20,524,970 | the same, 763 CPU-s, 8.1 GB |
   | Jacinto2026 `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 | the same, 864 CPU-s, 7.9 GB |
   | Jacinto2026 `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 | the same, 864 CPU-s, 7.9 GB |
+  | Zhou2025 PaperPoint, the listing before (md5 `bb4ad956`) | 378,129,354,174,176,400 ns, 18,115,704 (`0919f047`) | the same, 3,363 CPU-s, 1.67 GB; replaced as the listing of record by 56723ca20 |
 
   - Gidney2025's verdicts equal the stored ones in every field but `provenance.environment` and, at 1.5 M and 2 M, the cache counter `cached_gadget_instances` (7,363 → 7,365). The `_3e1d8ee4` verdicts are renamed `_0a2ebfcc` and replaced, and the hierarchy's System row names `0a2ebfcc`.
   - Jacinto2026's ran as `point_folder` reruns a point, with `OCAMLRUNPARAM=s=8M,o=40` (a memory setting; `o=60` peaked at 14.3 GB), which the VM records in `provenance.environment`. Each has the stored verdict, runtime, peak and `source_record_reads`; the contract of `jcMultiplication` counts 31 instances (15 symbolic) where it counted 30 (14), and the cache counters move by one. `vm.json` is the VM's output with paths as file names; `point_folder verify` passes on all five.
 - **The closure rows with main's readout fix 33231d593** (posted on #27, listings in lane mac's scratch), strict, as run on `3e1d8ee4`:
   - Gidney2025's six (C7, Ch, Cr2, Abr2, Acr2, Ar2; 230.90–517.76 T ns) are equal to their `3e1d8ee4` verdicts in every field but `provenance.environment`, 1,518–1,597 CPU-s and 4.2–5.8 GB each.
   - Jacinto2026's C (1,740,074,766,102,483 ns = 20.14 d) and A (1,523,569,647,033,599 ns = 17.63 d, `conditional_on_premises`), 22,790,265 qubits: the same verdicts and runtimes, `jcMultiplication` at 31 instances where `3e1d8ee4` counted 30, as in the points above; 2,287 and 2,296 CPU-s, 14.3 and 12.3 GB. A cache bound of 64 M words spilled nothing on either before the runs were stopped at 12 GB: their memory is not the summary cache.
-- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below). **Gidney2025Fixed `PointOfRecord`:** queued.
+- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below); the hierarchy's QEC row, rechecked on its re-lowered stage, rose to 411.9 d. **Gidney2025Fixed `PointOfRecord`:** queued.
 
 ### VM of record `3e1d8ee4` (6 November 2026)
 
@@ -134,6 +135,15 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
 
 ### Zhou2025 (2 November 2026)
 
+- **9 November 2026: the listing of record has a verdict on the VM of record `0a2ebfcc`.**
+  - Lane ler installed the listing with lattice surgery at full distance as the listing of record (56723ca20; the owner's regeneration of 4–5 November): 376,623,343,989,959,696 ns (4,359.1 d) and 18,176,493 qubits, `RESOURCE_VALIDATED`, 4,242 CPU-s and 1.9 GB with the summary cache bounded. Its encoded stage is re-lowered at f0391c323 (#37).
+  - The listing before (md5 `bb4ad956`) validates on `0a2ebfcc` at its stored 378,129,354,174,176,400 ns and 18,115,704 qubits, in 3,363 CPU-s and 1.67 GB (lane mac). The bounded cache changes no result and ends the memory limit below.
+  - The closure recipes A, A2, B and C below were compiled without `lattice-surgery` and have no VM verdict. Their contracts compare with the listing before, not with the listing of record.
+  - The figures pinned on the listing of record (lane mac):
+    - The hierarchy's System row is 4,359.1 d (`systemNs`).
+    - Its QEC row, checked again on the stage re-lowered at f0391c323, is 35,590,912,855,000,000 ns (411.9 d, pinned). On the stage before it was 388.2 d. The three new `source` lines make the guards that read them wait for their measurement. The binary changed too, and the +6.1% is not split between the two causes.
+    - The success table: Λ 4.083, success 0.0166, 60 expected attempts at the System deadline.
+    - The Lean bound `success_at_point` is ≥ 0.0254 (Λ ≤ 3.66 over the VM's own location counts). It was 0.0175 and Λ ≤ 4.03.
 - **Stored verdict:** the VM of record (`4323ff7e`) refuses the stored paper point. Its stored verdict, from VM `0919f047`, is `RESOURCE_VALIDATED` at 378,129,354,174,176,400 ns.
   - The refusal: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s at 5.8 GB footprint ([#28](https://github.com/yezhuoyang/FormalRV/issues/28)).
   - It is a false refusal, introduced between `main`'s VM (`9f5f11ea`) and round-3 (`d83cdcea`) ([#28, bisection](https://github.com/yezhuoyang/FormalRV/issues/28#issuecomment-6596355132)).

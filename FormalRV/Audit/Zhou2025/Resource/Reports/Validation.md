@@ -1,4 +1,4 @@
-# Validation receipts, 2026-10-17 (stages of 2026-10-21)
+# Validation receipts, 2026-10-17 (stages of 2026-10-21; the listing of record of 2026-11-09)
 
 [Resource findings](../README.md) · [Guide](../../README.md)
 
@@ -19,19 +19,18 @@ are not checked.
 | `lake env lean FormalRV/Audit/Zhou2025/Resource/Logical/PaperModel.lean` | Exit 0; 9 gates accept. |
 | `dune exec analysis/system_sensitivity/zhou_cases.bc` (from `compiler/`) | `zhou_cases: all checks pass` (the GE2021 transcription cross-check, the Table II counts, the estimator and printed counts, the budget, the runtime, the movement and both forms of Eq. (6)). |
 | `export_zhou.exe ../FormalRV/Audit/Zhou2025/Resource/Reports/AuthorModel.json` | Regenerates `AuthorModel.json`. |
-| `prepare_qec` (below) | The encoded stage [Zhou2025.qec](../../Zhou2025.qec/sources), 329,225 bytes, md5 `8ab177b8b0545e45c797ad6b4179650a` (2026-10-21, from the `|AutoCCZ>` stage; 308,055 bytes, md5 `cd87e5ab`, before). |
-| `qec_sys_staged` (below) | The listing [Zhou2025.sysprog](../../Zhou2025.sysprog/sources), 6,489,188 bytes, md5 `bb4ad9565a2d3473591cad760a4ac602`, 160 s, 3.6 GB; program contract 19,959,960 qubits and 378,129,354,174,176,400 ns. |
-| `resource_vm Zhou2025.sysprog --json --require-specs --machine Resource/Inputs/paper.machine --inputs Resource/Inputs/paper.inputs` | **`RESOURCE_VALIDATED`**, peak 18,115,704 qubits, runtime 378,129,354,174,176,400 ns (4,376 days), 251,078 summary nodes, 4,031 cpu seconds, 12.6 GB (VM source `0919f047`, 2026-10-21). |
-| `point_folder verify FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint --root . --paper` | PASS (2026-10-21): installed by `point_folder install-paper --replace` with the stage folder; the stored files are consistent and the verdict comes from the tree's VM sources. |
-| `export_hierarchy --hrs both` / `--hrs pin` on `Resource/Runtime/Zhou2025.prog.runtime` (2026-10-21) | `ESTABLISHED`: the full program's longest path at the paper's 1 ms Toffoli, 470,445,788,000,000 ns (5.445 d), all 6,902,206,416 source Toffolis scheduled, 1,113 unit certificates checked, 530 s, 3.0 GB ([Runtime](../Runtime/README.md)). The `.qppm` row (with `walk marks`): `ESTABLISHED`, 580,605,470,433,000,000 ns (6,720 d), 1,127,947 memo hits and 214 certificates, 3,461 s, 12.0 GB; without `marks` the walk reused no unit (8,832 units, 25 GB heap, stopped). The `.qec` row: `ESTABLISHED`, 33,542,332,885,000,000 ns (388.2 d), 10,772,176 unit applications (all but 151 reused), 5,001 s, 6.0 GB, after a fix to the QEC planner (a `ppmrot`'s axis, T count and rounds are keyed). The System row is the listing's deadline ([`Zhou2025.system.json`](HierarchicalRuntime/Zhou2025.system.json)). |
+| `prepare_qec` (below) | The encoded stage [Zhou2025.qec](../../Zhou2025.qec/sources), 334,608 bytes, md5 `d790e6e6a22f01cfabf4e026c6840538` (2026-11-09: re-lowered at f0391c323, #37, R1's reset reads store their outcome, three gadgets one line each; main's `prepare_qec` reproduces it byte for byte; 329,225 bytes, md5 `8ab177b8`, from 2026-10-21; 308,055 bytes, md5 `cd87e5ab`, before). |
+| `qec_sys_staged` (below) | The listing [Zhou2025.sysprog](../../Zhou2025.sysprog/sources), 11,507,168 bytes, md5 `1c98dfe399f26453ed7460310ab80426` (2026-11-09, main's compiler at 33231d593, with `lattice-surgery`, `bounded-peaks`, `defer-frames` and `early-readouts`), 4,714 s beside other jobs, 8.45 GB; program contract 21,154,154 qubits and 376,623,343,989,959,696 ns. Reproduction by main's compiler after the closure merge is pending. The listing before (2026-10-21): md5 `bb4ad956`, 6,489,188 bytes, 378,129,354,174,176,400 ns. |
+| `resource_vm Zhou2025.sysprog --json --require-specs --machine Resource/Inputs/paper.machine --inputs Resource/Inputs/paper.inputs` | **`RESOURCE_VALIDATED`**, peak 18,176,493 qubits, runtime 376,623,343,989,959,696 ns (4,359 days), 1,434,372 summary nodes, 4,242 cpu seconds, 1.9 GB with the summary cache bounded (`FORMALRV_VM_CACHE_WORDS=64000000`, `FORMALRV_VM_CACHE_SCOPE=1`; memory settings only, no work limit raised; VM source `0a2ebfcc`, 2026-11-09). `source_record_reads`: not shown written, at most 3,782 bits. The listing before gives its stored figures on the same VM. |
+| `point_folder verify FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint --root . --paper` | Levels 1 and 2 PASS (2026-11-09): installed by `point_folder install-paper --replace` with the stage folder; the stored files are consistent and the verdict comes from the tree's VM sources. `--rerun` is not run: it removes every `FORMALRV_*` variable, the cache bound with them, and the walk then needs more than 18 GB. |
+| `export_hierarchy --hrs both` / `--hrs pin` on `Resource/Runtime/Zhou2025.prog.runtime` (2026-10-21) | `ESTABLISHED`: the full program's longest path at the paper's 1 ms Toffoli, 470,445,788,000,000 ns (5.445 d), all 6,902,206,416 source Toffolis scheduled, 1,113 unit certificates checked, 530 s, 3.0 GB ([Runtime](../Runtime/README.md)). The `.qppm` row (with `walk marks`): `ESTABLISHED`, 580,605,470,433,000,000 ns (6,720 d), 1,127,947 memo hits and 214 certificates, 3,461 s, 12.0 GB; without `marks` the walk reused no unit (8,832 units, 25 GB heap, stopped). The `.qec` row: `ESTABLISHED`, 35,590,912,855,000,000 ns (411.9 d) on the stage re-lowered at `f0391c323` (9 November 2026, pinned), 10,772,176 unit applications (all but 182 reused), 5,813 CPU-s, 10.2 GB with `OCAMLRUNPARAM=s=8M,o=40` and no saved plan (a first run without them was stopped at 14 GB while planning); on the stage before, 388.2 d, after a fix to the QEC planner (a `ppmrot`'s axis, T count and rounds are keyed). The System row is the listing's deadline ([`Zhou2025.system.json`](HierarchicalRuntime/Zhou2025.system.json)). |
 
 ## System listing and VM verdict
 
-**2 November 2026: the stored verdict is stale and is not refreshed.**
-- **The rerun:** the VM of record of the feature closure (`resource_vm.ml` `4323ff7e`) refuses this listing: `ERROR QUBIT_BUSY` at line 28695, the readout step loop of `zhRecycled`, after 1,739 CPU-s ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28)).
-- **A false refusal:** the multiplication before the loop releases the exponent patches 188.4 s before the loop starts. The VM of record lays the loop's windows from 222.1 s before its start, because of round-3's widening of a use's window by its frame's base slack. `main`'s VM (`9f5f11ea`) lays them from the loop's start. A 15-line reproducer is in the issue. The VM change is the owner's decision.
-- **On the fixed VM (3 November 2026):** VM `070b95d3` (the #28 fix, 7912a1f15), strict, the point tool's rerun command. It ran past the point where the VM of record refused, then was stopped at the lane's 18 GB footprint cap (18,432 MB after 2,755 s, about 2,750 CPU-s), with no verdict and no refusal.
-- **Stands until resolved:** the verdict below, from VM `0919f047`, which needed 4,030 CPU-s. It needs a run on a machine with more than 18 GB to refresh.
+**9 November 2026: the listing of record merges by lattice surgery at full distance, on VM `0a2ebfcc`.**
+- **The listing:** recompiled with the recipe below, which adds `lattice-surgery`, `bounded-peaks`, `defer-frames` and `early-readouts` (the owner's regeneration of the listings of record, 4-5 November 2026). Every merge is seam-strip lattice surgery at full distance; the listing before measured products by ladders and cats, not fault-tolerant at full distance. The encoded stage is re-lowered at f0391c323 (#37).
+- **The verdict:** `RESOURCE_VALIDATED` on the VM of record `0a2ebfcc`, whose summary cache can be bounded without changing any result (`docs/design/VM_NEUTRAL_CACHE.md`): 1.9 GB, where VMs `070b95d3` and `3e1d8ee4` passed 18 GB on the listing before ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28) had made `4323ff7e` refuse it falsely, `ERROR QUBIT_BUSY` in `zhRecycled`'s readout loop).
+- **The listing before** (md5 `bb4ad956`, 4,376.5 days on VMs `0919f047` and `0a2ebfcc`) is the one the per-gadget [RUNTIME_ATTRIBUTION](RUNTIME_ATTRIBUTION.md) and the counterfactual compiles above describe.
 - **Where it is tracked:** [`docs/maintenance/CLOSURE_SPLIT_2026-11-02.md`](../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), lane mac.
 
 ```text
@@ -44,7 +43,8 @@ qec_sys_staged Zhou2025.qec --machine Resource/Inputs/paper.machine --maintenanc
   parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,
   layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,
   min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,
-  call-ranges,exact-quotients,table-slots,scaled-presences -o Zhou2025.sysprog
+  call-ranges,exact-quotients,table-slots,scaled-presences,lattice-surgery,bounded-peaks,
+  defer-frames,early-readouts -o Zhou2025.sysprog
 ```
 
 The encoded stage uses transversal logical gates (`docs/design/TRANSVERSAL_GATES.md`): 23
@@ -59,11 +59,13 @@ seven-T bodies were re-fused by `fuse-toffoli` into plain CCZ states consumed tr
 25, `exact-quotients` and `table-slots`) and `scaled-presences`, which cuts the window loop at its
 partial last window (`docs/design/QEC_TO_SYS_PASSES.md`).
 
-The VM admits the listing at Table II's point: peak **18,115,704** qubits (the paper: 19 M atoms) and
-runtime **378,129,354,174,176,400 ns**, 4,376 days (the paper: 5.6 days; finding Z8). Per Toffoli of
+The VM admits the listing at Table II's point: peak **18,176,493** qubits (the paper: 19 M atoms) and
+runtime **376,623,343,989,959,696 ns**, 4,359 days (the paper: 5.6 days; finding Z8). Per Toffoli of
 the source count, 6,902,206,416, that is 55 ms; the machine's `|AutoCCZ>` factory latency, an
-assumption ([Inputs](../Inputs/README.md)), is 34 ms, and the state's surgery couplings take the
-rest of a Toffoli's 117 ms. The verdict needed the step-loop rules X7-X15 and
+assumption ([Inputs](../Inputs/README.md)), is 34 ms, and in the listing before the state's surgery
+couplings took the rest of a Toffoli's 117 ms. The listing lowers every merge by seam-strip lattice
+surgery at full distance (`lattice-surgery`), where the listing before measured products by ladders
+and cats; its syndrome round is 1,102 µs, against 1,003 µs before. The verdict of the listing before needed the step-loop rules X7-X15 and
 Symsum's prefix-sum tables (Proto F7) of `docs/design/DECLARED_TRIP_CLOCKS.md`: each window's
 readout runs `min(x, 31)` rotations, `x = (3m + i) % 2026`, whose lengths are rotation-synthesis
 words at table-valued indices, and the window loop is now cut only where that changes form
