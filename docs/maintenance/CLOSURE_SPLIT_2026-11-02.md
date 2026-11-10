@@ -80,13 +80,21 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   | Jacinto2026 `route_latency_1000` | 5,541,222,159,847,226 ns, 22,786,922 | the same, 864 CPU-s, 7.9 GB |
   | Jacinto2026 `ge21_rule` | 3,852,012,388,204,093 ns, 20,892,170 | the same, 864 CPU-s, 7.9 GB |
   | Zhou2025 PaperPoint, the listing before (md5 `bb4ad956`) | 378,129,354,174,176,400 ns, 18,115,704 (`0919f047`) | the same, 3,363 CPU-s, 1.67 GB; replaced as the listing of record by 56723ca20 |
+  | Gidney2025Fixed `PointOfRecord` | 2,826,285,906,761,919 ns (32.71 d), 2,287,136 (`0919f047`) | the same, 668 CPU-s, 1.7 GB |
 
   - Gidney2025's verdicts equal the stored ones in every field but `provenance.environment` and, at 1.5 M and 2 M, the cache counter `cached_gadget_instances` (7,363 → 7,365). The `_3e1d8ee4` verdicts are renamed `_0a2ebfcc` and replaced, and the hierarchy's System row names `0a2ebfcc`.
   - Jacinto2026's ran as `point_folder` reruns a point, with `OCAMLRUNPARAM=s=8M,o=40` (a memory setting; `o=60` peaked at 14.3 GB), which the VM records in `provenance.environment`. Each has the stored verdict, runtime, peak and `source_record_reads`; the contract of `jcMultiplication` counts 31 instances (15 symbolic) where it counted 30 (14), and the cache counters move by one. `vm.json` is the VM's output with paths as file names; `point_folder verify` passes on all five.
 - **The closure rows with main's readout fix 33231d593** (posted on #27, listings in lane mac's scratch), strict, as run on `3e1d8ee4`:
   - Gidney2025's six (C7, Ch, Cr2, Abr2, Acr2, Ar2; 230.90–517.76 T ns) are equal to their `3e1d8ee4` verdicts in every field but `provenance.environment`, 1,518–1,597 CPU-s and 4.2–5.8 GB each.
   - Jacinto2026's C (1,740,074,766,102,483 ns = 20.14 d) and A (1,523,569,647,033,599 ns = 17.63 d, `conditional_on_premises`), 22,790,265 qubits: the same verdicts and runtimes, `jcMultiplication` at 31 instances where `3e1d8ee4` counted 30, as in the points above; 2,287 and 2,296 CPU-s, 14 and 12 GB. A cache bound of 64 M words spilled nothing on either before the runs were stopped at 12 GB: their memory is not the summary cache.
-- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below); the hierarchy's QEC row, rechecked on its re-lowered stage, rose to 411.9 d. **Gidney2025Fixed `PointOfRecord`:** queued.
+- **Zhou2025:** the listing of record is lane ler's since 56723ca20 (below); the hierarchy's QEC row, rechecked on its re-lowered stage, rose to 411.9 d.
+- **Gidney2025Fixed `PointOfRecord`:** ran by its written recipe (`system.json` `recipe.vm`: `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`, `--validate-resources --provenance`), with the cache bound of the points above.
+  - Its stored status, runtime, peak and service reservations hold; `vm.json` and the `system.json` VM fields are replaced.
+  - The new `source_record_reads`: not shown written, at most 4,251,019,687 bits. The report-only `protocol_findings.read_unwritten` counts the same bits; it counted 1,855,282 on `0919f047`, before rule U1.
+  - **Lane mac's earlier reruns left out `ABSTRACT_TABLE_ARGS=1`**, which is off by default since 9351f04ae. Without it the VM walks the 50,064-prime loop one prime at a time (40 `gOnePrime` instances where the recipe has 1).
+    - That explains the stops at 15 GB (`2657a0fd`) and 20 GB (`3e1d8ee4`, below), and on `0a2ebfcc` `INCONCLUSIVE` at the default 2,000,000 summary nodes after 1,097 CPU-s.
+    - The 9.5 GB stops in the `4323ff7e` table below were probably of the same kind; their settings are not recorded.
+    - The point never needed a bigger computer.
 
 ### VM of record `3e1d8ee4` (6 November 2026)
 
@@ -106,7 +114,7 @@ Paper-level results of Gidney2025, Jacinto2026 and Zhou2025 go here.
   - Gidney2025's points ran by their folders' recipes; the `_070b95d3` verdicts are renamed `_3e1d8ee4` and replaced, and the hierarchy's System row names `3e1d8ee4`. Jacinto2026's ran as `point_folder` reruns a point, and `point_folder verify` passes on all five.
   - The new field `source_record_reads` is "not shown written" on all of them, none refused: at most 1.02–1.06·10⁹ bits (Gidney2025) and 2,625,059,092 bits (Jacinto2026) of source records whose write the VM cannot show to come first. The Jacinto2026 listings predate the source-record stores of f0391c323.
 - **Not rerun:**
-  - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s.
+  - Gidney2025Fixed `PointOfRecord` (32.71 d, `0919f047`), for memory: killed at a 20 GB cap after 1,650 s. The run left out the recipe's `ABSTRACT_TABLE_ARGS=1`; by the recipe it validates on `0a2ebfcc` in 1.7 GB (above).
   - Zhou2025 PaperPoint (4,376.5 d, `0919f047`), for memory: it needs 25–30 GB.
   - Gidney2025Fixed `Steps/1_s8_d27` (`0919f047`) and Jacinto2026 `Counterfactual_ready_magic` (`e2d72522`): they hold no listing.
 - **Gidney2025's closure listings** (phase 3 below: compiler 47e6eb929 + r12, `ancilla-headroom=4000`, listings in lane mac's scratch), rerun on 6–7 November 2026, strict, `--require-specs`, one at a time. Each has its stored status, runtime and peak (1,519–1,583 CPU-s, 4.2–5.6 GB each):
