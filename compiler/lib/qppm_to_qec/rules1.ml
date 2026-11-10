@@ -62,6 +62,18 @@ let band_resolve (b : band_map) (reg : string) (e : idx) : idx * idx =
         ignore reg;
         (fold (Div (e', Lit b.per_block)), fold (Mod (e', Lit b.per_block)))
 
+(* `prepare_qec --wires-per-block N`: a data block holds N wires, on its labels 0 .. N - 1, and its
+   labels from N up hold no wire.  For a code whose last labels are not to be used: the residual
+   pairs of a lifted-product code (Lp_canonical), which a surgery window on a column or row also
+   measures.  Unset: every label, the code's k. *)
+let wires_per_block : int option ref = ref None
+let data_per_block (code : Code.block) : int =
+  let k = Code.logical_per_block code in
+  match !wires_per_block with
+  | None -> k
+  | Some n when n >= 1 && n <= k -> n
+  | Some n -> failwith (Printf.sprintf "--wires-per-block %d: a block of `%s` has %d labels" n code.Code.name k)
+
 (* ── §2.  THE LOWERING CONTEXT — every floorplan and cost decision, NAMED. ── *)
 
 (** One outcome a unit produces, in the form a LATER READER can match against.
@@ -242,7 +254,7 @@ and ctx =
 let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
   { code
   ; layout = None
-  ; q_band = { fam; base = Lit 0; per_block = Code.logical_per_block code }
+  ; q_band = { fam; base = Lit 0; per_block = data_per_block code }
   (* The family a helper patch is addressed under.  `Z[ancilla[42][0]]`, not
      `Z[anc[42][0]]` - the same register, spelled the same way everywhere. *)
   ; lanc_band = { fam = "LogicalAncilla"; base = Lit 0; per_block = 1 }
@@ -3354,7 +3366,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
   let prog_blocks =
     match layout with Some fs -> Code_layout.block_count fs | None ->
     match f.prog_qubits with
-    | Some e -> fold (Div (Add (of_gexpr e, Lit (code.Code.k - 1)), Lit code.Code.k))
+    | Some e -> let per = data_per_block code in fold (Div (Add (of_gexpr e, Lit (per - 1)), Lit per))
     | None -> Lit 1
   in
   (* Headers declare capacities, not the number of syntactically distinct address

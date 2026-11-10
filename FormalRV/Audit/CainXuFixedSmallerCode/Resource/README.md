@@ -12,7 +12,7 @@
 | A parallel Toffoli layer of the program's arithmetic | done | `qclaInitG(12, ..)`: 1,012,911,000 ns on 162,276 qubits against 7,562,196,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-toffoli-layer)) |
 | A complete carry-lookahead adder | done at 8 bits | 16,790,525,000 ns on 96,836 qubits against 36,602,321,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-adder)); the program's adder is 2,086 bits |
 | The whole program, serial lowering | listing installed; VM verdict incomplete | the compiler's schedule is 472.8 years on 1,473,589 qubits; the VM validates statements 1 to 4, 7 and 8 and has no verdict for the exponentiation and the inverse transform ([System](System/README.md)) |
-| The whole program with windows | lowered to the QEC stage only | 20,168 windows of 312 shapes; no listing ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
+| The whole program with windows | lowered and certified; not compiled | 20,168 windows of 312 shapes, every statement and system admitted by the certificate; the staged compile passes 12 GB before it schedules and was stopped ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
 
 ## The same logical baseline, three ways
 
@@ -24,10 +24,12 @@ same VM on the baseline's latencies.
 | Layer of 12 Toffolis | LP24, the baseline's basis, serial | 41,971,236,000 | 45,152 | VM, [`Surgery/Layer/initG12.lp24.vm.json`](Surgery/Layer/initG12.lp24.vm.json); 12 times the baseline's Toffoli step |
 | | LP36, serial | 7,562,196,000 | 5,188 | VM, [`Surgery/Layer`](Surgery/Layer) |
 | | LP36, windows | 1,012,911,000 | 162,276 | VM, the same |
+| | LP36, unthickened windows | 1,021,911,000 | 126,348 | VM, the same |
 | | the paper's premise | 40,000,000 | not stated | 2d cycles of 1 ms for a layer (`main.tex` l.226, l.766) |
 | 8-bit adder | LP24, the baseline's basis, serial | 215,479,454,000 | 45,152 | VM, [`Surgery/Adder/add8.lp24.vm.json`](Surgery/Adder/add8.lp24.vm.json) |
 | | LP36, serial | 36,602,321,000 | 5,188 | VM, [`Surgery/Adder`](Surgery/Adder) |
 | | LP36, windows | 16,790,525,000 | 96,836 | VM, the same |
+| | LP36, unthickened windows | 16,773,325,000 | 74,798 | VM, the same |
 | Whole program | LP24, serial (the baseline of record) | 80,178,156,211,480,799,000 | 400,371 | VM, 18 pieces |
 | | LP36, serial | 14,920,606,017,535,817,000 | 1,473,589 | the compiler's schedule; VM verdicts on six of eight statements, not on the exponentiation |
 | | the paper's estimate | 8,380,800,000,000,000 (97 days) | about 102,000 atoms | an adder-depth estimate, not a schedule |

@@ -8,7 +8,7 @@ let () = try
   let usage () =
     prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
       ^ Optional_passes.describe ());
-    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec|FILE.codes] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] [--closed-program] -o output.qec" in
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--wires-per-block N] [--codes-from FILE.qec|FILE.codes] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] [--closed-program] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
@@ -32,6 +32,12 @@ let () = try
     | "--distance"::value::rest -> set "--distance" distance value;options rest
     | "-o"::value::rest -> set "-o" target value;options rest
     | "--layout"::value::rest -> set "--layout" layout_path value;options rest
+    | "--wires-per-block"::value::rest ->
+        (match int_of_string_opt value with
+         | Some n when n>=1 && !(Rules1.wires_per_block)=None -> Rules1.wires_per_block:=Some n
+         | Some _ -> failwith "--wires-per-block is given once, a positive number"
+         | None -> failwith "--wires-per-block needs a natural number");
+        options rest
     | "--codes-from"::value::rest -> code_paths:= !code_paths @ [value];options rest
     | "--select-record-writers"::_ -> retired "--select-record-writers"
     | "--specialize"::value::rest ->
@@ -292,7 +298,7 @@ let () = try
       | [name;value] -> Option.map (fun n -> (String.trim name,n)) (int_of_string_opt (String.trim value))
       | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file path));
     let k=match List.find_opt (fun (c:Code.block) -> String.lowercase_ascii c.name=String.lowercase_ascii code_name) declared with
-      | Some c -> c.Code.k | None -> failwith ("--opt window-copies: code " ^ code_name ^ " is not declared by --codes-from") in
+      | Some c -> Rules1.data_per_block c | None -> failwith ("--opt window-copies: code " ^ code_name ^ " is not declared by --codes-from") in
     Split_residues.orbits := List.find_map (function
       | Qec_ast.SSym y when String.lowercase_ascii y.Qec_ast.ycode=String.lowercase_ascii code_name ->
           Some { Surgery_windows.k; ell=y.Qec_ast.yorder; nfree=y.Qec_ast.ystride }

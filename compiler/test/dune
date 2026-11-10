@@ -1383,6 +1383,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name family_range)
+ (modules family_range)
+ (libraries formalrv_compile))
+
+(test
  (name heavy_route)
  (modules heavy_route)
  (libraries formalrv_compile))

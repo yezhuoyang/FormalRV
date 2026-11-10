@@ -2314,7 +2314,10 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
   (* the numerators, when the range and the bounds are quotients by one literal k: PLO = y/k;
      pmin = x0/k, pmax = x1/k; PHI = y/k + X/k + c with c >= 2.  Then x0 >= y gives pmin >= PLO,
      and x1 <= y + X gives pmax <= y/k + (x1 - y)/k + 1 <= PHI - 1 (floor(a/k) <= floor(b/k)
-     + floor((a - b)/k) + 1 for a >= b; a < b is covered by the first) *)
+     + floor((a - b)/k) + 1 for a >= b; a < b is covered by the first).  A width that folded to a
+     literal (a copy of the gadget with the family's size pinned): PHI = y/k + c, and
+     x1 <= y + (c - 1) k gives pmax <= y/k + (c - 1) = PHI - 1 (floor(a/k) <= floor(b/k)
+     + ceil((a - b)/k) for a >= b) *)
   let by_numerators (pmin : idx) (pmax : idx) =
     match fold plo, fold pmin, fold pmax with
     | Div (y, Lit k), Div (x0, Lit k0), Div (x1, Lit k1) when k > 0 && k0 = k && k1 = k ->
@@ -2326,7 +2329,10 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
         let c = List.fold_left (fun a t -> match t with Lit n -> a + n | _ -> a) 0 ts in
         has_y && c >= 2 && List.length ts = 2 + List.length xs
         && geq x0 y
-        && (match xs with [ x ] -> geq (Add (y, x)) x1 | _ -> false)
+        && (match xs with
+            | [ x ] -> geq (Add (y, x)) x1
+            | [] -> geq (Add (y, Lit ((c - 1) * k))) x1
+            | _ -> false)
     | _ -> false in
   match Gexpr.extremes ~v ~lo:fn.Qec_ast.flo ~hi:fn.Qec_ast.fhi patch with
   | None -> false

@@ -3,8 +3,13 @@
 [Resource findings](../README.md) · [Guide](../../README.md) · [The construction](../../../../../docs/design/CANONICAL_LP_SURGERY.md)
 
 A window is one merged code: the data blocks, an ancilla system built from the columns and rows of the measured
-logical operators, and `d = 20` rounds of its checks. Every window here is thickened to `m = 4` layers with
-`t = 5` parallel copies of each weight-2 edge, the paper's values for this code (`m = gamma_A`, `m t = d`).
+logical operators, and `d = 20` rounds of its checks. The windows of the first three sections are thickened to
+`m = 4` layers with `t = 5` parallel copies of each weight-2 edge, the paper's values for this code
+(`m = gamma_A`, `m t = d`). Thickening serves a window's fault distance only: what it measures, the checks of
+the chain on it and the VM's verdict do not depend on it. Fault tolerance is outside this study's question
+(owner, 2026-11-10: the correctness of the parallel surgery and its fit in the chain), so the
+[fourth section](#the-same-cuts-with-unthickened-windows) runs the same cuts with windows of one layer and one
+copy, and the [whole program](#the-whole-program-with-windows) is lowered that way.
 
 Each row below was produced by [`../Tools/reproduce.sh`](../Tools/reproduce.sh) and is stored as the tool's
 report (`*.report.json` or `*.obligations.json`: the admission result, the sizes and the seven obligations) and
@@ -93,19 +98,66 @@ The adder gains a factor 2.2 where the layer gains 7.5. Its Toffoli layers are w
 propagate bits, the sum) and its Clifford fix-ups between windows are still lowered one measurement after
 another, and a window of two or three products costs the same 20 rounds as one of twelve.
 
+## The same cuts with unthickened windows
+
+`LP_LAYERS=1 LP_COPIES=1 reproduce.sh OUT layer` and `.. adder`; receipts `Layer/initG12.unthickened.*` and
+`Adder/add8.unthickened.*` (the certificate's report of the stage's statements and systems, and the VM's report).
+
+| | The Toffoli layer | The 8-bit adder |
+|---|---:|---:|
+| `.qec` stage (md5) | `5e059931a62b5ce7668b7b3c65510363` | `18e37a878a8c06b4da5b53d9483a8f43` |
+| Windows | 9 of 5 shapes | 42 of 26 shapes |
+| A window's ancilla | 1,476 qubits (12 of them bridge qubits) for a window of 12 products, against 6,864 thickened | |
+| Certificate | statements admitted; 5 of 5 systems admitted | statements admitted; 26 of 26 systems admitted |
+| Staged compiler, check C2 | 5,105 emitted rows of 10 round units measure their merged rows | 26,351 rows of 52 round units |
+| **VM runtime bound** | **1,021,911,000 ns** | **16,773,325,000 ns** |
+| **VM peak qubits** | **126,348** | **74,798** |
+| Staged compile; VM | 12 s; 3 s | 126 s, 2.7 GB; 36 s |
+
+The runtime is the thickened one within 1% (the round count is the same and a round's length is set by the
+code's checks); the qubits fall by a fifth, since most of a window's footprint is its port blocks. The serial
+figures are the ones above: 7,562,196,000 ns and 36,602,321,000 ns on 5,188 qubits.
+
 ## The whole program with windows
 
-`reproduce.sh OUT full-windows`. `prepare_qec` lowers the whole logical stage with the same options at the paper
-point in 24 s: 20,168 windows of 312 shapes carrying 273,284 products (3,932 windows of 36 products, 4,563 of 18,
-4,068 of one), in 362 gadgets (289 of them copies specialized to their arguments), a 58,563,836-byte `.qec` stage
-(md5 `5fa4bbbf8eddb35ced2bf9e1a1c8efea`). It is not installed and not compiled to a listing: the staged compiler takes 329 s for the 8-bit
-adder's 42 windows, and its time for 20,168 has not been measured. That compile, and the VM's verdict on its
-listing, are the first open obligation of this study's parallel result.
+`LP_LAYERS=1 LP_COPIES=1 reproduce.sh OUT full-windows`, then `.. full-compile`. Receipt:
+[`Program/windowed.unthickened.certificate.json`](Program/windowed.unthickened.certificate.json).
 
-## What a window does not establish
+| Step of the chain | Result on the whole program, unthickened windows |
+|---|---|
+| `.prog` to `.qppm` | the installed logical stage (the baseline's) |
+| `.qppm` to `.qec` with windows | 12 s: **20,168 windows of 312 shapes** carrying 273,284 products (3,932 windows of 36 products, 4,563 of 18, 4,068 of one), in 362 gadgets (289 of them copies specialized to their arguments); 31,463,108 bytes, md5 `21208db4b80def7da3984086a4819075` |
+| Surgery certificate | 5 s: **the stage's statements admitted, 312 of 312 window systems admitted** |
+| `.qec` to `.sysprog` (staged compiler) | **no listing.** Two refusals on the way, then memory: see below |
+| VM | not reached |
 
-The certificate's checks are on the ideal circuit. The obligations are the hypotheses of the paper's theorem for
-the phenomenological fault distance of a window measured for `d` rounds, at an assumed code distance of 20; the
-theorem is cited, and the rounds before and after a window are the program's idle rounds, which the listing
-schedules but no check ties to the theorem. Nothing here bounds circuit-level faults, names a decoder for the
-merged code, or accounts for atom loss.
+What the staged compiler met, in order:
+
+1. `cPrepMasked__addBase_v49717_n_v2086: the members' blocks are not proved inside over LogicData[..]`. A family
+   merge over 2,086 wires, in a copy of its gadget with the family's size pinned: the range's width had folded to
+   the literal 59, a shape the range check did not prove. The rule is added with its exact bound
+   (`Sysc_expand.range_covers`, test `family_range`): 59 blocks of 36 hold 2,089 wires wherever they start.
+2. `natural index multiplication overflow`: the same pinning turns a family's mask into `2^(2086 - (j + 1))` at a
+   literal member. The option `seam-layer` keeps a power wider than a machine integer symbolic; the step passes
+   it.
+3. Memory. Expansion (P2) takes 189 s and leaves a 5.6 GB heap; the simulation of the emitted rows (C2) passes
+   12 GB before the scheduler starts, and the run is stopped (a 24 GB machine shared with other work).
+
+The cause of the third is the form of the windowed stage, not the windows. The pass writes one window statement
+per data block and cuts every loop that reads a window's outcomes at the block's ends; a layer of the 2,086-bit
+adder is 58 blocks, so a gadget of the adder holds about a thousand window statements, where the serial stage
+holds one loop. The staged compiler's cost follows that count: for the 8-bit adder's 42 windows, 126 s and
+2.7 GB, 112 s of it in the scheduler. A run of full blocks of one shape written as one loop over the blocks
+would bring the count back to a few statements a layer;
+[the design note](../../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program) states what that needs.
+It is the first open obligation of this study's parallel result. With the paper's thickening the same lowering
+gives the same 20,168 windows in a 58,563,836-byte stage (md5 `5fa4bbbf8eddb35ced2bf9e1a1c8efea`).
+
+## Scope
+
+The certificate's checks are on the ideal circuit: every window measures exactly its listed products, keeps the
+rest of the logical space and has complete frame corrections; C2 simulates every emitted row; the VM validates
+the schedule against the machine's contracts. The obligations of the thickened windows are the hypotheses of
+the paper's theorem for a phenomenological fault distance at an assumed code distance of 20; the theorem is
+cited. Fault tolerance is not this study's question, and nothing here bounds circuit-level faults, names a
+decoder or accounts for atom loss.

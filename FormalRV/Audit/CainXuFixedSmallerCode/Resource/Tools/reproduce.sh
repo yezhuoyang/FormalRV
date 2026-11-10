@@ -4,7 +4,7 @@
 #   dune build --root compiler bin/lp_canonical.exe bin/lp_surgery.exe bin/prepare_qec.exe bin/qec_sys_staged.exe \
 #     analysis/system_sensitivity/prepare_mapped_qppm.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
-# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|all]
+# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|full-compile|all]
 #   code          the [[468,36,20]] declaration from its seed (lp_canonical), compared with Resource/Inputs/LP36.qec,
 #                 and its canonical-basis report, compared with Resource/Code/LP36.report.json
 #   stages        .prog -> .qppm (prepare_mapped_qppm --ccx-open) -> .qec (prepare_qec, LP36), compared with the installed stages
@@ -16,12 +16,22 @@
 #   layer         the Toffoli layer qclaInitG(12, 0, 12, 1, 23): serial and windowed, every window certified,
 #                 both compiled and run through the VM
 #   adder         the carry-lookahead adder qclaInPlaceStd(8, 3), the same way; the windowed compile takes about 6 min
+#                 Both steps thicken a window to LP_LAYERS layers and LP_COPIES copies (default 4 and 5, the paper's
+#                 values).  LP_LAYERS=1 LP_COPIES=1 runs them with unthickened windows: the certificate, the
+#                 compile and the VM are the same checks; the fault-distance obligations are then not asked.
 #   baseline      the layer and the adder on the baseline's LP24 declaration, serial: the comparison's reference
 #                 (about 15 min)
-#   full-windows  the whole program lowered with windows at the paper point (the .qec stage only)
+#   full-windows  the whole program lowered with windows at the paper point and every window system and statement
+#                 certified (the .qec stage only; LP_LAYERS and LP_COPIES as above)
+#   full-compile  the staged compile of that stage (run full-windows first).  It does not finish on a 24 GB
+#                 machine: 5.6 GB after expansion, past 12 GB in C2 (unthickened windows); MEMORY_GB (default 12)
+#                 stops it there
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u
-OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|all]}; STEP=${2:-all}
+OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|full-compile|all]}; STEP=${2:-all}
+LP_LAYERS=${LP_LAYERS:-4}; LP_COPIES=${LP_COPIES:-5}
+# the fault-distance obligations are asked at the paper's thickening only
+if [ "$LP_LAYERS" = 4 ] && [ "$LP_COPIES" = 5 ]; then CERTIFY="--systems"; else CERTIFY="--systems --certificate-only"; fi
 PY=${PYTHON:-python3}
 Q=FormalRV/Audit/CainXuFixedSmallerCode
 N=CainXuFixedSmallerCode
@@ -130,12 +140,13 @@ both() { # $1 directory, $2 name, $3 the last gadget, $4 logical qubits, $5 the 
   mkdir -p "$1"; cut_program "$1/$2.qppm" "$3" "$4" "$5"
   printf 'n=1\n' > "$1/literal.inputs"
   $B/prepare_qec.exe "$1/$2.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec $R1 -o "$1/$2.serial.qec" > "$1/$2.serial.log" 2>&1 || { tail -3 "$1/$2.serial.log"; exit 1; }
-  FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=4 FORMALRV_LP_COPIES=5 $B/prepare_qec.exe "$1/$2.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec $R1 $WIN \
+  FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES $B/prepare_qec.exe "$1/$2.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec $R1 $WIN \
     --point "$1/literal.inputs" -o "$1/$2.windowed.qec" > "$1/$2.windowed.log" 2>&1 || { tail -3 "$1/$2.windowed.log"; exit 1; }
   grep 'surgery-windows: [0-9]' "$1/$2.windowed.log" | sed 's/^/  /'
-  $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$1/$2.windowed.qec" --systems > "$1/$2.windowed.obligations.json" \
+  $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$1/$2.windowed.qec" $CERTIFY > "$1/$2.windowed.obligations.json" \
     || { echo "  a window system is refused or an obligation fails: $1/$2.windowed.obligations.json"; exit 1; }
-  echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$1/$2.windowed.obligations.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$1/$2.windowed.obligations.json") window systems admitted, $(grep -c '"holds": true' "$1/$2.windowed.obligations.json") obligations hold, $(grep -c '"holds": false' "$1/$2.windowed.obligations.json") fail"
+  echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$1/$2.windowed.obligations.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$1/$2.windowed.obligations.json") window systems admitted"
+  [ "$CERTIFY" = "--systems" ] && echo "  $(grep -c '"holds": true' "$1/$2.windowed.obligations.json") obligations hold, $(grep -c '"holds": false' "$1/$2.windowed.obligations.json") fail"
   compile_vm "$1/$2.serial"; compile_vm "$1/$2.windowed"
 }
 
@@ -163,9 +174,30 @@ if run full-windows; then
   echo "== full-windows"
   F=$OUT/full_windows; mkdir -p "$F"
   joined $Q/$N.qppm "$F/$N.qppm"
-  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=4 FORMALRV_LP_COPIES=5 \
+  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES \
     $B/prepare_qec.exe "$F/$N.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires $R1 $WIN --point $POINT \
     -o "$F/$N.windowed.qec" > "$F/prepare.log" 2>&1 || { tail -3 "$F/prepare.log"; exit 1; }
   grep 'surgery-windows: [0-9]' "$F/prepare.log" | sed 's/^/  /'
   echo "  $(digest "$F/$N.windowed.qec") $(wc -c < "$F/$N.windowed.qec") bytes"
+  $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$F/$N.windowed.qec" --systems --certificate-only > "$F/$N.windowed.certificate.json" \
+    || { echo "  a window system or a statement is refused: $F/$N.windowed.certificate.json"; exit 1; }
+  echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$F/$N.windowed.certificate.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$F/$N.windowed.certificate.json") window systems admitted"
+fi
+
+if [ "$STEP" = full-compile ]; then
+  echo "== full-compile"
+  F=$OUT/full_windows
+  [ -f "$F/$N.windowed.qec" ] || { echo "run the full-windows step first"; exit 2; }
+  # `seam-layer` keeps a power wider than a machine integer symbolic: a copy of a gadget with a family's size pinned
+  # has the mask 2^(2086 - (j + 1)) at a literal member
+  SYSC_PROFILE=1 SYSC_CLEAN_MEMO=1 SYSC_C5=off OCAMLRUNPARAM=${OCAMLRUNPARAM:-s=8M} $B/qec_sys_staged.exe "$F/$N.windowed.qec" --machine $I/$N.machine --system-spec $SPEC \
+    -o "$F/$N.windowed.sysprog" --maintenance background --opt $SYS,layered-windows,distance-loops,seam-layer --point $POINT > "$F/compile.out" 2> "$F/compile.err" &
+  PID=$!
+  while kill -0 $PID 2>/dev/null; do
+    M=$(top -l 1 -pid $PID -stats mem 2>/dev/null | tail -1 | tr -d ' +-')
+    case $M in *G) G=${M%G}; if [ "${G%.*}" -ge "${MEMORY_GB:-12}" ]; then echo "  stopped at $M"; kill $PID; fi ;; esac
+    sleep 10
+  done
+  grep -a -E '^\[sysc\] [A-Z].* s  heap|refused' "$F/compile.err" | sed 's/^/  /'
+  [ -f "$F/$N.windowed.sysprog" ] && echo "  $(digest "$F/$N.windowed.sysprog") $(wc -c < "$F/$N.windowed.sysprog") bytes" || echo "  no listing"
 fi

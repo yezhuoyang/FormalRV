@@ -1,25 +1,28 @@
-# CainXuFixedFixCode: surgery windows on LP24 and the Toffoli layer
+# CainXuFixedFixCode: surgery windows on LP24, the Toffoli layer and the adder
 
 [Resource findings](../README.md) · [Guide](../../README.md) · [Inputs](../Inputs/README.md) · [The construction](../../../../../docs/design/CANONICAL_LP_SURGERY.md)
 
 The windows are the same construction as for the [smaller code](../../../CainXuFixedSmallerCode/Resource/Surgery/README.md),
-with two differences that follow from LP24's seed.
-
-**Thickening.** The pivot block of LP24 is not invertible, so the paper's soundness bound `1/gamma_A` does not
-exist for it. The seed is monomial with three rows, so every nonzero syndrome of the classical skeleton has
-weight at least 2, and the paper's Theorem formal-surgery-distance-preserving (iii) asks for `m` layers with
-`2 m >= d`: **12 layers at the assumed distance 24**, against 4 for the smaller code. A weight-2 edge between
-blocks has 2 parallel copies, enough to keep the least syndrome weight at 2. This is the conservative thickening
-the theorem licenses; a sharper bound for this seed would need its expansion, which is not computed.
+with one difference that follows from LP24's seed, its residual rows.
 
 **Residual rows.** Every window on a column of a block also measures that column's two pivot-only `Z` operators,
 and every window on a row its two `X` operators ([the residual sector](../Inputs/README.md#the-residual-sector)).
-The window's system lists them as products of their own, with outcome bits nothing reads. The lowering builds such
-windows only under `--opt lp-idle-residual`, the caller's statement that no wire of the program sits on a
-residual label.
+The window's system lists them as products of their own, with outcome bits nothing reads. They change nothing
+of the program when no wire sits on a residual label, and the window pass checks that on the stage it rewrites:
+every label the stage names on a block is below 1,456 (`Surgery_windows_pass.residual_idle`). The stage is
+therefore lowered on the canonical labels, `prepare_qec --wires-per-block 1456`; on the default layout of 1,480
+wires a block the pass refuses the window and names the label it found.
 
-Receipts are stored as for the smaller code: the tool's report (admission, sizes, obligations) and the VM's
-report of the compiled window, on the baseline's machine.
+**Thickening.** Thickening serves a window's fault distance only, which is outside this study's question
+(owner, 2026-11-10: the correctness of the parallel surgery and its fit in the chain). The
+[layer](#the-toffoli-layer) and the [adder](#the-adder) run with unthickened windows, one layer and one copy.
+The [single windows](#single-windows) below were built earlier at the thickening the paper's theorem asks of
+this seed: LP24's pivot block is not invertible, the seed is monomial with three rows, and Theorem
+formal-surgery-distance-preserving (iii) asks for `m` layers with `2 m >= d`, 12 layers at the assumed distance
+24 (4 for the smaller code), with 2 parallel copies of a weight-2 edge between blocks.
+
+Receipts are stored as for the smaller code: the tool's report (admission, sizes, and for a thickened window
+its obligations) and the VM's report of the compiled listing, on the baseline's machine.
 
 ## Single windows
 
@@ -47,47 +50,87 @@ seconds. `reproduce.sh OUT windows` runs both walks to the end and needs that me
 
 ## The Toffoli layer
 
-`reproduce.sh OUT layer`; receipts in [`Layer/`](Layer). The same program as for the smaller code and the
-baseline comparison: `qclaInitG(12, 0, 12, 1, 23)`, twelve Toffolis on 36 wires, which are the canonical labels 0
-to 35 of one LP24 block; each CCZ state arrives on label 0 of three further blocks. The residual labels of all
-these blocks are idle, so the premise of `lp-idle-residual` holds for this program.
+`reproduce.sh OUT layer`; receipts [`Layer/initG12.serial.vm.json`](Layer/initG12.serial.vm.json),
+[`Layer/initG12.unthickened.certificate.json`](Layer/initG12.unthickened.certificate.json) and
+[`Layer/initG12.unthickened.vm.json`](Layer/initG12.unthickened.vm.json). The same program as for the smaller
+code and the baseline comparison: `qclaInitG(12, 0, 12, 1, 23)`, twelve Toffolis on 36 wires, which are the
+canonical labels 0 to 35 of one LP24 block; each CCZ state arrives on label 0 of three further blocks.
 
-| | Serial lowering | With windows |
+| | Serial lowering | With windows (one layer, one copy) |
 |---|---:|---:|
-| `.qec` stage (md5) | `8bdeaac680a7cbd3b042461f6be559bb` | `61e8d094422dc90ab50b209592b593c1` (14.2 MB) |
+| `.qec` stage (md5) | `8bdeaac680a7cbd3b042461f6be559bb` | `2de59d3a04b031ece41dd062bb96fe6f` (3.6 MB) |
 | Windows | none | 9 windows of 5 shapes, each a data block and 12 port blocks |
 | Products of a window | | 12 of the program and 32 residual rows (8 on the data block's four columns, 2 on each port block); 30 residual rows for an `X` window (three rows of the data block) |
-| A window's ancilla | | 101,016 qubits, 552 of them bridge qubits; 150,846 rows a round (49,686 code checks, 52,704 vertex checks, 48,456 flux checks); an `X` window: 94,737 qubits and 144,567 rows |
-| The merged code | | `[[169630, 19196]]`: 13 blocks and the ancilla, 19,240 - 44 logical qubits; checks of weight at most 11, qubits of degree at most 14 (the code: 10 and 14) |
+| A window's ancilla | | 4,380 qubits (an `X` window: 4,107), 12 of them bridge qubits |
+| Residual labels idle | | checked on the stage: every label below 1,456 |
 | Certificate | | the stage's surgery statements admitted (A-T1 to A-T6); 5 of 5 systems admitted |
-| Obligations | | 35 of 35 hold: 12 layers, 2 bridge copies, least syndrome weight 2, `2 m = 24 >= d` |
-| Staged compile | 56 s, 1.9 GB | **not finished**: stopped after 47 minutes at 7.1 GB |
-| **VM runtime bound** | **14,206,020,000 ns** | none |
+| Staged compiler, check C2 | | 44,564 emitted rows of 10 round units measure their merged rows |
+| Staged compile; VM | 56 s, 1.9 GB | 141 s, 5.8 GB; 269 s, 4.2 GB; listing md5 `0b7fe10ff04c17cadeddf28b256cce66` (97 MB) |
+| **VM runtime bound** | **14,206,020,000 ns** | **1,310,247,000 ns** |
+| **VM peak qubits** | 45,152 | **1,213,180** |
+| VM: factories in use at once; decoders | 1 | 12; 145 |
+
+So the parallel layer on LP24 passes every stage of the chain: 10.8 times shorter than the serial layer on the
+same basis, and 32 times shorter than the baseline's (41,971,236,000 ns on 45,152 qubits, the same cut on the
+baseline's declared basis, `reproduce.sh OUT baseline` of the
+[smaller-code study](../../../CainXuFixedSmallerCode/Resource/Tools/reproduce.sh)). It holds 27 times the serial
+layer's qubits: a port is a whole LP24 block, 9,100 data and measure qubits for one logical qubit of a CCZ or
+`|Y+>` state, and the gadget allocates the ports of its nine windows together, 108 blocks. The same layer on
+the smaller code takes 1.02 s on 126,348 qubits.
+
+**Thickened to 12 layers** (`LP_LAYERS=12 LP_COPIES=2 reproduce.sh OUT layer`; stage md5
+`013dd924f99d89f8c4ca3ce60d73cefe`, 14.2 MB) the same nine windows hold 101,016 ancilla qubits each (150,846
+rows a round; the merged code is `[[169630, 19196]]`). The certificate admits the stage and all 35
+fault-distance obligations hold ([`Layer/initG12.thickened.obligations.json`](Layer/initG12.thickened.obligations.json);
+15 minutes, 15 GB). Its staged compile was stopped unfinished after 47 minutes at 7.1 GB and is not attempted by
+the script.
+
+## The adder
+
+`reproduce.sh OUT adder`; receipts [`Adder/add8.serial.vm.json`](Adder/add8.serial.vm.json) and
+[`Adder/add8.unthickened.certificate.json`](Adder/add8.unthickened.certificate.json). The complete in-place
+carry-lookahead adder on two 8-bit registers, `qclaInPlaceStd(8, 3)`, 36 wires on the canonical labels of one
+block; the program runs it at 2,086 bits.
+
+| | Serial lowering | With windows (one layer, one copy) |
+|---|---:|---:|
+| `.qec` stage (md5) | `77958986ca4592b738c25a12650d8ead` | `9b76d1ae4b41b317f8ac47a9e9610a0d` (5.8 MB) |
+| Windows | none | 42 windows of 26 shapes |
+| Certificate | | the stage's surgery statements admitted; 26 of 26 systems admitted (12 s, 0.7 GB) |
+| Staged compile | | **not finished**: stopped at 15.5 GB after 7 minutes (a 24 GB machine shared with other work) |
+| **VM runtime bound** | **69,874,880,000 ns** | none |
 | **VM peak qubits** | 45,152 | none |
 
-So the layer on LP24 has a certified windowed stage and no timed listing. The measurement behaviour of its nine
-windows is established on the ideal circuit and the theorem's hypotheses are checked; its time and its qubits
-are not measured. The lowering reserves 2,229,084 ancilla qubits for the gadget's windows, an allocation of
-disjoint bands and not a peak. For scale, the same layer on the smaller code needs 6,864 ancilla qubits a
-window and takes 1.01 s.
-
-The same cut on the baseline's declared basis, serial (`reproduce.sh OUT baseline` of the
-[smaller-code study](../../../CainXuFixedSmallerCode/Resource/Tools/reproduce.sh)): 41,971,236,000 ns on 45,152
-qubits. The canonical basis alone makes the serial layer 2.95 times shorter.
+The adder's windowed stage is correct by the certificate and has no listing. The layer's five shapes compile in
+5.8 GB; the adder's 26 shapes, each with round units over LP24 blocks, need more memory than this machine had.
+On the baseline's declared basis the serial adder takes 215,479,454,000 ns: the canonical basis makes it 3.1
+times shorter. The same adder on the smaller code, with windows, to a VM verdict: 16,773,325,000 ns on 74,798
+qubits.
 
 ## The whole program
 
-Not lowered with windows. The program's 57,865 wires fill the 1,480 labels of each of 40 blocks, residual labels
-included, so the premise of `lp-idle-residual` is false for it. The missing piece is a layout that places 1,456
-wires a block and the proof that a lowered program's wires avoid the residual labels; `Code.block` has one logical
-dimension `k`, and the lowering derives a wire's block and label from it. At the paper point the layout would cost
-no block: 57,865 wires need 40 blocks at 1,456 a block as they do at 1,480. That layout is the
-first open obligation of this study's parallel result; the second is the compile time of windows of this size.
+`reproduce.sh OUT full-windows`. On the canonical labels the program's 57,865 wires need 40 blocks, as they do
+on all 1,480 labels. The lowering with windows passes at the paper point in 8 minutes: **1,706 windows**, a
+218,107,434-byte stage (144 MB of it the declarations of the window systems). A window on a full block has
+1,456 products and as many port blocks.
 
-## What a window does not establish
+| Step of the chain | Result on the whole program |
+|---|---|
+| `.prog` to `.qppm` | the installed logical stage (the baseline's) |
+| `.qppm` to `.qec` with windows, residual labels idle | passes: 1,706 windows |
+| Surgery certificate | **no result**: the check of the stage passed 17 GB on a 24 GB machine and was stopped |
+| `.qec` to `.sysprog`, VM | not reached |
 
-As for the smaller code: the certificate is about the ideal circuit; the obligations are the hypotheses of a
-cited phenomenological theorem at an assumed distance, and here the assumption is weaker still, since 24 is only
-an upper bound on LP24's distance. If the true distance is `d' < 24`, the same windows satisfy the theorem's
-hypotheses for `d'` and preserve `d'`, not 24. Nothing bounds circuit-level faults, names a decoder, or accounts
-for atom loss.
+The certificate of a window is computed on its whole merged code, here up to 1,457 blocks of 5,278 qubits. That
+size, not a refusal, is where this study's whole-program parallel result stops; it is its first open
+obligation. The serial listing of the whole program on this basis is validated by all 18 pieces
+([the listing](../System/README.md)).
+
+## Scope
+
+The certificate's checks are on the ideal circuit: every window measures exactly its listed products, residual
+rows included, keeps the rest of the logical space and has complete frame corrections; the residual rows act on
+labels the stage is checked not to use; C2 simulates every emitted row; the VM validates the schedule against
+the machine's contracts. The obligations of the thickened windows are the hypotheses of a cited
+phenomenological theorem at an assumed distance (24 is only an upper bound on LP24's). Fault tolerance is not
+this study's question, and nothing here bounds circuit-level faults, names a decoder or accounts for atom loss.

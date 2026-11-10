@@ -1046,6 +1046,13 @@ definitions) and `lower_alloc.ml` (`Local_plan`, `Resource_frame`, `slot_width`,
 
 ### 8.5 The tricks inside R1: inventory and placement
 
+**Wires per block (opt-in).** `prepare_qec --wires-per-block N` lays a data block out on `N` of its code's
+labels, `0 .. N - 1` (`Rules1.wires_per_block`, `data_per_block`): wire `w` is label `w % N` of block `w / N`,
+and the program's block count is `ceil(dim / N)`. `N` is at most the code's `k`; unset, it is `k`. It is for a
+code whose last labels are not to hold a wire: the residual pairs of a lifted-product code, which a surgery
+window on a column or row also measures ([canonical lifted-product codes](CANONICAL_LP_SURGERY.md)). The window
+pass uses the same number for its blocks, and without `lp-windows` refuses a layout narrower than `k`.
+
 **Closed-program input projection (opt-in).** `prepare_qec --closed-program`
 compiles only the program entry and its conservative transitive call closure.
 This explicitly gives up exporting the other gadgets; without the option,

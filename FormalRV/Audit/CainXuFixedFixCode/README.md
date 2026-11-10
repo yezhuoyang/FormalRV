@@ -5,11 +5,11 @@ no parallel surgery. This study keeps the code, the machine and the program, and
 basis to the canonical basis of Zheng, Zheng, Jiang and Xu
 ([arXiv:2607.28605v2](https://arxiv.org/abs/2607.28605)), whose criterion the exact LP24 seed satisfies. The
 canonical representatives have 120 to 126 sites, and they are the operators that paper's thickened hypergraph
-surgery measures in parallel.** The whole program is compiled serially on the new basis; the parallel windows
-are built and certified for a column of the code and for a Toffoli layer of the program's adder. They are timed
-by the VM only for single windows: the layer's windows, 13 blocks and 100,000 ancilla qubits each, were not
-compiled to a listing, and the whole program cannot use windows at all until a layout leaves the code's 24
-residual logical qubits idle.
+surgery measures in parallel.** The whole program is compiled serially on the new basis. With parallel windows,
+a Toffoli layer of the program's adder passes every stage of the chain, from the logical stage to a
+VM-validated listing; an 8-bit adder passes the lowering and the certificate and its compile exceeds this
+machine's memory; the whole program is lowered on a layout that leaves the code's 24 residual logical
+qubits idle, which the compiler checks, and stops at the surgery certificate for the size of its windows.
 
 [Resource findings](Resource/README.md) · [The code, its basis and the baseline's labels](Resource/Inputs/README.md) ·
 [Surgery windows](Resource/Surgery/README.md) · [The serial listing](Resource/System/README.md) ·
@@ -28,8 +28,26 @@ residual logical qubits idle.
 | Whole program, serial lowering: peak qubits | 400,371 | 403,776 |
 | A layer of 12 Toffolis, serial | 41,971,236,000 ns on 45,152 qubits | 14,206,020,000 ns on 45,152 qubits |
 | A whole column in one window: 364 `Z` measurements | not constructed | **13,905,000 ns on 62,790 qubits** (VM); 10,283 ancilla qubits, admitted, every obligation holds |
-| A layer of 12 Toffolis in parallel windows | not constructed | lowered to 9 windows, each of 101,016 ancilla qubits over 13 blocks; the certificate admits the stage and every obligation holds; **no timed listing**: the staged compile was stopped unfinished after 47 minutes |
-| Whole program with windows | not constructed | **not lowered**: its wires occupy the residual labels |
+| A layer of 12 Toffolis in parallel windows | not constructed | **1,310,247,000 ns on 1,213,180 qubits** (VM): 9 unthickened windows, each a data block and 12 port blocks; statements and systems admitted by the surgery certificate, every emitted row simulated (C2) |
+| An 8-bit carry-lookahead adder (`qclaInPlaceStd(8, 3)`) | 215,479,454,000 ns on 45,152 qubits, serial | serial: **69,874,880,000 ns on 45,152 qubits** (VM). With windows: 42 windows of 26 shapes, statements and systems admitted by the certificate; **no listing** (the staged compile was stopped at 15.5 GB) |
+| Whole program with windows | not constructed | lowered on the canonical labels (1,706 windows, residual labels idle by a check); **no certificate and no listing**: the certificate of windows of up to 1,457 blocks passed 17 GB and was stopped |
+
+## Does the parallel surgery fit the chain
+
+The question of this study since 2026-11-10 (owner): whether the parallel surgery is correct and whether it
+passes through every stage of the chain; fault tolerance is not asked.
+
+| Stage | A Toffoli layer | An 8-bit adder | The whole program |
+|---|---|---|---|
+| Logical stage (`.qppm`) | a cut of the installed stage | a cut | the installed stage, the baseline's by `rfl` |
+| Lowering to windows (`.qec`), residual labels checked idle | passes | passes | passes: 1,706 windows, 8 min |
+| Surgery certificate: every window measures exactly its products | passes | passes | **no result**: stopped at 17 GB |
+| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes: 141 s, 5.8 GB | **does not finish**: stopped at 15.5 GB | not reached |
+| Resource VM | `RESOURCE_VALIDATED` | not reached | not reached |
+
+Nothing is refused. The construction is correct wherever it is checked, and where the chain stops it stops for
+the memory of a 24 GB machine: an LP24 window carries a whole 5,278-qubit block for each logical qubit of a
+magic state, so its merged code and its round units are large.
 
 ## What is established, at three levels
 
@@ -38,14 +56,17 @@ residual logical qubits idle.
 symplectic change of basis of the baseline's declared rows ([`Resource/Code/relation.json`](Resource/Code/relation.json)).
 For every window the admission certificate establishes on the ideal circuit that it measures exactly its listed
 products, residual rows included, preserves the rest of the logical space and has complete frame corrections.
-That measuring the residual rows leaves the program unchanged is a premise the caller states
-(`lp-idle-residual`), true of the layer compiled here and false of the whole program as laid out.
+Measuring the residual rows leaves the program unchanged because no wire sits on a residual label: the stage
+is lowered on the 1,456 canonical labels of each block (`prepare_qec --wires-per-block 1456`) and the window
+pass checks every label the stage names before it builds such a window.
 
-**The fault-tolerant physical implementation.** The windows are thickened to 12 layers, the paper's condition
-`2 m >= d` for a monomial seed at the assumed distance 24. `Lp_surgery.certify` decides the theorem's hypotheses
-on each window's declared rows; the theorem and the phenomenological fault-distance theorem behind it are cited.
-24 is an upper bound on LP24's distance: no lower bound is proved here or in the baseline, and nothing is
-established about circuit-level faults, a decoder, a threshold, atom loss or the success of a run.
+**The fault-tolerant physical implementation.** Not this study's question since 2026-11-10 (owner: the
+correctness of the parallel surgery and its fit in the chain). The layer runs with unthickened windows. What was
+built before stays: single windows and the layer thickened to 12 layers, the paper's condition `2 m >= d` for a
+monomial seed at the assumed distance 24, with the theorem's hypotheses decided on each window's declared rows
+(`Lp_surgery.certify`) and the theorems cited. 24 is an upper bound on LP24's distance: no lower bound is proved
+here or in the baseline, and nothing is established about circuit-level faults, a decoder, a threshold, atom
+loss or the success of a run.
 
 **The resources.** Every number marked VM is a `RESOURCE_VALIDATED` verdict of the resource VM on a listing the
 staged compiler produced, on the baseline's machine: its latencies, permissive capacities.
@@ -55,8 +76,8 @@ staged compiler produced, on the baseline's machine: its latencies, permissive c
 | Gap of the [baseline](../CainXu2026/Resource/README.md) | Here |
 |---|---|
 | Logical representatives rely on unpublished work; ours have large supports | Closed for LP24: a published construction, checked on the exact seed, gives representatives ten times lighter than the declared `X` rows; the serial schedule is 2.5 times shorter for it |
-| Joint high-rate surgery: no construction for LP24 | Constructed and certified for the canonical sector, at a thickening of 12. A column of 364 measurements and a 12-Toffoli layer are built. Not closed for the program: see the residual sector |
-| The residual sector (16 × 91 cyclic labels and 24 others) | Made explicit. The baseline's cyclic labels are not the canonical labels; the canonical sector's complement is 24 pairs, 16 of them with a weight-182 operator that every column or row window measures. A parallel program can use 1,456 labels a block |
+| Joint high-rate surgery: no construction for LP24 | Constructed and certified for the canonical sector. A 12-Toffoli layer passes the whole chain to a VM verdict; a column of 364 measurements is built at a thickening of 12. Not closed for the program: its windows are lowered and not certified |
+| The residual sector (16 × 91 cyclic labels and 24 others) | Made explicit and handled. The baseline's cyclic labels are not the canonical labels; the canonical sector's complement is 24 pairs, 16 of them with a weight-182 operator that every column or row window measures. A parallel program uses 1,456 labels a block, on a layout the compiler checks; it still needs 40 blocks |
 | Code, rate and distance premise | Unchanged: the same code, the distance still an upper bound |
 | Operation zone | Measured for the windows built: a window on one column holds 10,283 ancilla qubits, twice the block |
 | Code protection | The hypotheses of a cited phenomenological theorem, checked window by window, at an assumed distance |
@@ -73,8 +94,10 @@ FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR stages    
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR listing    # .qec -> .sysprog (about 7 min, 8 GB)
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR vm         # the VM on the installed listing, 18 pieces
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR windows    # a column window and a two-block window
-FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR layer      # the Toffoli layer, serial and windowed
-dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR layer      # the Toffoli layer, serial and windowed, to VM verdicts (about 10 min, 6 GB)
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR adder      # the 8-bit adder, the same way
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR full-windows  # the whole program lowered with windows (8 min)
+dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range
 lake build FormalRV.Targets.CainXuFixedFixCode
 ```
 

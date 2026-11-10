@@ -26,14 +26,31 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 | Whole program, serial lowering: runtime bound | 80,178,156,211,480,799,000 ns, 2,541 years (VM, 18 pieces) | 14,920,606,017,535,817,000 ns, 472.8 years: the compiler's schedule, of which the VM has validated six of eight statements and not the exponentiation or the inverse transform, which are 99.9% of it ([the verdict](Resource/System/README.md)) |
 | Whole program, serial lowering: peak qubits | 400,371 | 1,473,589 |
 | A layer of 12 Toffolis (`qclaInitG(12, ..)`), serial | 41,971,236,000 ns on 45,152 qubits (VM) | 7,562,196,000 ns on 5,188 qubits (VM) |
-| The same layer in parallel windows | not constructed | **1,012,911,000 ns on 162,276 qubits** (VM): 9 windows, every one admitted by the surgery certificate with its fault-distance obligations checked |
+| The same layer in parallel windows | not constructed | **1,012,911,000 ns on 162,276 qubits** (VM): 9 windows, every one admitted by the surgery certificate with its fault-distance obligations checked. With unthickened windows: 1,021,911,000 ns on 126,348 qubits (VM) |
 | An 8-bit carry-lookahead adder (`qclaInPlaceStd(8, 3)`), serial | 215,479,454,000 ns on 45,152 qubits (VM) | 36,602,321,000 ns on 5,188 qubits (VM) |
-| The same adder with windows | not constructed | **16,790,525,000 ns on 96,836 qubits** (VM): 42 windows of 26 shapes |
-| Whole program with windows | not constructed | lowered to the QEC stage at the paper point (20,168 windows of 312 shapes for 273,284 products); **not compiled to a listing** |
+| The same adder with windows | not constructed | **16,790,525,000 ns on 96,836 qubits** (VM): 42 windows of 26 shapes. With unthickened windows: 16,773,325,000 ns on 74,798 qubits (VM) |
+| Whole program with windows | not constructed | lowered to the QEC stage at the paper point (20,168 windows of 312 shapes for 273,284 products) and **admitted by the surgery certificate** (the stage's statements and 312 of 312 window systems); **no listing**: the staged compiler passes 12 GB on that many window statements before it schedules ([what it met](Resource/Surgery/README.md#the-whole-program-with-windows)) |
 
 The paper's parallel layer is 2d = 40 cycles of 1 ms for any number of Toffolis. The constructed layer of 12
 takes 25 times that, and the first 240 ms of it are the factory's declared latency
 ([where the time goes](Resource/Surgery/README.md#the-toffoli-layer)).
+
+## Does the parallel surgery fit the chain
+
+The question of this study since 2026-11-10 (owner): whether the parallel surgery is correct and whether it
+passes through every stage of the chain; fault tolerance is not asked.
+
+| Stage | A Toffoli layer and an 8-bit adder | The whole program |
+|---|---|---|
+| Logical stage (`.qppm`) | cuts of the installed stage | the installed stage, the baseline's by `rfl` |
+| Lowering to windows (`.qec`) | passes | passes: 20,168 windows, 12 s |
+| Surgery certificate: every window measures exactly its products | passes | passes: every statement and system |
+| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes | **does not finish**: memory, from the number of window statements |
+| Resource VM | `RESOURCE_VALIDATED` | not reached |
+
+So the construction is correct wherever it is checked and fits the chain end to end for the arithmetic it was
+built for; the whole program stops at the staged compiler for a reason of size, not of the surgery. The
+remedy is in the window pass (a run of blocks as one loop), not in a check.
 
 ## What is established, at three levels
 
@@ -83,9 +100,12 @@ FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR stages
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR windows   # seven windows: certificate, obligations, compile, VM
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR layer     # the Toffoli layer, serial and windowed
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR adder     # the adder, serial and windowed (about 12 min)
+LP_LAYERS=1 LP_COPIES=1 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR layer         # the same with unthickened windows
+LP_LAYERS=1 LP_COPIES=1 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR full-windows  # the whole program: lowered, certified
+LP_LAYERS=1 LP_COPIES=1 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR full-compile  # its staged compile, stopped at 12 GB
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR listing   # .qec -> .sysprog (about 3 min, 2.5 GB)
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR vm        # the VM on the installed listing, by pieces
-dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows
+dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range
 lake build FormalRV.Targets.CainXuFixedSmallerCode                                   # the logical stage is the baseline's
 ```
 

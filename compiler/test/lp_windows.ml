@@ -1,8 +1,9 @@
 (* Tests of the window pass under `lp-windows` (Surgery_windows_pass with Lp_surgery): a loop of CCZ-style
    teleports is lowered to windows over a data block and its port blocks, admitted (operand families, scalar
    scope, the surgery certificate with its statement checks) and compiled by the staged compiler. On a code with
-   residual pairs a window is refused unless the caller states the residual labels idle (`lp-idle-residual`), and
-   then names the residual rows it also measures among its products. *)
+   residual pairs a window is refused while a wire of the file may sit on a residual label; laid out on the
+   canonical labels (`--wires-per-block`, Rules1.wires_per_block) it is built, and names the residual rows it also
+   measures among its products. *)
 open Formalrv_compile
 
 let failures = ref 0
@@ -99,12 +100,21 @@ let () =
   let toy = canonical ~pivots:[ 2; 3 ] "toy" in
   let bt = Lp_canonical.block ~name:"Toy" ~d:4 toy in
   let st = Lp_canonical.symmetry ~name:"sigma" ~code:"Toy" toy in
-  let _, refused = lower_with bt st ~trips:3 windows in
-  check "toy: without lp-idle-residual a window that also measures residual rows is refused"
-    (match refused with Error m -> has m "lp-idle-residual" | Ok _ -> false);
-  let serial, r = lower_with bt st ~trips:3 (Optional_passes.lp_idle_residual :: windows) in
+  let wide, refused = lower_with bt st ~trips:3 windows in
+  check "toy: on a layout of 26 wires a block a window that also measures residual rows is refused"
+    (match refused with Error m -> has m "names the label (rv_database + k)%26 of a LogicData block" && has m "--wires-per-block 20" | Ok _ -> false);
+  let idle text kc = Surgery_windows_pass.residual_idle (Qec_text_input.parse text) ~families:[ "LogicData"; "LogicalAncilla" ] ~kc in
+  check "toy: the residual labels are not idle in that stage" (match idle wide 20 with Error _ -> true | Ok () -> false);
+  Rules1.wires_per_block := Some 27;
+  check "toy: a layout of more wires than the block's labels is refused"
+    (match lower_with bt st ~trips:3 [] with exception Failure m -> has m "--wires-per-block 27" | _ -> false);
+  Rules1.wires_per_block := Some 20;
+  let serial, r = lower_with bt st ~trips:3 windows in
+  check "toy: laid out on the 20 canonical labels, a wire's label is a remainder by 20" (has serial "Z[LogicData[(rv_database + k)/20][(rv_database + k)%20]]");
+  check "toy: the residual labels are idle in that stage, and not when 19 labels are canonical"
+    (idle serial 20 = Ok () && (match idle serial 19 with Error _ -> true | Ok () -> false));
   (match r with
-   | Error m -> check ("toy: with lp-idle-residual the windows are built: " ^ m) false
+   | Error m -> check ("toy: on that layout the windows are built: " ^ m) false
    | Ok (out, log) ->
        check "toy: two windows" (List.mem "surgery-windows: 2 windows of 2 shapes" log);
        check "toy: a window lists its trips' products one by one"
@@ -119,7 +129,7 @@ let () =
        check "toy: the staged compiler lowers the windows into round units"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "toy: the windowed stage" 100 out)));
   (* single-body measurements: one window on the data block alone, its two residual rows after the trips *)
-  let serial, r = lower_with ~source:readout bt st ~trips:3 (Optional_passes.lp_idle_residual :: windows) in
+  let serial, r = lower_with ~source:readout bt st ~trips:3 windows in
   (match r with
    | Error m -> check ("toy, single-body: the window is built: " ^ m) false
    | Ok (out, log) ->
@@ -130,4 +140,14 @@ let () =
        ignore (staged "toy, single-body: the serial stage" 100 serial);
        check "toy, single-body: the staged compiler lowers the window into a round unit"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "toy, single-body: the windowed stage" 100 out)));
+  (* 13 teleports are 26 wires: on the layout of 20 a block they fill two blocks, and the X products fall in both *)
+  let _, r = lower_with bt st ~trips:13 windows in
+  (match r with
+   | Error m -> check ("toy, two blocks: the windows are built: " ^ m) false
+   | Ok (out, log) ->
+       check "toy, two blocks: a window for the Z products and one in each block for the X products"
+         (List.mem "surgery-windows: 3 windows of 3 shapes" log);
+       check "toy, two blocks: the second block's window is on labels 0 to 5 of block 1" (has out "X[LogicData[1][0]] Z[LogicalAncilla[" && has out "X[LogicData[1][5]] Z[LogicalAncilla[");
+       (match admit out with Ok () -> check "toy, two blocks: the windowed stage is admitted" true | Error m -> check ("toy, two blocks: the windowed stage is admitted: " ^ m) false));
+  Rules1.wires_per_block := None;
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_windows: all checks passed"

@@ -4,7 +4,7 @@
 #   dune build --root compiler bin/lp_canonical.exe bin/lp_surgery.exe bin/prepare_qec.exe bin/qec_sys_staged.exe \
 #     analysis/system_sensitivity/prepare_mapped_qppm.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
-# usage: FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR [code|relation|stages|listing|vm|windows|layer|layer-listing|all]
+# usage: FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR [code|relation|stages|listing|vm|windows|layer|adder|full-windows|all]
 #   code      LP24 with its canonical basis from the seed (lp_canonical), compared with Resource/Inputs/LP24c.qec
 #   relation  the canonical basis against the baseline's declared LP24 labels, compared with Resource/Code/relation.json
 #   stages    .prog -> .qppm (prepare_mapped_qppm --ccx-open) -> .qec (prepare_qec, LP24c), compared with the installed stages
@@ -13,14 +13,26 @@
 #   windows   a whole column of canonical labels in one window, and a product with a port block: built, certified,
 #             compiled, run through the VM.  The VM's walk of the column window takes about 40 cpu-minutes and more
 #             than 17 GB; this study has no verdict for the second window (its walk was stopped at 9 GB)
-#   layer     the Toffoli layer qclaInitG(12, 0, 12, 1, 23): lowered serially and with windows; the windowed stage's
-#             statements and systems by the certificate and every window's obligations (about 15 min, 15 GB); the
-#             serial stage compiled and run through the VM
-#   layer-listing  after `layer`: the windowed stage compiled and run through the VM.  Not part of `all`: in this
-#             study the compile was stopped unfinished after 47 minutes at 7 GB
+#   layer     the Toffoli layer qclaInitG(12, 0, 12, 1, 23): lowered serially and, on the canonical labels
+#             (--wires-per-block 1456), with windows; the windowed stage's statements and systems by the
+#             certificate; both stages compiled and run through the VM (the windowed one: 3 min and 6 GB to
+#             compile, 5 min and 4.5 GB in the VM)
+#   adder     the carry-lookahead adder qclaInPlaceStd(8, 3): the serial stage to a VM verdict, the windowed stage
+#             to its certificate.  The windowed stage's compile passed 15 GB after 7 minutes on a 24 GB machine and
+#             was stopped; WINDOWED_LISTING=1 runs it
+#             Both steps build unthickened windows (LP_LAYERS=1 LP_COPIES=1).  LP_LAYERS=12 LP_COPIES=2 thickens them
+#             as the paper's theorem asks at distance 24: the certificate then also decides every window's
+#             fault-distance obligations (about 15 min, 15 GB) and the windowed stage is not compiled (its compile
+#             was stopped unfinished after 47 minutes)
+#   full-windows  the whole program lowered with windows at the paper point (about 8 min; the .qec stage only).
+#             Not part of `all`.  Its certificate passed 17 GB on a 24 GB machine and was stopped: run
+#             lp_surgery certify .. --systems --certificate-only on the stage where there is memory
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u
-OUT=${1:?usage: reproduce.sh OUT_DIR [code|relation|stages|listing|vm|windows|layer|layer-listing|all]}; STEP=${2:-all}
+OUT=${1:?usage: reproduce.sh OUT_DIR [code|relation|stages|listing|vm|windows|layer|adder|full-windows|all]}; STEP=${2:-all}
+LP_LAYERS=${LP_LAYERS:-1}; LP_COPIES=${LP_COPIES:-1}
+# the fault-distance obligations are asked of thickened windows only
+if [ "$LP_LAYERS" = 1 ]; then CERTIFY="--systems --certificate-only"; else CERTIFY="--systems"; fi
 PY=${PYTHON:-python3}
 Q=FormalRV/Audit/CainXuFixedFixCode
 N=CainXuFixedFixCode
@@ -43,7 +55,7 @@ same() {
 }
 run() { [ "$STEP" = "$1" ] || [ "$STEP" = all ]; }
 R1="--opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz --opt fuse-fanout"
-WIN="--opt surgery-windows --opt lp-windows --opt lp-idle-residual --opt uniform-fixups --opt split-residues --opt window-copies"
+WIN="--wires-per-block 1456 --opt surgery-windows --opt lp-windows --opt uniform-fixups --opt split-residues --opt window-copies"
 SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds"
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
 # a permissive contract line for every gadget of a .qec, as the baseline's system contracts state them
@@ -120,25 +132,40 @@ if run windows; then
   win star1   star   $SEED --layers 12 --copies 2 --products "Z0*Z0"
 fi
 
-if run layer; then
-  echo "== layer"
-  D=$OUT/layer; mkdir -p "$D"
-  joined $Q/$N.qppm "$D/full.qppm"
-  awk '/^gadget /{ if (done) exit; on = 1; if (index($0, "gadget qclaInitG(") == 1) done = 1 } on' "$D/full.qppm" > "$D/initG12.qppm"
-  printf 'program[q: 36, c: 1]:\n  qclaInitG(12, 0, 12, 1, 23) @ id()\n' >> "$D/initG12.qppm"; rm -f "$D/full.qppm"
-  printf 'n=1\n' > "$D/literal.inputs"
-  $B/prepare_qec.exe "$D/initG12.qppm" --code LP24c --distance 24 --codes-from $I/LP24c.qec $R1 -o "$D/initG12.serial.qec" > "$D/initG12.serial.log" 2>&1 || { tail -3 "$D/initG12.serial.log"; exit 1; }
-  FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=12 FORMALRV_LP_COPIES=2 $B/prepare_qec.exe "$D/initG12.qppm" --code LP24c --distance 24 --codes-from $I/LP24c.qec $R1 $WIN \
-    --point "$D/literal.inputs" -o "$D/initG12.windowed.qec" > "$D/initG12.windowed.log" 2>&1 || { tail -3 "$D/initG12.windowed.log"; exit 1; }
-  grep 'surgery-windows: [0-9]' "$D/initG12.windowed.log" | sed 's/^/  /'
-  $B/lp_surgery.exe certify $SEED "$D/initG12.windowed.qec" --systems > "$D/initG12.windowed.obligations.json" \
-    || { echo "  a window system is refused or an obligation fails: $D/initG12.windowed.obligations.json"; exit 1; }
-  echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$D/initG12.windowed.obligations.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$D/initG12.windowed.obligations.json") window systems admitted, $(grep -c '"holds": true' "$D/initG12.windowed.obligations.json") obligations hold, $(grep -c '"holds": false' "$D/initG12.windowed.obligations.json") fail"
-  compile_vm "$D/initG12.serial"
-fi
+# a cut of the installed logical stage: its gadgets up to and including the named one, and a program that calls it
+cut_program() { # $1 the cut, $2 the last gadget, $3 logical qubits, $4 the call
+  joined $Q/$N.qppm "$1.full"
+  awk -v last="$2" '/^gadget /{ if (done) exit; on = 1; if (index($0, "gadget " last "(") == 1) done = 1 } on' "$1.full" > "$1"
+  printf 'program[q: %s, c: 1]:\n  %s @ id()\n' "$3" "$4" >> "$1"
+  rm -f "$1.full"
+}
+# the cut lowered serially and, on the canonical labels, with windows; the windowed stage's statements and systems
+# by the certificate; both compiled and run through the VM (a thickened stage is certified and not compiled)
+both() { # $1 directory, $2 name, $3 the last gadget, $4 logical qubits, $5 the call, $6 `listing` to compile the windowed stage
+  mkdir -p "$1"; cut_program "$1/$2.qppm" "$3" "$4" "$5"
+  printf 'n=1\n' > "$1/literal.inputs"
+  $B/prepare_qec.exe "$1/$2.qppm" --code LP24c --distance 24 --codes-from $I/LP24c.qec $R1 -o "$1/$2.serial.qec" > "$1/$2.serial.log" 2>&1 || { tail -3 "$1/$2.serial.log"; exit 1; }
+  FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES $B/prepare_qec.exe "$1/$2.qppm" --code LP24c --distance 24 --codes-from $I/LP24c.qec $R1 $WIN \
+    --point "$1/literal.inputs" -o "$1/$2.windowed.qec" > "$1/$2.windowed.log" 2>&1 || { tail -3 "$1/$2.windowed.log"; exit 1; }
+  grep 'surgery-windows: [0-9]' "$1/$2.windowed.log" | sed 's/^/  /'
+  $B/lp_surgery.exe certify $SEED "$1/$2.windowed.qec" $CERTIFY > "$1/$2.windowed.certificate.json" \
+    || { echo "  a window system or a statement is refused: $1/$2.windowed.certificate.json"; exit 1; }
+  echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$1/$2.windowed.certificate.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$1/$2.windowed.certificate.json") window systems admitted"
+  compile_vm "$1/$2.serial"
+  if [ "$LP_LAYERS" != 1 ]; then echo "  thickened to $LP_LAYERS layers: the windowed stage is not compiled"
+  elif [ "${6:-}" = listing ] || [ "${WINDOWED_LISTING:-}" = 1 ]; then compile_vm "$1/$2.windowed"
+  else echo "  the windowed stage is not compiled (WINDOWED_LISTING=1 compiles it)"; fi
+}
 
-if [ "$STEP" = layer-listing ]; then
-  echo "== layer-listing"
-  [ -f "$OUT/layer/initG12.windowed.qec" ] || { echo "run the layer step first"; exit 2; }
-  compile_vm "$OUT/layer/initG12.windowed"
+if run layer; then echo "== layer"; both "$OUT/layer" initG12 qclaInitG 36 "qclaInitG(12, 0, 12, 1, 23)" listing; fi
+if run adder; then echo "== adder"; both "$OUT/adder" add8 qclaInPlaceStd 36 "qclaInPlaceStd(8, 3)"; fi
+
+if [ "$STEP" = full-windows ]; then
+  echo "== full-windows"
+  F=$OUT/full_windows; mkdir -p "$F"
+  joined $Q/$N.qppm "$F/$N.qppm"
+  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES \
+    $B/prepare_qec.exe "$F/$N.qppm" --code LP24c --distance 24 --codes-from $I/LP24c.qec --requires $R1 $WIN --point $POINT \
+    -o "$F/$N.windowed.qec" > "$F/prepare.log" 2>&1 || { tail -3 "$F/prepare.log"; exit 1; }
+  echo "  $(grep -a -c '= surgery ' "$F/$N.windowed.qec") windows; $(digest "$F/$N.windowed.qec") $(wc -c < "$F/$N.windowed.qec") bytes"
 fi

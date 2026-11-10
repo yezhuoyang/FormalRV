@@ -10,10 +10,10 @@
 | The criterion on the exact seed, the canonical representatives, the residual sector | done | [`Code/LP24c.report.json`](Code/LP24c.report.json), [Inputs](Inputs/README.md); `compiler/test/lp_canonical.ml` |
 | The relation to the baseline's labels | done | [`Code/relation.json`](Code/relation.json): same checks, a symplectic change of basis, not a relabelling |
 | One parallel measurement gadget | done for a whole column; a two-block window is certified and compiled, without a VM verdict | 364 `Z` measurements in one window: 13,905,000 ns on 62,790 qubits (VM) ([Surgery](Surgery/README.md#single-windows)) |
-| A parallel Toffoli layer of the program's arithmetic | lowered and certified; not compiled | 9 windows; statements and systems admitted, 35 of 35 obligations hold; the staged compile was stopped unfinished ([Surgery](Surgery/README.md#the-toffoli-layer)) |
-| A complete adder with windows | not done | the layer's windows are the adder's; the compile of windows of this size is the obstacle |
+| A parallel Toffoli layer of the program's arithmetic | done, with unthickened windows | 9 windows, statements and systems admitted, every emitted row simulated: 1,310,247,000 ns on 1,213,180 qubits against 14,206,020,000 ns on 45,152 serially (VM) ([Surgery](Surgery/README.md#the-toffoli-layer)) |
+| A complete adder with windows | lowered and certified at 8 bits; not compiled | 42 windows of 26 shapes admitted; the staged compile was stopped at 15.5 GB; serial: 69,874,880,000 ns (VM) ([Surgery](Surgery/README.md#the-adder)) |
 | The whole program, serial lowering on the canonical basis | done: listing installed, validated by the VM by its 18 pieces | [System](System/README.md): 1,013.9 years on 403,776 qubits |
-| The whole program with windows | not lowered | its wires occupy the residual labels ([Surgery](Surgery/README.md#the-whole-program)) |
+| The whole program with windows | lowered on the canonical labels; not certified | 1,706 windows, residual labels idle by the pass's check; the certificate was stopped at 17 GB ([Surgery](Surgery/README.md#the-whole-program)) |
 
 ## The same logical baseline
 
@@ -21,8 +21,11 @@
 |---|---|---:|---:|---|
 | Layer of 12 Toffolis | LP24, the baseline's basis, serial | 41,971,236,000 | 45,152 | VM, a cut compiled for this comparison; 12 times the baseline's Toffoli step |
 | | LP24, canonical basis, serial | 14,206,020,000 | 45,152 | VM, [`Surgery/Layer`](Surgery/Layer) |
-| | LP24, canonical basis, windows | none | none | a certified stage without a listing |
-| | [`[[468, 36, 20]]`](../../CainXuFixedSmallerCode/Resource/README.md), windows | 1,012,911,000 | 162,276 | VM |
+| | LP24, canonical basis, unthickened windows | 1,310,247,000 | 1,213,180 | VM, [`Surgery/Layer`](Surgery/Layer) |
+| | [`[[468, 36, 20]]`](../../CainXuFixedSmallerCode/Resource/README.md), windows | 1,012,911,000 | 162,276 | VM; unthickened: 1,021,911,000 on 126,348 |
+| 8-bit adder | LP24, the baseline's basis, serial | 215,479,454,000 | 45,152 | VM, a cut compiled for this comparison |
+| | LP24, canonical basis, serial | 69,874,880,000 | 45,152 | VM, [`Surgery/Adder`](Surgery/Adder) |
+| | LP24, canonical basis, unthickened windows | none | none | a certified stage without a listing |
 | Whole program | LP24, the baseline's basis, serial | 80,178,156,211,480,799,000 | 400,371 | VM, 18 pieces |
 | | LP24, canonical basis, serial | 31,994,620,134,287,322,000 | 403,776 | VM, 18 pieces, [`System/Pieces`](System/Pieces) |
 

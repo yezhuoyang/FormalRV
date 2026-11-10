@@ -404,6 +404,8 @@ type env = {
   orbits : Surgery_windows.orbits;
   shift : Surgery_generator.shift;
   data : string;
+  wires : int;                  (* wires a data block holds (Rules1.data_per_block): the code's k unless laid out narrower *)
+  idle : (unit, string) result; (* the residual labels of the data code hold no wire of the file ([residual_idle]) *)
   db_zero : bool;               (* every call passes rv_database through from the program's 0 *)
   cap : int;
   mutable order : string list;
@@ -422,12 +424,36 @@ let rows_of (code_of : string -> Code.block) (parts : surgery_part list) (slots 
       let p = List.find (fun (p : surgery_part) -> p.pname = pn) parts in
       acc + List.length (code_of p.pcode).stabs + List.length (List.filter (function PrNew _ | PrFlux _ -> true | _ -> false) p.prows)) 0 slots
 
+(* The labels of a code from [kc] up hold no wire of the file: every logical index it names on a block of the
+   families is a literal below kc or a remainder by a literal at most kc (the two forms R1 writes a wire's label
+   in; a layout of at most kc wires a block, `prepare_qec --wires-per-block`, gives the second). *)
+let residual_idle (file : qec_file) ~(families : string list) ~(kc : int) : (unit, string) result =
+  let bad = ref None in
+  let see where (f : lfactor) =
+    if !bad = None && List.mem f.lfam families then
+      match fold_ f.logical with
+      | Lit j when j < kc -> ()
+      | Mod (_, Lit p) when p <= kc -> ()
+      | e -> bad := Some (Printf.sprintf "%s names the label %s of a %s block" where (Gexpr.pp e) f.lfam) in
+  let rec walk where (p : prog) = match p with
+    | Stmt s -> List.iter (see where) (try Qec_operand_families.factors s with Refused _ -> [])
+    | Seq (a, b) -> walk where a; walk where b
+    | ForRange (_, _, _, b) | Guard (_, b) -> walk where b
+    | _ -> () in
+  walk "the program" file.body;
+  List.iter (fun (g : gadget) -> walk ("gadget " ^ g.gname) g.gbody) file.gadgets;
+  match !bad with None -> Ok () | Some m -> Error m
+
 (* A window of a code with residual pairs also measures the declared residual rows on its columns and rows. It
-   is built only when the caller states that those labels are idle (`lp-idle-residual`). *)
-let residual_rows sys (extras : (int * (Qppm_ast.pkind * int)) list) =
+   is built only when those labels are idle in the whole file, so that the rows act on logical qubits no
+   statement addresses. *)
+let residual_rows env sys (extras : (int * (Qppm_ast.pkind * int)) list) =
   if extras <> [] then begin
-    if not !(Optional_passes.lp_idle_residual.cell) then
-      raise (Lp_surgery.Refused (Printf.sprintf "%s: the window also measures %d declared residual rows; a program whose wires leave the residual labels of every block idle states it with lp-idle-residual" sys (List.length extras)));
+    (match env.idle with
+     | Ok () -> ()
+     | Error m ->
+         raise (Lp_surgery.Refused (Printf.sprintf "%s: the window also measures %d declared residual rows, and %s; lay the program out on the canonical labels (--wires-per-block %d)"
+                                      sys (List.length extras) m (env.orbits.nfree * env.orbits.ell))));
     Hashtbl.replace shape_extras sys extras
   end
 
@@ -447,7 +473,7 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
         | None when !(Optional_passes.lp_windows.cell) ->
             let kc = env.orbits.nfree * env.orbits.ell in
             let b = Lp_surgery.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code (List.map (fun l -> [ (letter, l) ]) labels) in
-            residual_rows b.Lp_surgery.system.sname (List.map (function [ f ] -> (0, f) | _ -> raise (Lp_surgery.Refused (name ^ ": the window also measures a product of declared rows"))) b.Lp_surgery.extra);
+            residual_rows env b.Lp_surgery.system.sname (List.map (function [ f ] -> (0, f) | _ -> raise (Lp_surgery.Refused (name ^ ": the window also measures a product of declared rows"))) b.Lp_surgery.extra);
             { decls = [ SPart b.Lp_surgery.part; SSystem b.Lp_surgery.system ]; sys = b.Lp_surgery.system.sname; anc = b.Lp_surgery.part.pancilla
             ; rows = rows_of code_of [ b.Lp_surgery.part ] [ b.Lp_surgery.part.pname ] }
         | Some (pl, pi) when !(Optional_passes.lp_windows.cell) ->
@@ -455,7 +481,7 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
             let kc = env.orbits.nfree * env.orbits.ell in
             let st = Lp_surgery.build_star ~kc ~port_kc:(if pc.name = env.code.name then kc else pc.k) ~name ~layers:(lp_layers ()) ~copies:(lp_copies ())
                 env.code pc (List.map (fun l -> ((letter, l), (pl, pi))) labels) in
-            residual_rows st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
+            residual_rows env st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
             let slots = List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) st.Lp_surgery.ssystem.srows in
             let anc = st.Lp_surgery.bridges + List.fold_left (fun acc pn ->
                 acc + (List.find (fun (p : surgery_part) -> p.pname = pn) st.Lp_surgery.parts).pancilla) 0 slots in
@@ -486,7 +512,7 @@ let wire_of env (f : lfactor) : idx option =
   if f.lfam <> env.data then None
   else
     let z e = if env.db_zero then fold_ (subst_idx [ ("rv_database", Lit 0) ] e) else fold_ e in
-    let k = env.code.k in
+    let k = env.wires in
     match z f.patch, z f.logical with
     | Div (w, Lit k1), Mod (w', Lit k2) when k1 = k && k2 = k && w = w' -> Some w
     | Lit p, Lit l -> Some (Lit (p * k + l))
@@ -726,7 +752,7 @@ let hoist_ports (cur : cursor) v lo hi (pl : plan) =
    and the data's Pauli frame on that readout (the product then the readout is the identity up to that frame:
    test/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's. *)
 let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk), rounds, (mv : moved)) : prog =
-  let k = env.code.k in
+  let k = env.wires in
   let nrounds = Option.get (lit rounds) in
   let pieces, last = List.fold_left (fun (acc, curtrip) (w : win) ->
       let r1, r2 = range env mv w in
@@ -1200,12 +1226,17 @@ let make_env (file : qec_file) : (env, string) result =
                        ; label = Array.init (2 * k) (fun j -> if j < k then sym_label stride m j 1 else k + sym_label stride m (j - k) 1)
                        ; sym_name = y.yname; stride } in
            let port_code = Option.bind (List.find_map (function FFam (c, _, "LogicalAncilla") -> Some c | _ -> None) file.prog_formals) find in
+           let wires = Rules1.data_per_block code in
+           let idle = residual_idle file ~kc:(stride * m)
+               ~families:(data :: (match port_code with Some pc when pc.name = code.name -> [ "LogicalAncilla" ] | _ -> [])) in
            let providers = genv file in
            if has_authored_graph providers code.name ||
                (match port_code with Some c -> has_authored_graph providers c.name | None -> false) then
              Error "surgery-windows: an authored graph provider requires exact merge-window selection; orbit generation is disabled for its code"
+           else if wires <> k && not !(Optional_passes.lp_windows.cell) then
+             Error "surgery-windows: a layout of fewer wires a block than the code's labels (--wires-per-block) needs lp-windows"
            else
-           Ok { code; port_code; orbits = { Surgery_windows.k; ell = m; nfree = stride }; shift; data; db_zero = db_zero file
+           Ok { code; port_code; orbits = { Surgery_windows.k = wires; ell = m; nfree = stride }; shift; data; wires; idle; db_zero = db_zero file
               ; cap = cap (); order = []; used = []; count = 0; log = []; unit_name = "program" })
   | _ -> Error "surgery-windows: the data family's code declares no symmetry; nothing changed"
 

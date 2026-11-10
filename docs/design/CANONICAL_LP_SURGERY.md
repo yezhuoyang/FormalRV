@@ -17,9 +17,10 @@ products by thickened hypergraph surgery. Two construction studies use it:
 | A window on one block: any logically disjoint set of X and Z products | `Lp_surgery.build` (`compiler/lib/qppm_to_qec/lp_surgery.ml`) | `bin/lp_surgery.exe window` | `test/lp_surgery.ml` |
 | A window over several blocks: products of a label of one block with a label of another | `Lp_surgery.build_star` | `bin/lp_surgery.exe star` | `test/lp_surgery.ml` |
 | The fault-distance obligations of a window | `Lp_surgery.certify` | both tools print them; `bin/lp_surgery.exe certify FILE.qec --systems` checks every window system of a lowered program | `test/lp_surgery.ml` |
-| The windows of a program: `prepare_qec --opt surgery-windows --opt lp-windows` | `Surgery_windows_pass` (`shape_of`, `plan_loop`), `Surgery_windows.block_runs` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the studies' layer and adder runs |
+| The windows of a program: `prepare_qec --opt surgery-windows --opt lp-windows` | `Surgery_windows_pass` (`shape_of`, `plan_loop`, `residual_idle`), `Surgery_windows.block_runs` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the studies' layer and adder runs |
+| A layout that leaves a code's last labels unused: `prepare_qec --wires-per-block N` | `Rules1.wires_per_block`, `data_per_block` | `bin/prepare_qec.exe` | `test/lp_windows.ml` |
 
-Nothing changes unless `lp-windows` is selected or a declaration holds a `flux` row.
+Nothing changes unless `lp-windows` or `--wires-per-block` is given or a declaration holds a `flux` row.
 
 ## The canonical basis
 
@@ -99,7 +100,7 @@ rows on its column or row (two per column of LP24). They cannot be left out: the
 classical code, so the product of the window's vertex checks on their support is that operator. The system lists
 each as a product of its slot alone, after the bridged products (`star.sextra`), and the surgery statement names
 it with an outcome bit of its own. A program is unchanged by these measurements only if no wire of it sits on a
-residual label of a block a window touches.
+residual label, which the pass checks on the stage it rewrites (below).
 
 ## What the certificate checks
 
@@ -161,16 +162,49 @@ with no orbit condition and no completion by dummy ports. A product with a port 
 layers and copies are `FORMALRV_LP_LAYERS` and `FORMALRV_LP_COPIES`. The canonical labels of a code are the
 orbit labels of its declared `symmetry`, which `prepare_qec` passes to the pass under this option.
 
-A window that also measures residual rows is built only with `--opt lp-idle-residual`, by which the caller
-states that the residual labels of every block hold no wire of the program; the pass does not prove it. The
-statement then lists every product (the trips' products in trip order, then one product per residual row) in
-place of a family over the trips, and the residual outcomes take the bits after the trips'; nothing reads them.
-Without the option the window is refused.
+A window that also measures residual rows is built only when the residual labels are idle in the whole file,
+which the pass checks (`Surgery_windows_pass.residual_idle`): every logical index the stage names on a block of
+the code is a literal below the number of canonical labels or a remainder by a literal at most that number, the
+two forms the lowering writes a wire's label in. `prepare_qec --wires-per-block N` gives the second: a data
+block then holds `N` wires on its labels `0 .. N - 1` (`Rules1.data_per_block`; LP24 with `N = 1456` still needs
+40 blocks at the paper point). On the default layout, a wire on every label, the window is refused with the
+label it found. The statement then lists every product (the trips' products in trip order, then one product per
+residual row) in place of a family over the trips, and the residual outcomes take the bits after the trips';
+nothing reads them, and they act on logical qubits no statement addresses.
+
+## Thickening and what a window's correctness needs
+
+The layers and copies of a window serve its fault distance only. The surgery certificate, the staged compiler's
+simulation of every emitted row (C2) and the VM's verdict do not depend on them: a window of one layer and one
+copy (the pass's default) measures the same products. The studies run the chain at both settings: the paper's
+thickening where it was already compiled, one layer where a thickened window is beyond this repository's
+machines (LP24 at 12 layers).
+
+## The whole program
+
+Lowering the whole Cain–Xu program with windows and admitting it are quick on the small code (20,168 windows of
+312 shapes: 12 s to lower, 5 s for the certificate of every system and statement). Compiling it is not: the
+window pass writes one window statement per data block and cuts every loop that reads a window's outcomes at
+the block's ends, and the staged compiler's cost follows that count (the 8-bit adder's 42 windows: 126 s and
+2.7 GB, 112 s of it the scheduler; the whole program: 5.6 GB after expansion, past 12 GB in C2, stopped). Two
+refusals met on the way are general and fixed or avoided: a family range whose width folded to a literal in a
+copy with the family's size pinned (`Sysc_expand.range_covers`, test `family_range`), and a family mask
+`2^(2086 - (j + 1))` at a literal member, which needs wide powers kept symbolic (`seam-layer`).
+
+The form that would bring the count down: a run of full blocks of one shape as one loop over the blocks. With
+the family's binder counted from the block's first trip, the labels of a window's products are the same
+literals in every block of the run (`a n = k` for stride `a` and `n` trips a block), so the statement
+certificate's literal-label rule holds; the data block, the ports and the bands are affine in the loop's
+binder; and with the outcome bands of the run laid side by side a reader's bit is affine in its trip, so reader
+loops are not cut. The staged compiler has only met windows on literal blocks.
+
+On LP24 the count is small (1,706 windows on the canonical-label layout) and each window is large: a full
+block's window has 1,456 products and as many port blocks. The surgery certificate of that stage passed 17 GB
+on a 24 GB machine and was stopped.
 
 Not built:
 
 - a Y factor (the paper's one-way permutation, Lemma hypergraph-intertwining-one-way);
-- a layout that leaves the residual labels of a code unused (LP24 would hold 1,456 wires a block, not 1,480), and
-  a proof that a program's wires avoid them: `lp-idle-residual` is a statement of the caller;
+- windows of a run of blocks as one loop (above), and with it a compiled listing of the whole windowed program;
 - the inter-column gadget (Definition main-LP-intercolumn-surgery) and the magic-state injection built on it;
 - the extractor and the seed gadgets (graph surgery for one product of high weight).

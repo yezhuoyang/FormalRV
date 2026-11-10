@@ -537,7 +537,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
   let prog_blocks =
     match layout with Some fs -> Code_layout.block_count fs | None ->
     match f.prog_qubits with
-    | Some e -> fold (Div (Add (of_gexpr e, Lit (code.Code.k - 1)), Lit code.Code.k))
+    | Some e -> let per = R.data_per_block code in fold (Div (Add (of_gexpr e, Lit (per - 1)), Lit per))
     | None -> Lit 1
   in
   let gadgets =

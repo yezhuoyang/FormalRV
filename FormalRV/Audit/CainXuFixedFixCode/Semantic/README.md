@@ -18,7 +18,7 @@ baseline's, so that the baseline's theorems are theorems about this folder's fil
 | The canonical basis: the criterion on the seed, the 1,456 pairs, the 24 residual pairs | OCaml: `Lp_canonical` computes them and `Code.check_wf` checks the declaration (commutation, rank, symplectic pairing); `compiler/test/lp_canonical.ml`; the change of basis to the baseline's labels is symplectic ([`Resource/Code/relation.json`](../Resource/Code/relation.json)) |
 | The lowering of the logical stage to code blocks, serial or with windows | the lowering's own admission checks; for a window, the surgery certificate on its declared rows |
 | A window measures its products and its residual rows and nothing else, with complete frame corrections | OCaml: `Qec_surgery_certificate` (A-S1 to A-S6), on the ideal circuit |
-| The residual labels a window measures hold no wire of the program | not checked: the caller's statement (`lp-idle-residual`); true of the layer compiled here, whose 36 wires are canonical labels 0 to 35 of one block |
+| The residual labels a window measures hold no wire of the program | checked by the window pass on the stage it rewrites (`Surgery_windows_pass.residual_idle`: every label named on a block is below 1,456), for a stage lowered with `--wires-per-block 1456`; OCaml, test `lp_windows`; no Lean theorem |
 | A window preserves the code distance | OCaml: `Lp_surgery.certify` checks the hypotheses of the paper's theorem at an assumed distance; the theorem is cited ([the construction](../../../../docs/design/CANONICAL_LP_SURGERY.md#fault-distance-obligations)) |
 | The timed listing | the staged compiler's checks and the resource VM's verdict |
 
