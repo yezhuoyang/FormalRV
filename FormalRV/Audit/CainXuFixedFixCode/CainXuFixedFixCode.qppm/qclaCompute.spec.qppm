@@ -1,0 +1,17 @@
+spec qclaCompute:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires  1 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+  ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+  ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
+  ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
+  ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+  ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
+  ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
+  assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |v⟩_q[qb, qb + st*n : st)
+  ⊗ |0⟩_q[qz, qz + n + 1) ⊗ |0⟩_q[qx, qx + n) }}
+  ensures {{ |u⟩_q[qa, qa + st*n : st) ⊗ |xorN(n, u - u%2, v)⟩_q[qb, qb + st*n : st) ⊗ |carryWord(n, u, v)⟩_q[qz, qz + n + 1) ⊗ |0⟩_q[qx, qx + n) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaCompute(n, lg, qa, qb, st, qz, qx) + pT * NT_qclaCompute(n, lg, qa, qb, st, qz, qx) + pI * N_I)
+  outcomes  none
+  resource   { meas: 48·(lg·n)+48·(lg·(n-1))+48·(lg·((n+1)/2-1))+24·n+48·((lg-1)·(n-1))+6·(n-1), frame: 60·(lg·n)+60·(lg·(n-1))+60·(lg·((n+1)/2-1))+30·n+60·((lg-1)·(n-1))+8·(n-1), magicT: 2·(lg·n)+2·(lg·(n-1))+2·(lg·((n+1)/2-1))+n+2·((lg-1)·(n-1)), synthEps: 0 }
+

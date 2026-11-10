@@ -1,0 +1,4 @@
+gadget qclaCRoundsInv(n, lg, qb, st, qz, qx):
+  for 0 <= s < lg:
+    qclaCLevel(n, qb, st, qz, qx, s) @ id()
+

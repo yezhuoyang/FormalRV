@@ -408,8 +408,11 @@ let () = try
      output. A window's bands go in a tail of its gadget's frame: the source is lowered twice, the second time
      with each gadget's tail reserved (Surgery_windows_pass.lower_with_windows). *)
   let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
+    (* `lp-windows` names the data code's labels through its declared symmetry (the canonical labels are its
+       orbit labels), so the symmetries are passed to the pass and declared in the output *)
     let lowered,log=Surgery_windows_pass.lower_with_native_windows
-      ~catalog:(input.Qppm_ast.codes_decl,code_surgery) ~lower ~syms:[] in
+      ~catalog:(input.Qppm_ast.codes_decl,code_surgery) ~lower
+      ~syms:(if !(Optional_passes.lp_windows.cell) then code_symmetries else []) in
     List.iter (Printf.eprintf "%s\n%!") log;
     lowered end in
   if lowered.Rules1.refusals<>[] then

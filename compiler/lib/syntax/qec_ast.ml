@@ -308,6 +308,11 @@ type part_row =
   | PrInit of int * int                                     (* init |0> a[lo,hi) *)
   | PrNew of bool * (Qppm_ast.pkind * int) option * int list (* new [-] [L[q]] X[a.i]..: one new check *)
   | PrDeform of int * int                                   (* deform i Z[a.k]: base check i times Z on a.k *)
+  | PrFlux of int list
+      (* flux Z[a.k]..: a check on part ancilla alone, Z on each named qubit: a cycle or face of the ancilla
+         hypergraph (the checks C (x) D1 + E (x) D0 of a thickened gadget, arXiv:2607.28605 Definition
+         length-m-thickening). It commutes with every new check only when it meets each one's ancilla evenly;
+         admission checks that. Listed after the new checks in a round. *)
   | PrGives of int * bool * (Qppm_ast.pkind * int) list * int list * int list
       (* gives[g] [-] L[l].. = new[i].. [base j..]: the product of the named new checks and kept base checks *)
   | PrBy of (Qppm_ast.pkind * int) list * int list          (* by L[l].. a[k]..: frame row, operator then bits *)
@@ -325,6 +330,11 @@ type system_row =
   | SrBridge of int * (int * int) list                      (* bridge[b] s.new[i]..: X site in each named check *)
   | SrBy of (int * Qppm_ast.pkind * int) list * system_bit list
       (* by L[s.l].. bits: frame row of slot-qualified logical rows *)
+  | SrFlux of int * int list * int list
+      (* flux[s] s.a[k].. bridge[b]..: a check of slot s's round, Z on the named part ancilla of slot s and on the
+         named bridge qubits: a face or cycle of a thickened gadget whose qubits are shared between slots
+         (arXiv:2607.28605, Definition bridging-hypergraph-surgery with Definition length-m-thickening).
+         Admission checks that it meets every new check of every slot evenly. *)
 type surgery_system = { sname : string; smeasures : int; sbridges : int; srows : system_row list
                        ; sfamily : (string * int) option   (* `symmetry=NAME cyclic=G`: products below G cyclic *) }
 (* `symmetry NAME of CODE shift=m labels=c` (adoption design O6, step 3): the permutation that shifts every
@@ -378,6 +388,7 @@ let expand_part_row ~m ~c ~a_cyc ~g_cyc (r : part_row) (s : int) : part_row =
   | PrNew (neg, site, ancs) ->
       PrNew (neg, Option.map (fun (l, q) -> (l, sym_cyc m q s)) site, List.sort compare (anc ancs))
   | PrDeform (i, k) -> PrDeform (sym_cyc m i s, sym_below a_cyc m k s)
+  | PrFlux ks -> PrFlux (List.sort compare (anc ks))
   | PrGives (g, neg, ops, ns, bs) ->
       (* the lists of a `gives` row are sets: kept sorted, as the generator prints them *)
       PrGives (sym_below g_cyc m g s, neg, lab ops, List.sort compare (List.map (fun i -> sym_cyc m i s) ns),

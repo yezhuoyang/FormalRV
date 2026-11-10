@@ -1,0 +1,8 @@
+spec qclaNotB:
+  ∀α .
+  requires  0 < n  ∧  0 < st  ∧  qb + st*n ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |xWord(n, z, qb, st)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaNotB(n, qb, st) + pT * NT_qclaNotB(n, qb, st) + pI * N_I)
+  outcomes  none
+  resource   { meas: 0, frame: n, magicT: 0, synthEps: 0 }
+

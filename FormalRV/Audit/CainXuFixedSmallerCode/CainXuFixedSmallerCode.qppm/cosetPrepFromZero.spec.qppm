@@ -1,0 +1,12 @@
+spec cosetPrepFromZero:
+  ∀α .
+  requires  0 < cm  ∧  cm ≤ bits  ∧  kOff < N  ∧  N%2 = 1
+  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits  ∧  N < 2^bits
+  ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+  ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |prepZeroWord(bits, regBase, accBase, addBase, z)⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . (Σ j < 2^cm . (α(z) * (1/sqrt(2^cm))) * |setReg(prepZeroWord(bits, regBase, accBase, addBase, z), regBase, bits, kOff + j*N)⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) + pT * NT_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) + pI * N_I)
+  outcomes  none
+  resource   { meas: 154·bits+148·(bits·cm)+148·bits^(2)+6·cm, frame: 200·bits+190·(bits·cm)+190·bits^(2)+6·cm, magicT: 4·bits+4·(bits·cm)+4·bits^(2), synthEps: 0 }
+

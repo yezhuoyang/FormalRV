@@ -1,0 +1,29 @@
+gadget cxExpMeasure(wExp, expWire, recBase, numMults, cb):
+  for 0 <= g < numMults·wExp:
+    measure Z q[expWire+g] -> c[cb+g]
+    when c[cb+g]:
+      prepare |Y+> -> anc[3·g]
+      measure Z q[expWire+g] X q[g+recBase] Z anc[3·g] -> m[6·g]
+      measure X anc[3·g] -> m[6·g+1]
+      when m[6·g]:
+        frame Z q[expWire+g] X q[g+recBase]
+      when m[6·g+1]:
+        frame Z q[expWire+g] X q[g+recBase]
+      prepare |Y+> -> anc[3·g+1]
+      measure Z q[expWire+g] Z anc[3·g+1] -> m[6·g+2]
+      measure X anc[3·g+1] -> m[6·g+3]
+      when m[6·g+2]:
+        frame Z q[expWire+g]
+      when m[6·g+3]:
+        frame Z q[expWire+g]
+      frame Z q[expWire+g]
+      prepare |Y+> -> anc[3·g+2]
+      measure X q[g+recBase] Z anc[3·g+2] -> m[6·g+4]
+      measure X anc[3·g+2] -> m[6·g+5]
+      when m[6·g+4]:
+        frame X q[g+recBase]
+      when m[6·g+5]:
+        frame X q[g+recBase]
+      frame X q[g+recBase]
+      frame X q[expWire+g]
+

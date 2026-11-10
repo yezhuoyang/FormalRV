@@ -88,6 +88,23 @@ let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
         go (b + 1) acc in
     go (max 0 (fdiv first o.k)) []
 
+(** The trips of the progression c + a*r (lo <= r < hi) in each block it touches, on orbit labels only: (block,
+    first trip, last trip). No orbit condition: a window generator that measures any set of labels (`lp-windows`,
+    Lp_surgery) takes one window per block. *)
+let block_runs (o : orbits) ~c ~a ~lo ~hi : (int * int * int) list =
+  if hi <= lo || a <= 0 || c + a * lo < 0 then []
+  else
+    let first = c + a * lo and last = c + a * (hi - 1) in
+    let nl = o.nfree * o.ell in
+    let cdiv x y = - (fdiv (- x) y) in
+    let rec go b acc =
+      if o.k * b > last then List.rev acc
+      else
+        let base = o.k * b in
+        let rlo = max lo (cdiv (base - c) a) and rhi = min (hi - 1) (fdiv (base + nl - 1 - c) a) in
+        go (b + 1) (if rlo > rhi then acc else (b, rlo, rhi) :: acc) in
+    go (max 0 (fdiv first o.k)) []
+
 (** The number of products of the progression that whole-orbit windows measure. *)
 let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows ?complete o ~c ~a ~lo ~hi)
 
@@ -197,6 +214,10 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ()) ?(glo
               | Some (v, lo, hi) ->
                   (match affine env v f.qubit with
                    | Some _ when (match only with Some ls -> not (List.mem f.kind ls) | None -> false) -> { zero with products = hi - lo }
+                   | Some (c, a) when !(Optional_passes.lp_windows.cell) ->
+                       let rs = block_runs o ~c ~a ~lo ~hi in
+                       { products = hi - lo; in_windows = List.fold_left (fun n (_, r1, r2) -> n + r2 - r1 + 1) 0 rs; unresolved = 0;
+                         shapes = List.map (fun (b, r1, r2) -> (letter f, (c + a * r1) - o.k * b, a, r2 - r1 + 1)) rs }
                    | Some (c, a) ->
                        let ws = windows ?complete o ~c ~a ~lo ~hi in
                        { products = hi - lo; in_windows = List.fold_left (fun n w -> n + products o w) 0 ws; unresolved = 0;

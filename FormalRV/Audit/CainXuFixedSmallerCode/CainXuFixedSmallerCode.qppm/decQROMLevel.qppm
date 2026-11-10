@@ -1,0 +1,121 @@
+gadget decQROMLevel(j, fBase, cBase):
+  for 0 <= i < 2^(j):
+    prepare |CCZ> -> anc[12·i]
+    measure Z q[fBase+i] Z anc[12·i] -> m[24·i]
+    measure Z q[i+(cBase+2^(j)-1)] Z anc[12·i+1] -> m[24·i+1]
+    measure X q[fBase+i+2^(j)] Z anc[12·i+2] -> m[24·i+2]
+    measure X anc[12·i] -> m[24·i+3]
+    measure X anc[12·i+1] -> m[24·i+4]
+    measure X anc[12·i+2] -> m[24·i+5]
+    when m[24·i+3]:
+      frame Z q[fBase+i]
+    when m[24·i+4]:
+      frame Z q[i+(cBase+2^(j)-1)]
+    when m[24·i+5]:
+      frame X q[fBase+i+2^(j)]
+    when m[24·i]:
+      prepare |Y+> -> anc[12·i+3]
+      measure Z q[i+(cBase+2^(j)-1)] X q[fBase+i+2^(j)] Z anc[12·i+3] -> m[24·i+6]
+      measure X anc[12·i+3] -> m[24·i+7]
+      when m[24·i+6]:
+        frame Z q[i+(cBase+2^(j)-1)] X q[fBase+i+2^(j)]
+      when m[24·i+7]:
+        frame Z q[i+(cBase+2^(j)-1)] X q[fBase+i+2^(j)]
+      prepare |Y+> -> anc[12·i+4]
+      measure Z q[i+(cBase+2^(j)-1)] Z anc[12·i+4] -> m[24·i+8]
+      measure X anc[12·i+4] -> m[24·i+9]
+      when m[24·i+8]:
+        frame Z q[i+(cBase+2^(j)-1)]
+      when m[24·i+9]:
+        frame Z q[i+(cBase+2^(j)-1)]
+      frame Z q[i+(cBase+2^(j)-1)]
+      prepare |Y+> -> anc[12·i+5]
+      measure X q[fBase+i+2^(j)] Z anc[12·i+5] -> m[24·i+10]
+      measure X anc[12·i+5] -> m[24·i+11]
+      when m[24·i+10]:
+        frame X q[fBase+i+2^(j)]
+      when m[24·i+11]:
+        frame X q[fBase+i+2^(j)]
+      frame X q[fBase+i+2^(j)]
+    when m[24·i+1]:
+      prepare |Y+> -> anc[12·i+6]
+      measure Z q[fBase+i] X q[fBase+i+2^(j)] Z anc[12·i+6] -> m[24·i+12]
+      measure X anc[12·i+6] -> m[24·i+13]
+      when m[24·i+12]:
+        frame Z q[fBase+i] X q[fBase+i+2^(j)]
+      when m[24·i+13]:
+        frame Z q[fBase+i] X q[fBase+i+2^(j)]
+      prepare |Y+> -> anc[12·i+7]
+      measure Z q[fBase+i] Z anc[12·i+7] -> m[24·i+14]
+      measure X anc[12·i+7] -> m[24·i+15]
+      when m[24·i+14]:
+        frame Z q[fBase+i]
+      when m[24·i+15]:
+        frame Z q[fBase+i]
+      frame Z q[fBase+i]
+      prepare |Y+> -> anc[12·i+8]
+      measure X q[fBase+i+2^(j)] Z anc[12·i+8] -> m[24·i+16]
+      measure X anc[12·i+8] -> m[24·i+17]
+      when m[24·i+16]:
+        frame X q[fBase+i+2^(j)]
+      when m[24·i+17]:
+        frame X q[fBase+i+2^(j)]
+      frame X q[fBase+i+2^(j)]
+    when m[24·i+2]:
+      prepare |Y+> -> anc[12·i+9]
+      measure Z q[fBase+i] Z anc[12·i+9] -> m[24·i+18]
+      measure X anc[12·i+9] -> m[24·i+19]
+      when m[24·i+18]:
+        frame Z q[fBase+i]
+      when m[24·i+19]:
+        frame Z q[fBase+i]
+      frame Z q[fBase+i]
+      prepare |Y+> -> anc[12·i+10]
+      measure Z q[i+(cBase+2^(j)-1)] Z anc[12·i+10] -> m[24·i+20]
+      measure X anc[12·i+10] -> m[24·i+21]
+      when m[24·i+20]:
+        frame Z q[i+(cBase+2^(j)-1)]
+      when m[24·i+21]:
+        frame Z q[i+(cBase+2^(j)-1)]
+      frame Z q[i+(cBase+2^(j)-1)]
+      prepare |Y+> -> anc[12·i+11]
+      measure Z q[fBase+i] Z q[i+(cBase+2^(j)-1)] Z anc[12·i+11] -> m[24·i+22]
+      measure X anc[12·i+11] -> m[24·i+23]
+      when m[24·i+22]:
+        frame Z q[fBase+i] Z q[i+(cBase+2^(j)-1)]
+      when m[24·i+23]:
+        frame Z q[fBase+i] Z q[i+(cBase+2^(j)-1)]
+    when m[24·i]:
+      when m[24·i+1]:
+        frame X q[fBase+i+2^(j)]
+    when m[24·i]:
+      when m[24·i+2]:
+        frame Z q[i+(cBase+2^(j)-1)]
+    when m[24·i+1]:
+      when m[24·i+2]:
+        frame Z q[fBase+i]
+  for 0 <= i < 2^(j):
+    prepare |Y+> -> anc[3·i+12·2^(j)]
+    measure Z q[fBase+i+2^(j)] X q[fBase+i] Z anc[3·i+12·2^(j)] -> m[6·i+24·2^(j)]
+    measure X anc[3·i+12·2^(j)] -> m[6·i+24·2^(j)+1]
+    when m[6·i+24·2^(j)]:
+      frame Z q[fBase+i+2^(j)] X q[fBase+i]
+    when m[6·i+24·2^(j)+1]:
+      frame Z q[fBase+i+2^(j)] X q[fBase+i]
+    prepare |Y+> -> anc[3·i+12·2^(j)+1]
+    measure Z q[fBase+i+2^(j)] Z anc[3·i+12·2^(j)+1] -> m[6·i+24·2^(j)+2]
+    measure X anc[3·i+12·2^(j)+1] -> m[6·i+24·2^(j)+3]
+    when m[6·i+24·2^(j)+2]:
+      frame Z q[fBase+i+2^(j)]
+    when m[6·i+24·2^(j)+3]:
+      frame Z q[fBase+i+2^(j)]
+    frame Z q[fBase+i+2^(j)]
+    prepare |Y+> -> anc[3·i+12·2^(j)+2]
+    measure X q[fBase+i] Z anc[3·i+12·2^(j)+2] -> m[6·i+24·2^(j)+4]
+    measure X anc[3·i+12·2^(j)+2] -> m[6·i+24·2^(j)+5]
+    when m[6·i+24·2^(j)+4]:
+      frame X q[fBase+i]
+    when m[6·i+24·2^(j)+5]:
+      frame X q[fBase+i]
+    frame X q[fBase+i]
+

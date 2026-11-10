@@ -99,3 +99,13 @@
  (name sys_stim)
  (modules sys_stim)
  (libraries formalrv_compile))
+
+(executable
+ (name lp_canonical)
+ (modules lp_canonical)
+ (libraries formalrv_compile))
+
+(executable
+ (name lp_surgery)
+ (modules lp_surgery)
+ (libraries formalrv_compile))

@@ -1,0 +1,6 @@
+gadget relocUmaChainRev[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 3629971*(n - 1) + 3629971*(n - (n - 1)), c: rv_ic + rv_qrec + 7989*(n - 1) + 5973*(n - (n - 1)) + 2016, syndrome: rv_is + rv_qsyn + 6696144*(n - 1) + 458640*(n - (n - 1)) + 6237504](n, qecParam4, qecParam5, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1624411000*(n - 1) + 1624411000*(n - (n - 1)) ns:
+  for 0 <= k < n - 1 every 1624411000 ns:
+    @0 ns  call cuccaroUMA(n + qecParam5 - (k + 2), n + qecParam4 - (k + 1), n + qecParam5 - (k + 1), rv_database, 6239562*k + 3119781, 16*k + 8, 6237504*k + rv_qsyn + 3118752, 2016*k + rv_qrec + 1008, 3629971*k + rv_anc, 458640*k + rv_is, 5973*k + rv_ic)
+  for n - 1 <= k < n every 1624411000 ns:
+    @1624411000*(n - 1) ns  call cuccaroUMA(n + qecParam5, qecParam4, qecParam5, rv_database, 6239562*k, 16*k, 6237504*k + rv_qsyn, 2016*k + rv_qrec, rv_anc + 3629971*(k - (n - 1)) + 3629971*(n - 1), rv_is + 458640*(k - (n - 1)) + 458640*(n - 1), rv_ic + 5973*(k - (n - 1)) + 5973*(n - 1))
+

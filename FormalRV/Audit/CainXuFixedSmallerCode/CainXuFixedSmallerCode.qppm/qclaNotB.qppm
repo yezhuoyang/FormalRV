@@ -1,0 +1,4 @@
+gadget qclaNotB(n, qb, st):
+  for 0 <= k < n:
+    frame X q[k·st+qb]
+

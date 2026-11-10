@@ -182,6 +182,10 @@ let part_row t =
           else (if !site<>None then bad "a new check has at most one data site"; site:=Some(l,nat c)))
           (letter_groups w)) rest;
       PrNew(neg,!site,List.rev !anc)
+  | "flux"::rest ->
+      PrFlux(List.concat_map (fun w -> List.map (fun (l,c) ->
+          if l<>Qppm_ast.Z || not (prefix "a." c) then bad "a flux check acts on part ancilla qubits by Z";
+          nat (drop 2 c)) (letter_groups w)) rest)
   | ["deform";i;z] ->
       (match letter_groups z with [Qppm_ast.Z,c] when prefix "a." c -> PrDeform(nat i,nat (drop 2 c))
        | _ -> bad "expected `deform i Z[a.k]`")
@@ -205,6 +209,11 @@ let system_row t =
       SrProduct(indexed "product" g,List.map (fun w -> let s,r=dotted w in s,indexed "gives" r) rest)
   | g::rest when prefix "bridge[" g ->
       SrBridge(indexed "bridge" g,List.map (fun w -> let s,r=dotted w in s,indexed "new" r) rest)
+  | g::rest when prefix "flux[" g ->
+      let o=indexed "flux" g in
+      let ancs=List.filter_map (fun w -> if prefix "bridge[" w then None
+          else let s,r=dotted w in if s<>o then bad "a flux row names the part ancilla of its own slot only" else Some(indexed "a" r)) rest in
+      SrFlux(o,ancs,List.filter_map (fun w -> if prefix "bridge[" w then Some(indexed "bridge" w) else None) rest)
   | "by"::op::bits ->
       let ops=List.map (fun (l,c) -> let s,r=dotted c in s,l,nat r) (letter_groups op) in
       SrBy(ops,List.map (fun w -> if prefix "bridge[" w then SbBridge(indexed "bridge" w)

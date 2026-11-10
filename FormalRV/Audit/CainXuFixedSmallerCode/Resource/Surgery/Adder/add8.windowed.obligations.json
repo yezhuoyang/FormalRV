@@ -1,0 +1,472 @@
+{
+"statements_certificate": "admitted",
+"systems": [
+{
+  "part": "WZP0Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2064, "ancilla_qubits": 3684, "flux_checks": 1698,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 246,
+  "products": 6, "slots": 7, "bridge_qubits": 156,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "516 data sites, 504 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 516 vertices and 534 edges, 1602 faces, 96 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "504 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "6 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[6960, 246]], data code k = 252, 6 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP1Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2064, "ancilla_qubits": 3684, "flux_checks": 1698,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 246,
+  "products": 6, "slots": 7, "bridge_qubits": 156,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "516 data sites, 504 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 516 vertices and 534 edges, 1602 faces, 96 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "504 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "6 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[6960, 246]], data code k = 252, 6 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP2Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP3Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP4Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2656, "ancilla_qubits": 4744, "flux_checks": 2192,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 316,
+  "products": 8, "slots": 9, "bridge_qubits": 208,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "664 data sites, 648 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 664 vertices and 688 edges, 2064 faces, 128 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "648 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "8 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[8956, 316]], data code k = 324, 8 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP5Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2656, "ancilla_qubits": 4744, "flux_checks": 2192,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 316,
+  "products": 8, "slots": 9, "bridge_qubits": 208,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "664 data sites, 648 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 664 vertices and 688 edges, 2064 faces, 128 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "648 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "8 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[8956, 316]], data code k = 324, 8 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP6Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP7Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP8Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP9Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP10Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 2360, "ancilla_qubits": 4214, "flux_checks": 1945,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 281,
+  "products": 7, "slots": 8, "bridge_qubits": 182,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "590 data sites, 576 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 590 vertices and 611 edges, 1833 faces, 112 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "576 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "7 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[7958, 281]], data code k = 288, 7 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP11Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP12Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP13Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP14Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP15Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP16Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 880, "ancilla_qubits": 1564, "flux_checks": 710,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 106,
+  "products": 2, "slots": 3, "bridge_qubits": 52,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "220 data sites, 216 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 220 vertices and 226 edges, 678 faces, 32 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "216 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "2 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[2968, 106]], data code k = 108, 2 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP17Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 880, "ancilla_qubits": 1564, "flux_checks": 710,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 106,
+  "products": 2, "slots": 3, "bridge_qubits": 52,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "220 data sites, 216 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 220 vertices and 226 edges, 678 faces, 32 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "216 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "2 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[2968, 106]], data code k = 108, 2 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP18Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 880, "ancilla_qubits": 1564, "flux_checks": 710,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 106,
+  "products": 2, "slots": 3, "bridge_qubits": 52,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "220 data sites, 216 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 220 vertices and 226 edges, 678 faces, 32 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "216 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "2 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[2968, 106]], data code k = 108, 2 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP19Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 880, "ancilla_qubits": 1564, "flux_checks": 710,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 106,
+  "products": 2, "slots": 3, "bridge_qubits": 52,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "220 data sites, 216 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 220 vertices and 226 edges, 678 faces, 32 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "216 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "2 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[2968, 106]], data code k = 108, 2 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP20Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 880, "ancilla_qubits": 1564, "flux_checks": 710,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 106,
+  "products": 2, "slots": 3, "bridge_qubits": 52,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "220 data sites, 216 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 220 vertices and 226 edges, 678 faces, 32 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "216 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "2 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[2968, 106]], data code k = 108, 2 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP21Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP22Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP23Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WXP24Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+,
+{
+  "part": "WZP25Sys", "code": "LP36", "n": 468, "k": 36,
+  "admission_certificate": "admitted",
+  "layers": 4, "copies": 5, "vertex_checks": 1176, "ancilla_qubits": 2094, "flux_checks": 957,
+  "merged_check_weight": 12, "merged_qubit_degree": 12, "code_check_weight": 10, "code_qubit_degree": 10,
+  "merged_logical_qubits": 141,
+  "products": 3, "slots": 4, "bridge_qubits": 78,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "294 data sites, 288 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 4 layers of 294 vertices and 303 edges, 909 faces, 48 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "288 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "3 pairs, least multiplicity t = 5"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed C36, pivots {0,1}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[3966, 141]], data code k = 144, 3 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (ii): soundness (t, 1/gamma_A), m t >= d and m >= gamma_A", "detail": "gamma_A = 4, m = 4, t = 5, d = 20"}
+  ]
+}
+]
+}

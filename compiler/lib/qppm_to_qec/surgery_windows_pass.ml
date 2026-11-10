@@ -394,6 +394,9 @@ let append_declarations existing added =
 
 (* shapes are generated once per process: [plan] and [apply] see the same shapes under the same names *)
 let shape_cache : (string, shape) Hashtbl.t = Hashtbl.create 8
+(* `lp-windows`: per system, the declared rows its slots measure beside the products (slot, row), in the order
+   of the system's products after the trips' *)
+let shape_extras : (string, (int * (Qppm_ast.pkind * int)) list) Hashtbl.t = Hashtbl.create 8
 
 type env = {
   code : Code.block;
@@ -410,10 +413,23 @@ type env = {
   mutable unit_name : string;   (* the unit being rewritten, for the log *)
 }
 
+(* `lp-windows`: the layers and parallel copies of a thickened window *)
+let lp_layers () = match Option.bind (Sys.getenv_opt "FORMALRV_LP_LAYERS") int_of_string_opt with Some n -> n | None -> 1
+let lp_copies () = match Option.bind (Sys.getenv_opt "FORMALRV_LP_COPIES") int_of_string_opt with Some n -> n | None -> 1
+
 let rows_of (code_of : string -> Code.block) (parts : surgery_part list) (slots : string list) =
   List.fold_left (fun acc pn ->
       let p = List.find (fun (p : surgery_part) -> p.pname = pn) parts in
-      acc + List.length (code_of p.pcode).stabs + List.length (List.filter (function PrNew _ -> true | _ -> false) p.prows)) 0 slots
+      acc + List.length (code_of p.pcode).stabs + List.length (List.filter (function PrNew _ | PrFlux _ -> true | _ -> false) p.prows)) 0 slots
+
+(* A window of a code with residual pairs also measures the declared residual rows on its columns and rows. It
+   is built only when the caller states that those labels are idle (`lp-idle-residual`). *)
+let residual_rows sys (extras : (int * (Qppm_ast.pkind * int)) list) =
+  if extras <> [] then begin
+    if not !(Optional_passes.lp_idle_residual.cell) then
+      raise (Lp_surgery.Refused (Printf.sprintf "%s: the window also measures %d declared residual rows; a program whose wires leave the residual labels of every block idle states it with lp-idle-residual" sys (List.length extras)));
+    Hashtbl.replace shape_extras sys extras
+  end
 
 (* the window of a shape, generated once: single products on the data block, or two-body products with a port *)
 let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
@@ -428,6 +444,24 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
       let code_of n = if n = env.code.name then env.code else match env.port_code with
           | Some c when c.name = n -> c | _ -> failwith ("surgery-windows: no code " ^ n) in
       let s = match port with
+        | None when !(Optional_passes.lp_windows.cell) ->
+            let kc = env.orbits.nfree * env.orbits.ell in
+            let b = Lp_surgery.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code (List.map (fun l -> [ (letter, l) ]) labels) in
+            residual_rows b.Lp_surgery.system.sname (List.map (function [ f ] -> (0, f) | _ -> raise (Lp_surgery.Refused (name ^ ": the window also measures a product of declared rows"))) b.Lp_surgery.extra);
+            { decls = [ SPart b.Lp_surgery.part; SSystem b.Lp_surgery.system ]; sys = b.Lp_surgery.system.sname; anc = b.Lp_surgery.part.pancilla
+            ; rows = rows_of code_of [ b.Lp_surgery.part ] [ b.Lp_surgery.part.pname ] }
+        | Some (pl, pi) when !(Optional_passes.lp_windows.cell) ->
+            let pc = match env.port_code with Some c -> c | None -> failwith "surgery-windows: no port code" in
+            let kc = env.orbits.nfree * env.orbits.ell in
+            let st = Lp_surgery.build_star ~kc ~port_kc:(if pc.name = env.code.name then kc else pc.k) ~name ~layers:(lp_layers ()) ~copies:(lp_copies ())
+                env.code pc (List.map (fun l -> ((letter, l), (pl, pi))) labels) in
+            residual_rows st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
+            let slots = List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) st.Lp_surgery.ssystem.srows in
+            let anc = st.Lp_surgery.bridges + List.fold_left (fun acc pn ->
+                acc + (List.find (fun (p : surgery_part) -> p.pname = pn) st.Lp_surgery.parts).pancilla) 0 slots in
+            { decls = List.map (fun p -> SPart p) st.Lp_surgery.parts @ [ SSystem st.Lp_surgery.ssystem ]; sys = st.Lp_surgery.ssystem.sname; anc
+            ; rows = rows_of code_of st.Lp_surgery.parts slots
+                     + List.length (List.filter (function SrFlux _ -> true | _ -> false) st.Lp_surgery.ssystem.srows) }
         | None ->
             let b, _ = Surgery_generator.build_sym ~shift:env.shift ~name env.code (List.map (fun l -> [ (letter, l) ]) labels) in
             let w = b.Surgery_generator.window in
@@ -513,7 +547,12 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                  (match Option.bind (wire_of env pr.dfac) (affine ~range:(lo, hi) v), affine ~range:(lo, hi) v m.mout.lo, affine ~range:(lo, hi) v m.mout.hi with
                   | Some (a, b), Some (p, ml), Some (p', mh) when a > 0 && p = p' ->
                       let ws =
-                        if !(Optional_passes.window_completion.cell) then
+                        if !(Optional_passes.lp_windows.cell) then
+                          (* one window per block for the trips that fall in it, no completion *)
+                          List.filter_map (fun (blk, r1, r2) ->
+                              if r2 - r1 + 1 <= env.cap then Some { wblk = blk; wr1 = r1; wr2 = r2; dummies = []; pos0 = 0; slope = 1 } else None)
+                            (Surgery_windows.block_runs o ~c:b ~a ~lo ~hi)
+                        else if !(Optional_passes.window_completion.cell) then
                           List.filter_map (fun (cw : Surgery_windows.completion) ->
                               let w = { wblk = cw.cblock; wr1 = cw.r1; wr2 = cw.r2; dummies = cw.dummies; pos0 = cw.pos0; slope = cw.slope } in
                               (* a completed window with fewer real products than the minimum is slower than the
@@ -705,10 +744,11 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       (* the dummy ports, and a completed single-body group's real ports: fresh blocks of the tail *)
       let dports = if nd = 0 then None else Some (take cur `L nd) in
       let rports = if nd > 0 && pr.pfac = None then Some (take cur `L n) else None in
+      let extras = Option.value ~default:[] (Hashtbl.find_opt shape_extras sh.sys) in
       let sanc = take cur `P sh.anc in
       let chk = take cur `P sh.rows in
       let syn = take cur `S (nrounds * sh.rows) in
-      let sout = take cur `R (nd + n) in
+      let sout = take cur `R (nd + n + List.length extras) in
       let rd = take cur `R sh.anc in
       mv.c0 <- (w, (fold_ (Add (sout.lo, Lit w.pos0)), w.slope)) :: mv.c0;
       (* the label a v + b - k B, nonnegative over the window's trips: a monus when b < k B *)
@@ -722,10 +762,25 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       let ddata l = { pr.dfac with patch = Lit w.wblk; logical = Lit l; bound_depth = 0; lsel = None } in
       (* the products and bound blocks: a family over the trips, or (completed) every product listed in label order *)
       let products, blocks, fam, bfam =
-        if nd = 0 then
+        if nd = 0 && extras = [] then
           ([], [ (env.data, Lit w.wblk) ], Some (v, Lit r1, Lit (r2 + 1), target),
            Option.map (fun (p : lfactor) -> (v, Lit r1, Lit (r2 + 1), p.lfam, p.patch)) pr.pfac)
-        else begin
+        else if nd = 0 then begin
+          (* a window that also measures residual rows: every product listed, the trips' in trip order, then one
+             product per residual row on the slot's block; their outcome bits follow the trips' and no one reads them *)
+          let port_at r = Option.map (fun (p : lfactor) ->
+              { p with patch = fold_ (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None }) pr.pfac in
+          let trips = List.mapi (fun i l -> ddata l :: Option.to_list (port_at (r1 + i))) labels in
+          let residual = List.map (fun (sl, (lt, s)) ->
+              if sl = 0 then [ { (ddata s) with lkind = lt } ]
+              else match port_at (r1 + sl - 1) with
+                | Some p -> [ { p with logical = Lit s; lkind = lt } ]
+                | None -> failwith "surgery-windows: a residual row on a port slot of a window without ports") extras in
+          (trips @ residual,
+           (env.data, Lit w.wblk) :: (match pr.pfac with
+               | Some _ -> List.init n (fun i -> let p = Option.get (port_at (r1 + i)) in (p.lfam, p.patch))
+               | None -> []), None, None)
+        end else begin
           let trip_of = Hashtbl.create 64 and dummy_of = Hashtbl.create 64 in
           List.iteri (fun i l -> Hashtbl.replace trip_of l (r1 + i)) labels;
           List.iteri (fun j l -> Hashtbl.replace dummy_of l j) w.dummies;

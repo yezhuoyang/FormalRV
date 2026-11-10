@@ -1,0 +1,64 @@
+gadget hadamards[LogicData: (ctrlWire + 1480)/1480, c: n*825840, ancilla: n*825846](base, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LP24c[(ctrlWire + 1480)/1480] LogicData, LP24c[cm*3 + (cm*(1 + (bits*14 + bits*16) + 1) + (bits + bits + bits) + bits*(1 + (bits*14 + bits*16) + 1)) + (bits*14 + bits*16) + (cm*3 + (cm*(1 + (bits*14 + bits*16) + 1) + (bits + bits + bits) + bits*(1 + (bits*14 + bits*16) + 1)) + (bits*14 + bits*16)) + (ehL + nA)*3 + numMults*(numWinMul*(wExp + wMul + (1 + (wExp + wMul + (wExp + wMul - 1)*((wExp + wMul - 1)*2^(wExp + wMul - 1 - 1))) + (wExp + wMul)*(2^(wExp + wMul - 1)*6 + 2^(wExp + wMul - 1)) + 2^(wExp + wMul) + (wExp + wMul)*(2^(wExp + wMul - 1) + 2^(wExp + wMul - 1)*4) + ((wExp + wMul - 1)*((wExp + wMul - 1 - 1 + 1)*2^(wExp + wMul - 2)) + (wExp + wMul)) + 1 + (bits + gSep - 1)/gSep*((pieceLen - 1)*6 + pieceLen + ((lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) - 1)*(((pieceLen - 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1)/2*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*(((pieceLen - 1 + 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1 - 1)*12)) + (pieceLen - 1) + (pieceLen - 2) + ((lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) - 1)*(((pieceLen - 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*(((pieceLen - 1 + 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) + 1)*((pieceLen - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1 - 1)*12) + (pieceLen - 1 - 1) + (pieceLen - 1)*6)) + (W*3 + (1 + ((wExp + wMul)/2 - 1)*(1 + (2^((wExp + wMul)/2 - 1) - 1)*6)) + (1 + (wExp + wMul - (wExp + wMul)/2 - 1)*(1 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6)) + (2^(wExp + wMul - (wExp + wMul)/2)*(2^((wExp + wMul)/2)*2) + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*2)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*4) + (wExp + wMul)/2) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*4) + (wExp + wMul - (wExp + wMul)/2)))) + wMul + wExp) + numWinMul*(wExp + wMul + (1 + (wExp + wMul + (wExp + wMul - 1)*((wExp + wMul - 1)*2^(wExp + wMul - 1 - 1))) + (wExp + wMul)*(2^(wExp + wMul - 1)*6 + 2^(wExp + wMul - 1)) + 2^(wExp + wMul) + (wExp + wMul)*(2^(wExp + wMul - 1) + 2^(wExp + wMul - 1)*4) + ((wExp + wMul - 1)*((wExp + wMul - 1 - 1 + 1)*2^(wExp + wMul - 2)) + (wExp + wMul)) + 1 + (bits + gSep - 1)/gSep*((pieceLen - 1)*6 + pieceLen + ((lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) - 1)*(((pieceLen - 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1)/2*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*(((pieceLen - 1 + 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1 - 1)*12)) + (pieceLen - 1) + (pieceLen - 2) + ((lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) - 1)*(((pieceLen - 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*(((pieceLen - 1 + 1)/2 - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)) + 1)*((pieceLen - 1)*12) + (lgPiece - 1 + (pieceLen - (pieceLen - (2^lgPiece + 1) + 2^lgPiece)))*((pieceLen - 1 - 1)*12) + (pieceLen - 1 - 1) + (pieceLen - 1)*6)) + (W*3 + (1 + ((wExp + wMul)/2 - 1)*(1 + (2^((wExp + wMul)/2 - 1) - 1)*6)) + (1 + (wExp + wMul - (wExp + wMul)/2 - 1)*(1 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6)) + (2^(wExp + wMul - (wExp + wMul)/2)*(2^((wExp + wMul)/2)*2) + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*2)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*4) + (wExp + wMul)/2) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*4) + (wExp + wMul - (wExp + wMul)/2)))) + wMul + wExp)) + (ehL + nA)*3 + (ehL + nA)] LogicalAncilla):
+  requires 0 < n ∧ base + n ≤ dim
+  for 0 <= i < n:
+    alloc LogicalAncilla[i*3,i*3 + 1)
+    prepare |Y+> -> LogicalAncilla[i*3,i*3 + 1)
+    alloc ancilla[i*825846,i*825846 + 1)
+    prepare |+> -> ancilla[i*825846,i*825846 + 1)
+    alloc ancilla[i*825846 + 1,i*825846 + 49)
+    merged2 LogicDataMerged0 = merge Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3][0]] with ancilla[i*825846,i*825846 + 1) checks ancilla[i*825846 + 1,i*825846 + 49) -> c[i*288,i*288 + 48) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=24 using ancilla[i*825846 + 49,i*825846 + 183505) -> syndrome[i*825552,i*825552 + 183456)
+    decode rounds=24 syndrome[i*825552,i*825552 + 183456)
+    decode rounds=24 c[i*288,i*288 + 48)
+    Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3][0]] = split LogicDataMerged0
+    alloc ancilla[i*825846 + 183505,i*825846 + 183506)
+    prepare |+> -> ancilla[i*825846 + 183505,i*825846 + 183506)
+    alloc ancilla[i*825846 + 183506,i*825846 + 183554)
+    merged1 LogicDataMerged1 = merge X[LogicalAncilla[i*3][0]] with ancilla[i*825846 + 183505,i*825846 + 183506) checks ancilla[i*825846 + 183506,i*825846 + 183554) -> c[i*288 + 48,i*288 + 96) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=24 using ancilla[i*825846 + 183554,i*825846 + 275282) -> syndrome[i*825552 + 183456,i*825552 + 275184)
+    decode rounds=24 syndrome[i*825552 + 183456,i*825552 + 275184)
+    decode rounds=24 c[i*288 + 48,i*288 + 96)
+    X[LogicalAncilla[i*3][0]] = split LogicDataMerged1
+    frame on c[i*288 + 46,i*288 + 48) Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+    frame on c[i*288 + 94,i*288 + 96) Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+    alloc LogicalAncilla[i*3 + 1,i*3 + 2)
+    prepare |Y+> -> LogicalAncilla[i*3 + 1,i*3 + 2)
+    alloc ancilla[i*825846 + 275282,i*825846 + 275283)
+    prepare |+> -> ancilla[i*825846 + 275282,i*825846 + 275283)
+    alloc ancilla[i*825846 + 275283,i*825846 + 275331)
+    merged2 LogicDataMerged2 = merge X[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3 + 1][0]] with ancilla[i*825846 + 275282,i*825846 + 275283) checks ancilla[i*825846 + 275283,i*825846 + 275331) -> c[i*288 + 96,i*288 + 144) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=24 using ancilla[i*825846 + 275331,i*825846 + 458787) -> syndrome[i*825552 + 275184,i*825552 + 458640)
+    decode rounds=24 syndrome[i*825552 + 275184,i*825552 + 458640)
+    decode rounds=24 c[i*288 + 96,i*288 + 144)
+    X[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3 + 1][0]] = split LogicDataMerged2
+    alloc ancilla[i*825846 + 458787,i*825846 + 458788)
+    prepare |+> -> ancilla[i*825846 + 458787,i*825846 + 458788)
+    alloc ancilla[i*825846 + 458788,i*825846 + 458836)
+    merged1 LogicDataMerged3 = merge X[LogicalAncilla[i*3 + 1][0]] with ancilla[i*825846 + 458787,i*825846 + 458788) checks ancilla[i*825846 + 458788,i*825846 + 458836) -> c[i*288 + 144,i*288 + 192) commuting=proved
+    extract LogicDataMerged3[0][0] rounds=24 using ancilla[i*825846 + 458836,i*825846 + 550564) -> syndrome[i*825552 + 458640,i*825552 + 550368)
+    decode rounds=24 syndrome[i*825552 + 458640,i*825552 + 550368)
+    decode rounds=24 c[i*288 + 144,i*288 + 192)
+    X[LogicalAncilla[i*3 + 1][0]] = split LogicDataMerged3
+    frame on c[i*288 + 142,i*288 + 144) X[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+    frame on c[i*288 + 190,i*288 + 192) X[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+    alloc LogicalAncilla[i*3 + 2,i*3 + 3)
+    prepare |Y+> -> LogicalAncilla[i*3 + 2,i*3 + 3)
+    alloc ancilla[i*825846 + 550564,i*825846 + 550565)
+    prepare |+> -> ancilla[i*825846 + 550564,i*825846 + 550565)
+    alloc ancilla[i*825846 + 550565,i*825846 + 550613)
+    merged2 LogicDataMerged4 = merge Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3 + 2][0]] with ancilla[i*825846 + 550564,i*825846 + 550565) checks ancilla[i*825846 + 550565,i*825846 + 550613) -> c[i*288 + 192,i*288 + 240) commuting=proved
+    extract LogicDataMerged4[0][0] rounds=24 using ancilla[i*825846 + 550613,i*825846 + 734069) -> syndrome[i*825552 + 550368,i*825552 + 733824)
+    decode rounds=24 syndrome[i*825552 + 550368,i*825552 + 733824)
+    decode rounds=24 c[i*288 + 192,i*288 + 240)
+    Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]] Z[LogicalAncilla[i*3 + 2][0]] = split LogicDataMerged4
+    alloc ancilla[i*825846 + 734069,i*825846 + 734070)
+    prepare |+> -> ancilla[i*825846 + 734069,i*825846 + 734070)
+    alloc ancilla[i*825846 + 734070,i*825846 + 734118)
+    merged1 LogicDataMerged5 = merge X[LogicalAncilla[i*3 + 2][0]] with ancilla[i*825846 + 734069,i*825846 + 734070) checks ancilla[i*825846 + 734070,i*825846 + 734118) -> c[i*288 + 240,i*288 + 288) commuting=proved
+    extract LogicDataMerged5[0][0] rounds=24 using ancilla[i*825846 + 734118,i*825846 + 825846) -> syndrome[i*825552 + 733824,i*825552 + 825552)
+    decode rounds=24 syndrome[i*825552 + 733824,i*825552 + 825552)
+    decode rounds=24 c[i*288 + 240,i*288 + 288)
+    X[LogicalAncilla[i*3 + 2][0]] = split LogicDataMerged5
+    frame on c[i*288 + 238,i*288 + 240) Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+    frame on c[i*288 + 286,i*288 + 288) Z[LogicData[(rv_database + base + i)/1480][(rv_database + base + i)%1480]]
+

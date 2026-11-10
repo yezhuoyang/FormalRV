@@ -3021,6 +3021,9 @@ let window_certs : window_cert list ref = ref []
    slots call it. *)
 type window_unit =
   { wu_rows : int; wu_n : int; wu_pancilla : int; wu_bridges : int; wu_port : bool
+  ; wu_bqbase : int array option             (* a slot of a thickened window (hundreds of bridge qubits): its
+                                                bridge sites are named by one formal `bqbase` and these offsets
+                                                (increasing from 0), not by a formal per site *)
   ; mutable wu_more : int                    (* a lattice unit's qubits in its homes after the first (a pair's
                                                 second block): in its footprint, not in the facts on `dbase` *)
   ; mutable wu_bands : (string * int) list   (* a lattice unit's bands in row order (its own checks at
@@ -3051,7 +3054,7 @@ let deformed_checks : (string, Code.oper array) Hashtbl.t = Hashtbl.create 8
 
 (* One registration path for the baseline and explicitly selected graph rounds.  C2 later
    checks these same rows against the emitted circuit; declaration and index mistakes fail here. *)
-let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
+let register_window_unit ?bqbase (e : env) wname (part : Qec_ast.surgery_part)
     ~n ~(base : Code.oper array) ~(news : Code.oper array) ~unit ~nb ~port =
   let nrows = Array.length base + Array.length news in
   (match Hashtbl.find_opt window_units unit with
@@ -3074,7 +3077,7 @@ let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
                      e.unit_name wname r' r part.Qec_ast.pname) odd;
                List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
            Hashtbl.replace window_units unit
-             { wu_rows = nrows; wu_n = n; wu_more = 0; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_bands = []
+             { wu_rows = nrows; wu_n = n; wu_more = 0; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port; wu_bqbase = bqbase; wu_bands = []
              ; wu_facts = []; wu_optional = [] })
 
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
@@ -3119,8 +3122,21 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
       (* the slot's bridge sites, local ids in first-use order (two new checks naming one bridge
          share its id) *)
       let bsites = ref [] in
-      let local b = match List.assoc_opt b !bsites with
-        | Some j -> j | None -> let j = List.length !bsites in bsites := !bsites @ [ (b, j) ]; j in
+      (* a system with flux rows (a thickened window): the slot's bridges in increasing order, so that a slot
+         whose bridges are one run of the window's takes them by one base *)
+      let thick = List.exists (function Qec_ast.SrFlux _ -> true | _ -> false) s.Qec_ast.srows in
+      if thick then begin
+        let mine = Hashtbl.create 64 in
+        List.iter (function
+            | Qec_ast.SrBridge (b, l) -> if List.exists (fun (sl', _) -> sl' = sl) l then Hashtbl.replace mine b ()
+            | Qec_ast.SrFlux (o, _, bs) when o = sl -> List.iter (fun b -> Hashtbl.replace mine b ()) bs
+            | _ -> ()) s.Qec_ast.srows;
+        bsites := List.mapi (fun j b -> (b, j)) (List.sort compare (Hashtbl.fold (fun b () acc -> b :: acc) mine []))
+      end;
+      let local_tbl = Hashtbl.create 64 in
+      List.iter (fun (b, j) -> Hashtbl.replace local_tbl b j) !bsites;
+      let local b = match Hashtbl.find_opt local_tbl b with
+        | Some j -> j | None -> let j = List.length !bsites in bsites := !bsites @ [ (b, j) ]; Hashtbl.replace local_tbl b j; j in
       let pattern = List.mapi (fun i _ ->
           (i, List.map local (List.sort_uniq compare (Option.value ~default:[] (Hashtbl.find_opt bridged (sl, i)))))) news in
       let anc k = n + k and bsite j = n + part.Qec_ast.pancilla + j in
@@ -3145,15 +3161,32 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
           ; sites = sorted ((match site with Some (l, q) -> [ (q, Surgery_algebra.code_pauli l) ] | None -> [])
                             @ List.map (fun k -> (anc k, Code.PX)) ancs
                             @ List.map (fun j -> (bsite j, Code.PX)) js) }) news pattern in
+      (* the part's flux rows (Z on part ancilla alone), after its new checks: indices of new checks are kept;
+         then the system's flux rows of this slot (Z on its part ancilla and on bridge qubits) *)
+      let sys_flux = List.filter_map (function
+          | Qec_ast.SrFlux (o, ancs, bs) when o = sl ->
+              Some { Code.negative = false
+                   ; sites = sorted (List.map (fun k -> (anc k, Code.PZ)) ancs @ List.map (fun b -> (bsite (local b), Code.PZ)) bs) }
+          | _ -> None) s.Qec_ast.srows in
+      let news = news @ List.filter_map (function
+          | Qec_ast.PrFlux ks -> Some { Code.negative = false; sites = sorted (List.map (fun k -> (anc k, Code.PZ)) ks) }
+          | _ -> None) part.Qec_ast.prows @ sys_flux in
       (* the slot's rows are the shared base then its news; no copy of the base per slot (a window of 4,440 LP24
          slots held 17M copied rows) *)
       let nrows = Array.length base + List.length news in
       let port = is_port f in
       let shape = String.concat "" (List.filter_map (fun (i, js) ->
           if js = [] then None else Some (Printf.sprintf "_n%db%s" i (String.concat "b" (List.map string_of_int js)))) pattern) in
+      (* with system flux rows the unit's rows depend on them too, and a thickened slot's bridge pattern is long:
+         the shape is named by a digest of the pattern and of those rows in the slot's local bridge ids *)
+      let shape = if sys_flux = [] then shape
+        else "_s" ^ String.sub (Digest.to_hex (Digest.string (shape ^ "|" ^ String.concat ";" (List.map (fun (h : Code.oper) ->
+            String.concat "," (List.map (fun (q, _) -> string_of_int q) h.Code.sites)) sys_flux)
+            ^ "|" ^ (match !bsites with [] -> "" | (b0, _) :: _ -> String.concat "," (List.map (fun (b, _) -> string_of_int (b - b0)) !bsites))))) 0 12 in
       let unit = Printf.sprintf "surgeryRound_%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape in
       let nb = List.length !bsites in
-      register_window_unit e wname part ~n ~base ~news:(Array.of_list news) ~unit ~nb ~port;
+      let bqbase = if thick && nb > 0 then (let b0 = fst (List.hd !bsites) in Some (Array.of_list (List.map (fun (b, _) -> b - b0) !bsites))) else None in
+      register_window_unit ?bqbase e wname part ~n ~base ~news:(Array.of_list news) ~unit ~nb ~port;
       let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
               ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_unit = unit
               ; ws_base = base; ws_news = Array.of_list news } in
@@ -3209,7 +3242,9 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let qubit i =
           if i < sl.ws_n then (let a = fold (Add (Var "dbase", Lit i)) in if u.wu_port then QP a else QD a)
           else if i < sl.ws_n + u.wu_pancilla then QP (fold (Add (Var "pbase", Lit (i - sl.ws_n))))
-          else QP (Var (bq_formal (i - sl.ws_n - u.wu_pancilla))) in
+          else (match u.wu_bqbase with
+              | Some off -> QP (fold (Add (Var "bqbase", Lit off.(i - sl.ws_n - u.wu_pancilla))))
+              | None -> QP (Var (bq_formal (i - sl.ws_n - u.wu_pancilla)))) in
         let wk = "sw" in
         let rows = List.mapi (fun j (h : Code.oper) ->
             let chunk = check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)) h in
@@ -3240,11 +3275,13 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
           List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
           @ List.map (fun (_, _, op) -> op) placed
           @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order in
-        let bqs = List.init u.wu_bridges bq_formal in
+        let bqs = if u.wu_bqbase <> None then [ "bqbase" ] else List.init u.wu_bridges bq_formal in
+        let bqspan = match u.wu_bqbase with Some off -> off.(Array.length off - 1) + 1 | None -> 0 in
         (* the facts every call must establish inside the band (proved after P5); the frame's facts
            and a port block's order against the band are added there (Sysc.compile) *)
         u.wu_facts <- ("wtop", "pbase", Lit u.wu_pancilla)
-                      :: List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit u.wu_pancilla) ]) bqs;
+                      :: (if u.wu_bqbase <> None then [ ("wtop", "bqbase", Lit bqspan); ("bqbase", "pbase", Lit u.wu_pancilla) ]
+                          else List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit u.wu_pancilla) ]) bqs);
         Hashtbl.replace dispatch_units sl.ws_unit
           { uname = sl.ws_unit
           ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
@@ -3266,7 +3303,8 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
          fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Lit (sl.ws_roff * lit_rounds), Mul (Var rr, Lit nrows)))))
        else fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff)))))
     ; fold (Add (band, Lit w.w_anc)) ]
-    @ Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites) in
+    @ (if (Hashtbl.find window_units sl.ws_unit).wu_bqbase <> None then [ fold (Add (band, Lit (w.w_parts + sl.ws_bsites.(0)))) ]
+       else Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites)) in
   (* A run of consecutive slots of one round unit whose arguments advance by one literal step (a
      family `ALL v . LogicalAncilla[f(v)]`, f affine) is one loop over the run: a window of 1,456
      ports is one call line a round, not 1,456.  Its trips may run together (`family_binders`)
@@ -3298,7 +3336,8 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let d = List.map Option.get ds in
         let u = Hashtbl.find window_units sl.ws_unit in
         let v = fresh e "rv_slot" in
-        let cover = u.wu_n :: u.wu_pancilla :: u.wu_rows :: 0 :: List.init u.wu_bridges (fun _ -> u.wu_bridges) in
+        let cover = u.wu_n :: u.wu_pancilla :: u.wu_rows :: 0
+                    :: (match u.wu_bqbase with Some off -> [ off.(Array.length off - 1) + 1 ] | None -> List.init u.wu_bridges (fun _ -> u.wu_bridges)) in
         if List.nth d 3 = 0 && List.for_all2 (fun d c -> c = 0 || abs d >= c) d cover then Hashtbl.replace family_binders v ();
         [ For (v, Lit 0, Lit len, Call (sl.ws_unit, List.map2 (fun a d -> fold (Add (a, Mul (Lit d, Var v)))) a0 d)) ]
     | Some ds ->

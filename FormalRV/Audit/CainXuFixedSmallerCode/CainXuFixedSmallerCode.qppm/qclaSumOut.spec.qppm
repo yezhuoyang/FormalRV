@@ -1,0 +1,10 @@
+spec qclaSumOut:
+  ∀ v < 2^n . ∀ z < 2^n .
+  requires  0 < n  ∧  0 < st
+  ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j)
+  ∧  qb + st*n ≤ dim  ∧  qz + n ≤ dim
+  assumes   {{ |v⟩_q[qb, qb + st*n : st) ⊗ |z⟩_q[qz, qz + n) }}
+  ensures {{ |v⟩_q[qb, qb + st*n : st) ⊗ |xorN(n, z, v)⟩_q[qz, qz + n) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaSumOut(n, qb, st, qz) + pT * NT_qclaSumOut(n, qb, st, qz) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

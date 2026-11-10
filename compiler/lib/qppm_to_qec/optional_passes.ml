@@ -162,6 +162,10 @@ let surgery_windows = make "surgery-windows" "FORMALRV_SURGERY_WINDOWS" "QEC"
   "a loop of single-product measurements whose labels form complete whole orbits of the code's declared symmetry is measured by one surgery window per block (cap FORMALRV_WINDOW_CAP products)"
 let window_completion = make "window-completion" "FORMALRV_WINDOW_COMPLETION" "QEC"
   "with surgery-windows: a two-body product group is measured in every block by one window over the orbits it touches, completed by dummy ports (each the identity up to a Pauli frame)"
+let lp_windows = make "lp-windows" "FORMALRV_LP_WINDOWS" "QEC"
+  "with surgery-windows, for a data code declared with a canonical logical basis: a window is a thickened hypergraph-surgery gadget (Lp_surgery; FORMALRV_LP_LAYERS layers, FORMALRV_LP_COPIES parallel bridge copies) and measures the products of the trips that fall in a block, whatever their labels: no whole orbit and no completion"
+let lp_idle_residual = make "lp-idle-residual" "FORMALRV_LP_IDLE_RESIDUAL" "QEC"
+  "with lp-windows, for a code with more logical qubits than canonical pairs: the caller states that the residual labels of every block hold no wire of the program. A window on a column or row of such a code also measures the declared residual rows supported there; with this option it is built and lists them among its products, without it the window is refused"
 let merge_windows = make "merge-windows" "FORMALRV_MERGE_WINDOWS" "QEC"
   "a product group outside any loop, every factor a literal logical of a declared code without a symmetry, is measured by one surgery window: the merged code's rounds replace the cat-state product measurements and the merged block's extraction"
 let site_bounds = make "site-bounds" "FORMALRV_SITE_BOUNDS" "QEC"
@@ -183,7 +187,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
    QEC pass last. *)
 let all = [ root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
-            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion;
+            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; lp_idle_residual;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 
 let unselectable : (string * string) list = []

@@ -1,0 +1,3 @@
+gadget qclaPieceAdd(n, lg, qbase, qanc):
+  qclaInPlace(n, lg, qbase+2, qbase+1, 2, qanc, n+qanc+1) @ id()
+

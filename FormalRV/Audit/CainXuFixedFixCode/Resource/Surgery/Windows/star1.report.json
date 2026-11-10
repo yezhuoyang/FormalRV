@@ -1,0 +1,17 @@
+{
+  "part": "LPS", "code": "LP24c", "n": 5278, "k": 1480,
+  "admission_certificate": "admitted",
+  "layers": 12, "copies": 2, "vertex_checks": 6576, "ancilla_qubits": 12604, "flux_checks": 6040,
+  "merged_check_weight": 11, "merged_qubit_degree": 14, "code_check_weight": 10, "code_qubit_degree": 14,
+  "merged_logical_qubits": 2955,
+  "products": 1, "also_measured": 4, "slots": 2, "bridge_qubits": 46, "window_ancilla": 12604, "rows_per_round": 20260,
+  "obligations": [
+    {"holds": true, "obligation": "elementary connectivity (Phi_1, Phi_0 of row and column weight 1)", "detail": "548 data sites, 546 deformed checks"},
+    {"holds": true, "obligation": "length-m thickening of the layer-0 skeleton (every vertex and edge in each layer, every face)", "detail": "m = 12 layers of 548 vertices and 548 edges, 6028 faces, 12 cycles"},
+    {"holds": true, "obligation": "core hyperedges are the checks that anticommute with a vertex, each attached to its check", "detail": "546 core edges"},
+    {"holds": true, "obligation": "augmentation edges of weight 2 on information vertices, joining each product, in parallel copies with their cycles", "detail": "1 pairs, least multiplicity t = 2"},
+    {"holds": true, "obligation": "the declared code is the seed's code and the other vertices lie on pivot fibres (the skeleton is the punctured classical code)", "detail": "seed LP24, pivots {0,3,6}"},
+    {"holds": true, "obligation": "no logical operator on the ancilla (merged logical qubits = k - measured operators)", "detail": "merged code [[23160, 2955]], data code k = 2960, 5 operators measured"},
+    {"holds": true, "obligation": "Theorem formal-surgery-distance-preserving (iii): least syndrome weight lambda with m lambda >= d", "detail": "lambda >= 2 (monomial seed: true), m = 12, d = 24"}
+  ]
+}

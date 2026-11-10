@@ -1,0 +1,28 @@
+gadget cxIQFTRead(wExp, expWire, m, nA):
+  for 0 <= i < wExp:
+    for nA·((m·wExp)/nA) <= u < i+m·wExp:
+      ppmrot(-pi/2^(i+m·wExp-u+2)) Z q[expWire+u] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+      ppmrot(-pi/2^(i+m·wExp-u+2)) Z q[expWire+i+m·wExp] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+      ppmrot(pi/2^(i+m·wExp-u+2)) Z q[expWire+u] Z q[expWire+i+m·wExp] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+    prepare |Y+> -> anc[3·i]
+    measure Z q[expWire+i+m·wExp] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[expWire+i+m·wExp]
+    when m[6·i+1]:
+      frame Z q[expWire+i+m·wExp]
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[expWire+i+m·wExp] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame X q[expWire+i+m·wExp]
+    when m[6·i+3]:
+      frame X q[expWire+i+m·wExp]
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[expWire+i+m·wExp] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame Z q[expWire+i+m·wExp]
+    when m[6·i+5]:
+      frame Z q[expWire+i+m·wExp]
+

@@ -1,0 +1,11 @@
+{
+  "canonical": "LP24c", "declared": "LP24", "same_checks": true, "k": 1480, "canonical_pairs": 1456,
+  "symplectic": true,
+  "canonical_Z_in_declared_Z": {"min": 361, "max": 752, "mean": 522.5},
+  "canonical_X_in_declared_X": {"min": 334, "max": 586, "mean": 453.8},
+  "canonical_row_weight": {"Z": {"min": 120, "max": 126, "mean": 123.5}, "X": {"min": 120, "max": 126, "mean": 123.5}},
+  "declared_row_weight": {"Z": {"min": 128, "max": 890, "mean": 397.9}, "X": {"min": 182, "max": 1672, "mean": 1273.5}},
+  "declared_orbit_labels": 1456, "declared_fixed_labels": 24,
+  "shift_covariant": {"Z": true, "X": true},
+  "canonical_rows_with_a_fixed_label": {"Z": 1183, "X": 1274}
+}

@@ -1,0 +1,5 @@
+gadget cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb):
+  decodedQROMSegCoh(w, W, addrBase, anzBase, pieceLen·((bits+gSep-1)/gSep)+runBase, 1, gSep, pieceLen+1, ctrlIdx, 0, tOff, cb) @ id()
+  qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, anzBase) @ id()
+  cxUnlookup(W, pieceLen·((bits+gSep-1)/gSep)+runBase, 1, gSep, pieceLen+1, w, addrBase, ppLow, ppHigh, tOff, cb+2^(w)-1) @ id()
+

@@ -12,6 +12,8 @@ import FormalRV.Targets.Zhou2025
 import FormalRV.Targets.Jacinto2026
 import FormalRV.Targets.GidneyEkera2021Fixed
 import FormalRV.Targets.Gidney2025Fixed
+import FormalRV.Targets.CainXuFixedSmallerCode
+import FormalRV.Targets.CainXuFixedFixCode
 
 /-!
 # Build target `FormalRV.Targets.All`

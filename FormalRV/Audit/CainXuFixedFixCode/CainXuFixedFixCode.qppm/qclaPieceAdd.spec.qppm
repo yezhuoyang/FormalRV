@@ -1,0 +1,12 @@
+spec qclaPieceAdd:
+  ∀ x < 2^n . ∀ y < 2^n .
+  requires  2 < n  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+  ∧  (qbase + 2*n + 2 ≤ qanc  ∨  qanc + 2*n + 1 ≤ qbase)
+  ∧  qbase + 2*n + 2 ≤ dim  ∧  qanc + 2*n + 1 ≤ dim
+  assumes   {{ |x⟩_q[qbase + 1, qbase + 2*n + 1 : 2)
+  ⊗ |y⟩_q[qbase + 2, qbase + 2*n + 2 : 2)
+  ⊗ |0⟩_q[qanc, qanc + 2*n + 1) }}
+  ensures {{ |(x + y)%2^n⟩_q[qbase + 1, qbase + 2*n + 1 : 2) ⊗ |y⟩_q[qbase + 2, qbase + 2*n + 2 : 2) ⊗ |0⟩_q[qanc, qanc + 2*n + 1) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaPieceAdd(n, lg, qbase, qanc) + pT * NT_qclaPieceAdd(n, lg, qbase, qanc) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·n+96·((lg-1)·(n-1))+96·((lg-1)·(n-2))+96·((lg-1)·((n-1+1)/2-1))+102·(n-1)+96·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+12·(n-2)+96·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+96·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+96·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), frame: 8·n+120·((lg-1)·(n-1))+120·((lg-1)·(n-2))+120·((lg-1)·((n-1+1)/2-1))+130·(n-1)+120·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+16·(n-2)+120·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+120·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+120·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), magicT: 4·((lg-1)·(n-1))+4·((lg-1)·(n-2))+4·((lg-1)·((n-1+1)/2-1))+4·(n-1)+4·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+4·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+4·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+4·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), synthEps: 0 }
+

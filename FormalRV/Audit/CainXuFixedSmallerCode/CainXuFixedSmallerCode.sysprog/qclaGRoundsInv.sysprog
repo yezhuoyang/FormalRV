@@ -1,0 +1,4 @@
+gadget qclaGRoundsInv[data: 468*((ctrlWire + 36)/36), ancilla: 474828*(lg*n) + rv_anc, c: 2430*(lg*n) + rv_ic + rv_qrec + 1200*(n - 1) + 1200, syndrome: 466560*(lg*n) + rv_is + rv_qsyn + 414720*(n - 1) + 414720](n, lg, qb, st, qz, qx, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 630183000*(2*n/2^(lg - (lg - 1)) - n/2^lg) ns:
+  for 0 <= rv_d0 < lg step 630183000*(2*n/2^(lg - rv_d0) - n/2^(lg - rv_d0)) ns:
+    @0 ns  call qclaGLevel(n, qb, st, qz, qx, lg - rv_d0, rv_database, 415950*(n*rv_d0), 12*(n*rv_d0), 414720*(n*rv_d0) + rv_qsyn, 1200*(n*rv_d0) + rv_qrec, 474828*(n*rv_d0) + rv_anc, 51840*(n*rv_d0) + rv_is, 1230*(n*rv_d0) + rv_ic)
+

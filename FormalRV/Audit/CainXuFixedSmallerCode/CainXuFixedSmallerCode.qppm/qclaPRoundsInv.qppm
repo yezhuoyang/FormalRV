@@ -1,0 +1,5 @@
+gadget qclaPRoundsInv(n, lg, qb, st, qx):
+  for lg > s >= 0:
+    if s != 0:
+      qclaPLevel(n, qb, st, qx, s) @ id()
+

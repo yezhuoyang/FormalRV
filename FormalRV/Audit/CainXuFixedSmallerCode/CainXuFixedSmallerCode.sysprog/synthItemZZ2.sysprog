@@ -1,0 +1,4 @@
+gadget synthItemZZ2[data: 468*((ctrlWire + 36)/36), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, w1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2000 ns:
+  @0 ns  call logicalFrameZ_((rv_database + w0)%36, 468*((rv_database + w0)/36))
+  @1000 ns  call logicalFrameZ_((rv_database + w1)%36, 468*((rv_database + w1)/36))
+

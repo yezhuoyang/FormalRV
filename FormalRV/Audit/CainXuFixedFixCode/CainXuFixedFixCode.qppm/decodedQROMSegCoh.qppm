@@ -1,0 +1,55 @@
+gadget decodedQROMSegCoh(d, W, addrBase, fBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb):
+  prepare |Y+> -> anc[0]
+  measure Z q[ctrlIdx] X q[fBase] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[ctrlIdx] X q[fBase]
+  when m[1]:
+    frame Z q[ctrlIdx] X q[fBase]
+  prepare |Y+> -> anc[1]
+  measure Z q[ctrlIdx] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame Z q[ctrlIdx]
+  when m[3]:
+    frame Z q[ctrlIdx]
+  frame Z q[ctrlIdx]
+  prepare |Y+> -> anc[2]
+  measure X q[fBase] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame X q[fBase]
+  when m[5]:
+    frame X q[fBase]
+  frame X q[fBase]
+  decQROMCopies(d, addrBase, fBase+2^(d)) @ id()
+  for 0 <= j < d:
+    decQROMLevel(j, fBase, fBase+2^(d)) @ id()
+  decQROMWrite(d, W, fBase, posBase, posStride, segLen, segStride, base, tOff) @ id()
+  for 0 <= t < d:
+    decQROMUnlevel(d-(t+1), fBase, fBase+2^(d), cb+(2^(t)-1)·2^(d-t)) @ id()
+  decQROMCopiesInv(d, addrBase, fBase+2^(d)) @ id()
+  prepare |Y+> -> anc[3]
+  measure Z q[ctrlIdx] X q[fBase] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame Z q[ctrlIdx] X q[fBase]
+  when m[7]:
+    frame Z q[ctrlIdx] X q[fBase]
+  prepare |Y+> -> anc[4]
+  measure Z q[ctrlIdx] Z anc[4] -> m[8]
+  measure X anc[4] -> m[9]
+  when m[8]:
+    frame Z q[ctrlIdx]
+  when m[9]:
+    frame Z q[ctrlIdx]
+  frame Z q[ctrlIdx]
+  prepare |Y+> -> anc[5]
+  measure X q[fBase] Z anc[5] -> m[10]
+  measure X anc[5] -> m[11]
+  when m[10]:
+    frame X q[fBase]
+  when m[11]:
+    frame X q[fBase]
+  frame X q[fBase]
+

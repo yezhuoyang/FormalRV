@@ -1,0 +1,10 @@
+spec qclaSumIn:
+  ∀α .
+  requires  0 < n  ∧  0 < st
+  ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j)
+  ∧  qb + st*n ≤ dim  ∧  qz + n ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |cxWord(n, z, qz, 1, qb, st)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaSumIn(n, qb, st, qz) + pT * NT_qclaSumIn(n, qb, st, qz) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

@@ -1829,3 +1829,18 @@
  (name presence_census)
  (modules presence_census)
  (libraries formalrv_compile))
+
+(test
+ (name lp_canonical)
+ (modules lp_canonical)
+ (libraries formalrv_compile))
+
+(test
+ (name lp_surgery)
+ (modules lp_surgery)
+ (libraries formalrv_compile))
+
+(test
+ (name lp_windows)
+ (modules lp_windows)
+ (libraries unix formalrv_compile))

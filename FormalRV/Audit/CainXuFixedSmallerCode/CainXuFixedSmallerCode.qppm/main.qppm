@@ -1,0 +1,11 @@
+program[q: ctrlWire+1, c: ctrlWire+recSlots+1]:
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
+  hadamards(expWire, ehL+nA) @ id()
+  frame X q[ctrlWire]
+  cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone, expWire, numMults, numWinMul, tSize, ctrlWire, ctrlWire+1) @ id()
+  cxIQFT(wExp, expWire, ehL+nA, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) @ id()
+  cxExpMeasure(1, expWire, recBase, ehL+nA, ctrlWire+2·((numMults·numWinMul)·(W+(2^(wExp+wMul)-1)+2^((wExp+wMul)/2)-((wExp+wMul)/2+1)+2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+1) @ id()
+  for 0 <= i < 2·(pieceLen·((bits+gSep-1)/gSep))+(bits+gSep-1)/gSep:
+    measure Z q[i+pBase+(wBase-pBase)·(numMults mod 2)] -> c[ctrlWire+ehL+i+nA+2·((numMults·numWinMul)·(W+(2^(wExp+wMul)-1)+2^((wExp+wMul)/2)-((wExp+wMul)/2+1)+2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+1]
+

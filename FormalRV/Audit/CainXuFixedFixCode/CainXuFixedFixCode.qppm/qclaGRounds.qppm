@@ -1,0 +1,4 @@
+gadget qclaGRounds(n, lg, qb, st, qz, qx):
+  for 1 <= s < lg+1:
+    qclaGLevel(n, qb, st, qz, qx, s) @ id()
+

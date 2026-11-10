@@ -211,6 +211,21 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   (match reps with
    | None -> Array.iteri (fun i r -> check_new i r false) new_arr
    | Some rs -> List.iter (fun i -> check_new i new_arr.(i) true) rs);
+  (* Flux rows (ancilla-only Z checks): well formed (A-S1), and each meets the ancilla of every new check evenly
+     (A-S2). They commute with the kept and deformed checks, whose ancilla letters are Z too. Being Z on qubits
+     prepared in |0> and commuting with every other row, they add nothing to what the window measures (A-S4). *)
+  let fluxes = List.filter_map (function PrFlux ks -> Some ks | _ -> None) pt.prows in
+  if fluxes <> [] && pt.pfamily <> None then refuse "part `%s`: flux rows in a part declared with a symmetry are not supported" pt.pname;
+  let news_on = Array.make a [] in
+  List.iteri (fun i (_, _, anc) -> List.iter (fun k -> news_on.(k) <- i :: news_on.(k)) anc) news;
+  List.iteri (fun fi ks ->
+      if ks = [] then refuse "part `%s`: flux row %d is empty" pt.pname fi;
+      if List.length (List.sort_uniq compare ks) <> List.length ks then refuse "part `%s`: flux row %d repeats an ancilla" pt.pname fi;
+      List.iter (fun k -> if k < 0 || k >= a then refuse "part `%s`: flux row %d names Z[a.%d] outside the ancilla" pt.pname fi k) ks;
+      let odd = Hashtbl.create 16 in
+      List.iter (fun k -> List.iter (fun i ->
+          if Hashtbl.mem odd i then Hashtbl.remove odd i else Hashtbl.replace odd i ()) news_on.(k)) ks;
+      Hashtbl.iter (fun i () -> refuse "part `%s`: flux row %d anticommutes with new check %d" pt.pname fi i) odd) fluxes;
   (* A-S3 *)
   let nnew = List.length new_rows in
   let new_a = Array.of_list new_rows and base_a = Array.of_list base in
@@ -320,7 +335,7 @@ type graph_descriptor = {
 }
 
 let graph_of_part ?(syms=[]) codes (pt : surgery_part) =
-  if pt.pfamily <> None || pt.pcokernel <= 0 then None else
+  if pt.pfamily <> None || pt.pcokernel <= 0 || List.exists (function PrFlux _ -> true | _ -> false) pt.prows then None else
   let v = check_part ~syms codes pt in
   let code = v.code and a = pt.pancilla in
   let n = code.n and width = Array.length v.newsv in
@@ -395,7 +410,8 @@ let select_graph_protocol ?(syms=[]) ~codes ~parts ~(system : surgery_system) ~c
   let baseline = List.fold_left (fun sum (p : surgery_part) ->
       let c = match List.find_opt (fun (c : Code.block) -> c.name = p.pcode) codes with
         | Some c -> c | None -> refuse "graph protocol names undeclared code `%s`" p.pcode in
-      sum + List.length c.stabs + List.length (List.filter (function PrNew _ -> true | _ -> false) p.prows)) 0 parts in
+      sum + List.length c.stabs + List.length (List.filter (function PrNew _ | PrFlux _ -> true | _ -> false) p.prows)) 0 parts
+      + List.length (List.filter (function SrFlux _ -> true | _ -> false) system.srows) in
   if check_rows = baseline then None else
   let bad () = refuse "system `%s`: check width %d selects neither legacy rows nor a supported graph protocol" system.sname check_rows in
   match parts with
@@ -568,7 +584,8 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
       List.iter (fun (sl, k) ->
           if sl < 0 || sl >= nslots then refuse "system `%s`: bridge[%d] names slot %d of %d" s.sname b sl nslots;
           if k < 0 || k >= nnew sl then refuse "system `%s`: bridge[%d] names %d.new[%d] of %d" s.sname b sl k (nnew sl);
-          if view.(sl).newsv.(k) = None then
+          (* a thickened part (one with flux rows) is bridged in every layer, so also on its checks without a data site *)
+          if view.(sl).newsv.(k) = None && not (List.exists (function PrFlux _ -> true | _ -> false) view.(sl).part.prows) then
             refuse "system `%s`: bridge[%d] on %d.new[%d], a check without a data site" s.sname b sl k;
           let bits = match Hashtbl.find_opt per sl with Some x -> x | None -> let x = bv (nnew sl) in Hashtbl.replace per sl x; x in
           if get bits k then refuse "system `%s`: bridge[%d] names %d.new[%d] twice" s.sname b sl k;
@@ -576,7 +593,31 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
       bsites.(b) <- List.sort compare (Hashtbl.fold (fun sl x acc -> (sl, x) :: acc) per [])) bridges;
   let touch = Array.make nslots [] in
   Array.iteri (fun b l -> List.iter (fun (sl, x) -> touch.(sl) <- (b, x) :: touch.(sl)) l) bsites;
-  (* A-S2 holds for bridges by form: a bridge qubit carries X only, and only in new checks. *)
+  (* A-S2 holds for bridges by form where no flux row names one: a bridge qubit then carries X only, and only in
+     new checks. A system flux row (Z on part ancilla of its slot and on bridges) is checked against every new
+     check: the ancilla and bridge qubits the two share are even in number. It commutes with the kept, deformed
+     and flux rows of the parts, which carry Z or nothing there. *)
+  let news_on = Hashtbl.create 4 in
+  let on_of sl = match Hashtbl.find_opt news_on pname.(sl) with
+    | Some t -> t
+    | None -> let t = Array.make (max 1 view.(sl).part.pancilla) [] in
+        Array.iteri (fun i anc -> List.iter (fun k -> t.(k) <- i :: t.(k)) anc) view.(sl).ancv;
+        Hashtbl.replace news_on pname.(sl) t; t in
+  List.iteri (fun fi -> function
+      | SrFlux (o, ancs, bs) ->
+          if o < 0 || o >= nslots then refuse "system `%s`: flux row %d names slot %d of %d" s.sname fi o nslots;
+          if ancs = [] && bs = [] then refuse "system `%s`: flux row %d is empty" s.sname fi;
+          if List.length (List.sort_uniq compare ancs) <> List.length ancs || List.length (List.sort_uniq compare bs) <> List.length bs then
+            refuse "system `%s`: flux row %d repeats a qubit" s.sname fi;
+          List.iter (fun k -> if k < 0 || k >= view.(o).part.pancilla then refuse "system `%s`: flux row %d names %d.a[%d] outside the part's ancilla" s.sname fi o k) ancs;
+          List.iter (fun b -> if b < 0 || b >= nb then refuse "system `%s`: flux row %d names bridge[%d] of %d" s.sname fi b nb) bs;
+          let odd = Hashtbl.create 16 in
+          let toggle key = if Hashtbl.mem odd key then Hashtbl.remove odd key else Hashtbl.replace odd key () in
+          let t = on_of o in
+          List.iter (fun k -> List.iter (fun i -> toggle (o, i)) t.(k)) ancs;
+          List.iter (fun b -> List.iter (fun (sl, x) -> List.iter (fun i -> toggle (sl, i)) (ones (nnew sl) x)) bsites.(b)) bs;
+          Hashtbl.iter (fun (sl, i) () -> refuse "system `%s`: flux row %d anticommutes with %d.new[%d]" s.sname fi sl i) odd
+      | _ -> ()) s.srows;
   (* A-S3, system: the bridge support of every product cancels *)
   timed "  A-S3" @@ fun () -> List.iter (fun (j, l) ->
       let odd = Hashtbl.create 4 in
@@ -749,7 +790,9 @@ let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * s
         (* the merged rows of one round: every slot's base checks (kept or deformed) and new checks; the
            bridged new checks are rows like the others *)
         let rows = List.fold_left (fun acc (_, p) -> let v = List.assoc p parts in
-                                    acc + List.length v.code.stabs + Array.length v.newsv) 0 slots in
+                                    acc + List.length v.code.stabs + Array.length v.newsv
+                                    + List.length (List.filter (function PrFlux _ -> true | _ -> false) v.part.prows)) 0 slots in
+        let rows = rows + List.length (List.filter (function SrFlux _ -> true | _ -> false) sys.srows) in
         let slot_views = List.map (fun (_, p) -> List.assoc p parts) slots in
         Hashtbl.replace geom x.wname (x.sanc, rows, sys, slot_views);
         Hashtbl.replace open_ x.wname (Array.to_list xproducts, anc, `Open)

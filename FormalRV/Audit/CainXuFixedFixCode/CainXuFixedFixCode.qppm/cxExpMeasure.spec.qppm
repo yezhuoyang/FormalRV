@@ -1,0 +1,14 @@
+spec cxExpMeasure:
+  ∀ z < 2^dim .
+  requires  0 < numMults*wExp
+  ∧  expWire + numMults*wExp ≤ recBase
+  ∧  recBase + numMults*wExp ≤ dim
+  ∧  cb + numMults*wExp ≤ dim
+  ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+  ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
+  ∧  recBase + numMults*wExp ≤ cb
+  assumes   {{ |setReg(setReg(z, recBase, numMults*wExp, 0), cb, numMults*wExp, 0)⟩_q[0, dim) }}
+  ensures {{ |setReg(setReg(setReg(z, expWire, numMults*wExp, 0), recBase, numMults*wExp, getReg(z, expWire, numMults*wExp)), cb, numMults*wExp, getReg(z, expWire, numMults*wExp))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pT * NT_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pI * N_I)
+  outcomes Pr[ c[cb - (recBase + numMults*wExp), cb + numMults*wExp - (recBase + numMults*wExp)) = getReg(z, expWire, numMults*wExp) ]  ≥  1 - (pL * NL_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pT * NT_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pI * N_I) ∧ Pr[ c[cb - (recBase + numMults*wExp), cb + numMults*wExp - (recBase + numMults*wExp)) = getReg(z, expWire, numMults*wExp) ]  ≤  1 + (pL * NL_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pT * NT_cxExpMeasure(wExp, expWire, recBase, numMults, cb) + pI * N_I)
+  resource   { meas: 7·(numMults·wExp), frame: 9·(numMults·wExp), magicT: 0, synthEps: 0 }
+

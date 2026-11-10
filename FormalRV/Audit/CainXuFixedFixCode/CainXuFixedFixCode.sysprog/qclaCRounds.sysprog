@@ -1,0 +1,4 @@
+gadget qclaCRounds[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031746*(lg*((n + 1)/2 - 1)) + rv_anc, c: 8958*(lg*((n + 1)/2 - 1)) + rv_ic + rv_qrec + 1440*((lg - 1)*((n + 1)/2 - 1)) + 1440*((n + 1)/2 - 2) + 1440, syndrome: 550368*(lg*((n + 1)/2 - 1)) + rv_is + rv_qsyn + 4402944*((lg - 1)*((n + 1)/2 - 1)) + 4402944*((n + 1)/2 - 2) + 4402944](n, lg, qb, st, qz, qx, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1183835000*(n - n/(2*2^(lg - 1))) ns:
+  for 0 <= rv_d0 < lg step 1183835000*(n/2^(lg - (rv_d0 + 1)) - n/(2*2^(lg - (rv_d0 + 1)))) ns:
+    @0 ns  call qclaCLevel(n, qb, st, qz, qx, lg - (rv_d0 + 1), rv_database, 4404414*(rv_d0*((n + 1)/2 - 1)), 12*(rv_d0*((n + 1)/2 - 1)), 4402944*(rv_d0*((n + 1)/2 - 1)) + rv_qsyn, 1440*(rv_d0*((n + 1)/2 - 1)) + rv_qrec, rv_anc + 5031746*(rv_d0*((n + 1)/2 - 1)), 550368*(rv_d0*((n + 1)/2 - 1)) + rv_is, 8958*(rv_d0*((n + 1)/2 - 1)) + rv_ic)
+

@@ -87,6 +87,7 @@ let part_row_line = function
       ^ (match site with Some (l, q) -> Printf.sprintf " %s[%d]" (surgery_letter l) q | None -> "")
       ^ String.concat "" (List.map (Printf.sprintf " X[a.%d]") anc)
   | PrDeform (i, k) -> Printf.sprintf "deform %d Z[a.%d]" i k
+  | PrFlux ks -> "flux" ^ String.concat "" (List.map (Printf.sprintf " Z[a.%d]") ks)
   | PrGives (g, neg, ops, news, bases) ->
       Printf.sprintf "gives[%d] %s%s = %s%s" g (if neg then "-" else "")
         (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (surgery_letter l) i) ops))
@@ -98,6 +99,9 @@ let part_row_line = function
         (String.concat "" (List.map (Printf.sprintf " a[%d]") bits))
   | PrRead (lo, hi) -> Printf.sprintf "read Z a[%d,%d)" lo hi
 let system_row_line = function
+  | SrFlux (o, ancs, bs) ->
+      Printf.sprintf "flux[%d]%s%s" o (String.concat "" (List.map (Printf.sprintf " %d.a[%d]" o) ancs))
+        (String.concat "" (List.map (Printf.sprintf " bridge[%d]") bs))
   | SrSlot (lo, hi, part) ->
       if hi = lo + 1 then Printf.sprintf "slot %d %s" lo part else Printf.sprintf "slot %d..%d %s" lo hi part
   | SrProduct (j, l) ->

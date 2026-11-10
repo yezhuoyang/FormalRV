@@ -1,0 +1,7 @@
+gadget cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, srcBase, tgtBase, anzBase, addrZone, eBase, eWin, k, ctrlIdx, tOff, cb):
+  copyWindowTo(wExp, eBase, eWin, addrZone) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+wExp) @ id()
+  cxLaRunwayAt(wExp+wMul, W, bits, gSep, pieceLen, lg, addrZone, addrZone+wExp+wMul, addrZone+2·wExp+2·wMul, addrZone+2·wExp+2·wMul+2^((wExp+wMul)/2), tgtBase, anzBase, ctrlIdx, tOff, cb) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+wExp) @ id()
+  copyWindowTo(wExp, eBase, eWin, addrZone) @ id()
+

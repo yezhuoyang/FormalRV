@@ -1,0 +1,28 @@
+gadget decQROMWrite(d, W, fBase, posBase, posStride, segLen, segStride, base, tOff):
+  for 0 <= l < 2^(d):
+    for 0 <= j < W:
+      if (T[base+l+tOff] >> W-(j+1)) % 2 = 1:
+        prepare |Y+> -> anc[3·(W·l)+3·j]
+        measure Z q[fBase+l] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)] Z anc[3·(W·l)+3·j] -> m[6·(W·l)+6·j]
+        measure X anc[3·(W·l)+3·j] -> m[6·(W·l)+6·j+1]
+        when m[6·(W·l)+6·j]:
+          frame Z q[fBase+l] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        when m[6·(W·l)+6·j+1]:
+          frame Z q[fBase+l] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        prepare |Y+> -> anc[3·(W·l)+3·j+1]
+        measure Z q[fBase+l] Z anc[3·(W·l)+3·j+1] -> m[6·(W·l)+6·j+2]
+        measure X anc[3·(W·l)+3·j+1] -> m[6·(W·l)+6·j+3]
+        when m[6·(W·l)+6·j+2]:
+          frame Z q[fBase+l]
+        when m[6·(W·l)+6·j+3]:
+          frame Z q[fBase+l]
+        frame Z q[fBase+l]
+        prepare |Y+> -> anc[3·(W·l)+3·j+2]
+        measure X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)] Z anc[3·(W·l)+3·j+2] -> m[6·(W·l)+6·j+4]
+        measure X anc[3·(W·l)+3·j+2] -> m[6·(W·l)+6·j+5]
+        when m[6·(W·l)+6·j+4]:
+          frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        when m[6·(W·l)+6·j+5]:
+          frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+

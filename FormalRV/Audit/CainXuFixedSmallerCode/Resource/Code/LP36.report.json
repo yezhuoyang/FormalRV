@@ -1,0 +1,9 @@
+{
+  "seed": "C36", "lift": 36, "rows": 2, "columns": 3,
+  "qubits": 468, "x_checks": 216, "z_checks": 216, "check_weight_max": 10,
+  "pivot_choices": 3, "admissible": [{"pivots": [0, 1], "codeword_weights": [20]}, {"pivots": [0, 2], "codeword_weights": [34]}],
+  "canonical": true, "rank_BA": 72, "rows_BA": 72, "pivot_block_invertible": true,
+  "pivots": [0, 1], "information_columns": [2], "codeword_weights": [20],
+  "canonical_pairs": 36, "residual_pairs": 0, "k": 36, "residual_weight_max": 0,
+  "gamma_A": 4, "lambda_lower_bound": 1, "lambda_exhibited": 2
+}

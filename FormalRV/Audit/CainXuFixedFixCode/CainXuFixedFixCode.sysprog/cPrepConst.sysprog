@@ -1,0 +1,7 @@
+gadget cPrepConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam9, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000*n ns:
+  for 0 <= i < n every 1000 ns:
+    for 0 <= rv_g0 < cst/2^i%2 every 1000 ns:
+      @0 ns  call logicalFrameX_((i + qecParam9 + rv_database)%1480, 5278*((i + qecParam9 + rv_database)/1480))
+    for 0 <= rv_e0 < 1 - cst/2^i%2 every 0 ns:
+      skip
+

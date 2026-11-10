@@ -1,0 +1,28 @@
+spec cxLaRunwayAt:
+  ∀α .
+  requires  0 < bits ∧ 0 < gSep ∧ 2 < pieceLen ∧ 1 < w ∧ 0 < W
+  ∧ 2^lg ≤ pieceLen ∧ pieceLen < 2*2^lg
+  ∧ gSep ≤ pieceLen ∧ W ≤ gSep*pieceCount(bits, gSep)
+  ∧ runBase + regWidth(bits, gSep, pieceLen) ≤ anzBase
+  ∧ anzBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
+  ∧ 2^(w+1) - 1 ≤ regWidth(bits, gSep, pieceLen)
+  ∧ addrBase + w ≤ ancBase ∧ ancBase + w ≤ ppLow
+  ∧ ppLow + 2^halfLo(w) ≤ ppHigh
+  ∧ ppHigh + 2^halfHi(w) ≤ ctrlIdx ∧ ctrlIdx < cb
+  ∧ cb + measLookupAdd(w, W) ≤ dim
+  ∧ (∀ a < 2^w . 0 ≤ T[tOff + a] ∧ T[tOff + a] < 2^W)
+  ∧ (∀ i < W . ∀ lo < 2^halfLo(w) .
+  Tbar[tOff*(W*2^halfLo(w)) + i*2^halfLo(w) + lo]
+  = gePhaseWord(w, tOff, i, lo))
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen,
+  pieceCount(bits, gSep)*(pieceLen + 1), 0),
+  ancBase, w, 0),
+  ppLow, 2^halfLo(w), 0),
+  ppHigh, 2^halfHi(w), 0),
+  ctrlIdx, 1, 1),
+  cb, measLookupAdd(w, W), 0)⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * (|setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep)*(pieceLen + 1), 0), ancBase, w, 0), ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0), ctrlIdx, 1, 1), runBase, pieceCount(bits, gSep)*pieceLen, runwayLookupAdd(bits, gSep, pieceLen, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase, pieceCount(bits, gSep)*pieceLen), T[tOff + getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), addrBase, w)]))⟩_q[0, cb) ⊗ |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep)*(pieceLen + 1), 0), ancBase, w, 0), ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0), ctrlIdx, 1, 1), runBase, pieceCount(bits, gSep)*pieceLen, runwayLookupAdd(bits, gSep, pieceLen, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase, pieceCount(bits, gSep)*pieceLen), T[tOff + getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), addrBase, w)])) >> (cb + measLookupAdd(w, W))⟩_q[cb + measLookupAdd(w, W), dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb) + pT * NT_cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb) + pI * N_I)
+  outcomes  none
+  resource   { meas: 7·W+6·(W·2^(w))+6·(pieceLen·((bits+gSep-1)/gSep))+12·w+61·(w·2^(w-1))+96·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+96·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+96·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+96·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+102·((pieceLen-1)·((bits+gSep-1)/gSep))+96·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+96·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+12·((pieceLen-2)·((bits+gSep-1)/gSep))+96·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+6·(((w-1)·(w-2))·2^(w-2))+6·((w-1)·2^(w-2))+6·((w-1)^(2)·2^(w-2))+6·(w-(w/2+1))+24·((w-(w/2+1))·(2^(w-(w/2+1))-1))+6·(w-w/2)+13·((w-w/2)·(2^(w-(w/2+1))-1))+6·(w/2-1)+24·((w/2-1)·(2^(w/2-1)-1))+13·((2^(w/2-1)-1)·(w/2))+6·(w/2)+6·(2^(w-w/2)·2^(w/2))+24, frame: 7·W+8·(W·2^(w))+8·(pieceLen·((bits+gSep-1)/gSep))+16·w+73·(w·2^(w-1))+120·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+120·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+120·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+120·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+130·((pieceLen-1)·((bits+gSep-1)/gSep))+120·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+120·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+16·((pieceLen-2)·((bits+gSep-1)/gSep))+120·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+8·(((w-1)·(w-2))·2^(w-2))+8·((w-1)·2^(w-2))+8·((w-1)^(2)·2^(w-2))+8·(w-(w/2+1))+30·((w-(w/2+1))·(2^(w-(w/2+1))-1))+8·(w-w/2)+15·((w-w/2)·(2^(w-(w/2+1))-1))+8·(w/2-1)+30·((w/2-1)·(2^(w/2-1)-1))+15·((2^(w/2-1)-1)·(w/2))+8·(w/2)+8·(2^(w-w/2)·2^(w/2))+36, magicT: w·2^(w-1)+4·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+4·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+4·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+4·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+4·((pieceLen-1)·((bits+gSep-1)/gSep))+4·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+4·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+4·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+(w-(w/2+1))·(2^(w-(w/2+1))-1)+(w/2-1)·(2^(w/2-1)-1), synthEps: 0 }
+

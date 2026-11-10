@@ -1,0 +1,90 @@
+# CainXuFixedFixCode: the Cain–Xu program on LP24 with its canonical logical basis
+
+**The Cain–Xu audit runs on LP24 `[[5278, 1480, <= 24]]` with logical representatives of up to 1,672 sites and
+no parallel surgery. This study keeps the code, the machine and the program, and changes the code's logical
+basis to the canonical basis of Zheng, Zheng, Jiang and Xu
+([arXiv:2607.28605v2](https://arxiv.org/abs/2607.28605)), whose criterion the exact LP24 seed satisfies. The
+canonical representatives have 120 to 126 sites, and they are the operators that paper's thickened hypergraph
+surgery measures in parallel.** The whole program is compiled serially on the new basis; the parallel windows
+are built and certified for a column of the code and for a Toffoli layer of the program's adder. They are timed
+by the VM only for single windows: the layer's windows, 13 blocks and 100,000 ancilla qubits each, were not
+compiled to a listing, and the whole program cannot use windows at all until a layout leaves the code's 24
+residual logical qubits idle.
+
+[Resource findings](Resource/README.md) · [The code, its basis and the baseline's labels](Resource/Inputs/README.md) ·
+[Surgery windows](Resource/Surgery/README.md) · [The serial listing](Resource/System/README.md) ·
+[Semantic scope](Semantic/README.md) · [The baseline audit](../CainXu2026/README.md) ·
+[The construction](../../../docs/design/CANONICAL_LP_SURGERY.md) ·
+[The same study on a smaller code](../CainXuFixedSmallerCode/README.md)
+
+## The result
+
+| | CainXu2026 (baseline) | CainXuFixedFixCode |
+|---|---|---|
+| Logical program | `CainXu2026.prog`, `CainXu2026.qppm` | the same: a `use` of `CainXu2026.prog`; the parsed source and the logical stage are the baseline's (Lean, by `rfl`) |
+| Code | LP24, its declared basis: `Z` rows of 128 to 890 sites (mean 398), `X` rows of 182 to 1,672 (mean 1,274) | LP24, the same checks; canonical basis: 1,456 pairs of 120 to 126 sites, 24 residual pairs |
+| The canonical-basis criterion on the exact seed | not examined | holds: `rank B(A) = 271`; 31 of 35 pivot choices are admissible; the pivot block is not invertible, which leaves the residual sector |
+| Whole program, serial lowering: runtime bound | 80,178,156,211,480,799,000 ns, 2,541 years (VM, 18 pieces) | **31,994,620,134,287,322,000 ns, 1,013.9 years** (VM, 18 pieces, every one validated) |
+| Whole program, serial lowering: peak qubits | 400,371 | 403,776 |
+| A layer of 12 Toffolis, serial | 41,971,236,000 ns on 45,152 qubits | 14,206,020,000 ns on 45,152 qubits |
+| A whole column in one window: 364 `Z` measurements | not constructed | **13,905,000 ns on 62,790 qubits** (VM); 10,283 ancilla qubits, admitted, every obligation holds |
+| A layer of 12 Toffolis in parallel windows | not constructed | lowered to 9 windows, each of 101,016 ancilla qubits over 13 blocks; the certificate admits the stage and every obligation holds; **no timed listing**: the staged compile was stopped unfinished after 47 minutes |
+| Whole program with windows | not constructed | **not lowered**: its wires occupy the residual labels |
+
+## What is established, at three levels
+
+**The logical computation.** The logical stage is the baseline's byte for byte
+([Semantic scope](Semantic/README.md)). The code's checks are the baseline's, as sets; the canonical rows are a
+symplectic change of basis of the baseline's declared rows ([`Resource/Code/relation.json`](Resource/Code/relation.json)).
+For every window the admission certificate establishes on the ideal circuit that it measures exactly its listed
+products, residual rows included, preserves the rest of the logical space and has complete frame corrections.
+That measuring the residual rows leaves the program unchanged is a premise the caller states
+(`lp-idle-residual`), true of the layer compiled here and false of the whole program as laid out.
+
+**The fault-tolerant physical implementation.** The windows are thickened to 12 layers, the paper's condition
+`2 m >= d` for a monomial seed at the assumed distance 24. `Lp_surgery.certify` decides the theorem's hypotheses
+on each window's declared rows; the theorem and the phenomenological fault-distance theorem behind it are cited.
+24 is an upper bound on LP24's distance: no lower bound is proved here or in the baseline, and nothing is
+established about circuit-level faults, a decoder, a threshold, atom loss or the success of a run.
+
+**The resources.** Every number marked VM is a `RESOURCE_VALIDATED` verdict of the resource VM on a listing the
+staged compiler produced, on the baseline's machine: its latencies, permissive capacities.
+
+## Which gaps of the baseline audit close
+
+| Gap of the [baseline](../CainXu2026/Resource/README.md) | Here |
+|---|---|
+| Logical representatives rely on unpublished work; ours have large supports | Closed for LP24: a published construction, checked on the exact seed, gives representatives ten times lighter than the declared `X` rows; the serial schedule is 2.5 times shorter for it |
+| Joint high-rate surgery: no construction for LP24 | Constructed and certified for the canonical sector, at a thickening of 12. A column of 364 measurements and a 12-Toffoli layer are built. Not closed for the program: see the residual sector |
+| The residual sector (16 × 91 cyclic labels and 24 others) | Made explicit. The baseline's cyclic labels are not the canonical labels; the canonical sector's complement is 24 pairs, 16 of them with a weight-182 operator that every column or row window measures. A parallel program can use 1,456 labels a block |
+| Code, rate and distance premise | Unchanged: the same code, the distance still an upper bound |
+| Operation zone | Measured for the windows built: a window on one column holds 10,283 ancilla qubits, twice the block |
+| Code protection | The hypotheses of a cited phenomenological theorem, checked window by window, at an assumed distance |
+| Whole-block outputs, factory accounting, effective parallelism, finite-machine feasibility | Unchanged |
+
+## Reproduce
+
+From the repository root, after `lake build nexpr_canon` and the `dune build` lines at the head of the script:
+
+```bash
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR code       # LP24's canonical basis from the seed
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR relation   # against the baseline's labels
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR stages     # .prog -> .qppm -> .qec
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR listing    # .qec -> .sysprog (about 7 min, 8 GB)
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR vm         # the VM on the installed listing, 18 pieces
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR windows    # a column window and a two-block window
+FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR layer      # the Toffoli layer, serial and windowed
+dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows
+lake build FormalRV.Targets.CainXuFixedFixCode
+```
+
+## What is in this folder
+
+| Path | What it is |
+|---|---|
+| `CainXuFixedFixCode.prog/` | the source: one line, a `use` of `CainXu2026.prog` |
+| `CainXuFixedFixCode.qppm/` | its compilation to logical Pauli product measurements (md5 `fe4056ef881c3e63d5d2e3d7c235ca2d`, the baseline's) |
+| `CainXuFixedFixCode.qec/` | its serial lowering to LP24 blocks with the canonical basis (md5 `d87ceed35ee12e6d1649f63c37731b38`) |
+| `CainXuFixedFixCode.sysprog/` | the timed listing of the serial lowering at the paper point (md5 `5d82bb653f7607aff6296cf902982a95`, 131 MB) |
+| [`Resource/`](Resource/README.md) | findings, the code's declaration and reports, the windows' evidence, the listing's verdict, the reproduction script |
+| [`Semantic/`](Semantic/README.md) | the Lean module that identifies the logical stage with the baseline's |

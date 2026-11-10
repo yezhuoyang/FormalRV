@@ -1289,7 +1289,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let order = if not wu.Sysc_expand.wu_port then [] else
       let above = [ ("dbase", "wtop", Lit 0) ]
       and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
-                  :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
+                  :: (if wu.Sysc_expand.wu_bqbase <> None then [ ("bqbase", "dbase", Lit wu.Sysc_expand.wu_n) ]
+                      else List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n))) in
       if List.for_all holds above then above else if List.for_all holds below then below else [] in
     Hashtbl.replace Sysc_schedule.frame_facts name (facts @ optional @ order)) Sysc_expand.window_units;
   (* C5: the ancilla allocations of every placed unit never overlap *)

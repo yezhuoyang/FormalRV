@@ -1,0 +1,5 @@
+gadget cxUnlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb):
+  cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) @ id()
+  powerProductRelease(w/2, addrBase, ppLow, W+cb) @ id()
+  powerProductRelease(w-w/2, addrBase+w/2, ppHigh, W+cb+2^(w/2)-(w/2+1)) @ id()
+

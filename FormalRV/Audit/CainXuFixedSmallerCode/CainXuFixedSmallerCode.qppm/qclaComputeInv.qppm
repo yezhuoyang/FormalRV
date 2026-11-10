@@ -1,0 +1,5 @@
+gadget qclaComputeInv(n, lg, qa, qb, st, qz, qx):
+  qclaCarryInv(n, lg, qb, st, qz, qx) @ id()
+  qclaInitP(n-1, qa+st, qb+st, st) @ id()
+  qclaInitG(n, qa, qb, st, qz) @ id()
+

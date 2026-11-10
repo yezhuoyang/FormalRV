@@ -1,0 +1,6 @@
+gadget relocMajChain[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 3164650*(n - 1) + 3164650, c: rv_ic + rv_qrec + 6954*(n - 1) + 6954, syndrome: rv_is + rv_qsyn + 11374272*(n - 1) + 91728*(1 - (1 - ((qecParam2 + rv_database)/1480 - (n + qecParam3 + rv_database)/1480 + ((n + qecParam3 + rv_database)/1480 - (qecParam2 + rv_database)/1480)))) + 91728*(1 - (1 - ((rv_database + (qecParam3 + (n - 1) - 1))/1480 - (qecParam2 + rv_database)/1480 + ((qecParam2 + rv_database + (n - 1))/1480 - (rv_database + (qecParam3 - 1))/1480)))) + 9356256](n, qecParam2, qecParam3, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1428520000*(n - 1) + 1428520000 ns:
+  for 0 <= rv_peel1 < 1 - (1 - n) every 1428520000 ns:
+    @0 ns  call cuccaroMAJ(n + qecParam3, qecParam2, qecParam3, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  for 0 <= k < n - 1 every 1428520000 ns:
+    @1428520000 ns  call cuccaroMAJ(k + qecParam3, k + qecParam2 + 1, k + qecParam3 + 1, rv_database, 5505444*k + 8258166, 14*k + 21, 5503680*k + rv_qsyn + 8255520, 1728*k + rv_qrec + 2592, 3164650*k + rv_anc + 3164650, 366912*k + rv_is + 366912, 5226*k + rv_ic + 5226)
+

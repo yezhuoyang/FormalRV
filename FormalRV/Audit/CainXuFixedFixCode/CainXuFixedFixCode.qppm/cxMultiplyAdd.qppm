@@ -1,0 +1,4 @@
+gadget cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, pass, numWinMul, tSize, ctrlIdx, cb):
+  for 0 <= k < numWinMul:
+    cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase+(wBase-pBase)·((m+pass) mod 2), pBase+(wBase-pBase)·((m+pass+1) mod 2), anzBase, addrZone, eBase, eWin, k, ctrlIdx, k·tSize+2·((m·numWinMul)·tSize)+(numWinMul·pass)·tSize, cb+k·(W+(2^(wExp+wMul)-1)+2^((wExp+wMul)/2)-((wExp+wMul)/2+1)+2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1))) @ id()
+
