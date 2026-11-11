@@ -664,12 +664,80 @@ let run_merge (j : merge_job) : float * float =
    which is the part this check does not cover. *)
 (* the instances simulated with members sharing a block *)
 let shared_instances = ref 0
+(* `cat-labels`: the families simulated at their first members only, and the contacts read of their whole emissions *)
+let truncated_families = ref 0
+let contacts_read = ref 0
+
+(* `cat-labels`, a family too large to simulate at its own size: its emitted rounds are read gate by gate.  In
+   every round, each member selected by a source cell has the controlled Paulis of its declared row on its
+   declared block, each once from a cat qubit and nothing else under its guard, and every member of the range is
+   there.  With the same emission simulated at the family's first members
+   (`family_instances`), what is left unchecked of the whole merge is that the cat of its size is prepared and
+   read as the simulated one is.  Only a `mask=input` family of one code is read; another is an obligation. *)
+let check_contacts (code : Code.block) (c : Sysc_expand.merge_cert) (fn : Qec_ast.fan) : unit =
+  incr truncated_families;
+  match fn.Qec_ast.fsrc, fold fn.Qec_ast.flo, fold fn.Qec_ast.fhi with
+  | Some fsrc, Lit lo, Lit hi when fn.Qec_ast.finput && fn.Qec_ast.frec = None && c.Sysc_expand.mc_multi = None ->
+      let member = fn.Qec_ast.ffactor in
+      let n = code.Code.n in
+      let eval sub e = idx_eval (fun x -> match List.assoc_opt x sub with Some k -> k | None -> 0) e in
+      (* a round's contacts under each source cell *)
+      let cells : (int, (int * string) list ref) Hashtbl.t = Hashtbl.create 4096 in
+      let flush () =
+        if Hashtbl.length cells > 0 then begin
+          let base = eval [] fsrc in
+          for v = lo to hi - 1 do
+            let sub = [ (fn.Qec_ast.fbinder, v) ] in
+            let row = Sysc_expand.factor_row code member.Qec_ast.lkind (eval sub member.Qec_ast.logical) in
+            let want = List.sort compare (List.map (fun (q, p) ->
+                (eval sub member.Qec_ast.patch * n + q, Sysc_expand.ctrl_gate p)) row.Code.sites) in
+            let got = match Hashtbl.find_opt cells (base + (v - lo)) with
+              | Some l -> List.sort compare !l | None -> [] in
+            if got <> want then
+              mismatch "%s: member %d of the family merge has %d contacts under its source cell, not the %d of its declared row"
+                c.mc_unit v (List.length got) (List.length want);
+            contacts_read := !contacts_read + List.length got
+          done;
+          if Hashtbl.length cells <> hi - lo then
+            mismatch "%s: the family merge has contacts under %d source cells for %d members" c.mc_unit (Hashtbl.length cells) (hi - lo);
+          Hashtbl.reset cells
+        end in
+      let rec walk ~top sub guard (p : prog) = match p with
+        | Seq _ -> List.iter (walk ~top sub guard) (Sysc_ir.items p)
+        | For (v, a, b, body) ->
+            (* the loop over the rounds is the outermost one: each round is read on its own *)
+            for i = eval sub a to eval sub b - 1 do
+              walk ~top:false ((v, i) :: List.remove_assoc v sub) guard body;
+              if top then flush ()
+            done
+        | Guard ([ BS (_, cell) ], body) when guard = None -> walk ~top sub (Some (eval sub cell)) body
+        | Guard _ | GuardNot _ | Cases _ | Call _ ->
+            mismatch "%s: the rounds of the family merge hold a statement the contact reading does not know" c.mc_unit
+        | Op (G2 (g, QG _, QD d)) ->
+            (match guard with
+             | Some cell ->
+                 let l = match Hashtbl.find_opt cells cell with
+                   | Some l -> l | None -> let l = ref [] in Hashtbl.replace cells cell l; l in
+                 l := (eval sub d, g) :: !l
+             | None -> ())
+        | Op (G2 (_, _, QD _)) -> mismatch "%s: a contact of the family merge is not controlled by a cat qubit" c.mc_unit
+        | _ -> () in
+      (try walk ~top:true [] None c.mc_emitted; flush ()
+       with Gexpr.Refused m | Failure m -> mismatch "%s: the family merge's contacts do not evaluate (%s)" c.mc_unit m)
+  | _ ->
+      obligations := Printf.sprintf "%s: a family merge simulated at its first members only; its whole emission is not read \
+                                     (not a `mask=input` family of one code over a literal range)" c.mc_unit :: !obligations
 
 let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
   match c.Sysc_expand.mc_fan with
   | None -> 0
   | Some fn when Sysc_expand.is_port fn.Qec_ast.ffactor -> 0
-  | Some fn ->
+  | Some whole ->
+      (* `cat-labels`: the family simulated and its emitted statements (`mc_sim`): the merge's own, or the same
+         emission at the first members of a family too large to simulate, whose whole emission is then read
+         gate by gate (`check_contacts`) *)
+      let fn, emitted = match c.Sysc_expand.mc_sim with Some (f, p) -> (f, p) | None -> (whole, c.mc_emitted) in
+      if fn != whole then check_contacts code c whole;
       (* each factor's own code (a multi-family file: its family's), and the address of the
          members' family: the certified member's block address less its block index times n *)
       let codes = match c.Sysc_expand.mc_multi with
@@ -687,9 +755,9 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
       let member = fn.Qec_ast.ffactor in
       (* the variables the shape of the family depends on, and every other free variable *)
       let binders = fold_prog (fun acc -> function
-        | For (v, _, _, _) -> v :: acc | Op (Parity (v, _, _, _, _, _)) -> v :: acc | _ -> acc) [] c.mc_emitted in
+        | For (v, _, _, _) -> v :: acc | Op (Parity (v, _, _, _, _, _)) -> v :: acc | _ -> acc) [] emitted in
       let seen = Hashtbl.create 32 in
-      ignore (Sysc_opt.map_idx_prog (fun e -> List.iter (fun v -> Hashtbl.replace seen v ()) (expr_vars e); e) c.mc_emitted);
+      ignore (Sysc_opt.map_idx_prog (fun e -> List.iter (fun v -> Hashtbl.replace seen v ()) (expr_vars e); e) emitted);
       let shape = List.sort_uniq compare (List.filter (fun v -> v <> fn.Qec_ast.fbinder && not (List.mem v binders))
         (List.concat_map expr_vars ([ fn.Qec_ast.flo; fn.Qec_ast.fhi; fn.Qec_ast.fmask; member.Qec_ast.patch; member.Qec_ast.logical ]
                                     @ List.map (fun (p, _, _) -> p) fixed))) in
@@ -760,7 +828,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
             let size = hi - lo in
             if size >= 1 && (size <= 3 || literal_size) then begin
               let at v e = idx_eval (fun x -> if x = fn.Qec_ast.fbinder then v else env x) e in
-              let masks = List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask) in
+              (* a family whose members are selected by source cells or records does not read its mask's
+                 value (below): where the mask does not evaluate (a bit of a word wider than a machine
+                 integer, in a copy with the width pinned) the instance is still taken, one per mode *)
+              let masks = try List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask)
+                with _ when c.Sysc_expand.mc_sim <> None && (fn.Qec_ast.finput || fn.Qec_ast.frec <> None) ->
+                  List.init size (fun i -> if i < mode then 1 else 0) in
               let mblocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch) in
               (* a fixed factor's block: its family and index (blocks of two families never meet) *)
               let fblocks = List.filter_map (fun (p, (f : Qec_ast.lfactor), _) ->
@@ -925,7 +998,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | QA e -> QA (close base e) | QP e -> QP (close base e) in
         let helper = q_close c.mc_helper in
         let t0 = Unix.gettimeofday () in
-        let ops = inst base c.mc_emitted @ [ (Meas (Sys_ast.BZ, helper, BI ("split", Lit 0, Lit 1)), []) ] in
+        let ops = inst base emitted @ [ (Meas (Sys_ast.BZ, helper, BI ("split", Lit 0, Lit 1)), []) ] in
         t_inst := !t_inst +. (Unix.gettimeofday () -. t0); n_ops := !n_ops + List.length ops;
         let key env q = raw_key env q in
         let port_keys = Hashtbl.create 64 in
@@ -1436,6 +1509,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   let certs = !Sysc_expand.merge_certs in
   obligations := [];
   shared_instances := 0;
+  truncated_families := 0; contacts_read := 0;
   Hashtbl.reset shape_memo;
   let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () -> check_merges code certs) in
   let family_cases = Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
@@ -1469,5 +1543,6 @@ let reset () =
   obligations := [];
   Hashtbl.reset shape_memo;
   shared_instances := 0;
+  truncated_families := 0; contacts_read := 0;
   Hashtbl.reset fan_used;
   window_rows := 0

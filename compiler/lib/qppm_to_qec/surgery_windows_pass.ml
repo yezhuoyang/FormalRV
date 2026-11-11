@@ -201,6 +201,8 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
      write one cell *)
   | StoreSrc (r, i, sel) when sel_known sel ->
       Some (sel_reads sel, [ ("source:" ^ Qppm_ast.creg_pretty r, i) ])
+  (* a record parity over source cells writes its band and reads no record: a statement of its trip *)
+  | ParityRec (_, _, _, ss, b) when List.for_all (function SelSrc _ -> true | _ -> false) ss -> Some ([ (RC, b) ], [])
   | _ -> None
 
 let rec prog_reads (p : prog) : band list = match p with
@@ -278,6 +280,9 @@ let sstmt env (s : stmt) : stmt =
   | MeasLogical (f, b) -> MeasLogical (sfac env f, sb env b)
   | StoreSrc (r, i, sel) -> StoreSrc (r, si env i, ssel env sel)
   | Transversal x -> Transversal { x with tblocks = t x.tblocks }
+  | ParityRec (v, n, m, ss, b) ->
+      let env' = List.remove_assoc v env in
+      ParityRec (v, si env n, si env' m, List.map (ssel env') ss, sb env b)
   | _ -> raise Unsupported
 let rec sprog env (p : prog) : prog = match p with
   | Skip -> Skip
@@ -297,6 +302,69 @@ let rec unloop (p : prog) : prog = match p with
        | Some l, Some h when h <= l -> Skip
        | Some l, Some h when h = l + 1 -> (try sprog [ (v, Lit l) ] b with Unsupported -> ForRange (v, lo, hi, b))
        | _ -> ForRange (v, lo, hi, b))
+  | p -> p
+
+(* `unroll-levels`: a loop of few literal trips whose index stands in an exponent (of a factor's block or label, or of
+   an inner loop's bound), or in the bound of a loop inside it, is written out, one copy of its body a trip.  No
+   operand of a level of a copy tree is affine in the level, and a layer of a phase grid runs the rows its number
+   selects; written out, the loops inside are loops over their own index alone.  A loop whose body is one loop of
+   at most one trip (a presence), taken exactly on an interval of its own trips, becomes the loop over that
+   interval.  A body this pass cannot substitute keeps its loop. *)
+let unroll_levels_max () = match Option.bind (Sys.getenv_opt "FORMALRV_UNROLL_LEVELS_MAX") int_of_string_opt with
+  | Some n when n >= 1 -> n | _ -> 64
+let rec in_exponent v (e : idx) : bool = match e with
+  | Pow (a, b) -> List.mem v (free_vars b) || in_exponent v a
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) -> in_exponent v a || in_exponent v b
+  | _ -> false
+let stmt_factors (s : stmt) : lfactor list = match s with
+  | MergeOp (t, _) | Frame t | CondFrame (_, t) -> t
+  | CondMerge (_, a, b) -> a @ b
+  | Extract (_, Some e) -> Option.value ~default:[] e.eparents
+  | Split (Some sp) -> sp.yields
+  | PrepState (_, PLogical f) | MeasLogical (f, _) -> [ f ]
+  | _ -> []
+let rec level_indexed v (p : prog) : bool = match p with
+  | Stmt s -> List.exists (fun (f : lfactor) -> in_exponent v f.patch || in_exponent v f.logical) (stmt_factors s)
+  | Seq (a, b) -> level_indexed v a || level_indexed v b
+  | ForRange (w, lo, hi, b) -> List.mem v (free_vars lo) || List.mem v (free_vars hi) || (w <> v && level_indexed v b)
+  | Guard (_, b) -> level_indexed v b
+  | _ -> false
+(* for v in [l, h): (for g < P1(v): body1; for g < P2(v): body2; ..), each P a 0/1 literal at every v and 1 exactly
+   on an interval, the intervals one after another in the order of the bodies: the loops over those intervals, one
+   after another.  Every trip runs the same statements in the same order as before. *)
+let presence_interval v l h (b : prog) : prog option =
+  let interval (p : prog) = match p with
+    | ForRange (g, Lit 0, bound, inner) when lit bound = None && h - l <= 4096 ->
+        let values = List.init (h - l) (fun i -> lit (subst_idx [ (v, Lit (l + i)) ] bound)) in
+        if not (List.for_all (fun x -> x = Some 0 || x = Some 1) values) then None else
+        let ones = List.filteri (fun i _ -> List.nth values i = Some 1) (List.init (h - l) (fun i -> l + i)) in
+        (match ones with
+         | [] -> Some (l, l, g, inner)
+         | a :: _ -> let n = List.length ones in if ones = List.init n (fun i -> a + i) then Some (a, a + n, g, inner) else None)
+    | _ -> None in
+  let items = List.map interval (flatten b) in
+  if items = [] || List.mem None items then None else
+  let items = List.filter (fun (a, c, _, _) -> c > a) (List.filter_map Fun.id items) in
+  let rec ordered = function (_, c, _, _) :: (((a, _, _, _) :: _) as rest) -> c <= a && ordered rest | _ -> true in
+  if not (ordered items) then None else
+  (try Some (seq (List.map (fun (a, c, g, inner) -> ForRange (v, Lit a, Lit c, sprog [ (g, Lit 0) ] inner)) items))
+   with Unsupported -> None)
+let rec unroll_levels (p : prog) : prog = match p with
+  | Seq (a, b) -> seq [ unroll_levels a; unroll_levels b ]
+  | Guard (ss, b) -> Guard (ss, unroll_levels b)
+  | ForRange (v, lo, hi, b) ->
+      (match lit lo, lit hi with
+       | Some l, Some h ->
+           (* the interval of a presence first: its loop stays a loop *)
+           (match presence_interval v l h b with
+            | Some q ->
+                unloop (seq (List.map (function
+                  | ForRange (w, a, c, inner) -> ForRange (w, a, c, unroll_levels inner) | q -> q) (flatten q)))
+            | None when h - l >= 1 && h - l <= unroll_levels_max () && level_indexed v b ->
+                (try seq (List.init (h - l) (fun i -> unroll_levels (unloop (sprog [ (v, Lit (l + i)) ] b))))
+                 with Unsupported -> ForRange (v, lo, hi, unroll_levels b))
+            | None -> ForRange (v, lo, hi, unroll_levels b))
+       | _ -> ForRange (v, lo, hi, unroll_levels b))
   | p -> p
 
 (* ── groups and independence ───────────────────────────────────────────────────────────────────────────── *)
@@ -970,6 +1038,7 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
    then rewrite the planned loops and cut every reader. The tail widths it used, or None when it has no window. *)
 let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
   let body = unloop body0 in
+  let body = if !(Optional_passes.unroll_levels.cell) then unroll_levels body else body in
   let plans = ref [] in
   let rec plan_walk depth binders (p : prog) = match p with
     | Seq (a, b) -> plan_walk depth binders a; plan_walk depth binders b
@@ -1306,6 +1375,32 @@ let db_zero (file : qec_file) : bool =
   walk false file.body;
   List.iter (fun (g : gadget) -> walk (Hashtbl.mem pos g.gname) g.gbody) file.gadgets;
   !ok
+
+(* `literal-families`: where rv_database is 0 (`db_zero`), a family merge's members and its extraction's block range
+   are written without it.  The windows of this pass already name their blocks that way; a family merge is not a
+   window, and its members' blocks and labels are literals in a copy with literal formals only once the base is
+   gone.  The fixed factors, the bands and every other statement are unchanged.  It does not need the windows:
+   prepare_qec runs it on a lowering without them too, so a windowed stage and its serial stage name the same
+   members. *)
+let literal_families (file : qec_file) : qec_file * string list =
+  if not (!(Optional_passes.literal_families.cell) && db_zero file) then (file, []) else
+  let n = ref 0 in
+  let z e = fold_ (subst_idx [ ("rv_database", Lit 0) ] e) in
+  let stmt (s : stmt) : stmt = match s with
+    | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) ->
+        incr n;
+        MergeOp (t, Some { m with mfan = Some { fn with ffactor = { fn.ffactor with patch = z fn.ffactor.patch; logical = z fn.ffactor.logical } } })
+    | Extract (r, Some ({ erange = Some (fam, b); _ } as e)) ->
+        Extract (r, Some { e with erange = Some (fam, { lo = z b.lo; hi = z b.hi }) })
+    | s -> s in
+  let rec walk (p : prog) : prog = match p with
+    | Stmt s -> Stmt (stmt s)
+    | Seq (a, b) -> Seq (walk a, walk b)
+    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, walk b)
+    | Guard (ss, b) -> Guard (ss, walk b)
+    | p -> p in
+  let file = { file with body = walk file.body; gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) file.gadgets } in
+  (file, if !n = 0 then [] else [ Printf.sprintf "literal-families: %d family merges written without rv_database" !n ])
 
 let make_env (file : qec_file) : (env, string) result =
   let data_code = List.find_map (function FFam (c, _, name) when name <> "LogicalAncilla" -> Some (c, name) | _ -> None) file.prog_formals in

@@ -4,7 +4,7 @@
 #   dune build --root compiler bin/lp_canonical.exe bin/lp_surgery.exe bin/prepare_qec.exe bin/qec_sys_staged.exe \
 #     bin/window_trace.exe analysis/system_sensitivity/prepare_mapped_qppm.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
-# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|full-windows|full-compile|full-vm|all]
+# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|step|full-windows|full-compile|full-vm|all]
 #   code          the [[468,36,20]] declaration from its seed (lp_canonical), compared with Resource/Inputs/LP36.qec,
 #                 and its canonical-basis report, compared with Resource/Code/LP36.report.json
 #   stages        .prog -> .qppm (prepare_mapped_qppm --ccx-open) -> .qec (prepare_qec, LP36), compared with the installed stages
@@ -24,11 +24,19 @@
 #   capacity      a layer of 720 Toffolis (20 blocks a register) with windows, on the baseline's machine and on the
 #                 machine with the three bandwidths lifted (Resource/Inputs/CainXuFixedSmallerCode.windows.machine):
 #                 the first is refused by the compiler's capacity check, the second has a VM verdict (about 6 min)
+#   lookup        two pieces of a lookup, a table lookup of 8 words of 80 bits and the phase grid of an unlookup of
+#                 16 addresses, serial and with windows, by the whole program's options: certified, compared,
+#                 compiled and run through the VM (about 4 min).  OLD=1: the recipe before 10 November, for the
+#                 comparison
+#   step          one lookup with its addition and unlookup at the paper point, the unit the exponentiation
+#                 repeats, as a program of its own with windows: certified, compared, compiled and run through
+#                 the VM (about 45 min, 8 GB).  Not part of `all`
 #   full-windows  the whole program lowered with windows at the paper point, the windows of a run of blocks as one
 #                 loop (window-runs): every window system and statement certified, and every gadget with a window
 #                 compared with its serial stage (the .qec stage only; LP_LAYERS and LP_COPIES as above; 1 min)
 #   full-compile  the staged compile of that stage on the lifted machine (run full-windows first; unthickened
-#                 windows: 50 min, 9 GB).  MEMORY_GB (default 17) stops it there.  Not part of `all`
+#                 windows: 40 min, 9.4 GB).  MEMORY_GB (default 17) stops it there.  STAGE=reference compiles the
+#                 serial stage the windowed one was compared with (5 min).  Not part of `all`
 #   full-vm       the resource VM on that listing at the paper point, by pieces (run full-compile first): the
 #                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
 #                 transform, 6, takes 96 cpu-minutes), then one lookup with its addition as a root.  PIECES
@@ -37,7 +45,7 @@
 #                 (default 4) runs that many at once.  Not part of `all`
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u
-OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|full-windows|full-compile|full-vm|all]}; STEP=${2:-all}
+OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|step|full-windows|full-compile|full-vm|all]}; STEP=${2:-all}
 LP_LAYERS=${LP_LAYERS:-4}; LP_COPIES=${LP_COPIES:-5}
 # the fault-distance obligations are asked at the paper's thickening only
 if [ "$LP_LAYERS" = 4 ] && [ "$LP_COPIES" = 5 ]; then CERTIFY="--systems"; else CERTIFY="--systems --certificate-only"; fi
@@ -64,6 +72,12 @@ WIN="--opt surgery-windows --opt lp-windows --opt uniform-fixups --opt split-res
 # the serial stage a windowed stage is compared with: the same options less the window pass
 REF="--opt uniform-fixups --opt split-residues --opt window-copies"
 SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds"
+# the whole program and the lookup cuts: the windows of a run of blocks as one loop, the level loops of a copy tree
+# and of a phase grid written out, a family merge's members without rv_database; and their System options, the
+# table write through the cat and the copy tree's clock
+WINP="$WIN --opt window-runs --opt unroll-levels --opt literal-families"
+REFP="$REF --opt literal-families"
+SYSP="$SYS,layered-windows,distance-loops,seam-layer,level-clocks,closed-spans,exact-clocks,cat-labels"
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
 # a permissive contract line for every gadget of a .qec, as the baseline's system contracts state them; with a
 # second argument the three bandwidths are that number (the lifted machine's) and the runtime 10^20 ns
@@ -159,7 +173,7 @@ cut_program() { # $1 the cut, $2 the last gadget, $3 logical qubits, $4 the call
 # $4.. further prepare_qec arguments
 traced() {
   local stem=$1 src=$2 point=$3; shift 3
-  $B/prepare_qec.exe "$src" --code LP36 --distance 20 --codes-from $I/LP36.qec "$@" $R1 $REF --point "$point" -o "$stem.reference.qec" > "$stem.reference.log" 2>&1 \
+  $B/prepare_qec.exe "$src" --code LP36 --distance 20 --codes-from $I/LP36.qec "$@" $R1 ${REFOPTS:-$REF} --point "$point" -o "$stem.reference.qec" > "$stem.reference.log" 2>&1 \
     || { tail -3 "$stem.reference.log"; exit 1; }
   $B/window_trace.exe "$stem.reference.qec" "$stem.windowed.qec" --json > "$stem.windowed.trace.json" \
     || { echo "  the windowed stage differs from its serial stage: $stem.windowed.trace.json"; exit 1; }
@@ -221,6 +235,65 @@ if run capacity; then
   MACHINE=lifted compile_vm "$C/initG720.windowed"
 fi
 
+# two pieces of a lookup, each cut from the program and closed on one call: a table lookup of 8 words of 80 bits
+# (`decodedQROMSegCoh` at d = 3) and the phase grid of an unlookup of 16 addresses (`maskedPhaseParity`, 4 x 4).
+# Each is lowered serially and with windows by the whole program's options, certified, compared, compiled on the
+# lifted machine and run through the VM with any table of that size.  OLD=1 runs the recipe before 10 November
+# (no `unroll-levels`, `literal-families`, `cat-labels` nor the copy tree's clock)
+# CUT_STAGES (default "reference windowed") names the stages compiled and run; CUT_ENV is the staged compiler's
+# environment
+closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells, $5 the call, $6 the VM's table
+  local name=$1 wins refs sys
+  cut_program "$K/$name.qppm" "$2" "$3" "$5"
+  sed -i.bak "s/^program\\[q: $3, c: 1\\]:/program[q: $3, c: $4]:/" "$K/$name.qppm" && rm -f "$K/$name.qppm.bak"
+  printf 'n=1\n' > "$K/literal.inputs"; printf '%s\n' "$6" > "$K/$name.table.inputs"
+  if [ "${OLD:-}" = 1 ]; then wins="$WIN --opt window-runs"; refs=$REF; sys="$SYS,layered-windows,distance-loops,seam-layer"
+  else wins=$WINP; refs=$REFP; sys=$SYSP; fi
+  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=1 FORMALRV_LP_COPIES=1 \
+    $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $wins --point "$K/literal.inputs" \
+    -o "$K/$name.windowed.qec" > "$K/$name.windowed.log" 2>&1 || { tail -3 "$K/$name.windowed.log"; exit 1; }
+  grep -E '^surgery-windows: [0-9]|^literal-families' "$K/$name.windowed.log" | sed 's/^/  /'
+  if grep -q '^surgery-windows: 0 windows' "$K/$name.windowed.log"; then
+    # no window: the reference stage is the same lowering, and there is nothing to certify or compare
+    $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $refs --point "$K/literal.inputs" \
+      -o "$K/$name.reference.qec" > "$K/$name.reference.log" 2>&1 || { tail -3 "$K/$name.reference.log"; exit 1; }
+  else
+    $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$K/$name.windowed.qec" --systems --certificate-only > "$K/$name.windowed.certificate.json" \
+      || { echo "  a window system or a statement is refused: $K/$name.windowed.certificate.json"; exit 1; }
+    echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$K/$name.windowed.certificate.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$K/$name.windowed.certificate.json") window systems admitted"
+    REFOPTS=$refs FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 traced "$K/$name" "$K/$name.qppm" "$K/literal.inputs" --requires --closed-program
+  fi
+  for t in ${CUT_STAGES:-reference windowed}; do
+    contracts "$K/$name.$t.qec" 1000000000000 > "$K/$name.$t.sysspec"
+    env SYSC_CLEAN_MEMO=1 ${CUT_ENV:-} $B/qec_sys_staged.exe "$K/$name.$t.qec" --machine $WIDE --system-spec "$K/$name.$t.sysspec" -o "$K/$name.$t.sysprog" \
+      --maintenance background --opt $sys > "$K/$name.$t.out" 2> "$K/$name.$t.err" || { tail -3 "$K/$name.$t.err"; exit 1; }
+    grep -a -E '^(C2 families|side condition)' "$K/$name.$t.out" | cut -c1-600 | sed 's/^/  /'
+    echo "  $(digest "$K/$name.$t.sysprog") $(wc -c < "$K/$name.$t.sysprog") bytes"
+    OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+      $VM "$K/$name.$t.sysprog" --json --validate-resources --provenance --inputs "$K/$name.table.inputs" > "$K/$name.$t.vm.json" 2> "$K/$name.$t.vm.err"
+    verdict "$name.$t" "$K/$name.$t.vm.json"
+    grep -q '"RESOURCE_VALIDATED"' "$K/$name.$t.vm.json" || { echo "  not validated: $K/$name.$t.vm.json"; exit 1; }
+  done
+}
+if run lookup; then
+  echo "== lookup"
+  K=$OUT/lookup; mkdir -p "$K"
+  closed_cut look3 decodedQROMSegCoh 180 1 "decodedQROMSegCoh(3, 80, 1, 4, 26, 1, 80, 81, 0, 0, 0, 19)" 'T=bound[8,0,1208925819614629174706175]'
+  closed_cut phase4 maskedPhaseParity 72 8 "maskedPhaseParity(8, 2, 2, 30, 34, 0, 0)" 'Tbar=bound[32,0,3]'
+fi
+
+# one lookup with its addition and unlookup at the paper point (`cxLaRunwayAt`, the unit the exponentiation
+# repeats 506,616 times), cut from the program and closed on that call, with windows: certified, compared with
+# its serial stage, compiled without the checks of the finished listing (as the whole program) and run through
+# the VM as a program of its own.  About 45 min, 8 GB.  Not part of `all`
+if [ "$STEP" = step ]; then
+  echo "== step"
+  K=$OUT/step; mkdir -p "$K"
+  CUT_STAGES=windowed CUT_ENV="SYSC_LISTING_CHECKS=off SYSC_C5=off OCAMLRUNPARAM=s=8M,o=80" \
+    closed_cut step cxLaRunwayAt 57888 1 "cxLaRunwayAt(10, 2048, 2086, 2086, 2086, 11, 12519, 12529, 12539, 12571, 4173, 8346, 57864, 0, 57865)" \
+    "$($PY -I -c "print('T=bound[1024,0,%d]' % (2**2048 - 1))")"
+fi
+
 if run full-windows; then
   echo "== full-windows"
   F=$OUT/full_windows; mkdir -p "$F"
@@ -233,40 +306,45 @@ if run full-windows; then
   # --closed-program: the gadgets the program reaches, and after the copies the ones it still reaches (a gadget
   # every call of which goes to a copy is left out: 252 of 362 stay)
   FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES \
-    $B/prepare_qec.exe "$F/$N.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $WIN --opt window-runs --point "$F/lowering.inputs" \
+    $B/prepare_qec.exe "$F/$N.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $WINP --point "$F/lowering.inputs" \
     -o "$F/$N.windowed.qec" > "$F/prepare.log" 2>&1 || { tail -3 "$F/prepare.log"; exit 1; }
   grep 'surgery-windows: [0-9]' "$F/prepare.log" | sed 's/^/  /'
   echo "  $(digest "$F/$N.windowed.qec") $(wc -c < "$F/$N.windowed.qec") bytes"
   $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$F/$N.windowed.qec" --systems --certificate-only > "$F/$N.windowed.certificate.json" \
     || { echo "  a window system or a statement is refused: $F/$N.windowed.certificate.json"; exit 1; }
   echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$F/$N.windowed.certificate.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$F/$N.windowed.certificate.json") window systems admitted"
-  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 traced "$F/$N" "$F/$N.qppm" "$F/lowering.inputs" --requires --closed-program
+  REFOPTS=$REFP FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 traced "$F/$N" "$F/$N.qppm" "$F/lowering.inputs" --requires --closed-program
 fi
 
 if [ "$STEP" = full-compile ]; then
-  echo "== full-compile"
+  # STAGE=reference compiles the serial stage the windowed one was compared with (full-windows wrote it), on the
+  # same machine with the same options
+  T=${STAGE:-windowed}
+  echo "== full-compile ($T)"
   F=$OUT/full_windows
-  [ -f "$F/$N.windowed.qec" ] || { echo "run the full-windows step first"; exit 2; }
-  contracts "$F/$N.windowed.qec" 1000000000000 > "$F/$N.windowed.sysspec"
+  [ -f "$F/$N.$T.qec" ] || { echo "run the full-windows step first"; exit 2; }
+  contracts "$F/$N.$T.qec" 1000000000000 > "$F/$N.$T.sysspec"
   # `seam-layer` keeps a power wider than a machine integer symbolic: a copy of a gadget with a family's size pinned
   # has the mask 2^(2086 - (j + 1)) at a literal member.  The checks of the finished listing are off (C6's trip
   # check passes 17 GB on this program) and so is C5, as for the baseline's listing
-  SYSC_LISTING_CHECKS=${SYSC_LISTING_CHECKS:-off} SYSC_PROFILE=1 SYSC_CLEAN_MEMO=1 SYSC_C5=off OCAMLRUNPARAM=${OCAMLRUNPARAM:-s=8M,o=80} $B/qec_sys_staged.exe "$F/$N.windowed.qec" --machine $WIDE --system-spec "$F/$N.windowed.sysspec" \
-    -o "$F/$N.windowed.sysprog" --maintenance background --opt $SYS,layered-windows,distance-loops,seam-layer --point $POINT > "$F/compile.out" 2> "$F/compile.err" &
+  SYSC_LISTING_CHECKS=${SYSC_LISTING_CHECKS:-off} SYSC_PROFILE=1 SYSC_CLEAN_MEMO=1 SYSC_C5=off OCAMLRUNPARAM=${OCAMLRUNPARAM:-s=8M,o=80} $B/qec_sys_staged.exe "$F/$N.$T.qec" --machine $WIDE --system-spec "$F/$N.$T.sysspec" \
+    -o "$F/$N.$T.sysprog" --maintenance background --opt $SYSP --point $POINT > "$F/compile.$T.out" 2> "$F/compile.$T.err" &
   PID=$!
   while kill -0 $PID 2>/dev/null; do
     M=$(top -l 1 -pid $PID -stats mem 2>/dev/null | tail -1 | tr -d ' +-')
     case $M in *G) G=${M%G}; if [ "${G%.*}" -ge "${MEMORY_GB:-17}" ]; then echo "  stopped at $M"; kill $PID; fi ;; esac
     sleep 10
   done
-  grep -a -E '^\[sysc\] [A-Z].* s  heap|refused' "$F/compile.err" | sed 's/^/  /'
-  [ -f "$F/$N.windowed.sysprog" ] && echo "  $(digest "$F/$N.windowed.sysprog") $(wc -c < "$F/$N.windowed.sysprog") bytes" || echo "  no listing"
+  grep -a -E '^\[sysc\] [A-Z].* s  heap|refused' "$F/compile.$T.err" | sed 's/^/  /'
+  grep -a -E '^(C2 families|side condition)' "$F/compile.$T.out" | cut -c1-600 | sed 's/^/  /'
+  [ -f "$F/$N.$T.sysprog" ] && echo "  $(digest "$F/$N.$T.sysprog") $(wc -c < "$F/$N.$T.sysprog") bytes" || echo "  no listing"
 fi
 
 if [ "$STEP" = full-vm ]; then
-  echo "== full-vm (the windowed listing, the paper point, by pieces)"
-  F=$OUT/full_windows; P=$F/pieces; mkdir -p "$P"
-  [ -f "$F/$N.windowed.sysprog" ] || { echo "run the full-compile step first"; exit 2; }
+  T=${STAGE:-windowed}
+  echo "== full-vm (the $T listing, the paper point, by pieces)"
+  F=$OUT/full_windows; P=$F/pieces.$T; mkdir -p "$P"
+  [ -f "$F/$N.$T.sysprog" ] || { echo "run the full-compile step first"; exit 2; }
   piece() {
     local p=$1 id args
     id=$(echo "$p" | tr '.@:' 'i_-')
@@ -276,17 +354,19 @@ if [ "$STEP" = full-vm ]; then
       *)   args="--statement $p" ;;
     esac
     OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
-      $VM "$F/$N.windowed.sysprog" --json --validate-resources --provenance --inputs $POINT $args > "$P/$id.json" 2> "$P/$id.err"
+      $VM "$F/$N.$T.sysprog" --json --validate-resources --provenance --inputs $POINT $args > "$P/$id.json" 2> "$P/$id.err"
     verdict "piece $p" "$P/$id.json"
   }
-  export -f piece verdict; export F P N VM POINT
+  export -f piece verdict; export F P N T VM POINT
   printf '%s\n' ${PIECES:-1 2 3 4 5.2 6 7 8} | xargs -P ${JOBS:-4} -I{} bash -c 'piece {}'
   for f in "$P"/*.json; do grep -q '"RESOURCE_VALIDATED"' "$f" || { echo "  not validated: $f"; exit 1; }; done
   # the unit the exponentiation repeats, as a program of its own: the first lookup with its addition and unlookup,
   # its frames above its own extents
-  ROOT=$(cat $Q/Resource/Surgery/Program/Pieces/5.lookup-addition.root.txt)
-  OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
-    $VM "$F/$N.windowed.sysprog" --json --validate-resources --provenance --inputs $POINT --root "$ROOT" > "$P/5.lookup-addition.root.json" 2> "$P/5.lookup-addition.root.err"
-  verdict "one lookup with its addition" "$P/5.lookup-addition.root.json"
-  grep -q '"RESOURCE_VALIDATED"' "$P/5.lookup-addition.root.json" || { echo "  not validated"; exit 1; }
+  if [ -f $Q/Resource/Surgery/Program/Pieces/5.lookup-addition.root.$T.txt ]; then
+    ROOT=$(cat $Q/Resource/Surgery/Program/Pieces/5.lookup-addition.root.$T.txt)
+    OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+      $VM "$F/$N.$T.sysprog" --json --validate-resources --provenance --inputs $POINT --root "$ROOT" > "$P/5.lookup-addition.root.json" 2> "$P/5.lookup-addition.root.err"
+    verdict "one lookup with its addition" "$P/5.lookup-addition.root.json"
+    grep -q '"RESOURCE_VALIDATED"' "$P/5.lookup-addition.root.json" || { echo "  not validated"; exit 1; }
+  fi
 fi

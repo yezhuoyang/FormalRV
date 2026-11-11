@@ -21,8 +21,13 @@ products by thickened hypergraph surgery. Two construction studies use it:
 | A layout that leaves a code's last labels unused: `prepare_qec --wires-per-block N` | `Rules1.wires_per_block`, `data_per_block` | `bin/prepare_qec.exe` | `test/lp_windows.ml` |
 | The windows of a run of blocks as one loop: `--opt window-runs` | `Surgery_windows_pass.emit` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the whole program of `CainXuFixedSmallerCode` |
 | The windowed stage against the serial stage: the same logical operations | `Qec_window_trace` (`compiler/lib/qec_admission/qec_window_trace.ml`) | `bin/window_trace.exe SERIAL.qec WINDOWED.qec` | `test/lp_windows.ml` |
+| The level loops of a copy tree and the layers of a phase grid written out, so that the loops inside them get windows: `--opt unroll-levels` | `Surgery_windows_pass.unroll_levels`, `presence_interval` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the lookup cuts of `CainXuFixedSmallerCode` |
+| A family merge's members without the data base: `--opt literal-families` | `Surgery_windows_pass.literal_families` | `bin/prepare_qec.exe` | `test/cat_labels.ml` |
+| A product of many logicals of several blocks measured through a cat in one round's contact: `--opt cat-labels` of the staged compiler | `Sysc_expand.labelled_members`, `label_runs`, `expand_merge`; `Sysc_templates.check_contacts` | `bin/qec_sys_staged.exe` | `test/cat_labels.ml` |
 
-Nothing changes unless `lp-windows` or `--wires-per-block` is given or a declaration holds a `flux` row.
+Nothing changes unless `lp-windows`, `--wires-per-block` or one of the last three options is given or a
+declaration holds a `flux` row. The last row is not surgery: a cat state stands in for the paper's extractor,
+which is not built ([the whole program](#the-whole-program)).
 
 ## The canonical basis
 
@@ -286,30 +291,49 @@ What stood between the 8-bit adder and the listing, in the order it was met:
 | `C6 (declared spans) refused: cxModExp` | the general form of a gadget, which no call reaches once every call goes to a copy, with a loop unrolled by two over a symbolic count | `prepare_qec --closed-program` closes the program again after the copies (`Split_residues.close_after`): 249 of 327 gadgets stay |
 | The compiler's checks of the finished listing passed 17 GB | C6's trip check keeps a note for every pair of operations of a loop it does not prove apart (65,121 for one layer of 720 Toffolis) | `SYSC_LISTING_CHECKS=off`: the listing is final before those checks and its text is the same. They are not run on this listing, and nor is the allocation check C5 (`SYSC_C5=off`, as for the baseline's listing); they run on the cuts, where C5 proves every separation and the trip check lists the pairs it does not prove apart (263,215 of 1,051,416 on the 8-bit adder; the loops over runs of blocks are not compared at all), which leaves their order to the VM |
 | An addition of 2,086 bits took 6,408 s with windows | two of the four phases of the carry tree walk its levels downwards, and the copy pass unrolled ascending loops only: the levels on the way down kept one copy with the level a variable, without windows | `Split_residues` unrolls a short descending loop too: 82.5 s |
+| A table lookup took 13,299 s of a step of 13,589 s, with and without windows | its product of high weight was one `fanLadderX` call a bit on the check qubit (9,362 s); its copy tree's levels have operands at `2^j`, no window, and were scheduled at the largest level (1,960 s each way) | `cat-labels` with `literal-families` for the product; `unroll-levels` for the tree: 135.8 s |
+| The unlookup's phase grid took 142.9 s | 1,024 controlled-Z gates, each guarded by a parity of source cells, in a loop whose body is a loop of at most one trip naming the layer and the row | `unroll-levels` writes the layers out and cuts each row loop to the rows taken; the pass and `Qec_window_trace` know a record parity: 12.1 s |
+| The staged compiler's simulation of the table's product had not run | on a gadget copy with the word width pinned the mask `2^(W - (j + 1))` does not evaluate, C2 took no instance and printed a side condition | with `cat-labels` the instance is taken (a `mask=input` family reads its source cells, not the mask); a product too large is simulated at its first members and its emission read gate by gate |
 
 **Where the time is.** A layer of 2,085 Toffolis takes 1.62 s in windows against 1,312 s one measurement after
-another, a CNOT layer 0.135 s against 197 s, the whole addition 82.5 s against 14,758 s. The program is 2.2
-times shorter, not 180: of the 13,591 s of one table lookup with its addition, 13,299 s are the lookup. The
-lookup's time is the writing of the table (`decQROMWrite`, 9,362 s) and the copies of the address bits
-(`decQROMCopies` and its inverse, 1,960 s each), scheduled the same way in the serial listing.
+another, a CNOT layer 0.135 s against 197 s, the whole addition 82.5 s against 14,758 s. One table lookup with
+its addition and unlookup, the step the exponentiation repeats 506,616 times, is 286.2 s against 18,589 s: the
+lookup 135.8 s, the addition 82.5 s, the unlookup 68.0 s. The program ends at 1,947.5 days (5.33 years) against
+299.2 years for the same lowering without windows. On 10 November it ended at 218.9 years against 477.8: of
+the 13,591 s of a step, 13,299 s were the lookup, scheduled the same way in the serial listing.
 
-The writing is, for each of the 1,024 addresses, three measurements: `Z Z` of the address's line with a fresh
-ancilla block, `X[anc] * PROD j . X[word bit j]` over the set bits of the 2,048-bit word (a masked family
-merge: one product of up to 2,049 logical qubits over 59 blocks), and Z of the ancilla. The staged compiler
-measures the product through one helper qubit a round, coupled to the word's bits one after another (a
-`fanLadderX` call a bit, 221 µs): a round is 452.6 ms and the 20 rounds 9.05 s. The window pass does not know
-the statement; a window of this note is a set of products of one data qubit with one port. The paper's gadget
-for one product of high weight is the extractor (below), an ancilla graph joined to every qubit of the product
-at once, constructed for one block.
+**The table's product.** The writing of the table is, for each of the 1,024 addresses, three measurements:
+`Z Z` of the address's line with a fresh ancilla block, `X[anc] * PROD j . X[word bit j]` over the set bits of
+the 2,048-bit word (a masked family merge: one product of up to 2,049 logical qubits over 59 blocks), and Z of
+the ancilla. The window pass does not know the statement; a window of this note is a set of products of one
+data qubit with one port. The paper's gadget for one product of high weight is the extractor (below), an
+ancilla graph joined to a block that measures any product of its logical operators by masking its connections.
+It is not built. The staged compiler measured the product through one check qubit a round, coupled to the
+word's bits one after another (a `fanLadderX` call a bit, 221 µs): 452.6 ms a round, 9.05 s for the 20 rounds.
+With `cat-labels` it measures it through a cat state, a cat qubit for every site of every bit
+([QEC to System passes](QEC_TO_SYS_PASSES.md)): the bits of one label are one loop over their blocks and one
+gate layer, the 36 labels take 15 layers, and a round is 0.756 ms whatever the width. An address is then
+105.8 ms, the three measurements with their blocks' rounds, and the writing 108.4 s. The members must be
+literal blocks and labels for that, which `literal-families` gives in a copy with literal formals. This is not
+surgery and not fault tolerant: one fault on the cat spreads to the word.
 
-The copies are 1,023 controlled-NOTs in a tree, each three measurements with a fresh ancilla block (94.5 ms),
-one at a time: 97 s of operations in 1,960 s. Level `k` of the tree has (9 - k) 2^k gates, the loop over the
-levels has one pitch, and the scheduler takes the bound of 9 × 256 gates, 217.7 s a level. The gates of a
-level act on different qubits, but their operands are at `2^j` and the pass takes affine operands only.
+**The copy tree and the phase grid.** The copies of the address bits are 1,023 controlled-NOTs in a tree,
+each three measurements with a fresh ancilla block (94.5 ms). Level `k` of the tree has (9 - k) 2^k gates on
+different qubits, at operands `2^j`, which no window took; and the loop over the levels had one pitch, the
+bound of 9 × 256 gates, 217.7 s a level, for 97 s of operations. `unroll-levels` writes the levels out, and the
+copies of a level are windows: 5.6 s each way. The unlookup's phase grid is 1,024 controlled-Z gates in 32
+layers of 32, each guarded by a parity of the measured word; written out layer by layer, the two products of
+each gate with its ports are windows over a layer: 12.1 s where the gates took 139.6 ms each, one after
+another.
 
-The two coset preparations (94 days each) are 2,086 controlled additions of a constant, 64 minutes each: a
-ripple-carry adder (`relocAdder`, 3,819 s), which has no Toffoli layer, between two fan-outs of the control
-over the register (`cPrepMasked`, 9.3 s each, measured as the table's product is).
+**What is left.** In a step: the 1,024 addresses of the write one after another (108.4 s), the addition
+(82.5 s; the legs of a layer below, and an adder of 86 Toffoli layers where Draper's pairing of the carry
+tree's phases gives about 44), the power products of the unlookup and their release (54 s, Toffolis that share
+a control). In the program: the
+two coset preparations (94.4 days each), 2,086 controlled additions of a constant by a ripple-carry adder
+(`relocAdder`, 3,819 s), which has no Toffoli layer, between two fan-outs of the control over the register
+(`cPrepMasked`, 9.3 s each, a product selected by a constant and still measured a bit at a time); and the
+inverse Fourier transform (69.2 days).
 
 **The legs of a layer run one after another.** The three products of a Toffoli (`Z Z`, `Z Z`, `X Z` with the
 three blocks of its CCZ state) are three window groups on three registers. The staged compiler schedules them
@@ -319,7 +343,8 @@ and the scheduler compares footprints as ranges. A layer is three windows' time 
 
 **The VM and the exponentiation.** The VM walks one table lookup with its addition in 6 minutes, and the
 exponentiation is 506,616 of them in two nested loops. Its walk of the statement was stopped after 113
-cpu-minutes, as the serial listing's was after 102; the unit is validated as a program of its own (`--root`).
+cpu-minutes on the listing of 10 November, as the serial listing's was after 102, and was not run again; the
+unit is validated as a program of its own (`--root`, and as a cut of the program).
 
 On LP24 the count is small (1,829 windows on the canonical-label layout) and each window is large: a full
 block's window has 1,456 products and as many port blocks. The stage does its serial stage's operations
@@ -332,5 +357,5 @@ Not built:
 - a Y factor (the paper's one-way permutation, Lemma hypergraph-intertwining-one-way);
 - the inter-column gadget (Definition main-LP-intercolumn-surgery) and the magic-state injection built on it;
 - the extractor and the seed gadgets (graph surgery for one product of high weight), and the joining of
-  extractors over several blocks: what the products of the table lookups wait for, measured now a bit at a
-  time through one helper qubit.
+  extractors over several blocks: what the products of the table lookups wait for, measured now through a cat
+  state.

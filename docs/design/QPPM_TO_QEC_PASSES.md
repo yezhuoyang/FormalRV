@@ -1087,6 +1087,35 @@ rotations. On the Cain–Xu program with window copies, 78 of 327 gadgets go thi
 exponentiation gadget in its general form, whose loop unrolled by two with a symbolic count the staged
 compiler's span check does not prove. Control: `test/split_residues.ml`.
 
+**Families without the data base (`literal-families`, opt-in).** A gadget names its data wires from
+`rv_database`, the wire its caller embeds it at. In a program whose calls all pass it through from the
+program's 0 (`Surgery_windows_pass.db_zero`, which the window pass already relies on for its own blocks), the
+members of a family merge and the block range of its extraction are written without it
+(`Surgery_windows_pass.literal_families`): `X[LogicData[(c - j)/36][(c - j)%36]]` where it was
+`X[LogicData[(rv_database + c - j)/36][..]]`. In a copy with literal formals every member is then a literal
+block and label, which the staged compiler's `cat-labels` needs. The driver runs it with or without windows, so
+a windowed stage and its serial stage name the same members. Test: `test/cat_labels.ml`.
+
+**Level loops written out (`unroll-levels`, with `surgery-windows`, opt-in).** A level loop of a copy tree or
+of a power product has operands at `2^j`: no statement in it is affine in `j`, so the window pass left the whole
+nest serial (`operand LogicData[12 + 2^j - 1] is not affine in j`). A layer loop of a phase grid runs, of its
+rows, the ones its number selects: the row loop's body is a loop of at most one trip whose bound names both
+indices. Before the pass plans a unit (`Surgery_windows_pass.unroll_levels`):
+- a loop of at most 64 literal trips (`FORMALRV_UNROLL_LEVELS_MAX`) whose index stands in an exponent of a
+  factor's block or label, or in a bound of a loop inside it, is written out trip by trip;
+- a loop whose body is a sequence of such one-trip loops, each taken exactly on an interval of the trips and
+  the intervals one after another in the order of the bodies, becomes the loops over those intervals, one
+  after another. Every trip runs the statements it ran, in the order it ran them; intervals in another order
+  would reorder trips, and that loop is written out trip by trip instead.
+
+The loops left are loops over their own index, and their products become windows as any loop's. A body with a
+statement the pass cannot substitute keeps its loop. With it the pass knows one more statement, a record parity
+over source cells (`parity c[..] <- ⊕ i < W . (source c[..] ∧ mask)`): it writes its band and reads no record,
+and stays a statement of its trip. `Qec_window_trace` reads such a parity as an operation of its own on its
+record band; over a literal range each cell it reads is a read, and over a symbolic one (a word width left a
+formal) its range and selectors are part of its name and a unit that also stores into the source register is
+refused. Tests: `test/lp_windows.ml`.
+
 **Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
 address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
 ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy

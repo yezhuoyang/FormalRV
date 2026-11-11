@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-lookup-2026-11-10/repro/lookup/look3.reference.qec", "serial_md5": "f448b61cfe9b7997c18ba3029519f3c4",
+  "windowed": "compiler/_scratch/cainxu-lookup-2026-11-10/repro/lookup/look3.windowed.qec", "windowed_md5": "ab3deecb27a04d61c97da072cf7b2dee",
+  "gadgets_with_windows": 6, "gadgets_the_same": 6,
+  "window_statements": 42, "window_products": 122, "serial_operations": 600, "windowed_operations": 600, "resources": 564,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

@@ -151,6 +151,10 @@ type merge_cert =
                                representative is checked on the helper (C2) *)
   ; mc_emitted : prog       (* the statements P2 emits for the merge: its rounds and their tail *)
   ; mc_fan : Qec_ast.fan option   (* its family of members *)
+  ; mc_sim : (Qec_ast.fan * prog) option
+                            (* `cat-labels`: the family C2 simulates and the statements emitted for it: the merge's
+                               own, or for a family of more cat qubits than `labelled_sim_cells` the same emission
+                               at its first members (the whole emission is then read gate by gate, not simulated) *)
   ; mc_fixed : int          (* how many of mc_factors are the fixed factors (the rest: the member
                                the certificate was built at) *)
   ; mc_parametric : bool    (* a symbolic factor may share a block with another: only the
@@ -1004,6 +1008,54 @@ let members_enumerated (fn : Qec_ast.fan) (p : idx) : bool =
          done; true
        with _ -> false)
   | _ -> false
+(* `cat-labels` (with `cat-checks` and `seam-layer`): a family merge over a literal range whose members are literal
+   blocks and labels once the index is written out, several of them logicals of one block (a code with k > 1),
+   goes through the cat as a family of distinct blocks does: a cat qubit for every site of every member, so a
+   round's contact with the data is not one member after another on the check qubit.  The members of one label
+   whose index and block move by constant steps are one loop: its trips act on different blocks and different cat
+   qubits, the same row in each.  The loops of different labels act on the same blocks, and P6 orders them.
+   Cain-Xu's table write on [[468, 36, 20]]: X on an ancilla and on the set bits of a 2,048-bit word, 59 blocks
+   of 36 labels; one `fanLadderX` call a bit on the check qubit took 452.6 ms a round. *)
+let cat_labels = ref false
+(* the cat qubits of the members up to which C2 simulates a labelled family at its own size
+   (FORMALRV_LABELLED_SIM_CELLS) *)
+let labelled_sim_cells () = match Option.bind (Sys.getenv_opt "FORMALRV_LABELLED_SIM_CELLS") int_of_string_opt with
+  | Some n when n >= 1 -> n | _ -> 1600
+(* SYSC_LABELLED_PLANT: a planted fault in a labelled family's own emission, for the controls of
+   test/cat_labels.ml: 1 drops one contact of its last run, 2 puts its last run on the blocks after its own *)
+let labelled_plant () = match Sys.getenv_opt "SYSC_LABELLED_PLANT" with Some "1" -> 1 | Some "2" -> 2 | _ -> 0
+(* the members as (index, block, label), in index order: each a literal and no (block, label) twice; else None *)
+let labelled_members (fn : Qec_ast.fan) : (int * int * int) list option =
+  match fold fn.Qec_ast.flo, fold fn.Qec_ast.fhi with
+  | Lit lo, Lit hi when hi > lo && hi - lo <= max_enumerated_members ->
+      let at v x = fold (subst_idx [ (fn.Qec_ast.fbinder, Lit v) ] x) in
+      let seen = Hashtbl.create 64 in
+      (try
+         Some (List.init (hi - lo) (fun i ->
+           let v = lo + i in
+           match at v fn.Qec_ast.ffactor.Qec_ast.patch, at v fn.Qec_ast.ffactor.Qec_ast.logical with
+           | Lit b, Lit j when not (Hashtbl.mem seen (b, j)) -> Hashtbl.replace seen (b, j) (); (v, b, j)
+           | _ -> raise Exit))
+       with Exit | Gexpr.Refused _ -> None)
+  | _ -> None
+(* the members of each label as runs (label, first index, index step, first block, block step > 0, count):
+   member t of a run has index v0 + dv t and block b0 + db t.  A run is read from its least block upwards, so
+   the data and the cat qubits of its trips rise with t and only the index may fall. *)
+let label_runs (members : (int * int * int) list) : (int * int * int * int * int * int) list =
+  let labels = List.sort_uniq compare (List.map (fun (_, _, j) -> j) members) in
+  List.concat_map (fun j ->
+    let ms = List.sort (fun (_, a) (_, b) -> compare a b)
+        (List.filter_map (fun (v, b, l) -> if l = j then Some (v, b) else None) members) in
+    let rec go acc cur = function
+      | [] -> List.rev (match cur with None -> acc | Some r -> r :: acc)
+      | (v, b) :: rest ->
+          (match cur with
+           | None -> go acc (Some (j, v, 0, b, 0, 1)) rest
+           | Some (_, v0, _, b0, _, 1) -> go acc (Some (j, v0, v - v0, b0, b - b0, 2)) rest
+           | Some (_, v0, dv, b0, db, n) when v = v0 + dv * n && b = b0 + db * n -> go acc (Some (j, v0, dv, b0, db, n + 1)) rest
+           | Some r -> go (r :: acc) (Some (j, v, 0, b, 0, 1)) rest) in
+    go [] None ms) labels
+
 let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let v = fn.Qec_ast.fbinder and d = "rv_member_gap" in
   let p = fold fn.Qec_ast.ffactor.Qec_ast.patch in
@@ -1980,6 +2032,15 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps
                    && (let _, j, _ = member fn fn.Qec_ast.flo in j <> None) && members_injective ~unit_name:e.unit_name fn -> Some fn
     | _ -> None in
+  (* `cat-labels`: a family the cat above does not take, its members literal blocks and labels *)
+  let labelled = match m.Qec_ast.mfan with
+    | Some fn when !cat_labels && !cat_checks && !seam_layer && cat = None && e.families = None
+                   && not (is_port fn.Qec_ast.ffactor)
+                   (* members selected by source cells (`mask=input`): each runs under its guard *)
+                   && fn.Qec_ast.finput && fn.Qec_ast.frec = None
+                   && List.for_all (fun (_, _, sym) -> sym = None) reps ->
+        Option.map (fun ms -> (fn, label_runs ms)) (labelled_members fn)
+    | _ -> None in
   let fixed_from root = List.map (fun (f, j, _) -> inline ~ctl:root f j) reps in
   (* `seam-layer`: the gates of the fixed factors and of one member, each site from a cat qubit of its own:
      the root carries the first fixed site, cat qubit q + 1 the fixed site q + 1, and member u its row after those *)
@@ -2001,6 +2062,39 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let from i = fold (Add (Lit (max 0 (nfixed - 1)), Add (Mul (at, Lit ms), Lit i))) in
     seq_all (List.mapi (fun i (g, q) -> Op (G2 (g, kq (from i), q))) gates
              @ (if negative && ms > 0 then [ Op (G1 ("Z", kq (from 0))) ] else [])) in
+  let labelled_weight (fn : Qec_ast.fan) runs =
+    let code = factor_code e fn.Qec_ast.ffactor in
+    List.fold_left (fun w (j, _, _, _, _, _) ->
+      max w (List.length (factor_row code fn.Qec_ast.ffactor.Qec_ast.lkind j).Code.sites)) 1 runs in
+  (* `cat-labels`: the rounds of a family of labelled members, `first` counting the members before a run *)
+  let labelled_loop ?(plant = 0) (fn : Qec_ast.fan) runs : prog * prog =
+    (* a member's cat qubits: as many as the heaviest row among the labels has sites *)
+    let ms = labelled_weight fn runs in
+    let count = List.fold_left (fun c (_, _, _, _, _, n) -> c + n) 0 runs in
+    let mm = max 1 nfixed + count * ms in
+    let run kq first (j, v0, dv, b0, db, n) =
+      let t = fresh e "rv_fan" in
+      let lin c d = if n = 1 then Lit c else if d >= 0 then fold (Add (Lit c, Mul (Lit d, Var t)))
+        else fold (Sub (Lit c, Mul (Lit (- d), Var t))) in
+      let planted = first + n = count in
+      let f = { fn.Qec_ast.ffactor with Qec_ast.patch = lin (if plant = 2 && planted then b0 + 1 else b0) db; logical = Lit j } in
+      let gates, negative = spread_gates f j in
+      let gates = if plant = 1 && planted then List.tl gates else gates in
+      let from i = fold (Add (Lit (max 0 (nfixed - 1) + first * ms + i),
+                              if n = 1 then Lit 0 else Mul (Lit ms, Var t))) in
+      let body = member_present e fn (lin v0 dv)
+          (seq_all (List.mapi (fun i (g, q) -> Op (G2 (g, kq (from i), q))) gates
+                    @ (if negative && gates <> [] then [ Op (G1 ("Z", kq (from 0))) ] else []))) in
+      if n = 1 then body else begin
+        (* the trips of a run are on different blocks *)
+        Hashtbl.replace family_binders t ();
+        For (t, Lit 0, Lit n, body)
+      end in
+    cat_loop ~m:(Lit mm) ~layers:(Lit (ceil_log2 mm)) spread_root
+      (fun kq ->
+         let _, loops = List.fold_left (fun (first, acc) ((_, _, _, _, _, n) as r) ->
+             (first + n, run kq first r :: acc)) (0, []) runs in
+         seq (spread_fixed kq) (seq_all (List.rev loops))) in
   (* cat checks for a product of literal factors: the flattened ladder in chunks *)
   let fixed_cat =
     if not !cat_checks || m.Qec_ast.mfan <> None
@@ -2022,6 +2116,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                      else chunks acc (g :: cur) (n + 1) rest in
     Some (chunks [] [] 0 gates, negatives mod 2 = 1) in
   let loop, tail = match cat, fixed_cat with
+    | None, _ when labelled <> None -> let fn, runs = Option.get labelled in labelled_loop ~plant:(labelled_plant ()) fn runs
     | None, Some (chs, negative) ->
         let mm = List.length chs in
         let ladder ctl ch = List.map (fun (g, q) -> Op (G2 (g, ctl, q))) ch in
@@ -2076,7 +2171,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
       | None -> []
       | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, Option.value ~default:0 j) ] in
     let fixed = List.map literal_ladder reps in
-    let cert_loop = match cat, rep_member with
+    let cert_loop = match (if labelled <> None then m.Qec_ast.mfan else cat), rep_member with
       | Some _, [ (f, j) ] when !seam_layer ->
           (* the same spread at one member *)
           (let mm = max 1 nfixed + List.length (fst (spread_gates f j)) in
@@ -2090,12 +2185,24 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
       | _ ->
           if not dispatched && rep_member = [] then seq loop tail else
           with_lit_ws (For (s, Lit 0, Lit r, round_of (fixed @ List.map (fun (f, j) -> inline f j) rep_member))) in
+    (* `cat-labels`: what C2 simulates of the family *)
+    let sim = match labelled with
+      | None -> None
+      | Some (fn, runs) ->
+          let count = List.fold_left (fun c (_, _, _, _, _, n) -> c + n) 0 runs in
+          let cap = max 4 (labelled_sim_cells () / labelled_weight fn runs) in
+          if count <= cap then Some (fn, seq loop tail) else
+          (match fold fn.Qec_ast.flo with
+           | Lit lo ->
+               let first = { fn with Qec_ast.fhi = Lit (lo + cap) } in
+               Option.map (fun ms -> let a, b = labelled_loop first (label_runs ms) in (first, seq a b)) (labelled_members first)
+           | _ -> None) in
     let all = List.map (fun (f, j, _) -> (f, j)) reps @ rep_member in
     merge_certs := { mc_unit = e.unit_name; mc_rounds = r; mc_loop = cert_loop; mc_helper = helper
                    ; mc_factors = List.map (fun (f, j) -> (f.Qec_ast.patch, f, j)) all
                    ; mc_sites = List.map (fun (f, j) -> factor_sites e f j) all
                    ; mc_parity = (s, m.mout.lo); mc_commuting = m.mcommuting
-                   ; mc_emitted = seq loop tail; mc_fan = m.Qec_ast.mfan; mc_fixed = List.length reps
+                   ; mc_emitted = seq loop tail; mc_fan = m.Qec_ast.mfan; mc_sim = sim; mc_fixed = List.length reps
                    ; mc_dispatched = dispatched || rep_member <> []
                    ; mc_parametric = (dispatched && not separable) || rep_member <> []
                    ; mc_multi = (if e.families = None then None else
@@ -2104,7 +2211,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                                 if is_port f then Lit 0 else family_address e f) all })
                    ; mc_build = String.concat "" (List.map (fun ((_, _, sym) as rp) ->
                          if sym <> None then "s" else if fanned rp then "t" else "l") reps)
-                       ^ (match cat, fixed_cat with None, None -> "" | _ -> "+cat") } :: !merge_certs
+                       ^ (match cat, fixed_cat with
+                          | None, _ when labelled <> None -> "+cat+labels"
+                          | None, None -> "" | _ -> "+cat") } :: !merge_certs
   end;
   seam_cat := emitted_cat;
   (* the cat tail (its decode and parities) waits for the next statement that is not the
@@ -5609,6 +5718,7 @@ let reset () =
   family_conditions := [];
   families_proved := 0;
   literal_members := false;
+  cat_labels := false;
   contact_rounds := false;
   Hashtbl.reset contact_variants;
   layered_rounds := false;

@@ -1710,6 +1710,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name cat_labels)
+ (modules cat_labels)
+ (libraries unix formalrv_compile))
+
+(test
  (name set_bits)
  (modules set_bits)
  (libraries formalrv_compile))

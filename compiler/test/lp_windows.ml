@@ -42,6 +42,16 @@ let from_one trips = String.concat "\n" [
     "    when m[6·k+2]:"; "      frame Z q[k+1]"; "    when m[6·k]:"; Printf.sprintf "      frame Z q[%d+k]" (trips + 2); "";
     Printf.sprintf "program[q: %d, c: 1]:" (2 * trips + 4); "  toyAdd()"; "" ]
 
+(* [trips] teleports, each beside a parity of four source cells that guards a frame *)
+let with_parity trips = String.concat "\n" [
+    "arrays  T"; ""; "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+    "    parity m[6·k+4] <- ⊕ i < 4 . (c[i] ∧ (T[i] >> k) % 2 = 1)";
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k] Z anc[3·k] -> m[6·k]";
+    "    measure X anc[3·k] -> m[6·k+2]";
+    "    when m[6·k+2]:"; "      frame Z q[k]"; Printf.sprintf "    when m[6·k+4]:\n      frame Z q[%d+k]" trips; "";
+    Printf.sprintf "program[q: %d, c: 4]:" (2 * trips); "  toyAdd()"; "" ]
+
 (* a gadget of [trips] single-body measurements `Z q[k]`, a frame on each outcome *)
 let readout trips = String.concat "\n" [
     "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
@@ -268,4 +278,43 @@ let () =
           same_trace label serial out)
     [ ("a loop from 1", windows); ("a loop from 1, runs", Optional_passes.window_runs :: windows) ];
   Rules1.wires_per_block := None;
+  (* a record parity beside the windows: the stage comparison reads it as an operation of its own *)
+  Rules1.wires_per_block := Some 4;
+  (match lower_with ~source:with_parity b36 s36 ~trips:8 windows with
+   | serial, Ok (out, _) ->
+       check "a parity beside windows: the stage has both" (has out "surgery" && has out "parity c[");
+       same_trace "a parity beside windows" serial out;
+       refused_trace "a parity beside windows: another mask" serial out (replace "T[i]" "T[i + 1]" out)
+   | _, Error m -> check ("a parity beside windows: the windows are built: " ^ m) false);
+  Rules1.wires_per_block := None;
+  (* `unroll-levels`: the levels of a copy tree, for k < 2: for i < 2^k: a frame on wire 2^(k + 1) - 1 + i.  Written
+     out, level 0 is one statement on wire 1 and level 1 a loop over i on wires 3 + i *)
+  (let open Gexpr in
+   let open Qec_ast in
+   let factor patch = { lfam = "LogicData"; patch; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in
+   let level = ForRange ("i", Lit 0, Pow (Lit 2, Var "k"),
+       Stmt (Frame [ factor (Add (Sub (Pow (Lit 2, Add (Var "k", Lit 1)), Lit 1), Var "i")) ])) in
+   let rec loops = function ForRange (v, _, _, b) -> v :: loops b | Seq (a, b) -> loops a @ loops b | _ -> [] in
+   let rec wires = function
+     | Stmt (Frame [ f ]) -> [ Gexpr.pp f.patch ] | ForRange (_, _, _, b) -> wires b | Seq (a, b) -> wires a @ wires b | _ -> [] in
+   let out = Surgery_windows_pass.unroll_levels (ForRange ("k", Lit 0, Lit 2, level)) in
+   check "unroll-levels: a level loop indexed in an exponent is written out, its inner loops kept"
+     (loops out = [ "i" ] && wires out = [ "1"; "3 + i" ]);
+   let plain = ForRange ("k", Lit 0, Lit 2, Stmt (Frame [ factor (Add (Var "k", Lit 3)) ])) in
+   check "unroll-levels: a loop whose index is in no exponent stays" (Surgery_windows_pass.unroll_levels plain = plain);
+   let long = ForRange ("k", Lit 0, Lit 65, level) in
+   check "unroll-levels: a loop of more than 64 trips stays" (loops (Surgery_windows_pass.unroll_levels long) = [ "k"; "i" ]);
+   let symbolic = ForRange ("k", Lit 0, Var "d", level) in
+   check "unroll-levels: a loop of a symbolic count stays" (Surgery_windows_pass.unroll_levels symbolic = symbolic);
+   (* the rows of a grid layer: a body taken on rows 0 and 1, another on rows 2 and 3 *)
+   let low = Sub (Lit 1, Sub (Var "r", Lit 1)) and high = Sub (Lit 1, Sub (Lit 1, Sub (Var "r", Lit 1))) in
+   let taken bound wire = ForRange ("g", Lit 0, bound, Stmt (Frame [ factor (Add (Var "r", Lit wire)) ])) in
+   let ranges p = let rec go = function
+       | ForRange (v, lo, hi, _) -> [ Printf.sprintf "%s in [%s, %s)" v (Gexpr.pp lo) (Gexpr.pp hi) ] | Seq (a, b) -> go a @ go b | _ -> [] in go p in
+   let rows = Surgery_windows_pass.unroll_levels (ForRange ("r", Lit 0, Lit 4, Seq (taken low 10, taken high 20))) in
+   check "unroll-levels: bodies taken on one interval of the trips after another are the loops over those intervals"
+     (ranges rows = [ "r in [0, 2)"; "r in [2, 4)" ] && wires rows = [ "r + 10"; "r + 20" ]);
+   let swapped = ForRange ("r", Lit 0, Lit 4, Seq (taken high 20, taken low 10)) in
+   check "unroll-levels: intervals in the other order would reorder the trips: written out trip by trip instead"
+     (ranges (Surgery_windows_pass.unroll_levels swapped) = [] && wires (Surgery_windows_pass.unroll_levels swapped) = [ "10"; "11"; "22"; "23" ]));
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_windows: all checks passed"

@@ -431,6 +431,12 @@ let () = try
       ~syms:(if !(Optional_passes.lp_windows.cell) then code_symmetries else []) in
     List.iter (Printf.eprintf "%s\n%!") log;
     lowered end in
+  (* --opt literal-families: a family merge's members without rv_database, where every call passes it through
+     from the program's 0 (Surgery_windows_pass.literal_families); with or without windows *)
+  let lowered=
+    let file,log=Surgery_windows_pass.literal_families lowered.Rules1.file in
+    List.iter (Printf.eprintf "%s\n%!") log;
+    {lowered with Rules1.file=file} in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));

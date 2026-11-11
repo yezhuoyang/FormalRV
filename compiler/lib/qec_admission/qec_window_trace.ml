@@ -80,6 +80,7 @@ let enumerate ~(residual : (string * int) list) (body : prog) : run =
   let writers : (int * int, int) Hashtbl.t = Hashtbl.create 1024 in     (* record band -> outcome *)
   let cell_terms : (string, string) Hashtbl.t = Hashtbl.create 4 in
   let seam = ref None in
+  let stores = ref 0 and open_parities = ref 0 in
   let idle_label fam l = match List.assoc_opt fam residual with Some kc -> l >= kc | None -> false in
   let operand env (f : lfactor) : operand * string =
     let b = need "a block index" env f.patch and l = need "a logical index" env f.logical in
@@ -162,8 +163,28 @@ let enumerate ~(residual : (string * int) list) (body : prog) : run =
     | MeasLogical (f, b) ->
         let lo = need "a readout band" env b.lo and hi = need "a readout band" env b.hi in
         ignore (measure ~conds "read out" [ operand env f ] [ (lo, hi) ])
-    | StoreSrc (r, i, sel) -> emit ~writes:(cell env r i) ~conds "store" [] [ read env sel ]
-    | ParityRec _ -> unsupported "a record parity"
+    | StoreSrc (r, i, sel) -> incr stores; emit ~writes:(cell env r i) ~conds "store" [] [ read env sel ]
+    | ParityRec (v, n, m, ss, b) ->
+        (* a parity of source cells is a classical operation with an outcome of its own: it acts on its record band,
+           and its mask and what its selectors read over its range are part of what it is.  Over a literal range
+           every cell it reads is a read; over a symbolic one (a word width left a formal) the range and the
+           selectors are in its name, and the unit must not store into the source register (checked after the walk),
+           so no store can have moved across it *)
+        let lo = need "a parity's band" env b.lo and hi = need "a parity's band" env b.hi in
+        let env' = List.remove_assoc v env in
+        let text e = pp (try fold (subst_idx env' e) with Refused _ -> subst_idx env' e) in
+        if List.exists (function SelSrc _ -> false | _ -> true) ss then unsupported "a record parity over records";
+        let o = fresh_outcome [ (lo, hi) ] in
+        (match lit_of env n with
+         | Some count ->
+             let reads = List.concat (List.init count (fun i -> List.map (read ((v, Lit i) :: env')) ss)) in
+             emit ~outcome:o ~conds ("parity " ^ text m) [ (OOuter ("c", lo, hi - lo), "written") ] reads
+         | None ->
+             incr open_parities;
+             let cells = String.concat " " (List.map (function
+                 | SelSrc (r, i) -> Printf.sprintf "%s[%s]" (Qppm_ast.creg_pretty r) (text i) | _ -> "") ss) in
+             emit ~outcome:o ~conds (Printf.sprintf "parity over %s < %s of %s and %s" v (text n) cells (text m))
+               [ (OOuter ("c", lo, hi - lo), "written") ] [])
     | PpmRot _ -> unsupported "a rotation"
     | Transversal _ -> unsupported "a transversal gate"
     | MergeBatch _ -> unsupported "a merge batch" in
@@ -182,6 +203,7 @@ let enumerate ~(residual : (string * int) list) (body : prog) : run =
         calls := Printf.sprintf "%s(%s)" name (String.concat ", " (List.map (fun a -> pp (try fold (subst_idx env a) with Refused _ -> a)) shown)) :: !calls;
         incr ncalls in
   walk ~conds:[] [ (data_base_formal, Lit 0) ] body;
+  if !stores > 0 && !open_parities > 0 then unsupported "a record parity over a symbolic range in a unit that stores into the source register";
   { ops_ = List.rev !out; creations = List.rev !creations; calls = List.rev !calls; windows = !windows; products = !products }
 
 (* a resource under its canonical name *)

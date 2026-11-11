@@ -739,6 +739,44 @@ X[LogicalAncilla[i][0]] X[LogicData[sym][sym]], and the ancilla factor's ladder 
   the option reproduces that figure); C2 matches 7,644 helper checks and 3 merges, C6 trips leaves
   nothing unverified. The cut peaks at 3.1 GB.
 
+**`cat-labels` (P2, C2; 2026-11-10; with `cat-checks` and `seam-layer`; off unless named).** A family merge whose
+members are several logicals of one block (a code with k > 1) was measured through the check qubit one member
+after another: the cat of a family needs its members proved distinct blocks, and a member's label
+`(c - j) % k` is symbolic, so each member was a `fanLadder` call. Cain–Xu's table write on `[[468, 36, 20]]`
+measures X on an ancilla and on the set bits of a 2,048-bit word (59 blocks of 36 labels): 2,048 calls of
+221 µs, 452.6 ms a round.
+- **What it does.** For a `mask=input` family over a literal range whose members are literal blocks and labels
+  once the index is written out, no block and label twice (`Sysc_expand.labelled_members`), the round is the
+  cat's: a cat qubit for every site of every member, as `seam-layer` gives a family of distinct blocks. The
+  members of one label whose index and block move by constant steps are one loop
+  (`Sysc_expand.label_runs`): its trips act on different blocks and different cat qubits, with the same row in
+  each, and P6 starts them together. The loops of different labels act on the same blocks and follow one
+  another. Each member runs under the guard on its own source cell, as before. A family that names
+  `rv_database` has no literal member: the QEC option `literal-families` writes it without, where the program
+  passes 0 through every call ([QPPM to QEC passes](QPPM_TO_QEC_PASSES.md)).
+- **What checks it.** C2 simulates the statements emitted for the merge at the family's own size, at four
+  patterns of its source cells, when its members take at most 1,600 cat qubits
+  (`FORMALRV_LABELLED_SIM_CELLS`). A larger family is simulated at its first members, emitted by the same
+  function, and its whole emission is read gate by gate (`Sysc_templates.check_contacts`): in every round each
+  member has, under its own source cell, the controlled Paulis of its declared row on its declared block, each
+  once from a cat qubit and nothing else, and every member of the range is there. What is then not checked on
+  the whole merge is that a cat of its size is prepared and read as the simulated one is.
+- **A gap this closes.** C2 took no instance of a family whose mask does not evaluate, and a copy of a gadget
+  with the word width pinned has the mask `T[..]/2^(W - (j + 1))`, past a machine integer from `W = 63`. Such a
+  merge was compiled with the side condition `no instance of the family merge was found to simulate` and no
+  refusal: so the table write of the windowed Cain–Xu listing of 10 November. For a merge that carries
+  `mc_sim` (this option's) the instance is now taken, since a `mask=input` family reads its source cells and
+  not the mask's value. A merge lowered without the option is as before.
+- **Measured** (a lookup of 8 words of 80 bits cut from the Cain–Xu program on `[[468, 36, 20]]`, the study's
+  machine with lifted bandwidths; VM `0a2ebfcc`, `RESOURCE_VALIDATED`): the product's round 0.756 ms where it
+  was 17.68 ms, one address of the write 101.8 ms where it was 440.4 ms; at 150 bits the round is the same
+  0.756 ms. The 36 loops of a round, one a label, take 15 gate layers: P6 starts together the loops
+  whose rows share no data qubit.
+- **Test** `compiler/test/cat_labels.ml` (the toy code `[[100, 26, 4]]`, 20 wires a block): the members and
+  their runs; the listing with and without the option; a family simulated whole and one simulated at its first
+  members; four controls (a contact dropped, a run on the wrong blocks, each refused by the simulation and by
+  the reading).
+
 **`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
 registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's
 `jcTri`, which places MeasAdder's stride-3 adder on three separate registers), reaches the checkers
