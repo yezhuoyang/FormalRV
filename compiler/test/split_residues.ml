@@ -54,6 +54,26 @@ let () =
       | Some g -> check (n ^ ": the choice is a literal (no mod left)") (not (body_has_mod g.gbody))
       | None -> check (n ^ " missing") false) both;
   check "the loop over m is unrolled (log)" (List.exists (fun l -> String.length l > 8 && String.sub l 0 8 = "loop ove") log);
+  (* the call closure after the copies: `choose` is called at two literals, so each call goes to a copy and the
+     original is reached by no call; `leaf` is called by the copies; `spare` was never named by a call *)
+  let closed = parse (String.concat "\n" [
+      "gadget leaf(b):"; "  frame X data[b]";
+      "gadget spare(b):"; "  frame Z data[b]";
+      "gadget choose(m):"; "  leaf(m mod 2)";
+      "program[q: 4, c: 1]:"; "  choose(0)"; "  choose(1)"; "" ]) in
+  let copied, _ = Split_residues.apply closed in
+  let kept, dropped = Split_residues.close_after ~before:closed copied in
+  let kept_names = List.map (fun g -> g.gname) kept.gadgets in
+  check "after the copies, the original every call of which goes to a copy is left out" (dropped = [ "choose" ]);
+  check "its copies, their callee and a gadget no call ever named stay"
+    (List.mem "leaf" kept_names && List.mem "spare" kept_names && not (List.mem "choose" kept_names)
+     && List.length (List.filter (fun n -> String.length n > 8 && String.sub n 0 8 = "choose__") kept_names) = 2);
+  check "the closed program runs as the source" (Qppm_oracle.execute closed [] 0 = Qppm_oracle.execute kept [] 0);
+  let closed_first, _ = Split_residues.close_after ~before:source rewritten in
+  for n = 0 to 7 do
+    check (Printf.sprintf "the first program, closed after its copies: same trace at n = %d" n)
+      (Qppm_oracle.execute source [ ("n", n) ] 0 = Qppm_oracle.execute closed_first [ ("n", n) ] 0)
+  done;
   (* a program without a choice by residue on a formal comes back unchanged *)
   let plain = parse "params n\ngadget leaf(b):\n  frame X data[b]\nprogram[q: n + 2, c: 1]:\n  for 0 <= m < n:\n    leaf(m)\n" in
   let same, log2 = Split_residues.apply plain in
@@ -168,6 +188,36 @@ let () =
       check "negative guards preserve window candidates, addresses and enclosing bounds"
         (sites=Split_residues.window_sites positive && List.mem (Var "k") sites &&
          List.mem (Add(Var "b",Var "i")) sites));
+  (* window copies: a short descending loop whose variable reaches a window's address is unrolled in its own
+     order, so each level gets its literal copy (the carry tree's levels on the way down) *)
+  let wopts = [ Optional_passes.window_copies; Optional_passes.lp_windows ] in
+  let wsaved = List.map (fun (o : Optional_passes.t) -> (o, !(o.cell))) wopts in
+  Fun.protect ~finally:(fun () ->
+      List.iter (fun ((o : Optional_passes.t), v) -> o.cell := v) wsaved;
+      Split_residues.point := []; Split_residues.orbits := None; Split_residues.pins := [])
+    (fun () ->
+      List.iter (fun (o : Optional_passes.t) -> o.cell := true) wopts;
+      Split_residues.point := [ ("n", 1) ];
+      Split_residues.orbits := Some { Surgery_windows.k = 36; ell = 36; nfree = 1 };
+      let levels = parse (String.concat "\n" [
+          "params n";
+          "gadget level(s, base):"; "  for 0 <= k < 4:"; "    measure Z q[base + k + 4·s] Z anc[k] -> m[k]";
+          "gadget down(base):"; "  for 3 > s >= 0:"; "    level(s, base)";
+          "gadget up(base):"; "  for 0 <= s < 3:"; "    level(s, base)";
+          "program[q: 64, c: 8]:"; "  down(0)"; "  up(16)"; "" ]) in
+      let copied, wlog = Split_residues.apply levels in
+      check "window copies: the descending loop is unrolled, and the ascending one"
+        (List.exists (fun l -> contains l "loop over s unrolled completely (3 trips, descending") wlog
+         && List.exists (fun l -> contains l "loop over s unrolled completely (3 trips;") wlog);
+      let order name = match List.find_opt (fun g -> String.length g.gname >= String.length name + 2
+                                                    && String.sub g.gname 0 (String.length name + 2) = name ^ "__") copied.gadgets with
+        | Some g -> List.map (fun (callee, _) -> callee) (Split_residues.calls g.gbody)
+        | None -> [] in
+      let level_of callee = List.find_opt (fun v -> contains callee (Printf.sprintf "s_v%d" v)) [ 0; 1; 2 ] in
+      check "window copies: the copy of the descending gadget calls the levels' copies from the top down"
+        (List.map level_of (order "down") = [ Some 2; Some 1; Some 0 ]);
+      check "window copies: the copy of the ascending gadget calls them from the bottom up"
+        (List.map level_of (order "up") = [ Some 0; Some 1; Some 2 ]));
   (* the pins of a window copy (Split_residues.attach_pins) name the copy's formals as R1 lowered them: a formal
      that shadows a program parameter is renamed by the hygiene (`m` -> `qecParamN`), and a pin written with the
      source name would state a fact about the parameter (CainXu M9, 2026-10-09: `numMults = 3029` read as the

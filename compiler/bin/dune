@@ -109,3 +109,8 @@
  (name lp_surgery)
  (modules lp_surgery)
  (libraries formalrv_compile))
+
+(executable
+ (name window_trace)
+ (modules window_trace)
+ (libraries formalrv_compile))

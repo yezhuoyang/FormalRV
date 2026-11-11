@@ -22,7 +22,17 @@ formal-surgery-distance-preserving (iii) asks for `m` layers with `2 m >= d`, 12
 24 (4 for the smaller code), with 2 parallel copies of a weight-2 edge between blocks.
 
 Receipts are stored as for the smaller code: the tool's report (admission, sizes, and for a thickened window
-its obligations) and the VM's report of the compiled listing, on the baseline's machine.
+its obligations), the comparison of a windowed stage with its serial stage (`*.trace.json`) and the VM's report
+of the compiled listing, on the baseline's machine.
+
+**Receipts replaced on 2026-11-10.** The adder's windowed stage installed before was a wrong program: in the P
+and C levels of the carry tree the frames kept reading the record bands of merges that had moved into windows.
+The certificate had admitted it; the comparison with the serial stage
+([what it is](../../../../../docs/design/CANONICAL_LP_SURGERY.md#the-windowed-stage-against-the-serial-stage))
+does not. The window pass is fixed, the stages below are regenerated, and each `*.trace.json` says that the
+stage does its serial stage's operations, the residual rows left out. Two further changes of the pass are in
+them: a window's port part is declared once for every window with that port, and the carry tree's levels on the
+way down get windows too (51 windows in the adder where there were 42).
 
 ## Single windows
 
@@ -51,21 +61,23 @@ seconds. `reproduce.sh OUT windows` runs both walks to the end and needs that me
 ## The Toffoli layer
 
 `reproduce.sh OUT layer`; receipts [`Layer/initG12.serial.vm.json`](Layer/initG12.serial.vm.json),
-[`Layer/initG12.unthickened.certificate.json`](Layer/initG12.unthickened.certificate.json) and
+[`Layer/initG12.unthickened.certificate.json`](Layer/initG12.unthickened.certificate.json),
+[`Layer/initG12.unthickened.trace.json`](Layer/initG12.unthickened.trace.json) and
 [`Layer/initG12.unthickened.vm.json`](Layer/initG12.unthickened.vm.json). The same program as for the smaller
 code and the baseline comparison: `qclaInitG(12, 0, 12, 1, 23)`, twelve Toffolis on 36 wires, which are the
 canonical labels 0 to 35 of one LP24 block; each CCZ state arrives on label 0 of three further blocks.
 
 | | Serial lowering | With windows (one layer, one copy) |
 |---|---:|---:|
-| `.qec` stage (md5) | `8bdeaac680a7cbd3b042461f6be559bb` | `2de59d3a04b031ece41dd062bb96fe6f` (3.6 MB) |
+| `.qec` stage (md5) | `8bdeaac680a7cbd3b042461f6be559bb` | `2649c47cd778ef44e6003cc4aafd30b7` (3.5 MB) |
 | Windows | none | 9 windows of 5 shapes, each a data block and 12 port blocks |
 | Products of a window | | 12 of the program and 32 residual rows (8 on the data block's four columns, 2 on each port block); 30 residual rows for an `X` window (three rows of the data block) |
 | A window's ancilla | | 4,380 qubits (an `X` window: 4,107), 12 of them bridge qubits |
 | Residual labels idle | | checked on the stage: every label below 1,456 |
 | Certificate | | the stage's surgery statements admitted (A-T1 to A-T6); 5 of 5 systems admitted |
-| Staged compiler, check C2 | | 44,564 emitted rows of 10 round units measure their merged rows |
-| Staged compile; VM | 56 s, 1.9 GB | 141 s, 5.8 GB; 269 s, 4.2 GB; listing md5 `0b7fe10ff04c17cadeddf28b256cce66` (97 MB) |
+| The windowed stage against the serial one | | 1 gadget with windows, the same operations; of the windows' 390 products, 282 residual rows are left out |
+| Staged compiler, check C2 | | 32,276 emitted rows of 7 round units measure their merged rows |
+| Staged compile; VM | 56 s, 1.9 GB | VM: 309 cpu-seconds; listing md5 `57e87459568e36880b8a4cc426a0777b` (88 MB). Before the ports shared one part: 141 s and 5.8 GB to compile, 4.2 GB in the VM; not measured again |
 | **VM runtime bound** | **14,206,020,000 ns** | **1,310,247,000 ns** |
 | **VM peak qubits** | 45,152 | **1,213,180** |
 | VM: factories in use at once; decoders | 1 | 12; 145 |
@@ -78,8 +90,14 @@ layer's qubits: a port is a whole LP24 block, 9,100 data and measure qubits for 
 `|Y+>` state, and the gadget allocates the ports of its nine windows together, 108 blocks. The same layer on
 the smaller code takes 1.02 s on 126,348 qubits.
 
+No check of the staged compiler refuses the layer, and its allocation check (C5) proves all 8,014 separations.
+Its check of a loop's trips on the finished listing (C6 trips) does not prove every pair apart: of 3,408,854
+pairs of operations of two overlapping trips it lists 1,476,878 whose ancilla ranges it cannot separate (the
+serial layer: none), and their order is the VM's to judge, as on
+[the smaller code](../../../CainXuFixedSmallerCode/Resource/Surgery/README.md#the-same-cuts-with-unthickened-windows).
+
 **Thickened to 12 layers** (`LP_LAYERS=12 LP_COPIES=2 reproduce.sh OUT layer`; stage md5
-`013dd924f99d89f8c4ca3ce60d73cefe`, 14.2 MB) the same nine windows hold 101,016 ancilla qubits each (150,846
+`b2941dc4e8e765d09fc60ba21f18afa4`, 12.9 MB) the same nine windows hold 101,016 ancilla qubits each (150,846
 rows a round; the merged code is `[[169630, 19196]]`). The certificate admits the stage and all 35
 fault-distance obligations hold ([`Layer/initG12.thickened.obligations.json`](Layer/initG12.thickened.obligations.json);
 15 minutes, 15 GB). Its staged compile was stopped unfinished after 47 minutes at 7.1 GB and is not attempted by
@@ -87,50 +105,59 @@ the script.
 
 ## The adder
 
-`reproduce.sh OUT adder`; receipts [`Adder/add8.serial.vm.json`](Adder/add8.serial.vm.json) and
-[`Adder/add8.unthickened.certificate.json`](Adder/add8.unthickened.certificate.json). The complete in-place
+`reproduce.sh OUT adder`; receipts [`Adder/add8.serial.vm.json`](Adder/add8.serial.vm.json),
+[`Adder/add8.unthickened.certificate.json`](Adder/add8.unthickened.certificate.json) and
+[`Adder/add8.unthickened.trace.json`](Adder/add8.unthickened.trace.json). The complete in-place
 carry-lookahead adder on two 8-bit registers, `qclaInPlaceStd(8, 3)`, 36 wires on the canonical labels of one
 block; the program runs it at 2,086 bits.
 
 | | Serial lowering | With windows (one layer, one copy) |
 |---|---:|---:|
-| `.qec` stage (md5) | `77958986ca4592b738c25a12650d8ead` | `9b76d1ae4b41b317f8ac47a9e9610a0d` (5.8 MB) |
-| Windows | none | 42 windows of 26 shapes |
-| Certificate | | the stage's surgery statements admitted; 26 of 26 systems admitted (12 s, 0.7 GB) |
-| Staged compile | | **not finished**: stopped at 15.5 GB after 7 minutes (a 24 GB machine shared with other work) |
-| **VM runtime bound** | **69,874,880,000 ns** | none |
-| **VM peak qubits** | 45,152 | none |
+| `.qec` stage (md5) | `77958986ca4592b738c25a12650d8ead` | `2a0b6c263c67620457aa2103792d1785` (5.4 MB) |
+| Windows | none | 51 windows of 31 shapes |
+| Certificate | | the stage's surgery statements admitted; 31 of 31 systems admitted |
+| The windowed stage against the serial one | | 8 gadgets with windows, the same operations (1,134 of them); of the windows' 927 products, 696 residual rows are left out |
+| Staged compile | | 422 s, 5.3 GB of heap: a listing of 189,185,998 bytes, md5 `b4edd1328f71222cbf1213eea9ac204e`; 146,477 emitted rows of 33 round units measure their merged rows (C2), 12,593 scheduled segments within every machine service, 12,009 separations of ancilla allocations proved (C5). The compiler's checks of the finished listing are not run (`SYSC_LISTING_CHECKS=off`): with them the compile passed 14 GB in C6's trip check and was stopped |
+| **VM runtime bound** | **69,874,880,000 ns** | **18,507,461,000 ns** |
+| **VM peak qubits** | 45,152 | **718,214** |
+| VM | 2 s | 721 cpu-seconds, with `FORMALRV_VM_STRUCTURE_LIMIT=4000000000` as for the program's pieces (at the default limit of 2,000,000 summary nodes the verdict is `INCONCLUSIVE`) |
 
-The adder's windowed stage is correct by the certificate and has no listing. The layer's five shapes compile in
-5.8 GB; the adder's 26 shapes, each with round units over LP24 blocks, need more memory than this machine had.
-On the baseline's declared basis the serial adder takes 215,479,454,000 ns: the canonical basis makes it 3.1
-times shorter. The same adder on the smaller code, with windows, to a VM verdict: 16,773,325,000 ns on 74,798
-qubits.
+So the adder on LP24 passes every stage of the chain too: 3.8 times shorter than the serial adder on the same
+basis and 11.6 times shorter than on the baseline's declared basis (215,479,454,000 ns), on 16 times the
+qubits. Before the ports of every window shared one part, the compile of the same adder passed 15.5 GB before
+it had scheduled; its scheduling now peaks at 5.3 GB. The receipt is
+[`Adder/add8.unthickened.vm.json`](Adder/add8.unthickened.vm.json). The same adder on the smaller code, with
+windows: 12,855,877,000 ns on 74,798 qubits.
 
 ## The whole program
 
 `reproduce.sh OUT full-windows`. On the canonical labels the program's 57,865 wires need 40 blocks, as they do
-on all 1,480 labels. The lowering with windows passes at the paper point in 8 minutes: **1,706 windows**, a
-218,107,434-byte stage (144 MB of it the declarations of the window systems). A window on a full block has
-1,456 products and as many port blocks.
+on all 1,480 labels. The lowering with windows passes at the paper point in 8 minutes: **1,829 windows of 400
+shapes**, a 242,717,598-byte stage (md5 `aa754fac077dbeadb5bcaf078df519c4`; 149 MB of it the declarations of the
+window systems). A window on a full block has 1,456 products and as many port blocks. No run of blocks repeats
+(a register of 2,086 wires is two blocks), so the windows stand one by one.
 
 | Step of the chain | Result on the whole program |
 |---|---|
 | `.prog` to `.qppm` | the installed logical stage (the baseline's) |
-| `.qppm` to `.qec` with windows, residual labels idle | passes: 1,706 windows |
+| `.qppm` to `.qec` with windows, residual labels idle | passes: 1,829 windows |
+| The windowed stage against the serial one | **121 of 121 gadgets with windows do their serial stage's operations**: 1,704,381 operations, the same as on the smaller code; of the windows' 1,036,538 products, 688,212 residual rows are left out |
 | Surgery certificate | **no result**: the check of the stage passed 17 GB on a 24 GB machine and was stopped |
 | `.qec` to `.sysprog`, VM | not reached |
 
 The certificate of a window is computed on its whole merged code, here up to 1,457 blocks of 5,278 qubits. That
 size, not a refusal, is where this study's whole-program parallel result stops; it is its first open
-obligation. The serial listing of the whole program on this basis is validated by all 18 pieces
+obligation. The whole program with windows as a compiled listing, through the VM, is the
+[smaller code's](../../../CainXuFixedSmallerCode/Resource/Surgery/README.md#the-whole-program-with-windows)
+result. The serial listing of the whole program on this basis is validated by all 18 pieces
 ([the listing](../System/README.md)).
 
 ## Scope
 
 The certificate's checks are on the ideal circuit: every window measures exactly its listed products, residual
 rows included, keeps the rest of the logical space and has complete frame corrections; the residual rows act on
-labels the stage is checked not to use; C2 simulates every emitted row; the VM validates the schedule against
-the machine's contracts. The obligations of the thickened windows are the hypotheses of a cited
+labels the stage is checked not to use; the comparison with the serial stage says that the windows' products
+are the serial merges', each once, read by the same statements; C2 simulates every emitted row; the VM
+validates the schedule against the machine's contracts. The obligations of the thickened windows are the hypotheses of a cited
 phenomenological theorem at an assumed distance (24 is only an upper bound on LP24's). Fault tolerance is not
 this study's question, and nothing here bounds circuit-level faults, names a decoder or accounts for atom loss.

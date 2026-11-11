@@ -10,9 +10,9 @@
 | The code and its logical basis | done | `LP36.qec` generated from the seed; canonical-basis criterion, pairs, weights and `gamma_A` computed and tested ([Inputs](Inputs/README.md)) |
 | One parallel measurement gadget | done | seven windows, the paper's table reproduced, certificate, obligations, compiled, VM-validated ([Surgery](Surgery/README.md#single-windows)) |
 | A parallel Toffoli layer of the program's arithmetic | done | `qclaInitG(12, ..)`: 1,012,911,000 ns on 162,276 qubits against 7,562,196,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-toffoli-layer)) |
-| A complete carry-lookahead adder | done at 8 bits | 16,790,525,000 ns on 96,836 qubits against 36,602,321,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-adder)); the program's adder is 2,086 bits |
+| A complete carry-lookahead adder | done at 8 bits, and at 2,086 bits inside the whole program | 8 bits: 12,882,677,000 ns on 96,836 qubits against 36,602,321,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-adder)). 2,086 bits: 82.5 s against 14,758 s in the listings ([Surgery](Surgery/README.md#what-the-windows-change)) |
 | The whole program, serial lowering | listing installed; VM verdict incomplete | the compiler's schedule is 472.8 years on 1,473,589 qubits; the VM validates statements 1 to 4, 7 and 8 and has no verdict for the exponentiation and the inverse transform ([System](System/README.md)) |
-| The whole program with windows | lowered and certified; not compiled | 20,168 windows of 312 shapes, every statement and system admitted by the certificate; the staged compile passes 12 GB before it schedules and was stopped ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
+| The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements, not the exponentiation | 24,020 windows of 316 shapes in a listing of 190 MB: 218.9 years against 477.8 for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
 
 ## The same logical baseline, three ways
 
@@ -28,10 +28,12 @@ same VM on the baseline's latencies.
 | | the paper's premise | 40,000,000 | not stated | 2d cycles of 1 ms for a layer (`main.tex` l.226, l.766) |
 | 8-bit adder | LP24, the baseline's basis, serial | 215,479,454,000 | 45,152 | VM, [`Surgery/Adder/add8.lp24.vm.json`](Surgery/Adder/add8.lp24.vm.json) |
 | | LP36, serial | 36,602,321,000 | 5,188 | VM, [`Surgery/Adder`](Surgery/Adder) |
-| | LP36, windows | 16,790,525,000 | 96,836 | VM, the same |
-| | LP36, unthickened windows | 16,773,325,000 | 74,798 | VM, the same |
+| | LP36, windows | 12,882,677,000 | 96,836 | VM, the same |
+| | LP36, unthickened windows | 12,855,877,000 | 74,798 | VM, the same |
 | Whole program | LP24, serial (the baseline of record) | 80,178,156,211,480,799,000 | 400,371 | VM, 18 pieces |
 | | LP36, serial | 14,920,606,017,535,817,000 | 1,473,589 | the compiler's schedule; VM verdicts on six of eight statements, not on the exponentiation |
+| | LP36, serial, lowered with the options of the windowed stage less the window pass | 15,077,489,123,680,365,000 | 1,474,151 | the compiler's schedule on the lifted machine; VM verdicts on the same six statements |
+| | LP36, unthickened windows | 6,907,835,569,335,751,200 | 19,382,106 in one lookup with its addition | the compiler's schedule on the lifted machine; VM verdicts on seven of eight statements and on the unit the exponentiation repeats ([Surgery](Surgery/README.md#the-vms-verdict)) |
 | | the paper's estimate | 8,380,800,000,000,000 (97 days) | about 102,000 atoms | an adder-depth estimate, not a schedule |
 
 ## What the windows cost
@@ -54,23 +56,27 @@ more than proportional space.
 
 In the order they block the full result:
 
-1. **Compile the whole windowed program to a listing.** The QEC stage exists (58.6 MB). The staged compiler takes
-   329 s and 3.2 GB for the 8-bit adder's 42 windows of 26 shapes; the whole program has 20,168 windows of 312
-   shapes. The pieces that cost it are known (one round unit per slot shape, C2's simulation of every emitted
-   row), not yet their scaling.
-2. **A VM verdict for statements 5 and 6 of the serial listing.** The VM's walk of the exponentiation was
-   stopped after 102 cpu-minutes; statement 6 needs the transform's ranges (`call-ranges`), whose compile on
-   36-wire blocks did not finish. Both follow from the block size: the baseline's listing has loops that stay in
-   one block for 1,480 wires.
-3. **The Clifford layers between the windows.** The adder's CNOT layers are still serial; the paper measures them
-   as parallel products too, and the pass selects only loops of independent single- and two-body products with
-   ports.
+1. **The fan-outs.** 97.5% of the windowed program's time is the table lookup: 1,024 words written by
+   controlled-NOTs from an address line, and the copies of the address bits. Each controlled-NOT is three
+   measurements one after another, one of them on two data qubits and an ancilla block; the products of a
+   fan-out share its control, so the windows built here cannot hold them together. The paper measures a fan-out
+   as one product of high weight (its extractor and seed gadgets), which is not built. The coset preparations
+   are of the same kind.
+2. **The legs of a Toffoli layer together.** They run one after another because the three blocks of a `|CCZ>`
+   state are consecutive and the scheduler compares footprints as ranges
+   ([the design note](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program)).
+3. **The compiler's checks of the finished listing on the whole program.** They are not run: C6's trip check
+   passed 17 GB. Nor is the allocation check (C5), as for the baseline. The cuts have them; there the trip
+   check lists the pairs of overlapping trips it does not prove apart
+   ([the counts](Surgery/README.md#the-same-cuts-with-unthickened-windows)), and their order is the VM's verdict.
+   A VM verdict for the exponentiation, of the windowed listing and of the serial one, is the fourth: the VM
+   walks one lookup with its addition in 6 minutes and the statement has 506,616.
 4. **A Y factor, the inter-column gadget, and the injection of a magic state into a block.** The paper constructs
    them; here a CCZ state arrives on three blocks from a factory charged as a machine service.
-5. **Fault tolerance below the phenomenological model.** The code distance (20, the paper's), the order of each
-   merged check's gates, a decoder for the merged code and its latency, atom loss, and the success probability of
-   a run. The baseline's located-noise bound is not re-evaluated for this code.
-6. **A finite machine.** Capacities are permissive; the peak is what the schedule uses, not a layout.
+5. **Fault tolerance.** Outside this study's question since 2026-11-10. The whole program is compiled with
+   unthickened windows; the cuts also with the paper's thickening and its obligations.
+6. **A finite machine.** Capacities are permissive, and the three bandwidths are lifted for the windowed
+   program; the peak is what the schedule uses, not a layout.
 
 ## Reproduce
 

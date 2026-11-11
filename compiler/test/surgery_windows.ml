@@ -545,7 +545,7 @@ let authored_graph_test () =
   let readers=Seq(Stmt(Frame[factor]),
     Stmt(ParityRec("parityIndex",Gexpr.Lit 1,Gexpr.Lit 1,
       [SelBits(CRec,old,0);SelBits(CRec,untouched,2)],untouched))) in
-  (match Surgery_windows_pass.rewrite_reads old moved 3 readers with
+  (match Surgery_windows_pass.rewrite_reads (Surgery_windows_pass.same_band old) moved 3 readers with
    | Seq(Stmt(Frame[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}]),
        Stmt(ParityRec(_,_,_,[SelBits(CRec,c,3);SelBits(CRec,keep,2)],dest))) ->
        check "selected-factor and parity readers move together without changing unrelated bands"
@@ -553,7 +553,7 @@ let authored_graph_test () =
    | _ -> check "selected-factor and parity reader rewrite keeps guards and writer depth" false);
   let rotation=Stmt(PpmRot {rneg=false;rcommuting=true;raxis=[factor];rexp=Gexpr.Lit 3;
     rmagic=Gexpr.Lit 1;ranc=untouched;rbits=untouched;rrounds=Gexpr.Lit 3}) in
-  (match Surgery_windows_pass.rewrite_reads old moved 3 rotation with
+  (match Surgery_windows_pass.rewrite_reads (Surgery_windows_pass.same_band old) moved 3 rotation with
    | Stmt(PpmRot {raxis=[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}];ranc;rbits;_}) ->
        check "rotation selector moves while its allocated bands stay fixed" (b=moved && ranc=untouched && rbits=untouched)
    | _ -> check "rotation selector participates in the shared factor mapper" false);

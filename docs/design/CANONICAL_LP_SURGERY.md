@@ -19,6 +19,8 @@ products by thickened hypergraph surgery. Two construction studies use it:
 | The fault-distance obligations of a window | `Lp_surgery.certify` | both tools print them; `bin/lp_surgery.exe certify FILE.qec --systems` checks every window system of a lowered program | `test/lp_surgery.ml` |
 | The windows of a program: `prepare_qec --opt surgery-windows --opt lp-windows` | `Surgery_windows_pass` (`shape_of`, `plan_loop`, `residual_idle`), `Surgery_windows.block_runs` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the studies' layer and adder runs |
 | A layout that leaves a code's last labels unused: `prepare_qec --wires-per-block N` | `Rules1.wires_per_block`, `data_per_block` | `bin/prepare_qec.exe` | `test/lp_windows.ml` |
+| The windows of a run of blocks as one loop: `--opt window-runs` | `Surgery_windows_pass.emit` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the whole program of `CainXuFixedSmallerCode` |
+| The windowed stage against the serial stage: the same logical operations | `Qec_window_trace` (`compiler/lib/qec_admission/qec_window_trace.ml`) | `bin/window_trace.exe SERIAL.qec WINDOWED.qec` | `test/lp_windows.ml` |
 
 Nothing changes unless `lp-windows` or `--wires-per-block` is given or a declaration holds a `flux` row.
 
@@ -102,6 +104,11 @@ each as a product of its slot alone, after the bridged products (`star.sextra`),
 it with an outcome bit of its own. A program is unchanged by these measurements only if no wire of it sits on a
 residual label, which the pass checks on the stage it rewrites (below).
 
+**One part for the ports.** A port's part depends on the port code, its factor and the thickening only. The pass
+declares it under one name for every window with that port (`LpPortZ0LP36_1x1`: Z on label 0 of an `LP36` block,
+one layer, one copy), so a file holds it once, the certificate checks it once and the staged compiler writes one
+round unit for the ports of every window. `append_declarations` refuses two different parts of one name.
+
 ## What the certificate checks
 
 `Qec_surgery_certificate` checks the ideal circuit, as before, and does not trust the generator:
@@ -112,6 +119,12 @@ residual label, which the pass checks on the stage it rewrites (below).
 | A-S2 | a flux row meets the ancilla and bridge qubits of every new check, of every slot, evenly |
 | A-S3 to A-S6 | unchanged: a flux row is Z on qubits prepared in `|0>` and commutes with every row, so it adds nothing to what the window measures |
 | A-T3 | the rows of a round count the flux rows of the parts and of the system |
+
+A-T6 (a statement binds its slots to different blocks) compares blocks as linear forms
+(`Qec_surgery_certificate.block_form`): two blocks of one family are different when they have the same terms and
+different constants. Literal blocks are the case of no term. A statement in a loop over a run of blocks binds
+`LogicData[rv_run_k + 3]` and `LogicalAncilla[k*3 + rv_run_k*12 + 109]` for each `k`; its slots are the same
+literals apart in every trip. Two blocks that are not a literal apart are refused, whatever their text.
 
 `Sysc_expand.open_window` appends a part's flux rows, then the system's flux rows of the slot, after the slot's
 new checks; C2 simulates every emitted row. A slot of a system with flux rows names its bridge qubits by one
@@ -172,6 +185,81 @@ label it found. The statement then lists every product (the trips' products in t
 residual row) in place of a family over the trips, and the residual outcomes take the bits after the trips';
 nothing reads them, and they act on logical qubits no statement addresses.
 
+**Runs of blocks (`--opt window-runs`).** Trip `r` of a loop is on wire `b + a r`. With `g = gcd(a, k)` for `k`
+wires a block, the labels come back every `T = k/g` trips, `q = a/g` blocks further on. The windows of `q`
+consecutive blocks that hold `T` trips, followed by shifted copies of themselves, are written as one loop over
+the copies (`rv_run_<v>`):
+
+```text
+for 0 <= rv_run_k < 57:
+  alloc ancilla[rv_run_k*21420 + 90286287,rv_run_k*21420 + 90288987)
+  WZP2Sys WZP2Sys_412 = surgery ALL k from 0 to 36 . Z[LogicData[rv_run_k + 58][k]] Z[LogicalAncilla[k + rv_run_k*36 + 2085][0]]
+      on LogicData[rv_run_k + 58], ALL k from 0 to 36 . LogicalAncilla[k + rv_run_k*36 + 2085]
+      with ancilla[rv_run_k*21420 + 90286287,rv_run_k*21420 + 90288987) -> c[rv_run_k*36 + 250226,rv_run_k*36 + 250262)
+  ..
+```
+
+(one statement of the whole Cain–Xu program on `[[468, 36, 20]]`, wrapped here; its extraction, decodes and split
+follow in the loop body)
+
+In copy `s` a window binds block `B + q s`. Its family runs over `v < n` with the label `a v + l0`, the same
+literals in every copy since `a T = q k`, and the port of trip `r1 + T s + v`; its bands are pitched in `s`. The
+outcome bits of a run are laid side by side in trip order, so a reader's bit is affine in its trip over the whole
+run and its loop is cut only at the run's ends. A stride that does not divide the wires of a block gives a period
+of several blocks (stride 8 on 36 wires: two blocks, nine trips), and its windows are the statements of one loop
+body. The windows before the first whole period and after the last one are written one by one, as without the
+option. The copies of a run act on different data blocks, ports and bands, so the loop is the windows one after
+another; the staged compiler schedules its trips together (`for 0 <= rv_run_k < 57 every 0 ns`).
+
+**What reads a window's outcome.** A loop that reads the outcome band of a moved merge is cut at the ends of the
+windows (or of the run) and reads, inside one, bit `c0 + (u - r1)` of its outcome band. A read is recognized as
+that band on the loop's trips, as an affine form over the loop's range: R1 writes `(r - 1)*P + c` in a loop from
+1, which is not `P r + (c - P)` at `r = 0`.
+
+## The windowed stage against the serial stage
+
+The certificate says that a window measures the products its statement lists. It does not say that those are the
+products of the loop the window replaced, each once, nor that a later statement reads the bit of the product it
+read before. `Qec_window_trace` (`bin/window_trace.exe SERIAL.qec WINDOWED.qec`) checks that, and reads only the
+two stages: the serial one is the same source lowered with the same options less `surgery-windows`, `lp-windows`
+and `window-runs`.
+
+Every gadget of the windowed stage that holds a window is run beside the gadget of that name in the serial
+stage, as a list of logical operations with every loop expanded (a gadget gets windows only in loops of literal
+bounds). An operation is a measurement of a Pauli product (a serial merge, one product of a window, a logical
+readout), a preparation, a magic state, a Pauli frame update, or a store into a source record. The statements
+that only realize one (physical ancilla, extraction rounds, decodes, splits) are not operations. What an
+operation acts on are resources: a logical qubit of a data block, a logical qubit of a fresh `LogicalAncilla`
+block, the outcome of a measurement, a cell of a source record. Operations that share no resource commute, so
+two lists are the same program when, for every resource, the operations on it are the same in the same order.
+That is what is compared.
+
+Names the two stages do not share are made canonical before the comparison:
+
+| Name | Made canonical by |
+|---|---|
+| A fresh `LogicalAncilla` block (the pass moves port blocks into a band of its own) | how it was created, and the operations that pair a block of its band with a data qubit: their letters, the qubit, and how many operations acted on that qubit before. Two creations with one name are refused |
+| An outcome | the least resource its measurement acts on and the number of operations on that resource before it. A read is resolved to the measurement that wrote its bits: a serial merge's outcome is its last two record bits, a window's product `j` is bit `j` of its outcome band |
+
+A window's products act at once, so two of them on one operand are refused. A product on labels the code's
+declared symmetry leaves out (the residual rows) is left out of the comparison, and any other operation on such
+a label is refused. A call is a barrier: no operation moves across it, and the calls of the two stages agree in
+name and in the arguments before the frame bases. A statement the check does not model, a loop bound or an
+operand that is not a literal after expansion, and a record band it cannot resolve the same way in both stages
+refuse the gadget: nothing passes by default.
+
+**What it found.** On the whole Cain–Xu program lowered with the pass as first installed, 52 of the 117 gadgets
+with windows differed from their serial stage: the P and C levels of the carry tree are loops from 1, and their
+frames still read the merges' old record bands, which nothing writes once the merges are in windows. The
+certificate, the staged compiler and the VM had passed those stages: none of them follows a record from its
+writer to its reader. The same check refuses a window over another block's trips, which the pass wrote for a
+layout of fewer wires a block than canonical labels (`Surgery_windows.block_runs` took a block's trips up to the
+last canonical label). Both are fixed, and tests of `test/lp_windows.ml` hold each one.
+
+**What it does not say.** That a window's physical rounds measure its products (the certificate and the staged
+compiler's C2 say that), or anything about a gadget without a window: the pass leaves those as R1 wrote them,
+with larger frames.
+
 ## Thickening and what a window's correctness needs
 
 The layers and copies of a window serve its fault distance only. The surgery certificate, the staged compiler's
@@ -182,29 +270,54 @@ machines (LP24 at 12 layers).
 
 ## The whole program
 
-Lowering the whole Cain–Xu program with windows and admitting it are quick on the small code (20,168 windows of
-312 shapes: 12 s to lower, 5 s for the certificate of every system and statement). Compiling it is not: the
-window pass writes one window statement per data block and cuts every loop that reads a window's outcomes at
-the block's ends, and the staged compiler's cost follows that count (the 8-bit adder's 42 windows: 126 s and
-2.7 GB, 112 s of it the scheduler; the whole program: 5.6 GB after expansion, past 12 GB in C2, stopped). Two
-refusals met on the way are general and fixed or avoided: a family range whose width folded to a literal in a
-copy with the family's size pinned (`Sysc_expand.range_covers`, test `family_range`), and a family mask
-`2^(2086 - (j + 1))` at a literal member, which needs wide powers kept symbolic (`seam-layer`).
+On `[[468, 36, 20]]` the whole Cain–Xu program is lowered with windows, admitted, compared with its serial
+stage and compiled to a timed listing; the resource VM validates seven of its eight statements and, of the
+exponentiation, the unit it repeats
+([the study's numbers](../../FormalRV/Audit/CainXuFixedSmallerCode/Resource/Surgery/README.md#the-whole-program-with-windows)).
+What stood between the 8-bit adder and the listing, in the order it was met:
 
-The form that would bring the count down: a run of full blocks of one shape as one loop over the blocks. With
-the family's binder counted from the block's first trip, the labels of a window's products are the same
-literals in every block of the run (`a n = k` for stride `a` and `n` trips a block), so the statement
-certificate's literal-label rule holds; the data block, the ports and the bands are affine in the loop's
-binder; and with the outcome bands of the run laid side by side a reader's bit is affine in its trip, so reader
-loops are not cut. The staged compiler has only met windows on literal blocks.
+| Met | Cause | What was done |
+|---|---|---|
+| The staged compiler passed 12 GB before it scheduled | one window statement per data block: 20,168 statements, every loop that reads them cut at each block | `window-runs`: a run of blocks is one loop (3,919 statements for 24,020 windows); one part for the ports of every window. Expansion 68 s, peak 8.9 GB for the whole compile |
+| `cPrepMasked..: the members' blocks are not proved inside over LogicData[..]` | a family range whose width folded to a literal in a copy with the family's size pinned | `Sysc_expand.range_covers` proves it (test `family_range`) |
+| `natural index multiplication overflow` in a family merge | the mask `2^(2086 - (j + 1))` at a literal member | compile with `seam-layer`, which keeps a wide power symbolic |
+| `C6: classical_data_bandwidth load 2617056 at t=0 exceeds the machine's 305344`, and no second plan | the baseline machine's bandwidths are placeholders of 10^6; the maintenance of 1,608 blocks holds 694,656 of them and a layer of windows reads more than the rest at once | a machine with the three bandwidths at 10^12, as its other capacities are, and contracts with the same budgets. The serial schedule is the same on both machines |
+| `natural index multiplication overflow` in the scheduler | a copy of the exponentiation with its 606 trips written out has a span above 2^62 ns (303 pairs of multiplications of 5.1 × 10^16 ns in the serial stage) | the copies are made at the paper point less `numMults`: the loop is `for m < numMults/2`, and the compile and the VM read 606 at the point |
+| `C6 (declared spans) refused: cxModExp` | the general form of a gadget, which no call reaches once every call goes to a copy, with a loop unrolled by two over a symbolic count | `prepare_qec --closed-program` closes the program again after the copies (`Split_residues.close_after`): 249 of 327 gadgets stay |
+| The compiler's checks of the finished listing passed 17 GB | C6's trip check keeps a note for every pair of operations of a loop it does not prove apart (65,121 for one layer of 720 Toffolis) | `SYSC_LISTING_CHECKS=off`: the listing is final before those checks and its text is the same. They are not run on this listing, and nor is the allocation check C5 (`SYSC_C5=off`, as for the baseline's listing); they run on the cuts, where C5 proves every separation and the trip check lists the pairs it does not prove apart (263,215 of 1,051,416 on the 8-bit adder; the loops over runs of blocks are not compared at all), which leaves their order to the VM |
+| An addition of 2,086 bits took 6,408 s with windows | two of the four phases of the carry tree walk its levels downwards, and the copy pass unrolled ascending loops only: the levels on the way down kept one copy with the level a variable, without windows | `Split_residues` unrolls a short descending loop too: 82.5 s |
 
-On LP24 the count is small (1,706 windows on the canonical-label layout) and each window is large: a full
-block's window has 1,456 products and as many port blocks. The surgery certificate of that stage passed 17 GB
-on a 24 GB machine and was stopped.
+**Where the time is.** A layer of 2,085 Toffolis takes 1.62 s in windows against 1,312 s one measurement after
+another, a CNOT layer 0.135 s against 197 s, the whole addition 82.5 s against 14,758 s. The program is 2.2
+times shorter, not 180: of the 13,591 s of one table lookup with its addition, 13,299 s are the lookup. The
+lookup's time is the writing of the table (`decQROMWrite`, 9,362 s) and the copies of the address bits
+(`decQROMCopies` and its inverse, 1,960 s each). Both are controlled-NOT gates lowered one at a time, each
+three measurements, one of them a product of two data qubits and an ancilla block (`Z q[c] X q[t] Z anc`).
+The window pass takes a product of one data qubit with one port, and the products of a fan-out all act on its
+control, so they are not logically disjoint and no window of this note holds them together. The paper measures
+a fan-out as one product of high weight (its extractor and seed gadgets, below). The two coset preparations
+(94 days each) are 2,086 controlled additions of a constant, and 65 minutes of each are two fan-outs of the
+control over the register (`cPrepMasked`).
+
+**The legs of a layer run one after another.** The three products of a Toffoli (`Z Z`, `Z Z`, `X Z` with the
+three blocks of its CCZ state) are three window groups on three registers. The staged compiler schedules them
+in sequence: the three port blocks of a state are consecutive, so the ports of the three groups interleave,
+and the scheduler compares footprints as ranges. A layer is three windows' time and not one; that is in the
+1.62 s.
+
+**The VM and the exponentiation.** The VM walks one table lookup with its addition in 6 minutes, and the
+exponentiation is 506,616 of them in two nested loops. Its walk of the statement was stopped after 113
+cpu-minutes, as the serial listing's was after 102; the unit is validated as a program of its own (`--root`).
+
+On LP24 the count is small (1,829 windows on the canonical-label layout) and each window is large: a full
+block's window has 1,456 products and as many port blocks. The stage does its serial stage's operations
+(`window_trace`); its surgery certificate passed 17 GB on a 24 GB machine and was stopped. No run of blocks
+repeats there (a register is two blocks). The 8-bit adder on LP24 compiles since the ports share one part
+(the scheduler peaks at 5.3 GB where the compile had passed 15.5 GB) and has a VM verdict.
 
 Not built:
 
 - a Y factor (the paper's one-way permutation, Lemma hypergraph-intertwining-one-way);
-- windows of a run of blocks as one loop (above), and with it a compiled listing of the whole windowed program;
 - the inter-column gadget (Definition main-LP-intercolumn-surgery) and the magic-state injection built on it;
-- the extractor and the seed gadgets (graph surgery for one product of high weight).
+- the extractor and the seed gadgets (graph surgery for one product of high weight): what the fan-outs of the
+  table lookups and of the coset preparations wait for.

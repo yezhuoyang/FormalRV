@@ -213,12 +213,13 @@ let rec prog_reads (p : prog) : band list = match p with
 
 let same_band (a : band) (b : band) = same a.lo b.lo && same a.hi b.hi
 
-let rec rewrite_sel old next depth s = match s with
-  | SelBits (CRec, b, _) when same_band b old -> SelBits (CRec, next, depth)
+(* [old]: the bands to rewrite *)
+let rec rewrite_sel (old : band -> bool) next depth s = match s with
+  | SelBits (CRec, b, _) when old b -> SelBits (CRec, next, depth)
   | SelNot t -> SelNot (rewrite_sel old next depth t)
   | s -> s
 
-let rec rewrite_reads old next depth (p : prog) : prog = match p with
+let rec rewrite_reads (old : band -> bool) next depth (p : prog) : prog = match p with
   | Stmt s ->
       let selectors=List.map (rewrite_sel old next depth) in
       let s=match s with
@@ -410,7 +411,8 @@ type env = {
   cap : int;
   mutable order : string list;
   mutable used : string list;
-  mutable count : int;
+  mutable count : int;          (* window statements, which number the windows' names *)
+  mutable windows : int;        (* windows run: a statement in a loop over a run of blocks is one per trip *)
   mutable log : string list;
   mutable unit_name : string;   (* the unit being rewritten, for the log *)
 }
@@ -482,12 +484,22 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
             let st = Lp_surgery.build_star ~kc ~port_kc:(if pc.name = env.code.name then kc else pc.k) ~name ~layers:(lp_layers ()) ~copies:(lp_copies ())
                 env.code pc (List.map (fun l -> ((letter, l), (pl, pi))) labels) in
             residual_rows env st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
-            let slots = List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) st.Lp_surgery.ssystem.srows in
+            (* The port's part depends on the port code, its factor and the thickening only, so every window with
+               that port declares it under one name and the file holds it once (append_declarations refuses two
+               different parts of one name): one round unit and one certificate for the ports of every window. *)
+            let parts, system = match st.Lp_surgery.parts with
+              | [ d; p ] ->
+                  let shared = Printf.sprintf "LpPort%s%d%s_%dx%d" (Qppm_ast.pkind_pretty pl) pi pc.name (lp_layers ()) (lp_copies ()) in
+                  ([ d; { p with pname = shared } ],
+                   { st.Lp_surgery.ssystem with srows = List.map (function
+                         | SrSlot (lo, hi, n) when n = p.pname -> SrSlot (lo, hi, shared) | r -> r) st.Lp_surgery.ssystem.srows })
+              | ps -> (ps, st.Lp_surgery.ssystem) in
+            let slots = List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) system.srows in
             let anc = st.Lp_surgery.bridges + List.fold_left (fun acc pn ->
-                acc + (List.find (fun (p : surgery_part) -> p.pname = pn) st.Lp_surgery.parts).pancilla) 0 slots in
-            { decls = List.map (fun p -> SPart p) st.Lp_surgery.parts @ [ SSystem st.Lp_surgery.ssystem ]; sys = st.Lp_surgery.ssystem.sname; anc
-            ; rows = rows_of code_of st.Lp_surgery.parts slots
-                     + List.length (List.filter (function SrFlux _ -> true | _ -> false) st.Lp_surgery.ssystem.srows) }
+                acc + (List.find (fun (p : surgery_part) -> p.pname = pn) parts).pancilla) 0 slots in
+            { decls = List.map (fun p -> SPart p) parts @ [ SSystem system ]; sys = system.sname; anc
+            ; rows = rows_of code_of parts slots
+                     + List.length (List.filter (function SrFlux _ -> true | _ -> false) system.srows) }
         | None ->
             let b, _ = Surgery_generator.build_sym ~shift:env.shift ~name env.code (List.map (fun l -> [ (letter, l) ]) labels) in
             let w = b.Surgery_generator.window in
@@ -532,10 +544,9 @@ type win = { wblk : int; wr1 : int; wr2 : int; dummies : int list; pos0 : int; s
 
 type moved = { pitch : int; ml : int; mh : int; out : int; lo : int; hi : int; a : int; b : int
              ; ws : win list; depth : int
-             ; mutable c0 : (win * (idx * int)) list }   (* trip r's record bit: base + slope (r - r1) *)
-
-(* the trips of a window *)
-let range (_ : env) (_ : moved) (w : win) = (w.wr1, w.wr2)
+             ; mutable segs : (int * int * idx * int) list }
+(* segs: the trips [r1, r2] of one window, or of a run of windows written as one loop, with the record bit of
+   trip r: base + slope (r - r1) *)
 
 (* a whole-orbit window as a [win]: labels l0, l0 + a, .. of block B are the wires k B + l *)
 let win_of env ~a ~b (w : Surgery_windows.window) =
@@ -590,7 +601,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                           List.filter_map (fun w -> if Surgery_windows.products o w <= env.cap then Some (win_of env ~a ~b w) else None)
                             (Surgery_windows.windows ~complete:true o ~c:b ~a ~lo ~hi) in
                       if ws = [] then (note (Printf.sprintf "wire %d + %d %s: no complete orbit set" b a v); None)
-                      else Some (pr, m, rounds, { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; depth; c0 = [] })
+                      else Some (pr, m, rounds, { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; depth; segs = [] })
                   | _ -> None))
         | _ -> None) gs in
     if Array.for_all Option.is_none per then None else Some { gs; per; pre = [] }
@@ -683,24 +694,27 @@ let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
 
 let loop v l h items = match seq items with Skip -> Skip | b -> if h <= l then Skip else ForRange (v, Lit l, Lit h, b)
 
-(* a loop over [lo, hi) that reads moved outcome bands: cut at the windows' ends; inside a window, read its bit *)
-let cut_reader env u lo hi items (moved : moved list) : prog =
-  let tbl (mv : moved) = { lo = fold_ (Add (Mul (Lit mv.pitch, Var u), Lit mv.out)); hi = fold_ (Add (Mul (Lit mv.pitch, Var u), Lit (mv.out + 2))) } in
+(* a loop over [lo, hi) that reads moved outcome bands: cut at the windows' ends; inside a window, read its bit.
+   A read is a moved merge's outcome band when it is that band on the loop's trips, `P u + [out, out + 2)` as an
+   affine form over [lo, hi) ([read_ok]'s test): R1 writes `(r - 1)*P + c` in a loop from 1, a truncated
+   subtraction that is not the form `P r + (c - P)` at r = 0, and its offset is negative. *)
+let cut_reader u lo hi items (moved : moved list) : prog =
+  let outcome_of (mv : moved) (b : band) =
+    affine ~range:(lo, hi) u b.lo = Some (mv.pitch, mv.out) && affine ~range:(lo, hi) u b.hi = Some (mv.pitch, mv.out + 2) in
   let reads = List.concat_map prog_reads items in
-  let rs = List.filter (fun mv -> mv.lo = lo && mv.hi = hi && List.exists (same_band (tbl mv)) reads) moved in
+  let rs = List.filter (fun mv -> mv.lo = lo && mv.hi = hi && List.exists (outcome_of mv) reads) moved in
   if rs = [] then loop u lo hi items
   else
     let cuts = List.sort_uniq compare (lo :: hi :: List.concat_map (fun mv ->
-        List.concat_map (fun w -> let r1, r2 = range env mv w in [ r1; r2 + 1 ]) mv.ws) rs) in
+        List.concat_map (fun (r1, r2, _, _) -> [ r1; r2 + 1 ]) mv.segs) rs) in
     let rec segs = function
       | l :: (h :: _ as rest) ->
           let items = List.fold_left (fun items mv ->
-              match List.find_opt (fun w -> let r1, r2 = range env mv w in r1 <= l && h - 1 <= r2) mv.ws with
-              | Some w ->
-                  let r1, _ = range env mv w and c0, slope = List.assq w mv.c0 in
+              match List.find_opt (fun (r1, r2, _, _) -> r1 <= l && h - 1 <= r2) mv.segs with
+              | Some (r1, _, c0, slope) ->
                   let at = fold_ (Add (c0, Mul (Lit slope, Sub (Var u, Lit r1)))) in
                   let bit = { lo = at; hi = fold_ (Add (at, Lit 1)) } in
-                  List.map (rewrite_reads (tbl mv) bit mv.depth) items
+                  List.map (rewrite_reads (outcome_of mv) bit mv.depth) items
               | None -> items) items rs in
           loop u l h items :: segs rest
       | _ -> [] in
@@ -750,12 +764,29 @@ let hoist_ports (cur : cursor) v lo hi (pl : plan) =
    the orbits only, and is generated once for all windows over them); a completing label d gets a dummy product with
    a fresh port in |+> (|0> for an X port), read out after the window in the other basis by one surgery of its block,
    and the data's Pauli frame on that readout (the product then the readout is the identity up to that frame:
-   test/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's. *)
+   test/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's.
+
+   `window-runs` (with `lp-windows`), a run of blocks as one loop. Trip r is on wire b + a r, so with
+   g = gcd (a, k) the labels come back every T = k/g trips, q = a/g blocks further on. The windows of q
+   consecutive blocks that hold T trips, followed by shifted copies of themselves, are one loop over the copies:
+   in copy s a window binds block B + q s, its family runs over v < n with the label a v + l0 (the same literals
+   in every copy, since a T = q k) and the port of trip r1 + T s + v, and its bands are pitched in s. The outcome
+   bits of the run are laid side by side in trip order, so a reader's bit is affine in its trip over the whole
+   run and its loop is not cut inside it. The copies act on different data blocks, ports and bands, so the loop
+   is the windows one after another. *)
 let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk), rounds, (mv : moved)) : prog =
   let k = env.wires in
   let nrounds = Option.get (lit rounds) in
-  let pieces, last = List.fold_left (fun (acc, curtrip) (w : win) ->
-      let r1, r2 = range env mv w in
+  let statements ~sys ~wname ~products ~blocks ~fam ~bfam ~sanc ~chk ~syn ~sout ~rd =
+    [ Stmt (Alloc (APhys, sanc));
+      Stmt (Surgery { sys; wname; products; blocks; pfam = fam; bfam; sanc; sout; scommuting = true; sdistinct = true });
+      Stmt (Alloc (APhys, chk));
+      Stmt (ExtractSurgery (wname, rounds, chk, syn));
+      Stmt (Decode (rounds, Some (CSyn, syn)));
+      Stmt (Decode (rounds, Some (CRec, sout)));
+      Stmt (SplitSurgery (products, fam, wname, rd)) ] in
+  let one (w : win) : prog =
+      let r1 = w.wr1 and r2 = w.wr2 in
       let n = r2 - r1 + 1 and nd = List.length w.dummies in
       let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.wblk) in
       let order = if nd = 0 then labels else List.sort compare (labels @ w.dummies) in
@@ -764,7 +795,7 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
         | Some p -> Some (p.lkind, Option.get (lit p.logical))
         | None -> if nd = 0 then None else Some (Qppm_ast.Z, 0) in
       let sh = shape_of env pr.dfac.lkind order port in
-      env.count <- env.count + 1;
+      env.count <- env.count + 1; env.windows <- env.windows + 1;
       if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
       let wname = Printf.sprintf "%s_%d" sh.sys env.count in
       (* the dummy ports, and a completed single-body group's real ports: fresh blocks of the tail *)
@@ -776,7 +807,7 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       let syn = take cur `S (nrounds * sh.rows) in
       let sout = take cur `R (nd + n + List.length extras) in
       let rd = take cur `R sh.anc in
-      mv.c0 <- (w, (fold_ (Add (sout.lo, Lit w.pos0)), w.slope)) :: mv.c0;
+      mv.segs <- (r1, r2, fold_ (Add (sout.lo, Lit w.pos0)), w.slope) :: mv.segs;
       (* the label a v + b - k B, nonnegative over the window's trips: a monus when b < k B *)
       let d = mv.b - k * w.wblk in
       let label = if d >= 0 then fold_ (Add (Mul (Lit mv.a, Var v), Lit d)) else fold_ (Sub (Mul (Lit mv.a, Var v), Lit (- d))) in
@@ -859,16 +890,81 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d%s%s" wname n w.wblk r1 r2
           (if pr.pfac = None then "" else ", each with its port")
           (if nd = 0 then "" else Printf.sprintf ", completed by %d dummy products" nd) :: env.log;
-      (acc @ [ loop v curtrip r1 g.items;
-               seq (prep @ [ Stmt (Alloc (APhys, sanc));
-                     Stmt (Surgery { sys = sh.sys; wname; products; blocks; pfam = fam; bfam; sanc; sout
-                                   ; scommuting = true; sdistinct = true });
-                     Stmt (Alloc (APhys, chk));
-                     Stmt (ExtractSurgery (wname, rounds, chk, syn));
-                     Stmt (Decode (rounds, Some (CSyn, syn)));
-                     Stmt (Decode (rounds, Some (CRec, sout)));
-                     Stmt (SplitSurgery (products, fam, wname, rd)) ] @ readouts) ], r2 + 1)) ([], lo) mv.ws in
-  seq (pieces @ [ loop v last hi g.items ])
+      seq (prep @ statements ~sys:sh.sys ~wname ~products ~blocks ~fam ~bfam ~sanc ~chk ~syn ~sout ~rd @ readouts) in
+  let ws = Array.of_list mv.ws in
+  let nw = Array.length ws in
+  let rec gcd x y = if y = 0 then x else gcd y (x mod y) in
+  let q = mv.a / gcd mv.a k and tper = k / gcd mv.a k in
+  let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
+  let label0 (w : win) = mv.b + mv.a * w.wr1 - k * w.wblk in
+  let shape (w : win) = shape_of env pr.dfac.lkind (List.init (w.wr2 - w.wr1 + 1) (fun t -> label0 w + mv.a * t)) port in
+  (* the run that starts at window i: its windows in one copy and the number of copies (1: no run) *)
+  let run_at i =
+    if not (!(Optional_passes.lp_windows.cell) && !(Optional_passes.window_runs.cell)) then (1, 1)
+    else
+      let rec span m = if i + m < nw && ws.(i + m).wblk < ws.(i).wblk + q then span (m + 1) else m in
+      let m = span 1 in
+      let whole = ws.(i + m - 1).wr2 - ws.(i).wr1 + 1 = tper
+                  && List.for_all (fun j -> ws.(i + j).wr2 + 1 = ws.(i + j + 1).wr1) (List.init (m - 1) Fun.id) in
+      let copy c j = let x = ws.(i + j) and y = ws.(i + c * m + j) in
+        y.wblk = x.wblk + c * q && y.wr1 = x.wr1 + c * tper && y.wr2 = x.wr2 + c * tper in
+      let rec copies c = if i + (c + 1) * m <= nw && List.for_all (copy c) (List.init m Fun.id) then copies (c + 1) else c in
+      let plain () = List.for_all (fun j -> let w = ws.(i + j) in
+          w.dummies = [] && label0 w >= 0 && not (Hashtbl.mem shape_extras (shape w).sys)) (List.init m Fun.id) in
+      if whole && plain () then (m, copies 1) else (1, 1) in
+  let run i m copies : prog =
+    let sv = "rv_run_" ^ v in
+    let r0 = ws.(i).wr1 in
+    let members = List.init m (fun j -> let w = ws.(i + j) in (w, w.wr2 - w.wr1 + 1, shape w)) in
+    let sum f = List.fold_left (fun acc x -> acc + f x) 0 members in
+    let pp = sum (fun (_, _, sh) -> sh.anc + sh.rows) and ps = sum (fun (_, _, sh) -> nrounds * sh.rows)
+    and pd = sum (fun (_, _, sh) -> sh.anc) in
+    let phys = take cur `P (copies * pp) and syns = take cur `S (copies * ps) in
+    let outs = take cur `R (copies * tper) in
+    let rds = take cur `R (copies * pd) in
+    (* a band of copy sv: pitch sv + [base + off, base + off + width) *)
+    let at (b : band) pitch off width =
+      let c = Option.get (lit b.lo) + off in
+      { lo = fold_ (Add (Mul (Lit pitch, Var sv), Lit c)); hi = fold_ (Add (Mul (Lit pitch, Var sv), Lit (c + width))) } in
+    let offp = ref 0 and offs = ref 0 and offd = ref 0 in
+    let body = List.concat_map (fun ((w : win), n, (sh : shape)) ->
+        env.count <- env.count + 1; env.windows <- env.windows + copies;
+        if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
+        let wname = Printf.sprintf "%s_%d" sh.sys env.count in
+        let sanc = at phys pp !offp sh.anc in
+        let chk = at phys pp (!offp + sh.anc) sh.rows in
+        let syn = at syns ps !offs (nrounds * sh.rows) in
+        let sout = at outs tper (w.wr1 - r0) n in
+        let rd = at rds pd !offd sh.anc in
+        offp := !offp + sh.anc + sh.rows; offs := !offs + nrounds * sh.rows; offd := !offd + sh.anc;
+        let blk = fold_ (Add (Mul (Lit q, Var sv), Lit w.wblk)) in
+        let dfac = { pr.dfac with patch = blk; logical = fold_ (Add (Mul (Lit mv.a, Var v), Lit (label0 w))); bound_depth = 0; lsel = None } in
+        (* the port of trip w.wr1 + tper sv + v: its block is affine in the trip *)
+        let pfac = Option.map (fun (p : lfactor) ->
+            let pa, pb = match affine ~range:(lo, hi) v p.patch with
+              | Some f -> f | None -> failwith "surgery-windows: a port block is not affine in its trip" in
+            { p with patch = fold_ (Add (Add (Mul (Lit pa, Var v), Mul (Lit (pa * tper), Var sv)), Lit (pa * w.wr1 + pb)))
+                   ; bound_depth = 0; lsel = None }) pr.pfac in
+        let fam = Some (v, Lit 0, Lit n, dfac :: Option.to_list pfac) in
+        let bfam = Option.map (fun (p : lfactor) -> (v, Lit 0, Lit n, p.lfam, p.patch)) pfac in
+        env.log <- Printf.sprintf "window %s: %d products of each of the blocks %d, %d, .. (%d of them), trips %d + %d j .. %d + %d j%s"
+            wname n w.wblk (w.wblk + q) copies w.wr1 tper w.wr2 tper (if pr.pfac = None then "" else ", each with its port") :: env.log;
+        statements ~sys:sh.sys ~wname ~products:[] ~blocks:[ (env.data, blk) ] ~fam ~bfam ~sanc ~chk ~syn ~sout ~rd) members in
+    mv.segs <- (r0, r0 + copies * tper - 1, outs.lo, 1) :: mv.segs;
+    ForRange (sv, Lit 0, Lit copies, seq body) in
+  (* the windows and runs in trip order, with the serial trips before, between and after them *)
+  let rec pieces acc i curtrip =
+    if i >= nw then List.rev (loop v curtrip hi g.items :: acc)
+    else
+      let m, copies = run_at i in
+      let before = loop v curtrip ws.(i).wr1 g.items in
+      if copies >= 2 then
+        let r = run i m copies in
+        pieces (r :: before :: acc) (i + m * copies) (ws.(i + m * copies - 1).wr2 + 1)
+      else
+        let w = one ws.(i) in
+        pieces (w :: before :: acc) (i + 1) (ws.(i).wr2 + 1) in
+  seq (pieces [] 0 lo)
 
 (* The unit: plan every loop with literal bounds, keep the merges whose records every read of the unit allows,
    then rewrite the planned loops and cut every reader. The tail widths it used, or None when it has no window. *)
@@ -916,11 +1012,11 @@ let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
            | Some (_, l, h, pl) when Array.exists Option.is_some pl.per ->
                seq (pl.pre @ Array.to_list (Array.mapi (fun i (g : group) -> match pl.per.(i) with
                    | Some _ -> emitted_of b i
-                   | None -> cut_reader env v l h g.items moved) pl.gs))
+                   | None -> cut_reader v l h g.items moved) pl.gs))
            | _ ->
                let b = rw b in
                (match lit lo, lit hi with
-                | Some l, Some h -> cut_reader env v l h (flatten b) moved
+                | Some l, Some h -> cut_reader v l h (flatten b) moved
                 | _ -> ForRange (v, lo, hi, b)))
       | p -> p in
     let out = rw body in
@@ -1095,7 +1191,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
   if !moved = [] then begin
     cur.phys <- start.phys; cur.syn <- start.syn; cur.recs <- start.recs; cur.logi <- start.logi; None
   end else
-    let rewritten = List.fold_left (fun p (old, bit) -> rewrite_reads old bit 0 p) rewritten !moved in
+    let rewritten = List.fold_left (fun p (old, bit) -> rewrite_reads (same_band old) bit 0 p) rewritten !moved in
     Some (rewritten, { phys = cur.phys - start.phys; syn = cur.syn - start.syn; recs = cur.recs - start.recs
                      ; logi = cur.logi - start.logi })
 
@@ -1237,7 +1333,7 @@ let make_env (file : qec_file) : (env, string) result =
              Error "surgery-windows: a layout of fewer wires a block than the code's labels (--wires-per-block) needs lp-windows"
            else
            Ok { code; port_code; orbits = { Surgery_windows.k = wires; ell = m; nfree = stride }; shift; data; wires; idle; db_zero = db_zero file
-              ; cap = cap (); order = []; used = []; count = 0; log = []; unit_name = "program" })
+              ; cap = cap (); order = []; used = []; count = 0; windows = 0; log = []; unit_name = "program" })
   | _ -> Error "surgery-windows: the data family's code declares no symmetry; nothing changed"
 
 (* the tail widths a unit's windows take, in R1's coordinates *)
@@ -1331,7 +1427,8 @@ let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_cont
       let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
                                     if List.mem s.sys env.used then s.decls else []) env.order in
       ({ file with fsurgery = append_declarations file.fsurgery decls },
-       List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes" env.count (List.length env.used) ])
+       List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes%s" env.windows (List.length env.used)
+                              (if env.count = env.windows then "" else Printf.sprintf ", written as %d statements" env.count) ])
 
 (* merge-group mode: windows in every gadget whose tail R1 reserved, and in the program body after its own bands *)
 and gapply ~tails (file : qec_file) : qec_file * string list =

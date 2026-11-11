@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-whole-2026-11-10/lp24r/adder/add8.reference.qec", "serial_md5": "2eaadd2df2e278af076731839325d229",
+  "windowed": "compiler/_scratch/cainxu-whole-2026-11-10/lp24r/adder/add8.windowed.qec", "windowed_md5": "2a0b6c263c67620457aa2103792d1785",
+  "gadgets_with_windows": 8, "gadgets_the_same": 8,
+  "window_statements": 51, "window_products": 927, "serial_operations": 1134, "windowed_operations": 1134, "resources": 1050,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

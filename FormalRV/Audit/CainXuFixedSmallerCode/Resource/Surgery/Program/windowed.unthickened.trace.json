@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-whole-2026-11-10/runs/down/CainXuFixedSmallerCode.reference.qec", "serial_md5": "aa8ff713123426e15695c7121a2c15ef",
+  "windowed": "compiler/_scratch/cainxu-whole-2026-11-10/runs/down/CainXuFixedSmallerCode.windowed.qec", "windowed_md5": "710a7475071b19ab05a0013b804333aa",
+  "gadgets_with_windows": 121, "gadgets_the_same": 121,
+  "window_statements": 24020, "window_products": 348326, "serial_operations": 1704381, "windowed_operations": 1704381, "resources": 1577927,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

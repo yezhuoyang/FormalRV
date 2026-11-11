@@ -11,9 +11,9 @@
 | The relation to the baseline's labels | done | [`Code/relation.json`](Code/relation.json): same checks, a symplectic change of basis, not a relabelling |
 | One parallel measurement gadget | done for a whole column; a two-block window is certified and compiled, without a VM verdict | 364 `Z` measurements in one window: 13,905,000 ns on 62,790 qubits (VM) ([Surgery](Surgery/README.md#single-windows)) |
 | A parallel Toffoli layer of the program's arithmetic | done, with unthickened windows | 9 windows, statements and systems admitted, every emitted row simulated: 1,310,247,000 ns on 1,213,180 qubits against 14,206,020,000 ns on 45,152 serially (VM) ([Surgery](Surgery/README.md#the-toffoli-layer)) |
-| A complete adder with windows | lowered and certified at 8 bits; not compiled | 42 windows of 26 shapes admitted; the staged compile was stopped at 15.5 GB; serial: 69,874,880,000 ns (VM) ([Surgery](Surgery/README.md#the-adder)) |
+| A complete adder with windows | done at 8 bits, with unthickened windows | 51 windows of 31 shapes, statements and systems admitted, the same operations as the serial stage: 18,507,461,000 ns on 718,214 qubits against 69,874,880,000 ns on 45,152 serially (VM); the compiler's checks of the finished listing not run ([Surgery](Surgery/README.md#the-adder)) |
 | The whole program, serial lowering on the canonical basis | done: listing installed, validated by the VM by its 18 pieces | [System](System/README.md): 1,013.9 years on 403,776 qubits |
-| The whole program with windows | lowered on the canonical labels; not certified | 1,706 windows, residual labels idle by the pass's check; the certificate was stopped at 17 GB ([Surgery](Surgery/README.md#the-whole-program)) |
+| The whole program with windows | lowered on the canonical labels and compared with its serial stage; not certified | 1,829 windows of 400 shapes, residual labels idle by the pass's check; 121 of 121 gadgets with windows do their serial stage's operations; the certificate was stopped at 17 GB ([Surgery](Surgery/README.md#the-whole-program)) |
 
 ## The same logical baseline
 

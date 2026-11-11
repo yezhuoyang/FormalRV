@@ -1078,6 +1078,20 @@ rewritten. All subsequent admission and lowering checks still run. This is an
 OCaml compiler option, with controls in `test/program_completeness.ml`, not a
 new source-language construct or a claimed compiler-correctness theorem.
 
+**After the copies.** A pass that copies gadgets (`split-residues`, `clone-by-value`, `window-copies`) sends
+the calls it can to the copies; a gadget whose every call went to a copy is then reached by no call. With
+`--closed-program` the driver closes the program again after that pass (`Split_residues.close_after`): a gadget
+the program's calls reached before the copies, or a copy, that no call reaches afterwards is left out. A gadget
+no call statement named before the copies stays: the items of the rotation synthesis are called by the
+rotations. On the Cain–Xu program with window copies, 78 of 327 gadgets go this way; among them is the
+exponentiation gadget in its general form, whose loop unrolled by two with a symbolic count the staged
+compiler's span check does not prove. Control: `test/split_residues.ml`.
+
+**Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
+address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
+ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy
+with the level a variable, which gets no window. It is unrolled the same way now, in its own order.
+
 Every trick becomes an optional pass on exactly one IR. It is:
 
 - selected by a command-line option (`prepare_qec --opt NAME`), not an environment variable;

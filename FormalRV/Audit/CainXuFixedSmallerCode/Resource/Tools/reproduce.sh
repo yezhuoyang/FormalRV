@@ -2,9 +2,9 @@
 # Reproduce the CainXuFixedSmallerCode study from a clone.  Run from the repository root after building:
 #   lake build nexpr_canon
 #   dune build --root compiler bin/lp_canonical.exe bin/lp_surgery.exe bin/prepare_qec.exe bin/qec_sys_staged.exe \
-#     analysis/system_sensitivity/prepare_mapped_qppm.exe
+#     bin/window_trace.exe analysis/system_sensitivity/prepare_mapped_qppm.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
-# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|full-compile|all]
+# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|full-windows|full-compile|full-vm|all]
 #   code          the [[468,36,20]] declaration from its seed (lp_canonical), compared with Resource/Inputs/LP36.qec,
 #                 and its canonical-basis report, compared with Resource/Code/LP36.report.json
 #   stages        .prog -> .qppm (prepare_mapped_qppm --ccx-open) -> .qec (prepare_qec, LP36), compared with the installed stages
@@ -13,22 +13,31 @@
 #                 (1 2 3 4 7 8).  PIECES="5" or PIECES="6.1" starts the walk of the exponentiation or of the inverse
 #                 transform, for which this study has no verdict (the first was stopped after 102 cpu-minutes)
 #   windows       the windows of Resource/Surgery/Windows: built, certified, compiled, run through the VM
-#   layer         the Toffoli layer qclaInitG(12, 0, 12, 1, 23): serial and windowed, every window certified,
-#                 both compiled and run through the VM
+#   layer         the Toffoli layer qclaInitG(12, 0, 12, 1, 23): serial and windowed, every window certified, the
+#                 windowed stage compared with its serial stage (window_trace), both compiled and run through the VM
 #   adder         the carry-lookahead adder qclaInPlaceStd(8, 3), the same way; the windowed compile takes about 6 min
 #                 Both steps thicken a window to LP_LAYERS layers and LP_COPIES copies (default 4 and 5, the paper's
 #                 values).  LP_LAYERS=1 LP_COPIES=1 runs them with unthickened windows: the certificate, the
 #                 compile and the VM are the same checks; the fault-distance obligations are then not asked.
 #   baseline      the layer and the adder on the baseline's LP24 declaration, serial: the comparison's reference
 #                 (about 15 min)
-#   full-windows  the whole program lowered with windows at the paper point and every window system and statement
-#                 certified (the .qec stage only; LP_LAYERS and LP_COPIES as above)
-#   full-compile  the staged compile of that stage (run full-windows first).  It does not finish on a 24 GB
-#                 machine: 5.6 GB after expansion, past 12 GB in C2 (unthickened windows); MEMORY_GB (default 12)
-#                 stops it there
+#   capacity      a layer of 720 Toffolis (20 blocks a register) with windows, on the baseline's machine and on the
+#                 machine with the three bandwidths lifted (Resource/Inputs/CainXuFixedSmallerCode.windows.machine):
+#                 the first is refused by the compiler's capacity check, the second has a VM verdict (about 6 min)
+#   full-windows  the whole program lowered with windows at the paper point, the windows of a run of blocks as one
+#                 loop (window-runs): every window system and statement certified, and every gadget with a window
+#                 compared with its serial stage (the .qec stage only; LP_LAYERS and LP_COPIES as above; 1 min)
+#   full-compile  the staged compile of that stage on the lifted machine (run full-windows first; unthickened
+#                 windows: 50 min, 9 GB).  MEMORY_GB (default 17) stops it there.  Not part of `all`
+#   full-vm       the resource VM on that listing at the paper point, by pieces (run full-compile first): the
+#                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
+#                 transform, 6, takes 96 cpu-minutes), then one lookup with its addition as a root.  PIECES
+#                 chooses them (K, K.J for --inner J, K.J@LO:HI for --trips); PIECES=5 starts the walk of the
+#                 exponentiation, for which this study has no verdict (stopped after 113 cpu-minutes).  JOBS
+#                 (default 4) runs that many at once.  Not part of `all`
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u
-OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|full-windows|full-compile|all]}; STEP=${2:-all}
+OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|full-windows|full-compile|full-vm|all]}; STEP=${2:-all}
 LP_LAYERS=${LP_LAYERS:-4}; LP_COPIES=${LP_COPIES:-5}
 # the fault-distance obligations are asked at the paper's thickening only
 if [ "$LP_LAYERS" = 4 ] && [ "$LP_COPIES" = 5 ]; then CERTIFY="--systems"; else CERTIFY="--systems --certificate-only"; fi
@@ -49,21 +58,31 @@ same() {
   if [ "$a" = "$b" ]; then echo "  same text ($a): $2"; else echo "  DIFFERS: $1 ($a) and $2 ($b)"; exit 1; fi
 }
 run() { [ "$STEP" = "$1" ] || [ "$STEP" = all ]; }
+WIDE=$I/$N.windows.machine
 R1="--opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz --opt fuse-fanout"
 WIN="--opt surgery-windows --opt lp-windows --opt uniform-fixups --opt split-residues --opt window-copies"
+# the serial stage a windowed stage is compared with: the same options less the window pass
+REF="--opt uniform-fixups --opt split-residues --opt window-copies"
 SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds"
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
-# a permissive contract line for every gadget of a .qec, as the baseline's system contracts state them
+# a permissive contract line for every gadget of a .qec, as the baseline's system contracts state them; with a
+# second argument the three bandwidths are that number (the lifted machine's) and the runtime 10^20 ns
 contracts() {
-  local line='  resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }'
+  local bw=${2:-1000000} rt=4000000000000000000 program='  resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns }'
+  if [ -n "${2:-}" ]; then
+    rt=100000000000000000000; program='  resource { qubits: 1000000000000 total, runtime: 101000000000000000000 ns, qubits_min: 0 total, runtime_min: 0 ns }'
+  fi
+  local line="  resource { qubits: 1000000000000 total, runtime: $rt ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: $bw bits/us, qubit_routing_bandwidth: $bw qubits/us, ancilla_bandwidth: $bw qubits/us }"
   for g in $(grep -o '^gadget [A-Za-z0-9_]*' "$1" | awk '{print $2}' | sort -u); do echo "spec $g:"; echo "$line"; done
-  echo "spec program:"; echo "  resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns }"
+  echo "spec program:"; echo "$program"
 }
-# compile a .qec on the study's machine and run the VM on the listing: $1 the .qec without its suffix, $2.. VM arguments
+# compile a .qec on the study's machine and run the VM on the listing: $1 the .qec without its suffix, $2.. VM
+# arguments.  MACHINE=lifted compiles on the machine with the three bandwidths lifted, and its contracts
 compile_vm() {
   local stem=$1; shift
-  contracts "$stem.qec" > "$stem.sysspec"
-  SYSC_CLEAN_MEMO=1 $B/qec_sys_staged.exe "$stem.qec" --machine $I/$N.machine --system-spec "$stem.sysspec" -o "$stem.sysprog" \
+  local machine=$I/$N.machine
+  if [ "${MACHINE:-}" = lifted ]; then machine=$WIDE; contracts "$stem.qec" 1000000000000 > "$stem.sysspec"; else contracts "$stem.qec" > "$stem.sysspec"; fi
+  SYSC_CLEAN_MEMO=1 $B/qec_sys_staged.exe "$stem.qec" --machine $machine --system-spec "$stem.sysspec" -o "$stem.sysprog" \
     --maintenance background --opt $SYS,layered-windows > "$stem.out" 2> "$stem.err" || { tail -3 "$stem.err"; exit 1; }
   FORMALRV_VM_ACTUAL_SERVICES=1 $VM "$stem.sysprog" --json --validate-resources --provenance "$@" > "$stem.vm.json" 2> "$stem.vm.err"
   verdict "$(basename "$stem")" "$stem.vm.json"
@@ -135,6 +154,17 @@ cut_program() { # $1 the cut, $2 the last gadget, $3 logical qubits, $4 the call
   printf 'program[q: %s, c: 1]:\n  %s @ id()\n' "$3" "$4" >> "$1"
   rm -f "$1.full"
 }
+# a windowed stage against its serial stage (the same source and options less the window pass): every gadget with a
+# window does the same logical operations.  $1 the stem (its .windowed.qec exists), $2 the .qppm, $3 the point,
+# $4.. further prepare_qec arguments
+traced() {
+  local stem=$1 src=$2 point=$3; shift 3
+  $B/prepare_qec.exe "$src" --code LP36 --distance 20 --codes-from $I/LP36.qec "$@" $R1 $REF --point "$point" -o "$stem.reference.qec" > "$stem.reference.log" 2>&1 \
+    || { tail -3 "$stem.reference.log"; exit 1; }
+  $B/window_trace.exe "$stem.reference.qec" "$stem.windowed.qec" --json > "$stem.windowed.trace.json" \
+    || { echo "  the windowed stage differs from its serial stage: $stem.windowed.trace.json"; exit 1; }
+  echo "  $(grep -o '"gadgets_the_same": [0-9]*' "$stem.windowed.trace.json" | grep -o '[0-9]*') of $(grep -o '"gadgets_with_windows": [0-9]*' "$stem.windowed.trace.json" | grep -o '[0-9]*') gadgets with windows do their serial stage's operations ($(grep -o '"window_products": [0-9]*' "$stem.windowed.trace.json" | grep -o '[0-9]*') products)"
+}
 # the cut lowered serially and with windows; every window system certified; both compiled and run through the VM
 both() { # $1 directory, $2 name, $3 the last gadget, $4 logical qubits, $5 the call
   mkdir -p "$1"; cut_program "$1/$2.qppm" "$3" "$4" "$5"
@@ -147,6 +177,7 @@ both() { # $1 directory, $2 name, $3 the last gadget, $4 logical qubits, $5 the 
     || { echo "  a window system is refused or an obligation fails: $1/$2.windowed.obligations.json"; exit 1; }
   echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$1/$2.windowed.obligations.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$1/$2.windowed.obligations.json") window systems admitted"
   [ "$CERTIFY" = "--systems" ] && echo "  $(grep -c '"holds": true' "$1/$2.windowed.obligations.json") obligations hold, $(grep -c '"holds": false' "$1/$2.windowed.obligations.json") fail"
+  traced "$1/$2" "$1/$2.qppm" "$1/literal.inputs"
   compile_vm "$1/$2.serial"; compile_vm "$1/$2.windowed"
 }
 
@@ -170,34 +201,92 @@ if run baseline; then
   done
 fi
 
+if run capacity; then
+  echo "== capacity (720 Toffolis in one layer: 20 blocks a register)"
+  C=$OUT/capacity; mkdir -p "$C"
+  cut_program "$C/initG720.qppm" qclaInitG 2196 "qclaInitG(720, 0, 720, 1, 1440)"
+  printf 'n=1\n' > "$C/literal.inputs"
+  FORMALRV_LP_LAYERS=1 FORMALRV_LP_COPIES=1 $B/prepare_qec.exe "$C/initG720.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec $R1 $WIN --opt window-runs \
+    --point "$C/literal.inputs" -o "$C/initG720.windowed.qec" > "$C/initG720.windowed.log" 2>&1 || { tail -3 "$C/initG720.windowed.log"; exit 1; }
+  grep 'surgery-windows: [0-9]' "$C/initG720.windowed.log" | sed 's/^/  /'
+  $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$C/initG720.windowed.qec" --systems --certificate-only > "$C/initG720.windowed.certificate.json" \
+    || { echo "  a window system or a statement is refused"; exit 1; }
+  traced "$C/initG720" "$C/initG720.qppm" "$C/literal.inputs"
+  contracts "$C/initG720.windowed.qec" > "$C/baseline.sysspec"
+  if SYSC_CLEAN_MEMO=1 $B/qec_sys_staged.exe "$C/initG720.windowed.qec" --machine $I/$N.machine --system-spec "$C/baseline.sysspec" -o "$C/baseline.sysprog" \
+      --maintenance background --opt $SYS,layered-windows > "$C/baseline.out" 2> "$C/baseline.err"; then
+    echo "  the baseline's machine admits it: not the refusal this step records"; exit 1
+  fi
+  grep -a 'staged compilation refused' "$C/baseline.err" | cut -c1-260 | sed 's/^/  the baseline machine: /'
+  MACHINE=lifted compile_vm "$C/initG720.windowed"
+fi
+
 if run full-windows; then
   echo "== full-windows"
   F=$OUT/full_windows; mkdir -p "$F"
   joined $Q/$N.qppm "$F/$N.qppm"
+  # The copies of a gadget are made at the paper point less the number of multiplications: a copy of the
+  # exponentiation with its 606 trips written out has a span no machine integer holds (303 pairs of
+  # multiplications of 5.1e16 ns in the serial stage), and the staged compiler refuses the product.  With the
+  # count left a parameter the loop is `for m < numMults/2`, and the compile and the VM read 606 at the point.
+  grep -v '^numMults=' $POINT > "$F/lowering.inputs"
+  # --closed-program: the gadgets the program reaches, and after the copies the ones it still reaches (a gadget
+  # every call of which goes to a copy is left out: 252 of 362 stay)
   FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=$LP_LAYERS FORMALRV_LP_COPIES=$LP_COPIES \
-    $B/prepare_qec.exe "$F/$N.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires $R1 $WIN --point $POINT \
+    $B/prepare_qec.exe "$F/$N.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $WIN --opt window-runs --point "$F/lowering.inputs" \
     -o "$F/$N.windowed.qec" > "$F/prepare.log" 2>&1 || { tail -3 "$F/prepare.log"; exit 1; }
   grep 'surgery-windows: [0-9]' "$F/prepare.log" | sed 's/^/  /'
   echo "  $(digest "$F/$N.windowed.qec") $(wc -c < "$F/$N.windowed.qec") bytes"
   $B/lp_surgery.exe certify C36 --name LP36 --d 20 --pivots 0,1 "$F/$N.windowed.qec" --systems --certificate-only > "$F/$N.windowed.certificate.json" \
     || { echo "  a window system or a statement is refused: $F/$N.windowed.certificate.json"; exit 1; }
   echo "  statements $(grep -o '"statements_certificate": "[^"]*"' "$F/$N.windowed.certificate.json" | cut -d'"' -f4); $(grep -c '"admission_certificate": "admitted"' "$F/$N.windowed.certificate.json") window systems admitted"
+  FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 traced "$F/$N" "$F/$N.qppm" "$F/lowering.inputs" --requires --closed-program
 fi
 
 if [ "$STEP" = full-compile ]; then
   echo "== full-compile"
   F=$OUT/full_windows
   [ -f "$F/$N.windowed.qec" ] || { echo "run the full-windows step first"; exit 2; }
+  contracts "$F/$N.windowed.qec" 1000000000000 > "$F/$N.windowed.sysspec"
   # `seam-layer` keeps a power wider than a machine integer symbolic: a copy of a gadget with a family's size pinned
-  # has the mask 2^(2086 - (j + 1)) at a literal member
-  SYSC_PROFILE=1 SYSC_CLEAN_MEMO=1 SYSC_C5=off OCAMLRUNPARAM=${OCAMLRUNPARAM:-s=8M} $B/qec_sys_staged.exe "$F/$N.windowed.qec" --machine $I/$N.machine --system-spec $SPEC \
+  # has the mask 2^(2086 - (j + 1)) at a literal member.  The checks of the finished listing are off (C6's trip
+  # check passes 17 GB on this program) and so is C5, as for the baseline's listing
+  SYSC_LISTING_CHECKS=${SYSC_LISTING_CHECKS:-off} SYSC_PROFILE=1 SYSC_CLEAN_MEMO=1 SYSC_C5=off OCAMLRUNPARAM=${OCAMLRUNPARAM:-s=8M,o=80} $B/qec_sys_staged.exe "$F/$N.windowed.qec" --machine $WIDE --system-spec "$F/$N.windowed.sysspec" \
     -o "$F/$N.windowed.sysprog" --maintenance background --opt $SYS,layered-windows,distance-loops,seam-layer --point $POINT > "$F/compile.out" 2> "$F/compile.err" &
   PID=$!
   while kill -0 $PID 2>/dev/null; do
     M=$(top -l 1 -pid $PID -stats mem 2>/dev/null | tail -1 | tr -d ' +-')
-    case $M in *G) G=${M%G}; if [ "${G%.*}" -ge "${MEMORY_GB:-12}" ]; then echo "  stopped at $M"; kill $PID; fi ;; esac
+    case $M in *G) G=${M%G}; if [ "${G%.*}" -ge "${MEMORY_GB:-17}" ]; then echo "  stopped at $M"; kill $PID; fi ;; esac
     sleep 10
   done
   grep -a -E '^\[sysc\] [A-Z].* s  heap|refused' "$F/compile.err" | sed 's/^/  /'
   [ -f "$F/$N.windowed.sysprog" ] && echo "  $(digest "$F/$N.windowed.sysprog") $(wc -c < "$F/$N.windowed.sysprog") bytes" || echo "  no listing"
+fi
+
+if [ "$STEP" = full-vm ]; then
+  echo "== full-vm (the windowed listing, the paper point, by pieces)"
+  F=$OUT/full_windows; P=$F/pieces; mkdir -p "$P"
+  [ -f "$F/$N.windowed.sysprog" ] || { echo "run the full-compile step first"; exit 2; }
+  piece() {
+    local p=$1 id args
+    id=$(echo "$p" | tr '.@:' 'i_-')
+    case $p in
+      *@*) args="--statement ${p%%.*} --inner $(echo "$p" | sed -E 's/^[0-9]+\.([0-9]+)@.*/\1/') --trips ${p##*@}" ;;
+      *.*) args="--statement ${p%%.*} --inner ${p##*.}" ;;
+      *)   args="--statement $p" ;;
+    esac
+    OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+      $VM "$F/$N.windowed.sysprog" --json --validate-resources --provenance --inputs $POINT $args > "$P/$id.json" 2> "$P/$id.err"
+    verdict "piece $p" "$P/$id.json"
+  }
+  export -f piece verdict; export F P N VM POINT
+  printf '%s\n' ${PIECES:-1 2 3 4 5.2 6 7 8} | xargs -P ${JOBS:-4} -I{} bash -c 'piece {}'
+  for f in "$P"/*.json; do grep -q '"RESOURCE_VALIDATED"' "$f" || { echo "  not validated: $f"; exit 1; }; done
+  # the unit the exponentiation repeats, as a program of its own: the first lookup with its addition and unlookup,
+  # its frames above its own extents
+  ROOT=$(cat $Q/Resource/Surgery/Program/Pieces/5.lookup-addition.root.txt)
+  OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+    $VM "$F/$N.windowed.sysprog" --json --validate-resources --provenance --inputs $POINT --root "$ROOT" > "$P/5.lookup-addition.root.json" 2> "$P/5.lookup-addition.root.err"
+  verdict "one lookup with its addition" "$P/5.lookup-addition.root.json"
+  grep -q '"RESOURCE_VALIDATED"' "$P/5.lookup-addition.root.json" || { echo "  not validated"; exit 1; }
 fi

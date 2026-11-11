@@ -6,10 +6,11 @@ basis to the canonical basis of Zheng, Zheng, Jiang and Xu
 ([arXiv:2607.28605v2](https://arxiv.org/abs/2607.28605)), whose criterion the exact LP24 seed satisfies. The
 canonical representatives have 120 to 126 sites, and they are the operators that paper's thickened hypergraph
 surgery measures in parallel.** The whole program is compiled serially on the new basis. With parallel windows,
-a Toffoli layer of the program's adder passes every stage of the chain, from the logical stage to a
-VM-validated listing; an 8-bit adder passes the lowering and the certificate and its compile exceeds this
-machine's memory; the whole program is lowered on a layout that leaves the code's 24 residual logical
-qubits idle, which the compiler checks, and stops at the surgery certificate for the size of its windows.
+a Toffoli layer of the program's adder and an 8-bit adder pass every stage of the chain, from the logical
+stage to a VM-validated listing; the whole program is lowered on a layout that leaves the code's 24 residual
+logical qubits idle, which the compiler checks, does the logical operations of its serial stage, and stops at
+the surgery certificate for the size of its windows. The whole program with windows compiled to a listing and
+through the VM is the [smaller code's](../CainXuFixedSmallerCode/README.md) result.
 
 [Resource findings](Resource/README.md) · [The code, its basis and the baseline's labels](Resource/Inputs/README.md) ·
 [Surgery windows](Resource/Surgery/README.md) · [The serial listing](Resource/System/README.md) ·
@@ -29,8 +30,8 @@ qubits idle, which the compiler checks, and stops at the surgery certificate for
 | A layer of 12 Toffolis, serial | 41,971,236,000 ns on 45,152 qubits | 14,206,020,000 ns on 45,152 qubits |
 | A whole column in one window: 364 `Z` measurements | not constructed | **13,905,000 ns on 62,790 qubits** (VM); 10,283 ancilla qubits, admitted, every obligation holds |
 | A layer of 12 Toffolis in parallel windows | not constructed | **1,310,247,000 ns on 1,213,180 qubits** (VM): 9 unthickened windows, each a data block and 12 port blocks; statements and systems admitted by the surgery certificate, every emitted row simulated (C2) |
-| An 8-bit carry-lookahead adder (`qclaInPlaceStd(8, 3)`) | 215,479,454,000 ns on 45,152 qubits, serial | serial: **69,874,880,000 ns on 45,152 qubits** (VM). With windows: 42 windows of 26 shapes, statements and systems admitted by the certificate; **no listing** (the staged compile was stopped at 15.5 GB) |
-| Whole program with windows | not constructed | lowered on the canonical labels (1,706 windows, residual labels idle by a check); **no certificate and no listing**: the certificate of windows of up to 1,457 blocks passed 17 GB and was stopped |
+| An 8-bit carry-lookahead adder (`qclaInPlaceStd(8, 3)`) | 215,479,454,000 ns on 45,152 qubits, serial | serial: **69,874,880,000 ns on 45,152 qubits** (VM). With windows: **18,507,461,000 ns on 718,214 qubits** (VM): 51 windows of 31 shapes, statements and systems admitted by the certificate, the same operations as the serial stage |
+| Whole program with windows | not constructed | lowered on the canonical labels (1,829 windows of 400 shapes, residual labels idle by a check), and **every gadget with a window does its serial stage's logical operations** (121 of 121); **no certificate and no listing**: the certificate of windows of up to 1,457 blocks passed 17 GB and was stopped |
 
 ## Does the parallel surgery fit the chain
 
@@ -40,14 +41,19 @@ passes through every stage of the chain; fault tolerance is not asked.
 | Stage | A Toffoli layer | An 8-bit adder | The whole program |
 |---|---|---|---|
 | Logical stage (`.qppm`) | a cut of the installed stage | a cut | the installed stage, the baseline's by `rfl` |
-| Lowering to windows (`.qec`), residual labels checked idle | passes | passes | passes: 1,706 windows, 8 min |
+| Lowering to windows (`.qec`), residual labels checked idle | passes | passes | passes: 1,829 windows, 8 min |
 | Surgery certificate: every window measures exactly its products | passes | passes | **no result**: stopped at 17 GB |
-| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes: 141 s, 5.8 GB | **does not finish**: stopped at 15.5 GB | not reached |
-| Resource VM | `RESOURCE_VALIDATED` | not reached | not reached |
+| The windowed stage against the serial stage: the same logical operations | passes | passes | passes: 121 of 121 gadgets with windows |
+| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes: no check refuses; the trip check lists the pairs it does not prove apart ([1,476,878](Resource/Surgery/README.md#the-toffoli-layer)), which are the VM's to judge | passes: 422 s; the checks of the finished listing not run (memory) | not reached |
+| Resource VM | `RESOURCE_VALIDATED` | `RESOURCE_VALIDATED` | not reached |
 
-Nothing is refused. The construction is correct wherever it is checked, and where the chain stops it stops for
-the memory of a 24 GB machine: an LP24 window carries a whole 5,278-qubit block for each logical qubit of a
-magic state, so its merged code and its round units are large.
+Nothing is refused in the stages installed now. The adder's first windowed stage was a wrong program that the
+certificate had admitted: the frames of the carry tree's P and C levels kept reading the record bands of merges
+that had moved into windows. The comparison with the serial stage refuses that; the window pass was fixed on
+2026-11-10 and every windowed receipt regenerated
+([the receipts](Resource/Surgery/README.md)). Where the chain stops it stops for the memory of a 24 GB machine:
+an LP24 window carries a whole 5,278-qubit block for each logical qubit of a magic state, so its merged code
+and its round units are large.
 
 ## What is established, at three levels
 
@@ -76,7 +82,7 @@ staged compiler produced, on the baseline's machine: its latencies, permissive c
 | Gap of the [baseline](../CainXu2026/Resource/README.md) | Here |
 |---|---|
 | Logical representatives rely on unpublished work; ours have large supports | Closed for LP24: a published construction, checked on the exact seed, gives representatives ten times lighter than the declared `X` rows; the serial schedule is 2.5 times shorter for it |
-| Joint high-rate surgery: no construction for LP24 | Constructed and certified for the canonical sector. A 12-Toffoli layer passes the whole chain to a VM verdict; a column of 364 measurements is built at a thickening of 12. Not closed for the program: its windows are lowered and not certified |
+| Joint high-rate surgery: no construction for LP24 | Constructed and certified for the canonical sector. A 12-Toffoli layer and an 8-bit adder pass the whole chain to a VM verdict; a column of 364 measurements is built at a thickening of 12. Not closed for the program: its windows are lowered and compared with the serial stage, not certified and not compiled |
 | The residual sector (16 × 91 cyclic labels and 24 others) | Made explicit and handled. The baseline's cyclic labels are not the canonical labels; the canonical sector's complement is 24 pairs, 16 of them with a weight-182 operator that every column or row window measures. A parallel program uses 1,456 labels a block, on a layout the compiler checks; it still needs 40 blocks |
 | Code, rate and distance premise | Unchanged: the same code, the distance still an upper bound |
 | Operation zone | Measured for the windows built: a window on one column holds 10,283 ancilla qubits, twice the block |

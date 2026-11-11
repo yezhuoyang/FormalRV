@@ -50,3 +50,30 @@ one- and two-qubit gates, 400 µs for a measurement, 100 µs for a reset, 1 ms f
 
 The machine is not a proved finite machine: a VM validation on it says the listing's accounting is consistent and
 reports the peak the program needs.
+
+## `CainXuFixedSmallerCode.windows.machine`
+
+The machine above with its three bandwidths lifted from 10^6 to 10^12 a microsecond (md5
+`5ec8b15b13c5624138329f8288329bc8`): classical data, qubit routing and ancilla. It is the machine of the whole
+program with windows and of the 720-Toffoli layer, and of nothing else here.
+
+| Field | `CainXuFixedSmallerCode.machine` | `CainXuFixedSmallerCode.windows.machine` |
+|---|---:|---:|
+| `classical_data_bandwidth` | 1,000,000 bits/µs | 1,000,000,000,000 bits/µs |
+| `qubit_routing_bandwidth` | 1,000,000 qubits/µs | 1,000,000,000,000 qubits/µs |
+| `ancilla_bandwidth` | 1,000,000 qubits/µs | 1,000,000,000,000 qubits/µs |
+
+**Why.** The baseline's 10^6 are placeholders ("permissive capacities; not a proved paper machine"), chosen for
+40 blocks of LP24. Here the background maintenance of 1,608 blocks alone holds 694,656 bits/µs of classical data,
+and a layer of windows over the blocks of a 2,086-bit register reads far more than the rest at once. The staged
+compiler refuses that schedule on the first machine, and cannot plan it again within the capacity
+(`C6: classical_data_bandwidth load 2617056 at t=0 exceeds the machine's 305344`; `reproduce.sh OUT capacity`
+shows the refusal on a layer of 720 Toffolis, 3,196,802 bits/µs against 973,648). With the three fields at the
+value the machine's other capacities have, the compiler does not throttle the windows and the VM's verdict
+reports what the schedule reserves. A gadget's contract carries the same three budgets, so the contracts of these
+listings are generated with them lifted too (`reproduce.sh`, `contracts FILE 1000000000000`).
+
+**The serial listing does not depend on the three fields.** Compiled on the second machine, the installed
+serial stage gives the same schedule: the six pieces the VM validates end at the same nanosecond and hold the
+same qubits (piece 8: 14,920,606,017,535,817,000 ns, 1,448,154 qubits on both). So a comparison of the windowed
+listing on the second machine with the serial listing on the first is a comparison on one machine.

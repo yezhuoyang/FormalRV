@@ -1,0 +1,20 @@
+{
+"statements_certificate": "admitted",
+"systems": [
+{"part": "WZP0Sys", "admission_certificate": "admitted", "products": 36, "slots": 37, "bridge_qubits": 36}
+,
+{"part": "WXP1Sys", "admission_certificate": "admitted", "products": 35, "slots": 36, "bridge_qubits": 35}
+,
+{"part": "WXP2Sys", "admission_certificate": "admitted", "products": 36, "slots": 37, "bridge_qubits": 36}
+,
+{"part": "WXP3Sys", "admission_certificate": "admitted", "products": 1, "slots": 2, "bridge_qubits": 1}
+,
+{"part": "WXP4Sys", "admission_certificate": "admitted", "products": 35, "slots": 36, "bridge_qubits": 35}
+,
+{"part": "WXP5Sys", "admission_certificate": "admitted", "products": 36, "slots": 37, "bridge_qubits": 36}
+,
+{"part": "WXP6Sys", "admission_certificate": "admitted", "products": 1, "slots": 2, "bridge_qubits": 1}
+,
+{"part": "WZP7Sys", "admission_certificate": "admitted", "products": 36, "slots": 37, "bridge_qubits": 36}
+]
+}

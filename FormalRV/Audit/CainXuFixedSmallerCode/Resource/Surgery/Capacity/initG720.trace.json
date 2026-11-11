@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-whole-2026-11-10/final/capacity/initG720.reference.qec", "serial_md5": "1b5d0671d7ffbf48fd420775d9934b1b",
+  "windowed": "compiler/_scratch/cainxu-whole-2026-11-10/final/capacity/initG720.windowed.qec", "windowed_md5": "fcb3e639ad458357d3f2c2dde85ab6a3",
+  "gadgets_with_windows": 1, "gadgets_the_same": 1,
+  "window_statements": 183, "window_products": 6480, "serial_operations": 34560, "windowed_operations": 34560, "resources": 30960,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

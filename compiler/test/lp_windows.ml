@@ -3,7 +3,10 @@
    scope, the surgery certificate with its statement checks) and compiled by the staged compiler. On a code with
    residual pairs a window is refused while a wire of the file may sit on a residual label; laid out on the
    canonical labels (`--wires-per-block`, Rules1.wires_per_block) it is built, and names the residual rows it also
-   measures among its products. *)
+   measures among its products. With `window-runs` the windows of a run of blocks that repeat are one loop over the
+   run, and a loop that reads their outcomes is not cut. Every windowed stage is compared with its serial stage
+   (Qec_window_trace): the same logical operations on every qubit and outcome; a window on other labels, on
+   another block or over another block's trips, and a reader of another bit, are refused. *)
 open Formalrv_compile
 
 let failures = ref 0
@@ -20,6 +23,24 @@ let program trips = String.concat "\n" [
     "    measure X anc[3·k] -> m[6·k+2]"; "    measure X anc[3·k+1] -> m[6·k+3]";
     "    when m[6·k+2]:"; "      frame Z q[k]"; Printf.sprintf "    when m[6·k]:\n      frame Z q[%d+k]" trips; "";
     Printf.sprintf "program[q: %d, c: 1]:" (2 * trips); "  toyAdd()"; "" ]
+
+(* [trips] teleports on every third wire: `Z q[3k] Z anc[3k]`, the port read out in X, a frame on each outcome *)
+let strided trips = String.concat "\n" [
+    "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[3·k] Z anc[3·k] -> m[6·k]";
+    "    measure X anc[3·k] -> m[6·k+2]";
+    "    when m[6·k+2]:"; "      frame Z q[3·k]"; "    when m[6·k]:"; "      frame Z q[3·k+1]"; "";
+    Printf.sprintf "program[q: %d, c: 1]:" (3 * trips); "  toyAdd()"; "" ]
+
+(* [trips] teleports in a loop from 1: R1 writes the trip's bands `(k - 1)*P + c` *)
+let from_one trips = String.concat "\n" [
+    "gadget toyAdd():"; Printf.sprintf "  for 1 <= k < %d:" (trips + 1);
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k+1] Z anc[3·k] -> m[6·k]";
+    "    measure X anc[3·k] -> m[6·k+2]";
+    "    when m[6·k+2]:"; "      frame Z q[k+1]"; "    when m[6·k]:"; Printf.sprintf "      frame Z q[%d+k]" (trips + 2); "";
+    Printf.sprintf "program[q: %d, c: 1]:" (2 * trips + 4); "  toyAdd()"; "" ]
 
 (* a gadget of [trips] single-body measurements `Z q[k]`, a frame on each outcome *)
 let readout trips = String.concat "\n" [
@@ -46,6 +67,24 @@ let admit text =
   | Ok () -> (match Qec_scalar_scope.validate f with
       | Error m -> Error ("scalar scope: " ^ m)
       | Ok () -> Qec_surgery_certificate.validate f)
+
+(* the windowed stage against its serial stage: every gadget with a window does the same logical operations *)
+let trace serial windowed =
+  match Qec_window_trace.compare_files ~serial:(Qec_text_input.parse serial) ~windowed:(Qec_text_input.parse windowed) with
+  | Error m -> Error m
+  | Ok [] -> Error "no gadget with a window"
+  | Ok vs -> (match List.find_opt (fun (v : Qec_window_trace.verdict) -> v.Qec_window_trace.result <> Ok ()) vs with
+      | Some v -> Error (v.Qec_window_trace.unit_name ^ ": " ^ (match v.Qec_window_trace.result with Error m -> m | Ok () -> ""))
+      | None -> Ok ())
+let same_trace label serial windowed = match trace serial windowed with
+  | Ok () -> check (label ^ ": the windowed stage does the serial stage's logical operations") true
+  | Error m -> check (label ^ ": the windowed stage does the serial stage's logical operations: " ^ m) false
+(* the first [a] of a text replaced by [b] *)
+let replace a b text = let n = String.length a in
+  let rec go i = if i + n > String.length text then text
+    else if String.sub text i n = a then String.sub text 0 i ^ b ^ String.sub text (i + n) (String.length text - i - n) else go (i + 1) in go 0
+let refused_trace label serial windowed changed =
+  check (label ^ " is refused") (changed <> windowed && (match trace serial changed with Error _ -> true | Ok () -> false))
 
 (* the declaration of a canonical code as a catalog: its rows and its shift symmetry *)
 let catalog_text (code : Code.block) sym = String.concat "\n" (
@@ -93,6 +132,10 @@ let () =
           && has out " = surgery ALL k from 0 to 4 . X[LogicData[0][k + 4]] Z[LogicalAncilla[k*3 + ");
        check "LP36: a thickened window's system declares flux rows on its bridge qubits" (has out "  flux[" && has out " bridge[");
        (match admit out with Ok () -> check "LP36: the windowed stage is admitted" true | Error m -> check ("LP36: the windowed stage is admitted: " ^ m) false);
+       same_trace "LP36" serial out;
+       refused_trace "LP36: a window on other labels" serial out (replace ". Z[LogicData[0][k]] Z[LogicalAncilla[" ". Z[LogicData[0][3 - k]] Z[LogicalAncilla[" out);
+       refused_trace "LP36: a window on another block" serial out (replace ". Z[LogicData[0][k]] Z[LogicalAncilla[" ". Z[LogicData[1][k]] Z[LogicalAncilla[" out);
+       refused_trace "LP36: a frame on another bit than its product's" serial out (replace "frame on c[k + " "frame on c[k + 1 + " out);
        ignore (staged "LP36: the serial stage" 468 serial);
        check "LP36: the staged compiler lowers the windows into round units"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "LP36: the windowed stage" 468 out)));
@@ -125,6 +168,8 @@ let () =
        check "toy: then the residual row of each port block's column"
          (has out "][20]] & Z[LogicalAncilla[" && has out "][20]] on LogicData[0], LogicalAncilla[");
        (match admit out with Ok () -> check "toy: the windowed stage is admitted" true | Error m -> check ("toy: the windowed stage is admitted: " ^ m) false);
+       same_trace "toy (the residual rows left out)" serial out;
+       refused_trace "toy: a residual row measured on a wire's label" serial out (replace "& Z[LogicData[0][20]] &" "& Z[LogicData[0][19]] &" out);
        ignore (staged "toy: the serial stage" 100 serial);
        check "toy: the staged compiler lowers the windows into round units"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "toy: the windowed stage" 100 out)));
@@ -137,17 +182,90 @@ let () =
        check "toy, single-body: the window lists its three products and the residual rows of their two columns, on the data block alone"
          (has out " = surgery Z[LogicData[0][0]] & Z[LogicData[0][1]] & Z[LogicData[0][2]] & Z[LogicData[0][20]] & Z[LogicData[0][21]] on LogicData[0] with ");
        (match admit out with Ok () -> check "toy, single-body: the windowed stage is admitted" true | Error m -> check ("toy, single-body: the windowed stage is admitted: " ^ m) false);
+       same_trace "toy, single-body" serial out;
        ignore (staged "toy, single-body: the serial stage" 100 serial);
        check "toy, single-body: the staged compiler lowers the window into a round unit"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "toy, single-body: the windowed stage" 100 out)));
   (* 13 teleports are 26 wires: on the layout of 20 a block they fill two blocks, and the X products fall in both *)
-  let _, r = lower_with bt st ~trips:13 windows in
+  let serial, r = lower_with bt st ~trips:13 windows in
   (match r with
    | Error m -> check ("toy, two blocks: the windows are built: " ^ m) false
    | Ok (out, log) ->
        check "toy, two blocks: a window for the Z products and one in each block for the X products"
          (List.mem "surgery-windows: 3 windows of 3 shapes" log);
        check "toy, two blocks: the second block's window is on labels 0 to 5 of block 1" (has out "X[LogicData[1][0]] Z[LogicalAncilla[" && has out "X[LogicData[1][5]] Z[LogicalAncilla[");
-       (match admit out with Ok () -> check "toy, two blocks: the windowed stage is admitted" true | Error m -> check ("toy, two blocks: the windowed stage is admitted: " ^ m) false));
+       (match admit out with Ok () -> check "toy, two blocks: the windowed stage is admitted" true | Error m -> check ("toy, two blocks: the windowed stage is admitted: " ^ m) false);
+       same_trace "toy, two blocks" serial out);
+  Rules1.wires_per_block := None;
+  (* a block of fewer wires than canonical labels: a trip is in the block of its wire, never in an earlier one *)
+  check "four wires a block of 36 labels: the trips of a block are those of its four wires"
+    (Surgery_windows.block_runs { Surgery_windows.k = 4; ell = 6; nfree = 6 } ~c:0 ~a:1 ~lo:0 ~hi:12 = [ (0, 0, 3); (1, 4, 7); (2, 8, 11) ]
+     && Surgery_windows.block_runs { Surgery_windows.k = 4; ell = 6; nfree = 6 } ~c:2 ~a:3 ~lo:1 ~hi:5 = [ (1, 1, 1); (2, 2, 3); (3, 4, 4) ]);
+  (* runs of blocks: 12 teleports on LP36 laid out four wires a block are three blocks for each letter *)
+  Unix.putenv "FORMALRV_LP_LAYERS" "1"; Unix.putenv "FORMALRV_LP_COPIES" "1";
+  Rules1.wires_per_block := Some 4;
+  let count sub text = let n = String.length sub in
+    let rec go i acc = if i + n > String.length text then acc else go (i + 1) (if String.sub text i n = sub then acc + 1 else acc) in go 0 0 in
+  let serial, block_by_block = lower_with b36 s36 ~trips:12 windows in
+  (match block_by_block with
+   | Error m -> check ("runs: block by block, the windows are built: " ^ m) false
+   | Ok (out, log) ->
+       same_trace "runs: block by block" serial out;
+       (* a block's window over the trips of the block before it: every product listed is measured (the
+          certificate's question), on wires of other trips *)
+       refused_trace "runs: block by block, a window over another block's trips" serial out
+         (replace " = surgery ALL k from 4 to 8 . Z[LogicData[1][k - 4]] Z[LogicalAncilla[k*3 + " " = surgery ALL k from 0 to 4 . Z[LogicData[1][k]] Z[LogicalAncilla[k*3 + " out);
+       check "runs: block by block, six windows of two shapes, and each loop that reads them cut in three"
+         (List.mem "surgery-windows: 6 windows of 2 shapes" log && count " = surgery " out = 6
+          && has out " = surgery ALL k from 4 to 8 . Z[LogicData[1][k - 4]] Z[LogicalAncilla[k*3 + " && has out "  for 4 <= k < 8:"));
+  let _, r = lower_with b36 s36 ~trips:12 (Optional_passes.window_runs :: windows) in
+  (match r with
+   | Error m -> check ("runs: the windows are built: " ^ m) false
+   | Ok (out, log) ->
+       check "runs: the six windows are two statements, each in a loop over its three blocks"
+         (List.mem "surgery-windows: 6 windows of 2 shapes, written as 2 statements" log && count " = surgery " out = 2
+          && count "  for 0 <= rv_run_k < 3:" out >= 2);
+       check "runs: a window binds the block of its trip of the run, the labels are the same literals in every trip, the ports and bands move with the trip"
+         (has out " = surgery ALL k from 0 to 4 . Z[LogicData[rv_run_k][k]] Z[LogicalAncilla[k*3 + rv_run_k*12 + "
+          && has out " = surgery ALL k from 0 to 4 . X[LogicData[rv_run_k + 3][k]] Z[LogicalAncilla[k*3 + rv_run_k*12 + "
+          && has out " on LogicData[rv_run_k + 3], ALL k from 0 to 4 . LogicalAncilla[k*3 + rv_run_k*12 + " && has out ") -> c[rv_run_k*4 + ");
+       check "runs: no loop that reads the outcomes is cut" (not (has out "  for 4 <= k < 8:") && not (has out "  for 0 <= k < 4:"));
+       (match admit out with Ok () -> check "runs: the windowed stage is admitted" true | Error m -> check ("runs: the windowed stage is admitted: " ^ m) false);
+       same_trace "runs" serial out;
+       refused_trace "runs: a run on the blocks one further" serial out (replace ". Z[LogicData[rv_run_k][k]] Z[LogicalAncilla[" ". Z[LogicData[rv_run_k + 1][k]] Z[LogicalAncilla[" out);
+       (* two slots of a statement in a loop must be a literal apart: blocks that print differently are not enough *)
+       let apart = replace ", ALL k from 0 to 4 . LogicalAncilla[k*3 + rv_run_k*12 + " ", ALL k from 0 to 4 . LogicalAncilla[k*rv_run_k + " out in
+       check "runs: port blocks that are not a literal apart are refused"
+         (apart <> out && (match admit apart with Error m -> has m "are not a literal apart" | Ok () -> false));
+       check "runs: the staged compiler lowers the looped windows into round units"
+         (List.exists (fun l -> has l "C2 surgery windows:") (staged "runs: the windowed stage" 468 out)));
+  (* a stride that does not divide the wires of a block: the labels come back every four trips, three blocks on *)
+  let serial, r = lower_with ~source:strided b36 s36 ~trips:12 (Optional_passes.window_runs :: windows) in
+  (match r with
+   | Error m -> check ("runs, stride 3: the windows are built: " ^ m) false
+   | Ok (out, log) ->
+       check "runs, stride 3: nine windows, the three of a period in one loop over the three periods"
+         (List.mem "surgery-windows: 9 windows of 3 shapes, written as 3 statements" log && count "  for 0 <= rv_run_k < 3:" out = 1);
+       check "runs, stride 3: the blocks of a period are three apart from one trip of the run to the next, the labels literal"
+         (has out " = surgery ALL k from 0 to 2 . Z[LogicData[3*rv_run_k][3*k]] Z[LogicalAncilla[k*3 + rv_run_k*12 + "
+          && has out " = surgery ALL k from 0 to 1 . Z[LogicData[rv_run_k*3 + 1][k*3 + 2]] Z[LogicalAncilla["
+          && has out " = surgery ALL k from 0 to 1 . Z[LogicData[rv_run_k*3 + 2][k*3 + 1]] Z[LogicalAncilla[");
+       (match admit out with Ok () -> check "runs, stride 3: the windowed stage is admitted" true | Error m -> check ("runs, stride 3: the windowed stage is admitted: " ^ m) false);
+       same_trace "runs, stride 3" serial out);
+  (* a loop from 1: the frames on the windows' outcomes read the windows' bits, not the merges' old bands (R1 writes
+     those `(k - 1)*P + c`, which is not `P k + (c - P)` at k = 0) *)
+  List.iter (fun (label, options) ->
+      let serial, r = lower_with ~source:from_one b36 s36 ~trips:12 options in
+      match r with
+      | Error m -> check (label ^ ": the windows are built: " ^ m) false
+      | Ok (out, _) ->
+          let moved = "frame on c[(k - 1)*80 + 38,(k - 1)*80 + 40) Z[LogicData[(rv_database + k + 14)/4]" in
+          check (label ^ ": the serial stage's frame reads the merge's outcome in the trip's band") (has serial moved);
+          check (label ^ ": the windowed stage's frame reads the window's bit of its trip") (not (has out moved) && has out "frame on c[k - 1 + ");
+          (* the frame left on the merge's old band, which nothing writes once the merge is in a window *)
+          refused_trace (label ^ ": a frame left on the moved merge's band") serial out
+            (replace "frame on c[k - 1 + " "frame on c[(k - 1)*80 + 38,(k - 1)*80 + 40) Z[LogicData[(rv_database + k + 14)/4][(rv_database + k + 14)%4]]\n    frame on c[k - 1 + " out);
+          same_trace label serial out)
+    [ ("a loop from 1", windows); ("a loop from 1, runs", Optional_passes.window_runs :: windows) ];
   Rules1.wires_per_block := None;
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_windows: all checks passed"

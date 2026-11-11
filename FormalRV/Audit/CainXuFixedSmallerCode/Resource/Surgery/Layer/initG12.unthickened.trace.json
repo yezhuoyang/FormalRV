@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-whole-2026-11-10/receipts2/unthick/layer/initG12.reference.qec", "serial_md5": "3f552c4a4068d6fb1a013931bc374ef4",
+  "windowed": "compiler/_scratch/cainxu-whole-2026-11-10/receipts2/unthick/layer/initG12.windowed.qec", "windowed_md5": "70f5f309fffe42b4b64a85d6c4313b32",
+  "gadgets_with_windows": 1, "gadgets_the_same": 1,
+  "window_statements": 9, "window_products": 108, "serial_operations": 576, "windowed_operations": 576, "resources": 516,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

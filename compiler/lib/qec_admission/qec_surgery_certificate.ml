@@ -730,6 +730,25 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
   acc_report "A-S6 completeness";
   (slots, products)
 
+(* A block index as a linear form: its constant, and its terms (an expression and its literal coefficient,
+   sorted, none zero). Sums and products by a literal are multiplied out; any other expression (a variable, a
+   truncated subtraction, a quotient) is a term of its own. Two indices with the same terms differ by the
+   difference of their constants, whatever the terms' values. *)
+let block_form (e : idx) : int * (idx * int) list =
+  let rec go k (e : idx) (c, terms) = match e with
+    | Lit n -> (c + k * n, terms)
+    | Add (a, b) -> go k a (go k b (c, terms))
+    | Mul (Lit m, a) | Mul (a, Lit m) -> go (k * m) a (c, terms)
+    | e -> (c, (e, k) :: terms) in
+  let c, terms = go 1 (fold e) (0, []) in
+  let sorted = List.sort (fun (a, _) (b, _) -> compare a b) terms in
+  let rec merge = function
+    | (a, x) :: (b, y) :: rest when a = b -> merge ((a, x + y) :: rest)
+    | (_, 0) :: rest -> merge rest
+    | t :: rest -> t :: merge rest
+    | [] -> [] in
+  (c, merge sorted)
+
 let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
   let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 and extracted = Hashtbl.create 4 in
@@ -751,13 +770,23 @@ let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * s
         List.iter (fun (sl, p) -> Hashtbl.replace slot_part sl p) slots;
         if Array.length xblocks <> List.length slots then
           refuse "surgery `%s`: %d bound blocks for %d slots" x.wname (Array.length xblocks) (List.length slots);
-        (* A-T6: distinct literal blocks *)
-        let seen = Hashtbl.create (Array.length xblocks) in
+        (* A-T6: distinct blocks. Two blocks of one family are different when they are a literal apart that is not
+           zero: literal blocks by their values, the blocks of a statement in a loop (a run of blocks written as
+           one loop) by their offsets from the family's first block, which are the same in every trip. A block that
+           is not a literal away from the first is refused: two expressions that print differently may still be
+           one block at some trip. *)
+        let first = Hashtbl.create 4 and seen = Hashtbl.create (Array.length xblocks) in
         Array.iteri (fun i (f, b) ->
-            let key = (f, Gexpr.pp (fold b)) in
-            (match Hashtbl.find_opt seen key with
+            let c, terms = block_form b in
+            let off = match Hashtbl.find_opt first f with
+              | None -> Hashtbl.replace first f (i, c, terms, b); 0
+              | Some (_, c0, terms0, _) when terms = terms0 -> c - c0
+              | Some (i0, _, _, b0) ->
+                  refuse "surgery `%s`: slots %d and %d are not a literal apart (%s[%s] and %s[%s])" x.wname i0 i
+                    f (Gexpr.pp (fold b0)) f (Gexpr.pp (fold b)) in
+            (match Hashtbl.find_opt seen (f, off) with
              | Some j -> refuse "surgery `%s`: slots %d and %d bound to one block" x.wname j i
-             | None -> Hashtbl.replace seen key i)) xblocks;
+             | None -> Hashtbl.replace seen (f, off) i)) xblocks;
         (* A-T1: the statement's products are the system's under the binding *)
         let products = Array.of_list products in
         if Array.length xproducts <> Array.length products then

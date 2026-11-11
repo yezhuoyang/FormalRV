@@ -30,7 +30,8 @@
    relevant too, through calls as above. A call whose arguments for such formals take literal values at the parameter point calls a copy for those
    values, when the census (Surgery_windows.census, products in complete orbit sets) finds whole-orbit windows
    in that context; otherwise the call stays. A loop of at most 16 literal trips whose variable reaches such a
-   formal is unrolled completely. The copy's values hold only at the point, so each is PINNED: the copy carries
+   formal is unrolled completely, an ascending loop or a descending one (`for v descending from hi`), each in
+   its own order. The copy's values hold only at the point, so each is PINNED: the copy carries
    `requires x = v` for every value it was made for (`pins`; `attach_pins` writes them on the lowered copies),
    which the staged compiler assumes and check_qec_requires evaluates at the point.
    Soundness: unrolling a loop in order, substituting a formal by the literal every caller passes, and reducing
@@ -375,6 +376,14 @@ let apply (file : qppm_file) : qppm_file * string list =
             say "%s called with %s: copy %s%s" callee (String.concat ", " (List.map fact_name fs)) n
               (if pinned = [] then "" else Printf.sprintf " (pinned at the point: %s)" (String.concat ", " (List.map (fun (x, v) -> Printf.sprintf "%s = %d" x v) pinned)));
             n in
+    (* the moduli under which a loop variable reaches a relevant formal of a call in the loop's body *)
+    let reaches v (x : ast) : int list =
+      List.sort_uniq compare (List.concat_map (fun (callee, args) ->
+          let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
+          match Hashtbl.find_opt by_name callee with
+          | None -> []
+          | Some c -> List.concat (List.mapi (fun i y -> match List.assoc_opt y relf, List.nth_opt args i with
+              | Some ks, Some a when mentions v a -> ks | _ -> []) c.gparams)) (calls x)) in
     (* a body under facts: substitute, unroll loops that reach relevant formals, redirect calls *)
     let rec body (env : facts) (b : ast) : ast =
       match b with
@@ -386,13 +395,7 @@ let apply (file : qppm_file) : qppm_file * string list =
       | ForRange (v, lo, hi, x) ->
           let env' = List.remove_assoc v env in
           let lo = (sfold env lo) and hi = (sfold env hi) in
-          (* the moduli under which v reaches a relevant formal of a call in the body *)
-          let ks = List.sort_uniq compare (List.concat_map (fun (callee, args) ->
-              let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
-              match Hashtbl.find_opt by_name callee with
-              | None -> []
-              | Some c -> List.concat (List.mapi (fun i y -> match List.assoc_opt y relf, List.nth_opt args i with
-                  | Some ks, Some a when mentions v a -> ks | _ -> []) c.gparams)) (calls x)) in
+          let ks = reaches v x in
           let k = List.fold_left max 0 ks in
           let trips = match lo, hi with Lit a, Lit b -> Some (b - a) | _ -> None in
           if (List.mem 0 ks || List.mem window_k ks) && (match trips with Some t -> t >= 0 && t <= max_unroll | None -> false) then begin
@@ -418,7 +421,21 @@ let apply (file : qppm_file) : qppm_file * string list =
             App (ForRange (j, Lit 0, fold (Div (span, Lit k)), seq_all copies), tail)
           end
       | ForRangeH (v, lo, hi, x) -> ForRangeH (v, (sfold env lo), (sfold env hi), under v (fun () -> body (List.remove_assoc v env) x))
-      | ForRangeDown (v, hi, x) -> ForRangeDown (v, (sfold env hi), under v (fun () -> body (List.remove_assoc v env) x))
+      | ForRangeDown (v, hi, x) ->
+          let env' = List.remove_assoc v env in
+          let hi = sfold env hi in
+          (match hi with
+           | Lit h when window_mode () && List.mem window_k (reaches v x) && h >= 0 && h <= max_unroll ->
+               (* window copies: a short literal descending loop whose variable reaches a window's address is
+                  unrolled completely, in its own order (the carry tree's levels come down from the top); an
+                  ascending one is unrolled above *)
+               unrolled := !unrolled + h;
+               if !unrolled > max_unrolled () then
+                 raise (Refused (Printf.sprintf "split-residues: more than %d unrolled trips (FORMALRV_SPLIT_MAX_UNROLLED), at the loop over %s"
+                                   (max_unrolled ()) v));
+               say "loop over %s unrolled completely (%d trips, descending; its variable reaches an address)" v h;
+               seq_all (List.init h (fun t -> body env' (subst_body v (Lit (h - 1 - t)) x)))
+           | _ -> ForRangeDown (v, hi, under v (fun () -> body env' x)))
       | Ite (p, x, y) -> map_exprs (fun e -> (sfold env e)) (Ite (p, Nop, Nop)) |> (function
           | Ite (p', _, _) -> Ite (p', body env x, body env y) | other -> other)
       | Cond (c, x) -> (match map_exprs (fun e -> (sfold env e)) (Cond (c, Nop)) with
@@ -446,6 +463,25 @@ let apply (file : qppm_file) : qppm_file * string list =
     let file' = { file with gadgets = gadgets @ made; prog_body } in
     (file', List.rev !log)
   end
+
+(** The program's call closure after the copies (`prepare_qec --closed-program`). A gadget the program's calls
+    reached in [before], or a copy made since, that no call reaches in [after] (every call of it now goes to a
+    copy) is left out, like the gadgets the source's program never reached; their names are returned. A gadget
+    no call names in [before] either stays: the items of the rotation synthesis are called by the rotations, not
+    by a call statement. *)
+let close_after ~(before : qppm_file) (after : qppm_file) : qppm_file * string list =
+  let module Names = Qppm_call_scope.Names in
+  let reached (f : qppm_file) =
+    let by_name = Hashtbl.create 256 in
+    List.iter (fun (g : gadget) -> Hashtbl.replace by_name g.gname g) f.gadgets;
+    let roots = match f.prog_body with Some b -> Qppm_call_scope.callees b | None -> Names.empty in
+    Qppm_call_scope.reachable roots ~callees:(fun name -> match Hashtbl.find_opt by_name name with
+        | Some g -> Qppm_call_scope.callees g.gbody | None -> Names.empty) in
+  let was = reached before and is = reached after in
+  let had = Names.of_list (List.map (fun (g : gadget) -> g.gname) before.gadgets) in
+  let superseded (g : gadget) = (Names.mem g.gname was || not (Names.mem g.gname had)) && not (Names.mem g.gname is) in
+  let dropped, kept = List.partition superseded after.gadgets in
+  ({ after with gadgets = kept }, List.map (fun (g : gadget) -> g.gname) dropped)
 
 (* THE PINS OF THE WINDOW COPIES (Split_residues, `--opt window-copies`): each copy carries `requires x = v` for
    every value it was made for.  A pin names a formal of the copy in `source` (the program R1 lowered), but the

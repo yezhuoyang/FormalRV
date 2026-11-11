@@ -1,0 +1,1 @@
+staged compilation refused: C6: classical_data_bandwidth load 3196802 at t=671756560 exceeds the machine's 973648; planned again with it held back: admission control: with 26352 of classical_data_bandwidth held for maintenance and 2223154 held back, the machine's 1000000 leave none to plan with

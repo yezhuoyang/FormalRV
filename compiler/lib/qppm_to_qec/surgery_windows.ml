@@ -90,12 +90,13 @@ let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
 
 (** The trips of the progression c + a*r (lo <= r < hi) in each block it touches, on orbit labels only: (block,
     first trip, last trip). No orbit condition: a window generator that measures any set of labels (`lp-windows`,
-    Lp_surgery) takes one window per block. *)
+    Lp_surgery) takes one window per block. A block holds [o.k] wires, which may be fewer than the orbit labels
+    (`prepare_qec --wires-per-block`): a trip is in the block of its wire, never in an earlier one. *)
 let block_runs (o : orbits) ~c ~a ~lo ~hi : (int * int * int) list =
   if hi <= lo || a <= 0 || c + a * lo < 0 then []
   else
     let first = c + a * lo and last = c + a * (hi - 1) in
-    let nl = o.nfree * o.ell in
+    let nl = min (o.nfree * o.ell) o.k in
     let cdiv x y = - (fdiv (- x) y) in
     let rec go b acc =
       if o.k * b > last then List.rev acc

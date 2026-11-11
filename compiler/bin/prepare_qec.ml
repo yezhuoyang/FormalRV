@@ -306,10 +306,20 @@ let () = try
     if !Split_residues.orbits=None then failwith ("--opt window-copies: no `symmetry` of " ^ code_name ^ " in the --codes-from files")
   end;
   if !(Optional_passes.clone_fan_widths.cell) then Gexpr.keep_wide_powers := true;
+  let before_copies=input in
   let input=if not (Split_residues.enabled ()) then input else (
     let input,log=Split_residues.apply input in
     List.iter (Printf.eprintf "Split residues: %s\n%!") log;
     input) in
+  (* --closed-program, after the copies: a gadget whose every call now goes to a copy is no longer in the
+     program's call closure (Split_residues.close_after) *)
+  let input=if not (!closed_program && Split_residues.enabled ()) then input else begin
+    let input,dropped=Split_residues.close_after ~before:before_copies input in
+    if dropped<>[] then
+      Printf.eprintf "Closed program: after the copies, removed %d gadget declarations no call reaches: %s\n%!"
+        (List.length dropped) (String.concat ", " dropped);
+    input
+  end in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
