@@ -56,12 +56,13 @@ more than proportional space.
 
 In the order they block the full result:
 
-1. **The fan-outs.** 97.5% of the windowed program's time is the table lookup: 1,024 words written by
-   controlled-NOTs from an address line, and the copies of the address bits. Each controlled-NOT is three
-   measurements one after another, one of them on two data qubits and an ancilla block; the products of a
-   fan-out share its control, so the windows built here cannot hold them together. The paper measures a fan-out
-   as one product of high weight (its extractor and seed gadgets), which is not built. The coset preparations
-   are of the same kind.
+1. **The table lookup.** 97.5% of the windowed program's time
+   ([the account](Surgery/README.md#what-the-windows-change)). Of one lookup's 13,299 s, 9,362 s are 1,024
+   products of high weight (X on an ancilla and on every set bit of a 2,048-bit word), each measured through
+   one helper qubit coupled to the word's bits one after another, 0.45 s a round: the paper's extractor for
+   such a product is not built. 3,920 s are the two copies of the address bits, 1,023 controlled-NOTs each,
+   one at a time (97 s) in a loop nest scheduled at the pitch of its largest bound (1,864 s of waiting each
+   way). The coset preparations are ripple-carry additions, which have no Toffoli layer.
 2. **The legs of a Toffoli layer together.** They run one after another because the three blocks of a `|CCZ>`
    state are consecutive and the scheduler compares footprints as ranges
    ([the design note](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program)).

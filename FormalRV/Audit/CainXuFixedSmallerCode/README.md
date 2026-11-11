@@ -35,8 +35,9 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 The paper's parallel layer is 2d = 40 cycles of 1 ms for any number of Toffolis. The constructed layer of 12
 takes 25 times that, and the first 240 ms of it are the factory's declared latency
 ([where the time goes](Resource/Surgery/README.md#the-toffoli-layer)). The whole program is 2.2 times shorter
-with windows, not 180: 97.5% of its windowed time is the table lookup, whose fan-outs this construction does not
-measure in parallel ([what the windows change](Resource/Surgery/README.md#what-the-windows-change)).
+with windows, not 180: 97.5% of its windowed time is the table lookup, which is not Toffoli layers but products
+of high weight measured a bit at a time and controlled-NOTs one at a time
+([what the windows change](Resource/Surgery/README.md#what-the-windows-change)).
 
 ## Does the parallel surgery fit the chain
 
@@ -106,7 +107,7 @@ and permissive capacities; no finite machine is proved to hold the program.
 | Operation zone: its size depends on the joint surgery | Measured per window: a layer of 12 Toffolis holds 162,276 qubits at its peak against 5,188 serially |
 | Code protection | Raised from none to the hypotheses of a cited phenomenological theorem, checked window by window |
 | Whole-block outputs, factory accounting | Unchanged in kind: a CCZ state arrives as three code blocks, the factory is a machine service with the paper's latency. The paper's injection of a magic state into a block is not constructed |
-| Runtime is an adder proxy; effective parallelism; finite-machine feasibility | Measured on the whole program for this code: an addition of 2,086 bits gains a factor 179, the program a factor 2.2, because the table lookups are fan-outs and not Toffoli layers. No finite machine is proved to hold it: the windowed schedule needs more classical bandwidth than the baseline machine states, and one lookup with its addition holds 19.4 million qubits against the serial program's 1.5 million |
+| Runtime is an adder proxy; effective parallelism; finite-machine feasibility | Measured on the whole program for this code: an addition of 2,086 bits gains a factor 179, the program a factor 2.2, because the table lookups are not Toffoli layers (products of high weight, measured a bit at a time). No finite machine is proved to hold it: the windowed schedule needs more classical bandwidth than the baseline machine states, and one lookup with its addition holds 19.4 million qubits against the serial program's 1.5 million |
 
 ## Reproduce
 

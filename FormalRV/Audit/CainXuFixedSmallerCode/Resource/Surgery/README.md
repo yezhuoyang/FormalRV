@@ -222,15 +222,31 @@ lowered with the same options less the window pass and compiled on the same mach
 
 The parallel surgery does what the paper says of it where it applies: a layer of 2,085 Toffolis is 1.6 s, not
 22 minutes, and the addition 82 s, not four hours. The program gains a factor 2.2 because 97.5% of its windowed
-time is the table lookup, and the lookup is not Toffoli layers. Its 13,299 s are the writing of the table
-(`decQROMWrite`, 9,362 s: for each of 1,024 addresses, a controlled-NOT onto each set bit of a 2,048-bit word)
-and the copies of the ten address bits to their 1,023 lines and back (`decQROMCopies`, 1,960 s each way). A
-controlled-NOT is lowered as three measurements, one of them a product of two data qubits and an ancilla
-block; the window pass takes a product of one data qubit with one port, and the products of a fan-out all act
-on its control, so no window of this construction holds them together. The paper measures a fan-out as one
-product of high weight (its extractor and seed gadgets), which is not built. The two coset preparations (94
-days each, the same with and without windows) are 2,086 controlled additions of a constant, of which 65
-minutes each are two such fan-outs over the register.
+time is the table lookup, and the lookup is not Toffoli layers. Of its 13,299 s, 13,283 are the writing of the
+table and the two copies of the address bits, which the serial listing schedules the same way:
+
+- **The writing of the table** (`decQROMWrite`, 9,362 s). For each of the 1,024 addresses the stage has three
+  measurements: `Z Z` of the address's line with a fresh ancilla block, one product of X on that ancilla and on
+  every set bit of the 2,048-bit word, and Z of the ancilla. The second is one product of up to 2,049 logical
+  qubits over 59 blocks. The staged compiler measures it through one helper qubit a round, coupled to the
+  word's bits one after another (a `fanLadderX` call a bit, 221 µs): a round is 452.6 ms where a window's is
+  1.2 to 2.1 ms, the 20 rounds 9.05 s, an address 9.14 s.
+- **The copies of the ten address bits to their 1,023 lines and back** (`decQROMCopies`, 1,960 s each way):
+  1,023 controlled-NOTs in a tree, each three measurements with a fresh ancilla block (94.5 ms), one at a
+  time, 97 s of operations. The other 1,864 s are the schedule's: level `k` of the tree has (9 - k) 2^k gates,
+  the loop over the levels has one pitch, and the scheduler takes the bound of 9 × 256 gates for it, 217.7 s a
+  level.
+
+The window pass takes neither. A window holds products of one data qubit with one port. The table's product is
+one product of many data qubits (the pass's log: `a statement this pass does not know`), and the tree's
+operands are at `2^j` (`not affine in j`), though the gates of one level act on different qubits. For a product
+of high weight the paper has the extractor, an ancilla graph joined to every qubit of the product at once, for
+one block; it is not built here, and neither is its joining over the 59 blocks of a word.
+
+The two coset preparations (94 days each, the same with and without windows) are 2,086 controlled additions of
+a constant, 64 minutes each: a ripple-carry adder (`relocAdder`, 1.83 s a bit, 3,819 s), which has no layer of
+Toffolis to put in a window, between two fan-outs of the control over the register (`cPrepMasked`, 9.3 s each,
+a product measured as the table's is).
 
 The three legs of a Toffoli layer run one after another, not together: the three blocks of a `|CCZ>` state
 are consecutive, so the ports of the three window groups interleave and the scheduler, which compares
