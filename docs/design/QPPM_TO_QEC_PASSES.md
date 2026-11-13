@@ -1116,6 +1116,57 @@ record band; over a literal range each cell it reads is a read, and over a symbo
 formal) its range and selectors are part of its name and a unit that also stores into the source register is
 refused. Tests: `test/lp_windows.ml`.
 
+**A loop whose trips share an operand (`commuting-groups`, with `surgery-windows`, opt-in).** The window pass
+cuts a loop into one loop per group only when its trips are independent: no operand named by two trips. The
+writing of a table is not: for each address `l` it measures `Z Z` of the address's line with a fresh ancilla,
+one product of X on that ancilla and on the set bits of the word, and Z of the ancilla, and every trip's product
+is on the same word. With the option such a loop is cut between two groups wherever the cut keeps the program
+(`Surgery_windows_pass.commuting_segments`). Written as the loops of its segments, the only pairs of statements
+that change order are a statement of an earlier segment at a later trip and one of a later segment at an
+earlier trip. A cut is made when every group before it commutes with every group after it at any other trip:
+
+- every band is its trip's own, one pitch a register, and every `LogicalAncilla` block is its trip's, as for
+  independent trips (`group_touches`); nothing stores into a source register;
+- on a data wire, each group acts by a Pauli letter (a measured product, a frame; a preparation or a readout
+  is no letter) on its trip's wire `a v + b`, or on wires of an interval at any trip (the members of a family
+  over a literal range, a frame in a loop of its own); two such touches clash when they may meet at two
+  different trips and are not one and the same letter (`touches_clash`). Two X products on a word commute, and
+  so does an X frame behind an X product.
+
+A segment that is one product group whose own trips are independent is then planned as any loop's: the table
+write's `Z Z` measurements become one window per block of lines. The other segments are loops in their order
+(the products one address after another; the `Z` readouts, each on its own ancilla, which the staged compiler
+schedules together). A frame in a loop over the word's bits reads its trip's outcome through that loop, and is
+cut at the windows' ends like any reader (`read_ok` takes the loop that indexes the band). On the lookup cut
+of the study (8 words of 80 bits) the write goes from 814.5 ms to 340.6 ms: an address is 33.7 ms where it was
+101.8 ms. `Qec_window_trace` compares such a stage with its serial stage by runs of one Pauli letter
+([the note](CANONICAL_LP_SURGERY.md#the-windowed-stage-against-the-serial-stage)), and now reads a family
+merge. Tests: `test/lp_windows.ml` (a table write cut and compared; a cut refused between an X and a Z touch
+of a word, with a preparation, with a store; the third measurements placed before the products refused by the
+comparison).
+
+**A fix-up's ancillas in lanes (`port-lanes`, with `surgery-windows`, opt-in).** The pass moves the port
+blocks a trip allocates into a band of the unit's tail, a trip's blocks side by side:
+`T + w (v - lo) + [0, w)`. A fix-up of a Toffoli allocates two ancillas a trip, one in `|+>` and one in `|0>`,
+and measures one with one register and the other with another; side by side, the blocks of the two windows
+alternate, and a scheduler that reads the blocks of a loop as a range runs the two windows, the two
+preparations and the two readouts one after the other. With the option an allocation whose blocks the loop
+names only one at a time (`blockwise`: every band of it in a preparation, a magic state or an allocation is one
+block) is laid out lane by lane, block `j` of trip `v` at `T + (j - l) n + (v - lo)` (`relocate_lanes`). A CCZ
+state is a band of three blocks and keeps its trips side by side. It is a renaming of fresh blocks.
+
+**A trip's measurements on its own ancillas as one loop (`trip-bodies`, with `surgery-windows`, opt-in).**
+After the cut, every group that is no window is a loop of its own: the X readouts of a Toffoli's three ports
+are three loops, each over all the Toffolis, and the staged compiler schedules the loops one after the other
+(their bands alternate trip by trip). With the option the longest run of consecutive groups that are no
+window, name no data wire (`off_data`) and have independent trips stays the body of one loop: the trips still
+run together, and in a trip the three readouts are on three blocks and run together. A group with a frame on a
+data wire is left out, since the trips of a loop that holds one follow one another on that block. On a layer
+of 36 Toffolis on three blocks, with both options: 783.8 ms where it was 1,083.3 ms (the two windows of a
+fix-up together, its two preparations, its two readouts, the three port readouts). Tests:
+`test/lp_windows.ml` (the lanes of two blocks a trip; a magic state on both keeps them side by side; which
+statements name no data wire); the study's Toffoli-layer cut is the run through the chain.
+
 **Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
 address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
 ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy

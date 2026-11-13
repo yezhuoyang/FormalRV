@@ -170,6 +170,12 @@ let unroll_levels = make "unroll-levels" "FORMALRV_UNROLL_LEVELS" "QEC"
   "with surgery-windows: a loop of at most FORMALRV_UNROLL_LEVELS_MAX (64) literal trips whose index is in an exponent of an operand, or in the bound of a loop inside it (the levels of a copy tree, of a power product, the layers of a phase grid), is written out trip by trip, and a loop whose body runs only on an interval of its trips is that interval's loop; the loops inside have operands affine in their own index and can be windows"
 let literal_families = make "literal-families" "FORMALRV_LITERAL_FAMILIES" "QEC"
   "in a program whose calls all pass rv_database through from the program's 0: the members of a family merge and the block range of its extraction are written without rv_database, so a gadget copy with literal formals names literal blocks and labels (the staged compiler's cat-labels reads them)"
+let commuting_groups = make "commuting-groups" "FORMALRV_COMMUTING_GROUPS" "QEC"
+  "with surgery-windows: a loop whose trips share an operand is cut into the loops of its groups wherever every statement before the cut commutes with every statement after it at any other trip (no common operand, or the same Pauli letter on it; bands and fresh blocks a trip's own, no store into a source register); a group whose own trips are independent can then be windows, and the others keep their order"
+let port_lanes = make "port-lanes" "FORMALRV_PORT_LANES" "QEC"
+  "with surgery-windows: the fresh blocks a trip of a windowed loop allocates together and then names one at a time (the two ancillas of a fix-up) are laid out lane by lane, the first blocks of all trips and then the second, so that the windows and loops over one lane are on a band of blocks of their own; an allocation named as a band of several blocks (a CCZ state) keeps its trips side by side"
+let trip_bodies = make "trip-bodies" "FORMALRV_TRIP_BODIES" "QEC"
+  "with surgery-windows: consecutive groups of a windowed loop that are not windows and name no data wire (the readouts of a Toffoli's three ports, the measurements of a fix-up's two ancillas) stay the body of one loop while its trips are independent, so that a trip's measurements on different blocks are scheduled together; without it every group is a loop of its own"
 let merge_windows = make "merge-windows" "FORMALRV_MERGE_WINDOWS" "QEC"
   "a product group outside any loop, every factor a literal logical of a declared code without a symmetry, is measured by one surgery window: the merged code's rounds replace the cat-state product measurements and the merged block's extraction"
 let site_bounds = make "site-bounds" "FORMALRV_SITE_BOUNDS" "QEC"
@@ -191,7 +197,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
    QEC pass last. *)
 let all = [ root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
-            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families;
+            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families; commuting_groups; port_lanes; trip_bodies;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 
 let unselectable : (string * string) list = []

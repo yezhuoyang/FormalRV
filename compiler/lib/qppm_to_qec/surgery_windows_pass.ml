@@ -33,6 +33,14 @@
    star system of that part and one port part per product); its declarations are added to the file. The pass is
    not trusted: Qec_surgery_certificate checks every window it emits.
 
+   Three further options, each off by default (docs/design/QPPM_TO_QEC_PASSES.md):
+   - `commuting-groups`: a loop whose trips share an operand (a table write: every address's product is on the same
+     word) is cut between two groups where every statement before the cut commutes with every statement after it
+     at any other trip, and the groups whose own trips are independent are planned as above ([commuting_segments]);
+   - `port-lanes`: fresh blocks a trip allocates together and names one at a time are laid out lane by lane
+     ([relocate_lanes]);
+   - `trip-bodies`: consecutive groups that are no window and name no data wire stay the body of one loop.
+
    `--opt merge-windows` (off by default; for a data code without a declared symmetry, where the orbit mode
    refuses): every product group at the top of a unit body is measured by one window of its own, with no orbit
    condition; see the merge-group section below. *)
@@ -388,21 +396,38 @@ let groups (body : prog list) : group list =
     | p :: rest -> go (single p :: List.rev_map single (List.rev pending) @ acc) [] rest in
   go [] [] body
 
+(* a statement that names no data wire: it acts on LogicalAncilla blocks and on bands alone *)
+let rec off_data (p : prog) : bool = match p with
+  | Stmt (Alloc _ | PrepPlus _ | Decode _ | Magic _ | PrepState (_, PFresh _)) -> true
+  | Stmt (MergeOp _ | Extract _ | Split _ | Frame _ | CondFrame _ | CondMerge _ | PrepState (_, PLogical _) | MeasLogical _ as s) ->
+      List.for_all (fun (f : lfactor) -> f.lfam = "LogicalAncilla") (stmt_factors s)
+  | Stmt _ | Call _ -> false
+  | Seq (a, b) -> off_data a && off_data b
+  | Guard (_, b) | ForRange (_, _, _, b) -> off_data b
+  | Skip -> true
+
 (* the loop's trips are independent: every band pitched in v, every operand form disjoint across trips; the
    first reason they are not, otherwise *)
+(* the bands of a loop's trips, per register: its pitch P and the offsets [l, h) of its bands, which must all fit
+   in one cell of width P, so that the bands of two trips never meet; and the first reason they do not *)
+type cells = { pitch : (reg, int * int * int) Hashtbl.t; mutable why : string option }
+let cells () = { pitch = Hashtbl.create 4; why = None }
+let cell_fail (c : cells) m = if c.why = None then c.why <- Some m
+let cell_band (c : cells) v lo hi r (b : band) =
+  match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
+  | Some (p, l), Some (p', h) when p = p' && p > 0 && l <= h ->
+      (match Hashtbl.find_opt c.pitch r with
+       | Some (q, _, _) when q <> p -> cell_fail c (Printf.sprintf "two pitches %d and %d in one register" q p)
+       | Some (_, l0, h0) -> Hashtbl.replace c.pitch r (p, min l l0, max h h0)
+       | None -> Hashtbl.replace c.pitch r (p, l, h))
+  | _ -> cell_fail c (Printf.sprintf "band [%s,%s) is not pitched in %s" (Gexpr.pp b.lo) (Gexpr.pp b.hi) v)
+let cells_fit (c : cells) =
+  Hashtbl.iter (fun _ (p, l, h) ->
+      if h - l > p then cell_fail c (Printf.sprintf "bands of one register span %d, more than the pitch %d" (h - l) p)) c.pitch
+
 let independence ~wire v lo hi (items : prog list) : string option =
-  (* per register: its pitch P and the offsets [l, h) of its bands, which must all fit in one cell of width P, so
-     that the bands of two trips never meet *)
-  let pitch = Hashtbl.create 4 and why = ref None and forms = Hashtbl.create 8 and sources = Hashtbl.create 2 in
-  let fail m = if !why = None then why := Some m in
-  let band r (b : band) =
-    match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
-    | Some (p, l), Some (p', h) when p = p' && p > 0 && l <= h ->
-        (match Hashtbl.find_opt pitch r with
-         | Some (q, _, _) when q <> p -> fail (Printf.sprintf "two pitches %d and %d in one register" q p)
-         | Some (_, l0, h0) -> Hashtbl.replace pitch r (p, min l l0, max h h0)
-         | None -> Hashtbl.replace pitch r (p, l, h))
-    | _ -> fail (Printf.sprintf "band [%s,%s) is not pitched in %s" (Gexpr.pp b.lo) (Gexpr.pp b.hi) v) in
+  let c = cells () and forms = Hashtbl.create 8 and sources = Hashtbl.create 2 in
+  let fail = cell_fail c and band = cell_band c v lo hi in
   let rec walk = function
     | Stmt s -> (match stmt_info ~wire s with
         | None -> fail "a statement this pass does not know"
@@ -428,8 +453,8 @@ let independence ~wire v lo hi (items : prog list) : string option =
     | Call _ -> fail "a call"
     | Skip -> () in
   List.iter walk items;
-  Hashtbl.iter (fun _ (p, l, h) -> if h - l > p then fail (Printf.sprintf "bands of one register span %d, more than the pitch %d" (h - l) p)) pitch;
-  match !why with
+  cells_fit c;
+  match c.why with
   | Some _ as w -> w
   | None ->
       let fs = Hashtbl.fold (fun k () acc -> k :: acc) forms [] in
@@ -439,6 +464,115 @@ let independence ~wire v lo hi (items : prog list) : string option =
           else None) fs) fs
 
 let independent ~wire v lo hi items = independence ~wire v lo hi items = None
+
+(* ── `commuting-groups`: a loop whose trips share an operand ───────────────────────────────────────────── *)
+
+(* What a group does to a data wire, as far as two trips of the loop are concerned: a Pauli letter (of a measured
+   product or of a frame; None for anything else) on the one wire `a v + b` of its trip, or on wires of an interval
+   at any trip (the members of a family, a frame in a loop of its own). *)
+type reach = One of (int * int) | Within of (int * int)
+type touch = { tletter : Qppm_ast.pkind option; treach : reach }
+
+(* two touches at two different trips may meet on a wire, and their letters are not one Pauli letter *)
+let touches_clash lo hi (a : touch) (b : touch) =
+  let span = function
+    | One (p, q) -> let x = p * lo + q and y = p * (hi - 1) + q in (min x y, max x y)
+    | Within (x, y) -> (x, y) in
+  let meet = match a.treach, b.treach with
+    | One f, One g -> conflict f g lo hi
+    | r, r' -> let x, y = span r and x', y' = span r' in x <= y' && x' <= y in
+  meet && not (match a.tletter, b.tletter with Some p, Some q -> p = q | _ -> false)
+
+(* The data touches of each group of a loop body, or why the loop cannot be cut.  As for independent trips, every
+   band is its trip's own (one pitch a register) and every LogicalAncilla block is its trip's; a family merge
+   (members over a literal range) and a loop inside (literal bounds, or a presence `for g < e % 2`) are read here,
+   their wires as an interval; nothing stores into a source register, whose cells a family's mask may read. *)
+let group_touches ~wire v lo hi (gs : group list) : (touch list list, string) result =
+  let c = cells () and ports = Hashtbl.create 8 in
+  let fail = cell_fail c and band = cell_band c v lo hi in
+  let cur = ref [] in
+  let data ~pauli inner (f : lfactor) = match wire f with
+    | None -> fail (Printf.sprintf "operand %s[%s][%s] is not a data wire" f.lfam (Gexpr.pp f.patch) (Gexpr.pp f.logical))
+    | Some w ->
+        let letter = if pauli then Some f.lkind else None in
+        (match affine ~range:(lo, hi) v w with
+         | Some (a, b) -> cur := { tletter = letter; treach = One (a, b) } :: !cur
+         | None ->
+             (match (try Code_layout.interval ((v, (Lit lo, Lit hi)) :: inner) w with Refused _ -> None) with
+              | Some (x, y) -> cur := { tletter = letter; treach = Within (x, y) } :: !cur
+              | None -> fail (Printf.sprintf "operand %s[%s] has no interval over the trips of %s" f.lfam (Gexpr.pp w) v))) in
+  let factor ~pauli inner (f : lfactor) =
+    if f.lsel <> None then fail "a factor selected by a record"
+    else if f.lfam = "LogicalAncilla" then begin
+      band RLanc { lo = f.patch; hi = fold_ (Add (f.patch, Lit 1)) };
+      match affine ~range:(lo, hi) v f.patch with
+      | Some form -> Hashtbl.replace ports form ()
+      | None -> fail (Printf.sprintf "operand LogicalAncilla[%s] is not affine in %s" (Gexpr.pp f.patch) v)
+    end else data ~pauli inner f in
+  let stmt inner (s : stmt) = match s with
+    | StoreSrc _ -> fail "a store into a source register"
+    | MergeOp (t, Some m) ->
+        List.iter (band RAnc) [ m.manc; m.mcheck_anc ]; band RC m.mout;
+        List.iter (factor ~pauli:true inner) t;
+        (match m.mfan with
+         | None -> ()
+         | Some fn when fn.frec <> None -> fail "a family selected by records"
+         | Some fn ->
+             (match lit fn.flo, lit fn.fhi with
+              | Some _, Some _ -> factor ~pauli:true ((fn.fbinder, (fn.flo, fn.fhi)) :: inner) fn.ffactor
+              | _ -> fail "a family over a range that is not a literal"))
+    | Extract (_, Some e) ->
+        (* the blocks of a family's range are extracted with it: the rounds of the product its merge measures *)
+        (match e.eanc with Some b -> band RAnc b | None -> ()); band RSyn e.edst;
+        (match e.eparents with Some t -> List.iter (factor ~pauli:true inner) t | None -> ())
+    | _ ->
+        (match stmt_info ~wire s with
+         | None -> fail "a statement this pass does not know"
+         | Some (bands, _) ->
+             List.iter (fun (r, b) -> band r b) bands;
+             let pauli = (match s with Frame _ | CondFrame _ | CondMerge _ | Split _ -> true | _ -> false) in
+             List.iter (factor ~pauli inner) (stmt_factors s)) in
+  let rec walk inner (p : prog) = match p with
+    | Skip -> ()
+    | Stmt s -> stmt inner s
+    | Seq (a, b) -> walk inner a; walk inner b
+    | Guard (ss, b) ->
+        if List.for_all sel_known ss then (List.iter (fun (r, x) -> band r x) (List.concat_map sel_reads ss); walk inner b)
+        else fail "a guard on a seam"
+    | ForRange (w, l, h, b) ->
+        (match lit l, lit h, fold_ h with
+         | Some _, Some _, _ -> walk ((w, (l, h)) :: inner) b
+         | Some 0, None, Mod (_, Lit 2) -> walk ((w, (Lit 0, Lit 1)) :: inner) b
+         | _ -> fail "a loop inside whose bounds are not literals")
+    | Call _ -> fail "a call" in
+  let per = List.map (fun (g : group) -> cur := []; List.iter (walk []) g.items; !cur) gs in
+  cells_fit c;
+  let fs = Hashtbl.fold (fun k () acc -> k :: acc) ports [] in
+  if List.exists (fun f -> List.exists (fun f' -> conflict f f' lo hi) fs) fs then fail "two trips act on one LogicalAncilla block";
+  match c.why with Some m -> Error m | None -> Ok per
+
+(* The loop `for v: g_0; ..; g_n` as the loops of its segments, one after another, a segment a run of groups.
+   The only pairs of statements that change order are a statement of an earlier segment at a later trip and one of
+   a later segment at an earlier trip, so a cut between two groups keeps the program when every group before it
+   commutes with every group after it at any other trip: bands and fresh blocks are a trip's own ([group_touches]),
+   and two touches of one wire with one Pauli letter commute.  None when no cut holds. *)
+let commuting_segments ~wire v lo hi (gs : group list) : (group list, string) result =
+  match group_touches ~wire v lo hi gs with
+  | Error m -> Error m
+  | Ok per ->
+      let ts = Array.of_list per and n = List.length gs in
+      let clash i k = List.exists (fun a -> List.exists (touches_clash lo hi a) ts.(k)) ts.(i) in
+      let cut = Array.init (n + 1) (fun c ->
+          c > 0 && c < n && not (List.exists (fun i -> List.exists (fun k -> k >= c && clash i k) (List.init n Fun.id))
+                                   (List.init c Fun.id))) in
+      let rec split i acc = function
+        | [] -> if acc = [] then [] else [ List.rev acc ]
+        | g :: rest -> if cut.(i) && acc <> [] then List.rev acc :: split (i + 1) [ g ] rest else split (i + 1) (g :: acc) rest in
+      (match split 0 [] gs with
+       | [] | [ _ ] -> Error "no two groups commute at different trips"
+       | segs -> Ok (List.map (function
+           | [ g ] -> g
+           | l -> { items = List.concat_map (fun (g : group) -> g.items) l; merge = None }) segs))
 
 (* FORMALRV_WINDOW_LOG=1: why a loop with a Z product on the data gets no window *)
 let diag = Sys.getenv_opt "FORMALRV_WINDOW_LOG" <> None
@@ -624,7 +758,10 @@ let win_of env ~a ~b (w : Surgery_windows.window) =
 (* what a windowed group measures: the data factor, the port factor (two-body) *)
 type product = { dfac : lfactor; pfac : lfactor option }
 
-type plan = { mutable gs : group array; per : (product * merged_blk * idx * moved) option array; mutable pre : prog list }
+(* gs0: the groups as planned, before their port blocks are renamed (the renaming keeps the trips independent, and
+   [independence] reads a trip's blocks side by side) *)
+type plan = { mutable gs : group array; per : (product * merged_blk * idx * moved) option array; mutable pre : prog list
+            ; gs0 : group array }
 
 let plan_loop env depth v lo hi (body : prog) : plan option =
   let items = flatten body in
@@ -632,12 +769,25 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
   let z_product = List.exists (fun (g : group) -> match g.merge with
       | Some (t, _, _) -> List.exists (fun (f : lfactor) -> f.lfam = env.data && List.mem f.lkind Surgery_windows.window_letters) t
       | None -> false) (groups items) in
-  match independence ~wire:(wire_of env) v lo hi items with
-  | Some why -> if z_product then note why; None
-  | None ->
-    let gs = Array.of_list (groups items) and o = env.orbits in
+  (* the groups of the loops the body becomes, and whether a group's trips may be measured at once: every group of
+     independent trips; with `commuting-groups`, the segments of a loop whose trips share an operand, and of those
+     the ones whose own trips are independent *)
+  let wire = wire_of env in
+  let cut = match independence ~wire v lo hi items with
+    | None -> Some (groups items, fun (_ : group) -> true)
+    | Some why when !(Optional_passes.commuting_groups.cell) ->
+        (match commuting_segments ~wire v lo hi (groups items) with
+         | Ok segs ->
+             if diag then env.log <- Printf.sprintf "commuting-groups: %s: loop %s in [%d,%d) cut into %d loops (%s)" env.unit_name v lo hi (List.length segs) why :: env.log;
+             Some (segs, fun (g : group) -> independent ~wire v lo hi g.items)
+         | Error m -> if z_product then note (why ^ "; not cut: " ^ m); None)
+    | Some why -> if z_product then note why; None in
+  match cut with
+  | None -> None
+  | Some (gs, at_once) ->
+    let gs = Array.of_list gs and o = env.orbits in
     let per = Array.map (fun g -> match g.merge with
-        | Some (t, m, rounds) when m.mfan = None && lit rounds <> None ->
+        | Some (t, m, rounds) when m.mfan = None && lit rounds <> None && at_once g ->
             let datas, others = List.partition (fun (f : lfactor) -> f.lfam = env.data) t in
             let prod = match datas, others with
               | [ d ], [] when List.mem d.lkind Surgery_windows.window_letters -> Some { dfac = d; pfac = None }
@@ -672,7 +822,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                       else Some (pr, m, rounds, { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; depth; segs = [] })
                   | _ -> None))
         | _ -> None) gs in
-    if Array.for_all Option.is_none per then None else Some { gs; per; pre = [] }
+    if Array.for_all Option.is_none per then None else Some { gs; per; pre = []; gs0 = gs }
 
 (* every selector read of a unit with its enclosing loops (innermost first) *)
 let rec reads_in binders (p : prog) : (band * (string * idx * idx) list) list = match p with
@@ -691,6 +841,12 @@ let rec reads_in binders (p : prog) : (band * (string * idx * idx) list) list = 
    same pitch cells at offsets disjoint from the merge's (cell u holds [P u, P u + P), so two bands of different
    cells never meet), or before the first and after the last of the merge's bands *)
 let read_ok (mv : moved) ((b : band), binders) =
+  (* `commuting-groups`: a loop inside the one the band is indexed by does not change the band (a frame of a
+     family's members, in a loop over them, reads its trip's outcome) *)
+  let rec indexing = function
+    | (u, _, _) :: rest when not (mentions u b.lo || mentions u b.hi) -> indexing rest
+    | bs -> bs in
+  let binders = if !(Optional_passes.commuting_groups.cell) then indexing binders else binders in
   let range_of l h = match lit l, lit h with Some a, Some b -> Some (a, b) | _ -> None in
   let template = match binders with
     | (u, l, h) :: _ when lit l = Some mv.lo && lit h = Some mv.hi ->
@@ -733,6 +889,28 @@ let relocate v ~pitch ~l ~h ~lo ~hi ~t0 (e : idx) : idx option =
       let c = t0 - w * lo + (j - l) in
       Some (fold_ (if c >= 0 then Add (Mul (Lit w, Var v), Lit c) else Sub (Mul (Lit w, Var v), Lit (- c))))
   | _ -> None
+(* `port-lanes`: an allocation `P v + [l, h)` of several blocks whose blocks the loop names one at a time (the two
+   ancillas of a fix-up, each prepared, measured and read by statements of its own) is laid out lane by lane, block
+   j of trip v at `T + (j - l) n + (v - lo)` for the n trips: the statements over one lane are then on a band of
+   blocks of their own, and a scheduler that reads a loop's blocks as a range sees two lanes apart.  Also a
+   renaming of fresh blocks. *)
+let relocate_lanes v ~pitch ~l ~h ~lo ~hi ~t0 (e : idx) : idx option =
+  match affine ~range:(lo, hi) v e with
+  | Some (p, j) when p = pitch && l <= j && j < h ->
+      let c = t0 + (j - l) * (hi - lo) - lo in
+      Some (fold_ (if c >= 0 then Add (Var v, Lit c) else Sub (Var v, Lit (- c))))
+  | _ -> None
+(* every band of LogicalAncilla blocks that a statement of the groups names inside the allocation is one block (a
+   magic state on several blocks is a band of them, and its blocks stay side by side) *)
+let rec blockwise v lo hi ~pitch ~l ~h (p : prog) : bool =
+  let one (b : band) = match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
+    | Some (q, j), Some (q', j') -> not (q = pitch && l <= j && j < h) || (q' = q && j' = j + 1)
+    | _ -> false in
+  match p with
+  | Stmt (Alloc (ALogical, b) | Magic (_, _, Some b) | PrepState (_, PFresh b)) -> one b
+  | Seq (a, b) -> blockwise v lo hi ~pitch ~l ~h a && blockwise v lo hi ~pitch ~l ~h b
+  | Guard (_, b) | ForRange (_, _, _, b) -> blockwise v lo hi ~pitch ~l ~h b
+  | _ -> true
 let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
   let fac (x : lfactor) = if x.lfam = "LogicalAncilla" then (match f x.patch with Some e -> { x with patch = e } | None -> x) else x in
   let band (b : band) = match f b.lo with
@@ -813,7 +991,10 @@ let hoist_ports (cur : cursor) v lo hi (pl : plan) =
     if used <> [] then begin
       let moved = List.map (fun (ia, pitch, l, h) ->
           let tail = take cur `L ((h - l) * (hi - lo)) in
-          (ia, tail, relocate v ~pitch ~l ~h ~lo ~hi ~t0:(Option.get (lit tail.lo)))) used in
+          let lanes = !(Optional_passes.port_lanes.cell) && h - l > 1
+                      && List.for_all (fun (i, (g : group)) -> i = ia || List.for_all (blockwise v lo hi ~pitch ~l ~h) g.items)
+                           (List.mapi (fun i g -> (i, g)) (Array.to_list pl.gs)) in
+          (ia, tail, (if lanes then relocate_lanes else relocate) v ~pitch ~l ~h ~lo ~hi ~t0:(Option.get (lit tail.lo)))) used in
       let f e = List.find_map (fun (_, _, g) -> g e) moved in
       pl.gs <- Array.mapi (fun i (g : group) ->
           if List.exists (fun (ia, _, _) -> ia = i) moved then { items = []; merge = None }
@@ -1079,9 +1260,24 @@ let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
       | ForRange (v, lo, hi, b) ->
           (match List.assq_opt b !plans with
            | Some (_, l, h, pl) when Array.exists Option.is_some pl.per ->
-               seq (pl.pre @ Array.to_list (Array.mapi (fun i (g : group) -> match pl.per.(i) with
-                   | Some _ -> emitted_of b i
-                   | None -> cut_reader v l h g.items moved) pl.gs))
+               (* `trip-bodies`: from a group that is no window, the longest run of such groups that name no data
+                  wire and whose trips are independent is one loop, in the body's order; otherwise each group is a
+                  loop.  (A frame on a data block is left out: the trips of a loop that holds one follow one another
+                  on that block.) *)
+               let n = Array.length pl.gs in
+               let run i j = List.concat (List.init (j - i) (fun d -> pl.gs.(i + d).items))
+               and planned i j = List.concat (List.init (j - i) (fun d -> pl.gs0.(i + d).items)) in
+               let rec go i acc =
+                 if i >= n then List.rev acc
+                 else if Option.is_some pl.per.(i) then go (i + 1) (emitted_of b i :: acc)
+                 else
+                   let rec last j =
+                     if !(Optional_passes.trip_bodies.cell) && j < n && Option.is_none pl.per.(j)
+                        && List.for_all off_data (planned i (j + 1))
+                        && independent ~wire:(wire_of env) v l h (planned i (j + 1)) then last (j + 1) else j in
+                   let j = last (i + 1) in
+                   go j (cut_reader v l h (run i j) moved :: acc) in
+               seq (pl.pre @ go 0 [])
            | _ ->
                let b = rw b in
                (match lit lo, lit hi with
@@ -1498,7 +1694,8 @@ let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_cont
               if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
                 env.log <- Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname :: env.log; g
               end else
-                (match unit_rewrite env cur g.gbody with
+                (env.unit_name <- g.gname;
+                 match unit_rewrite env cur g.gbody with
                  | None -> g
                  | Some (b, used) ->
                      if widths used <> { reserved with source = Lit 0 } then
@@ -1511,6 +1708,7 @@ let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_cont
         | None -> file
         | Some ends ->
             let cur = { phys = ends.phys; syn = ends.syn; recs = ends.recs; logi = ends.logi } in
+            env.unit_name <- "program";
             (match unit_rewrite env cur file.body with
              | None -> file
              | Some (b, _) ->

@@ -1,8 +1,8 @@
 {
-  "serial": "compiler/_scratch/cainxu-lookup-2026-11-10/repro/step/step.reference.qec", "serial_md5": "0d38f2e4fa8cc21e632191f62d047d61",
-  "windowed": "compiler/_scratch/cainxu-lookup-2026-11-10/repro/step/step.windowed.qec", "windowed_md5": "bd89f3fbb9802a93957603618d4af9d1",
-  "gadgets_with_windows": 56, "gadgets_the_same": 56,
-  "window_statements": 10120, "window_products": 158455, "serial_operations": 781552, "windowed_operations": 781552, "resources": 717338,
+  "serial": "compiler/_scratch/cainxu-write-2026-11-12/repro/step/step.reference.qec", "serial_md5": "0d38f2e4fa8cc21e632191f62d047d61",
+  "windowed": "compiler/_scratch/cainxu-write-2026-11-12/repro/step/step.windowed.qec", "windowed_md5": "097f9cf9f1e15060cd522ee6c2e060ce",
+  "gadgets_with_windows": 59, "gadgets_the_same": 59,
+  "window_statements": 10192, "window_products": 159779, "serial_operations": 4982510, "windowed_operations": 4982510, "resources": 727734,
   "status": "SAME_OPERATIONS",
   "differences": []
 }

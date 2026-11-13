@@ -24,10 +24,12 @@ products by thickened hypergraph surgery. Two construction studies use it:
 | The level loops of a copy tree and the layers of a phase grid written out, so that the loops inside them get windows: `--opt unroll-levels` | `Surgery_windows_pass.unroll_levels`, `presence_interval` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the lookup cuts of `CainXuFixedSmallerCode` |
 | A family merge's members without the data base: `--opt literal-families` | `Surgery_windows_pass.literal_families` | `bin/prepare_qec.exe` | `test/cat_labels.ml` |
 | A product of many logicals of several blocks measured through a cat in one round's contact: `--opt cat-labels` of the staged compiler | `Sysc_expand.labelled_members`, `label_runs`, `expand_merge`; `Sysc_templates.check_contacts` | `bin/qec_sys_staged.exe` | `test/cat_labels.ml` |
+| A loop whose trips share an operand cut into the loops of its commuting groups, so that the groups of independent trips are windows: `--opt commuting-groups` | `Surgery_windows_pass.commuting_segments`, `group_touches`, `touches_clash` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the lookup cut of `CainXuFixedSmallerCode` |
+| The two ancillas of a fix-up in lanes, and a trip's measurements on its own ancillas as one loop body: `--opt port-lanes`, `--opt trip-bodies` | `Surgery_windows_pass.relocate_lanes`, `blockwise`, `off_data` | `bin/prepare_qec.exe` | `test/lp_windows.ml`; the Toffoli-layer cut of `CainXuFixedSmallerCode` |
 
-Nothing changes unless `lp-windows`, `--wires-per-block` or one of the last three options is given or a
-declaration holds a `flux` row. The last row is not surgery: a cat state stands in for the paper's extractor,
-which is not built ([the whole program](#the-whole-program)).
+Nothing changes unless `lp-windows`, `--wires-per-block` or one of the last six options is given or a
+declaration holds a `flux` row. The `cat-labels` row is not surgery: a cat state stands in for the paper's
+extractor, which is not built ([the whole program](#the-whole-program)).
 
 ## The canonical basis
 
@@ -239,17 +241,41 @@ block, the outcome of a measurement, a cell of a source record. Operations that 
 two lists are the same program when, for every resource, the operations on it are the same in the same order.
 That is what is compared.
 
+**Runs of one letter.** Two measured products, or a product and a frame, also commute when each acts by one
+and the same Pauli letter on every resource they share: two X products on a word, an X frame behind an X
+product. The pass uses this when it cuts a loop whose trips share a word (`commuting-groups`), and the serial
+stage then has the frames of an address between two products where the windowed stage has them after all the
+products. So on a resource the order is compared between runs only. A run is the operations that follow one
+another on the resource with one letter; a preparation, a readout, a selective merge, a read or a write of an
+outcome or of a source cell is a run of its own. Two stages agree on a resource when they have the same runs in
+the same order, each run the same operations in any order. Two operations that do not commute meet on some
+resource where they are not in one run (their letters differ there, or one is no Pauli operation), and their
+order is compared on that one: frames with `X X` and with `X Z` on two qubits are in one run on the first and
+in two on the second.
+
+A family merge (`* PROD j .. if MASK`) is one measurement: its fixed factors, and every member of its range
+under the letter `X if MASK at j`, the mask as text, since a table of the program's input is not known when the
+stage is compared; a letter under a condition commutes as the letter does. A loop of at most one trip on such
+a mask (`for g < MASK % 2`) is its body under that condition. A condition on the input is part of an
+operation's text and is no resource: nothing writes it.
+
 Names the two stages do not share are made canonical before the comparison:
 
 | Name | Made canonical by |
 |---|---|
-| A fresh `LogicalAncilla` block (the pass moves port blocks into a band of its own) | how it was created, and the operations that pair a block of its band with a data qubit: their letters, the qubit, and how many operations acted on that qubit before. Two creations with one name are refused |
-| An outcome | the least resource its measurement acts on and the number of operations on that resource before it. A read is resolved to the measurement that wrote its bits: a serial merge's outcome is its last two record bits, a window's product `j` is bit `j` of its outcome band |
+| A fresh `LogicalAncilla` block (the pass moves port blocks into a band of its own) | how it was created, and the operations that pair a block of its band with a data qubit: their letters, the qubit, and the operations before the run they are in on that qubit. Then, while it tells more blocks apart, the operations a block shares with other fresh blocks, under their names (of the two ancillas of a fix-up, one meets a control that every trip measures and the other its own target). Blocks left with one name are numbered in the order they are created |
+| An outcome | a resource its measurement acts on (a fresh block's qubit when it has one, else the least) and the measurement's place there: the operations before its run, and how many of its kind and letter came before it in the run. A read is resolved to the measurement that wrote its bits: a serial merge's outcome is its last two record bits, a window's product `j` is bit `j` of its outcome band |
+
+The names decide only whether two stages are found the same: under any names that are unique in a stage, equal
+runs on every resource give a renaming of fresh blocks and outcomes that carries one stage to the other. A name
+does not use the place of an operation inside a run on a data qubit, which a cut loop changes for the
+measurements of one letter on a shared control.
 
 A window's products act at once, so two of them on one operand are refused. A product on labels the code's
 declared symmetry leaves out (the residual rows) is left out of the comparison, and any other operation on such
 a label is refused. A call is a barrier: no operation moves across it, and the calls of the two stages agree in
-name and in the arguments before the frame bases. A statement the check does not model, a loop bound or an
+name and in their arguments but the four frame bases (found by the callee's formals: a callee with windows
+has a longer frame, and the calls after it start elsewhere). A statement the check does not model, a loop bound or an
 operand that is not a literal after expansion, and a record band it cannot resolve the same way in both stages
 refuse the gadget: nothing passes by default.
 
@@ -294,13 +320,19 @@ What stood between the 8-bit adder and the listing, in the order it was met:
 | A table lookup took 13,299 s of a step of 13,589 s, with and without windows | its product of high weight was one `fanLadderX` call a bit on the check qubit (9,362 s); its copy tree's levels have operands at `2^j`, no window, and were scheduled at the largest level (1,960 s each way) | `cat-labels` with `literal-families` for the product; `unroll-levels` for the tree: 135.8 s |
 | The unlookup's phase grid took 142.9 s | 1,024 controlled-Z gates, each guarded by a parity of source cells, in a loop whose body is a loop of at most one trip naming the layer and the row | `unroll-levels` writes the layers out and cuts each row loop to the rows taken; the pass and `Qec_window_trace` know a record parity: 12.1 s |
 | The staged compiler's simulation of the table's product had not run | on a gadget copy with the word width pinned the mask `2^(W - (j + 1))` does not evaluate, C2 took no instance and printed a side condition | with `cat-labels` the instance is taken (a `mask=input` family reads its source cells, not the mask); a product too large is simulated at its first members and its emission read gate by gate |
+| The writing of the table took 108.4 s of a step of 286.2 s | one loop over the 1,024 addresses, three measurements each: every address's product is on the same word, so the loop's trips are not independent and the pass left it serial | `commuting-groups` cuts the loop into the loops of its groups: the `Z Z` of the addresses' lines are windows, the `Z` readouts run together, the products follow one another: 38.9 s. The same cut takes the power products of the unlookup (Toffolis that share a control) |
+| The cut write was refused by the comparison with the serial stage | the X frames of an address come after all the products, where the serial stage has them between two; and the stage's table product, a family merge, was not read | the comparison reads a resource's operations by runs of one Pauli letter, a family merge as one measurement with its members under their mask, and names a fresh block by what it meets, not by the order of the measurements on a shared control |
+| The phase fix-up was found different though it was not | a gadget with windows that calls gadgets with windows: the comparison read two of a call's four frame bases as arguments, and a callee with windows moves the bases of the calls after it | the frame bases are found by the callee's formals |
+| A layer of 36 Toffolis on three blocks took 1,083 ms; every level of the adder 0.63 to 1.11 s, whatever its size | the two ancillas of a fix-up side by side, so that their two windows, preparations and readouts interleave, and the scheduler, which reads a loop's blocks as a range, runs them one after the other; the X readouts of the three ports three loops | `port-lanes` and `trip-bodies`: 784 ms, and 0.63 to 0.87 s a level. The legs still run one after another and the layer still waits 240 ms for its states (below) |
 
-**Where the time is.** A layer of 2,085 Toffolis takes 1.62 s in windows against 1,312 s one measurement after
-another, a CNOT layer 0.135 s against 197 s, the whole addition 82.5 s against 14,758 s. One table lookup with
-its addition and unlookup, the step the exponentiation repeats 506,616 times, is 286.2 s against 18,589 s: the
-lookup 135.8 s, the addition 82.5 s, the unlookup 68.0 s. The program ends at 1,947.5 days (5.33 years) against
+**Where the time is.** A layer of 2,085 Toffolis takes 1.38 s in windows against 1,312 s one measurement after
+another, a CNOT layer 0.135 s against 197 s, the whole addition 66.9 s against 14,758 s. One table lookup with
+its addition and unlookup, the step the exponentiation repeats 506,616 times, is 167.1 s against 18,589 s: the
+lookup 63.5 s, the addition 66.9 s, the unlookup 36.7 s. The program ends at 1,248.9 days (3.42 years) against
 299.2 years for the same lowering without windows. On 10 November it ended at 218.9 years against 477.8: of
-the 13,591 s of a step, 13,299 s were the lookup, scheduled the same way in the serial listing.
+the 13,591 s of a step, 13,299 s were the lookup, scheduled the same way in the serial listing. On 11 November,
+with the lookup's product through a cat and its copy tree in windows, it ended at 1,947.5 days, a step of
+286.2 s.
 
 **The table's product.** The writing of the table is, for each of the 1,024 addresses, three measurements:
 `Z Z` of the address's line with a fresh ancilla block, `X[anc] * PROD j . X[word bit j]` over the set bits of
@@ -312,10 +344,13 @@ It is not built. The staged compiler measured the product through one check qubi
 word's bits one after another (a `fanLadderX` call a bit, 221 µs): 452.6 ms a round, 9.05 s for the 20 rounds.
 With `cat-labels` it measures it through a cat state, a cat qubit for every site of every bit
 ([QEC to System passes](QEC_TO_SYS_PASSES.md)): the bits of one label are one loop over their blocks and one
-gate layer, the 36 labels take 15 layers, and a round is 0.756 ms whatever the width. An address is then
+gate layer, the 36 labels take 15 layers, and a round is 0.756 ms whatever the width. An address was then
 105.8 ms, the three measurements with their blocks' rounds, and the writing 108.4 s. The members must be
 literal blocks and labels for that, which `literal-families` gives in a copy with literal formals. This is not
-surgery and not fault tolerant: one fault on the cat spreads to the word.
+surgery and not fault tolerant: one fault on the cat spreads to the word. With `commuting-groups`
+([QPPM to QEC passes](QPPM_TO_QEC_PASSES.md)) the first measurements of the 1,024 addresses are windows over
+the 29 blocks of their lines and the third run together; the products follow one another, 33.8 ms each (20
+rounds of the product, then 20 rounds of the word's blocks), and the writing is 38.9 s, 4.1 s of it frames.
 
 **The copy tree and the phase grid.** The copies of the address bits are 1,023 controlled-NOTs in a tree,
 each three measurements with a fresh ancilla block (94.5 ms). Level `k` of the tree has (9 - k) 2^k gates on
@@ -326,22 +361,33 @@ layers of 32, each guarded by a parity of the measured word; written out layer b
 each gate with its ports are windows over a layer: 12.1 s where the gates took 139.6 ms each, one after
 another.
 
-**What is left.** In a step: the 1,024 addresses of the write one after another (108.4 s), the addition
-(82.5 s; the legs of a layer below, and an adder of 86 Toffoli layers where Draper's pairing of the carry
-tree's phases gives about 44), the power products of the unlookup and their release (54 s, Toffolis that share
-a control). In the program: the
-two coset preparations (94.4 days each), 2,086 controlled additions of a constant by a ripple-carry adder
-(`relocAdder`, 3,819 s), which has no Toffoli layer, between two fan-outs of the control over the register
-(`cPrepMasked`, 9.3 s each, a product selected by a constant and still measured a bit at a time); and the
-inverse Fourier transform (69.2 days).
+**What is left.** In a step: the 1,024 products of the write one after another (34.6 s; they all act on the
+word, and the paper's surgery measures one product of high weight on a block in a logical cycle, 18.2 s for
+1,024 at this listing's round), the addition (66.9 s, below), the power products of the unlookup and their
+release (27.2 s). In the program: the two coset preparations (94.4 days each), 2,086 controlled additions of a
+constant by a ripple-carry adder (`relocAdder`, 3,819 s), which has no Toffoli layer, between two fan-outs of
+the control over the register (`cPrepMasked`, 9.3 s each, a product selected by a constant and still measured
+a bit at a time); and the inverse Fourier transform (69.2 days). Those two are 258 of the 1,248.9 days.
 
-**The legs of a layer run one after another.** The three products of a Toffoli (`Z Z`, `Z Z`, `X Z` with the
-three blocks of its CCZ state) are three window groups on three registers. The staged compiler schedules them
-in sequence: the three port blocks of a state are consecutive, so the ports of the three groups interleave,
-and the scheduler compares footprints as ranges. A layer is three windows' time and not one; that is in the
-1.62 s.
+**A Toffoli layer's fixed time.** Each of the adder's 86 layers is 0.63 to 0.87 s, whatever its size. Read on a
+layer of 36 Toffolis on three blocks (784 ms):
+- 240 ms is the wait for the layer's `|CCZ>` states. The request is the layer's first statement and a layer is
+  a gadget of its own, so the states of the next layer are not made while this one runs. Two calls that follow
+  one another use one ancilla frame, and the second cannot start before the first ends: the staged compiler's
+  `call-windows` gains 72 ms of the 240 on two layers in a row.
+- 128 ms is the three legs one after another. The three products of a Toffoli (`Z Z`, `Z Z`, `X Z` with the
+  three blocks of its CCZ state) are three window groups on three registers; the three port blocks of a state
+  are consecutive, so the ports of the three groups alternate, and the scheduler compares footprints as ranges.
+  A magic state is a band of blocks, so the lanes of a fix-up's ancillas do not apply to it; the scheduler
+  would have to read a footprint with its stride.
+- 3 × 130 ms are the fix-ups, each on two of the three registers: its preparations, a window, the two
+  measurements between its two ancillas one after the other, the readouts.
 
-**The VM and the exponentiation.** The VM walks one table lookup with its addition in 6 minutes, and the
+The adder runs the four phases of each carry tree one after another, 86 layers where Draper's pairing of the
+phases gives about 44. The pass that pairs them (`interleave-carry`) puts two levels in one trip; the gain
+needs the scheduler to run two calls together, which meets the same ancilla frame.
+
+**The VM and the exponentiation.** The VM walks one table lookup with its addition in 5 minutes, and the
 exponentiation is 506,616 of them in two nested loops. Its walk of the statement was stopped after 113
 cpu-minutes on the listing of 10 November, as the serial listing's was after 102, and was not run again; the
 unit is validated as a program of its own (`--root`, and as a cut of the program).

@@ -6,7 +6,11 @@
    measures among its products. With `window-runs` the windows of a run of blocks that repeat are one loop over the
    run, and a loop that reads their outcomes is not cut. Every windowed stage is compared with its serial stage
    (Qec_window_trace): the same logical operations on every qubit and outcome; a window on other labels, on
-   another block or over another block's trips, and a reader of another bit, are refused. *)
+   another block or over another block's trips, and a reader of another bit, are refused.  With `commuting-groups`
+   a loop whose trips share a word (a table write: a fan-out from each address's line onto the set bits of its
+   word) is cut into the loops of its groups, the first measurements are a window, and the stage comparison takes
+   the products and frames of one letter on the word in any order; a cut between groups that do not commute is
+   not made, and a stage with two operations of different letters exchanged is refused. *)
 open Formalrv_compile
 
 let failures = ref 0
@@ -51,6 +55,32 @@ let with_parity trips = String.concat "\n" [
     "    measure X anc[3·k] -> m[6·k+2]";
     "    when m[6·k+2]:"; "      frame Z q[k]"; Printf.sprintf "    when m[6·k+4]:\n      frame Z q[%d+k]" trips; "";
     Printf.sprintf "program[q: %d, c: 4]:" (2 * trips); "  toyAdd()"; "" ]
+
+(* a table write of [trips] words of [w] bits: for each address l, a controlled-NOT from its line q[l] onto every
+   bit q[trips + j] of the word that T[l] sets (the three measurements of a controlled-NOT with a |Y+> ancilla,
+   which `fuse-fanout` makes one product over the set bits) *)
+let write w trips = let bit = Printf.sprintf "q[%d+j]" trips and a k = Printf.sprintf "anc[3·(%d·l)+3·j+%d]" w k
+  and m k = Printf.sprintf "m[6·(%d·l)+6·j+%d]" w k in String.concat "\n" [
+    "arrays  T"; ""; "gadget toyAdd():"; Printf.sprintf "  for 0 <= l < %d:" trips; Printf.sprintf "    for 0 <= j < %d:" w;
+    "      if (T[l] >> j) % 2 = 1:";
+    "        prepare |Y+> -> " ^ a 0;
+    Printf.sprintf "        measure Z q[l] X %s Z %s -> %s" bit (a 0) (m 0);
+    Printf.sprintf "        measure X %s -> %s" (a 0) (m 1);
+    Printf.sprintf "        when %s:\n          frame Z q[l] X %s" (m 0) bit;
+    Printf.sprintf "        when %s:\n          frame Z q[l] X %s" (m 1) bit;
+    "        prepare |Y+> -> " ^ a 1;
+    Printf.sprintf "        measure Z q[l] Z %s -> %s" (a 1) (m 2);
+    Printf.sprintf "        measure X %s -> %s" (a 1) (m 3);
+    Printf.sprintf "        when %s:\n          frame Z q[l]" (m 2);
+    Printf.sprintf "        when %s:\n          frame Z q[l]" (m 3);
+    "        frame Z q[l]";
+    "        prepare |Y+> -> " ^ a 2;
+    Printf.sprintf "        measure X %s Z %s -> %s" bit (a 2) (m 4);
+    Printf.sprintf "        measure X %s -> %s" (a 2) (m 5);
+    Printf.sprintf "        when %s:\n          frame X %s" (m 4) bit;
+    Printf.sprintf "        when %s:\n          frame X %s" (m 5) bit;
+    "        frame X " ^ bit; "";
+    Printf.sprintf "program[q: %d, c: 1]:" (trips + w); "  toyAdd()"; "" ]
 
 (* a gadget of [trips] single-body measurements `Z q[k]`, a frame on each outcome *)
 let readout trips = String.concat "\n" [
@@ -317,4 +347,135 @@ let () =
    let swapped = ForRange ("r", Lit 0, Lit 4, Seq (taken high 20, taken low 10)) in
    check "unroll-levels: intervals in the other order would reorder the trips: written out trip by trip instead"
      (ranges (Surgery_windows_pass.unroll_levels swapped) = [] && wires (Surgery_windows_pass.unroll_levels swapped) = [ "10"; "11"; "22"; "23" ]));
+  (* `commuting-groups`: a table write of 8 words of 6 bits.  Its trips share the word, so the loop is no window; cut
+     into the loops of its groups, the eight `Z Z` of an address's line with its ancilla are one window *)
+  Unix.putenv "FORMALRV_LP_LAYERS" "1"; Unix.putenv "FORMALRV_LP_COPIES" "1";
+  Optional_passes.fuse_fanout.Optional_passes.cell := true;
+  let serial, uncut = lower_with ~source:(write 6) b36 s36 ~trips:8 windows in
+  check "a table write: one product over the set bits of a word for each address, and no window while its trips share the word"
+    (has serial " * PROD j from 0 to 6 if T[l]/2^j%2 . X[LogicData[" && (match uncut with Ok (out, _) -> not (has out " = surgery ") | Error _ -> false));
+  (match snd (lower_with ~source:(write 6) b36 s36 ~trips:8 (Optional_passes.commuting_groups :: windows)) with
+   | Error m -> check ("a table write, cut: the window is built: " ^ m) false
+   | Ok (out, _) ->
+       check "a table write, cut: the first measurements of the eight addresses are one window"
+         (count " = surgery " out = 1 && has out " = surgery ALL l from 0 to 8 . Z[LogicData[0][l]] Z[LogicalAncilla[l + ");
+       check "a table write, cut: the products are a loop of their own, each on its address's ancilla"
+         (has out " = merge X[LogicalAncilla[l + " && count " * PROD j from 0 to 6 if T[l]/2^j%2 . X[LogicData[" out = 1);
+       check "a table write, cut: a frame on the word reads the window's bit of its address, inside the loop over the bits"
+         (has out "        frame on c[l + ");
+       (match admit out with Ok () -> check "a table write, cut: the stage is admitted" true | Error m -> check ("a table write, cut: the stage is admitted: " ^ m) false);
+       same_trace "a table write, cut" serial out;
+       refused_trace "a table write, cut: a frame on another address's bit" serial out (replace "        frame on c[l + " "        frame on c[l + 1 + " out);
+       (* the top-level statements of the gadget, each with the lines under it *)
+       let lines = String.split_on_char '\n' out in
+       let rec items acc cur = function
+         | [] -> List.rev (match cur with [] -> acc | c -> List.rev c :: acc)
+         | l :: rest when String.length l > 2 && String.sub l 0 2 = "  " && l.[2] <> ' ' -> items (match cur with [] -> acc | c -> List.rev c :: acc) [ l ] rest
+         | l :: rest -> items acc (if cur = [] then [] else l :: cur) rest in
+       let rec split_at = function
+         | l :: rest when String.length l >= 14 && String.sub l 0 14 = "gadget toyAdd[" -> ([ l ], rest)
+         | l :: rest -> let a, b = split_at rest in (l :: a, b)
+         | [] -> ([], []) in
+       let head, rest = split_at lines in
+       (* the gadget's body ends at the first line that is not indented *)
+       let rec upto = function
+         | l :: more when String.length l > 2 && String.sub l 0 2 = "  " -> let a, b = upto more in (l :: a, b)
+         | more -> ([], more) in
+       let body, tail = upto rest in
+       let its = items [] [] body in
+       let find sub = let rec go i = function [] -> -1 | it :: rest -> if List.exists (fun l -> has l sub) it then i else go (i + 1) rest in go 0 its in
+       let products = find " * PROD j " and thirds = find " = merge Z[LogicalAncilla[" and zframes = find "    frame on c[l*" and xframes = find "        frame on c[l + " in
+       let exchanged a b = String.concat "\n" (head @ List.concat (List.mapi (fun i it -> if i = a then List.nth its b else if i = b then List.nth its a else it) its) @ tail) in
+       check "a table write, cut: the loops of the products, the third measurements and the two kinds of frames are found"
+         (products >= 0 && thirds > products && zframes > thirds && xframes > zframes);
+       (* Z of an address's ancilla before the X product on it: two letters on one qubit *)
+       refused_trace "a table write, cut: the third measurements before the products" serial out (exchanged products thirds);
+       (* the frames on the lines and the frames on the word act on different qubits *)
+       same_trace "a table write, cut: the two loops of frames in the other order" serial (exchanged zframes xframes);
+       check "a table write, cut: the staged compiler lowers the stage"
+         (List.exists (fun l -> has l "C2 surgery windows:") (staged "a table write, cut" 468 out)));
+  Optional_passes.fuse_fanout.Optional_passes.cell := false;
+  (* the cuts of a loop, on statements written here: a frame on the trip's wire, a product and frames on wires 10..15 *)
+  (let open Gexpr in
+   let open Qec_ast in
+   let factor lkind patch = { lfam = "LogicData"; patch; logical = Lit 0; lkind; bound_depth = 0; lsel = None } in
+   let wire (f : lfactor) = Some f.patch in
+   let own letter = Stmt (Frame [ factor letter (Var "v") ]) in
+   let word letter = ForRange ("j", Lit 0, Lit 6, Stmt (Frame [ factor letter (Add (Var "j", Lit 10)) ])) in
+   let segments ?(hi = 8) body = match Surgery_windows_pass.commuting_segments ~wire "v" 0 hi (Surgery_windows_pass.groups body) with
+     | Ok l -> List.map (fun (g : Surgery_windows_pass.group) -> List.length g.Surgery_windows_pass.items) l | Error _ -> [] in
+   check "commuting-groups: a frame on the trip's own wire and X frames on a word of other wires are two loops, and so are two X frames on the word"
+     (segments [ own Qppm_ast.Z; word Qppm_ast.X; word Qppm_ast.X ] = [ 1; 1; 1 ]);
+   check "commuting-groups: an X frame and a Z frame on the word stay in one loop"
+     (segments [ own Qppm_ast.Z; word Qppm_ast.X; word Qppm_ast.Z ] = [ 1; 2 ]);
+   check "commuting-groups: a loop of 12 trips reaches the word's wires with another letter: no cut"
+     (segments ~hi:12 [ own Qppm_ast.Z; word Qppm_ast.X ] = []);
+   check "commuting-groups: with the word's letter on the trip's wire the cut is made, whatever the wires"
+     (segments ~hi:12 [ own Qppm_ast.X; word Qppm_ast.X ] = [ 1; 1 ]);
+   let prepare = Stmt (PrepState (PSZero, PLogical (factor Qppm_ast.X (Add (Var "j", Lit 10))))) in
+   check "commuting-groups: a preparation is no Pauli letter: it stays with the frames of its wires"
+     (segments [ own Qppm_ast.Z; word Qppm_ast.X; ForRange ("j", Lit 0, Lit 6, prepare) ] = [ 1; 2 ]);
+   let store = Stmt (StoreSrc (Qppm_ast.C, Var "v", SelSrc (Qppm_ast.C, Var "v"))) in
+   check "commuting-groups: a loop that stores into a source register is not cut"
+     (segments [ own Qppm_ast.Z; word Qppm_ast.X; store ] = []);
+   (* `port-lanes`: blocks 10 and 11 of each of 8 trips, `2 v + [10, 12)`, into a tail from block 100 *)
+   let at f e = Option.map Gexpr.pp (f "v" ~pitch:2 ~l:10 ~h:12 ~lo:0 ~hi:8 ~t0:100 e) in
+   let blk j = Add (Mul (Lit 2, Var "v"), Lit j) in
+   check "port-lanes: side by side a trip's two blocks are neighbours; in lanes the first blocks of all trips come before the second"
+     (at Surgery_windows_pass.relocate (blk 10) = Some "2*v + 100" && at Surgery_windows_pass.relocate (blk 11) = Some "2*v + 101"
+      && at Surgery_windows_pass.relocate_lanes (blk 10) = Some "v + 100" && at Surgery_windows_pass.relocate_lanes (blk 11) = Some "v + 108"
+      && at Surgery_windows_pass.relocate_lanes (blk 12) = None);
+   let band j w = { lo = blk j; hi = blk (j + w) } in
+   let named p = Surgery_windows_pass.blockwise "v" 0 8 ~pitch:2 ~l:10 ~h:12 p in
+   check "port-lanes: blocks prepared one at a time may go in lanes; a magic state on both, or a band the trip does not index, may not"
+     (named (Seq (Stmt (PrepState (PSPlus, PFresh (band 10 1))), Stmt (PrepState (PSZero, PFresh (band 11 1)))))
+      && not (named (Stmt (Magic (MCczState, Lit 1, Some (band 10 2)))))
+      && named (Stmt (PrepState (PSPlus, PFresh { lo = Add (Mul (Lit 3, Var "v"), Lit 50); hi = Add (Mul (Lit 3, Var "v"), Lit 53) })))
+      && not (named (Stmt (PrepState (PSPlus, PFresh { lo = Var "w"; hi = Add (Var "w", Lit 1) })))));
+   let port letter = { (factor letter (Var "v")) with lfam = "LogicalAncilla" } in
+   check "trip-bodies: a frame on a port block names no data wire; a frame on a data wire does, also under a guard"
+     (Surgery_windows_pass.off_data (Stmt (Frame [ port Qppm_ast.X ]))
+      && not (Surgery_windows_pass.off_data (own Qppm_ast.Z))
+      && not (Surgery_windows_pass.off_data (Guard ([ SelSrc (Qppm_ast.C, Var "v") ], Seq (Stmt (Frame [ port Qppm_ast.X ]), own Qppm_ast.Z)))));
+   (* the stage comparison on frames written here: on a qubit, operations of one letter in any order *)
+   let frame l = Stmt (Frame (List.map (fun (letter, q) -> factor letter (Lit q)) l)) in
+   let same a b = (Qec_window_trace.compare_bodies ~residual:[] ~name:"frames" (Surgery_windows_pass.seq a) (Surgery_windows_pass.seq b)).Qec_window_trace.result = Ok () in
+   let xx = frame [ (Qppm_ast.X, 0); (Qppm_ast.X, 1) ] and x0 = frame [ (Qppm_ast.X, 0) ] and xz = frame [ (Qppm_ast.X, 0); (Qppm_ast.Z, 1) ] in
+   check "the stage comparison: two X frames on one qubit in either order" (same [ xx; x0 ] [ x0; xx ]);
+   check "the stage comparison: frames with X and with Z on one qubit are not exchanged, though they share another qubit with one letter"
+     (not (same [ xx; xz ] [ xz; xx ]));
+   check "the stage comparison: an operation between two of one letter keeps its place"
+     (not (same [ xx; frame [ (Qppm_ast.Z, 0) ]; x0 ] [ xx; x0; frame [ (Qppm_ast.Z, 0) ] ])
+      && not (same [ x0; x0; frame [ (Qppm_ast.Z, 0) ] ] [ x0; frame [ (Qppm_ast.Z, 0) ]; x0 ]));
+   (* fresh blocks on a control every trip measures: block i is created, meets the control (data qubit 0) by Z,
+      and its partner block 10 + i, which meets a target of its own (data qubit 1 + i) *)
+   let fresh i = Stmt (PrepState (PSPlus, PFresh { lo = Lit i; hi = Lit (i + 1) })) in
+   let anc letter i = { (factor letter (Lit i)) with lfam = "LogicalAncilla" } in
+   let control i = Stmt (Frame [ factor Qppm_ast.Z (Lit 0); anc Qppm_ast.Z i ]) in
+   let partner i j = Stmt (Frame [ anc Qppm_ast.Z i; anc Qppm_ast.Z (10 + j) ]) in
+   let target i = Stmt (Frame [ anc Qppm_ast.X (10 + i); factor Qppm_ast.X (Lit (1 + i)) ]) in
+   let made = [ fresh 0; fresh 1; fresh 10; fresh 11 ] in
+   check "the stage comparison: two fresh blocks that meet one control are told apart by their partners' targets, whatever the order on the control"
+     (same (made @ [ control 0; control 1; partner 0 0; partner 1 1; target 0; target 1 ])
+        (made @ [ control 1; control 0; partner 0 0; partner 1 1; target 0; target 1 ]));
+   (* exchanging the partners of two blocks made the same way is a renaming of them; of a block in |+> and one in
+      |0> it is another program *)
+   let zero i = Stmt (PrepState (PSZero, PFresh { lo = Lit i; hi = Lit (i + 1) })) in
+   let straight = [ control 0; control 1; partner 0 0; partner 1 1; target 0; target 1 ]
+   and crossed = [ control 0; control 1; partner 0 1; partner 1 0; target 0; target 1 ] in
+   check "the stage comparison: the partners of two blocks made alike exchanged is a renaming; of a block in |+> and one in |0>, another program"
+     (same (made @ straight) (made @ crossed)
+      && not (same ([ fresh 0; zero 1; fresh 10; fresh 11 ] @ straight) ([ fresh 0; zero 1; fresh 10; fresh 11 ] @ crossed)));
+   check "the stage comparison: fresh blocks nothing tells apart are numbered as they are created"
+     (same [ fresh 0; fresh 1; control 0; control 1 ] [ fresh 0; fresh 1; control 0; control 1 ]
+      && not (same [ fresh 0; fresh 1; control 0; control 1 ] [ fresh 0; fresh 1; control 0; control 0 ]));
+   (* a call's frame bases are where its callee's bands start, which a callee with windows moves *)
+   let call first bases = Call ("g", [ Lit first; Var data_base_formal ] @ List.map (fun b -> Lit b) bases @ [ Var "LogicData"; Var "LogicalAncilla" ]) in
+   let called ?frame_bases a b = (Qec_window_trace.compare_bodies ?frame_bases ~residual:[] ~name:"calls" a b).Qec_window_trace.result = Ok () in
+   let frame_bases _ = fun name -> if name = "g" then Some [ 2; 3; 4; 5 ] else None in
+   check "the stage comparison: two calls of one gadget at other frame bases are the same call; another argument is another call"
+     (called ~frame_bases (call 7 [ 100; 5; 200; 300 ]) (call 7 [ 111; 6; 222; 333 ])
+      && not (called ~frame_bases (call 7 [ 100; 5; 200; 300 ]) (call 8 [ 100; 5; 200; 300 ])));
+   check "the stage comparison: without the callee's formals the arguments before the last four are compared"
+     (not (called (call 7 [ 100; 5; 200; 300 ]) (call 7 [ 111; 6; 200; 300 ]))));
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_windows: all checks passed"

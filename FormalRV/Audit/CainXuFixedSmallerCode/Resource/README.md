@@ -10,10 +10,11 @@
 | The code and its logical basis | done | `LP36.qec` generated from the seed; canonical-basis criterion, pairs, weights and `gamma_A` computed and tested ([Inputs](Inputs/README.md)) |
 | One parallel measurement gadget | done | seven windows, the paper's table reproduced, certificate, obligations, compiled, VM-validated ([Surgery](Surgery/README.md#single-windows)) |
 | A parallel Toffoli layer of the program's arithmetic | done | `qclaInitG(12, ..)`: 1,012,911,000 ns on 162,276 qubits against 7,562,196,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-toffoli-layer)) |
-| A complete carry-lookahead adder | done at 8 bits, and at 2,086 bits inside the whole program | 8 bits: 12,882,677,000 ns on 96,836 qubits against 36,602,321,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-adder)). 2,086 bits: 82.5 s against 14,758 s in the listings ([Surgery](Surgery/README.md#what-the-windows-change)) |
+| A complete carry-lookahead adder | done at 8 bits, and at 2,086 bits inside the whole program | 8 bits: 12,882,677,000 ns on 96,836 qubits against 36,602,321,000 ns on 5,188 serially ([Surgery](Surgery/README.md#the-adder)). 2,086 bits: 66.9 s against 14,758 s in the listings ([Surgery](Surgery/README.md#what-the-windows-change)) |
 | The whole program, serial lowering | listing installed; VM verdict incomplete | the compiler's schedule is 472.8 years on 1,473,589 qubits; the VM validates statements 1 to 4, 7 and 8 and has no verdict for the exponentiation and the inverse transform ([System](System/README.md)) |
 | The table lookup | the writing of the table through a cat state; its copy tree and the unlookup's phase grid in windows | one lookup with its addition and unlookup at the paper point: 286.2 s against 13,589 s, VM-validated ([Surgery](Surgery/README.md#the-table-lookup)) |
-| The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements, not the exponentiation | 24,454 windows of 459 shapes in a listing of 246 MB: 5.33 years against 299.2 for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
+| The loops that share a word, and a fix-up's ancillas (12 November) | the table write and the power products cut into the loops of their commuting groups, their independent measurements in windows; the two ancillas of a fix-up in lanes; a trip's readouts as one loop body | the same step: 167.1 s, VM-validated; a layer of 36 Toffolis 783.8 ms against 1,083.3 ms ([Surgery](Surgery/README.md#loops-that-share-a-word-and-a-fix-ups-ancillas-12-november)) |
+| The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements, not the exponentiation | 24,556 windows of 481 shapes in a listing of 269 MB: 3.42 years against 299.2 for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
 
 ## The same logical baseline, three ways
 
@@ -34,7 +35,7 @@ same VM on the baseline's latencies.
 | Whole program | LP24, serial (the baseline of record) | 80,178,156,211,480,799,000 | 400,371 | VM, 18 pieces |
 | | LP36, serial | 14,920,606,017,535,817,000 | 1,473,589 | the compiler's schedule; VM verdicts on six of eight statements, not on the exponentiation |
 | | LP36, serial, lowered and compiled with the options of the windowed stage less the window pass | 9,440,633,492,924,301,000 | 1,474,151 | the compiler's schedule on the lifted machine; VM verdicts on six of eight statements, not on the exponentiation or the inverse transform |
-| | LP36, unthickened windows | 168,266,373,364,447,200 | 19,382,106 in one lookup with its addition | the compiler's schedule on the lifted machine; VM verdicts on seven of eight statements and on the unit the exponentiation repeats ([Surgery](Surgery/README.md#the-vms-verdict)) |
+| | LP36, unthickened windows | 107,901,795,164,992,200 | 21,354,516 in one lookup with its addition | the compiler's schedule on the lifted machine; VM verdicts on seven of eight statements and on the unit the exponentiation repeats ([Surgery](Surgery/README.md#the-vms-verdict)) |
 | | the paper's estimate | 8,380,800,000,000,000 (97 days) | about 102,000 atoms | an adder-depth estimate, not a schedule |
 
 ## What the windows cost
@@ -57,20 +58,23 @@ more than proportional space.
 
 In the order they block the full result:
 
-1. **The writing of the table, one address after another.** 108 s of a windowed step of 286 s
-   ([the account](Surgery/README.md#the-table-lookup)). Each of the 1,024 addresses is three measurements of 20
-   rounds, 105.8 ms; the product of X on the ancilla and on the set bits of the word is measured through a cat
-   state in 0.756 ms a round, where the paper's extractor for such a product is not built, nor its joining over
-   the 59 blocks of a word. The first and third measurements of different addresses could be layers of windows;
-   the pass does not split the loop. Two family merges are still compiled without the simulation of their
-   emitted rounds: the fan-out of the coset preparations and a copy of the write that never runs.
-2. **The legs of a Toffoli layer together, and the adder's depth.** The legs run one after another because the
-   three blocks of a `|CCZ>` state are consecutive and the scheduler compares footprints as ranges
-   ([the design note](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program)). The adder runs the
-   four phases of each carry tree one after another, 86 layers of Toffolis where Draper's pairing of the phases
-   gives about 44; the pass that pairs them (`interleave-carry`) does not compose with the window recipe yet. The addition is
-   82.5 s of the step.
-3. **The coset preparations and the inverse Fourier transform.** 258 of the windowed program's 1,947.5 days,
+1. **The products of the table, one address after another.** 39 s of a windowed step of 167 s
+   ([the account](Surgery/README.md#one-step-at-the-paper-point)). The first and third measurements of the 1,024
+   addresses are layers now; the 1,024 products of X on an ancilla and on the set bits of a word follow one
+   another, 33.8 ms each, since all of them act on the word. Each is measured through a cat state in 0.756 ms a
+   round; the paper's extractor for such a product is not built, nor its joining over the 59 blocks of a word,
+   and with it the write would still be one product a logical cycle. Two family merges are still compiled
+   without the simulation of their emitted rounds: the fan-out of the coset preparations and a copy of the
+   write that never runs.
+2. **A Toffoli layer's fixed time, and the adder's depth.** The addition is 66.9 s of the step: 86 layers of
+   0.63 to 0.87 s each, whatever their size ([where a layer's time is](Surgery/README.md#three-cuts)). A layer
+   waits 240 ms for its `|CCZ>` states, which are not made while the layer before it runs; its three legs run
+   one after another because the three blocks of a state are consecutive and the scheduler compares footprints
+   as ranges ([the design note](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program)); its three
+   fix-ups follow one another. The adder runs the four phases of each carry tree one after another, 86 layers
+   where Draper's pairing of the phases gives about 44; the pass that pairs them (`interleave-carry`) needs the
+   scheduler to run two calls together.
+3. **The coset preparations and the inverse Fourier transform.** 258 of the windowed program's 1,248.9 days,
    the same with and without windows: 2 × 2,086 controlled additions of a constant by a ripple-carry adder
    (188.8 days) and the readout of a 3,029-wire exponent register (69.2 days). They are the baseline program's;
    the paper's estimate has neither.

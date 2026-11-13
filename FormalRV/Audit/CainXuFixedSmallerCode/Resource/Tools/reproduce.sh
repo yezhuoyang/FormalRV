@@ -24,22 +24,25 @@
 #   capacity      a layer of 720 Toffolis (20 blocks a register) with windows, on the baseline's machine and on the
 #                 machine with the three bandwidths lifted (Resource/Inputs/CainXuFixedSmallerCode.windows.machine):
 #                 the first is refused by the compiler's capacity check, the second has a VM verdict (about 6 min)
-#   lookup        two pieces of a lookup, a table lookup of 8 words of 80 bits and the phase grid of an unlookup of
-#                 16 addresses, serial and with windows, by the whole program's options: certified, compared,
-#                 compiled and run through the VM (about 4 min).  OLD=1: the recipe before 10 November, for the
-#                 comparison
+#   lookup        three cuts, serial and with windows, by the whole program's options: a table lookup of 8 words of
+#                 80 bits, the phase grid of an unlookup of 16 addresses, and a layer of 36 Toffolis on three
+#                 blocks; certified, compared, compiled and run through the VM (about 8 min).  OLD=1: the recipe
+#                 before 10 November; OLD=2: the recipe of 11 November (no `commuting-groups`, `port-lanes`,
+#                 `trip-bodies`), for the comparison
 #   step          one lookup with its addition and unlookup at the paper point, the unit the exponentiation
 #                 repeats, as a program of its own with windows: certified, compared, compiled and run through
-#                 the VM (about 45 min, 8 GB).  Not part of `all`
+#                 the VM (about 35 min; 9 GB, the comparison of its four million frames 8 of them).  Not part
+#                 of `all`
 #   full-windows  the whole program lowered with windows at the paper point, the windows of a run of blocks as one
 #                 loop (window-runs): every window system and statement certified, and every gadget with a window
-#                 compared with its serial stage (the .qec stage only; LP_LAYERS and LP_COPIES as above; 1 min)
+#                 compared with its serial stage (the .qec stage only; LP_LAYERS and LP_COPIES as above; 5 min,
+#                 9 GB for the comparison)
 #   full-compile  the staged compile of that stage on the lifted machine (run full-windows first; unthickened
-#                 windows: 40 min, 9.4 GB).  MEMORY_GB (default 17) stops it there.  STAGE=reference compiles the
+#                 windows: 42 min, 14 GB).  MEMORY_GB (default 17) stops it there.  STAGE=reference compiles the
 #                 serial stage the windowed one was compared with (5 min).  Not part of `all`
 #   full-vm       the resource VM on that listing at the paper point, by pieces (run full-compile first): the
 #                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
-#                 transform, 6, takes 96 cpu-minutes), then one lookup with its addition as a root.  PIECES
+#                 transform, 6, takes about an hour of cpu), then one lookup with its addition as a root.  PIECES
 #                 chooses them (K, K.J for --inner J, K.J@LO:HI for --trips); PIECES=5 starts the walk of the
 #                 exponentiation, for which this study has no verdict (stopped after 113 cpu-minutes).  JOBS
 #                 (default 4) runs that many at once.  Not part of `all`
@@ -73,9 +76,12 @@ WIN="--opt surgery-windows --opt lp-windows --opt uniform-fixups --opt split-res
 REF="--opt uniform-fixups --opt split-residues --opt window-copies"
 SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds"
 # the whole program and the lookup cuts: the windows of a run of blocks as one loop, the level loops of a copy tree
-# and of a phase grid written out, a family merge's members without rv_database; and their System options, the
-# table write through the cat and the copy tree's clock
-WINP="$WIN --opt window-runs --opt unroll-levels --opt literal-families"
+# and of a phase grid written out, a family merge's members without rv_database (the recipe of 11 November, WINP11);
+# a loop whose trips share a word cut into the loops of its commuting groups, a fix-up's two ancillas in lanes, a
+# trip's measurements on its own ancillas as one loop body; and their System options, the table write through the
+# cat and the copy tree's clock
+WINP11="$WIN --opt window-runs --opt unroll-levels --opt literal-families"
+WINP="$WINP11 --opt commuting-groups --opt port-lanes --opt trip-bodies"
 REFP="$REF --opt literal-families"
 SYSP="$SYS,layered-windows,distance-loops,seam-layer,level-clocks,closed-spans,exact-clocks,cat-labels"
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
@@ -239,7 +245,7 @@ fi
 # (`decodedQROMSegCoh` at d = 3) and the phase grid of an unlookup of 16 addresses (`maskedPhaseParity`, 4 x 4).
 # Each is lowered serially and with windows by the whole program's options, certified, compared, compiled on the
 # lifted machine and run through the VM with any table of that size.  OLD=1 runs the recipe before 10 November
-# (no `unroll-levels`, `literal-families`, `cat-labels` nor the copy tree's clock)
+# (no `unroll-levels`, `literal-families`, `cat-labels` nor the copy tree's clock), OLD=2 the recipe of 11 November
 # CUT_STAGES (default "reference windowed") names the stages compiled and run; CUT_ENV is the staged compiler's
 # environment
 closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells, $5 the call, $6 the VM's table
@@ -248,6 +254,7 @@ closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells
   sed -i.bak "s/^program\\[q: $3, c: 1\\]:/program[q: $3, c: $4]:/" "$K/$name.qppm" && rm -f "$K/$name.qppm.bak"
   printf 'n=1\n' > "$K/literal.inputs"; printf '%s\n' "$6" > "$K/$name.table.inputs"
   if [ "${OLD:-}" = 1 ]; then wins="$WIN --opt window-runs"; refs=$REF; sys="$SYS,layered-windows,distance-loops,seam-layer"
+  elif [ "${OLD:-}" = 2 ]; then wins=$WINP11; refs=$REFP; sys=$SYSP
   else wins=$WINP; refs=$REFP; sys=$SYSP; fi
   FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=1 FORMALRV_LP_COPIES=1 \
     $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $wins --point "$K/literal.inputs" \
@@ -280,12 +287,14 @@ if run lookup; then
   K=$OUT/lookup; mkdir -p "$K"
   closed_cut look3 decodedQROMSegCoh 180 1 "decodedQROMSegCoh(3, 80, 1, 4, 26, 1, 80, 81, 0, 0, 0, 19)" 'T=bound[8,0,1208925819614629174706175]'
   closed_cut phase4 maskedPhaseParity 72 8 "maskedPhaseParity(8, 2, 2, 30, 34, 0, 0)" 'Tbar=bound[32,0,3]'
+  # a layer of 36 Toffolis whose three registers are three blocks (`qclaInitG`): no table
+  closed_cut tof36 qclaInitG 144 1 "qclaInitG(36, 0, 36, 1, 72)" ''
 fi
 
 # one lookup with its addition and unlookup at the paper point (`cxLaRunwayAt`, the unit the exponentiation
 # repeats 506,616 times), cut from the program and closed on that call, with windows: certified, compared with
 # its serial stage, compiled without the checks of the finished listing (as the whole program) and run through
-# the VM as a program of its own.  About 45 min, 8 GB.  Not part of `all`
+# the VM as a program of its own.  About 35 min, 9 GB.  Not part of `all`
 if [ "$STEP" = step ]; then
   echo "== step"
   K=$OUT/step; mkdir -p "$K"
