@@ -463,12 +463,15 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
           if got <> sites then
             refusal "%s: the frame update is not the declared row" what;
           (* its condition is the bands the caller passes: read i is [r_i, r_i + n_i), or the
-             source cell r_i *)
+             source cell r_i; in a helper without the formal n_i (`frame-widths`), [r_i, r_i + w) with w a
+             number *)
           List.iteri (fun i (r : S.rec_band) ->
             let base = Var ("r" ^ string_of_int i) in
             let ok = fold r.S.rbase = base && (match r.S.rreg with
               | S.CSrc _ -> fold r.S.rlen = Lit 1
-              | _ -> fold r.S.rlen = Var ("n" ^ string_of_int i)) in
+              | _ ->
+                  if List.mem ("n" ^ string_of_int i) g.S.gformals then fold r.S.rlen = Var ("n" ^ string_of_int i)
+                  else (match fold r.S.rlen with Lit w -> w >= 1 | _ -> false)) in
             if not ok then refusal "%s: read %d is not the band the caller passes" what i) o.S.reads;
           let passed = List.length (List.filter (fun f -> String.length f > 1 && f.[0] = 'r'
             && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub f 1 (String.length f - 1))) g.S.gformals) in

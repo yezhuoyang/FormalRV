@@ -1167,6 +1167,71 @@ fix-up together, its two preparations, its two readouts, the three port readouts
 `test/lp_windows.ml` (the lanes of two blocks a trip; a magic state on both keeps them side by side; which
 statements name no data wire); the study's Toffoli-layer cut is the run through the chain.
 
+**The order of a trip's groups (`data-first`, with `surgery-windows`, opt-in).** A trip of a Toffoli layer is
+written one fix-up after another: the three legs, the readouts of the three ports and their frame updates, then
+for each fix-up its two fresh blocks, its two products with the data, the measurements between its two blocks,
+and its frame updates. Cut into loops in that order, the windows of the second fix-up follow the frame updates
+of the first, which wait for the first's measurements off the data (three logical cycles). In a Toffoli layer
+nothing asks for that order: every product and every frame update acts on a control by Z and on the target by
+X. With the option the groups of a trip are put in the order (`Surgery_windows_pass.data_first`):
+
+1. the groups that act on a data wire and are no frame update (class 1), each after the earlier groups it
+   keeps its order with, which are placed just before it when they are not placed yet. The next is the first
+   that waits for nothing but the allocation, delivery or preparation of fresh blocks: a fresh block is
+   prepared right before the first product that names it, and a product that waits for a readout (its outcome
+   guards it) does not hold back the products after it. When every one waits, what the first waits for is
+   placed;
+2. the groups on fresh blocks and bands alone (class 2: readouts of ports, measurements between a fix-up's
+   two blocks);
+3. the frame updates (class 3).
+
+Two groups of a trip keep their order (`ordered_in_trip`) when one writes a band the other writes or reads, or
+when they act on one wire, or on one label of one block, other than with one Pauli letter each
+(`group_effects`: a band `P v + [l, h)` by its pitch and offsets, an act by its family, its affine wire or
+block, its label and its letter; a preparation, a delivery, an allocation and a logical readout have no letter,
+and a block named as a band is all its labels). A group with a statement the pass does not read (a store, a
+record parity, a family merge, a loop, a call) keeps its order with every group. Every pair that keeps its order
+has it in the result, so the result is the body with neighbours that commute exchanged: each trip does the same
+operations, and the trips follow one another as before. Whether the loop is then cut into the loops of its
+groups is decided on the result, by the independence of its trips or by `commuting-groups`, as without the
+option. With `trip-bodies` the groups of class 2, now consecutive, are one loop; a magic state's delivery stays
+a loop of its own.
+
+On the layer of 36 Toffolis: the six windows of the three fix-ups follow the legs without a gap, the nine
+measurements off the data of a trip are one loop of 67 ms after the last window, and the frame updates end the
+layer. 526.2 ms where it was 783.8 ms; with the staged compiler's `frame-widths` and `call-windows`
+([QEC to System passes](QEC_TO_SYS_PASSES.md)) 486.0 ms. The cost is in qubits: the blocks of the three
+fix-ups are live together, 639,072 qubits against 411,120 (490,077 with the two System options).
+`Qec_window_trace` takes the stage as its serial stage's
+operations, since the comparison is by runs of one Pauli letter. Tests: `test/lp_windows.ml` (two products of
+one wire in a trip with a frame update between them: the second window moves before the update when both are
+Z and stays after it when it is X, where the stage with the two exchanged by hand is refused by the
+comparison; the order on statements written in the test: a product on another wire, a product guarded by a
+readout, a product that writes a band a readout writes, a statement the pass does not read).
+
+**A loop that stores an outcome in a source cell (`source-stores`, with `commuting-groups`, opt-in).** A register
+that a gadget reads without being able to name its writer is kept as a source register: every measurement into
+it stores its outcome in the cell of its index, and every guard or frame update on it reads the cell. In a
+program with one such read, the release of a product of address bits stores too: each trip measures a wire of
+its own into its own cell, and fixes up, under that cell, a phase between another wire of its own and the
+level's address bit, which every trip shares. `commuting-groups` refused a loop with a store, since the cells
+of a source register may be read through a family's mask. With the option the store is taken
+(`group_touches`) when
+- its cell is its trip's own: one index a register, affine in the trip with a slope that is not zero, as for
+  independent trips;
+- every read of that register in the loop, by a guard, a frame update or the store's own selector, is of that
+  same cell;
+- no family of the loop reads source cells.
+
+A trip then writes and reads a cell that no other trip names, so its store and the statements under its cell
+commute with every other trip, and the loop is cut where its data touches allow. In the release the four
+products of a trip's own wires and the measurement that is stored become windows over the trips; the product
+with the shared address bit stays one trip after another. `Qec_window_trace` holds the order of a store and
+the reads of its cell (a source cell is a resource of its own). Tests: `test/lp_windows.ml` (trips that share
+a wire and store into their own cells, cut and compared; a frame update under another trip's cell, placed by
+hand, refused by the comparison; a loop whose trips read the cell the next trip stores, a cell that does not
+move with the trip and two cells a trip are not cut).
+
 **Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
 address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
 ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy

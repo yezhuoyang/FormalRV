@@ -777,6 +777,34 @@ measures X on an ancilla and on the set bits of a 2,048-bit word (59 blocks of 3
   members; four controls (a contact dropped, a run on the wrong blocks, each refused by the simulation and by
   the reading).
 
+**`frame-widths` (P2, L1; 2026-11-12; off unless named).** A frame update on a logical whose label is symbolic
+(a wire `a + j` of a code with k > 1, or any wire read through `rv_database`) is a call of the frame helper,
+`logicalFrame<K>_c(sel, dbase, r0, n0)`: alternative `sel` updates the frame of row K[sel] on the band
+`c[r0, r0 + n0)`. The width `n0` is a formal, so the update's classical traffic is not a number and the
+helper's classical demand is symbolic. P6 reserves a unit of symbolic demand at the machine's capacity
+(`Sysc_schedule.derived_services`), a caller's peak takes its callee's reservation, and a unit reserved at the
+capacity is never a packed call (`pack`: "contract above capacity", against the capacity less the background
+reserve). Every gadget that updates a frame through the helper was therefore a barrier of its caller: one
+after the other, whatever they touch, and each frame call a barrier inside its own gadget.
+- **What it does.** A read band whose width is a number at the call is read by the helper of that width,
+  `logicalFrame<K>_c<w>(sel, dbase, r0)`, whose update reads `c[r0, r0 + w)`
+  (`Sysc_expand.frame_widths`, the read kinds `RRecW` and `RSynW`). A band of symbolic width keeps the formal.
+  The helper's demand is then a number, and so is the demand of the gadgets that call it.
+- **What checks it.** L1 reads a helper's update against the bands its caller passes: read i is
+  `[r_i, r_i + n_i)`; in a helper without the formal `n_i`, `[r_i, r_i + w)` with w a number at least 1
+  (`Sysc_listing.check_dispatch`). The rows are checked as before, and K6 compares the call with the allocated
+  program's.
+- **Measured** (the study's cuts of the Cain–Xu program on `[[468, 36, 20]]`, VM `0a2ebfcc`,
+  `RESOURCE_VALIDATED`), with `call-windows`, which places a packed call's accesses at the callee's own
+  windows: an addition of 8 bits, 14 Toffoli layers of one call each, 5.917 s where it was 11.076 s. A layer's
+  first 240 ms are the wait for its `|CCZ>` states and touch no data, so the next layer starts that much before
+  the one before it ends; inside a layer the frame calls no longer follow one another (617 ms where it was
+  764 ms). The VM's bound on the qubits is the sum of the peaks of the calls in flight: 378,436 against 82,320.
+- **Test** `compiler/test/frame_widths.ml` (the toy code `[[100, 26, 4]]`, 20 wires a block; a gadget that
+  measures four wires and updates their frames, called on two blocks): off, the helper with the formal and the
+  two calls one after the other; on, the helper of width 2 and the two calls together; L1 on the helper, and
+  three controls (a band of another base, of a width that is not a number, of no width).
+
 **`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
 registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's
 `jcTri`, which places MeasAdder's stride-3 adder on three separate registers), reaches the checkers

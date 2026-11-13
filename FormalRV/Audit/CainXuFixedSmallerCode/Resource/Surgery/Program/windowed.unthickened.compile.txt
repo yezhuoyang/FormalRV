@@ -1,11 +1,11 @@
-C2 templates: 864 helper checks and 5595 merges (5595 aliasing cases) match the declared code `LP36`
-C2 surgery windows: 249061 emitted rows of 483 round units measure their signed merged rows
+C2 templates: 864 helper checks and 9630 merges (9630 aliasing cases) match the declared code `LP36`
+C2 surgery windows: 254672 emitted rows of 494 round units measure their signed merged rows
 C2 families: 8 instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product, 8 of them with members sharing a block; 2 families of more than 1600 cat qubits simulated at their first members, the 1638400 contacts of their whole emissions read against the declared rows
-C2 representatives: 432 helper alternatives match the declared rows; 406 merges with a symbolic index checked at one representative (9 of them for every block identification, by the template lemma)
-C4 system calls: 749 units satisfy the route/request/release judgement
-C6 capacity: 102071 scheduled segments within every machine service and the live-ancilla budget
+C2 representatives: 504 helper alternatives match the declared rows; 428 merges with a symbolic index checked at one representative (9 of them for every block identification, by the template lemma)
+C4 system calls: 762 units satisfy the route/request/release judgement
+C6 capacity: 119180 scheduled segments within every machine service and the live-ancilla budget
 C6 qubits: at the parameter point the data register (ctrlWire + 36)/36*468 is 752544 and the measure qubits of its maintained blocks 694656 of the machine's 1000000000000 qubits (the live ancillas on top are the VM's peak)
-K4, K5, K6: P4, P5 and P6 keep the operations of every unit (2247 unit comparisons)
+K4, K5, K6: P4, P5 and P6 keep the operations of every unit (2286 unit comparisons)
 program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)
 C5 allocation: 0 separations of ancilla allocations proved, 1 not proved
 C5 not proved: C5 was not run (SYSC_C5=off)
@@ -14,4 +14,4 @@ side condition: cPrepMasked__addBase_v49717_n_v2086: no instance of the family m
 side condition: decQROMWrite__W_v2048_d_v10_fBase_v8346_posStride_v1_segLen_v2086_segStride_v2087: no instance of the family merge was found to simulate (4 shape variables)
 side condition: synthItemZZ20: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
 C4 group bounds: every group element is provably in bounds
-Compiled compiler/_scratch/cainxu-write-2026-11-12/repro/full_windows/CainXuFixedSmallerCode.windowed.qec -> compiler/_scratch/cainxu-write-2026-11-12/repro/full_windows/CainXuFixedSmallerCode.windowed.sysprog (staged). VM admission and Lean certification are separate checks.
+Compiled compiler/_scratch/cainxu-addition-2026-11-12/repro/full_windows/CainXuFixedSmallerCode.windowed.qec -> compiler/_scratch/cainxu-addition-2026-11-12/repro/full_windows/CainXuFixedSmallerCode.windowed.sysprog (staged). VM admission and Lean certification are separate checks.

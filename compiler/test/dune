@@ -1715,6 +1715,11 @@
  (libraries unix formalrv_compile))
 
 (test
+ (name frame_widths)
+ (modules frame_widths)
+ (libraries formalrv_compile))
+
+(test
  (name set_bits)
  (modules set_bits)
  (libraries formalrv_compile))

@@ -625,10 +625,18 @@ let ladder_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : u
       (j, ladder_alt code kind ~port ~cq:(QP (Var "cq")) j)))
   ; uprogram = false }
 
-type read_kind = RSyn | RRec | RSrc of Qppm_ast.creg
+type read_kind = RSyn | RRec | RSrc of Qppm_ast.creg | RSynW of int | RRecW of int
 
+(* `frame-widths` (off unless named): a read band whose width is a number at the call is read by the helper of that
+   width, `logicalFrame<K>_c<w>(sel, dbase, r0)`, without the formal `n0`.  The update's classical traffic is then a
+   number, and so are the classical services of every unit that calls the helper; with the width a formal they are
+   symbolic, a unit of symbolic services is reserved at the machine's capacity, and no call of it is packed
+   (Sysc_schedule.pack: "contract above capacity"), so a gadget that updates a frame through the helper is a
+   barrier of its caller. *)
+let frame_widths = ref false
 let read_kind_name = function
   | RSyn -> "s" | RRec -> "c"
+  | RSynW n -> "s" ^ string_of_int n | RRecW n -> "c" ^ string_of_int n
   | RSrc r -> "src" ^ String.map (fun c -> if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
                                               || (c >= '0' && c <= '9') then c else '_')
                                    (Qppm_ast.creg_pretty r)
@@ -715,9 +723,10 @@ let frame_name ?tag kind ~port (shape : read_kind list) =
 let frame_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) (shape : read_kind list) : unit_ =
   let reads = List.mapi (fun i k ->
     let r = Var ("r" ^ string_of_int i) and n = Var ("n" ^ string_of_int i) in
-    match k with RSyn -> BQ (Syn, r, n) | RRec -> BQ (Rec, r, n) | RSrc c -> BS (c, r)) shape in
+    match k with RSyn -> BQ (Syn, r, n) | RRec -> BQ (Rec, r, n) | RSrc c -> BS (c, r)
+               | RSynW w -> BQ (Syn, r, Lit w) | RRecW w -> BQ (Rec, r, Lit w)) shape in
   let formals = List.concat (List.mapi (fun i k ->
-    let r = "r" ^ string_of_int i in match k with RSrc _ -> [ r ] | _ -> [ r; "n" ^ string_of_int i ]) shape) in
+    let r = "r" ^ string_of_int i in match k with RSrc _ | RSynW _ | RRecW _ -> [ r ] | _ -> [ r; "n" ^ string_of_int i ]) shape) in
   { uname = frame_name ?tag:(code_tag code) kind ~port shape
   ; uformals = "sel" :: "dbase" :: formals
   ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
@@ -2913,11 +2922,15 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
         (* a symbolic index: the frame helper, with the reads passed as bands *)
         check_family e f;
         let port = is_port f in
+        let width len = if !frame_widths then (match fold len with Lit w -> Some w | _ -> None) else None in
         let shape = List.map (function
-          | BQ (Syn, _, _) -> RSyn | BQ (Rec, _, _) -> RRec | BS (r, _) -> RSrc r
+          | BQ (Syn, _, len) -> (match width len with Some w -> RSynW w | None -> RSyn)
+          | BQ (Rec, _, len) -> (match width len with Some w -> RRecW w | None -> RRec)
+          | BS (r, _) -> RSrc r
           | b -> refuse "a frame with a symbolic logical index reads %s, which has no helper form"
                    (band_pretty b)) reads in
         let args = List.concat_map (function
+          | BQ (k, lo, len) when width len <> None -> [ fold (Add (qframe e k, lo)) ]
           | BQ (k, lo, len) -> [ fold (Add (qframe e k, lo)); len ]
           | BS (_, i) -> [ i ]
           | _ -> []) reads in
@@ -5688,6 +5701,7 @@ let reset () =
   merge_certs := [];
   lattice_surgery := false;
   defer_frames := false;
+  frame_widths := false;
   Hashtbl.reset lattice_memo;
   Hashtbl.reset lattice_block_units;
   Hashtbl.reset lattice_units;

@@ -10,7 +10,11 @@
    a loop whose trips share a word (a table write: a fan-out from each address's line onto the set bits of its
    word) is cut into the loops of its groups, the first measurements are a window, and the stage comparison takes
    the products and frames of one letter on the word in any order; a cut between groups that do not commute is
-   not made, and a stage with two operations of different letters exchanged is refused. *)
+   not made, and a stage with two operations of different letters exchanged is refused.  With `data-first` the
+   groups of a trip are put in the order data, off the data, frame updates: the second product of a wire comes
+   before the frame update of the first where the two have one Pauli letter, and stays after it where they have
+   two.  With `source-stores` a loop whose trips share a wire and store an outcome each in a source cell of
+   their own is cut by `commuting-groups` as well; one whose trips read a cell another trip stores is not. *)
 open Formalrv_compile
 
 let failures = ref 0
@@ -82,6 +86,30 @@ let write w trips = let bit = Printf.sprintf "q[%d+j]" trips and a k = Printf.sp
     "        frame X " ^ bit; "";
     Printf.sprintf "program[q: %d, c: 1]:" (trips + w); "  toyAdd()"; "" ]
 
+(* [trips] trips of two teleports on one wire, the second with [letter] on the wire: `Z q[k] Z anc[3k]`, its port
+   read out in X and a Z frame of the wire on that outcome, then `letter q[k] Z anc[3k + 1]` and the same *)
+let twice letter trips = String.concat "\n" [
+    "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k] Z anc[3·k] -> m[6·k]"; "    measure X anc[3·k] -> m[6·k+2]";
+    "    when m[6·k+2]:"; "      frame Z q[k]";
+    Printf.sprintf "    measure %s q[k] Z anc[3·k+1] -> m[6·k+1]" letter; "    measure X anc[3·k+1] -> m[6·k+3]";
+    "    when m[6·k+3]:"; "      frame Z q[k]"; "";
+    Printf.sprintf "program[q: %d, c: 1]:" trips; "  toyAdd()"; "" ]
+
+(* [trips] trips that share the wire q[0]: a teleport on the trip's own wire q[k + 1], that wire measured into the
+   trip's cell c[k], and a frame of the shared wire under that cell ([cell]: the cell the guard reads).  A second
+   gadget reads the cells, which makes c a source register: the measurement stores its outcome there. *)
+let stored ?(cell = "k") trips = String.concat "\n" [
+    "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k+1] Z anc[3·k] -> m[6·k]"; "    measure X anc[3·k] -> m[6·k+2]";
+    "    when m[6·k+2]:"; "      frame Z q[k+1]";
+    "    measure Z q[k+1] -> c[k]";
+    Printf.sprintf "    when c[%s]:" cell; "      frame Z q[0]"; "";
+    "gadget toyRead():"; Printf.sprintf "  for 0 <= j < %d:" trips; "    when c[j]:"; "      frame Z q[0]"; "";
+    Printf.sprintf "program[q: %d, c: %d]:" (trips + 1) (trips + 1); "  toyAdd() @ id()"; "  toyRead() @ id()"; "" ]
+
 (* a gadget of [trips] single-body measurements `Z q[k]`, a frame on each outcome *)
 let readout trips = String.concat "\n" [
     "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
@@ -148,7 +176,14 @@ let lower_with ?(source = program) (code : Code.block) sym ~trips options =
         with Lp_surgery.Refused m -> Error m) in
   (serial, result)
 
-let staged label n text =
+(* [also]: a second gadget of the file, with toyAdd's contract *)
+let staged ?also label n text =
+  let spec_text = match also with
+    | None -> spec_text
+    | Some g ->
+        let at = let rec go i = if String.sub spec_text i 12 = "spec toyAdd:" then i else go (i + 1) in go 0 in
+        let mine = String.sub spec_text at (String.length spec_text - at) in
+        spec_text ^ "spec " ^ g ^ String.sub mine 11 (String.length mine - 11) in
   match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text (machine n)) ~spec_text (Qec_text_input.parse text) with
   | out -> out.Sysc.report
   | exception e -> check (label ^ " compiles: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false; []
@@ -179,6 +214,73 @@ let () =
        ignore (staged "LP36: the serial stage" 468 serial);
        check "LP36: the staged compiler lowers the windows into round units"
          (List.exists (fun l -> has l "C2 surgery windows:") (staged "LP36: the windowed stage" 468 out)));
+  (* `data-first`: two products of one wire in a trip, a frame update of the wire between them *)
+  (let nth text sub n =
+     let m = String.length sub in
+     let rec go i left = if i + m > String.length text then max_int
+       else if String.sub text i m = sub then (if left = 0 then i else go (i + 1) (left - 1)) else go (i + 1) left in
+     go 0 n in
+   let lower letter options = lower_with ~source:(twice letter) b36 s36 ~trips:4 (windows @ [ Optional_passes.trip_bodies ] @ options) in
+   let serial, off = lower "Z" [] and _, on = lower "Z" [ Optional_passes.data_first ] in
+   (match off, on with
+    | Ok (off, _), Ok (on, _) ->
+        check "data-first, off: the first product's frame update is before the second product's window"
+          (nth off "frame on c[" 0 < nth off " = surgery " 1);
+        check "data-first: the window of the second Z product of a wire is before the Z frame update of the first"
+          (nth on " = surgery " 1 < nth on "frame on c[" 0);
+        check "data-first: the two readouts of a trip's ports are one loop after the windows"
+          (nth on " = merge X[LogicalAncilla[" 0 > nth on " = surgery " 1
+           && (let a = nth on " = merge X[LogicalAncilla[" 0 and b = nth on " = merge X[LogicalAncilla[" 1 in
+               b < max_int && not (has (String.sub on a (b - a)) "\n  for ")));
+        (match admit on with Ok () -> check "data-first: the stage is admitted" true | Error m -> check ("data-first: the stage is admitted: " ^ m) false);
+        same_trace "data-first" serial on;
+        check "data-first: the staged compiler lowers the stage"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged "data-first" 468 on))
+    | _ -> check "data-first: the windows are built" false);
+   let serial, off = lower "X" [] and _, on = lower "X" [ Optional_passes.data_first ] in
+   (match off, on with
+    | Ok (off, _), Ok (on, _) ->
+        check "data-first: an X product of the wire stays after the Z frame update of the first product"
+          (nth on "frame on c[" 0 < nth on " = surgery " 1);
+        same_trace "data-first, two letters" serial on;
+        (* the X window moved before the Z frame update by hand: the first frame loop after the second window group *)
+        let lines = String.split_on_char '\n' off in
+        let starts l sub = String.length l >= String.length sub && String.sub l 0 (String.length sub) = sub in
+        let rec split_at f acc = function [] -> (List.rev acc, []) | l :: rest when f l -> (List.rev acc, l :: rest) | l :: rest -> split_at f (l :: acc) rest in
+        let head, rest = split_at (fun l -> has l "frame on c[") [] lines in
+        (* the frame loop: its `for` line (the last of head), its guard and the frame; then up to the second window's split *)
+        let floop = [ List.nth head (List.length head - 1) ] and head = List.filteri (fun i _ -> i < List.length head - 1) head in
+        let fbody, rest = split_at (fun l -> not (starts l "    ")) [] rest in
+        let wgroup, rest = split_at (fun l -> has l " = split ") [] rest in
+        (match rest with
+         | split :: rest when List.exists (fun l -> has l " = surgery ") wgroup ->
+             refused_trace "data-first, two letters: the X window before the Z frame update" serial off
+               (String.concat "\n" (head @ wgroup @ [ split ] @ floop @ fbody @ rest))
+         | _ -> check "data-first, two letters: the frame loop and the second window are found" false)
+    | _ -> check "data-first, two letters: the windows are built" false));
+  (* `source-stores`: trips that share a wire and store an outcome each in a source cell of their own *)
+  (let cut = windows @ [ Optional_passes.commuting_groups ] in
+   let serial, off = lower_with ~source:(stored ?cell:None) b36 s36 ~trips:4 cut in
+   let _, on = lower_with ~source:(stored ?cell:None) b36 s36 ~trips:4 (cut @ [ Optional_passes.source_stores ]) in
+   check "source-stores, off: a loop that stores into a source register has no window"
+     (match off with Ok (out, _) -> not (has out " = surgery ") | Error _ -> true);
+   (match on with
+    | Error m -> check ("source-stores: the windows are built: " ^ m) false
+    | Ok (out, _) ->
+        check "source-stores: the product of each trip's own wire is a window, and so is its measurement"
+          (has out " = surgery ALL k from 0 to 4 . Z[LogicData[0][k + 1]] Z[LogicalAncilla["
+           && has out " = surgery ALL k from 0 to 4 . Z[LogicData[0][k + 1]] on LogicData[0]");
+        check "source-stores: a trip's cell is stored from its bit of the measurement's window, and guards the frame of the shared wire"
+          (has out "    source c[k] <- c[k + " && has out "    frame on source c[k] Z[LogicData[");
+        (match admit out with Ok () -> check "source-stores: the stage is admitted" true | Error m -> check ("source-stores: the stage is admitted: " ^ m) false);
+        same_trace "source-stores" serial out;
+        refused_trace "source-stores: a frame under another trip's cell" serial out (replace "    frame on source c[k] Z[" "    frame on source c[k + 1] Z[" out);
+        check "source-stores: the staged compiler lowers the stage"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged ~also:"toyRead" "source-stores" 468 out)));
+   (* the guard reads the cell the next trip stores: the loop is left serial *)
+   let _, other = lower_with ~source:(stored ~cell:"k+1") b36 s36 ~trips:4 (cut @ [ Optional_passes.source_stores ]) in
+   check "source-stores: a loop whose trips read the cell another trip stores has no window"
+     (match other with Ok (out, _) -> not (has out " = surgery ") | Error _ -> true));
   (* the toy code [[100, 26, 4]]: 20 canonical and 6 residual pairs *)
   let toy = canonical ~pivots:[ 2; 3 ] "toy" in
   let bt = Lp_canonical.block ~name:"Toy" ~d:4 toy in
@@ -418,6 +520,20 @@ let () =
    let store = Stmt (StoreSrc (Qppm_ast.C, Var "v", SelSrc (Qppm_ast.C, Var "v"))) in
    check "commuting-groups: a loop that stores into a source register is not cut"
      (segments [ own Qppm_ast.Z; word Qppm_ast.X; store ] = []);
+   (* `source-stores`: the store of a trip's own cell *)
+   let with_stores f = Optional_passes.source_stores.Optional_passes.cell := true;
+     Fun.protect ~finally:(fun () -> Optional_passes.source_stores.Optional_passes.cell := false) f in
+   let under cell p = Guard ([ SelSrc (Qppm_ast.C, cell) ], p) in
+   let store_at cell = Stmt (StoreSrc (Qppm_ast.C, cell, SelBits (CRec, { lo = Mul (Lit 4, Var "v"); hi = Add (Mul (Lit 4, Var "v"), Lit 1) }, 0))) in
+   check "source-stores: a store of the trip's cell and a frame under that cell are cut from the other groups"
+     (with_stores (fun () -> segments [ own Qppm_ast.Z; word Qppm_ast.X; store_at (Var "v"); under (Var "v") (word Qppm_ast.X) ] = [ 1; 1; 1; 1 ]));
+   check "source-stores: a frame under the cell the next trip stores: no cut"
+     (with_stores (fun () -> segments [ own Qppm_ast.Z; store_at (Var "v"); under (Add (Var "v", Lit 1)) (word Qppm_ast.X) ] = []));
+   check "source-stores: a cell that does not move with the trip, and two cells a trip: no cut"
+     (with_stores (fun () -> segments [ own Qppm_ast.Z; word Qppm_ast.X; store_at (Lit 3) ] = []
+                             && segments [ own Qppm_ast.Z; word Qppm_ast.X; store_at (Var "v"); store_at (Add (Var "v", Lit 8)) ] = []));
+   check "source-stores: a frame under a cell of another register is no read of the stored one"
+     (with_stores (fun () -> segments [ own Qppm_ast.Z; store_at (Var "v"); Guard ([ SelSrc (Qppm_ast.M, Lit 0) ], word Qppm_ast.X) ] = [ 1; 1; 1 ]));
    (* `port-lanes`: blocks 10 and 11 of each of 8 trips, `2 v + [10, 12)`, into a tail from block 100 *)
    let at f e = Option.map Gexpr.pp (f "v" ~pitch:2 ~l:10 ~h:12 ~lo:0 ~hi:8 ~t0:100 e) in
    let blk j = Add (Mul (Lit 2, Var "v"), Lit j) in
@@ -437,6 +553,41 @@ let () =
      (Surgery_windows_pass.off_data (Stmt (Frame [ port Qppm_ast.X ]))
       && not (Surgery_windows_pass.off_data (own Qppm_ast.Z))
       && not (Surgery_windows_pass.off_data (Guard ([ SelSrc (Qppm_ast.C, Var "v") ], Seq (Stmt (Frame [ port Qppm_ast.X ]), own Qppm_ast.Z)))));
+   (* `data-first` on statements written here.  A trip v: a fresh block A = 2 v + 10 and a product of the wire v
+      with it, A read out and a frame update of the wire on that outcome; then the same with B = 2 v + 11. *)
+   let blk j = Add (Mul (Lit 2, Var "v"), Lit j) in
+   let cell p o w = { lo = Add (Mul (Lit p, Var "v"), Lit o); hi = Add (Mul (Lit p, Var "v"), Lit (o + w)) } in
+   let anc letter j = { (factor letter (blk j)) with lfam = "LogicalAncilla" } in
+   let prep j = Stmt (PrepState (PSPlus, PFresh { lo = blk j; hi = blk (j + 1) })) in
+   let product ?(w = Var "v") letter j o =
+     Stmt (MergeOp ([ factor letter w; anc Qppm_ast.Z j ],
+                    Some { mty = "merged2"; mname = Printf.sprintf "M%d" o; manc = cell 100 o 1; mcheck_anc = cell 100 (o + 1) 4
+                         ; mout = cell 20 o 2; mcommuting = true; mfan = None })) in
+   let readout j o = Stmt (MeasLogical (anc Qppm_ast.X j, cell 20 o 1)) in
+   let update letter o = Stmt (CondFrame ([ SelBits (CRec, cell 20 o 1, 0) ], [ factor letter (Var "v") ])) in
+   let order body =
+     let gs = Surgery_windows_pass.groups body in
+     let at (g : Surgery_windows_pass.group) = let rec go i = function [] -> -1 | x :: rest -> if x == g then i else go (i + 1) rest in go 0 gs in
+     List.map at (Surgery_windows_pass.data_first ~wire "v" 0 8 gs) in
+   let first = [ prep 10; product Qppm_ast.Z 10 0; readout 10 4; update Qppm_ast.Z 4 ] in
+   check "data-first: each block prepared before its product, the two products, the two readouts, the two frame updates"
+     (order (first @ [ prep 11; product Qppm_ast.Z 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 4; 5; 2; 6; 3; 7 ]);
+   check "data-first: a product with another letter on the wire stays after the frame update, and the readout the update reads before it"
+     (order (first @ [ prep 11; product Qppm_ast.X 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 2; 3; 4; 5; 6; 7 ]);
+   check "data-first: a product on another wire passes the frame update whatever its letter"
+     (order (first @ [ prep 11; product ~w:(Add (Var "v", Lit 20)) Qppm_ast.X 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 4; 5; 2; 6; 3; 7 ]);
+   check "data-first: a product guarded by the first readout's outcome keeps that readout before it"
+     (order (first @ [ prep 11; Guard ([ SelBits (CRec, cell 20 4 1, 0) ], product Qppm_ast.Z 11 10); readout 11 14; update Qppm_ast.Z 14 ])
+      = [ 0; 1; 2; 4; 5; 6; 3; 7 ]);
+   check "data-first: a product that writes a band the first readout writes and its frame update reads stays after both"
+     (order (first @ [ prep 11; product Qppm_ast.Z 11 3; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 2; 3; 4; 5; 6; 7 ]);
+   check "data-first: a statement the pass does not read keeps every group on its side of it"
+     (order (first @ [ store; prep 11; product Qppm_ast.Z 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 2; 3; 4; 5; 6; 7; 8 ]);
+   check "data-first: a frame update on the fresh block is no group on the data, and one on the wire under a guard is a frame update"
+     (Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ Stmt (Frame [ anc Qppm_ast.X 10 ]) ]; merge = None } = 3
+      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ Guard ([ SelSrc (Qppm_ast.C, Var "v") ], update Qppm_ast.Z 4) ]; merge = None } = 3
+      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ readout 10 4 ]; merge = None } = 2
+      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ product Qppm_ast.Z 10 0 ]; merge = None } = 1);
    (* the stage comparison on frames written here: on a qubit, operations of one letter in any order *)
    let frame l = Stmt (Frame (List.map (fun (letter, q) -> factor letter (Lit q)) l)) in
    let same a b = (Qec_window_trace.compare_bodies ~residual:[] ~name:"frames" (Surgery_windows_pass.seq a) (Surgery_windows_pass.seq b)).Qec_window_trace.result = Ok () in
