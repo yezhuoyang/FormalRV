@@ -1,6 +1,6 @@
-gadget gidneyForwardProp[data: 504158, ancilla: rv_anc + 287025*(nSeg - 1) + 308307, c: rv_ic + rv_qrec + 4082*(nSeg - 1) + 4408, syndrome: rv_is + rv_qsyn + 1029600*(nSeg - 1) + 15600*(1 - (1 - (rv_database - (rv_database - 1277 + 1278) + (rv_database - (rv_database - 1278 + 1277))))) + 15600*(1 - (1 - (rv_database + 3*(nSeg - 1) - (rv_database - 1276 + 1277) + (rv_database + 3*(nSeg - 1) - (rv_database - 1277 + 1276))))) + 889200](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 288510*(nSeg - 2) + 868190 ns:
-  for 0 <= rv_peel1 < 1 - (1 - nSeg) every 429430 ns:
+gadget gidneyForwardProp[data: 504158, ancilla: rv_anc + 287025*(nSeg - 1) + 308307, c: rv_ic + rv_qrec + 4082*(nSeg - 1) + 4408, syndrome: rv_is + rv_qsyn + 1029600*(nSeg - 1) + 15600*(1 - (1 - (rv_database - (rv_database - 1277 + 1278) + (rv_database - (rv_database - 1278 + 1277))))) + 15600*(1 - (1 - (rv_database + 3*(nSeg - 1) - (rv_database - 1276 + 1277) + (rv_database + 3*(nSeg - 1) - (rv_database - 1277 + 1276))))) + 889200](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 286860*(nSeg - 2) + 864340 ns:
+  for 0 <= rv_peel1 < 1 - (1 - nSeg) every 427230 ns:
     @0 ns  call gidneyFirst(rv_database, 234357, 11, rv_qsyn + 234000, rv_qrec + 775, rv_anc, rv_is, rv_ic)
-  for 0 <= qecSpecial1 < nSeg - 1 every 288510 ns:
-    @429430 ns  call gidneyInterior(qecSpecial1 + 1, rv_database, 499965*qecSpecial1 + 499965, 24*qecSpecial1 + 24, 499200*qecSpecial1 + rv_qsyn + 499200, 1650*qecSpecial1 + rv_qrec + 1650, 287025*qecSpecial1 + rv_anc + 308307, 31200*qecSpecial1 + rv_is + 15600, 2432*qecSpecial1 + rv_ic + 2758)
+  for 0 <= qecSpecial1 < nSeg - 1 every 286860 ns:
+    @427230 ns  call gidneyInterior(qecSpecial1 + 1, rv_database, 499965*qecSpecial1 + 499965, 24*qecSpecial1 + 24, 499200*qecSpecial1 + rv_qsyn + 499200, 1650*qecSpecial1 + rv_qrec + 1650, 287025*qecSpecial1 + rv_anc + 308307, 31200*qecSpecial1 + rv_is + 15600, 2432*qecSpecial1 + rv_ic + 2758)
 

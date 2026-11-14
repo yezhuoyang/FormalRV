@@ -1,3 +1,3 @@
 spec gQftStage__Cold:
-  resource { qubits: 38905 total, runtime: 4509439 ns, service_window: 0 .. 4509439 ns, gates: 1616 total, factories: 1 total, decoders: 295 total, classical_data_bandwidth: 4656 bits/us, qubit_routing_bandwidth: 8000 qubits/us, ancilla_bandwidth: 7136 qubits/us }
+  resource { qubits: 38905 total, runtime: 4507239 ns, service_window: 0 .. 4507239 ns, gates: 1616 total, factories: 1 total, decoders: 295 total, classical_data_bandwidth: 4656 bits/us, qubit_routing_bandwidth: 8000 qubits/us, ancilla_bandwidth: 7136 qubits/us }
 

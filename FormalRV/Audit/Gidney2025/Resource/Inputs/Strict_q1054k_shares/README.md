@@ -1,8 +1,10 @@
 # Gidney2025 on 1,054,000 qubits: the System row in strict mode
 
 The cold-storage QEC program `Gidney2025.qec/` here, compiled with derived contracts and judged by the VM in
-strict mode (`--require-specs`, its default rule). This is the System row of the runtime hierarchy
-(`../../Reports/HierarchicalRuntime/Gidney2025.system.json`).
+strict mode (`--require-specs`, its default rule), on `local_q1054k.machine`. Since 14 November 2026 the System row of
+the runtime hierarchy is the same recipe on the machine of the seven-audit standard, 6.750 days
+([`../Standard/`](../Standard/README.md), `../../Reports/HierarchicalRuntime/Gidney2025.system.json`); the results
+below are on this folder's machine, the machine before the standard.
 
 **Result (2026-11-02, the instance of 20,980 primes).** The listing at the audit root,
 [`../../../Gidney2025.sysprog/`](../../../README.md), recompiled by the recipe below at the 2026-11-02 instance

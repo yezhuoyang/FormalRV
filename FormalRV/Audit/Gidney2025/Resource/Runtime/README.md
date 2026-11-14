@@ -22,11 +22,11 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 | `.prog` | 13,027,321,700,000 | 3.619 | `Gidney2025.prog.json` |
 | `.qppm` | 143,089,270,790,000 | 39.747 | `Gidney2025.qppm.json` |
 | `.qec` (cold storage) | 159,627,796,987,000 | 44.341 | `Gidney2025.qec.json` |
-| System `D_sys` (strict VM) | 586,232,220,930,274 | 162.842 | `Gidney2025.system.json` |
+| System `D_sys` (strict VM) | 583,201,379,307,414 | 162.000 | `Gidney2025.system.json` (the machine of the seven-audit standard) |
 
-**The instance of 2026-11-02 (feature G25 F02).** The rows are at the residue system of 20,980 primes ([`../Inputs/Instance/`](../Inputs/Instance/README.md)), installed with the owner's approval; at the 2026-10-10 instance's 21,696 primes they were 3.742 h, 41.054 h, 45.854 h and 168.399 h (7.017 d). The four reports were regenerated with `--hrs both` and `--hrs pin` at the closure snapshot BASE7 (15fb22e81), the System listing recompiled by the recipe of record and validated by the VM in strict mode (`../Inputs/Strict_q1054k_shares/`); only the listing's three contract lines change.
+**The instance of 2026-11-02 (feature G25 F02).** The rows are at the residue system of 20,980 primes ([`../Inputs/Instance/`](../Inputs/Instance/README.md)), installed with the owner's approval; at the 2026-10-10 instance's 21,696 primes they were 3.742 h, 41.054 h, 45.854 h and 168.399 h (7.017 d). The four reports were regenerated with `--hrs both` and `--hrs pin` at the closure snapshot BASE7 (15fb22e81), the System listing recompiled by the recipe of record and validated by the VM in strict mode (`../Inputs/Strict_q1054k_shares/`); only the listing's three contract lines change. On the machine of the seven-audit standard ([`../Inputs/Standard/`](../Inputs/Standard/README.md): the standard's 9,450 ns decoder and 1,537 decoders) the System row is 6.750 days.
 
-The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing is the audit root's `Gidney2025.sysprog/`; the cold `.qec`, the machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
+The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing is the audit root's `Gidney2025.sysprog/`; the machine and the verdict are in [`../Inputs/Standard/`](../Inputs/Standard/README.md), the cold `.qec` in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares the recipe assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
 
 **Every Toffoli takes one CCZ-type state (2026-10-20).** The `.qppm` is compiled with `S-ACCX-OPEN` ([`docs/design/CCZ_SELECTION_PASS.md`](../../../../../docs/design/CCZ_SELECTION_PASS.md) §8.16). Before it, `gidneyFirst`, the first segment of every Gidney adder, printed its Toffoli as seven `T` injections: the CX after the Toffoli, on its target, had merged away the window's closing quarter, so the window rule did not fire. The success hierarchy below exposed it (its `.qppm` row was ×4,471). The stages, the cold `.qec`, the System listing and these rows were regenerated; the rows were 42.228 h (`.qppm`), 30.883 h (`.qec`) and 7.055 d (System) before.
 
@@ -62,7 +62,7 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + idle over the full program's longest path | 0.02872 | 0.8990 | 1.11 | ×0.95 | 1.51 d |
 | + idle over the PPM program's longest path | 1.119 | 0.3022 | 3.31 | ×2.98 | 49.3 d |
 | + idle over the QEC program's longest path | 0.2886 | 0.6932 | 1.44 | ×0.44 | 24.0 d |
-| + idle over the System deadline (VM) | 1.045 | 0.3254 | 3.07 | ×2.13 | 188 d |
+| + idle over the System deadline (VM) | 1.040 | 0.3271 | 3.06 | ×2.12 | 186 d |
 
 - **Paper's estimate, recomputed exactly.** `(1 − 10⁻¹⁵)^(6.912·10¹³)` = 0.93322 (1,600 logical qubits
   for 12 hours), printed as 93.3%, times the per-sample factor 9/9.2 (`E(shots)` = 9.2 for nine
@@ -86,9 +86,9 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   194·10⁻¹⁵ per 1-µs round for that row's runtime, instead of 1,600 logical qubits for 12 hours. The
   program's longest path (3.62 hours, Λ 0.029 against the paper's 0.069) lowers the bound and shortens
   the attempt; the PPM program (39.7 hours, with its fresh qubits, Λ 1.12) raises it ×2.98, the QEC
-  program (44.3 hours) lowers it again, and the System deadline (6.79 days, Λ 1.045, of which 0.796 the
-  cold blocks) gives 3.07 shots per useful sample: 188 days for nine samples (27.7 runs), against the
-  paper's 4.96 days. Of that ×37.8: ×1.06 is the per-sample success the paper's linear count claims and
-  the deviation bound does not give, ×13.49 the attempt (6.79 days against 12.07 hours), and
-  ×2.65 = exp(1.045 − 0.069) the idle errors of that longer attempt. At the 2026-10-10 instance (21,696
-  primes, 7.02 days a run, Λ 1.081) the System row was 201 days.
+  program (44.3 hours) lowers it again, and the System deadline (6.75 days, Λ 1.040, of which 0.792 the
+  cold blocks) gives 3.06 shots per useful sample: 186 days for nine samples (27.5 runs), against the
+  paper's 4.96 days. Of that ×37.4: ×1.06 is the per-sample success the paper's linear count claims and
+  the deviation bound does not give, ×13.42 the attempt (6.75 days against 12.07 hours), and
+  ×2.64 = exp(1.040 − 0.069) the idle errors of that longer attempt. On the strict point's machine before
+  the standard (6.79 days a run, Λ 1.045) the System row was 188 days.

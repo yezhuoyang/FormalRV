@@ -63,15 +63,16 @@ def paperNs : ℚ := 43452000000000
 
 /-- The System row: the listing's written program deadline, derived by the compiler for the
 cold-storage QEC program and validated by the VM in strict mode
-(`Resource/Inputs/Strict_q1054k_shares/`, `Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`). -/
-def systemNs : ℚ := 586232220930274
+on the machine of the seven-audit standard (`Resource/Inputs/Standard/`,
+`Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`). -/
+def systemNs : ℚ := 583201379307414
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 130273217 / 434520000 ∧
       qppmBound / progBound = 14308927079 / 1302732170 ∧
       qecBound / qppmBound = 159627796987 / 143089270790 ∧
-      systemNs / qecBound = 293116110465137 / 79813898493500 := by
+      systemNs / qecBound = 291600689653707 / 79813898493500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime

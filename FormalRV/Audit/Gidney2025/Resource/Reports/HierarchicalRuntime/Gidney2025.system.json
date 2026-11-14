@@ -5,15 +5,20 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "15fb22e81 (closure snapshot BASE7) + the 2026-11-02 instance; the verdict rerun at c1fc48bc3 (closure/verify-mac) with the VM of record 0a2ebfcc (on 3e1d8ee4 at d317c1c68, on 070b95d3 at 57511e671 and on 4323ff7e at 1d426c151 before, the same figures)",
- "binaries_built_from": "the worktree FormalRV-r5-f02 at BASE7 15fb22e81 with the 2026-11-02 instance installed (compiler/ and ftq_vm/ as at BASE7), built with dune; with the 2026-10-10 instance the same compiler reproduces the listing c0ff6d63 byte for byte except its three contract lines",
+ "source_revision": "machine standard (owner, 10 November 2026, issue #27): the listing of record bd062f26 compiled again on 14 November 2026 with only the machine changed",
+ "binaries_built_from": "the listing: qec_sys_staged of 115b66508 (the compiler of the listing c0ff6d63; the compiler of record of bd062f26, BASE7 15fb22e81, is not in this repository): its control on Strict_q1054k_shares/local_q1054k.machine with the 2026-11-02 instance and the cold QEC c14e4090 reproduces bd062f26 byte for byte (main's compilers at 33231d593 and 167d262ef give 08c786ec); the VM: resource_vm of cdab305a4 (ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b, the provenance of the VM report)",
  "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qec": "the cold-storage QEC program Strict_q1054k_shares/Gidney2025.qec (md5 c14e4090), lowered from the .qppm compiled with S-ACCX-OPEN (b5ac34d5) by the recipe of Counterfactual_q1054k_guard_windows",
-  "system": "qec_sys_staged Strict_q1054k_shares/Gidney2025.qec --machine Strict_q1054k_shares/local_q1054k.machine --maintenance background --point Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,maintenance-routing=8000,maintenance-classical=20000 (FORMALRV_HEAP_BUDGET_MB=1600)",
-  "vm": "resource_vm Gidney2025.sysprog (the audit root) --json --validate-resources --require-specs --provenance --machine Strict_q1054k_shares/local_q1054k.machine --inputs Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
+  "system": "qec_sys_staged Strict_q1054k_shares/Gidney2025.qec --machine Standard/Gidney2025.machine --maintenance background --point Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,maintenance-routing=8000,maintenance-classical=20000 (FORMALRV_HEAP_BUDGET_MB=1600)",
+  "vm": "resource_vm Gidney2025.sysprog (the audit root) --json --validate-resources --require-specs --provenance --machine Standard/Gidney2025.machine --inputs Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
  },
  "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard/README.md: the strict point's machine with the standard's decoder, 9,450 ns (the paper's 10 us reaction time less the shared 550 ns readout; its load model 9450 + 1000*n/624 ns) and 1,537 decoders (one per block of the board)."
+  },
   {
    "name": "maintenance_routing_share",
    "source": "OURS",
@@ -32,8 +37,8 @@
  ],
  "artifacts": [
   {
-   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine",
-   "md5": "a6b6c4b24e3e9ddfad4e97209297d362"
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Standard/Gidney2025.machine",
+   "md5": "527e7d89cc87228d372cb76e805d47a7"
   },
   {
    "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
@@ -41,11 +46,11 @@
   }
  ],
  "qec_md5": "c14e4090fb29c4d6ec1fa793b4f113f6",
- "listing_md5": "bd062f266deb12dc74f139c0925e62a4",
- "vm_report": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/vm_strict.json",
+ "listing_md5": "2bc9b0968a731a86e12f78cc36d113c8",
+ "vm_report": "FormalRV/Audit/Gidney2025/Resource/Inputs/Standard/vm.json",
  "listing_installed": "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
  "written_specification": {
-  "program_runtime_ns": "586232220930274",
+  "program_runtime_ns": "583201379307414",
   "program_qubits": 280931644,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances, above the machine; the VM's peak below is checked against the machine's 1,054,000.",
   "machine_inputs": [
@@ -58,11 +63,12 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 586232220930274,
+  "runtime_upper_bound_ns": 583201379307414,
   "peak_qubits_upper_bound": 1053667,
-  "cpu_seconds": 2074.076035,
-  "listing_md5": "bd062f266deb12dc74f139c0925e62a4",
+  "cpu_seconds": 3919.5,
+  "listing_md5": "2bc9b0968a731a86e12f78cc36d113c8",
   "inputs_md5": "713d6f4cdaa4c4ccb7c475c8e65d2632",
+  "machine_md5": "527e7d89cc87228d372cb76e805d47a7",
   "service_reservations": {
    "max_parallel_gates": 287889,
    "factories": 6,
@@ -73,12 +79,13 @@
   }
  },
  "result": {
-  "runtime_ns": "586232220930274",
-  "hours": 162.84228359174278,
-  "days": 6.785095149655949
+  "runtime_ns": "583201379307414",
+  "hours": 162.00038314094834,
+  "days": 6.750015964206181
  },
- "compile": "exit 0, 2.55 GB, 280 s",
- "vm_run": "exit 0, 6.3 GB, 1,821 s",
- "comparison_with_record": "The 2026-10-20 listing of record, at the 2026-10-10 instance (21,696 primes), was 606,236,849,758,682 ns (7.017 d), with the same peak (1,053,667) and service reservations; the 2026-11-02 instance (20,980 primes, feature G25 F02) changes only the listing's three contract lines. The point before (2026-10-19), on the cold .qec c537e62f lowered from the .qppm without S-ACCX-OPEN, was 609,553,334,398,122 ns (7.055 d), with the same peak and service reservations; with S-ACCX-OPEN gidneyFirst takes one |AutoCCZ> state where it took one |CCZ> state and Clifford corrections by merges (its contract 705,818 -> 429,430 ns). The listing of record (6.65 d, Counterfactual_q1054k_guard_windows) was judged in the VM mode --memory-tails, which strict mode refuses, with authored placeholder contracts and FORMALRV_VM_ACTUAL_SERVICES; it reserves no routing for the seven yoked blocks' background rounds. With routing 1,000 per block instead of 8,000 the derived listing is 958,803,406,049,497 ns (11.10 d), also validated strictly.",
- "failures": []
+ "compile": "exit 0, 2.57 GB, 630 s (qec_sys_staged of 115b66508; its control on the strict machine: 703 s, 2.87 GB, bd062f26)",
+ "vm_run": "exit 0, 5.7 GB, 3,959 s (3,920 cpu-s) on VM 0a2ebfcc by the recipe",
+ "comparison_with_record": "The listing of record on Strict_q1054k_shares/local_q1054k.machine, bd062f26 at the 2026-11-02 instance (20,980 primes), is 586,232,220,930,274 ns (6.785 d) with the same peak (1,053,667); the standard machine changes the decoder (9,450 ns, 1,537 decoders) only, and the run is x0.9948 of it. The service reservations: max_parallel_gates 287,889, factories 6, decoders 1,486, classical_data_bandwidth 821,354, qubit_routing_bandwidth 121,200, ancilla_bandwidth 1,188,292.",
+ "failures": [],
+ "against_listing_before": "6.750 d against 6.785 d on Strict_q1054k_shares/local_q1054k.machine (x0.9948)"
 }

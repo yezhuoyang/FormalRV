@@ -28,8 +28,8 @@ This module proves the figures for that event, at the point `Resource/Inputs/Ins
   compatible with the true logarithm (`MultiRun.compatible_of_recoverable`), which is what
   `recoverAny_at_point` counts.
 * `g25_value_useful`, `paper_point_expected_runs_fault`: at the published rates over the System
-  row's time (`Λ = 1.0451`, `Compilation.g25_budget`) a run is useful with probability at least
-  `0.3253`, and `9` useful runs take at most `27.67` expected runs. This is the shot count of the
+  row's time (`Λ = 1.0397`, `Compilation.g25_budget`) a run is useful with probability at least
+  `0.3270`, and `9` useful runs take at most `27.53` expected runs. This is the shot count of the
   `gidney2025` rows (`compiler/analysis/system_sensitivity/shot_count.ml`); it replaced one useful
   pair at `1/8` on 2 November 2026.
 
@@ -202,20 +202,20 @@ theorem paper_point_success_fault (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
   rwa [show uP "gradBits" = 32 from rfl] at h
 
-/-- **A useful run at the published rates**: `exp(−1.0451) · s ≥ 0.3253` for a noiseless bound
-`s ≥ 0.9252 − 2·10⁻⁹·32`. `Λ = 1.0451` is `Compilation.g25_budget`, the `.qppm`'s locations over the
+/-- **A useful run at the published rates**: `exp(−1.0397) · s ≥ 0.3270` for a noiseless bound
+`s ≥ 0.9252 − 2·10⁻⁹·32`. `Λ = 1.0397` is `Compilation.g25_budget`, the `.qppm`'s locations over the
 System row's time. -/
 theorem g25_value_useful (s : ℝ) (hs : 925199936 / 1000000000 ≤ s) :
-    (3253 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10451 / 10000)) * s :=
-  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_451_le) (by norm_num)
+    (3270 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10397 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_397_le) (by norm_num)
     (by norm_num) hs
 
-/-- **`s + 1 = 9` useful runs take at most `27.67` expected runs at the published rates**, for
-independent runs each useful with probability `p ≥ 0.3253` (`g25_value_useful`). -/
-theorem paper_point_expected_runs_fault {p : ℝ} (hb : (3253 / 10000 : ℝ) ≤ p) (hp1 : p ≤ 1) :
-    ∑' j : ℕ, ((j + 8 + 1 : ℕ) : ℝ) * negBin 8 p j ≤ 2767 / 100 := by
-  have h := negBin_mean_le 8 (b := 3253 / 10000) (by norm_num) hb hp1
-  have he : (((8 : ℕ) : ℝ) + 1) / (3253 / 10000) ≤ 2767 / 100 := by norm_num
+/-- **`s + 1 = 9` useful runs take at most `27.53` expected runs at the published rates**, for
+independent runs each useful with probability `p ≥ 0.3270` (`g25_value_useful`). -/
+theorem paper_point_expected_runs_fault {p : ℝ} (hb : (3270 / 10000 : ℝ) ≤ p) (hp1 : p ≤ 1) :
+    ∑' j : ℕ, ((j + 8 + 1 : ℕ) : ℝ) * negBin 8 p j ≤ 2753 / 100 := by
+  have h := negBin_mean_le 8 (b := 3270 / 10000) (by norm_num) hb hp1
+  have he : (((8 : ℕ) : ℝ) + 1) / (3270 / 10000) ≤ 2753 / 100 := by norm_num
   linarith
 
 /-- **The paper's linear count does not follow from the deviation bound** at the point (`δ = 162955`,
