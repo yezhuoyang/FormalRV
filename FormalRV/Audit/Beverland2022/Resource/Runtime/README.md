@@ -27,7 +27,7 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
 | `.prog` | 11.706 h (42,142,042,534,800 ns) | established (`Beverland2022.prog.json`, 2,728,213,246 Toffolis covered) |
 | `.qppm` | 3,172.4 h (11,420,714,480,890,000 ns) | established with `walk marks` (`Beverland2022.qppm.json`): ×271.0 the program row |
 | `.qec` | 61.118 h (220,026,266,710,400 ns) | established with `walk marks` and `walk loop-runs` (`Beverland2022.qec.json`): ×0.0193 the PPM row |
-| System `D_sys` | 494.3 days (42,709,554,377,381,104 ns) | VM-validated in strict mode (`Beverland2022.system.json`): ×194.1 the QEC row |
+| System `D_sys` | 403.5 days (34,865,563,735,372,224 ns) | VM-validated in strict mode on the machine of the seven-audit standard (`Beverland2022.system.json`): ×158.5 the QEC row |
 
 ### Why each row is what it is
 
@@ -41,11 +41,11 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
   - The census agrees with the QEC: 10,912,852,984 T-state preparations (four per Toffoli) and 8,652,324 rotation T steps.
   - **Why the walk needs `walk marks`.** Without it no unit recurs: in each Cuccaro adder, the Pauli-frame records of the 4,185 wires advance 33,492 ticks per adder while the wires advance 23,013, so every one of the 3.17·10⁹ unit applications was a new certificate. With the option, the record marks join the wires as the lagging-wire reference. Raising a wire only delays, so the row is still a checked upper bound. The walk then reuses its units: 130 certificates, 941 CPU-seconds to generate.
 - **QEC, 61.118 h, ×0.0193 the PPM row.** Each lookup table entry is one fan-out merge over up to 2,048 targets. With `walk marks` alone the walk did not fit the machine (stopped at 15 GB after 15,739 s). With `walk loop-runs` as well (a loop whose body makes no call joins its run of statements as one unit, as for Jacinto2026's QEC row) the plan is ready after 1,992 cpu-s (36 forms, 11,248 instances) and has 2,593,363 unit applications (`--hrs count`). Generation and the check took 6 minutes at a 4.4 GB heap, and `--hrs pin` wrote the bound. The fan-out merges replace the PPM row's serial table-bit measurements on the lookup's control, so the QEC row is far below the PPM row, and the System row then charges every round at System durations.
-- **System, 494.3 days: Toffolis and table entries at System durations.** The VM checked the listing as a whole and by its gadgets, each at its printed contract.
-  - The program is two coset preparations (28,436 s each) and 615 multiplications of 69,346 s: 2 passes × 419 lookup-additions of 82.75 s.
-  - A lookup-addition is the 1,024-entry lookup (69.26 s), the 2,092-bit Cuccaro adder (13.14 s) and the unlookup (0.34 s).
-  - A lookup entry takes 64.7 ms: its fan-out merge routes the merge ancilla to the entry's targets one after another.
-  - An adder cell takes 3.29 ms: the four-T Jones Toffoli helper executes its Clifford quarter rotations, 44 `|Y+>` requests per Toffoli and about 300 surgery steps in series, against the paper's three 5.2-µs steps. The stage requests 1.28·10¹¹ `|Y+>` states in all.
+- **System, 403.5 days: Toffolis and table entries at System durations.** The machine is the seven-audit standard's ([Inputs/Standard](../Inputs/Standard/README.md)). The VM checked the listing as a whole and by its gadgets, each at its printed contract.
+  - The program is two coset preparations (19,269 s each) and 615 multiplications of 56,623 s: 2 passes × 419 lookup-additions of 67.57 s.
+  - A lookup-addition is the 1,024-entry lookup (58.40 s), the 2,092-bit Cuccaro adder (8.89 s) and the unlookup (0.27 s).
+  - A lookup entry takes 55.1 ms: its fan-out merge routes the merge ancilla to the entry's targets one after another.
+  - An adder cell takes 2.23 ms: the four-T Jones Toffoli helper executes its Clifford quarter rotations, 44 `|Y+>` requests per Toffoli and about 300 surgery steps in series, against the paper's three 5.2-µs steps. The stage requests 1.28·10¹¹ `|Y+>` states in all.
   - Rounds are 500 ns (`local-rounds`): the System options are GE2021's without `pipeline-loops`, which overlapped `powerProductRelease`'s trips so that a record was read 10 µs before its decode completed (VM: RECORD_NOT_READY).
   - The VM run: `FORMALRV_VM_CACHE_LIMIT=256`, `OCAMLRUNPARAM=b,o=20` and the opt-in `FORMALRV_VM_CM_EXPORT_HULL=4096` (classical-memory figures hulled, verdict unaffected); 956 CPU-seconds.
 
@@ -71,7 +71,7 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
 | + idle over the full program's longest path | 0.0296 | 0.9657 | 1.036 | 12.1 h |
 | + idle over the PPM program's longest path (with its charged Cliffords) | 18.92 | 6.0·10⁻⁹ | 1.66·10⁸ | 5.3·10¹¹ h |
 | + idle over the QEC program's longest path (with its charged Cliffords) | 0.1165 | 0.8854 | 1.13 | 69.0 h |
-| + idle over the System row | 20.86 | 8.7·10⁻¹⁰ | 1.15·10⁹ | 1.6·10⁹ years |
+| + idle over the System row | 17.03 | 4.0·10⁻⁸ | 2.50·10⁷ | 2.8·10⁷ years |
 
 - **Paper's estimate, recomputed exactly.**
   - The paper keeps ε_log + ε_dis + ε_syn ≤ ε = 1/3 (Eq. 10). The terms are:
@@ -90,4 +90,4 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
   - The paper charges 25,481 tiles for 17.7 h (Λ 0.0940).
   - Our logical qubits are fewer than the paper's Q_alg = 12,581 (its unavailable Rust/QIR program), and the program's longest path is shorter.
   - The rows below charge the same blocks for longer runtimes, so they are where success falls.
-- **Idle over the PPM and System rows.** The PPM row charges the 8,461 blocks for 3,172.4 h and its fresh ancillas' lifetimes (Λ 18.9 in all); it includes every Clifford gate of the program as a quarter rotation. The System row charges the blocks for 494.3 days, 9.03·10¹⁷ block-rounds (Λ 20.85): exposure grows exponentially once a shot runs past about 24 days at this distance (Λ = 1), since the paper sized d = 13 for a 17.7-hour run. The System row is the selected one; its listing still executes the Jones helpers' Clifford quarter rotations.
+- **Idle over the PPM and System rows.** The PPM row charges the 8,461 blocks for 3,172.4 h and its fresh ancillas' lifetimes (Λ 18.9 in all); it includes every Clifford gate of the program as a quarter rotation. The System row charges the blocks for 403.5 days, 7.37·10¹⁷ block-rounds (Λ 17.02): exposure grows exponentially once a shot runs past about 24 days at this distance (Λ = 1), since the paper sized d = 13 for a 17.7-hour run. The System row is the selected one; its listing still executes the Jones helpers' Clifford quarter rotations.

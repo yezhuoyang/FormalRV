@@ -1,3 +1,3 @@
 spec gLaRwAtLoaded__eBase_e2ee834_qecParam31_ecde9b7_qecParam32_e1ada8c:
-  resource { qubits: 2001019 total, runtime: 82751853350 ns, service_window: 0 .. 82751853350 ns, gates: 60897 total, factories: 18 total, decoders: 426 total, classical_data_bandwidth: 604826 bits/us, qubit_routing_bandwidth: 3427 qubits/us, ancilla_bandwidth: 111020 qubits/us }
+  resource { qubits: 2001019 total, runtime: 67568991425 ns, service_window: 0 .. 67568991425 ns, gates: 60897 total, factories: 18 total, decoders: 379 total, classical_data_bandwidth: 604945 bits/us, qubit_routing_bandwidth: 4582 qubits/us, ancilla_bandwidth: 111020 qubits/us }
 

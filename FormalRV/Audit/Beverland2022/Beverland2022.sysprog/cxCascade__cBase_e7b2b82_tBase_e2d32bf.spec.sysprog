@@ -1,3 +1,3 @@
 spec cxCascade__cBase_e7b2b82_tBase_e2d32bf:
-  resource { qubits: 707823 total, runtime: 172569080 ns, service_window: 0 .. 172569080 ns, gates: 470 total, factories: 0 total, decoders: 9 total, classical_data_bandwidth: 4490 bits/us, qubit_routing_bandwidth: 85 qubits/us, ancilla_bandwidth: 4810 qubits/us }
+  resource { qubits: 707823 total, runtime: 132362932 ns, service_window: 0 .. 132362932 ns, gates: 470 total, factories: 0 total, decoders: 8 total, classical_data_bandwidth: 4470 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 4810 qubits/us }
 

@@ -1,3 +1,3 @@
 spec powerProductRelease:
-  resource { qubits: 6824 total, runtime: 10294800 ns, service_window: 0 .. 10294800 ns, gates: 470 total, factories: 0 total, decoders: 10 total, classical_data_bandwidth: 4490 bits/us, qubit_routing_bandwidth: 85 qubits/us, ancilla_bandwidth: 4810 qubits/us }
+  resource { qubits: 6824 total, runtime: 8705255 ns, service_window: 0 .. 8705255 ns, gates: 470 total, factories: 0 total, decoders: 9 total, classical_data_bandwidth: 4470 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 4810 qubits/us }
 

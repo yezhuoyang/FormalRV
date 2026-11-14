@@ -1,3 +1,3 @@
 spec ge2021UnlookPhaseup__segStride_ecb5a3b:
-  resource { qubits: 357655 total, runtime: 185559040 ns, service_window: 0 .. 185559040 ns, gates: 470 total, factories: 0 total, decoders: 9 total, classical_data_bandwidth: 52715 bits/us, qubit_routing_bandwidth: 85 qubits/us, ancilla_bandwidth: 4810 qubits/us }
+  resource { qubits: 357655 total, runtime: 164365312 ns, service_window: 0 .. 164365312 ns, gates: 470 total, factories: 0 total, decoders: 8 total, classical_data_bandwidth: 52715 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 4810 qubits/us }
 

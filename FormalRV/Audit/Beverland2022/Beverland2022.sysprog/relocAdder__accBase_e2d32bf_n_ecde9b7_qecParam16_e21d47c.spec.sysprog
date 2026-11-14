@@ -1,3 +1,3 @@
 spec relocAdder__accBase_e2d32bf_n_ecde9b7_qecParam16_e21d47c:
-  resource { qubits: 979989 total, runtime: 13144214620 ns, service_window: 0 .. 13144214620 ns, gates: 60584 total, factories: 18 total, decoders: 422 total, classical_data_bandwidth: 601846 bits/us, qubit_routing_bandwidth: 3342 qubits/us, ancilla_bandwidth: 109530 qubits/us }
+  resource { qubits: 979989 total, runtime: 8890524147 ns, service_window: 0 .. 8890524147 ns, gates: 60584 total, factories: 18 total, decoders: 376 total, classical_data_bandwidth: 601965 bits/us, qubit_routing_bandwidth: 4242 qubits/us, ancilla_bandwidth: 109530 qubits/us }
 

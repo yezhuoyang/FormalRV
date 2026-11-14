@@ -1,3 +1,3 @@
 spec ctrlAddConst__accBase_e2d32bf_qecParam10_e21d47c_qecParam9_ecde9b7:
-  resource { qubits: 980158 total, runtime: 13306294822 ns, service_window: 0 .. 13306294822 ns, gates: 60584 total, factories: 18 total, decoders: 422 total, classical_data_bandwidth: 601846 bits/us, qubit_routing_bandwidth: 3342 qubits/us, ancilla_bandwidth: 343610 qubits/us }
+  resource { qubits: 980158 total, runtime: 9016767907 ns, service_window: 0 .. 9016767907 ns, gates: 60584 total, factories: 18 total, decoders: 376 total, classical_data_bandwidth: 601965 bits/us, qubit_routing_bandwidth: 4242 qubits/us, ancilla_bandwidth: 343610 qubits/us }
 

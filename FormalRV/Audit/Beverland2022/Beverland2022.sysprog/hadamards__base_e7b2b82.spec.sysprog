@@ -1,3 +1,3 @@
 spec hadamards__base_e7b2b82:
-  resource { qubits: 8190 total, runtime: 5360080 ns, service_window: 0 .. 5360080 ns, gates: 470 total, factories: 0 total, decoders: 11 total, classical_data_bandwidth: 4490 bits/us, qubit_routing_bandwidth: 85 qubits/us, ancilla_bandwidth: 4810 qubits/us }
+  resource { qubits: 8190 total, runtime: 3648612 ns, service_window: 0 .. 3648612 ns, gates: 470 total, factories: 0 total, decoders: 10 total, classical_data_bandwidth: 4540 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 4810 qubits/us }
 

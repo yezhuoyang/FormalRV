@@ -64,21 +64,22 @@ theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 �
     qecBound = 220026266710400 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The System row: the listing's written program deadline, validated by the VM in strict mode
-(`Resource/Reports/HierarchicalRuntime/Beverland2022.system.json`), about 494.3 days. -/
-def systemNs : ℚ := 42709554377381104
+/-- The System row: the listing's written program deadline on the machine of the seven-audit standard
+(`Resource/Inputs/Standard/Beverland2022.machine`), validated by the VM in strict mode
+(`Resource/Reports/HierarchicalRuntime/Beverland2022.system.json`), about 403.5 days. -/
+def systemNs : ℚ := 34865563735372224
 
 /-- The paper's runtime: t = tau(d) C = 17 hours 43 mins at d = 13 (html:2334). -/
 def paperNs : ℚ := 63780000000000
 
 /-- The table's gaps, exactly: the program row against the paper (11.706 h against 17.717 h), the
 PPM row against the program row (×271.005), the QEC row against the PPM row (×0.0193, 61.118 h),
-the System row against the QEC row (×194.11). -/
+the System row against the QEC row (×158.46). -/
 theorem gaps :
     progBound / paperNs = 35118368779 / 53150000000 ∧
       qppmBound / progBound = 2196291246325 / 8104238949 ∧
       qecBound / qppmBound = 32356803928 / 1679516835425 ∧
-      systemNs / qecBound = 2669347148586319 / 13751641669400 := by
+      systemNs / qecBound = 544774433365191 / 3437910417350 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Beverland2022.HierarchicalRuntime

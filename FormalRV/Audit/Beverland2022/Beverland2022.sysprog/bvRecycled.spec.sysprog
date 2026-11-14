@@ -1,3 +1,3 @@
 spec bvRecycled:
-  resource { qubits: 2001019 total, runtime: 42709554377381104 ns, service_window: 0 .. 42709554377381104 ns, gates: 60897 total, factories: 18 total, decoders: 426 total, classical_data_bandwidth: 604826 bits/us, qubit_routing_bandwidth: 3427 qubits/us, ancilla_bandwidth: 345100 qubits/us }
+  resource { qubits: 2001019 total, runtime: 34865563735372224 ns, service_window: 0 .. 34865563735372224 ns, gates: 60897 total, factories: 18 total, decoders: 379 total, classical_data_bandwidth: 604945 bits/us, qubit_routing_bandwidth: 4582 qubits/us, ancilla_bandwidth: 345100 qubits/us }
 
