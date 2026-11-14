@@ -27,6 +27,5 @@ The other fields are the paper's (32,040,090 qubits, two factories at 109.3 µs 
 cycle) or already the standard's (25 ns one-qubit gate, 50 ns two-qubit gate computed from the cycle,
 250 ns reset, 100 ns route, 40 ns frame update).
 
-On this machine the compiled check round takes 1,075 ns (reset, H, five CNOT slots and readout) against the
-paper's 1 µs cycle; the machine before hid that with its 475 ns readout. The
+On this machine a step of the listing takes 7,718 ms against 6,368 ms: 1,075 ms more waiting for decoder input (each decoder takes the board's 1,224 bits/µs, so a 35-round decode waits 35 µs for its input before its latency starts; the compiler's streamed decode is off in this recipe), 241 ms more from the 1,075 ns check round against the paper's 1 µs cycle (the 475 ns readout before hid it), and 0.1 points from the readout and decoder latency (45.1 days a run against 37.2). The
 [Sensitivity](../../Sensitivity/README.md) points vary `monolithic.machine`.

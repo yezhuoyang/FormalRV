@@ -106,8 +106,10 @@ the compiler derives, a claim the VM is there to check, is 25,296,124 qubits and
 The VM `0a2ebfcc`, strict `--require-specs`: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the
 paper's monolithic column: 32,040,090), runtime **3,895,886,506,273,748 ns** (45.1 days, the contract),
 1,109 cpu seconds, 10.8 GB. On the machine before the standard (`monolithic.machine`: a 475 ns readout and
-unbounded services) the listing `fc1ed3ef` took 37.2 days; the compiled check round, 1,075 ns against the
-paper's 1 µs cycle, and the board-sized capacities make the difference.
+unbounded services) the listing `fc1ed3ef` took 37.2 days. Of the +21%, 16.9 points are decoder input: each
+decoder takes the board's 1,224 bits/µs, so a 35-round decode waits 35 µs for its input before its latency
+starts (the compiler's streamed decode is off in this recipe). The compiled check round, 1,075 ns against the
+paper's 1 µs cycle, gives 3.8 points.
 
 The previous listing (from the `.qppm` before the certified stage; 12,774,925 bytes, md5
 `997db52a14004fb8783d57136faa7791`) was admitted at the same peak and 2,822,755,148,309,546 ns

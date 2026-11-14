@@ -57,7 +57,7 @@
   "hours": 1082.1906961871523,
   "days": 45.09127900779801
  },
- "against_listing_before": "45.091 d against 37.205 d on the machine before (x1.212): the compiled check round takes 1,075 ns against the paper's 1 us cycle, which the 475 ns readout of the machine before hid, and the board-sized capacities replace that machine's unbounded ones",
+ "against_listing_before": "45.091 d against 37.205 d on the machine before (x1.212): a step takes 7,718 ms against 6,368 ms: 1,075 ms more waiting for decoder input (each decoder takes the board's 1,224 bits/µs, so a 35-round decode waits 35 µs for its input before its latency starts; the compiler's streamed decode is off in this recipe), 241 ms more from the 1,075 ns check round against the paper's 1 µs cycle (the 475 ns readout before hid it), and 0.1 points from the readout and decoder latency; the rest, 0.5 points, is not split (carry tail, unary register, ends)",
  "failures": [],
  "compile_seconds": 1500,
  "compile_peak_gb": 8.18,
