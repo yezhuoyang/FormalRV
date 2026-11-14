@@ -57,16 +57,17 @@ theorem bounds :
 /-- The reproduced paper calculation: `anc/estimate_costs.py` at the title point, 5.0461576 h. -/
 def paperNs : ℚ := 18166167360000
 
-/-- The System row: the listing's written program deadline, validated by the VM in strict
-mode (`Resource/Reports/HierarchicalRuntime/GE2021.system.json`). -/
-def systemNs : ℚ := 1229886185045626
+/-- The System row: the listing's written program deadline on the machine of the seven-audit
+standard (`Resource/Inputs/Standard/GE2021.machine`), validated by the VM in strict mode
+(`Resource/Reports/HierarchicalRuntime/GE2021.system.json`). -/
+def systemNs : ℚ := 1224263449561664
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 35872445951 / 36332334720 ∧
       qppmBound / progBound = 115128646776754 / 35872445951 ∧
       qecBound / qppmBound = 94178989472 / 57564323388377 ∧
-      systemNs / qecBound = 614943092522813 / 47089494736000 := by
+      systemNs / qecBound = 19129116399401 / 1471546710500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.GidneyEkera2021.HierarchicalRuntime

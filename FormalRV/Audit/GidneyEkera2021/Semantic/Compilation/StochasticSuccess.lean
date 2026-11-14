@@ -31,7 +31,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
 rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
 own locations and its idle locations for the System row's time, `ge_budget` and `ge_value` give
-recovery a probability of at least `5.57·10⁻⁶` per run.
+recovery a probability of at least `5.88·10⁻⁶` per run.
 -/
 
 set_option autoImplicit false
@@ -225,8 +225,8 @@ proved at the `.qppm` layer: its locations are the installed `.qppm`'s, at the p
 rates (Sec. 2.13 and `anc/estimate_costs.py`), as `compiler/analysis/system_sensitivity/shot_count.ml`
 reads them (`export_hierarchy.exe --expected-attempts`).  The layers below are assumed to realise
 these rates and supply only the time of an attempt; here, that of the System row, the written
-deadline `1,229,886,185,045,626 ns` = 14.23 days of the VM-validated listing
-(`Resource/Reports/HierarchicalRuntime/GE2021.system.json`):
+deadline `1,224,263,449,561,664 ns` = 14.17 days of the VM-validated listing on the machine of the
+seven-audit standard (`Resource/Reports/HierarchicalRuntime/GE2021.system.json`):
 * the `.qppm`'s printed counts: `N_L = 9,688,187,154,868` logical measurements and `|Y+>`
   preparations, each one logical measurement's `d = 27` rounds at the memory rate, `27·10⁻¹⁵`; and
   `2,714,641,288` CCZ-type states, one per Toffoli, and `25,606,545` `|T>` states (the synthesized
@@ -235,13 +235,13 @@ deadline `1,229,886,185,045,626 ns` = 14.23 days of the VM-validated listing
   (`docs/design/CCZ_SELECTION_PASS.md` §8.16); before it, `1,085,014,544` of them were seven-`T`
   bodies and `Λ` was `12.4411`;
 * its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 µs` cycle:
-  the program's `9,493` `d = 27` surface blocks for the attempt, `11,675,309,554,638,128` rounds at
+  the program's `9,493` `d = 27` surface blocks for the attempt, `11,621,932,926,688,877` rounds at
   `10⁻¹⁵`.
 The noiseless bound is `1 − ehTail − 2^{−ehB} − E ≥ 0.9897` (`1 − ehTail − 2^{−ehB} ≥ 0.99` at the
 paper point, `PaperPointRequires.success_bound_at_point`, less the synthesis budget).  With these,
-`success_probability_printed` at `Λ = 12.0860` gives recovery a probability of at least
-`5.57·10⁻⁶` per run (`ge_value`), so at most `1.80·10⁵` runs are expected
-(`expected_runs_printed`).  The blocks' idle rounds are `11.675` of `Λ`. -/
+`success_probability_printed` at `Λ = 12.0326` gives recovery a probability of at least
+`5.88·10⁻⁶` per run (`ge_value`), so at most `1.71·10⁵` runs are expected
+(`expected_runs_printed`).  The blocks' idle rounds are `11.622` of `Λ`. -/
 
 noncomputable def geRateBlock : ℝ := 1 / 10 ^ 15
 noncomputable def geRateMagic : ℝ := 544 / 10 ^ 13
@@ -250,26 +250,26 @@ noncomputable def geRateL : ℝ := 27 / 10 ^ 15
 
 /-- The rate caps of the `.qppm`'s locations over the System row's time. -/
 noncomputable def geCaps : List ℝ :=
-  capsOf [(11675309554638128, geRateBlock), (2714641288 + 25606545, geRateMagic),
+  capsOf [(11621932926688877, geRateBlock), (2714641288 + 25606545, geRateMagic),
     (9688187154868, geRateL)]
 
 /-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
 theorem ge_caps_mem : ∀ c ∈ geCaps, 0 ≤ c ∧ c < 1 :=
   capsOf_mem (by norm_num [geRateBlock, geRateMagic, geRateL])
 
-/-- **The budget of the `.qppm`'s locations** is at most `12.0860`. -/
-theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 120860 / 10000 := by
+/-- **The budget of the `.qppm`'s locations** is at most `12.0326`. -/
+theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 120326 / 10000 := by
   rw [geCaps, capsOf_budget]; norm_num [geRateBlock, geRateMagic, geRateL]
 
-/-- `exp(0.0860) ≤ 1.0899`. -/
-theorem exp_860_le : Real.exp (860 / 10000) ≤ 10899 / 10000 :=
+/-- `exp(0.0326) ≤ 1.0332`. -/
+theorem exp_326_le : Real.exp (326 / 10000) ≤ 10332 / 10000 :=
   exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- **The bound at the published rates**: `exp(−12.0860) · s ≥ 5.57·10⁻⁶` for a noiseless bound
+/-- **The bound at the published rates**: `exp(−12.0326) · s ≥ 5.88·10⁻⁶` for a noiseless bound
 `s ≥ 0.9897`. -/
 theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
-    (557 : ℝ) / 10 ^ 8 ≤ Real.exp (-(120860 / 10000)) * s :=
-  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 12) (by norm_num) exp_860_le) (by norm_num)
+    (588 : ℝ) / 10 ^ 8 ≤ Real.exp (-(120326 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 12) (by norm_num) exp_326_le) (by norm_num)
     (by norm_num) hs
 
 #verify_clean fault_clauses
@@ -278,7 +278,7 @@ theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
 #verify_clean success_probability_fault
 #verify_clean ge_caps_mem
 #verify_clean ge_budget
-#verify_clean exp_860_le
+#verify_clean exp_326_le
 #verify_clean ge_value
 
 end FormalRV.Audit.GidneyEkera2021.Compilation

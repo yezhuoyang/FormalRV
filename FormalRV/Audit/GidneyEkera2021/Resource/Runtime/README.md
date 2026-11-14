@@ -22,7 +22,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 | `.prog` | 17,936,222,975,500 | 4.982 | `GE2021.prog.json` |
 | `.qppm` | 57,564,323,388,377,000 | 15,990.1 | `GE2021.qppm.json` |
 | `.qec` | 94,178,989,472,000 | 26.161 | `GE2021.qec.json` |
-| System `D_sys` | 1,229,886,185,045,626 | 341.635 | `GE2021.system.json` (VM, `--require-specs`) |
+| System `D_sys` | 1,224,263,449,561,664 | 340.073 | `GE2021.system.json` (VM, `--require-specs`; the machine of the seven-audit standard) |
 
 The PPM program writes every table bit of a lookup with its own joint measurement on the lookup's control, and every table bit is reserved as taken; the QEC lowering fuses those fanouts.
 
@@ -57,7 +57,7 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + idle over the full program's longest path | 0.5809 | 0.5536 | 1.81 | ×0.99 | 9.0 h |
 | + idle over the PPM program's longest path | 1,447 | 10^-629 | 4.27·10^628 | ×10^628 | 7.79·10^628 yr |
 | + idle over the QEC program's longest path | 1.305 | 0.2685 | 3.72 | ×10^-628 | 4.1 d |
-| + idle over the System deadline (VM) | 12.09 | 5.58·10^-6 | 1.79·10^5 | ×4.8·10^4 | 6,984 yr |
+| + idle over the System deadline (VM) | 12.03 | 5.89·10^-6 | 1.70·10^5 | ×4.6·10^4 | 6,591 yr |
 
 - **Paper's estimate, recomputed exactly.** The estimator multiplies four survivals: topological
   error 0.17672 (its board cells for 5.05 hours at 10⁻¹⁵), distillation 0.14658 (2.70·10⁹ CCZ states at
@@ -79,6 +79,6 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   4.98 hours (Λ 0.170 against the estimator's 0.177). The PPM program's 15,990 hours give 546, and its
   fresh qubits' lifetimes 901: 10⁶²⁸ attempts, because the PPM program measures each table-controlled
   write on the shared control qubit in turn. The QEC lowering fuses them: 26.2 hours, 3.7 attempts.
-  The System deadline, 14.23 days, gives 11.68: 1.79·10⁵ attempts, each hour of the 9,493 blocks
+  The System deadline, 14.17 days, gives 11.62: 1.70·10⁵ attempts, each hour of the 9,493 blocks
   adding 0.034 to Λ. With the runtime, the expected time grows from the paper's 7.31 hours to
-  6,984 years (9,962 before `S-ACCX-OPEN`).
+  6,591 years.

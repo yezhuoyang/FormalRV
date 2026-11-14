@@ -21,8 +21,8 @@ The compiler must establish disjoint workspaces and sufficient capacity before o
 | Layer | Status of the recorded evidence |
 |---|---|
 | Source and logical-measurement artifact | Hoare proofs and a source-to-artifact compilation link, conditional on the parsed requirements. |
-| Physical listing | The listing of record (2026-10-15, the machine behind the title estimate: 19,248,768 qubits) takes **14.23 days per attempt**, compared with the paper model's **5.05 hours per attempt**. The title includes retries. |
-| Independent replay | **RESOURCE_VALIDATED** by the independent VM in its default mode with `--require-specs`, at the compiler's figures: 1,229,886,185,045,626 ns and a peak of **17,737,805 / 19,248,768 qubits** ([paper point](Resource/Reports/PaperPoint)). |
+| Physical listing | The listing of record, on the machine behind the title estimate under the seven-audit standard ([machine](Resource/Inputs/Standard/README.md): 19,248,768 qubits), takes **14.17 days per attempt**, compared with the paper model's **5.05 hours per attempt**. The title includes retries. |
+| Independent replay | **RESOURCE_VALIDATED** by the independent VM in its default mode with `--require-specs`, at the compiler's figures: 1,224,263,449,561,664 ns and a peak of **17,737,805 / 19,248,768 qubits** ([paper point](Resource/Reports/PaperPoint)). |
 | Complete paper conclusion | Open: machine assumptions, timing attribution, proof/resource parameter alignment and success with physical noise. |
 
 These figures describe one compiled schedule, not an optimal one. The [resource guide](Resource/README.md) explains every gap and the qualifications on the VM run.

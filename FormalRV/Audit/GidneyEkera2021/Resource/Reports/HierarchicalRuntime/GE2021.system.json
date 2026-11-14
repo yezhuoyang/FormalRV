@@ -5,17 +5,25 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification; the VM in strict --require-specs mode validates that the printed schedule meets every gadget and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "55b84d33",
- "vm_source_md5": "5c1ab6dca95d9d4609b19595320b1075",
+ "source_revision": "machine standard (owner, 10 November 2026, issue #27): the listing of record a91094b0 compiled again on 11 November 2026 with only the machine changed",
+ "binaries_built_from": "the listing: qec_sys_staged of b18dd39a3 (the compiler of the listing of record; its control on paper_title.machine reproduces a91094b0 byte for byte); the VM: resource_vm of cdab305a4 (ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b, symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a, the provenance of the VM report)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qec": "prepare_qec GE2021.qppm --code surface --distance 27 --requires --opt synth-rotations,grid-layers,fuse-cx,fuse-cz,fuse-fanout,fuse-ccz,fuse-toffoli,dead-port-read,fuse-cx-pair,reset-read,fuse-hcxh,pipeline-carry,autoccz",
-  "system": "qec_sys_staged GE2021.qec --machine RuntimeGap/paper_title.machine --maintenance background --point RuntimeGap/execution.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges (SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=8000)",
-  "vm": "resource_vm GE2021.sysprog --json --validate-resources --require-specs --provenance --machine paper_title.machine --inputs execution.inputs"
+  "system": "qec_sys_staged GE2021.qec --machine Standard/GE2021.machine --maintenance background --point RuntimeGap/execution.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges (SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=8000)",
+  "vm": "resource_vm GE2021.sysprog --json --validate-resources --require-specs --provenance --machine Standard/GE2021.machine --inputs RuntimeGap/execution.inputs (OCAMLRUNPARAM=s=8M)"
  },
+ "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard/README.md: the machine of record with one field changed by the standard of the seven audits, decoder_latency_ns 10,000 -> 9,450 (the paper's 10 us reaction time less the 550 ns shared superconducting readout). Every other field is the paper's or was already the standard's value."
+  }
+ ],
  "artifacts": [
   {
-   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine",
-   "md5": "65c39e41ced54d0cd37131be55cd5082"
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/Standard/GE2021.machine",
+   "md5": "8c5bf90aae28743995d91a6e17c5f762"
   },
   {
    "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
@@ -23,12 +31,12 @@
   }
  ],
  "qec_md5": "a4c4970a323853283ed24c35b3b580f9",
- "qec_installed_md5": "a4c4970a323853283ed24c35b3b580f9",
- "listing_md5": "a91094b04f7b9e7d1cce775afd336989",
- "vm_report": "FormalRV/Audit/GidneyEkera2021/Resource/Reports/HierarchicalRuntime/GE2021.system.vm.json",
- "listing_installed_md5": "a91094b04f7b9e7d1cce775afd336989",
+ "qec_note": "the compile read a CRLF copy of the installed GE2021.qec (raw md5 02c744646fbb3ad2f25b2e0cca524ed1, the qec_md5 of PaperPoint/compile.report.json); its LF text is the installed stage (a4c4970a). The control on paper_title.machine from the same copy reproduces the listing of record byte for byte.",
+ "listing_md5": "0e37795ba1beb9beffcad9ea00107ad5",
+ "vm_report": "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
+ "listing_installed": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
  "written_specification": {
-  "program_runtime_ns": "1229886185045626",
+  "program_runtime_ns": "1224263449561664",
   "program_qubits": 17737805,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line"
  },
@@ -36,22 +44,31 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 1229886185045626,
+  "runtime_upper_bound_ns": 1224263449561664,
   "peak_qubits_upper_bound": 17737805,
-  "cpu_seconds": 1126.656,
-  "listing_md5": "a91094b04f7b9e7d1cce775afd336989",
-  "inputs_md5": "5cddf5205bae83e96993717f5d5b7802"
+  "cpu_seconds": 252.062,
+  "listing_md5": "0e37795ba1beb9beffcad9ea00107ad5",
+  "inputs_md5": "5cddf5205bae83e96993717f5d5b7802",
+  "machine_md5": "8c5bf90aae28743995d91a6e17c5f762",
+  "service_reservations": {
+   "max_parallel_gates": 8561185,
+   "factories": 27,
+   "decoders": 12077,
+   "classical_data_bandwidth": 17873704,
+   "qubit_routing_bandwidth": 1850390,
+   "ancilla_bandwidth": 34087872
+  }
  },
  "result": {
-  "runtime_ns": "1229886185045626",
-  "hours": 341.6350514015628,
-  "days": 14.234793808398448
+  "runtime_ns": "1224263449561664",
+  "hours": 340.0731804337955,
+  "days": 14.169715851408148
  },
- "compile_seconds": 1809,
- "compile_peak_gb": 8.74,
- "vm_seconds": 1260,
- "vm_peak_gb": 4.58,
- "failures": [],
- "binaries_built_from": "the working tree at 55b84d33 (compiler/ and ftq_vm/ as committed there, beside other sessions' uncommitted analysis files), built with dune in compiler/_build_ow_20261020; the listing digests identify the compiled programs",
- "change_2026_10_20": "Recompiled after S-ACCX-OPEN (55b84d33): Cuccaro's UMA takes one |AutoCCZ> in the .qppm, where it was a seven-T body that the QEC lowering fused into one AutoCCZ request. Only cuccaroUMA changes (360 ns shorter); the derived deadline, the peak, the service reservations and the block-rounds are those of the listing before (48ca8503)."
+ "against_listing_before": "14.170 d against 14.235 d on the machine of record (x0.9954)",
+ "compile_seconds": 905,
+ "compile_peak_gb": 8.88,
+ "compile_note": "a first attempt was stopped at a 14 GB memory cap after 606 s by another job; the second ran alone",
+ "vm_seconds": 263,
+ "vm_peak_gb": 4.76,
+ "failures": []
 }
