@@ -1,3 +1,3 @@
 spec surgeryRound_PinnacleGB254SeedZ7_graph:
-  resource { qubits: 565 total, runtime: 32000 ns, service_window: 0 .. 32000 ns, gates: 143 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 105 bits/us, qubit_routing_bandwidth: 153 qubits/us, ancilla_bandwidth: 1415 qubits/us }
+  resource { qubits: 565 total, runtime: 6850 ns, service_window: 0 .. 6850 ns, gates: 143 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 88 bits/us, qubit_routing_bandwidth: 1530 qubits/us, ancilla_bandwidth: 1132 qubits/us }
 

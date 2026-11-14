@@ -1,3 +1,3 @@
 spec powerProduct__k_v4_qecParam4_e373bae_qecParam5_ed6a8f9:
-  resource { qubits: 68372 total, runtime: 593641940 ns, service_window: 0 .. 593641940 ns, gates: 1285 total, factories: 1 total, decoders: 8 total, classical_data_bandwidth: 5435 bits/us, qubit_routing_bandwidth: 695 qubits/us, ancilla_bandwidth: 6635 qubits/us }
+  resource { qubits: 68372 total, runtime: 162343933 ns, service_window: 0 .. 162343933 ns, gates: 1285 total, factories: 1 total, decoders: 8 total, classical_data_bandwidth: 5026 bits/us, qubit_routing_bandwidth: 6050 qubits/us, ancilla_bandwidth: 5308 qubits/us }
 

@@ -1,3 +1,3 @@
 spec mxDescending__base_ee2db91:
-  resource { qubits: 3332 total, runtime: 158988160 ns, service_window: 0 .. 158988160 ns, gates: 1031 total, factories: 1 total, decoders: 5 total, classical_data_bandwidth: 4625 bits/us, qubit_routing_bandwidth: 401 qubits/us, ancilla_bandwidth: 2825 qubits/us }
+  resource { qubits: 3332 total, runtime: 43558752 ns, service_window: 0 .. 43558752 ns, gates: 1031 total, factories: 1 total, decoders: 5 total, classical_data_bandwidth: 4604 bits/us, qubit_routing_bandwidth: 3110 qubits/us, ancilla_bandwidth: 2260 qubits/us }
 

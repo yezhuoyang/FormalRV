@@ -23,7 +23,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
 | `.qppm` | 675.408 h (2,431,468,182,230,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row |
 | `.qec` | 689.901 h (2,483,644,981,004,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qec.json`): ×1.021 the PPM row |
-| System `D_sys` | 13.42 years (423,424,075,527,559,260 ns) | VM-validated in strict mode (`Pinnacle.system.json`): ×170.5 the QEC row |
+| System `D_sys` | 3.69 years (116,377,453,281,404,243 ns) | VM-validated in strict mode on the machine of the seven-audit standard (`Pinnacle.system.json`): ×46.86 the QEC row |
 
 ### Why the program row is what it is
 
@@ -71,14 +71,14 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 
 ### Why the System row is what it is
 
-**System, ×170.5 the QEC row: every round at System durations, serialized on the lookups.**
+**System, ×46.86 the QEC row: every round at System durations, serialized on the lookups.**
 
-- **The prime loop.** 99.996% of `D_sys` is `pnAllPrimes`: P = 29,960 primes, one after another, 3.926 h each (`pnPrimeStep`, 14,132,380,592,880 ns). At the QEC row a prime takes 82.9 s. The tail phase-up `pnTailPhase` adds 3.23 h once.
-- **The window lookups.** 77% of a prime step is `pnLoop1`: W1 = 293 windows of 37.2 s. In a window each of the 127 entries writes D = 32 table bits. Each bit has a fixed slot of 4.68 ms, set or not, serialized on the lookup's control: three surgery sequences of about 1.4 ms (16 rounds each of the block, of a logical-ancilla patch and of the merged code) and a 10 µs reaction. Each entry also spends 119.8 ms decoding its address. That makes 127 × (32 × 4.68 ms + 119.8 ms) = 34.2 s of the 37.2 s.
-- **Rounds.** A `PinnacleGB254` round is 22,900 ns in the listing, a surgery round 33,900 ns, against the paper's 1 µs code cycle at the QEC layer. A round's 254 checks are spread: the listing holds at most 127 gates and 147 qubits/µs of routing for the block at once.
-- **The machine.** Four services of the assumed machine are raised to what the schedule holds ([Inputs/Assumed](../Inputs/Assumed/README.md), gaps 4 and 5). The tail phase-up reads parities of 958,720 records in one 40 ns frame step: 23,968,340 bits/µs. The background maintenance of the 158 GB254 blocks holds one decoder, 105 bits/µs and 1,270 qubits/µs of resets per block, all of the per-block rule's decoders and resets, so the computation's own 8 decoders and 6,635 qubits/µs come on top: 166 decoders, 23,984,930 bits/µs and 207,295 qubits/µs. Every gadget was scheduled against the first machine and restored from its P6 checkpoint; a fresh schedule on the larger machine could only be as tight or tighter, so `D_sys` is an upper bound for it.
+- **The prime loop.** 99.996% of `D_sys` is `pnAllPrimes`: P = 29,960 primes, one after another, 1.079 h each (`pnPrimeStep`, 3,884,263,078,956 ns). At the QEC row a prime takes 82.9 s. The tail phase-up `pnTailPhase` adds 0.888 h once.
+- **The window lookups.** 77% of a prime step is `pnLoop1`: W1 = 293 windows of 10.23 s. In a window each of the 127 entries writes D = 32 table bits. Each bit has a fixed slot of 1.29 ms, set or not, serialized on the lookup's control: three surgery sequences (16 rounds each of the block, of a logical-ancilla patch and of the merged code) and a reaction. Each entry also spends 32.85 ms decoding its address. That makes 127 × (32 × 1.29 ms + 32.85 ms) = 9.41 s of the 10.23 s.
+- **Rounds.** A `PinnacleGB254` round is 4,997 ns in the listing, a surgery round 7,247 ns (`SeedX0_port`), against the paper's 1 µs code cycle at the QEC layer. The background maintenance holds 127 gates of a block at once, half the board's 254 per block, so a round's 254 weight-6 checks run in 14 layers of at most 21.
+- **The machine.** The machine of the seven-audit standard ([Inputs/Standard](../Inputs/Standard/README.md)) on the assumed point ([Inputs/Assumed](../Inputs/Assumed/README.md)). The background maintenance of the 158 GB254 blocks holds one decoder, 84 bits/µs, 1,470 qubits/µs of routing and 1,016 qubits/µs of resets per block. With the computation's own 8 decoders, 23,968,277 bits/µs (the tail phase-up reads parities of 958,720 records in one 40 ns frame step), 6,050 and 5,308 qubits/µs, the VM reserves 166 decoders, 23,981,549 bits/µs, 238,310 qubits/µs of routing and 165,836 of resets, within the machine's 166, 23,984,930, 239,000 and 207,295. The routing capacity is the program's peak: the board's 84,136 qubits/µs was refused.
 - **Precision.** P6 ran with the opt-in `reuse-instances` (QEC_TO_SYS_PASSES.md F85, owner OK of 23 October 2026): quantified instances are derived once per outermost scope, sound and possibly less tight.
-- **The VM run.** Strict mode (`--require-specs`); `pnLoop1`'s address bits read `2^i` under a 7-trip loop, which the VM cuts to exact trips by default (75c58b9f; the run of 92ef0525 took the branch's former `--split-symbolic-operators`), `FORMALRV_VM_PARTITION_FACTOR=8` (448b56c2), `FORMALRV_VM_STRUCTURE_LIMIT=500000000`, `FORMALRV_VM_CACHE_LIMIT=256`, `OCAMLRUNPARAM=o=20` and the opt-in `FORMALRV_VM_CM_EXPORT_HULL=4096` (classical-memory figures hulled; 21 parity families bounded by intervals, 92ef0525; the verdict does not depend on them). RESOURCE_VALIDATED: peak 83,596 qubits of 86,031, exit 0, 2.95 GB, 12,476 s. Re-executed on the VM of the merge with main (26 October 2026, without the option): the same verdict field for field, 17,077 cpu-s. The walk takes `pnPrimeStep` parametrically, then exactly at the prime loop's index, cuts `pnLoop1`'s 127-entry loops to single trips and walks `pnReverseRound` once per trip of its 5-trip loop.
+- **The VM run.** Strict mode (`--require-specs`); `pnLoop1`'s address bits read `2^i` under a 7-trip loop, which the VM cuts to exact trips by default (75c58b9f), `FORMALRV_VM_PARTITION_FACTOR=8` (448b56c2), `FORMALRV_VM_STRUCTURE_LIMIT=500000000`, `FORMALRV_VM_CACHE_LIMIT=256`, `OCAMLRUNPARAM=b,o=20` and the opt-in `FORMALRV_VM_CM_EXPORT_HULL=4096` (classical-memory figures hulled; 21 parity families bounded by intervals; the verdict does not depend on them). RESOURCE_VALIDATED on VM 0a2ebfcc: peak 83,596 qubits of 84,000, exit 0, 3.9 GB, 12,864 cpu-s. The walk takes `pnPrimeStep` parametrically, then exactly at the prime loop's index, cuts `pnLoop1`'s 127-entry loops to single trips and walks `pnReverseRound` once per trip of its 5-trip loop.
 
 ## Success probability, row by row
 
@@ -106,7 +106,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | + idle over the full program's longest path | 0.07466 | 0.85739 | 1.1663 | 55.05 h |
 | + idle over the PPM program's longest path | 0.07469 | 0.85736 | 1.1664 | 787.8 h |
 | + idle over the QEC program's longest path | 0.07469 | 0.85736 | 1.1664 | 804.7 h |
-| + idle over the System row | 0.07986 | 0.85294 | 1.1724 | 137,897 h (15.7 years) |
+| + idle over the System row | 0.07609 | 0.85616 | 1.1680 | 37,758 h (4.3 years) |
 
 - **Synthesis.** Every synthesized rotation request has certified error at most 2·10⁻⁹ (`CliffordTSpec.ctEps_le`). The `.qppm` makes 32 requests, so E ≤ 6.4·10⁻⁸.
 - **The `.qppm`'s locations.** They replace the paper's counted ones:
@@ -114,5 +114,5 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
   - 7,465,644,225 T states at 10⁻¹¹ (Λ 0.0747): four per Toffoli and 2,849 rotation steps, against the paper's τ = 7.11·10⁹ (Λ 0.0711).
 
   `--expected-attempts` reads these counts with `walk free-table-indices` (the `.qppm`'s `.runtime`) in 21 seconds; keyed, the same walk did not finish in 50 minutes.
-- **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶), 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵) and 3.92·10¹⁴ over the QEC row (Λ 3.1·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h, and 804.7 h at the QEC row.
+- **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶), 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵) and 3.92·10¹⁴ over the QEC row (Λ 3.1·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h, and 804.7 h at the QEC row. Over the System row they are 1.84·10¹⁶ (Λ 1.4·10⁻³), and the expected time is 37,758 h (4.3 years).
 

@@ -16,8 +16,8 @@
    "joined_utf8_bytes": 54312225
   },
   "Pinnacle.sysprog": {
-   "joined_utf8_sha256": "cc756be0644db142840eee134983d1005637695e575fe18060265473c212660f",
-   "joined_utf8_bytes": 213064253
+   "joined_utf8_sha256": "8e4c3d708452faff98deffa5f65b35c25a6f300e40710d7a751b0f6cfce7efea",
+   "joined_utf8_bytes": 215704031
   }
  },
  "shared_lookup": {
@@ -51,12 +51,12 @@
   "elapsed_seconds": 2.886
  },
  "full_qec_stage": "FormalRV/Audit/Pinnacle/Pinnacle.qec (stage folder; joined fingerprint under stages)",
- "system_stage": "FormalRV/Audit/Pinnacle/Pinnacle.sysprog (stage folder, joined md5 53198d46; compiled at the assumed point Resource/Inputs/Assumed/assumed_us_e4.machine)",
+ "system_stage": "FormalRV/Audit/Pinnacle/Pinnacle.sysprog (stage folder, joined md5 4e03c94e; compiled on 13-14 November 2026 at the assumed point Resource/Inputs/Assumed/Assumed.inputs on the machine of the seven-audit standard Resource/Inputs/Standard/Pinnacle.machine, by qec_sys_staged of 79daa05ad, the compiler of the listing before)",
  "resource_vm_verdict": {
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound, --require-specs",
-  "vm_source_revision": "92ef0525",
-  "runtime_upper_bound_ns": "423424075527559260",
+  "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
+  "runtime_upper_bound_ns": "116377453281404243",
   "peak_qubits_upper_bound": 83596,
   "report": "Resource/Reports/HierarchicalRuntime/Pinnacle.system.json"
  },
@@ -71,5 +71,5 @@
   "scope": "Complete corrected source, single-family GB254 diagnostic; built-in parser readback and unchanged source/catalog checks pass. Not installed as full paper QEC; banked architecture, 668 layout obligations, System and VM remain open."
  },
  "mapping_implementation_revision": "codex/audit-logical-checkpoint e6eefd23: the three hashes above are the files at that commit, the tools that generated Pinnacle.qppm",
- "regeneration_status": "2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision: merge with main's tool): Pinnacle.qppm, Pinnacle.qec and Pinnacle.sysprog are kept as generated at codex/audit-logical-checkpoint e6eefd23, whose Map_inline renamed every callee binder to a fresh name. The merged Map_inline renames a binder only where it would capture a caller actual or the placement (main df208917), and the merged prepare_mapped_qppm emits canonical text (Canon_emit) as main's does, so regenerating Pinnacle.qppm with the recorded command now gives a different text (binder names and layout), which is not installed: the QEC and System rows and the VM verdict are on these stages. The source of all three is the Pinnacle.prog above. Pinnacle.qec was compiled with two behaviours of that branch that the merged compiler keeps opt-in so that main's stages are unchanged: Site_facts' further call-site candidates (`--opt site-bounds`) and reset-read's Clifford-transported orientation (`--opt reset-read-transported`); a regeneration of Pinnacle.qec names both. It was not re-run after the merge (about 3 h, 6.6 GB). 2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision): the merge keeps main's staged compiler (.qec -> .sysprog), whose listings are byte-identical to main's installed ones; the staged compiler of codex/audit-logical-checkpoint, which compiled this paper's .sysprog listing, stays on that branch (its K6 normal-form fixes, P6 checkpoints, fact-context speedups, negated guards in the staged IR and `--opt reuse-instances`; docs/design/QEC_TO_SYS_PASSES.md F85-F87). The installed listing is kept as generated there and the VM verdict is on it; main's staged compiler is not claimed to regenerate it. The merge also keeps main's Nat_inequality, without the finite prover of that branch, which Pinnacle's call-site layout proofs used (Beverland's recipe is refused by the merged compiler for this reason); Pinnacle.qec is therefore not expected to regenerate with the merged compiler either."
+ "regeneration_status": "2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision: merge with main's tool): Pinnacle.qppm and Pinnacle.qec are kept as generated at codex/audit-logical-checkpoint e6eefd23, whose Map_inline renamed every callee binder to a fresh name. The merged Map_inline renames a binder only where it would capture a caller actual or the placement (main df208917), and the merged prepare_mapped_qppm emits canonical text (Canon_emit) as main's does, so regenerating Pinnacle.qppm with the recorded command now gives a different text (binder names and layout), which is not installed: the QEC and System rows and the VM verdict are on these stages. The source of both is the Pinnacle.prog above. Pinnacle.qec was compiled with two behaviours of that branch that the merged compiler keeps opt-in so that main's stages are unchanged: Site_facts' further call-site candidates (`--opt site-bounds`) and reset-read's Clifford-transported orientation (`--opt reset-read-transported`); a regeneration of Pinnacle.qec names both. It was not re-run after the merge (about 3 h, 6.6 GB). 2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision): the merge keeps main's staged compiler (.qec -> .sysprog), whose listings are byte-identical to main's installed ones; the staged compiler of codex/audit-logical-checkpoint, which compiled this paper's .sysprog listing, stays on that branch (its K6 normal-form fixes, P6 checkpoints, fact-context speedups, negated guards in the staged IR and `--opt reuse-instances`; docs/design/QEC_TO_SYS_PASSES.md F85-F87). The installed listing was compiled by that compiler (79daa05ad) on the machine of the seven-audit standard (13-14 November 2026) and the VM verdict is on it; main's staged compiler is not claimed to regenerate it. The merge also keeps main's Nat_inequality, without the finite prover of that branch, which Pinnacle's call-site layout proofs used (Beverland's recipe is refused by the merged compiler for this reason); Pinnacle.qec is therefore not expected to regenerate with the merged compiler either."
 }

@@ -75,6 +75,10 @@ unchecked.
 
 ## `assumed_us_e4.machine` (the machine)
 
+Since 14 November 2026 the System row is compiled on the machine of the seven-audit standard,
+[`Standard/Pinnacle.machine`](../Standard/README.md), at this folder's point. This machine is the one of the
+listing before and of the closure variants below.
+
 The paper's fields are kept: the 1 µs code cycle, the 10-cycle reaction time,
 the 1,807-qubit magic engine with its 18-cycle period, and the GB254 block
 footprints (860 processing, 508 memory, 88-qubit memory port). The services the

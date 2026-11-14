@@ -36,7 +36,8 @@ dune exec analysis/system_sensitivity/pinnacle_code_cases.exe -- --providers
 By user decision of 19 October 2026, values the paper does not fix are chosen by us and kept in
 [`Assumed/`](Assumed/README.md): the parameter point (s = 2, m = 2048, ell = 20, D = 32, P = 29,960)
 and an assumed 1e-4 machine, each value classified as public, derived or chosen. Results at that
-point are not the paper's published entry.
+point are not the paper's published entry. The System row runs at that point on the machine of the seven-audit standard
+([`Standard/`](Standard/README.md)).
 
 ## Memory and processing family assignment
 

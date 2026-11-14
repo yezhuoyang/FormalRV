@@ -1,4 +1,4 @@
 spec maintenance@PinnacleGB254:
-  resource { blocks: (m + 13)/14 + (pnTop - m + 13)/14 total, block_qubits: 254 total, measure_qubits: 254 total, gates: 127 total, decoders: 1 total, classical_data_bandwidth: 105 bits/us, ancilla_bandwidth: 1270 qubits/us, round: 22900 ns, qubit_routing_bandwidth: 147 qubits/us, decode_batch_rounds: 1 total, logical_ancilla: 1 total }
+  resource { blocks: (m + 13)/14 + (pnTop - m + 13)/14 total, block_qubits: 254 total, measure_qubits: 254 total, gates: 127 total, decoders: 1 total, classical_data_bandwidth: 84 bits/us, ancilla_bandwidth: 1016 qubits/us, round: 4997 ns, qubit_routing_bandwidth: 1470 qubits/us, decode_batch_rounds: 1 total, logical_ancilla: 1 total }
   round_body surfaceRound__PinnacleGB254(0, 0, 0)
 

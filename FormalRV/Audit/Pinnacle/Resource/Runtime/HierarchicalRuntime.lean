@@ -62,9 +62,10 @@ theorem bounds :
     progBound = 169930008879429 ∧ qppmBound = 2431468182230000 ∧ qecBound = 2483644981004000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The System row: the listing's written program deadline, validated by the VM in strict mode
-(`Resource/Reports/HierarchicalRuntime/Pinnacle.system.json`), about 13.4 years. -/
-def systemNs : ℚ := 423424075527559260
+/-- The System row: the listing's written program deadline on the machine of the seven-audit standard
+(`Resource/Inputs/Standard/Pinnacle.machine`), validated by the VM in strict mode
+(`Resource/Reports/HierarchicalRuntime/Pinnacle.system.json`), about 3.69 years. -/
+def systemNs : ℚ := 116377453281404243
 
 /-- The paper's runtime per shot, its formula at our assumed point (the paper prints none there):
 t = 18 us × (2/(3·0.98) + 1/3) × 10,670,673,360 logical cycles (`Pinnacle.success`). -/
@@ -72,13 +73,13 @@ def paperNs : ℚ := 9539581983840000 / 49
 
 /-- The table's gaps, each the ratio to the preceding row, exactly: the program row against the
 paper's formula (47.20 h against 54.08 h), the PPM row against the program row (675.41 h, ×14.31),
-the QEC row against the PPM row (689.90 h, ×1.021), the System row against the QEC row (13.42 years,
-×170.48). -/
+the QEC row against the PPM row (689.90 h, ×1.021), the System row against the QEC row (3.69 years,
+×46.86). -/
 theorem gaps :
     progBound / paperNs = 2775523478364007 / 3179860661280000 ∧
       qppmBound / progBound = 2431468182230000 / 169930008879429 ∧
       qecBound / qppmBound = 1241822490502 / 1215734091115 ∧
-      systemNs / qecBound = 1924654888761633 / 11289295368200 := by
+      systemNs / qecBound = 116377453281404243 / 2483644981004000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Pinnacle.HierarchicalRuntime

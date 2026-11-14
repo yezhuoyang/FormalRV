@@ -5,24 +5,24 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "merge of main into codex/audit-logical-checkpoint (2026-10-26); the listing at 92ef0525",
- "binaries_built_from": "the listing: qec_sys_staged built from 79daa05a (compiler/ as committed there) in compiler/_build_sysc_gens2_20261022, every one of the 94 units restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503, scheduled by the binaries of 217d2710 and 22a65693 against the first machine; SYSC_P6_CACHE_FORCE_KEY); the VM: resource_vm of 7bd9c33d5 (ftq_vm/ocaml/resource_vm.ml sha1 3e1d8ee4511dff742038a4811732b26bf325c0c4, the vm_source_sha1 of the VM report)",
- "vm_source_sha1": "3e1d8ee4511dff742038a4811732b26bf325c0c4",
+ "source_revision": "machine standard (owner, 10 November 2026, issue #27): the listing compiled on the owner's 32 GB Windows computer on 13-14 November 2026 from the installed QEC stage, with only the machine changed from the recipe of record",
+ "binaries_built_from": "the listing: qec_sys_staged built from 79daa05ad (compiler/ as committed there, the compiler of the listing before), with a fresh P6 checkpoint folder; the VM: resource_vm of cdab305a4 (ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b, symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a, the provenance of the VM report)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
-  "qec": "the root QEC stage FormalRV/Audit/Pinnacle/Pinnacle.qec: PinnacleGB254 [[254,14,16]] memory, processing and ancilla blocks, four-T Jones Toffolis",
-  "system": "qec_sys_staged FormalRV/Audit/Pinnacle/Pinnacle.qec --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine --opt derive-contracts,min-arms,reuse-instances --point FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs (SYSC_P6_CACHE=compiler/_scratch/audit-continuation-20261017/p6cache_pinnacle, SYSC_P6_CACHE_FORCE_KEY=c86f5a17327ae88926fb7cb1ec37a503, SYSC_KEEP_REPORT=1, SYSC_LISTING_REPORT_ONLY=1, SYSC_LISTING_CHECKS=off, SYSC_C5=off, OCAMLRUNPARAM=o=40)",
-  "vm": "resource_vm FormalRV/Audit/Pinnacle/Pinnacle.sysprog --json --validate-resources --require-specs --inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=500000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1, FORMALRV_VM_PARTITION_FACTOR=8); run on the installed stage folder"
+  "qec": "the root QEC stage FormalRV/Audit/Pinnacle/Pinnacle.qec: PinnacleGB254 [[254,14,16]] memory, processing and ancilla blocks, four-T Jones Toffolis (joined md5 8d2dac77) (joined md5 8d2dac77)",
+  "system": "qec_sys_staged FormalRV/Audit/Pinnacle/Pinnacle.qec --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Standard/Pinnacle.machine --opt derive-contracts,min-arms,reuse-instances --point FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs (SYSC_P6_CACHE=a fresh folder, SYSC_KEEP_REPORT=1, SYSC_LISTING_REPORT_ONLY=1, SYSC_LISTING_CHECKS=off, SYSC_C5=off, OCAMLRUNPARAM=s=8M,o=40); run from the repository root",
+  "vm": "resource_vm FormalRV/Audit/Pinnacle/Pinnacle.sysprog --json --validate-resources --require-specs --provenance --inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Standard/Pinnacle.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=500000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1, FORMALRV_VM_PARTITION_FACTOR=8)"
  },
  "assumptions": [
   {
-   "name": "assumed_point_and_machine",
-   "source": "OURS",
-   "text": "The assumed parameter point and machine of Resource/Inputs/Assumed/README.md (the paper's 1e-4 configuration at s = 2, ell = 20, D = 32, P = 29,960; the services the paper does not fix chosen by the Beverland point's recipe). Three services are raised to what the schedule holds with the background maintenance of the 158 GB254 blocks (gaps 4 and 5 there): classical_data_bandwidth from 200,660 to 23,984,930 bits/us (the tail phase-up's parities, 23,968,340, plus 16,590 of maintenance), decoders from 158 to 166 (8 of the computation at once plus one per block) and ancilla_bandwidth from 200,660 to 207,295 qubits/us (6,635 plus 200,660); the compiler's root pre-check and the strict VM refused the first machine (decoders 166 against 158). The machine file restates the listing's maintenance input, as strict mode requires: every live encoded-ancilla block is a PinnacleGB254 block."
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27); routing 2026-11-12",
+   "text": "The machine of Resource/Inputs/Standard/README.md, by the standard of the seven audits: the shared superconducting times (25 ns one-qubit gate, 550 ns readout, 250 ns reset, 100 ns route), a 33 ns two-qubit gate computed from the paper's 1 us cycle, a 1,270 ns decoder from the literature (the paper's reaction time counts from the start of an 18-cycle logical measurement, so it does not set the decoder), board capacities, 84,000 qubits (the program's peak, 83,596), and qubit_routing_bandwidth at the program's peak, 239,000 qubits/us (on the 100 ns route the 158 maintained blocks reserve 238,310; the VM refused the board's 84,136)."
   },
   {
-   "name": "restored_schedules",
+   "name": "assumed_point",
    "source": "OURS",
-   "text": "Every unit was scheduled by P6 against the first machine (158 decoders, 200,660 bits/us and 200,660 qubits/us of reset bandwidth) and restored from its checkpoint; only the contract derivation and the VM read the raised services. A schedule made on the larger machine could only be as tight or tighter, so D_sys is an upper bound for it."
+   "text": "The assumed parameter point of Resource/Inputs/Assumed/README.md (the paper's 1e-4 configuration at s = 2, ell = 20, D = 32, P = 29,960). Three services stay raised to what the schedule holds with the background maintenance of the 158 GB254 blocks: classical_data_bandwidth 23,984,930 bits/us, 166 decoders and ancilla_bandwidth 207,295 qubits/us. The machine file restates the listing's maintenance input, as strict mode requires: every live encoded-ancilla block is a PinnacleGB254 block."
   },
   {
    "name": "reuse_instances",
@@ -32,7 +32,7 @@
   {
    "name": "listing_checks",
    "source": "OURS",
-   "text": "The compiler's report-only listing checks were not run on the installed listing (SYSC_LISTING_CHECKS=off; the listing is final before them, and the staged corpus compiles byte-identical with and without the switch). In a run with them, the C6 span check of pnPrimeStep alone took 11,756 s and the run ended at a 6-hour cap; C5 was off. Milestone 6 stays open."
+   "text": "The compiler's report-only listing checks were not run on the installed listing (SYSC_LISTING_CHECKS=off and SYSC_C5=off, as in the recipe of record; the listing is final before them). Milestone 6 stays open."
   },
   {
    "name": "symbolic_operators_cut_loops",
@@ -42,13 +42,13 @@
   {
    "name": "classical_memory_export_hull",
    "source": "owner decision 2026-10-21",
-   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: classical-memory figures and record-liveness protocol counts are upper bounds; 100 frames were hulled, and 21 parity families (the tail phase-up's parities over 958,720 records, read at pnPrime*(v/D) + v%D) are bounded by interval arithmetic over their index. The verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
+   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: classical-memory figures and record-liveness protocol counts are upper bounds; 97 frames were hulled, and 21 parity families (the tail phase-up's parities) are bounded by interval arithmetic over their index. The verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
   }
  ],
  "artifacts": [
   {
-   "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine",
-   "md5": "4553ed5f7a3438fd2eb6a2256c50891d"
+   "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Standard/Pinnacle.machine",
+   "md5": "649609ba02eb73fe5309279c61220246"
   },
   {
    "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs",
@@ -59,13 +59,13 @@
    "md5": "2cd60a667f1f100dee2d49a2bb226369"
   }
  ],
- "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
+ "listing_md5": "4e03c94e123e7dab0c95486a4e9d66a4",
  "vm_report": "FormalRV/Audit/Pinnacle/Resource/Reports/HierarchicalRuntime/Pinnacle.system.vm.json",
  "listing_installed": "FormalRV/Audit/Pinnacle/Pinnacle.sysprog",
  "written_specification": {
-  "program_runtime_ns": "423424075527559260",
+  "program_runtime_ns": "116377453281404243",
   "program_qubits": 615415808,
-  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances; the VM's peak below is checked again against the machine's 86,031.",
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances; the VM's peak below is checked again against the machine's 84,000.",
   "machine_inputs": [
    "spec inputs.maintenance@PinnacleGB254: resource { logical_ancilla: 1 total }"
   ]
@@ -74,49 +74,34 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": "423424075527559260",
+  "runtime_upper_bound_ns": "116377453281404243",
   "peak_qubits_upper_bound": 83596,
-  "cpu_seconds": 7430.894,
-  "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
+  "cpu_seconds": 12864.359,
+  "listing_md5": "4e03c94e123e7dab0c95486a4e9d66a4",
   "inputs_md5": "94f823e1a91b7be893d0a1ab8c9c9ddb",
+  "machine_md5": "649609ba02eb73fe5309279c61220246",
   "service_reservations": {
    "max_parallel_gates": 21351,
    "factories": 1,
    "decoders": 166,
-   "classical_data_bandwidth": 23984930,
-   "qubit_routing_bandwidth": 23921,
-   "ancilla_bandwidth": 207295
+   "classical_data_bandwidth": 23981549,
+   "qubit_routing_bandwidth": 238310,
+   "ancilla_bandwidth": 165836
   }
  },
  "result": {
-  "runtime_ns": "423424075527559260",
-  "hours": 117617.79875765534,
-  "days": 4900.741614902306,
-  "years": 13.417499287891324
+  "runtime_ns": "116377453281404243",
+  "hours": 32327.070355945623,
+  "days": 1346.9612648310676,
+  "years": 3.687778959154189
  },
  "gap": {
-  "against_qec_row": "1924654888761633/11289295368200 (x170.48)",
-  "mechanism": "99.996% of D_sys is pnAllPrimes: P = 29,960 primes one after another, 3.926 h each (82.9 s at the QEC row). 77% of a prime step is pnLoop1: W1 = 293 windows of 37.2 s; in a window each of 127 entries writes D = 32 table bits, each in a fixed 4.68 ms slot (three surgery sequences of about 1.4 ms, each 16 rounds of the block, of a logical-ancilla patch and of the merged code, and a 10 us reaction), serialized on the lookup's control, plus 119.8 ms of address decoding. A PinnacleGB254 round is 22,900 ns in the listing and a surgery round 33,900 ns, against the paper's 1 us code cycle at the QEC layer: a round's 254 checks are spread, the listing holding at most 127 gates and 147 qubits/us of routing for the block at once."
+  "against_qec_row": "116377453281404243/2483644981004000 (x46.86)",
+  "against_listing_before": "1,346.96 d against 4,900.74 d on the machine of the listing before (x0.275)",
+  "mechanism": "99.996% of D_sys is pnAllPrimes: P = 29,960 primes one after another, 1.079 h each (82.9 s at the QEC row). 77% of a prime step is pnLoop1: W1 = 293 windows of 10.2 s; in a window each of 127 entries writes D = 32 table bits, each in a fixed 1.29 ms slot (three surgery sequences, each 16 rounds of the block, of a logical-ancilla patch and of the merged code, and a reaction), serialized on the lookup's control, plus 32.85 ms of address decoding. A PinnacleGB254 round is 4,997 ns in the listing and a surgery round 7,247 ns, against the paper's 1 us code cycle at the QEC layer: maintenance holds 127 gates of a block at once, half the board's 254, so a round's 254 weight-6 checks run in 14 layers of at most 21."
  },
- "compile": "exit 0, 11.5 GB, 1,968 s (all 94 units restored from P6 checkpoints; scheduling them took about 2 days of compute, the entry contract 58,915 s)",
- "vm_run": "exit 0, 7,431 cpu-s, 2.9 GB footprint, on the VM of record 3e1d8ee4 (7bd9c33d5, 7 November 2026) by the recipe; source_record_reads: not shown written, at most 62,533,943,942 bits of source records (the same bound as protocol_findings.read_unwritten)",
+ "compile": "two attempts on a fresh P6 folder: the first stopped at a 12.5 GB memory cap after P6 (3,047 s); the second resumed from the 94 checkpoints and wrote the listing (52,781 s, 12.1 GB)",
+ "vm_run": "exit 0, 12,864 cpu-s, 3.9 GB, on VM 0a2ebfcc by the recipe; source_record_reads: not shown written, at most 62,533,943,942 bits of source records",
  "speed_and_memory": "The strict walk walks pnPrimeStep parametrically, falls back to an exact walk at the prime loop's index (its parametric walk of pnResidueForward refuses), cuts pnLoop1's 127-entry loops to single trips and walks pnReverseRound once per trip of pnReverseRounds' 5-trip loop; FORMALRV_VM_STRUCTURE_LIMIT=60000000 (Beverland's) was exceeded in the exact walk of pnPrimeStep.",
- "failures": [],
- "checks": {
-  "status": "CHECKED_AT_THE_ASSUMED_POINT_NOT_ADMITTED",
-  "date": "2026-10-27/28",
-  "receipt": "FormalRV/Audit/Pinnacle/Resource/Reports/SystemChecks.log",
-  "compile": "qec_sys_staged at 696f9a4c, --opt derive-contracts,min-arms,reuse-instances,fact-contexts,normal-keys,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks --point Resource/Inputs/Assumed/Assumed.inputs, every unit restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503); stopped by a memory watchdog in C6 spans of pnPrimeStep after P1-P6 (K6 per unit), C1, C2, C4 and its dumps",
-  "replays": "compiler/tools/sysc_listing_replay.ml (in compiler/test/ at those commits) on the compile's dumps, in parts (C5 and C6 at 13ef49a8, L2 and L3 at 9421783c with census-forms)",
-  "listing": "the dumped listing has the installed listing's lines (53198d46) exactly; the installed file adds only the writer's layout",
-  "results": {
-   "C5": "84,226 separations proved (133 at the parameter point only), 0 not proved",
-   "C6_spans": "184,880 ends proved, 0 not compared, 0 not proved",
-   "C6_trips": "0 not proved; 25 overlapping loops unverified (21 a callee without a footprint, 4 a symbolic length)",
-   "L1": "508 round-helper checks, 154 representative alternatives",
-   "L2": "89 of 94 units: 467 entries equal the demand, 255 exceed it, 0 not proved; 5 units not checked within 900 processor seconds each (pnForwardStep, pnReverseStep, pnAccumulate, pnResidueForward, pnPrimeStep)",
-   "L3": "10,799 decode bands tiled, 12,852 orderings proved, 0 open, 0 not tiled, 0 not decoded, 0 unmatched"
-  },
-  "meaning": "Milestone 6 stays open: the listing is not admitted while L2 is not checked on 5 units and 25 trip loops are unverified. Every check that ran holds; where a check holds at the point only it is counted (C5 133)."
- }
+ "failures": []
 }
