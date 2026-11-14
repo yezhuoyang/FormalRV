@@ -23,7 +23,10 @@ let kept : (string * (string * string) list) list =
                 ; ("checkpoint_inputs", "the caller sets it before a compile") ])
   ; ("sysc_expand.ml",
      [ ("explicit_maintenance", "the caller sets it before a compile")
-     ; ("round_room", "a hook the driver assigns every pass") ])
+     ; ("round_room", "a hook the driver assigns every pass")
+     ; ("extractor_merge", "a hook wired at start-up")
+     ; ("extractor_extract", "a hook wired at start-up")
+     ; ("extractor_split", "a hook wired at start-up") ])
   ; ("sysc_lin.ml",
      [ ("split_ref", "a hook wired at start-up")
      ; ("lemmas_ref", "a hook wired at start-up")

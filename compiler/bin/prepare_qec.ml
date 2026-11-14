@@ -437,6 +437,12 @@ let () = try
     let file,log=Surgery_windows_pass.literal_families lowered.Rules1.file in
     List.iter (Printf.eprintf "%s\n%!") log;
     {lowered with Rules1.file=file} in
+  (* --opt literal-base: every statement without rv_database, under the same condition
+     (Surgery_windows_pass.literal_base); with or without windows *)
+  let lowered=
+    let file,log=Surgery_windows_pass.literal_base lowered.Rules1.file in
+    List.iter (Printf.eprintf "%s\n%!") log;
+    {lowered with Rules1.file=file} in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));

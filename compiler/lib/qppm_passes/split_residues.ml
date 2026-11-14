@@ -468,17 +468,21 @@ let apply (file : qppm_file) : qppm_file * string list =
     reached in [before], or a copy made since, that no call reaches in [after] (every call of it now goes to a
     copy) is left out, like the gadgets the source's program never reached; their names are returned. A gadget
     no call names in [before] either stays: the items of the rotation synthesis are called by the rotations, not
-    by a call statement. *)
+    by a call statement.  What such a gadget calls stays with it (a pass before the copies may leave a gadget
+    without a caller, as `interleave-carry` leaves the four sweeps of a carry tree it wrote as two: its level
+    gadgets would be removed under it). *)
 let close_after ~(before : qppm_file) (after : qppm_file) : qppm_file * string list =
   let module Names = Qppm_call_scope.Names in
-  let reached (f : qppm_file) =
+  let reached ?(more = Names.empty) (f : qppm_file) =
     let by_name = Hashtbl.create 256 in
     List.iter (fun (g : gadget) -> Hashtbl.replace by_name g.gname g) f.gadgets;
     let roots = match f.prog_body with Some b -> Qppm_call_scope.callees b | None -> Names.empty in
-    Qppm_call_scope.reachable roots ~callees:(fun name -> match Hashtbl.find_opt by_name name with
+    Qppm_call_scope.reachable (Names.union roots more) ~callees:(fun name -> match Hashtbl.find_opt by_name name with
         | Some g -> Qppm_call_scope.callees g.gbody | None -> Names.empty) in
-  let was = reached before and is = reached after in
+  let was = reached before in
   let had = Names.of_list (List.map (fun (g : gadget) -> g.gname) before.gadgets) in
+  let unnamed = Names.filter (fun n -> not (Names.mem n was)) had in
+  let is = reached ~more:unnamed after in
   let superseded (g : gadget) = (Names.mem g.gname was || not (Names.mem g.gname had)) && not (Names.mem g.gname is) in
   let dropped, kept = List.partition superseded after.gadgets in
   ({ after with gadgets = kept }, List.map (fun (g : gadget) -> g.gname) dropped)

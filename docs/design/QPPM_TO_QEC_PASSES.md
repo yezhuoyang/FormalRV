@@ -1232,6 +1232,48 @@ a wire and store into their own cells, cut and compared; a frame update under an
 hand, refused by the comparison; a loop whose trips read the cell the next trip stores, a cell that does not
 move with the trip and two cells a trip are not cut).
 
+**Every statement without the data base (`literal-base`, opt-in).** `literal-families` writes a family merge's
+members without `rv_database`; every other statement kept it. A frame update on wire w of a gadget names
+`Z[LogicData[(rv_database + w)/36][(rv_database + w)%36]]`, and with the base a formal the staged compiler
+cannot tell which blocks a gadget's frame updates touch: it takes the whole register, and a call on other
+blocks waits for them. Two levels of a carry tree on different registers ran one after the other for that
+reason alone, about 250 ms apart, where only the wait for their states overlapped. Under the same condition as
+`literal-families` (`db_zero`: every call passes the base through from the program's 0) the option writes every
+statement of a gadget without it and every call with 0 (`Surgery_windows_pass.literal_base`): a statement on a
+wire of literal position names its block, and one on a wire that moves with a loop a quotient of the loop
+index, which the scheduler bounds. A statement the substitution does not know is left as it is. The driver
+runs it with or without windows. Measured on an in-place addition of 144 bits (`[[468, 36, 20]]`, the study's
+machine with lifted bandwidths, VM `0a2ebfcc`, `RESOURCE_VALIDATED`): 13.13 s where it was 15.47 s; with
+`interleave-carry` 10.27 s where that option alone gives 13.76 s. More calls are then in flight at once, and
+the VM's bound on the qubits, the sum of their peaks, rises from 2.10 to 8.21 million (6.69 million with the
+paired levels and the late requests below). Tests: `test/lp_windows.ml` (a frame's wire before and after, the
+stages compared, a program that passes another base left as it is).
+
+**A layer of more Toffolis than the machine has factories (`magic-chunks`, with `surgery-windows`, opt-in).**
+A loop whose trips each request a magic state is one layer of windows whatever its length, and the fresh
+blocks of every trip (its state's three blocks, its fix-ups' six ancillas) are held from the layer's start
+though the factories deliver only so many states in one of their periods. With the option a loop of literal
+bounds that requests more than `FORMALRV_MAGIC_CHUNK_SIZE` states (the machine's factories, which this stage
+does not read: the caller states it) is cut into consecutive loops of at most that many requests
+(`Surgery_windows_pass.magic_chunks`): the same trips in the same order, each loop with windows of its own and
+a binder of its own (the unit's plans are found by their loops' binders: with one binder for the three loops
+the last plan was written three times, which the comparison with the serial stage refused). It changes the
+qubits only with the staged compiler's `late-prep`, `late-holders` and `prompt-releases`: without them every
+patch of a gadget is requested at its start and released at its end. Measured on a layer of 36 Toffolis on a
+machine of 12 factories (VM `0a2ebfcc`, `RESOURCE_VALIDATED`): whole, 1,186,014,000 ns on 490,077 qubits (the
+layer waits three factory periods for its last states, then runs its windows); in loops of 12 with the three
+options, 924,014,000 ns on 215,964 qubits (the first loop's windows run while the later states are made).
+Tests: `test/lp_windows.ml` (a loop of four requests cut at two, admitted, compared, compiled; a loop that
+fits left whole).
+
+**The carry tree's paired levels with the window recipe (`interleave-carry`).** `interleave-carry` writes the
+four sweeps of a carry tree as two interleaved ones and leaves the four sweep gadgets without a caller.
+`prepare_qec --closed-program` kept a gadget no call names (the items of the rotation synthesis are called by
+the rotations) but removed the level gadgets under them once every other call of a level went to a copy, and
+the lowering refused (`qclaPRounds: call qclaPLevel: UNDECLARED gadget`). `Split_residues.close_after` now
+keeps what such a gadget calls (`test/split_residues.ml`). The two levels of a trip act on different registers
+and mostly on different blocks; they run together only with `literal-base`.
+
 **Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
 address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
 ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy

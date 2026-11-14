@@ -258,6 +258,52 @@ let () =
                (String.concat "\n" (head @ wgroup @ [ split ] @ floop @ fbody @ rest))
          | _ -> check "data-first, two letters: the frame loop and the second window are found" false)
     | _ -> check "data-first, two letters: the windows are built" false));
+  (* `magic-chunks`: a loop of four trips that each request a state, cut at two requests; and `literal-base` *)
+  (let lower options = lower_with ~source:(twice "Z") b36 s36 ~trips:4 (windows @ [ Optional_passes.trip_bodies; Optional_passes.data_first ] @ options) in
+   Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "2";
+   let serial, whole = lower [] and _, cut = lower [ Optional_passes.magic_chunks ] in
+   (match whole, cut with
+    | Ok (whole, _), Ok (cut, _) ->
+        let count text sub =
+          let m = String.length sub in
+          let rec go i n = if i + m > String.length text then n else go (i + 1) (if String.sub text i m = sub then n + 1 else n) in
+          go 0 0 in
+        check "magic-chunks, off: one loop of requests, two windows" (count whole " magic |CCZ>" = 1 && count whole " = surgery " = 2);
+        check "magic-chunks: two loops of two requests, each with its own binder and its own two windows"
+          (count cut " magic |CCZ>" = 2 && has cut "for 0 <= k_m0 < 2:" && has cut "for 2 <= k_m1 < 4:" && count cut " = surgery " = 4);
+        check "magic-chunks: the second loop's windows are on its own trips" (has cut "surgery ALL k_m1 from 2 to 4 ");
+        (match admit cut with Ok () -> check "magic-chunks: the stage is admitted" true | Error m -> check ("magic-chunks: the stage is admitted: " ^ m) false);
+        same_trace "magic-chunks" serial cut;
+        check "magic-chunks: the staged compiler lowers the stage"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged "magic-chunks" 468 cut));
+        (* a size the loop fits: no cut *)
+        Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "4";
+        (match lower [ Optional_passes.magic_chunks ] with
+         | _, Ok (same, _) -> check "magic-chunks: a loop of as many requests as the size is left whole" (same = whole)
+         | _ -> check "magic-chunks: a loop of as many requests as the size is left whole" false);
+        (* `literal-base`: the program passes the base 0, and the gadget's frames name their wire without it *)
+        let file = Qec_text_input.parse whole in
+        Optional_passes.literal_base.Optional_passes.cell := true;
+        let based, log = Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Surgery_windows_pass.literal_base file) in
+        let text = Qec_print.render based in
+        check "literal-base, before: a frame names its wire from rv_database" (has whole "Z[LogicData[(rv_database + k)/36][(rv_database + k)%36]]");
+        check "literal-base: every statement is written without it, and it says so"
+          (has text "Z[LogicData[k/36][k%36]]" && not (has text "rv_database +") && List.exists (fun l -> has l "1 gadgets written without rv_database") log);
+        same_trace "literal-base" (Qec_print.render (fst (Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Optional_passes.literal_base.Optional_passes.cell := true; Surgery_windows_pass.literal_base (Qec_text_input.parse serial))))) text;
+        (* a program that passes another base: nothing changes *)
+        let moved = { file with Qec_ast.body =
+            (let rec go (p : Qec_ast.prog) = match p with
+               | Qec_ast.Call (n, args) -> Qec_ast.Call (n, List.map (fun a -> if a = Gexpr.Lit 0 then Gexpr.Lit 36 else a) args)
+               | Qec_ast.Seq (a, b) -> Qec_ast.Seq (go a, go b)
+               | p -> p in go file.Qec_ast.body) } in
+        Optional_passes.literal_base.Optional_passes.cell := true;
+        let kept, _ = Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Surgery_windows_pass.literal_base moved) in
+        check "literal-base: a program that passes another base is left as it is" (kept = moved)
+    | _ -> check "magic-chunks: the windows are built" false);
+   Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "");
   (* `source-stores`: trips that share a wire and store an outcome each in a source cell of their own *)
   (let cut = windows @ [ Optional_passes.commuting_groups ] in
    let serial, off = lower_with ~source:(stored ?cell:None) b36 s36 ~trips:4 cut in

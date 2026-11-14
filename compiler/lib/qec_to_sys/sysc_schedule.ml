@@ -1180,6 +1180,37 @@ let exclusive_max (e : idx) : idx =
     | e -> e in
   go e
 
+(* `bit-slots` (off unless named): in a span, a bit of a parameter table (`T[e] / c % 2`: the trip count of a
+   frame update or of a gate under a table bit) is charged as set, and where a span falls with it as clear.  A
+   span then reads no table: a loop over a table's bits has a period where `trip-clocks` gave it a step, and
+   the units above it have spans and time stamps without the table.  The VM, given a table by its bounds
+   only, charges a trip count that reads it at its maximum and fixes a step's table bits one value at a
+   time, at most 64 combinations; it refuses a table read in a period or in a time stamp.  In a small
+   exponentiation (words of 16 bits, their write a loop over the addresses at each literal bit) the loop
+   over the steps of a multiplication had the table bits of a whole lookup in its step, and the VM refused
+   it; a loop over the bits of a word, the bit's position in an exponent, was never clocked.  `bits_up` is an
+   upper bound and `bits_down` a lower one: sums and products of naturals grow with their parts, a truncated
+   subtraction falls with its right part, a quotient grows with its numerator. *)
+let bit_slots = ref false
+let rec reads_table (e : idx) : bool = match e with
+  | Arr _ -> true
+  | Lit _ | Var _ | RecBand _ -> false
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> reads_table a || reads_table b
+  | TableMax (_, a) -> reads_table a
+  | IfLt (a, b, c, d) -> reads_table a || reads_table b || reads_table c || reads_table d
+  | Sum (_, n, b) -> reads_table n || reads_table b
+let rec bits_bound (up : bool) (e : idx) : idx =
+  if not (reads_table e) then e else
+  match e with
+  | Mod (_, Lit 2) -> Lit (if up then 1 else 0)
+  | Add (a, b) -> Add (bits_bound up a, bits_bound up b)
+  | Mul (a, b) -> Mul (bits_bound up a, bits_bound up b)
+  | Sub (a, b) -> Sub (bits_bound up a, bits_bound (not up) b)
+  | Div (a, b) when not (reads_table b) -> Div (bits_bound up a, b)
+  | Sum (w, n, b) -> Sum (w, bits_bound up n, bits_bound up b)
+  | e -> e
+let bits_up (e : idx) : idx = if !bit_slots then bits_bound true e else e
+
 (* An upper bound of a loop's trip count hi - lo, for its span.  A minimum in hi is at most
    either argument and a maximum in lo at least either (choices as `Sysc_lin.choice` reads
    them), so each pairing bounds the count; the one whose linear form is shortest is used, so
@@ -1189,7 +1220,7 @@ let count_bound (lo : idx) (hi : idx) : idx =
   let ups = match choice hi with Some (Sysc_lin.Min (a, b)) -> [ a; b ] | _ -> [ hi ]
   and downs = match choice lo with Some (Sysc_lin.Max (a, b)) -> [ a; b ] | _ -> [ lo ] in
   match ups, downs with
-  | [ _ ], [ _ ] -> fold (Sub (hi, lo))
+  | [ _ ], [ _ ] -> fold (bits_up (Sub (hi, lo)))
   | _ ->
       let size e =
         let t, c = Sysc_lin.exact e in
@@ -1211,7 +1242,7 @@ let span_bound (e : idx) : idx = prof "span_bound" @@ fun () ->
     | Sub (_, Sub (_, x)) ->
         not (remainder_test x)
         && not (List.exists (fun v -> List.mem v (expr_vars x)) !exact_ranks)
-    | _ -> true) (clean (exclusive_max (fold e))))
+    | _ -> true) (clean (exclusive_max (fold (bits_up e)))))
 
 let callee_span ctx name args = prof "callee_span" @@ fun () ->
   match Hashtbl.find_opt ctx.spans name with
@@ -5306,6 +5337,7 @@ let reset () =
   guard_cuts := false;
   case_windows := false;
   exact_clocks := false;
+  bit_slots := false;
   call_windows := false;
   gwin_depth := (-1);
   gwin_item := None;

@@ -1,5 +1,6 @@
 (* lp_surgery: a thickened hypergraph-surgery window on one block of a canonical lifted-product code (Lp_surgery;
-   arXiv:2607.28605v2), its admission certificate and its fault-distance obligations.
+   arXiv:2607.28605v2), its admission certificate and its fault-distance obligations; and the code's canonical
+   extractor (Lp_extractor).
 
    usage: lp_surgery window SEED --name CODE --d D [--pivots a,b,..] --layers M --copies T
                      (--products "Z0 Z1 & X2 & .." | --preset all-z|all-x|pairs-z|pairs-xz|column-z [--column J] [--count N])
@@ -10,6 +11,9 @@
           lp_surgery star SEED --name CODE --d D [--pivots a,b,..] --layers M --copies T --products "Z3*Z0 & X7*Z0 & .." [-o OUT.qec]
             a window over several blocks: each product is a factor on block 0 times a factor on its own further
             block; the same checks, with the system certificate, and the obligations of the whole window
+          lp_surgery extractor SEED --name CODE --d D [--pivots a,b,..] [--letter X|Z]
+            the canonical extractor of a block (Lp_extractor), for the products of each letter: its figures and
+            its certificate, as JSON
           lp_surgery certify SEED --name CODE --d D [--pivots a,b,..] FILE.qec (--part NAME | --systems [--certificate-only])
             the same checks on a part read from FILE, or on every system FILE declares (each with the system
             certificate and the obligations of its whole window) and on FILE's surgery statements (the
@@ -25,7 +29,7 @@ let () =
   let get k = let rec go = function a :: v :: _ when a = k -> Some v | _ :: r -> go r | [] -> None in go args in
   let int k d = match get k with Some v -> int_of_string v | None -> d in
   let ints v = List.map int_of_string (List.filter (( <> ) "") (String.split_on_char ',' v)) in
-  let usage () = prerr_endline "usage: lp_surgery window|certify SEED --name CODE --d D [--pivots a,b,..] ... (see the header of bin/lp_surgery.ml)"; exit 2 in
+  let usage () = prerr_endline "usage: lp_surgery window|star|extractor|certify SEED --name CODE --d D [--pivots a,b,..] ... (see the header of bin/lp_surgery.ml)"; exit 2 in
   let json_report ~name ~(code : Code.block) ~admitted (r : Lp_surgery.report) extra =
     let esc = String.escaped in
     Printf.printf "{\n  \"part\": \"%s\", \"code\": \"%s\", \"n\": %d, \"k\": %d,\n" name code.Code.name code.Code.n code.Code.k;
@@ -52,6 +56,26 @@ let () =
          let admit pt = try ignore (Qec_surgery_certificate.check_part ~syms:[ sym ] [ code ] pt); "admitted"
            with Qec_surgery_certificate.Invalid m -> "refused: " ^ m in
          (match cmd with
+          | "extractor" ->
+              (* the canonical extractor of a block, for the products of one letter: its figures and its certificate *)
+              let ok = ref true in
+              let one letter =
+                let x = Lp_extractor.build ~lift:s.Lp_canonical.l ~labels:(Lp_canonical.canonical_count can) code letter in
+                let f = Lp_extractor.figures x in
+                let certificate = match Lp_extractor.certify x with Ok () -> "certified" | Error m -> ok := false; "refused: " ^ m in
+                Printf.sprintf "    {\"letter\": \"%s\", \"certificate\": \"%s\", \"lines\": %d, \"vertex_checks\": %d, \"edge_qubits\": %d, \"flux_checks\": %d, \"flux_orbits\": %d, \"guards\": %d, \"labels_of_a_guard\": %d, \"graph_degree\": %d, \"vertex_check_weight\": %d, \"check_weight\": %d, \"edges_a_check_may_take\": %d, \"edges_of_the_lighter_matching\": %d, \"flux_weight\": %d}"
+                  (Qppm_ast.pkind_pretty letter) (String.escaped certificate) (Array.length x.Lp_extractor.lines)
+                  f.Lp_extractor.fvertices f.Lp_extractor.fedges f.Lp_extractor.fflux f.Lp_extractor.forbits f.Lp_extractor.fguards
+                  f.Lp_extractor.fguard_labels f.Lp_extractor.fdegree f.Lp_extractor.fvertex_weight f.Lp_extractor.fcheck_weight
+                  f.Lp_extractor.fcheck_added f.Lp_extractor.fcheck_paper f.Lp_extractor.fflux_weight in
+              let letters = match get "--letter" with
+                | Some "X" -> [ Qppm_ast.X ] | Some "Z" -> [ Qppm_ast.Z ]
+                | Some l -> failwith ("--letter " ^ l)
+                | None -> [ Qppm_ast.X; Qppm_ast.Z ] in
+              Printf.printf "{\n  \"code\": \"%s\", \"n\": %d, \"k\": %d, \"lift\": %d, \"canonical_labels\": %d,\n  \"extractors\": [\n%s\n  ]\n}\n"
+                code.Code.name code.Code.n code.Code.k s.Lp_canonical.l (Lp_canonical.canonical_count can)
+                (String.concat ",\n" (List.map one letters));
+              if not !ok then exit 1
           | "window" ->
               let kc = Lp_canonical.canonical_count can in
               let count = int "--count" kc in

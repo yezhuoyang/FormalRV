@@ -69,6 +69,17 @@ let () =
     (List.mem "leaf" kept_names && List.mem "spare" kept_names && not (List.mem "choose" kept_names)
      && List.length (List.filter (fun n -> String.length n > 8 && String.sub n 0 8 = "choose__") kept_names) = 2);
   check "the closed program runs as the source" (Qppm_oracle.execute closed [] 0 = Qppm_oracle.execute kept [] 0);
+  (* a gadget no call names stays, and so does what it calls: `orphan` calls `choose`, every other call of which
+     goes to a copy *)
+  let orphaned = parse (String.concat "\n" [
+      "gadget leaf(b):"; "  frame X data[b]";
+      "gadget choose(m):"; "  leaf(m mod 2)";
+      "gadget orphan(m):"; "  choose(m)";
+      "program[q: 4, c: 1]:"; "  choose(0)"; "  choose(1)"; "" ]) in
+  let copied, _ = Split_residues.apply orphaned in
+  let kept, dropped = Split_residues.close_after ~before:orphaned copied in
+  let kept_names = List.map (fun g -> g.gname) kept.gadgets in
+  check "a gadget no call names keeps the gadget it calls" (dropped = [] && List.mem "orphan" kept_names && List.mem "choose" kept_names);
   let closed_first, _ = Split_residues.close_after ~before:source rewritten in
   for n = 0 to 7 do
     check (Printf.sprintf "the first program, closed after its copies: same trace at n = %d" n)

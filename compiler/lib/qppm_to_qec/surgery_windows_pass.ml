@@ -33,7 +33,7 @@
    star system of that part and one port part per product); its declarations are added to the file. The pass is
    not trusted: Qec_surgery_certificate checks every window it emits.
 
-   Five further options, each off by default (docs/design/QPPM_TO_QEC_PASSES.md):
+   Six further options, each off by default (docs/design/QPPM_TO_QEC_PASSES.md):
    - `commuting-groups`: a loop whose trips share an operand (a table write: every address's product is on the same
      word) is cut between two groups where every statement before the cut commutes with every statement after it
      at any other trip, and the groups whose own trips are independent are planned as above ([commuting_segments]);
@@ -43,7 +43,11 @@
    - `data-first`: the groups of a trip are put in the order data, off the data, frame updates, each moving only
      past groups it commutes with in its trip ([data_first]);
    - `source-stores`: with `commuting-groups`, a loop that stores an outcome into a source cell of its trip is
-     cut as well ([group_touches]).
+     cut as well ([group_touches]);
+   - `magic-chunks`: a loop whose trips request more magic states than the stated number of factories is cut into
+     consecutive loops of at most that many requests ([magic_chunks]).
+   `literal-base` ([literal_base], with or without windows): where the data base address is 0, every statement is
+   written without it.
 
    `--opt merge-windows` (off by default; for a data code without a declared symmetry, where the orbit mode
    refuses): every product group at the top of a unit body is measured by one window of its own, with no orbit
@@ -377,6 +381,35 @@ let rec unroll_levels (p : prog) : prog = match p with
                  with Unsupported -> ForRange (v, lo, hi, unroll_levels b))
             | None -> ForRange (v, lo, hi, unroll_levels b))
        | _ -> ForRange (v, lo, hi, unroll_levels b))
+  | p -> p
+
+(* `magic-chunks`: a loop of literal bounds whose trips each request magic states (a layer of Toffolis) is cut into
+   consecutive loops of at most FORMALRV_MAGIC_CHUNK_SIZE requests: the same trips in the same order.  The
+   factories of a machine deliver so many states in one of their periods, and the trips whose states are not yet
+   made wait for them whatever the loop; cut, each loop has windows of its own, and the fresh blocks of the later
+   trips (their states' blocks, their fix-ups' ancillas) are requested when their loop runs, not held from the
+   first.  The size is the machine's, which this stage does not read: the caller states it. *)
+let magic_chunk_size () = match Option.bind (Sys.getenv_opt "FORMALRV_MAGIC_CHUNK_SIZE") int_of_string_opt with
+  | Some n when n >= 1 -> n
+  | _ -> failwith "--opt magic-chunks: FORMALRV_MAGIC_CHUNK_SIZE (the machine's factories) is not set"
+let rec magic_requests (p : prog) : int = match p with
+  | Stmt (Magic _) -> 1
+  | Seq (a, b) -> magic_requests a + magic_requests b
+  | Guard (_, b) -> magic_requests b
+  | _ -> 0
+let rec magic_chunks size (p : prog) : prog = match p with
+  | Seq (a, b) -> seq [ magic_chunks size a; magic_chunks size b ]
+  | Guard (ss, b) -> Guard (ss, magic_chunks size b)
+  | ForRange (v, lo, hi, b) ->
+      (match lit lo, lit hi, magic_requests b with
+       | Some l, Some h, k when k >= 1 && (h - l) * k > size ->
+           let trips = max 1 (size / k) in
+           (* a binder a loop: the unit's plans are found by their loops' binders *)
+           (try seq (List.init ((h - l + trips - 1) / trips) (fun i ->
+                let w = Printf.sprintf "%s_m%d" v i in
+                ForRange (w, Lit (l + i * trips), Lit (min h (l + (i + 1) * trips)), sprog [ (v, Var w) ] b)))
+            with Unsupported -> ForRange (v, lo, hi, b))
+       | _ -> ForRange (v, lo, hi, magic_chunks size b))
   | p -> p
 
 (* ── groups and independence ───────────────────────────────────────────────────────────────────────────── *)
@@ -1385,6 +1418,7 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
 let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
   let body = unloop body0 in
   let body = if !(Optional_passes.unroll_levels.cell) then unroll_levels body else body in
+  let body = if !(Optional_passes.magic_chunks.cell) then magic_chunks (magic_chunk_size ()) body else body in
   let plans = ref [] in
   let rec plan_walk depth binders (p : prog) = match p with
     | Seq (a, b) -> plan_walk depth binders a; plan_walk depth binders b
@@ -1766,6 +1800,31 @@ let literal_families (file : qec_file) : qec_file * string list =
     | p -> p in
   let file = { file with body = walk file.body; gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) file.gadgets } in
   (file, if !n = 0 then [] else [ Printf.sprintf "literal-families: %d family merges written without rv_database" !n ])
+
+(* `literal-base`: where rv_database is 0 (`db_zero`), every statement of a gadget is written without it, and every
+   call passes 0.  A frame update on wire w of a gadget names `LogicData[(rv_database + w)/k][(rv_database + w)%k]`:
+   with the base a formal the staged compiler cannot tell which blocks a gadget's frames touch, takes the whole
+   register, and a call on other blocks waits for them; without it the block is a literal or a quotient of the
+   loop index, which it bounds.  A statement the substitution does not know (a window's, a family merge, which
+   `literal-families` writes) is left as it is.  Like `literal-families` it does not need the windows: prepare_qec
+   runs it on a lowering without them too, so a windowed stage and its serial stage name the same wires. *)
+let literal_base (file : qec_file) : qec_file * string list =
+  if not (!(Optional_passes.literal_base.cell) && db_zero file) then (file, []) else
+  let env = [ ("rv_database", Lit 0) ] in
+  let n = ref 0 in
+  let rec walk (p : prog) : prog = match p with
+    | Stmt s -> (try Stmt (sstmt env s) with Unsupported -> p)
+    | Seq (a, b) -> Seq (walk a, walk b)
+    | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, walk b)
+    | Guard (ss, b) -> Guard (List.map (ssel env) ss, walk b)
+    | Call (c, args) -> Call (c, List.map (si env) args)
+    | p -> p in
+  let gadgets = List.map (fun (g : gadget) ->
+      if not (List.mem (FIdx "rv_database") g.gformals) then g else
+      let b = walk g.gbody in
+      if b <> g.gbody then incr n;
+      { g with gbody = b }) file.gadgets in
+  ({ file with gadgets }, if !n = 0 then [] else [ Printf.sprintf "literal-base: %d gadgets written without rv_database" !n ])
 
 let make_env (file : qec_file) : (env, string) result =
   let data_code = List.find_map (function FFam (c, _, name) when name <> "LogicalAncilla" -> Some (c, name) | _ -> None) file.prog_formals in

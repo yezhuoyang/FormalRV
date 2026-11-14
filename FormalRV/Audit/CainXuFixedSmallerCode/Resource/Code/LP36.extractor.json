@@ -1,0 +1,7 @@
+{
+  "code": "LP36", "n": 468, "k": 36, "lift": 36, "canonical_labels": 36,
+  "extractors": [
+    {"letter": "X", "certificate": "certified", "lines": 1, "vertex_checks": 108, "edge_qubits": 360, "flux_checks": 360, "flux_orbits": 10, "guards": 252, "labels_of_a_guard": 16, "graph_degree": 10, "vertex_check_weight": 11, "check_weight": 14, "edges_a_check_may_take": 4, "edges_of_the_lighter_matching": 2, "flux_weight": 8},
+    {"letter": "Z", "certificate": "certified", "lines": 1, "vertex_checks": 108, "edge_qubits": 360, "flux_checks": 360, "flux_orbits": 10, "guards": 252, "labels_of_a_guard": 16, "graph_degree": 10, "vertex_check_weight": 11, "check_weight": 14, "edges_a_check_may_take": 4, "edges_of_the_lighter_matching": 2, "flux_weight": 8}
+  ]
+}

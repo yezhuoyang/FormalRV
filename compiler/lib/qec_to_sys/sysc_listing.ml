@@ -3072,8 +3072,9 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
             (String.concat "
           " (List.map item_text w)) (String.concat "
           " (List.map item_text r));
-        (* a callee's leftover `c` writes are not followed: no caller decodes them *)
-        let w = if Sysc_expand.is_round_helper g.S.gname then w
+        (* a callee's leftover `c` writes are not followed: no caller decodes them (an extractor's round unit
+           writes its vertex and flux rows to a record band its caller decodes: Sysc_expand.extractor_unit) *)
+        let w = if Sysc_expand.is_round_helper g.S.gname || Hashtbl.mem Sysc_expand.extractor_unit_records g.S.gname then w
           else List.filter has_syndrome w in
         Hashtbl.remove active g.S.gname;
         (* A unit that leaves both decode reads and writes of syndrome records unmatched failed

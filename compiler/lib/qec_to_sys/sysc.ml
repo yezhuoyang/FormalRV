@@ -348,7 +348,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = ["table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"]
+let optimizations = ["bit-slots"; "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"; "extractors"]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -789,6 +789,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Sysc_expand.lattice_surgery := List.mem "lattice-surgery" opts;
   Sysc_expand.defer_frames := List.mem "defer-frames" opts;
   Sysc_expand.frame_widths := List.mem "frame-widths" opts;
+  Sysc_expand.extractors := List.mem "extractors" opts;
   Sysc_schedule.early_readouts := List.mem "early-readouts" opts;
   Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
   Sysc_expand.fan_literals := List.mem "fan-literals" opts;
@@ -848,6 +849,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Sysc_schedule.call_windows := List.mem "call-windows" opts;
     Sysc_schedule.spacelike_trips := List.mem "spacelike-trips" opts;
     Sysc_schedule.exact_clocks := List.mem "exact-clocks" opts;
+    Sysc_schedule.bit_slots := List.mem "bit-slots" opts;
     Sysc_schedule.level_clocks := List.mem "level-clocks" opts;
     Sysc_keep.monus_keys := List.mem "monus-keys" opts;
     Sysc_schedule.yield_decodes := List.mem "yield-decodes" opts;
@@ -1844,9 +1846,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       let w = widths u.uname in
       let wu = Hashtbl.find Sysc_expand.window_units u.uname in
       let port = if wu.Sysc_expand.wu_port then Add (Var "dbase", Lit wu.Sysc_expand.wu_n) else Lit 0 in
+      (* an extractor's round unit also names records through its formals (Sysc_expand.extractor_unit_records) *)
+      let named = List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0)
+          (Option.value ~default:[] (Hashtbl.find_opt Sysc_expand.extractor_unit_records u.uname)) in
       { Sys_ast.t_data = data_width
       ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
-      ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
+      ; t_c = fold (Add (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic), named))
       ; t_syn = fold (Add ((match wu.Sysc_expand.wu_bands with
                             | [] -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
                             (* a lattice unit's bands, summed (a bound) *)
@@ -2456,6 +2461,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
              (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)))
     ; Printf.sprintf "C2 surgery windows: %d emitted rows of %d round units measure their signed merged rows"
         !Sysc_templates.window_rows (List.length !Sysc_expand.window_certs)
+      ^ (if !Sysc_expand.extractor_certs = [] then ""
+         else Printf.sprintf "\nC2 extractors: %d emitted rows of %d round units measure their rows at every valuation of their guards read; %d merges measured through an extractor run as emitted at four patterns of their source cells%s: the outcome is the product, every other logical and every check is kept"
+             !Sysc_templates.extractor_rows (List.length !Sysc_expand.extractor_certs) !Sysc_templates.extractor_merges
+             (if !Sysc_templates.extractor_first_slots = 0 then ""
+              else Printf.sprintf " (%d of them, of more than four blocks, at their first three)" !Sysc_templates.extractor_first_slots))
     ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product%s%s"
         c2.Sysc_templates.family_cases
         ((if !Sysc_templates.shared_instances = 0 then ""
