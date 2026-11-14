@@ -5,19 +5,19 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "9d5089c0",
- "binaries_built_from": "the working tree at 9d5089c0 with this session's uncommitted compiler edits (compiler/analysis/system_sensitivity/{prepare_mapped_qppm,source_events,shot_count,export_hierarchy}.ml; none touches qec_sys_staged or the VM), built with dune in compiler/_build and ftq_vm/ocaml/_build; the listing digests identify the compiled programs",
- "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "source_revision": "machine standard (owner, 10 November 2026, issue #27): the listing of record fc1ed3ef compiled again on 11 November 2026 with only the machine changed",
+ "binaries_built_from": "the listing: qec_sys_staged of b18dd39a3 (the compiler of the listing of record); the VM: resource_vm of cdab305a4 (ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b, symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a, the provenance of the VM report)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qppm": "prepare_mapped_qppm FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx-open -o Jacinto2026.qppm (each Toffoli through one regular |CCZ>, S-CCX and S-CCX-OPEN)",
   "qec": "prepare_qec Jacinto2026.qppm --code surface --distance 35 --requires --opt synth-rotations,grid-layers,fuse-cx,fuse-cz,fuse-fanout,fuse-ccz,fuse-toffoli,dead-port-read,fuse-cx-pair,fuse-hcxh,reset-read,pipeline-carry",
-  "system": "qec_sys_staged Jacinto2026.qec --machine Resource/Inputs/monolithic.machine --maintenance background --point Resource/Inputs/monolithic.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,exact-quotients,table-slots",
-  "vm": "resource_vm Jacinto2026.sysprog --json --require-specs --machine Resource/Inputs/monolithic.machine --inputs Resource/Inputs/monolithic.inputs"
+  "system": "qec_sys_staged Jacinto2026.qec --machine Resource/Inputs/Standard/Jacinto2026.machine --maintenance background --point Resource/Inputs/monolithic.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,exact-quotients,table-slots",
+  "vm": "resource_vm Jacinto2026.sysprog --json --require-specs --machine Resource/Inputs/Standard/Jacinto2026.machine --inputs Resource/Inputs/monolithic.inputs (OCAMLRUNPARAM=s=8M)"
  },
  "artifacts": [
   {
-   "path": "FormalRV/Audit/Jacinto2026/Resource/Inputs/monolithic.machine",
-   "md5": "1c0ba694f3de09e0e0a3b05c0d6c5896"
+   "path": "FormalRV/Audit/Jacinto2026/Resource/Inputs/Standard/Jacinto2026.machine",
+   "md5": "d7ffe18830dd9b1aff751ec1289cab60"
   },
   {
    "path": "FormalRV/Audit/Jacinto2026/Resource/Inputs/monolithic.inputs",
@@ -25,11 +25,11 @@
   }
  ],
  "qec_md5": "0930e6c510f7d20bd6f60510123985b8",
- "listing_md5": "fc1ed3ef41942a6721d8f8df737770c1",
+ "listing_md5": "85fca1a44158ae560fa2475cd6bb693d",
  "vm_report": "FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint/vm.json",
  "listing_installed": "FormalRV/Audit/Jacinto2026/Jacinto2026.sysprog",
  "written_specification": {
-  "program_runtime_ns": "3214528353010346",
+  "program_runtime_ns": "3895886506273748",
   "program_qubits": 25296124,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
  },
@@ -37,23 +37,38 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 3214528353010346,
+  "runtime_upper_bound_ns": 3895886506273748,
   "peak_qubits_upper_bound": 22786922,
-  "cpu_seconds": 1028.741496,
-  "listing_md5": "fc1ed3ef41942a6721d8f8df737770c1",
-  "inputs_md5": "f37fd3d317f8f0922238750b0970b950"
+  "cpu_seconds": 1109.484,
+  "listing_md5": "85fca1a44158ae560fa2475cd6bb693d",
+  "inputs_md5": "f37fd3d317f8f0922238750b0970b950",
+  "machine_md5": "d7ffe18830dd9b1aff751ec1289cab60",
+  "service_reservations": {
+   "max_parallel_gates": 12322896,
+   "factories": 2,
+   "decoders": 10339,
+   "classical_data_bandwidth": 25307424,
+   "qubit_routing_bandwidth": 737280,
+   "ancilla_bandwidth": 50614848
+  }
  },
  "result": {
-  "runtime_ns": "3214528353010346",
-  "hours": 892.9245425028739,
-  "days": 37.20518927095308
+  "runtime_ns": "3895886506273748",
+  "hours": 1082.1906961871523,
+  "days": 45.09127900779801
  },
+ "against_listing_before": "45.091 d against 37.205 d on the machine before (x1.212): the compiled check round takes 1,075 ns against the paper's 1 us cycle, which the 475 ns readout of the machine before hid, and the board-sized capacities replace that machine's unbounded ones",
  "failures": [],
- "compile_seconds": 1061,
- "compile_peak_gb": 14.1,
- "vm_seconds": 1030,
- "vm_peak_gb": 12.7,
+ "compile_seconds": 1500,
+ "compile_peak_gb": 8.18,
+ "vm_seconds": 1133,
+ "vm_peak_gb": 10.76,
  "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard/README.md, by the standard of the seven audits: the shared 550 ns superconducting readout, a 9,450 ns decoder (the paper's 10 us reaction time less that readout), and the board-sized capacities (12,361 decoders, 1,224 bits/us of decoder input, 15,129,864 parallel gates, 39,218,796 bits/us of classical data, 60,519,456 qubits/us of ancilla supply, 32,039,712 qubits/us of routing) in place of the machine before's unbounded ones."
+  },
   {
    "name": "factories",
    "source": "Library/2504.08891/src/Resource_estimation.tex:38-42",
@@ -64,6 +79,5 @@
    "source": "OURS",
    "text": "The monolithic column: the network layer (Bell-pair seams, per-link rates) has no FormalRV operation and is not modelled."
   }
- ],
- "change_2026_10_21": "Recompiled after the .qppm took one regular |CCZ> for every Toffoli, the three open windows too (S-CCX-OPEN), where those three were seven-T bodies that the lowering had fused into |CCZ> requests already: the .qec holds the same operations with one fix-up block in another order, and the derived deadline and peak are unchanged."
+ ]
 }

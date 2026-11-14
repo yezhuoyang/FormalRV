@@ -3,9 +3,10 @@
 [Back to resource findings](../README.md)
 
 The index of this paper's machine points (`docs/design/PROGRAM_STAGE_FOLDERS.md`, "Machine
-points"). The paper point is the monolithic column ([PaperPoint](../Reports/PaperPoint/), machine and
-inputs in [Inputs](../Inputs/README.md)), installed by `point_folder install-paper --replace`. The other
-points tighten services that the paper leaves unstated: the decoders and their input rate, the
+points"). The paper point is the monolithic column on the machine of the seven-audit standard
+([PaperPoint](../Reports/PaperPoint/), machine in [Inputs/Standard](../Inputs/Standard/README.md), inputs in
+[Inputs](../Inputs/README.md)), installed by `point_folder install-paper --replace`. The other points vary
+`monolithic.machine`, the machine before the standard, and tighten services that the paper leaves unstated: the decoders and their input rate, the
 classical, ancilla and routing bandwidth and the route latency, and in one point the factories. Each
 folder holds its machine, the paper point's execution inputs (`inputs.ref.json`), the compiler's
 report, the listing and the VM's verdict, or only the report of a refused compile.
@@ -24,7 +25,7 @@ Background maintenance of the 8,280 distance-35 blocks reserves 8,280 decoders, 
 
 | point | verdict | note |
 |---|---|---|
-| PaperPoint | RESOURCE_VALIDATED | The monolithic column's machine: runtime 3,214,528,353,010,346 ns (37.205 days), peak 22,786,922 qubits. [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |
+| PaperPoint | RESOURCE_VALIDATED | The monolithic column on the machine of the seven-audit standard (`Inputs/Standard`): runtime 3,895,886,506,273,748 ns (45.091 days), peak 22,786,922 qubits. The other points vary `monolithic.machine`, the machine before the standard (37.205 days). [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |
 | route_latency_1000 | RESOURCE_VALIDATED | `route_latency_ns` 1,000 (one code cycle, against 100): 5,541,222,159,847,226 ns (64.135 days, +72.4%), peak 22,786,922. Every round of a lattice-surgery merge routes, so a merge round of the adder takes 2,550 ns instead of 750. |
 | decoders_12361_bandwidth_1224 | RESOURCE_VALIDATED | `decoders` 12,361 (one per tile) of `decoder_bandwidth` 1,224 bits/us (one block's syndrome per round): 3,778,199,541,184,573 ns (43.729 days, +17.5%), peak 22,786,922. |
 | ge21_rule | RESOURCE_VALIDATED | GE2021's provisioning rule on this layout: `decoders` 12,361 of 1,224 bits/us, `classical_data_bandwidth` 33,726,410, `ancilla_bandwidth` 64,080,180, `qubit_routing_bandwidth` 1,862,784. Re-plan `classical-headroom=37000` (the first plan exceeded the classical bandwidth by 33,958 bits/us): 3,852,012,388,204,093 ns (44.583 days, +19.8%), peak 20,892,170. |

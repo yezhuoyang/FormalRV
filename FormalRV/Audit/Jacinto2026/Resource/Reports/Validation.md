@@ -95,19 +95,19 @@ paper's `t_c = 1 µs` from the chosen operation times ([Inputs](../Inputs/README
 check of the pipeline on the paper's program, not a resource result for the paper.
 
 **Monolithic point** ([Inputs](../Inputs/README.md): `n = 2048`, `c_pad = 28`, `w_e = w_m = 5`,
-32,040,090 qubits, 2 factories). From the certified stage (2026-10-21, `qec_sys_staged … --report`,
-1,061 s, 14.1 GB) the listing is 11,975,095 bytes (62,157 lines, md5 `fc1ed3ef41942a6721d8f8df737770c1`;
-`2938d22b` from the stage of 2026-10-20, which held the same operations in another order), stored as
-[Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources) with its point in [PaperPoint](PaperPoint/)
-(`point_folder install-paper --replace`). The program contract the compiler derives, a claim the VM
-is there to check, is 25,296,124 qubits and 3,214,528,353,010,346 ns (37.2 days; the paper's
-monolithic column states 20 d 9 h).
+32,040,090 qubits, 2 factories), on the machine of the seven-audit standard
+([Inputs/Standard](../Inputs/Standard/README.md)). The certified stage, compiled by `qec_sys_staged` of
+b18dd39a3 with the recipe of record (11 November 2026, 1,500 s, 8.2 GB), gives the listing md5
+`85fca1a44158ae560fa2475cd6bb693d`, stored as [Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources)
+with its point in [PaperPoint](PaperPoint/) (`point_folder install-paper --replace`). The program contract
+the compiler derives, a claim the VM is there to check, is 25,296,124 qubits and 3,895,886,506,273,748 ns
+(45.1 days; the paper's monolithic column states 20 d 9 h).
 
-The VM: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the paper's monolithic column:
-32,040,090), runtime **3,214,528,353,010,346 ns** (37.2 days, the contract), 325,289 summary
-nodes, 1,029 cpu seconds, 12.7 GB (2026-10-21, VM source `0919f047`; the same peak, runtime and
-location counts as the listing of 2026-10-20). `point_folder verify
-FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` passes. Rerun on 3 November 2026 on the VM of record (`resource_vm.ml` sha1 `070b95d3`, after the #28 fix): the same verdict, peak and runtime, 792 CPU-s, 12 GB footprint, reinstalled by `point_folder install-paper --replace`. The VM before that fix (`4323ff7e`) refused this listing at line 62043, the readout loop after `jcMultiplication`, with `QUBIT_BUSY`, which was [#28](https://github.com/yezhuoyang/FormalRV/issues/28)'s false refusal. Rerun on 6 November 2026 on the VM of record `3e1d8ee4` (the source-record order of #37 and the step-trip placement of #34), as `point_folder` reruns the point: the same verdict, peak and runtime, 809 CPU-s, 12 GB footprint. Its new field `source_record_reads` is "not shown written": at most 2,625,059,092 bits of source records whose write the VM cannot show to come first, none refused. The listing predates the source-record stores of f0391c323. Rerun on 9 November 2026 on the VM of record `0a2ebfcc` (the neutral summary cache), as `point_folder` reruns the point with `OCAMLRUNPARAM=s=8M,o=40` (a memory setting, recorded in `provenance.environment`): the same verdict, peak, runtime and `source_record_reads`, 907 CPU-s, 7.6 GB footprint; the contract of `jcMultiplication` counts 31 instances where it counted 30 (15 symbolic where 14), and the cache counters move by one or two.
+The VM `0a2ebfcc`, strict `--require-specs`: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the
+paper's monolithic column: 32,040,090), runtime **3,895,886,506,273,748 ns** (45.1 days, the contract),
+1,109 cpu seconds, 10.8 GB. On the machine before the standard (`monolithic.machine`: a 475 ns readout and
+unbounded services) the listing `fc1ed3ef` took 37.2 days; the compiled check round, 1,075 ns against the
+paper's 1 µs cycle, and the board-sized capacities make the difference.
 
 The previous listing (from the `.qppm` before the certified stage; 12,774,925 bytes, md5
 `997db52a14004fb8783d57136faa7791`) was admitted at the same peak and 2,822,755,148,309,546 ns

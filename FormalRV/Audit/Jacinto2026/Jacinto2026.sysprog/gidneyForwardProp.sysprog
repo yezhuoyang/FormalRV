@@ -1,6 +1,6 @@
-gadget gidneyForwardProp[data: 1225*bits + 1225*tBase, ancilla: rv_anc + 1460425*(m - 1) + 1417270, c: rv_ic + rv_qrec + 10898*(m - 1) + 10583, syndrome: rv_is + rv_qsyn + 2484720*(m - 1) + 2484720](m, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 850955*(m - 2) + 1727145 ns:
-  for 0 <= rv_peel1 < 1 - (1 - m) every 766640 ns:
+gadget gidneyForwardProp[data: 1225*bits + 1225*tBase, ancilla: rv_anc + 1460425*(m - 1) + 1417270, c: rv_ic + rv_qrec + 10898*(m - 1) + 10583, syndrome: rv_is + rv_qsyn + 2484720*(m - 1) + 2484720](m, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1023320*(m - 2) + 2026665 ns:
+  for 0 <= rv_peel1 < 1 - (1 - m) every 893795 ns:
     @0 ns  call gidneyFirst(rv_database, 1157603, 8, rv_qsyn + 1156680, rv_qrec + 1190, rv_anc, rv_is, rv_ic)
-  for 0 <= i < m - 1 every 850955 ns:
-    @766640 ns  call gidneyInterior(i + 1, rv_database, 2272366*i + 2272366, 16*i + 16, 2270520*i + rv_qsyn + 2270520, 2380*i + rv_qrec + 2380, 1460425*i + rv_anc + 1417270, 214200*i + rv_is + 214200, 8518*i + rv_ic + 8203)
+  for 0 <= i < m - 1 every 1023320 ns:
+    @893795 ns  call gidneyInterior(i + 1, rv_database, 2272366*i + 2272366, 16*i + 16, 2270520*i + rv_qsyn + 2270520, 2380*i + rv_qrec + 2380, 1460425*i + rv_anc + 1417270, 214200*i + rv_is + 214200, 8518*i + rv_ic + 8203)
 

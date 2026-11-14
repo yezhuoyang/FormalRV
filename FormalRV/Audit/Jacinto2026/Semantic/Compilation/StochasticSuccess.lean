@@ -28,14 +28,14 @@ row is proved from its premises (`PrintedSpec.artifact_meets_printed_spec`).
   (`ctDepthEps`), the printed `E` is at most `10^{−4}` (`3029` bits, each at most
   `29·10⁻⁹ + 2⁻²⁸`);
 * `jc_budget`, `jc_value`: the locations of the listing of record `Jacinto2026.sysprog` at the
-  monolithic point (VM verdict `RESOURCE_VALIDATED`, 3,214,528,353,010,346 ns = 37.2 days,
-  `Resource/Reports/PaperPoint/vm.json`), at the paper's rates, give `Λ ≤ 0.5604`, and then the
-  run recovers with probability at least `0.4966`.
+  monolithic point on the machine of the seven-audit standard (VM verdict `RESOURCE_VALIDATED`,
+  3,895,886,506,273,748 ns = 45.1 days, `Resource/Reports/PaperPoint/vm.json`), at the paper's
+  rates, give `Λ ≤ 0.6316`, and then the run recovers with probability at least `0.4625`.
 
 The location counts and the rates are stated inputs, not proved here:
-* `26,627,030,431,349,401` rounds of the maintained `d = 35` blocks (`1,000 ns` rounds) and the
-  other allocated qubit-time, `48,990,059,366,041,067,359` qubit-ns, in `39,991,885,196,769` chunks
-  of one block-round (`1,225` qubits), at the paper's Eq. (1),
+* `30,019,364,643,596,093` rounds of the maintained `d = 35` blocks (`1,075 ns` rounds, the
+  listing's) and the other allocated qubit-time, `52,673,710,369,541,885,133` qubit-ns, in
+  `39,999,020,688,784` chunks of one block-round (`1,225` qubits for `1,075 ns`), at the paper's Eq. (1),
   `x = 2α(p/p_th)^((d+1)/2) = (1/10)·(100/743)^18 ≈ 2.1·10⁻¹⁷` (`α = 0.05`, `p = 10⁻³`,
   `p_th = 7.43·10⁻³`; `PaperModel.idle 35`, `jcRateBlock_eq`);
 * `1,604,348,336` CCZ states and `30,297,360` `|T>` states at the output error of the paper's
@@ -262,32 +262,32 @@ noncomputable def jcRateY : ℝ := 35 * jcRateBlock
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def jcCaps : List ℝ :=
-  capsOf [(26627030431349401 + 39991885196769, jcRateBlock),
+  capsOf [(30019364643596093 + 39999020688784, jcRateBlock),
     (1604348336 + 30297360, jcRateMagic), (3275335325, jcRateY)]
 
 /-- Every rate cap of the recorded run's locations lies in `[0, 1)`. -/
 theorem jc_caps_mem : ∀ c ∈ jcCaps, 0 ≤ c ∧ c < 1 :=
   capsOf_mem (by norm_num [jcRateBlock, jcRateMagic, jcRateY])
 
-/-- **The budget of the recorded run's locations** is at most `0.5604`. -/
-theorem jc_budget : (jcCaps.map (fun q ↦ q / (1 - q))).sum ≤ 5604 / 10000 := by
+/-- **The budget of the recorded run's locations** is at most `0.6316`. -/
+theorem jc_budget : (jcCaps.map (fun q ↦ q / (1 - q))).sum ≤ 6316 / 10000 := by
   rw [jcCaps, capsOf_budget]; norm_num [jcRateY, jcRateBlock, jcRateMagic]
 
-/-- `exp(0.5604) ≤ 1.7514`. -/
-theorem exp_5604_le : Real.exp (5604 / 10000) ≤ 17514 / 10000 :=
+/-- `exp(0.6316) ≤ 1.8807`. -/
+theorem exp_6316_le : Real.exp (6316 / 10000) ≤ 18807 / 10000 :=
   exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- **The bound at the paper's rates**: `exp(−0.5604) · s ≥ 0.4966` for a noiseless bound
+/-- **The bound at the paper's rates**: `exp(−0.6316) · s ≥ 0.4625` for a noiseless bound
 `s ≥ 0.8699`. -/
 theorem jc_value (s : ℝ) (hs : 8699 / 10000 ≤ s) :
-    (4966 : ℝ) / 10 ^ 4 ≤ Real.exp (-(5604 / 10000)) * s :=
-  le_exp_neg_mul_of_exp_le exp_5604_le (by norm_num) (by norm_num) hs
+    (4625 : ℝ) / 10 ^ 4 ≤ Real.exp (-(6316 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le exp_6316_le (by norm_num) (by norm_num) hs
 
 /-- **The success probability at the monolithic point.**  At the paper point of
 `jacinto2026` (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 3`), with the context's
 `synthEps` table the certified per-depth error, every realisation of the artifact whose
-locations' fault budget is at most `0.5604` (the listing of record at the paper's rates,
-`jc_budget`) recovers the period's lattice pair with probability at least `0.4966` per run. -/
+locations' fault budget is at most `0.6316` (the listing of record at the paper's rates,
+`jc_budget`) recovers the period's lattice pair with probability at least `0.4625` per run. -/
 theorem success_at_point
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T KC KCbar : Nat → Nat)
@@ -316,11 +316,11 @@ theorem success_at_point
     (N : Square (v "dim") → Square (v "dim")) (qs : List ℝ)
     (hN : FaultGround (ctPolicy aenv) jcArtifact.gadgets f F' aenv (v "dim") ab mb ma env
       jcArtifact.prog N qs)
-    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 5604 / 10000)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 6316 / 10000)
     (ρ : DensityMat (v "dim")) (hvρ : ValidState ρ)
     (ha : StateAssertionHolds jcRow_defs (F + 6) (zeroCtx F c) (v "dim") jcRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (v "dim") (pool ma mb (mb + r)) ρ) :
-    (4966 : ℝ) / 10 ^ 4 ≤
+    (4625 : ℝ) / 10 ^ 4 ≤
       (eventProb jcRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ) eventRec).re := by
   have hreq' := hreq
   rw [row_clauses.1, row_defs] at hreq'
@@ -354,7 +354,7 @@ theorem success_at_point
 #verify_clean jcRateBlock_eq
 #verify_clean jc_caps_mem
 #verify_clean jc_budget
-#verify_clean exp_5604_le
+#verify_clean exp_6316_le
 #verify_clean jc_value
 #verify_clean success_at_point
 

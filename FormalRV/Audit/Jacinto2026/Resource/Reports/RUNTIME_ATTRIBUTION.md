@@ -2,7 +2,11 @@
 
 [Resource findings](../README.md) · [Validation receipts](Validation.md) · [Layer runtimes](../Runtime/README.md) · [Guide](../../README.md)
 
-This report asks where the distance lies between the listing of record (37.2 days, admitted by the
+**Scope.** This report is of the listing on the machine before the seven-audit standard (`fc1ed3ef`,
+37.2 days on `monolithic.machine`). The listing of record is now on the standard machine (`85fca1a4`,
+45.1 days, [Inputs/Standard](../Inputs/Standard/README.md)) and is not attributed per gadget here.
+
+This report asks where the distance lies between that listing (37.2 days, admitted by the
 resource VM) and the paper's monolithic column (20 d 9 h), and how much of it is ours (compiler,
 machine model, VM accounting) and how much the paper's (timings it assumes but does not schedule).
 Last updated 2026-10-21; the history is in git. The layer-by-layer longest paths, from the author

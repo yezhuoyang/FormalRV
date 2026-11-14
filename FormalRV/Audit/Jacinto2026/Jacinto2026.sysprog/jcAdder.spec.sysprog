@@ -1,3 +1,3 @@
 spec jcAdder:
-  resource { qubits: 10374040 total, runtime: 3216141421 ns, service_window: 0 .. 3216141421 ns, gates: 78663 total, factories: 2 total, decoders: 51 total, classical_data_bandwidth: 181722 bits/us, qubit_routing_bandwidth: 8900 qubits/us, ancilla_bandwidth: 84652 qubits/us }
+  resource { qubits: 10374040 total, runtime: 3742495535 ns, service_window: 0 .. 3742495535 ns, gates: 78663 total, factories: 2 total, decoders: 51 total, classical_data_bandwidth: 88329 bits/us, qubit_routing_bandwidth: 10680 qubits/us, ancilla_bandwidth: 74576 qubits/us }
 

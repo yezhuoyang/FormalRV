@@ -73,21 +73,22 @@ theorem days : progBound / (86400 * 10 ^ 9) = 8729913379 / 432000000 ∧
 1,759,680,597,366,400 ns = 20.367 d; tab:resource prints 20 d 9 h. -/
 def paperNs : ℚ := 1759680597366400
 
-/-- The System row: the listing's written program deadline, validated by the VM in strict
-mode (`Resource/Reports/HierarchicalRuntime/Jacinto2026.system.json`). -/
-def systemNs : ℚ := 3214528353010346
+/-- The System row: the listing's written program deadline on the machine of the seven-audit
+standard (`Resource/Inputs/Standard/Jacinto2026.machine`), validated by the VM in strict mode
+(`Resource/Reports/HierarchicalRuntime/Jacinto2026.system.json`). -/
+def systemNs : ℚ := 3895886506273748
 
 /-- The table's gaps, each the ratio to the preceding row, exactly: the program row 0.8% below the
 author model, the PPM row ×85.8 the program row, the QEC row ×0.0039 the PPM row, the System
-deadline ×5.44 the QEC row; and, as the table also gives them, the QEC row and the System deadline
-against the program row (×0.338 and ×1.841). -/
+deadline ×6.60 the QEC row; and, as the table also gives them, the QEC row and the System deadline
+against the program row (×0.338 and ×2.231). -/
 theorem gaps :
     progBound / paperNs = 1091239172375 / 1099800373354 ∧
       qppmBound / progBound = 149849264450541 / 1745982675800 ∧
       qecBound / qppmBound = 2952402846262 / 749246322252705 ∧
-      systemNs / qecBound = 1607264176505173 / 295240284626200 ∧
+      systemNs / qecBound = 973971626568437 / 147620142313100 ∧
       qecBound / progBound = 1476201423131 / 4364956689500 ∧
-      systemNs / progBound = 1607264176505173 / 872991337900000 := by
+      systemNs / progBound = 973971626568437 / 436495668950000 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Jacinto2026.HierarchicalRuntime

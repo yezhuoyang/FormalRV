@@ -1,3 +1,3 @@
 spec jcCosetInit:
-  resource { qubits: 5307159 total, runtime: 235360163500 ns, service_window: 0 .. 235360163500 ns, gates: 75087 total, factories: 2 total, decoders: 18 total, classical_data_bandwidth: 85006 bits/us, qubit_routing_bandwidth: 3675 qubits/us, ancilla_bandwidth: 34284 qubits/us }
+  resource { qubits: 5307159 total, runtime: 310522543520 ns, service_window: 0 .. 310522543520 ns, gates: 75087 total, factories: 2 total, decoders: 18 total, classical_data_bandwidth: 80110 bits/us, qubit_routing_bandwidth: 3895 qubits/us, ancilla_bandwidth: 34284 qubits/us }
 
