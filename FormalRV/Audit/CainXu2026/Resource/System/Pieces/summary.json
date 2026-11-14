@@ -1,18 +1,18 @@
 {
- "what": "Resource verdict of the installed serial LP24 listing CainXu2026.sysprog of the one-zone Cain-Xu stages, by the pieces of the program",
+ "what": "Resource verdict of the installed serial LP24 listing CainXu2026.sysprog of the one-zone Cain-Xu stages, by the pieces of the program, on the machine of the seven-audit standard",
  "listing": {
-  "md5": "c1ed2927b4258c626173f0f967d8100d",
-  "bytes": 721407516,
+  "md5": "a9731c027573a4318c53add9d0e317c4",
+  "bytes": 722082106,
   "lines": 7007274,
   "stage_qec_md5": "e98613270e3ccba258ae2e9b57f0d62b",
   "compiler_commit": "b18dd39a3",
-  "compile_seconds": 909,
+  "compile_seconds": 837,
   "installed_at": "FormalRV/Audit/CainXu2026/CainXu2026.sysprog/ (Git LFS)"
  },
  "inputs": {
   "paper_point_inputs_md5": "55848d9dad49f6a6652e57fc5cde1830",
-  "machine_md5": "4a3fe5ce16c44f37e1ff43705f8e78a2",
-  "sysspec_md5": "f92f628ce84892a0369c8d2235eb6d93"
+  "machine_md5": "50e3c5dbbe9888076aba7e55125ff926",
+  "sysspec_md5": "db53852b5e23d3a181aed923040b9f82"
  },
  "vm": {
   "source": "ftq_vm/ocaml/resource_vm.ml of cdab305a4, sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
@@ -20,33 +20,33 @@
   "environment": "FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 OCAMLRUNPARAM=s=8M,o=30"
  },
  "status": "RESOURCE_VALIDATED",
- "runtime_upper_bound_ns": 80178156211480799000,
+ "runtime_upper_bound_ns": 141174472738582350950,
  "peak_qubits_upper_bound": 400371,
  "service_reservations_max": {
   "max_parallel_gates": 147837,
   "factories": 1,
   "decoders": 58,
-  "classical_data_bandwidth": 172407,
-  "qubit_routing_bandwidth": 27300,
-  "ancilla_bandwidth": 171997
+  "classical_data_bandwidth": 124025,
+  "qubit_routing_bandwidth": 57,
+  "ancilla_bandwidth": 172005
  },
- "cpu_seconds": 8193.3,
+ "cpu_seconds": 7166.7,
  "pieces": {
   "1": {
    "program_statement": "1/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 44390001390710000,
+   "runtime_upper_bound_ns": 71667329375967800,
    "peak_qubits_upper_bound": 400052,
    "service_reservations": {
     "max_parallel_gates": 147422,
     "factories": 1,
     "decoders": 58,
-    "classical_data_bandwidth": 171990,
-    "qubit_routing_bandwidth": 27300,
-    "ancilla_bandwidth": 171997
+    "classical_data_bandwidth": 109652,
+    "qubit_routing_bandwidth": 57,
+    "ancilla_bandwidth": 172005
    },
-   "cpu_seconds": 374.625,
+   "cpu_seconds": 326.25,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -60,17 +60,17 @@
    "program_statement": "2/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 88780002781420000,
+   "runtime_upper_bound_ns": 143334658751935600,
    "peak_qubits_upper_bound": 400052,
    "service_reservations": {
     "max_parallel_gates": 147422,
     "factories": 1,
     "decoders": 58,
-    "classical_data_bandwidth": 171990,
-    "qubit_routing_bandwidth": 27300,
-    "ancilla_bandwidth": 171997
+    "classical_data_bandwidth": 109652,
+    "qubit_routing_bandwidth": 57,
+    "ancilla_bandwidth": 172005
    },
-   "cpu_seconds": 363.688,
+   "cpu_seconds": 322.484,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -84,17 +84,17 @@
    "program_statement": "3/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 88781182119541000,
+   "runtime_upper_bound_ns": 143336882439066070,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164346,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 148.625,
+   "cpu_seconds": 131.25,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -108,17 +108,17 @@
    "program_statement": "4/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 88781182119542000,
+   "runtime_upper_bound_ns": 143336882439066110,
    "peak_qubits_upper_bound": 364000,
    "service_reservations": {
     "max_parallel_gates": 131040,
     "factories": 0,
     "decoders": 40,
-    "classical_data_bandwidth": 152880,
+    "classical_data_bandwidth": 72800,
     "qubit_routing_bandwidth": 0,
     "ancilla_bandwidth": 152880
    },
-   "cpu_seconds": 8.109,
+   "cpu_seconds": 7.046,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -132,17 +132,17 @@
    "program_statement": "5/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80163453030321254000,
+   "runtime_upper_bound_ns": 141146411598162662750,
    "peak_qubits_upper_bound": 400371,
    "service_reservations": {
     "max_parallel_gates": 147837,
     "factories": 1,
     "decoders": 58,
-    "classical_data_bandwidth": 172407,
-    "qubit_routing_bandwidth": 27300,
-    "ancilla_bandwidth": 171997
+    "classical_data_bandwidth": 124025,
+    "qubit_routing_bandwidth": 57,
+    "ancilla_bandwidth": 172005
    },
-   "cpu_seconds": 1643.281,
+   "cpu_seconds": 1382.5,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -156,17 +156,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:1/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 45,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85082,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 83.422,
+   "cpu_seconds": 74.343,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -180,17 +180,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:2/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 395.234,
+   "cpu_seconds": 325.11,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -204,17 +204,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:3/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 111.203,
+   "cpu_seconds": 99.234,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -228,17 +228,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:4/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 481.859,
+   "cpu_seconds": 402.719,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -252,17 +252,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:5/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 1619.89,
+   "cpu_seconds": 1370.703,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -276,17 +276,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:6/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 231.922,
+   "cpu_seconds": 211.312,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -300,17 +300,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:7/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 393.593,
+   "cpu_seconds": 354.75,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -324,17 +324,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:8/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 113.296,
+   "cpu_seconds": 108.86,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -348,17 +348,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:9/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 336.469,
+   "cpu_seconds": 305.438,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -372,17 +372,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:10/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 1568.594,
+   "cpu_seconds": 1447.5,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -396,17 +396,17 @@
    "program_statement": "6/8",
    "program_inner": "cxIQFT:11/11",
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178152974900198000,
+   "runtime_upper_bound_ns": 141174467249861126810,
    "peak_qubits_upper_bound": 381355,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 1,
     "decoders": 46,
-    "classical_data_bandwidth": 164347,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164348
+    "classical_data_bandwidth": 85084,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164349
    },
-   "cpu_seconds": 129.11,
+   "cpu_seconds": 120.296,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -420,17 +420,17 @@
    "program_statement": "7/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178156065976524000,
+   "runtime_upper_bound_ns": 141174472383033579790,
    "peak_qubits_upper_bound": 381403,
    "service_reservations": {
     "max_parallel_gates": 140869,
     "factories": 0,
     "decoders": 50,
-    "classical_data_bandwidth": 164346,
-    "qubit_routing_bandwidth": 18200,
-    "ancilla_bandwidth": 164351
+    "classical_data_bandwidth": 78260,
+    "qubit_routing_bandwidth": 38,
+    "ancilla_bandwidth": 164358
    },
-   "cpu_seconds": 162.985,
+   "cpu_seconds": 152.469,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,
@@ -444,17 +444,17 @@
    "program_statement": "8/8",
    "program_inner": null,
    "status": "RESOURCE_VALIDATED",
-   "runtime_upper_bound_ns": 80178156211480799000,
+   "runtime_upper_bound_ns": 141174472738582350950,
    "peak_qubits_upper_bound": 372254,
    "service_reservations": {
     "max_parallel_gates": 137592,
     "factories": 0,
     "decoders": 44,
-    "classical_data_bandwidth": 160526,
-    "qubit_routing_bandwidth": 18200,
+    "classical_data_bandwidth": 76440,
+    "qubit_routing_bandwidth": 38,
     "ancilla_bandwidth": 160524
    },
-   "cpu_seconds": 27.391,
+   "cpu_seconds": 24.391,
    "inferred_gadget_specs": [],
    "record_rewritten_before_read": {
     "count": 0,

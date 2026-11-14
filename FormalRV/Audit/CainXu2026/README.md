@@ -42,11 +42,11 @@ Each stage is a folder; read its joined text through `scripts/program_sources.py
 | [`CainXu2026.prog/`](CainXu2026.prog) | the source, 63 gadgets: two coset preparations, the Hadamards, the modular exponentiation (606 multiplications of 418 lookup-additions each pass), the inverse Fourier transform, the measurements | `775fc8d0642ff23aca6e11cddb955074` |
 | [`CainXu2026.qppm/`](CainXu2026.qppm) | its compilation to logical Pauli product measurements | `fe4056ef881c3e63d5d2e3d7c235ca2d` |
 | [`CainXu2026.qec/`](CainXu2026.qec) | its lowering to LP24 code blocks, 73 gadgets | `e98613270e3ccba258ae2e9b57f0d62b` |
-| [`CainXu2026.sysprog/`](CainXu2026.sysprog) | the timed listing of the whole program on the committed machine at the paper point, 721 MB, stored with Git LFS | `c1ed2927b4258c626173f0f967d8100d` |
+| [`CainXu2026.sysprog/`](CainXu2026.sysprog) | the timed listing of the whole program on the machine of the seven-audit standard at the paper point, 722 MB, stored with Git LFS | `a9731c027573a4318c53add9d0e317c4` |
 
 ## Results
 
-**The listing is validated by the resource VM at the paper point: a runtime bound of 2,541 years on
+**The listing is validated by the resource VM at the paper point: a runtime bound of 4,474 years on
 400,371 qubits.** That is the runtime of this serial LP24 schedule, an upper bound. The paper's 97 days on
 about 102,000 atoms assume parallel logical arithmetic (parallel Pauli product measurements on its high-rate
 blocks) that no construction in this repository implements for LP24; [the gap guide](Resource/README.md)
@@ -55,10 +55,10 @@ decomposes the ratio.
 | Result | Value | Evidence |
 |---|---|---|
 | Source semantics | every source row proved; the end-to-end theorems take no hypothesis about a source row | [Semantic guide](Semantic/README.md) |
-| System runtime bound (VM, paper point) | 80,178,156,211,480,799,000 ns, 2,541 years | [System guide](Resource/System/README.md), receipts in [`Resource/System/Pieces/`](Resource/System/Pieces) |
+| System runtime bound (VM, paper point) | 141,174,472,738,582,350,950 ns, 4,474 years | [System guide](Resource/System/README.md), receipts in [`Resource/System/Pieces/`](Resource/System/Pieces) |
 | Peak qubits (VM) | 400,371 | same |
 | Largest service use (VM) | 147,837 concurrent gates, 58 decoders, 1 factory at a time (the machine declares 1,160) | same |
-| Against the paper's 97 days | ×9,567 | [the runtime against the paper's](Resource/README.md#the-runtime-against-the-papers) |
+| Against the paper's 97 days | ×16,845 | [the runtime against the paper's](Resource/README.md#the-runtime-against-the-papers) |
 | Layer runtimes (longest paths of `.prog`, `.qppm`, `.qec`) | 21.81, 558.08 and 43,925.7 days | [Runtime guide](Resource/Runtime/README.md) |
 | Machine-parameter sensitivity | 93 settings, one input at a time: 76 validated by the VM, 16 refused by the compiler, 1 refused by the VM (the compiler bug F84, fixed in `b18dd39a`) | [the study](Resource/Reports/Sensitivity_2026_10_22/README.md) |
 

@@ -1,0 +1,148 @@
+spec synthItemZ3:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZ5:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZ7:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZ11:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZ21:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZZ2:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZZ4:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZZ6:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZZ10:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec synthItemZZ20:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaInitG:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaInitP:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaPLevel:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaGLevel:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCLevel:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaPRounds:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaPRoundsInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaGRounds:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaGRoundsInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCRounds:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCRoundsInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCarry:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCarryInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaSumOut:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaSumIn:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaNotB:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaCompute:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaComputeInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaOutOfPlace:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaInPlace:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaInPlaceStd:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaOutOfPlaceStd:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaPieceAdd:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaRunwayAdd:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaPieceAddC:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec qclaRunwayAddC:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec hadamards:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cuccaroMAJ:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cuccaroUMA:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec relocMajChain:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec relocUmaChainRev:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec relocAdder:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cPrepMasked:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cPrepConst:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec ctrlAddConst:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec addConstInto:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec mulAccConst:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec mulAccConstLow:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxCascade:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec accYSwapG:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec mulInPlaceConst:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec mulFromLowConst:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cosetPrepFromZero:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec copyWindowTo:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decodedQROMSegCoh:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decQROMCopies:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decQROMCopiesInv:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decQROMLevel:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decQROMUnlevel:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec decQROMWrite:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec powerProduct:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec powerProductRelease:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec maskedPhaseParity:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxPhaseFixup:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxUnlookup:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxLaRunwayAt:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxLaAt:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxMultiplyAdd:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxMultiplication:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxModExp:
+  resource { qubits: 401000 total, runtime: 150000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxIQFTRead:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxIQFT:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec cxExpMeasure:
+  resource { qubits: 401000 total, runtime: 4000000000000000000 ns, gates: 148000 total, factories: 1160 total, decoders: 58 total, classical_data_bandwidth: 173000 bits/us, qubit_routing_bandwidth: 27300 qubits/us, ancilla_bandwidth: 173000 qubits/us }
+spec program:
+  resource { qubits: 401000 total, runtime: 151000000000000000000 ns, qubits_min: 0 total, runtime_min: 0 ns }

@@ -49,7 +49,9 @@ PAPERS = {
         # title-estimate machine, contracts derived from it (no system spec), the 23 options of the gap
         # study plus distance-loops and call-ranges (F74, F81), without which the VM cannot walk the
         # inverse QFT; the listing at the paper root is this recipe's (md5 recorded in PaperPoint)
-        "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine",
+        # the machine of the seven-audit standard (owner, 2026-11-10): the title-estimate machine with the
+        # standard's decoder latency (Resource/Inputs/Standard/README.md)
+        "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/Standard/GE2021.machine",
         "maintenance": "background",
         # reserve-maintenance (F42): user decision 2026-10-05; min-arms: F41; derive-decoders: F44, needs
         # decoder_window_rounds in the machine file (user decision 2026-10-06: 10)
@@ -66,8 +68,10 @@ PAPERS = {
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
-        "machine": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.machine",
-        "spec": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.sysspec",
+        # the machine and system contracts of the seven-audit standard (owner, 2026-11-10;
+        # Resource/System/Standard/README.md); System/Full holds those before it
+        "machine": "FormalRV/Audit/CainXu2026/Resource/System/Standard/CainXu2026.machine",
+        "spec": "FormalRV/Audit/CainXu2026/Resource/System/Standard/CainXu2026.sysspec",
         "maintenance": "background",
         # owner decisions: GE2021's optional pass set (2026-10-03), plus the two scheduler
         # passes GE2021 now uses (2026-10-04)

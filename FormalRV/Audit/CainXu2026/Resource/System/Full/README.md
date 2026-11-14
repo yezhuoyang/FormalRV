@@ -27,7 +27,7 @@ The budget is what the 32 GB development machine needed; a machine with more mem
 |---|---|
 | `CainXu2026.qppm` | `fe4056ef881c3e63d5d2e3d7c235ca2d` |
 | `CainXu2026.qec` | `e98613270e3ccba258ae2e9b57f0d62b` |
-| `CainXu2026.sysprog` | `c1ed2927b4258c626173f0f967d8100d` |
+| `CainXu2026.sysprog` | `a9731c027573a4318c53add9d0e317c4` (on [`../Standard/`](../Standard/README.md), the machine and contracts of the seven-audit standard; this folder's machine and contracts are those before it) |
 
 | Input | Meaning |
 |---|---|
