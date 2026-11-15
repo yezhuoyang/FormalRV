@@ -1438,9 +1438,9 @@
     "name": "Figures and paper assets",
     "paths": "docs/diagrams/**, docs/figures/pnas_submission/**, docs/tikz/formalrv_meeting_figures/**",
     "status": "local-only",
-    "purpose": "PNG/GLB/Blender renders, PNAS figure data and generators, meeting TikZ. README.md embeds docs/diagrams/ls_adder2_blender.png; scripts/EmitAdderPPM.lean mentions docs/diagrams. 18.5 MB, all tracked. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results: Lean, compiler, VMs, program stages, their inputs and the scripts that run them); kept locally and gitignored.",
-    "add_here": "",
-    "entry_points": "",
+    "purpose": "Local historical figures and paper assets removed from FormalRV on 2026-10-06. The active manuscript is maintained in the sibling ResourceVC repository: main.tex builds the article from sections/, appendix.tex builds the standalone supplement from appendix/{visual,textbook,details,evaluation,hardware}, common/ holds shared notation and layout, and figures/ holds recorded data and renderers. The obsolete combined paper entry point and REVTeX samples are retired there.",
+    "add_here": "Manuscript material belongs in ResourceVC's named subject files; numerical review and authoring conventions belong in ResourceVC/docs/. Keep authoritative program, compiler and VM evidence in FormalRV's existing audit components.",
+    "entry_points": "../ResourceVC/README.md; ../ResourceVC/main.tex; ../ResourceVC/appendix.tex; ../ResourceVC/docs/NUMERICAL_REVIEW.md; ../ResourceVC/sections/qec_parallelism.tex; ../ResourceVC/figures/formalrv_qec_constructions.tex (shared article and supplement construction diagrams)",
     "level": "component",
     "inventory": "docs-knowledge"
   },
@@ -2243,4 +2243,13 @@
     "level": "component",
     "inventory": "audit-papers"
   }
-]
+,
+  {
+    "name": "Compiler and VM performance evidence",
+    "paths": "docs/design/{VM_COMPILER_PERFORMANCE.md,VM_COMPILER_BENCHMARK_*.json}",
+    "status": "active",
+    "purpose": "Measured compiler and resource-VM performance, with matched full-pipeline wall times, exact emitted program sizes, host configuration, input and executable hashes, and raw OCaml compiler/VM receipts. Keeps host analysis time distinct from predicted quantum execution time and successful validation distinct from refusal.",
+    "add_here": "Extend the performance guide and add dated data receipts for reproducible matched runs; use the existing OCaml compiler and VM, and the shared stage readers. Disposable harnesses and outputs belong in compiler/_scratch.",
+    "entry_points": "docs/design/VM_COMPILER_PERFORMANCE.md; docs/design/VM_COMPILER_BENCHMARK_2026_10_13.json",
+    "level": "component"
+  }]
