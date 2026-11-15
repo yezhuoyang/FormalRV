@@ -306,3 +306,96 @@ Open: summaries kept across runs so that a run walks only what changed.
   call depth and set of arms); the inverse Fourier transform, not reached, would take about
   13 h in the listing's present form. The record is in
   `FormalRV/Audit/CainXu2026/Resource/System/README.md`.
+
+## 2026-10-13: matched source-to-VM desktop benchmark
+
+A fresh run of the complete textbook Shor program at the RSA-2048 challenge
+modulus (`a=3`, 4,096 exponent qubits, 2,049-bit arithmetic) completed in
+**966.218 s (16.1 min)**, including all three compilation boundaries and the
+whole-program VM walk. The strict VM returned `RESOURCE_VALIDATED`, with
+`require_specs=true` and `full_resource_validation=true`. This is host
+resource-analysis time, not the modeled time to execute Shor on quantum hardware.
+
+The [data receipt](VM_COMPILER_BENCHMARK_2026_10_13.json) retains complete
+arguments, environment, input/output and executable hashes, the raw compiler
+report, and the VM's own verdict. The run used FormalRV `694a937f`, OCaml 5.3.0,
+Windows 11 Home build 26200, and an Intel Core i9-13900F desktop with nominal
+32 GB RAM (34,063,630,336 bytes reported as usable physical memory). The compiler
+was configured for at most four workers; the VM used one. The existing Lean
+expression normalizer's child-process execution is included in compilation time.
+
+| Boundary | Wall seconds | Emitted UTF-8 bytes | Text lines |
+|---|---:|---:|---:|
+| `.prog -> .qppm` | 0.921 | 150,639 | 4,752 |
+| `.qppm -> .qec` | 0.272 | 298,291 | 4,622 |
+| `.qec -> .sysprog` | 698.364 | 8,494,818 | 50,212 |
+| `.sysprog -> strict VM verdict` | 266.533 | - | - |
+| Whole sequential pipeline, including interstage bookkeeping | **966.218** | | |
+
+Times use an outer `System.Diagnostics.Stopwatch`, covering process startup,
+file I/O, enabled compiler/VM checks, and exit polling every 250 ms. Subsecond
+values are raw observations, not millisecond-accurate process times; the paper
+rounds them to 0.1 s. This is one run on a shared desktop, without CPU pinning or
+repeated-run averaging. It excludes tool installation, compiler/VM and Lean
+library builds, proof development, and construction of the supplied input tables.
+An earlier setup run using the lightweight `prepare_qppm` entry point was stopped
+before compilation completed because that entry point omits the noise-contract
+annotations; it is not part of this record. The measured run uses canonical
+`main progc`, preserving those annotations.
+
+Every emitted stage exactly matches the installed artifact (joined UTF-8 text,
+LF line endings): `.qppm` MD5 `035ef99709aea5d1c8767239f7af3fc3`, `.qec`
+`af3faef78e672ae9c4f6a5e5c6f457ac`, `.sysprog`
+`55aa870c18f289966f69088722cde395`. Source, machine and execution-input SHA-256s
+were unchanged before/after the run. The System listing has 61 gadget definitions;
+40 reachable gadget contracts are checked. The VM visits 445,410 summary nodes,
+while its dynamic-instruction upper bound is 1,637,065,119,393,679,496 (including
+optional branches). The source's conservative Toffoli bound is 1,582,217,736,192;
+the compiler and VM charge all constant bits as set. Text lines, summary nodes,
+and represented dynamic instructions are distinct measures, not interchangeable
+operation counts. Reusable gadget summaries and retained loops avoid flattening
+the full exponentiation and inverse-QFT execution.
+
+### Reproduction
+
+Build the existing compiler tools `bin/main.exe`, `bin/prepare_qec.exe`,
+`bin/qec_sys_staged.exe` and `ftq_vm/ocaml/resource_vm.exe` with OCaml 5.3.0.
+From the repository root, let `$Compiler` name the compiler's built `bin` directory,
+`$VM` the built VM executable, and `$Out` an empty scratch directory. Use
+`FORMALRV_JOBS=4`, `FORMALRV_HEAP_BUDGET_MB=8000`, `OCAMLRUNPARAM=s=8M,o=60`,
+`SYSC_CLEAN_MEMO=1`, `SYSC_PROFILE=1`, and
+`FORMALRV_VM_STRUCTURE_LIMIT=40000000000`; leave
+`FORMALRV_VM_ACTUAL_SERVICES` unset. There were no other inherited
+`FORMALRV_*`, `SYSC_*` or `V44_*` overrides. The heap budget paces collection;
+it is not a hard memory limit. Sampled working-set data in the receipt cover only
+the principal process and are not reported as total memory bounds.
+
+```powershell
+& "$Compiler/main.exe" progc --out $Out FormalRV/Audit/Vanilla/Vanilla.prog
+& "$Compiler/prepare_qec.exe" "$Out/Vanilla.qppm" --code surface --distance 27 --requires --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz -o "$Out/Vanilla.qec"
+& "$Compiler/qec_sys_staged.exe" "$Out/Vanilla.qec" --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine -o "$Out/Vanilla.sysprog" --maintenance background --point FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs --report "$Out/Vanilla.compile.json" --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops
+& $VM "$Out/Vanilla.sysprog" --json --validate-resources --require-specs --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine --inputs FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs
+```
+
+The existing Vanilla resource guide explains the `distance-loops` representation
+and the remaining semantic/physical-success boundaries. No compiler or VM rule
+was changed for this benchmark, and no audit program was regenerated in place.
+The strict verdict is resource admission at the supplied point; it is not quantum
+state simulation or a physical-success certificate.
+
+### Sizes of other recorded System listings
+
+| Listing | UTF-8 bytes | Text lines | Joined-text MD5 | Scope |
+|---|---:|---:|---|---|
+| GE2021 retained listing | 7,118,492 | 35,011 | `c43296e03654c3ca258dd9f90ab0aada` | Historical 16.30-day resource point |
+| Gidney2025 `Counterfactual_q1048k_reset_read` | 27,235,910 | 357,689 | `e25a9ac179dfd17d83d92d3653808332` | Retained 10.60-day resource point |
+| CainXu2026 export from installed QEC | 706,115,555 | 7,453,581 | `0d49e288a71c4f7ba6664048fd418930` | Recorded compiler output; full validation pending |
+
+The first two sizes were remeasured with the shared program-stage reader. The
+Cain-Xu values and its 779 s compile time come from its `Resource/System/README.md`;
+that export is not installed. Its separate one-zone listing (`ec4a7ec0`,
+706,114,659 bytes) took 878 s to compile and 2,872 s wall to reach a VM
+exponentiation-contract refusal, before reaching the inverse QFT. Neither that
+refusal nor the mismatched historical GE21/Gidney2025 timing rows above support
+an additional successful full-stack timing claim. The under-20-minute headline
+is demonstrated by the matched Vanilla run only.
