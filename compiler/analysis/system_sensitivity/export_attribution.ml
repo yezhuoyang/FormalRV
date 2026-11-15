@@ -14,7 +14,7 @@ let ge2021 root =
   let vm_rel = prefix ^ "PaperPoint/vm.json" in
   let model_rel = prefix ^ "GapStudy_2026_10_08/papermodel/paper_model_sweep.json" in
   let vm = Yojson.Safe.from_file (Filename.concat root vm_rel) in
-  if text (member "listing_md5" vm) <> "48ca8503b63dc447817578aaaab9d8df" then
+  if text (member "listing_md5" vm) <> "0e37795ba1beb9beffcad9ea00107ad5" then
     failwith "GE2021: attribution requires the pinned current listing";
   let listing = Formalrv_compile.Artifact_io.read_file
     (Filename.concat root "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog") in
@@ -71,24 +71,24 @@ let ge2021 root =
   let node_note = "Disjoint printed issue-boundary interval in the selected schedule; overlapping primitive work is not added again. Not a reoptimized marginal saving." in
   let node = [
     per_node "magic-interval" "CCZ service-latency charge" "135000" node_note;
-    per_node "injection-prefix" "Remaining injection/measurement prefix" "149670" node_note;
-    per_node "between-children" "CNOT toggle between recursive children" "189175" node_note;
-    per_node "node-uncompute" "Post-child CNOT, measurement and reset segment" "284815" node_note;
-    per_node "node-correction" "Conditional phase-correction segment" "189175" node_note] in
+    per_node "injection-prefix" "Remaining injection/measurement prefix" "148020" node_note;
+    per_node "between-children" "CNOT toggle between recursive children" "188075" node_note;
+    per_node "node-uncompute" "Post-child CNOT, measurement and reset segment" "283165" node_note;
+    per_node "node-correction" "Conditional phase-correction segment" "188075" node_note] in
   let leaves = [
     per_leaf "leaf-frames" "Serial output-frame updates (80 ns x 2048)" "163840" "Chosen compiler's frame-update policy.";
     per_leaf "leaf-decode" "Decoder input-volume term" "75994" "Printed integer clock term at the fixed output width.";
     per_leaf "leaf-cat" "Cat-state layer term" "48600" "Printed 27 x 150 ns x 12 term.";
-    per_leaf "leaf-preparation" "Leaf preparation and control merge" "137725" node_note;
+    per_leaf "leaf-preparation" "Leaf preparation and control merge" "136625" node_note;
     per_leaf "leaf-fanout" "Fanout merge fixed rounds and support" "117700" node_note;
     per_leaf "leaf-extraction" "Member extraction rounds" "60750" node_note;
-    per_leaf "leaf-reaction" "Decoder and reaction intervals" "57000" node_note;
+    per_leaf "leaf-reaction" "Decoder and reaction intervals" "55350" node_note;
     per_leaf "leaf-parity" "Classical parity processing" "1080" node_note;
-    per_leaf "leaf-readout" "Terminal leaf readout and decode" "11100" node_note ] in
+    per_leaf "leaf-readout" "Terminal leaf readout and decode" "10550" node_note ] in
   checked_equal "lookup node and leaf decomposition" lookup
-    (add (scale 1023 (integer "947835")) (scale 1024 (integer "673789")));
-  reconcile ~expected:(scale (count*1023) (integer "947835")) node;
-  reconcile ~expected:(scale (count*1024) (integer "673789")) leaves;
+    (add (scale 1023 (integer "942335")) (scale 1024 (integer "670489")));
+  reconcile ~expected:(scale (count*1023) (integer "942335")) node;
+  reconcile ~expected:(scale (count*1024) (integer "670489")) leaves;
   let lookup_parts = node @ leaves @ [item ~note:"Subtract the author's existing lookup charge once; it is not an omitted cost."
     "paper-lookup-credit" "Credit for the paper's lookup budget" (Q.neg (scale count paper_lookup))] in
   let stair = staircase_json ~id:"ge2021-current" ~title:"GE2021: same-listing contract-cost substitution"
@@ -104,14 +104,14 @@ let ge2021 root =
   let adder_parts = [
     item "maj" "Repeated MAJ stages (1060 x 103250 ns)" (scale (count*1060) (integer "103250"));
     item "uma" "Repeated UMA stages (1059 x 257600 ns)" (scale (count*1059) (integer "257600"));
-    item "adder-boundary" "Adder boundary operations" (scale count (integer "1957440"));
+    item "adder-boundary" "Adder boundary operations" (scale count (integer "1954690"));
     item "paper-adder-credit" "Credit for the paper's adder budget" (Q.neg (scale count paper_add))] in
-  checked_equal "unlookup parity grid" (contract "maskedPhaseParity") (integer "193797120");
+  checked_equal "unlookup parity grid" (contract "maskedPhaseParity") (integer "192670720");
   checked_equal "unlookup output phaseup"
-    (sub (contract "ge2021UnlookPhaseup") (contract "maskedPhaseParity")) (integer "92696812");
+    (sub (contract "ge2021UnlookPhaseup") (contract "maskedPhaseParity")) (integer "92195144");
   let unlookup_parts = [
-    item "parity-grid" "Chosen 32 x 32 parity grid" (scale count (integer "193797120"));
-    item "phaseup-reset" "Output phaseup and reset" (scale count (integer "92696812"));
+    item "parity-grid" "Chosen 32 x 32 parity grid" (scale count (integer "192670720"));
+    item "phaseup-reset" "Output phaseup and reset" (scale count (integer "92195144"));
     item "power-products" "Address power products and release"
       (scale count (scale 2 (add (contract "powerProduct") (contract "powerProductRelease"))));
     item "paper-unlookup-credit" "Credit for the paper's unlookup budget" (Q.neg (scale count paper_unlookup))] in
