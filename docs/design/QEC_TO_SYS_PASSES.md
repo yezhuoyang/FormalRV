@@ -894,12 +894,53 @@ Measured on an exponentiation of four multiplications by an 18-window multiplier
 18, 4, ..)` cut from CainXuFixedSmallerCode: 144 lookups of 16 words of 16 bits with their additions and
 unlookups, the multiplications a loop of `numMults/2` trips as in the whole program), VM `0a2ebfcc` with
 `T=bound[2304,0,65535]`: without the option the VM's answer above; with it `RESOURCE_VALIDATED`,
-2,562,464,088,000 ns on 878,562 qubits in 87 s of cpu. The VM walks the lookup with its addition once for each
+2,562,464,088,000 ns on 878,562 qubits in 87 s of cpu (the recipe of 13 November). The VM walks the lookup with its addition once for each
 of its two copies (the two registers a multiplication alternates), with the table offset, the record bases and
 the loop index as parameters, and takes the other 142 calls from those two walks (`FORMALRV_VM_DIAG`: `walks 1
 param cxLaRunwayAt..` twice). Tests: `test/bit_slots.ml` (the bound against an evaluator at 200 random tables
 for nine forms of span; a gadget with updates under table bits called at three offsets: steps and spans read the
 table without the option and nothing but the trip counts with it).
+
+**Products under selectors in a surgery window (P2, C2; 2026-11-14; with `layered-windows`).** A product of a
+`surgery` statement whose factors all carry one record bit as a selector (`Z[..]^c[lo,lo+1)`, written by the QEC
+option `masked-fixups`) is measured when the bit is 1 and left out when it is 0. Every product of such a window
+is under a selector, and the window is unthickened; anything else is refused. Left out, the new checks at the
+information vertices of the product's factors are not measured (the surgery certificate's A-T7 says what that
+needs of the system). Such a check is the one a bridge site of the product is on, so `open_window` binds each
+bridge site of a slot to the record of its product: the product with a factor on the slot's block whose
+information qubit, where the declared X and Z rows of its label meet, is the data site of the new check that
+holds the bridge site. The slot calls a round unit of its own shape, `surgeryRound_.._m`, with one more formal
+`gq<j>` a bridge site, the record's address. In that unit a row that holds bridge site j has its check qubit as
+the control of every gate of its ladder (`check_parts`: a row with an X on a site, as a new check with its
+ancilla is), prepared by one H; that H alone is under `gq<j>`. Without it the check qubit stays |0>, every gate
+it controls is the identity and its readout is a bit of no row, so the ladders stay in the round's one run and
+the round takes what an unselected one does (1,321,000 ns for 1,311,000 ns on a data block with 36 products).
+A guard on each gate of the row, the first form tried, took 1,816,000 ns a round (a layer of 36 Toffolis
+638 ms), and one guard around all the gates of a row made that layer 1,020 ms: a guard is a barrier of the
+schedule. With the preparation alone under the record the layer is 592 ms. C2 (`Sysc_templates.check_masked_window`) checks the unit's
+rows with every selected row measured, with none, and at four draws: at a valuation a row whose record is 0
+must be gates controlled by its check qubit and its readout, nothing else, and the other rows are checked as
+a window's rows are. The outcome bit of a product that is left out is no outcome; its readers are under the
+same record. The frame rows are unchanged: a bridge qubit of a product left out stays in its initial state, so
+the frame read from it is the identity. A selector may also be a cell of the source register
+(`Z[..]^source c[i]`, a fix-up under a stored outcome): the unit is then `surgeryRound_.._ms<register>`, the
+formal `gq<j>` is the cell's index and the H is under that cell. The selectors of one window are all record
+bits or all cells of one source register. Tests: `test/lp_windows.ml` (the `masked-fixups` and `shared-ports`
+stages and the stage with a fix-up under a source cell compiled).
+
+**`parity-hulls` (P6; 2026-11-14; off unless named).** P6 orders two operations that may touch a common record
+with at least one write. A record parity `⊕ v < n` whose band mentions its binder is read member by member when
+n is at most 16, by the hull of a listing table's entries when its base is `c + t[v]` (`table_hull`), and
+otherwise as its whole signature: every address with the same symbolic terms. The outcome of a product of a
+window on one block is such a parity, a run of the last round's syndrome bits under a mask
+(`syndrome[v + base] ∧ mask[v]`, 65 of them for a label of LP36). Read as its whole signature it holds back
+every later write of the syndrome register, so the windows that read out the shared port blocks of a Toffoli
+layer ran one after another (22 windows of 9.3 ms each on a layer of 120 Toffolis), and as the trips of a loop
+they were not overlapped. With the option a band whose base reads the binder only as one term `v` or `a v`, a
+a literal at least 0, is read as `[c, c + a (n - 1) + len)` (`Sysc_schedule.affine_hull`): a superset of the
+bits read, as the table's hull is. Nothing else changes; C6 and the VM check every overlap as before. That
+layer: 435,293,000 ns for 629,755,000 ns (VM `0a2ebfcc`, `RESOURCE_VALIDATED`, 537,600 qubits both).
+Test: `test/parity_hulls.ml`.
 
 **`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
 registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's

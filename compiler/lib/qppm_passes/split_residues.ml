@@ -437,6 +437,10 @@ let apply (file : qppm_file) : qppm_file * string list =
                seq_all (List.init h (fun t -> body env' (subst_body v (Lit (h - 1 - t)) x)))
            | _ -> ForRangeDown (v, hi, under v (fun () -> body env' x)))
       | Ite (p, x, y) -> map_exprs (fun e -> (sfold env e)) (Ite (p, Nop, Nop)) |> (function
+          (* `pair-levels` writes a trip of a carry tree as a choice among three calls; a condition that is a
+             literal here is decided, so that no copy is made for a call no trip makes *)
+          | Ite (PNonzero (Lit c), _, _) when !(Optional_passes.pair_levels.cell) -> body env (if c <> 0 then x else y)
+          | Ite (PIsZero (Lit c), _, _) when !(Optional_passes.pair_levels.cell) -> body env (if c = 0 then x else y)
           | Ite (p', _, _) -> Ite (p', body env x, body env y) | other -> other)
       | Cond (c, x) -> (match map_exprs (fun e -> (sfold env e)) (Cond (c, Nop)) with
           | Cond (c', _) -> Cond (c', body env x) | other -> other)

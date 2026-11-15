@@ -1724,6 +1724,12 @@
  (modules bit_slots)
  (libraries formalrv_compile))
 
+; `parity-hulls` (Sysc_schedule.affine_hull): the band a record-parity family reads when its base is `c + a v`
+(test
+ (name parity_hulls)
+ (modules parity_hulls)
+ (libraries formalrv_compile))
+
 (test
  (name set_bits)
  (modules set_bits)

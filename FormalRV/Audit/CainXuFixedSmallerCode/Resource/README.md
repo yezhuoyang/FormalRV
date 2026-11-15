@@ -16,7 +16,8 @@
 | The loops that share a word, and a fix-up's ancillas (12 November) | the table write and the power products cut into the loops of their commuting groups, their independent measurements in windows; the two ancillas of a fix-up in lanes; a trip's readouts as one loop body | the same step: 167.1 s, VM-validated; a layer of 36 Toffolis 783.8 ms against 1,083.3 ms ([Surgery](Surgery/README.md#loops-that-share-a-word-and-a-fix-ups-ancillas-12-november)) |
 | The order of a layer's fix-ups, layers that overlap, and the release (13 November) | a trip's groups in the order data, off the data, frame updates; a frame helper of its band's width, so that a layer is a packed call and its wait for its states overlaps the layer before it; the release of the address products cut, though it stores into a source register | the same step: 98.3 s on 31.4 million qubits, VM-validated (167.1 s on 21.4 million before); an addition of 2,086 bits 26.9 s against 66.9 s; a layer of 36 Toffolis 486.0 ms against 783.8 ms ([Surgery](Surgery/README.md#the-order-of-a-layers-fix-ups-layers-that-overlap-and-the-release-13-november)) |
 | The table write through the code's extractor, the base address, layers in loops of the factories' size, table bits in spans (13 November, second batch) | the product of the table write through the paper's canonical extractor, not a cat state; the carry tree's paired levels written as one sweep; every statement without the data base address; a layer of more Toffolis than factories in loops of 1,160, its blocks held from first to last use; a span that charges a table bit as set, without which the VM refuses the loops of the exponentiation | the same step: 73.9 s on 23.0 million qubits, VM-validated (98.3 s on 31.4 million before); an exponentiation of four multiplications with the program's loops, VM-validated ([Surgery](Surgery/README.md#the-table-write-through-the-extractor-the-base-address-and-what-a-span-reads-13-november-second-batch)) |
-| The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements; the exponentiation's walk not ended after 13 cpu-hours | 22,881 windows of 506 shapes in a listing of 337 MB: 1.76 years (642.2 days) against 275.5 years for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
+| A fix-up under its outcome, its ancilla in a shared block, two levels side by side (14 November) | the paper's fix-up of a Toffoli, one ancilla measured with the data when the outcome that selects it is 1, in a window whose products are each under a measured bit (a record bit or a stored outcome); that ancilla a label of a block that trips share; a product on one wire at every trip as a window a trip; the two levels of a pair of the carry tree as one gadget, their windows on a shared block one window | the same step: 65.5 s on 9.3 million qubits, VM-validated (73.9 s on 23.0 million before); a layer of 36 Toffolis 425.7 ms on 172,296 qubits against 484.9 ms on 435,378; the exponentiation of four multiplications, VM-validated ([Surgery](Surgery/README.md#a-fix-up-under-its-outcome-its-ancilla-in-a-shared-block-and-two-levels-side-by-side-14-november)) |
+| The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements; no walk of the exponentiation on this listing | 35,088 windows of 968 shapes in a listing of 492 MB: 1.60 years (584.8 days) against 205.4 years for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
 
 ## The same logical baseline, three ways
 
@@ -63,44 +64,50 @@ In the order they block the full result:
 1. **A VM verdict on the exponentiation.** Every other statement of the windowed program is validated, and so
    is an exponentiation of four multiplications with the program's loops, in which the VM walks the lookup with
    its addition twice for 144 calls ([the verdict](Surgery/README.md#the-vms-verdict)). The VM's walk of the
-   whole exponentiation had not ended after 13 hours of cpu. What slows it is the window of the multiplier a
-   step reads, 5 wires at `5k`, whose block and position in it are not affine in the step: the VM cuts the
-   loop over a pass's 418 steps there and walks the step again for the pieces.
-2. **The qubits.** 23.0 million in a step, 16 times the serial listing's 1.47 million and more than 220 times the paper's
-   atoms ([the account](Surgery/README.md#the-qubits)). Every ancilla of a Toffoli (the three of its `|CCZ>`
-   state, the two of each of its three fix-ups) is a block of its own, of which one logical qubit of 36 is
-   used; a loop of 1,160 Toffolis holds them at once. Ancillas that share a block need, for the fix-ups, a
-   window whose 36 products are each taken or not by a measured bit, and for the states a state delivered
-   into labels; neither is in the paper's construction or built.
-3. **The products of the table, the adder's depth, and what is left of a Toffoli layer.** The write is 25.4 s
-   of a windowed step of 73.9 s ([the account](Surgery/README.md#one-step-at-the-paper-point)): 1,024 products
+   whole exponentiation of the listing of 13 November has not ended after 36 hours of cpu, and is not started
+   on the listing of 14 November. What slows it is the window of the multiplier a step reads, 5 wires at
+   `5k`, whose block and position in it are not affine in the step: the VM cuts the loop over a pass's 418
+   steps there and walks the step again for the pieces.
+2. **The qubits.** 9.3 million in a step, 6 times the serial listing's 1.47 million and more than 90 times the
+   paper's atoms ([the account](Surgery/README.md#the-qubits)); 23.0 million until 13 November. The ancilla of
+   a fix-up is a label of a block that trips share since 14 November, in a window whose products are each
+   taken or not by a measured bit, which neither paper constructs and which is built unthickened only. The
+   three ancillas of a `|CCZ>` state are still a block each, of which one logical qubit of 36 is used, and a
+   loop of 1,160 Toffolis holds them at once: sharing those needs a state delivered into labels, the paper's
+   injection, which is not built.
+3. **The products of the table, the adder's depth, and what is left of a Toffoli layer.** The write is 25.3 s
+   of a windowed step of 65.5 s ([the account](Surgery/README.md#one-step-at-the-paper-point)): 1,024 products
    one after another through the code's extractor, 24.8 ms each where the paper's rule of one product of high
    weight a logical cycle gives 17.8. The extractor is built without its thickening against measurement
    errors, with a matching of four edges a check where the paper's lighter one has two, and with ten orbits
    of cycles for the paper's nine. Two family merges are still compiled without the simulation of their
    emitted rounds: the fan-out of the coset preparations and a copy of the write that never runs. The
-   addition is 22.6 s: 86 layers, each starting 0.12 to 0.56 s after the one before it. Draper's pairing of
-   the carry tree's phases gives about 44; the pairs are written and run together only where their levels are
-   on different blocks, which in the program's addition they are not
-   ([why](Surgery/README.md#the-table-write-through-the-extractor-the-base-address-and-what-a-span-reads-13-november-second-batch)).
+   addition is 23.4 s: 86 layers in 18 pairs and 6 single levels a carry tree, 0.08 to 0.83 s apart. Draper's
+   pairing of the carry tree's phases gives about 44 layers; the pairs are written, and since 14 November a
+   pair whose levels meet in a block runs as one gadget, its two windows on that block one window
+   ([the account](Surgery/README.md#a-fix-up-under-its-outcome-its-ancilla-in-a-shared-block-and-two-levels-side-by-side-14-november)).
+   A fix-up under its outcome waits for it: with the two-ancilla form the paired addition was 20.5 s.
    Two layers overlap only when their states together fit the 1,160 factories; the three legs of a layer run
    one after another because the three blocks of a state are consecutive and the scheduler, and the VM,
    compare a loop's blocks as a range ([the design note](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-whole-program)).
-4. **The coset preparations and the inverse Fourier transform.** 199 of the windowed program's 642.2 days,
+4. **The coset preparations and the inverse Fourier transform.** 191 of the windowed program's 584.8 days,
    the same with and without windows: 2 × 2,086 controlled additions of a constant by a ripple-carry adder
-   (133.3 days) and the readout of a 3,029-wire exponent register (65.9 days). They are the baseline program's;
+   (125.2 days) and the readout of a 3,029-wire exponent register (65.9 days). They are the baseline program's;
    the paper's estimate has neither.
-5. **The compiler's checks of the finished listing on the whole program.** They are not run: C6's trip check
+5. **The time of the compile.** Three hours for the whole program and two and a half for a step, where they
+   took 55 and 20 minutes: 1,238 round units for 508, and four times the statements, 13,080 of them the
+   readouts of shared blocks.
+6. **The compiler's checks of the finished listing on the whole program.** They are not run: C6's trip check
    passed 17 GB. Nor is the allocation check (C5), as for the baseline. The cuts have them; there the trip
    check lists the pairs of overlapping trips it does not prove apart
    ([the counts](Surgery/README.md#the-same-cuts-with-unthickened-windows)), and their order is the VM's verdict.
    A VM verdict for the exponentiation, of the windowed listing and of the serial one, is missing with them:
    the VM walks one lookup with its addition in 6 minutes and the statement has 506,616.
-6. **A Y factor, the inter-column gadget, and the injection of a magic state into a block.** The paper constructs
+7. **A Y factor, the inter-column gadget, and the injection of a magic state into a block.** The paper constructs
    them; here a CCZ state arrives on three blocks from a factory charged as a machine service.
-7. **Fault tolerance.** Outside this study's question since 2026-11-10. The whole program is compiled with
+8. **Fault tolerance.** Outside this study's question since 2026-11-10. The whole program is compiled with
    unthickened windows; the cuts also with the paper's thickening and its obligations.
-7. **A finite machine.** Capacities are permissive, and the three bandwidths are lifted for the windowed
+9. **A finite machine.** Capacities are permissive, and the three bandwidths are lifted for the windowed
    program; the peak is what the schedule uses, not a layout.
 
 ## Reproduce

@@ -1274,6 +1274,120 @@ the lowering refused (`qclaPRounds: call qclaPLevel: UNDECLARED gadget`). `Split
 keeps what such a gadget calls (`test/split_residues.ml`). The two levels of a trip act on different registers
 and mostly on different blocks; they run together only with `literal-base`.
 
+**The two levels of a trip as one gadget (`pair-levels`, with `interleave-carry`, opt-in).** In a trip that has
+both levels, `Interleave_carry` writes one call of a gadget `ilvPairK` for the two level gadgets: the first
+level's body, then the second's with its ancillas and scratch records moved past the first's (`shift`,
+`extents`: every `anc` and `m` site of the first body is affine in its trip, and the second's sites start after
+the greatest of them). One gadget serves the pair wherever a tree has it, so the forward sweep of a tree and the
+back sweep of its inverse call the same one. The conditions of a trip (does it have a first level, a second)
+stay with the caller, as a choice among the pair, the first level alone and the second alone;
+`Split_residues` decides such a choice where the copy of the tree for one size makes its condition a literal, so
+that no copy is made for a call no trip makes. A level whose body is not one loop of measurements,
+preparations and frames keeps its call. Alone the option changes the names of the units and nothing of the
+schedule; it is what `joint-windows` needs: the two loops as statements of one unit. A copy of a pair that
+keeps a formal in an operand (the general form of the tree, beside its literal copies) gets no window, on
+either loop: the window pass leaves a unit with an operand that is no literal as it is, since the comparison
+with the serial stage cannot read one (`Surgery_windows_pass.formal_operand`, test `test/lp_windows.ml`). Tests:
+`test/interleave_carry.ml` (the trees on state vectors, before and after; every trip one call; the two bodies of
+a pair name different ancillas and records).
+
+**Two loops of a unit side by side (`joint-windows`, with `surgery-windows` and `lp-windows`, opt-in).** Two
+consecutive windowed loops of a unit whose trips are independent and that share no data wire, no fresh block
+and no band (`loop_touches`, `apart`) are the same program in any order that keeps each loop's own order. The
+pass writes their pieces (a window group, or a run of groups that are no window) side by side, both
+allocations first (`twin_order`). Two window groups at the heads of the two loops that each have a window on
+one data block, written alone in both, are placed together, and the two windows are one (`joint_one`,
+`joint_shape`): it lists the products of both, each with its port, logically disjoint since the loops share no
+wire, and a member's trip has the bit after the products of the members before it. Letters may differ: one
+loop's X products with the other's Z products on other labels of the block. A window in a run of blocks is
+not joined (its statement is one loop over the run), nor is a window whose shape also measures residual rows;
+with `magic-chunks` two loops that together request more states than the factories are left one after the
+other. The carry tree's paired levels are such loops: the regions of two levels of the propagates meet inside
+a block, as do the carry register's end and the propagates' start, so both levels have windows on that block
+and one followed the other. Measured (VM `0a2ebfcc`, `RESOURCE_VALIDATED`, unthickened windows): an addition of
+32 bits 6,398,437,000 ns on 1,362,358 qubits for 7,386,169,000 ns on 1,314,476 with the levels as calls (the
+pair gadgets without joint windows: 7,455,115,000 ns); of 144 bits 9,671,487,000 ns on 6,502,695 qubits for
+10,265,318,000 ns on 6,694,599. A pair then spans what its longer level does (509.6 ms for the pair of a level
+of 15 Toffolis and one of 6, which take 509 ms and 458 ms alone). Tests: `test/lp_windows.ml` (two loops on
+wires of one block: two windows for four, each listing a Z group of one loop and an X group of the other;
+admitted, compared with the serial stage, compiled; another label or letter in a joint window refused; two
+loops that share a wire left one after the other).
+
+**A fix-up under the outcome that selects it (`masked-fixups`, with `surgery-windows` and `lp-windows`,
+without `uniform-fixups`, opt-in).** Without `uniform-fixups` R1 lowers a fix-up of a Toffoli as the paper
+describes it (Cain and Xu: layers of ZZ and ZX measurements on up to 3P ancilla logical qubits): under the
+outcome m that selects it, a fresh block x in |+>, M(P1 Z_x), M(X_x P2), M(Z_x) and frames. A window measures
+a fixed set of products, so such a loop kept its merges one trip after another. With the option the guard is
+spread (`spread_guard`): the block and its preparation outside the condition, the two products with the data
+with each factor under m as a record selector (`Z[..]^c[..]`: measured when the record is 1, the identity when
+it is 0, [selective measurement](SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md)), the readout of x outside the
+condition and the frames under it. When m is 0 the block is prepared and read out and nothing else is acted
+on. The products of the trips on a data block are then one window of the same system as an unselected one,
+with every factor under its trip's selector: the window's bit of the outcome m where a window measures it. A
+unit in which a selected product stays outside every window is rewritten with its guards as they were (the
+staged compiler measures a selected product in a window only). What a selected product needs of its system
+is checked by the surgery certificate (A-T7: its switch rows, the new checks at the information vertices of its
+labels, are among no other product's checks and hold its bridge qubits alone), and the stage comparison takes
+a product under one selector as that product under a condition, a fresh block created under a guard when
+every operation on it is under the guard, and a measurement on fresh qubits alone as under the conditions of
+the other operations on them (`Qec_window_trace`). In the staged compiler a row under a record is its check
+qubit's preparation under the record ([QEC to System passes](QEC_TO_SYS_PASSES.md)). A fix-up now needs one
+ancilla and waits for the outcome that selects it, where `uniform-fixups` needs two and none: a layer of 36
+Toffolis is 591,687,000 ns on 273,492 qubits for 484,942,000 ns on 435,378 (VM `0a2ebfcc`,
+`RESOURCE_VALIDATED`). Tests: `test/lp_windows.ml` (a teleport with a fused CX under its outcome: three windows
+for one; admitted; the same operations as the serial stage; a product with one factor under the selector
+refused by the certificate; the products measured whatever the outcome refused by the comparison; compiled).
+
+Three cases of the same option, found on the unlookup:
+
+- *Some guards of a unit only.* When spreading every guard of a unit leaves a selected product outside every
+  window, or a selector that is not one record bit (`Unselectable`: the parity of several outcomes), the pass
+  spreads each guard alone, keeps those whose unit is then written, and spreads that set together
+  (`masked_fixups ~only`, `unit_rewrite`); the other guards stay as R1 wrote them. `FORMALRV_WINDOW_LOG=1` names
+  the guards that stay and why; `FORMALRV_WINDOW_DEBUG=1` prints the unit as an attempt that failed wrote it.
+- *A product on one wire at every trip (a window a trip).* A level of the unlookup measures one address bit
+  with a port of each trip: the trips are not independent, so the group had no window and its trips were
+  merges one after another. Such a product, with its data wire the same at every trip and a port block that
+  advances with the trip, is written as a loop of windows of that one product, a trip a window, when the trips
+  are independent once that wire is set apart (`one_wire`, `a_trip`); under a selector the loop is cut where
+  the selector's form changes. Its port keeps a block of its own.
+- *A guard on a source cell.* The release of the power products does its CZ under a cell of the source register
+  that an earlier measurement of the same trip stored (`when source c[..]:`). `spread_guard` spreads that
+  guard the same way; the factors are then under the cell (`Z[..]^source c[i]`), and the staged compiler puts
+  the selected rows' preparations under the cell. All selectors of one window are record bits, or all are cells
+  of one source register.
+
+Tests: `test/lp_windows.ml` (a product on a wire that every trip measures: a loop of windows, a trip a window;
+a fused CX under a source cell: two windows with every factor under the cell; both admitted, compared with the
+serial stage, compiled, and refused when a label or a selector is changed); `test/qec_text_input_tests.ml` (a
+product of factors under source cells is read back as it is printed).
+
+**The ancillas of a layer's fix-ups as labels of shared blocks (`shared-ports`, with `surgery-windows` and
+`lp-windows`, opt-in).** A fresh block that each trip allocates alone, that one statement prepares, that is the
+port of windowed products and that is otherwise named only by its own readouts used one logical qubit of a
+block of 36. With the option it is a label of a block that the trips of an interval share (`hoist_ports`). The
+trips are cut where the data wire of one of those products passes into another block: the products of an
+interval's trips are on the same data blocks, so a window of one of those blocks holds the interval's whole
+block and no other window of its group touches it. The blocks are allocated together and prepared one by one
+before the loops; the window of a data block lists its trips' products, each with its port's block and label
+(`shared_one`; the system by `Lp_surgery.build_ports`, a port block with the factors of several products); the
+readouts of a block's labels are one window on that block, their outcome bits side by side in trip order
+(`shared_readout`). With `window-runs` the windows of a run of blocks whose intervals repeat are one loop
+over periods of up to eight copies (`shared_run`, `shared_periods`), and the readout windows of repeating
+blocks one loop. The stage comparison takes a block prepared in a product state as its labels prepared one by
+one. With `masked-fixups` a layer of 36 Toffolis is 621,410,000 ns on 172,296 qubits: 5 ancilla blocks for the
+108 of its fix-ups. Tests: `test/lp_windows.ml` (14 trips whose target passes into a second block: two shared
+blocks, the control's window with both as ports, a readout window a block; admitted, compared, compiled; a
+product on another label refused); `test/lp_surgery.ml` (`build_ports`).
+
+**A group's outcome bits in trip order (`trip-outcomes`, with `surgery-windows` and `lp-windows`, opt-in).** A
+window's outcome bits were a band of its own, so a loop that reads a group's outcomes was cut at the ends of
+its windows, and a selector on another group's outcome was one form only inside one window. With the option
+the outcome bits of the windows of one product group are one band, trip r at bit r - lo, when every trip of
+the group is in a window, no window lists another product (a completing one, a residual row) and none is
+joined with a window of another loop. A reader's bit and a selector are then affine over the whole loop: no
+reader is cut, and the products under selectors of a run of blocks are one loop. Tests: `test/lp_windows.ml`.
+
 **Descending loops (`window-copies`).** A loop of at most 16 literal trips whose variable reaches a window's
 address is unrolled completely so that each call gets its literal copy. `Split_residues` did that for an
 ascending loop only; a loop `for v descending from hi` (the carry tree's levels on the way down) kept one copy

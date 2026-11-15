@@ -1,66 +1,82 @@
 {
 "statements_certificate": "admitted",
 "systems": [
-{"part": "WZP0Sys", "admission_certificate": "admitted", "products": 6, "slots": 7, "bridge_qubits": 6}
+{"part": "WSP0Sys", "admission_certificate": "admitted", "products": 6, "slots": 2, "bridge_qubits": 6}
 ,
-{"part": "WXP1Sys", "admission_certificate": "admitted", "products": 6, "slots": 7, "bridge_qubits": 6}
+{"part": "WSP1Sys", "admission_certificate": "admitted", "products": 6, "slots": 2, "bridge_qubits": 6}
 ,
-{"part": "WZP2Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WRZ2Sys", "admission_certificate": "admitted", "products": 6, "slots": 1, "bridge_qubits": 0}
 ,
-{"part": "WXP3Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WSP3Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WZP4Sys", "admission_certificate": "admitted", "products": 8, "slots": 9, "bridge_qubits": 8}
+{"part": "WSP4Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WXP5Sys", "admission_certificate": "admitted", "products": 8, "slots": 9, "bridge_qubits": 8}
+{"part": "WRZ5Sys", "admission_certificate": "admitted", "products": 7, "slots": 1, "bridge_qubits": 0}
 ,
-{"part": "WZP6Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WSP6Sys", "admission_certificate": "admitted", "products": 8, "slots": 2, "bridge_qubits": 8}
 ,
-{"part": "WZP7Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WSP7Sys", "admission_certificate": "admitted", "products": 8, "slots": 2, "bridge_qubits": 8}
 ,
-{"part": "WXP8Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WRZ8Sys", "admission_certificate": "admitted", "products": 8, "slots": 1, "bridge_qubits": 0}
 ,
-{"part": "WXP9Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WZP9Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
 ,
 {"part": "WZP10Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
 ,
-{"part": "WZP11Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
+{"part": "WXP11Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
 ,
-{"part": "WZP12Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
+{"part": "WSP12Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WXP13Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
+{"part": "WSP13Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WXP14Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
+{"part": "WSP14Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WZP15Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
+{"part": "WSP15Sys", "admission_certificate": "admitted", "products": 7, "slots": 2, "bridge_qubits": 7}
 ,
-{"part": "WZP16Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WZP16Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
 ,
-{"part": "WZP17Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WZP17Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
 ,
-{"part": "WXP18Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WXP18Sys", "admission_certificate": "admitted", "products": 2, "slots": 3, "bridge_qubits": 2}
 ,
-{"part": "WXP19Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP19Sys", "admission_certificate": "admitted", "products": 2, "slots": 2, "bridge_qubits": 2}
 ,
-{"part": "WZP20Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP20Sys", "admission_certificate": "admitted", "products": 2, "slots": 2, "bridge_qubits": 2}
 ,
-{"part": "WZP21Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WSP21Sys", "admission_certificate": "admitted", "products": 2, "slots": 2, "bridge_qubits": 2}
 ,
-{"part": "WZP22Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WSP22Sys", "admission_certificate": "admitted", "products": 2, "slots": 2, "bridge_qubits": 2}
 ,
-{"part": "WXP23Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WRZ23Sys", "admission_certificate": "admitted", "products": 2, "slots": 1, "bridge_qubits": 0}
 ,
-{"part": "WXP24Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WZP24Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
 ,
-{"part": "WZP25Sys", "admission_certificate": "admitted", "products": 7, "slots": 8, "bridge_qubits": 7}
+{"part": "WZP25Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
 ,
-{"part": "WZP26Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WXP26Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
 ,
-{"part": "WZP27Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP27Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
 ,
-{"part": "WXP28Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP28Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
 ,
-{"part": "WXP29Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP29Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
 ,
-{"part": "WZP30Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+{"part": "WSP30Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
+,
+{"part": "WRZ31Sys", "admission_certificate": "admitted", "products": 3, "slots": 1, "bridge_qubits": 0}
+,
+{"part": "WZP32Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+,
+{"part": "WZP33Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+,
+{"part": "WXP34Sys", "admission_certificate": "admitted", "products": 3, "slots": 4, "bridge_qubits": 3}
+,
+{"part": "WSP35Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
+,
+{"part": "WSP36Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
+,
+{"part": "WSP37Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
+,
+{"part": "WSP38Sys", "admission_certificate": "admitted", "products": 3, "slots": 2, "bridge_qubits": 3}
 ]
 }

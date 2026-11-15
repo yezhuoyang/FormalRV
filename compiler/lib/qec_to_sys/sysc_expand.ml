@@ -3098,6 +3098,10 @@ type window_slot =
   ; ws_aoff : int                      (* its part ancilla in the window band *)
   ; ws_roff : int                      (* its rows in a round *)
   ; ws_bsites : int array              (* its bridge sites: local id j is window bridge ws_bsites.(j) *)
+  ; ws_masks : idx array               (* a window of products under selectors: per bridge site, the record of
+                                          the product whose two factors that bridge joins (its address, or the
+                                          index of its cell of the source register); else empty *)
+  ; ws_source : Qppm_ast.creg option   (* the source register the selectors are cells of; None: record bits *)
   ; ws_unit : string                   (* the round unit it calls (shared by every slot of one shape) *)
   ; ws_base : Code.oper array          (* its rows: the part's deformed checks (one array for every slot of the
                                           part), then its new checks; data q < n, part ancilla n + k, bridge
@@ -3153,6 +3157,14 @@ type window_cert =
   ; wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list    (* circuit, check qubit, row, sign *)
   ; wc_layered : bool }   (* `layered-windows`: C2 reads the rows' circuits from the unit's body *)
 let window_certs : window_cert list ref = ref []
+(* a round unit of products under selectors: its rows whose gates are each under a record, with that record.
+   C2 checks the rows with every such row measured, with none, and at four draws
+   (Sysc_templates.check_masked_window) *)
+let window_unit_guards : (string, (int * band) list) Hashtbl.t = Hashtbl.create 4
+(* the record bands a round unit names through its formals (an extractor's vertex and flux rows' outcomes at
+   `xbase` and its guards' cells at `gbase`; the records `gq<j>` of a window's products under selectors), for
+   its extent (Sysc.compile) *)
+let extractor_unit_records : (string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
 (* Form B' (design 3.5, revision 3): one round unit per slot SHAPE, shared by every slot and window
    of that shape: the part, whether its block is an encoded ancilla (port), and the pattern of its
@@ -3182,6 +3194,7 @@ let window_unit_qubits n = match Hashtbl.find_opt window_units n with
   | Some u -> Some (u.wu_n + u.wu_more + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
 let is_window_unit n = Hashtbl.mem window_units n
 let bq_formal j = "bq" ^ string_of_int j
+let gq_formal j = "gq" ^ string_of_int j
 (* the calls of round units an `extract surgery` emits, per (unit, window): (round unit, slots) *)
 let window_calls : (string * string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
@@ -3248,7 +3261,39 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
           List.iter (fun key -> Hashtbl.replace bridged key (b :: Option.value ~default:[] (Hashtbl.find_opt bridged key))) l
       | _ -> ()) s.Qec_ast.srows;
   let w_parts = Array.fold_left (fun a (p : Qec_ast.surgery_part) -> a + p.Qec_ast.pancilla) 0 parts in
-  let template = match products with (f :: _) :: _ -> f | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
+  let template = match products with (f :: _) :: _ -> { f with Qec_ast.lsel = None } | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
+  (* Products under selectors (`Z[..]^c[..]`, one record bit on every factor of a product): the product is
+     measured when its record is 1 and left out when it is 0.  Left out, the new checks at the information
+     vertices of its factors are not measured (Qec_surgery_certificate A-T7): in the round units their gates
+     run under the record.  Such a vertex is the one a bridge of the product joins, so a unit takes one record
+     per bridge site.  Every product of the window is then under a selector, and the window is unthickened. *)
+  let selector (t : Qec_ast.ltarget) = match t with
+    | { Qec_ast.lsel = Some sel; _ } :: rest ->
+        if List.exists (fun (g : Qec_ast.lfactor) -> g.Qec_ast.lsel <> Some sel) rest then
+          refuse "%s: window `%s`: a product with factors under different selectors" e.unit_name wname;
+        (match sel with
+         | Qec_ast.SelBits (Qec_ast.CRec, b, _) when lit_eq (width_of b) (Lit 1) -> Some (`Rec (fold (Add (qframe e Rec, b.Qec_ast.lo))))
+         | Qec_ast.SelSrc (r, i) -> Some (`Src (r, fold i))
+         | _ -> refuse "%s: window `%s`: a product's selector is not one record bit or one cell of the source register" e.unit_name wname)
+    | t -> if List.exists (fun (g : Qec_ast.lfactor) -> g.Qec_ast.lsel <> None) t then
+          refuse "%s: window `%s`: a product with factors under different selectors" e.unit_name wname;
+        None in
+  let selectors = List.map selector products in
+  let masked = List.exists Option.is_some selectors in
+  if masked && List.exists Option.is_none selectors then
+    refuse "%s: window `%s`: products under selectors beside products under none" e.unit_name wname;
+  (* the selectors of a window are all record bits, or all cells of one source register: a round unit's formal
+     `gq<j>` is then a record's address (unit `.._m`) or a cell's index (unit `.._ms<register>`) *)
+  let source = List.find_map (function Some (`Src (r, _)) -> Some r | _ -> None) selectors in
+  if masked && List.exists (function Some (`Rec _) -> source <> None | Some (`Src (r, _)) -> Some r <> source | None -> false) selectors then
+    refuse "%s: window `%s`: products under record bits beside products under source cells" e.unit_name wname;
+  let selectors = List.map (Option.map (function `Rec a -> a | `Src (_, i) -> i)) selectors in
+  let mark = match source with
+    | _ when not masked -> ""
+    | None -> "_m"
+    | Some r -> "_ms" ^ Qppm_ast.creg_pretty r in
+  if masked && List.exists (function Qec_ast.SrFlux _ -> true | _ -> false) s.Qec_ast.srows then
+    refuse "%s: window `%s`: products under selectors in a thickened window" e.unit_name wname;
   let aoff = ref 0 and roff = ref 0 in
   let slots = Array.mapi (fun sl (part : Qec_ast.surgery_part) ->
       let fam, blk = blocks.(sl) in
@@ -3324,12 +3369,37 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
         else "_s" ^ String.sub (Digest.to_hex (Digest.string (shape ^ "|" ^ String.concat ";" (List.map (fun (h : Code.oper) ->
             String.concat "," (List.map (fun (q, _) -> string_of_int q) h.Code.sites)) sys_flux)
             ^ "|" ^ (match !bsites with [] -> "" | (b0, _) :: _ -> String.concat "," (List.map (fun (b, _) -> string_of_int (b - b0)) !bsites))))) 0 12 in
-      let unit = Printf.sprintf "surgeryRound_%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape in
+      let unit = Printf.sprintf "surgeryRound_%s%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape mark in
       let nb = List.length !bsites in
+      (* the record of each bridge site: the selector of the product with a factor on this block whose
+         information qubit (where the declared X and Z rows of its label meet) is the data site of the new
+         check that holds the bridge site *)
+      let masks = if not masked then [||] else begin
+          let info l =
+            let xs = Code.support (List.nth code.Code.log_x l) in
+            match List.filter (fun q -> List.mem q xs) (Code.support (List.nth code.Code.log_z l)) with
+            | [ q ] -> q
+            | _ -> refuse "%s: window `%s`: the declared X and Z rows of label %d of `%s` do not meet on one qubit" e.unit_name wname l code.Code.name in
+          let of_site = Hashtbl.create 64 in
+          List.iter2 (fun (t : Qec_ast.ltarget) sel ->
+              List.iter (fun (g : Qec_ast.lfactor) ->
+                  if g.Qec_ast.lfam = fam && lit_eq g.Qec_ast.patch blk then
+                    match fold g.Qec_ast.logical with
+                    | Lit l -> Hashtbl.replace of_site (info l) (Option.get sel)
+                    | _ -> refuse "%s: window `%s`: a symbolic label under a selector" e.unit_name wname) t) products selectors;
+          let m = Array.make nb None in
+          List.iter2 (fun (_, site, _) (_, js) ->
+              List.iter (fun j ->
+                  match Option.bind site (fun (_, q) -> Hashtbl.find_opt of_site q) with
+                  | Some r -> m.(j) <- Some r
+                  | None -> refuse "%s: window `%s`: a bridge site on a new check that is no information vertex of a product" e.unit_name wname) js)
+            (List.filter_map (function Qec_ast.PrNew (neg, site, ancs) -> Some (neg, site, ancs) | _ -> None) part.Qec_ast.prows) pattern;
+          Array.map (function Some r -> r | None -> refuse "%s: window `%s`: a bridge site of no new check" e.unit_name wname) m
+        end in
       let bqbase = if thick && nb > 0 then (let b0 = fst (List.hd !bsites) in Some (Array.of_list (List.map (fun (b, _) -> b - b0) !bsites))) else None in
       register_window_unit ?bqbase e wname part ~n ~base ~news:(Array.of_list news) ~unit ~nb ~port;
       let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
-              ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_unit = unit
+              ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_masks = masks; ws_source = source; ws_unit = unit
               ; ws_base = base; ws_news = Array.of_list news } in
       aoff := !aoff + part.Qec_ast.pancilla; roff := !roff + nrows; x) parts in
   let w_anc = w_parts + s.Qec_ast.sbridges in
@@ -3390,6 +3460,21 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let rows = List.mapi (fun j (h : Code.oper) ->
             let chunk = check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)) h in
             (chunk, QG (wk, Lit j), List.map (fun (i, p) -> (qubit i, p)) h.Code.sites, h.Code.negative)) (slot_rows_list sl) in
+        (* products under selectors: a new check that holds bridge site j is the information vertex of a factor
+           of the product that bridge joins, and each of its gates runs under that product's record `gq<j>` *)
+        let masked = Array.length sl.ws_masks > 0 in
+        let nbase = Array.length sl.ws_base in
+        let guard_of j =
+          if not masked || j < nbase then None
+          else List.find_map (fun (i, _) ->
+              if i >= sl.ws_n + u.wu_pancilla then
+                (let g = Var (gq_formal (i - sl.ws_n - u.wu_pancilla)) in
+                 Some (match sl.ws_source with Some r -> BS (r, g) | None -> BQ (Rec, g, Lit 1)))
+              else None)
+              (slot_row sl j).Code.sites in
+        let guards = List.filter_map (fun j -> Option.map (fun g -> (j, g)) (guard_of j)) (List.init u.wu_rows Fun.id) in
+        if masked && not !layered_windows then refuse "%s: window `%s`: products under selectors need `layered-windows`" e.unit_name wname;
+        if guards <> [] then Hashtbl.replace window_unit_guards sl.ws_unit guards;
         window_certs := { wc_unit = sl.ws_unit; wc_name = wname; wc_rows = rows; wc_layered = !layered_windows } :: !window_certs;
         (* `layered-windows`: preparations, the ladders by step, measurements (the round helper's
            layered form; the candidate orders are its own, on the window's rows) *)
@@ -3412,11 +3497,24 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
                              by (fun j -> - support_key j);
                              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PZ, support_key j));
                              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PX, support_key j)) ] in
+          (* A row under a record: its check qubit is the control of every gate of its ladder (`check_parts`:
+             a row with an X or a Y on a site, as a new check with its ancilla is), prepared by one H.  That H
+             alone is under the record: without it the check qubit stays |0>, every gate it controls is the
+             identity, and its readout is a bit of no row.  The ladders stay in the round's one run. *)
+          let prep j = let p, l, _ = parts.(j) in
+            match List.assoc_opt j guards, p with
+            | None, _ -> p
+            | Some g, (Op (G1 ("H", a)) as h) :: rest
+              when List.for_all (function Op (G2 (("CNOT" | "CY" | "CZ"), c, _)) -> c = a | _ -> false) l ->
+                Guard ([ g ], h) :: rest
+            | Some _, _ -> refuse "%s: window `%s`: row %d under a record is not a check qubit in |+> that controls its ladder" e.unit_name wname j in
           let order, placed = layer_ladders hs candidates ladder in
-          List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
+          List.concat_map prep order
           @ List.map (fun (_, _, op) -> op) placed
           @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order in
         let bqs = if u.wu_bqbase <> None then [ "bqbase" ] else List.init u.wu_bridges bq_formal in
+        let gqs = if masked then List.init u.wu_bridges gq_formal else [] in
+        if masked && sl.ws_source = None then Hashtbl.replace extractor_unit_records sl.ws_unit (List.map (fun g -> (g, 1)) gqs);
         let bqspan = match u.wu_bqbase with Some off -> off.(Array.length off - 1) + 1 | None -> 0 in
         (* the facts every call must establish inside the band (proved after P5); the frame's facts
            and a port block's order against the band are added there (Sysc.compile) *)
@@ -3425,7 +3523,7 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
                           else List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit u.wu_pancilla) ]) bqs);
         Hashtbl.replace dispatch_units sl.ws_unit
           { uname = sl.ws_unit
-          ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
+          ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs @ gqs
           ; ubody = seq_all (Def (wk, Lit u.wu_rows, GPhys)
                              :: (if !layered_windows then layered () else List.map (fun (c, _, _, _) -> c) rows))
           ; uprogram = false }
@@ -3445,7 +3543,8 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
        else fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff)))))
     ; fold (Add (band, Lit w.w_anc)) ]
     @ (if (Hashtbl.find window_units sl.ws_unit).wu_bqbase <> None then [ fold (Add (band, Lit (w.w_parts + sl.ws_bsites.(0)))) ]
-       else Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites)) in
+       else Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites))
+    @ Array.to_list sl.ws_masks in
   (* A run of consecutive slots of one round unit whose arguments advance by one literal step (a
      family `ALL v . LogicalAncilla[f(v)]`, f affine) is one loop over the run: a window of 1,456
      ports is one call line a round, not 1,456.  Its trips may run together (`family_binders`)
@@ -3477,8 +3576,10 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let d = List.map Option.get ds in
         let u = Hashtbl.find window_units sl.ws_unit in
         let v = fresh e "rv_slot" in
+        (* a record a unit's gates are under is read, not written: no step is asked of it *)
         let cover = u.wu_n :: u.wu_pancilla :: u.wu_rows :: 0
-                    :: (match u.wu_bqbase with Some off -> [ off.(Array.length off - 1) + 1 ] | None -> List.init u.wu_bridges (fun _ -> u.wu_bridges)) in
+                    :: (match u.wu_bqbase with Some off -> [ off.(Array.length off - 1) + 1 ] | None -> List.init u.wu_bridges (fun _ -> u.wu_bridges))
+                    @ List.map (fun _ -> 0) (Array.to_list sl.ws_masks) in
         if List.nth d 3 = 0 && List.for_all2 (fun d c -> c = 0 || abs d >= c) d cover then Hashtbl.replace family_binders v ();
         [ For (v, Lit 0, Lit len, Call (sl.ws_unit, List.map2 (fun a d -> fold (Add (a, Mul (Lit d, Var v)))) a0 d)) ]
     | Some ds ->
@@ -4544,9 +4645,6 @@ type ext_emitted =
   { xe_unit : string; xe_name : string; xe_merge : ext_merge
   ; xe_open : prog; mutable xe_rounds : prog; mutable xe_split : prog; mutable xe_binders : string list }
 let extractor_emitted : ext_emitted list ref = ref []
-(* the record bands a round unit names through its formals (the vertex and flux rows' outcomes at `xbase`, the
-   guards' cells at `gbase`), for its extent (Sysc.compile) *)
-let extractor_unit_records : (string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
 let extractor_tables : (string * Qppm_ast.pkind, Lp_extractor.t option) Hashtbl.t = Hashtbl.create 2
 let extractor_for (e : env) (letter : Qppm_ast.pkind) : Lp_extractor.t option =
@@ -5924,7 +6022,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset logical_products; Hashtbl.reset table_by_content;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_unit_guards; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset logical_products; Hashtbl.reset table_by_content;
   Hashtbl.reset extractor_merges; extractor_certs := []; extractor_emitted := []; Hashtbl.reset extractor_unit_records; Hashtbl.reset extractor_tables;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
@@ -6265,7 +6363,7 @@ let reset () =
   file_surgery := [];
   layered_windows := false;
   Hashtbl.reset windows;
-  window_certs := [];
+  window_certs := []; Hashtbl.reset window_unit_guards;
   Hashtbl.reset window_units;
   Hashtbl.reset window_calls;
   Hashtbl.reset deformed_checks;

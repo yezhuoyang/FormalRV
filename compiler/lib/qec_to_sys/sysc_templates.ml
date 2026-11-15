@@ -1501,6 +1501,43 @@ let check_window ?(body : prog option) (c : Sysc_expand.window_cert) : int =
         against ~what sim (match obs with Ok o -> o | Error e -> raise e) negative out) checked);
   List.length c.Sysc_expand.wc_rows
 
+(* A round unit of products under selectors ([guards]: the rows under a record, with the record): its rows with
+   every such row measured, with none, and at four draws.  The one operation under a row's record is the H that
+   prepares its check qubit.  At a valuation where the record is 0 the H is not run: the row must then be its
+   check qubit, fresh in |0>, as the control of every gate of the row (CNOT, CY or CZ from it) with no other
+   gate on it before its readout, so that the row acts on nothing; the other rows are checked as a window's
+   rows are. *)
+let check_masked_window (guards : (int * band) list) (body : prog) (c : Sysc_expand.window_cert) : int =
+  let rows = Array.of_list guards in
+  let ng = Array.length rows in
+  let index = Hashtbl.create 64 in
+  Array.iteri (fun g (_, cell) -> Hashtbl.replace index cell g) rows;
+  let decide (value : bool array) (it : prog) : prog = match it with
+    | Guard ([ b ], (Op (G1 ("H", _)) as op)) ->
+        (match Hashtbl.find_opt index b with
+         | Some g -> if value.(g) then op else Skip
+         | None -> mismatch "%s: a preparation under a record that is no selector of the unit" c.Sysc_expand.wc_unit)
+    | Guard _ | GuardNot _ | Cases _ | Call _ | For _ ->
+        mismatch "%s: a guard that is not one H under one record, a loop, a call or a case" c.Sysc_expand.wc_unit
+    | it -> it in
+  let certs = Array.of_list c.Sysc_expand.wc_rows in
+  let st = Random.State.make [| 20261114 |] in
+  let valuations = Array.make ng true :: Array.make ng false :: List.init 4 (fun _ -> Array.init ng (fun _ -> Random.State.bool st)) in
+  List.fold_left (fun a value ->
+      let off = List.filter_map (fun g -> if value.(g) then None else Some (fst rows.(g))) (List.init ng Fun.id) in
+      let chunks = window_rows_of_body c (seq_all (List.map (decide value) (Sysc_ir.items body))) in
+      List.iter (fun j ->
+          let _, anc, _, _ = certs.(j) in
+          List.iter (function
+              | Op (G2 (("CNOT" | "CY" | "CZ"), ctl, _)) when ctl = anc -> ()
+              | Op (Meas (_, q, _)) when q = anc -> ()
+              | _ -> mismatch "%s: window `%s` row %d, its record 0: an operation that is not a gate controlled by its check qubit or its readout"
+                       c.Sysc_expand.wc_unit c.Sysc_expand.wc_name j) (Sysc_ir.items chunks.(j))) off;
+      let on = List.filteri (fun j _ -> not (List.mem j off))
+          (List.mapi (fun j (_, anc, sites, negative) -> (chunks.(j), anc, sites, negative)) c.Sysc_expand.wc_rows) in
+      ignore (check_window { c with Sysc_expand.wc_rows = on; wc_layered = false });
+      a + List.length c.Sysc_expand.wc_rows) 0 valuations
+
 let window_rows = ref 0
 
 (* ---- `extractors`: the round units and the merges of Sysc_expand's section "the canonical extractor" ----
@@ -1843,7 +1880,10 @@ let check ~(code : Code.block) (units : unit_ list) : report =
             match List.find_opt (fun (u : unit_) -> u.uname = c.Sysc_expand.wc_unit) units with
             | Some u -> Some u.ubody
             | None -> mismatch "%s: the window's round unit is not among the units" c.Sysc_expand.wc_unit in
-        a + check_window ?body c) 0 !Sysc_expand.window_certs);
+        match body, Hashtbl.find_opt Sysc_expand.window_unit_guards c.Sysc_expand.wc_unit with
+        | Some b, Some guards -> a + check_masked_window guards b c
+        | None, Some _ -> mismatch "%s: products under selectors outside `layered-windows`" c.Sysc_expand.wc_unit
+        | _, None -> a + check_window ?body c) 0 !Sysc_expand.window_certs);
   extractor_rows := Sysc_ir.timed_hook "C2 extractor units" (fun () ->
     List.fold_left (fun a c -> a + check_extractor_unit units c) 0 !Sysc_expand.extractor_certs);
   Sysc_ir.timed_hook "C2 extractor merges" (fun () ->

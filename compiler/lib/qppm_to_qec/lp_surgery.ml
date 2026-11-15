@@ -258,75 +258,96 @@ type star = {
                                                      in the order of the system's products after the first [np] *)
 }
 
-(* The window measuring, for each j, the product of [fst products(j)] on the data block and [snd products(j)] on
-   port block j. Each slot's part is its own thickened gadget for its factor alone; the two information vertices
-   of a product are joined, in every layer, by [copies] parallel bridge qubits. The vertical qubits of those
-   two vertices are bridge qubits too, and the faces and cycles that hold bridge qubits are flux rows of the
-   system, each in the round of one slot: the faces of a bridge and the cycles of its copies with the port's,
-   the faces of a slot's core edges through an information vertex with that slot's. *)
-let build_star ?kc ?port_kc ~(name : string) ~(layers : int) ~(copies : int) (data : Code.block) (port : Code.block)
-    (products : ((Qppm_ast.pkind * int) * (Qppm_ast.pkind * int)) list) : star =
+(* The window measuring, for each j, the product of a factor on the data block and a factor on a port block:
+   product j is its data factor, the port block it names (0, 1, ..: slot 1, 2, .. of the system) and its factor
+   there.  A port block may hold the factors of several products, on different labels.  Each slot's part is its
+   own thickened gadget for its factors alone; the two information vertices of a product are joined, in every
+   layer, by [copies] parallel bridge qubits. The vertical qubits of those two vertices are bridge qubits too, and
+   the faces and cycles that hold bridge qubits are flux rows of the system, each in the round of one slot: the
+   faces of a bridge and the cycles of its copies with the port's, the faces of a slot's core edges through an
+   information vertex with that slot's.  Two port blocks with the same factors in the same order have one part. *)
+let build_ports ?kc ?port_kc ~(name : string) ~(layers : int) ~(copies : int) (data : Code.block) (port : Code.block)
+    (products : ((Qppm_ast.pkind * int) * (int * (Qppm_ast.pkind * int))) list) : star =
   let m = layers and t = copies in
   let np = List.length products in
   if np = 0 then refuse "%s: no product" name;
   let dpart = build ?kc ~external_:(List.map (fun ((_, sx), _) -> sx) products) ~name:(name ^ "D") ~layers ~copies data
       (List.map (fun (d, _) -> [ d ]) products) in
-  let pkinds = List.sort_uniq compare (List.map snd products) in
-  let pparts = List.mapi (fun i f ->
-      (f, build ?kc:port_kc ~external_:[ snd f ] ~name:(Printf.sprintf "%sP%d" name i) ~layers ~copies port [ [ f ] ])) pkinds in
-  let pb f = List.assoc f pparts in
   let products = Array.of_list products in
+  let slot j = fst (snd products.(j)) and pfac j = snd (snd products.(j)) in
+  let nslots = 1 + Array.fold_left (fun acc (_, (sl, _)) -> max acc sl) (-1) products in
+  (* the factors of each port block, in the order of the products *)
+  let facs = Array.make nslots [] in
+  Array.iteri (fun j _ -> if slot j < 0 then refuse "%s: product %d names port block %d" name j (slot j);
+                facs.(slot j) <- pfac j :: facs.(slot j)) products;
+  let facs = Array.map List.rev facs in
+  Array.iteri (fun sl l -> if l = [] then refuse "%s: port block %d has no product" name sl) facs;
+  let pkinds = List.sort_uniq compare (Array.to_list facs) in
+  let pparts = List.mapi (fun i fl ->
+      (fl, build ?kc:port_kc ~external_:(List.map snd fl) ~name:(Printf.sprintf "%sP%d" name i) ~layers ~copies port
+         (List.map (fun f -> [ f ]) fl))) pkinds in
+  let pb sl = List.assoc facs.(sl) pparts in
+  (* product j's factor is the gives [gof j] of its port block's part *)
+  let gof j = let rec at i = function f :: r -> if f = pfac j then i else at (i + 1) r | [] -> refuse "%s: internal" name in
+    at 0 facs.(slot j) in
   (* the declared rows a slot's own window measures beside its factors (the pivot-only codewords of a seed whose
      pivot block is not invertible): products of the system on that slot alone, after the bridged ones. A part's
      gives rows are its factors, then these. *)
   let one what = function [ f ] -> f | _ -> refuse "%s: %s also measures a product of declared rows (internal)" name what in
   let extras =
     List.mapi (fun e ops -> (0, np + e, one "the data block's window" ops)) dpart.extra
-    @ List.concat (List.init np (fun j ->
-        List.mapi (fun e ops -> (j + 1, 1 + e, one "a port block's window" ops)) (pb (snd products.(j))).extra)) in
+    @ List.concat (List.init nslots (fun sl ->
+        List.mapi (fun e ops -> (sl + 1, List.length facs.(sl) + e, one "a port block's window" ops)) (pb sl).extra)) in
   (* bridge ids of product j: the data vertex's vertical qubits, its copies layer by layer, the port's vertical
-     qubits: the port slot's bridges are then one run *)
+     qubits *)
   let stride = m * t + 2 * (m - 1) in
   let vd j l = j * stride + l in
   let aug j i l = j * stride + (m - 1) + l * t + i in
   let vp j l = j * stride + (m - 1) + m * t + l in
   let nb = np * stride in
   let dnew j l = let ((_, sx), _) = products.(j) in l * dpart.vertices + List.assoc sx dpart.info_vertex in
-  let pnew j l = let (_, ((_, sx) as f)) = products.(j) in let b = pb f in l * b.vertices + List.assoc sx b.info_vertex in
+  let pnew j l = let (_, sx) = pfac j in let b = pb (slot j) in l * b.vertices + List.assoc sx b.info_vertex in
   let bridge_rows = List.concat (List.init np (fun j ->
-      List.concat (List.init m (fun l -> List.init t (fun i -> (aug j i l, [ (0, dnew j l); (j + 1, pnew j l) ]))))
+      List.concat (List.init m (fun l -> List.init t (fun i -> (aug j i l, [ (0, dnew j l); (slot j + 1, pnew j l) ]))))
       @ List.init (m - 1) (fun l -> (vd j l, [ (0, dnew j l); (0, dnew j (l + 1)) ]))
-      @ List.init (m - 1) (fun l -> (vp j l, [ (j + 1, pnew j l); (j + 1, pnew j (l + 1)) ])))) in
+      @ List.init (m - 1) (fun l -> (vp j l, [ (slot j + 1, pnew j l); (slot j + 1, pnew j (l + 1)) ])))) in
   let bridge_rows = List.sort compare bridge_rows in
-  let of_label = Hashtbl.create 16 in
-  Array.iteri (fun j ((_, sx), _) -> Hashtbl.replace of_label sx j) products;
+  let of_label = Hashtbl.create 16 and of_port = Hashtbl.create 16 in
+  Array.iteri (fun j ((_, sx), (sl, (_, px))) -> Hashtbl.replace of_label sx j; Hashtbl.replace of_port (sl, px) j) products;
   let flux =
     (* the data block's core faces through its information vertices *)
     List.map (fun (ks, ext) -> SrFlux (0, ks, List.sort compare (List.map (fun (sx, l) -> vd (Hashtbl.find of_label sx) l) ext))) dpart.ext_faces
-    @ List.concat (List.init np (fun j ->
-        let (_, f) = products.(j) in
-        (* the port's core faces through its information vertex, the bridge's faces, the cycles of its copies *)
-        List.map (fun (ks, ext) -> SrFlux (j + 1, ks, List.sort compare (List.map (fun (_, l) -> vp j l) ext))) (pb f).ext_faces
-        @ List.concat (List.init (m - 1) (fun l -> List.init t (fun i ->
-            SrFlux (j + 1, [], List.sort compare [ aug j i l; aug j i (l + 1); vd j l; vp j l ]))))
-        @ List.concat (List.init m (fun l -> List.init (t - 1) (fun i -> SrFlux (j + 1, [], [ aug j i l; aug j (i + 1) l ])))))) in
+    @ List.concat (List.init nslots (fun sl ->
+        (* a port block's core faces through its information vertices, then for each of its products the bridge's
+           faces and the cycles of its copies *)
+        List.map (fun (ks, ext) ->
+            SrFlux (sl + 1, ks, List.sort compare (List.map (fun (px, l) -> vp (Hashtbl.find of_port (sl, px)) l) ext))) (pb sl).ext_faces
+        @ List.concat (List.init np (fun j -> if slot j <> sl then [] else
+            List.concat (List.init (m - 1) (fun l -> List.init t (fun i ->
+                SrFlux (sl + 1, [], List.sort compare [ aug j i l; aug j i (l + 1); vd j l; vp j l ]))))
+            @ List.concat (List.init m (fun l -> List.init (t - 1) (fun i -> SrFlux (sl + 1, [], [ aug j i l; aug j (i + 1) l ])))))))) in
   let anti = function Qppm_ast.Z -> Qppm_ast.X | _ -> Qppm_ast.Z in
   let bys = List.init np (fun j ->
-      let ((dl, ds), (pl, ps)) = products.(j) in
-      SrBy ([ (0, anti dl, ds); (j + 1, anti pl, ps) ], [ SbBridge (aug j 0 0) ])) in
+      let ((dl, ds), (sl, (pl, ps))) = products.(j) in
+      SrBy ([ (0, anti dl, ds); (sl + 1, anti pl, ps) ], [ SbBridge (aug j 0 0) ])) in
   (* slots: the data part, then runs of port slots with one part *)
-  let pname j = (pb (snd products.(j))).part.pname in
-  let rec runs j = if j >= np then [] else
-      let rec stop e = if e < np && pname e = pname j then stop (e + 1) else e in
-      let e = stop j in SrSlot (j + 1, e + 1, pname j) :: runs e in
+  let pname sl = (pb sl).part.pname in
+  let rec runs sl = if sl >= nslots then [] else
+      let rec stop e = if e < nslots && pname e = pname sl then stop (e + 1) else e in
+      let e = stop sl in SrSlot (sl + 1, e + 1, pname sl) :: runs e in
   let srows = (SrSlot (0, 1, dpart.part.pname) :: runs 0)
-              @ List.init np (fun j -> SrProduct (j, [ (0, j); (j + 1, 0) ]))
+              @ List.init np (fun j -> SrProduct (j, [ (0, j); (slot j + 1, gof j) ]))
               @ List.mapi (fun i (sl, g, _) -> SrProduct (np + i, [ (sl, g) ])) extras
               @ List.map (fun (b, l) -> SrBridge (b, l)) bridge_rows
               @ flux @ bys in
   { parts = dpart.part :: List.map (fun (_, b) -> b.part) pparts
   ; ssystem = { sname = name ^ "Sys"; smeasures = np + List.length extras; sbridges = nb; srows; sfamily = None }
   ; bridges = nb; sextra = List.map (fun (sl, _, f) -> (sl, f)) extras }
+
+(* a port block a product: product j with the block j *)
+let build_star ?kc ?port_kc ~(name : string) ~(layers : int) ~(copies : int) (data : Code.block) (port : Code.block)
+    (products : ((Qppm_ast.pkind * int) * (Qppm_ast.pkind * int)) list) : star =
+  build_ports ?kc ?port_kc ~name ~layers ~copies data port (List.mapi (fun j (d, f) -> (d, (j, f))) products)
 
 (* The slots of a star as one part on one code: the blocks side by side, the parts' ancilla slot after slot and
    then the bridge qubits, every row with its indices moved. [certify] reads the obligations of the whole window

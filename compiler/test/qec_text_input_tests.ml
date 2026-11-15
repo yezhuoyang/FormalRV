@@ -92,3 +92,26 @@ let () =
     replace "    skip" "    frame on c[0,1)" text;
     replace "    skip" "    frame on c[0,1) X[Q[0][0]] discarded" text];
   print_endline "QEC guard text: nested loops/guards, conditional products, exact parity groups, and 8 refusal controls passed"
+
+(* A factor under a source cell has a space inside (`Z[..]^source c[i]`); a
+   product of such factors is read back factor by factor. *)
+let () =
+  let input=source (Code.rotated_surface 3) in
+  let under s k={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=k;bound_depth=0;lsel=s} in
+  let cell i=Some(SelSrc(Qppm_ast.C,i)) in
+  let products=[
+    [under (cell (Lit 3)) Qppm_ast.Z;under (cell (Lit 3)) Qppm_ast.X];
+    [under (cell (Var "i")) Qppm_ast.X;under None Qppm_ast.Z;under (cell (Add(Var "i",Lit 1))) Qppm_ast.Y];
+    [under (Some(SelNot(SelSrc(Qppm_ast.M,Lit 0)))) Qppm_ast.Z;under (cell (Lit 1)) Qppm_ast.Z]] in
+  List.iter (fun product ->
+    let body=ForRange("i",Lit 0,Lit 2,Stmt(Frame product)) in
+    let text=Qec_print.render {input with body} in
+    let parsed=Qec_text_input.parse text in
+    assert(parsed.body=body);
+    assert(Qec_print.render parsed=text)) products;
+  let text=Qec_print.render {input with body=Stmt(Frame [under (cell (Lit 3)) Qppm_ast.Z])} in
+  List.iter refused [
+    replace "^source c[3]" "^source" text;
+    replace "^source c[3]" "^source c[3] c[3]" text;
+    replace "^source c[3]" "^source q[3]" text];
+  print_endline "QEC factor text: products of factors under source cells and 3 refusal controls passed"

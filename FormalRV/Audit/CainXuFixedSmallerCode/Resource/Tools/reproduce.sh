@@ -34,7 +34,10 @@
 #                 `frame-widths` in the staged compile); OLD=4: the recipe of 13 November (the table write's
 #                 product through a cat state, no `extractors`); OLD=5: that recipe with `extractors` (no
 #                 `interleave-carry`, `literal-base` nor `magic-chunks`, and no `late-prep`, `late-holders`,
-#                 `prompt-releases` nor `bit-slots` in the staged compile)
+#                 `prompt-releases` nor `bit-slots` in the staged compile); OLD=6: the recipe of 13 November's
+#                 second batch (`uniform-fixups`: two ancilla blocks a fix-up; no `masked-fixups`,
+#                 `shared-ports`, `trip-outcomes`, `pair-levels` nor `joint-windows`, and no `parity-hulls` in
+#                 the staged compile)
 #   modexp        an exponentiation of four multiplications by a multiplier of 18 windows, the multiplications a
 #                 loop of numMults/2 trips as in the whole program: 144 lookups of 16 words of 16 bits with their
 #                 additions and unlookups.  Certified, compared, compiled without the checks of the finished
@@ -53,9 +56,9 @@
 #                 compiles the serial stage the windowed one was compared with (5 min).  Not part of `all`
 #   full-vm       the resource VM on that listing at the paper point, by pieces (run full-compile first): the
 #                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
-#                 transform, 6, takes about an hour of cpu), then one lookup with its addition as a root.  PIECES
+#                 transform, 6, takes about two hours of cpu), then one lookup with its addition as a root.  PIECES
 #                 chooses them (K, K.J for --inner J, K.J@LO:HI for --trips); PIECES=5 starts the walk of the
-#                 exponentiation, for which this study has no verdict (not ended after 13 cpu-hours on the
+#                 exponentiation, for which this study has no verdict (not ended after 36 cpu-hours on the
 #                 listing of 13 November; FORMALRV_VM_DIAG=FILE writes what the VM walks and cuts).  JOBS
 #                 (default 4) runs that many at once.  Not part of `all`
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
@@ -97,20 +100,32 @@ SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-ch
 # callee's own windows, so that a layer's wait for its states overlaps the layer before (13 November, SYSP13); the
 # table write's product through its code's canonical extractor, not a cat state (SYSP14).  Then the carry tree's
 # paired levels as one sweep, every statement without rv_database, so that calls on different blocks are told
-# apart, and a Toffoli layer of more states than the machine has factories in loops of that many (WINP); their
+# apart, and a Toffoli layer of more states than the machine has factories in loops of that many (WINP14); their
 # System options request a patch at its first use, a magic state when its consumer runs, and release a patch at
 # its last use; and a span charges a table bit as set, so that no step, span or time stamp reads the table: the
-# VM, given the table by its bounds, refuses the loops of the `modexp` step without it (SYSP)
+# VM, given the table by its bounds, refuses the loops of the `modexp` step without it (SYSP15)
 WINP11="$WIN --opt window-runs --opt unroll-levels --opt literal-families"
 WINP12="$WINP11 --opt commuting-groups --opt port-lanes --opt trip-bodies"
 WINP13="$WINP12 --opt data-first --opt source-stores"
-WINP="$WINP13 --opt interleave-carry --opt literal-base --opt magic-chunks"
+WINP14="$WINP13 --opt interleave-carry --opt literal-base --opt magic-chunks"
 REFP13="$REF --opt literal-families"
-REFP="$REFP13 --opt interleave-carry --opt literal-base"
+REFP14="$REFP13 --opt interleave-carry --opt literal-base"
 SYSP12="$SYS,layered-windows,distance-loops,seam-layer,level-clocks,closed-spans,exact-clocks,cat-labels"
 SYSP13="$SYSP12,call-windows,frame-widths"
 SYSP14="$SYSP13,extractors"
-SYSP="$SYSP14,late-prep,late-holders,prompt-releases,bit-slots"
+SYSP15="$SYSP14,late-prep,late-holders,prompt-releases,bit-slots"
+# 14 November.  A fix-up of a Toffoli as the paper describes it, one ancilla measured with the data under the
+# outcome that selects it (no `uniform-fixups`): its two products under that outcome as a selector, so that the
+# products of the trips on a block are one window (`masked-fixups`); those ancillas as labels of blocks the trips
+# share (`shared-ports`); a product group's outcome bits in trip order, so that no reader and no selector is cut
+# at a window's end (`trip-outcomes`); the two levels of a trip of a carry tree as one gadget, written side by
+# side with their windows on a shared block one window (`pair-levels`, `joint-windows`).  The serial stage has the
+# same lowering: the guarded fix-up and the pair gadgets.  In the staged compile a record parity over a run of
+# bits reads that run, not every record of its form (`parity-hulls`): the readouts of the shared blocks then run
+# together.
+WINP="${WINP14/--opt uniform-fixups/--opt masked-fixups --opt shared-ports --opt trip-outcomes} --opt pair-levels --opt joint-windows"
+REFP="${REFP14/--opt uniform-fixups /} --opt pair-levels"
+SYSP="$SYSP15,parity-hulls"
 # `magic-chunks` cuts a layer at the lifted machine's factories
 FORMALRV_MAGIC_CHUNK_SIZE=$(grep -o 'factories: [0-9]*' $WIDE | head -1 | grep -o '[0-9]*'); export FORMALRV_MAGIC_CHUNK_SIZE
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
@@ -279,7 +294,8 @@ fi
 # Each is lowered serially and with windows by the whole program's options, certified, compared, compiled on the
 # lifted machine and run through the VM with any table of that size.  OLD=1 runs the recipe before 10 November
 # (no `unroll-levels`, `literal-families`, `cat-labels` nor the copy tree's clock), OLD=2 the recipe of 11 November,
-# OLD=3 the recipe of 12 November, OLD=4 the recipe of 13 November, OLD=5 that recipe with `extractors`.
+# OLD=3 the recipe of 12 November, OLD=4 the recipe of 13 November, OLD=5 that recipe with `extractors`, OLD=6
+# the recipe of 13 November's second batch.
 # CUT_STAGES (default "reference windowed") names the stages compiled and run; CUT_ENV is the staged compiler's
 # environment, CUT_POINT its --point (the values of CUT_PARAMS), CUT_VM_ENV the VM's environment
 closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells, $5 the call, $6 the VM's table
@@ -288,10 +304,11 @@ closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells
   sed -i.bak "s/^program\\[q: $3, c: 1\\]:/program[q: $3, c: $4]:/" "$K/$name.qppm" && rm -f "$K/$name.qppm.bak"
   printf 'n=1\n' > "$K/literal.inputs"; printf '%s\n' "$6" > "$K/$name.table.inputs"
   if [ "${OLD:-}" = 1 ]; then wins="$WIN --opt window-runs"; refs=$REF; sys="$SYS,layered-windows,distance-loops,seam-layer"
-  elif [ "${OLD:-}" = 2 ]; then wins=$WINP11; refs=$REFP; sys=$SYSP12
-  elif [ "${OLD:-}" = 3 ]; then wins=$WINP12; refs=$REFP; sys=$SYSP12
+  elif [ "${OLD:-}" = 2 ]; then wins=$WINP11; refs=$REFP14; sys=$SYSP12
+  elif [ "${OLD:-}" = 3 ]; then wins=$WINP12; refs=$REFP14; sys=$SYSP12
   elif [ "${OLD:-}" = 4 ]; then wins=$WINP13; refs=$REFP13; sys=$SYSP13
   elif [ "${OLD:-}" = 5 ]; then wins=$WINP13; refs=$REFP13; sys=$SYSP14
+  elif [ "${OLD:-}" = 6 ]; then wins=$WINP14; refs=$REFP14; sys=$SYSP15
   else wins=$WINP; refs=$REFP; sys=$SYSP; fi
   FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=1 FORMALRV_LP_COPIES=1 \
     $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $wins --point "$K/literal.inputs" \

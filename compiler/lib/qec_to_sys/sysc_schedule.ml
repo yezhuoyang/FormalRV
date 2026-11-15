@@ -406,6 +406,28 @@ let table_hull (v : string) (n : idx) (b : band) : band option =
        | _ -> None)
   | _ -> None
 
+(* `parity-hulls` (off unless named): the band a record-parity family `⊕ v < n` reads when its base reads v only
+   as one term `v` or `a v` with a literal a >= 0 (a window's outcome over the rows of one slot, a run of syndrome
+   bits under a mask): every member lies in [c, c + a (n - 1) + len).  A superset of the bits read, of literal
+   length, so that the family is not read as its whole signature and a later write of that signature (the next
+   window's syndrome band) does not wait for it. *)
+let parity_hulls = ref false
+let affine_hull (v : string) (n : idx) (b : band) : band option =
+  let free e = not (List.mem v (expr_vars e)) in
+  let rec terms = function Add (x, y) -> terms x @ terms y | e -> [ e ] in
+  match fold n, b with
+  | Lit k, BA (kd, base, len) when k >= 1 && free len ->
+      (match List.partition free (terms (fold base)) with
+       | rest, [ t ] ->
+           let a = match t with
+             | Var x when x = v -> Some 1
+             | Mul (Lit a, Var x) | Mul (Var x, Lit a) when x = v && a >= 0 -> Some a
+             | _ -> None in
+           Option.map (fun a ->
+               BA (kd, fold (List.fold_left (fun acc x -> Add (acc, x)) (Lit 0) rest), fold (Add (Lit (a * (k - 1)), len)))) a
+       | _ -> None)
+  | _ -> None
+
 let band_at (v : string) (k : int) (b : band) : band =
   let s e = Sysc_lin.simplify_exact (fold (subst_idx [ (v, Lit k) ] e)) in
   match b with
@@ -440,7 +462,10 @@ let accesses ctx (o : op) : access list =
           | None ->
               (match (if !Sysc_expand.layered_windows then table_hull v n b else None) with
                | Some h -> [ baccess false h ]
-               | None -> let a = baccess false b in [ { a with sp = { a.sp with Sysc_lin.len = None } } ])) bs
+               | None ->
+                   (match (if !parity_hulls then affine_hull v n b else None) with
+                    | Some h -> [ baccess false h ]
+                    | None -> let a = baccess false b in [ { a with sp = { a.sp with Sysc_lin.len = None } } ]))) bs
       @ [ baccess true d ]
   | Meas (_, q, r) -> [ qaccess ctx q; baccess true r ]
   | Premise (_, q, bs) -> qs q @ List.map (baccess true) bs
@@ -5337,7 +5362,7 @@ let reset () =
   guard_cuts := false;
   case_windows := false;
   exact_clocks := false;
-  bit_slots := false;
+  bit_slots := false; parity_hulls := false;
   call_windows := false;
   gwin_depth := (-1);
   gwin_item := None;

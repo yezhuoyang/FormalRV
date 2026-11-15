@@ -22,9 +22,9 @@
  },
  {
   "session": "claude-cainxu-extractor (the owner's 24 GB computer, worktree FormalRV-cainxu)",
-  "lane": "CainXuFixedSmallerCode: the table write through the paper's canonical extractor, the adder's paired levels (next: one window for two levels on a shared block), ancilla blocks (next: a window whose products are switched by measured bits, so that Toffoli ancillas share a block), the VM on the exponentiation (branch audit/cainxu-extractor)",
+  "lane": "CainXuFixedSmallerCode: the VM on the exponentiation (the walk of statement 5 on the listing of 13 November is running in compiler/_scratch/cainxu-extractor-2026-11-13; its verdict goes to Resource/Surgery/Program/Nov13/Pieces with a note in the study's READMEs). The fix-up under its outcome, the shared ancilla blocks and the joint windows are installed (branch audit/cainxu-extractor)",
   "rule": "in flight: ask in the owner's session before editing",
-  "paths": "FormalRV/Audit/CainXuFixedSmallerCode/**, compiler/lib/qppm_to_qec/lp_extractor.ml, compiler/test/lp_extractor.ml, compiler/test/extractor_merge.ml, compiler/bin/lp_surgery.ml, compiler/lib/qec_to_sys/sysc_expand.ml (the section \"the canonical extractor\" and its three hooks in expand_merge, expand_extract, expand_split), compiler/lib/qec_to_sys/sysc_templates.ml (check_extractor_unit, check_extractor_merge), compiler/lib/qec_to_sys/sysc.ml (the option's name, its report line, a round unit's record extent), compiler/lib/qec_to_sys/sysc_listing.ml (L3: an extractor unit's record writes), compiler/lib/qec_to_sys/sysc_schedule.ml (bit_slots, bits_bound), compiler/test/bit_slots.ml, compiler/test/pass_state_reset.ml (the three extractor hooks), compiler/lib/qppm_passes/split_residues.ml (close_after), compiler/lib/qppm_to_qec/surgery_windows_pass.ml (magic_chunks, literal_base), compiler/lib/qppm_to_qec/optional_passes.ml (literal-base, magic-chunks), compiler/test/lp_windows.ml, docs/design/CANONICAL_LP_SURGERY.md",
+  "paths": "FormalRV/Audit/CainXuFixedSmallerCode/**, docs/design/CANONICAL_LP_SURGERY.md (the paragraph on the VM and the exponentiation)",
   "since": "2026-11-13"
  }
 ]
