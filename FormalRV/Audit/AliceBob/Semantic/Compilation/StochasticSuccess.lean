@@ -19,10 +19,10 @@ evaluates the two lines at the repetition-cat chip of the paper (`d = 15`, `p_Z 
 * `ab_budget_paper_time`: with the paper's own shot length in place of the listing's time,
   `Λ ≤ 0.0081`.
 
-The two printed lines themselves are not proved for this artifact: the semantic row of `main` and
-the compilation under the Toffoli form of this program have no Lean proof
-(`FormalRV/Audit/AliceBob/Semantic/README.md`). `ab_value` is the arithmetic that the proof of the
-`success` line will instantiate, as `g25_value` is for `Gidney2025.qppm`.
+The two printed lines are proved for this artifact in `Compilation/PrintedSuccess`
+(`success_probability_printed`, `expected_runs_printed`). `Validation/PointFault` evaluates them
+at the paper's point with `ab_value` and `ab_runs` (`success_at_point`,
+`printed_success_at_point`, `expected_runs_at_point`), as `g25_value` does for `Gidney2025.qppm`.
 
 ## The rates: the paper's (Sec. `sec:C7-budget`)
 

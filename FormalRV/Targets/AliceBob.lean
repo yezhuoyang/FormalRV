@@ -16,6 +16,7 @@ import FormalRV.Audit.AliceBob.Semantic.Success.RecoverRow
 import FormalRV.Audit.AliceBob.Semantic.Top.TopSemantic
 import FormalRV.Audit.AliceBob.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointTopE2E
+import FormalRV.Audit.AliceBob.Semantic.Validation.PointFault
 
 /-!
 # Build target `FormalRV.Targets.AliceBob`
@@ -61,10 +62,18 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
 - trace preservation of the lowered program from the admission of the source: every gadget of the
   program meets its footprint contract, the program is admitted under its `requires`, and an
   admitted source executes (`Semantic.Admission.TracePres`: `ab_tracePres`, `ab_top_semantic_e2e`);
-- the fault budget of a run at the paper's rates and the bound it gives a run
-  (`Semantic.Compilation.StochasticSuccess`).
+- the measurement-level stage `AliceBob.qppm`: it is the pass chain's compilation of the source
+  (`Semantic.Compilation.ArtifactIsTheCompilation`, by kernel reduction), it meets the row's
+  specification within its synthesis and logical error (`Semantic.Compilation.EndToEnd`,
+  `Semantic.Compilation.PrintedSpec`), and under independent stochastic faults its printed `success`
+  and `shots` lines hold (`Semantic.Compilation.PrintedSuccess`);
+- the fault budget of a run at the paper's rates (`Semantic.Compilation.StochasticSuccess`) and the
+  bound at the paper's point: every realisation of the artifact whose fault budget is at most
+  0.1851 gives the good pair with probability at least 0.1038 a run under Assumption 2, so at most
+  9.64 runs are expected (`Semantic.Validation.PointFault`: `success_at_point`,
+  `expected_runs_at_point`).
 
-Not proved: the compilation to `.qppm` (`FormalRV/Audit/AliceBob/Semantic/README.md`).
+Not proved: the Toffoli form of the chip's stages (`FormalRV/Audit/AliceBob/Semantic/README.md`).
 
 Build with `lake build FormalRV.Targets.AliceBob`.
 -/
