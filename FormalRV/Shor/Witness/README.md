@@ -22,3 +22,5 @@ status are stated there.
 - [TrialLucas.lean](TrialLucas.lean)
 - [RSA2048Residue/Primes.lean](RSA2048Residue/Primes.lean)
 - [RSA2048Residue/Distinct.lean](RSA2048Residue/Distinct.lean)
+- [RSA2048ResidueAB/Primes.lean](RSA2048ResidueAB/Primes.lean)
+- [RSA2048ResidueAB/Distinct.lean](RSA2048ResidueAB/Distinct.lean)

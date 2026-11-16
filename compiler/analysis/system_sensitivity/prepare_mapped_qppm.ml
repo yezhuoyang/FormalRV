@@ -15,15 +15,20 @@ let () = try
      (S-CCX-OPEN, `TofPlainOpen`; docs/design/CCZ_SELECTION_PASS.md §8.16), so that every Toffoli
      takes one plain |CCZ>, as a paper that counts one CCZ state per Toffoli does.  `--accx-open`:
      the same windows through one |AutoCCZ> (S-ACCX and S-ACCX-OPEN, `TofAutoOpen`), for a paper
-     whose Toffolis use auto-corrected CCZ states, as `progc` compiles GE2021. *)
+     whose Toffolis use auto-corrected CCZ states, as `progc` compiles GE2021.  `--and-open`: the
+     same windows as an AND into a clean target (S-AND and S-AND-OPEN, `TofAndOpen`), for a source
+     whose every Toffoli is such an AND and a machine that measures no product with an X letter
+     beside a Z letter; the form also keeps such products out of Hadamards and CNOTs (S-HX,
+     M-CxPCx, S-CXCX; docs/design/CCZ_SELECTION_PASS.md §8.17). *)
   Arg.parse ["--jones",Arg.Set jones,"use the existing four-T Jones helper";
     "--pbc",Arg.Set pbc,"transport generated Clifford frames and externalize exact Jones calls (requires --jones)";
     "--ccx",form Pass_select.TofPlain,"every Toffoli through one plain |CCZ> (S-CCX), as progc --ccx";
     "--ccx-open",form Pass_select.TofPlainOpen,"also a Toffoli whose window lost its closing quarter (S-CCX-OPEN)";
     "--accx-open",form Pass_select.TofAutoOpen,"the same windows through one |AutoCCZ> (S-ACCX and S-ACCX-OPEN)";
+    "--and-open",form Pass_select.TofAndOpen,"the same windows as an AND into a clean target, through one |CCZ> and three |Y+>, Z products only (S-AND and S-AND-OPEN)";
     "-o",Arg.Set_string target,"generated QPPM output"]
     (fun path->if !source<>"" then failwith "exactly one source is required" else source:=path)
-    "prepare_mapped_qppm SOURCE.prog [--jones [--pbc] | --ccx | --ccx-open | --accx-open] -o OUTPUT.qppm";
+    "prepare_mapped_qppm SOURCE.prog [--jones [--pbc] | --ccx | --ccx-open | --accx-open | --and-open] -o OUTPUT.qppm";
   let source,target,jones,pbc,ccx= !source,!target,!jones,!pbc,!ccx in
   if pbc && not jones then failwith "--pbc requires --jones";
   if jones && ccx<>None then failwith "--jones and a CCZ form are exclusive";
@@ -109,6 +114,8 @@ let () = try
        "S-CCX and S-CCX-OPEN lowering enabled: each Toffoli through one plain |CCZ>, open windows too.\n"
    | Some Pass_select.TofAutoOpen -> Printf.printf
        "S-ACCX and S-ACCX-OPEN lowering enabled: each Toffoli through one |AutoCCZ>, open windows too.\n"
+   | Some Pass_select.TofAndOpen -> Printf.printf
+       "S-AND and S-AND-OPEN lowering enabled: each Toffoli as an AND into a clean target, through one |CCZ> and three |Y+>; a target that is not |0> is not checked here.\n"
    | Some _ -> Printf.printf "S-CCX lowering enabled: each Toffoli through one plain |CCZ>.\n"
    | None -> ());
   if report.inlined_calls>0 then Printf.printf

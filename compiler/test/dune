@@ -1041,6 +1041,16 @@
  (libraries formalrv_compile))
 
 (test
+ (name fuse_cx_order)
+ (modules fuse_cx_order)
+ (libraries formalrv_compile))
+
+(test
+ (name transversal_cx_chain)
+ (modules transversal_cx_chain)
+ (libraries formalrv_compile))
+
+(test
  (name canon_service_test)
  (modules canon_service_test)
  (libraries formalrv_compile str))
@@ -1880,3 +1890,40 @@
  (name lp_windows)
  (modules lp_windows)
  (libraries unix formalrv_compile))
+
+(test
+ (name cat_gates)
+ (modules cat_gates)
+ (libraries formalrv_compile))
+
+(test
+ (name and_form)
+ (modules and_form)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name cat_adder)
+ (modules cat_adder)
+ (libraries formalrv_compile unix)
+ (deps (universe))
+ (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
+
+(test
+ (name alicebob_reduce)
+ (modules alicebob_reduce)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector))
+
+(test
+ (name cover_gates)
+ (modules cover_gates)
+ (deps (universe))
+ (libraries formalrv_compile))
+
+(test
+ (name cover_lowering)
+ (modules cover_lowering)
+ (libraries formalrv_compile unix)
+ (deps (universe))
+ (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))

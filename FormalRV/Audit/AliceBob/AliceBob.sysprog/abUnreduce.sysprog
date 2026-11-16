@@ -1,0 +1,4 @@
+gadget abUnreduce[data: 25290, ancilla: rv_anc + 6463380, c: rv_ic + rv_qrec + 391752, syndrome: rv_is + rv_qsyn + 4189164](modulus, qecParam78, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 406212873 ns:
+  for 0 <= qecSpecial88 < 11 every 36928443 ns:
+    @0 ns  call gUnloop2Step(modulus, 3*qecSpecial88 + 1280, qecParam78 + 39*qecSpecial88, rv_database, 350538*qecSpecial88, 702*qecSpecial88, 328776*qecSpecial88 + rv_qsyn, 32760*qecSpecial88 + rv_qrec, 587580*qecSpecial88 + rv_anc, 32760*qecSpecial88 + rv_is, 1872*qecSpecial88 + rv_ic)
+

@@ -1,0 +1,4 @@
+gadget gUnloop2Step[data: 25290, ancilla: rv_anc + 587580, c: rv_ic + rv_qrec + 45432, syndrome: rv_is + rv_qsyn + 573804](modulus, qecParam10, qecParam11, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 36928443 ns:
+  @0 ns  call conditionalAddPNC(20, 61, 1048576 - modulus, qecParam11, qecParam10 + rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @18217959 ns  call addConstNoCarry(modulus, qecParam11 + 19, qecParam10 + rv_database, 171350, 342, rv_qsyn + 160748, rv_qrec + 15960, rv_anc + 286832, rv_is + 15960, rv_ic + 912)
+

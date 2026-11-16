@@ -805,6 +805,81 @@ after the other, whatever they touch, and each frame call a barrier inside its o
   two calls one after the other; on, the helper of width 2 and the two calls together; L1 on the helper, and
   three controls (a band of another base, of a width that is not a number, of no width).
 
+**A block laid over logical rows (2026-11-16).** `transversal CX F[e] X[G[b][j]] ..` (and the mirror with Z
+rows) is expanded by `Sysc_expand.expand_cover` ([COVER_ACCESS_PROPOSAL](COVER_ACCESS_PROPOSAL.md)).
+- **Rows named by numbers.** The pairs `Sysc_transversal.realise_cover` certifies, one CNOT each, in one moment;
+  P4 routes each pair.
+- **One row that is not a number in its unit.** A call of `coverLayer<K>__<Code>(sel, cw, dbase)`, a dispatch
+  helper with one alternative a row: covering qubit `cw + i` and the row's i-th site. Every alternative is
+  certified for the cover's code before the helper is emitted; C2 and L1 check each alternative against the
+  declared row (`Sysc_templates.check_dispatch`, `Sysc_listing.check_dispatch`). Its header and contract are a
+  fan helper's, the covering block its workspace of the heaviest row's width.
+- **The cover's blocks.** `alloc LogicalAncilla@CODE[lo, hi)` defines a group of `|CODE|` qubits a block,
+  numbered in `LogicalAncilla`'s frame. It is not a maintained patch: the VM charges patches to the one code of
+  `LogicalAncilla`, so the rounds of these blocks are the listing's own extractions. A cover of the file's own
+  code is a `LogicalAncilla` block and a patch as before.
+- **Its preparation.** A `prepare` that the layer follows is the physical layer alone; the extraction after
+  the layer is its rounds, as `merge-prep` has it before a merge. L2 counts it so.
+- **A family of rows under masks** (`transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`,
+  `Sysc_expand.expand_cover_fan`). The pairs are those of `Sysc_transversal.realise_cover_union`: covering
+  qubit `i` and the `i`-th qubit of the union of the family's rows, every row certified through its own pairs.
+  The CNOT of a pair is the one arm of a `case` on the parity of the masks of the rows that hold its data
+  qubit (`case (T[0]/4%2 + T[0]%2)%2: 1: CNOT ..`); a pair one row holds reads that row's mask. The bounds, the
+  block and every row are numbers in the unit, the mask a parameter expression; anything else is refused. A
+  `case` is a barrier of the scheduler, 200 ns a pair with its route; with `pack-loops` and `case-windows` the
+  cases are items of one segment and the layer is one moment.
+- **Not done.** Several rows of which one is not a number; rows under record selectors; an extraction of the
+  cover and of the block in one loop of rounds (they run one after the other in the basic schedule).
+
+**`cat-gates` (after C2; 2026-11-15; off unless named).** A bias-preserving qubit, such as the dissipative cat
+qubit of arXiv:2610.37839, is prepared in |0> or |+>, takes CNOT gates and is read in X or Z; it has no
+Hadamard and no CZ gate. P2 measures a Pauli product through a control qubit (a Hadamard on a fresh qubit, one
+controlled Pauli per site, an X readout), and a merge's own qubit starts with a Hadamard, takes a CNOT from
+each control and is read in Z: for a product of Z letters the controlled Paulis are CZ gates.
+- **What it does.** `Sysc_cat_gates.apply` rewrites each unit by `H_x CZ(x, q) H_x = CNOT(q, x)` and
+  `(H_x H_a) CNOT(x, a) (H_x H_a) = CNOT(a, x)`. A window (the Hadamard on a fresh control, its gates, its X
+  readout) that holds a CZ loses its Hadamard, has its gates conjugated and is read in Z. The groups of fresh
+  qubits its CNOTs target, the merge qubits, are conjugated for the whole unit: the preparing Hadamard goes and
+  the readouts change basis. A merge of a Z product on `k` blocks is then, per round, `k + 1` CNOTs onto a
+  check qubit read in Z and one CNOT onto a second one, and at the end an X readout of the merge qubit.
+- **What it refuses**, naming the operation: a window with a CZ and a CNOT onto a data qubit (a product with X
+  and Z letters on the data, such as the target coupling `X_t Z_z` of the Toffoli templates), a CZ, CY, S or
+  S-dagger outside a window, a Hadamard on a data qubit, a control used again after its readout, a merge qubit
+  that no Hadamard prepares or that one prepares after its first use. A window of CNOT gates only (a product of
+  X letters) is left: its Hadamard on a fresh qubit is the preparation of |+>, counted in the report line.
+- **What checks it.** C2 has checked the unit as P2 wrote it; the pass applies the two identities and no
+  other change. `compiler/test/cat_gates.ml` runs a merge before and after the pass on a state vector, over
+  every branch of the readouts: the same records have the same probability and leave the same state on the
+  data (products `ZZ`, `-ZZ`, `ZZZ`, `Z`, two rounds, five entangled inputs each), with a control that the
+  comparison tells two different products apart, and the six refusals.
+- **The listing's own check.** `gate_alphabet LISTING.sysprog --cat` (`Gate_alphabet`, a reading of the
+  listing's text that shares nothing with the compiler) counts the instruction lines by gate and the readouts
+  by basis, and exits 1 on a gate other than CNOT, X, Z and a Hadamard on an ancilla qubit. An instruction's
+  start may be an expression written with spaces (`@200*(T[0]%2) + 550 ns  CNOT ..`); until 16 November the
+  census read only a start of one word and passed over such lines, so its counts were low on a listing with
+  symbolic starts (AliceBob's standard listing: 488 CNOT lines counted of 533). No listing it had passed
+  holds a gate outside the alphabet when read again.
+- **Rotations (`cat-rotations-outside`, with `cat-gates`).** The item gadgets of a rotation's Clifford+T word
+  (`synthItem..`) hold Hadamard, S and Y-controlled gates on data qubits. A cat qubit has none of them and the
+  pass refuses such a unit. With this option those units stay as P2 wrote them, are counted in the report, and
+  the census names their gates outside the alphabet: an explicit hole, for a program whose paper does not say
+  how its rotations are made (AliceBob's phase gradient).
+- **Not done.** The Hadamard that prepares |+> stays a one-qubit gate of the listing (the listing has no
+  preparation in the X basis), and the VM does not check a machine's gate alphabet.
+- **Measured** (a joint Z parity of two blocks of the repetition code `[[5, 1, 5]]` with Z checks): 15 CNOTs,
+  8 Z readouts and 2 X readouts where there were 12 CNOTs, 3 CZ, 6 H, 6 Z readouts and 4 X readouts; the VM
+  admits both listings.
+- **A factor whose index is not a number.** Such a factor is coupled by a call of the row's alternative of
+  `logicalLadder<K>(sel, cq, dbase)`. For `K = Z` the helper's every `CZ(cq, q)` becomes `CNOT(q, cq)` and its
+  sign `Z` on `cq` an `X` (`Sysc_cat_gates.conjugate_ladder`), and a window whose control is the `cq` of such a
+  call is rewritten as one that holds a CZ. The helper is rewritten whenever the option is on, so a call of
+  it outside a rewritten window is refused. L1 accepts a Z ladder in either form and refuses a mixture
+  (`Sysc_listing.check_dispatch`).
+- **A whole program.** A source lowered with the Toffoli form `TofAndOpen` (`CCZ_SELECTION_PASS.md`, section
+  8.17) has no product of mixed letters, so the pass accepts every unit: the listing of
+  `FormalRV/Audit/AliceBob` (45 units on the repetition code `[[15, 1, 15]]`) has 144 conjugated product
+  measurements and 72 conjugated merge groups, and the VM counts 1.0·10¹³ CNOTs and no CZ, CY or S on it.
+
 **`extractors` (P2, C2, L3; 2026-11-13; with `layered-windows`; off unless named).** A `mask=input` family merge
 of literal blocks and labels, with fixed factors on encoded ancillas and one Pauli letter throughout (the table
 write of a lookup: X on an ancilla and on the bits of a word that a table's entry selects), went through a cat

@@ -1,0 +1,3 @@
+spec gidneyCompare:
+  resource { qubits: 3638 total, runtime: 31409246 ns, service_window: 0 .. 31409246 ns, gates: 977 total, factories: 3 total, decoders: 11 total, classical_data_bandwidth: 2038 bits/us, qubit_routing_bandwidth: 1680 qubits/us, ancilla_bandwidth: 820 qubits/us }
+

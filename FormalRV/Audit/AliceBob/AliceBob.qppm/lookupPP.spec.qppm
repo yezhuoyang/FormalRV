@@ -1,0 +1,17 @@
+spec lookupPP:
+  ∀α .
+  requires     0 < a ∧ 0 < W ∧ 0 < posStride
+  ∧ posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
+  ∧ ppBase + 2^a ≤ dim ∧ cb + 2^a - a - 1 ≤ dim
+  ∧ ppBase + 2^a ≤ cb
+  assumes      {{ Σ z < 2^dim . (Σ addr < 2^a . (Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y)) * (
+  |z⟩_q[0, cb)
+  ⊗ |z >> (cb + (2^a - a - 1))⟩_q[cb + (2^a - a - 1), dim)
+  ⊗ |addr⟩_q[addrBase, addrBase+a)
+  ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
+  ⊗ |0⟩_q[ppBase, ppBase+2^a)
+  ⊗ |0⟩_q[cb, cb + (2^a - a - 1)) ))) }}
+  ensures {{ Σ z < 2^dim . (Σ addr < 2^a . (Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y)) * ( |z⟩_q[0, cb) ⊗ |z >> (cb + (2^a - a - 1))⟩_q[cb + (2^a - a - 1), dim) ⊗ |addr⟩_q[addrBase, addrBase+a) ⊗ |bitXor(W, y, lookupVal(a, W, tOff, addr))⟩_q[posBase, posBase + posStride*W : posStride) ⊗ |0⟩_q[ppBase, ppBase+2^a) ))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb) + pT * NT_lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb) + pI * N_I)
+  outcomes     none
+  resource   { meas: 6·(W·2^(a))+6·a+13·(a·(2^(a-1)-1))+6·(a-1)+24·((a-1)·(2^(a-1)-1))+6, frame: 8·(W·2^(a))+8·a+15·(a·(2^(a-1)-1))+8·(a-1)+43·((a-1)·(2^(a-1)-1))+10, magicT: (a-1)·(2^(a-1)-1), synthEps: 0 }
+

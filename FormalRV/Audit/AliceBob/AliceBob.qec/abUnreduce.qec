@@ -1,0 +1,5 @@
+gadget abUnreduce[LogicData: 1686, c: 3616536, ancilla: 3855918](modulus, qecParam78, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 20 ∧ 20 ≤ 31 ∧ modulus < 1048576 ∧ qecParam78 + 539 ≤ dim ∧ 1379 ≤ qecParam78
+  for 0 <= qecSpecial88 < 11:
+    gUnloop2Step(modulus, qecSpecial88*3 + 1280, qecParam78 + qecSpecial88*39, rv_database, qecSpecial88*350538, qecSpecial88*702, qecSpecial88*328776, qecSpecial88*32760, LogicData, LogicalAncilla)
+

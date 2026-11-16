@@ -1,0 +1,5 @@
+gadget gUnloop2Step[LogicData: 1686, c: 328776, ancilla: 350538](modulus, qecParam10, qecParam11, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 20 ∧ 20 ≤ 20 ∧ modulus < 1048576 ∧ qecParam10 + 66 ≤ qecParam11 ∧ qecParam11 + 39 ≤ dim
+  conditionalAddPNC(20, 61, 1048576 - modulus, qecParam11, rv_database + qecParam10, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  addConstNoCarry(modulus, qecParam11 + 19, rv_database + qecParam10, 171350, 342, 160748, 15960, LogicData, LogicalAncilla)
+

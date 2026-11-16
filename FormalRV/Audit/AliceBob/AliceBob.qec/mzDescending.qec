@@ -1,0 +1,13 @@
+gadget mzDescending[LogicData: 1686, c: W*15, ancilla: W*14](W, base, qecParam57, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 0 < 3 ∧ (∀ k < W . base + 3*k < dim) ∧ qecParam57 + W ≤ dim ∧ (∀ i < W . ∀ j < W . base + 3*i ≠ qecParam57 + j)
+  for 0 <= qecSpecial83 < W:
+    alloc LogicalAncilla[qecSpecial83,qecSpecial83 + 1)
+    prepare |0> -> LogicalAncilla[qecSpecial83,qecSpecial83 + 1)
+    transversal CX LogicData[rv_database + base + qecSpecial83*3] LogicalAncilla[qecSpecial83]
+    extract LogicData[rv_database + base + qecSpecial83*3][0] rounds=1 using ancilla[qecSpecial83*14,qecSpecial83*14 + 14) -> syndrome[qecSpecial83*14,qecSpecial83*14 + 14)
+    decode rounds=1 syndrome[qecSpecial83*14,qecSpecial83*14 + 14)
+    measure Z[LogicalAncilla[qecSpecial83][0]] -> c[qecSpecial83,qecSpecial83 + 1)
+    decode rounds=1 c[qecSpecial83,qecSpecial83 + 1)
+    source c[qecParam57 + qecSpecial83] <- c[qecSpecial83,qecSpecial83 + 1)
+    frame on source c[qecParam57 + qecSpecial83] X[LogicData[rv_database + base + qecSpecial83*3][0]]
+

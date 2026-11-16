@@ -1,0 +1,3 @@
+spec synthItemZ5:
+  resource { qubits: 228 total, runtime: 81775 ns, service_window: 0 .. 81775 ns, gates: 84 total, factories: 1 total, decoders: 5 total, classical_data_bandwidth: 456 bits/us, qubit_routing_bandwidth: 420 qubits/us, ancilla_bandwidth: 240 qubits/us }
+

@@ -525,3 +525,95 @@ decision: "yes"): both contain the pattern in Cuccaro's `UMA` (`CCX` then `CX` o
 **Effect at Gidney2025.** `gidneyFirst`: `N_L` 68 → 36, `N_T` 7 → 1 (one `|AutoCCZ>`, 9 sites, 18 records,
 then the quarter `Q(−Z_t)`). The cold `.qec`, the strict System listing and the runtime rows were regenerated
 from the new stage (`FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/README.md`).
+
+
+### 8.17 `S-AND` and `S-AND-OPEN`: the Toffoli of a machine without mixed products
+
+**What asks for it.** `S-CCX` and `S-ACCX` teleport the Toffoli's target through a product with an `X`
+letter on the target and a `Z` letter on a leg of the magic state. A bias-preserving qubit (the cat qubits
+of arXiv:2610.37839) measures products of `X` letters and products of `Z` letters through CNOT gates, and no
+product that mixes the two on its data (`cat-gates`, `docs/design/QEC_TO_SYS_PASSES.md`). The paper's adder
+cell (its Sec. `sssec:resource_states`) computes each AND into a qubit that is `|0>`: a Hadamard is applied
+to one leg of the magic state, and that leg becomes the output.
+
+**The rule.** The windows are those of `S-CCX` and `S-CCX-OPEN`; the template is `AndTel`.
+
+     d |- a<>b, a<>t, b<>t     d |- rs =>S* ts     t is |0>
+     ------------------------------------------------------------------------- [S-AND]
+     d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t) ++ rs =>S* AndTel(a,b,t) :: ts
+
+and `S-AND-OPEN` as `S-ACCX-OPEN`, the quarter `Q(−Z_t)` given back to the run. The premise "t is `|0>`" is
+NOT checked by the pass: the template reads `t` in `X` before it writes it, so on a target in another state
+it is another channel. The form is for a source whose every Toffoli computes an AND into a clean qubit (and
+uncomputes it by an `X` readout and a `CZ` under the record), and a state-vector run of the source is what
+shows that (`compiler/test/and_form.ml` runs the measured adder in both forms).
+
+**The template** (`Ppmc.and_tel`, 12 sites, 24 records). Sites `s..s+2` hold `|CCZ>` on `x y z`, `s+3..s+5`
+hold `|Y+>`, and each of the two fix-ups has three.
+
+| records | measurement | effect |
+|---|---|---|
+| 0, 1 | `Z(s+3) Z(s+4) Z(s+5)`, `X(s+5)` | the pair `(s+3, s+4)` becomes `CZ|++>` up to a `Z Z` frame |
+| 2, 3, 4 | `Z(s+2) Z(s+3)`, `X(s+2)`, `X(s+3)` | the leg `z` moves to `s+4` through a Hadamard: `s+4` holds `x·y` |
+| 5, 6, 7, 8 | `Z_a Z(s)`, `Z_b Z(s+1)`, `X(s)`, `X(s+1)` | `x = a + [5]`, `y = b + [6]` |
+| 9 | `X_t` | `t` leaves `|0>` for `|+>` or `|->` |
+| 10, 11 | `Z_t Z(s+4)`, `X(s+4)` | `t` takes the leg |
+| 12..17, 18..23 | `CNOT(b, t)` under record 5, `CNOT(a, t)` under record 6 | the two Clifford corrections |
+
+With `k = 1 + [0] + [1] + [2] + [9] + [11]` the frames after the fix-ups are
+`X_t^(1 + [0] + [1] + [3] + [4] + [10] + [5][6])`, `Z_t^k`, `Z_a^([7] + [6]k)` and `Z_b^([8] + [5]k)`.
+Every product has one letter type; the products 5, 6 and 10 share no qubit and read no record; no factor is
+selected by a record.
+
+**Option.** `Pass_select.TofAndOpen`; `prepare_mapped_qppm --and-open`. No unit of `progc`'s table uses it.
+`FormalRV/Audit/AliceBob/AliceBob.qppm` is compiled with it.
+
+**Tests.** `compiler/test/and_form.ml`: on a clean target the template is `Ppmc.ccx_tel`'s channel on 48
+state-vector runs and on another target it is not; the measured adder of `FormalRV/Examples/MeasAdder` on 2,
+3 and 4 bits has the same reduced state in the AND form as through `|AutoCCZ>`. `compiler/test/cat_adder.ml`:
+that adder on a repetition code with `Z` checks lowers to merges of one letter type and lists in a cat qubit's
+operations; through `|AutoCCZ>` `cat-gates` refuses it.
+
+**`S-HX`: the Hadamard that is not read out next.** A source Hadamard is three quarter rotations,
+`Q(Z_t) Q(X_t) Q(Z_t)`, and the quarter gadget measures its axis beside a `Z` on the `|Y+>` ancilla: for the
+middle one the product `X_t Z_anc`. Under `TofAndOpen` that quarter is `QuarterX` (`Ppmc.quarter_rot_x`): the
+ancilla is coupled in `X` and read in `Z`. With the Hadamard on the ancilla, `H|Y+>` is `|Y->` up to a phase,
+so these are the quarter gadget's measurements on `|Y->`: the opposite rotation, and one unconditional frame
+restores the sign. The rule holds for every state of `t`.
+
+     d |- rs =>S* ts     rs is not [Q(Z_t)] before a measurement of t
+     ------------------------------------------------------------------- [S-HX]
+     d |- Q(Z_t) Q(X_t) ++ rs =>S* Quarter(Z_t) :: QuarterX(X_t) :: ts
+
+The window is the Hadamard's first two quarters, because P4 may have merged the third into a later rotation.
+A whole Hadamard that ends its run right before the measurement of `t` keeps the ordinary text: the encoded
+stage reads that pair as one `X` readout (`reset-read`). The preparation of `|+>` on a wire that is `|0>`
+therefore costs three `|Y+>` states here, where a cat qubit prepares `|+>` directly; a rule for that needs
+the premise that the wire is `|0>`, which this pass does not have. Tests: `compiler/test/and_form.ml` (the
+`X`-coupled quarter is the quarter on 24 runs for both signs; a program with a Hadamard before a CNOT and one
+before a readout leaves the same state with and without the form).
+
+**`M-CxPCx` and `S-CXCX`: what P4 leaves of CNOTs.** Two more rules of the form keep a product of mixed
+letters out of the text. Both are equalities of the rotation product.
+
+- `M-CxPCx` (`Pass_merge.conjugate_cx`, before the merge): `CX(c,t) P CX(c,t)` for a Pauli `P` that is a
+  `Z` or an `X` on `c` or on `t` is the Pauli `CX P CX`: `Z_t` becomes `Z_c Z_t`, `X_c` becomes `X_c X_t`,
+  `Z_c` and `X_t` stay. P4's laws leave four quarter rotations there, two of them about `Z_c X_t`, since the
+  two `Q(−Z_c)` merge into a frame and no CNOT is left whole. The comparison of `Gidney2025.prog`
+  (`gidneyCompare`) writes its phase this way.
+- `S-CXCX` (`Pass_select.match_cx_pair`): two CNOTs from one control, `CX(c,t) CX(c,u)`, reach P5 as
+  `Q(Z_c X_t) Z_c Q(−X_t) Q(Z_c X_u) Q(−X_u)`, their two `Q(−Z_c)` merged into the Pauli `Z_c`. The rule
+  selects the six quarters of the two CNOTs again, so that the encoded stage reads each CNOT by itself
+  (`fuse-cx`). The encoded stage's own rule for the pair (`fuse-cx-pair`) tells its eight records apart by a
+  provably positive difference (`Lower_fuse.separated_h`), which it does not find between `m[26k]` and
+  `m[26k+1]`: a pair at the head of a loop body stayed four quarter rotations.
+
+Tests: `compiler/test/and_form.ml` (a `Z` or an `X` between two equal CNOTs measures nothing with the form and
+leaves the same state; a pair is six quarters with the form, four without, the same state).
+
+**What it is not.** It is not the paper's cell qubit for qubit. The paper teleports its Hadamard through a
+`|CZ>` state made from two `|i>` states and a third kept as a catalyst for the whole operation; the template
+takes three `|Y+>` states per Hadamard and keeps none. The paper prepares Bell pairs so that its two CNOT
+corrections are chosen after the fact; the template applies them under their records. The paper's uncompute
+takes a delayed-`CZ` state (two `|i>`) for every AND; the lowering of `CZ` under the readout's record takes
+three `|Y+>` states when the record is 1. There is no Lean mirror of the template.

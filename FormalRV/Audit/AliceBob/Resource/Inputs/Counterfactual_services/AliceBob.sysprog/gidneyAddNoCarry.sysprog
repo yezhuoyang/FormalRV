@@ -1,0 +1,8 @@
+gadget gidneyAddNoCarry[data: 25290, ancilla: 28*n + rv_anc + 7532*(n - 2) + 2543*(n - (n - 2 + 1)) + 4933, c: rv_ic + rv_qrec + 540*(n - 1) + 864*(n - 2) + 18*(n - (n - 2 + 1)) + 846, syndrome: 28*n + rv_is + rv_qsyn + 10612*(n - 1) + 8792*(n - 2) + 420*(n - (n - 2 + 1)) + 8400](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 146*(n - 1) + 203702*(n - 2) + 90798*(n - (n - 2 + 1)) + 121040 ns:
+  @0 ns  call gidneyForwardProp(n - 1, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @111590*(n - 2) + 110276 ns  call finalCxCascade(n, rv_database, 5664*(n - 1), 12*(n - 1), rv_qsyn + 5292*(n - 1), rv_qrec + 540*(n - 1), rv_anc + 4961*(n - 2) + 4933, rv_is, rv_ic + 6*(n - 2) + 6)
+  for 0 <= qecSpecial0 < n - 2 every 92112 ns:
+    @146*(n - 1) + 111590*(n - 2) + 121040 ns  call gidneyMeasInteriorRev(n - (qecSpecial0 + 2), qecParam0 + qecSpecial0, rv_database, 28*n + 3266*qecSpecial0 + 5664*(n - 1), 6*qecSpecial0 + 12*(n - 1), 28*n + 3080*qecSpecial0 + rv_qsyn + 5292*(n - 1), 300*qecSpecial0 + rv_qrec + 540*(n - 1), 28*n + 2571*qecSpecial0 + rv_anc + 4961*(n - 2) + 4933, 420*qecSpecial0 + rv_is, 18*qecSpecial0 + rv_ic + 6*(n - 2) + 6)
+  for n - 2 <= qecSpecial0 < n - 1 every 90798 ns:
+    @146*(n - 1) + 203702*(n - 2) + 121040 ns  call gidneyMeasFirstRev(qecParam0 + qecSpecial0, rv_database, 28*n + 3266*qecSpecial0 + 5664*(n - 1) + 1647, 6*qecSpecial0 + 12*(n - 1) + 3, 28*n + 3080*qecSpecial0 + rv_qsyn + 5292*(n - 1) + 1554, 300*qecSpecial0 + rv_qrec + 540*(n - 1) + 150, 28*n + rv_anc + 7532*(n - 2) + 2543*(qecSpecial0 - (n - 2)) + 4933, rv_is + 420*(n - 2) + 420*(qecSpecial0 - (n - 2)), rv_ic + 24*(n - 2) + 18*(qecSpecial0 - (n - 2)) + 6)
+

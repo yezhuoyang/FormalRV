@@ -122,6 +122,35 @@ let () =
     check (Printf.sprintf "conditional body: same trace at n = %d, t = %d" n t)
       (Qppm_oracle.execute conditional [ ("n", n); ("t", t) ] 0 = Qppm_oracle.execute split [ ("n", n); ("t", t) ] 0)
   done done;
+  (* `literal-choices`: an unrolled loop whose trips choose a call by their index (an adder's first cell and its
+     interior cells) makes no copy for the call no trip makes; without the option the copy at i = 0 is made *)
+  let choice_options = [ Optional_passes.clone_by_value; Optional_passes.literal_choices; Optional_passes.pair_levels ] in
+  let choice_saved = List.map (fun (o : Optional_passes.t) -> o, !(o.cell)) choice_options in
+  Fun.protect ~finally:(fun () -> List.iter (fun ((o : Optional_passes.t), v) -> o.cell := v) choice_saved)
+    (fun () ->
+      List.iter (fun (o : Optional_passes.t) -> o.cell := false) choice_options;
+      Optional_passes.clone_by_value.cell := true;
+      let cells = parse (String.concat "\n" [
+          "gadget first():"; "  frame X data[0]";
+          "gadget interior(i):"; "  frame Z data[i]"; "  frame X data[i + 1]";
+          "gadget cells():";
+          "  for 0 <= i < 3:";
+          "    if i != 0:"; "      interior(i) @ id()";
+          "    else:"; "      first() @ id()";
+          "program[q: 8, c: 1]:"; "  cells() @ id()"; "" ]) in
+      let copies_of f = List.filter (fun n -> contains n "interior__") (List.map (fun g -> g.gname) f.gadgets) in
+      let kept, _ = Split_residues.apply cells in
+      check "without literal-choices the call no trip makes has its copy" (List.exists (fun n -> contains n "i_v0") (copies_of kept));
+      Optional_passes.literal_choices.cell := true;
+      let decided, _ = Split_residues.apply cells in
+      check "literal-choices: a copy for each trip that calls the interior cell, none at i = 0"
+        (List.length (copies_of decided) = 2 && not (List.exists (fun n -> contains n "i_v0") (copies_of decided)));
+      check "literal-choices: the copies leave no choice in the unrolled body"
+        (match find_gadget decided "cells" with
+         | Some g -> let rec plain = function Ite _ -> false | App (a, b) -> plain a && plain b | _ -> true in plain g.gbody
+         | None -> false);
+      check "literal-choices: same trace as the source"
+        (Qppm_oracle.execute decided [] 0 = Qppm_oracle.execute cells [] 0 && Qppm_oracle.execute kept [] 0 = Qppm_oracle.execute cells [] 0));
   (* Negative record guards are structural: discover their addresses/calls and
      specialize the guarded body without reversing or consuming the condition. *)
   let options = [Optional_passes.clone_by_value; Optional_passes.window_copies;

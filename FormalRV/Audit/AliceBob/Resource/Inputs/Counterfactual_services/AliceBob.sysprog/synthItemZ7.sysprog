@@ -1,0 +1,142 @@
+gadget synthItemZ7[data: 25290, ancilla: rv_anc + 3270, c: rv_ic + rv_qrec + 138, syndrome: rv_is + rv_qsyn + 1260](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 132505 ns:
+  @0 ns  request_ancilla  count=15  patch  ancilla[rv_anc:rv_anc + 14]
+  @250 ns  ancilla[rv_anc:rv_anc + 14] request_magic  state=|T>  with ancilla[rv_anc + 15:rv_anc + 1580]
+  @21250 ns  release_ancilla  count=1566  ancilla[rv_anc + 15:rv_anc + 1580]
+  @20975 ns  request_ancilla  count=1  ancilla[rv_anc + 1581]
+  @21225 ns  H  ancilla[rv_anc + 1581]
+  @21000 ns  request_ancilla  count=30  ancilla[rv_anc + 1582:rv_anc + 1611]
+  for 0 <= rv_s6 < 15 every 500 ns:
+    @21250 ns  H  ancilla[rv_anc + 2*rv_s6 + 1582]
+    @21275 ns  route  ancilla[rv_anc + 2*rv_s6 + 1582], data[15*rv_database + 15*w0], ancilla[rv_anc], ancilla[rv_anc + 1581], ancilla[rv_anc + 2*rv_s6 + 1583]
+    @21375 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 1582], data[15*rv_database + 15*w0]
+    @21475 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 1582], ancilla[rv_anc]
+    @21575 ns  CNOT  ancilla[rv_anc + 2*rv_s6 + 1582], ancilla[rv_anc + 1581]
+    @21775 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s6 + 1582]  -> c[rv_qrec + 2*rv_s6]
+    @21650 ns  H  ancilla[rv_anc + 2*rv_s6 + 1583]
+    @21675 ns  CNOT  ancilla[rv_anc + 2*rv_s6 + 1583], ancilla[rv_anc + 1581]
+    @21775 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s6 + 1583]  -> c[rv_qrec + 2*rv_s6 + 1]
+  @29325 ns  release_ancilla  count=30  ancilla[rv_anc + 1582:rv_anc + 1611]
+  for 0 <= rv_r8 < 15 every 1100 ns:
+    @29325 ns  call surfaceRound(15*rv_database + 15*w0, rv_anc + 28*rv_r8 + 1612, rv_qsyn + 14*rv_r8)
+    @29325 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 28*rv_r8 + 1626, rv_qsyn + 14*rv_r8 + 210)
+  @123055 ns  syndrome[rv_qsyn:rv_qsyn + 209] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @123055 ns  syndrome[rv_qsyn + 210:rv_qsyn + 419] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @46375 ns  c[rv_qrec:rv_qrec + 29] -> decode_syndrome  rounds=15
+  @29325 ns  measure  basis=Z  ancilla[rv_anc + 1581]  -> c[rv_ic]
+  @29875 ns  release_ancilla  count=1  ancilla[rv_anc + 1581]
+  @55825 ns  c[rv_qrec + 28:rv_qrec + 29] -> parity  bits=2  ⊕ rv_parity11 < 1 . (c[rv_qrec + 28:rv_qrec + 29] ∧ 1)  -> source m[0]
+  @45825 ns  measure  basis=X  ancilla[rv_anc]  -> c[rv_qrec + 30]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 1]  -> c[rv_qrec + 31]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 2]  -> c[rv_qrec + 32]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 3]  -> c[rv_qrec + 33]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 4]  -> c[rv_qrec + 34]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 5]  -> c[rv_qrec + 35]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 6]  -> c[rv_qrec + 36]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 7]  -> c[rv_qrec + 37]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 8]  -> c[rv_qrec + 38]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 9]  -> c[rv_qrec + 39]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 10]  -> c[rv_qrec + 40]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 11]  -> c[rv_qrec + 41]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 12]  -> c[rv_qrec + 42]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 13]  -> c[rv_qrec + 43]
+  @45825 ns  measure  basis=X  ancilla[rv_anc + 14]  -> c[rv_qrec + 44]
+  @46375 ns  release_ancilla  count=15  patch  ancilla[rv_anc:rv_anc + 14]
+  @46375 ns  c[rv_qrec + 30:rv_qrec + 44] -> decode_syndrome  rounds=1
+  @55825 ns  c[rv_qrec + 30:rv_qrec + 44] -> parity  bits=15  ⊕ rv_parity12 < 1 . (c[rv_qrec + 30:rv_qrec + 44] ∧ 1)  -> source m[1]
+  @55865 ns  source m[1] -> pauli_frame_update  Z data[15*rv_database + 15*w0]
+  @55865 ns  source m[0] -> pauli_frame_update
+  when source m[0]:
+    @55905 ns  request_ancilla  count=15  patch  ancilla[rv_anc + 2032:rv_anc + 2046]
+    @56155 ns  ancilla[rv_anc + 2032:rv_anc + 2046] request_magic  state=|Y+>  with ancilla[rv_anc + 2047:rv_anc + 2199]
+    @63155 ns  release_ancilla  count=153  ancilla[rv_anc + 2047:rv_anc + 2199]
+    @62880 ns  request_ancilla  count=1  ancilla[rv_anc + 2200]
+    @63130 ns  H  ancilla[rv_anc + 2200]
+    @62905 ns  request_ancilla  count=30  ancilla[rv_anc + 2201:rv_anc + 2230]
+    for 0 <= rv_s18 < 15 every 500 ns:
+      @63155 ns  H  ancilla[rv_anc + 2*rv_s18 + 2201]
+      @63180 ns  route  ancilla[rv_anc + 2*rv_s18 + 2201], data[15*rv_database + 15*w0], ancilla[rv_anc + 2032], ancilla[rv_anc + 2200], ancilla[rv_anc + 2*rv_s18 + 2202]
+      @63280 ns  CZ  ancilla[rv_anc + 2*rv_s18 + 2201], data[15*rv_database + 15*w0]
+      @63380 ns  CZ  ancilla[rv_anc + 2*rv_s18 + 2201], ancilla[rv_anc + 2032]
+      @63480 ns  CNOT  ancilla[rv_anc + 2*rv_s18 + 2201], ancilla[rv_anc + 2200]
+      @63680 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s18 + 2201]  -> c[rv_qrec + 2*rv_s18 + 45]
+      @63555 ns  H  ancilla[rv_anc + 2*rv_s18 + 2202]
+      @63580 ns  CNOT  ancilla[rv_anc + 2*rv_s18 + 2202], ancilla[rv_anc + 2200]
+      @63680 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s18 + 2202]  -> c[rv_qrec + 2*rv_s18 + 46]
+    @71230 ns  release_ancilla  count=30  ancilla[rv_anc + 2201:rv_anc + 2230]
+    for 0 <= rv_r20 < 15 every 1100 ns:
+      @71230 ns  call surfaceRound(15*rv_database + 15*w0, rv_anc + 28*rv_r20 + 2231, rv_qsyn + 14*rv_r20 + 420)
+      @71230 ns  call surfaceRoundLogicalAncilla(rv_anc + 2032, rv_anc + 28*rv_r20 + 2245, rv_qsyn + 14*rv_r20 + 630)
+    @88360 ns  syndrome[rv_qsyn + 420:rv_qsyn + 629] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+    @88360 ns  syndrome[rv_qsyn + 630:rv_qsyn + 839] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+    @88240 ns  c[rv_qrec + 45:rv_qrec + 74] -> decode_syndrome  rounds=15
+    @71230 ns  measure  basis=Z  ancilla[rv_anc + 2200]  -> c[rv_ic + 1]
+    @71780 ns  release_ancilla  count=1  ancilla[rv_anc + 2200]
+    @97690 ns  c[rv_qrec + 73:rv_qrec + 74] -> parity  bits=2  ⊕ rv_parity23 < 1 . (c[rv_qrec + 73:rv_qrec + 74] ∧ 1)  -> source m[2]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2032]  -> c[rv_qrec + 75]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2033]  -> c[rv_qrec + 76]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2034]  -> c[rv_qrec + 77]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2035]  -> c[rv_qrec + 78]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2036]  -> c[rv_qrec + 79]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2037]  -> c[rv_qrec + 80]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2038]  -> c[rv_qrec + 81]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2039]  -> c[rv_qrec + 82]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2040]  -> c[rv_qrec + 83]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2041]  -> c[rv_qrec + 84]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2042]  -> c[rv_qrec + 85]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2043]  -> c[rv_qrec + 86]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2044]  -> c[rv_qrec + 87]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2045]  -> c[rv_qrec + 88]
+    @87730 ns  measure  basis=X  ancilla[rv_anc + 2046]  -> c[rv_qrec + 89]
+    @88280 ns  release_ancilla  count=15  patch  ancilla[rv_anc + 2032:rv_anc + 2046]
+    @88280 ns  c[rv_qrec + 75:rv_qrec + 89] -> decode_syndrome  rounds=1
+    @97730 ns  c[rv_qrec + 75:rv_qrec + 89] -> parity  bits=15  ⊕ rv_parity24 < 1 . (c[rv_qrec + 75:rv_qrec + 89] ∧ 1)  -> source m[3]
+    @97730 ns  source m[2] -> pauli_frame_update  Z data[15*rv_database + 15*w0]
+    @97770 ns  source m[3] -> pauli_frame_update  Z data[15*rv_database + 15*w0]
+  @0 ns  request_ancilla  count=15  patch  ancilla[rv_anc + 2651:rv_anc + 2665]
+  @250 ns  ancilla[rv_anc + 2651:rv_anc + 2665] request_magic  state=|Y+>  with ancilla[rv_anc + 2666:rv_anc + 2818]
+  @7250 ns  release_ancilla  count=153  ancilla[rv_anc + 2666:rv_anc + 2818]
+  @97535 ns  request_ancilla  count=1  ancilla[rv_anc + 2819]
+  @97785 ns  H  ancilla[rv_anc + 2819]
+  @97560 ns  request_ancilla  count=30  ancilla[rv_anc + 2820:rv_anc + 2849]
+  for 0 <= rv_s30 < 15 every 500 ns:
+    @97810 ns  H  ancilla[rv_anc + 2*rv_s30 + 2820]
+    @97835 ns  route  ancilla[rv_anc + 2*rv_s30 + 2820], data[15*rv_database + 15*w0], ancilla[rv_anc + 2651], ancilla[rv_anc + 2819], ancilla[rv_anc + 2*rv_s30 + 2821]
+    @97935 ns  CZ  ancilla[rv_anc + 2*rv_s30 + 2820], data[15*rv_database + 15*w0]
+    @98035 ns  CZ  ancilla[rv_anc + 2*rv_s30 + 2820], ancilla[rv_anc + 2651]
+    @98135 ns  CNOT  ancilla[rv_anc + 2*rv_s30 + 2820], ancilla[rv_anc + 2819]
+    @98335 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s30 + 2820]  -> c[rv_qrec + 2*rv_s30 + 90]
+    @98210 ns  H  ancilla[rv_anc + 2*rv_s30 + 2821]
+    @98235 ns  CNOT  ancilla[rv_anc + 2*rv_s30 + 2821], ancilla[rv_anc + 2819]
+    @98335 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s30 + 2821]  -> c[rv_qrec + 2*rv_s30 + 91]
+  @105885 ns  release_ancilla  count=30  ancilla[rv_anc + 2820:rv_anc + 2849]
+  for 0 <= rv_r32 < 15 every 1100 ns:
+    @105885 ns  call surfaceRound(15*rv_database + 15*w0, rv_anc + 28*rv_r32 + 2850, rv_qsyn + 14*rv_r32 + 840)
+    @105885 ns  call surfaceRoundLogicalAncilla(rv_anc + 2651, rv_anc + 28*rv_r32 + 2864, rv_qsyn + 14*rv_r32 + 1050)
+  @123055 ns  syndrome[rv_qsyn + 840:rv_qsyn + 1049] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @123055 ns  syndrome[rv_qsyn + 1050:rv_qsyn + 1259] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @122895 ns  c[rv_qrec + 90:rv_qrec + 119] -> decode_syndrome  rounds=15
+  @105885 ns  measure  basis=Z  ancilla[rv_anc + 2819]  -> c[rv_ic + 2]
+  @106435 ns  release_ancilla  count=1  ancilla[rv_anc + 2819]
+  @132345 ns  c[rv_qrec + 118:rv_qrec + 119] -> parity  bits=2  ⊕ rv_parity35 < 1 . (c[rv_qrec + 118:rv_qrec + 119] ∧ 1)  -> source m[4]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2651]  -> c[rv_qrec + 120]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2652]  -> c[rv_qrec + 121]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2653]  -> c[rv_qrec + 122]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2654]  -> c[rv_qrec + 123]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2655]  -> c[rv_qrec + 124]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2656]  -> c[rv_qrec + 125]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2657]  -> c[rv_qrec + 126]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2658]  -> c[rv_qrec + 127]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2659]  -> c[rv_qrec + 128]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2660]  -> c[rv_qrec + 129]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2661]  -> c[rv_qrec + 130]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2662]  -> c[rv_qrec + 131]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2663]  -> c[rv_qrec + 132]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2664]  -> c[rv_qrec + 133]
+  @122385 ns  measure  basis=X  ancilla[rv_anc + 2665]  -> c[rv_qrec + 134]
+  @122935 ns  release_ancilla  count=15  patch  ancilla[rv_anc + 2651:rv_anc + 2665]
+  @122935 ns  c[rv_qrec + 120:rv_qrec + 134] -> decode_syndrome  rounds=1
+  @132385 ns  c[rv_qrec + 120:rv_qrec + 134] -> parity  bits=15  ⊕ rv_parity36 < 1 . (c[rv_qrec + 120:rv_qrec + 134] ∧ 1)  -> source m[5]
+  @132385 ns  source m[4] -> pauli_frame_update  Z data[15*rv_database + 15*w0]
+  @132425 ns  source m[5] -> pauli_frame_update  Z data[15*rv_database + 15*w0]
+  @132465 ns  pauli_frame_update  Z data[15*rv_database + 15*w0]
+

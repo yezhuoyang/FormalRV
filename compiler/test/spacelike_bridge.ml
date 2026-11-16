@@ -101,7 +101,7 @@ let rec run ?(force = []) ?(frames = true) st = function
       | PrepState (ps, dest) ->
           let qs = match dest with
             | PLogical f -> [ qi f ]
-            | PFresh b -> (match Gexpr.fold b.lo, Gexpr.fold b.hi with
+            | PFresh b | PFreshOf (_, b) -> (match Gexpr.fold b.lo, Gexpr.fold b.hi with
                 | Gexpr.Lit lo, Gexpr.Lit hi -> List.init (hi - lo) (fun i -> 3 + lo + i) | _ -> failwith "band") in
           List.iter (fun q ->
               (match measure_z st q with Some true -> gate1 st "X" q | _ -> ());

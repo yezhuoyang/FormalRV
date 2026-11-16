@@ -1,0 +1,29 @@
+gadget gLoop3Step[LogicData: 1686, c: 1048264, ancilla: 1116712](modulus, j, k, tOff, rslot, qecParam15, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 20 ∧ 0 < 3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b ∧ qecParam15 + 118 ≤ rslot ∧ 1280 ≤ 1550 ∧ 1616 ≤ 1616 ∧ 1622 ≤ 1622 ∧ 1686 ≤ dim ∧ 1686 ≤ qecParam15 ∧ qecParam15 + 118 ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim ∧ 1280 + 3*((j + 1)*3) ≤ 1484 ∧ 1484 + 3*((k + 1)*3) ≤ 1550 ∧ top ≤ rslot
+  cxCascade(3, 3, j*3*3 + 1281, 1, 1619, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  cxCascade(3, 3, k*3*3 + 1485, 1, 1616, rv_database, 84, 0, 84, 0, LogicData, LogicalAncilla)
+  powerProduct(6, 1616, 1622, rv_database, 168, 0, 168, 0, LogicData, LogicalAncilla)
+  for 0 <= qecSpecial91 < 64:
+    for 0 <= qecSpecial92 < 21:
+      for 0 <= rv_g3 < Tanf[qecSpecial91 + tOff]/2^qecSpecial92%2:
+        transversal CX LogicData[rv_database + qecSpecial91 + 1622] LogicData[rv_database + qecSpecial92*3 + 1550]
+        extract LogicData[rv_database + qecSpecial91 + 1622][0] rounds=1 using ancilla[qecSpecial91*588 + qecSpecial92*28 + 428446,qecSpecial91*588 + qecSpecial92*28 + 428460) -> syndrome[qecSpecial91*588 + qecSpecial92*28 + 399616,qecSpecial91*588 + qecSpecial92*28 + 399630)
+        extract LogicData[rv_database + qecSpecial92*3 + 1550][0] rounds=1 using ancilla[qecSpecial91*588 + qecSpecial92*28 + 428460,qecSpecial91*588 + qecSpecial92*28 + 428474) -> syndrome[qecSpecial91*588 + qecSpecial92*28 + 399630,qecSpecial91*588 + qecSpecial92*28 + 399644)
+        decode rounds=1 syndrome[qecSpecial91*588 + qecSpecial92*28 + 399616,qecSpecial91*588 + qecSpecial92*28 + 399630)
+        decode rounds=1 syndrome[qecSpecial91*588 + qecSpecial92*28 + 399630,qecSpecial91*588 + qecSpecial92*28 + 399644)
+      for 0 <= rv_e3 < 1 - Tanf[qecSpecial91 + tOff]/2^qecSpecial92%2:
+        skip
+  gidneyModAddSub(20, qecParam15, rv_database + 1550, 466078, 930, 437248, 41850, LogicData, LogicalAncilla)
+  mxDescending(21, 1550, qecParam15 + 20, rv_database, 645266, 1290, 605276, 58650, LogicData, LogicalAncilla)
+  for 0 <= qecSpecial89 < 21:
+    when source c[qecSpecial89 + qecParam15 + 20]:
+      for 0 <= qecSpecial90 < 64:
+        for 0 <= rv_g6 < Tanf[qecSpecial90 + tOff]/2^qecSpecial89%2:
+          frame Z[LogicData[rv_database + qecSpecial90 + 1622][0]]
+        for 0 <= rv_e6 < 1 - Tanf[qecSpecial90 + tOff]/2^qecSpecial89%2:
+          skip
+  powerProductRelease(6, 1616, 1622, qecParam15 + 41, rv_database, 645266, 1290, 605276, 58965, LogicData, LogicalAncilla)
+  gidneyModAddBackRec(modulus, rslot - (qecParam15 + 98), qecParam15 + 98, rv_database + 1550, 936152, 1848, 878864, 86865, LogicData, LogicalAncilla)
+  cxCascade(3, 3, k*3*3 + 1485, 1, 1616, rv_database, 1116544, 2208, 1048096, 103680, LogicData, LogicalAncilla)
+  cxCascade(3, 3, j*3*3 + 1281, 1, 1619, rv_database, 1116628, 2208, 1048180, 103680, LogicData, LogicalAncilla)
+

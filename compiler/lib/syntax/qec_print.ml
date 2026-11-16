@@ -216,6 +216,8 @@ let stmt_lines (fam : string) (s : stmt) : string list =
      because no factory is involved — the same word the `.qppm` uses. *)
   | PrepState (s, PFresh b) ->
       [ Printf.sprintf "prepare %s -> LogicalAncilla%s" (pstate_pretty s) (fmt_band b) ]
+  | PrepState (s, PFreshOf (code, b)) ->
+      [ Printf.sprintf "prepare %s -> %s%s" (pstate_pretty s) (Qec_ast.lanc_of code) (fmt_band b) ]
   | PrepState (s, PLogical f) ->
       [ Printf.sprintf "prepare %s -> %s[%s][%s]" (pstate_pretty s)
           f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical)) ]
@@ -231,8 +233,18 @@ let stmt_lines (fam : string) (s : stmt) : string list =
       [ Printf.sprintf "source %s[%s] <- %s" (Qppm_ast.creg_pretty r) (pp (fold_pr i))
           (fmt_csel [ s ]) ]
   | Transversal { tgate; tblocks } ->
-      [ String.concat " " ("transversal" :: tgate
-                           :: List.map (fun (f : lfactor) -> f.lfam ^ "[" ^ pp (fold_pr f.patch) ^ "]") tblocks) ]
+      let block (f : lfactor) = f.lfam ^ "[" ^ pp (fold_pr f.patch) ^ "]" in
+      (* a cover and the rows it is laid over: the control first, the cover for X rows *)
+      let operands = match Qec_ast.transversal_form tblocks with
+        | TBlocks blocks -> List.map block blocks
+        | TCover { cover; letter = Qppm_ast.X; rows } -> [ block cover; fmt_target fam rows ]
+        | TCover { cover; rows; _ } -> [ fmt_target fam rows; block cover ] in
+      [ String.concat " " ("transversal" :: tgate :: operands) ]
+  | TransversalFan { ugate; ucover; ufan = fn } ->
+      (* a cover and the family of rows it is laid over, written as a merge writes a family *)
+      [ Printf.sprintf "transversal %s %s[%s] PROD %s from %s to %s if %s . %s" ugate ucover.lfam
+          (pp (fold_pr ucover.patch)) fn.fbinder (pp (fold_pr fn.flo)) (pp (fold_pr fn.fhi))
+          (pp (fold_pr fn.fmask)) (fmt_target fam [ fn.ffactor ]) ]
   | MeasLogical (f, b) ->
       [ Printf.sprintf "measure %s[%s[%s][%s]] -> c%s"
           (Qppm_ast.pkind_pretty f.lkind) f.lfam (pp (fold_pr f.patch))
@@ -398,7 +410,7 @@ let rec count (a : counts) (p : prog) : counts =
       | Magic _ -> { a with magic = a.magic + 1 }
       | Frame _ | CondFrame _ -> { a with frames = a.frames + 1 }
       | PpmRot _ -> { a with rots = a.rots + 1 }
-      | Transversal _ -> { a with transversals = a.transversals + 1 }
+      | Transversal _ | TransversalFan _ -> { a with transversals = a.transversals + 1 }
       | _ -> a)
 
 let count_file (f : qec_file) : counts =

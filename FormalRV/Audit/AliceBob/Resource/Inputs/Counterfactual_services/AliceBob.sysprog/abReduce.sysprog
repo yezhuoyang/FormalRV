@@ -1,0 +1,4 @@
+gadget abReduce[data: 25290, ancilla: rv_anc + 3254944, c: rv_ic + rv_qrec + 396876, syndrome: rv_is + rv_qsyn + 3997812](modulus, qecParam76, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 88417164 ns:
+  for 0 <= qecSpecial87 < 11 every 8037924 ns:
+    @0 ns  call gLoop2Step(modulus, 3*(10 - qecSpecial87) + 1280, qecParam76 + 39*qecSpecial87, rv_database, 350538*qecSpecial87, 702*qecSpecial87, 328776*qecSpecial87 + rv_qsyn, 32760*qecSpecial87 + rv_qrec, 295904*qecSpecial87 + rv_anc, 16380*qecSpecial87 + rv_is, 936*qecSpecial87 + rv_ic)
+

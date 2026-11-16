@@ -1,0 +1,6 @@
+gadget gUnloop3Round[data: 25290, ancilla: rv_anc + 50764854, c: rv_ic + rv_qrec + 3367910, syndrome: rv_is + rv_qsyn + 36120826](modulus, u2, tOff, ventA, qecParam44, qecParam45, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2425644740 ns:
+  @0 ns  call gUnloop3HalfA(modulus, u2, tOff, qecParam44, qecParam45, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @1212801814 ns  call ventCorrectAt(qecParam45 + 847*(4 - u2) - (3178*u2 + 4334), rv_database, 17401447, 34300, rv_qsyn + 16338364, rv_qrec + 1601054, rv_anc + 25381545, rv_is + 1453830, rv_ic + 82901)
+  @1212801874 ns  call accYSwapG(21, 1485, 1551, rv_database, 17401447, 34300, rv_qsyn + 16338364, rv_qrec + 1601054, rv_anc + 25381545, rv_is + 1453830, rv_ic + 82901)
+  @1212842926 ns  call gUnloop3HalfB(modulus, u2, tOff, ventA, qecParam44, qecParam45 + 1589, rv_database, 17403211, 34300, rv_qsyn + 16340128, rv_qrec + 1601054, rv_anc + 25383309, rv_is + 1453830, rv_ic + 82901)
+

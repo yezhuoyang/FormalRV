@@ -1,0 +1,5 @@
+gadget gidneyForward[LogicData: 1686, c: (n - 1)*5832 + 2874, ancilla: (n - 1)*5664 + 2790](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ n ∧ 3*n ≤ dim
+  gidneyForwardProp(n - 1, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidneyLast(n - 1, rv_database, (n - 1)*5664, (n - 1)*12, (n - 1)*5292, (n - 1)*540, LogicData, LogicalAncilla)
+

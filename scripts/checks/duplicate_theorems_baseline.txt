@@ -323,10 +323,12 @@ window_value                       2
 wires_in                           2
 wires_out                          2
 
-# Emitted witness data (owner decision 2026-11-02, Gidney2025 F02's 20,980-prime install): the OCaml
-# emitter compiler/analysis/residue_instance/emit_residue_lean.ml writes the same lemma names, each
-# about its own instance's constants, for FormalRV/Shor/Witness/RSA2048Residue/ (Gidney2025) and
-# FormalRV/Shor/Witness/RSA2048ResidueL16/ (Gidney2025Fixed). Not copies to consolidate.
+# Emitted witness data (owner decisions 2026-11-02, Gidney2025 F02's 20,980-prime install, and
+# 2026-11-16, the AliceBob audit's 22,658-prime install): the OCaml emitter
+# compiler/analysis/residue_instance/emit_residue_lean.ml writes the same lemma names, each about
+# its own instance's constants, for FormalRV/Shor/Witness/RSA2048Residue/ (Gidney2025),
+# FormalRV/Shor/Witness/RSA2048ResidueL16/ (Gidney2025Fixed) and
+# FormalRV/Shor/Witness/RSA2048ResidueAB/ (AliceBob). Not copies to consolidate.
 bnd000                             2
 bnd001                             2
 bnd002                             2
@@ -412,56 +414,66 @@ chunk038_ok                        2
 chunk039_ok                        2
 chunk040_ok                        2
 chunk041_ok                        2
-len000                             2
-len001                             2
-len002                             2
-len003                             2
-len004                             2
-len005                             2
-len006                             2
-len007                             2
-len008                             2
-len009                             2
-len010                             2
-len011                             2
-len012                             2
-len013                             2
-len014                             2
-len015                             2
-len016                             2
-len017                             2
-len018                             2
-len019                             2
-len020                             2
-len021                             2
-len022                             2
-len023                             2
-len024                             2
-len025                             2
-len026                             2
-len027                             2
-len028                             2
-len029                             2
-len030                             2
-len031                             2
-len032                             2
-len033                             2
-len034                             2
-len035                             2
-len036                             2
-len037                             2
-len038                             2
-len039                             2
-len040                             2
+deviation_bound                    2
+len000                             3
+len001                             3
+len002                             3
+len003                             3
+len004                             3
+len005                             3
+len006                             3
+len007                             3
+len008                             3
+len009                             3
+len010                             3
+len011                             3
+len012                             3
+len013                             3
+len014                             3
+len015                             3
+len016                             3
+len017                             3
+len018                             3
+len019                             3
+len020                             3
+len021                             3
+len022                             3
+len023                             3
+len024                             3
+len025                             3
+len026                             3
+len027                             3
+len028                             3
+len029                             3
+len030                             3
+len031                             3
+len032                             3
+len033                             3
+len034                             3
+len035                             3
+len036                             3
+len037                             3
+len038                             3
+len039                             3
+len040                             3
+len041                             2
+len042                             2
+len043                             2
+len044                             2
 primes_all_21bit                   2
 primes_seg                         2
-primes_strict                      2
-window_g00                         2
-window_g01                         2
-window_g02                         2
-window_g03                         2
-window_g04                         2
-window_g05                         2
-window_g06                         2
-window_g07                         2
-window_g08                         2
+primes_strict                      3
+prod_bound                         2
+winBase_eq                         2
+winProd_eq_winBase_pow             2
+window_condition                   2
+window_g00                         3
+window_g01                         3
+window_g02                         3
+window_g03                         3
+window_g04                         3
+window_g05                         3
+window_g06                         3
+window_g07                         3
+window_g08                         3
+window_g09                         2

@@ -388,6 +388,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
     with Sysc_templates.Mismatch msg -> refusal "%s" msg in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix name in
   let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix name in
+  let cover = Sysc_expand.has_prefix Sysc_expand.cover_prefix name in
   (* the check qubit's key, once (it was computed for every gate of every arm) *)
   let cq_key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") in
   let arms = match body with
@@ -400,6 +401,29 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
     let sites, negative = try Sysc_templates.declared_row code kind j
       with Sysc_templates.Mismatch msg -> refusal "%s" msg in
     let gates = ref [] and signs = ref 0 and frames = ref [] in
+    let conjugated = ref 0 and plain = ref 0 in
+    if cover then begin
+      (* the rule of Sysc_templates.check_dispatch for a covering layer, on the listing: one CNOT
+         between ancilla[cw + i] and the row's i-th site of data[dbase + ..], and nothing else *)
+      let letter = match kind with Qppm_ast.X -> Code.PX | _ -> Code.PZ in
+      if kind = Qppm_ast.Y || negative || List.exists (fun (_, p) -> p <> letter) sites then
+        refusal "%s: the row is not a positive product of X alone or of Z alone" what;
+      let cell (q : qubit) = match (if q.reg = "ancilla" then offset_from "cw" q.index else None) with
+        | Some c when c >= 0 -> c
+        | _ -> refusal "%s: %s[%s] is not ancilla[cw + a covering qubit]" what q.reg (pp q.index) in
+      let pairs = ref [] in
+      walk_line m what (flatten what arm) (fun (u : use) ->
+        List.iter (fun (_, inst) -> if inst <> None then
+          refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
+        match u.ev.op.S.kind, u.operands with
+        | S.Gate2q "CNOT", [ (c, _); (t, _) ] ->
+            pairs := (if letter = Code.PX then (cell c, block_offset what ~port:false t)
+                      else (cell t, block_offset what ~port:false c)) :: !pairs
+        | S.Route, _ -> ()
+        | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
+      if List.sort compare !pairs <> List.mapi (fun i (q, _) -> (i, q)) sites then
+        refusal "%s: the layer is not the declared row, covering qubit i on its i-th site" what
+    end else
     if fan then begin
       (* the arm rule of Sysc_templates.fan_arm, on the arm's operations in time order (`hold`
          refuses two overlapping uses of one qubit, so the order is the execution order) *)
@@ -434,17 +458,26 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
       List.iter (fun (_, inst) -> if inst <> None then
         refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
       match u.ev.op.S.kind, u.operands with
+      (* `cat-gates`: a Z ladder conjugated on its check qubit, CZ(cq, q) as CNOT(q, cq) and the
+         sign as X on cq (`Sysc_cat_gates.conjugate_ladder`) *)
+      | S.Gate2q "CNOT", [ (c, _); (t, _) ] when ladder && kind = Qppm_ast.Z && t.key = cq_key && c.key <> cq_key ->
+          incr conjugated;
+          gates := (block_offset what ~port c, Code.PZ) :: !gates
+      | S.Gate1q "X", [ (c, _) ] when ladder && kind = Qppm_ast.Z && c.key = cq_key -> incr conjugated; incr signs
       | S.Gate2q gate, [ (c, _); (t, _) ] when ladder ->
           if c.key <> cq_key then
             refusal "%s: %s is not controlled by ancilla[cq]" what gate;
+          incr plain;
           let letter = match gate with "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
             | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
           gates := (block_offset what ~port t, letter) :: !gates
-      | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = cq_key -> incr signs
+      | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = cq_key -> incr plain; incr signs
       | (S.PauliFrameUpdate | S.PauliFrameTable), _ when not ladder -> frames := u.ev.op :: !frames
       | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
-    if fan then ()
+    if fan || cover then ()
     else if ladder then begin
+      if !conjugated > 0 && !plain > 0 then
+        refusal "%s: gates from the check qubit beside gates onto it" what;
       let got = List.sort compare !gates in
       if List.length (List.sort_uniq compare (List.map fst got)) <> List.length got then
         refusal "%s: a site is targeted twice" what;
@@ -2100,8 +2133,14 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
   (* the code of a factor's block: the file's one code; in a multi-code file its family's, and
      the encoded-ancilla code `dcode` for a LogicalAncilla block *)
   let code_of (f : Qec_ast.lfactor) : Code.block =
-    match e.dfamilies with
-    | Some fs when not (Sysc_expand.is_port f) ->
+    match e.dfamilies, Qec_ast.lanc_code f.Qec_ast.lfam with
+    (* a `LogicalAncilla@CODE` block is one of the declared code CODE *)
+    | _, Some name ->
+        (match Sysc_expand.find_code name with
+         | Some c -> c
+         | None when name = e.dcode.Code.name -> e.dcode
+         | None -> refusal "the family `%s` names a code the file does not declare" f.Qec_ast.lfam)
+    | Some fs, None when not (Sysc_expand.is_port f) ->
         (match List.find_opt (fun (n, _, _) -> n = f.Qec_ast.lfam) fs with
          | Some (_, c, _) -> c
          | None -> refusal "the factor family `%s` is not a declared family of its unit" f.Qec_ast.lfam)
@@ -2141,7 +2180,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "merge:" ^ st.Qec_ast.eblk.Qec_ast.fam) -> []
     | Qec_ast.Decode (_, Some (Qec_ast.CSyn, b)) when Hashtbl.mem Sysc_expand.premised (e.dunit, "syndrome:" ^ pp (fold b.Qec_ast.lo)) -> []
     | Qec_ast.Extract (_, Some st) when Hashtbl.mem Sysc_expand.premised (e.dunit, "extract:" ^ pp (fold st.Qec_ast.edst.Qec_ast.lo)) -> []
-    | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)
+    | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), (Qec_ast.PFresh b | Qec_ast.PFreshOf (_, b)))
       when Hashtbl.mem Sysc_expand.premised (e.dunit, "prep:" ^ pp (fold b.Qec_ast.lo)) -> []
     | Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PLogical f)
       when Hashtbl.mem Sysc_expand.premised (e.dunit, "prep:" ^ f.Qec_ast.lfam ^ ":" ^ pp (fold f.Qec_ast.patch)) -> []
@@ -2263,6 +2302,9 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.PrepState (_, Qec_ast.PFresh b) ->
         if Hashtbl.mem Sysc_expand.preps_before_merge (e.dunit, pp (fold b.Qec_ast.lo)) then []
         else reencode ~port:true e.dcode
+    | Qec_ast.PrepState (_, Qec_ast.PFreshOf (code, b)) ->
+        if Hashtbl.mem Sysc_expand.preps_before_merge (e.dunit, pp (fold b.Qec_ast.lo)) then []
+        else reencode ~port:true (code_of (Qec_ast.block_factor (Qec_ast.lanc_of code) b.Qec_ast.lo))
     | Qec_ast.PrepState (_, Qec_ast.PLogical f) -> reencode ~port:false (code_of f)
     | Qec_ast.MeasLogical (f, b) ->
         if Sysc_expand.is_port f || Hashtbl.mem Sysc_expand.reads_before_reset (e.dunit, pp (fold b.Qec_ast.lo)) then []

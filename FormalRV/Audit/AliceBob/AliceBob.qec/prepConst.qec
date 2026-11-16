@@ -1,0 +1,8 @@
+gadget prepConst[LogicData: 1686, c: 0, ancilla: 0](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 63 ≤ dim
+  for 0 <= qecSpecial104 < 21:
+    for 0 <= rv_g0 < d/2^qecSpecial104%2:
+      frame X[LogicData[rv_database + qecSpecial104*3][0]]
+    for 0 <= rv_e0 < 1 - d/2^qecSpecial104%2:
+      skip
+

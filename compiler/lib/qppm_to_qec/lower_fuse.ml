@@ -93,6 +93,31 @@ let match_fused (items : prog list) : (gate * operand * operand * idx list * Qpp
              && reads [ r0; r1; r2; r3; r4; r5 ] [ s0; s1; s2; s3; s4; s5 ] ->
           Some (CX, c1, t1, [ a0; a1; a2 ], [ r0; r1; r2; r3; r4; r5 ])
       | _ -> None)
+  (* R1 with `fuse-cx-pair`: the same CX with its Z_c quarter first, as the Toffoli fusion leaves
+     it; the rotations commute.  The names are the arm's above; ports and records are listed in the
+     order of the source. *)
+  | [ Leaf (Prepare { species = Qppm_ast.YPlus; slot = a1 })
+    ; Leaf (Measure { operands = [ c4; za1 ]; dst = r2; _ })
+    ; Leaf (Measure { operands = [ xa1 ]; dst = r3; _ })
+    ; Leaf (CondFrame (s2, [ c5 ])); Leaf (CondFrame (s3, [ c6 ])); Leaf (Frame [ c7 ])
+    ; Leaf (Prepare { species = Qppm_ast.YPlus; slot = a0 })
+    ; Leaf (Measure { operands = [ c1; t1; za0 ]; dst = r0; _ })
+    ; Leaf (Measure { operands = [ xa0 ]; dst = r1; _ })
+    ; Leaf (CondFrame (s0, [ c2; t2 ])); Leaf (CondFrame (s1, [ c3; t3 ]))
+    ; Leaf (Prepare { species = Qppm_ast.YPlus; slot = a2 })
+    ; Leaf (Measure { operands = [ t4; za2 ]; dst = r4; _ })
+    ; Leaf (Measure { operands = [ xa2 ]; dst = r5; _ })
+    ; Leaf (CondFrame (s4, [ t5 ])); Leaf (CondFrame (s5, [ t6 ])); Leaf (Frame [ t7 ]) ]
+    when enabled_pair () -> (
+      match data c1, data t1 with
+      | Some c, Some t
+        when c.lkind = Qppm_ast.Z && t.lkind = Qppm_ast.X
+             && all_same c [ c2; c3; c4; c5; c6; c7 ] && all_same t [ t2; t3; t4; t5; t6; t7 ]
+             && port Qppm_ast.Z a0 za0 && port Qppm_ast.X a0 xa0 && port Qppm_ast.Z a1 za1
+             && port Qppm_ast.X a1 xa1 && port Qppm_ast.Z a2 za2 && port Qppm_ast.X a2 xa2
+             && reads [ r0; r1; r2; r3; r4; r5 ] [ s0; s1; s2; s3; s4; s5 ] ->
+          Some (CX, c1, t1, [ a1; a0; a2 ], [ r2; r3; r0; r1; r4; r5 ])
+      | _ -> None)
   | [ Leaf (Prepare { species = Qppm_ast.YPlus; slot = a0 })
     ; Leaf (Measure { operands = [ z1; za0 ]; dst = r0; _ })
     ; Leaf (Measure { operands = [ xa0 ]; dst = r1; _ })
@@ -528,6 +553,7 @@ let match_toffoli (p : prog) : (prog option * leaf * prog option * prog) option 
   | _ -> None
 
 let enabled_fan () = !(Optional_passes.fuse_fanout.cell)
+let enabled_cover_fan () = !(Optional_passes.cover_gates.cell) && !(Optional_passes.cover_fanout.cell)
 
 (** R1's `fanout_target` and the rule that calls it, on VQEC: the loop
     `for v in [lo, hi): if g: <ppmc's CX(c, t(v))>` with no else arm ([src] is the loop's source
@@ -689,8 +715,9 @@ let kind_of : leaf -> string = function
   | _ -> ""
 
 let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
-    ?(reset_code = fun (_ : string) -> (None : Code.block option)) (p : prog) : prog =
-  let apply = apply ~family_ok ~one_logical ~reset_code in
+    ?(reset_code = fun (_ : string) -> (None : Code.block option))
+    ?(cover_ok = fun (_ : string) (_ : idx) (_ : idx) (_ : idx) (_ : Qec_ast.lfactor) -> false) (p : prog) : prog =
+  let apply = apply ~family_ok ~one_logical ~reset_code ~cover_ok in
   (* a loop's body, with the loop among the loops around *)
   let inside v lo hi b =
     let outer = !loops_around in
@@ -710,12 +737,16 @@ let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
     when (match match_reset items with
           | Some (q, _, _) -> (
               match reset_code q.lfam with
-              | Some code -> Code.logical_row code Code.PX 0 <> None && code.Code.k = 1
+              | Some code when code.Code.k = 1 -> Code.logical_row code Code.PX 0 <> None
+              (* `cover-gates`: a qubit of a block with several logical qubits, read through a
+                 covering block (`Lower_alloc`, A-Readout) *)
+              | Some code -> !(Optional_passes.cover_gates.cell) && Sysc_transversal.heaviest_row code Code.PX <> None
               | None -> false)
           | None -> false) ->
       let q, rc, body' = Option.get (match_reset items) in
       let code = Option.get (reset_code q.lfam) in
-      let row = Option.get (Code.logical_row code Code.PX 0) in
+      let row = if code.Code.k = 1 then Option.get (Code.logical_row code Code.PX 0)
+        else Code.uniform Code.PX (List.init (Option.get (Sysc_transversal.heaviest_row code Code.PX)) Fun.id) in
       let read =
         if Code.uniform_kind row = Some Code.PX && not row.Code.negative then begin
           count "reset-read";
@@ -739,7 +770,14 @@ let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
           count "record-fan-out";
           Leaf (Option.get (match_row ~family_ok ~one_logical v lo hi b src))
       | For (v, lo, hi, b, src) -> (
-          match (if enabled_fan () then match_fan ~family_ok v lo hi b src else None) with
+          (* `cover-fanout`: the same loop onto rows of one block a covering block can be laid over
+             ([cover_ok]: the binder, the bounds, the mask and the target); `Lower_alloc` lays it out *)
+          let covered () = match match_fan ~family_ok:(fun _ -> true) v lo hi b src with
+            | Some (Fan { mask; targ = Data (t, None); _ }) as fan when cover_ok v lo hi mask t -> fan
+            | _ -> None in
+          match (match (if enabled_fan () then match_fan ~family_ok v lo hi b src else None) with
+                 | Some _ as fan -> fan
+                 | None -> if enabled_cover_fan () then covered () else None) with
           | Some (Fan f as fan) -> (
               (* Guarded fan-out (owner decision 2026-10-07): the block runs only when the mask
                  selects a trip.  For the mask `X / 2^v % 2` (X free of v) that is the window

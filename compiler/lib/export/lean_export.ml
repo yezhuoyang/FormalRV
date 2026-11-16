@@ -216,6 +216,7 @@ let rec csel = function
   | SelNot s -> node "not" [csel s]
 let saddr (s : Qec_ast.saddr) = record ["fam",string s.fam;"blk",idx s.blk;"log",idx s.log]
 let areg = function Qec_ast.ALogical -> text ".logical" | APhys -> text ".phys"
+  | ALogicalOf code -> failwith ("the Lean export does not hold blocks of `" ^ Qec_ast.lanc_of code ^ "` yet")
 let merged (m : Qec_ast.merged_blk) =
   record (["mty",string m.mty;"mname",string m.mname;"manc",band m.manc;
     "mcheckAnc",band m.mcheck_anc;"mout",band m.mout;"mcommuting",boolean m.mcommuting]
@@ -252,6 +253,8 @@ let stmt = function
   | Decode (r,s) -> node "decode" [idx r;option (fun (c,b) -> tuple [creg c;band b]) s]
   | Magic (k,n,b) -> node "magic" [magic k;idx n;option band b]
   | PrepState (s,PFresh b) -> node "prepState" [prep_state s;band b]
+  | PrepState (_,PFreshOf (code,_)) ->
+      failwith ("the Lean export does not hold blocks of `" ^ Qec_ast.lanc_of code ^ "` yet")
   | PrepState (s,PLogical f) -> node "prepLogical" [prep_state s;lfactor f]
   | Frame t -> node "frame" [ltarget t]
   | CondFrame (s,t) -> node "condFrame" [list csel s;ltarget t]
@@ -260,6 +263,7 @@ let stmt = function
   | ParityRec _ -> failwith "a conjunctive record parity has no Lean export"
   | StoreSrc _ -> failwith "Lean export: the source record register has no Lean syntax yet"
   | Transversal x -> node "transversal" [string x.tgate;ltarget x.tblocks]
+  | TransversalFan _ -> failwith "Lean export: a block laid over a family of rows has no Lean syntax yet"
   | PpmRot r -> node "ppmRot" [record ["rneg",boolean r.rneg;"raxis",ltarget r.raxis;
       "rcommuting",boolean r.rcommuting;
       "rexp",idx r.rexp;"rmagic",idx r.rmagic;"ranc",band r.ranc;

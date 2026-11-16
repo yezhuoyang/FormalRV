@@ -155,8 +155,23 @@ type saddr = { fam : string; blk : idx; log : idx }
 type areg =
   | ALogical                    (* `LogicalAncilla` — an encoded ancilla block *)
   | APhys                       (* `ancilla` — physical routing / syndrome space *)
+  | ALogicalOf of string
+      (* `LogicalAncilla@CODE` — an encoded ancilla block of the declared code CODE
+         (docs/design/COVER_ACCESS_PROPOSAL.md, B).  Its blocks are numbered in the frame of
+         `LogicalAncilla`: an index names one block, of one code. *)
 
-let areg_pretty = function ALogical -> "LogicalAncilla" | APhys -> "ancilla"
+(* The family of the encoded ancilla blocks of the file's code, and of a declared code. *)
+let lanc = "LogicalAncilla"
+let lanc_of (code : string) = lanc ^ "@" ^ code
+(* The code a family of encoded ancilla blocks names: `LogicalAncilla@CODE`. *)
+let lanc_code (fam : string) : string option =
+  let n = String.length lanc in
+  if String.length fam > n + 1 && String.sub fam 0 (n + 1) = lanc ^ "@"
+  then Some (String.sub fam (n + 1) (String.length fam - n - 1)) else None
+(* Whether a family is one of encoded ancilla blocks, of the file's code or of a declared one. *)
+let is_lanc (fam : string) = String.equal fam lanc || lanc_code fam <> None
+
+let areg_pretty = function ALogical -> lanc | APhys -> "ancilla" | ALogicalOf code -> lanc_of code
 
 (* `manc` IS ALWAYS PHYSICAL.  It is the lattice-surgery corridor, which is exactly
    what the owner classifies as physical ancilla. *)
@@ -248,8 +263,8 @@ let distinct_block_slots ?(separate_logical_scopes=false) (t : ltarget) :
     | [] -> ([], count)
     | f :: rest ->
         let first = List.fold_left
-          (fun a g -> if f.lfam <> g.lfam ||
-             (separate_logical_scopes && f.lfam = areg_pretty ALogical &&
+          (fun a g -> if (f.lfam <> g.lfam && not (is_lanc f.lfam && is_lanc g.lfam)) ||
+             (separate_logical_scopes && is_lanc f.lfam &&
               f.bound_depth <> g.bound_depth) then a
            else fold (Mul (a, Sub (Lit 1, idx_equal f.patch g.patch))))
           (Lit 1) seen in
@@ -289,8 +304,9 @@ type pstate = PSZero | PSPlus | PSYPlus
       it moves with its `alloc`.
     - [PLogical f]: an existing logical qubit, named by a factor whose Pauli
       letter is the state's (Z for |0>, X for |+>, Y for |Y+>, see [prep_factor]);
-      it moves exactly as a factor does. *)
-type pdest = PFresh of band | PLogical of lfactor
+      it moves exactly as a factor does.
+    - [PFreshOf (code, b)]: [PFresh b] for the one `LogicalAncilla@code` block [b]. *)
+type pdest = PFresh of band | PLogical of lfactor | PFreshOf of string * band
 
 let pstate_pauli = function PSZero -> Qppm_ast.Z | PSPlus -> Qppm_ast.X | PSYPlus -> Qppm_ast.Y
 
@@ -368,6 +384,31 @@ let subst_lfactor (env : (string * idx) list) (f : lfactor) : lfactor =
     | SelSrc (r, i) -> SelSrc (r, fold (subst_idx env i))
     | SelSeam -> SelSeam in
   { f with patch = fold (subst_idx env f.patch); logical = fold (subst_idx env f.logical); lsel = Option.map sel f.lsel }
+
+(** The members of a family whose bounds are numbers, in the binder's order: its factor at each
+    value.  [None] when a bound is not a number in the unit. *)
+let fan_members (fn : fan) : lfactor list option =
+  match fold fn.flo, fold fn.fhi with
+  | Lit lo, Lit hi ->
+      (try Some (List.init (max 0 (hi - lo)) (fun i -> subst_lfactor [ (fn.fbinder, Lit (lo + i)) ] fn.ffactor))
+       with Refused _ -> None)
+  | _ -> None
+
+(** The rows of a family a block can be laid over (COVER_ACCESS_PROPOSAL, D): X factors with no
+    selector on one block named by a number, each row a number, no row twice, the mask a parameter
+    expression.  The block and the rows in the binder's order. *)
+let fan_rows (fn : fan) : (lfactor * int list) option =
+  if fn.finput || fn.fsrc <> None || fn.frec <> None then None else
+  match fan_members fn with
+  | None | Some [] -> None
+  | Some (first :: _ as members) ->
+      let row (f : lfactor) = match fold f.patch, fold f.logical with
+        | Lit b, Lit l when f.lkind = Qppm_ast.X && f.lsel = None && String.equal f.lfam first.lfam
+                            && fold first.patch = Lit b -> Some l
+        | _ -> None in
+      let rows = List.filter_map row members in
+      if List.length rows = List.length members && List.length (List.sort_uniq compare rows) = List.length rows
+      then Some (first, rows) else None
 
 (** A surgery statement's products, the family expanded after the listed ones (linear in the window's size). *)
 let surgery_products ~products ~(pfam : (string * idx * idx * ltarget) option) : ltarget list =
@@ -531,8 +572,26 @@ type stmt =
       only for a code whose transversal action is certified (`Sysc_transversal`).  A block is a
       factor that names its family and patch only ([block_factor]: logical 0, kind Z, printed
       `F[e]`): a `LogicalAncilla` block carries the loop depth it was bound at, so `shift_lanc`
-      moves it with its own `alloc`, as every other use of the block. *)
+      moves it with its own `alloc`, as every other use of the block.
+
+      `transversal CX F[e] X[G[b][j1]] ..` and `transversal CX Z[G[b][j1]] .. F[e]`
+      (docs/design/COVER_ACCESS_PROPOSAL.md, A): the block F[e], the cover, and distinct logical
+      rows of one letter of a block of another code; one CNOT between cover qubit i and the i-th
+      qubit of the support of the rows' product, the cover the control for X rows and the target
+      for Z rows.  [tblocks] holds the cover first and the rows after it for X rows, the rows
+      first and the cover last for Z rows; the cover of Z rows carries the kind Y, which no row
+      has, so that a list reads one way only.  Build and read it with [cover_operands] and
+      [transversal_form]. *)
   | Transversal of { tgate : string; tblocks : ltarget }
+  (** `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`
+      (docs/design/COVER_ACCESS_PROPOSAL.md, D): the block F[e], the cover, laid over the union of
+      the supports of the family's rows, the logical X rows j(v) of one block G[b] for v in
+      [lo, hi).  With q_0 < q_1 < .. the qubits of that union, covering qubit i is paired with q_i,
+      whatever the masks; the CNOT of a pair, the cover its control, runs when an odd number of the
+      rows with mask 1 hold its data qubit.  The layer is the CX from the cover onto the product of
+      the selected rows.  The bounds and every member's row are numbers in the unit; the mask is a
+      0/1 parameter expression, as a merge family's ([fan]), without an input or record mask. *)
+  | TransversalFan of { ugate : string; ucover : lfactor; ufan : fan }
 
 (* ── §3. The program: symbolic structure and runtime guards. ─────────────── *)
 
@@ -545,6 +604,27 @@ type stmt =
    [depth] is the loop depth the block was bound at (`bound_depth`; 0 for a data block). *)
 let block_factor ?(depth = 0) (fam : string) (patch : idx) : lfactor =
   { lfam = fam; patch; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = depth; lsel = None }
+
+(* The operands of a transversal statement: whole blocks, or a cover and the logical rows of one
+   letter it is laid over. *)
+type transversal_form =
+  | TBlocks of ltarget
+  | TCover of { cover : lfactor; letter : Qppm_ast.pkind; rows : ltarget }
+
+let cover_operands (cover : lfactor) (letter : Qppm_ast.pkind) (rows : ltarget) : ltarget =
+  let block = { cover with logical = Lit 0; lsel = None } in
+  match letter with
+  | Qppm_ast.X -> { block with lkind = Qppm_ast.Z } :: rows
+  | _ -> rows @ [ { block with lkind = Qppm_ast.Y } ]
+
+let transversal_form (operands : ltarget) : transversal_form =
+  let whole (f : lfactor) = f.lkind = Qppm_ast.Z && fold f.logical = Lit 0 && f.lsel = None in
+  match operands, List.rev operands with
+  | cover :: (_ :: _ as rows), _ when whole cover && List.for_all (fun (f : lfactor) -> f.lkind = Qppm_ast.X) rows ->
+      TCover { cover; letter = Qppm_ast.X; rows }
+  | _, cover :: (_ :: _ as rows) when cover.lkind = Qppm_ast.Y ->
+      TCover { cover = { cover with lkind = Qppm_ast.Z }; letter = Qppm_ast.Z; rows = List.rev rows }
+  | _ -> TBlocks operands
 
 let rev_prefix = Prog.rev_prefix
 let is_reversed = Prog.is_reversed
@@ -628,6 +708,16 @@ let rec source_reads : prog -> (Qppm_ast.creg * idx) list = function
   | Seq (a, b) -> source_reads a @ source_reads b
   | ForRange (_, _, _, b) -> source_reads b
   | Guard (s, b) -> source_cells s @ source_reads b
+
+(** The covering blocks of a body's transversal statements over logical rows, in order; a call is
+    not entered. *)
+let rec cover_layers : prog -> lfactor list = function
+  | Skip | Call _ -> []
+  | Stmt (Transversal t) -> (match transversal_form t.tblocks with TCover c -> [ c.cover ] | TBlocks _ -> [])
+  | Stmt (TransversalFan x) -> [ x.ucover ]
+  | Stmt _ -> []
+  | Seq (a, b) -> cover_layers a @ cover_layers b
+  | ForRange (_, _, _, b) | Guard (_, b) -> cover_layers b
 
 (** Sequencing that absorbs `Skip`.  NOT COSMETIC: `nodes` charges 1 for a
     Skip and 1 for each Seq, so a body that erased entirely would print as a
@@ -935,25 +1025,33 @@ let rec shift_anc (base : idx) (p : prog) : prog =
 let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
   let b (x : band) : band = { lo = Add (base, x.lo); hi = Add (base, x.hi) } in
   let f (x : lfactor) : lfactor =
-    if String.equal x.lfam (areg_pretty ALogical) && x.bound_depth > above then
+    if is_lanc x.lfam && x.bound_depth > above then
       { x with patch = Add (base, x.patch) }
     else x
   in
   let t (xs : ltarget) : ltarget = List.map f xs in
   let st : stmt -> stmt = function
     | Alloc (ALogical, bd) -> Alloc (ALogical, b bd)
+    | Alloc (ALogicalOf code, bd) -> Alloc (ALogicalOf code, b bd)
     (* [!!] IT MOVES WITH ITS OWN alloc, OR THE PAIR COMES APART.  A prepare that
        stayed put while the alloc shifted named a block nothing had brought
        online, and R2 refused the whole unit by name - which is the right failure
        and the wrong cause. *)
     | PrepState (sp, PFresh bd) -> PrepState (sp, PFresh (b bd))
+    | PrepState (sp, PFreshOf (code, bd)) -> PrepState (sp, PFreshOf (code, b bd))
     | PrepState (sp, PLogical x) -> PrepState (sp, PLogical (f x))
     | Magic (k, c, Some bd) -> Magic (k, c, Some (b bd))
     | MergeOp (tg, m) ->
         MergeOp (t tg, Option.map (fun m ->
           { m with mfan = Option.map (fun fn -> { fn with ffactor = f fn.ffactor }) m.mfan }) m)
     | Extract (r, Some si) ->
-        Extract (r, Some { si with eparents = Option.map t si.eparents })
+        (* a direct extraction of an encoded ancilla block names it twice, in its address and as
+           its one parent: the address follows the parent *)
+        let parents = Option.map t si.eparents in
+        let eblk = match parents with
+          | Some [ p ] when is_lanc si.eblk.fam && String.equal p.lfam si.eblk.fam -> { si.eblk with blk = p.patch }
+          | _ -> si.eblk in
+        Extract (r, Some { si with eparents = parents; eblk })
     | Surgery s ->
         (* A slot has no separate depth tag: recover it from the exact original
            product factors bound to that slot, before moving either side. *)
@@ -983,6 +1081,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
     | MeasLogical (x, bd) -> MeasLogical (f x, bd)
     | PpmRot r -> PpmRot { r with raxis = t r.raxis }
     | Transversal x -> Transversal { x with tblocks = t x.tblocks }
+    | TransversalFan x -> TransversalFan { x with ucover = f x.ucover; ufan = { x.ufan with ffactor = f x.ufan.ffactor } }
     | x -> x
   in
   match p with
@@ -1291,7 +1390,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
            `ancilla:` bounds physical space; an encoded ancilla is a BLOCK and is
            declared by its typed register in the header, like `LogicData`. *)
         | Alloc (APhys, b) -> (Lit 0, fold (Sub (b.hi, b.lo)))
-        | Alloc (ALogical, _) -> (Lit 0, Lit 0)
+        | Alloc ((ALogical | ALogicalOf _), _) -> (Lit 0, Lit 0)
         | MergeOp (t, m) -> seepatch t;
             ((match m with Some m -> m.mout.hi | None -> Lit 0), Lit 0)
         | CondMerge (_, a, b) -> seepatch a; seepatch b; (Lit 0, Lit 0)

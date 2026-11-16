@@ -1,0 +1,19 @@
+gadget synthItemZ5[LogicData: 1686, c: 420, ancilla: 451](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,31)
+  merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,31) -> c[0,30) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=15 using ancilla[31,451) -> syndrome[0,420)
+  decode rounds=15 syndrome[0,420)
+  decode rounds=15 c[0,30)
+  Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  source m[0] <- c[28,30)
+  measure X[LogicalAncilla[0][0]] -> c[30,45)
+  decode rounds=1 c[30,45)
+  source m[1] <- c[30,45)
+  frame on source m[0] Z[LogicData[rv_database + w0][0]]
+  frame on source m[1] Z[LogicData[rv_database + w0][0]]
+  frame Z[LogicData[rv_database + w0][0]]
+

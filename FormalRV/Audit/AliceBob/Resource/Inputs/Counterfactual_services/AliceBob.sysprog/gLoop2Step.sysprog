@@ -1,0 +1,4 @@
+gadget gLoop2Step[data: 25290, ancilla: rv_anc + 295904, c: rv_ic + rv_qrec + 59916, syndrome: rv_is + rv_qsyn + 546252](modulus, qecParam8, qecParam9, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 8037924 ns:
+  @0 ns  call addConstNoCarry(2097152 - modulus, qecParam9, qecParam8 + rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @4085216 ns  call conditionalAddPNC(20, 61, modulus, qecParam9 + 20, qecParam8 + rv_database, 179188, 360, rv_qsyn + 168028, rv_qrec + 16800, rv_anc + 151172, rv_is + 8400, rv_ic + 480)
+

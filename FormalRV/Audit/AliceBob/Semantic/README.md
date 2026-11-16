@@ -1,0 +1,89 @@
+# Alice & Bob: semantic proofs
+
+[Guide](../README.md) · [Resource findings](../Resource/README.md)
+
+The semantic statement of this audit is the one of [Gidney 2025's audit](../../Gidney2025/Semantic/README.md),
+on this program: from `|0⟩` on every wire, under the top `requires`, the two Fourier readouts give an
+Ekerå–Håstad good pair with probability at least 1/8 (the `outcomes` clause of
+[`main.spec.prog`](../AliceBob.prog)). At the source (`.prog`) it is proved in Lean, at the paper's RSA-2048
+point, under the paper's Assumption 2 and nothing else (`point_top_semantic_e2e`). At the `.qppm` the fault
+budget of a run is evaluated, and the compilation itself has no Lean proof.
+
+Build: `lake build FormalRV.Targets.AliceBob`. Every module carries `#verify_clean` (axioms `propext`,
+`Classical.choice`, `Quot.sound` at most).
+
+## The top statement
+
+[`Top/TopSemantic.lean`](Top/TopSemantic.lean), for the parsed program `abProgC` and its parsed row `abtrow`:
+
+- `ab_top_lower`: `abProgC` lowers, in the program's own gadget table, to `topCmd u (abACmd T (uA u) aenv tb)`,
+  Gidney2025's top command around this program's approximate modular exponentiation;
+- `ab_top_semantic_of_assumption2`: under `abtrow.requires` at the context, `Assumption2 u`,
+  `SuccessMargin u` and `TracePres` of that command,
+  `SemanticAt abtrow gDefs (topFuel F u) c (u "dim") (topCmd u (abACmd T (uA u) aenv tb))`: the row's
+  `requires`, `assumes`, `ensures` and `outcomes` hold for the lowered program;
+- [`Admission/TracePres.lean`](Admission/TracePres.lean): `ab_tracePres` proves `TracePres` of that command
+  from the `requires`, and `ab_top_semantic_e2e` is the row without that hypothesis.
+
+`ab_top_semantic` is the same with the bound `1/8 ≤ progMass T u` as its hypothesis, `ab_top_outcomes_iff`
+states that the `outcomes` column is that bound, and `ab_top_semantic_of_outcomes` gives the contract for any
+`outcomes` column that holds at the output.
+
+At the paper's point ([`Validation/PointTopE2E.lean`](Validation/PointTopE2E.lean)) the `requires` and the
+margin are proved, so `point_top_semantic_e2e` has one hypothesis: `Assumption2 uS`, the paper's Assumption 2
+on the instance's ideal masked state, which the paper supports numerically and does not prove.
+
+## What is stated in the program's text
+
+- **The whole algorithm.** `main` runs the oracle, the readout of the accumulator and the semiclassical
+  Fourier readout of the two exponent parts, as `Gidney2025.prog`'s does. The paper implements the
+  readout "as in" Gidney 2025's App. A.5 and leaves it out of its shot (Sec. `sec:C7-budget`); without it
+  the program has no outcome to state.
+- **The rows are Gidney2025's, with two weaker preconditions.** `abReduce`, `abUnreduce`, `abOnePrime`,
+  `abPrimes`, `abApproxModexp` and `main` state the `assumes`, `ensures` and `outcomes` of `gLoop2`,
+  `gUnloop2`, `gOnePrime`, `gPrimes`, `gApproxModexp` and Gidney2025's `main`, on the same record bands.
+  The `requires` differ in two clauses, as the paper's parameters need: `W3a·w3 ≤ cl + 1` (21 against
+  `cl = 20`) for `W3a·w3 ≤ cl`, and `ell ≤ W4·w4` (20 against 20) for `ell + 1 ≤ W4·w4`.
+- **The reduction steps are Gidney2025's gadgets.** `abReduce` calls `gLoop2Step` and `abUnreduce` calls
+  `gUnloop2Step` at `n = cl`, placed on the window of the top `cl + 1` qubits of the step's register. A
+  reduction keeps `gLoop2`'s record band and writes its first `(D − cl)(2cl − 1)` records.
+- **One qubit is parked.** With `W3a·w3 = cl + 1` the third loop reads the first quotient qubit. `abOnePrime`
+  exchanges it with the register's top qubit, which is `|0⟩`, before the third loop and back after its
+  reversal (`accYSwapG`, six CNOTs a prime).
+
+## What is proved in Lean
+
+| Group | Result |
+|---|---|
+| [`Bindings/`](Bindings/Source.lean) | `abGadgets`, the gadget table read off `AliceBob.prog` (52 gadgets). `ab_g25_environment`, `ab_g25_elab`: the 47 gadgets taken from `Gidney2025.prog` are Gidney2025's, recursively, so a body that calls only them elaborates as there. |
+| [`Reduce/`](Reduce/ReduceSource.lean), [`Unreduce/`](Unreduce/UnreduceSource.lean) | **The rows of `abReduce` and `abUnreduce`.** `step_at_window`, `unstep_at_window` ([`WindowArith`](Reduce/WindowArith.lean)): the step on the window computes the step on the register. `abReduce_lower`, `source_row`, `parsed_contract`: the chain of Gidney2025's steps on their windows satisfies the parsed row, whose columns are those of `gLoop2` (`row_is_gLoop2`); the same for the inverse. |
+| [`OnePrime/`](OnePrime/RowFinal.lean) | **The row of `abOnePrime`.** The eight calls on the master family of Gidney2025's unit: the first loop (Gidney2025's `run1`), `abReduce` (`reduce_run`), the swap (`swap_run`: the dlog word becomes `parkBit cl (D+1)` of itself), the third loop and its reversal for any dlog word (`run3_word`, `run5_word`), the fourth loop under `ell ≤ W4·w4` (`run4`: its row at a context with `ell − 1`, the command is the same), the swap back and `abUnreduce` (`unreduce_run`); composed in `ab_one_prime_chain` and, at the unit's own context, `ab_one_prime_run`. The requirements over the two weaker clauses: `ABNum`, `ab_num`, `unit_req`; `py3_park`: the residue the third loop writes from the parked word is `g^x mod p`. The row: `ab_op_row`, `ab_op_row_R`, `ab_op_pair`, `ab_op_stage`; the call lowers to the body `abBodyR` (`ab_op_call_lower`). |
+| [`Primes/`](Primes/RowFinal.lean) | **The row of `abPrimes`**: each prime's requirements from the loop's (`ab_prime_req`, `ab_prime_num`), the loop on the master family (`ab_loop_inv`), `ab_p_row`, `ab_p_stage`, and the call's lowering with the row (`ab_primes_call_row`). |
+| [`Approx/`](Approx/Row.lean) | **The row of `abApproxModexp`**: the mask, the prime loop and the tail (`ab_approx_run`), `ab_a_row`, `ab_approx_call_row`. |
+| [`Top/`](Top/TopSemantic.lean) | **The top row**, above; `abProgC_eq`: the parsed program is Gidney2025's top program with this approximate modexp; `ab_top_req_approx`, `ab_start_at`: the start invariant of Gidney2025's top theorems. |
+| [`Success/`](Success/SuccessMass.lean) | **The success mass from this program's `requires`**: `ab_progMass_ge_eighth` (`1/8 ≤ progMass T u` under Assumption 2 and the margin), the mask share, the accumulator deviation and the readout gap behind it, and the forms for any event (`ab_progMassOn_ge`, `ab_progMassOn_recEv_ge`, `ab_rec_top_outcomes_iff_of`). |
+| [`Admission/`](Admission/TracePres.lean) | **Trace preservation from admission.** Each gadget of the program meets its footprint contract: the 47 shared ones by Gidney2025's library through `ab_g25_environment`, the five own ones under the contracts of the gadgets they stand for (`ab_libKP`). The program is admitted under its `requires` (`ab_main_admitCall_of_requires`), an admitted source executes with a trace-preserving lowering (`source_executes`, by induction on the admission), and that lowering is the top command (`ab_tracePres`). `ab_top_semantic_e2e`: the top row under the `requires`, Assumption 2 and the margin. |
+| [`Validation/`](Validation/PointRequires.lean) | **The paper's RSA-2048 point.** `PointTables`: the instance's scalars and tables over the kernel-checked witness of its residue system, `FormalRV/Shor/Witness/RSA2048ResidueAB` (22,658 primes of 20 bits with Lucas certificates, the window condition, `∏ p ≥ N^214`, the deviation bound, the discrete logarithms of the window products; generated by `emit_residue_lean`). `point_satisfies_parsed_requires`: each of the 65 clauses of the parsed `requires`, the table laws and the reconstruction law (`point_crtUnits`) among them. `point_margin` (`SuccessMargin uS`: the three losses sum to 0.3933 against 0.3966), `point_success_mass` (`1/8 ≤ progMass` under Assumption 2 alone; `13/100` also holds), `point_tracePres`, `point_top_semantic_e2e`. |
+| [`Compilation/`](Compilation/StochasticSuccess.lean) | **The fault budget of a run** at the paper's rates for the repetition-cat chip (`d = 15`, `p_Z = 5·10⁻⁴`): `rate_cycle_law`, `ab_budget` (`Λ ≤ 0.1851` over the standard listing's time), `ab_value` (`exp(−Λ)·s ≥ 0.1038` for a noiseless bound `s ≥ 1/8 − 10⁻⁷`), `ab_runs` (at most 9.64 runs for one useful pair), `ab_budget_paper_time` (`Λ ≤ 0.0081` over the paper's shot length). The locations are stated inputs: see the module. |
+
+## How the proofs relate to Gidney2025's
+
+Gidney2025's proofs are not edited. Its rows of the 47 shared gadgets hold here through `ab_g25_elab`. Its
+lemmas that take that audit's parsed `requires` (or `OPNum`, the unit's requirements as numbers) cannot be
+used at this point, where `W3a·w3 ≤ cl` and `ell + 1 ≤ W4·w4` are false; each has a version here over this
+program's rows (`abrow`, `abprow`, `abarow`, `abtrow`) or over `ABNum`. No step of the chain needs either
+of the two stronger facts: `W3a·w3 ≤ cl` served Gidney2025 only to identify the window the third loop reads
+with the reduced exponent, which the parked qubit does here, and `ell + 1 ≤ W4·w4` only to bound a prime by
+`2^(W4·w4)`, which `ell ≤ W4·w4` does.
+
+## What is not proved
+
+- **The compilation.** The `.qppm` is the OCaml compiler's output under the Toffoli form `TofAndOpen`
+  (`--and-open`), which the Lean pass chain does not have: no `ArtifactIsTheCompilation`, no printed-spec
+  transport, no admission. The Lean reader parses `AliceBob.qppm`, and the Lean compiler's existing form
+  gives 43 of its 52 gadget bodies; the other nine and the program body differ by the form's four rules.
+  The form assumes that each Toffoli's target is `|0⟩`, and no layer of the Lean chain carries a fact
+  about the data state. `compiler/test/and_form.ml` runs the adder and the power products of this program
+  on state vectors against their lowering through `|AutoCCZ⟩`, on registers of two and three qubits.
+- **The printed `success` and `shots` lines.** `Compilation/StochasticSuccess.lean` evaluates them; that
+  they hold for this artifact needs the compilation above.

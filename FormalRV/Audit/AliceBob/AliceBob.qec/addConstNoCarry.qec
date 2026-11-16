@@ -1,0 +1,6 @@
+gadget addConstNoCarry[LogicData: 1686, c: 168028, ancilla: 179188](d, qecParam64, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 21 ∧ base + 63 ≤ qecParam64 ∧ qecParam64 + 20 ≤ dim
+  prepConst(d, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidneyAddNoCarry(21, qecParam64, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  prepConst(d, rv_database, 179188, 360, 168028, 16800, LogicData, LogicalAncilla)
+

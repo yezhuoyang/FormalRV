@@ -35,6 +35,7 @@ let block_formals ?(lookup : string -> (formal list * prog) option = fun _ -> No
           | Split (Some s) -> List.iter see s.yields
           | MeasLogical (f, _) | PrepState (_, PLogical f) -> see f
           | Transversal x -> List.iter see x.tblocks
+          | TransversalFan x -> see x.ucover
           | _ -> ()) in
     go body;
     List.filter (Hashtbl.mem used) formals
@@ -66,7 +67,7 @@ let addresses_depend ?(lookup : string -> (formal list * prog) option = fun _ ->
         let sub e = fold (subst_idx env e) in
         (* Logical-ancilla blocks are frame-local: the per-trip logical-ancilla
            base, checked by the caller, places them. *)
-        let ok (f : lfactor) = f.lfam = "LogicalAncilla" || depends v (sub f.patch) in
+        let ok (f : lfactor) = is_lanc f.lfam || depends v (sub f.patch) in
         let rec go = function
           | Skip -> true
           | Call (n, a) -> call (nm :: stack) n (List.map sub a)
@@ -79,6 +80,7 @@ let addresses_depend ?(lookup : string -> (formal list * prog) option = fun _ ->
               | Split (Some s) -> List.for_all ok s.yields
               | MeasLogical (f, _) | PrepState (_, PLogical f) -> ok f
               | Transversal x -> List.for_all ok x.tblocks
+              | TransversalFan x -> ok x.ucover
               | _ -> true) in
         go body in
   call [] callee args
@@ -141,7 +143,7 @@ let trips_disjoint ?(lookup : string -> (formal list * prog) option = fun _ -> N
         if List.length formals <> List.length args then raise No;
         let rec go env inner p =
           let sub e = fold (subst_idx env e) in
-          let see (f : lfactor) = if f.lfam <> "LogicalAncilla" then visit inner (sub f.patch) in
+          let see (f : lfactor) = if not (is_lanc f.lfam) then visit inner (sub f.patch) in
           match p with
           | Skip -> ()
           | Call (n, a) -> call (nm :: stack) inner n (List.map sub a)
@@ -158,6 +160,7 @@ let trips_disjoint ?(lookup : string -> (formal list * prog) option = fun _ -> N
               | Split (Some s) -> List.iter see s.yields
               | MeasLogical (f, _) | PrepState (_, PLogical f) -> see f
               | Transversal x -> List.iter see x.tblocks
+              | TransversalFan x -> see x.ucover
               | _ -> ()) in
         go (List.map2 (fun f a -> (formal_name f, a)) formals args) inner body in
   match (try call [] [] callee args; true with No -> false) with

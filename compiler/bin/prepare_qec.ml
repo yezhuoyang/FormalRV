@@ -451,6 +451,20 @@ let () = try
        let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
        if made <> [] then Printf.eprintf "Fused (pass chain): %s\n%!"
          (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made));
+       (* `cover-gates`: the statements of the lowered file that lay a block over logical rows, by the
+          covering block's family, and the chains declared for them *)
+       (let file = lowered.Rules1.file in
+        let layers = List.concat_map Qec_ast.cover_layers
+            (file.Qec_ast.body :: List.map (fun (g : Qec_ast.gadget) -> g.Qec_ast.gbody) file.Qec_ast.gadgets) in
+        let families = List.sort_uniq compare (List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam) layers) in
+        if layers <> [] then
+          Printf.eprintf "Covering blocks (pass chain): %d statements lay a block over logical rows (%s)%s\n%!"
+            (List.length layers)
+            (String.concat ", " (List.map (fun fam ->
+               Printf.sprintf "%s %d" fam (List.length (List.filter (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam = fam) layers))) families))
+            (match Lower_alloc.cover_codes () with
+             | [] -> ""
+             | cs -> "; declared " ^ String.concat ", " (List.map (fun (c : Code.block) -> c.Code.name) cs)));
        (* `reset-read`: the side condition of every application, proved from the unit's own
           preconditions (Reset_read_check); an application that is not proved refuses the output *)
        if !Lower_fuse.reset_reads <> [] then begin

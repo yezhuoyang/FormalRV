@@ -1,0 +1,5 @@
+gadget conditionalAddPNC[data: 25290, ancilla: 84*W + rv_anc + 7532*(W - 2) + 2543*(W - (W - 2 + 1)) + 4933, c: rv_ic + rv_qrec + 1380*(W - 1) + 864*(W - 2) + 18*(W - (W - 2 + 1)) + 846, syndrome: 56*W + rv_is + rv_qsyn + 10612*(W - 1) + 8792*(W - 2) + 420*(W - (W - 2 + 1)) + 8400](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2774*(W - 1) + 203702*(W - 2) + 90798*(W - (W - 2 + 1)) + 142568 ns:
+  @0 ns  call prepMaskedP(W, p, flag, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @1314*(W - 1) + 10764 ns  call gidneyAddNoCarry(W, qecParam63, rv_database, 28*W, 0, 28*W + rv_qsyn, rv_qrec, 28*W + rv_anc, rv_is, rv_ic)
+  @1460*(W - 1) + 203702*(W - 2) + 90798*(W - (W - 2 + 1)) + 131804 ns  call prepMaskedP(W, p, flag, rv_database, 56*W + 8930*(W - 1), 18*(W - 1), 56*W + rv_qsyn + 8372*(W - 1), rv_qrec + 840*(W - 1), 56*W + rv_anc + 7532*(W - 2) + 2543*(W - (W - 2 + 1)) + 4933, rv_is + 420*(W - 2) + 420*(W - (W - 2 + 1)), rv_ic + 24*(W - 2) + 18*(W - (W - 2 + 1)) + 6)
+

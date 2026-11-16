@@ -1,0 +1,36 @@
+gadget gidneyModAddBackRec[data: 25290, ancilla: rv_anc + 152796, c: rv_ic + rv_qrec + 44895, syndrome: rv_is + rv_qsyn + 389732](p, rOff, qecParam62, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4204102 ns:
+  for 0 <= rv_tv1 < 15 every 1 ns:
+    @0 ns  route  data[15*rv_database + rv_tv1 + 915], data[15*rv_database + rv_tv1 + 975]
+    @100 ns  CNOT  data[15*rv_database + rv_tv1 + 915], data[15*rv_database + rv_tv1 + 975]
+  @214 ns  call surfaceRound(15*rv_database + 915, rv_anc, rv_qsyn)
+  @214 ns  call surfaceRound(15*rv_database + 975, rv_anc + 14, rv_qsyn + 14)
+  @4194652 ns  syndrome[rv_qsyn:rv_qsyn + 13] -> decode_syndrome  rounds=1  bits=14  streamed  window_ns=1100 ns
+  @4194652 ns  syndrome[rv_qsyn + 14:rv_qsyn + 27] -> decode_syndrome  rounds=1  bits=14  streamed  window_ns=1100 ns
+  @1314 ns  call conditionalAddPNC(21, 65, p, qecParam62, rv_database, 28, 0, rv_qsyn + 28, rv_qrec, rv_anc + 28, rv_is, rv_ic)
+  @4160498 ns  measure  basis=X  data[15*rv_database + 975]  -> c[rv_qrec + 16800]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 976]  -> c[rv_qrec + 16801]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 977]  -> c[rv_qrec + 16802]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 978]  -> c[rv_qrec + 16803]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 979]  -> c[rv_qrec + 16804]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 980]  -> c[rv_qrec + 16805]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 981]  -> c[rv_qrec + 16806]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 982]  -> c[rv_qrec + 16807]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 983]  -> c[rv_qrec + 16808]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 984]  -> c[rv_qrec + 16809]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 985]  -> c[rv_qrec + 16810]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 986]  -> c[rv_qrec + 16811]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 987]  -> c[rv_qrec + 16812]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 988]  -> c[rv_qrec + 16813]
+  @4160498 ns  measure  basis=X  data[15*rv_database + 989]  -> c[rv_qrec + 16814]
+  for 0 <= rv_round8 < 15 every 1100 ns:
+    @4161048 ns  call surfaceRound(15*rv_database + 975, rv_anc + 14*rv_round8 + 152376, rv_is + 14*rv_round8 + 8400)
+  @4194652 ns  syndrome[rv_is + 8400:rv_is + 8609] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  for 0 <= rv_reset10 < 15 every 1 ns:
+    @4177548 ns  measure  basis=Z  data[15*rv_database + rv_reset10 + 975]  -> c[rv_ic + rv_reset10 + 480]
+    @4178098 ns  c[rv_ic + rv_reset10 + 480] -> pauli_frame_update  X data[15*rv_database + rv_reset10 + 975]
+  for 0 <= rv_round13 < 15 every 1100 ns:
+    @4178152 ns  call surfaceRound(15*rv_database + 975, rv_anc + 14*rv_round13 + 152586, rv_is + 14*rv_round13 + 8610)
+  @4194652 ns  syndrome[rv_is + 8610:rv_is + 8819] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @4194612 ns  c[rv_qrec + 16800:rv_qrec + 16814] -> decode_syndrome  rounds=1
+  @4204062 ns  c[rv_qrec + 16800:rv_qrec + 16814] -> parity  bits=15  ⊕ rv_parity14 < 1 . (c[rv_qrec + 16800:rv_qrec + 16814] ∧ 1)  -> source c[qecParam62 + rOff]
+

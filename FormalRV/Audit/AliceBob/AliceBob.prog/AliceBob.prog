@@ -1,0 +1,77 @@
+code RepCat15 d=15
+
+use ../Gidney2025/Gidney2025.prog/Gidney2025.prog
+use ../Gidney2025/Gidney2025.prog/gLoop1.prog
+use ../Gidney2025/Gidney2025.prog/gLoop1.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2Step.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2Step.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop3Step.prog
+use ../Gidney2025/Gidney2025.prog/gLoop3Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop3.prog
+use ../Gidney2025/Gidney2025.prog/gLoop3.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop4Step.prog
+use ../Gidney2025/Gidney2025.prog/gLoop4Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop4.prog
+use ../Gidney2025/Gidney2025.prog/gLoop4.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Step.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3HalfA.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3HalfA.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3HalfB.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3HalfB.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Round.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Round.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Rounds.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3Rounds.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop3.spec.prog
+use ../Gidney2025/Gidney2025.prog/mxDescending.prog
+use ../Gidney2025/Gidney2025.prog/mxDescending.spec.prog
+use ../Gidney2025/Gidney2025.prog/mzDescending.prog
+use ../Gidney2025/Gidney2025.prog/mzDescending.spec.prog
+use ../Gidney2025/Gidney2025.prog/lookupPP.prog
+use ../Gidney2025/Gidney2025.prog/lookupPP.spec.prog
+use ../Gidney2025/Gidney2025.prog/ventCorrectAt.prog
+use ../Gidney2025/Gidney2025.prog/ventCorrectAt.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddSub.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddSub.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBack.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBack.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBackRec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBackRec.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyAddMeasured.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasReverse.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasReverse.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasLastRev.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasLastRev.spec.prog
+use ../Gidney2025/Gidney2025.prog/prepMaskedP.prog
+use ../Gidney2025/Gidney2025.prog/prepMaskedP.spec.prog
+use ../Gidney2025/Gidney2025.prog/prepConst.prog
+use ../Gidney2025/Gidney2025.prog/prepConst.spec.prog
+use ../Gidney2025/Gidney2025.prog/conditionalAddPNC.prog
+use ../Gidney2025/Gidney2025.prog/conditionalAddPNC.spec.prog
+use ../Gidney2025/Gidney2025.prog/addConstMeasured.prog
+use ../Gidney2025/Gidney2025.prog/addConstNoCarry.prog
+use ../Gidney2025/Gidney2025.prog/addConstNoCarry.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyCompare.prog
+use ../Gidney2025/Gidney2025.prog/gidneyCompare.spec.prog
+use ../Gidney2025/Gidney2025.prog/cxCascade.prog
+use ../Gidney2025/Gidney2025.prog/cxCascade.spec.prog
+use ../Gidney2025/Gidney2025.prog/scatterBand.prog
+use ../Gidney2025/Gidney2025.prog/scatterBand.spec.prog
+use ../Gidney2025/Gidney2025.prog/powerProduct.prog
+use ../Gidney2025/Gidney2025.prog/powerProduct.spec.prog
+use ../Gidney2025/Gidney2025.prog/powerProductRelease.prog
+use ../Gidney2025/Gidney2025.prog/powerProductRelease.spec.prog
+use ../Gidney2025/Gidney2025.prog/accYSwapG.prog
+use ../Gidney2025/Gidney2025.prog/accYSwapG.spec.prog
+use ../Gidney2025/Gidney2025.prog/tailAfterPrimes.prog
+use ../Gidney2025/Gidney2025.prog/tailAfterPrimes.spec.prog
+
+define abToffReduce(DW, clW)             = (DW - clW)*(2*clW - 1)
+define abToffOnePrime()                  = toffL1(W1, w1, D) + 2*abToffReduce(D, cl) + toffL3(w3, W3a, W3b, ell)
+                                           + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell)
+define abToffApprox(nP)                  = nP*abToffOnePrime() + toffTail(nP*primeStride)
+

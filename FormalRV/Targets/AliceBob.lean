@@ -1,0 +1,70 @@
+import FormalRV.Audit.AliceBob.Resource.Logical.PaperModel
+import FormalRV.Audit.AliceBob.Semantic.Bindings.Source
+import FormalRV.Audit.AliceBob.Semantic.Reduce.ReduceSource
+import FormalRV.Audit.AliceBob.Semantic.Unreduce.UnreduceSource
+import FormalRV.Audit.AliceBob.Semantic.OnePrime.RowFinal
+import FormalRV.Audit.AliceBob.Semantic.OnePrime.LowerUnit
+import FormalRV.Audit.AliceBob.Semantic.Primes.Stage
+import FormalRV.Audit.AliceBob.Semantic.Primes.CallRow
+import FormalRV.Audit.AliceBob.Semantic.Primes.RowFinal
+import FormalRV.Audit.AliceBob.Semantic.Approx.Row
+import FormalRV.Audit.AliceBob.Semantic.Approx.Lower
+import FormalRV.Audit.AliceBob.Semantic.Top.TopRow
+import FormalRV.Audit.AliceBob.Semantic.Success.SuccessMass
+import FormalRV.Audit.AliceBob.Semantic.Success.Recover
+import FormalRV.Audit.AliceBob.Semantic.Success.RecoverRow
+import FormalRV.Audit.AliceBob.Semantic.Top.TopSemantic
+import FormalRV.Audit.AliceBob.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.AliceBob.Semantic.Validation.PointTopE2E
+
+/-!
+# Build target `FormalRV.Targets.AliceBob`
+
+The audit of Pappalardo et al., "Shor's algorithm compiled on cat qubits: 22 593 qubits for
+RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
+
+- the paper-model certificate, which evaluates the paper's closed forms at its RSA-2048 point
+  (Toffoli and `|i⟩` counts, the physical qubits of the repetition-cat and LDPC-cat chips, the
+  cycles of a shot);
+- the gadget table of `AliceBob.prog` and its agreement with Gidney2025's gadgets
+  (`Semantic.Bindings.Source`);
+- the arithmetic of the windowed reduction step (`Semantic.Reduce.WindowArith`) and the source rows
+  of the two reduction loops, `abReduce` and `abUnreduce` (`Semantic.Reduce.ReduceSource`,
+  `Semantic.Unreduce.UnreduceSource`);
+- the row of one prime, `abOnePrime`, under its two preconditions that are weaker than Gidney2025's
+  (`W3a*w3 ≤ cl + 1`, `ell ≤ W4*w4`): the parsed call lowers to the unit's body
+  (`Semantic.OnePrime.LowerUnit`), the row holds at that body, and the unit is a stage of the
+  caller's branch invariant (`Semantic.OnePrime.RowFinal`);
+- the row of the prime loop, `abPrimes`: the parsed call lowers to the loop of the units' bodies and
+  the row holds at it (`Semantic.Primes.CallRow`, `Semantic.Primes.RowFinal`), and the loop is a
+  stage of the caller's branch invariant (`Semantic.Primes.Stage`);
+- the row of `abApproxModexp`: the parsed call lowers to the mask, the prime loop and the tail, and
+  the row holds at that command (`Semantic.Approx.Lower`, `Semantic.Approx.Row`);
+- the row of the program `alicebob` as parsed, and its comparison with Gidney2025's top row
+  (`Semantic.Top.TopRow`);
+- the success bound read off that row's `requires`, with the paper's Assumption 2 and the margin of
+  the instance as hypotheses: the program's mass of the Ekerå–Håstad good pair is at least 1/8
+  (`Semantic.Success.SuccessMass`), the mass of the single-shot recoverable event is at least any
+  bound within its margin (`Semantic.Success.Recover`), and the outcome column of the row judged
+  by single-shot recovery holds exactly when its bound is at most that mass
+  (`Semantic.Success.RecoverRow`);
+- the row of the program `alicebob` at its lowering (`Semantic.Top.TopSemantic`): the parsed program
+  lowers, in the program's gadget table, to Gidney2025's top command around the lowered
+  `abApproxModexp` (`ab_top_lower`), and the row holds for the lowered program under Assumption 2, the
+  margin of the instance and trace preservation of the lowered program
+  (`ab_top_semantic_of_assumption2`);
+- the paper's RSA-2048 point: the kernel-checked witness of its residue system
+  (`FormalRV.Shor.Witness.RSA2048ResidueAB`, generated), the parsed `requires` of `alicebob` at the
+  point (`Semantic.Validation.PointRequires`), the margin and the success mass under Assumption 2
+  alone (`Semantic.Validation.PointSuccess`), and the row at the point under Assumption 2
+  (`Semantic.Validation.PointTopE2E`, `point_top_semantic_e2e`);
+- trace preservation of the lowered program from the admission of the source: every gadget of the
+  program meets its footprint contract, the program is admitted under its `requires`, and an
+  admitted source executes (`Semantic.Admission.TracePres`: `ab_tracePres`, `ab_top_semantic_e2e`);
+- the fault budget of a run at the paper's rates and the bound it gives a run
+  (`Semantic.Compilation.StochasticSuccess`).
+
+Not proved: the compilation to `.qppm` (`FormalRV/Audit/AliceBob/Semantic/README.md`).
+
+Build with `lake build FormalRV.Targets.AliceBob`.
+-/

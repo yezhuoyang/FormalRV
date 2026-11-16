@@ -1,0 +1,29 @@
+gadget gQftStage[data: 25290, ancilla: rv_anc + 420, c: rv_ic + rv_qrec + 30, syndrome: rv_is + rv_qsyn + 420](base, k, mb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 43604 ns:
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database]  -> c[rv_qrec]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 1]  -> c[rv_qrec + 1]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 2]  -> c[rv_qrec + 2]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 3]  -> c[rv_qrec + 3]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 4]  -> c[rv_qrec + 4]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 5]  -> c[rv_qrec + 5]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 6]  -> c[rv_qrec + 6]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 7]  -> c[rv_qrec + 7]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 8]  -> c[rv_qrec + 8]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 9]  -> c[rv_qrec + 9]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 10]  -> c[rv_qrec + 10]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 11]  -> c[rv_qrec + 11]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 12]  -> c[rv_qrec + 12]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 13]  -> c[rv_qrec + 13]
+  @0 ns  measure  basis=X  data[15*base + 15*k + 15*rv_database + 14]  -> c[rv_qrec + 14]
+  for 0 <= rv_round3 < 15 every 1100 ns:
+    @550 ns  call surfaceRound(15*base + 15*k + 15*rv_database, rv_anc + 14*rv_round3, rv_is + 14*rv_round3)
+  @34154 ns  syndrome[rv_is:rv_is + 209] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  for 0 <= rv_reset5 < 15 every 1 ns:
+    @17050 ns  measure  basis=Z  data[15*base + 15*k + 15*rv_database + rv_reset5]  -> c[rv_ic + rv_reset5]
+    @17600 ns  c[rv_ic + rv_reset5] -> pauli_frame_update  X data[15*base + 15*k + 15*rv_database + rv_reset5]
+  for 0 <= rv_round8 < 15 every 1100 ns:
+    @17654 ns  call surfaceRound(15*base + 15*k + 15*rv_database, rv_anc + 14*rv_round8 + 210, rv_is + 14*rv_round8 + 210)
+  @34154 ns  syndrome[rv_is + 210:rv_is + 419] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+  @34074 ns  c[rv_qrec:rv_qrec + 14] -> decode_syndrome  rounds=1
+  @43524 ns  c[rv_qrec:rv_qrec + 14] -> parity  bits=15  ⊕ rv_parity9 < 1 . (c[rv_qrec:rv_qrec + 14] ∧ 1)  -> source c[mb]
+  @43564 ns  source c[mb] -> pauli_frame_update  X data[15*base + 15*k + 15*rv_database:15*base + 15*k + 15*rv_database + 14]
+

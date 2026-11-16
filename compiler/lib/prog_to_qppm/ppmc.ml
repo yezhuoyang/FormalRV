@@ -184,6 +184,20 @@ let quarter_rot (a : gexpr) (mb : gexpr) (r : rot_sym) : ast =
      ; Cond (m_at mb 1, FrameP r.raxis) ]
     @ if r.rneg then [ FrameP r.raxis ] else [])
 
+(** The π/4 gadget with the ancilla coupled in X and read in Z (rule S-HX): for an axis of X
+    letters every product has one letter type, where [quarter_rot] measures `X_q Z_anc`.  With the
+    Hadamard H on the ancilla, H|Y+> is |Y-> up to a phase, so the two measurements are those of
+    [quarter_rot] on |Y->: the opposite rotation, and the unconditional frame, which
+    [quarter_rot] adds to a negative rotation, is here on the positive one. *)
+let quarter_rot_x (a : gexpr) (mb : gexpr) (r : rot_sym) : ast =
+  seq_all
+    ([ PrepMagic (YPlus, a)
+     ; MeasP (r.raxis @ [ { qubit = a; kind = X; reg = Anc; sel = None } ], m_at mb 0)
+     ; MeasP ([ { qubit = a; kind = Z; reg = Anc; sel = None } ], m_at mb 1)
+     ; Cond (m_at mb 0, FrameP r.raxis)
+     ; Cond (m_at mb 1, FrameP r.raxis) ]
+    @ if r.rneg then [] else [ FrameP r.raxis ])
+
 (** The π/8 injection.  THE ORDER IS NOT THE TEXTBOOK ONE: `measure X anc[a]`
     is what FREES the site, so it precedes the S-correction, which then reuses
     that site instead of demanding a second.
@@ -346,6 +360,62 @@ let auto_ccz_axes ?(neg = (false, false, false)) (s : gexpr) (mb : gexpr)
 
 let auto_ccx (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
   auto_ccz_axes s mb [ zq a ] [ zq b ] [ { (zq t) with kind = X } ]
+
+(** CCX(a, b, t) ON A TARGET THAT IS |0> (rule S-AND): the AND of a and b written to t, through
+    one plain |CCZ> state and three |Y+> states, with products of Z letters, single-qubit X
+    readouts and two conditional CNOTs.  It is the Toffoli of a machine that measures no product
+    with an X letter beside a Z letter, such as the cat-qubit architectures of arXiv:2610.37839,
+    whose cell applies a Hadamard to a leg of the magic state and lets that leg become the output.
+    IT IS NOT A CCX ON A TARGET IN ANOTHER STATE: the template reads t in X before it writes it.
+
+    Twelve sites: the CCZ state x y z at s, s+1, s+2, |Y+> at s+3, s+4, s+5, and three per
+    fix-up.  Twenty-four records:
+      0  Z(s+3) Z(s+4) Z(s+5)      1  X(s+5)     the pair (s+3, s+4) becomes CZ|++> up to Z Z
+      2  Z(s+2) Z(s+3)             3  X(s+2)     4  X(s+3)     the leg z moves to s+4 through a
+                                                               Hadamard: s+4 holds x·y
+      5  Z_a Z(s)                  6  Z_b Z(s+1) 7  X(s)       8  X(s+1)     x = a + [5], y = b + [6]
+      9  X_t                                                   t leaves |0> for |+> or |->
+      10 Z_t Z(s+4)                11 X(s+4)                   t takes the leg
+      12..17  CNOT(b, t) under record 5        18..23  CNOT(a, t) under record 6
+    The three products 5, 6 and 10 share no qubit and read no record.  With
+    k = 1 + [0] + [1] + [2] + [9] + [11] the frames, after the fix-ups, are
+    X_t^(1 + [0] + [1] + [3] + [4] + [10] + [5][6]), Z_t^k, Z_a^([7] + [6] k) and
+    Z_b^([8] + [5] k) (sums modulo 2). *)
+let and_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
+  let site i = fold_e (Add (s, Lit i)) in
+  let anc k i = { qubit = site i; kind = k; reg = Anc; sel = None } in
+  let m i = m_at mb i in
+  let rb i = fold_e (Add (mb, Lit i)) in
+  let fa = zq a and fb = zq b and ft = zq t in
+  let xt = { ft with kind = X } in
+  let on i body = Cond (m i, body) in
+  (* k = 1 + [0] + [1] + [2] + [9] + [11], applied to a frame [f] under the guards [under] *)
+  let k_frames under f =
+    let guarded body = List.fold_right on under body in
+    guarded (FrameP f) :: List.map (fun i -> guarded (on i (FrameP f))) [ 0; 1; 2; 9; 11 ] in
+  seq_all
+    ([ PrepMagic (CczState, s)
+     ; PrepMagic (YPlus, site 3); PrepMagic (YPlus, site 4); PrepMagic (YPlus, site 5)
+     ; MeasP ([ anc Z 3; anc Z 4; anc Z 5 ], m 0)
+     ; MeasP ([ anc X 5 ], m 1)
+     ; MeasP ([ anc Z 2; anc Z 3 ], m 2)
+     ; MeasP ([ anc X 2 ], m 3)
+     ; MeasP ([ anc X 3 ], m 4)
+     ; MeasP ([ fa; anc Z 0 ], m 5)
+     ; MeasP ([ fb; anc Z 1 ], m 6)
+     ; MeasP ([ anc X 0 ], m 7)
+     ; MeasP ([ anc X 1 ], m 8)
+     ; MeasP ([ xt ], m 9)
+     ; MeasP ([ ft; anc Z 4 ], m 10)
+     ; MeasP ([ anc X 4 ], m 11)
+     ; on 5 (fix_quarters (site 6) (rb 12) fb xt)
+     ; on 6 (fix_quarters (site 9) (rb 18) fa xt)
+     ; FrameP [ xt ] ]
+     @ List.map (fun i -> on i (FrameP [ xt ])) [ 0; 1; 3; 4; 10 ]
+     @ [ on 5 (on 6 (FrameP [ xt ])) ]
+     @ k_frames [] [ ft ]
+     @ [ on 7 (FrameP [ fa ]) ] @ k_frames [ 6 ] [ fa ]
+     @ [ on 8 (FrameP [ fb ]) ] @ k_frames [ 5 ] [ fb ])
 
 (** THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
 let ppm_rot_synth (r : rot_sym) : ast =

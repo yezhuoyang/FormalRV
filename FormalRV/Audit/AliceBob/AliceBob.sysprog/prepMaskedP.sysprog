@@ -1,0 +1,11 @@
+gadget prepMaskedP[data: 25290, ancilla: 28*W + rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 28*(W - 1) + 28](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 11064*W ns:
+  for 0 <= qecSpecial46 < W every 11064 ns:
+    for 0 <= rv_g0 < p/2^qecSpecial46%2 every 11064 ns:
+      for 0 <= rv_tv1 < 15 every 1 ns:
+        @0 ns  route  data[15*flag + 15*rv_database + rv_tv1], data[45*qecSpecial46 + 15*rv_database + rv_tv1]
+        @100 ns  CNOT  data[15*flag + 15*rv_database + rv_tv1], data[45*qecSpecial46 + 15*rv_database + rv_tv1]
+      @214 ns  call surfaceRound(15*flag + 15*rv_database, 28*qecSpecial46 + rv_anc, 28*qecSpecial46 + rv_qsyn)
+      @214 ns  call surfaceRound(45*qecSpecial46 + 15*rv_database, 28*qecSpecial46 + rv_anc + 14, 28*qecSpecial46 + rv_qsyn + 14)
+      @1614 ns  syndrome[28*qecSpecial46 + rv_qsyn:28*qecSpecial46 + rv_qsyn + 13] -> decode_syndrome  rounds=1
+      @1614 ns  syndrome[28*qecSpecial46 + rv_qsyn + 14:28*qecSpecial46 + rv_qsyn + 27] -> decode_syndrome  rounds=1
+
