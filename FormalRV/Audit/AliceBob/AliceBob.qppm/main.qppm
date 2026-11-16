@@ -8,13 +8,12 @@ program[q: top, c: recTop+top]:
     when m[6·b+1]:
       frame Z q[b+expBase]
     prepare |Y+> -> anc[3·b+1]
-    measure X q[b+expBase] X anc[3·b+1] -> m[6·b+2]
-    measure Z anc[3·b+1] -> m[6·b+3]
+    measure X q[b+expBase] Z anc[3·b+1] -> m[6·b+2]
+    measure X anc[3·b+1] -> m[6·b+3]
     when m[6·b+2]:
       frame X q[b+expBase]
     when m[6·b+3]:
       frame X q[b+expBase]
-    frame X q[b+expBase]
     prepare |Y+> -> anc[3·b+2]
     measure Z q[b+expBase] Z anc[3·b+2] -> m[6·b+4]
     measure X anc[3·b+2] -> m[6·b+5]

@@ -566,7 +566,8 @@ Every product has one letter type; the products 5, 6 and 10 share no qubit and r
 selected by a record.
 
 **Option.** `Pass_select.TofAndOpen`; `prepare_mapped_qppm --and-open`. No unit of `progc`'s table uses it.
-`FormalRV/Audit/AliceBob/AliceBob.qppm` is compiled with it.
+`FormalRV/Audit/AliceBob/Resource/Inputs/Standard/AliceBob.qppm`, the stage of that audit's chip, is compiled with it; the
+audit root's `AliceBob.qppm` is compiled with `--accx-open`.
 
 **Tests.** `compiler/test/and_form.ml`: on a clean target the template is `Ppmc.ccx_tel`'s channel on 48
 state-vector runs and on another target it is not; the measured adder of `FormalRV/Examples/MeasAdder` on 2,

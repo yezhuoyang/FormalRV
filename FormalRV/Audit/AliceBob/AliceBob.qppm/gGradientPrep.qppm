@@ -8,13 +8,12 @@ gadget gGradientPrep(g, gradBase):
     when m[6·i+1]:
       frame Z q[gradBase+3·i+1]
     prepare |Y+> -> anc[3·i+1]
-    measure X q[gradBase+3·i+1] X anc[3·i+1] -> m[6·i+2]
-    measure Z anc[3·i+1] -> m[6·i+3]
+    measure X q[gradBase+3·i+1] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
     when m[6·i+2]:
       frame X q[gradBase+3·i+1]
     when m[6·i+3]:
       frame X q[gradBase+3·i+1]
-    frame X q[gradBase+3·i+1]
     prepare |Y+> -> anc[3·i+2]
     measure Z q[gradBase+3·i+1] Z anc[3·i+2] -> m[6·i+4]
     measure X anc[3·i+2] -> m[6·i+5]

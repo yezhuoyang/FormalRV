@@ -4,5 +4,5 @@ spec gidneyFirst:
   assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vFirst(z >> base)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyFirst() + pT * NT_gidneyFirst() + pI * N_I)
   outcomes   none
-  resource   { meas: 36, frame: 59, magicT: 1, synthEps: 0 }
+  resource   { meas: 30, frame: 40, magicT: 1, synthEps: 0 }
 

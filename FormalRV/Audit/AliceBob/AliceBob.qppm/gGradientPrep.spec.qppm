@@ -5,5 +5,5 @@ spec gGradientPrep:
   ⊗ |0⟩_q[gradBase+1, gradBase + 3*g + 1 : 3)) }}
   ensures {{ Σ z < 2^dim . (Σ k < 2^g . (α(z) * ω(-k, 2^g)/sqrt(2^g)) * (|z⟩_q[0, dim) ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3))) }}  within ||Tr_anc(.)||_1 <= (Σ rv_i < g . synthEps[g-(rv_i+1)+1]) + 2 * (pL * NL_gGradientPrep(g, gradBase) + pT * NT_gGradientPrep(g, gradBase) + pI * N_I)
   outcomes       none
-  resource   { meas: 6·g, frame: 7·g, magicT: (Σ rv_i < g . tSynth[g-(rv_i+1)+1]), synthEps: (Σ rv_i < g . synthEps[g-(rv_i+1)+1]) }
+  resource   { meas: 6·g, frame: 6·g, magicT: (Σ rv_i < g . tSynth[g-(rv_i+1)+1]), synthEps: (Σ rv_i < g . synthEps[g-(rv_i+1)+1]) }
 

@@ -8,13 +8,12 @@ gadget scatterBand():
     when m[6·b+1]:
       frame Z q[accBase+3·b+1]
     prepare |Y+> -> anc[3·b+1]
-    measure X q[accBase+3·b+1] X anc[3·b+1] -> m[6·b+2]
-    measure Z anc[3·b+1] -> m[6·b+3]
+    measure X q[accBase+3·b+1] Z anc[3·b+1] -> m[6·b+2]
+    measure X anc[3·b+1] -> m[6·b+3]
     when m[6·b+2]:
       frame X q[accBase+3·b+1]
     when m[6·b+3]:
       frame X q[accBase+3·b+1]
-    frame X q[accBase+3·b+1]
     prepare |Y+> -> anc[3·b+2]
     measure Z q[accBase+3·b+1] Z anc[3·b+2] -> m[6·b+4]
     measure X anc[3·b+2] -> m[6·b+5]

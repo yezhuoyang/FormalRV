@@ -7,7 +7,7 @@ on this program: from `|0⟩` on every wire, under the top `requires`, the two F
 Ekerå–Håstad good pair with probability at least 1/8 (the `outcomes` clause of
 [`main.spec.prog`](../AliceBob.prog)). At the source (`.prog`) it is proved in Lean, at the paper's RSA-2048
 point, under the paper's Assumption 2 and nothing else (`point_top_semantic_e2e`). At the `.qppm` the fault
-budget of a run is evaluated, and the compilation itself has no Lean proof.
+budget of a run is evaluated; the proof that the compiled stage meets its printed lines is not installed.
 
 Build: `lake build FormalRV.Targets.AliceBob`. Every module carries `#verify_clean` (axioms `propext`,
 `Classical.choice`, `Quot.sound` at most).
@@ -78,12 +78,12 @@ with the reduced exponent, which the parked qubit does here, and `ell + 1 ≤ W4
 
 ## What is not proved
 
-- **The compilation.** The `.qppm` is the OCaml compiler's output under the Toffoli form `TofAndOpen`
-  (`--and-open`), which the Lean pass chain does not have: no `ArtifactIsTheCompilation`, no printed-spec
-  transport, no admission. The Lean reader parses `AliceBob.qppm`, and the Lean compiler's existing form
-  gives 43 of its 52 gadget bodies; the other nine and the program body differ by the form's four rules.
-  The form assumes that each Toffoli's target is `|0⟩`, and no layer of the Lean chain carries a fact
-  about the data state. `compiler/test/and_form.ml` runs the adder and the power products of this program
-  on state vectors against their lowering through `|AutoCCZ⟩`, on registers of two and three qubits.
-- **The printed `success` and `shots` lines.** `Compilation/StochasticSuccess.lean` evaluates them; that
-  they hold for this artifact needs the compilation above.
+- **The compilation.** The audit root's `AliceBob.qppm` is compiled with the Toffoli form of the other audits
+  (`--accx-open`, one `|AutoCCZ⟩` a Toffoli), which the Lean pass chain has; its pin to the Lean compiler's
+  output, the transport of the printed specification and the printed `success` and `shots` lines are not
+  proved yet. `Compilation/StochasticSuccess.lean` evaluates those lines at the paper's rates.
+- **The chip's Toffoli form.** The stages of the chip (`Resource/Inputs/Standard`) are the same program under
+  the form `TofAndOpen` (`--and-open`), the paper's cell: an AND into a clean qubit. The Lean pass chain does
+  not have it; it is correct only on a target in `|0⟩`, and no layer of the chain carries a fact about the data
+  state. `compiler/test/and_form.ml` runs the adder and the power products of this program on state vectors
+  against their lowering through `|AutoCCZ⟩`, on registers of two and three qubits (finding A19).

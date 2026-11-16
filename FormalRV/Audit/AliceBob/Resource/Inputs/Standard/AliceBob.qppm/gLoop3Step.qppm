@@ -1,0 +1,42 @@
+gadget gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rslot, cb):
+  cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
+  cxCascade(w3, 3, 3·(k·w3)+resBase+1, 1, addrBase) @ id()
+  powerProduct(2·w3, addrBase, ppBase) @ id()
+  for 0 <= S < 2^(2·w3):
+    for 0 <= jOut < ell+1:
+      if (Tanf[S+tOff] >> jOut) % 2 = 1:
+        prepare |Y+> -> anc[3·S+3·(S·ell)+3·jOut]
+        measure Z q[S+ppBase] X q[helpBase+3·jOut] Z anc[3·S+3·(S·ell)+3·jOut] -> m[6·S+6·(S·ell)+6·jOut]
+        measure X anc[3·S+3·(S·ell)+3·jOut] -> m[6·S+6·(S·ell)+6·jOut+1]
+        when m[6·S+6·(S·ell)+6·jOut]:
+          frame Z q[S+ppBase] X q[helpBase+3·jOut]
+        when m[6·S+6·(S·ell)+6·jOut+1]:
+          frame Z q[S+ppBase] X q[helpBase+3·jOut]
+        prepare |Y+> -> anc[3·S+3·(S·ell)+3·jOut+1]
+        measure Z q[S+ppBase] Z anc[3·S+3·(S·ell)+3·jOut+1] -> m[6·S+6·(S·ell)+6·jOut+2]
+        measure X anc[3·S+3·(S·ell)+3·jOut+1] -> m[6·S+6·(S·ell)+6·jOut+3]
+        when m[6·S+6·(S·ell)+6·jOut+2]:
+          frame Z q[S+ppBase]
+        when m[6·S+6·(S·ell)+6·jOut+3]:
+          frame Z q[S+ppBase]
+        frame Z q[S+ppBase]
+        prepare |Y+> -> anc[3·S+3·(S·ell)+3·jOut+2]
+        measure X q[helpBase+3·jOut] Z anc[3·S+3·(S·ell)+3·jOut+2] -> m[6·S+6·(S·ell)+6·jOut+4]
+        measure X anc[3·S+3·(S·ell)+3·jOut+2] -> m[6·S+6·(S·ell)+6·jOut+5]
+        when m[6·S+6·(S·ell)+6·jOut+4]:
+          frame X q[helpBase+3·jOut]
+        when m[6·S+6·(S·ell)+6·jOut+5]:
+          frame X q[helpBase+3·jOut]
+        frame X q[helpBase+3·jOut]
+  gidneyModAddSub(ell, cb) @ shift(helpBase)
+  mxDescending(ell+1, helpBase, 3, cb+ell) @ id()
+  for 0 <= b < ell+1:
+    when c[b+cb+ell]:
+      for 0 <= S < 2^(2·w3):
+        if (Tanf[S+tOff] >> b) % 2 = 1:
+          frame Z q[S+ppBase]
+  powerProductRelease(2·w3, addrBase, ppBase, cb+2·ell+1) @ id()
+  gidneyModAddBackRec(ell, modulus, rslot-(2·ell+(cb+2^(2·w3)-2·w3)), 2·ell+(cb+2^(2·w3)-2·w3)) @ shift(helpBase)
+  cxCascade(w3, 3, 3·(k·w3)+resBase+1, 1, addrBase) @ id()
+  cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
+

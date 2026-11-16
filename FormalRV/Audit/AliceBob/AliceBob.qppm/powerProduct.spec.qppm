@@ -6,5 +6,5 @@ spec powerProduct:
   ⊗ |0⟩_q[ppBase, ppBase + 2^k))) }}
   ensures {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) * (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k) ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_powerProduct(k, addrBase, ppBase) + pT * NT_powerProduct(k, addrBase, ppBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 6·(k-1)+24·((k-1)·(2^(k-1)-1))+6, frame: 8·(k-1)+43·((k-1)·(2^(k-1)-1))+9, magicT: (k-1)·(2^(k-1)-1), synthEps: 0 }
+  resource   { meas: 6·(k-1)+18·((k-1)·(2^(k-1)-1))+6, frame: 8·(k-1)+24·((k-1)·(2^(k-1)-1))+9, magicT: (k-1)·(2^(k-1)-1), synthEps: 0 }
 

@@ -45,12 +45,13 @@ the compilation under the Toffoli form of this program have no Lean proof
   `Resource/Inputs/Standard/vm.json`), in cycles of the paper's `1 µs`, rounded up (the listing's
   own round is `1,100 ns`, so this over-counts). The paper counts 1,433 logical qubits and its
   routing as about 180 more;
-* `204,996,943,247` logical measurements and `|Y+⟩` preparations, the `.qppm`'s printed `N_L` at
-  the point, `824,213,094` `|CCZ⟩` states and `2,071` `|T⟩` states, its printed `N_T`
-  (`export_hierarchy --state-counts`, md5 `6570d5637b3ef04a04b386097278902a` of the joined `.qppm`);
-* `5,576,140,721` `|Y+⟩` states from a factory: the count of the listing (`vm.json`). The encoded
-  stage fuses most `|Y+⟩` preparations of the `.qppm` into transversal CNOT gates; the ones that
-  remain are charged at the factory's rate on top of their logical cycle.
+* `189,119,054,885` logical measurements and `|Y+⟩` preparations, the `.qppm`'s printed `N_L` at
+  the point, `824,213,094` Toffoli states (`|AutoCCZ⟩` in the `.qppm`; the chip takes one `|CCZ⟩`
+  state for each) and `2,071` `|T⟩` states, its printed `N_T` (`export_hierarchy --state-counts`,
+  md5 `4819be2f0397a4a932770e903d15c5b5` of the joined `.qppm`);
+* `5,576,140,721` `|Y+⟩` states from a factory: the count of the chip's listing
+  (`Resource/Inputs/Standard/vm.json`), charged at the factory's rate on top of the `.qppm`'s
+  locations.
 
 `ab_budget_paper_time` takes `42,026,568,128,832` block-cycles instead: the same 1,686 blocks for
 the paper's `24,926,790,112` cycles a shot (`PaperModel.rep_cycles_per_shot`).
@@ -108,7 +109,7 @@ noncomputable def abRateT : ℝ := 1 / 10 ^ 7
 /-- The rate caps of a run's locations: block-cycles, logical measurements and `|Y+⟩`
 preparations, `|Y+⟩` states from a factory, `|CCZ⟩` states and `|T⟩` states. -/
 noncomputable def abCaps : List ℝ :=
-  capsOf [(3414166421746218, abRateCycle), (204996943247, abRateL), (5576140721, abRateY),
+  capsOf [(3414166421746218, abRateCycle), (189119054885, abRateL), (5576140721, abRateY),
     (824213094, abRateCCZ), (2071, abRateT)]
 
 /-- Every rate cap of the run's locations lies in `[0, 1)`. -/
@@ -137,7 +138,7 @@ theorem ab_runs : (1 : ℝ) / (1038 / 10 ^ 4) ≤ 964 / 100 := by norm_num
 /-- The caps of `abCaps` with the block-cycles of the paper's shot, `24,926,790,112` cycles on the
 same 1,686 blocks. -/
 noncomputable def abCapsPaperTime : List ℝ :=
-  capsOf [(42026568128832, abRateCycle), (204996943247, abRateL), (5576140721, abRateY),
+  capsOf [(42026568128832, abRateCycle), (189119054885, abRateL), (5576140721, abRateY),
     (824213094, abRateCCZ), (2071, abRateT)]
 
 /-- The block-cycles of `abCapsPaperTime`. -/

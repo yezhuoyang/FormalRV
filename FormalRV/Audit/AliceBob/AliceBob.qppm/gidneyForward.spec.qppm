@@ -4,5 +4,5 @@ spec gidneyForward:
   assumes    {{ |x⟩_q[0, 3*n) }}
   ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyForward(n) + pT * NT_gidneyForward(n) + pI * N_I)
   outcomes   none
-  resource   { meas: 78·(n-1)+30, frame: 126·(n-1)+51, magicT: 2·(n-1)+1, synthEps: 0 }
+  resource   { meas: 62·(n-1)+24, frame: 83·(n-1)+32, magicT: 2·(n-1)+1, synthEps: 0 }
 

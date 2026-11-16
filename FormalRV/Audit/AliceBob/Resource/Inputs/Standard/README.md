@@ -2,8 +2,12 @@
 
 [Machine inputs](../README.md) · [Instance](../Instance/README.md) · [Resource findings](../../README.md) · [Paper guide](../../../README.md)
 
-[`AliceBob.machine`](AliceBob.machine) (md5 `5db0555a1d9e87c4a1eb74027cd95751`) is the machine of the listing at
-the audit root, [`AliceBob.sysprog/`](../../../AliceBob.sysprog). It follows the standard of 10 November 2026
+[`AliceBob.machine`](AliceBob.machine) (md5 `5db0555a1d9e87c4a1eb74027cd95751`) is the machine of the listing
+here, [`AliceBob.sysprog/`](AliceBob.sysprog). The point has its own measurement-level stage: the audit root's
+[`AliceBob.qppm/`](../../../AliceBob.qppm) lowers every Toffoli through an `|AutoCCZ⟩` state, as the other
+audits' stages do, and its products mix X and Z letters on a data qubit, which a cat qubit's operations do not
+measure (the staged option `cat-gates` refuses `gidneyFirst`); the stage here is the same program with every
+Toffoli as the paper's cell (finding A19). The machine follows the standard of 10 November 2026
 for the machines of the audits: a value the paper states comes first, then a value computed from the paper's
 numbers, then one shared value per hardware type; capacities are sized from the paper's board and raised to
 the program's peak where the board's is below it.
@@ -38,11 +42,11 @@ A factory is a service contract: its interior is not compiled, and its output er
 | Item | Value |
 |---|---|
 | Source | [`AliceBob.prog/`](../../../AliceBob.prog), joined md5 `f1b76648` |
-| PPM stage | [`AliceBob.qppm/`](../../../AliceBob.qppm), joined md5 `91b71000`: `prepare_mapped_qppm AliceBob.prog --and-open` |
-| Encoded stage | [`AliceBob.qec/`](../../../AliceBob.qec), joined md5 `0eb64bb1`: `prepare_qec` with `--code RepCat15 --distance 15 --codes-from ../RepetitionCat.codes`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program` and the options `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `transversal-gates`, `dead-port-read` |
+| PPM stage | [`AliceBob.qppm/`](AliceBob.qppm) here, joined md5 `91b71000`: `prepare_mapped_qppm AliceBob.prog --and-open` (the Toffoli form `TofAndOpen`; it has no Lean pass, finding A19) |
+| Encoded stage | [`AliceBob.qec/`](AliceBob.qec) here, joined md5 `0eb64bb1`: `prepare_qec` with `--code RepCat15 --distance 15 --codes-from ../RepetitionCat.codes`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program` and the options `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `transversal-gates`, `dead-port-read` |
 | Execution inputs | [`../Instance/rsa2048.inputs`](../Instance/README.md), md5 `5d486b70` |
 | Compiler | `qec_sys_staged AliceBob.qec --machine AliceBob.machine --maintenance background --point rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside` (376 s alone, 5.2 GB) |
-| Listing | the audit root's `AliceBob.sysprog/`, joined md5 `fe23439b845cf62bd65bab138135c6ae` |
+| Listing | [`AliceBob.sysprog/`](AliceBob.sysprog) here, joined md5 `fe23439b845cf62bd65bab138135c6ae` |
 | Census | `gate_alphabet AliceBob.sysprog --cat`: the text holds `CNOT` (599 lines), `H` on ancilla qubits (36), X readouts (1,493) and Z readouts (210); outside a cat qubit's operations it holds `CZ` (9 lines) and `CY` (1), all in the five item gadgets of the rotations that prepare the phase gradient (`cat-rotations-outside`, finding A17) |
 | VM | `resource_vm` (`resource_vm.ml` sha1 `0a2ebfcc`), `--json --validate-resources --require-specs --provenance` with `OCAMLRUNPARAM=s=8M,o=60`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`: [`vm.json`](vm.json) |
 | Verdict | `RESOURCE_VALIDATED`: 2,025,009,740,062,490 ns (23.44 days a run, 32.1 s of it the Fourier readout and the preparation of its phase gradient), peak 50,971 qubits; 12,779 gates, 3 factories, 1,699 decoders, 49,250 bits/µs of classical data, 356,160 qubits/µs of routing, 95,236 qubits/µs of ancilla supply (10 cpu-s, 0.5 GB) |
@@ -121,9 +125,9 @@ $B/bin/qec_sys_staged.exe ab.qec --machine $A/Resource/Inputs/Standard/AliceBob.
   -o ab.sysprog
 $B/bin/gate_alphabet.exe ab.sysprog --cat    # exit 1: the rotation items' CZ and CY
 OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 \
-  ftq_vm/ocaml/_build/default/resource_vm.exe $A/AliceBob.sysprog --json --validate-resources \
+  ftq_vm/ocaml/_build/default/resource_vm.exe $A/Resource/Inputs/Standard/AliceBob.sysprog --json --validate-resources \
   --require-specs --provenance --machine $A/Resource/Inputs/Standard/AliceBob.machine \
   --inputs $A/Resource/Inputs/Instance/rsa2048.inputs
 ```
 
-`ab.qppm`, `ab.qec` and `ab.sysprog` are the joined texts of the three stage folders at the audit root.
+`ab.qppm`, `ab.qec` and `ab.sysprog` are the joined texts of the three stage folders here.
