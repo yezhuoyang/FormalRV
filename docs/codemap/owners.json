@@ -78,9 +78,9 @@
   },
   {
     "session": "formalrv-d8 (owner's order 2026-11-10: one machine standard for the seven audits; Table IV and reruns)",
-    "lane": "The seven audits are installed on the machine of the standard (branch machine-std/install, merged into main 2026-11-15); still in flight: the ResourceVC Zhou2025 pass (uncommitted, formalrv-2a commits it) and the scratch of the reruns in D:/formalrv_work/machine-std-20261110, deleted when the paper is committed",
+    "lane": "The seven audits are installed on the machine of the standard (branch machine-std/install, merged into main 2026-11-15) and ResourceVC carries them (496b947); still claimed: the scratch of the reruns, deleted by formalrv-d8 when the owner releases it",
     "rule": "in flight: tell formalrv-d8 before editing",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{sections/frontmatter.tex,sections/introduction.tex,sections/evaluation/runtime_gaps.tex,appendix/evaluation/commonality.tex,appendix/evaluation/other_constructions.tex,appendix/details/finite_services.tex,appendix/details/literature_coverage.tex,docs/NUMERICAL_REVIEW.md} (the Zhou2025 spots), C:/Users/yezhu/GitRepos/ResourceVC/figures/{expected_attempts.json,hierarchical_runtime.json,hierarchical_runtime_rows.tex,runtime_shots_rows.tex,success_hierarchy_rows_b.tex,runtime_history*,runtime_overview*,runtime_contours.pdf,formalrv_stack_gap_panels.tex,formalrv_stack_gap_atlas.pdf,formalrv_shor_runtime_zhou2025.*,formalrv_shor_runtime_atlas.pdf,generate_system_sensitivity.py}, D:/formalrv_work/machine-std-20261110/**, compiler/_scratch/machine-spec-standard-2026-11-10/**",
+    "paths": "D:/formalrv_work/machine-std-20261110/**, compiler/_scratch/machine-spec-standard-2026-11-10/**",
     "since": "2026-11-10"
   },
  {
