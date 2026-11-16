@@ -64,7 +64,7 @@ def paperNs : ℚ := 481500000000000
 
 /-- The System row: the listing's written program deadline, validated by the VM in strict
 mode (`Resource/Reports/HierarchicalRuntime/Zhou2025.system.json`). -/
-def systemNs : ℚ := 376623343989959696
+def systemNs : ℚ := 779219265470382416
 
 /-- The full program's longest path in days: 5.445 d, 2.3% below the paper's 5.57 d; the PPM
 program's: 6,720 d; the QEC program's: 411.9 d. -/
@@ -78,7 +78,7 @@ theorem gaps :
     progBound / paperNs = 117611447 / 120375000 ∧
       qppmBound / progBound = 580605470433 / 470445788 ∧
       qecBound / qppmBound = 35590912855 / 580605470433 ∧
-      systemNs / qecBound = 23538958999372481 / 2224432053437500 := by
+      systemNs / qecBound = 48701204091898901 / 2224432053437500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Zhou2025.HierarchicalRuntime

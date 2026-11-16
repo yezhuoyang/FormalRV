@@ -1,3 +1,3 @@
 spec zhRecycled:
-  resource { qubits: 13623722 total, runtime: 376623343989959696 ns, service_window: 0 .. 376623343989959696 ns, gates: 6397300 total, factories: 44 total, decoders: 9100 total, classical_data_bandwidth: 10565238 bits/us, qubit_routing_bandwidth: 3172608 qubits/us, ancilla_bandwidth: 6233500 qubits/us }
+  resource { qubits: 15461964 total, runtime: 779219265470382416 ns, service_window: 0 .. 779219265470382416 ns, gates: 6388864 total, factories: 66 total, decoders: 9088 total, classical_data_bandwidth: 6616064 bits/us, qubit_routing_bandwidth: 3096063 qubits/us, ancilla_bandwidth: 6225280 qubits/us }
 

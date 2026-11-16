@@ -1,10 +1,10 @@
-gadget copyWindowTo[data: 729*ctrl + 729, ancilla: 1456*qecParam42 + rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 1456*(qecParam42 - 1) + 1456](qecParam42, yBase, j, addrBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 89*((qecParam42 - 1)*(qecParam42 - (qecParam42 - 30390 + 30389))) + 2702000 ns:
-  for 0 <= i < qecParam42 every 89*(qecParam42 - (qecParam42 - 30390 + 30389)) ns:
+gadget copyWindowTo[data: 729*ctrl + 729, ancilla: 1456*qecParam42 + rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 1456*(qecParam42 - 1) + 1456](qecParam42, yBase, j, addrBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 714*((qecParam42 - 1)*(qecParam42 - (qecParam42 - 4248 + 4247))) + 3029000 ns:
+  for 0 <= i < qecParam42 every 714*(qecParam42 - (qecParam42 - 4248 + 4247)) ns:
     for 0 <= rv_tv1 < 729 every 0 ns:
       @0 ns  route  data[729*i + 729*(j*qecParam42) + 729*rv_database + rv_tv1 + 729*yBase], data[729*addrBase + 729*i + 729*rv_database + rv_tv1]
       @500000 ns  CNOT  data[729*i + 729*(j*qecParam42) + 729*rv_database + rv_tv1 + 729*yBase], data[729*addrBase + 729*i + 729*rv_database + rv_tv1]
     @600000 ns  call surfaceRound(729*i + 729*(j*qecParam42) + 729*rv_database + 729*yBase, 1456*i + rv_anc, 1456*i + rv_qsyn)
     @600000 ns  call surfaceRound(729*addrBase + 729*i + 729*rv_database, 1456*i + rv_anc + 728, 1456*i + rv_qsyn + 728)
-    @1702000 ns  syndrome[1456*i + rv_qsyn:1456*i + rv_qsyn + 727] -> decode_syndrome  rounds=1
-    @1702000 ns  syndrome[1456*i + rv_qsyn + 728:1456*i + rv_qsyn + 1455] -> decode_syndrome  rounds=1
+    @1801000 ns  syndrome[1456*i + rv_qsyn:1456*i + rv_qsyn + 727] -> decode_syndrome  rounds=1  input_ns=728000 ns
+    @1801000 ns  syndrome[1456*i + rv_qsyn + 728:1456*i + rv_qsyn + 1455] -> decode_syndrome  rounds=1  input_ns=728000 ns
 

@@ -3,13 +3,14 @@
 [Resource findings](../README.md) · [Validation receipts](Validation.md) · [Layer runtimes](../Runtime/README.md) · [Guide](../../README.md)
 
 **As of the listing before (md5 `bb4ad956`).** Since 9 November 2026 the listing of record merges by
-seam-strip lattice surgery at full distance and takes 4,359.1 days on VM `0a2ebfcc`
-([Validation](Validation.md#system-listing-and-vm-verdict)); it is not attributed per gadget yet.
+seam-strip lattice surgery at full distance and takes 9,018.7 days on the machine of the seven-audit standard (4,359.1 days on
+the machine before it) on VM `0a2ebfcc` ([Validation](Validation.md#system-listing-and-vm-verdict)); it is
+not attributed per gadget yet.
 The figures below are those of the listing before, whose products were measured by ladders and cats.
 
 This report attributes the distance between the listing of record then (4,376.5 days, admitted by the
-resource VM, finding Z8) and the paper's 5.6 days, per gadget, and says how much of it is ours
-(compiler, machine model, VM accounting) and how much the paper's (timings it assumes but does not
+resource VM, finding Z8) and the paper's 5.6 days, per gadget, and says how much of it comes from the
+compilation (compiler, machine model, VM accounting) and how much from the paper's (timings it assumes but does not
 schedule). Last updated 2026-10-21; the history is in git. The layer-by-layer longest paths, from
 the paper's estimate down to the listing, are in [Runtime](../Runtime/README.md).
 

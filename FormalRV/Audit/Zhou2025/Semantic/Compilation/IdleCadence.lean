@@ -16,16 +16,16 @@ It states no storage error.  The two readings of "comparable to gate errors" are
 Both are at least `1.73·10⁻¹⁴`, so this module assumes only `ε_idle ≥ 1.73·10⁻¹⁴`: the paper's
 premise, never ours.  The stored row charges every block round at the memory rate `10⁻¹⁵`
 (`GidneyEkera2021.Compilation.geRateBlock`, the rate `StochasticSuccess` charges) at the active
-1,102,000 ns cadence of the listing of record; it is written out here so that this module needs no
+1,201,000 ns cadence of the listing of record; it is written out here so that this module needs no
 compilation stack.
 
-* `zh_idle_ratio`: at `P = 8,000,000 ns` and `R = 1,102,000 ns`, a storage round's budget is at least
+* `zh_idle_ratio`: at `P = 8,000,000 ns` and `R = 1,201,000 ns`, a storage round's budget is at least
   `P/R` active rounds' budget, at every `ε_idle ≥ 1.73·10⁻¹⁴`;
 * `zh_idle_not_cheaper`: so for every split the VM's idle cadence reports (its coverage
   `V_active + V_idle · P/R ≥ V`), the split budget is at least the all-active one.
 
 **Consequence.**  Charged at its own premise, the paper's 8-ms storage cadence cannot raise the
-success bound of `StochasticSuccess.success_at_point` (`≥ 0.0254` per run, from the all-active
+success bound of `StochasticSuccess.success_at_point` (`≥ 0.0010` per run, from the all-active
 count): what the cadence saves is syndrome rounds, which no runtime or success figure here prices.
 -/
 
@@ -38,8 +38,8 @@ open FormalRV.Descent.Passes
 /-- The memory rate of one block round at `d = 27`, `C · Λ^{−(d+1)/2}` with `C = 0.1`, `Λ = 10`. -/
 noncomputable abbrev zhRateRound : ℝ := 1 / 10 ^ 15
 
-/-- The coverage factor `P/R`: the 8-ms storage period over the 1,102,000 ns round. -/
-noncomputable def zhIdleFactor : ℝ := 8000000 / 1102000
+/-- The coverage factor `P/R`: the 8-ms storage period over the 1,201,000 ns round. -/
+noncomputable def zhIdleFactor : ℝ := 8000000 / 1201000
 
 /-- **A storage round costs at least `P/R` active rounds** at every `ε_idle ≥ 1.73·10⁻¹⁴`. -/
 theorem zh_idle_ratio (εi : ℝ) (hεi : 173 / 10 ^ 16 ≤ εi) (hεi1 : εi < 1) :

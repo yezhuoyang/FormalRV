@@ -5,19 +5,19 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "c1fc48bc3",
- "binaries_built_from": "the listing: qec_sys_staged of main at 33231d593 (SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=7000; reproduction by main's compiler after the closure merge is pending); the .qec stage: prepare_qec at f0391c323, which main reproduces byte for byte; the VM: resource_vm.ml 0a2ebfcc (symsum 0ef7819a); the listing digests identify the compiled programs",
+ "source_revision": "machine standard (owner, 10 November 2026, issue #27): the listing of record 1c98dfe3 compiled again on 15 November 2026 on the standard machine, with admission control holding back 440,000 bits/us of classical data (classical-headroom=440000, owner, 15 November 2026)",
+ "binaries_built_from": "the listing: qec_sys_staged of main at 33231d593, the compiler of the listing of record (SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=7000; the control compile on paper.machine reproduced 1c98dfe3 byte for byte the same day); the .qec stage: prepare_qec at f0391c323, which main reproduces byte for byte; the VM: resource_vm of cdab305a4 (ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b, symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a, the provenance of the VM report)",
  "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qppm": "prepare_mapped_qppm FormalRV/Audit/Zhou2025/Zhou2025.prog --accx-open -o Zhou2025.qppm (each Toffoli through one |AutoCCZ>, S-ACCX and S-ACCX-OPEN)",
   "qec": "prepare_qec Zhou2025.qppm --code surface --distance 27 --requires --opt synth-rotations,grid-layers,fuse-toffoli,fuse-ccz,fuse-hcxh,reset-read,fuse-cx-pair,fuse-cx,fuse-cz,transversal-gates,fuse-fanout,dead-port-read (prepare_qec at f0391c323 or later: R1's reset reads store their outcome, #37)",
-  "system": "qec_sys_staged Zhou2025.qec --machine Resource/Inputs/paper.machine --maintenance background --point Resource/Inputs/paper.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,exact-quotients,table-slots,scaled-presences,lattice-surgery,bounded-peaks,defer-frames,early-readouts",
-  "vm": "resource_vm Zhou2025.sysprog --json --require-specs --machine Resource/Inputs/paper.machine --inputs Resource/Inputs/paper.inputs (memory settings only: OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_CACHE_WORDS=64000000, FORMALRV_VM_CACHE_SCOPE=1, FORMALRV_VM_SPILL_DIR; no work limit raised)"
+  "system": "qec_sys_staged Zhou2025.qec --machine Resource/Inputs/Standard/Zhou2025.machine --maintenance background --point Resource/Inputs/paper.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,exact-quotients,table-slots,scaled-presences,lattice-surgery,bounded-peaks,defer-frames,early-readouts,classical-headroom=440000",
+  "vm": "resource_vm Zhou2025.sysprog --json --require-specs --machine Resource/Inputs/Standard/Zhou2025.machine --inputs Resource/Inputs/paper.inputs (memory settings only: OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_CACHE_WORDS=64000000, FORMALRV_VM_CACHE_SCOPE=1, FORMALRV_VM_SPILL_DIR; no work limit raised)"
  },
  "artifacts": [
   {
-   "path": "FormalRV/Audit/Zhou2025/Resource/Inputs/paper.machine",
-   "md5": "c68a6bc6f18a9fce1db490a2fab7a072"
+   "path": "FormalRV/Audit/Zhou2025/Resource/Inputs/Standard/Zhou2025.machine",
+   "md5": "77d705ce93b229e0f112c69110b97f18"
   },
   {
    "path": "FormalRV/Audit/Zhou2025/Resource/Inputs/paper.inputs",
@@ -25,35 +25,50 @@
   }
  ],
  "qec_md5": "d790e6e6a22f01cfabf4e026c6840538",
- "listing_md5": "1c98dfe399f26453ed7460310ab80426",
+ "listing_md5": "e92ebd4a67172a4b3eb5c0be0b4aa018",
  "vm_report": "FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint/vm.json",
  "listing_installed": "FormalRV/Audit/Zhou2025/Zhou2025.sysprog",
  "written_specification": {
-  "program_runtime_ns": "376623343989959696",
-  "program_qubits": 21154154,
+  "program_runtime_ns": "779219265470382416",
+  "program_qubits": 22992396,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
  },
  "vm": {
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 376623343989959696,
-  "peak_qubits_upper_bound": 18176493,
-  "cpu_seconds": 4241.906028,
-  "listing_md5": "1c98dfe399f26453ed7460310ab80426",
-  "inputs_md5": "36699c45ff494601d81edb4e03ac6593"
+  "runtime_upper_bound_ns": 779219265470382416,
+  "peak_qubits_upper_bound": 19031802,
+  "cpu_seconds": 4629.235,
+  "listing_md5": "e92ebd4a67172a4b3eb5c0be0b4aa018",
+  "inputs_md5": "36699c45ff494601d81edb4e03ac6593",
+  "machine_md5": "77d705ce93b229e0f112c69110b97f18",
+  "service_reservations": {
+   "max_parallel_gates": 13660696,
+   "factories": 66,
+   "decoders": 19432,
+   "classical_data_bandwidth": 14146496,
+   "qubit_routing_bandwidth": 3096063,
+   "ancilla_bandwidth": 13310920
+  }
  },
  "result": {
-  "runtime_ns": "376623343989959696",
-  "hours": 104617.59555276658,
-  "days": 4359.066481365274
+  "runtime_ns": "779219265470382416",
+  "hours": 216449.79596399513,
+  "days": 9018.741498499798
  },
+ "against_listing_before": "9,018.74 d against 4,359.07 d on the machine before (x2.069): each 27-round merge decode waits 19.7 ms for its input (each decoder takes the board's 1 bit/µs, 27 rounds of 728 checks; the compiler's streamed decode is off in this recipe), the check round takes 1.201 ms against the paper's 1 ms (two 100 µs resets on its critical path), and classical-headroom=440000 adds 0.85% (8,942.47 d on the same machine without it, a listing above its parallel gates, decoders, classical data and ancilla supply)",
  "failures": [],
- "compile_seconds": 4714,
- "compile_peak_gb": 8.45,
- "vm_seconds": 4245,
- "vm_peak_gb": 1.88,
+ "compile_seconds": 5691,
+ "compile_peak_gb": 6.56,
+ "vm_seconds": 4702,
+ "vm_peak_gb": 1.7,
  "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard/README.md, by the standard of the seven audits: 19,032,000 qubits, the program's peak, in place of the paper's 19,000,000 atoms (Table II), which the listing exceeds by 0.17% (owner, 15 November 2026), a 100 us reset (the 1 ms cycle less four 100 us gate layers and the 500 us readout), the paper's 500 us decoder, an 11 ms |T> state, and the board-sized capacities raised to the program's peak (19,444 decoders, 1 bit/us of decoder input, 13,688,576 parallel gates, 14,155,232 bits/us of classical data, 13,319,140 qubits/us of ancilla supply, 3,172,608 qubits/us of routing) in place of the machine before's unbounded ones; the listing compiled with classical-headroom=440000: the compiler plans the classical step of cPrepMasked to the whole capacity and the root's whole-window sum lands about 430,000 bits/us above any capacity it is given (owner, 15 November 2026)."
+  },
   {
    "name": "factory_latency",
    "source": "OURS",
@@ -64,7 +79,5 @@
    "source": "owner decision 2026-10-18",
    "text": "Atom movement is the route system call at a constant 500 us."
   }
- ],
- "change_2026_10_21": "Recompiled after the .qppm took one |AutoCCZ> per Toffoli (S-ACCX-OPEN; Zhou et al. main.tex:555-559), where it was the dictionary's seven-T body that prepare_qec re-fused into a plain CCZ consumed through transversal gates. The AutoCCZ's couplings are lowered by lattice surgery (R1 has no transversal coupling for it), so the deadline rose from 325,716,867,977,191,120 ns (3,769.9 d) to 378,129,354,174,176,400 ns (4,376.5 d).",
- "change_2026_11_09": "Recompiled with lattice-surgery, bounded-peaks, defer-frames and early-readouts (the owner's regeneration of the listings of record, 4-5 November 2026): every merge is seam-strip lattice surgery at full distance, where the listing before measured products by ladders and cats, not fault-tolerant at full distance. The .qec stage is re-lowered at f0391c323 (#37; 3 gadgets, one line each) and the VM is 0a2ebfcc. The deadline fell from 378,129,354,174,176,400 ns (4,376.5 d) to 376,623,343,989,959,696 ns (4,359.1 d); the listing before gives the same 4,376.5 d on 0a2ebfcc. The compile ran beside other jobs on the shared computer, so its wall time is not a clean measure."
+ ]
 }

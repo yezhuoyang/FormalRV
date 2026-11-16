@@ -1,8 +1,8 @@
-gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^kL), c: rv_ic + rv_qrec + 2*(2^kH - 1) + 2*((2^kH - 1)*2^kL) + 2*(2^kL - 1) + 2*((2^kL - 1)*2^kH) + 2*(2^kH*2^kL) + 4, syndrome: rv_is + rv_qsyn + 5824*(2^kH - 1) + 5824*((2^kH - 1)*2^kL) + 5824*(2^kL - 1) + 5824*((2^kL - 1)*2^kH) + 5824*(2^kH*2^kL) + 11648](W, kL, kH, ppLow, ppHigh, tOff, qecParam58, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 442810080*(2^kH*2^kL) ns:
+gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^kL), c: rv_ic + rv_qrec + 2*(2^kH - 1) + 2*((2^kH - 1)*2^kL) + 2*(2^kL - 1) + 2*((2^kL - 1)*2^kH) + 2*(2^kH*2^kL) + 4, syndrome: rv_is + rv_qsyn + 5824*(2^kH - 1) + 5824*((2^kH - 1)*2^kL) + 5824*(2^kL - 1) + 5824*((2^kL - 1)*2^kH) + 5824*(2^kH*2^kL) + 11648](W, kL, kH, ppLow, ppHigh, tOff, qecParam58, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 444890080*(2^kH*2^kL) ns:
   case 1 - (1 - (2^kL - 2^kH)):
     1:
-      for 0 <= gridpass_layer2 < 2^kL every 442810080*2^kH ns:
-        for 0 <= gridpass_row2__par < 2^kH every 442810080 ns:
+      for 0 <= gridpass_layer2 < 2^kL every 444890080*2^kH ns:
+        for 0 <= gridpass_row2__par < 2^kH every 444890080 ns:
           case 1 - (1 - (gridpass_layer2 + gridpass_row2__par - (2^kL - 1))):
             1:
               @0 ns  source c[qecParam58:qecParam58 + (W - 1)] -> parity  bits=W  ⊕ rv_parity22 < W . (source c[qecParam58 + rv_parity22] ∧ Tbar[W*tOff*2^kL + rv_parity22*2^kL + (gridpass_layer2 + gridpass_row2__par - 2^kL)]/2^gridpass_row2__par%2)  -> c[2*(gridpass_layer2*2^kH) + 2*gridpass_row2__par + rv_qrec + 2*(2^kH*2^kL) + 1]
@@ -1471,11 +1471,11 @@ gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^k
                 for 0 <= rv_tv24 < 729 every 0 ns:
                   @437401080 ns  H  data[729*gridpass_row2__par + 729*ppHigh + 729*rv_database + rv_tv24]
                 @437402080 ns  call surfaceRound(729*ppLow + 729*rv_database + 729*(gridpass_layer2 + gridpass_row2__par - 2^kL), 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 2912, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2912)
-                @438504080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 3640, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3640)
-                @439606080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 4368, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 4368)
-                @440708080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 5096, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 5096)
-                @441810080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2912:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3639] -> decode_syndrome  rounds=1
-                @441810080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3640:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 5823] -> decode_syndrome  rounds=3
+                @438603080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 3640, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3640)
+                @439804080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 4368, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 4368)
+                @441005080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 5096, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 5096)
+                @443662080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2912:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3639] -> decode_syndrome  rounds=1  input_ns=728000 ns
+                @442206080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 3640:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 5823] -> decode_syndrome  rounds=3  input_ns=2184000 ns
             0:
               @0 ns  source c[qecParam58:qecParam58 + (W - 1)] -> parity  bits=W  ⊕ rv_parity15 < W . (source c[qecParam58 + rv_parity15] ∧ Tbar[W*tOff*2^kL + gridpass_layer2 + gridpass_row2__par + rv_parity15*2^kL]/2^gridpass_row2__par%2)  -> c[2*(gridpass_layer2*2^kH) + 2*gridpass_row2__par + rv_qrec + 2*(2^kH*2^kL)]
               @40 ns  c[2*(gridpass_layer2*2^kH) + 2*gridpass_row2__par + rv_qrec + 2*(2^kH*2^kL)] -> pauli_frame_update
@@ -2944,13 +2944,13 @@ gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^k
                   @601080 ns  H  data[729*gridpass_row2__par + 729*ppHigh + 729*rv_database + rv_tv17]
                 @601080 ns  call surfaceRound(729*gridpass_layer2 + 729*gridpass_row2__par + 729*ppLow + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL), 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL))
                 @602080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 728, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 728)
-                @1704080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 1456, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 1456)
-                @2806080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 2184, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2184)
-                @3908080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL):5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 727] -> decode_syndrome  rounds=1
-                @3908080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 728:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2911] -> decode_syndrome  rounds=3
+                @1803080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 1456, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 1456)
+                @3004080 ns  call surfaceRound(729*gridpass_row2__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_anc + 5824*(2^kH*2^kL) + 2184, 5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2184)
+                @5661080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL):5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 727] -> decode_syndrome  rounds=1  input_ns=728000 ns
+                @4205080 ns  syndrome[5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 728:5824*(gridpass_layer2*2^kH) + 5824*gridpass_row2__par + rv_qsyn + 5824*(2^kH*2^kL) + 2911] -> decode_syndrome  rounds=3  input_ns=2184000 ns
     0:
-      for 0 <= gridpass_layer1 < 2^kH every 4908080*2^kL ns:
-        for 0 <= gridpass_row1__par < 2^kL every 4908080 ns:
+      for 0 <= gridpass_layer1 < 2^kH every 6889080*2^kL ns:
+        for 0 <= gridpass_row1__par < 2^kL every 6889080 ns:
           case 1 - (1 - (gridpass_layer1 + gridpass_row1__par - (2^kH - 1))):
             1:
               @0 ns  source c[qecParam58:qecParam58 + (W - 1)] -> parity  bits=W  ⊕ rv_parity8 < W . (source c[qecParam58 + rv_parity8] ∧ Tbar[W*tOff*2^kL + gridpass_row1__par + rv_parity8*2^kL]/2^(gridpass_layer1 + gridpass_row1__par - 2^kH)%2)  -> c[2*(gridpass_layer1*2^kL) + 2*gridpass_row1__par + rv_qrec + 1]
@@ -4420,10 +4420,10 @@ gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^k
                   @601080 ns  H  data[729*ppHigh + 729*rv_database + rv_tv10 + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH)]
                 @601080 ns  call surfaceRound(729*gridpass_row1__par + 729*ppLow + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 2912, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2912)
                 @602080 ns  call surfaceRound(729*ppHigh + 729*rv_database + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH), 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 3640, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 3640)
-                @1704080 ns  call surfaceRound(729*ppHigh + 729*rv_database + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH), 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 4368, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 4368)
-                @2806080 ns  call surfaceRound(729*ppHigh + 729*rv_database + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH), 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 5096, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 5096)
-                @3908080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2912:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 3639] -> decode_syndrome  rounds=1
-                @3908080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 3640:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 5823] -> decode_syndrome  rounds=3
+                @1803080 ns  call surfaceRound(729*ppHigh + 729*rv_database + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH), 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 4368, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 4368)
+                @3004080 ns  call surfaceRound(729*ppHigh + 729*rv_database + 729*(gridpass_layer1 + gridpass_row1__par - 2^kH), 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 5096, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 5096)
+                @5661080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2912:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 3639] -> decode_syndrome  rounds=1  input_ns=728000 ns
+                @4205080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 3640:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 5823] -> decode_syndrome  rounds=3  input_ns=2184000 ns
             0:
               @0 ns  source c[qecParam58:qecParam58 + (W - 1)] -> parity  bits=W  ⊕ rv_parity1 < W . (source c[qecParam58 + rv_parity1] ∧ Tbar[W*tOff*2^kL + gridpass_row1__par + rv_parity1*2^kL]/2^(gridpass_layer1 + gridpass_row1__par)%2)  -> c[2*(gridpass_layer1*2^kL) + 2*gridpass_row1__par + rv_qrec]
               @40 ns  c[2*(gridpass_layer1*2^kL) + 2*gridpass_row1__par + rv_qrec] -> pauli_frame_update
@@ -5892,8 +5892,8 @@ gadget maskedPhaseParity[data: 729*ctrl + 729, ancilla: rv_anc + 11648*(2^kH*2^k
                   @601080 ns  H  data[729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database + rv_tv3]
                 @601080 ns  call surfaceRound(729*gridpass_row1__par + 729*ppLow + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn)
                 @602080 ns  call surfaceRound(729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 728, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 728)
-                @1704080 ns  call surfaceRound(729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 1456, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 1456)
-                @2806080 ns  call surfaceRound(729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 2184, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2184)
-                @3908080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 727] -> decode_syndrome  rounds=1
-                @3908080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 728:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2911] -> decode_syndrome  rounds=3
+                @1803080 ns  call surfaceRound(729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 1456, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 1456)
+                @3004080 ns  call surfaceRound(729*gridpass_layer1 + 729*gridpass_row1__par + 729*ppHigh + 729*rv_database, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_anc + 2184, 5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2184)
+                @5661080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 727] -> decode_syndrome  rounds=1  input_ns=728000 ns
+                @4205080 ns  syndrome[5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 728:5824*(gridpass_layer1*2^kL) + 5824*gridpass_row1__par + rv_qsyn + 2911] -> decode_syndrome  rounds=3  input_ns=2184000 ns
 
