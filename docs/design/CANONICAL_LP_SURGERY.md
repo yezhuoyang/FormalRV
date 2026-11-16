@@ -547,10 +547,11 @@ offset, the record bases and the loop index as parameters of the walk. So the VM
 of the unit. What the whole program has and the small one has not is the window of the multiplier that the
 step reads: 5 wires at `5k` of a register, whose block and position in it are `(5k + i)/36` and `(5k + i) % 36`,
 not affine in the step k. The VM cuts the loop over a pass's 418 steps where those change. Its walk of the
-statement on the listing of 13 November has not ended after 36 hours of cpu, and is not run on the listing of
+statement on the listing of 13 November gave no verdict: it was stopped when its memory reached 16 GB, after
+56.9 hours of cpu, still in the first of the 303 pairs of multiplications. It is not run on the listing of
 14 November. In the first 3 hours: one parametric walk of the step (503 s), 706 cuts at that operand, 35
 walks of the step for the pieces of the first pass's loop, and an hour and a half comparing the records of
-the pieces
+the pieces. At the stop: 4,514 cuts, and all but 310 s of the cpu in the four multiply-add passes of that pair
 ([the study's account](../../FormalRV/Audit/CainXuFixedSmallerCode/Resource/Surgery/README.md#the-vms-verdict)).
 The unit is validated as a program of its own (`--root`, and as a cut of the program).
 

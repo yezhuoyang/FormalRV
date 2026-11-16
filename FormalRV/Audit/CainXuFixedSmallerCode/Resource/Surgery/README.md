@@ -548,8 +548,8 @@ the `OLD=1` of the `lookup` step has its lowering options), that of 11 November 
 `2da98330b9d24ed5a658f478d0bb3958`, 1,248.9 days; `OLD=3`), that of the first batch of 13 November, with the
 cat (md5 `0722c337730e9710b285bcac5dcd43b9`, 785.0 days; `OLD=4`) and that of its second batch, with the
 extractor (md5 `332b00acbbf8755e79d25a98f8a5f689`, 642.2 days; `OLD=6`). The receipts of the last are kept in
-[`Program/Nov13/`](Program/Nov13): the VM's walk of its exponentiation was still running when it was replaced
-([the verdict](#the-vms-verdict)).
+[`Program/Nov13/`](Program/Nov13): the VM's walk of its exponentiation was running when it was replaced and
+gave no verdict ([the verdict](#the-vms-verdict)).
 
 | Step of the chain | Result on the whole program, unthickened windows |
 |---|---|
@@ -726,7 +726,7 @@ md5 (`c57cf3fe6467c9c30c14b1ce27770786`).
 | 2 | second coset preparation | `RESOURCE_VALIDATED` | 10,821,150,897,555,000 | 2,097,445 | 1,186,353 | 153 |
 | 3 | Hadamards on the 3,029 exponent wires | `RESOURCE_VALIDATED` | 10,821,151,040,928,000 | 1,726,308 | 941,107 | 27 |
 | 4 | `X(ctrlWire)` | `RESOURCE_VALIDATED` | 10,821,151,040,929,000 | 1,447,200 | 694,656 | 6 |
-| 5 | the modular exponentiation: a loop over 303 pairs of multiplications, then a tail of no trip at 606 | **no verdict**: the whole statement was not walked on this listing; on the listing of 13 November its walk has not ended after 36 cpu-hours ([below](#the-vms-verdict)) | | | |
+| 5 | the modular exponentiation: a loop over 303 pairs of multiplications, then a tail of no trip at 606 | **no verdict**: the whole statement was not walked on this listing; on the listing of 13 November its walk was stopped at 16 GB of memory after 56.9 cpu-hours, without a verdict ([below](#the-vms-verdict)) | | | |
 | | its tail (`--inner 2`) | `RESOURCE_VALIDATED` | 44,837,696,939,473,000 at the tail's end | 1,447,200 | 694,656 | 41 |
 | | one lookup with its addition and unlookup and the copies of the exponent's window, as a program of its own (`--root`) | `RESOURCE_VALIDATED` | 67,149,153,000 (its own span) | 9,365,597 | 6,887,402 | 1,333 |
 | 6 | the inverse Fourier transform | `RESOURCE_VALIDATED` | 50,528,723,400,044,000 | 1,451,237 | 697,249 | 6,231 |
@@ -764,17 +764,25 @@ compared. The pass now leaves such a unit without windows
 ([the pass](../../../../../docs/design/CANONICAL_LP_SURGERY.md#the-pass)).
 
 **The exponentiation at the paper point.** The walk of statement 5 was started on the listing of 13 November
-(`PIECES=5`) and has not ended after 36 hours of cpu; it was not started on the listing of 14 November, whose
-exponentiation has the same loops. Its diagnostics (`FORMALRV_VM_DIAG`), read after the first 3 hours, say
-what it does. It walks the lookup with its addition once, with the offsets as parameters (503 s). The loop
-over the 418 steps of a pass it cannot take as one: a step reads a window of the multiplier, 5 wires at `5k`
-of a register, whose block and position in it are `(5k + i)/36` and `(5k + i) % 36`, not affine in the step k.
-It cut the loop at that operand 706 times, was refused the parametric walk of a step 35 times (`OPERAND:
-negative physical index`), walked the step for 35 pieces of the loop, and compared the records of the pieces
-for an hour and a half (208 million comparisons). It was then in the second of the step's two copies, and
-after 13 hours was comparing records again. The small exponentiation has no such operand: its multiplier is
-in one block. A verdict of that walk, when it ends, belongs with the receipts of its listing in
-[`Program/Nov13/`](Program/Nov13).
+(`PIECES=5`) and gave no verdict. It was stopped after 204,846 s of cpu (56.9 hours, from 13 to 16 November)
+when the VM's memory reached 16 GB, the limit set for that run on a computer of 24 GB; the VM had written no
+report. It was not started on the listing of 14 November, whose exponentiation has the same loops. Its
+diagnostics (`FORMALRV_VM_DIAG`) say what it did. It walks the lookup with its addition once, with the
+offsets as parameters (503 s). The loop over the 418 steps of a pass it cannot take as one: a step reads a
+window of the multiplier, 5 wires at `5k` of a register, whose block and position in it are `(5k + i)/36` and
+`(5k + i) % 36`, not affine in the step k. In the first 3 hours it cut the loop at that operand 706 times,
+was refused the parametric walk of a step 35 times (`OPERAND: negative physical index`), walked the step for
+35 pieces of the loop, and compared the records of the pieces for an hour and a half (208 million
+comparisons). It never left the first of the 303 pairs of multiplications. At the stop it had cut the loop at
+that operand 4,514 times and been refused the parametric walk of a step 455 times, had walked the pair's two
+multiplications 10 and 7 times with parameters, and was comparing records in the second pass of the first;
+its count of the listing's statements had stood at 3,375,887 of 3,863,750 since the eighth hour. The four
+multiply-add passes of the pair account for 204,536 s of the cpu and the walks of the step inside them for
+1,541 s: the time went to the passes' own frames, and 346 of the VM's 377 progress lines are in its comparison
+of records. The small exponentiation has no such operand: its multiplier is in one block. The diagnostics at
+the stop and the progress lines at which the statement count changed, with the last and the VM's closing
+lines, are with the receipts of that listing
+([`5.vm.diag`](Program/Nov13/Pieces/5.vm.diag), [`5.vm.progress.txt`](Program/Nov13/Pieces/5.vm.progress.txt)).
 
 **What this establishes.** The VM has validated seven of the eight statements of the windowed listing against
 every contract and the machine's capacities: allocation and release, exclusive use of every qubit by the

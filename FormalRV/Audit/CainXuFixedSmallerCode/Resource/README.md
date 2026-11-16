@@ -64,10 +64,11 @@ In the order they block the full result:
 1. **A VM verdict on the exponentiation.** Every other statement of the windowed program is validated, and so
    is an exponentiation of four multiplications with the program's loops, in which the VM walks the lookup with
    its addition twice for 144 calls ([the verdict](Surgery/README.md#the-vms-verdict)). The VM's walk of the
-   whole exponentiation of the listing of 13 November has not ended after 36 hours of cpu, and is not started
+   whole exponentiation of the listing of 13 November gave no verdict: it was stopped when its memory reached
+   16 GB, after 56.9 hours of cpu, still in the first of the 303 pairs of multiplications. It is not started
    on the listing of 14 November. What slows it is the window of the multiplier a step reads, 5 wires at
    `5k`, whose block and position in it are not affine in the step: the VM cuts the loop over a pass's 418
-   steps there and walks the step again for the pieces.
+   steps there, walks the step again for the pieces and compares their records.
 2. **The qubits.** 9.3 million in a step, 6 times the serial listing's 1.47 million and more than 90 times the
    paper's atoms ([the account](Surgery/README.md#the-qubits)); 23.0 million until 13 November. The ancilla of
    a fix-up is a label of a block that trips share since 14 November, in a window whose products are each

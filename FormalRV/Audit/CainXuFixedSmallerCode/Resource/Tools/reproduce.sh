@@ -58,8 +58,9 @@
 #                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
 #                 transform, 6, takes about two hours of cpu), then one lookup with its addition as a root.  PIECES
 #                 chooses them (K, K.J for --inner J, K.J@LO:HI for --trips); PIECES=5 starts the walk of the
-#                 exponentiation, for which this study has no verdict (not ended after 36 cpu-hours on the
-#                 listing of 13 November; FORMALRV_VM_DIAG=FILE writes what the VM walks and cuts).  JOBS
+#                 exponentiation, for which this study has no verdict (on the listing of 13 November it was
+#                 stopped at 16 GB of memory after 56.9 cpu-hours; FORMALRV_VM_DIAG=FILE writes what the VM
+#                 walks and cuts; the script sets no memory limit for the VM).  JOBS
 #                 (default 4) runs that many at once.  Not part of `all`
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u

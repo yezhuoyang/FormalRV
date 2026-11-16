@@ -68,12 +68,5 @@
     "rule": "in flight: tell this session before editing",
     "paths": "compiler/analysis/system_sensitivity/{shot_count,shot_count_cases,export_hierarchy}.ml",
     "since": "2026-10-31"
-  },
- {
-  "session": "claude-cainxu-extractor (the owner's 24 GB computer, worktree FormalRV-cainxu)",
-  "lane": "CainXuFixedSmallerCode: the VM on the exponentiation (the walk of statement 5 on the listing of 13 November is running in compiler/_scratch/cainxu-extractor-2026-11-13; its verdict goes to Resource/Surgery/Program/Nov13/Pieces with a note in the study's READMEs). The fix-up under its outcome, the shared ancilla blocks and the joint windows are installed (branch audit/cainxu-extractor)",
-  "rule": "in flight: ask in the owner's session before editing",
-  "paths": "FormalRV/Audit/CainXuFixedSmallerCode/**, docs/design/CANONICAL_LP_SURGERY.md (the paragraph on the VM and the exponentiation)",
-  "since": "2026-11-13"
- }
+  }
 ]
