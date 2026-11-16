@@ -69,13 +69,6 @@
     "paths": "compiler/analysis/system_sensitivity/{shot_count,shot_count_cases,export_hierarchy}.ml",
     "since": "2026-10-31"
   },
-  {
-    "session": "formalrv-d8 (owner's order 2026-11-10: one machine standard for the seven audits; Table IV and reruns)",
-    "lane": "The seven audits are installed on the machine of the standard (branch machine-std/install, merged into main 2026-11-15) and ResourceVC carries them (496b947); still claimed: the scratch of the reruns, deleted by formalrv-d8 when the owner releases it",
-    "rule": "in flight: tell formalrv-d8 before editing",
-    "paths": "D:/formalrv_work/machine-std-20261110/**, compiler/_scratch/machine-spec-standard-2026-11-10/**",
-    "since": "2026-11-10"
-  },
  {
   "session": "claude-cainxu-extractor (the owner's 24 GB computer, worktree FormalRV-cainxu)",
   "lane": "CainXuFixedSmallerCode: the VM on the exponentiation (the walk of statement 5 on the listing of 13 November is running in compiler/_scratch/cainxu-extractor-2026-11-13; its verdict goes to Resource/Surgery/Program/Nov13/Pieces with a note in the study's READMEs). The fix-up under its outcome, the shared ancilla blocks and the joint windows are installed (branch audit/cainxu-extractor)",
