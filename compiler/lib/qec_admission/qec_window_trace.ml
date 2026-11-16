@@ -41,6 +41,21 @@
    a letter under a condition commutes as the letter does). A loop of at most one trip on such a mask
    (`for g < MASK % 2`) is its body under that condition.
 
+   A product whose factors all carry one record selector (`Z[..]^c[..]`: measured when the record is 1, the
+   identity when it is 0) is the product under that record as a condition, as a merge under `when c[..]:` is.
+   Two things about fresh blocks under conditions follow from what a condition means, and are applied to both
+   stages before they are compared:
+   - a block may be created under a guard when every operation on it is under that guard; whether its creation is
+     under the guard is not compared (a block created and never used is nothing);
+   - a block prepared in a product state (`prepare |+> -> LogicalAncilla[..)`) is as many qubits as it has labels,
+     each prepared alone: a qubit that an operation names is a creation of its own, and one that none names is
+     not compared (a pass may make the fresh qubits of several trips labels of one block);
+   - a measurement on qubits of fresh blocks alone is under every condition that all the other operations on
+     those qubits are under, when every reader of its outcome is under them too: where one of them fails, the
+     qubits are as they were created, nothing else is acted on and nothing reads the outcome.
+   So a fix-up written `when c: { x in |+>; M(P1 Z_x); M(X_x P2); M(Z_x); frames }` and the same with x created
+   and read out outside the condition and the two products under the selector c are one list of operations.
+
    A window's products act at once, so they must share no operand. A product on labels the code's declared
    symmetry leaves out (the residual rows a window of such a code also measures) is left out of the comparison,
    and any other operation on such a label is refused. A call is a barrier: no operation moves across it, and
@@ -75,7 +90,8 @@ type op =
   ; barrier : int                        (* the calls before it *)
   ; idle : bool }                        (* a window's product on residual labels only *)
 
-type run = { ops_ : op list; creations : (int * string) list; calls : string list; windows : int; products : int }
+type run = { ops_ : op list; creations : (int * string) list; calls : string list; windows : int; products : int
+           ; idle_fresh : int list   (* the creations that are prepared qubits on labels the declared symmetry leaves out *) }
 
 let lit_of env (e : idx) : int option = match (try fold (subst_idx env e) with Refused _ -> e) with Lit n -> Some n | _ -> None
 let need what env e = match lit_of env e with
@@ -98,15 +114,31 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
   let cell_terms : (string, string) Hashtbl.t = Hashtbl.create 4 in
   let seam = ref None in
   let stores = ref 0 and open_parities = ref 0 in
+  let guarded : (int * (read * bool) list) list ref = ref [] in   (* a creation under a guard, with its conditions *)
+  (* a block prepared in a product state: its state and the conditions of its preparation; the creation of each of
+     its labels an operation names; the creations of labels the declared symmetry leaves out *)
+  let prepared : (int, string * (read * bool) list * int) Hashtbl.t = Hashtbl.create 256 in
+  let qubits : (int * int * int, int) Hashtbl.t = Hashtbl.create 256 and preparations = ref 0 in
+  let idle_creation : (int, unit) Hashtbl.t = Hashtbl.create 4 in
   let idle_label fam l = match List.assoc_opt fam residual with Some kc -> l >= kc | None -> false in
-  let operand env (f : lfactor) : operand * string =
+  let operand ?(selected = false) env (f : lfactor) : operand * string =
     let b = need "a block index" env f.patch and l = need "a logical index" env f.logical in
     let role sel = Qppm_ast.pkind_pretty f.lkind ^ sel in
-    if f.lsel <> None then unsupported "a record-selected factor";
+    if f.lsel <> None && not selected then unsupported "a record-selected factor";
     if f.lfam = areg_pretty ALogical then
-      (match Hashtbl.find_opt lanc b with
-       | Some (c, off) -> (OFresh (c, off, l), role "")
-       | None -> (OOuter (f.lfam, b, l), role ""))
+      (match Hashtbl.find_opt lanc b, Hashtbl.find_opt prepared b with
+       | Some (c, off), _ -> (OFresh (c, off, l), role "")
+       | None, Some (kind, conds, gen) ->
+           let c = match Hashtbl.find_opt qubits (b, l, gen) with
+             | Some c -> c
+             | None ->
+                 let c = !ncreations in incr ncreations;
+                 if conds <> [] then guarded := (c, conds) :: !guarded;
+                 if idle_label f.lfam l then Hashtbl.replace idle_creation c ();
+                 creations := (c, kind) :: !creations;
+                 Hashtbl.replace qubits (b, l, gen) c; c in
+           (OFresh (c, 0, 0), role "")
+       | None, None -> (OOuter (f.lfam, b, l), role ""))
     else (OData (f.lfam, b, l), role "") in
   let text env e = pp (let e = subst_idx env e in try fold e with Refused _ -> e) in
   let cell env r i =
@@ -125,6 +157,13 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
         (match reg, Hashtbl.find_opt writers (lo, hi) with
          | CRec, Some o -> (ROut o, false)
          | _ -> (RRec (Printf.sprintf "%s[%d,%d)" (match reg with CRec -> "c" | CSyn -> "syndrome") lo hi), false)) in
+  (* a product's operands and, when its factors all carry one selector, that selector as a condition *)
+  let product env (t : ltarget) : (operand * string) list * (read * bool) list =
+    match t with
+    | f :: rest when f.lsel <> None ->
+        if List.exists (fun (g : lfactor) -> g.lsel <> f.lsel) rest then unsupported "a product with factors under different selectors";
+        (List.map (operand ~selected:true env) t, [ read env (Option.get f.lsel) ])
+    | _ -> (List.map (operand env) t, []) in
   let emit ?(idle = false) ?writes ?outcome ~conds kind ops reads =
     out := { kind; ops; reads = reads @ conds; writes; outcome; barrier = !ncalls; idle } :: !out in
   let fresh_outcome bands = let o = !noutcomes in incr noutcomes; List.iter (fun b -> Hashtbl.replace writers b o) bands; o in
@@ -135,16 +174,21 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
      the creation's kind is in the block's name, so a block used before it is created, or created in another
      state, has another name. *)
   let create ~conds env kind (b : band) =
-    if conds <> [] then unsupported "a fresh block created under a guard";
     let lo = need "a LogicalAncilla band" env b.lo and hi = need "a LogicalAncilla band" env b.hi in
     let c = !ncreations in incr ncreations;
+    if conds <> [] then guarded := (c, conds) :: !guarded;
     creations := (c, Printf.sprintf "%s x%d" kind (hi - lo)) :: !creations;
-    for i = lo to hi - 1 do Hashtbl.replace lanc i (c, i - lo) done in
+    for i = lo to hi - 1 do Hashtbl.remove prepared i; Hashtbl.replace lanc i (c, i - lo) done in
+  let prepare ~conds env kind (b : band) =
+    let lo = need "a LogicalAncilla band" env b.lo and hi = need "a LogicalAncilla band" env b.hi in
+    incr preparations;
+    for i = lo to hi - 1 do Hashtbl.remove lanc i; Hashtbl.replace prepared i (kind, conds, !preparations) done in
   let stmt ~conds env (s : stmt) = match s with
     | Alloc _ | PrepPlus _ | Request _ | Release | Decode _ | Extract _ | Split _ | ExtractSurgery _ | SplitSurgery _ -> ()
     | MergeOp (t, Some m) when m.mfan = None ->
         let hi = need "a merge's record band" env m.mout.hi in
-        seam := Some (measure ~conds "measure" (List.map (operand env) t) [ (hi - 2, hi) ])
+        let ops, under = product env t in
+        seam := Some (measure ~conds:(conds @ under) "measure" ops [ (hi - 2, hi) ])
     | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) ->
         if fn.frec <> None then unsupported "a family merge selected by records";
         let hi = need "a merge's record band" env m.mout.hi in
@@ -172,18 +216,18 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
         let all = List.map (fun t -> (env, t)) x.products @ family in
         let seen = Hashtbl.create 64 in
         List.iteri (fun j (env', t) ->
-            let ops = List.map (operand env') t in
+            let ops, under = product env' t in
             List.iter (fun (o, _) ->
                 if Hashtbl.mem seen o then unsupported "window `%s`: two of its products share an operand" x.wname;
                 Hashtbl.replace seen o ()) ops;
             let idle = ops <> [] && List.for_all (fun (o, _) -> match o with
                 | OData (f, _, l) | OOuter (f, _, l) -> idle_label f l
-                | OFresh (_, _, l) -> idle_label (areg_pretty ALogical) l) ops in
+                | OFresh (c, _, l) -> idle_label (areg_pretty ALogical) l || Hashtbl.mem idle_creation c) ops in
             incr products;
-            ignore (measure ~idle ~conds "measure" ops [ (lo + j, lo + j + 1) ])) all
+            ignore (measure ~idle ~conds:(conds @ under) "measure" ops [ (lo + j, lo + j + 1) ])) all
     | Magic (k, n, Some b) -> create ~conds env (Printf.sprintf "%d %s" (need "a magic count" env n) (Qec_print.magic_pretty k)) b
     | Magic (_, _, None) -> unsupported "a magic state without a destination"
-    | PrepState (p, PFresh b) -> create ~conds env (Qec_print.pstate_pretty p) b
+    | PrepState (p, PFresh b) -> prepare ~conds env (Qec_print.pstate_pretty p) b
     | PrepState (p, PLogical f) -> emit ~conds ("prepare " ^ Qec_print.pstate_pretty p) [ (fst (operand env f), "reset") ] []
     | Frame t -> emit ~conds "frame" (List.map (operand env) t) []
     | CondFrame (ss, t) -> emit ~conds "frame" (List.map (operand env) t) (List.map (read env) ss)
@@ -246,7 +290,37 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
         incr ncalls in
   walk ~conds:[] [ (data_base_formal, Lit 0) ] body;
   if !stores > 0 && !open_parities > 0 then unsupported "a record parity over a symbolic range in a unit that stores into the source register";
-  { ops_ = List.rev !out; creations = List.rev !creations; calls = List.rev !calls; windows = !windows; products = !products }
+  (* fresh blocks under conditions (the header): the operations on each fresh qubit, and the readers of each outcome *)
+  let ops = Array.of_list (List.rev !out) in
+  let on : (int * int * int, int list) Hashtbl.t = Hashtbl.create 256 and readers : (int, int list) Hashtbl.t = Hashtbl.create 256 in
+  Array.iteri (fun i (o : op) ->
+      List.iter (function
+          | (OFresh (c, b, l), _) -> Hashtbl.replace on (c, b, l) (i :: Option.value ~default:[] (Hashtbl.find_opt on (c, b, l)))
+          | _ -> ()) o.ops;
+      List.iter (function
+          | (ROut x, _) -> Hashtbl.replace readers x (i :: Option.value ~default:[] (Hashtbl.find_opt readers x))
+          | _ -> ()) o.reads) ops;
+  Array.iteri (fun i (o : op) ->
+      let qubits = List.filter_map (function (OFresh (c, b, l), _) -> Some (c, b, l) | _ -> None) o.ops in
+      if (o.kind = "measure" || o.kind = "read out") && o.ops <> [] && List.length qubits = List.length o.ops then begin
+        let others = List.sort_uniq compare (List.filter (fun j -> j <> i) (List.concat_map (fun q -> Hashtbl.find on q) qubits)) in
+        match others with
+        | [] -> ()
+        | j :: rest ->
+            let common = List.filter (fun r -> List.for_all (fun k -> List.mem r ops.(k).reads) rest) ops.(j).reads in
+            let missing = List.filter (fun r -> not (List.mem r o.reads)) common in
+            let read_under = match o.outcome with
+              | Some x -> List.for_all (fun k -> List.for_all (fun r -> List.mem r ops.(k).reads) missing)
+                            (Option.value ~default:[] (Hashtbl.find_opt readers x))
+              | None -> true in
+            if missing <> [] && read_under then ops.(i) <- { o with reads = o.reads @ missing }
+      end) ops;
+  List.iter (fun (c, conds) ->
+      Hashtbl.iter (fun (c', _, _) users -> if c' = c then
+                       List.iter (fun k -> if not (List.for_all (fun r -> List.mem r ops.(k).reads) conds) then
+                                     unsupported "a fresh block created under a guard is used outside it") users) on) !guarded;
+  { ops_ = Array.to_list ops; creations = List.rev !creations; calls = List.rev !calls; windows = !windows; products = !products
+  ; idle_fresh = Hashtbl.fold (fun c () acc -> c :: acc) idle_creation [] }
 
 (* a resource under its canonical name *)
 let data_name f b l = Printf.sprintf "%s[%d][%d]" f b l
@@ -450,6 +524,7 @@ let residual_operation ~(residual : (string * int) list) (r : run) : string opti
       else List.find_map (fun (x, _) -> match x with
           | OData (f, b, l) | OOuter (f, b, l) when idle_label f l -> Some (Printf.sprintf "%s on %s[%d][%d]" o.kind f b l)
           | OFresh (_, _, l) when idle_label (areg_pretty ALogical) l -> Some (Printf.sprintf "%s on label %d of a fresh block" o.kind l)
+          | OFresh (c, _, _) when List.mem c r.idle_fresh -> Some (Printf.sprintf "%s on a residual label of a prepared block" o.kind)
           | _ -> None) o.ops) r.ops_
 
 let compare_bodies ?frame_bases ~(residual : (string * int) list) ~(name : string) (serial : prog) (windowed : prog) : verdict =

@@ -4,9 +4,10 @@
 #   dune build --root compiler bin/lp_canonical.exe bin/lp_surgery.exe bin/prepare_qec.exe bin/qec_sys_staged.exe \
 #     bin/window_trace.exe analysis/system_sensitivity/prepare_mapped_qppm.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
-# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|step|full-windows|full-compile|full-vm|all]
+# usage: FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|modexp|step|full-windows|full-compile|full-vm|all]
 #   code          the [[468,36,20]] declaration from its seed (lp_canonical), compared with Resource/Inputs/LP36.qec,
-#                 and its canonical-basis report, compared with Resource/Code/LP36.report.json
+#                 its canonical-basis report, compared with Resource/Code/LP36.report.json, and its canonical
+#                 extractors (lp_surgery extractor), compared with Resource/Code/LP36.extractor.json
 #   stages        .prog -> .qppm (prepare_mapped_qppm --ccx-open) -> .qec (prepare_qec, LP36), compared with the installed stages
 #   listing       .qec -> .sysprog (the staged compiler), compared with the installed listing; about 3 min, 2.5 GB
 #   vm            the resource VM on the installed listing at the paper point, by the six statements it validates
@@ -30,7 +31,18 @@
 #                 through the VM (about 25 min).  For the comparison, OLD=1: the recipe before 10 November; OLD=2:
 #                 the recipe of 11 November (no `commuting-groups`, `port-lanes`, `trip-bodies`); OLD=3: the
 #                 recipe of 12 November (no `data-first` nor `source-stores`, and no `call-windows` nor
-#                 `frame-widths` in the staged compile)
+#                 `frame-widths` in the staged compile); OLD=4: the recipe of 13 November (the table write's
+#                 product through a cat state, no `extractors`); OLD=5: that recipe with `extractors` (no
+#                 `interleave-carry`, `literal-base` nor `magic-chunks`, and no `late-prep`, `late-holders`,
+#                 `prompt-releases` nor `bit-slots` in the staged compile); OLD=6: the recipe of 13 November's
+#                 second batch (`uniform-fixups`: two ancilla blocks a fix-up; no `masked-fixups`,
+#                 `shared-ports`, `trip-outcomes`, `pair-levels` nor `joint-windows`, and no `parity-hulls` in
+#                 the staged compile)
+#   modexp        an exponentiation of four multiplications by a multiplier of 18 windows, the multiplications a
+#                 loop of numMults/2 trips as in the whole program: 144 lookups of 16 words of 16 bits with their
+#                 additions and unlookups.  Certified, compared, compiled without the checks of the finished
+#                 listing and run through the VM with any table of that size; the VM's count of its walks of the
+#                 lookup with its addition is printed (about 10 min).  Not part of `all`
 #   step          one lookup with its addition and unlookup at the paper point, the unit the exponentiation
 #                 repeats, as a program of its own with windows: certified, compared, compiled and run through
 #                 the VM (about 50 min; 10 GB, the comparison of its four million frames 8 of them).  Not part
@@ -44,13 +56,14 @@
 #                 compiles the serial stage the windowed one was compared with (5 min).  Not part of `all`
 #   full-vm       the resource VM on that listing at the paper point, by pieces (run full-compile first): the
 #                 seven statements it validates and the empty tail of the exponentiation (1 2 3 4 5.2 6 7 8; the
-#                 transform, 6, takes about an hour of cpu), then one lookup with its addition as a root.  PIECES
+#                 transform, 6, takes about two hours of cpu), then one lookup with its addition as a root.  PIECES
 #                 chooses them (K, K.J for --inner J, K.J@LO:HI for --trips); PIECES=5 starts the walk of the
-#                 exponentiation, for which this study has no verdict (stopped after 113 cpu-minutes).  JOBS
+#                 exponentiation, for which this study has no verdict (not ended after 36 cpu-hours on the
+#                 listing of 13 November; FORMALRV_VM_DIAG=FILE writes what the VM walks and cuts).  JOBS
 #                 (default 4) runs that many at once.  Not part of `all`
 # Every comparison is of the text without carriage returns.  A step stops at the first difference.
 set -u
-OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|step|full-windows|full-compile|full-vm|all]}; STEP=${2:-all}
+OUT=${1:?usage: reproduce.sh OUT_DIR [code|stages|listing|vm|windows|layer|adder|baseline|capacity|lookup|modexp|step|full-windows|full-compile|full-vm|all]}; STEP=${2:-all}
 LP_LAYERS=${LP_LAYERS:-4}; LP_COPIES=${LP_COPIES:-5}
 # the fault-distance obligations are asked at the paper's thickening only
 if [ "$LP_LAYERS" = 4 ] && [ "$LP_COPIES" = 5 ]; then CERTIFY="--systems"; else CERTIFY="--systems --certificate-only"; fi
@@ -84,13 +97,37 @@ SYS="pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-ch
 # data, off the data, frame updates, and a loop that stores each trip's outcome in a source cell of its own cut as
 # well.  Their System options: the table write through the cat and the copy tree's clock (SYSP12); a frame helper
 # of its band's width, so that a gadget that updates frames is a packed call, and a packed call's accesses at the
-# callee's own windows, so that a layer's wait for its states overlaps the layer before
+# callee's own windows, so that a layer's wait for its states overlaps the layer before (13 November, SYSP13); the
+# table write's product through its code's canonical extractor, not a cat state (SYSP14).  Then the carry tree's
+# paired levels as one sweep, every statement without rv_database, so that calls on different blocks are told
+# apart, and a Toffoli layer of more states than the machine has factories in loops of that many (WINP14); their
+# System options request a patch at its first use, a magic state when its consumer runs, and release a patch at
+# its last use; and a span charges a table bit as set, so that no step, span or time stamp reads the table: the
+# VM, given the table by its bounds, refuses the loops of the `modexp` step without it (SYSP15)
 WINP11="$WIN --opt window-runs --opt unroll-levels --opt literal-families"
 WINP12="$WINP11 --opt commuting-groups --opt port-lanes --opt trip-bodies"
-WINP="$WINP12 --opt data-first --opt source-stores"
-REFP="$REF --opt literal-families"
+WINP13="$WINP12 --opt data-first --opt source-stores"
+WINP14="$WINP13 --opt interleave-carry --opt literal-base --opt magic-chunks"
+REFP13="$REF --opt literal-families"
+REFP14="$REFP13 --opt interleave-carry --opt literal-base"
 SYSP12="$SYS,layered-windows,distance-loops,seam-layer,level-clocks,closed-spans,exact-clocks,cat-labels"
-SYSP="$SYSP12,call-windows,frame-widths"
+SYSP13="$SYSP12,call-windows,frame-widths"
+SYSP14="$SYSP13,extractors"
+SYSP15="$SYSP14,late-prep,late-holders,prompt-releases,bit-slots"
+# 14 November.  A fix-up of a Toffoli as the paper describes it, one ancilla measured with the data under the
+# outcome that selects it (no `uniform-fixups`): its two products under that outcome as a selector, so that the
+# products of the trips on a block are one window (`masked-fixups`); those ancillas as labels of blocks the trips
+# share (`shared-ports`); a product group's outcome bits in trip order, so that no reader and no selector is cut
+# at a window's end (`trip-outcomes`); the two levels of a trip of a carry tree as one gadget, written side by
+# side with their windows on a shared block one window (`pair-levels`, `joint-windows`).  The serial stage has the
+# same lowering: the guarded fix-up and the pair gadgets.  In the staged compile a record parity over a run of
+# bits reads that run, not every record of its form (`parity-hulls`): the readouts of the shared blocks then run
+# together.
+WINP="${WINP14/--opt uniform-fixups/--opt masked-fixups --opt shared-ports --opt trip-outcomes} --opt pair-levels --opt joint-windows"
+REFP="${REFP14/--opt uniform-fixups /} --opt pair-levels"
+SYSP="$SYSP15,parity-hulls"
+# `magic-chunks` cuts a layer at the lifted machine's factories
+FORMALRV_MAGIC_CHUNK_SIZE=$(grep -o 'factories: [0-9]*' $WIDE | head -1 | grep -o '[0-9]*'); export FORMALRV_MAGIC_CHUNK_SIZE
 verdict() { echo "  $1: $(grep -o '"status": *"[A-Z_]*"' "$2" | head -1) $(grep -o '"runtime_upper_bound_ns": *[0-9]*' "$2" | head -1) $(grep -o '"peak_qubits_upper_bound": *[0-9]*' "$2" | head -1)"; }
 # a permissive contract line for every gadget of a .qec, as the baseline's system contracts state them; with a
 # second argument the three bandwidths are that number (the lifted machine's) and the runtime 10^20 ns
@@ -122,6 +159,8 @@ if run code; then
   $B/lp_canonical.exe emit C36 --name LP36 --d 20 --pivots 0,1 -o "$OUT/LP36.qec" || exit 1
   joined $I/LP36.qec "$OUT/installed.LP36.qec"; same "$OUT/LP36.qec" "$OUT/installed.LP36.qec"
   same "$OUT/LP36.report.json" $Q/Resource/Code/LP36.report.json
+  $B/lp_surgery.exe extractor C36 --name LP36 --d 20 --pivots 0,1 > "$OUT/LP36.extractor.json" || { echo "  an extractor is refused by its certificate"; exit 1; }
+  same "$OUT/LP36.extractor.json" $Q/Resource/Code/LP36.extractor.json
 fi
 
 if run stages; then
@@ -177,7 +216,9 @@ fi
 # before it), and a program that calls it at literal arguments
 cut_program() { # $1 the cut, $2 the last gadget, $3 logical qubits, $4 the call
   joined $Q/$N.qppm "$1.full"
-  awk -v last="$2" '/^gadget /{ if (done) exit; on = 1; if (index($0, "gadget " last "(") == 1) done = 1 } on' "$1.full" > "$1"
+  # CUT_PARAMS: the parameters the call leaves free, declared as the program's
+  { [ -n "${CUT_PARAMS:-}" ] && printf 'params  %s\n\n' "$CUT_PARAMS"
+    awk -v last="$2" '/^gadget /{ if (done) exit; on = 1; if (index($0, "gadget " last "(") == 1) done = 1 } on' "$1.full"; } > "$1"
   printf 'program[q: %s, c: 1]:\n  %s @ id()\n' "$3" "$4" >> "$1"
   rm -f "$1.full"
 }
@@ -253,22 +294,26 @@ fi
 # Each is lowered serially and with windows by the whole program's options, certified, compared, compiled on the
 # lifted machine and run through the VM with any table of that size.  OLD=1 runs the recipe before 10 November
 # (no `unroll-levels`, `literal-families`, `cat-labels` nor the copy tree's clock), OLD=2 the recipe of 11 November,
-# OLD=3 the recipe of 12 November.
+# OLD=3 the recipe of 12 November, OLD=4 the recipe of 13 November, OLD=5 that recipe with `extractors`, OLD=6
+# the recipe of 13 November's second batch.
 # CUT_STAGES (default "reference windowed") names the stages compiled and run; CUT_ENV is the staged compiler's
-# environment
+# environment, CUT_POINT its --point (the values of CUT_PARAMS), CUT_VM_ENV the VM's environment
 closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells, $5 the call, $6 the VM's table
   local name=$1 wins refs sys
   cut_program "$K/$name.qppm" "$2" "$3" "$5"
   sed -i.bak "s/^program\\[q: $3, c: 1\\]:/program[q: $3, c: $4]:/" "$K/$name.qppm" && rm -f "$K/$name.qppm.bak"
   printf 'n=1\n' > "$K/literal.inputs"; printf '%s\n' "$6" > "$K/$name.table.inputs"
   if [ "${OLD:-}" = 1 ]; then wins="$WIN --opt window-runs"; refs=$REF; sys="$SYS,layered-windows,distance-loops,seam-layer"
-  elif [ "${OLD:-}" = 2 ]; then wins=$WINP11; refs=$REFP; sys=$SYSP12
-  elif [ "${OLD:-}" = 3 ]; then wins=$WINP12; refs=$REFP; sys=$SYSP12
+  elif [ "${OLD:-}" = 2 ]; then wins=$WINP11; refs=$REFP14; sys=$SYSP12
+  elif [ "${OLD:-}" = 3 ]; then wins=$WINP12; refs=$REFP14; sys=$SYSP12
+  elif [ "${OLD:-}" = 4 ]; then wins=$WINP13; refs=$REFP13; sys=$SYSP13
+  elif [ "${OLD:-}" = 5 ]; then wins=$WINP13; refs=$REFP13; sys=$SYSP14
+  elif [ "${OLD:-}" = 6 ]; then wins=$WINP14; refs=$REFP14; sys=$SYSP15
   else wins=$WINP; refs=$REFP; sys=$SYSP; fi
   FORMALRV_SPLIT_MAX_COPIES=20000 FORMALRV_SPLIT_MAX_UNROLLED=200000 FORMALRV_WINDOW_LOG=1 FORMALRV_LP_LAYERS=1 FORMALRV_LP_COPIES=1 \
     $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $wins --point "$K/literal.inputs" \
     -o "$K/$name.windowed.qec" > "$K/$name.windowed.log" 2>&1 || { tail -3 "$K/$name.windowed.log"; exit 1; }
-  grep -E '^surgery-windows: [0-9]|^literal-families' "$K/$name.windowed.log" | sed 's/^/  /'
+  grep -E '^surgery-windows: [0-9]|^literal-families|^literal-base|^interleave-carry' "$K/$name.windowed.log" | cut -c1-300 | sed 's/^/  /'
   if grep -q '^surgery-windows: 0 windows' "$K/$name.windowed.log"; then
     # no window: the reference stage is the same lowering, and there is nothing to certify or compare
     $B/prepare_qec.exe "$K/$name.qppm" --code LP36 --distance 20 --codes-from $I/LP36.qec --requires --closed-program $R1 $refs --point "$K/literal.inputs" \
@@ -282,10 +327,10 @@ closed_cut() { # $1 name, $2 the last gadget, $3 logical qubits, $4 source cells
   for t in ${CUT_STAGES:-reference windowed}; do
     contracts "$K/$name.$t.qec" 1000000000000 > "$K/$name.$t.sysspec"
     env SYSC_CLEAN_MEMO=1 ${CUT_ENV:-} $B/qec_sys_staged.exe "$K/$name.$t.qec" --machine $WIDE --system-spec "$K/$name.$t.sysspec" -o "$K/$name.$t.sysprog" \
-      --maintenance background --opt $sys > "$K/$name.$t.out" 2> "$K/$name.$t.err" || { tail -3 "$K/$name.$t.err"; exit 1; }
-    grep -a -E '^(C2 families|side condition)' "$K/$name.$t.out" | cut -c1-600 | sed 's/^/  /'
+      --maintenance background --opt $sys ${CUT_POINT:+--point $CUT_POINT} > "$K/$name.$t.out" 2> "$K/$name.$t.err" || { tail -3 "$K/$name.$t.err"; exit 1; }
+    grep -a -E '^(C2 families|C2 extractors|side condition)' "$K/$name.$t.out" | cut -c1-600 | sed 's/^/  /'
     echo "  $(digest "$K/$name.$t.sysprog") $(wc -c < "$K/$name.$t.sysprog") bytes"
-    OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+    env OCAMLRUNPARAM=s=8M,o=30 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 ${CUT_VM_ENV:-} \
       $VM "$K/$name.$t.sysprog" --json --validate-resources --provenance --inputs "$K/$name.table.inputs" > "$K/$name.$t.vm.json" 2> "$K/$name.$t.vm.err"
     verdict "$name.$t" "$K/$name.$t.vm.json"
     grep -q '"RESOURCE_VALIDATED"' "$K/$name.$t.vm.json" || { echo "  not validated: $K/$name.$t.vm.json"; exit 1; }
@@ -305,6 +350,22 @@ if run lookup; then
   closed_cut unlook8 cxUnlookup 72 48 "cxUnlookup(8, 0, 1, 8, 9, 8, 9, 18, 36, 0, 0)" 'Tbar=bound[128,0,65535]'
 fi
 
+# a small exponentiation (`cxModExp`: 4 multiplications, two passes each, 18 windows a pass, address 3 + 1 bits,
+# words of 16 bits, registers of 18): the loops the whole program has around its lookups, at a size the VM walks
+# in a minute.  The number of multiplications stays a parameter, so the loop over them is `for m < numMults/2`
+# as in the whole program.  The VM's diagnostics (FORMALRV_VM_DIAG) count its walks of each gadget
+if [ "$STEP" = modexp ]; then
+  echo "== modexp"
+  K=$OUT/modexp; mkdir -p "$K"
+  printf 'numMults=4\n' > "$K/point.inputs"
+  CUT_PARAMS=numMults CUT_POINT="$K/point.inputs" CUT_STAGES=windowed CUT_ENV="SYSC_LISTING_CHECKS=off SYSC_C5=off" \
+    CUT_VM_ENV="FORMALRV_VM_DIAG=$K/modexp18.windowed.vm.diag" \
+    closed_cut modexp18 cxModExp 144 1 "cxModExp(3, 1, 16, 18, 18, 18, 4, 0, 37, 74, 111, 127, numMults, 18, 16, 139, 140)" \
+    "$(printf 'T=bound[2304,0,65535]\nTbar=bound[147456,0,15]\nnumMults=4')"
+  echo "  the VM's walks of the lookup with its addition (of 144 calls):"
+  grep -E '^walks [0-9]+ (param )?cxLaRunwayAt' "$K/modexp18.windowed.vm.diag" | cut -c1-60 | sed 's/^/    /'
+fi
+
 # one lookup with its addition and unlookup at the paper point (`cxLaRunwayAt`, the unit the exponentiation
 # repeats 506,616 times), cut from the program and closed on that call, with windows: certified, compared with
 # its serial stage, compiled without the checks of the finished listing (as the whole program) and run through
@@ -312,7 +373,7 @@ fi
 if [ "$STEP" = step ]; then
   echo "== step"
   K=$OUT/step; mkdir -p "$K"
-  CUT_STAGES=windowed CUT_ENV="SYSC_LISTING_CHECKS=off SYSC_C5=off OCAMLRUNPARAM=s=8M,o=80" \
+  CUT_STAGES=windowed CUT_ENV="SYSC_LISTING_CHECKS=off SYSC_C5=off OCAMLRUNPARAM=s=8M,o=40" \
     closed_cut step cxLaRunwayAt 57888 1 "cxLaRunwayAt(10, 2048, 2086, 2086, 2086, 11, 12519, 12529, 12539, 12571, 4173, 8346, 57864, 0, 57865)" \
     "$($PY -I -c "print('T=bound[1024,0,%d]' % (2**2048 - 1))")"
 fi
@@ -360,7 +421,7 @@ if [ "$STEP" = full-compile ]; then
     sleep 10
   done
   grep -a -E '^\[sysc\] [A-Z].* s  heap|refused' "$F/compile.$T.err" | sed 's/^/  /'
-  grep -a -E '^(C2 families|side condition)' "$F/compile.$T.out" | cut -c1-600 | sed 's/^/  /'
+  grep -a -E '^(C2 families|C2 extractors|side condition)' "$F/compile.$T.out" | cut -c1-600 | sed 's/^/  /'
   [ -f "$F/$N.$T.sysprog" ] && echo "  $(digest "$F/$N.$T.sysprog") $(wc -c < "$F/$N.$T.sysprog") bytes" || echo "  no listing"
 fi
 

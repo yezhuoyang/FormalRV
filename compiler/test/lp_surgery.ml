@@ -216,4 +216,27 @@ let () =
       smeasures = nres; srows = drop_first (function SrProduct (j, [ _ ]) -> j = nres | _ -> false) ts.Lp_surgery.ssystem.srows } } in
   check "toy star with one residual row not listed among the products is refused" (sys_admitted bt unlisted <> None);
 
+  (* ---- a port block with the factors of several products: the ancillas of three fix-ups in one block and a
+     fourth product's in a second ---- *)
+  let shared = [ (z 4, (0, z 0)); (z 9, (0, z 1)); (x 17, (0, z 2)); (z 30, (1, z 0)) ] in
+  let ports = Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M" ~layers:2 ~copies:2 b36 b36 shared in
+  let _, _, rp = whole b36 c36 ~d:20 3 ports in
+  check "C36, four products with two port blocks: three parts (the data's, one port block's three labels, the other's one), admitted"
+    (List.length ports.Lp_surgery.parts = 3 && sys_admitted b36 ports = None);
+  check "C36, four products with two port blocks: the three blocks keep 3 * 36 - 4 logical qubits, no logical operator on the ancilla"
+    (rp.Lp_surgery.merged_logicals = 104 && holds rp "no logical operator on the ancilla" && ports.Lp_surgery.sextra = []);
+  check "C36, four products with two port blocks: product 2 is the third factor of port block 0, product 3 the first of port block 1"
+    (List.mem (SrProduct (2, [ (0, 2); (1, 2) ])) ports.Lp_surgery.ssystem.srows
+     && List.mem (SrProduct (3, [ (0, 3); (2, 0) ])) ports.Lp_surgery.ssystem.srows);
+  let flat = Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M1" ~layers:1 ~copies:1 b36 b36 shared in
+  check "C36, four products with two port blocks, unthickened: four bridge qubits, no flux row, admitted"
+    (flat.Lp_surgery.bridges = 4 && not (List.exists (function SrFlux _ -> true | _ -> false) flat.Lp_surgery.ssystem.srows)
+     && sys_admitted b36 flat = None);
+  let crossed = { flat with Lp_surgery.ssystem = { flat.Lp_surgery.ssystem with srows = List.map (function
+      | SrProduct (2, [ d; (1, 2) ]) -> SrProduct (2, [ d; (1, 1) ]) | r -> r) flat.Lp_surgery.ssystem.srows } } in
+  check "a product that names another label of its port block is refused by the system certificate" (sys_admitted b36 crossed <> None);
+  check "a port label in two products is refused"
+    (match Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M2" ~layers:1 ~copies:1 b36 b36 [ (z 4, (0, z 0)); (z 9, (0, z 0)) ] with
+     | _ -> false | exception Lp_surgery.Refused _ -> true);
+
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_surgery: all checks passed"

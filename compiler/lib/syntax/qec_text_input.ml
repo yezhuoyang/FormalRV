@@ -108,7 +108,15 @@ let factor families s =
 let target families s =
   let parts=P.split_top ' ' s |> List.map trim |> List.filter ((<>) "") in
   if parts=[] then bad "expected at least one Pauli factor";
-  List.map (factor families) parts
+  (* A factor under a source cell, `Z[..]^source c[i]`, has a space of its own. *)
+  let ends w part =
+    let n=String.length part and k=String.length w in
+    n >= k && String.sub part (n-k) k = w in
+  let rec joined = function
+    | a :: b :: rest when ends "^source" a || ends "^\xc2\xacsource" a -> (a ^ " " ^ b) :: joined rest
+    | a :: rest -> a :: joined rest
+    | [] -> [] in
+  List.map (factor families) (joined parts)
 
 let conditional_frame families s =
   let parts=P.split_top ' ' s |> List.map trim |> List.filter ((<>) "") in

@@ -29,29 +29,41 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 | The same layer in parallel windows | not constructed | **1,012,911,000 ns on 162,276 qubits** (VM): 9 windows, every one admitted by the surgery certificate with its fault-distance obligations checked. With unthickened windows: 1,021,911,000 ns on 126,348 qubits (VM) |
 | An 8-bit carry-lookahead adder (`qclaInPlaceStd(8, 3)`), serial | 215,479,454,000 ns on 45,152 qubits (VM) | 36,602,321,000 ns on 5,188 qubits (VM) |
 | The same adder with windows | not constructed | **12,882,677,000 ns on 96,836 qubits** (VM): 51 windows of 31 shapes. With unthickened windows: 12,855,877,000 ns on 74,798 qubits (VM) |
-| **Whole program with windows** (unthickened) | not constructed | **compiled: 24,594 windows of 492 shapes for 356,984 products, a listing of 323 MB, of which the VM validates seven of the eight statements and, of the exponentiation, the unit it repeats; the VM has not walked the whole exponentiation. The schedule ends at 67,821,138,683,127,688 ns, 785.0 days (2.15 years), against 285.7 years for the same lowering without windows, on 31.4 million qubits against 1.47 million** ([the chain, step by step](Resource/Surgery/README.md#the-whole-program-with-windows)) |
-| An addition of 2,086 bits inside it | | **26.9 s** against 12,431 s lowered serially: a layer of 2,085 Toffolis is 1.02 s against 1,093 s |
-| One lookup with its addition and unlookup, the unit repeated 506,616 times | | **98.3 s on 31.4 million qubits** (VM, as a program of its own) against 17,760 s lowered serially: 52.4 s the lookup, 26.9 s the addition, 19.0 s the unlookup ([the table lookup](Resource/Surgery/README.md#the-table-lookup)) |
+| **Whole program with windows** (unthickened) | not constructed | **compiled: 35,088 windows of 968 shapes for 423,752 products, a listing of 492 MB, of which the VM validates seven of the eight statements and, of the exponentiation, the unit it repeats; the VM's walk of the whole exponentiation is not run on this listing (on the listing before it has not ended after 36 cpu-hours), and an exponentiation of four multiplications with the program's loops is validated. The schedule ends at 50,528,818,244,291,000 ns, 584.8 days (1.60 years), against 205.4 years for the same lowering without windows, on 9.3 million qubits against 1.47 million** ([the chain, step by step](Resource/Surgery/README.md#the-whole-program-with-windows)) |
+| An addition of 2,086 bits inside it | | **23.4 s** against 7,690 s lowered serially: a layer of 2,085 Toffolis is 0.67 s against 661 s |
+| One lookup with its addition and unlookup, the unit repeated 506,616 times | | **65.5 s on 9.3 million qubits** (VM, as a program of its own) against 12,762 s lowered serially: 32.5 s the lookup, 23.4 s the addition, 9.7 s the unlookup ([the table lookup](Resource/Surgery/README.md#the-table-lookup)) |
 
 The paper's parallel layer is 2d = 40 cycles of 1 ms for any number of Toffolis. The constructed layer of 12
 takes 25 times that, and the first 240 ms of it are the factory's declared latency
-([where the time goes](Resource/Surgery/README.md#the-toffoli-layer)). The whole program is 133 times shorter
+([where the time goes](Resource/Surgery/README.md#the-toffoli-layer)). The whole program is 128 times shorter
 with windows. On 10 November it was 2.2 times shorter (218.9 years): 97.9% of a windowed step was the table
 lookup, which is not Toffoli layers but products of high weight, then measured a bit at a time, and
-controlled-NOTs one at a time. Since 11 November the products go through a cat state, and the lookup's copy
+controlled-NOTs one at a time. From 11 November the products went through a cat state, and the lookup's copy
 tree and the unlookup's phase grid are windows (1,947.5 days, 56 times shorter). Since 12 November the loop
 over the table's addresses is cut into the loops of its commuting groups, so that all but the products are
 layers, and the two ancillas of a Toffoli's fix-up are measured together (1,248.9 days, 87 times shorter).
 Since 13 November the three fix-ups of a layer do not wait for one another, a layer's wait for its states
-overlaps the layer before it, and the release of the address products is cut
-([the table lookup](Resource/Surgery/README.md#the-table-lookup)). The cat is
-not the paper's gadget for such a product, the extractor, which is not built. The paper's estimate for this
-program is 97 days on about 102,000 atoms; of the 785.0 days here, 585.8 are the exponentiation and 199.2 the
-coset preparations and the inverse Fourier transform of the baseline's program, which windows do not change
-([what the windows change](Resource/Surgery/README.md#what-the-windows-change)). A step is 98.3 s where the
-paper's figure allows 16.5 s, and the step's 31.4 million qubits are 300 times the paper's atoms: the code's
-rate (1.45 million for the program's 57,865 wires at rest), and nine whole blocks of ancilla for every
-Toffoli of a layer of 2,085, each block used for one of its 36 logical qubits
+overlaps the layer before it, and the release of the address products is cut (785.0 days, 133 times shorter);
+then the table's products go through the code's canonical extractor, the paper's gadget for such a product,
+in place of the cat, a layer of more Toffolis than the machine has factories is loops of that many, and a
+block is held from its first use to its last (642.2 days, 157 times shorter than its serial reference of
+275.5 years)
+([the table lookup](Resource/Surgery/README.md#the-table-lookup)). The extractor is built without its
+thickening against measurement errors. Since 14 November a fix-up of a Toffoli is the paper's: one ancilla,
+its two products measured when the outcome that selects it is 1, in a window whose products are each under
+a measured bit; that ancilla is a label of a block that trips share; and the two levels of a pair of the
+carry tree are one gadget (584.8 days on 9.3 million qubits; 128 times shorter than a serial reference that
+has the paper's fix-up too and is 205.4 years)
+([the fix-up under its outcome](Resource/Surgery/README.md#a-fix-up-under-its-outcome-its-ancilla-in-a-shared-block-and-two-levels-side-by-side-14-november)).
+Neither paper constructs a window whose products are chosen by outcomes; what is built is the unthickened
+one. The paper's estimate for this program is 97 days on about 102,000
+atoms; of the 584.8 days here, 393.7 are the exponentiation and 191.1 the coset preparations and the inverse
+Fourier transform of the baseline's program, which windows do not change
+([what the windows change](Resource/Surgery/README.md#what-the-windows-change)). A step is 65.5 s where the
+paper's figure allows 16.5 s, and the step's 9.3 million qubits are more than 90 times the paper's atoms:
+the code's rate (1.45 million for the program's 57,865 wires at rest), three whole blocks for the `|CCZ>`
+state of every Toffoli of a loop of 1,160, each block used for one of its 36 logical qubits, and the windows'
+ancilla systems
 ([the qubits](Resource/Surgery/README.md#the-qubits)).
 
 ## Does the parallel surgery fit the chain
@@ -63,13 +75,13 @@ to go through.
 | Stage | A Toffoli layer and an 8-bit adder | The whole program |
 |---|---|---|
 | Logical stage (`.qppm`) | cuts of the installed stage | the installed stage, the baseline's by `rfl` |
-| Lowering to windows (`.qec`) | passes | passes: 24,594 windows in 4,407 statements |
-| Surgery certificate: every window measures exactly its products | passes | passes: every statement and 492 of 492 systems |
-| The windowed stage against the serial stage: the same logical operations | passes | passes: 130 of 130 gadgets with windows |
-| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes: no check refuses; the trip check lists the pairs it does not prove apart ([263,215 on the adder](Resource/Surgery/README.md#the-same-cuts-with-unthickened-windows)), which are the VM's to judge | **passes**: 254,672 rows of 494 round units simulated, 762 units scheduled; the table's product simulated at its first 80 bits and its emission read gate by gate; the checks of the finished listing not run (memory), nor the allocation check (as for the baseline) |
-| Resource VM | `RESOURCE_VALIDATED` | `RESOURCE_VALIDATED` on 7 of 8 statements and on the unit the eighth repeats; **the exponentiation is not walked** (506,616 units of 6 minutes of VM time each), as for the serial listing |
+| Lowering to windows (`.qec`) | passes | passes: 35,088 windows in 18,495 statements |
+| Surgery certificate: every window measures exactly its products | passes | passes: every statement and 968 of 968 systems |
+| The windowed stage against the serial stage: the same logical operations | passes | passes: 102 of 102 gadgets with windows |
+| Staged compiler: the windows as physical rows, each simulated (C2), scheduled | passes: no check refuses; the trip check lists the pairs it does not prove apart ([263,215 on the adder](Resource/Surgery/README.md#the-same-cuts-with-unthickened-windows)), which are the VM's to judge | **passes**: 2,479,105 rows of 1,238 round units simulated, 1,467 units scheduled; the table's product simulated at its first 80 bits and its emission read gate by gate; the checks of the finished listing not run (memory), nor the allocation check (as for the baseline) |
+| Resource VM | `RESOURCE_VALIDATED` | `RESOURCE_VALIDATED` on 7 of 8 statements and on the unit the eighth repeats; **no verdict on the exponentiation**: its walk is not run on this listing and has not ended after 36 cpu-hours on the listing before (the VM walks the unit once and then cuts the loop over a pass's steps where the multiplier's window changes block), and the serial listing has none either; an exponentiation of four multiplications with the program's loops is validated |
 
-Seven things came out of making it go through
+Ten things came out of making it go through
 ([the account](Resource/Surgery/README.md#what-the-compile-needed)):
 
 - **The first adder with windows was a wrong program, and three checkers had passed it.** The frames of the
@@ -84,8 +96,8 @@ Seven things came out of making it go through
   machine with its three bandwidths lifted ([inputs](Resource/Inputs/README.md)).
 - **Parallel Toffoli layers are not the program's bottleneck once they exist.** On 10 November the table
   lookup was 97.9% of a step. Lowered another way since
-  ([the table lookup](Resource/Surgery/README.md#the-table-lookup)), it is 53% of a step of 98 s (40% the
-  writing of the table alone), the addition 27% and the unlookup 19%.
+  ([the table lookup](Resource/Surgery/README.md#the-table-lookup)), it is 50% of a step of 65.5 s (39% the
+  writing of the table alone), the addition 36% and the unlookup 15%.
 - **No layer of Toffolis overlapped the one before it, and not for the reason first given.** Until 12 November
   each of the adder's 86 layers took 0.63 to 0.87 s whatever its size, 240 ms of it the wait for its `|CCZ>`
   states, and the layers followed one another. The note of 12 November put that on the calls' ancilla frame.
@@ -93,8 +105,27 @@ Seven things came out of making it go through
   the width of its record band, which made its classical demand unknown, and a gadget of unknown demand is
   never placed beside another. With the helper of its band's width a layer starts 0.12 to 0.56 s after the one
   before it ([where a layer's time is](Resource/Surgery/README.md#five-cuts)).
-- **The time was bought with qubits.** 21.4 million on 12 November, 31.4 million now: the blocks of a layer's
-  three fix-ups are live together, and the VM counts the peaks of the layers in flight together.
+- **The time was bought with qubits.** 21.4 million on 12 November and 31.4 million with the first batch of
+  13 November: the blocks of a layer's three fix-ups are live together, and the VM counts the peaks of the
+  layers in flight together. 23.0 million with a layer in loops of the factories' size and a block held
+  from its first use to its last; 9.3 million since a fix-up has one ancilla in a block that trips share,
+  where it had two blocks of its own.
+- **A fix-up under its outcome costs time in the addition.** It waits for the outcome, where the two-ancilla
+  form measured with the data beside the layer's legs: a carry tree is 10.9 s where the paired levels with
+  that form gave 9.3 s (a step of 69.1 s on 23.0 million qubits). The step is shorter all the same, since the
+  unlookup's phase grid and release are fix-ups under outcomes too.
+- **The VM walks the exponentiation's loops at a small size.** An exponentiation of four multiplications with
+  the program's loops is validated, the VM walking the lookup with its addition twice for 144 calls. It was
+  first refused: frame updates of the table write are under bits of the table, and where the write is a loop
+  over the addresses the loop over a multiplication's steps had those bits in its step, which the VM refuses
+  for a table given by its bounds. A span now charges a table bit as set (`bit-slots`). The whole program's
+  listing never had such a step ([the verdict](Resource/Surgery/README.md#the-vms-verdict)).
+- **The carry tree's paired levels needed a window of their own.** They were written as one sweep on 13
+  November and still ran one after the other: in the program's addition the regions of two levels meet
+  inside a block, and two windows of two gadgets on one block at once are one window with the products of
+  both. That joint window is built: a pair is one gadget and spans what its longer level does, but for the
+  first pair of a sweep, whose states together exceed the factories
+  ([the account](Resource/Surgery/README.md#a-fix-up-under-its-outcome-its-ancilla-in-a-shared-block-and-two-levels-side-by-side-14-november)).
 - **The comparison with the serial stage had read two of a call's frame bases as arguments.** It showed on
   the first gadget with windows that also calls gadgets with windows (12 November), and is fixed
   ([the account](Resource/Surgery/README.md#the-windowed-stage-against-the-serial-stage)).
@@ -107,10 +138,10 @@ Seven things came out of making it go through
 
 **The logical computation.** The logical stage is the baseline's byte for byte, so the baseline's semantic
 proofs are this study's ([Semantic scope](Semantic/README.md)). For every window the admission certificate
-(`Qec_surgery_certificate`, checks A-S1 to A-S6 and A-T1 to A-T6) establishes on the ideal circuit that the
+(`Qec_surgery_certificate`, checks A-S1 to A-S6 and A-T1 to A-T7) establishes on the ideal circuit that the
 merged checks commute, that the window measures exactly its listed products, that the rest of the logical space is
 preserved, and that the frame corrections are complete. The staged compiler simulates every emitted row against
-its merged row (check C2: 6,862 rows of 7 round units in the layer, 237,823 of 461 in the whole program). The
+its merged row (check C2: 6,862 rows of 7 round units in the layer, 2,479,105 of 1,238 in the whole program). The
 windowed stage of every gadget is compared with its serial stage (`Qec_window_trace`): the same measurements,
 preparations, frame updates and record reads on every logical qubit and outcome, in the same order where two of
 them share one. No Lean theorem covers the lowering from the logical stage to the windows.
@@ -135,7 +166,7 @@ and permissive capacities; no finite machine is proved to hold the program.
 
 | Gap of the [baseline](../CainXu2026/Resource/README.md) | Here |
 |---|---|
-| Joint high-rate surgery: no construction for the code | Constructed for canonical lifted-product codes: any logically disjoint set of X and Z products in a block, and products of a data block's label with a port block's, in one window. Certified and VM-validated for single windows, a Toffoli layer and an adder, and compiled for the whole program. Not built: a Y factor, the inter-column gadget, one product of high weight (a fan-out) |
+| Joint high-rate surgery: no construction for the code | Constructed for canonical lifted-product codes: any logically disjoint set of X and Z products in a block, and products of a data block's label with a port block's, in one window. Certified and VM-validated for single windows, a Toffoli layer and an adder, and compiled for the whole program. One product of high weight (a table's fan-out) through the code's canonical extractor, without its thickening. A window whose products are each taken or not by a measured bit, unthickened: a construction of this study, which neither paper gives. Not built: a Y factor, the inter-column gadget, a selected product in a thickened window, a magic state delivered into labels of a block |
 | Logical representatives rely on unpublished work; ours are heavy | Closed for this code: weight 20, generated from the seed and checked by `Code.check_wf` |
 | Code, rate and distance premise | An explicit code replaces the premise. Its rate is 7.7%: the program needs 3.6 times the baseline's data qubits. Its distance is still an input |
 | Operation zone: its size depends on the joint surgery | Measured per window: a layer of 12 Toffolis holds 162,276 qubits at its peak against 5,188 serially |

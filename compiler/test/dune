@@ -1720,6 +1720,17 @@
  (libraries formalrv_compile))
 
 (test
+ (name bit_slots)
+ (modules bit_slots)
+ (libraries formalrv_compile))
+
+; `parity-hulls` (Sysc_schedule.affine_hull): the band a record-parity family reads when its base is `c + a v`
+(test
+ (name parity_hulls)
+ (modules parity_hulls)
+ (libraries formalrv_compile))
+
+(test
  (name set_bits)
  (modules set_bits)
  (libraries formalrv_compile))
@@ -1854,6 +1865,16 @@
  (name lp_surgery)
  (modules lp_surgery)
  (libraries formalrv_compile))
+
+(test
+ (name lp_extractor)
+ (modules lp_extractor)
+ (libraries formalrv_compile))
+
+(test
+ (name extractor_merge)
+ (modules extractor_merge)
+ (libraries unix formalrv_compile))
 
 (test
  (name lp_windows)

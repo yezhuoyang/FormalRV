@@ -1,0 +1,1925 @@
+{
+  "schema_version": 1,
+  "measurement": {
+    "measured_at_utc": "2026-10-13T12:01:45.0199386Z",
+    "revision": "694a937feb09775582590e034ac5d3866184fe4b",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900F",
+    "physical_memory_bytes": 34063630336,
+    "os": {
+      "Caption": "Microsoft Windows 11 Home",
+      "Version": "10.0.26200",
+      "BuildNumber": "26200"
+    },
+    "ocaml": "5.3.0",
+    "compiler_workers": 4,
+    "vm_workers": 1,
+    "gc": "s=8M,o=60",
+    "heap_budget_mb": 8000,
+    "sysc_clean_memo": 1,
+    "vm_structure_limit": 40000000000,
+    "stages": [
+      {
+        "name": "01-prog-qppm",
+        "executable": "compiler\\_build_scalability_20261013\\default\\bin\\main.exe",
+        "executable_sha256": "1276fd5bc7f8a8e9bc2e1878d9003cb8244e131e0d7172d62d217cb0136f252d",
+        "arguments": [
+          "progc",
+          "--out",
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013",
+          "FormalRV/Audit/Vanilla/Vanilla.prog"
+        ],
+        "wall_seconds": 0.9207525,
+        "sampled_peak_working_set_bytes": 2711552,
+        "exit_code": 0
+      },
+      {
+        "name": "02-qppm-qec",
+        "executable": "compiler\\_build_scalability_20261013\\default\\bin\\prepare_qec.exe",
+        "executable_sha256": "1d219a56be8a6c7c0da827f4418f71982dd24d30fa899ba8d9109b321d2c1417",
+        "arguments": [
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qppm",
+          "--code",
+          "surface",
+          "--distance",
+          "27",
+          "--requires",
+          "--opt",
+          "synth-rotations",
+          "--opt",
+          "grid-layers",
+          "--opt",
+          "fuse-cx",
+          "--opt",
+          "fuse-cz",
+          "--opt",
+          "fuse-fanout",
+          "--opt",
+          "fuse-ccz",
+          "--opt",
+          "fuse-toffoli",
+          "--opt",
+          "dead-port-read",
+          "--opt",
+          "fuse-cx-pair",
+          "--opt",
+          "reset-read",
+          "--opt",
+          "fuse-hcxh",
+          "--opt",
+          "autoccz",
+          "-o",
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qec"
+        ],
+        "wall_seconds": 0.2718816,
+        "sampled_peak_working_set_bytes": 2711552,
+        "exit_code": 0
+      },
+      {
+        "name": "03-qec-sysprog",
+        "executable": "compiler\\_build_scalability_20261013\\default\\bin\\qec_sys_staged.exe",
+        "executable_sha256": "976d53eec914a32a2c1ae5390859cb0f9b3d5fffbcfa4fdb7d43e376a844fd4f",
+        "arguments": [
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qec",
+          "--machine",
+          "FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine",
+          "-o",
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+          "--maintenance",
+          "background",
+          "--point",
+          "FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs",
+          "--report",
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.compile.json",
+          "--opt",
+          "pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops"
+        ],
+        "wall_seconds": 698.3641564,
+        "sampled_peak_working_set_bytes": 9248915456,
+        "exit_code": 0
+      },
+      {
+        "name": "04-vm",
+        "executable": "ftq_vm\\ocaml\\_build_scalability_20261013\\default\\resource_vm.exe",
+        "executable_sha256": "b93dca5b59c4bc9aaba57d35cab69718196c0e443ee57521475efe56b4b6e1f3",
+        "arguments": [
+          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+          "--json",
+          "--validate-resources",
+          "--require-specs",
+          "--machine",
+          "FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine",
+          "--inputs",
+          "FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs"
+        ],
+        "wall_seconds": 266.533115,
+        "sampled_peak_working_set_bytes": 2748264448,
+        "exit_code": 0
+      }
+    ],
+    "pipeline_elapsed_seconds": 966.2181366
+  },
+  "scope": {
+    "workload": "Complete textbook Shor at the RSA-2048 challenge modulus, base 3",
+    "exponent_qubits": 4096,
+    "arithmetic_bits": 2049,
+    "controlled_modular_additions": 16785408,
+    "toffoli_upper_bound": 1582217736192,
+    "source_count_reference": "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/Papers.lean: shCEfree_ceil_rsa",
+    "timing": "one sequential run of fresh processes on a shared desktop, prebuilt tools; no average or worst-case guarantee",
+    "timer": "System.Diagnostics.Stopwatch; process exit polled every 250 ms; total also includes interstage bookkeeping",
+    "sampled_memory": "main-process working set only; excludes child processes and is not used as a publication memory bound",
+    "excluded": [
+      "tool installation and binary builds",
+      "Lean library/proof rebuilds",
+      "proof development",
+      "supplied input-table construction",
+      "quantum hardware execution",
+      "physical-success certification"
+    ],
+    "setup": "An earlier setup run using prepare_qppm omitted noise-contract annotations and was stopped before completing compilation; it is excluded. This recorded run uses canonical main progc and all three outputs match the installed artifacts."
+  },
+  "environment": {
+    "FORMALRV_HEAP_BUDGET_MB": "8000",
+    "OCAMLRUNPARAM": "s=8M,o=60",
+    "FORMALRV_JOBS": "4",
+    "SYSC_CLEAN_MEMO": "1",
+    "SYSC_PROFILE": "1",
+    "FORMALRV_VM_STRUCTURE_LIMIT": "40000000000",
+    "FORMALRV_VM_ACTUAL_SERVICES": null,
+    "other_inherited_FORMALRV_SYSC_V44_overrides": []
+  },
+  "inputs": [
+    {
+      "path": "FormalRV/Audit/Vanilla/Vanilla.prog",
+      "bytes": 53,
+      "lines": 3,
+      "md5": "6d9f107b7be31b526211f160f51c6b38",
+      "sha256": "ac360ca2cf6e1a059b5a7078b73ac3ebf67b6ab3fe79e578102cc732b7509583",
+      "sha256_after": "ac360ca2cf6e1a059b5a7078b73ac3ebf67b6ab3fe79e578102cc732b7509583",
+      "unchanged_during_run": true
+    },
+    {
+      "path": "FormalRV/Examples/Shor/Shor.prog",
+      "bytes": 27107,
+      "lines": 555,
+      "md5": "61552a8a6f2d94ed0791040fb3898e31",
+      "sha256": "9123e103a9b882d1cc0960e1be0125369c79652eea8c03045f9385ead0aeafca",
+      "sha256_after": "9123e103a9b882d1cc0960e1be0125369c79652eea8c03045f9385ead0aeafca",
+      "unchanged_during_run": true
+    },
+    {
+      "path": "FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine",
+      "bytes": 1203,
+      "lines": 7,
+      "md5": "2bad79222db8db9c0a135e2c9b710952",
+      "sha256": "5a54413a4f810ffcb44a41da94e904ec16d80e2a9d794a338cc5277015cf333d",
+      "sha256_after": "5a54413a4f810ffcb44a41da94e904ec16d80e2a9d794a338cc5277015cf333d",
+      "unchanged_during_run": true
+    },
+    {
+      "path": "FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs",
+      "bytes": 26030,
+      "lines": 9,
+      "md5": "12bf2b8b36906c8b3089c809b2589e06",
+      "sha256": "bbc4618d88780bcab119f96fb1ffe30a285cc217b6395a8d2a56677df9e778e3",
+      "sha256_after": "bbc4618d88780bcab119f96fb1ffe30a285cc217b6395a8d2a56677df9e778e3",
+      "unchanged_during_run": true
+    }
+  ],
+  "outputs": [
+    {
+      "stage": "qppm",
+      "bytes": 150639,
+      "text_lines": 4752,
+      "gadget_definitions": 46,
+      "md5": "035ef99709aea5d1c8767239f7af3fc3",
+      "sha256": "2316f736db0c4f6416e95f3bb06f89dc9dc5ae8006ee6c1e0d7be1dc9bd6853d",
+      "canonical_path": "FormalRV/Audit/Vanilla/Vanilla.qppm",
+      "identical_to_canonical_joined_text": true
+    },
+    {
+      "stage": "qec",
+      "bytes": 298291,
+      "text_lines": 4622,
+      "gadget_definitions": 56,
+      "md5": "af3faef78e672ae9c4f6a5e5c6f457ac",
+      "sha256": "109200ea7213ad0102223927b978f5844d40089df05a2f51e121e4198fb79117",
+      "canonical_path": "FormalRV/Audit/Vanilla/Vanilla.qec",
+      "identical_to_canonical_joined_text": true
+    },
+    {
+      "stage": "sysprog",
+      "bytes": 8494818,
+      "text_lines": 50212,
+      "gadget_definitions": 61,
+      "md5": "55aa870c18f289966f69088722cde395",
+      "sha256": "83a3a34929537f4b72698597f2264be12c7e6787dc1140b16cf7b0135ba9b052",
+      "canonical_path": "FormalRV/Audit/Vanilla/Vanilla.sysprog",
+      "identical_to_canonical_joined_text": true
+    }
+  ],
+  "normalizer": {
+    "path": ".lake/build/bin/nexpr_canon.exe",
+    "sha256": "d1f23ae8b27694b99ddb7b0b33e9b730e72bab90fec62d2a26f760b0b3d478ec",
+    "toolchain": "leanprover/lean4:v4.29.1",
+    "child_execution_included_in_compiler_wall_time": true
+  },
+  "compiler_report": {
+    "options": [
+      "pack-calls",
+      "unroll-small",
+      "pipeline-loops",
+      "colour-rounds",
+      "parallel-decode",
+      "cat-checks",
+      "route-rounds",
+      "trip-clocks",
+      "round-major",
+      "peel-first",
+      "actual-services",
+      "layered-rounds",
+      "pack-loops",
+      "late-items",
+      "adaptive-pitch",
+      "independent-trips",
+      "presence-split",
+      "dyadic-clocks",
+      "min-arms",
+      "reserve-maintenance",
+      "derive-decoders",
+      "local-rounds",
+      "derive-contracts",
+      "distance-loops"
+    ],
+    "maintenance": "background",
+    "qec_md5": "af3faef78e672ae9c4f6a5e5c6f457ac",
+    "machine_md5": "2bad79222db8db9c0a135e2c9b710952",
+    "point_md5": "12bf2b8b36906c8b3089c809b2589e06",
+    "budgets_md5": null,
+    "budgets_checked": 0,
+    "listing_md5": "55aa870c18f289966f69088722cde395",
+    "program": {
+      "qubits": 26061827,
+      "runtime": 337028142051340311
+    },
+    "unreached": [
+      "MAJ",
+      "UMA",
+      "qubitSwap",
+      "revRegSwap",
+      "encodeAdapter",
+      "prepMasked",
+      "prepConst",
+      "swapAccMult",
+      "MAJinv",
+      "majChain",
+      "umaChainRev",
+      "majChainInv",
+      "adder",
+      "compareConst",
+      "ctrlCompare",
+      "condAdd",
+      "condSub",
+      "cAddModN",
+      "modMulConst",
+      "modMulInPlace",
+      "modMulMCP"
+    ],
+    "capacity_fallback": [],
+    "qubits_at_machine": [],
+    "qubits_at_machine_why": {},
+    "qubits_rule": "per called instance",
+    "qubits_per_instance": {},
+    "required_machine_inputs": [],
+    "round_room": 6183145,
+    "root_precheck": {
+      "gates": {
+        "program_plus_maintenance": 13070464,
+        "capacity": 13958672,
+        "exact": false,
+        "made_of": "1531200 of the scheduler's peak of the program, its callees at their printed peaks, 11539264 of the background maintenance"
+      },
+      "factories": {
+        "program_plus_maintenance": 10,
+        "capacity": 28,
+        "exact": false,
+        "made_of": "10 of the scheduler's peak of the program, its callees at their printed peaks"
+      },
+      "decoders": {
+        "program_plus_maintenance": 18567,
+        "capacity": 19174,
+        "exact": false,
+        "made_of": "2176 of the scheduler's peak of the program, its callees at their printed peaks, 16391 of the background maintenance"
+      },
+      "classical_data_bandwidth": {
+        "program_plus_maintenance": 28100648,
+        "capacity": 27917344,
+        "exact": false,
+        "made_of": "4235352 of the scheduler's peak of the program, its callees at their printed peaks, 23865296 of the background maintenance"
+      },
+      "qubit_routing_bandwidth": {
+        "program_plus_maintenance": 1835820,
+        "capacity": 1862784,
+        "exact": false,
+        "made_of": "1835820 of the scheduler's peak of the program, its callees at their printed peaks"
+      },
+      "ancilla_bandwidth": {
+        "program_plus_maintenance": 54064192,
+        "capacity": 55834688,
+        "exact": false,
+        "made_of": "6333600 of the scheduler's peak of the program, its callees at their printed peaks, 47730592 of the background maintenance"
+      }
+    },
+    "contracts": {
+      "synthItemZ11": {
+        "qubits": 27,
+        "runtime": 40,
+        "window_lo": 0,
+        "window_hi": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0
+      },
+      "encodeYPlus": {
+        "qubits": 729,
+        "runtime": 5350,
+        "window_lo": 0,
+        "window_hi": 5350,
+        "gates": 20,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 7290,
+        "ancilla_bandwidth": 0
+      },
+      "surfaceRound": {
+        "qubits": 1457,
+        "runtime": 1075,
+        "window_lo": 0,
+        "window_hi": 1075,
+        "gates": 704,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 1456,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 2912
+      },
+      "surfaceRoundLogicalAncilla": {
+        "qubits": 1457,
+        "runtime": 1175,
+        "window_lo": 0,
+        "window_hi": 1175,
+        "gates": 704,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 1456,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 2912
+      },
+      "synthItemZ21": {
+        "qubits": 3697,
+        "runtime": 127125,
+        "window_lo": 0,
+        "window_hi": 127125,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 6,
+        "classical_data_bandwidth": 4368,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "synthItemZ3": {
+        "qubits": 27,
+        "runtime": 40,
+        "window_lo": 0,
+        "window_hi": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0
+      },
+      "synthItemZ5": {
+        "qubits": 3697,
+        "runtime": 125775,
+        "window_lo": 0,
+        "window_hi": 125775,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 6,
+        "classical_data_bandwidth": 13819,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "synthItemZ7": {
+        "qubits": 149409,
+        "runtime": 411515,
+        "window_lo": 0,
+        "window_hi": 411515,
+        "gates": 69064,
+        "factories": 1,
+        "decoders": 94,
+        "classical_data_bandwidth": 138320,
+        "qubit_routing_bandwidth": 15299,
+        "ancilla_bandwidth": 14780
+      },
+      "synthRotnZ": {
+        "qubits": 149409,
+        "runtime": 169544180,
+        "window_lo": 0,
+        "window_hi": 169544180,
+        "gates": 69064,
+        "factories": 1,
+        "decoders": 94,
+        "classical_data_bandwidth": 138320,
+        "qubit_routing_bandwidth": 15299,
+        "ancilla_bandwidth": 14780
+      },
+      "synthItemZZ10": {
+        "qubits": 27,
+        "runtime": 40,
+        "window_lo": 0,
+        "window_hi": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0
+      },
+      "synthItemZZ2": {
+        "qubits": 54,
+        "runtime": 80,
+        "window_lo": 0,
+        "window_hi": 80,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0
+      },
+      "synthItemZZ20": {
+        "qubits": 4372,
+        "runtime": 170830,
+        "window_lo": 0,
+        "window_hi": 170830,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 4,
+        "classical_data_bandwidth": 5796,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "synthItemZZ4": {
+        "qubits": 4372,
+        "runtime": 170830,
+        "window_lo": 0,
+        "window_hi": 170830,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 4,
+        "classical_data_bandwidth": 5646,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "synthItemZZ6": {
+        "qubits": 145700,
+        "runtime": 439585,
+        "window_lo": 0,
+        "window_hi": 439585,
+        "gates": 66953,
+        "factories": 1,
+        "decoders": 92,
+        "classical_data_bandwidth": 133952,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "synthRotpZZ": {
+        "qubits": 145700,
+        "runtime": 181109020,
+        "window_lo": 0,
+        "window_hi": 181109020,
+        "gates": 66953,
+        "factories": 1,
+        "decoders": 92,
+        "classical_data_bandwidth": 133952,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736
+      },
+      "nparH": {
+        "qubits": 3263604,
+        "runtime": 24611010,
+        "window_lo": 0,
+        "window_hi": 24611010,
+        "gates": 177450,
+        "factories": 0,
+        "decoders": 588,
+        "classical_data_bandwidth": 886158,
+        "qubit_routing_bandwidth": 1835820,
+        "ancilla_bandwidth": 743064
+      },
+      "swapW": {
+        "qubits": 8068,
+        "runtime": 398880,
+        "window_lo": 0,
+        "window_hi": 398880,
+        "gates": 4299,
+        "factories": 0,
+        "decoders": 21,
+        "classical_data_bandwidth": 25505,
+        "qubit_routing_bandwidth": 43710,
+        "ancilla_bandwidth": 17692
+      },
+      "measurePhase": {
+        "qubits": 3656232,
+        "runtime": 490080,
+        "window_lo": 0,
+        "window_hi": 490080,
+        "gates": 603328,
+        "factories": 0,
+        "decoders": 1714,
+        "classical_data_bandwidth": 4051896,
+        "qubit_routing_bandwidth": 899850,
+        "ancilla_bandwidth": 2495584
+      },
+      "!ctl!MAJinv": {
+        "qubits": 1093715,
+        "runtime": 1114880,
+        "window_lo": 0,
+        "window_hi": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916
+      },
+      "!ctl!majChainInv": {
+        "qubits": 5169769,
+        "runtime": 2007397120,
+        "window_lo": 0,
+        "window_hi": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!prepConst": {
+        "qubits": 4480572,
+        "runtime": 482241,
+        "window_lo": 0,
+        "window_hi": 482241,
+        "gates": 1443200,
+        "factories": 0,
+        "decoders": 2051,
+        "classical_data_bandwidth": 2984800,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 5969600
+      },
+      "!ctl!UMA": {
+        "qubits": 1093715,
+        "runtime": 1114880,
+        "window_lo": 0,
+        "window_hi": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916
+      },
+      "!ctl!umaChainRev": {
+        "qubits": 5169769,
+        "runtime": 2007397120,
+        "window_lo": 0,
+        "window_hi": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!MAJ": {
+        "qubits": 1093715,
+        "runtime": 1114880,
+        "window_lo": 0,
+        "window_hi": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916
+      },
+      "!ctl!majChain": {
+        "qubits": 5169769,
+        "runtime": 2007397120,
+        "window_lo": 0,
+        "window_hi": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!adder": {
+        "qubits": 5169769,
+        "runtime": 4014794240,
+        "window_lo": 0,
+        "window_hi": 4014794240,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!prepMasked": {
+        "qubits": 3206745,
+        "runtime": 669203400,
+        "window_lo": 0,
+        "window_hi": 669203400,
+        "gates": 100977,
+        "factories": 1,
+        "decoders": 139,
+        "classical_data_bandwidth": 202384,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 52452
+      },
+      "!ctl!condAdd": {
+        "qubits": 5170498,
+        "runtime": 5353201040,
+        "window_lo": 0,
+        "window_hi": 5353201040,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!qubitSwap": {
+        "qubits": 658021,
+        "runtime": 782840,
+        "window_lo": 0,
+        "window_hi": 782840,
+        "gates": 305744,
+        "factories": 3,
+        "decoders": 419,
+        "classical_data_bandwidth": 612976,
+        "qubit_routing_bandwidth": 48823,
+        "ancilla_bandwidth": 169012
+      },
+      "!ctl!revRegSwap": {
+        "qubits": 4299839,
+        "runtime": 1327047160,
+        "window_lo": 0,
+        "window_hi": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024
+      },
+      "!ctl!encodeAdapter": {
+        "qubits": 4299839,
+        "runtime": 1327047160,
+        "window_lo": 0,
+        "window_hi": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024
+      },
+      "qftInv": {
+        "qubits": 4057754,
+        "runtime": 22245587266805,
+        "window_lo": 0,
+        "window_hi": 22245587266805,
+        "gates": 71176,
+        "factories": 1,
+        "decoders": 97,
+        "classical_data_bandwidth": 142688,
+        "qubit_routing_bandwidth": 87420,
+        "ancilla_bandwidth": 35384
+      },
+      "!ctl!swapAccMult": {
+        "qubits": 5792831,
+        "runtime": 1327047160,
+        "window_lo": 0,
+        "window_hi": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024
+      },
+      "!ctl!ctrlCompare": {
+        "qubits": 5171227,
+        "runtime": 5353527640,
+        "window_lo": 0,
+        "window_hi": 5353527640,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!condSub": {
+        "qubits": 5170498,
+        "runtime": 5353201040,
+        "window_lo": 0,
+        "window_hi": 5353201040,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832
+      },
+      "!ctl!compareConst": {
+        "qubits": 5170498,
+        "runtime": 4016085322,
+        "window_lo": 0,
+        "window_hi": 4016085322,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416
+      },
+      "!ctl!cAddModN": {
+        "qubits": 5171227,
+        "runtime": 20076341642,
+        "window_lo": 0,
+        "window_hi": 20076341642,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416
+      },
+      "!ctl!modMulConst": {
+        "qubits": 6664219,
+        "runtime": 41136424024458,
+        "window_lo": 0,
+        "window_hi": 41136424024458,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416
+      },
+      "!ctl!modMulInPlace": {
+        "qubits": 6664219,
+        "runtime": 82274175096076,
+        "window_lo": 0,
+        "window_hi": 82274175096076,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416
+      },
+      "!ctl!modMulMCP": {
+        "qubits": 8158669,
+        "runtime": 82276829534196,
+        "window_lo": 0,
+        "window_hi": 82276829534196,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416
+      }
+    }
+  },
+  "vm_receipt": {
+    "status": "RESOURCE_VALIDATED",
+    "mode": "resource-only-upper-bound",
+    "full_resource_validation": true,
+    "allocation_lifetimes": "checked_compositionally",
+    "source": "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+    "initial_data_qubits": 11949039,
+    "machine": {
+      "qubits": {
+        "value": 30064832,
+        "unit": "total"
+      },
+      "decoders": {
+        "value": 19174,
+        "unit": "total"
+      },
+      "factories": {
+        "value": 28,
+        "unit": "total"
+      },
+      "classical_data_bandwidth": {
+        "value": 27917344,
+        "unit": "bits/us"
+      },
+      "qubit_routing_bandwidth": {
+        "value": 1862784,
+        "unit": "qubits/us"
+      },
+      "ancilla_bandwidth": {
+        "value": 55834688,
+        "unit": "qubits/us"
+      },
+      "max_parallel_gates": {
+        "value": 13958672,
+        "unit": "total"
+      },
+      "decoder_bandwidth": {
+        "value": 728,
+        "unit": "bits/us"
+      },
+      "gate1q_ns": {
+        "value": 25,
+        "unit": "ns"
+      },
+      "gate2q_ns": {
+        "value": 50,
+        "unit": "ns"
+      },
+      "measure_ns": {
+        "value": 550,
+        "unit": "ns"
+      },
+      "reset_ns": {
+        "value": 250,
+        "unit": "ns"
+      },
+      "route_latency_ns": {
+        "value": 100,
+        "unit": "ns"
+      },
+      "decoder_latency_ns": {
+        "value": 10000,
+        "unit": "ns"
+      },
+      "magic_state_latency_ns": {
+        "value": 135000,
+        "unit": "ns"
+      },
+      "pauli_frame_update_ns": {
+        "value": 40,
+        "unit": "ns"
+      },
+      "decoder_window_rounds": {
+        "value": 10,
+        "unit": "total"
+      }
+    },
+    "peak_qubits_upper_bound": 26061827,
+    "location": {
+      "mode": "checked",
+      "block_ns": 5539253178186529035472,
+      "qubit_ns_all": 4364833026826230005860314,
+      "qubit_ns_block_allocations": 4364582270270906341944418,
+      "block_allocation_threshold": 2,
+      "initial_data_qubits": 11949039,
+      "block_rounds": 5152793654127003754,
+      "round_ns": 1075,
+      "data_blocks": 16391,
+      "opcode_counts": {
+        "H": 111208681233562449,
+        "S": 550549230017,
+        "X": 0,
+        "Z": 0,
+        "Sdg": 0,
+        "CNOT": 854153945726572316,
+        "CZ": 6570173719187802,
+        "CY": 3337408494,
+        "measure": 223234678759089074,
+        "request_ancilla": 220582165268037064,
+        "release_ancilla": 220583747609393263,
+        "route": 448220521469444,
+        "decode_syndrome": 46092963747555,
+        "request_magic": 1582341356199,
+        "pauli_frame_update": 92251084300945,
+        "parity": 143029617733368,
+        "magic |T>": 123620007,
+        "magic |CCZ>": 0,
+        "magic |AutoCCZ>": 1582217736192,
+        "decoded rounds": 613126736541537
+      }
+    },
+    "runtime_upper_bound_ns": 337028142051340311,
+    "service_reservations": {
+      "max_parallel_gates": 13047936,
+      "factories": 10,
+      "decoders": 18535,
+      "classical_data_bandwidth": 27917192,
+      "qubit_routing_bandwidth": 1835820,
+      "ancilla_bandwidth": 53971008
+    },
+    "dynamic_instruction_count": 1637065119393679496,
+    "dynamic_call_count": 303609825865447,
+    "instruction_count_interpretation": "upper bounds, including optional branches",
+    "universally_bounded_tables": [],
+    "summary_nodes_visited": 445410,
+    "cached_gadget_instances": 7130,
+    "summary_cache_hits": 8884,
+    "compressed_loops": true,
+    "inferred_gadget_specs": [],
+    "cpu_seconds": 257.313,
+    "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
+    "protocol_findings": {
+      "complete": true,
+      "gate_without_route": {
+        "count": 406845994655964240,
+        "first_line": 2567,
+        "bound": "upper",
+        "first": {
+          "line": 2567,
+          "unit": "surfaceRound",
+          "statement": "CNOT  ancilla[abase], data[dbase + 726]",
+          "callee": null,
+          "register": "ancilla, data",
+          "address": "ancilla[abase], data[dbase + 726]",
+          "qubits": 2,
+          "operand": null,
+          "via": null,
+          "port": null,
+          "inside": null
+        }
+      },
+      "read_before_decode": {
+        "count": 0,
+        "first_line": null,
+        "bound": "upper",
+        "registers": {},
+        "first": null
+      },
+      "read_unwritten": {
+        "count": 0,
+        "first_line": null,
+        "bound": "upper",
+        "registers": {},
+        "first": null
+      },
+      "syndrome_never_decoded": {
+        "count": 0,
+        "first_line": null,
+        "bound": "upper",
+        "syndrome_bits_written": 220426408812466584,
+        "syndrome_bits_decoded": 220426408812466584,
+        "first": null
+      },
+      "record_overwrite": {
+        "count": 35412113545561376,
+        "first_line": 12206,
+        "bound": "frame_sum",
+        "first": {
+          "line": 12206,
+          "unit": "synthItemZ21",
+          "statement": "for 0 <= rv_s8 < 27 every 750 ns:",
+          "callee": null,
+          "register": "c",
+          "address": "c[rv_qrec + 1:rv_qrec + 52]",
+          "bits": 52,
+          "operand": null,
+          "via": null,
+          "port": null,
+          "inside": null
+        }
+      },
+      "would_refuse_require_specs": null,
+      "comment_lines": {
+        "count": 0,
+        "first_line": null
+      },
+      "untracked_ports": 0,
+      "scope": "Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. first: the first item of that line, null at count 0: line, unit (the gadget holding the line, or program), statement (the listing line without its time stamp, at most 240 bytes), callee (when the statement is a call); register, address, bits (the first offending cells in the listing's operand syntax reg[lo:hi], as the frame that counts them holds them: numbers at program scope, a loop's binder and a gadget's formals inside a body; for a gate its operands and qubits); operand (the statement's own clause that names the cells, as written); via (for cells of a statement inside a gadget that are counted at program scope: the program statement they came through, with its callee); port (for cells of a call's or loop's port: the whole port); inside (another statement the cells originate at, when the VM keeps it). bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of a syndrome write for which no decode input whose read is not before the write's completion is found among the other statements and children of its frame, nor of any enclosing frame up to the program (a loop's pending writes leave as the hull over its trips unless a later trip decodes them); bound upper under the same two conventions, a decode in place of a producer; a cell decoded and written again is counted. syndrome_bits_written, syndrome_bits_decoded: the syndrome bits that statements write and that decodes read, per execution (guards as taken, the larger of alternatives). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
+    },
+    "classical_memory_peak_bits": 6102686352013,
+    "syndrome_register_peak_bits": 5282286943752,
+    "classical_memory_breakdown": {
+      "records": 820345347507,
+      "syndrome": 5282286943752,
+      "maintained_buffers": 120243760,
+      "pauli_frame": 52123654,
+      "stored_tables": 0,
+      "capacity": null,
+      "decoder_window_rounds": 10,
+      "decoder_window_source": "machine",
+      "maintained_measure_bits_per_round_peak": 12024376,
+      "maintained_stream_peak_bits_per_us": 11185467,
+      "tables": [
+        {
+          "name": "rvCatLayers",
+          "extent": 65537,
+          "word_bits": 5,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "rvPow2",
+          "extent": 41,
+          "word_bits": 41,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthAnc",
+          "extent": 4100,
+          "word_bits": 1,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthBits",
+          "extent": 4100,
+          "word_bits": 11,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthCodenZ",
+          "extent": 10515,
+          "word_bits": 5,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthCodenZStep",
+          "extent": 10515,
+          "word_bits": 19,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthCodepZZ",
+          "extent": 10515,
+          "word_bits": 5,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthCodepZZStep",
+          "extent": 10515,
+          "word_bits": 19,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthLennZ",
+          "extent": 65536,
+          "word_bits": 9,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthLenpZZ",
+          "extent": 65536,
+          "word_bits": 9,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthStartnZ",
+          "extent": 65536,
+          "word_bits": 14,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "synthStartpZZ",
+          "extent": 65536,
+          "word_bits": 14,
+          "policy": "generated",
+          "bits_charged": 0
+        },
+        {
+          "name": "tSynth",
+          "extent": 4100,
+          "word_bits": 7,
+          "policy": "generated",
+          "bits_charged": 0
+        }
+      ],
+      "output_record_bits": 0,
+      "record_register_bits": 4835188390580265,
+      "syndrome_register_bits": 639660979798036560,
+      "register_cap_applied": true,
+      "records_never_read": 1480,
+      "syndrome_never_decoded": 0,
+      "records_read_unwritten": 210531538080408273,
+      "liveness_fallbacks": 0,
+      "parity_families_outside_reads": 0
+    },
+    "require_specs": true,
+    "listing_md5": "55aa870c18f289966f69088722cde395",
+    "inputs_md5": "12bf2b8b36906c8b3089c809b2589e06",
+    "machine_input": {
+      "path": "FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine",
+      "md5": "2bad79222db8db9c0a135e2c9b710952"
+    },
+    "provenance": {
+      "listing_md5": "55aa870c18f289966f69088722cde395",
+      "machine_md5": "2bad79222db8db9c0a135e2c9b710952",
+      "inputs_md5": "12bf2b8b36906c8b3089c809b2589e06",
+      "mode": "default",
+      "require_specs": true,
+      "bounds_only": false,
+      "loc_count_only": false,
+      "classical_memory": false,
+      "output_records": null,
+      "stored_tables": [],
+      "collect_contract_violations": false,
+      "report_contracts": false,
+      "exact_footprints": false,
+      "vm_source_sha1": "ba2cd58fc975eea837c31e156b4f589ecd8ec889",
+      "vm_symsum_sha1": "f15f04f42a1868cc54b2d0aa5eb64ac3e9e1796c",
+      "maintenance": "background"
+    },
+    "unreached_gadgets": [
+      "MAJ",
+      "MAJinv",
+      "UMA",
+      "adder",
+      "cAddModN",
+      "compareConst",
+      "condAdd",
+      "condSub",
+      "ctrlCompare",
+      "encodeAdapter",
+      "majChain",
+      "majChainInv",
+      "modMulConst",
+      "modMulInPlace",
+      "modMulMCP",
+      "prepConst",
+      "prepMasked",
+      "qubitSwap",
+      "revRegSwap",
+      "swapAccMult",
+      "umaChainRev"
+    ],
+    "contracts": {
+      "!ctl!MAJ": {
+        "instances": 3,
+        "symbolic_instances": 3,
+        "qubits": null,
+        "qubits_region_bound": 1093715,
+        "runtime_ns": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916,
+        "busy_window_ns": [
+          0,
+          1114880
+        ]
+      },
+      "!ctl!MAJinv": {
+        "instances": 1,
+        "symbolic_instances": 1,
+        "qubits": null,
+        "qubits_region_bound": 1093715,
+        "runtime_ns": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916,
+        "busy_window_ns": [
+          0,
+          1114880
+        ]
+      },
+      "!ctl!UMA": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 1093715,
+        "runtime_ns": 1114880,
+        "gates": 507696,
+        "factories": 5,
+        "decoders": 697,
+        "classical_data_bandwidth": 1017744,
+        "qubit_routing_bandwidth": 61945,
+        "ancilla_bandwidth": 273916,
+        "busy_window_ns": [
+          0,
+          1114880
+        ]
+      },
+      "!ctl!adder": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5169769,
+        "runtime_ns": 4014794240,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          4014794240
+        ]
+      },
+      "!ctl!cAddModN": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5171227,
+        "runtime_ns": 20076341642,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416,
+        "busy_window_ns": [
+          0,
+          20076341642
+        ]
+      },
+      "!ctl!compareConst": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5170498,
+        "runtime_ns": 4016085322,
+        "gates": 1443200,
+        "factories": 10,
+        "decoders": 2051,
+        "classical_data_bandwidth": 2984800,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 5969600,
+        "busy_window_ns": [
+          0,
+          4016085322
+        ]
+      },
+      "!ctl!condAdd": {
+        "instances": 3,
+        "symbolic_instances": 3,
+        "qubits": null,
+        "qubits_region_bound": 5170498,
+        "runtime_ns": 5353201040,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          5353201040
+        ]
+      },
+      "!ctl!condSub": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5170498,
+        "runtime_ns": 5353201040,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          5353201040
+        ]
+      },
+      "!ctl!ctrlCompare": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5171227,
+        "runtime_ns": 5353527640,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          5353527640
+        ]
+      },
+      "!ctl!encodeAdapter": {
+        "instances": 2,
+        "symbolic_instances": 0,
+        "qubits": 4299839,
+        "qubits_region_bound": null,
+        "runtime_ns": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024,
+        "busy_window_ns": [
+          0,
+          1327047160
+        ]
+      },
+      "!ctl!majChain": {
+        "instances": 4,
+        "symbolic_instances": 4,
+        "qubits": null,
+        "qubits_region_bound": 5169769,
+        "runtime_ns": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          2007397120
+        ]
+      },
+      "!ctl!majChainInv": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5169769,
+        "runtime_ns": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          2007397120
+        ]
+      },
+      "!ctl!modMulConst": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 6664219,
+        "runtime_ns": 41136424024458,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416,
+        "busy_window_ns": [
+          0,
+          41136424024458
+        ]
+      },
+      "!ctl!modMulInPlace": {
+        "instances": 1,
+        "symbolic_instances": 0,
+        "qubits": 6664219,
+        "qubits_region_bound": null,
+        "runtime_ns": 82274175096076,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416,
+        "busy_window_ns": [
+          0,
+          82274175096076
+        ]
+      },
+      "!ctl!modMulMCP": {
+        "instances": 1,
+        "symbolic_instances": 0,
+        "qubits": 8158669,
+        "qubits_region_bound": null,
+        "runtime_ns": 82276829534196,
+        "gates": 1508672,
+        "factories": 10,
+        "decoders": 2144,
+        "classical_data_bandwidth": 3120208,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 6240416,
+        "busy_window_ns": [
+          0,
+          82276829534196
+        ]
+      },
+      "!ctl!prepConst": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 4480572,
+        "runtime_ns": 482241,
+        "gates": 1443200,
+        "factories": 0,
+        "decoders": 2051,
+        "classical_data_bandwidth": 2984800,
+        "qubit_routing_bandwidth": 573720,
+        "ancilla_bandwidth": 5969600,
+        "busy_window_ns": [
+          0,
+          482241
+        ]
+      },
+      "!ctl!prepMasked": {
+        "instances": 6,
+        "symbolic_instances": 6,
+        "qubits": null,
+        "qubits_region_bound": 3206745,
+        "runtime_ns": 669203400,
+        "gates": 100977,
+        "factories": 1,
+        "decoders": 139,
+        "classical_data_bandwidth": 202384,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 52452,
+        "busy_window_ns": [
+          0,
+          669203400
+        ]
+      },
+      "!ctl!qubitSwap": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 658021,
+        "runtime_ns": 782840,
+        "gates": 305744,
+        "factories": 3,
+        "decoders": 419,
+        "classical_data_bandwidth": 612976,
+        "qubit_routing_bandwidth": 48823,
+        "ancilla_bandwidth": 169012,
+        "busy_window_ns": [
+          0,
+          782840
+        ]
+      },
+      "!ctl!revRegSwap": {
+        "instances": 1,
+        "symbolic_instances": 1,
+        "qubits": null,
+        "qubits_region_bound": 4299839,
+        "runtime_ns": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024,
+        "busy_window_ns": [
+          0,
+          1327047160
+        ]
+      },
+      "!ctl!swapAccMult": {
+        "instances": 1,
+        "symbolic_instances": 1,
+        "qubits": null,
+        "qubits_region_bound": 5792831,
+        "runtime_ns": 1327047160,
+        "gates": 611488,
+        "factories": 6,
+        "decoders": 838,
+        "classical_data_bandwidth": 1225952,
+        "qubit_routing_bandwidth": 97646,
+        "ancilla_bandwidth": 338024,
+        "busy_window_ns": [
+          0,
+          1327047160
+        ]
+      },
+      "!ctl!umaChainRev": {
+        "instances": 2,
+        "symbolic_instances": 2,
+        "qubits": null,
+        "qubits_region_bound": 5169769,
+        "runtime_ns": 2007397120,
+        "gates": 1015392,
+        "factories": 10,
+        "decoders": 1394,
+        "classical_data_bandwidth": 2035488,
+        "qubit_routing_bandwidth": 123890,
+        "ancilla_bandwidth": 547832,
+        "busy_window_ns": [
+          0,
+          2007397120
+        ]
+      },
+      "encodeYPlus": {
+        "instances": 114,
+        "symbolic_instances": 114,
+        "qubits": null,
+        "qubits_region_bound": 729,
+        "runtime_ns": 5350,
+        "gates": 20,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 7290,
+        "ancilla_bandwidth": 0,
+        "busy_window_ns": [
+          0,
+          5350
+        ]
+      },
+      "measurePhase": {
+        "instances": 1,
+        "symbolic_instances": 0,
+        "qubits": 3656232,
+        "qubits_region_bound": null,
+        "runtime_ns": 490080,
+        "gates": 602624,
+        "factories": 0,
+        "decoders": 1712,
+        "classical_data_bandwidth": 4047168,
+        "qubit_routing_bandwidth": 898800,
+        "ancilla_bandwidth": 2492672,
+        "busy_window_ns": [
+          0,
+          490080
+        ]
+      },
+      "nparH": {
+        "instances": 1,
+        "symbolic_instances": 0,
+        "qubits": 3263604,
+        "qubits_region_bound": null,
+        "runtime_ns": 24611010,
+        "gates": 177450,
+        "factories": 0,
+        "decoders": 588,
+        "classical_data_bandwidth": 886158,
+        "qubit_routing_bandwidth": 1835820,
+        "ancilla_bandwidth": 743064,
+        "busy_window_ns": [
+          0,
+          24611010
+        ]
+      },
+      "qftInv": {
+        "instances": 1,
+        "symbolic_instances": 0,
+        "qubits": 3134664,
+        "qubits_region_bound": null,
+        "runtime_ns": 22245587266805,
+        "gates": 69064,
+        "factories": 1,
+        "decoders": 94,
+        "classical_data_bandwidth": 138320,
+        "qubit_routing_bandwidth": 87420,
+        "ancilla_bandwidth": 35384,
+        "busy_window_ns": [
+          0,
+          22245587266805
+        ]
+      },
+      "surfaceRound": {
+        "instances": 712,
+        "symbolic_instances": 703,
+        "qubits": 1457,
+        "qubits_region_bound": 1457,
+        "runtime_ns": 1075,
+        "gates": 704,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 1456,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 2912,
+        "busy_window_ns": [
+          0,
+          1075
+        ]
+      },
+      "surfaceRoundLogicalAncilla": {
+        "instances": 377,
+        "symbolic_instances": 365,
+        "qubits": 1457,
+        "qubits_region_bound": 1457,
+        "runtime_ns": 1175,
+        "gates": 704,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 1456,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 2912,
+        "busy_window_ns": [
+          0,
+          1175
+        ]
+      },
+      "swapW": {
+        "instances": 1,
+        "symbolic_instances": 1,
+        "qubits": null,
+        "qubits_region_bound": 8068,
+        "runtime_ns": 398880,
+        "gates": 4299,
+        "factories": 0,
+        "decoders": 21,
+        "classical_data_bandwidth": 25505,
+        "qubit_routing_bandwidth": 43710,
+        "ancilla_bandwidth": 17692,
+        "busy_window_ns": [
+          0,
+          398880
+        ]
+      },
+      "synthItemZ11": {
+        "instances": 165,
+        "symbolic_instances": 165,
+        "qubits": null,
+        "qubits_region_bound": 27,
+        "runtime_ns": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0,
+        "busy_window_ns": null
+      },
+      "synthItemZ21": {
+        "instances": 222,
+        "symbolic_instances": 222,
+        "qubits": null,
+        "qubits_region_bound": 3697,
+        "runtime_ns": 127125,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 6,
+        "classical_data_bandwidth": 4368,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          127125
+        ]
+      },
+      "synthItemZ3": {
+        "instances": 222,
+        "symbolic_instances": 222,
+        "qubits": null,
+        "qubits_region_bound": 27,
+        "runtime_ns": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0,
+        "busy_window_ns": null
+      },
+      "synthItemZ5": {
+        "instances": 222,
+        "symbolic_instances": 222,
+        "qubits": null,
+        "qubits_region_bound": 3697,
+        "runtime_ns": 125775,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 6,
+        "classical_data_bandwidth": 13819,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          125775
+        ]
+      },
+      "synthItemZ7": {
+        "instances": 223,
+        "symbolic_instances": 223,
+        "qubits": null,
+        "qubits_region_bound": 149409,
+        "runtime_ns": 411515,
+        "gates": 68360,
+        "factories": 1,
+        "decoders": 93,
+        "classical_data_bandwidth": 136864,
+        "qubit_routing_bandwidth": 15299,
+        "ancilla_bandwidth": 14780,
+        "busy_window_ns": [
+          0,
+          411515
+        ]
+      },
+      "synthItemZZ10": {
+        "instances": 274,
+        "symbolic_instances": 274,
+        "qubits": null,
+        "qubits_region_bound": 27,
+        "runtime_ns": 40,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0,
+        "busy_window_ns": null
+      },
+      "synthItemZZ2": {
+        "instances": 597,
+        "symbolic_instances": 597,
+        "qubits": null,
+        "qubits_region_bound": 54,
+        "runtime_ns": 80,
+        "gates": 0,
+        "factories": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 0,
+        "busy_window_ns": null
+      },
+      "synthItemZZ20": {
+        "instances": 597,
+        "symbolic_instances": 597,
+        "qubits": null,
+        "qubits_region_bound": 4372,
+        "runtime_ns": 170830,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 4,
+        "classical_data_bandwidth": 5796,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          170830
+        ]
+      },
+      "synthItemZZ4": {
+        "instances": 597,
+        "symbolic_instances": 597,
+        "qubits": null,
+        "qubits_region_bound": 4372,
+        "runtime_ns": 170830,
+        "gates": 2112,
+        "factories": 0,
+        "decoders": 4,
+        "classical_data_bandwidth": 5646,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          170830
+        ]
+      },
+      "synthItemZZ6": {
+        "instances": 628,
+        "symbolic_instances": 628,
+        "qubits": null,
+        "qubits_region_bound": 145700,
+        "runtime_ns": 439585,
+        "gates": 66953,
+        "factories": 1,
+        "decoders": 92,
+        "classical_data_bandwidth": 133952,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          439585
+        ]
+      },
+      "synthRotnZ": {
+        "instances": 1503,
+        "symbolic_instances": 1503,
+        "qubits": null,
+        "qubits_region_bound": 149409,
+        "runtime_ns": 169036365,
+        "gates": 69064,
+        "factories": 1,
+        "decoders": 94,
+        "classical_data_bandwidth": 138320,
+        "qubit_routing_bandwidth": 15299,
+        "ancilla_bandwidth": 14780,
+        "busy_window_ns": [
+          0,
+          169036365
+        ]
+      },
+      "synthRotpZZ": {
+        "instances": 629,
+        "symbolic_instances": 629,
+        "qubits": null,
+        "qubits_region_bound": 145700,
+        "runtime_ns": 163159500,
+        "gates": 66953,
+        "factories": 1,
+        "decoders": 92,
+        "classical_data_bandwidth": 133952,
+        "qubit_routing_bandwidth": 14570,
+        "ancilla_bandwidth": 8736,
+        "busy_window_ns": [
+          0,
+          163159500
+        ]
+      }
+    },
+    "maintenance_decode": [
+      {
+        "spec": "maintenance",
+        "decode_batch_rounds": 10,
+        "decoders": 1,
+        "batch_bits": 7280,
+        "job_ns": 10000,
+        "capacity_ns": 10750,
+        "margin_ns": 750,
+        "oldest_round_age_at_job_start_ns": 10750,
+        "oldest_round_age_at_job_end_ns": 20750,
+        "decoder_window_rounds": 10
+      }
+    ],
+    "maintenance_rounds": [
+      {
+        "spec": "maintenance",
+        "round_body": "surfaceRound(0, 0, 0)",
+        "span_ns": "1075",
+        "borrowed_data_qubits": "729",
+        "private_peak_qubits": "728",
+        "syndrome_bits_written": "728",
+        "routing": "undeclared",
+        "verified_fields": [
+          "block_qubits",
+          "measure_qubits",
+          "gates",
+          "decoders",
+          "classical_data_bandwidth",
+          "ancilla_bandwidth",
+          "round",
+          "decode_batch_rounds",
+          "buffer_bits"
+        ],
+        "input_fields": [],
+        "inputs_restated": "false",
+        "measured_gates": "704",
+        "measured_factories": "0",
+        "measured_decoders": "0",
+        "measured_classical_data_bandwidth": "1456",
+        "measured_qubit_routing_bandwidth": "0",
+        "measured_ancilla_bandwidth": "2912"
+      }
+    ],
+    "maintenance_routing": "undeclared"
+  },
+  "other_listing_sizes": [
+    {
+      "workload": "GE2021 retained",
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
+      "bytes": 7118492,
+      "text_lines": 35011,
+      "gadget_definitions": 66,
+      "md5": "c43296e03654c3ca258dd9f90ab0aada",
+      "measurement": "joined UTF-8 text, no newline normalization"
+    },
+    {
+      "workload": "Gidney2025 reset-read",
+      "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1048k_reset_read/Gidney2025.sysprog",
+      "bytes": 27235910,
+      "text_lines": 357689,
+      "gadget_definitions": 63,
+      "md5": "e25a9ac179dfd17d83d92d3653808332",
+      "measurement": "joined UTF-8 text, no newline normalization"
+    },
+    {
+      "workload": "CainXu2026 compiled export",
+      "bytes": 706115555,
+      "text_lines": 7453581,
+      "md5": "0d49e288a71c4f7ba6664048fd418930",
+      "source": "FormalRV/Audit/CainXu2026/Resource/System/README.md",
+      "measurement": "recorded compiler output; listing is not installed",
+      "compile_wall_seconds": 779,
+      "full_validation_completed": false
+    }
+  ]
+}

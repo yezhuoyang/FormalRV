@@ -1,0 +1,8 @@
+{
+  "serial": "compiler/_scratch/cainxu-joint-2026-11-14/repro12/modexp/modexp18.reference.qec", "serial_md5": "a9e4d0387b40a206a58b7958d0f5ee2a",
+  "windowed": "compiler/_scratch/cainxu-joint-2026-11-14/repro12/modexp/modexp18.windowed.qec", "windowed_md5": "4774bed5a9cfbaa9d553388ce24cfe54",
+  "gadgets_with_windows": 40, "gadgets_the_same": 40,
+  "window_statements": 441, "window_products": 2516, "serial_operations": 7322, "windowed_operations": 7322, "resources": 6218,
+  "status": "SAME_OPERATIONS",
+  "differences": []
+}

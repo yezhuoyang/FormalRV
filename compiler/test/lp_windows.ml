@@ -116,6 +116,66 @@ let readout trips = String.concat "\n" [
     "    measure Z q[k] -> m[k]"; Printf.sprintf "    when m[k]:\n      frame X q[%d+k]" trips; "";
     Printf.sprintf "program[q: %d, c: 1]:" (2 * trips); "  toyAdd()"; "" ]
 
+(* two loops of teleports on wires of one block: the first measures Z on q[k] and X on q[20+k], the second X on
+   q[30+j] and Z on q[second+j]; with [formal] the gadget takes [second] as its argument b *)
+let two_loops ?(formal = false) second =
+  let w = if formal then "b" else string_of_int second in
+  String.concat "\n" [
+    Printf.sprintf "gadget toyAdd(%s):" (if formal then "b" else "");
+    "  for 0 <= k < 3:";
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k] Z anc[3·k] -> m[6·k]"; "    measure X q[20+k] Z anc[3·k+1] -> m[6·k+1]";
+    "    measure X anc[3·k] -> m[6·k+2]"; "    measure X anc[3·k+1] -> m[6·k+3]";
+    "    when m[6·k+2]:"; "      frame Z q[k]"; "    when m[6·k]:"; "      frame Z q[20+k]";
+    "  for 0 <= j < 4:";
+    "    prepare |CCZ> -> anc[9+3·j]";
+    "    measure X q[30+j] Z anc[9+3·j] -> m[18+6·j]"; Printf.sprintf "    measure Z q[%s+j] Z anc[9+3·j+1] -> m[18+6·j+1]" w;
+    "    measure X anc[9+3·j] -> m[18+6·j+2]"; "    measure X anc[9+3·j+1] -> m[18+6·j+3]";
+    "    when m[18+6·j+2]:"; "      frame X q[30+j]"; Printf.sprintf "    when m[18+6·j]:\n      frame Z q[%s+j]" w; "";
+    "program[q: 36, c: 1]:"; Printf.sprintf "  toyAdd(%s)" (if formal then string_of_int second else ""); "" ]
+
+(* a CX from [c] onto [t] as R1 fuses it: three quarter rotations through |Y+> states (`fuse-cx`), rotation i with
+   the ancilla [anc i] and the records [m i 0], [m i 1], its lines behind [pad] *)
+let fused_cx pad anc m c t = List.concat (List.mapi (fun i (axis, last) ->
+    List.map (fun l -> pad ^ l) (
+      [ Printf.sprintf "prepare |Y+> -> %s" (anc i);
+        Printf.sprintf "measure %s Z %s -> %s" axis (anc i) (m i 0); Printf.sprintf "measure X %s -> %s" (anc i) (m i 1);
+        Printf.sprintf "when %s:" (m i 0); "  frame " ^ axis; Printf.sprintf "when %s:" (m i 1); "  frame " ^ axis ]
+      @ (if last then [ "frame " ^ axis ] else [])))
+    [ (c ^ " " ^ t, false); (c, true); (t, true) ])
+
+(* [trips] teleports `Z q[k] Z anc[6k]`, each followed, when its outcome is 1, by a CX from q[trips + k] onto
+   q[2 trips + k] *)
+let fixed_up trips = String.concat "\n" (
+    [ "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+      "    prepare |CCZ> -> anc[6·k]";
+      "    measure Z q[k] Z anc[6·k] -> m[12·k]"; "    measure X anc[6·k] -> m[12·k+1]";
+      "    when m[12·k+1]:"; "      frame Z q[k]";
+      "    when m[12·k]:" ]
+    @ fused_cx "      " (fun i -> Printf.sprintf "anc[6·k+%d]" (3 + i)) (fun i j -> Printf.sprintf "m[12·k+%d]" (2 + 2 * i + j))
+        (Printf.sprintf "Z q[%d+k]" trips) (Printf.sprintf "X q[%d+k]" (2 * trips))
+    @ [ ""; Printf.sprintf "program[q: %d, c: 1]:" (3 * trips); "  toyAdd()"; "" ])
+
+(* [trips] trips that measure q[k] into the cell c[k] and, when the cell is 1, do a CX from q[trips + k] onto
+   q[2 trips + k].  A second gadget reads the cells, which makes c a source register. *)
+let released trips = String.concat "\n" (
+    [ "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+      "    measure Z q[k] -> c[k]";
+      "    when c[k]:" ]
+    @ fused_cx "      " (fun i -> Printf.sprintf "anc[3·k+%d]" i) (fun i j -> Printf.sprintf "m[6·k+%d]" (2 * i + j))
+        (Printf.sprintf "Z q[%d+k]" trips) (Printf.sprintf "X q[%d+k]" (2 * trips))
+    @ [ ""; "gadget toyRead():"; Printf.sprintf "  for 0 <= j < %d:" trips; "    when c[j]:"; "      frame Z q[0]"; "";
+        Printf.sprintf "program[q: %d, c: %d]:" (3 * trips) trips; "  toyAdd() @ id()"; "  toyRead() @ id()"; "" ])
+
+(* [trips] teleports that all measure Z on q[0], each beside an X product on a wire of its own *)
+let one_wire trips = String.concat "\n" [
+    "gadget toyAdd():"; Printf.sprintf "  for 0 <= k < %d:" trips;
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[0] Z anc[3·k] -> m[6·k]"; "    measure X q[4+k] Z anc[3·k+1] -> m[6·k+1]";
+    "    measure X anc[3·k] -> m[6·k+2]"; "    measure X anc[3·k+1] -> m[6·k+3]";
+    "    when m[6·k+2]:"; "      frame Z q[0]"; "    when m[6·k+3]:"; "      frame X q[4+k]"; "";
+    Printf.sprintf "program[q: %d, c: 1]:" (4 + trips); "  toyAdd()"; "" ]
+
 let machine n = String.concat "" [
     "machine { qubits: 1000000000 total, factories: 8 total, max_parallel_gates: 1000000000 total, decoders: 1000000000 total, ";
     "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us, ";
@@ -177,14 +237,14 @@ let lower_with ?(source = program) (code : Code.block) sym ~trips options =
   (serial, result)
 
 (* [also]: a second gadget of the file, with toyAdd's contract *)
-let staged ?also label n text =
+let staged ?also ?(opts = []) label n text =
   let spec_text = match also with
     | None -> spec_text
     | Some g ->
         let at = let rec go i = if String.sub spec_text i 12 = "spec toyAdd:" then i else go (i + 1) in go 0 in
         let mine = String.sub spec_text at (String.length spec_text - at) in
         spec_text ^ "spec " ^ g ^ String.sub mine 11 (String.length mine - 11) in
-  match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text (machine n)) ~spec_text (Qec_text_input.parse text) with
+  match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (machine n)) ~spec_text (Qec_text_input.parse text) with
   | out -> out.Sysc.report
   | exception e -> check (label ^ " compiles: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false; []
 
@@ -258,6 +318,52 @@ let () =
                (String.concat "\n" (head @ wgroup @ [ split ] @ floop @ fbody @ rest))
          | _ -> check "data-first, two letters: the frame loop and the second window are found" false)
     | _ -> check "data-first, two letters: the windows are built" false));
+  (* `magic-chunks`: a loop of four trips that each request a state, cut at two requests; and `literal-base` *)
+  (let lower options = lower_with ~source:(twice "Z") b36 s36 ~trips:4 (windows @ [ Optional_passes.trip_bodies; Optional_passes.data_first ] @ options) in
+   Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "2";
+   let serial, whole = lower [] and _, cut = lower [ Optional_passes.magic_chunks ] in
+   (match whole, cut with
+    | Ok (whole, _), Ok (cut, _) ->
+        let count text sub =
+          let m = String.length sub in
+          let rec go i n = if i + m > String.length text then n else go (i + 1) (if String.sub text i m = sub then n + 1 else n) in
+          go 0 0 in
+        check "magic-chunks, off: one loop of requests, two windows" (count whole " magic |CCZ>" = 1 && count whole " = surgery " = 2);
+        check "magic-chunks: two loops of two requests, each with its own binder and its own two windows"
+          (count cut " magic |CCZ>" = 2 && has cut "for 0 <= k_m0 < 2:" && has cut "for 2 <= k_m1 < 4:" && count cut " = surgery " = 4);
+        check "magic-chunks: the second loop's windows are on its own trips" (has cut "surgery ALL k_m1 from 2 to 4 ");
+        (match admit cut with Ok () -> check "magic-chunks: the stage is admitted" true | Error m -> check ("magic-chunks: the stage is admitted: " ^ m) false);
+        same_trace "magic-chunks" serial cut;
+        check "magic-chunks: the staged compiler lowers the stage"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged "magic-chunks" 468 cut));
+        (* a size the loop fits: no cut *)
+        Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "4";
+        (match lower [ Optional_passes.magic_chunks ] with
+         | _, Ok (same, _) -> check "magic-chunks: a loop of as many requests as the size is left whole" (same = whole)
+         | _ -> check "magic-chunks: a loop of as many requests as the size is left whole" false);
+        (* `literal-base`: the program passes the base 0, and the gadget's frames name their wire without it *)
+        let file = Qec_text_input.parse whole in
+        Optional_passes.literal_base.Optional_passes.cell := true;
+        let based, log = Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Surgery_windows_pass.literal_base file) in
+        let text = Qec_print.render based in
+        check "literal-base, before: a frame names its wire from rv_database" (has whole "Z[LogicData[(rv_database + k)/36][(rv_database + k)%36]]");
+        check "literal-base: every statement is written without it, and it says so"
+          (has text "Z[LogicData[k/36][k%36]]" && not (has text "rv_database +") && List.exists (fun l -> has l "1 gadgets written without rv_database") log);
+        same_trace "literal-base" (Qec_print.render (fst (Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Optional_passes.literal_base.Optional_passes.cell := true; Surgery_windows_pass.literal_base (Qec_text_input.parse serial))))) text;
+        (* a program that passes another base: nothing changes *)
+        let moved = { file with Qec_ast.body =
+            (let rec go (p : Qec_ast.prog) = match p with
+               | Qec_ast.Call (n, args) -> Qec_ast.Call (n, List.map (fun a -> if a = Gexpr.Lit 0 then Gexpr.Lit 36 else a) args)
+               | Qec_ast.Seq (a, b) -> Qec_ast.Seq (go a, go b)
+               | p -> p in go file.Qec_ast.body) } in
+        Optional_passes.literal_base.Optional_passes.cell := true;
+        let kept, _ = Fun.protect ~finally:(fun () -> Optional_passes.literal_base.Optional_passes.cell := false)
+            (fun () -> Surgery_windows_pass.literal_base moved) in
+        check "literal-base: a program that passes another base is left as it is" (kept = moved)
+    | _ -> check "magic-chunks: the windows are built" false);
+   Unix.putenv "FORMALRV_MAGIC_CHUNK_SIZE" "");
   (* `source-stores`: trips that share a wire and store an outcome each in a source cell of their own *)
   (let cut = windows @ [ Optional_passes.commuting_groups ] in
    let serial, off = lower_with ~source:(stored ?cell:None) b36 s36 ~trips:4 cut in
@@ -629,4 +735,152 @@ let () =
       && not (called ~frame_bases (call 7 [ 100; 5; 200; 300 ]) (call 8 [ 100; 5; 200; 300 ])));
    check "the stage comparison: without the callee's formals the arguments before the last four are compared"
      (not (called (call 7 [ 100; 5; 200; 300 ]) (call 7 [ 111; 6; 200; 300 ]))));
+  (* `joint-windows`: two loops of one unit on wires of one block *)
+  (let lower second options = lower_with ~source:two_loops b36 s36 ~trips:second (windows @ options) in
+   let serial, off = lower 5 [] and _, on = lower 5 [ Optional_passes.joint_windows ] in
+   let line_with text subs = List.exists (fun l -> List.for_all (has l) subs) (String.split_on_char '\n' text) in
+   (match off, on with
+    | Ok (off, off_log), Ok (on, log) ->
+        check "joint-windows, off: a window for each product group of each loop, each a family over its trips"
+          (List.mem "surgery-windows: 4 windows of 4 shapes" off_log && not (has off " & "));
+        check "joint-windows: the windows of the two loops on the block are two windows" (List.mem "surgery-windows: 2 windows of 2 shapes" log);
+        check "joint-windows: a window lists the Z products of the first loop and the X products of the second, each with its port"
+          (line_with on [ " = surgery Z[LogicData[0][0]] Z[LogicalAncilla["; "& Z[LogicData[0][2]] Z[LogicalAncilla["; "& X[LogicData[0][30]] Z[LogicalAncilla["
+                        ; "& X[LogicData[0][33]] Z[LogicalAncilla[" ]);
+        check "joint-windows: the other lists the X products of the first loop and the Z products of the second"
+          (line_with on [ " = surgery X[LogicData[0][20]] Z[LogicalAncilla["; "& Z[LogicData[0][8]] Z[LogicalAncilla[" ]);
+        (match admit on with Ok () -> check "joint-windows: the stage is admitted" true | Error m -> check ("joint-windows: the stage is admitted: " ^ m) false);
+        same_trace "joint-windows" serial on;
+        refused_trace "joint-windows: a joint window on another label of the second loop" serial on
+          (replace "& X[LogicData[0][33]] Z[LogicalAncilla[" "& X[LogicData[0][34]] Z[LogicalAncilla[" on);
+        refused_trace "joint-windows: a joint window with another letter on a wire of the first loop" serial on
+          (replace "& Z[LogicData[0][2]] Z[LogicalAncilla[" "& X[LogicData[0][2]] Z[LogicalAncilla[" on);
+        check "joint-windows: the staged compiler lowers the joint windows into round units"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged "joint-windows: the stage" 468 on))
+    | Error m, _ | _, Error m -> check ("joint-windows: the windows are built: " ^ m) false);
+   (* the second loop's Z products on q[2 .. 6): wire 2 is the first loop's too *)
+   (match lower 2 [ Optional_passes.joint_windows ] with
+    | _, Ok (out, _) -> check "joint-windows: two loops that share a wire are not written side by side" (not (has out " & "))
+    | _, Error m -> check ("joint-windows, a shared wire: " ^ m) false));
+  (* a copy of a gadget that keeps a formal: the second loop's Z products are on q[b + j], which the comparison
+     with the serial stage cannot read; the first loop, on literal wires, gets no window either *)
+  (match lower_with ~source:(two_loops ~formal:true) b36 s36 ~trips:10 windows with
+   | _, Ok (out, _) ->
+       check "a unit with an operand that names a formal has no window"
+         (has out " Z[LogicData[(rv_database + b + j)/36]" && has out " Z[LogicData[(rv_database + k)/36]" && not (has out " = surgery "))
+   | _, Error m -> check ("a unit with an operand that names a formal: " ^ m) false);
+  (* `masked-fixups`: a fix-up under the outcome that selects it *)
+  (* (`fuse-cx` for the serial stage too: [lower_with] lowers it before it sets its options) *)
+  (let lower more =
+     Optional_passes.fuse_cx.Optional_passes.cell := true;
+     Fun.protect ~finally:(fun () -> Optional_passes.fuse_cx.Optional_passes.cell := false)
+       (fun () -> lower_with ~source:fixed_up b36 s36 ~trips:4 (windows @ [ Optional_passes.trip_bodies ] @ more)) in
+   let serial, off = lower [] and _, on = lower [ Optional_passes.masked_fixups ] in
+   let count text sub = let n = String.length sub in
+     let rec go i acc = if i + n > String.length text then acc else go (i + 1) (if String.sub text i n = sub then acc + 1 else acc) in go 0 0 in
+   (* the first selector `^c[..)` of the text, and the text without it, or without any of them *)
+   let selector text = let rec go i = if i + 3 > String.length text then None
+       else if String.sub text i 3 = "^c[" then Some (String.sub text i (String.index_from text i ')' - i + 1)) else go (i + 1) in go 0 in
+   let rec without sub text = let t = replace sub "" text in if t = text then text else without sub t in
+   (match off, on with
+    | Ok (off, off_log), Ok (on, log) ->
+        check "masked-fixups, off: the teleport's products are a window, the fix-up stays under its guard"
+          (List.mem "surgery-windows: 1 windows of 1 shapes" off_log && count off "^c[" = 0 && has off "    when c[");
+        check "masked-fixups: the fix-up's two products with the data are windows too" (List.mem "surgery-windows: 3 windows of 3 shapes" log);
+        check "masked-fixups: each factor of the two products is under the teleport's outcome as a selector"
+          (has on " . Z[LogicData[0][k + 4]]^c[" && has on " X[LogicData[0][k + 8]]^c[" && count on " = surgery " = 3
+           && (match selector on with Some sel -> count on sel = 8 | None -> false));
+        (match admit on with Ok () -> check "masked-fixups: the stage is admitted" true | Error m -> check ("masked-fixups: the stage is admitted: " ^ m) false);
+        same_trace "masked-fixups" serial on;
+        (match selector on with
+         | Some sel ->
+             check "masked-fixups: a product with one factor under the selector and one under none is refused by the certificate"
+               (match admit (replace sel "" on) with Error _ -> true | Ok () -> false);
+             refused_trace "masked-fixups: the two products measured whatever the outcome" serial on (without sel on)
+         | None -> check "masked-fixups: a selector in the stage" false);
+        let report = staged ~opts:[ "route-rounds"; "layered-rounds"; "layered-windows" ] "masked-fixups: the stage" 468 on in
+        check "masked-fixups: the staged compiler lowers the windows into round units, the preparations of the selected rows under their records"
+          (List.exists (fun l -> has l "C2 surgery windows:") report)
+    | Error m, _ | _, Error m -> check ("masked-fixups: the windows are built: " ^ m) false));
+  (* `shared-ports` and `trip-outcomes`: 14 trips, the CX's target wire q[28 + k] passes into the second block at
+     trip 8 *)
+  (let lower more =
+     Optional_passes.fuse_cx.Optional_passes.cell := true;
+     Fun.protect ~finally:(fun () -> Optional_passes.fuse_cx.Optional_passes.cell := false)
+       (fun () -> lower_with ~source:fixed_up b36 s36 ~trips:14 (windows @ [ Optional_passes.trip_bodies; Optional_passes.masked_fixups ] @ more)) in
+   let serial, own = lower [] and _, shared = lower [ Optional_passes.shared_ports ]
+   and _, both = lower [ Optional_passes.shared_ports; Optional_passes.trip_outcomes ] in
+   (match own, shared, both with
+    | Ok (own, own_log), Ok (shared, log), Ok (both, _) ->
+        check "shared-ports, off: the ancilla of each trip's fix-up is a block of its own, 14 port blocks a window"
+          (List.mem "surgery-windows: 4 windows of 4 shapes" own_log && has own ", ALL k from 0 to 14 . LogicalAncilla[");
+        check "shared-ports: the ancillas of the trips 0 .. 7 are labels of one block and those of 8 .. 13 of a second: six windows"
+          (List.mem "surgery-windows: 6 windows of 6 shapes" log);
+        check "shared-ports: the control's window has the two blocks as ports, a product on each label"
+          (List.exists (fun l -> has l " = surgery Z[LogicData[0][14]]^c[" && has l "Z[LogicalAncilla[" && has l "][7]]^c[" && has l "][5]]^c["
+                                 && has l " on LogicData[0], LogicalAncilla[") (String.split_on_char '\n' shared));
+        check "shared-ports: the target's products are a window of each of its two blocks, each with one port block"
+          (has shared " = surgery X[LogicData[0][28]]^c[" && has shared " = surgery X[LogicData[1][0]]^c[");
+        check "shared-ports: the readouts of a block's labels are one window on it"
+          (has shared " = surgery ALL k_l from 0 to 8 . Z[LogicalAncilla[" && has shared " = surgery ALL k_l from 0 to 6 . Z[LogicalAncilla[");
+        check "shared-ports: the two blocks are prepared in a loop, no ancilla block is prepared in the loop over the trips"
+          (has shared "_s" && not (has shared "for 0 <= k < 14:\n    prepare |+> -> LogicalAncilla"));
+        (match admit shared with Ok () -> check "shared-ports: the stage is admitted" true | Error m -> check ("shared-ports: the stage is admitted: " ^ m) false);
+        same_trace "shared-ports" serial shared;
+        refused_trace "shared-ports: a product on another label of the shared block" serial shared (replace "][7]]^c[" "][9]]^c[" shared);
+        check "trip-outcomes, off: a loop that reads the outcomes of the target's two windows is cut at trip 8" (has shared "for 8 <= k < 14:");
+        check "trip-outcomes: no loop of the unit is cut" (not (has both "for 8 <= k < 14:") && has both "for 0 <= k < 14:");
+        (match admit both with Ok () -> check "trip-outcomes: the stage is admitted" true | Error m -> check ("trip-outcomes: the stage is admitted: " ^ m) false);
+        same_trace "trip-outcomes" serial both;
+        check "shared-ports: the staged compiler lowers the windows on shared port blocks into round units"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged ~opts:[ "route-rounds"; "layered-rounds"; "layered-windows" ] "shared-ports: the stage" 468 both))
+    | Error m, _, _ | _, Error m, _ | _, _, Error m -> check ("shared-ports: the windows are built: " ^ m) false));
+  (* `masked-fixups`: a product on a wire that every trip measures is a window a trip *)
+  (let lower more = lower_with ~source:one_wire b36 s36 ~trips:3 (windows @ [ Optional_passes.commuting_groups; Optional_passes.trip_bodies ] @ more) in
+   let serial, off = lower [] and _, on = lower [ Optional_passes.masked_fixups ] in
+   let in_loop text sub = List.exists (fun l -> String.length l > 4 && String.sub l 0 4 = "    " && has l sub) (String.split_on_char '\n' text) in
+   (match off, on with
+    | Ok (off, _), Ok (on, log) ->
+        check "a window a trip, off: the products on the shared wire are merges, one trip after another"
+          (in_loop off " = merge Z[LogicData[" && not (in_loop off " = surgery ") && not (has off " = surgery Z[LogicData[0][0]]"));
+        check "a window a trip: the product on the shared wire is one window in a loop over the trips, its port the trip's"
+          (in_loop on " = surgery Z[LogicData[0][0]] Z[LogicalAncilla[" && has on " on LogicData[0], LogicalAncilla["
+           && List.exists (fun l -> has l "a window a trip, trips 0 .. 2") log);
+        check "a window a trip: the products on the trips' own wires are one window still"
+          (has on " = surgery ALL k from 0 to 3 . X[LogicData[0][k + 4]] Z[LogicalAncilla[");
+        (match admit on with Ok () -> check "a window a trip: the stage is admitted" true | Error m -> check ("a window a trip: the stage is admitted: " ^ m) false);
+        same_trace "a window a trip" serial on;
+        refused_trace "a window a trip on another label" serial on (replace " = surgery Z[LogicData[0][0]] Z[LogicalAncilla[" " = surgery Z[LogicData[0][1]] Z[LogicalAncilla[" on);
+        check "a window a trip: the staged compiler lowers the loop of windows"
+          (List.exists (fun l -> has l "C2 surgery windows:") (staged ~opts:[ "route-rounds"; "layered-rounds"; "layered-windows" ] "a window a trip: the stage" 468 on))
+    | Error m, _ | _, Error m -> check ("a window a trip: the windows are built: " ^ m) false));
+  (* `masked-fixups`: a fix-up under a source cell *)
+  (let lower more =
+     Optional_passes.fuse_cx.Optional_passes.cell := true;
+     Fun.protect ~finally:(fun () -> Optional_passes.fuse_cx.Optional_passes.cell := false)
+       (fun () -> lower_with ~source:released b36 s36 ~trips:4
+           (windows @ [ Optional_passes.commuting_groups; Optional_passes.trip_bodies; Optional_passes.source_stores ] @ more)) in
+   let serial, off = lower [] and _, on = lower [ Optional_passes.masked_fixups ] in
+   let count text sub = let n = String.length sub in
+     let rec go i acc = if i + n > String.length text then acc else go (i + 1) (if String.sub text i n = sub then acc + 1 else acc) in go 0 0 in
+   let rec without sub text = let t = replace sub "" text in if t = text then text else without sub t in
+   (match off, on with
+    | Ok (off, _), Ok (on, _) ->
+        check "a fix-up under a source cell, off: it stays under its guard"
+          (has off "    when source c[k]:" && count off "^source c[" = 0);
+        check "a fix-up under a source cell: its two products with the data are windows, each factor under the cell"
+          (has on " . Z[LogicData[0][k + 4]]^source c[k] " && has on " X[LogicData[0][k + 8]]^source c[k]" && count on "^source c[k]" = 8);
+        (match admit on with Ok () -> check "a fix-up under a source cell: the stage is admitted" true
+                           | Error m -> check ("a fix-up under a source cell: the stage is admitted: " ^ m) false);
+        same_trace "a fix-up under a source cell" serial on;
+        check "a fix-up under a source cell: a product with one factor under the cell and one under none is refused by the certificate"
+          (match admit (replace "^source c[k]" "" on) with Error _ -> true | Ok () -> false);
+        refused_trace "a fix-up under a source cell: the two products measured whatever the cell" serial on (without "^source c[k]" on);
+        (* under the cell the next trip stores *)
+        let rec next text = let t = replace "^source c[k]" "^source c[k + 1]" text in if t = text then text else next t in
+        refused_trace "a fix-up under a source cell: the two products under another trip's cell" serial on (next on);
+        check "a fix-up under a source cell: the staged compiler lowers the windows, the preparations of the selected rows under the cells"
+          (List.exists (fun l -> has l "C2 surgery windows:")
+             (staged ~also:"toyRead" ~opts:[ "route-rounds"; "layered-rounds"; "layered-windows" ] "a fix-up under a source cell: the stage" 468 on))
+    | Error m, _ | _, Error m -> check ("a fix-up under a source cell: the windows are built: " ^ m) false));
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1) else print_endline "lp_windows: all checks passed"

@@ -18,7 +18,7 @@
    the extraction's check band = the merged rows of one round, disjoint from the window's ancilla, and its
    syndrome band = rounds x rows); order surgery, extract, decode of exactly the extraction's syndrome band over
    its rounds, split (A-T4); bound
-   blocks distinct (A-T6).  A-Y1: a declared code symmetry is an automorphism of the declared form (checks and
+   blocks distinct (A-T6); a product under a record selector can be left out (A-T7, below).  A-Y1: a declared code symmetry is an automorphism of the declared form (checks and
    orbit rows, as operators); a part declared with it is checked to be invariant and A-S2 then runs on one new
    check per orbit.  Per system, at the level of logical classes: bridge rows well-formed, the bridge
    support of every product cancels (A-S3), exactness of the whole system (A-S4: the parts' kernels with zero
@@ -749,6 +749,55 @@ let block_form (e : idx) : int * (idx * int) list =
     | [] -> [] in
   (c, merge sorted)
 
+(* A-T7: a product whose factors carry one record selector is measured when the selector is 1 and left out when
+   it is 0.  Left out means that its SWITCH ROWS are not measured: the new checks of its slots whose data letter
+   anticommutes with the declared X or Z row of one of its labels.  Every other row of the window commutes with
+   those declared rows (a kept or deformed check is a stabilizer times ancilla, a flux row is on ancilla alone),
+   so with the switch rows left out the product's logical qubits are untouched.  The window still measures every
+   other product when
+   - the product has a switch row;
+   - no switch row is among the checks another product's outcome is read from (its `gives`), so the other
+     outcomes are the same parities;
+   - a bridge qubit on a switch row is on switch rows of the same product alone, so it stays in its initial
+     state and the frame row read from it is the identity.
+   The frame rows stay right: each names a string that commutes with every new check, a fortiori with those
+   that remain.  The outcome bit of a product that is left out is not an outcome; a reader is under the selector
+   (Qec_window_trace compares the readers).  Returns, per product, its switch rows as (slot, new check). *)
+let switch_rows (parts : (string * part_view) list) (sys : surgery_system)
+    ((slots : (int * string) list), (products : (int * (int * int) list) list)) : (int * int) list array =
+  let view sl = List.assoc (List.assoc sl slots) parts in
+  let gives sl g = List.find_map (function PrGives (g', _, ops, ns, _) when g' = g -> Some (ops, ns) | _ -> None) (view sl).part.prows in
+  let rows = Array.of_list (List.map (fun (j, l) ->
+      List.sort_uniq compare (List.concat_map (fun (sl, g) ->
+          let v = view sl in
+          let k = v.code.Code.k and nnew = Array.length v.newsv in
+          match gives sl g with
+          | None -> refuse "system `%s`: product %d names an undeclared gives" sys.sname j
+          | Some (ops, _) ->
+              List.concat_map (fun (_, li) ->
+                  List.filter_map (fun c -> if get v.f_row.(li) c || get v.f_row.(k + li) c then Some (sl, c) else None)
+                    (List.init nnew Fun.id)) ops) l)) products) in
+  rows
+
+let check_switch (parts : (string * part_view) list) (sys : surgery_system)
+    ((slots : (int * string) list), (products : (int * (int * int) list) list)) (rows : (int * int) list array) (j : int) =
+  let view sl = List.assoc (List.assoc sl slots) parts in
+  let mine = Hashtbl.create 16 in
+  List.iter (fun r -> Hashtbl.replace mine r ()) rows.(j);
+  if rows.(j) = [] then refuse "system `%s`: product %d has no switch row: it cannot be left out" sys.sname j;
+  List.iteri (fun i (_, l) -> if i <> j then
+      List.iter (fun (sl, g) ->
+          List.iter (function
+              | PrGives (g', _, _, ns, _) when g' = g ->
+                  List.iter (fun c -> if Hashtbl.mem mine (sl, c) then
+                                refuse "system `%s`: the outcome of product %d is read from a switch row of product %d" sys.sname i j) ns
+              | _ -> ()) (view sl).part.prows) l) products;
+  List.iter (function
+      | SrBridge (b, l) ->
+          if List.exists (fun r -> Hashtbl.mem mine r) l && not (List.for_all (fun r -> Hashtbl.mem mine r) l) then
+            refuse "system `%s`: bridge qubit %d is on a switch row of product %d and on another row" sys.sname b j
+      | _ -> ()) sys.srows
+
 let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
   let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 and extracted = Hashtbl.create 4 in
@@ -811,6 +860,18 @@ let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * s
             if List.sort compare want <> List.sort compare have then
               refuse "surgery `%s`: product %d is not the system's product[%d] under the `on` binding" x.wname j j)
           xproducts;
+        (* A-T7: a product under a selector: one selector on every factor, and its switch rows can be left out *)
+        let selected = List.filter (fun j -> List.exists (fun (f : lfactor) -> f.lsel <> None) xproducts.(j))
+            (List.init (Array.length xproducts) Fun.id) in
+        if selected <> [] then begin
+          let shape = (slots, Array.to_list products) in
+          let rows = switch_rows parts sys shape in
+          List.iter (fun j ->
+              (match xproducts.(j) with
+               | f :: rest when f.lsel <> None && List.for_all (fun (g : lfactor) -> g.lsel = f.lsel) rest -> ()
+               | _ -> refuse "surgery `%s`: product %d has a factor under a selector and a factor under another or none" x.wname j);
+              check_switch parts sys shape rows j) selected
+        end;
         (* A-T3 *)
         let anc = List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).part.pancilla) sys.sbridges slots in
         let width (b : band) = fold (Sub (b.hi, b.lo)) in

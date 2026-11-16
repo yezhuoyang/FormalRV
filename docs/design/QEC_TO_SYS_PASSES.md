@@ -805,6 +805,143 @@ after the other, whatever they touch, and each frame call a barrier inside its o
   two calls one after the other; on, the helper of width 2 and the two calls together; L1 on the helper, and
   three controls (a band of another base, of a width that is not a number, of no width).
 
+**`extractors` (P2, C2, L3; 2026-11-13; with `layered-windows`; off unless named).** A `mask=input` family merge
+of literal blocks and labels, with fixed factors on encoded ancillas and one Pauli letter throughout (the table
+write of a lookup: X on an ancilla and on the bits of a word that a table's entry selects), went through a cat
+state under `cat-labels`: 20 rounds of the product on cat qubits, then the 20 rounds of the word's blocks, 33.7 ms
+an address on `[[468, 36, 20]]`. With the option it is measured by the merged code of the code's canonical
+extractor ([Canonical lifted-product codes](CANONICAL_LP_SURGERY.md#the-extractor)), whose rounds are the blocks'
+own.
+- **What it does.** Every block of the product is a slot: its copy of the extractor's graph on 360 edge qubits,
+  joined to the next slot's by one bridge qubit (`Sysc_expand`, the section "the canonical extractor").
+  - *The merge* defines the edges and bridges and computes the guards' cells: for a slot of members, each of the
+    extractor's 252 guards is the parity of the source cells of its labels (a table of offsets, or a run). A run
+    of slots whose blocks follow one another with one set of labels is one loop, a trip a slot.
+  - *The extraction* calls, in each round, a round unit a slot (`extractorRound<L>..`): the block's 432 checks,
+    the deformed ones with their connected edges, into the declared syndrome band; the 108 vertex checks and the
+    360 flux rows into an invented record band. A slot of fixed factors has its rows resolved in its unit; a
+    slot of members has each connected site's gate under its guard's cell. Then the band's decode, a slot a job,
+    and each round's outcome: the parity of the vertex checks of every slot.
+  - *The split* reads every edge and bridge in Z, decodes the readout and applies the corrections: for each
+    logical of a slot and each site its conjugate row meets, the logical's own row under the site's guard and
+    under the parity of the readouts on the path from the first slot's bridging vertex (the bridges before the
+    slot, a record a slot; the path inside it, a record a slot and vertex).
+- **What it had to work around.** Each is a rule of the passes after P2, kept as it is:
+  - a guard ends a route (P4, C4 and the VM's protocol rule), so a gate under a guard is routed on its own. In
+    the round's one run every guarded gate cut the run and re-routed its two qubits: 30 ms a round. The unit
+    runs the vertex checks' data gates before the run and the deformed checks' edge gates after it, and the run's
+    order places the vertex checks first: on every qubit the rows of different Paulis keep one order, which C2
+    reads from the body. 0.98 ms a round;
+  - two syndrome bands named by two formals are not proved apart, and their measurements followed one another:
+    the vertex and flux rows go to the record register, and L3 follows an extractor unit's record writes to its
+    caller's decode (`extractor_unit_records`);
+  - two neighbouring slots hold their bridge in each one's route, so one follows the other: the even slots are
+    called first, then the odd ones, and a round is two waves whatever the product's width;
+  - the cells of one guard over a run of slots lie a slot's width apart, which the scheduler and the VM read as
+    one range: a run is a loop over slots, not over guards;
+  - a parity over a path reads its band by offsets of a listing table, a read whose upper end is not evaluated:
+    the records the corrections' parities write are defined below the readout band.
+- **What checks it.** `Lp_extractor.certify` on the rows, once per code and letter. C2
+  (`Sysc_templates.check_extractor_unit`): every guard of a unit is one two-qubit gate under one of its cells,
+  and at no cell, at every cell and at four sampled valuations the unit with its guards decided is read as a
+  window's round unit (each row's circuit measures its connected sites; the rows' order on every qubit).
+  `check_extractor_merge` runs the merge as emitted on a stabilizer state at four patterns of its source cells
+  (its first three slots when it has more than four): the guards' parities, one round at the operands the calls
+  pass, the outcome's parity, the readout, the corrections. Then the outcome is the product's value, every
+  logical's conjugate row is as it was (alone where it commutes with the product, in products of two where
+  not), a check of the product's letter has its first value and a check of the other letter the parity of the
+  readouts of its connected edges. Three planted faults are refused (`SYSC_EXTRACTOR_PLANT`: a gate under the
+  wrong cell, a guard cell flipped, the corrections left out).
+- **Measured** (the study's machine with lifted bandwidths, VM `0a2ebfcc`, `RESOURCE_VALIDATED`): a lookup of
+  8 words of 80 bits, 2,901,949,000 ns where the cat's listing has 3,009,547,000; of 8 words of 400 bits,
+  2,946,769,000 against 3,015,003,000, on 121,355 qubits against 140,293. An address is 20.5 ms at either
+  width: 20 rounds of 0.891 ms (the pitch of the range's one block without a member, whose round helper does not
+  overlap its rounds), 0.36 ms for the second wave, and 2.2 ms after the last round for two decodes one after
+  the other (the invented band's, then the outcome's and the readout's) and the corrections.
+- **Not done.** The corrections sit in the address's trip, after the readout's decode, and the next address
+  waits for them though they commute with its product. The paper's lighter matching of a check's edges is not a
+  parity of the mask (see the design note).
+- **Test** `compiler/test/extractor_merge.ml` (the toy code `[[100, 26, 4]]`, 20 wires a block, two lines on one
+  graph and residual logicals whose conjugates cross them): the fan-out with and without the option; the units
+  and the guards' parities in the listing; C2's two checks; a word on six blocks run at its first three slots,
+  taking 0.7% longer than one on three; the three controls. `compiler/test/lp_extractor.ml`: the extractor
+  itself.
+
+**`bit-slots` (P6; 2026-11-13; off unless named).** An operation under a bit of a parameter table (`if (T[e] >> s)
+% 2 = 1: ..`) is a loop of `T[e] / 2^s % 2` trips, and its span is that count times its period. With
+`trip-clocks` the loop over the bits has the span as its step, `step 2000*(T[base + l + tOff]/32768%2) ns`, the
+unit a span that sums the bits it reads, and every unit above it a span with those sums and time stamps after
+them. The resource VM, given a table by its bounds only (`T=bound[extent, lo, hi]`: any table of that size, the
+only form a table of 5×10⁸ words has), charges a trip count that reads it at its maximum and fixes the table
+bits of a step one value at a time, at most 64 combinations of them; a table read in a period or in a time
+stamp it refuses (`VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md`). In a small exponentiation (below) the loop over the
+steps of a multiplication had in its step the table bits of a whole lookup, and the VM answered
+`NONUNIFORM_LOOP: universally bounded table T cannot provide an exact execution value` at the program's call,
+two seconds into its walk. With the option a span charges a
+table bit as set (`Sysc_schedule.bits_bound`, applied in `span_bound` and `count_bound`): `x % 2` with a table
+read in x is 1 where the span grows with it and 0 where it falls (the right side of a truncated subtraction),
+through sums, products, quotients by an expression without a table, and bounded sums. No step, span or time
+stamp then reads a table; the loop over the bits has a period; the trip count of each operation still reads its
+bit, so the operations that run are the same. The schedule is that of the table with every bit set, which is
+what the VM charges a table given by its bounds. Where the bit's position is itself a loop index (`T[e] / 2^(W -
+1 - j) % 2` in a loop over j, the form the write of a 2,048-bit word has at the paper point) `trip-clocks` never
+clocked the loop, the index being in an exponent, and its period was already the slot: the listing of one
+lookup with its addition at the paper point is byte for byte the same with and without the option, and no step,
+span or time stamp of the whole program's listing reads a table. The option changes a listing where a loop runs
+over the table's words at a literal bit position, as in the write of 16-bit words below.
+
+Measured on an exponentiation of four multiplications by an 18-window multiplier (`cxModExp(3, 1, 16, 18, 18,
+18, 4, ..)` cut from CainXuFixedSmallerCode: 144 lookups of 16 words of 16 bits with their additions and
+unlookups, the multiplications a loop of `numMults/2` trips as in the whole program), VM `0a2ebfcc` with
+`T=bound[2304,0,65535]`: without the option the VM's answer above; with it `RESOURCE_VALIDATED`,
+2,562,464,088,000 ns on 878,562 qubits in 87 s of cpu (the recipe of 13 November). The VM walks the lookup with its addition once for each
+of its two copies (the two registers a multiplication alternates), with the table offset, the record bases and
+the loop index as parameters, and takes the other 142 calls from those two walks (`FORMALRV_VM_DIAG`: `walks 1
+param cxLaRunwayAt..` twice). Tests: `test/bit_slots.ml` (the bound against an evaluator at 200 random tables
+for nine forms of span; a gadget with updates under table bits called at three offsets: steps and spans read the
+table without the option and nothing but the trip counts with it).
+
+**Products under selectors in a surgery window (P2, C2; 2026-11-14; with `layered-windows`).** A product of a
+`surgery` statement whose factors all carry one record bit as a selector (`Z[..]^c[lo,lo+1)`, written by the QEC
+option `masked-fixups`) is measured when the bit is 1 and left out when it is 0. Every product of such a window
+is under a selector, and the window is unthickened; anything else is refused. Left out, the new checks at the
+information vertices of the product's factors are not measured (the surgery certificate's A-T7 says what that
+needs of the system). Such a check is the one a bridge site of the product is on, so `open_window` binds each
+bridge site of a slot to the record of its product: the product with a factor on the slot's block whose
+information qubit, where the declared X and Z rows of its label meet, is the data site of the new check that
+holds the bridge site. The slot calls a round unit of its own shape, `surgeryRound_.._m`, with one more formal
+`gq<j>` a bridge site, the record's address. In that unit a row that holds bridge site j has its check qubit as
+the control of every gate of its ladder (`check_parts`: a row with an X on a site, as a new check with its
+ancilla is), prepared by one H; that H alone is under `gq<j>`. Without it the check qubit stays |0>, every gate
+it controls is the identity and its readout is a bit of no row, so the ladders stay in the round's one run and
+the round takes what an unselected one does (1,321,000 ns for 1,311,000 ns on a data block with 36 products).
+A guard on each gate of the row, the first form tried, took 1,816,000 ns a round (a layer of 36 Toffolis
+638 ms), and one guard around all the gates of a row made that layer 1,020 ms: a guard is a barrier of the
+schedule. With the preparation alone under the record the layer is 592 ms. C2 (`Sysc_templates.check_masked_window`) checks the unit's
+rows with every selected row measured, with none, and at four draws: at a valuation a row whose record is 0
+must be gates controlled by its check qubit and its readout, nothing else, and the other rows are checked as
+a window's rows are. The outcome bit of a product that is left out is no outcome; its readers are under the
+same record. The frame rows are unchanged: a bridge qubit of a product left out stays in its initial state, so
+the frame read from it is the identity. A selector may also be a cell of the source register
+(`Z[..]^source c[i]`, a fix-up under a stored outcome): the unit is then `surgeryRound_.._ms<register>`, the
+formal `gq<j>` is the cell's index and the H is under that cell. The selectors of one window are all record
+bits or all cells of one source register. Tests: `test/lp_windows.ml` (the `masked-fixups` and `shared-ports`
+stages and the stage with a fix-up under a source cell compiled).
+
+**`parity-hulls` (P6; 2026-11-14; off unless named).** P6 orders two operations that may touch a common record
+with at least one write. A record parity `⊕ v < n` whose band mentions its binder is read member by member when
+n is at most 16, by the hull of a listing table's entries when its base is `c + t[v]` (`table_hull`), and
+otherwise as its whole signature: every address with the same symbolic terms. The outcome of a product of a
+window on one block is such a parity, a run of the last round's syndrome bits under a mask
+(`syndrome[v + base] ∧ mask[v]`, 65 of them for a label of LP36). Read as its whole signature it holds back
+every later write of the syndrome register, so the windows that read out the shared port blocks of a Toffoli
+layer ran one after another (22 windows of 9.3 ms each on a layer of 120 Toffolis), and as the trips of a loop
+they were not overlapped. With the option a band whose base reads the binder only as one term `v` or `a v`, a
+a literal at least 0, is read as `[c, c + a (n - 1) + len)` (`Sysc_schedule.affine_hull`): a superset of the
+bits read, as the table's hull is. Nothing else changes; C6 and the VM check every overlap as before. That
+layer: 435,293,000 ns for 629,755,000 ns (VM `0a2ebfcc`, `RESOURCE_VALIDATED`, 537,600 qubits both).
+Test: `test/parity_hulls.ml`.
+
 **`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
 registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's
 `jcTri`, which places MeasAdder's stride-3 adder on three separate registers), reaches the checkers

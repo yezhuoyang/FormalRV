@@ -362,7 +362,12 @@ let family_range (lo : idx) (hi : idx) : int list =
   | _ -> raise (Refused "a surgery family's bounds are not literal")
 
 let subst_lfactor (env : (string * idx) list) (f : lfactor) : lfactor =
-  { f with patch = fold (subst_idx env f.patch); logical = fold (subst_idx env f.logical) }
+  let rec sel = function
+    | SelBits (r, b, d) -> SelBits (r, { lo = fold (subst_idx env b.lo); hi = fold (subst_idx env b.hi) }, d)
+    | SelNot x -> SelNot (sel x)
+    | SelSrc (r, i) -> SelSrc (r, fold (subst_idx env i))
+    | SelSeam -> SelSeam in
+  { f with patch = fold (subst_idx env f.patch); logical = fold (subst_idx env f.logical); lsel = Option.map sel f.lsel }
 
 (** A surgery statement's products, the family expanded after the listed ones (linear in the window's size). *)
 let surgery_products ~products ~(pfam : (string * idx * idx * ltarget) option) : ltarget list =

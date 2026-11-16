@@ -1859,8 +1859,17 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
 
 (* ---- statements ---- *)
 
+(* `extractors`: the three statements of a family merge measured by its code's canonical extractor (the section
+   "the canonical extractor" below sets them): the merge, when the option takes it; its extraction; its split *)
+let extractor_merge : (env -> Qec_ast.ltarget -> Qec_ast.merged_blk -> prog option) ref = ref (fun _ _ _ -> None)
+let extractor_extract : (env -> idx -> Qec_ast.extract_site -> prog option) ref = ref (fun _ _ _ -> None)
+let extractor_split : (env -> string option -> prog) ref = ref (fun _ _ -> Skip)
+
 let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
   if tgt = [] then refuse "canonical surgery requires a nonempty Pauli product";
+  match !extractor_merge e tgt m with
+  | Some p -> p
+  | None ->
   (* multi-code: the most rounds any participating code needs (Qec_families.rounds, as R1 sizes
      the merge's bands) *)
   let r = if e.families = None then rounds_of e else Qec_families.rounds (code_of_family e) tgt in
@@ -2477,6 +2486,9 @@ let range_width (plo : idx) (phi : idx) : idx =
 let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
   let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
   if e.families <> None then expand_extract_multi e rounds st else
+  match !extractor_extract e rounds st with
+  | Some p -> p
+  | None ->
   let last_name, last_parents = match e.seam with
     | Some s -> s.mname, Some s.target | None -> None, None in
   let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name
@@ -2618,9 +2630,10 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
   (match Qec_split_binding.validate ~last_name:s.mname ~last_parents:(Some s.target) site with
    | Ok () -> () | Error m -> refuse "%s" m);
   e.seam <- None;
-  seq_all (List.concat_map (fun helper ->
+  seq (seq_all (List.concat_map (fun helper ->
       let r = fresh e "o" in
-      [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]) (s.helper :: s.more_helpers))
+      [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]) (s.helper :: s.more_helpers)))
+    (!extractor_split e s.mname)
 
 (* A destructive logical readout measures the whole block (owner decision 2026-11-04;
    docs/design/STIM_LER_EXPORT.md, "What to simulate").  The logical's support goes to the declared
@@ -3085,6 +3098,10 @@ type window_slot =
   ; ws_aoff : int                      (* its part ancilla in the window band *)
   ; ws_roff : int                      (* its rows in a round *)
   ; ws_bsites : int array              (* its bridge sites: local id j is window bridge ws_bsites.(j) *)
+  ; ws_masks : idx array               (* a window of products under selectors: per bridge site, the record of
+                                          the product whose two factors that bridge joins (its address, or the
+                                          index of its cell of the source register); else empty *)
+  ; ws_source : Qppm_ast.creg option   (* the source register the selectors are cells of; None: record bits *)
   ; ws_unit : string                   (* the round unit it calls (shared by every slot of one shape) *)
   ; ws_base : Code.oper array          (* its rows: the part's deformed checks (one array for every slot of the
                                           part), then its new checks; data q < n, part ancilla n + k, bridge
@@ -3140,6 +3157,14 @@ type window_cert =
   ; wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list    (* circuit, check qubit, row, sign *)
   ; wc_layered : bool }   (* `layered-windows`: C2 reads the rows' circuits from the unit's body *)
 let window_certs : window_cert list ref = ref []
+(* a round unit of products under selectors: its rows whose gates are each under a record, with that record.
+   C2 checks the rows with every such row measured, with none, and at four draws
+   (Sysc_templates.check_masked_window) *)
+let window_unit_guards : (string, (int * band) list) Hashtbl.t = Hashtbl.create 4
+(* the record bands a round unit names through its formals (an extractor's vertex and flux rows' outcomes at
+   `xbase` and its guards' cells at `gbase`; the records `gq<j>` of a window's products under selectors), for
+   its extent (Sysc.compile) *)
+let extractor_unit_records : (string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
 (* Form B' (design 3.5, revision 3): one round unit per slot SHAPE, shared by every slot and window
    of that shape: the part, whether its block is an encoded ancilla (port), and the pattern of its
@@ -3169,6 +3194,7 @@ let window_unit_qubits n = match Hashtbl.find_opt window_units n with
   | Some u -> Some (u.wu_n + u.wu_more + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
 let is_window_unit n = Hashtbl.mem window_units n
 let bq_formal j = "bq" ^ string_of_int j
+let gq_formal j = "gq" ^ string_of_int j
 (* the calls of round units an `extract surgery` emits, per (unit, window): (round unit, slots) *)
 let window_calls : (string * string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
@@ -3235,7 +3261,39 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
           List.iter (fun key -> Hashtbl.replace bridged key (b :: Option.value ~default:[] (Hashtbl.find_opt bridged key))) l
       | _ -> ()) s.Qec_ast.srows;
   let w_parts = Array.fold_left (fun a (p : Qec_ast.surgery_part) -> a + p.Qec_ast.pancilla) 0 parts in
-  let template = match products with (f :: _) :: _ -> f | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
+  let template = match products with (f :: _) :: _ -> { f with Qec_ast.lsel = None } | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
+  (* Products under selectors (`Z[..]^c[..]`, one record bit on every factor of a product): the product is
+     measured when its record is 1 and left out when it is 0.  Left out, the new checks at the information
+     vertices of its factors are not measured (Qec_surgery_certificate A-T7): in the round units their gates
+     run under the record.  Such a vertex is the one a bridge of the product joins, so a unit takes one record
+     per bridge site.  Every product of the window is then under a selector, and the window is unthickened. *)
+  let selector (t : Qec_ast.ltarget) = match t with
+    | { Qec_ast.lsel = Some sel; _ } :: rest ->
+        if List.exists (fun (g : Qec_ast.lfactor) -> g.Qec_ast.lsel <> Some sel) rest then
+          refuse "%s: window `%s`: a product with factors under different selectors" e.unit_name wname;
+        (match sel with
+         | Qec_ast.SelBits (Qec_ast.CRec, b, _) when lit_eq (width_of b) (Lit 1) -> Some (`Rec (fold (Add (qframe e Rec, b.Qec_ast.lo))))
+         | Qec_ast.SelSrc (r, i) -> Some (`Src (r, fold i))
+         | _ -> refuse "%s: window `%s`: a product's selector is not one record bit or one cell of the source register" e.unit_name wname)
+    | t -> if List.exists (fun (g : Qec_ast.lfactor) -> g.Qec_ast.lsel <> None) t then
+          refuse "%s: window `%s`: a product with factors under different selectors" e.unit_name wname;
+        None in
+  let selectors = List.map selector products in
+  let masked = List.exists Option.is_some selectors in
+  if masked && List.exists Option.is_none selectors then
+    refuse "%s: window `%s`: products under selectors beside products under none" e.unit_name wname;
+  (* the selectors of a window are all record bits, or all cells of one source register: a round unit's formal
+     `gq<j>` is then a record's address (unit `.._m`) or a cell's index (unit `.._ms<register>`) *)
+  let source = List.find_map (function Some (`Src (r, _)) -> Some r | _ -> None) selectors in
+  if masked && List.exists (function Some (`Rec _) -> source <> None | Some (`Src (r, _)) -> Some r <> source | None -> false) selectors then
+    refuse "%s: window `%s`: products under record bits beside products under source cells" e.unit_name wname;
+  let selectors = List.map (Option.map (function `Rec a -> a | `Src (_, i) -> i)) selectors in
+  let mark = match source with
+    | _ when not masked -> ""
+    | None -> "_m"
+    | Some r -> "_ms" ^ Qppm_ast.creg_pretty r in
+  if masked && List.exists (function Qec_ast.SrFlux _ -> true | _ -> false) s.Qec_ast.srows then
+    refuse "%s: window `%s`: products under selectors in a thickened window" e.unit_name wname;
   let aoff = ref 0 and roff = ref 0 in
   let slots = Array.mapi (fun sl (part : Qec_ast.surgery_part) ->
       let fam, blk = blocks.(sl) in
@@ -3311,12 +3369,37 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
         else "_s" ^ String.sub (Digest.to_hex (Digest.string (shape ^ "|" ^ String.concat ";" (List.map (fun (h : Code.oper) ->
             String.concat "," (List.map (fun (q, _) -> string_of_int q) h.Code.sites)) sys_flux)
             ^ "|" ^ (match !bsites with [] -> "" | (b0, _) :: _ -> String.concat "," (List.map (fun (b, _) -> string_of_int (b - b0)) !bsites))))) 0 12 in
-      let unit = Printf.sprintf "surgeryRound_%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape in
+      let unit = Printf.sprintf "surgeryRound_%s%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape mark in
       let nb = List.length !bsites in
+      (* the record of each bridge site: the selector of the product with a factor on this block whose
+         information qubit (where the declared X and Z rows of its label meet) is the data site of the new
+         check that holds the bridge site *)
+      let masks = if not masked then [||] else begin
+          let info l =
+            let xs = Code.support (List.nth code.Code.log_x l) in
+            match List.filter (fun q -> List.mem q xs) (Code.support (List.nth code.Code.log_z l)) with
+            | [ q ] -> q
+            | _ -> refuse "%s: window `%s`: the declared X and Z rows of label %d of `%s` do not meet on one qubit" e.unit_name wname l code.Code.name in
+          let of_site = Hashtbl.create 64 in
+          List.iter2 (fun (t : Qec_ast.ltarget) sel ->
+              List.iter (fun (g : Qec_ast.lfactor) ->
+                  if g.Qec_ast.lfam = fam && lit_eq g.Qec_ast.patch blk then
+                    match fold g.Qec_ast.logical with
+                    | Lit l -> Hashtbl.replace of_site (info l) (Option.get sel)
+                    | _ -> refuse "%s: window `%s`: a symbolic label under a selector" e.unit_name wname) t) products selectors;
+          let m = Array.make nb None in
+          List.iter2 (fun (_, site, _) (_, js) ->
+              List.iter (fun j ->
+                  match Option.bind site (fun (_, q) -> Hashtbl.find_opt of_site q) with
+                  | Some r -> m.(j) <- Some r
+                  | None -> refuse "%s: window `%s`: a bridge site on a new check that is no information vertex of a product" e.unit_name wname) js)
+            (List.filter_map (function Qec_ast.PrNew (neg, site, ancs) -> Some (neg, site, ancs) | _ -> None) part.Qec_ast.prows) pattern;
+          Array.map (function Some r -> r | None -> refuse "%s: window `%s`: a bridge site of no new check" e.unit_name wname) m
+        end in
       let bqbase = if thick && nb > 0 then (let b0 = fst (List.hd !bsites) in Some (Array.of_list (List.map (fun (b, _) -> b - b0) !bsites))) else None in
       register_window_unit ?bqbase e wname part ~n ~base ~news:(Array.of_list news) ~unit ~nb ~port;
       let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
-              ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_unit = unit
+              ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_masks = masks; ws_source = source; ws_unit = unit
               ; ws_base = base; ws_news = Array.of_list news } in
       aoff := !aoff + part.Qec_ast.pancilla; roff := !roff + nrows; x) parts in
   let w_anc = w_parts + s.Qec_ast.sbridges in
@@ -3377,6 +3460,21 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let rows = List.mapi (fun j (h : Code.oper) ->
             let chunk = check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)) h in
             (chunk, QG (wk, Lit j), List.map (fun (i, p) -> (qubit i, p)) h.Code.sites, h.Code.negative)) (slot_rows_list sl) in
+        (* products under selectors: a new check that holds bridge site j is the information vertex of a factor
+           of the product that bridge joins, and each of its gates runs under that product's record `gq<j>` *)
+        let masked = Array.length sl.ws_masks > 0 in
+        let nbase = Array.length sl.ws_base in
+        let guard_of j =
+          if not masked || j < nbase then None
+          else List.find_map (fun (i, _) ->
+              if i >= sl.ws_n + u.wu_pancilla then
+                (let g = Var (gq_formal (i - sl.ws_n - u.wu_pancilla)) in
+                 Some (match sl.ws_source with Some r -> BS (r, g) | None -> BQ (Rec, g, Lit 1)))
+              else None)
+              (slot_row sl j).Code.sites in
+        let guards = List.filter_map (fun j -> Option.map (fun g -> (j, g)) (guard_of j)) (List.init u.wu_rows Fun.id) in
+        if masked && not !layered_windows then refuse "%s: window `%s`: products under selectors need `layered-windows`" e.unit_name wname;
+        if guards <> [] then Hashtbl.replace window_unit_guards sl.ws_unit guards;
         window_certs := { wc_unit = sl.ws_unit; wc_name = wname; wc_rows = rows; wc_layered = !layered_windows } :: !window_certs;
         (* `layered-windows`: preparations, the ladders by step, measurements (the round helper's
            layered form; the candidate orders are its own, on the window's rows) *)
@@ -3399,11 +3497,24 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
                              by (fun j -> - support_key j);
                              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PZ, support_key j));
                              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PX, support_key j)) ] in
+          (* A row under a record: its check qubit is the control of every gate of its ladder (`check_parts`:
+             a row with an X or a Y on a site, as a new check with its ancilla is), prepared by one H.  That H
+             alone is under the record: without it the check qubit stays |0>, every gate it controls is the
+             identity, and its readout is a bit of no row.  The ladders stay in the round's one run. *)
+          let prep j = let p, l, _ = parts.(j) in
+            match List.assoc_opt j guards, p with
+            | None, _ -> p
+            | Some g, (Op (G1 ("H", a)) as h) :: rest
+              when List.for_all (function Op (G2 (("CNOT" | "CY" | "CZ"), c, _)) -> c = a | _ -> false) l ->
+                Guard ([ g ], h) :: rest
+            | Some _, _ -> refuse "%s: window `%s`: row %d under a record is not a check qubit in |+> that controls its ladder" e.unit_name wname j in
           let order, placed = layer_ladders hs candidates ladder in
-          List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
+          List.concat_map prep order
           @ List.map (fun (_, _, op) -> op) placed
           @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order in
         let bqs = if u.wu_bqbase <> None then [ "bqbase" ] else List.init u.wu_bridges bq_formal in
+        let gqs = if masked then List.init u.wu_bridges gq_formal else [] in
+        if masked && sl.ws_source = None then Hashtbl.replace extractor_unit_records sl.ws_unit (List.map (fun g -> (g, 1)) gqs);
         let bqspan = match u.wu_bqbase with Some off -> off.(Array.length off - 1) + 1 | None -> 0 in
         (* the facts every call must establish inside the band (proved after P5); the frame's facts
            and a port block's order against the band are added there (Sysc.compile) *)
@@ -3412,7 +3523,7 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
                           else List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit u.wu_pancilla) ]) bqs);
         Hashtbl.replace dispatch_units sl.ws_unit
           { uname = sl.ws_unit
-          ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
+          ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs @ gqs
           ; ubody = seq_all (Def (wk, Lit u.wu_rows, GPhys)
                              :: (if !layered_windows then layered () else List.map (fun (c, _, _, _) -> c) rows))
           ; uprogram = false }
@@ -3432,7 +3543,8 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
        else fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff)))))
     ; fold (Add (band, Lit w.w_anc)) ]
     @ (if (Hashtbl.find window_units sl.ws_unit).wu_bqbase <> None then [ fold (Add (band, Lit (w.w_parts + sl.ws_bsites.(0)))) ]
-       else Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites)) in
+       else Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites))
+    @ Array.to_list sl.ws_masks in
   (* A run of consecutive slots of one round unit whose arguments advance by one literal step (a
      family `ALL v . LogicalAncilla[f(v)]`, f affine) is one loop over the run: a window of 1,456
      ports is one call line a round, not 1,456.  Its trips may run together (`family_binders`)
@@ -3464,8 +3576,10 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         let d = List.map Option.get ds in
         let u = Hashtbl.find window_units sl.ws_unit in
         let v = fresh e "rv_slot" in
+        (* a record a unit's gates are under is read, not written: no step is asked of it *)
         let cover = u.wu_n :: u.wu_pancilla :: u.wu_rows :: 0
-                    :: (match u.wu_bqbase with Some off -> [ off.(Array.length off - 1) + 1 ] | None -> List.init u.wu_bridges (fun _ -> u.wu_bridges)) in
+                    :: (match u.wu_bqbase with Some off -> [ off.(Array.length off - 1) + 1 ] | None -> List.init u.wu_bridges (fun _ -> u.wu_bridges))
+                    @ List.map (fun _ -> 0) (Array.to_list sl.ws_masks) in
         if List.nth d 3 = 0 && List.for_all2 (fun d c -> c = 0 || abs d >= c) d cover then Hashtbl.replace family_binders v ();
         [ For (v, Lit 0, Lit len, Call (sl.ws_unit, List.map2 (fun a d -> fold (Add (a, Mul (Lit d, Var v)))) a0 d)) ]
     | Some ds ->
@@ -4468,6 +4582,495 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
         [ IDef (c, fold (Mul (rounds, Lit k)), Rec); For (v, Lit 0, rounds, round (Var v)) ] in
   seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames @ corrections @ l.ldecodes)
 
+(* ---- the canonical extractor (`extractors`, with `layered-windows`; off unless named) ----
+
+   A `mask=input` family merge whose members are literal blocks and labels (the table write of a lookup: X on an
+   ancilla and on the bits of a word that a table's entry selects) is measured by the merged code of its code's
+   canonical extractor (Lp_extractor; Zheng, Zheng, Jiang and Xu, arXiv:2607.28605v2), not through a cat state.
+   Every block of the product is a slot: its copy of the extractor's graph on edge qubits, joined to the next
+   slot's by one bridge qubit on the two bridging vertices (the product of two bridged gadgets' operators is
+   measured: the paper's Section on bridging, its reference's adapter at one edge).
+   - The merge: the edge and bridge qubits (a group of this unit, in |0>); for a slot of members the guards'
+     cells, each the parity of the source cells of its labels (a slot of fixed factors has its rows resolved in
+     its round unit); the helper's own X check a round, which is outcome bit 1 of the round.
+   - Its extraction: in each round every slot's round unit, one call a slot: the block's checks, the deformed ones
+     with their connected edges, at the block's place of the declared syndrome band; the vertex checks and the flux
+     rows at an invented band.  Then that band's decode, a slot a job, and the outcome bit 0 of each round: the
+     parity of the round's vertex checks of every slot.
+   - Its split: every edge and bridge qubit read in Z and decoded, then the corrections (Lp_extractor, "what the
+     readout of the edges corrects"): for each logical of a slot and each site its conjugate meets, the logical's
+     row of the product's letter under that site's guard and the parity of the readouts on the path from the first
+     slot's bridging vertex, which is the bridges before the slot and the path inside it.
+   What checks it: Lp_extractor.certify on the rows (once per code and letter); C2 on each round unit
+   (Sysc_templates.check_extractor: every row's circuit as emitted, at every value of its guards) and on the
+   merge as emitted (the guards' parities against the labels' source cells, the calls' operands, the outcome's
+   bits; a product of few blocks simulated whole at sampled masks). *)
+let extractors = ref false
+(* the vertex of a slot's graph that carries its bridges *)
+let extractor_bridge_vertex = 0
+
+type ext_slot =
+  { xs_factor : Qec_ast.lfactor               (* its block; logical 0 *)
+  ; xs_labels : (int * band option) list      (* its labels in the product: always, or under a source cell *)
+  ; xs_block : int option                     (* a slot of members: its block *)
+  ; xs_unit : string
+  ; xs_guards : int }                         (* a slot of members: its guards' cells start here *)
+
+type ext_merge =
+  { xm_ext : Lp_extractor.t
+  ; xm_slots : ext_slot array
+  ; xm_group : string          (* the edges, slot by slot, then the bridges *)
+  ; xm_cells : string          (* the guards' cells *)
+  ; xm_rounds : int
+  ; xm_out : Qec_ast.band      (* the merge's outcome band, two bits a round *)
+  ; xm_binder : string         (* the rounds' binder of the outcome parities *)
+  ; xm_runs : (int * int * int) list
+      (* the slots of members in runs (first slot, length, step): consecutive blocks with one set of labels, each
+         label's source cell moving by the step from a slot to the next; a slot alone is a run of one *)
+  ; mutable xm_syn : string option }   (* the vertex and flux rows' outcomes, once extracted *)
+let extractor_merges : (string * string, ext_merge) Hashtbl.t = Hashtbl.create 4
+
+(* a round unit of an extractor: what C2 reads (Sysc_templates.check_extractor) *)
+type ext_cert =
+  { xc_unit : string
+  ; xc_ext : Lp_extractor.t
+  ; xc_baked : int list option                                   (* a slot of fixed factors: its labels *)
+  ; xc_rows : (qubit * (qubit * Code.pauli) list * (qubit * int) list * band) array
+      (* a row: its check qubit, its sites, those under a guard, its outcome *)
+  ; xc_cell : int -> band }                                       (* a guard's cell in the unit *)
+let extractor_certs : ext_cert list ref = ref []
+(* a merge as emitted: its unit, the slots, the statements of the merge, of the extraction and of the split, and
+   the binders of its loops over the rounds *)
+type ext_emitted =
+  { xe_unit : string; xe_name : string; xe_merge : ext_merge
+  ; xe_open : prog; mutable xe_rounds : prog; mutable xe_split : prog; mutable xe_binders : string list }
+let extractor_emitted : ext_emitted list ref = ref []
+
+let extractor_tables : (string * Qppm_ast.pkind, Lp_extractor.t option) Hashtbl.t = Hashtbl.create 2
+let extractor_for (e : env) (letter : Qppm_ast.pkind) : Lp_extractor.t option =
+  let code = e.code in
+  match Hashtbl.find_opt extractor_tables (code.Code.name, letter) with
+  | Some x -> x
+  | None ->
+      let x = match List.find_map (function Qec_ast.SSym y when y.Qec_ast.ycode = code.Code.name -> Some y | _ -> None) !file_surgery with
+        | None -> None
+        | Some y ->
+            (match Lp_extractor.build ~lift:y.Qec_ast.yorder ~labels:(y.Qec_ast.ystride * y.Qec_ast.yorder) code letter with
+             | exception Lp_extractor.Refused _ -> None
+             | x ->
+                 (match Lp_extractor.certify x with
+                  | Ok () -> Some x
+                  | Error m -> refuse "the extractor of `%s` for %s products is refused by its certificate: %s"
+                                 code.Code.name (Qppm_ast.pkind_pretty letter) m)) in
+      Hashtbl.replace extractor_tables (code.Code.name, letter) x; x
+
+(* The round unit of a slot: the block's checks (deformed), the vertex checks, the flux rows, as one layered round
+   (a window's round unit, `layered-windows`).  [baked]: the labels of a slot of fixed factors, its rows resolved;
+   else a connected site's gate runs under its guard's cell `c[gbase + g]`.  [left], [right]: the bridges on the
+   bridging vertex's check (`bq0`, then `bq1`). *)
+let extractor_unit (x : Lp_extractor.t) ~(port : bool) ~(baked : int list option) ~(left : bool) ~(right : bool) : string =
+  let code = x.Lp_extractor.code in
+  let n = code.Code.n and ne = Array.length x.Lp_extractor.edges in
+  let nb = (if left then 1 else 0) + (if right then 1 else 0) in
+  let name = Printf.sprintf "extractorRound%s%s%s%s%s" (Qppm_ast.pkind_pretty x.Lp_extractor.letter)
+      (match code_tag code with Some t -> "_" ^ t | None -> "")
+      (if port then "_port" else "")
+      (match baked with None -> "" | Some ls -> "_l" ^ String.concat "l" (List.map string_of_int ls))
+      (match left, right with false, false -> "" | true, false -> "_bl" | false, true -> "_br" | true, true -> "_blr") in
+  if not (Hashtbl.mem dispatch_units name) then begin
+    let base, vertex, flux = Lp_extractor.rows x in
+    let nbase = Array.length base in
+    let rows = Array.concat [ base; vertex; flux ] in
+    let rows = match baked with
+      | None -> rows
+      | Some ls ->
+          let mask = Array.init x.Lp_extractor.labels (fun i -> List.mem i ls) in
+          Array.map (fun r -> { Lp_extractor.sites = (Lp_extractor.resolved x mask r).Code.sites; guarded = [] }) rows in
+    let u = nbase + extractor_bridge_vertex in
+    rows.(u) <- { (rows.(u)) with Lp_extractor.sites = rows.(u).Lp_extractor.sites @ List.init nb (fun j -> (n + ne + j, Code.PX)) };
+    let nrows = Array.length rows in
+    let qubit i =
+      if i < n then (let a = fold (Add (Var "dbase", Lit i)) in if port then QP a else QD a)
+      else if i < n + ne then QP (fold (Add (Var "pbase", Lit (i - n))))
+      else QP (Var (bq_formal (i - n - ne))) in
+    let wk = "sw" in
+    let out j = if j < nbase then BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)
+      else BQ (Rec, fold (Add (Var "xbase", Lit (j - nbase))), Lit 1) in
+    let cell g = BQ (Rec, fold (Add (Var "gbase", Lit g)), Lit 1) in
+    let opers = Array.map (fun (r : Lp_extractor.row) -> { Code.negative = false; sites = r.Lp_extractor.sites }) rows in
+    let parts = Array.mapi (fun j h -> check_parts ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h) opers in
+    let index = Hashtbl.create 2048 in
+    for i = 0 to n + ne + nb - 1 do Hashtbl.replace index (qubit i) i done;
+    let site q = match Hashtbl.find_opt index q with
+      | Some i -> i | None -> refuse "%s: a ladder names %s, outside its slot" name (qubit_pretty q) in
+    (* a row's ladder: each gate with its site, the Pauli it applies there and its guard *)
+    let ladder j = let _, l, _ = parts.(j) in List.map (fun op ->
+        let i, c = match op with
+          | Op (G2 (g, a, b)) when a = QG (wk, Lit j) -> (site b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'))
+          | Op (G2 (_, a, _)) -> (site a, 'Z')
+          | _ -> refuse "%s: a ladder holds a non-gate operation" name in
+        (i, c, op, List.assoc_opt i rows.(j).Lp_extractor.guarded)) l in
+    (* A guard ends a route (P4, C4, the VM's protocol rule), so a gate under a guard is routed on its own and is
+       kept out of the round's one run: the vertex checks' data gates come before the run and the deformed
+       checks' edge gates after it.  The round is then its rows one after another with the vertex checks first:
+       on a data site its vertex check precedes every check of the other letter, on an edge the two vertex
+       checks precede the flux rows and the deformed checks; the run's order (`layer_ladders`) places the
+       vertex checks first.  C2 reads the order from the body. *)
+    let vertex_row j = j >= nbase && j < nbase + Array.length vertex in
+    let guarded_of pred = List.concat_map (fun j ->
+        if not (pred j) then [] else
+        List.filter_map (fun (_, _, op, g) -> Option.map (fun g -> Guard ([ cell g ], op)) g) (ladder j)) (List.init nrows Fun.id) in
+    Array.iteri (fun j (r : Lp_extractor.row) ->
+        if r.Lp_extractor.guarded <> [] && not (vertex_row j) && j >= nbase then refuse "%s: a flux row under a guard" name) rows;
+    let before = guarded_of vertex_row and after = guarded_of (fun j -> j < nbase) in
+    let free j = List.filter_map (fun (i, c, op, g) -> if g = None then Some (i, c, op) else None) (ladder j) in
+    let support_key j = match Code.support opers.(j) with [] -> 0 | l -> List.fold_left min max_int l in
+    let first = List.filter vertex_row (List.init nrows Fun.id) and rest = List.filter (fun j -> not (vertex_row j)) (List.init nrows Fun.id) in
+    let by f = List.stable_sort (fun a b -> compare (f a) (f b)) rest in
+    let candidates = List.map (fun l -> first @ l)
+        [ rest; List.rev rest; by support_key; by (fun j -> - support_key j);
+          by (fun j -> (Code.uniform_kind opers.(j) = Some Code.PZ, support_key j));
+          by (fun j -> (Code.uniform_kind opers.(j) = Some Code.PX, support_key j)) ] in
+    let order, placed = layer_ladders opers candidates free in
+    let body = seq_all (Def (wk, Lit nrows, GPhys)
+                        :: List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
+                        @ before
+                        @ List.map (fun (_, _, op) -> op) placed
+                        @ after
+                        @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order) in
+    let bqs = List.init nb bq_formal in
+    Hashtbl.replace window_units name
+      { wu_rows = nrows; wu_n = n; wu_more = 0; wu_pancilla = ne; wu_bridges = nb; wu_port = port; wu_bqbase = None
+      ; wu_bands = [ ("cbase", nbase) ]
+      ; wu_facts = ("wtop", "pbase", Lit ne) :: List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit ne) ]) bqs
+      ; wu_optional = [] };
+    Hashtbl.replace extractor_unit_records name
+      (("xbase", nrows - nbase) :: (if baked = None then [ ("gbase", Array.length x.Lp_extractor.guards) ] else []));
+    (* a call is a round of its block, for the listing's demand (L2), as a lattice unit's of its blocks *)
+    Hashtbl.replace lattice_block_units name [ port ];
+    Hashtbl.replace dispatch_units name
+      { uname = name
+      ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs @ [ "xbase" ] @ (if baked = None then [ "gbase" ] else [])
+      ; ubody = body; uprogram = false };
+    extractor_certs :=
+      { xc_unit = name; xc_ext = x; xc_baked = baked
+      ; xc_rows = Array.mapi (fun j (r : Lp_extractor.row) ->
+            (QG (wk, Lit j), List.map (fun (i, p) -> (qubit i, p)) r.Lp_extractor.sites,
+             List.map (fun (i, g) -> (qubit i, g)) r.Lp_extractor.guarded, out j)) rows
+      ; xc_cell = cell } :: !extractor_certs
+  end;
+  name
+
+(* The XOR of source cells at the given offsets of [base], into [dst]: one parity over the offsets, read from a
+   listing table unless they are one run.  No offset: the cell is written 0, as the parity of one cell under the
+   mask 0 ([any]: a source cell of the slot).  [at]: the least offset as an index (in a loop over a run of
+   slots it moves with the slot). *)
+let source_parity ?(at : int -> idx = fun o -> Lit o) (e : env) ~(base : idx) ~(any : int) (offsets : int list) (dst : band) : prog =
+  let v = fresh e "rv_parity" in
+  match List.sort_uniq compare offsets with
+  | [] -> Op (Parity (v, Lit 1, Lit 0, [ BS (Qppm_ast.C, fold (Add (base, at any))) ], dst, Lit 1))
+  | lo :: _ as offs ->
+      let k = List.length offs and hi = List.fold_left max lo offs in
+      if k = 1 then Op (Parity (v, Lit 1, Lit 1, [ BS (Qppm_ast.C, fold (Add (base, at lo))) ], dst, Lit 1))
+      else if hi - lo + 1 = k then Op (Parity (v, Lit k, Lit 1, [ BS (Qppm_ast.C, fold (Add (base, Add (at lo, Var v)))) ], dst, Lit k))
+      else
+        let name = content_table "extractorOffs" (Array.of_list (List.map (fun o -> o - lo) offs)) in
+        Op (Parity (v, Lit k, Lit 1, [ BS (Qppm_ast.C, fold (Add (base, Add (at lo, Arr (name, Var v))))) ], dst, Lit k))
+
+let expand_extractor_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog option =
+  if not (!extractors && !layered_windows) || e.families <> None then None else
+  match m.Qec_ast.mfan with
+  | Some fn when fn.Qec_ast.finput && fn.Qec_ast.frec = None && not (is_port fn.Qec_ast.ffactor) ->
+      let letter = fn.Qec_ast.ffactor.Qec_ast.lkind in
+      let fixed = List.map (fun (f : Qec_ast.lfactor) -> match fold f.Qec_ast.logical with Lit j -> Some (f, j) | _ -> None) tgt in
+      (match labelled_members fn, fn.Qec_ast.fsrc, fold fn.Qec_ast.flo with
+       | Some members, Some src, Lit flo
+         when letter <> Qppm_ast.Y
+              && List.for_all (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lkind = letter && f.Qec_ast.lsel = None && is_port f) tgt
+              && List.for_all (fun x -> x <> None) fixed ->
+           (match extractor_for e letter with
+            | Some x when List.for_all (fun (_, _, j) -> j < x.Lp_extractor.labels) members
+                          && List.for_all (function Some (_, j) -> j < x.Lp_extractor.labels | None -> false) fixed ->
+                let fixed = List.filter_map Fun.id fixed in
+                let r = rounds_of e in
+                require_width "canonical surgery ancilla" m.manc (Lit 1);
+                require_width "canonical surgery check workspace" m.mcheck_anc (Lit (2 * r));
+                require_width "canonical surgery outcomes" m.mout (Lit (2 * r));
+                let ne = Array.length x.Lp_extractor.edges and ng = Array.length x.Lp_extractor.guards in
+                (* the slots: the fixed factors' blocks in the product's order, then the members' blocks upwards *)
+                let fixed_blocks = List.fold_left (fun acc ((f : Qec_ast.lfactor), j) ->
+                    let k = Sysc_lin.canon_key f.Qec_ast.patch in
+                    if List.mem_assoc k acc then List.map (fun (k', (f', js)) -> if k' = k then (k', (f', js @ [ j ])) else (k', (f', js))) acc
+                    else acc @ [ (k, (f, [ j ])) ]) [] fixed in
+                let blocks = List.sort_uniq compare (List.map (fun (_, b, _) -> b) members) in
+                let nfixed = List.length fixed_blocks in
+                let ns = nfixed + List.length blocks in
+                let cell v = BS (Qppm_ast.C, fold (Add (src, Lit (v - flo)))) in
+                let slots = Array.of_list (
+                    List.mapi (fun s (_, ((f : Qec_ast.lfactor), js)) ->
+                        let js = List.sort_uniq compare js in
+                        { xs_factor = { f with Qec_ast.logical = Lit 0 }; xs_labels = List.map (fun j -> (j, None)) js; xs_block = None
+                        ; xs_unit = extractor_unit x ~port:true ~baked:(Some js) ~left:(s > 0) ~right:(s < ns - 1); xs_guards = 0 }) fixed_blocks
+                    @ List.mapi (fun i b ->
+                        let s = nfixed + i in
+                        { xs_factor = { fn.Qec_ast.ffactor with Qec_ast.patch = Lit b; logical = Lit 0 }
+                        ; xs_labels = List.filter_map (fun (v, b', j) -> if b' = b then Some (j, Some (cell v)) else None) members
+                        ; xs_block = Some b
+                        ; xs_unit = extractor_unit x ~port:false ~baked:None ~left:(s > 0) ~right:(s < ns - 1); xs_guards = i * ng }) blocks) in
+                Array.iter (fun sl -> if List.mem_assoc sl.xs_unit e.qec_gadgets then refuse "gadget `%s` shadows an extractor's round unit" sl.xs_unit) slots;
+                let xg = fresh e "ext" and cells = fresh e "extg" and s = fresh e "rv_s" in
+                (* the guards' cells of a slot of members: each the parity of its labels' source cells.  A run of
+                   slots is one loop, a trip a slot: a trip writes its slot's cells, which lie together, and reads
+                   source cells (a loop a guard would write every slot's cell of one guard, cells a slot's width
+                   apart, which the scheduler and the VM read as one range) *)
+                let per = Array.of_list (List.map (fun b ->
+                    List.sort compare (List.filter_map (fun (v, b', j) -> if b' = b then Some (j, v - flo) else None) members)) blocks) in
+                let barr = Array.of_list blocks in
+                let nm = Array.length barr in
+                let step i =
+                  if barr.(i + 1) <> barr.(i) + 1 || List.map fst per.(i) <> List.map fst per.(i + 1) then None
+                  else match List.sort_uniq compare (List.map2 (fun (_, a) (_, b) -> b - a) per.(i) per.(i + 1)) with
+                    | [ d ] -> Some d | _ -> None in
+                let rec runs_from i acc =
+                  if i >= nm then List.rev acc else
+                  let rec extend j d =
+                    if j + 1 >= nm then (j, d) else
+                    match step j, d with
+                    | Some d', None -> extend (j + 1) (Some d')
+                    | Some d', Some d0 when d' = d0 -> extend (j + 1) d
+                    | _ -> (j, d) in
+                  (* the first slot of the product is no part of a run: no bridge comes before it *)
+                  let j, d = if nfixed + i = 0 then (i, None) else extend i None in
+                  runs_from (j + 1) ((i, j - i + 1, Option.value ~default:0 d) :: acc) in
+                let member_runs = runs_from 0 [] in
+                let guards = List.concat_map (fun (i0, len, d) ->
+                    let any = match per.(i0) with (_, o) :: _ -> o | [] -> 0 in
+                    let offsets ls = List.filter_map (fun j -> List.assoc_opt j per.(i0)) ls in
+                    if len = 1 then
+                      Array.to_list (Array.mapi (fun g ls ->
+                          source_parity e ~base:src ~any (offsets ls) (BI (cells, Lit (i0 * ng + g), Lit 1))) x.Lp_extractor.guards)
+                    else begin
+                      let t = fresh e "rv_slot" in
+                      Hashtbl.replace independent_binders t ();
+                      let at o = if d >= 0 then Add (Lit o, Mul (Lit d, Var t)) else Sub (Lit o, Mul (Lit (- d), Var t)) in
+                      [ For (t, Lit 0, Lit len, seq_all (Array.to_list (Array.mapi (fun g ls ->
+                            source_parity ~at e ~base:src ~any (offsets ls)
+                              (BI (cells, fold (Add (Lit (i0 * ng + g), Mul (Lit ng, Var t))), Lit 1))) x.Lp_extractor.guards))) ]
+                    end) member_runs in
+                (* the helper's own check, a round: outcome bit 1 *)
+                let gh, oh = anc_group e m.manc and gc, oc = anc_group e m.mcheck_anc in
+                let helper = QG (gh, oh) in
+                let c1 = QG (gc, fold (Add (oc, Add (Mul (Var s, Lit 2), Lit 1)))) in
+                let out j = BQ (Rec, fold (Add (m.mout.lo, Add (Mul (Var s, Lit 2), Lit j))), Lit 1) in
+                let helper_rounds = For (s, Lit 0, Lit r,
+                    seq_all [ Op (G1 ("H", c1)); Op (G2 ("CNOT", c1, helper)); Op (Meas (Sys_ast.BX, c1, out 1)) ]) in
+                e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
+                               ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan; more_helpers = []; lattice = None };
+                let xm = { xm_ext = x; xm_slots = slots; xm_group = xg; xm_cells = cells; xm_rounds = r; xm_out = m.mout
+                         ; xm_binder = s; xm_runs = List.map (fun (i0, len, d) -> (nfixed + i0, len, d)) member_runs; xm_syn = None } in
+                Hashtbl.replace extractor_merges (e.unit_name, m.mname) xm;
+                let opened = seq_all (Def (xg, Lit (ns * ne + ns - 1), GPhys)
+                                      :: (if blocks = [] then [] else [ IDef (cells, Lit (List.length blocks * ng), Rec) ])
+                                      @ guards @ [ helper_rounds ]) in
+                extractor_emitted := { xe_unit = e.unit_name; xe_name = m.mname; xe_merge = xm; xe_open = opened; xe_rounds = Skip; xe_split = Skip; xe_binders = [ s ] }
+                                     :: !extractor_emitted;
+                Some opened
+            | _ -> None)
+       | _ -> None)
+  | _ -> None
+
+(* the statements of the merge [name] of this unit, as emitted *)
+let extractor_record (e : env) (name : string) : ext_emitted =
+  List.find (fun x -> x.xe_unit = e.unit_name && x.xe_name = name) !extractor_emitted
+
+let expand_extractor_extract (e : env) (rounds : idx) (st : Qec_ast.extract_site) : prog option =
+  match e.seam with
+  | Some { mname = Some name; fan = Some fn; target; _ }
+    when st.Qec_ast.eblk.Qec_ast.fam = name && Hashtbl.mem extractor_merges (e.unit_name, name) ->
+      let xm = Hashtbl.find extractor_merges (e.unit_name, name) in
+      let x = xm.xm_ext in
+      if xm.xm_syn <> None then refuse "%s: the merge `%s` is extracted twice" e.unit_name name;
+      let r = match fold rounds with
+        | Lit r when r = xm.xm_rounds -> r
+        | r -> refuse "%s: the merge `%s` is extracted over %s rounds, measured over %d" e.unit_name name (pp r) xm.xm_rounds in
+      if st.Qec_ast.ephase <> None then refuse "%s: a check phase on the extraction of a merge measured by an extractor" e.unit_name;
+      let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name:(Some name) ~last_parents:(Some target) (Some st) with
+        | Ok p -> p | Error m -> refuse "%s" m in
+      let parents, nparents = Qec_extraction_targets.slots plan in
+      let plo, nb = match st.Qec_ast.erange with
+        | Some (fam, b) when fam = fn.Qec_ast.ffactor.Qec_ast.lfam ->
+            (match fold b.Qec_ast.lo, fold b.Qec_ast.hi with
+             | Lit lo, Lit hi when hi > lo -> (lo, hi - lo)
+             | _ -> refuse "%s: the extraction of a merge measured by an extractor names its members' blocks by a literal range" e.unit_name)
+        | _ -> refuse "%s: the extraction of a merge measured by an extractor is `over` its members' blocks" e.unit_name in
+      let per = per_round e in
+      let nparents = match fold nparents with
+        | Lit k -> k | _ -> refuse "%s: the extraction's parent blocks are not a literal count" e.unit_name in
+      require_width "extraction syndrome band" st.Qec_ast.edst (Lit ((nparents + nb) * r * per));
+      let work = fresh e "w" in
+      let wdef = match st.Qec_ast.eanc with
+        | Some b -> require_width "extraction workspace band" b (Lit ((nparents + nb) * r * per)); Def (work, width_of b, GFrame)
+        | None -> Def (work, Lit ((nparents + nb) * r * per), GFrame) in
+      let cbase = fold (Add (qframe e Syn, st.Qec_ast.edst.Qec_ast.lo)) in
+      (* a slot's place among the blocks of the declared band *)
+      let prefix_of (sl : ext_slot) = match sl.xs_block with
+        | Some b ->
+            if b < plo || b >= plo + nb then refuse "%s: block %d of the product is outside the extraction's range" e.unit_name b;
+            nparents + (b - plo)
+        | None ->
+            (match List.find_opt (fun ((f : Qec_ast.lfactor), _, _) ->
+                 is_port f = is_port sl.xs_factor && Sysc_lin.canon_key f.Qec_ast.patch = Sysc_lin.canon_key sl.xs_factor.Qec_ast.patch) parents with
+             | Some (_, first, prefix) ->
+                 (match fold first, fold prefix with
+                  | Lit 1, Lit p -> p
+                  | _ -> refuse "%s: a fixed factor's block is not a present parent of the extraction" e.unit_name)
+             | None -> refuse "%s: a fixed factor's block is no parent of the extraction" e.unit_name) in
+      let ns = Array.length xm.xm_slots in
+      let ne = Array.length x.Lp_extractor.edges in
+      let extra = Lp_extractor.vertices x + Array.length x.Lp_extractor.flux in
+      let syn = fresh e "exts" and rr = fresh e "rv_r" in
+      xm.xm_syn <- Some syn;
+      let band = Var (base_var xm.xm_group) in
+      let call s (sl : ext_slot) =
+        let p = prefix_of sl in
+        Call (sl.xs_unit,
+          [ block_base e sl.xs_factor
+          ; fold (Add (band, Lit (s * ne)))
+          ; fold (Add (cbase, Add (Lit (p * r * per), Mul (Var rr, Lit per))))
+          ; fold (Add (band, Lit (ns * ne + ns - 1))) ]
+          @ (if s > 0 then [ fold (Add (band, Lit (ns * ne + s - 1))) ] else [])
+          @ (if s < ns - 1 then [ fold (Add (band, Lit (ns * ne + s))) ] else [])
+          @ [ fold (Add (Var (base_var syn), Add (Lit (s * r * extra), Mul (Var rr, Lit extra)))) ]
+          @ (if sl.xs_block <> None then [ fold (Add (Var (base_var xm.xm_cells), Lit sl.xs_guards)) ] else [])) in
+      (* the blocks of the range that hold no member, and the parents that are no slot: their own rounds *)
+      let taken = Array.to_list (Array.map prefix_of xm.xm_slots) in
+      let helper_of f = round_helper_name ~port:(is_port f) None in
+      let plain f p =
+        let helper = helper_of f in
+        use_helper e helper;
+        Call (helper,
+          [ block_base e f
+          ; fold (Add (Var (base_var work), Mul (Add (Mul (Var rr, Lit (nparents + nb)), Lit p), Lit per)))
+          ; fold (Add (cbase, Add (Lit (p * r * per), Mul (Var rr, Lit per)))) ]) in
+      let others =
+        List.filter_map (fun ((f : Qec_ast.lfactor), first, prefix) -> match fold first, fold prefix with
+            | Lit 1, Lit p when not (List.mem p taken) -> Some (plain f p)
+            | Lit 1, Lit _ | Lit 0, _ -> None
+            | _ -> refuse "%s: a parent block of the extraction is present under a condition" e.unit_name) parents
+        @ List.filter_map (fun i ->
+            let p = nparents + i in
+            if List.mem p taken then None
+            else Some (plain { fn.Qec_ast.ffactor with Qec_ast.patch = Lit (plo + i); logical = Lit 0 } p)) (List.init nb Fun.id) in
+      (* Two neighbouring slots' units both hold their bridge in the round's route, so one follows the other; the
+         even slots are called first and the odd ones after them, and no slot waits for more than its neighbours *)
+      let calls = Array.to_list (Array.mapi call xm.xm_slots) in
+      let alternate = List.filteri (fun s _ -> s mod 2 = 0) calls @ List.filteri (fun s _ -> s mod 2 = 1) calls in
+      let rounds_loop = For (rr, Lit 0, Lit r, seq_all (alternate @ others)) in
+      (* the invented band's decode, a slot a job, then each round's outcome: the parity of its vertex checks *)
+      let nv = Lp_extractor.vertices x in
+      let pv = fresh e "rv_extp" in
+      let tail = seq_all (
+          List.init ns (fun s -> Op (Decode (Lit r, [ BI (syn, Lit (s * r * extra), Lit (r * extra)) ], None)))
+          @ [ For (xm.xm_binder, Lit 0, Lit r,
+                Op (Parity (pv, Lit ns, Lit 1,
+                            [ BI (syn, fold (Add (Mul (Var pv, Lit (r * extra)), Mul (Var xm.xm_binder, Lit extra))), Lit nv) ],
+                            BQ (Rec, fold (Add (xm.xm_out.Qec_ast.lo, Mul (Var xm.xm_binder, Lit 2))), Lit 1), Lit (ns * nv)))) ]) in
+      let emitted = seq_all [ wdef; IDef (syn, Lit (ns * r * extra), Rec); rounds_loop; tail ] in
+      let record = extractor_record e name in
+      record.xe_rounds <- emitted; record.xe_binders <- rr :: record.xe_binders;
+      Some emitted
+  | _ -> None
+
+let expand_extractor_split (e : env) (name : string option) : prog =
+  match Option.bind name (fun n -> Option.map (fun xm -> (n, xm)) (Hashtbl.find_opt extractor_merges (e.unit_name, n))) with
+  | None -> Skip
+  | Some (name, xm) ->
+      Hashtbl.remove extractor_merges (e.unit_name, name);
+      if xm.xm_syn = None then refuse "%s: the merge `%s` is split before its extraction" e.unit_name name;
+      let x = xm.xm_ext in
+      let ns = Array.length xm.xm_slots and ne = Array.length x.Lp_extractor.edges in
+      let width = ns * ne + ns - 1 in
+      let ro = fresh e "extr" and bg = fresh e "extb" and tg = fresh e "extt" and v = fresh e "rv_read" in
+      let reads = For (v, Lit 0, Lit width, Op (Meas (Sys_ast.BZ, QG (xm.xm_group, Var v), BI (ro, Var v, Lit 1)))) in
+      let decode = Op (Decode (Lit 1, [ BI (ro, Lit 0, Lit width) ], None)) in
+      let paths = Lp_extractor.paths x ~root:extractor_bridge_vertex in
+      let sites = Lp_extractor.conjugate_sites x in
+      let letter = x.Lp_extractor.letter in
+      let ng = Array.length x.Lp_extractor.guards in
+      (* The corrections.  The path from the first slot's bridging vertex to a vertex of slot s is the bridges
+         before s, then the path inside s: a record a slot for the parity of the first (`bg`), a record a slot
+         and vertex for the second (`tg`), and for each logical and each site its conjugate meets the logical's
+         row twice, under the site's guard and each of the two records.  A run of slots is one loop, a trip a
+         slot: its trips are on different blocks and write records that lie together. *)
+      let vs = List.sort_uniq compare (List.filter (fun v -> paths.(v) <> []) (List.concat_map (List.map fst) (Array.to_list sites))) in
+      let nvt = max 1 (List.length vs) in
+      let vi v = let rec go i = function [] -> assert false | w :: r -> if w = v then i else go (i + 1) r in go 0 vs in
+      let before =
+        if ns < 2 then [] else begin
+          let sv = fresh e "rv_slot" in
+          Hashtbl.replace independent_binders sv ();
+          [ For (sv, Lit 1, Lit ns,
+                 Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ BI (ro, Lit (ns * ne), Var sv) ], BI (bg, Var sv, Lit 1), Var sv))) ]
+        end in
+      (* the statements of the slots [s0, s0 + len): [slot] the slot as an index, [guard] a guard's cell or its
+         value, [factor] a logical's row on the slot's block *)
+      let group ~(slot : idx) ~(guard : int -> [ `Cell of band | `Value of bool ]) ~(factor : int -> Qec_ast.lfactor) : prog list =
+        let wrap p = p in
+        let inside = List.map (fun v ->
+            wrap (parity_of_bits ~sparse:true e ~at:(fun k len -> BI (ro, fold (Add (Mul (slot, Lit ne), k)), len)) paths.(v)
+                    (BI (tg, fold (Add (Mul (slot, Lit nvt), Lit (vi v))), Lit 1)))) vs in
+        let frame i (records : band list) =
+          let f = factor i in
+          check_family e f;
+          let port = is_port f in
+          let code = factor_code e f in
+          let helper = frame_name ?tag:(code_tag code) letter ~port [] in
+          need_helper (lazy (frame_helper code letter ~port [])) helper;
+          wrap (Guard (records, Call (helper, [ Lit i; block_base e f ]))) in
+        let frames = List.concat (Array.to_list (Array.mapi (fun i l -> List.concat_map (fun (v, g) ->
+            match guard g with
+            | `Value false -> []
+            | c ->
+                let cell = match c with `Cell b -> [ b ] | `Value _ -> [] in
+                (if paths.(v) = [] then [] else [ frame i (BI (tg, fold (Add (Mul (slot, Lit nvt), Lit (vi v))), Lit 1) :: cell) ])
+                @ (if fold slot = Lit 0 then [] else [ frame i (BI (bg, slot, Lit 1) :: cell) ])) l) sites)) in
+        inside @ frames in
+      let fixed_groups = List.concat (Array.to_list (Array.mapi (fun s (sl : ext_slot) ->
+          match sl.xs_block with
+          | Some _ -> []
+          | None ->
+              let value = Lp_extractor.guard_values x (Array.init x.Lp_extractor.labels (fun i -> List.mem_assoc i sl.xs_labels)) in
+              group ~slot:(Lit s) ~guard:(fun g -> `Value value.(g))
+                ~factor:(fun i -> { sl.xs_factor with Qec_ast.logical = Lit i; lkind = letter })) xm.xm_slots)) in
+      let run_groups = List.concat_map (fun (s0, len, _) ->
+          let sl = xm.xm_slots.(s0) in
+          if len = 1 then
+            group ~slot:(Lit s0) ~guard:(fun g -> `Cell (BI (xm.xm_cells, Lit (sl.xs_guards + g), Lit 1)))
+              ~factor:(fun i -> { sl.xs_factor with Qec_ast.logical = Lit i; lkind = letter })
+          else begin
+            let t = fresh e "rv_slot" in
+            Hashtbl.replace independent_binders t ();
+            let outer = e.loops in
+            e.loops <- (t, Lit 0, Lit len) :: outer;
+            Fun.protect ~finally:(fun () -> e.loops <- outer) (fun () ->
+                [ For (t, Lit 0, Lit len, seq_all (
+                      group ~slot:(Add (Lit s0, Var t))
+                        ~guard:(fun g -> `Cell (BI (xm.xm_cells, fold (Add (Lit (sl.xs_guards + g), Mul (Lit ng, Var t))), Lit 1)))
+                        ~factor:(fun i -> { sl.xs_factor with Qec_ast.patch = fold (Add (sl.xs_factor.Qec_ast.patch, Var t)); logical = Lit i; lkind = letter }))) ])
+          end) xm.xm_runs in
+      (* The two groups of parities are defined before the readout band, so that they lie below it: a parity over
+         a path reads the band by offsets of a listing table, a read whose upper end the scheduler does not
+         evaluate, and it would follow every write above the band's base *)
+      let groups = (if ns < 2 then [] else [ IDef (bg, Lit ns, Rec) ]) @ [ IDef (tg, Lit (ns * nvt), Rec) ] in
+      let emitted = seq_all (groups @ IDef (ro, Lit width, Rec) :: reads :: decode :: before @ fixed_groups @ run_groups) in
+      (extractor_record e name).xe_split <- emitted;
+      emitted
+
+let () =
+  extractor_merge := expand_extractor_merge;
+  extractor_extract := expand_extractor_extract;
+  extractor_split := expand_extractor_split
+
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
   | Qec_ast.Alloc (Qec_ast.APhys, b) ->
@@ -5419,7 +6022,8 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset logical_products; Hashtbl.reset table_by_content;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_unit_guards; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset logical_products; Hashtbl.reset table_by_content;
+  Hashtbl.reset extractor_merges; extractor_certs := []; extractor_emitted := []; Hashtbl.reset extractor_unit_records; Hashtbl.reset extractor_tables;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->
@@ -5759,11 +6363,14 @@ let reset () =
   file_surgery := [];
   layered_windows := false;
   Hashtbl.reset windows;
-  window_certs := [];
+  window_certs := []; Hashtbl.reset window_unit_guards;
   Hashtbl.reset window_units;
   Hashtbl.reset window_calls;
   Hashtbl.reset deformed_checks;
   mask_tables := 0;
   Hashtbl.reset table_by_content;
+  extractors := false;
+  Hashtbl.reset extractor_merges; extractor_certs := []; extractor_emitted := []; Hashtbl.reset extractor_unit_records;
+  Hashtbl.reset extractor_tables;
   Hashtbl.reset logical_products;
   Hashtbl.reset magic_inputs
