@@ -23,16 +23,9 @@
   {
     "session": "claude-feature-gap-c9ccd122 (owner's order 2026-11-10: update the Feature->Gap study after the closure and explain why the gaps do not close; owner's order 2026-11-14: review features, gaps and assumptions again and update the five feature PDFs at the root)",
     "lane": "Scratch LaTeX and their PDFs; reads the closure ledgers and listings only; no compiler, VM or audit file changed",
-    "rule": "in flight (owner 2026-11-14): every paper's part of the five feature PDFs recomputed on the machine-standard runs in compiler/_scratch/feature-review-2026-11-14 (rebuild.sh, gap/std_gap.py, integrate_std.py; Z25 waits for a validated standard run: std12 refused at 19,031,802 > 19 M qubits, owner's call via formalrv-d8); B22's standard run revalidated on this computer in D:/formalrv_work/b22std-revalidate-20261114 (run_b22.sh: starts while d8's queue is closed and 18 GB are available); Lookup_Unlookup_Adder_gap_2026-11-11.pdf sources in the review folder's lua/; the 1 November sources and the cut runs deleted",
+    "rule": "in flight (owner 2026-11-14): every paper's part of the five feature PDFs recomputed on the machine-standard runs in compiler/_scratch/feature-review-2026-11-14 (rebuild.sh, gap/std_gap.py, integrate_std.py; Z25's standard run validated 2026-11-15 (QUEUE16, 9,018.741 d per run, 95,457 yr), its feature part still to recompute); B22's standard run revalidated on this computer in D:/formalrv_work/b22std-revalidate-20261114 (run_b22.sh: starts while d8's queue is closed and 18 GB are available); Lookup_Unlookup_Adder_gap_2026-11-11.pdf sources in the review folder's lua/; the 1 November sources and the cut runs deleted",
     "paths": "compiler/_scratch/feature-review-2026-11-14/**, Feature.pdf, feature_ledger.pdf, feature_ledger_short.pdf, assumption_notes.pdf, Feature_gap_2026-11-10.pdf, Lookup_Unlookup_Adder_gap_2026-11-11.pdf, D:/formalrv_work/b22std-revalidate-20261114/**",
     "since": "2026-11-10"
-  },
-  {
-    "session": "claude-feature-gap-c9ccd122 (owner's order 2026-11-15: update ResourceVC Tables I/II/IV and the results prose to the latest results; basis: the machine-standard runs, the closure features in the text)",
-    "lane": "ResourceVC results prose and Tables I (tab:audit-overview), II (tab:runtime-summary caption; its rows are formalrv-d8's generated file) and IV (tab:hardware-requirements); handed over by formalrv-d8 on 2026-11-15 after its origin merge",
-    "rule": "in flight: tell claude-feature-gap-c9ccd122 before editing; Z25 stays interim until formalrv-d8's QUEUE13 result; nothing committed without the owner",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{sections/frontmatter.tex,sections/introduction.tex,sections/conclusion.tex,sections/evaluation/{index,validation,runtime_gaps,parallelism,compilation_costs,repetition_bounds,optimization,machine_requirements}.tex}",
-    "since": "2026-11-15"
   },
   {
     "session": "codex-ledger-review-20261031",
