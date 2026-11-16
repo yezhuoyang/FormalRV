@@ -60,7 +60,7 @@ own model is [`Zhou2025.success`](Zhou2025.success).
 | + idle over the full program's longest path | 0.1924 | 0.815 | 1.23 | ×1 | 6.7 d |
 | + idle over the PPM program's longest path | 693 | 1.08·10^-301 | 9.27·10^300 | ×10^301 | 1.71·10^302 yr |
 | + idle over the QEC program's longest path | 0.5557 | 0.5667 | 1.76 | ×10^-301 | 726.8 d |
-| + idle over the System deadline (VM) | 8.248 | 2.59·10^-4 | 3,866 | ×2,191 | 95,458 yr |
+| + idle over the System deadline (VM) | 8.248 | 2.59·10^-4 | 3,866 | ×2,191 | 95,457 yr |
 
 - **The paper states no success probability.** Zhou et al. choose the per-CCZ error 1.6·10⁻¹¹ so
   that 3·10⁹ CCZ gates stay within a 5% budget (`main.tex:531`), and target about 10⁻¹² per logical
@@ -78,7 +78,7 @@ own model is [`Zhou2025.success`](Zhou2025.success).
   PPM program's 6,720 days give 693, almost all of it the fresh PPM qubits' lifetimes (6.9·10²³
   qubit-ns, the qubits waiting on the control's serial chain): 9.3·10³⁰⁰ attempts. The QEC lowering
   fuses those writes; the QEC program's 412 days add 0.368: 0.567, 1.76 attempts, 727 days. The System deadline, 9,019 days,
-  adds 8.06: success 2.6·10⁻⁴, 3,866 attempts, 95,458 years. The success probability falls with the length
+  adds 8.06: success 2.6·10⁻⁴, 3,866 attempts, 95,457 years. The success probability falls with the length
   of the schedule, and the System row's 3,866 attempts follow from the compiled listing's length on this
   machine, not from a choice in the paper's design. The Lean bound for the listing of record, `StochasticSuccess.success_at_point`
   (≥ 0.0010), uses the VM's own location counts (its 1,201,000 ns rounds and the allocated qubit-time)
