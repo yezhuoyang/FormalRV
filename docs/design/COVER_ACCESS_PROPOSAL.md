@@ -7,7 +7,8 @@ Status: approved by the owner on 2026-11-16 as recommended: A and B as written, 
 cat-state measurement becomes the same primitive (§7) is not decided. A to E are implemented in OCaml;
 §11 states what is implemented, what changed while implementing, and what is not done. Sections 1 to 10 are the
 proposal as approved. The figures of §2 and §5 come from the proposal's prototype,
-`compiler/_scratch/alicebob-cover-2026-11-16/run.sh` (about 25 s).
+a run that is not kept; `compiler/test/cover_gates.ml` checks the certificate and the physical protocol it
+measured.
 
 The first user is the LDPC-cat architecture of the Alice & Bob audit (`FormalRV/Audit/AliceBob`,
 arXiv:2610.37839: 22,593 qubits, 3.14 days). The paper's repetition-cat architecture is compiled and validated
@@ -382,11 +383,11 @@ qubit (`X ⊗ X` in the Toffoli form of the audit's stages, which `cat-gates` ac
 default form, which it refuses).
 
 **Measured on the toy block** (the chain with `cover-gates`, then the staged compiler with `cat-gates`, then
-the VM): the program of `compiler/_scratch/alicebob-cover-2026-11-16/chain/t1.prog` (four CNOTs onto the block,
-three X readouts in a loop, one Z measurement) is `RESOURCE_VALIDATED` at 277,435 ns on 33 qubits, with CNOT
+the VM): a program of four CNOTs onto the block, three X readouts in a loop and one Z measurement (a run
+that is not kept; `compiler/test/cover_lowering.ml` lowers such commands on that block) is `RESOURCE_VALIDATED` at 277,435 ns on 33 qubits, with CNOT
 gates, Hadamards on fresh qubits and X and Z readouts only.
 
-**Measured on the paper's block** `[[5045, 1434, 16]]` (`compiler/_scratch/alicebob-cover-2026-11-16/row/run.sh`):
+**Measured on the paper's block** `[[5045, 1434, 16]]` (runs that are not kept):
 the X row of logical qubit 600 (weight 17) or 601 (weight 16), measured once, the qubits kept.
 
 | Lowering | Staged options | VM | Qubits |
@@ -424,8 +425,7 @@ not a distance.
 point's `--specialize` arguments, `--requires --closed-program --point INPUTS`, and the options `grid-layers`,
 `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`,
 `cover-gates`, `dead-port-read`, `clone-by-value`, `literal-choices`, `shape-copies`, `site-bounds`; then
-`qec_sys_staged` with `colour-rounds,layered-rounds,derive-contracts,cat-gates`. Files:
-`compiler/_scratch/alicebob-cover-2026-11-16/small/` and `small2/` (`enc.sh`, `back.sh`).
+`qec_sys_staged` with `colour-rounds,layered-rounds,derive-contracts,cat-gates`. The runs are not kept.
 
 **What the program needed beyond the covering blocks.** Each was a refusal of the chain under a layout.
 
@@ -483,8 +483,8 @@ a peak of **23,555 qubits**, 962 above the paper's chip. A prime takes 141.9 s: 
 reservations rise to 4,935 gates, 479 decoders, 28,146 bits/µs, 205,410 qubits/µs of routing and
 59,748 qubits/µs of ancilla supply.
 
-Reproduce (scratch, not installed: `compiler/_scratch/alicebob-cover-2026-11-16/full/`, `enc.sh` then
-`back.sh`; `back2.sh TAG OPTIONS` for another set of staged options). The inputs are the audit's: the source above, `Resource/Inputs/RepetitionCat.codes` followed by
+These runs are not kept; the recipe of record is the installed point's
+(`FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat/README.md`, "Reproduce"). The inputs were the audit's: the source above, `Resource/Inputs/RepetitionCat.codes` followed by
 `LdpcCat.codes` without its first line, the layout `Data LdpcCat16w717 d=16 wires=[0,1379)` and
 `Aux RepCat13 d=13 wires=[1379,1686)`, `Resource/Inputs/Instance/{spec.args, rsa2048.inputs}`; the machine
 file needs `spec inputs.maintenance@LdpcCat16w717: resource { blocks: 1 total }` and
@@ -583,9 +583,6 @@ release 37.2 ms, the power products 31.4 ms, the word 4.1 ms. The products and t
 repetition blocks, and a CNOT between two of them is lowered here through a third block and a product of 13
 rounds; the repetition-cat listing writes it as a transversal gate of one round, which the lowering of a
 layout with two codes does not select (`transversal-gates` is an option of the lowering of one code).
-
-Files: `compiler/_scratch/alicebob-cover-2026-11-16/full_fan/` (`enc.sh --opt cover-fanout`, then
-`back2.sh TAG OPTIONS`).
 
 **A CNOT between two repetition blocks as a transversal gate** (`transversal-cx`, an option of the pass
 chain). `transversal-gates` is lowered by R1 alone, and R1 does not lower a layout of two codes. The chain
