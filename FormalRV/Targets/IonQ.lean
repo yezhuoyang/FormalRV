@@ -9,7 +9,7 @@ import FormalRV.Audit.IonQ.Semantic.Success.PaperPoint
 import FormalRV.Audit.IonQ.Semantic.Success.ProgramOracle
 import FormalRV.Audit.IonQ.Semantic.Composition.Row
 import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
-import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ProductB
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ProductC
 
 /-!
 # Build target `FormalRV.Targets.IonQ`

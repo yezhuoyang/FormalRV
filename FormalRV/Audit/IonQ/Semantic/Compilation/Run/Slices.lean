@@ -958,6 +958,34 @@ theorem SliceInv.step {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
       rw [seg_out (by omega)]
       exact h.r k (by omega) hk2 }
 
+/-- The invariant from a later record on. -/
+theorem SliceInv.mono {sw cw zw tot sA cB zB cb lo S : Nat} {R : Word}
+    (h : SliceInv sw cw zw tot sA cB zB cb lo S R) {lo' : Nat} (hlo : lo ≤ lo') :
+    SliceInv sw cw zw tot sA cB zB cb lo' S R :=
+  ⟨h.x, h.c, h.z, fun k hk1 hk2 ↦ h.r k (by omega) hk2⟩
+
+/-- Records written below `lo` keep the invariant. -/
+theorem SliceInv.below {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
+    (L : SliceLay sw n cw zw tot sA tB cB zB cb dim)
+    (h : SliceInv sw cw zw tot sA cB zB cb lo S R) {b m : Nat} (o : Nat → Bool) (hb : cb ≤ b)
+    (hm : b + m ≤ cb + lo) (hlo : lo ≤ tot) :
+    SliceInv sw cw zw tot sA cB zB cb lo S (seg b m o R) :=
+  { x := fun j hj ↦ by
+      have := L.sR
+      rw [seg_out (by omega)]
+      exact h.x j hj
+    c := fun j hj ↦ by
+      have := L.cR
+      rw [seg_out (by omega)]
+      exact h.c j hj
+    z := fun j hj ↦ by
+      have := L.zR
+      rw [seg_out (by omega)]
+      exact h.z j hj
+    r := fun k hk1 hk2 ↦ by
+      rw [seg_out (by omega)]
+      exact h.r k hk1 hk2 }
+
 /-! ## A digit of the product's slice -/
 
 /-- The records a digit uses: the adder's `m`, and the two complements' when it subtracts. -/

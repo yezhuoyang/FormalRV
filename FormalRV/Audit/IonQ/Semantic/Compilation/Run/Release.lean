@@ -14,6 +14,8 @@ by `√2/2` a release.  So its description depends on one number, the count `r` 
   other, and their records on adjacent wires, are counted together.
 * `Rel tape run s r f`: the run is `r` releases and ends in the word `f`; `Rel.bind`: one after
   the other.
+* `SRel run s L r B f n`, `SRel.bind`: a run of `r` releases with a sign `(−1)^B`, as the wrap
+  addition's; the signs of runs one after the other multiply (`B` is their XOR).
 * `seg_absorb`: a register written, records written under it, and the register written again.
 -/
 
@@ -78,7 +80,32 @@ theorem Rel.bind {run : WRun} {s : WState} {r1 r2 : Nat} {f1 f2 : Word} {e : WSt
   (WRun.Is.bind h1 (fun _ ↦ h2)).congr (relLive_add tape s.pos r1 r2).symm
     (fun _ ↦ (pow_add _ _ _).symm) (fun _ ↦ rfl) (by omega)
 
+/-- **A run of `r` releases with a sign**: live on `L`, the coefficient `(√2/2)^r·(−1)^B`, the
+word `f`, `n` tape positions.  The gadgets that repair a released carry by a truncated
+comparison leave such a sign; `B` is clear when the comparison is the carry. -/
+def SRel (run : WRun) (s : WState) (L : Prop) (r : Nat) (B : Bool) (f : Word) (n : Nat) : Prop :=
+  run.Is s L ((Real.sqrt 2 / 2 : ℂ) ^ r * sgn B) f n
+
+/-- **Signed runs one after the other**: the counts add, the signs multiply. -/
+theorem SRel.bind {run : WRun} {s : WState} {L1 L2 : Prop} {r1 r2 : Nat} {B1 B2 : Bool}
+    {f1 f2 : Word} {n1 n2 : Nat} {e : WState → WRun} (h1 : SRel run s L1 r1 B1 f1 n1)
+    (h2 : L1 → SRel (e ⟨s.coef * ((Real.sqrt 2 / 2 : ℂ) ^ r1 * sgn B1), f1, none, s.pos + n1⟩)
+      ⟨s.coef * ((Real.sqrt 2 / 2 : ℂ) ^ r1 * sgn B1), f1, none, s.pos + n1⟩ L2 r2 B2 f2 n2) :
+    SRel (run.bind e) s (L1 ∧ L2) (r1 + r2) (xor B1 B2) f2 (n1 + n2) :=
+  (WRun.Is.bind h1 h2).congr Iff.rfl
+    (fun _ ↦ by
+      rw [pow_add, ← sgn_mul]
+      ring)
+    (fun _ ↦ rfl) rfl
+
+/-- A run of releases is a signed run with no sign. -/
+theorem Rel.srel {run : WRun} {s : WState} {r : Nat} {f : Word} (h : Rel tape run s r f) :
+    SRel run s (relLive tape s.pos r) r false f (2 * r) :=
+  WRun.Is.congr h Iff.rfl (fun _ ↦ by simp [sgn]) (fun _ ↦ rfl) rfl
+
 #verify_clean relLive_add
+#verify_clean SRel.bind
+#verify_clean Rel.srel
 #verify_clean seg_relOut_append
 #verify_clean Rel.bind
 
