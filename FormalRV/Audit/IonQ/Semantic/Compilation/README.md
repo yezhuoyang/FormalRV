@@ -123,7 +123,29 @@ A premise about a run is therefore stated on `IonQ.prog` as it is written.
 | [Addition](Exact/Addition.lean) | `add_exact`: the window of each point addition is exact for every model that reads the point additions' runs (`Contracts.IqAdd`): each Kraus operator of the lowered call is the run of the inlined source on its tape (`GroundExec.exec_kraus`), which is the run of the authored source (`Callees.lit_exec`), zero when the tape is refused by its own tags. `iqContracts_exact`: the named contracts give what the program's proof uses (`Composition/Contracts.IqExact`). |
 
 The runs of the point addition are not proved (`IqAdd` is a premise): its gadgets are the
-paper's arithmetic, now a classical computation with signs.
+paper's arithmetic, now a classical computation with signs. They are described callees first in
+[Run](#runs).
+
+## Runs
+
+The run of a gadget of `IonQ.prog` on basis words, by the reference interpreter, in the calculus
+of [GroundRun](../../../../Descent/Passes/Ground/GroundRun.lean): `WRun.Is r s L c f n`, the run
+`r` from the state `s` is zero unless `L`, and when `L` it ends with the coefficient multiplied
+by `c` in the word `f`, `n` positions on along the tape. Descriptions compose (`Is.bind`), a loop
+of releases by `runList_releases`, a loop of gates by `runList_word`. A description holds for
+every wire function, so a caller that places the gadget by a map uses it as it is. The cell every
+measured uncomputation is made of is `exec_releaseBy`: a Hadamard on a wire, its measurement
+into a clear record, and under the record a correction and the wire's flip; the tag must be the
+outcome `o`, the wire is left clear, and the coefficient is `(√2/2)·(−1)^(o ∧ wire)` times the
+correction's phase.
+
+| Module | Statement |
+|---|---|
+| [Leaves](Run/Leaves.lean) | `andRelease_run`: `iqAndRelease(cb)` releases the AND on its third wire: coefficient `(√2/2)·(−1)^(o ∧ (wire ⊕ a·b))`, `√2/2` when the wire holds the AND. `xClear_run`: `iqXClear(n, base, cb)` leaves the register clear and the outcomes in the records, with the coefficient `(√2/2)^n` and the sign of the outcomes' inner product with the register's value (`clearSign`), which the point addition's phase lookup repairs. |
+| [Adder](Run/Adder.lean) | The measured adder `gidneyAddNoCarry(n, cb)`. `fwdProp_run`, `cascade_run`: the forward sweep and the cascade on the stage labels of [WireLabels](../../../Semantic/Shared/Arithmetic/MeasuredAdder/WireLabels.lean) (three registers on any wire maps). `revInt_cell`, `revFirst_cell`: a reverse cell, three or two `CNOT`s and the carry released by measurement with the correction `X(b); CZ(a, b); X(b)`. `addNoCarry_run`: from the addend `X` and the target `Y` on the rails, carries and records clear, the run is live when every tag is its outcome and leaves the addend, the sum `X + Y` on the target, the carries clear and the outcomes in the records, with the coefficient `(√2/2)^(n − 1)`. |
+
+The gadgets above the adder (the approximate modular arithmetic, the squarer, the binary GCD, the
+lookups and the phase repair) are not described yet.
 
 ## The numbers at the paper's point
 

@@ -298,6 +298,12 @@ noncomputable def exec : Nat → Circ → VarEnv → (Nat → Nat) → WState �
 
 end Exec
 
+/-- The local index of a call's map reads itself: a call placed by `#i` keeps the wires. -/
+theorem idxVar_eval (ae : ArrEnv) (w : Nat) (E : VarEnv) :
+    (GExpr.var idxVar).eval ((idxVar, w) :: E) ae = w := by
+  show FormalRV.Symbolic.ScalarEnv.get ((idxVar, w) :: E) idxVar = w
+  rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+
 /-! ## One run in place of another -/
 
 /-- `r'` is `r`, unless `r` is refused. -/

@@ -15,7 +15,7 @@ A useful example is the frame principle: if a command changes register `a` and i
 | [Lookup](Shared/Lookup) | Unary lookups, measured unlookups and their phase actions |
 | [FullState](Shared/FullState) | Word contracts (pair actions, register words, forgetting records), the runway encoding and its register words, prepared amplitudes |
 
-For a concrete example, [the measured adder](Shared/Arithmetic/MeasuredAdder/Pair.lean) acts on every pair of labels, its records a uniform mixture, and [the measured unlookup](Shared/Lookup/Unlookup.lean) clears a looked-up register coherently; Jacinto2026 lowers its adder, lookup addition and unlookup onto them.
+For a concrete example, [the measured adder](Shared/Arithmetic/MeasuredAdder/Pair.lean) acts on every pair of labels, its records a uniform mixture ([its stage labels on any three wire maps](Shared/Arithmetic/MeasuredAdder/WireLabels.lean) serve a placed adder), and [the measured unlookup](Shared/Lookup/Unlookup.lean) clears a looked-up register coherently; Jacinto2026 lowers its adder, lookup addition and unlookup onto them.
 
 No module under [Shared](Shared) imports a paper folder. Paper-specific proofs live in their own Semantic
 branches: a lemma that reads a paper's program, or that is stated about one paper's parsed rows, belongs to

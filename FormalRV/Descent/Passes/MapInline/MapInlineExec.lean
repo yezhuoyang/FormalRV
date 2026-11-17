@@ -67,11 +67,6 @@ theorem pr_congr {E E' : VarEnv} (h : ∀ x, ScalarEnv.get E x = ScalarEnv.get E
     p.eval E ae = p.eval E' ae :=
   pred_congr_mentions ae E E' p (fun x _ ↦ h x)
 
-/-- The local index reads itself. -/
-theorem idx_eval (w : Nat) (E : VarEnv) : (GExpr.var idxVar).eval ((idxVar, w) :: E) ae = w := by
-  show ScalarEnv.get ((idxVar, w) :: E) idxVar = w
-  rw [ScalarEnv.get_cons, if_pos rfl]
-
 section Read
 
 variable {gs ae}
@@ -497,9 +492,9 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
             if_true, hvals, hpar]
         rw [hinl]
         have hWi : (fun w ↦ Wi ((GExpr.var idxVar).eval ((idxVar, w) :: Ei) ae)) = Wi :=
-          funext fun w ↦ by rw [idx_eval]
+          funext fun w ↦ by rw [idxVar_eval]
         have hWo : (fun w ↦ Wo ((GExpr.var idxVar).eval ((idxVar, w) :: Eo) ae)) = Wo :=
-          funext fun w ↦ by rw [idx_eval]
+          funext fun w ↦ by rw [idxVar_eval]
         rw [hWi, hWo]
         refine IHd d0 (Nat.lt_succ_self d0) K [g] [] none dd.body d'.body hwd hds hdn
           (hidx dd hdm) (hns dd hdm)

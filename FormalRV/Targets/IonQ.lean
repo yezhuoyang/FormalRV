@@ -9,6 +9,7 @@ import FormalRV.Audit.IonQ.Semantic.Success.PaperPoint
 import FormalRV.Audit.IonQ.Semantic.Success.ProgramOracle
 import FormalRV.Audit.IonQ.Semantic.Composition.Row
 import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Adder
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -82,7 +83,11 @@ so the first window is exact (`Compilation/Exact/Lookup.qrom2_computes`,
 of the interpreter on its own tape (`Descent/Passes/Ground/GroundExec.exec_sound`), the run of
 the authored source being the run of its map-inlined form
 (`Descent/Passes/MapInline/MapInlineExec.mapInline_exec`), so the windows of the point
-additions are exact for a model that reads the runs (`Exact/Addition.add_exact`).  The arithmetic itself is checked by the finite regression
+additions are exact for a model that reads the runs (`Exact/Addition.add_exact`).  The runs
+of the gadgets are described callees first (`Compilation/Run`): so far the release of an AND,
+the register cleared by `X` measurements and the measured adder
+(`Run/Adder.addNoCarry_run`: the sum on the target, the carries clear, the coefficient
+`(√2/2)^(n − 1)`), under any placement.  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

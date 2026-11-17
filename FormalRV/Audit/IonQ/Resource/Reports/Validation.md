@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-17, 4,685 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,690 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,6 +119,9 @@ builds (2026-11-17, 4,685 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, with
+  `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
+  `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/WireLabels.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
   (20 s to 2 min each), `Affine` (about 5 min, under 5 GB), `TopReq`, `Top`.
 
@@ -146,6 +149,7 @@ The theorems, in the order they compose:
 | `exec_sound`, `exec_kraus`, `mapInline_exec`, `add_exact` | every Kraus operator of the command a source lowers to is a run of the reference interpreter on words, on its own tape of outcomes; the run of an authored source with its placed calls is the run of its map-inlined form; so the window of each point addition is exact for every model that reads the point addition's runs on `IonQ.prog` as written |
 | `libKC`, `iq_windows_ok` | every gadget meets its control contract; so the program's two callees lower to windows that preserve trace, never touch the readout's records and read the exponent window wires as controls |
 | `artifact_meets_spec_e2e` | `IonQ.qppm` meets the row within the certified synthesis budget |
+| `andRelease_run`, `xClear_run`, `addNoCarry_run` | the runs on words of the AND release, the register cleared by `X` measurements and the measured adder of `IonQ.prog`, under any placement: the adder leaves the sum on the target and the coefficient `(√2/2)^(n − 1)` |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
