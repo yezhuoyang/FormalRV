@@ -730,9 +730,18 @@ let template_stream ?(merge_threshold=4096) rule ~extract =
    blocks: a state is asked for when its data are free, never ahead.
    Program qubits are the blocks of LogicData, from the macro's placement 0.
    With [intern_data], every block of a
-   family other than LogicalAncilla is its own wire, a block holding several
-   logical qubits included (operations on one block never overlap), and a
-   logical-ancilla block allocated outside this unit is fresh on first use.
+   family other than the fresh-block families is its own wire, a block holding
+   several logical qubits included (operations on one block never overlap), and
+   a logical-ancilla block allocated outside this unit is fresh on first use.
+   The fresh-block families are `LogicalAncilla` and `LogicalAncilla@CODE`
+   (blocks of a declared code); their blocks are numbered in one frame, so an
+   index names one block whatever its code.
+   A transversal statement is one zero-time event on its blocks; a covering
+   statement (a block laid over logical rows of a block of another code, rows
+   listed or a family a parameter expression selects) is that event on the
+   cover and on the covered block: the cover holds the whole block, as every
+   operation on some logical qubits of a block does. The rounds after it are
+   the stage's own extractions.
    [segment] runs a list of statements with explicit bindings instead of a
    gadget. Merges, extractions and readouts are named
    `kind:CODE[/PHASE]:ROUNDS` after the code of their blocks. *)
@@ -815,7 +824,10 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     end in
   let frame_record wire = intern (`Frame wire) in
   let codes=qec_family_codes file in
-  let code_of fam = Option.value ~default:"Surface" (Hashtbl.find_opt codes fam) in
+  (* A family of fresh blocks of a declared code names its code; no formal declares it. *)
+  let code_of fam = match lanc_code fam with
+    | Some code -> code
+    | None -> Option.value ~default:"Surface" (Hashtbl.find_opt codes fam) in
   let data_wires=Hashtbl.create 1024 in
   let data_wire fam block = match Hashtbl.find_opt data_wires (fam,block) with
     | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w;
@@ -888,8 +900,11 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
       writes=Array.of_list (writes @ frame_writes);service=classify ~template:(owners<>[]) gate} :: !events in
   let rec run fuel env frame stack ancillas merges reads p =
     let continue_with = run fuel env frame stack ancillas merges in
+    (* A fresh block (`LogicalAncilla`, or `LogicalAncilla@CODE` of a declared code) is the
+       ancilla wire its `alloc` made: the two forms share one numbering, so the index alone
+       names the block. Every other family's block is a program wire. *)
     let wire env (f : lfactor) =
-      if f.lfam<>"LogicalAncilla" && intern_data then
+      if not (is_lanc f.lfam) && intern_data then
         data_wire f.lfam (plain env "data block" f.patch)
       else begin
       if plain env "logical index" f.logical<>0 then
@@ -900,8 +915,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
           if q < data_base then refuse "data block %s below the macro's placement" f.lfam;
           2*(q-data_base)
       | None ->
-      match f.lfam with
-      | "LogicalAncilla" ->
+      if is_lanc f.lfam then begin
           let k=plain env "logical-ancilla block" f.patch in
           (match Hashtbl.find_opt ancillas k with
           | Some i -> anc_wire frame i
@@ -911,7 +925,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
               (match outside with Some t -> Hashtbl.replace t (anc_wire frame instance) () | None -> ());
               anc_wire frame instance
           | None -> refuse "logical ancilla %d used before it is allocated" k)
-      | fam -> refuse "unsupported QEC family %s" fam
+      end else refuse "unsupported QEC family %s" f.lfam
       end in
     (* The code of a merge: a non-surface family's when one takes part. *)
     let merge_code (t : ltarget) =
@@ -1124,10 +1138,36 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     | Transversal x ->
         (* A transversal gate is one layer of physical gates between syndrome rounds: it orders
            the blocks it acts on, and its time is in the extraction rounds the stage writes after
-           it (`extract ... rounds=1`, docs/design/TRANSVERSAL_GATES.md). *)
+           it (`extract ... rounds=1`, docs/design/TRANSVERSAL_GATES.md).
+           A covering statement (`transversal CX F[e] X[G[b][j]] ..`, a block laid over listed
+           rows of a block of another code, docs/design/COVER_ACCESS_PROPOSAL.md, A) is the same
+           event: its operands are the cover and the rows, and a row's wire is its block's, so
+           the event is on the cover and on the covered block. The rounds of the block and of
+           the cover are the extractions the stage writes after it. The bound stays an upper
+           bound: the layer has no duration of its own at this layer, and holding the whole
+           block for a cover over some of its rows only adds dependencies. *)
         emit (qec_gate "transversal" (merge_code x.tblocks) None 0)
           (List.map (wire env) x.tblocks) (factor_reads env x.tblocks @ reads) []
-    | CondMerge _ | MergeBatch _ | TransversalFan _ ->
+    | TransversalFan x ->
+        (* The family form of a covering statement (COVER_ACCESS_PROPOSAL.md, D): the cover is
+           laid over the union of the family's rows whatever the masks, so the event is that of
+           a covering [Transversal] on the cover and on the block of every member, selected or
+           not, with no duration: its time is in the extraction rounds the stage writes after
+           it. It reads the guards around it and the selectors of its factors. Its mask is a
+           parameter expression (a table word): a host input no event writes, which orders
+           nothing, so it is not evaluated. The bound stays an upper bound: a member the word
+           does not select adds its block to the event, which only adds dependencies. A family
+           with an input or record mask is not this statement and is refused: the cells and
+           records it would read are not known here. *)
+        let f=x.ufan in
+        if f.finput || f.fsrc<>None || f.frec<>None then
+          refuse "a covering family with an input or record mask in %s" (List.hd stack);
+        let lo=plain env "fan bound" f.flo and hi=plain env "fan bound" f.fhi in
+        let members=List.init (max 0 (hi-lo)) (fun i -> (f.fbinder,Known (const (lo+i)))::env) in
+        emit (qec_gate "transversal" (merge_code [x.ucover;f.ffactor]) None 0)
+          (wire env x.ucover :: List.map (fun env -> wire env f.ffactor) members)
+          (factor_reads env [x.ucover] @ List.concat_map (fun env -> factor_reads env [f.ffactor]) members @ reads) []
+    | CondMerge _ | MergeBatch _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
     if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";

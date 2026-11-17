@@ -78,17 +78,19 @@ let rec prog_exprs (p : Qec_ast.prog) = match p with
 
 (* Expressions that decide timing or data identity: data-block addresses,
    loop and fan-out bounds, masks, rounds and parity counts. Other
-   expressions only name records or frame-local ancillas. *)
+   expressions only name records or frame-local ancillas: the fresh blocks of
+   `LogicalAncilla` and of a declared code (`LogicalAncilla@CODE`), which the
+   extractor reads as one numbering of ancilla wires (Qec_ast.is_lanc). *)
 let stmt_data_exprs (s : Qec_ast.stmt) =
   let open Qec_ast in
-  let factor (f : lfactor) = if f.lfam="LogicalAncilla" then [] else [f.patch;f.logical] in
+  let factor (f : lfactor) = if is_lanc f.lfam then [] else [f.patch;f.logical] in
   let target t = List.concat_map factor t in
   match s with
   | MergeOp (t,m) -> target t @ (match m with
       | Some { mfan=Some f;_ } -> [f.flo;f.fhi;f.fmask] @ factor f.ffactor
       | _ -> [])
   | Extract (r,site) -> r::(match site with
-      | Some s when s.eblk.fam<>"LogicalAncilla" -> [s.eblk.blk;s.eblk.log] | _ -> [])
+      | Some s when not (is_lanc s.eblk.fam) -> [s.eblk.blk;s.eblk.log] | _ -> [])
   | Split (Some s) -> target s.yields
   | Decode (r,_) -> [r]
   | Magic (_,c,_) -> [c]
@@ -149,7 +151,7 @@ let table_vars unknown_tables (e : Gexpr.idx) =
    its unit moves (a logical ancilla is the unit's own). *)
 let stmt_block_exprs (s : Qec_ast.stmt) =
   let open Qec_ast in
-  let factor (f : lfactor) = if f.lfam="LogicalAncilla" then [] else [f.patch] in
+  let factor (f : lfactor) = if is_lanc f.lfam then [] else [f.patch] in
   let target t = List.concat_map factor t in
   match s with
   | MergeOp (t,m) -> target t @ (match m with Some { mfan=Some f;_ } -> factor f.ffactor | _ -> [])
@@ -176,7 +178,7 @@ let rec prog_stmts (p : Qec_ast.prog) = match p with
 let extracts_own_merges stmts =
   let merges=List.filter_map (function Qec_ast.MergeOp (_,Some m) -> Some m.mname | _ -> None) stmts in
   List.for_all (function
-    | Qec_ast.Extract (_,Some s) -> List.mem s.eblk.fam merges || s.eblk.fam="LogicalAncilla"
+    | Qec_ast.Extract (_,Some s) -> List.mem s.eblk.fam merges || Qec_ast.is_lanc s.eblk.fam
     | _ -> true) stmts
 
 let rec prog_data_exprs (p : Qec_ast.prog) = match p with
