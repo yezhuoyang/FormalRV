@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-16, 4,667 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-16, 4,668 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -103,7 +103,7 @@ builds (2026-11-16, 4,667 jobs, every theorem accepted by `#verify_clean`):
 - `Semantic/Success`: `ApproximateOracle`, `IdealOracle`, `PaperPoint`, `ReadoutOracle`, `ProgramOracle`,
   `ExactReading`, with the shared modules they rest on: `FormalRV/QPE/QPETwoNearest.lean`,
   `FormalRV/Shor/DiscreteLog/{TwoRegister,GoodEvent}.lean` and
-  `FormalRV/Audit/Semantic/Shared/Readout/Semiclassical/Blocks/{Step,Loop,Amplitude,Read,Norm,Controls,Lower,Exact,WellFormed}.lean`
+  `FormalRV/Audit/Semantic/Shared/Readout/Semiclassical/Blocks/{Step,Loop,Amplitude,Read,Norm,Controls,ControlChannel,Lower,Exact,WellFormed}.lean`
   (a few seconds each; the first build of the shared readout's imports takes about ten minutes);
 - `Semantic/Composition`: `Contracts`, `Lower`, `Top`, `Event`, `Requires`, `Row` (2 to 4 s each);
 - `Semantic/Compilation`: `Inlined` (5 s), `Artifact` and the eight files of `ArtifactPins` (6 to 15 s each),
@@ -125,6 +125,7 @@ The theorems, in the order they compose:
 | `paper_oracle_success` | at 257 and 209 bits on `secp256k1` with `p_f ≤ 0.03346`: at least `0.553` |
 | `blk_readout`, `readout_is_oracle` | the recycled, semiclassical readout over any measuring windows is the two-register transform of the work states |
 | `blk_of_controls`, `windowed_controls_good` | the bound for windows that preserve trace, avoid the readout's records and read the exponent wires as controls |
+| `readsAsControl_iff_chan` | a command reads a wire as a control exactly when its channel commutes with the wire's basis projectors on either side: a property of the channel |
 | `blkU_exact`, `exists_reading`, `exact_controls_good` | windows exact on their admitted inputs leave orthonormal work states by group element; the bound from the windows' contracts |
 | `program_body`, `prog_lower`, `c_eval_iqProgCom` | `IonQ.prog` is pinned to its parse and lowers to the flag's flips around the shared window loop |
 | `iq_windows_success`, `iq_top_success` | the mean over the masks of the lowered programs' probability of a good pair |

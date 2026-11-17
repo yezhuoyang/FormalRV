@@ -1,6 +1,7 @@
 import FormalRV.Audit.IonQ.Semantic.Bindings.Source
 import FormalRV.Audit.IonQ.Semantic.Success.ExactReading
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Blocks.Lower
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Blocks.ControlChannel
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 import FormalRV.Descent.Passes.Ground.GroundSource
 
@@ -15,7 +16,9 @@ from its two callees, as named premises:
 
 * `WinWF`: the lowered window preserves trace and never touches the readout's records;
   `WinCtl`: it reads the exponent wires as controls; `WinOK`: both.  These hold on every input,
-  the failing ones included.
+  the failing ones included.  `WinCtl` is a property of the window's channel
+  (`winCtl_iff_chan`, from `Blocks/ControlChannel`): the channel commutes with the basis
+  projectors of each exponent wire.
 * `IqWin`: the window reads the exponent wires as controls and is exact on its admitted inputs
   (`Blocks/Exact.ExactWindow`) for an integer model `IqModel` of the arithmetic under the run's
   masks: the data of a word, the rest of the word, the clean words before each window, the
@@ -132,6 +135,13 @@ structure WinWF {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop where
 /-- A lowered window reads the exponent wires as controls. -/
 def WinCtl {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop :=
   ∀ q, iqXw v ≤ q → q < iqXw v + v "w0" → ReadsAsControl q M
+
+/-- **Reading the exponent wires as controls is a property of the window's channel**: the
+channel commutes with the basis projectors of each exponent wire, on either side. -/
+theorem winCtl_iff_chan {dim : Nat} (v : String → Nat) (M : BaseCom dim) :
+    WinCtl v M ↔ ∀ q, iqXw v ≤ q → q < iqXw v + v "w0" → ChanPar q false M :=
+  ⟨fun h q h1 h2 ↦ chan_of_readsAsControl (h q h1 h2),
+    fun h q h1 h2 ↦ readsAsControl_of_chan (h q h1 h2)⟩
 
 /-- **What the readout argument uses of a lowered window**, on every input: it preserves trace,
 avoids the readout's records and reads the exponent wires as controls. -/

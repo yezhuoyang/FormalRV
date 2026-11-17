@@ -84,7 +84,13 @@ None of these is proved. Each is a named hypothesis of `MeanSuccess.ionq_mean_su
    premise and is now a theorem ([Compilation/Callees](Compilation/Callees.lean) `iq_windows_wf`).
    For (c), every lookup reads its address as the control of a Toffoli or under a `CZ`, and the
    phase fix flips the lowest address wire twice around its `CZ`s; the arithmetic does not touch
-   the address. No general theorem of the chain yet states either fact of a lowered command.
+   the address. (c) is a property of the channel: a command reads a wire as a control exactly when
+   its channel commutes with the wire's basis projectors on either side
+   ([Blocks/ControlChannel](../../Semantic/Shared/Readout/Semiclassical/Blocks/ControlChannel.lean)
+   `readsAsControl_iff_chan`, `Contracts.winCtl_iff_chan`), so it can be proved of a lowered
+   command through the admission, as trace preservation is. The judgment that does so over the
+   admitted source (the gates that read the wire as a control, the flips in pairs, the wires the
+   arithmetic touches) is not written.
    (d) is the proof of the paper's arithmetic: the measured adder
    cells are the library's; the approximate modular addition, subtraction and negation, the squarer
    and the square-subtract, the record of the binary GCD and its replays, the lookups with their
