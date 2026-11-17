@@ -14,10 +14,11 @@ The admission of the inlined program is proved ([Admission](#admission)): one co
 and the program body from the row's `requires`. From the same contracts, and one control contract a
 gadget ([Control](#control-reading)), the two callees lower, to commands that preserve trace, never
 touch the readout's records and read the exponent window wires as controls
-([Callees](Callees.lean)). The theorems remain conditional on the rest of the callees' contracts of
-the source proof, which the other audits prove: the windows are exact on their admitted inputs
-(`hcon` of `MeanSuccess`). The row's bound is a parameter of each run; `MeanSuccess` joins the runs
-([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)).
+([Callees](Callees.lean)). The first window is exact: the first lookup computes on words what the
+model is asked to read ([Exact](#exactness)). The theorems remain conditional on the rest of the
+callees' contracts of the source proof, which the other audits prove: the point additions' windows
+are exact on their admitted inputs (`hcon` of `MeanSuccess`). The row's bound is a parameter of each
+run; `MeanSuccess` joins the runs ([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)).
 
 | Module | Statement |
 |---|---|
@@ -76,6 +77,27 @@ conditionally or repeatedly is even on `q`) and its contract layer
 
 The proofs take seconds: the obligations are that a wire differs from `q`, from the layout
 clauses alone. `omega` is never given a record offset: it splits on every truncated subtraction.
+
+## Exactness
+
+A window is exact when each of its Kraus operators sends an admitted word to a multiple of a word,
+the coefficient and the rest of the word depending on the operator only
+([Blocks/Exact](../../../Semantic/Shared/Readout/Semiclassical/Blocks/Exact.lean)). It is a
+property of the Kraus operators, not of the channel, and a call lowers to its regrouped body up to
+sequence association: the regrouping keeps the Kraus operators, in order
+([GroundKraus](../../../../Descent/Passes/Ground/GroundKraus.lean) `SrcEquiv.kraus`,
+`GAt.call_kraus`). A gadget is then proved on its body with the calculus of
+[KrausWords](../../../../QParamSpec/Hoare/KrausWords.lean): `Computes C P O c F`, every Kraus
+operator of `C` is zero on the words of `P` or sends each `f` of `P` to `c o f` times the word
+`F o f`, for one outcome `o` of the operator; a Hadamard goes with the measurement that follows it
+(`Computes.hmeas`, `Computes.mbu`).
+
+| Module | Statement |
+|---|---|
+| [Lookup](Exact/Lookup.lean) | `call_body`: the Kraus operators of a lowered call of the inlined library are those of the callee's regrouped IR. `qromWord`: the lookup on words. `leaf_computes`: the leaf's loop writes the entries' bits under the control. `qrom_step_word`: one level of the lookup on words. `qrom2_computes`: by induction on the depth, a lowered call of `iqQrom2` computes `qromWord` with the coefficient `(√2/2)^(2^d − 1)`: the two halves of the table under the AND of the control and the top address wire, the AND uncomputed by measurement, its phase repaired at once. |
+| [FirstWindow](Exact/FirstWindow.lean) | `first_exact`: the first window is exact for every model that reads the first lookup's words (`Contracts.IqFirst`). `iqContracts_exact`: the named contracts give what the program's proof uses (`Contracts.IqExact`). |
+
+The point addition is not proved: its gadgets are the paper's arithmetic.
 
 ## The numbers at the paper's point
 

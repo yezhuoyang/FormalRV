@@ -314,7 +314,7 @@ theorem iq_top_success_prob {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
     (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinOK v M))
-    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
+    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqExact (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →
       (iqData v (mdl ω) e = iqData v (mdl ω) e' ↔

@@ -19,6 +19,7 @@ flowchart LR
   A["Admission: one contract a gadget"] --> E
   A --> W["Callees: the windows exist, preserve trace, avoid the readout's records, read the exponent wires as controls"]
   K["Control: one contract a gadget"] --> W
+  X["Exact: the first lookup computes on words"] --> M
   W --> L
   E --> Q["PrintedSpec: E + 2L"]
   Q --> S["StochasticSuccess: exp(−Λ)·(bound − E)"]
@@ -52,6 +53,7 @@ extension.
 | [Compilation/](Compilation/README.md) | The artifact. The stored [IonQ.qppm](../IonQ.qppm/sources) is pinned to the source (`Inlined`, `ArtifactIsTheCompilation`, `SpecText`). `EndToEnd.artifact_meets_spec_e2e`: it meets the row within the certified synthesis budget. `PrintedSpec.artifact_meets_printed_spec`: it meets its own printed row, `within ‖Tr_anc(.)‖₁ ≤ E + 2·L` and `Pr[…] ≥ bound − E − L`, for every located realisation. `StochasticSuccess.success_probability_fault`: under independent stochastic faults, `Pr[…] ≥ exp(−Λ)·(bound − E)`, the printed `success` line; `expected_runs_printed`: the `shots` line. `MeanSuccess.ionq_mean_success`: over the masks, the artifact's records hold a good pair with mean probability at least `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`. |
 | [Compilation/Callees.lean](Compilation/Callees.lean) | What the readout argument uses of the two callees on every input, proved. `calls_contracts`, `calls_control`: the call of the first lookup and of each point addition meet their callees' admission contracts at a data width that ends where the readout's records begin, and their control contracts for every exponent window wire. `iq_windows_ok`: so both callees lower, to commands that preserve trace, never touch the readout's records and read the exponent window wires as controls, at every parameter point meeting the row's `requires`. The general theorems are the pass chain's: an admitted call site lowers ([GroundLowers](../../../Descent/Passes/Ground/GroundLowers.lean)), to a trace-preserving command ([GroundChannel](../../../Descent/Passes/Ground/GroundChannel.lean)) that acts below the data width ([GroundFresh](../../../Descent/Passes/Ground/GroundFresh.lean)) and whose channel moves the projectors of a wire through with the parity of the source's flips of it ([GroundControl](../../../Descent/Passes/Ground/GroundControl.lean)). |
 | [Compilation/Control/](Compilation/README.md#control-reading) | One control contract a gadget, for a wire `q`: 58 gadgets never target `q` (the arithmetic has all its wires below `q` and its records above; a lookup takes `q` as an address wire, the control of a Toffoli or under a `CZ`), and the point addition reads `q` as a control, its two flips of the lowest window wire in one trip of the phase fix's loop. `Top.libKC`: the library meets its control contracts. |
+| [Compilation/Exact/](Compilation/README.md#exactness) | The arithmetic on basis words, gadget by gadget; the first lookup so far. `Lookup.qrom2_computes`: every Kraus operator of a lowered call of `iqQrom2`, at every depth, is zero on the words with clear ancillas and records or sends each of them to `(√2/2)^(2^d − 1)` times the word with the outputs XORed by the tables' entries at the address under the control and the records set to the operator's outcomes. `FirstWindow.first_exact`: so the first window is exact for every model that reads those words; `iqContracts_exact`. The general theorems: the regrouping of a call's body keeps the Kraus operators ([GroundKraus](../../../Descent/Passes/Ground/GroundKraus.lean)), and the calculus of commands that compute on basis words ([KrausWords](../../../QParamSpec/Hoare/KrausWords.lean)). |
 | [Compilation/Admission/](Compilation/README.md#admission) | The admission of the inlined source, which the certified compilation asks of it. One contract (a precondition on the formals and a rank) for each of the 59 gadgets a call reaches, proved against the gadget's body: wires below the quantum width, the operands of a gate distinct, records in the record band. The other 21 gadgets (the measured adder's cells and the arithmetic at fixed registers, inlined into their callers) have the contract `False`. `Top.libK`: the library meets its contracts. `Top.main_admitCall_of_requires`: the program body is admitted at every parameter point meeting the row's `requires`, with a data width covering the records. |
 | [Success/ApproximateOracle.lean](Success/ApproximateOracle.lean) | The paper's bound for an approximate oracle, for any finite input set, work space and transform with orthogonal columns. `sqrt_prob_agree`: an oracle that agrees with the ideal one outside a set `B` of inputs loses at most `2·√(|B|/|E|)` in the square root of the probability of any outcome set. `expected_prob`: when the oracle is drawn at random (the paper's masks) and every input fails with probability at most `p`, the expected probability is at least `(max 0 (√P − 2p))²`. This is the paper's Appendix "Proof of the success bound", and it is correct as stated. |
 | [Success/IdealOracle.lean](Success/IdealOracle.lean) | The ideal oracle `(a, b) ↦ [a + d·b]G` on registers of `n1` and `n2` bits, in a group of order `r`, under the inverse Fourier transform of each register. `prob_dlogOracle`: its outcome distribution is the mixture, over the characters `k < r`, of the phase estimations of `k/r` and `(d·k mod r)/r`. `ideal_good`: it reads a good pair with probability at least Mosca's `((r − 1)/r)·(8/π²)²` ([Shor/DiscreteLog/TwoRegister](../../../Shor/DiscreteLog/TwoRegister.lean) `dlog_good_prob`, from [QPE/QPETwoNearest](../../../QPE/QPETwoNearest.lean)). |
@@ -77,20 +79,29 @@ extension.
 None of these is proved. Each is a named hypothesis of `MeanSuccess.ionq_mean_success`.
 
 1. **The callees' contracts** ([Composition/Contracts](Composition/Contracts.lean) `IqContracts`).
-   Under each choice of the masks, the commands that the first lookup `iqQrom2(w0, …)` and the
-   point addition `iqAffineAdd(m, …)` lower to are exact on their admitted inputs for an integer
-   model of the arithmetic: each Kraus operator sends an admitted word to a multiple of a word with
-   the model's data, the coefficient and the rest of the word depending on the operator only. This
-   is the proof of the paper's arithmetic: the measured adder cells are the library's; the
-   approximate modular addition, subtraction and negation, the squarer and the square-subtract, the
-   record of the binary GCD and its replays, the lookups with their phase repair and the affine
-   addition are 71 gadgets with no proved row. Every measurement in them follows a Hadamard on the
-   measured wire, so every Kraus operator of a gadget sends a basis word to a multiple of a basis
-   word: it is a statement about a classical computation with phases. What the readout argument
-   uses of the two commands on every input, the failing ones included, was part of this premise and
-   is now a theorem ([Compilation/Callees](Compilation/Callees.lean) `iq_windows_ok`): they exist,
-   preserve trace, never touch the readout's records and read the exponent window wires as
-   controls.
+   Under each choice of the masks, for an integer model of the arithmetic:
+   - **the first window**, the lookup `iqQrom2(w0, …)`: the model reads the words the lookup
+     leaves (`IqFirst`): from a clean word at the address `a`, the word with the two output
+     registers XORed by the tables' entries `Tx[a]`, `Ty[a]` and the lookup's records holding any
+     outcomes is clean, its data is the model's step, its rest a function of the outcomes. This
+     is a statement about words and the model; no command is in it. That the lowered lookup
+     computes these words, each Kraus operator with the coefficient `(√2/2)^(2^w0 − 1)` or zero,
+     is proved ([Compilation/Exact](Compilation/README.md#exactness) `qrom2_computes`,
+     `first_exact`);
+   - **the other windows**, the point additions `iqAffineAdd(m, …)`: the command each lowers to
+     is exact on its admitted inputs: each Kraus operator sends an admitted word to a multiple of
+     a word with the model's data, the coefficient and the rest of the word depending on the
+     operator only. This is the proof of the paper's arithmetic: the approximate modular
+     addition, subtraction and negation, the squarer and the square-subtract, the record of the
+     binary GCD and its replays, the lookups' phase repair and the affine addition have no proved
+     row. Every measurement in them follows a Hadamard on the measured wire, so every Kraus
+     operator of a gadget sends a basis word to a multiple of a basis word: it is a statement
+     about a classical computation with phases, of the kind proved for the first lookup.
+
+   What the readout argument uses of the two commands on every input, the failing ones included,
+   was part of this premise and is a theorem ([Compilation/Callees](Compilation/Callees.lean)
+   `iq_windows_ok`): they exist, preserve trace, never touch the readout's records and read the
+   exponent window wires as controls.
 2. **The curve** (`hcurve`). On the pairs of scalars with every window exact, the data after the
    windows determines the group element `[a + d·b]G`: the tables are multiples of two points of a
    group of order `ordR`, and the model's step is the group law.

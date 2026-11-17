@@ -12,7 +12,9 @@ constructor.
 
 `SrcEquiv.sound`: sources equal up to sequence association and `skip` units execute to channels
 that are `Related` — equal as channels, with the same fresh wires.  With `dict_regroup`, a
-theorem about the regrouped source is a theorem about the source.
+theorem about the regrouped source is a theorem about the source.  `SrcEquiv.sound_of` is the
+same for any relation on commands that is an equivalence, a congruence for sequences and record
+branches, with sequences associative and `skip` their unit (`SeqCongr`).
 -/
 
 set_option autoImplicit false
@@ -560,22 +562,6 @@ theorem rel_meas (n : Nat) (h : Related A A') :
     Related (Com.meas n A Com.cskip) (Com.meas n A' Com.cskip) :=
   ⟨fun ρ ↦ by simp only [c_eval_meas, h.1], fun w ↦ by simp only [ComFresh, h.2 w]⟩
 
-theorem rel_foldl (X Y : Nat → BaseCom dim) :
-    ∀ (ks : List Nat) (S S' : BaseCom dim), Related S S' → (∀ k ∈ ks, Related (X k) (Y k)) →
-      Related (ks.foldl (fun acc k ↦ Com.useq acc (X k)) S)
-        (ks.foldl (fun acc k ↦ Com.useq acc (Y k)) S')
-  | [], _, _, h, _ => h
-  | k :: ks, S, S', h, hk =>
-      rel_foldl X Y ks _ _ (rel_seq h (hk k (by simp))) (fun j hj ↦ hk j (by simp [hj]))
-
-theorem rel_foldr (X Y : Nat → BaseCom dim) :
-    ∀ (ks : List Nat), (∀ k ∈ ks, Related (X k) (Y k)) →
-      Related (ks.foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)
-        (ks.foldr (fun k acc ↦ Com.useq (Y k) acc) Com.cskip)
-  | [], _ => Related.refl _
-  | k :: ks, hk =>
-      rel_seq (hk k (by simp)) (rel_foldr X Y ks (fun j hj ↦ hk j (by simp [hj])))
-
 theorem choose_family {n : Nat} {P : Nat → BaseCom dim → Prop} (h : ∀ k < n, ∃ Y, P k Y) :
     ∃ Y : Nat → BaseCom dim, ∀ k < n, P k (Y k) := by
   classical
@@ -585,64 +571,112 @@ theorem choose_family {n : Nat} {P : Nat → BaseCom dim → Prop} (h : ∀ k < 
 
 end Rel
 
+/-! ## Relations the regrouping preserves -/
+
+/-- **A relation on commands that the regrouping preserves**: an equivalence, a congruence for
+sequences and record branches, with sequences associative and `skip` their unit. -/
+structure SeqCongr (R : BaseCom dim → BaseCom dim → Prop) : Prop where
+  refl : ∀ A, R A A
+  symm : ∀ {A B}, R A B → R B A
+  trans : ∀ {A B C}, R A B → R B C → R A C
+  seq : ∀ {A A' B B'}, R A A' → R B B' → R (Com.useq A B) (Com.useq A' B')
+  assoc : ∀ A B C, R (Com.useq (Com.useq A B) C) (Com.useq A (Com.useq B C))
+  skipL : ∀ A, R (Com.useq Com.cskip A) A
+  skipR : ∀ A, R (Com.useq A Com.cskip) A
+  meas : ∀ (n : Nat) {A A'}, R A A' → R (Com.meas n A Com.cskip) (Com.meas n A' Com.cskip)
+
+namespace SeqCongr
+
+variable {R : BaseCom dim → BaseCom dim → Prop}
+
+theorem foldl (hR : SeqCongr R) (X Y : Nat → BaseCom dim) :
+    ∀ (ks : List Nat) (S S' : BaseCom dim), R S S' → (∀ k ∈ ks, R (X k) (Y k)) →
+      R (ks.foldl (fun acc k ↦ Com.useq acc (X k)) S)
+        (ks.foldl (fun acc k ↦ Com.useq acc (Y k)) S')
+  | [], _, _, h, _ => h
+  | k :: ks, S, S', h, hk =>
+      foldl hR X Y ks _ _ (hR.seq h (hk k (by simp))) (fun j hj ↦ hk j (by simp [hj]))
+
+theorem foldr (hR : SeqCongr R) (X Y : Nat → BaseCom dim) :
+    ∀ (ks : List Nat), (∀ k ∈ ks, R (X k) (Y k)) →
+      R (ks.foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)
+        (ks.foldr (fun k acc ↦ Com.useq (Y k) acc) Com.cskip)
+  | [], _ => hR.refl _
+  | k :: ks, hk =>
+      hR.seq (hk k (by simp)) (foldr hR X Y ks (fun j hj ↦ hk j (by simp [hj])))
+
+end SeqCongr
+
+/-- `Related` is such a relation. -/
+theorem relatedCongr : SeqCongr (Related (dim := dim)) where
+  refl := Related.refl
+  symm := rel_symm
+  trans := rel_trans
+  seq := rel_seq
+  assoc := rel_assoc
+  skipL := rel_skipL
+  skipR := rel_skipR
+  meas n _ _ h := rel_meas n h
+
 /-! ## The regrouping is sound -/
 
-/-- **Sources equal up to association and `skip` units execute to related channels**, in
-both directions, at every parameter point and offset. -/
-theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
+/-- **Sources equal up to association and `skip` units execute to commands in any relation the
+regrouping preserves**, in both directions, at every parameter point and offset. -/
+theorem SrcEquiv.sound_of {R : BaseCom dim → BaseCom dim → Prop} (hR : SeqCongr R)
+    {c c' : Circ} (h : SrcEquiv c c') :
     (∀ env off (C : BaseCom dim), GAt gs ae dim env off c C →
-      ∃ C', GAt gs ae dim env off c' C' ∧ Related C C') ∧
+      ∃ C', GAt gs ae dim env off c' C' ∧ R C C') ∧
     (∀ env off (C' : BaseCom dim), GAt gs ae dim env off c' C' →
-      ∃ C, GAt gs ae dim env off c C ∧ Related C' C) := by
+      ∃ C, GAt gs ae dim env off c C ∧ R C' C) := by
   induction h with
-  | refl c => exact ⟨fun _ _ C h ↦ ⟨C, h, Related.refl C⟩, fun _ _ C h ↦ ⟨C, h, Related.refl C⟩⟩
+  | refl c => exact ⟨fun _ _ C h ↦ ⟨C, h, hR.refl C⟩, fun _ _ C h ↦ ⟨C, h, hR.refl C⟩⟩
   | symm _ ih => exact ⟨ih.2, ih.1⟩
   | trans _ _ ih1 ih2 =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨B, hB, r1⟩ := ih1.1 env off C h
         obtain ⟨C', hC', r2⟩ := ih2.1 env off B hB
-        exact ⟨C', hC', rel_trans r1 r2⟩
+        exact ⟨C', hC', hR.trans r1 r2⟩
       · obtain ⟨B, hB, r1⟩ := ih2.2 env off C h
         obtain ⟨C', hC', r2⟩ := ih1.2 env off B hB
-        exact ⟨C', hC', rel_trans r1 r2⟩
+        exact ⟨C', hC', hR.trans r1 r2⟩
   | assoc a b c =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨AB, Cc, hab, hc, rfl⟩ := h.seq_inv
         obtain ⟨A, B, ha, hb, rfl⟩ := hab.seq_inv
-        exact ⟨_, ha.seq (hb.seq hc), rel_assoc A B Cc⟩
+        exact ⟨_, ha.seq (hb.seq hc), hR.assoc A B Cc⟩
       · obtain ⟨A, BC, ha, hbc, rfl⟩ := h.seq_inv
         obtain ⟨B, Cc, hb, hc, rfl⟩ := hbc.seq_inv
-        exact ⟨_, (ha.seq hb).seq hc, rel_symm (rel_assoc A B Cc)⟩
+        exact ⟨_, (ha.seq hb).seq hc, hR.symm (hR.assoc A B Cc)⟩
   | skipL a =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨S, A, hs, ha, rfl⟩ := h.seq_inv
         rw [hs.skip_inv]
-        exact ⟨A, ha, rel_skipL A⟩
-      · exact ⟨_, (GAt.skip env off).seq h, rel_symm (rel_skipL C)⟩
+        exact ⟨A, ha, hR.skipL A⟩
+      · exact ⟨_, (GAt.skip env off).seq h, hR.symm (hR.skipL C)⟩
   | skipR a =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨A, S, ha, hs, rfl⟩ := h.seq_inv
         rw [hs.skip_inv]
-        exact ⟨A, ha, rel_skipR A⟩
-      · exact ⟨_, h.seq (GAt.skip env off), rel_symm (rel_skipR C)⟩
+        exact ⟨A, ha, hR.skipR A⟩
+      · exact ⟨_, h.seq (GAt.skip env off), hR.symm (hR.skipR C)⟩
   | seq _ _ iha ihb =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨A, B, ha, hb, rfl⟩ := h.seq_inv
         obtain ⟨A₁, ha₁, ra⟩ := iha.1 env off A ha
         obtain ⟨B₁, hb₁, rb⟩ := ihb.1 env off B hb
-        exact ⟨_, ha₁.seq hb₁, rel_seq ra rb⟩
+        exact ⟨_, ha₁.seq hb₁, hR.seq ra rb⟩
       · obtain ⟨A, B, ha, hb, rfl⟩ := h.seq_inv
         obtain ⟨A₁, ha₁, ra⟩ := iha.2 env off A ha
         obtain ⟨B₁, hb₁, rb⟩ := ihb.2 env off B hb
-        exact ⟨_, ha₁.seq hb₁, rel_seq ra rb⟩
+        exact ⟨_, ha₁.seq hb₁, hR.seq ra rb⟩
   | cif k _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨B, hb, rfl⟩ := GAt.cif_iff.mp h
         obtain ⟨B₁, hb₁, r⟩ := ih.1 env off B hb
-        exact ⟨_, GAt.cif_iff.mpr ⟨B₁, hb₁, rfl⟩, rel_meas _ r⟩
+        exact ⟨_, GAt.cif_iff.mpr ⟨B₁, hb₁, rfl⟩, hR.meas _ r⟩
       · obtain ⟨B, hb, rfl⟩ := GAt.cif_iff.mp h
         obtain ⟨B₁, hb₁, r⟩ := ih.2 env off B hb
-        exact ⟨_, GAt.cif_iff.mpr ⟨B₁, hb₁, rfl⟩, rel_meas _ r⟩
+        exact ⟨_, GAt.cif_iff.mpr ⟨B₁, hb₁, rfl⟩, hR.meas _ r⟩
   | embed o _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨C₁, h₁, r⟩ := ih.1 env _ C (GAt.embed_iff.mp h)
@@ -668,35 +702,44 @@ theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
       · obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.1 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRange_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (Related.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          hR.foldl X Y _ _ _ (hR.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.2 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRange_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (Related.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          hR.foldl X Y _ _ _ (hR.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
   | forRangeH v lo hi _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeH_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.1 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeH_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldr X Y _ (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          hR.foldr X Y _ (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeH_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.2 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeH_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldr X Y _ (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          hR.foldr X Y _ (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
   | parUnfold v n k q b =>
-      exact ⟨fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mp h, Related.refl C⟩,
-        fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mpr h, Related.refl C⟩⟩
+      exact ⟨fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mp h, hR.refl C⟩,
+        fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mpr h, hR.refl C⟩⟩
   | forRangeDown v hi _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.1 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeDown_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (Related.refl _)
+          hR.foldl X Y _ _ _ (hR.refl _)
             (fun k hk ↦ (hY k (List.mem_range.mp (List.mem_reverse.mp hk))).2)⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.2 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeDown_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (Related.refl _)
+          hR.foldl X Y _ _ _ (hR.refl _)
             (fun k hk ↦ (hY k (List.mem_range.mp (List.mem_reverse.mp hk))).2)⟩
+
+/-- **Sources equal up to association and `skip` units execute to related channels**, in
+both directions, at every parameter point and offset. -/
+theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
+    (∀ env off (C : BaseCom dim), GAt gs ae dim env off c C →
+      ∃ C', GAt gs ae dim env off c' C' ∧ Related C C') ∧
+    (∀ env off (C' : BaseCom dim), GAt gs ae dim env off c' C' →
+      ∃ C, GAt gs ae dim env off c C ∧ Related C' C) :=
+  h.sound_of relatedCongr
 
 end FormalRV.Descent.Passes
