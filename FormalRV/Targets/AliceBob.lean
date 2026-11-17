@@ -85,9 +85,11 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   `AliceBobLdpc.qppm`: they hold the gadgets, the program, the printed row and the noise
   specification of `AliceBob.prog` and `AliceBob.qppm`, so the statements above are statements
   about them (`Semantic.Compilation.LdpcStage`); the fault budget of a run of that chip's listing
-  at the paper's rates is at most 1.0754, which gives the good pair with probability at least
-  0.0426 a run and at most 23.48 expected runs (`ldpc_budget`, `ldpc_success_at_point`,
-  `ldpc_expected_runs_at_point`).
+  at the paper's rates, a cycle of every block in each microsecond, is at most 1.7049, which gives
+  the good pair with probability at least 0.0227 a run and at most 44.06 expected runs
+  (`ldpc_budget`, `ldpc_success_at_point`, `ldpc_expected_runs_at_point`); by the rounds the
+  listing runs, at most 1.0795, at least 0.0424 and at most 23.59 (`ldpc_budget_rounds`,
+  `ldpc_success_at_point_rounds`).
 
 Not proved: the Toffoli form of the chip's stages (`FormalRV/Audit/AliceBob/Semantic/README.md`).
 

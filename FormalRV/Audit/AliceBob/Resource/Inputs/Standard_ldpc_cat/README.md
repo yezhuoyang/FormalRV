@@ -227,27 +227,30 @@ The repetition-cat chip's listing is 23.44 days on 50,971 qubits under another r
 
 ## The fault budget of a run
 
-At the paper's rates for this chip the locations of a run of this listing give a fault budget `Λ ≤ 1.0754`,
-and a run gives the good pair with probability at least 0.0426, at most 23.48 expected runs (the paper: a
+At the paper's rates for this chip the locations of a run of this listing give a fault budget `Λ ≤ 1.7049`,
+and a run gives the good pair with probability at least 0.0227, at most 44.06 expected runs (the paper: a
 failure of 4.16% a shot, 9.60 shots). Proved in Lean from the counts below, which are stated inputs
 ([`StochasticSuccess`](../../../Semantic/Compilation/StochasticSuccess.lean): `ldpc_budget`, `ldpc_value`;
 [`PointFault`](../../../Semantic/Validation/PointFault.lean): `ldpc_success_at_point`,
-`ldpc_expected_runs_at_point`; finding A20).
+`ldpc_expected_runs_at_point`; finding A20). A cycle of every block is counted in each microsecond of the
+listing, as for the repetition-cat chip and in the System row of the expected-attempts table.
 
 | Locations | Count | Rate | Budget |
 |---|---:|---:|---:|
-| rounds of the 307 wires on repetition blocks: 714,074,856,237 rounds of 1,400 ns each | 219,220,980,864,759 | `4.3644·10⁻¹⁵`: the paper's fit for a logical cycle at distance 13, `5.67·10⁻¹⁴`, over its 13 cycles | 0.9568 |
-| rounds of the 1,379 wires in the block: 302,940,848,101 rounds of 3,300 ns each | 417,755,429,531,279 | `2.4294·10⁻¹⁶`: the paper's fit for a logical cycle of one logical qubit, `3.89·10⁻¹⁵`, over its 16 cycles | 0.1015 |
+| cycles of the 307 wires on repetition blocks: 999,704,798,732 cycles each | 306,909,373,210,724 | `4.3644·10⁻¹⁵`: the paper's fit for a logical cycle at distance 13, `5.67·10⁻¹⁴`, over its 13 cycles | 1.3395 |
+| cycles of the block | 999,704,798,732 | `3.4837·10⁻¹³`: the block's 1,434 logical qubits at the paper's fit for a logical cycle of one logical qubit, `3.89·10⁻¹⁵`, over its 16 cycles | 0.3483 |
 | logical measurements and `\|Y+⟩` preparations of the `.qppm` | 189,119,054,885 | `6.06·10⁻¹⁴`: one logical cycle of each layer | 0.0115 |
 | `\|Y+⟩` states from a factory | 5,576,140,721 | `9.43·10⁻¹³` | 0.0053 |
 | `\|CCZ⟩` states | 824,213,094 | `2.02·10⁻¹³` | 0.0002 |
 | `\|T⟩` states of the `.qppm` | 2,071 | `10⁻⁷` (Gidney 2025's; the paper states none) | 0.0002 |
 
-With a cycle of every wire in each microsecond of the listing, the count of the repetition-cat chip's budget,
-`Λ ≤ 1.6915`: at least 0.0230 a run and at most 43.48 runs (`ldpc_budget_cycles`,
-`ldpc_success_at_point_cycles`). Over the paper's shot of 28,227,082,456 cycles the same wires give
-`Λ ≤ 0.0644` (`ldpc_budget_paper_time`). The covering chains, the ports and the buffers are not counted as
-wires; the paper states no rate for one access to the block.
+The listing's rounds are longer than a microsecond. With the rounds it runs, 302,940,848,101 of the block
+(3,300 ns each) and 714,074,856,237 of each repetition block (1,400 ns), the first two lines are 0.9568 and
+0.1055 and `Λ ≤ 1.0795`: at least 0.0424 a run and at most 23.59 runs (`ldpc_budget_rounds`,
+`ldpc_success_at_point_rounds`). Over the paper's shot of 28,227,082,456 cycles the same blocks give
+`Λ ≤ 0.0648` (`ldpc_budget_paper_time`). The program has 1,379 wires in the block, which is charged whole, as
+the paper charges it. The covering chains, the ports and the buffers are not counted as wires; the paper
+states no rate for one access to the block.
 
 ## What the listing does not model
 

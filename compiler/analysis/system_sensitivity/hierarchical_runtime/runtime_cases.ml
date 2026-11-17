@@ -288,13 +288,175 @@ let () =
           "  transversal CX LogicalAncilla@Chain3Zd2[s] X[Data[0][l]]";
           "  extract LogicalAncilla@Chain3Zd2[s][0] rounds=2 using ancilla[0,2) -> syndrome[0,4)";
           ""] body)
-        ~register:(fun key slots _ _ -> Hashtbl.replace seen (key,slots) ();
+        ~register:(fun key slots _ _ _ -> Hashtbl.replace seen (key,slots) ();
           [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit (Hashtbl.length seen)}]));
       Hashtbl.length seen in
     check "the index of a fresh block of a declared code keys no unit"
       (keys ["for 0 <= i < 3:";"  lay(i, 0, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=1);
     check "the covered row keys the unit"
-      (keys ["for 0 <= i < 2:";"  lay(0, i, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=2) in
+      (keys ["for 0 <= i < 2:";"  lay(0, i, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=2);
+
+    (* ---- The cut of a stage into units changes nothing (QEC) ----
+       [cuts gadgets body]: the stage walked with every gadget a unit, and with each of the
+       gadgets of [timed] a unit and the others walked through their loops and calls. *)
+    let header name formals = Printf.sprintf
+      "gadget %s[LogicData: 13, c: 64, ancilla: 64](%srv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, CatLDPC11[2] Data, RepCat3[1] Aux, RepCat3[4] LogicalAncilla):"
+      name (String.concat "" (List.map (fun f -> f^", ") formals)) in
+    let gadget name formals lines = (header name formals :: List.map (fun l -> "  "^l) lines) @ [""] in
+    let rest = "0, 0, 0, 0, 0, Data, Aux, LogicalAncilla" in
+    let walk ?(timed=[]) ?(loop_runs=false) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~loop_runs
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let same name expected results =
+      check (Printf.sprintf "%s: %d in every cut (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
+        (List.for_all ((=) expected) results) in
+    (* A source cell stored in a gadget through its formal and read by its caller: the
+       readout (1), its decode (100), then the block's round under the stored cell and its
+       decode (100). One run, the gadget a unit, and the gadget a unit below a walked one. *)
+    let store = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)"] in
+    let reader cell = [Printf.sprintf "frame on source c[%s] X[Data[0][0]]" cell;
+      "extract Data[0][0] rounds=1 using ancilla[0,5) -> syndrome[0,5)";"decode rounds=1 syndrome[0,5)"] in
+    let subst cb = List.map (fun l -> Str.global_replace (Str.regexp_string "c[cb]") ("c["^cb^"]") l) in
+    same "a cell stored through a formal and read by the caller" 201 [
+      walk (stage (subst "5" store @ reader "5"));
+      walk (stage ~gadgets:(gadget "w" ["cb"] store) (("w(5, "^rest^")") :: reader "5"));
+      walk ~timed:["w"] (stage ~gadgets:(gadget "w" ["cb"] store @ gadget "mid" ["b"] [("w(b + 2, "^rest^")")])
+        (("mid(3, "^rest^")") :: reader "5"))];
+    (* A unit under a guard waits for the guard's record: the readout and its decode (101),
+       then under the stored cell three rounds of a fresh block, its readout and decode (205),
+       a frame of the block under them and the decode of the block's rounds (305): one run,
+       the guarded call a unit, the guarded call walked. *)
+    let cell = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[5] <- c[0,3)"] in
+    let guarded = [
+      "alloc LogicalAncilla[0,1)";"prepare |+> -> LogicalAncilla[0,1)";
+      "extract LogicalAncilla[0][0] rounds=3 using ancilla[0,2) -> syndrome[10,16)";
+      "measure X[LogicalAncilla[0][0]] -> c[10,13)";"decode rounds=1 c[10,13)";
+      "frame on c[10,13) X[Data[0][0]]";
+      "extract Data[0][0] rounds=2 using ancilla[2,7) -> syndrome[16,26)";"decode rounds=2 syndrome[16,26)"] in
+    let under lines = "when source c[5]:" :: List.map (fun l -> "  "^l) lines in
+    same "a call under a guard" 305 [
+      walk (stage (cell @ under guarded));
+      walk (stage ~gadgets:(gadget "g" [] guarded) (cell @ under [("g("^rest^")")]));
+      walk ~timed:["g"] (stage ~gadgets:(gadget "g" [] guarded @ gadget "mid" [] [("g("^rest^")")])
+        (cell @ under [("mid("^rest^")")]))];
+    refuses "a unit under a guard that stores the guard's cell" (fun () ->
+      walk (stage ~gadgets:(gadget "w" ["cb"] store) (cell @ under [("w(5, "^rest^")")])));
+    (* The same guard around a loop of calls, each trip on its own cells: the loop is
+       walked once for its trips, and trip by trip when a later statement reads a cell of
+       its second trip by its index. *)
+    let trip = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)";
+      "frame on source c[cb] X[Data[0][0]]";
+      "extract Data[0][0] rounds=1 using ancilla[0,5) -> syndrome[0,5)";"decode rounds=1 syndrome[0,5)"] in
+    let looped tail = stage ~gadgets:(gadget "t" ["cb"] trip)
+      (["for 0 <= i < 4:";("  t(i*3 + 7, "^rest^")")] @ tail) in
+    let unrolled tail = stage ~gadgets:(gadget "t" ["cb"] trip)
+      (List.init 4 (fun i -> Printf.sprintf "t(%d, %s)" (i*3+7) rest) @ tail) in
+    same "a loop on cells that move with its trips" 501 [walk (looped []);walk (unrolled [])];
+    let tail = reader "10" in
+    same "a cell of a trip read after the loop" (walk (unrolled tail)) [walk (looped tail)];
+    (* What is shared. A gadget called on other cells is one form (one extraction, one set
+       of certificates) placed on each call's cells; a loop whose trips have their own cells
+       is planned at its first trip; a loop whose cells something else names is planned
+       trip by trip. *)
+    let units file =
+      let lp=Longest_path.create `Generate in
+      ignore (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file);
+      let forms=Hashtbl.fold (fun id (f:Longest_path.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
+      let cells=Hashtbl.create 8 in
+      Hashtbl.iter (fun _ (i:Longest_path.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
+      List.length forms,Hashtbl.length cells in
+    check "four calls on four cells: one form, four placements" (units (unrolled [])=(1,4));
+    check "a loop on its own cells: one form, the placement of its first trip" (units (looped [])=(1,1));
+    (* the plan made first, on the first trip's placement, leaves its instance behind *)
+    check "a loop whose cell is read after it: one form, a placement a trip"
+      (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
+    (* A known over-approximation, pinned: a walked gadget's formal that is unavailable at
+       one call is unavailable at every call (its unit then reserves what the formal
+       decides), where the gadget as a unit is keyed call by call. The round is reserved
+       once with the gadget a unit (5) and at both calls when it is walked (10). *)
+    let reserved decompose = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~decompose
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"]
+      (stage ~gadgets:(gadget "u" ["p"] ["for 0 <= g < p%2:";"  extract Data[0][0] rounds=5 using ancilla[0,5) -> syndrome[0,25)"]
+          @ gadget "mid" ["p"] [("u(p, "^rest^")")])
+        [("mid(0, "^rest^")");("mid(T[0], "^rest^")")])).ticks in
+    check (Printf.sprintf "an unavailable formal of a unit reserves at its call only: 5 (got %d)" (reserved [])) (reserved []=5);
+    check (Printf.sprintf "an unavailable formal of a walked gadget reserves at every call: 10 (got %d)" (reserved ["mid"]))
+      (reserved ["mid"]=10) in
+
+  (* ---- The cut changes nothing at the measurement layer ---- *)
+  let () =
+    let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
+      "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
+      "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
+      "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
+    let walk ?(timed=[]) ?(decompose=[]) lines =
+      (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed ~decompose ~point:[] ~arrays:(fun _ _ -> None)
+        ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
+    let same name expected results =
+      check (Printf.sprintf "%s: %d in every cut (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
+        (List.for_all ((=) expected) results) in
+    let program lines = "program[q: 4, c: 100]:" :: List.map (fun l -> "  "^l) lines in
+    (* A record measured in a gadget through its formal and read by the caller: the
+       measurement (1) and its reaction (11), a frame under it, and the reaction of a
+       measurement of the framed qubit (21). *)
+    let reader = ["when c[5]:";"  frame X q[1]";"measure Z q[1] -> c[9]"] in
+    let w = ["gadget w(cb):";"  measure Z q[0] -> c[cb]"] in
+    same "PPM: a record measured through a formal and read by the caller" 21 [
+      walk (program ("measure Z q[0] -> c[5]" :: reader));
+      walk (w @ program ("w(5) @ id()" :: reader));
+      walk ~timed:["w"] (w @ ["gadget mid(b):";"  w(b+2) @ id()"] @ program ("mid(3) @ id()" :: reader))];
+    (* A call under a guard: the record's reaction (11), then under it a |Y+> state (18), a
+       product with it (21), its readout (22) and that outcome's reaction (32). *)
+    let g = ["prepare |Y+> -> anc[0]";"measure Z q[1] Z anc[0] -> m[0]";"measure X anc[0] -> m[1]"] in
+    let cell = "measure Z q[0] -> c[5]" in
+    same "PPM: a call under a guard" 32 [
+      walk (program (cell :: "when c[5]:" :: List.map (fun l -> "  "^l) g));
+      walk (("gadget g():" :: List.map (fun l -> "  "^l) g) @ program [cell;"when c[5]:";"  g() @ id()"]);
+      walk ~decompose:["g"] (("gadget g():" :: List.map (fun l -> "  "^l) g) @ program [cell;"when c[5]:";"  g() @ id()"])];
+    (* A loop of calls on records that move with its trips: planned once, and equal to the
+       same calls written out. *)
+    let t = ["gadget t(cb):";"  measure Z q[0] -> c[cb]";"  when c[cb]:";"    frame X q[1]";"  measure Z q[1] -> c[cb+1]"] in
+    let looped = t @ program ["for 0 <= i < 4:";"  t(3·i+7) @ id()"]
+    and unrolled = t @ program (List.init 4 (fun i -> Printf.sprintf "t(%d) @ id()" (3*i+7))) in
+    same "PPM: a loop on records that move with its trips" (walk unrolled) [walk looped] in
+
+  (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
+     10, nothing else takes time ---- *)
+  let () =
+    let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
+    let walk macros lines =
+      (Layer_runtime.prog ~lp:(Longest_path.create `Generate) ~services ~macros:(List.map (fun m -> m,"tof") macros)
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[]
+        (Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])))).ticks in
+    let same name expected results =
+      check (Printf.sprintf "%s: %d in every cut (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
+        (List.for_all ((=) expected) results) in
+    let t = ["gadget t[q: 6](a):";"  CCX(a, a+1, a+2)";""] in
+    let w = ["gadget w[q: 6, c: cb+1](cb):";"  measure (2) ↦ c[cb]";""] in
+    let program lines = "program p[q: 6, c: 100]:" :: List.map (fun l -> "  "^l) lines in
+    (* A record measured in a gadget through its formal, after a Toffoli on its qubit (10),
+       and read by the caller before a second Toffoli (20). *)
+    let reader = ["when c[5]:";"  X(3)";"t(3) @ id()"] in
+    same "prog: a record measured through a formal and read by the caller" 20 [
+      walk ["t"] (t @ program ("t(0) @ id()" :: "measure (2) ↦ c[5]" :: reader));
+      walk ["t"] (t @ w @ program ("t(0) @ id()" :: "w(5) @ id()" :: reader));
+      walk ["t"] (t @ w @ ["gadget mid[q: 6, c: b+3](b):";"  t(0) @ id()";"  w(b+2) @ id()";""]
+        @ program ("mid(3) @ id()" :: reader))];
+    (* A timed macro called under a guard waits for the guard's record: one unit of both
+       Toffolis and the guard, and the second Toffoli a unit under the guard. *)
+    same "prog: a call under a guard" 20 [
+      walk ["all"] (["gadget all[q: 6, c: 6]():";"  CCX(0, 1, 2)";"  measure (2) ↦ c[5]";"  when c[5]:";"    CCX(3, 4, 5)";""]
+        @ program ["all() @ id()"]);
+      walk ["t"] (t @ program ["t(0) @ id()";"measure (2) ↦ c[5]";"when c[5]:";"  t(3) @ id()"])] in
+
+  (* A known over-approximation, pinned: the lagging-wire rule. A unit whose wires are
+     ready more than its own length apart starts its early wire at the late one less that
+     length, so the early wire leaves the unit later than its events need (here at 91 and
+     not at 1), and a later unit on that wire alone ends at 121 where the events allow 110. *)
+  let lp=Longest_path.create `Generate in
+  let before=unit lp [ev "g" [|1|]] [100]
+  and split=unit lp [ev "g" [|0|];ev "g" [|1|]] [1;10]
+  and after=unit lp [ev "g" [|0|]] [30] in
+  check "the lagging-wire rule delays a wire's release: 121" (path lp (seq [charge before;charge split;charge after])=121);
 
   refuses "two records of one unit named alike" (fun () ->
     unit (Longest_path.create `Generate) ~record_id:(fun _ -> Longest_path.Program 0)
@@ -463,7 +625,7 @@ let () =
     let calls=ref [] in
     let split=if depth=0 then [] else ["g",depth] in
     ignore (Qppm_plan.plan ~decompose:["g"] ~split ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
-      ~register:(fun _ (c:Qppm_plan.unit_call) -> calls:=c.arguments :: !calls;
+      ~register:(fun _ (c:Qppm_plan.unit_call) _ -> calls:=c.arguments :: !calls;
         [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit 1}]));
     List.length (List.sort_uniq compare !calls) in
   check (Printf.sprintf "a run is one unit (got %d)" (units 0)) (units 0=1);
@@ -498,7 +660,7 @@ let () =
     ""]) in
   let shifts=ref [] in
   ignore (Qppm_plan.plan ~decompose:["w"] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
-    ~register:(fun key (c:Qppm_plan.unit_call) -> shifts:=(key,c.shift) :: !shifts;
+    ~register:(fun key (c:Qppm_plan.unit_call) _ -> shifts:=(key,c.shift) :: !shifts;
       [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit 1}]));
   check "a shifted walked call moves its units"
     (List.sort compare !shifts=List.sort compare
@@ -576,7 +738,7 @@ let () =
     body=seq ([call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "outer" [Gexpr.Lit n_calls]]
       @ surgery "M2" [data (Gexpr.Lit 0) Z;data (Gexpr.Lit 5) Z] (b 4 6))} in
   let registered=Hashtbl.create 8 in
-  let register key slots _ _ =
+  let register key slots _ _ _ =
     let id=match Hashtbl.find_opt registered (key,slots) with
       | Some id -> id | None -> let id=Hashtbl.length registered+1 in Hashtbl.add registered (key,slots) id; id in
     [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit id};

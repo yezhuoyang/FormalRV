@@ -243,6 +243,33 @@ let qec_cases () =
   require "unguarded Clifford reads nothing" (e.(6).reads=[||]);
   let start,_=asap {tick_ns=Q.of_int 1;services=[|ideal;{name="t";ticks=1}|]} x.events in
   require "guarded merge waits for the readout's decode" (start.(6) > start.(5));
+  (* A known over-approximation, pinned: a request also waits for the blocks of every event
+     that reads, through any chain of records, what the events on its state's blocks wrote,
+     as far as the unit reaches. The readout's bit stored in a source cell and a readout of
+     block 6 under that cell: block 6 (wire 12) joins the request's blocks in this unit, and
+     would not if the guarded readout were another unit. *)
+  let reach=extract (seq [body;Stmt (StoreSrc (Qppm_ast.C,Lit 7,SelBits (CRec,b 2 3,0)));
+    Guard ([SelSrc (Qppm_ast.C,Lit 7)],Stmt (MeasLogical (data 6 X,b 30 31)))]) in
+  require "a request reaches the readers of a stored outcome within its unit"
+    (reach.events.(0).quantum=[|0;2;4;12|] && not (Array.mem 12 x.events.(0).quantum));
+  (* Placements of source cells. A cell index is read as a sum over the unit's placements:
+     the unit is extracted with placement 0 at the base 1000, and the cell's form says where
+     it is at any other. A difference of two placements moves; a product of two does not. *)
+  let names=Hashtbl.create 8 and needs=ref [] in
+  let placed body = qec_extract ~record_names:names ~cell_needs:needs ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template:_ _ -> 0) (file Skip)
+    ~segment:("run",["a",Known (Source_events.placed 0 1000);"b",Known (Source_events.placed 1 1000);
+      "r",Known (Source_events.rebased 1000);"k",Known (const 3)],body) ~gadget:"t" ~arguments:[] in
+  let cell_of (x : extraction) = Hashtbl.find_opt names x.events.(0).writes.(0) in
+  let store i = Stmt (StoreSrc (Qppm_ast.C,i,SelSrc (Qppm_ast.C,Lit 0))) in
+  require "a cell at a placement plus a number"
+    (cell_of (placed (store (Add (Var "a",Add (Var "k",Lit 30)))))=Some (Qec_cell (true,[0,1],33)));
+  require "a cell at a fixed index" (cell_of (placed (store (Add (Var "k",Lit 30))))=Some (Qec_source (true,false,33)));
+  require "a cell at the difference of two placements, with its need"
+    (cell_of (placed (store (Add (Add (Var "b",Lit 98),Sub (Var "a",Add (Var "b",Lit 98))))))=Some (Qec_cell (true,[0,1],0))
+     && !needs=[[0,1;1,-1],-98]);
+  rejects "a cell at a product of placements" (fun () -> placed (store (Mul (Var "a",Var "b"))));
+  rejects "a cell that reads a base of bands" (fun () -> placed (store (Add (Var "r",Lit 1))));
   rejects "unallocated logical ancilla" (fun () -> extract (Stmt (MeasLogical (anc 0 X,b 0 1))));
   rejects "multi-logical block" (fun () -> extract (Stmt (MeasLogical ({(data 0 Z) with logical=Lit 1},b 0 1))));
   (* A rotation injects its T states one at a time. *)

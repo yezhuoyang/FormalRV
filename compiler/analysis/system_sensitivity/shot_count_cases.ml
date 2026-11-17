@@ -114,6 +114,31 @@ let () =
   require "gidney2025 bound: the useful sample's 0.9252 less 2e-9 per gradient bit"
     (Q.equal g.source_success (q "9252/10000")
      && Q.equal g.bound (Q.sub g.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
+  (* Alice & Bob's rates are the paper's two fits at p_Z = 5·10^-4 (StochasticSuccess.lean of its
+     audit): a cycle of a repetition block as rounded up there, a logical measurement at one logical
+     cycle (15 cycles on the repetition-cat chip; 13 of a repetition block and 16 of a logical qubit
+     of the block on the LDPC-cat chip), the block at its 1,434 logical qubits. *)
+  let ab = alicebob and al = alicebobldpc in
+  let rep15 = (code_rate ab "RepCat15").per_round and rep13 = (code_rate al "RepCat13").per_round in
+  let block = code_rate al "LdpcCat16w717" in
+  let per_logical = Q.mul tenth (pow (q "149/10000") 8) in
+  require "alicebob block-cycle: 0.12 times the rounded power, at d = 15 and at d = 13"
+    (Q.equal rep15 (Q.mul (q "12/100") (q "4373/10000000000000000000"))
+     && Q.equal rep13 (Q.mul (q "12/100") (q "3637/100000000000000000")));
+  require "alicebob block-cycle: the fit 0.12 (23 p_Z)^(0.99 (d+1)/2) lies below the rate, within 0.1%"
+    (let fit h = 0.12 *. ((23. *. 5e-4) ** (0.99 *. h)) in
+     fit 8. <= Q.to_float rep15 && Q.to_float rep15 <= 1.001 *. fit 8.
+     && fit 7. <= Q.to_float rep13 && Q.to_float rep13 <= 1.001 *. fit 7.);
+  require "alicebob logical measurement: d = 15 cycles" (Q.equal ab.measurement (Q.mul (Q.of_int 15) rep15));
+  require "alicebobldpc block-cycle: 1,434 logical qubits at 0.1 (29.8 p_Z)^8"
+    (block.logicals = 1434 && Q.equal block.per_round (Q.mul (Q.of_int 1434) per_logical));
+  require "alicebobldpc logical measurement: a logical cycle of each layer"
+    (Q.equal al.measurement (Q.add (Q.mul (Q.of_int 13) rep13) (Q.mul (Q.of_int 16) per_logical)));
+  require "alicebob bounds: 1/8 less 2e-9 for each of the 25 gradient requests, on both chips"
+    (Q.equal ab.bound (Q.sub (q "1/8") (Q.mul (Q.of_int 25) (q "2/1000000000"))) && Q.equal al.bound ab.bound
+     && Q.equal al.ccz ab.ccz && Q.equal al.t ab.t && ab.assumed_source = None && al.assumed_source = None);
+  require "alicebob records are found by name"
+    ((of_paper "alicebob").paper = "alicebob" && (of_paper "alicebobldpc").paper = "alicebobldpc");
   (* Context volumes of a .qec: a merge CNOT at d = 3 (two merges, 3 rounds each on two blocks) and a
      gadget's own 2 rounds on a block, under a loop of 4 trips: block-rounds are syndrome bits over the
      code's 8 checks a round. *)

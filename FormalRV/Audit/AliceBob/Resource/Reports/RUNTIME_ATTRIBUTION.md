@@ -74,22 +74,22 @@ the listing's contract:
 | one bit of it | 42 µs | 42 µs | 235 µs | 95 µs | 935 µs (546 µs to compute, 378 µs to uncompute) |
 | a comparison (34 Toffolis) | 1,428 µs | 1,428 µs | 7,947 µs | 3,252 µs | 31,409 µs |
 | a lookup on six address bits | 1,491 µs | not listed | not listed | at most 2,840 µs | 168,104 µs |
-| the whole program over 22,658 primes | 1.100 s | 0.775 s | 4.269 s | 2.195 s | 89.373 s |
+| the whole program over 22,658 primes | 1.100 s | 0.828 s | 4.366 s | 2.216 s | 89.373 s |
 
 `not listed`: the diagnostic prints the six longest units, and the lookup is not among them at
 these two layers.
 
 ## Whose the gap is
 
-- **From the paper's shot to the QEC row, ×2.00.** With every service unlimited, the encoded
-  program's own dependency graph is 13.815 h. Its bit of an adder is 95 µs where the paper has two
+- **From the paper's shot to the QEC row, ×2.01.** With every service unlimited, the encoded
+  program's own dependency graph is 13.949 h. Its bit of an adder is 95 µs where the paper has two
   slots of 21 cycles: the cell is six merges of 15 rounds, each followed by its decode, and two CNOT
   corrections under their records. The paper's 42 cycles rest on preparing the cell's states ahead,
   on measuring several X-parities in one lattice-surgery step, which it cites as in preparation, and
   on choosing the corrections after the fact through Bell pairs
   ([guide](../../README.md), "What the paper's figures rest on"). The lowering here does none of the
   three. This factor is the form of our cell, and the paper's schedule of it is not checked.
-- **From the QEC row to the listing, ×40.7.** The staged compiler's schedule on a finite machine: a
+- **From the QEC row to the listing, ×40.3.** The staged compiler's schedule on a finite machine: a
   bit of an adder is 935 µs against 95 µs (×9.8), a lookup 168.1 ms against at most 2.84 ms (×59 or more),
   a round 1.4 µs with its routes against 1 µs. The listing runs a window's steps, a lookup's ANDs
   and a cell's merges one after another; the dependency graph orders them only where they share a
@@ -97,7 +97,7 @@ these two layers.
 - **How much of it the scheduler's options remove.** With 18 more scheduling options on larger
   service capacities the same stages give 7.99 days, ×0.341
   ([Counterfactual_services](../Inputs/Counterfactual_services/README.md)): a bit of an adder
-  204 µs, a lookup 69.1 ms, a prime 30.46 s. That listing is ×13.9 the QEC row; its lookup is still
+  204 µs, a lookup 69.1 ms, a prime 30.46 s. That listing is ×13.7 the QEC row; its lookup is still
   ×24 the QEC path's.
 
 ## What is not attributed

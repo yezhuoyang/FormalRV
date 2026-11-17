@@ -31,7 +31,8 @@ let durations (contract : Source_events.contract) (events : Source_events.event 
 (* Plans can fail on a unit too large for one event list: decompose and retry.
    A run too large walks one more loop level of its owner ([split] holds the
    depth), up to [max_split]. *)
-let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
+let rec with_decomposition ?seen ?(decompose=[]) ?(split=[]) ~max_split attempt =
+  Option.iter (fun s -> s:=(decompose,split)) seen;
   match attempt ~decompose ~split with
   | r -> r,List.rev decompose
   | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n) when String.contains n '#' ->
@@ -39,11 +40,11 @@ let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
       let depth=1+Option.value ~default:0 (List.assoc_opt owner split) in
       if depth > max_split then fail ("a loop-free run is too large in "^owner);
       Printf.eprintf "run %s is larger than one unit; %d loop level(s) of %s are walked\n%!" n depth owner;
-      with_decomposition ~decompose ~split:((owner,depth)::List.remove_assoc owner split) ~max_split attempt
+      with_decomposition ?seen ~decompose ~split:((owner,depth)::List.remove_assoc owner split) ~max_split attempt
   | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n | Qec_plan.Unit_too_large n)
       when not (List.mem n decompose) ->
       Printf.eprintf "unit %s is larger than one unit; its loops and calls become units\n%!" n;
-      with_decomposition ~decompose:(n::decompose) ~split ~max_split attempt
+      with_decomposition ?seen ~decompose:(n::decompose) ~split ~max_split attempt
 
 (* A decomposition plans again from the start: the units of whole gadgets
    extracted before stay valid (the same gadget and arguments have the same
@@ -56,6 +57,200 @@ let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
 let unit_key k = (Hashtbl.hash_param 256 1024 k,k)
 let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run : 'k -> bool) =
   Hashtbl.filter_map_inplace (fun (_,(k,_)) v -> if is_run k then None else Some v) registered
+
+(* ------------------------------------------------------------------------ *)
+(* Source cells. A cell of the program's record register is one record
+   wherever it is named. A unit is extracted once, with the variables that
+   only place its cells at one base (Source_events.placed), and each cell of
+   it is then the index its form gives at the placement of the call: the
+   program's cell, so that a cell stored in one unit and read in another is
+   one record, and two calls of a unit on the same relative cells share its
+   form, its certificates and its memo.
+
+   Inside a relocated loop (Layer_walk: the placements move with the trips by
+   fixed slopes; the loop is planned once or trip by trip, and its units get
+   each placement at the first trip) a cell that moves with the trip is a
+   record of the loop's frame, named by the cell of the first trip and fresh
+   at each trip (Longest_path.loop_scope). That is exact when the cells of
+   the other trips are named by nothing else, which [verify_cells] checks over
+   the whole plan; a loop that fails is planned again as any other loop,
+   where every cell is named by its own index.
+
+   [dense]: the record of each (kind, index); [global]: the cells named by
+   their index; [moved]: the cells of relocated loops (loop, trips, kind,
+   index at the first trip, slope a trip); [forms]: for each extracted
+   instance, its unit, its cells (place among its records, kind, form), the
+   needs of their forms (Source_events.Moved) and the placement it was
+   registered at; [placed]: an instance on a placement. *)
+type cells = {
+  dense : (int * int, int) Hashtbl.t;
+  global : (int * int, unit) Hashtbl.t;
+  moved : (int * int * int * int * int, unit) Hashtbl.t;
+  forms : (int, string * (int * int * Source_events.form) list * Source_events.form list * Layer_walk.placement) Hashtbl.t;
+  placed : (int * (int * Layer_walk.placement), int) Hashtbl.t;   (* keyed with a hash of the whole placement *)
+}
+let new_cells () = { dense=Hashtbl.create 1024; global=Hashtbl.create 1024; moved=Hashtbl.create 64;
+  forms=Hashtbl.create 1024; placed=Hashtbl.create 1024 }
+(* A new plan names its cells anew; the extracted instances stay. *)
+let reset_cells cells = Hashtbl.reset cells.global; Hashtbl.reset cells.moved; Hashtbl.reset cells.placed
+
+(* A unit whose cells must be extracted at their own indices: two of them are
+   one program cell at some call, or an index does not move with a placement. *)
+exception Cells_fixed of string
+
+(* The record of the cell with [form] at the placement [p]. *)
+let cell_record cells ~label ~kind (coefficients,zero) (p : Layer_walk.placement) : Longest_path.record_id =
+  let index,slope=List.fold_left (fun (x,s) (j,c) -> match List.nth_opt p.cells j with
+    | Some (Some t,ts) -> x+c*t,s+c*ts
+    | _ -> fail ("the placement of a source cell of "^label^" is unavailable at the input")) (zero,0) coefficients in
+  let id=match Hashtbl.find_opt cells.dense (kind,index) with
+    | Some i -> i | None -> let i=Hashtbl.length cells.dense in Hashtbl.add cells.dense (kind,index) i; i in
+  match p.trips with
+  | Some (loop,n) when slope<>0 ->
+      Hashtbl.replace cells.moved (loop,n,kind,index,slope) ();
+      Longest_path.Frame (Longest_path.loop_scope loop,id)
+  | _ -> Hashtbl.replace cells.global (kind,index) (); Longest_path.Program id
+
+(* An extraction of [unit] whose cell indices must move with its placements. *)
+let movable ~unit ~fixed extract =
+  try extract () with Invalid_argument m
+    when not fixed && String.ends_with ~suffix:"does not move with its record placement" m ->
+      Printf.eprintf "%s: %s\n%!" unit m; raise (Cells_fixed unit)
+
+(* The needs of a unit's cell forms hold at the placement [p]: at its values,
+   and inside a relocated loop at the last trip too (a form moves by a fixed
+   slope, so it is then not negative at any trip). *)
+let check_needs ~unit needs (p : Layer_walk.placement) =
+  List.iter (fun (coefficients,zero) ->
+    let x,slope=List.fold_left (fun (x,s) (j,c) -> match List.nth_opt p.cells j with
+      | Some (Some t,ts) -> x+c*t,s+c*ts
+      | _ -> fail ("the placement of a source cell of "^unit^" is unavailable at the input")) (zero,0) coefficients in
+    let last=match p.trips with Some (_,n) -> x+slope*(n-1) | None -> x in
+    if x < 0 || last < 0 then begin
+      Printf.eprintf "%s: a source cell's index truncates at a record placement\n%!" unit; raise (Cells_fixed unit)
+    end) needs
+
+(* Register a unit's events with its cells at the placement [p]: [record_id]
+   names every other record, [cell_of] gives a record's cell (kind, form). *)
+let register_placed cells lp ~label ~unit ~fixed ~needs ~durations ~is_local ~record_id ~cell_of (p : Layer_walk.placement) events =
+  check_needs ~unit needs p;
+  let found=ref [] in
+  let record_id r = match cell_of r with
+    | Some (kind,form) -> found:=(r,kind,form) :: !found; cell_record cells ~label ~kind form p
+    | None -> record_id r in
+  let positions=Hashtbl.create 16 in
+  let iid=try Longest_path.register lp ~label ~durations ~is_local ~record_id ~positions events
+    with Invalid_argument m when not fixed && !found<>[] && String.ends_with ~suffix:"are named alike" m ->
+      Printf.eprintf "%s: two of its source cells are one cell at a record placement\n%!" unit;
+      raise (Cells_fixed unit) in
+  Hashtbl.replace cells.forms iid (unit,List.filter_map (fun (r,kind,form) ->
+    Option.map (fun place -> place,kind,form) (Hashtbl.find_opt positions r)) !found,needs,p);
+  iid
+
+(* The instance [j] (the extracted instance [base], or a copy of it on other
+   wires) on the placement [p]. *)
+let place cells lp ~base j (p : Layer_walk.placement) =
+  let key=(Hashtbl.hash_param 256 1024 (j,p),(j,p)) in
+  match Hashtbl.find_opt cells.placed key with
+  | Some i -> i
+  | None ->
+      let unit,positions,needs,registered_at=Hashtbl.find cells.forms base in
+      check_needs ~unit needs p;
+      let changes=List.map (fun (place,kind,form) -> place,cell_record cells ~label:unit ~kind form p) positions in
+      let i=if p=registered_at then j else
+        (try Longest_path.with_records lp j changes with Longest_path.Named_alike _ ->
+          Printf.eprintf "%s: two of its source cells are one cell at a record placement\n%!" unit;
+          raise (Cells_fixed unit)) in
+      Hashtbl.add cells.placed key i; i
+
+(* The relocated loops whose moved cells are not theirs alone. With the cell b
+   of the first trip and the slope s, the cells of the n trips are b + s k,
+   k < n. A loop is sound when (1) no cell named by its index is one of them,
+   (2) two of its cells with one slope are not a multiple of the slope apart
+   within the trips' reach (a cell of one trip would be another cell of
+   another trip), and (3) the range its cells of one slope sweep meets no
+   range of another slope or another loop. [wide]: a unit reads every source
+   cell at once (`walk wide-parities`), so no cell is a loop's own. *)
+let verify_cells cells ~wide =
+  let bad=Hashtbl.create 8 in
+  let push t k v = Hashtbl.replace t k (v::Option.value ~default:[] (Hashtbl.find_opt t k)) in
+  if wide then Hashtbl.iter (fun (loop,_,_,_,_) () -> Hashtbl.replace bad loop ()) cells.moved
+  else begin
+    let groups=Hashtbl.create 16 and globals=Hashtbl.create 4 in
+    Hashtbl.iter (fun (loop,n,kind,index,slope) () -> push groups (loop,n,kind,slope) index) cells.moved;
+    Hashtbl.iter (fun (kind,index) () -> push globals kind index) cells.global;
+    let sorted=Hashtbl.create 4 in
+    Hashtbl.iter (fun kind l -> let a=Array.of_list l in Array.sort Int.compare a; Hashtbl.replace sorted kind a) globals;
+    let ranges=ref [] in
+    Hashtbl.iter (fun (loop,n,kind,slope) indices ->
+      let m=abs slope in
+      let reach=m*(n-1) in
+      let lo=List.fold_left min max_int indices-(if slope < 0 then reach else 0)
+      and hi=List.fold_left max min_int indices+(if slope > 0 then reach else 0) in
+      ranges:=(kind,lo,hi,loop) :: !ranges;
+      let residues=Hashtbl.create 64 in
+      List.iter (fun b -> push residues (((b mod m)+m) mod m) b) indices;
+      Hashtbl.iter (fun _ bs ->
+        let a=Array.of_list bs in
+        Array.sort Int.compare a;
+        for i=1 to Array.length a-1 do if a.(i)-a.(i-1) <= reach then Hashtbl.replace bad loop () done) residues;
+      match Hashtbl.find_opt sorted kind with
+      | None -> ()
+      | Some g ->
+          let rec first l r = if l >= r then l else let mid=(l+r)/2 in if g.(mid) < lo then first (mid+1) r else first l mid in
+          let i=ref (first 0 (Array.length g)) in
+          while !i < Array.length g && g.(!i) <= hi do
+            let x=g.(!i) in
+            (match Hashtbl.find_opt residues (((x mod m)+m) mod m) with
+             | Some bs -> if List.exists (fun b -> let k=(x-b)/slope in k*slope=x-b && k >= 0 && k <= n-1) bs then
+                 Hashtbl.replace bad loop ()
+             | None -> ());
+            incr i
+          done) groups;
+    let a=Array.of_list !ranges in
+    Array.sort compare a;
+    let last=ref None in
+    Array.iter (fun (kind,lo,hi,loop) ->
+      (match !last with
+       | Some (k,top,owner) when k=kind ->
+           if lo <= top then begin Hashtbl.replace bad loop (); Hashtbl.replace bad owner () end;
+           if hi > top then last:=Some (kind,hi,loop)
+       | _ -> last:=Some (kind,hi,loop))) a
+  end;
+  List.sort compare (Hashtbl.fold (fun loop () acc -> loop::acc) bad [])
+
+(* Plan a stage until its relocated loops are sound and its placed units are
+   placeable: [attempt ~fixed ~still] plans with the units of [fixed]
+   extracted at their own cells and the loops of [still] (gadget, binder)
+   walked trip by trip, and returns the plan's relocated loops. *)
+let rec plan_cells ?(fixed=[]) ?(still=[]) cells ~wide attempt =
+  reset_cells cells;
+  match attempt ~fixed ~still with
+  | exception Cells_fixed unit ->
+      if List.mem unit fixed then fail ("the source cells of "^unit^" cannot be told apart");
+      Printf.eprintf "the source cells of %s are extracted at their own indices\n%!" unit;
+      plan_cells ~fixed:(unit::fixed) ~still cells ~wide attempt
+  | (r,(relocated : (int * (string * string)) list)) ->
+      (* a loop that was tried and then walked trip by trip left cells that are in no plan *)
+      match List.sort_uniq compare (List.filter_map (fun l -> List.assoc_opt l relocated) (verify_cells cells ~wide:(wide ()))) with
+      | [] -> r,fixed,still,List.length relocated
+      | keys ->
+          if List.for_all (fun k -> List.mem k still) keys then fail "a relocated loop of the plan is not found";
+          List.iter (fun (g,v) -> Printf.eprintf
+            "loop %s of %s is walked trip by trip: a source cell of another of its trips is named elsewhere\n%!" v g) keys;
+          plan_cells ~fixed ~still:(keys @ still) cells ~wide attempt
+
+(* The unit whose cells a refusal names: a gadget, or the gadget that owns a run. *)
+let unit_of label = match String.rindex_opt label '#' with Some i -> String.sub label 0 i | None -> label
+
+(* What a report says of a stage's source cells. *)
+let cells_summary cells ~fixed ~still ~relocated =
+  ["source_cells",`Assoc [
+    "cells_named_by_their_index",`Int (Hashtbl.length cells.global);
+    "relocated_loops",`Int relocated;
+    "cells_of_relocated_loops",`Int (Hashtbl.length cells.moved);
+    "loops_walked_trip_by_trip",`List (List.map (fun (g,v) -> `String (g^":"^v)) still);
+    "units_extracted_at_their_own_cells",`List (List.map (fun s -> `String s) fixed)]]
 
 let base_name n =
   let cut c n = match String.index_opt n c with Some i -> String.sub n 0 i | None -> n in
@@ -132,32 +327,50 @@ let prog ?cache ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runt
     | None -> incr uncovered; 0 in
   let options={Source_events.unknown_tables;unitary_only=false;event_limit=8_000_000;classify} in
   let registered=Hashtbl.create 1024 in
+  let cells=new_cells () and fixed_units=ref [] in
   let globals=program_globals ~point ~unknown_tables file.fparams in
-  let register (call : Prog_plan.unit_call) =
+  let register (call : Prog_plan.unit_call) placement =
     let k=unit_key (call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
-      let x=try Source_events.extract ~globals options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
+      let unit=unit_of call.label in
+      let fixed=List.mem unit !fixed_units in
+      let table=Source_events.cell_table () in
+      let x=movable ~unit ~fixed @@ fun () ->
+        try Source_events.extract ~globals ~cells:table ~probe:call.probe options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: event limit exceeded" -> raise (Prog_plan.Unit_too_large call.label) in
+      (* every record of a program is a source cell *)
+      let cell_of r = Some (0,match Hashtbl.find_opt table.cell_forms (r-Source_events.prog_moved_base) with
+        | Some form when r >= Source_events.prog_moved_base -> form
+        | _ -> [],r) in
       traced (call.gadget^"("^String.concat "," (List.map (function
-        | Source_events.Value n -> string_of_int n | Withheld_argument -> "?" | Record_origin -> "o") call.arguments)^")")
+        | Source_events.Value n -> string_of_int n | Withheld_argument -> "?" | Record_origin -> "o"
+        | Placed _ -> "c" | Rebased _ -> "b") call.arguments)^")")
         (Array.length x.events);
-      let iid=Longest_path.register lp ~label:call.label ~durations:(durations contract x.events)
-        ~is_local:(fun _ -> false) x.events in
+      let iid=register_placed cells lp ~label:call.label ~unit ~fixed ~needs:table.cell_needs
+        ~durations:(durations contract x.events) ~is_local:(fun _ -> false) ~record_id:(fun r -> Longest_path.Program r)
+        ~cell_of placement x.events in
       Hashtbl.add registered k iid; iid in
-    id_charge (Longest_path.translate lp iid call.shift) in
+    id_charge (place cells lp ~base:iid (Longest_path.translate lp iid call.shift) placement) in
   let timed=List.map fst macros in
   let pl=planned ?cache lp (fun () ->
     (* A run found too large has every loop level walked; a written split, its depth. *)
     let written=split in
-    let plan,decomposed=with_decomposition ~decompose ~split ~max_split:1 (fun ~decompose ~split ->
-      let split=List.map (fun (g,d) -> g,if List.mem_assoc g written then d else max_int) split in
-      keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
-      Prog_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
-        ~point ~arrays ~unknown_tables ~timed file ~register) in
+    let seen=ref (decompose,split) in
+    let (plan,decomposed),fixed,still,relocated=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+      fixed_units:=fixed;
+      let (plan : Prog_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:1 (fun ~decompose ~split ->
+        let split=List.map (fun (g,d) -> g,if List.mem_assoc g written then d else max_int) split in
+        keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
+        reset_cells cells;
+        Prog_plan.plan ~decompose ~split ~fixed_cells:fixed ~no_relocate:still
+          ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
+          ~point ~arrays ~unknown_tables ~timed file ~register) in
+      (plan,decomposed),plan.interpreted.relocated) in
     if !uncovered>0 then fail (Printf.sprintf "%d Toffolis outside the timed macros have no service" !uncovered);
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
-      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
+      @ cells_summary cells ~fixed ~still ~relocated}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
@@ -222,38 +435,59 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
   (* Runs extracted once per relocation key (marshalled, so the hash reads all
      of it): the instance and its lowest data qubit. *)
   let relocated=Hashtbl.create 1024 in
+  let cells=new_cells () and fixed_units=ref [] in
   let relocation_key (call : Qppm_plan.unit_call) k = call.gadget,Marshal.to_string k [] in
   let globals=program_globals ~point ~unknown_tables file.params in
-  let register key (call : Qppm_plan.unit_call) =
-    match call.relocation with
+  let register key (call : Qppm_plan.unit_call) placement =
+    let base,on=match call.relocation with
     | Some (k,low) when Hashtbl.mem relocated (relocation_key call k) ->
         let iid,low0=Hashtbl.find relocated (relocation_key call k) in
-        id_charge (Longest_path.translate lp iid (2*(low-low0+call.shift)))
+        iid,Longest_path.translate lp iid (2*(low-low0+call.shift))
     | _ ->
     let owner=match key with
       | Qppm_plan.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
       | Qppm_plan.Unit_gadget _ -> None in
     let k=unit_key (call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
-      let x=try Source_events.ppm_extract ~globals ?wide_parity ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
+      let unit=unit_of call.label in
+      let fixed=List.mem unit !fixed_units in
+      let table=Source_events.cell_table () in
+      let x=movable ~unit ~fixed @@ fun () ->
+        try Source_events.ppm_extract ~globals ?wide_parity ~cells:table ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
           ~classify !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: PPM event limit exceeded" -> raise (Qppm_plan.Unit_too_large call.label) in
       traced call.gadget (Array.length x.events);
-      let iid=Longest_path.register lp ~label:call.label ~durations:(durations contract x.events)
-        ~is_local:Source_events.ppm_ancilla ~record_id:(ppm_record_id ~owner x.events) x.events in
+      (* a source record, raw or settled (Source_events.source_record): its cell *)
+      let cell_of r = if r land 7 > 1 then None else begin
+        let payload=r lsr 3 in
+        let index=payload lsr 1 and kind=(r land 1)+2*(payload land 1) in
+        Some (kind,match Hashtbl.find_opt table.cell_forms (index-Source_events.ppm_moved_base) with
+          | Some form when index >= Source_events.ppm_moved_base -> form
+          | _ -> [],index)
+      end in
+      let iid=register_placed cells lp ~label:call.label ~unit ~fixed ~needs:table.cell_needs
+        ~durations:(durations contract x.events) ~is_local:Source_events.ppm_ancilla
+        ~record_id:(ppm_record_id ~owner x.events) ~cell_of placement x.events in
       Hashtbl.add registered k iid; iid in
     Option.iter (fun (k,low) -> Hashtbl.replace relocated (relocation_key call k) (iid,low)) call.relocation;
     (* Data qubit q is wire 2q: a shift of s qubits moves wires by 2s. *)
-    id_charge (Longest_path.translate lp iid (2*call.shift)) in
+    iid,Longest_path.translate lp iid (2*call.shift) in
+    id_charge (place cells lp ~base on placement) in
   let pl=planned ?cache lp (fun () ->
-    let plan,decomposed=with_decomposition ~decompose ~split ~max_split:16 (fun ~decompose ~split ->
-      keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
-      Hashtbl.reset relocated;
-      Qppm_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
-        ~point ~arrays ~unknown_tables ~timed file ~register) in
+    let seen=ref (decompose,split) in
+    let (plan,decomposed),fixed,still,moved=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+      fixed_units:=fixed;
+      let (plan : Qppm_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:16 (fun ~decompose ~split ->
+        keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
+        Hashtbl.reset relocated; reset_cells cells;
+        Qppm_plan.plan ~decompose ~split ~fixed_cells:fixed ~no_relocate:still
+          ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
+          ~point ~arrays ~unknown_tables ~timed file ~register) in
+      (plan,decomposed),plan.interpreted.relocated) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
-      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
+      @ cells_summary cells ~fixed ~still ~relocated:moved}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
@@ -319,7 +553,8 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
         let j=Longest_path.relabel lp iid (fun w ->
           let fam,block=Hashtbl.find block_of (w/2) in 2*global (fam,block+d)) in
         Hashtbl.add moved (iid,d) j; j in
-  let sources=Hashtbl.create 1024 in
+  let cells=new_cells () in
+  let fixed_units=ref [] in
   let registered=Hashtbl.create 1024 in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
      through its loops and calls once it has been extracted for more than
@@ -337,22 +572,29 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
   List.iter (fun (g : Qec_ast.gadget) -> if calls g.gbody then Hashtbl.replace composite g.gname ()) file.gadgets;
   let composite_limit=1_000_000 and repeats=16 in
   let large=Hashtbl.create 16 in
-  let register key slots segment relocation =
-    match relocation with
+  let register key slots segment relocation placement =
+    let base,on=match relocation with
     | Some (k,low) when Hashtbl.mem relocated (relocation_key key k) ->
         let iid,low0=Hashtbl.find relocated (relocation_key key k) in
-        id_charge (move iid (low-low0))
+        iid,move iid (low-low0)
     | _ ->
     let k=unit_key (key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
-      let label,x=try match key,segment with
+      let cell_needs=ref [] in
+      (* the unit a refusal of its cells names: the gadget, or the gadget that owns the run *)
+      let unit=match key,segment with
+        | Qec_plan.Unit_gadget n,_ -> n
+        | _,Some (name,_,_) -> unit_of name
+        | _ -> "program" in
+      let fixed=List.mem unit !fixed_units in
+      let label,x=movable ~unit ~fixed @@ fun () -> try match key,segment with
         | _,Some ((name,_,_) as seg) ->
             name,Source_events.qec_extract ?wide_parity ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~record_names ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
+              ~record_names ~cell_needs ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
             let x=Source_events.qec_extract ?wide_parity ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~record_names ~call_values:slots ~globals ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
+              ~record_names ~cell_needs ~call_values:slots ~globals ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
               Hashtbl.replace large n c;
@@ -375,28 +617,38 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
       let reg_index = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
       let record_id r : Longest_path.record_id = match Hashtbl.find_opt record_names r with
         | Some (Source_events.Qec_frame w) -> if w land 1=0 then Wire_frame (data w) else Local
-        | Some (Qec_source (c,o,b)) ->
-            Program (match Hashtbl.find_opt sources (c,o,b) with
-              | Some i -> i | None -> let i=Hashtbl.length sources in Hashtbl.add sources (c,o,b) i; i)
         | Some (Qec_band_read (reg,lo,hi)) -> Band_read (Option.get owner,reg_index reg,lo,hi)
         | Some (Qec_band_write (reg,lo,hi)) -> Band_write (Option.get owner,reg_index reg,lo,hi)
         | Some Qec_all_sources -> Program_all
-        | None -> Local in
+        | Some (Qec_source _ | Qec_cell _) | None -> Local in
+      (* a source cell: its register and whether it is origin-relative, its form *)
+      let cell_of r = match Hashtbl.find_opt record_names r with
+        | Some (Source_events.Qec_source (c,o,b)) -> Some ((if c then 1 else 0)+(if o then 2 else 0),([],b))
+        | Some (Qec_cell (c,coefficients,zero)) -> Some ((if c then 1 else 0),(coefficients,zero))
+        | _ -> None in
       traced label (Array.length events);
       let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
-      let iid=Longest_path.register lp ~label ~durations ~is_local:(fun w -> w land 1=1) ~record_id events in
+      let iid=register_placed cells lp ~label ~unit ~fixed ~needs:!cell_needs ~durations
+        ~is_local:(fun w -> w land 1=1) ~record_id ~cell_of placement events in
       Hashtbl.add registered k iid; iid in
     Option.iter (fun (k,low) -> Hashtbl.replace relocated (relocation_key key k) (iid,low)) relocation;
-    id_charge iid in
+    iid,iid in
+    id_charge (place cells lp ~base on placement) in
+  let seen=ref (decompose,[]) in
   let pl=planned ?cache lp (fun () ->
-    let plan,decomposed=with_decomposition ~decompose ~max_split:0 (fun ~decompose ~split:_ ->
-      keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
-      Hashtbl.reset relocated; Hashtbl.reset moved;
-      Qec_plan.plan ~decompose ~loop_runs ~shared_calls ~point ~arrays ~unknown_tables ~timed file ~register) in
+    let (plan,decomposed),fixed,still,relocated=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+      fixed_units:=fixed;
+      let (plan : Qec_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~max_split:0 (fun ~decompose ~split:_ ->
+        keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
+        Hashtbl.reset relocated; Hashtbl.reset moved; reset_cells cells;
+        Qec_plan.plan ~decompose ~loop_runs ~shared_calls ~fixed_cells:fixed ~no_relocate:still
+          ~point ~arrays ~unknown_tables ~timed file ~register) in
+      (plan,decomposed),plan.interpreted.relocated) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "data_blocks",`Int (Hashtbl.length blocks);
-      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
+      @ cells_summary cells ~fixed ~still ~relocated}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> (match k with

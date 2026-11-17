@@ -3,7 +3,7 @@ layer prog
 program FormalRV/Audit/AliceBob/AliceBobLdpc.prog
 inputs FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs
 services AliceBobLdpc.prog.services
-paper alicebob
+paper alicebobldpc
 source FormalRV/Audit/AliceBob/AliceBobLdpc.prog
 timed gidneyAddNoCarry adder_toffoli
 timed gidneyAddMeasured adder_toffoli
@@ -13,4 +13,4 @@ timed powerProduct lookup_toffoli
 reserve Pmod
 reserve Pm1
 specialize FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args
-bound 17553230730000 ns
+bound 18753241878000 ns

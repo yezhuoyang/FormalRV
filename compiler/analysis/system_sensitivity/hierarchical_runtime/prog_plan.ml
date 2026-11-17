@@ -72,6 +72,17 @@ let rec data_exprs (p : Prog.circ) = match p with
   | CIte (c,a,b) -> pred_exprs c @ data_exprs a @ data_exprs b
   | CCall (_,_,m) -> (match m with Prog.MGen e -> [e] | MTable l -> l)
 
+(* The indices of the records a body names (their variables place the records,
+   as in Qec_plan.plan); the record base of a gadget's own `c[k]` is no variable. *)
+let rec cell_exprs (p : Prog.circ) = match p with
+  | Prog.CMeasure (_,d) -> [d]
+  | CCif (s,b) | CCifPar (_,_,s,_,b) -> s :: cell_exprs b
+  | CCtrl (_,b) | CEmbed (_,b) | CForRange (_,_,_,b) | CForRangeH (_,_,_,b) | CForRangeDown (_,_,b) -> cell_exprs b
+  | CSeq (a,b) | CIte (_,a,b) -> cell_exprs a @ cell_exprs b
+  | _ -> []
+let cell_vars p = List.filter ((<>) Prog.rec_base_var) (List.concat_map Sysc_ir.expr_vars (cell_exprs p))
+let stiff_vars p = List.concat_map Unit_keys.rigid_vars (cell_exprs p)
+
 let rec callees acc (p : Prog.circ) = match p with
   | Prog.CCall (n,_,_) -> SS.add (Prog.callee_of n) acc
   | CSeq (a,b) | CIte (_,a,b) -> callees (callees acc a) b
@@ -85,8 +96,10 @@ let rec has_loop (p : Prog.circ) = match p with
   | CCtrl (_,b) | CCif (_,b) | CCifPar (_,_,_,_,b) | CEmbed (_,b) -> has_loop b
   | _ -> false
 
-(* A unit: the gadget extracted at offset 0, then moved by [shift] wires. *)
-type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int }
+(* A unit: the gadget extracted at offset 0, then moved by [shift] wires.
+   [probe]: the unit of a guard, one event on no wire that reads its records. *)
+type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int;
+  probe : bool }
 
 let offset_of name = function
   | Some n :: rest -> n,rest
@@ -96,8 +109,15 @@ exception Unit_too_large of string
 type plan = { plan : execution_plan; unit_gadgets : string list; segments : Prog.gadget_decl list;
   interpreted : Layer_walk.result }
 
-let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~unknown_tables
-    ~(timed:string list) (file : Prog.prog_file) ~(register:unit_call -> Layer_walk.charge list) =
+(* Records and guards are planned as in Qec_plan.plan: a variable that only
+   places records is a placement of its unit ([Source_events.Placed], with its
+   value at the call given to [register]), unless the unit is in
+   [fixed_cells]; every other record base is [Source_events.Rebased]; a guard
+   around a call or a walked loop is an envelope whose first part is the
+   guard's own unit, charged as [Unit_keys.guard_tag]. *)
+let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]) ?(no_relocate=[])
+    ~point ~arrays ~unknown_tables
+    ~(timed:string list) (file : Prog.prog_file) ~(register:unit_call -> Layer_walk.placement -> Layer_walk.charge list) =
   let gadgets=Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) -> Hashtbl.replace gadgets g.dname g) file.fgadgets;
   let contains=Hashtbl.create 64 in
@@ -115,6 +135,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let declared=Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) -> List.iter (fun v -> Hashtbl.replace declared v ()) g.dparams) file.fgadgets;
   let unavailable v = not (List.mem v point_names) && not (Hashtbl.mem declared v) && v<>offset_var in
+  (* A walked gadget's formal that is unavailable at one call is unavailable at
+     every call, and its units then reserve what it decides, where the gadget
+     as one unit is keyed call by call: an over-approximation of the walked
+     cut, which only adds events. *)
   let blocked=Hashtbl.create 64 in
   let available ~scope ~formal_blocked e =
     not (Unit_keys.idx_mentions_tables unknown_tables e) &&
@@ -161,6 +185,34 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     changed:=false;
     Hashtbl.iter (fun name (g : Prog.gadget_decl) -> if flows name g.dbody then changed:=true) gadgets
   done;
+  (* Formals that place records, to a fixpoint through calls. *)
+  let placing=Hashtbl.create 64 and rigid=Hashtbl.create 64 in
+  let places g x = Hashtbl.mem placing (g,x) and is_rigid g x = Hashtbl.mem rigid (g,x) in
+  let mark t g changed v = if v<>Prog.rec_base_var && not (Hashtbl.mem t (g,v)) then (Hashtbl.replace t (g,v) (); changed:=true) in
+  Hashtbl.iter (fun name (g : Prog.gadget_decl) ->
+    List.iter (fun v -> Hashtbl.replace placing (name,v) ()) (cell_vars g.dbody);
+    List.iter (fun v -> Hashtbl.replace rigid (name,v) ()) (stiff_vars g.dbody)) gadgets;
+  let rec cell_flows g (p : Prog.circ) = match p with
+    | Prog.CSeq (a,b) | CIte (_,a,b) -> let x=cell_flows g a in cell_flows g b || x
+    | CCtrl (_,b) | CCif (_,b) | CCifPar (_,_,_,_,b) | CEmbed (_,b) | CForRange (_,_,_,b)
+    | CForRangeH (_,_,_,b) | CForRangeDown (_,_,b) -> cell_flows g b
+    | CCall (raw,args,_) ->
+        let n=Prog.callee_of raw and changed=ref false in
+        (match Hashtbl.find_opt gadgets n with
+        | Some callee -> List.iter2 (fun f a -> if places n f then begin
+            List.iter (mark placing g changed) (Sysc_ir.expr_vars a);
+            List.iter (mark rigid g changed) (if is_rigid n f then Sysc_ir.expr_vars a else Unit_keys.rigid_vars a) end)
+            callee.dparams args
+        | None -> ());
+        !changed
+    | _ -> false in
+  let changed=ref true in
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun name (g : Prog.gadget_decl) -> if cell_flows name g.dbody then changed:=true) gadgets
+  done;
+  let as_guard cs = List.map (fun (c:Layer_walk.charge) ->
+    if c.tag=Unit_keys.id_tag then {c with tag=Unit_keys.guard_tag} else c) cs in
   let segments=ref [] and unit_names=ref SS.empty in
   let wrappers=Hashtbl.create 64 and wrapper_names=Hashtbl.create 64 in
   let off=Gexpr.Var offset_var in
@@ -172,7 +224,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     let rec items acc = function Prog.CSeq (a,b) -> items (items acc a) b | Prog.CSkip -> acc | p -> p::acc in
     let walked=Option.value ~default:0 (List.assoc_opt owner split) in
     let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && depth < walked) in
-    let segment run =
+    let segment ?(guard=false) run =
       let body=List.fold_left (fun a s -> if a=Prog.CSkip then s else Prog.CSeq (a,s)) Prog.CSkip run in
       let es,binders=exprs body in
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars es)
@@ -183,21 +235,25 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
          variable, takes its input value (it names one record either way). *)
       let formals=if owner="program" then [] else params_of owner in
       let constant v = List.mem v point_names && not (List.mem v formals) && not (List.mem v scope) in
-      let keyed v = keyed v || constant v in
+      let cells=cell_vars body and stiff=stiff_vars body in
+      let keyed v = keyed v || constant v || List.mem v stiff || (List.mem owner fixed_cells && List.mem v cells) in
       let known=offset_var :: List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars
       and hidden=List.filter (fun v -> keyed v && not (avail (Gexpr.Var v))) vars
-      and rebased=List.filter (fun v -> not (keyed v)) vars in
+      and placed=List.filter (fun v -> not (keyed v) && List.mem v cells) vars
+      and rebased=List.filter (fun v -> not (keyed v) && not (List.mem v cells)) vars in
       let id=List.length !segments+1 in
       let name=Printf.sprintf "%s#%d" owner id in
-      let g={Prog.dname=name;dparams=known @ hidden @ rebased;dwidth=Gexpr.Lit 0;dcwidth=Gexpr.Lit 0;
+      let g={Prog.dname=name;dparams=known @ hidden @ placed @ rebased;dwidth=Gexpr.Lit 0;dcwidth=Gexpr.Lit 0;
         dbody=Prog.CEmbed (off,body)} in
       segments:=g :: !segments;
-      Computed_opt (List.map (fun v -> Gexpr.Var v) known, fun values ->
+      Computed_placed (List.map (fun v -> Gexpr.Var v) known,List.map (fun v -> Gexpr.Var v) placed,fun values placement ->
         let shift,values=offset_of name values in
         let arguments=Source_events.Value 0 :: List.map value_or_withheld values
           @ List.map (fun _ -> Source_events.Withheld_argument) hidden
-          @ List.map (fun _ -> Source_events.Value record_base) rebased in
-        register {label=name;gadget=name;arguments;shift}) in
+          @ List.mapi (fun j _ -> Source_events.Placed (j,record_base)) placed
+          @ List.map (fun _ -> Source_events.Rebased record_base) rebased in
+        let charges=register {label=name;gadget=name;arguments;shift;probe=guard} placement in
+        if guard then as_guard charges else charges) in
     let rec go acc run = function
       | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
       | x::rest when loose x -> go acc (x::run) rest
@@ -209,7 +265,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
           Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
       | CForRangeDown (v,hi,b) -> Loop_down (v,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
       | CIte (c,a,b) -> Choice (c,convert ~owner ~scope ~depth a,convert ~owner ~scope ~depth b)
-      | CCif (_,b) -> Envelope (Zero,convert ~owner ~scope ~depth b)
+      | CCif (s,b) -> Envelope (segment ~guard:true [Prog.CCif (s,Prog.CSkip)],convert ~owner ~scope ~depth b)
       | CCall (raw,args,m) when ancestor (Prog.callee_of raw) && not (Prog.is_reversed raw) ->
           (match translation m with
           | Some shift -> Invoke (Prog.callee_of raw,args @ [Gexpr.Add (off,shift)])
@@ -219,7 +275,8 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
           unit_names:=SS.add n !unit_names;
           let formals=params_of n in
           let pairs=List.combine formals args in
-          let keyed f = is_relevant n f in
+          let keyed f = is_relevant n f || is_rigid n f || (List.mem n fixed_cells && places n f) in
+          let cells=List.filter_map (fun (f,a) -> if not (keyed f) && places n f then Some a else None) pairs in
           let placement=match m with Prog.MGen e -> [e] | MTable l -> l in
           let place_vars=List.concat_map Sysc_ir.expr_vars placement |> List.filter ((<>) Prog.idx_var) in
           let vars=offset_var :: (List.concat_map (fun (f,a) -> if keyed f && avail a then Sysc_ir.expr_vars a else []) pairs
@@ -239,8 +296,9 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
                 segments:={Prog.dname=w;dparams=params;dwidth=Gexpr.Lit 0;dcwidth=Gexpr.Lit 0;
                   dbody=Prog.CEmbed (off,Prog.CCall (raw,List.map (fun f -> Gexpr.Var f) actuals,m))} :: !segments;
                 w in
-          Computed_opt (List.map (fun v -> Gexpr.Var v) vars, fun values ->
+          Computed_placed (List.map (fun v -> Gexpr.Var v) vars,cells,fun values placed ->
             let shift,_=offset_of raw values in
+            let next=ref 0 in
             let values=Some 0 :: List.tl values in
             let env=List.map2 (fun v n -> v,match n with
               | Some n -> Source_events.Known (Source_events.const n)
@@ -253,9 +311,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
                 | exception Source_events.Withheld _ -> Source_events.Withheld_argument
                 | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Withheld_argument)
               else if keyed f then Source_events.Withheld_argument
-              else Source_events.Value record_base) pairs
+              else if places n f then (let j= !next in incr next; Source_events.Placed (j,record_base))
+              else Source_events.Rebased record_base) pairs
               @ List.map value_or_withheld values in
-            register {label=n;gadget=wrapper;arguments;shift})
+            register {label=n;gadget=wrapper;arguments;shift;probe=false} placed)
       | _ -> fail "unexpected structural node" in
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
@@ -263,10 +322,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     add_decl decls name (g.dparams @ [offset_var]) (convert ~owner:name ~scope:[] ~depth:0 g.dbody)) gadgets;
   let root=convert ~owner:"program" ~scope:[] ~depth:0 body in
   on_segments (List.rev !segments);
-  let profile : profile = {name="Program units";prices=[Unit_keys.id_tag,Q.zero];
+  let profile : profile = {name="Program units";prices=[Unit_keys.id_tag,Q.zero;Unit_keys.guard_tag,Q.zero];
     ppm_leaf=(fun _ -> fail "Program plan has no PPM leaves");
     qec_leaf=(fun _ _ _ -> fail "Program plan has no QEC leaves")} in
   let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:true ~trip_limit:200000000 ~unknown_tables
-    ~point:((offset_var,0)::point) ~arrays ~profile decls root in
+    ~no_relocate ~point:((offset_var,0)::point) ~arrays ~profile decls root in
   let plan=match interpreted.plan with Some p -> p | None -> fail "Program plan missing" in
   {plan;unit_gadgets=SS.elements !unit_names;segments=List.rev !segments;interpreted}

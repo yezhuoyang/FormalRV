@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 74.740711,
-    "certificate_md5": "4da6ebc196b16c6cbb63fba78bc3a2d6",
+    "cpu_seconds": 11.475401,
+    "certificate_md5": "ddc0f3a17c2bfd6699a1c074d2fcb187",
     "runtime": {
       "exact_ns": "113394521225000",
       "seconds": 113394.521225,
@@ -23,7 +23,14 @@
       ],
       "decomposed": [ "abApproxModexp", "abPrimes" ],
       "data_blocks": 259,
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 58981,
+        "relocated_loops": 1,
+        "cells_of_relocated_loops": 47303,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -45,13 +52,13 @@
       "certificates_checked": 10,
       "certificates": 10,
       "longest_unit_alone_ticks": 14263986,
-      "walk_cpu_seconds": 10.946832000000015
+      "walk_cpu_seconds": 11.753770000000003
     }
   },
-  "cpu_seconds": 89.846256,
+  "cpu_seconds": 28.08155,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/hrs/ldpc.qec.cert",
-    "md5": "4da6ebc196b16c6cbb63fba78bc3a2d6",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.qec.cert",
+    "md5": "ddc0f3a17c2bfd6699a1c074d2fcb187",
     "unit_schedules": 10,
     "checked": 10
   },
@@ -245,19 +252,19 @@
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.runtime",
-      "joined_bytes_md5": "74ad073f880495b3ec99f972e66572fd"
+      "joined_bytes_md5": "841675f6a32313486dc457613910dd59"
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.services",
       "joined_bytes_md5": "9a2f66beda6aeee15bd5853ea68f39b5"
     }
   ],
-  "producing_executable_md5": "5d0161838b605d4d3e07e9538c7e991c",
+  "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
   "uncommitted_sources": [],
-  "source_revision": "633ac9567fc517d11b3f044bca1ff0c2ef3dc67c",
+  "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
   "label": "AliceBobLdpc.qec",
   "layer": "qec",
-  "paper": "alicebob",
+  "paper": "alicebobldpc",
   "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
   "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
   "schema": "formalrv-hierarchical-runtime-v1",
@@ -290,9 +297,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "e449deb7fccd8f4483d60653c75578b3",
-    "spec_md5": "74ad073f880495b3ec99f972e66572fd",
-    "source_revision": "633ac9567fc517d11b3f044bca1ff0c2ef3dc67c",
+    "check_report_md5": "6dc6d153f06e8682ecbd9a92fe727d3b",
+    "spec_md5": "841675f6a32313486dc457613910dd59",
+    "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

@@ -3,7 +3,7 @@ layer qec
 program FormalRV/Audit/AliceBob/AliceBobLdpc.qec
 inputs FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs
 services AliceBobLdpc.qec.services
-paper alicebob
+paper alicebobldpc
 source FormalRV/Audit/AliceBob/AliceBobLdpc.prog
 timed gidneyAddNoCarry
 timed gidneyAddMeasured

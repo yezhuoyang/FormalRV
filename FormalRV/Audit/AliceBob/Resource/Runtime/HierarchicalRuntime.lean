@@ -62,7 +62,7 @@ point, checked by the checker of record
 row loops that `grid-layers` declares parallel are composed by their dependencies; the bound is
 still the checked upper bound. -/
 theorem bounds :
-    progBound = 17553230730000 ∧ qppmBound = 96736099630000 ∧ qecBound = 49734322623000 := by
+    progBound = 18753241878000 ∧ qppmBound = 98920823407000 ∧ qecBound = 50216930236000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's estimate per shot: 24,926,790,112 error-correction cycles of 1 us on the
@@ -75,19 +75,19 @@ on the machine of the seven-audit standard (`Resource/Inputs/Standard/`,
 `Resource/Reports/HierarchicalRuntime/AliceBob.system.json`). -/
 def systemNs : ℚ := 2025009740062490
 
-/-- The rows in days: the program's longest path 0.2032 d, the PPM program's 1.1196 d, the QEC
-program's 0.5756 d. -/
-theorem days : progBound / (86400 * 10 ^ 9) = 195035897 / 960000000 ∧
-    qppmBound / (86400 * 10 ^ 9) = 9673609963 / 8640000000 ∧
-    qecBound / (86400 * 10 ^ 9) = 1842011949 / 3200000000 := by
+/-- The rows in days: the program's longest path 0.2171 d, the PPM program's 1.1449 d, the QEC
+program's 0.5812 d. -/
+theorem days : progBound / (86400 * 10 ^ 9) = 347282257 / 1600000000 ∧
+    qppmBound / (86400 * 10 ^ 9) = 98920823407 / 86400000000 ∧
+    qecBound / (86400 * 10 ^ 9) = 12554232559 / 21600000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    progBound / paperNs = 1253802195 / 1780485008 ∧
-      qppmBound / progBound = 9673609963 / 1755323073 ∧
-      qecBound / qppmBound = 49734322623 / 96736099630 ∧
-      systemNs / qecBound = 202500974006249 / 4973432262300 := by
+    progBound / paperNs = 1339517277 / 1780485008 ∧
+      qppmBound / progBound = 14131546201 / 2679034554 ∧
+      qecBound / qppmBound = 50216930236 / 98920823407 ∧
+      systemNs / qecBound = 202500974006249 / 5021693023600 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 /-! ## The LDPC-cat chip -/
@@ -128,7 +128,7 @@ of record computed at the paper's point
 repetition-cat chip's: the two stages hold one program and the services are the same. In the QEC
 stage the block `[[5045, 1434, 16]]` is one wire. -/
 theorem ldpc_bounds :
-    ldpcProgBound = 17553230730000 ∧ ldpcQppmBound = 101163793708000 ∧
+    ldpcProgBound = 18753241878000 ∧ ldpcQppmBound = 103478972103000 ∧
       ldpcQecBound = 113394521225000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound]
 
@@ -142,18 +142,18 @@ VM in strict mode on the machine of the seven-audit standard for that chip
 `Resource/Reports/HierarchicalRuntime/AliceBobLdpc.system.json`). -/
 def ldpcSystemNs : ℚ := 999704798731295
 
-/-- The LDPC-cat chip's rows in days: the program's longest path 0.2032 d, the PPM program's
-1.1709 d, the QEC program's 1.3124 d. -/
-theorem ldpc_days : ldpcProgBound / (86400 * 10 ^ 9) = 195035897 / 960000000 ∧
-    ldpcQppmBound / (86400 * 10 ^ 9) = 25290948427 / 21600000000 ∧
+/-- The LDPC-cat chip's rows in days: the program's longest path 0.2171 d, the PPM program's
+1.1977 d, the QEC program's 1.3124 d. -/
+theorem ldpc_days : ldpcProgBound / (86400 * 10 ^ 9) = 347282257 / 1600000000 ∧
+    ldpcQppmBound / (86400 * 10 ^ 9) = 11497663567 / 9600000000 ∧
     ldpcQecBound / (86400 * 10 ^ 9) = 4535780849 / 3456000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound]
 
 /-- The gaps of the LDPC-cat chip's table, each the ratio to the preceding row, exactly. -/
 theorem ldpc_gaps :
-    ldpcProgBound / ldpcPaperNs = 8776615365 / 14113541228 ∧
-      ldpcQppmBound / ldpcProgBound = 50581896854 / 8776615365 ∧
-      ldpcQecBound / ldpcQppmBound = 113394521225 / 101163793708 ∧
+    ldpcProgBound / ldpcPaperNs = 9376620939 / 14113541228 ∧
+      ldpcQppmBound / ldpcProgBound = 11497663567 / 2083693542 ∧
+      ldpcQecBound / ldpcQppmBound = 113394521225 / 103478972103 ∧
       ldpcSystemNs / ldpcQecBound = 199940959746259 / 22678904245000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound, ldpcPaperNs, ldpcSystemNs]

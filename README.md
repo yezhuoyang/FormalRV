@@ -531,8 +531,9 @@ supports it, and includes cases that should be refused.
 
 [`FormalRV/Audit/README.md`](FormalRV/Audit/README.md) lists every audit with its current verified figures:
 Gidney–Ekerå 2021, Gidney 2025, Cain–Xu 2026, Zhou et al. 2025, Jacinto–Gouzien–Sangouard 2026, Pinnacle
-and Beverland et al. 2022 (in progress), the textbook-Shor study on the Gidney–Ekerå machine, and the two
-construction studies that close a gap (GidneyEkera2021Fixed, Gidney2025Fixed). Each paper guide gives its
+and Beverland et al. 2022 (in progress), Alice & Bob 2026 (cat qubits, both chips) and IonQ 2026 (in
+progress), the textbook-Shor study on the Gidney–Ekerå machine, and the two construction studies that close a
+gap (GidneyEkera2021Fixed, Gidney2025Fixed). Each paper guide gives its
 assumptions, every identified gap, the saved evidence and the commands that reproduce it. These are audits of
 our explicit implementations: a slower compiled schedule is not a lower bound on what the authors could achieve.
 
