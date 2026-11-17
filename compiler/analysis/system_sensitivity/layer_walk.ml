@@ -34,9 +34,13 @@ type statistics = {
   mutable charges_computed : int; mutable charge_cache_hits : int;
 }
 (* [relocated]: each relocated loop ([Computed_placed]): its number (the count
-   of its [trip_tag] charge), the gadget that holds it and its binder. *)
+   of its [trip_tag] charge), the gadget that holds it and its binder.
+   [repeated]: the relocated loops that run more than once at the same trips
+   of the relocated loops around them (in a loop walked once whose binder they
+   do not read, in a call found again, or met again on the same placements):
+   their cells are the same cells at each run, so they are not the loop's own. *)
 type result = { totals : totals; stats : statistics; diagnostics : string list;
-  plan : execution_plan option; relocated : (int * (string * string)) list }
+  plan : execution_plan option; relocated : (int * (string * string)) list; repeated : int list }
 (* The charge that opens a trip of a relocated loop in a captured plan. *)
 let trip_tag = "runtime_trip_scope"
 exception Refused of string
@@ -88,9 +92,11 @@ let repeat ~parallel n a =
     counts=Counts.map (Z.mul (Z.of_int n)) a.counts;
     ordered_plan=repeated_plan ~parallel n a.ordered_plan }
 
-(* [cells]: each placement's value at the first trip and its slope a trip;
-   [trips]: the relocated loop around the unit (its number, its trips). *)
-type placement = { cells : (int option * int) list; trips : (int * int) option }
+(* [cells]: each placement's value at the first trip of every relocated loop
+   around the unit, and its slope a trip of each loop it moves with (loop,
+   slope; none when it moves with none); [trips]: the relocated loops around
+   the unit, outermost first (number, trips). *)
+type placement = { cells : (int option * (int * int) list) list; trips : (int * int) list }
 type node =
   | Zero | Charges of charge list | Sequence of node * node
   | Computed of Gexpr.idx list * (int list -> charge list)
@@ -100,14 +106,15 @@ type node =
   (* As [Computed_opt], with the placements of the unit's source cells: each
      is evaluated and handed over with its slope, and decides no dependency.
      A loop whose body reads its binder in a placement is a relocated loop
-     when every such placement is exactly value + slope * (trip - first) over
-     the loop's trips ([slope]): its units receive each placement's value at
-     the first trip with its slope, whatever the trip, and the plan opens each
-     trip with a [trip_tag] charge. Such a loop is walked once when its body
-     depends on the binder through placements only, and trip by trip
-     otherwise. A loop inside a relocated loop, a descending or parallel loop
-     and a loop with a placement that does not move so are walked trip by
-     trip with every placement at its own value. *)
+     when every such placement is exactly its value at the first trips plus,
+     for each relocated loop around it, a slope times that loop's trip
+     ([slope]): its units receive each placement's value at the first trip of
+     every relocated loop around them, with its slopes, whatever the trips,
+     and the plan opens each trip with a [trip_tag] charge. Relocated loops
+     nest. Such a loop is walked once when its body depends on the binder
+     through placements only, and trip by trip otherwise. A descending or
+     parallel loop and a loop with a placement that does not move so are
+     walked trip by trip with every placement at its own value. *)
   | Computed_placed of Gexpr.idx list * Gexpr.idx list * (int option list -> placement -> charge list)
   | Loop of string * Gexpr.idx * Gexpr.idx * bool * node
   | Loop_down of string * Gexpr.idx * bool * node
@@ -428,12 +435,26 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
   let placing_cache=Node_cache.create 1024 in
   let node_placements body=match Node_cache.find_opt placing_cache body with
     | Some vars -> vars | None -> let vars=placements decls placing body in Node_cache.add placing_cache body vars; vars in
-  (* The relocated loop being walked (its number, its trips) and the slope a
-     trip of each name of the frame being walked that moves with it. *)
-  let trips=ref None and slopes=ref [] in
-  (* the trip of the relocated loop being walked, counted from its first *)
-  let trip=ref 0 in
-  let relocated=ref [] and loops=ref 0 in
+  (* The relocated loops being walked, innermost first (number, trips, the
+     trip being walked counted from the first), and for each name of the frame
+     being walked the loops it moves with and its slope a trip of each. *)
+  let around=ref [] and slopes=ref [] in
+  let loop_of loop = List.find (fun (l,_,_) -> l=loop) !around in
+  let relocated=ref [] and repeated=ref [] and loops=ref 0 in
+  (* The loops relocated since the list was [mark]: [relocated] gets a loop at
+     each of its runs, a walk of it or a call found again that holds it. *)
+  let since mark =
+    let rec go l = if l==mark then [] else match l with entry::rest -> entry::go rest | [] -> [] in
+    go !relocated in
+  (* c x + d y over the loops, entries that cancel dropped *)
+  let rec mix c x d y =
+    let cons (i,k) rest = if k=0 then rest else (i,k)::rest in
+    match x,y with
+    | [],l -> List.fold_right (fun (i,k) acc -> cons (i,d*k) acc) l []
+    | l,[] -> List.fold_right (fun (i,k) acc -> cons (i,c*k) acc) l []
+    | (i,k)::xs,(j,l)::ys ->
+        if i < j then cons (i,c*k) (mix c xs d y) else if j < i then cons (j,d*l) (mix c x d ys)
+        else cons (i,c*k+d*l) (mix c xs d ys) in
   let stats={calls_computed=0;cache_hits=0;loops_collapsed=0;trips_visited=0;
     parallel_loops=0;unknown_branches=0;charges_computed=0;charge_cache_hits=0} in
   let notes=ref (Names.of_list [
@@ -532,44 +553,74 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
         | Some _,Some k when k>=Sys.int_size-1 -> Some false
         | Some x,Some k -> Some ((x lsr k) land 1 = 1)
         | _ -> None) in
-  (* The slope of [e] over the trips of the relocated loop: [e] is exactly its
-     value at the first trip plus the slope times the number of trips after
-     it, for every trip of the loop; None when that is not shown. Sums and
-     products by a value that does not move are exact; a truncated difference
-     is exact when it has one sign at the first and at the last trip (it is
+  (* The slopes of [e] over the trips of the relocated loops around: [e] is
+     exactly its value at their first trips plus, for each loop, the slope
+     times the number of that loop's trips after its first, at every trip of
+     every loop; None when that is not shown. Sums and products by a value
+     that does not move are exact; a truncated difference is exact when it
+     keeps one sign over all the trips (its least and greatest values, at the
+     corners of the trips, are both not negative or both not positive: it is
      then the plain difference, or zero, throughout); anything else is exact
      only when nothing in it moves. *)
-  let rec slope env e : int option =
-    if !slopes=[] then Some 0 else
-    let still es = if List.for_all (fun e -> slope env e=Some 0) es then Some 0 else None in
+  let rec slope env e : (int * int) list option =
+    if !slopes=[] then Some [] else
+    let still es = if List.for_all (fun e -> slope env e=Some []) es then Some [] else None in
     match e with
-    | Gexpr.Lit _ -> Some 0
-    | Var x -> Some (Option.value ~default:0 (List.assoc_opt x !slopes))
-    | Add(a,b) -> (match slope env a,slope env b with Some x,Some y -> Some (x+y) | _ -> None)
+    | Gexpr.Lit _ -> Some []
+    | Var x -> Some (Option.value ~default:[] (List.assoc_opt x !slopes))
+    | Add(a,b) -> (match slope env a,slope env b with Some x,Some y -> Some (mix 1 x 1 y) | _ -> None)
     | Sub(a,b) ->
         (match slope env a,slope env b with
-        | Some 0,Some 0 -> Some 0
+        | Some [],Some [] -> Some []
         | Some x,Some y ->
-            (match known env a,known env b,!trips with
-            | Some va,Some vb,Some (_,n) ->
-                let first=va-vb-(x-y) * !trip in
-                let last=first+(x-y)*(n-1) in
-                if first >= 0 && last >= 0 then Some (x-y)
-                else if first <= 0 && last <= 0 then Some 0 else None
+            (match known env a,known env b with
+            | Some va,Some vb ->
+                let d=mix 1 x (-1) y in
+                let first=List.fold_left (fun acc (loop,s) -> let _,_,k=loop_of loop in acc-s * !k) (va-vb) d in
+                let reach pick=List.fold_left (fun acc (loop,s) -> let _,n,_=loop_of loop in acc+pick 0 (s*(n-1))) first d in
+                if reach min >= 0 then Some d else if reach max <= 0 then Some [] else None
             | _ -> None)
         | _ -> None)
     | Mul(a,b) ->
         (match slope env a,slope env b with
-        | Some 0,Some 0 -> Some 0
-        | Some 0,Some y -> Option.map (fun va -> va*y) (known env a)
-        | Some x,Some 0 -> Option.map (fun vb -> vb*x) (known env b)
+        | Some [],Some [] -> Some []
+        | Some [],Some y -> Option.map (fun va -> mix va y 0 []) (known env a)
+        | Some x,Some [] -> Option.map (fun vb -> mix vb x 0 []) (known env b)
         | _ -> None)
     | Pow(a,b) | Div(a,b) | Mod(a,b) | Sum(_,a,b) -> still [a;b]
     | Arr(_,a) | TableMax(_,a) -> still [a]
     | IfLt(a,b,c,d) -> still [a;b;c;d]
     | RecBand(a,b,c) -> still [a;b;c] in
   let moved_slope env e = match slope env e with Some s -> s | None -> raise Unmovable in
+  (* a value at the trips being walked, taken back to the first trips *)
+  let at_first s x = List.fold_left (fun x (loop,sl) -> let _,_,k=loop_of loop in x-sl * !k) x s in
   let cache=Call_cache.create 1024 and active=Call_cache.create 64 in
+  (* for each computed call: the loops relocated inside it, as [relocated] holds them *)
+  let call_loops=Call_cache.create 1024 in
+  let trips_now () = List.map (fun (_,_,k) -> !k) !around in
+  (* The number of a relocated loop. The loop met again at another trip of the
+     relocated loops around it is the same loop, on cells that move with
+     those loops, as it is when the loop around is walked once: one number
+     for one body, the same loops around, the same trips, and the same value
+     at the first trips and the same slopes of the binder's first value and
+     of every name that places a cell of the body (the cells of the body are
+     a function of these). *)
+  let loop_numbers=Node_cache.create 64 in
+  (* A loop that runs again at the same trips of the loops around it runs on
+     the same cells: [ran] is told each run (a walk of the loop, or a call
+     found again that holds it) and reports the second. *)
+  let loop_last=Hashtbl.create 64 in
+  let ran loop =
+    let now=trips_now () in
+    if Hashtbl.find_opt loop_last loop=Some now then repeated:=loop :: !repeated
+    else Hashtbl.replace loop_last loop now in
+  (* the names a call's key gives the first-trip value and the slopes of a formal: one string each *)
+  let key_names=Hashtbl.create 64 in
+  let key_name v loop = match Hashtbl.find_opt key_names (v,loop) with
+    | Some s -> s
+    | None ->
+        let s=if loop < 0 then v^"#first" else Printf.sprintf "%s#slope%d" v loop in
+        Hashtbl.add key_names (v,loop) s; s in
   let active_names=ref [] and next_progress=ref 1000000 in
   let progress=match Sys.getenv_opt "FORMALRV_LAYER_PROGRESS" with
     | Some "1" -> true | _ -> false in
@@ -645,15 +696,21 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
           | None -> let values=Hashtbl.create 16 in Node_cache.add computed_placed_caches node values;values in
         let natural e = match known env e with Some x when x>=0 -> Some x | _ -> None in
         let key=List.map natural inputs in
-        (* inside a relocated loop: the value at its first trip *)
+        (* inside relocated loops: the value at their first trips *)
         let placed={cells=List.map (fun e ->
-          let s=if !trips=None then 0 else moved_slope env e in
-          Option.map (fun x -> x-s * !trip) (natural e),s) cells;trips= !trips} in
+          let s=if !around=[] then [] else moved_slope env e in
+          Option.map (at_first s) (natural e),s) cells;
+          trips=List.rev_map (fun (loop,n,_) -> loop,n) !around} in
         (* the generic hash reads a bounded prefix: the placements come after the inputs *)
         let full=(Hashtbl.hash_param 256 1024 (key,placed),(key,placed)) in
         (match Hashtbl.find_opt values full with
         | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
-        | None -> let value=fresh env (charges(compute key placed)) in remember values full value;value)
+        | None ->
+            let value=fresh env (charges(compute key placed)) in
+            (* a key holds the placements: the table starts again past a few
+               thousand keys (the caller keeps its own units; this saves time only) *)
+            if Hashtbl.length values >= 4096 then Hashtbl.reset values;
+            Hashtbl.add values full value;value)
     | (Charges cs as node) ->
         let inputs,values=match Node_cache.find_opt charge_caches node with
           | Some x -> x
@@ -717,21 +774,38 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
         let placed=placing_of placing n in
         let bindings=List.fold_left2 (fun acc v e ->
           if Names.mem v d.needed || Names.mem v placed then (v,known env e)::acc else acc) [] d.formals args in
-        (* Inside a relocated loop: the slope of each formal that places cells. *)
-        let moving=if !trips=None then [] else List.fold_left2 (fun acc v e ->
+        (* Inside relocated loops: the slopes of each formal that places cells. *)
+        let moving=if !around=[] then [] else List.fold_left2 (fun acc v e ->
           if not (Names.mem v placed) then acc else
-          match moved_slope env e with 0 -> acc | s -> (v,s)::acc) [] d.formals args in
+          match moved_slope env e with [] -> acc | s -> (v,s)::acc) [] d.formals args in
         (* Free globals are inherited; caller-local variables cannot silently
            override them because only declared formals enter a callee frame. *)
         let inner=bindings@global in
-        (* A call is one computation per value of what its work and the
-           placement of its cells read, per relocated loop and per slope. *)
-        let key=n,List.map (fun v -> v,Option.join (List.assoc_opt v inner)) (Names.elements (Names.union d.needed placed))
-          @ (match !trips with
-             | None -> []
-             | Some (loop,_) -> ("#trips",Some loop)::List.map (fun (v,s) -> v^"#slope",Some s) (List.sort compare moving)) in
+        (* A call is one computation per value of what its work reads and,
+           for the placement of its cells, per value at the first trips of the
+           relocated loops around, per loop and per slope: the units inside
+           receive the placements at those first trips. A formal that only
+           places cells and moves with the trips is in the key by that value
+           and those slopes alone, so that the call is found again at the
+           other trips (found again, its formals have the values the slopes
+           give at that trip, and every placement inside follows from them). *)
+        let moves v = List.mem_assoc v moving && not (Names.mem v d.needed) in
+        let key=n,List.filter_map (fun v -> if moves v then None else Some (v,Option.join (List.assoc_opt v inner)))
+            (Names.elements (Names.union d.needed placed))
+          @ (if !around=[] then [] else
+             List.map (fun (loop,_,_) -> "#loop",Some loop) !around
+             @ List.concat_map (fun (v,s) ->
+                 (key_name v (-1),Option.map (at_first s) (Option.join (List.assoc_opt v inner)))
+                 :: List.map (fun (loop,sl) -> key_name v loop,Some sl) s)
+               (List.sort compare moving)) in
         (match Call_cache.find_opt cache key with
-        | Some value -> stats.cache_hits<-stats.cache_hits+1; value
+        | Some value ->
+            stats.cache_hits<-stats.cache_hits+1;
+            (* the loops relocated inside run once more *)
+            (match Call_cache.find_opt call_loops key with
+             | Some inside -> List.iter (fun (loop,_) -> ran loop) inside; relocated:=inside @ !relocated
+             | None -> ());
+            value
         | None ->
             if dependency_matches n then begin
               let seen=Option.value ~default:0 (Hashtbl.find_opt inspected_misses n) in
@@ -747,10 +821,15 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
             Call_cache.add active key ();
             stats.calls_computed<-stats.calls_computed+1;
             active_names:=n::!active_names;
-            let outer= !slopes in
+            let outer= !slopes and mark= !relocated in
             slopes:=moving;
             let value=match walk inner d.body with
-              | value -> slopes:=outer; value
+              | value ->
+                  slopes:=outer;
+                  (match since mark with
+                   | [] -> ()
+                   | inside -> Call_cache.replace call_loops key (List.sort_uniq compare inside));
+                  value
               | exception e ->
                   slopes:=outer; active_names:=List.tl !active_names; Call_cache.remove active key; raise e in
             let value=if not share_calls then value else
@@ -794,37 +873,59 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
     else begin
       stats.loops_collapsed<-stats.loops_collapsed+1;
       let first=if descending then b-1 else a in
-      repeat ~parallel:is_par n (under [] (fun () -> walk ((v,Some first)::env) body))
+      let mark= !relocated in
+      let one=under [] (fun () -> walk ((v,Some first)::env) body) in
+      (* every trip runs the loops relocated inside on the same cells *)
+      if n >= 2 then repeated:=List.map fst (since mark) @ !repeated;
+      repeat ~parallel:is_par n one
     end in
-    let value=if n=0 || not (Names.mem v (node_placements body)) || !trips<>None || descending || is_par || n < 2
+    let value=if n=0 || not (Names.mem v (node_placements body)) || descending || is_par || n < 2
         || List.mem (owner,v) no_relocate then value () else begin
       (* A relocated loop: the placement of its cells moves with the trip. Its
          plan opens each trip with the loop's charge; the body is walked once,
          at the first trip, when its work is the same every trip, and trip by
-         trip otherwise. A number of its own, also when a placement turns out
+         trip otherwise. Its number is kept also when a placement turns out
          not to move so and the loop is walked as any other. *)
-      incr loops;
-      let loop= !loops in
-      let names= !active_names in
+      let names= !active_names and mark= !relocated and outside= !around in
+      (* the binder's first value moves with the loops around as the lower
+         bound is shown to (not shown: it is its value at this trip) *)
+      let low=Option.value ~default:[] (slope env lo) in
+      let key=(List.map (fun (l,_,_) -> l) outside,n,
+        (v,Some (at_first low a),low) :: List.map (fun x ->
+          let s=Option.value ~default:[] (List.assoc_opt x outer) in
+          x,Option.map (at_first s) (Option.join (List.assoc_opt x env)),s)
+          (Names.elements (Names.remove v (node_placements body)))) in
+      let numbers=match Node_cache.find_opt loop_numbers body with
+        | Some t -> t
+        | None -> let t=Hashtbl.create 4 in Node_cache.add loop_numbers body t; t in
+      let full=(Hashtbl.hash_param 256 1024 key,key) in
+      let loop=match Hashtbl.find_opt numbers full with
+        | Some loop -> loop
+        | None -> incr loops; Hashtbl.add numbers full !loops; !loops in
+      ran loop;
+      let moves=[v,mix 1 low 1 [loop,1]] in
       let opening={zero with ordered_plan=
         (if capture_plan then Some (Plan_charges [trip_tag,Z.of_int loop]) else None)} in
-      trips:=Some (loop,n);
-      match Fun.protect ~finally:(fun () -> trips:=None; trip:=0) (fun () ->
+      let trip=ref 0 in
+      around:=(loop,n,trip) :: outside;
+      match Fun.protect ~finally:(fun () -> around:=outside) (fun () ->
           if not (Names.mem v (node_dependencies body)) then begin
             stats.loops_collapsed<-stats.loops_collapsed+1;
-            repeat ~parallel:false n (serial opening (under [v,1] (fun () -> walk ((v,Some a)::env) body)))
+            repeat ~parallel:false n (serial opening (under moves (fun () -> walk ((v,Some a)::env) body)))
           end else begin
             if n > trip_limit-stats.trips_visited then refuse ("cost-varying loop visit limit: "^v);
             visit n v;
             let acc=ref zero in
             for k=0 to n-1 do
               trip:=k;
-              acc:=serial !acc (serial opening (under [v,1] (fun () -> walk ((v,Some (a+k))::env) body)))
+              acc:=serial !acc (serial opening (under moves (fun () -> walk ((v,Some (a+k))::env) body)))
             done;
             !acc
           end) with
       | all -> relocated:=(loop,(owner,v)) :: !relocated; all
       | exception Unmovable ->
+          (* the loops relocated inside the try are in no plan *)
+          relocated:=mark;
           active_names:=names;
           if capture_plan then Printf.eprintf
             "loop %s of %s is walked as any other: a placement of its source cells does not move by a fixed slope\n%!" v owner;
@@ -838,7 +939,9 @@ and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?
   {totals={span_ns=answer.span;work=Counts.bindings answer.counts};stats;
     diagnostics=Names.elements !notes;
     plan=(if capture_plan then Some (plan_or_empty answer.ordered_plan) else None);
-    relocated=List.rev !relocated}
+    relocated=(let seen=Hashtbl.create 16 in
+      List.filter (fun (loop,_) -> not (Hashtbl.mem seen loop) && (Hashtbl.add seen loop (); true)) (List.rev !relocated));
+    repeated=List.sort_uniq compare !repeated}
 
 let add_decl decls n formals body =
   if Hashtbl.mem decls n then refuse ("duplicate gadget: "^n);
