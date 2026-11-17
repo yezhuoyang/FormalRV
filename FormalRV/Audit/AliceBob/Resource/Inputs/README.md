@@ -5,9 +5,12 @@
 | File | Content |
 |---|---|
 | [RepetitionCat.codes](RepetitionCat.codes) | The repetition blocks of the repetition-cat chip at the distances of the paper's Table `tab:rep_cat_recap`: `RepCat13`, `RepCat15` (the paper's choice at `p_Z = 5·10⁻⁴`) and `RepCat17` (at `10⁻³`). Written by `export_alicebob_codes`; `git diff --exit-code` after running it is the comparison. |
-| [LdpcCat.codes](LdpcCat.codes) | The block of the LDPC-cat chip's headline, `LdpcCat16w717 [[5045, 1434, 16]]` (md5 `d1c7112e0f1560ef4e3ebbfcf3bb0fde`): height 7, 717 columns, open lateral boundary. Written by `export_alicebob_codes REPETITION.codes LDPC.codes`. No stage of the audit uses it yet. |
+| [LdpcCat.codes](LdpcCat.codes) | The block of the LDPC-cat chip's headline, `LdpcCat16w717 [[5045, 1434, 16]]` (md5 `d1c7112e0f1560ef4e3ebbfcf3bb0fde`): height 7, 717 columns, open lateral boundary. Written by `export_alicebob_codes REPETITION.codes LDPC.codes`. The block of the LDPC-cat chip's encoded stage, `AliceBobLdpc.qec`, which holds the program's exponent and discrete-logarithm register on it ([Standard_ldpc_cat](Standard_ldpc_cat/README.md)). |
 | [Instance/](Instance/README.md) | `rsa2048.inputs`, the program's parameters at the paper's point with a residue system of 22,658 primes of 20 bits, and `spec.args`, the registers the stages are specialised at. Written by `export_alicebob_instance`. |
 | [Standard/](Standard/README.md) | The machine of the repetition-cat chip by the standard of the seven audits, the recipe of the listing and the resource VM's verdict on it. |
+| [Counterfactual_services/](Counterfactual_services/README.md) | The repetition-cat chip's stages with more scheduling options on larger service capacities. |
+| [Standard_ldpc_cat/](Standard_ldpc_cat/README.md) | The LDPC-cat chip: the layout of the program on the block `[[5045, 1434, 16]]` (the exponent and the discrete-logarithm register) and repetition blocks of distance 13, the machine by the same standard, the recipe, the listing `AliceBobLdpc.sysprog` and the resource VM's verdict on it (11.57 days a run on 23,619 qubits), the covering statements and the overlap check. |
+| [Counterfactual_exponent_block/](Counterfactual_exponent_block/README.md) | The same recipe with the exponent alone on the block (7.81 days a run on 22,571 qubits): layout, machine, compile report and verdict; the stages are written by the recipe. |
 
 ## The frame of the catalog
 

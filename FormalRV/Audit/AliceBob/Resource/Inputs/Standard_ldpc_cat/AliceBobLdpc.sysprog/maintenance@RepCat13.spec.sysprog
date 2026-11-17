@@ -1,0 +1,4 @@
+spec maintenance@RepCat13:
+  resource { blocks: 307 total, block_qubits: 13 total, measure_qubits: 12 total, gates: 6 total, decoders: 1 total, classical_data_bandwidth: 24 bits/us, ancilla_bandwidth: 24 qubits/us, round: 1400 ns, qubit_routing_bandwidth: 180 qubits/us, decode_batch_rounds: 7 total, logical_ancilla: 1 total }
+  round_body surfaceRound__RepCat13(0, 0, 0)
+

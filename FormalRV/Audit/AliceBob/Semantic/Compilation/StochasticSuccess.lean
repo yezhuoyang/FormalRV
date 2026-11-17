@@ -11,7 +11,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 `E` the synthesis error of the phase gradient's rotations and `Λ` a bound on the budget
 `Σ q/(1 − q)` of the run's locations (`Descent/Passes/Noise/LocatedStochastic.lean`). This file
-evaluates the two lines at the repetition-cat chip of the paper (`d = 15`, `p_Z = 5·10⁻⁴`):
+evaluates the two lines at the two chips of the paper, first at the repetition-cat chip (`d = 15`,
+`p_Z = 5·10⁻⁴`):
 
 * `ab_budget`: the locations below, at the rates below, give `Λ ≤ 0.1851`;
 * `ab_value`: then `exp(−Λ) · s ≥ 0.1038` for a noiseless bound `s ≥ 1/8 − 10⁻⁷`, so at most
@@ -55,6 +56,53 @@ at the paper's point with `ab_value` and `ab_runs` (`success_at_point`,
 
 `ab_budget_paper_time` takes `42,026,568,128,832` block-cycles instead: the same 1,686 blocks for
 the paper's `24,926,790,112` cycles a shot (`PaperModel.rep_cycles_per_shot`).
+
+## The LDPC-cat chip
+
+`AliceBobLdpc.qppm` holds the program and the noise specification of `AliceBob.qppm`
+(`Compilation/LdpcStage`), so the two printed lines are the same and only the locations' rates
+and counts differ. The chip keeps 1,379 of the program's 1,686 wires in the block
+`[[5045, 1434, 16]]` and the other 307 on repetition-cat blocks of distance 13
+(`Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.layout`).
+
+* `ldpc_budget`: the locations below give `Λ ≤ 1.0754`; `ldpc_value`: then
+  `exp(−Λ) · s ≥ 0.0426`, at most `23.48` expected runs (`ldpc_runs`);
+* `ldpc_budget_cycles`, `ldpc_value_cycles`, `ldpc_runs_cycles`: counting every microsecond of
+  the listing as a cycle of every wire, as `ab_budget` counts the repetition-cat chip,
+  `Λ ≤ 1.6915`, `exp(−Λ) · s ≥ 0.0230` and at most `43.48` expected runs;
+* `ldpc_budget_paper_time`: with the paper's own shot length, `Λ ≤ 0.0644`.
+
+The rates are the paper's (Sec. `sec:ldpc-cat` of its source, the paragraph on the logical error
+budget):
+
+* one cycle of one repetition-cat block of distance 13: the fit of Eq. `eq:plogical` for one
+  logical cycle, `0.12 · 13 · (23 · 5·10⁻⁴)^(0.99 · 7) = 5.67·10⁻¹⁴`, divided by its 13 cycles:
+  at most `4.3644·10⁻¹⁵` (`ldpc_rate_rep_law`);
+* one cycle of one logical qubit of the block: the fit of Eq. `eq:plogical-ldpc` for one logical
+  cycle of one logical qubit, `0.1 · 16 · (29.8 · 5·10⁻⁴)⁸ = 3.89·10⁻¹⁵`, divided by its 16 cycles
+  (`ldpc_rate_block_law`);
+* a logical measurement or a `|Y+⟩` preparation of the `.qppm`: one logical cycle of each layer,
+  13 cycles of a repetition block and 16 cycles of a logical qubit of the block
+  (`6.06·10⁻¹⁴`). The paper gives no rate for one access to the block;
+* the factory states as on the repetition-cat chip (`abRateY`, `abRateCCZ`, `abRateT`).
+
+The locations (stated inputs, not proved here), for the listing's time `999,704,798,731,295 ns`
+(the VM-validated listing, `Resource/Inputs/Standard_ldpc_cat/vm.json`):
+
+* `417,755,429,531,279` cycles of logical qubits of the block: 1,379 wires for the
+  `302,940,848,101` rounds of the block that fit in that time, a round of the listing's block
+  being `3,300 ns` (`maintenance_rounds` of `vm.json`; `ldpc_rounds_cover`). The paper counts the
+  block's 1,434 logical qubits (Eq. `eq:vol-eff-ldpc`);
+* `219,220,980,864,759` cycles of repetition blocks: 307 wires for `714,074,856,237` rounds of
+  `1,400 ns`. The covering blocks and the buffers of the listing are not counted as wires: their
+  cycles are those of the measurements below;
+* the `.qppm`'s `189,119,054,885` logical measurements and `|Y+⟩` preparations, `824,213,094`
+  Toffoli states and `2,071` `|T⟩` states, and the listing's `5,576,140,721` `|Y+⟩` states from a
+  factory, as on the repetition-cat chip.
+
+`ldpc_budget_cycles` takes `999,704,798,732` cycles of `1 µs` for every wire, and
+`ldpc_budget_paper_time` the paper's `28,227,082,456` cycles a shot
+(`PaperModel.ldpc_cycles_per_shot`).
 -/
 
 set_option autoImplicit false
@@ -151,6 +199,149 @@ theorem ab_budget_paper_time :
   rw [abCapsPaperTime, capsOf_budget]
   norm_num [abRateCycle, abRateL, abRateY, abRateCCZ, abRateT]
 
+/-! ## The LDPC-cat chip: the rates -/
+
+/-- One error-correction cycle of one repetition-cat block of distance 13 at `p_Z = 5·10⁻⁴`. -/
+noncomputable def ldpcRateRepCycle : ℝ := 12 / 100 * (3637 / 10 ^ 17)
+
+set_option exponentiation.threshold 700 in
+/-- The paper's fit for one logical cycle of the repetition layer, divided by its `d = 13` cycles:
+`A · (B · p_Z)^(C · 7)` with `A = 0.12`, `B = 23`, `C = 0.99`, `p_Z = 5·10⁻⁴` and
+`⌊(13 + 1)/2⌋ = 7`. -/
+theorem ldpc_rate_rep_law :
+    (12 / 100 : ℝ) * (23 * (5 / 10 ^ 4)) ^ ((99 / 100 : ℝ) * 7) ≤ ldpcRateRepCycle := by
+  have hx : (0 : ℝ) ≤ 23 * (5 / 10 ^ 4) := by norm_num
+  have hy : (0 : ℝ) ≤ 3637 / 10 ^ 17 := by norm_num
+  have key : ((23 : ℝ) * (5 / 10 ^ 4)) ^ ((99 / 100 : ℝ) * 7) ≤ 3637 / 10 ^ 17 := by
+    have e1 : ((99 / 100 : ℝ) * 7) = ((693 : ℕ) : ℝ) * (1 / 100 : ℝ) := by norm_num
+    have e2 : ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) = 3637 / 10 ^ 17 := by
+      have h := Real.pow_rpow_inv_natCast hy (n := 100) (by norm_num)
+      simpa using h
+    rw [e1, Real.rpow_mul hx, Real.rpow_natCast]
+    calc (((23 : ℝ) * (5 / 10 ^ 4)) ^ (693 : ℕ)) ^ (1 / 100 : ℝ)
+        ≤ ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) :=
+          Real.rpow_le_rpow (by positivity) (by norm_num) (by norm_num)
+      _ = 3637 / 10 ^ 17 := e2
+  unfold ldpcRateRepCycle
+  exact mul_le_mul_of_nonneg_left key (by norm_num)
+
+/-- One error-correction cycle of one logical qubit of the LDPC-cat block `[[5045, 1434, 16]]` at
+`p_Z = 5·10⁻⁴`. -/
+noncomputable def ldpcRateBlockCycle : ℝ := 1 / 10 * (149 / 10 ^ 4) ^ 8
+
+/-- The paper's fit for one logical cycle of one logical qubit of the block, divided by its
+`d = 16` cycles: `A · d · (B · p_Z)^(C · 8) / d` with `A = 0.1`, `B = 29.8`, `C = 1`,
+`p_Z = 5·10⁻⁴` and `⌊(16 + 1)/2⌋ = 8`. -/
+theorem ldpc_rate_block_law :
+    (1 / 10 : ℝ) * 16 * (298 / 10 * (5 / 10 ^ 4)) ^ (1 * 8) / 16 = ldpcRateBlockCycle := by
+  unfold ldpcRateBlockCycle; norm_num
+
+/-- One logical measurement or `|Y+⟩` preparation of the `.qppm` on the LDPC-cat chip: a logical
+cycle of each layer, 13 cycles of a repetition block and 16 cycles of a logical qubit of the
+block. -/
+noncomputable def ldpcRateL : ℝ := 13 * ldpcRateRepCycle + 16 * ldpcRateBlockCycle
+
+/-! ## The LDPC-cat chip: Λ at the standard listing, by the listing's rounds -/
+
+/-- The rounds counted for a wire cover the listing's time: `302,940,848,101` rounds of the
+block's `3,300 ns` and `714,074,856,237` rounds of a repetition block's `1,400 ns`. -/
+theorem ldpc_rounds_cover :
+    (999704798731295 : ℕ) ≤ 302940848101 * 3300 ∧ (999704798731295 : ℕ) ≤ 714074856237 * 1400 := by
+  norm_num
+
+/-- The cycles of the 1,379 wires in the block. -/
+theorem ldpc_block_rounds : (302940848101 : ℕ) * 1379 = 417755429531279 := by norm_num
+
+/-- The cycles of the 307 wires on repetition blocks. -/
+theorem ldpc_rep_rounds : (714074856237 : ℕ) * 307 = 219220980864759 := by norm_num
+
+/-- The rate caps of a run's locations on the LDPC-cat chip: cycles of logical qubits of the
+block, cycles of repetition blocks, logical measurements and `|Y+⟩` preparations, `|Y+⟩` states
+from a factory, `|CCZ⟩` states and `|T⟩` states. -/
+noncomputable def ldpcCaps : List ℝ :=
+  capsOf [(417755429531279, ldpcRateBlockCycle), (219220980864759, ldpcRateRepCycle),
+    (189119054885, ldpcRateL), (5576140721, abRateY), (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- Every rate cap of the run's locations lies in `[0, 1)`. -/
+theorem ldpc_caps_mem : ∀ c ∈ ldpcCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by
+    norm_num [ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ, abRateT])
+
+/-- **The budget of a run's locations** on the LDPC-cat chip, at the standard listing, is at most
+`1.0754`: the repetition blocks contribute `0.9568` of it and the block `0.1015`. -/
+theorem ldpc_budget : (ldpcCaps.map (fun q ↦ q / (1 - q))).sum ≤ 10754 / 10000 := by
+  rw [ldpcCaps, capsOf_budget]
+  norm_num [ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ, abRateT]
+
+/-- `exp(0.0754) ≤ 1.0784`. -/
+theorem exp_754_le : Real.exp (754 / 10000) ≤ 10784 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+
+/-- **The bound on the LDPC-cat chip at the standard listing**: `exp(−1.0754) · s ≥ 0.0426` for
+a noiseless bound `s ≥ 1/8 − 10⁻⁷`. -/
+theorem ldpc_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
+    (426 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10754 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_754_le) (by norm_num)
+    (by norm_num) hs
+
+/-- A probability of at least `0.0426` a run is at most `23.48` expected runs. -/
+theorem ldpc_runs : (1 : ℝ) / (426 / 10 ^ 4) ≤ 2348 / 100 := by norm_num
+
+/-! ## The LDPC-cat chip: Λ with every microsecond of the listing a cycle -/
+
+/-- The cycles of `1 µs` in the listing's time, for the 1,379 wires in the block. -/
+theorem ldpc_block_cycles : (999704798732 : ℕ) * 1379 = 1378592917451428 := by norm_num
+
+/-- The cycles of `1 µs` in the listing's time, for the 307 wires on repetition blocks. -/
+theorem ldpc_rep_cycles : (999704798732 : ℕ) * 307 = 306909373210724 := by norm_num
+
+/-- The caps of `ldpcCaps` with a cycle of every wire in every microsecond of the listing. -/
+noncomputable def ldpcCapsCycles : List ℝ :=
+  capsOf [(1378592917451428, ldpcRateBlockCycle), (306909373210724, ldpcRateRepCycle),
+    (189119054885, ldpcRateL), (5576140721, abRateY), (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- **The budget with a cycle a microsecond** is at most `1.6915`: the repetition blocks
+contribute `1.3395` of it and the block `0.3350`. -/
+theorem ldpc_budget_cycles :
+    (ldpcCapsCycles.map (fun q ↦ q / (1 - q))).sum ≤ 16915 / 10000 := by
+  rw [ldpcCapsCycles, capsOf_budget]
+  norm_num [ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ, abRateT]
+
+/-- `exp(0.6915) ≤ 1.9968`. -/
+theorem exp_6915_le : Real.exp (6915 / 10000) ≤ 19968 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+
+/-- **The bound with a cycle a microsecond**: `exp(−1.6915) · s ≥ 0.0230` for a noiseless bound
+`s ≥ 1/8 − 10⁻⁷`. -/
+theorem ldpc_value_cycles (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
+    (230 : ℝ) / 10 ^ 4 ≤ Real.exp (-(16915 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_6915_le) (by norm_num)
+    (by norm_num) hs
+
+/-- A probability of at least `0.0230` a run is at most `43.48` expected runs. -/
+theorem ldpc_runs_cycles : (1 : ℝ) / (230 / 10 ^ 4) ≤ 4348 / 100 := by norm_num
+
+/-! ## The LDPC-cat chip: Λ at the paper's shot length -/
+
+/-- The cycles of the paper's shot, for the 1,379 wires in the block. -/
+theorem ldpc_paper_block_cycles : (28227082456 : ℕ) * 1379 = 38925146706824 := by norm_num
+
+/-- The cycles of the paper's shot, for the 307 wires on repetition blocks. -/
+theorem ldpc_paper_rep_cycles : (28227082456 : ℕ) * 307 = 8665714313992 := by norm_num
+
+/-- The caps of `ldpcCaps` with the cycles of the paper's shot, `28,227,082,456` cycles for the
+same wires. -/
+noncomputable def ldpcCapsPaperTime : List ℝ :=
+  capsOf [(38925146706824, ldpcRateBlockCycle), (8665714313992, ldpcRateRepCycle),
+    (189119054885, ldpcRateL), (5576140721, abRateY), (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- **The budget at the paper's shot length** is at most `0.0644`: the wires contribute `0.0473`
+of it, against `1.0583` of the `1.0754` at the standard listing. -/
+theorem ldpc_budget_paper_time :
+    (ldpcCapsPaperTime.map (fun q ↦ q / (1 - q))).sum ≤ 644 / 10000 := by
+  rw [ldpcCapsPaperTime, capsOf_budget]
+  norm_num [ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ, abRateT]
+
 #verify_clean rate_cycle_law
 #verify_clean rate_L_law
 #verify_clean ab_caps_mem
@@ -160,5 +351,24 @@ theorem ab_budget_paper_time :
 #verify_clean ab_runs
 #verify_clean paper_block_cycles
 #verify_clean ab_budget_paper_time
+#verify_clean ldpc_rate_rep_law
+#verify_clean ldpc_rate_block_law
+#verify_clean ldpc_rounds_cover
+#verify_clean ldpc_block_rounds
+#verify_clean ldpc_rep_rounds
+#verify_clean ldpc_caps_mem
+#verify_clean ldpc_budget
+#verify_clean exp_754_le
+#verify_clean ldpc_value
+#verify_clean ldpc_runs
+#verify_clean ldpc_block_cycles
+#verify_clean ldpc_rep_cycles
+#verify_clean ldpc_budget_cycles
+#verify_clean exp_6915_le
+#verify_clean ldpc_value_cycles
+#verify_clean ldpc_runs_cycles
+#verify_clean ldpc_paper_block_cycles
+#verify_clean ldpc_paper_rep_cycles
+#verify_clean ldpc_budget_paper_time
 
 end FormalRV.Audit.AliceBob.Compilation

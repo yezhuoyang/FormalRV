@@ -1,0 +1,23 @@
+gadget gQftStage__base_v1152[LogicData: 308, c: 115808, ancilla: 115841](base, k, mb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires base + k < dim ∧ mb < dim ∧ base + k ≠ mb ∧ top ≤ mb ∧ k ≤ 1379 ∧ k + 1 ≤ 1379 ∧ k ≤ 1686 ∧ k + 1 ≤ 1686
+  alloc LogicalAncilla@Chain17Zd16[0,1)
+  prepare |+> -> LogicalAncilla@Chain17Zd16[0,1)
+  transversal CX LogicalAncilla@Chain17Zd16[0] X[Data[(rv_database + k + 1152)/1434][(rv_database + k + 1152)%1434]]
+  extract LogicalAncilla@Chain17Zd16[0][0] rounds=16 using ancilla[0,256) -> syndrome[0,256)
+  decode rounds=16 syndrome[0,256)
+  extract Data[(rv_database + k + 1152)/1434][0] rounds=16 using ancilla[256,58032) -> syndrome[256,58032)
+  decode rounds=16 syndrome[256,58032)
+  measure X[LogicalAncilla@Chain17Zd16[0][0]] -> c[0,17)
+  decode rounds=1 c[0,17)
+  alloc ancilla[58032,58033)
+  prepare |+> -> ancilla[58032,58033)
+  alloc ancilla[58033,58065)
+  merged_operand_1 LogicDataMerged0 = merge Z[Data[(rv_database + k + 1152)/1434][(rv_database + k + 1152)%1434]] with ancilla[58032,58033) checks ancilla[58033,58065) -> c[17,49) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=16 using ancilla[58065,115841) -> syndrome[58032,115808)
+  decode rounds=16 syndrome[58032,115808)
+  decode rounds=16 c[17,49)
+  Z[Data[(rv_database + k + 1152)/1434][(rv_database + k + 1152)%1434]] = split LogicDataMerged0
+  frame on c[47,49) X[Data[(rv_database + k + 1152)/1434][(rv_database + k + 1152)%1434]]
+  source c[mb] <- c[0,17)
+  frame on source c[mb] X[Data[(rv_database + k + 1152)/1434][(rv_database + k + 1152)%1434]]
+

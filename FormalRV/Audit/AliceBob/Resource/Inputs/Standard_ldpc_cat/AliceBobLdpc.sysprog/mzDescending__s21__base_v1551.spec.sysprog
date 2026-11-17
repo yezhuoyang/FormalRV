@@ -1,0 +1,3 @@
+spec mzDescending__s21__base_v1551:
+  resource { qubits: 1612 total, runtime: 34650 ns, service_window: 0 .. 34650 ns, gates: 126 total, factories: 0 total, decoders: 42 total, classical_data_bandwidth: 1974 bits/us, qubit_routing_bandwidth: 3780 qubits/us, ancilla_bandwidth: 2268 qubits/us }
+

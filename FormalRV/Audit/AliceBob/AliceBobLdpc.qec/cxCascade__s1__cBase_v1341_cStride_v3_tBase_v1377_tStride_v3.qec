@@ -1,0 +1,21 @@
+gadget cxCascade__s1__cBase_v1341_cStride_v3_tBase_v1377_tStride_v3[LogicData: 308, c: 115808, ancilla: 115841](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < cStride ∧ 0 < tStride ∧ (∀ i < n . cBase + cStride*i < dim) ∧ (∀ i < n . tBase + tStride*i < dim) ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
+  for 0 <= qecSpecial49 < 1:
+    alloc LogicalAncilla@Chain17Zd16[qecSpecial49,qecSpecial49 + 1)
+    prepare |+> -> LogicalAncilla@Chain17Zd16[qecSpecial49,qecSpecial49 + 1)
+    transversal CX LogicalAncilla@Chain17Zd16[qecSpecial49] X[Data[(qecSpecial49*3 + 1377)/1434][(qecSpecial49*3 + 1377)%1434]]
+    alloc ancilla[qecSpecial49*115841,qecSpecial49*115841 + 1)
+    prepare |+> -> ancilla[qecSpecial49*115841,qecSpecial49*115841 + 1)
+    alloc ancilla[qecSpecial49*115841 + 1,qecSpecial49*115841 + 33)
+    merged_operand_2 LogicDataMerged0 = merge Z[LogicalAncilla@Chain17Zd16[qecSpecial49][0]] Z[Data[(qecSpecial49*3 + 1341)/1434][(qecSpecial49*3 + 1341)%1434]] with ancilla[qecSpecial49*115841,qecSpecial49*115841 + 1) checks ancilla[qecSpecial49*115841 + 1,qecSpecial49*115841 + 33) -> c[qecSpecial49*49,qecSpecial49*49 + 32) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=16 using ancilla[qecSpecial49*115841 + 33,qecSpecial49*115841 + 58065) -> syndrome[qecSpecial49*115808,qecSpecial49*115808 + 58032)
+    decode rounds=16 syndrome[qecSpecial49*115808,qecSpecial49*115808 + 58032)
+    decode rounds=16 c[qecSpecial49*49,qecSpecial49*49 + 32)
+    Z[LogicalAncilla@Chain17Zd16[qecSpecial49][0]] Z[Data[(qecSpecial49*3 + 1341)/1434][(qecSpecial49*3 + 1341)%1434]] = split LogicDataMerged0
+    extract Data[(qecSpecial49*3 + 1377)/1434][0] rounds=16 using ancilla[qecSpecial49*115841 + 58065,qecSpecial49*115841 + 115841) -> syndrome[qecSpecial49*115808 + 58032,qecSpecial49*115808 + 115808)
+    decode rounds=16 syndrome[qecSpecial49*115808 + 58032,qecSpecial49*115808 + 115808)
+    measure X[LogicalAncilla@Chain17Zd16[qecSpecial49][0]] -> c[qecSpecial49*49 + 32,qecSpecial49*49 + 49)
+    decode rounds=1 c[qecSpecial49*49 + 32,qecSpecial49*49 + 49)
+    frame on c[qecSpecial49*49 + 30,qecSpecial49*49 + 32) X[Data[(qecSpecial49*3 + 1377)/1434][(qecSpecial49*3 + 1377)%1434]]
+    frame on c[qecSpecial49*49 + 32,qecSpecial49*49 + 49) Z[Data[(qecSpecial49*3 + 1341)/1434][(qecSpecial49*3 + 1341)%1434]]
+

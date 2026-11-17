@@ -1,0 +1,9 @@
+gadget gUnloop3HalfA__u2_v2[data: 9036, ancilla: rv_anc + 26334035, c: rv_ic + rv_qrec + 1429407, syndrome: rv_is + rv_qsyn + 16323972](modulus, u2, tOff, qecParam34, qecParam35, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1144810366 ns:
+  @0 ns  call gUnloop3Step__j_v4_k_v6(modulus, 4, 6, tOff + 7936, qecParam34 + 35 - qecParam35, qecParam35, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @163544338 ns  call gUnloop3Step__j_v4_k_v5(modulus, 4, 5, tOff + 7808, qecParam34 - (qecParam35 + 192), qecParam35 + 227, 0, 2285925, 5348, rv_qsyn + 2165388, rv_qrec + 192796, rv_anc + 3762005, rv_is + 166608, rv_ic + 11405)
+  @327088676 ns  call gUnloop3Step__j_v4_k_v4(modulus, 4, 4, tOff + 7680, qecParam34 - (qecParam35 + 419), qecParam35 + 454, 0, 4571850, 10696, rv_qsyn + 4330776, rv_qrec + 385592, rv_anc + 7524010, rv_is + 333216, rv_ic + 22810)
+  @490633014 ns  call gUnloop3Step__j_v4_k_v3(modulus, 4, 3, tOff + 7552, qecParam34 - (qecParam35 + 646), qecParam35 + 681, 0, 6857775, 16044, rv_qsyn + 6496164, rv_qrec + 578388, rv_anc + 11286015, rv_is + 499824, rv_ic + 34215)
+  @654177352 ns  call gUnloop3Step__j_v4_k_v2(modulus, 4, 2, tOff + 7424, qecParam34 - (qecParam35 + 873), qecParam35 + 908, 0, 9143700, 21392, rv_qsyn + 8661552, rv_qrec + 771184, rv_anc + 15048020, rv_is + 666432, rv_ic + 45620)
+  @817721690 ns  call gUnloop3Step__j_v4_k_v1(modulus, 4, 1, tOff + 7296, qecParam34 - (qecParam35 + 1100), qecParam35 + 1135, 0, 11429625, 26740, rv_qsyn + 10826940, rv_qrec + 963980, rv_anc + 18810025, rv_is + 833040, rv_ic + 57025)
+  @981266028 ns  call gUnloop3Step__j_v4_k_v0(modulus, 4, 0, tOff + 7168, qecParam34 - (qecParam35 + 1327), qecParam35 + 1362, 0, 13715550, 32088, rv_qsyn + 12992328, rv_qrec + 1156776, rv_anc + 22572030, rv_is + 999648, rv_ic + 68430)
+

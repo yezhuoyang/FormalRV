@@ -1,5 +1,6 @@
 import FormalRV.Audit.AliceBob.Semantic.Compilation.PrintedSuccess
 import FormalRV.Audit.AliceBob.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.AliceBob.Semantic.Compilation.LdpcStage
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointSuccess
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
 import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
@@ -41,6 +42,21 @@ values of the Clifford+T policy (`ctDepthEps`, `ctDepthL`, `ctDepthT`), as Gidne
   `pctxS`: the same event, read in the printed row's zero-rate context at any fuel covering the
   footprint's instantiation fuel, has probability at least `exp(−Λ)·(1/8 − 25·10⁻⁹)`.
 * `printed_success_at_point`: at least `0.1038` when the budget is at most `0.1851`.
+
+The LDPC-cat chip's stage `AliceBobLdpc.qppm` holds the gadgets, the program body, the printed row
+and the noise specification of `AliceBob.qppm` (`Compilation/LdpcStage`), so the same statements
+hold of it, with the budget of that chip's locations (`Compilation/StochasticSuccess`):
+
+* `ldpc_point_success_fault`, `ldpc_point_success_printed`: `point_success_fault` and
+  `point_success_printed` for the artifact, the row and the `define` table read from
+  `AliceBobLdpc.qppm`.
+* `ldpc_success_at_point`, `ldpc_printed_success_at_point`: when the budget is at most `1.0754`
+  (`ldpc_budget`: the locations of a run of the chip's listing, by the listing's rounds), the
+  probability is at least `0.0426` a run; `ldpc_expected_runs_at_point`: at most `23.48`
+  expected runs.
+* `ldpc_success_at_point_cycles`, `ldpc_expected_runs_at_point_cycles`: when the budget is at
+  most `1.6915` (`ldpc_budget_cycles`: every microsecond of the listing a cycle of every wire),
+  at least `0.0230` a run and at most `43.48` expected runs.
 
 The hypotheses left are the paper's Assumption 2 on the instance's ideal masked state
 (`Assumption2 uS`) and what every point of these audits leaves to the machine: the layout, that
@@ -354,6 +370,151 @@ theorem printed_success_at_point (hA2 : Assumption2 uS)
   (ab_value _ (by norm_num)).trans (point_success_printed hA2 D Bmax Rmax ab mb ma hdata hD hA'
     hR hM f F' sites r hfit hsites hrec F hF N qs hN hlt _ hΛ ρ hvρ ha hcl)
 
+/-! ## §6  The LDPC-cat chip -/
+
+/-- **A run of `AliceBobLdpc.qppm` at the point, under independent stochastic faults.**  Every
+realisation `N` of the LDPC-cat chip's artifact with stochastic faults at rates `qs` below one
+and budget `Σ q/(1 − q) ≤ Λ` gives the Ekerå–Håstad good pair with probability at least
+`exp(−Λ)·(1/8 − 2·10⁻⁹·25)`, from every admitted input, under the paper's Assumption 2. -/
+theorem ldpc_point_success_fault (hA2 : Assumption2 uS)
+    (D Bmax Rmax ab mb ma : Nat) (hdata : uS "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uS "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS ab mb ma params
+      ldpcArtifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS (uS "dim") ab mb ma params
+      ldpcArtifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (Λ : ℝ) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds gDefs (topFuel 0 uS) pctx (uS "dim") abtrow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
+    Real.exp (-Λ) * (1 / 8 - 2 / 10 ^ 9 * 25) ≤
+      (eventProb gDefs (topFuel 0 uS) pctx (uS "dim") (N ρ) tPred).re := by
+  rw [ldpc_artifact_gadgets, ldpc_artifact_program] at hfit hN
+  exact point_success_fault hA2 D Bmax Rmax ab mb ma hdata hD hA' hR hM f F' sites r hfit hsites
+    hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
+
+/-- **The success probability of the LDPC-cat chip at the paper's point.**  Under the paper's
+Assumption 2, every realisation of the chip's artifact whose locations' fault budget is at most
+`1.0754` (`ldpc_budget`: the locations of a run of the chip's listing at the paper's rates) gives
+the Ekerå–Håstad good pair with probability at least `0.0426` per run, from every admitted
+input. -/
+theorem ldpc_success_at_point (hA2 : Assumption2 uS)
+    (D Bmax Rmax ab mb ma : Nat) (hdata : uS "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uS "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS ab mb ma params
+      ldpcArtifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS (uS "dim") ab mb ma params
+      ldpcArtifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 10754 / 10000)
+    (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds gDefs (topFuel 0 uS) pctx (uS "dim") abtrow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
+    (426 / 10 ^ 4 : ℝ) ≤
+      (eventProb gDefs (topFuel 0 uS) pctx (uS "dim") (N ρ) tPred).re :=
+  (ldpc_value _ (by norm_num)).trans (ldpc_point_success_fault hA2 D Bmax Rmax ab mb ma hdata hD
+    hA' hR hM f F' sites r hfit hsites hrec N qs hN hlt _ hΛ ρ hvρ ha hcl)
+
+/-- **The success probability of the LDPC-cat chip with a cycle a microsecond.**  When the budget
+is at most `1.6915` (`ldpc_budget_cycles`: every microsecond of the listing a cycle of every
+wire), the good pair has probability at least `0.0230` per run. -/
+theorem ldpc_success_at_point_cycles (hA2 : Assumption2 uS)
+    (D Bmax Rmax ab mb ma : Nat) (hdata : uS "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uS "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS ab mb ma params
+      ldpcArtifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS (uS "dim") ab mb ma params
+      ldpcArtifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 16915 / 10000)
+    (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds gDefs (topFuel 0 uS) pctx (uS "dim") abtrow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
+    (230 / 10 ^ 4 : ℝ) ≤
+      (eventProb gDefs (topFuel 0 uS) pctx (uS "dim") (N ρ) tPred).re :=
+  (ldpc_value_cycles _ (by norm_num)).trans (ldpc_point_success_fault hA2 D Bmax Rmax ab mb ma
+    hdata hD hA' hR hM f F' sites r hfit hsites hrec N qs hN hlt _ hΛ ρ hvρ ha hcl)
+
+/-- **The expected number of runs of the LDPC-cat chip at the paper's point.**  If every run,
+whatever happened in the runs before it, misses the good pair with probability at most
+`1 − 0.0426` (as `ldpc_success_at_point` gives every run of the chip's artifact under faults of
+budget `1.0754`), the expected number of runs up to the first good pair is at most `23.48`. -/
+theorem ldpc_expected_runs_at_point (fail : ℕ → ℝ) (h0 : ∀ i, 0 ≤ fail i)
+    (hfail : ∀ i, fail i ≤ 1 - 426 / 10 ^ 4) :
+    Summable (fun k ↦ ∏ i ∈ Finset.range k, fail i) ∧
+      ∑' k, ∏ i ∈ Finset.range k, fail i ≤ 2348 / 100 := by
+  obtain ⟨hs, hle⟩ := FormalRV.Shor.RepeatedRuns.expected_shots_le
+    (p := 426 / 10 ^ 4) (by norm_num) (by norm_num) fail h0 hfail
+  exact ⟨hs, hle.trans ldpc_runs⟩
+
+/-- **The expected number of runs with a cycle a microsecond.**  Runs that each miss the good
+pair with probability at most `1 − 0.0230` (`ldpc_success_at_point_cycles`) take at most `43.48`
+expected runs up to the first good pair. -/
+theorem ldpc_expected_runs_at_point_cycles (fail : ℕ → ℝ) (h0 : ∀ i, 0 ≤ fail i)
+    (hfail : ∀ i, fail i ≤ 1 - 230 / 10 ^ 4) :
+    Summable (fun k ↦ ∏ i ∈ Finset.range k, fail i) ∧
+      ∑' k, ∏ i ∈ Finset.range k, fail i ≤ 4348 / 100 := by
+  obtain ⟨hs, hle⟩ := FormalRV.Shor.RepeatedRuns.expected_shots_le
+    (p := 230 / 10 ^ 4) (by norm_num) (by norm_num) fail h0 hfail
+  exact ⟨hs, hle.trans ldpc_runs_cycles⟩
+
+/-- **The printed `success` line of `AliceBobLdpc.qppm` at the point**: `point_success_printed`
+for the artifact, the row and the `define` table read from the LDPC-cat chip's stage. -/
+theorem ldpc_point_success_printed (hA2 : Assumption2 uS)
+    (D Bmax Rmax ab mb ma : Nat) (hdata : uS "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uS "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS ab mb ma params
+      ldpcArtifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (F : Nat) (hF : f ≤ topFuel F uS)
+    (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS (uS "dim") ab mb ma params
+      ldpcArtifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (Λ : ℝ) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds ldpcRow_defs (topFuel F uS) (zeroCtx F uS pctxS) (uS "dim")
+      ldpcRow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
+    Real.exp (-Λ) * (1 / 8 - 25 / 10 ^ 9) ≤
+      (eventProb ldpcRow_defs (topFuel F uS) (zeroCtx F uS pctxS) (uS "dim") (N ρ) tPred).re := by
+  rw [ldpc_artifact_gadgets, ldpc_artifact_program] at hfit hN
+  rw [ldpc_row_defs, ldpc_row] at ha
+  rw [ldpc_row_defs]
+  exact point_success_printed hA2 D Bmax Rmax ab mb ma hdata hD hA' hR hM f F' sites r hfit hsites
+    hrec F hF N qs hN hlt Λ hΛ ρ hvρ ha hcl
+
+/-- **The printed `success` line of the LDPC-cat chip at the point, in numbers.**  When the
+budget is at most `1.0754` (`ldpc_budget`), the event of the printed line has probability at
+least `0.0426` per run. -/
+theorem ldpc_printed_success_at_point (hA2 : Assumption2 uS)
+    (D Bmax Rmax ab mb ma : Nat) (hdata : uS "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uS "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS ab mb ma params
+      ldpcArtifact.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (F : Nat) (hF : f ≤ topFuel F uS)
+    (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenvS) ldpcArtifact.gadgets f F' aenvS (uS "dim") ab mb ma params
+      ldpcArtifact.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 10754 / 10000)
+    (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds ldpcRow_defs (topFuel F uS) (zeroCtx F uS pctxS) (uS "dim")
+      ldpcRow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
+    (426 / 10 ^ 4 : ℝ) ≤
+      (eventProb ldpcRow_defs (topFuel F uS) (zeroCtx F uS pctxS) (uS "dim") (N ρ) tPred).re :=
+  (ldpc_value _ (by norm_num)).trans (ldpc_point_success_printed hA2 D Bmax Rmax ab mb ma hdata
+    hD hA' hR hM f F' sites r hfit hsites hrec F hF N qs hN hlt _ hΛ ρ hvρ ha hcl)
+
 #verify_clean layout_satisfiable_at_point
 #verify_clean point_success_fault
 #verify_clean success_at_point
@@ -367,7 +528,15 @@ theorem printed_success_at_point (hA2 : Assumption2 uS)
 #verify_clean point_printed_budget
 #verify_clean point_success_printed
 #verify_clean printed_success_at_point
+#verify_clean ldpc_point_success_fault
+#verify_clean ldpc_success_at_point
+#verify_clean ldpc_success_at_point_cycles
+#verify_clean ldpc_expected_runs_at_point
+#verify_clean ldpc_expected_runs_at_point_cycles
+#verify_clean ldpc_point_success_printed
+#verify_clean ldpc_printed_success_at_point
 #print axioms success_at_point
 #print axioms printed_success_at_point
+#print axioms ldpc_success_at_point
 
 end FormalRV.Audit.AliceBob.Semantic.Validation

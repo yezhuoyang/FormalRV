@@ -1,0 +1,15 @@
+gadget lookupPP__s21_6__posBase_v1485[LogicData: 308, c: 557436, ancilla: 593427](a, W, posBase, tOff, qecParam60, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < a ∧ 0 < W ∧ 0 < 3 ∧ qecParam60 + 2^a - a - 1 ≤ dim
+  powerProduct__s6__qecParam66_v1616_qecParam67_v1622(6, 1616, 1622, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  for 0 <= qecSpecial113 < 64:
+    for 0 <= qecSpecial114 < 21:
+      for 0 <= rv_g1 < Tanf[qecSpecial113 + tOff]/2^qecSpecial114%2:
+        transversal CX Aux[qecSpecial113 + 243] Aux[qecSpecial114*3 + 106]
+        extract Aux[qecSpecial113 + 243][0] rounds=1 using ancilla[qecSpecial113*504 + qecSpecial114*24 + 342849,qecSpecial113*504 + qecSpecial114*24 + 342861) -> syndrome[qecSpecial113*504 + qecSpecial114*24 + 321924,qecSpecial113*504 + qecSpecial114*24 + 321936)
+        extract Aux[qecSpecial114*3 + 106][0] rounds=1 using ancilla[qecSpecial113*504 + qecSpecial114*24 + 342861,qecSpecial113*504 + qecSpecial114*24 + 342873) -> syndrome[qecSpecial113*504 + qecSpecial114*24 + 321936,qecSpecial113*504 + qecSpecial114*24 + 321948)
+        decode rounds=1 syndrome[qecSpecial113*504 + qecSpecial114*24 + 321924,qecSpecial113*504 + qecSpecial114*24 + 321936)
+        decode rounds=1 syndrome[qecSpecial113*504 + qecSpecial114*24 + 321936,qecSpecial113*504 + qecSpecial114*24 + 321948)
+      for 0 <= rv_e1 < 1 - Tanf[qecSpecial113 + tOff]/2^qecSpecial114%2:
+        skip
+  powerProductRelease__s6__qecParam68_v1616_qecParam69_v1622(6, 1616, 1622, qecParam60, 0, 375105, 1085, 354180, 34255, Data, LogicalAncilla, Aux)
+

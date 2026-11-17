@@ -1,0 +1,4 @@
+gadget gidneyForward__s21[data: 9036, ancilla: rv_anc + 179831, c: rv_ic + rv_qrec + 9266, syndrome: rv_is + rv_qsyn + 87540](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2235116 ns:
+  @0 ns  call gidneyForwardProp__s20__Aux(20, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @2135360 ns  call gidneyLast__i_v20(20, rv_database, 90840, 280, rv_qsyn + 85440, rv_qrec + 8840, rv_anc + 175480, rv_is, rv_ic + 200)
+

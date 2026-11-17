@@ -1,0 +1,8 @@
+gadget gidneyForwardProp__s20__Aux[LogicData: 308, c: 85440, ancilla: 90840](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 1 ≤ nSeg ∧ base + 3*nSeg + 2 ≤ dim ∧ 1379 ≤ rv_database ∧ 1379 ≤ rv_database + 1 ∧ 1379 ≤ rv_database + 2 ∧ 1379 ≤ rv_database + 3 ∧ 1379 ≤ rv_database + 4
+  for 0 <= qecSpecial1 < 20:
+    for 0 <= rv_g0 < 1 - (1 - qecSpecial1):
+      gidneyInterior__Aux(qecSpecial1, rv_database, qecSpecial1*4542, qecSpecial1*14, qecSpecial1*4272, qecSpecial1*442, Data, LogicalAncilla, Aux)
+    for 0 <= rv_e0 < 1 - (1 - (1 - qecSpecial1)):
+      gidneyFirst__Aux(rv_database, qecSpecial1*4542 + 2283, qecSpecial1*14 + 7, qecSpecial1*4272 + 2148, qecSpecial1*442 + 221, Data, LogicalAncilla, Aux)
+

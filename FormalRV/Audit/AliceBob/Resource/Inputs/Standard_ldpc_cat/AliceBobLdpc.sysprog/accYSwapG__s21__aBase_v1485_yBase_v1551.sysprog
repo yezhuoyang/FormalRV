@@ -1,0 +1,5 @@
+gadget accYSwapG__s21__aBase_v1485_yBase_v1551[data: 9036, ancilla: rv_anc + 1512, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 1512](bits, aBase, yBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 33786 ns:
+  @0 ns  call cxCascade__s21__cBase_v1485_cStride_v3_tBase_v1551_tStride_v3(21, 3, 1485, 3, 1551, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @11262 ns  call cxCascade__s21__cBase_v1551_cStride_v3_tBase_v1485_tStride_v3(21, 3, 1551, 3, 1485, 0, 504, 0, rv_qsyn + 504, rv_qrec, rv_anc + 504, rv_is, rv_ic)
+  @22524 ns  call cxCascade__s21__cBase_v1485_cStride_v3_tBase_v1551_tStride_v3(21, 3, 1485, 3, 1551, 0, 1008, 0, rv_qsyn + 1008, rv_qrec, rv_anc + 1008, rv_is, rv_ic)
+

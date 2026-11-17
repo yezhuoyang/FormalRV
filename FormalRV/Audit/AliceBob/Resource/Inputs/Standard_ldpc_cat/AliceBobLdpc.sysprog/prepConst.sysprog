@@ -1,0 +1,5 @@
+gadget prepConst[data: 9036, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 840 ns:
+  for 0 <= qecSpecial104 < 21 every 40 ns:
+    for 0 <= rv_g0 < d/2^qecSpecial104%2 every 40 ns:
+      @0 ns  call logicalFrameX___LdpcCat16w717((3*qecSpecial104 + rv_database)%1434, 5045*((3*qecSpecial104 + rv_database)/1434))
+

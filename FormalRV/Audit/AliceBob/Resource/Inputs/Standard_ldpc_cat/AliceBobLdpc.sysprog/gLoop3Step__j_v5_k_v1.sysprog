@@ -1,0 +1,29 @@
+gadget gLoop3Step__j_v5_k_v1[data: 9036, ancilla: rv_anc + 1944535, c: rv_ic + rv_qrec + 92794, syndrome: rv_is + rv_qsyn + 1261260](modulus, j, k, tOff, rslot, qecParam15, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 72219275 ns:
+  @0 ns  call cxCascade__s3__cBase_v1326_cStride_v3_tBase_v1619_tStride_v1(3, 3, 1326, 1, 1619, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @260181 ns  call cxCascade__s3__cBase_v1494_cStride_v3_tBase_v1616_tStride_v1(3, 3, 1494, 1, 1616, 0, 174471, 3, rv_qsyn + 174372, rv_qrec + 135, rv_anc + 174510, rv_is, rv_ic + 3)
+  @271263 ns  call powerProduct__s6__qecParam66_v1616_qecParam67_v1622(6, 1616, 1622, 0, 174543, 3, rv_qsyn + 174444, rv_qrec + 135, rv_anc + 174582, rv_is, rv_ic + 3)
+  for 0 <= qecSpecial91 < 64 every 43302 ns:
+    for 0 <= qecSpecial92 < 21 every 1612 ns:
+      for 0 <= rv_g3 < Tanf[qecSpecial91 + tOff]/2^qecSpecial92%2 every 11062 ns:
+        for 0 <= rv_tv1 < 13 every 1 ns:
+          @22267505 ns  route  data[13*qecSpecial91 + rv_tv1 + 8204], data[39*qecSpecial92 + rv_tv1 + 7268]
+          @22267605 ns  CNOT  data[13*qecSpecial91 + rv_tv1 + 8204], data[39*qecSpecial92 + rv_tv1 + 7268]
+        for 0 <= rv_r3 < 1 every 1400 ns:
+          @22267717 ns  call surfaceRound__RepCat13(13*qecSpecial91 + 8204, 504*qecSpecial91 + 24*qecSpecial92 + rv_anc + 12*rv_r3 + 845411, 504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 12*rv_r3 + 496368)
+        for 0 <= rv_r5 < 1 every 1400 ns:
+          @22267717 ns  call surfaceRound__RepCat13(39*qecSpecial92 + 7268, 504*qecSpecial91 + 24*qecSpecial92 + rv_anc + 12*rv_r5 + 845423, 504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 12*rv_r5 + 496380)
+        @22269117 ns  syndrome[504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 496368:504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 496379] -> decode_syndrome  rounds=1
+        @22269117 ns  syndrome[504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 496380:504*qecSpecial91 + 24*qecSpecial92 + rv_qsyn + 496391] -> decode_syndrome  rounds=1
+  @25038833 ns  call gidneyModAddSub__s20(20, qecParam15, 1550, 549648, 1088, rv_qsyn + 528624, rv_qrec + 34390, rv_anc + 877667, rv_is, rv_ic + 778)
+  @29882175 ns  call mxDescending__s21__base_v1550(21, 1550, qecParam15 + 20, 0, 690312, 1488, rv_qsyn + 660648, rv_qrec + 48430, rv_anc + 1135371, rv_is + 12480, rv_ic + 1618)
+  for 0 <= qecSpecial89 < 21 every 143 ns:
+    @29931017 ns  source c[qecParam15 + qecSpecial89 + 20] -> pauli_frame_update
+    when source c[qecParam15 + qecSpecial89 + 20]:
+      for 0 <= qecSpecial90 < 64 every 1 ns:
+        for 0 <= rv_g6 < Tanf[qecSpecial90 + tOff]/2^qecSpecial89%2 every 40 ns:
+          @29931057 ns  pauli_frame_update  Z data[13*qecSpecial90 + 8204]
+  @29934020 ns  call powerProductRelease__s6__qecParam68_v1616_qecParam69_v1622(6, 1616, 1622, qecParam15 + 41, 0, 690312, 1488, rv_qsyn + 660648, rv_qrec + 48703, rv_anc + 1141923, rv_is + 19032, rv_ic + 1891)
+  @66980534 ns  call gidneyModAddBackRec(modulus, rslot - (qecParam15 + 98), qecParam15 + 98, 1550, 908634, 2046, rv_qsyn + 863904, rv_qrec + 72883, rv_anc + 1510905, rv_is + 77064, rv_ic + 4867)
+  @66980534 ns  call cxCascade__s3__cBase_v1494_cStride_v3_tBase_v1616_tStride_v1(3, 3, 1494, 1, 1616, 0, 1050330, 2446, rv_qsyn + 996960, rv_qrec + 86936, rv_anc + 1769953, rv_is + 89856, rv_ic + 5720)
+  @71959094 ns  call cxCascade__s3__cBase_v1326_cStride_v3_tBase_v1619_tStride_v1(3, 3, 1326, 1, 1619, 0, 1050402, 2446, rv_qsyn + 997032, rv_qrec + 86936, rv_anc + 1770025, rv_is + 89856, rv_ic + 5720)
+

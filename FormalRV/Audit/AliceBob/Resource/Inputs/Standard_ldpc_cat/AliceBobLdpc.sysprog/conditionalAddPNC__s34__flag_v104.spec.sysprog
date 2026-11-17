@@ -1,0 +1,3 @@
+spec conditionalAddPNC__s34__flag_v104:
+  resource { qubits: 3745 total, runtime: 8112840 ns, service_window: 0 .. 8112840 ns, gates: 990 total, factories: 3 total, decoders: 75 total, classical_data_bandwidth: 2086 bits/us, qubit_routing_bandwidth: 13500 qubits/us, ancilla_bandwidth: 1800 qubits/us }
+

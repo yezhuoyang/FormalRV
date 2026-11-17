@@ -5,11 +5,15 @@
 Target: the RSA-2048 estimate of [arXiv:2610.37839v1](https://arxiv.org/abs/2610.37839) on the
 repetition-cat chip at distance 15. The audit is incomplete: the paper model, a logical program, its
 measurement-level and encoded stages, and a system listing with the resource VM's verdict on the
-machine of the seven-audit standard; the paper's factories, error fits, simultaneous lattice surgery
-and the LDPC-cat chip's program are not checked ([findings](../README.md)). These receipts are of the
+machine of the seven-audit standard; the paper's factories, error fits and simultaneous lattice surgery
+are not checked ([findings](../README.md)). These receipts are of the
 resource side: the layer runtimes, the listing and its point. The stages are at the audit root; the
 machine and the recipe are in [Inputs/Standard](../Inputs/Standard/README.md); the semantic receipts
-are in [Semantic](../../Semantic/README.md).
+are in [Semantic](../../Semantic/README.md). The LDPC-cat chip's stages (`AliceBobLdpc.{prog,qppm,qec}`),
+its machine, listing and verdict (11.57 days a run on 23,619 qubits) have their own receipts in
+[Inputs/Standard_ldpc_cat](../Inputs/Standard_ldpc_cat/README.md), the staged compiler's `cover-overlap`
+line among them (52 covers in 36 units, no two that may face one qubit alive at once); no layer runtime
+and no paper point is computed for that chip.
 
 The tools were built from a clean archive of `ac842f1e8` (`git archive HEAD compiler ftq_vm`, OCaml
 5.3.0, the opam switch's `dune`): `export_hierarchy.exe` md5 `cffdaa2f49999f252dc188e0ca0cc241`,

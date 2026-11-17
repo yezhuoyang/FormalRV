@@ -1,0 +1,5 @@
+gadget conditionalAddPNC__s34__flag_v104[data: 9036, ancilla: rv_anc + 426828, c: rv_ic + rv_qrec + 24552, syndrome: rv_is + rv_qsyn + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1283) + (rv_database - (rv_database - 1379 + 1282))))) + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1379) + (rv_database - (rv_database - 1379 + 1378))))) + 455604](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 8112840 ns:
+  @0 ns  call prepMaskedP__s34__flag_v104(34, p, 104, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @64258 ns  call gidneyAddNoCarry__s34(34, qecParam63, rv_database, 816, 0, rv_qsyn + 816, rv_qrec, rv_anc + 816, rv_is, rv_ic)
+  @8048582 ns  call prepMaskedP__s34__flag_v104(34, p, 104, rv_database, 232896, 660, rv_qsyn + 218640, rv_qrec + 23166, rv_anc + 426012, rv_is + 20592, rv_ic + 1386)
+

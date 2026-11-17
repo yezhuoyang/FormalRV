@@ -1,0 +1,3 @@
+spec surfaceRound__LdpcCat16w717:
+  resource { qubits: 8656 total, runtime: 3300 ns, service_window: 0 .. 3300 ns, gates: 961 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 3834 bits/us, qubit_routing_bandwidth: 47950 qubits/us, ancilla_bandwidth: 3848 qubits/us }
+

@@ -1,0 +1,5 @@
+gadget ventCorrectAt[LogicData: 308, c: 0, ancilla: 0](mBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < 1 ∧ 0 < 3
+  for 0 <= qecSpecial103 < 21:
+    frame on source c[qecSpecial103 + mBase] Z[Aux[qecSpecial103*3 + 172][0]]
+

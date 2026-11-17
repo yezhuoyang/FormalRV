@@ -1,0 +1,6 @@
+gadget accYSwapG__s21__aBase_v1485_yBase_v1551[LogicData: 308, c: 1512, ancilla: 1512](bits, aBase, yBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < 3 ∧ 0 < 3 ∧ (∀ i < bits . aBase + 3*i < dim) ∧ (∀ i < bits . yBase + 3*i < dim) ∧ (∀ i < bits . ∀ k < bits . aBase + 3*i ≠ yBase + 3*k)
+  cxCascade__s21__cBase_v1485_cStride_v3_tBase_v1551_tStride_v3(21, 3, 1485, 3, 1551, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  cxCascade__s21__cBase_v1551_cStride_v3_tBase_v1485_tStride_v3(21, 3, 1551, 3, 1485, 0, 504, 0, 504, 0, Data, LogicalAncilla, Aux)
+  cxCascade__s21__cBase_v1485_cStride_v3_tBase_v1551_tStride_v3(21, 3, 1485, 3, 1551, 0, 1008, 0, 1008, 0, Data, LogicalAncilla, Aux)
+

@@ -1,0 +1,8 @@
+gadget gidneyForwardProp__s20__Aux[data: 9036, ancilla: rv_anc + 175480, c: rv_ic + rv_qrec + 9040, syndrome: rv_is + rv_qsyn + 85440](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2135360 ns:
+  for 0 <= qecSpecial1 < 20 every 106768 ns:
+    case 1 - (1 - qecSpecial1):
+      1:
+        @0 ns  call gidneyInterior__Aux(qecSpecial1, rv_database, 4542*qecSpecial1, 14*qecSpecial1, 4272*qecSpecial1 + rv_qsyn, 442*qecSpecial1 + rv_qrec, 8774*qecSpecial1 + rv_anc, rv_is, 10*qecSpecial1 + rv_ic)
+      0:
+        @0 ns  call gidneyFirst__Aux(rv_database, 4542*qecSpecial1 + 2283, 14*qecSpecial1 + 7, 4272*qecSpecial1 + rv_qsyn + 2148, 442*qecSpecial1 + rv_qrec + 221, 8774*qecSpecial1 + rv_anc + 4399, rv_is, 10*qecSpecial1 + rv_ic + 5)
+

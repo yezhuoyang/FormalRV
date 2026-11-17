@@ -1,0 +1,64 @@
+gadget gidneyMeasFirstRev__Aux[LogicData: 308, c: 1140, ancilla: 1221](qecParam2, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires base + 5 ≤ qecParam2 ∧ qecParam2 < dim ∧ 1379 ≤ rv_database + 2 ∧ 1379 ≤ rv_database + 4 ∧ 1379 ≤ rv_database + 3 ∧ 1379 ≤ rv_database + 1 ∧ 1379 ≤ rv_database
+  transversal CX Aux[rv_database + 2 - 1379] Aux[rv_database + 4 - 1379]
+  extract Aux[rv_database + 2 - 1379][0] rounds=1 using ancilla[0,12) -> syndrome[0,12)
+  extract Aux[rv_database + 4 - 1379][0] rounds=1 using ancilla[12,24) -> syndrome[12,24)
+  decode rounds=1 syndrome[0,12)
+  decode rounds=1 syndrome[12,24)
+  transversal CX Aux[rv_database + 2 - 1379] Aux[rv_database + 3 - 1379]
+  extract Aux[rv_database + 2 - 1379][0] rounds=1 using ancilla[24,36) -> syndrome[24,36)
+  extract Aux[rv_database + 3 - 1379][0] rounds=1 using ancilla[36,48) -> syndrome[36,48)
+  decode rounds=1 syndrome[24,36)
+  decode rounds=1 syndrome[36,48)
+  measure X[Aux[rv_database + 2 - 1379][0]] -> c[0,13)
+  prepare |0> -> Aux[rv_database + 2 - 1379][0]
+  decode rounds=1 c[0,13)
+  source c[qecParam2] <- c[0,13)
+  when source c[qecParam2]:
+    frame X[Aux[rv_database + 1 - 1379][0]]
+    alloc LogicalAncilla[0,1)
+    prepare |Y+> -> LogicalAncilla[0,1)
+    alloc ancilla[48,49)
+    prepare |+> -> ancilla[48,49)
+    alloc ancilla[49,75)
+    merged_operand_2 LogicDataMerged0 = merge Z[Aux[rv_database - 1379][0]] Z[LogicalAncilla[0][0]] with ancilla[48,49) checks ancilla[49,75) -> c[13,39) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=13 using ancilla[75,387) -> syndrome[48,360)
+    decode rounds=13 syndrome[48,360)
+    decode rounds=13 c[13,39)
+    Z[Aux[rv_database - 1379][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+    measure X[LogicalAncilla[0][0]] -> c[39,52)
+    decode rounds=1 c[39,52)
+    frame on c[37,39) Z[Aux[rv_database - 1379][0]]
+    frame on c[39,52) Z[Aux[rv_database - 1379][0]]
+    frame Z[Aux[rv_database - 1379][0]]
+    alloc LogicalAncilla[1,2)
+    prepare |Y+> -> LogicalAncilla[1,2)
+    alloc ancilla[387,388)
+    prepare |+> -> ancilla[387,388)
+    alloc ancilla[388,414)
+    merged_operand_2 LogicDataMerged1 = merge Z[Aux[rv_database + 1 - 1379][0]] Z[LogicalAncilla[1][0]] with ancilla[387,388) checks ancilla[388,414) -> c[52,78) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=13 using ancilla[414,726) -> syndrome[360,672)
+    decode rounds=13 syndrome[360,672)
+    decode rounds=13 c[52,78)
+    Z[Aux[rv_database + 1 - 1379][0]] Z[LogicalAncilla[1][0]] = split LogicDataMerged1
+    measure X[LogicalAncilla[1][0]] -> c[78,91)
+    decode rounds=1 c[78,91)
+    frame on c[76,78) Z[Aux[rv_database + 1 - 1379][0]]
+    frame on c[78,91) Z[Aux[rv_database + 1 - 1379][0]]
+    frame Z[Aux[rv_database + 1 - 1379][0]]
+    alloc LogicalAncilla[2,3)
+    prepare |Y+> -> LogicalAncilla[2,3)
+    alloc ancilla[726,727)
+    prepare |+> -> ancilla[726,727)
+    alloc ancilla[727,753)
+    merged_operand_3 LogicDataMerged2 = merge Z[Aux[rv_database - 1379][0]] Z[Aux[rv_database + 1 - 1379][0]] Z[LogicalAncilla[2][0]] with ancilla[726,727) checks ancilla[727,753) -> c[91,117) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=13 using ancilla[753,((1 - (1 - (rv_database + 1 - 1379 - (rv_database - 1379) + (rv_database - 1379 - (rv_database + 1 - 1379)))))*12 + 24)*13 + 753) -> syndrome[672,((1 - (1 - (rv_database + 1 - 1379 - (rv_database - 1379) + (rv_database - 1379 - (rv_database + 1 - 1379)))))*12 + 24)*13 + 672)
+    decode rounds=13 syndrome[672,((1 - (1 - (rv_database + 1 - 1379 - (rv_database - 1379) + (rv_database - 1379 - (rv_database + 1 - 1379)))))*12 + 24)*13 + 672)
+    decode rounds=13 c[91,117)
+    Z[Aux[rv_database - 1379][0]] Z[Aux[rv_database + 1 - 1379][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged2
+    measure X[LogicalAncilla[2][0]] -> c[117,130)
+    decode rounds=1 c[117,130)
+    frame on c[115,117) Z[Aux[rv_database - 1379][0]] Z[Aux[rv_database + 1 - 1379][0]]
+    frame on c[117,130) Z[Aux[rv_database - 1379][0]] Z[Aux[rv_database + 1 - 1379][0]]
+    frame X[Aux[rv_database + 1 - 1379][0]]
+

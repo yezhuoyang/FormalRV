@@ -1,0 +1,12 @@
+gadget prepMaskedP__s34__flag_v104[LogicData: 308, c: 816, ancilla: 816](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 3*W ≤ dim ∧ flag < dim ∧ (∀ i < W . flag ≠ 3*i) ∧ 1379 ≤ rv_database + 104 ∧ 1379 ≤ rv_database
+  for 0 <= qecSpecial46 < 34:
+    for 0 <= rv_g0 < p/2^qecSpecial46%2:
+      transversal CX Aux[rv_database + 104 - 1379] Aux[rv_database + qecSpecial46*3 - 1379]
+      extract Aux[rv_database + 104 - 1379][0] rounds=1 using ancilla[qecSpecial46*24,qecSpecial46*24 + 12) -> syndrome[qecSpecial46*24,qecSpecial46*24 + 12)
+      extract Aux[rv_database + qecSpecial46*3 - 1379][0] rounds=1 using ancilla[qecSpecial46*24 + 12,qecSpecial46*24 + 24) -> syndrome[qecSpecial46*24 + 12,qecSpecial46*24 + 24)
+      decode rounds=1 syndrome[qecSpecial46*24,qecSpecial46*24 + 12)
+      decode rounds=1 syndrome[qecSpecial46*24 + 12,qecSpecial46*24 + 24)
+    for 0 <= rv_e0 < 1 - p/2^qecSpecial46%2:
+      skip
+

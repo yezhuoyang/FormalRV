@@ -1,0 +1,6 @@
+gadget gLoop4[data: 9036, ancilla: rv_anc + 9492812, c: rv_ic + rv_qrec + 554800, syndrome: rv_is + rv_qsyn + 5503728](trunc, tOff, qecParam26, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 351154248 ns:
+  @0 ns  call gLoop4Step__j_v0(trunc, 0, tOff, qecParam26, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @87788562 ns  call gLoop4Step__j_v1(trunc, 1, tOff + 64, qecParam26 + 226, 0, 1333245, 3647, rv_qsyn + 1252380, rv_qrec + 130557, rv_anc + 2373203, rv_is + 123552, rv_ic + 8143)
+  @175577124 ns  call gLoop4Step__j_v2(trunc, 2, tOff + 128, qecParam26 + 452, 0, 2666490, 7294, rv_qsyn + 2504760, rv_qrec + 261114, rv_anc + 4746406, rv_is + 247104, rv_ic + 16286)
+  @263365686 ns  call gLoop4Step__j_v3(trunc, 3, tOff + 192, qecParam26 + 678, 0, 3999735, 10941, rv_qsyn + 3757140, rv_qrec + 391671, rv_anc + 7119609, rv_is + 370656, rv_ic + 24429)
+

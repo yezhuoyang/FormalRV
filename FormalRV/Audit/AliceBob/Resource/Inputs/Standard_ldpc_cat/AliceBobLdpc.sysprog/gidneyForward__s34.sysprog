@@ -1,0 +1,4 @@
+gadget gidneyForward__s34[data: 9036, ancilla: rv_anc + 293893, c: rv_ic + rv_qrec + 15142, syndrome: rv_is + rv_qsyn + 143076](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 3623100 ns:
+  @0 ns  call gidneyForwardProp__s33(33, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @3523344 ns  call gidneyLast__i_v33(33, rv_database, 149886, 462, rv_qsyn + 140976, rv_qrec + 14586, rv_anc + 289542, rv_is, rv_ic + 330)
+

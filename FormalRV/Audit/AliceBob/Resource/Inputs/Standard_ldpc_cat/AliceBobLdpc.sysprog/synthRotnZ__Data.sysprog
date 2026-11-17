@@ -1,0 +1,14 @@
+gadget synthRotnZ__Data[data: 9036, ancilla: rv_anc + 175914*synthLennZ[e], c: rv_ic + 138*synthLennZ[e], syndrome: rv_is + 173904*synthLennZ[e]](e, w0, rv_database, rv_anc, rv_is, rv_ic) spans (Σ rv_step1 < synthLennZ[e] . synthCodenZStep[rv_step1 + synthStartnZ[e]]) ns:
+  for 0 <= rv_word < synthLennZ[e] step synthCodenZStep[rv_word + synthStartnZ[e]] ns:
+    case synthCodenZ[rv_word + synthStartnZ[e]]:
+      3:
+        @0 ns  call synthItemZ3__Data(w0, rv_database, 0, 0, rv_is + 173904*rv_word, rv_ic + 138*rv_word, rv_anc + 175914*rv_word, rv_is + 173904*rv_word + 173904, rv_ic + 138*rv_word + 135)
+      5:
+        @0 ns  call synthItemZ5__Data(w0, rv_database, 0, 0, rv_is + 173904*rv_word, rv_ic + 138*rv_word, rv_anc + 175914*rv_word, rv_is + 173904*rv_word + 173904, rv_ic + 138*rv_word + 135)
+      7:
+        @0 ns  call synthItemZ7__Data(w0, rv_database, 0, 0, rv_is + 173904*rv_word, rv_ic + 138*rv_word, rv_anc + 175914*rv_word, rv_is + 173904*rv_word + 173904, rv_ic + 138*rv_word + 135)
+      11:
+        @0 ns  call synthItemZ11__Data(w0, rv_database, 0, 0, rv_is + 173904*rv_word, rv_ic + 138*rv_word, rv_anc + 175914*rv_word, rv_is + 173904*rv_word + 173904, rv_ic + 138*rv_word + 135)
+      21:
+        @0 ns  call synthItemZ21__Data(w0, rv_database, 0, 0, rv_is + 173904*rv_word, rv_ic + 138*rv_word, rv_anc + 175914*rv_word, rv_is + 173904*rv_word + 173904, rv_ic + 138*rv_word + 135)
+

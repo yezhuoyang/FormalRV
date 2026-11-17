@@ -1,0 +1,10 @@
+gadget gidneyAddNoCarry__s21__Aux[LogicData: 308, c: 132024, ancilla: 140664](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ n ∧ base + 3*n ≤ qecParam0 ∧ qecParam0 + (n - 1) ≤ dim ∧ 1379 ≤ rv_database ∧ 1379 ≤ rv_database + 1 ∧ 1379 ≤ rv_database + 2 ∧ 1379 ≤ rv_database + 3 ∧ 1379 ≤ rv_database + 4
+  gidneyForwardProp__s20__Aux(20, rv_database, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  finalCxCascade__s21__Aux(21, rv_database, 90840, 280, 85440, 8840, Data, LogicalAncilla, Aux)
+  for 0 <= qecSpecial0 < 20:
+    for 0 <= rv_g2 < 1 - (1 - (21 - (qecSpecial0 + 2))):
+      gidneyMeasInteriorRev__Aux(21 - (qecSpecial0 + 2), qecParam0 + qecSpecial0, rv_database, qecSpecial0*2466 + 91344, qecSpecial0*6 + 280, qecSpecial0*2304 + 85944, qecSpecial0*260 + 8840, Data, LogicalAncilla, Aux)
+    for 0 <= rv_e2 < 1 - (1 - (1 - (21 - (qecSpecial0 + 2)))):
+      gidneyMeasFirstRev__Aux(qecParam0 + qecSpecial0, rv_database, qecSpecial0*2466 + 92589, qecSpecial0*6 + 283, qecSpecial0*2304 + 87108, qecSpecial0*260 + 8970, Data, LogicalAncilla, Aux)
+

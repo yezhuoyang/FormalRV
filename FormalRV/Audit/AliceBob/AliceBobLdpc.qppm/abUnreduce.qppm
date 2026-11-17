@@ -1,0 +1,4 @@
+gadget abUnreduce(D, cl, modulus, dlogBase, cb):
+  for 0 <= u < D-cl:
+    gUnloop2Step(cl, cl, modulus, dlogBase+3·u, cb+u·(2·cl-1)) @ id()
+

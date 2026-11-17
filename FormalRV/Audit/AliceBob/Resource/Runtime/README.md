@@ -22,7 +22,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --expec
 
 ## The stages
 
-The rows are those of the repetition-cat chip at distance 15 (the paper's 49,649 qubits, 2.67 days), at the point of [`../Inputs/Instance/`](../Inputs/Instance/README.md): 22,658 primes of 20 bits. Each `.runtime` names its stage on its `program` line.
+The rows are those of the repetition-cat chip at distance 15 (the paper's 49,649 qubits, 2.67 days), at the point of [`../Inputs/Instance/`](../Inputs/Instance/README.md): 22,658 primes of 20 bits. Each `.runtime` names its stage on its `program` line. The LDPC-cat chip has a listing and a VM verdict ([`../Inputs/Standard_ldpc_cat/`](../Inputs/Standard_ldpc_cat/README.md): 11.57 days a run) and no layer rows: no services file states the paper's durations for that chip.
 
 | Row | Stage | Where |
 |---|---|---|
@@ -97,6 +97,8 @@ What exists without the table:
 | Paper's estimate | 0.43% a shot (0.211% the blocks, 0.015% the `\|CxCxX⟩` states, 0.20% the `\|i⟩` states) | 9.2/(1 − 0.0043) = 9.24 shots | 2.67 days | Sec. `sec:C7-budget` (`05-5_final_count.tex:515-532`); written as [`AliceBob.success`](AliceBob.success) |
 | Program, PPM and QEC rows | not computed | not computed | not computed | |
 | System row, in Lean | `Λ ≤ 0.1851` over the listing's 23.44 days, of which 0.179 the idle blocks | at least 0.1038 a run for one good pair, at most 9.64 runs | not computed | `StochasticSuccess.ab_budget`, `PointFault.success_at_point`, `expected_runs_at_point` (finding A18) |
+| Paper's estimate, LDPC-cat chip | 4.16% a shot (3.0% the repetition layer, 0.98% the block, 0.015% and 0.20% the factory states) | 9.2/(1 − 0.0416) = 9.60 shots | 3.14 days | Sec. `sec:ldpc-cat-b` (`05-6_ldpc_cat.tex:816-871`) |
+| LDPC-cat chip's listing, in Lean | `Λ ≤ 1.0754` over the rounds of the listing's 11.57 days, of which 0.957 the 307 wires on repetition blocks and 0.101 the 1,379 wires in the block; `Λ ≤ 1.6915` with a cycle of every wire each microsecond | at least 0.0426 a run, at most 23.48 runs; at least 0.0230 and at most 43.48 | not computed | `StochasticSuccess.ldpc_budget`, `ldpc_budget_cycles`, `PointFault.ldpc_success_at_point`, `ldpc_expected_runs_at_point` (finding A20) |
 
 [`AliceBob.success`](AliceBob.success) states the paper's model in the form the table reads: the effective logical volume `2.68·10¹²` at `p_logical = 7.87·10⁻¹⁶`, 756,299,054 `|CxCxX⟩` states at `2.02·10⁻¹³`, 2,165,507,424 `|i⟩` states at `9.43·10⁻¹³`, the factor 9/9.2 of the nine samples, and an attempt of 24,926,790,112 µs; nine samples in 9.24 shots is 0.974 a shot.
 

@@ -18,6 +18,7 @@ import FormalRV.Audit.AliceBob.Semantic.Success.Recover
 import FormalRV.Audit.AliceBob.Semantic.Success.RecoverRow
 import FormalRV.Audit.AliceBob.Semantic.Top.TopSemantic
 import FormalRV.Audit.AliceBob.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.AliceBob.Semantic.Compilation.LdpcStage
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointTopE2E
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointFault
 
@@ -79,7 +80,14 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   bound at the paper's point: every realisation of the artifact whose fault budget is at most
   0.1851 gives the good pair with probability at least 0.1038 a run under Assumption 2, so at most
   9.64 runs are expected (`Semantic.Validation.PointFault`: `success_at_point`,
-  `expected_runs_at_point`).
+  `expected_runs_at_point`);
+- the LDPC-cat chip's source and measurement-level stage, `AliceBobLdpc.prog` and
+  `AliceBobLdpc.qppm`: they hold the gadgets, the program, the printed row and the noise
+  specification of `AliceBob.prog` and `AliceBob.qppm`, so the statements above are statements
+  about them (`Semantic.Compilation.LdpcStage`); the fault budget of a run of that chip's listing
+  at the paper's rates is at most 1.0754, which gives the good pair with probability at least
+  0.0426 a run and at most 23.48 expected runs (`ldpc_budget`, `ldpc_success_at_point`,
+  `ldpc_expected_runs_at_point`).
 
 Not proved: the Toffoli form of the chip's stages (`FormalRV/Audit/AliceBob/Semantic/README.md`).
 

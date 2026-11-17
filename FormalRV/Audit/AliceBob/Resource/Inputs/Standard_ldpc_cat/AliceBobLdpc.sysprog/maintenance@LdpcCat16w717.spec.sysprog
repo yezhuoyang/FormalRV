@@ -1,0 +1,4 @@
+spec maintenance@LdpcCat16w717:
+  resource { blocks: 1 total, block_qubits: 5045 total, measure_qubits: 3611 total, gates: 961 total, decoders: 1 total, classical_data_bandwidth: 3834 bits/us, ancilla_bandwidth: 3848 qubits/us, round: 3300 ns, qubit_routing_bandwidth: 47950 qubits/us, decode_batch_rounds: 3 total }
+  round_body surfaceRound__LdpcCat16w717(0, 0, 0)
+

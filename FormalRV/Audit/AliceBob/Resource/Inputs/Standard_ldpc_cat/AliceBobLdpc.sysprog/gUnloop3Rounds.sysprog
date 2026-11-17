@@ -1,0 +1,7 @@
+gadget gUnloop3Rounds[data: 9036, ancilla: rv_anc + 263347910, c: rv_ic + rv_qrec + 14294070, syndrome: rv_is + rv_qsyn + 163247280](modulus, tOff, ventA, qecParam49, qecParam50, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 11448272890 ns:
+  @0 ns  call gUnloop3Round__u2_v0(modulus, 0, tOff, ventA, qecParam49, qecParam50, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @2289654578 ns  call gUnloop3Round__u2_v1(modulus, 1, tOff, ventA, qecParam49, qecParam50 + 3178, 0, 32004462, 74872, rv_qsyn + 30316944, rv_qrec + 2699144, rv_anc + 52669582, rv_is + 2332512, rv_ic + 159670)
+  @4579309156 ns  call gUnloop3Round__u2_v2(modulus, 2, tOff, ventA, qecParam49, qecParam50 + 6356, 0, 64008924, 149744, rv_qsyn + 60633888, rv_qrec + 5398288, rv_anc + 105339164, rv_is + 4665024, rv_ic + 319340)
+  @6868963734 ns  call gUnloop3Round__u2_v3(modulus, 3, tOff, ventA, qecParam49, qecParam50 + 9534, 0, 96013386, 224616, rv_qsyn + 90950832, rv_qrec + 8097432, rv_anc + 158008746, rv_is + 6997536, rv_ic + 479010)
+  @9158618312 ns  call gUnloop3Round__u2_v4(modulus, 4, tOff, ventA, qecParam49, qecParam50 + 12712, 0, 128017848, 299488, rv_qsyn + 121267776, rv_qrec + 10796576, rv_anc + 210678328, rv_is + 9330048, rv_ic + 638680)
+

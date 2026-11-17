@@ -1,0 +1,2871 @@
+gadget logicalFrameZ_c__LdpcCat16w717[data: dbase + 5045, ancilla: 0, c: n0 + r0, syndrome: 0](sel, dbase, r0, n0) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase]
+    1:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 717]
+    2:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1]
+    3:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 718]
+    4:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 2]
+    5:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 719]
+    6:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 3]
+    7:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 720]
+    8:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 4]
+    9:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 721]
+    10:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 5]
+    11:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 722]
+    12:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 6]
+    13:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 723]
+    14:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 7]
+    15:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 724]
+    16:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 8]
+    17:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 725]
+    18:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 9]
+    19:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 726]
+    20:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 10]
+    21:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 727]
+    22:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 11]
+    23:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 728]
+    24:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 12]
+    25:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 729]
+    26:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 13]
+    27:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 730]
+    28:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 14]
+    29:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 731]
+    30:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 15]
+    31:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 732]
+    32:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 16]
+    33:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 733]
+    34:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 17]
+    35:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 734]
+    36:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 18]
+    37:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 735]
+    38:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 19]
+    39:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 736]
+    40:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 20]
+    41:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 737]
+    42:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 21]
+    43:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 738]
+    44:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 22]
+    45:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 739]
+    46:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 23]
+    47:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 740]
+    48:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 24]
+    49:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 741]
+    50:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 25]
+    51:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 742]
+    52:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 26]
+    53:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 743]
+    54:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 27]
+    55:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 744]
+    56:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 28]
+    57:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 745]
+    58:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 29]
+    59:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 746]
+    60:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 30]
+    61:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 747]
+    62:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 31]
+    63:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 748]
+    64:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 32]
+    65:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 749]
+    66:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 33]
+    67:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 750]
+    68:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 34]
+    69:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 751]
+    70:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 35]
+    71:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 752]
+    72:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 36]
+    73:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 753]
+    74:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 37]
+    75:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 754]
+    76:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 38]
+    77:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 755]
+    78:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 39]
+    79:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 756]
+    80:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 40]
+    81:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 757]
+    82:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 41]
+    83:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 758]
+    84:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 42]
+    85:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 759]
+    86:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 43]
+    87:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 760]
+    88:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 44]
+    89:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 761]
+    90:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 45]
+    91:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 762]
+    92:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 46]
+    93:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 763]
+    94:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 47]
+    95:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 764]
+    96:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 48]
+    97:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 765]
+    98:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 49]
+    99:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 766]
+    100:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 50]
+    101:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 767]
+    102:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 51]
+    103:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 768]
+    104:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 52]
+    105:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 769]
+    106:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 53]
+    107:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 770]
+    108:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 54]
+    109:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 771]
+    110:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 55]
+    111:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 772]
+    112:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 56]
+    113:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 773]
+    114:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 57]
+    115:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 774]
+    116:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 58]
+    117:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 775]
+    118:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 59]
+    119:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 776]
+    120:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 60]
+    121:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 777]
+    122:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 61]
+    123:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 778]
+    124:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 62]
+    125:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 779]
+    126:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 63]
+    127:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 780]
+    128:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 64]
+    129:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 781]
+    130:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 65]
+    131:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 782]
+    132:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 66]
+    133:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 783]
+    134:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 67]
+    135:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 784]
+    136:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 68]
+    137:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 785]
+    138:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 69]
+    139:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 786]
+    140:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 70]
+    141:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 787]
+    142:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 71]
+    143:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 788]
+    144:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 72]
+    145:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 789]
+    146:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 73]
+    147:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 790]
+    148:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 74]
+    149:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 791]
+    150:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 75]
+    151:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 792]
+    152:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 76]
+    153:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 793]
+    154:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 77]
+    155:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 794]
+    156:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 78]
+    157:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 795]
+    158:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 79]
+    159:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 796]
+    160:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 80]
+    161:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 797]
+    162:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 81]
+    163:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 798]
+    164:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 82]
+    165:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 799]
+    166:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 83]
+    167:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 800]
+    168:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 84]
+    169:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 801]
+    170:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 85]
+    171:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 802]
+    172:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 86]
+    173:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 803]
+    174:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 87]
+    175:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 804]
+    176:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 88]
+    177:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 805]
+    178:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 89]
+    179:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 806]
+    180:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 90]
+    181:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 807]
+    182:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 91]
+    183:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 808]
+    184:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 92]
+    185:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 809]
+    186:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 93]
+    187:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 810]
+    188:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 94]
+    189:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 811]
+    190:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 95]
+    191:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 812]
+    192:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 96]
+    193:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 813]
+    194:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 97]
+    195:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 814]
+    196:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 98]
+    197:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 815]
+    198:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 99]
+    199:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 816]
+    200:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 100]
+    201:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 817]
+    202:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 101]
+    203:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 818]
+    204:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 102]
+    205:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 819]
+    206:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 103]
+    207:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 820]
+    208:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 104]
+    209:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 821]
+    210:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 105]
+    211:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 822]
+    212:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 106]
+    213:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 823]
+    214:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 107]
+    215:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 824]
+    216:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 108]
+    217:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 825]
+    218:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 109]
+    219:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 826]
+    220:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 110]
+    221:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 827]
+    222:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 111]
+    223:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 828]
+    224:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 112]
+    225:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 829]
+    226:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 113]
+    227:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 830]
+    228:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 114]
+    229:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 831]
+    230:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 115]
+    231:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 832]
+    232:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 116]
+    233:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 833]
+    234:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 117]
+    235:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 834]
+    236:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 118]
+    237:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 835]
+    238:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 119]
+    239:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 836]
+    240:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 120]
+    241:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 837]
+    242:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 121]
+    243:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 838]
+    244:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 122]
+    245:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 839]
+    246:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 123]
+    247:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 840]
+    248:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 124]
+    249:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 841]
+    250:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 125]
+    251:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 842]
+    252:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 126]
+    253:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 843]
+    254:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 127]
+    255:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 844]
+    256:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 128]
+    257:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 845]
+    258:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 129]
+    259:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 846]
+    260:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 130]
+    261:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 847]
+    262:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 131]
+    263:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 848]
+    264:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 132]
+    265:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 849]
+    266:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 133]
+    267:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 850]
+    268:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 134]
+    269:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 851]
+    270:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 135]
+    271:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 852]
+    272:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 136]
+    273:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 853]
+    274:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 137]
+    275:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 854]
+    276:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 138]
+    277:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 855]
+    278:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 139]
+    279:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 856]
+    280:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 140]
+    281:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 857]
+    282:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 141]
+    283:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 858]
+    284:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 142]
+    285:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 859]
+    286:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 143]
+    287:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 860]
+    288:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 144]
+    289:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 861]
+    290:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 145]
+    291:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 862]
+    292:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 146]
+    293:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 863]
+    294:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 147]
+    295:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 864]
+    296:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 148]
+    297:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 865]
+    298:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 149]
+    299:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 866]
+    300:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 150]
+    301:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 867]
+    302:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 151]
+    303:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 868]
+    304:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 152]
+    305:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 869]
+    306:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 153]
+    307:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 870]
+    308:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 154]
+    309:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 871]
+    310:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 155]
+    311:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 872]
+    312:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 156]
+    313:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 873]
+    314:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 157]
+    315:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 874]
+    316:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 158]
+    317:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 875]
+    318:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 159]
+    319:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 876]
+    320:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 160]
+    321:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 877]
+    322:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 161]
+    323:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 878]
+    324:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 162]
+    325:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 879]
+    326:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 163]
+    327:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 880]
+    328:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 164]
+    329:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 881]
+    330:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 165]
+    331:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 882]
+    332:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 166]
+    333:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 883]
+    334:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 167]
+    335:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 884]
+    336:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 168]
+    337:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 885]
+    338:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 169]
+    339:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 886]
+    340:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 170]
+    341:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 887]
+    342:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 171]
+    343:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 888]
+    344:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 172]
+    345:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 889]
+    346:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 173]
+    347:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 890]
+    348:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 174]
+    349:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 891]
+    350:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 175]
+    351:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 892]
+    352:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 176]
+    353:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 893]
+    354:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 177]
+    355:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 894]
+    356:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 178]
+    357:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 895]
+    358:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 179]
+    359:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 896]
+    360:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 180]
+    361:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 897]
+    362:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 181]
+    363:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 898]
+    364:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 182]
+    365:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 899]
+    366:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 183]
+    367:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 900]
+    368:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 184]
+    369:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 901]
+    370:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 185]
+    371:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 902]
+    372:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 186]
+    373:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 903]
+    374:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 187]
+    375:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 904]
+    376:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 188]
+    377:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 905]
+    378:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 189]
+    379:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 906]
+    380:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 190]
+    381:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 907]
+    382:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 191]
+    383:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 908]
+    384:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 192]
+    385:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 909]
+    386:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 193]
+    387:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 910]
+    388:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 194]
+    389:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 911]
+    390:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 195]
+    391:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 912]
+    392:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 196]
+    393:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 913]
+    394:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 197]
+    395:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 914]
+    396:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 198]
+    397:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 915]
+    398:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 199]
+    399:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 916]
+    400:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 200]
+    401:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 917]
+    402:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 201]
+    403:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 918]
+    404:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 202]
+    405:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 919]
+    406:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 203]
+    407:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 920]
+    408:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 204]
+    409:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 921]
+    410:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 205]
+    411:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 922]
+    412:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 206]
+    413:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 923]
+    414:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 207]
+    415:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 924]
+    416:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 208]
+    417:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 925]
+    418:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 209]
+    419:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 926]
+    420:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 210]
+    421:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 927]
+    422:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 211]
+    423:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 928]
+    424:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 212]
+    425:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 929]
+    426:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 213]
+    427:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 930]
+    428:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 214]
+    429:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 931]
+    430:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 215]
+    431:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 932]
+    432:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 216]
+    433:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 933]
+    434:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 217]
+    435:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 934]
+    436:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 218]
+    437:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 935]
+    438:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 219]
+    439:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 936]
+    440:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 220]
+    441:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 937]
+    442:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 221]
+    443:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 938]
+    444:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 222]
+    445:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 939]
+    446:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 223]
+    447:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 940]
+    448:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 224]
+    449:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 941]
+    450:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 225]
+    451:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 942]
+    452:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 226]
+    453:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 943]
+    454:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 227]
+    455:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 944]
+    456:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 228]
+    457:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 945]
+    458:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 229]
+    459:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 946]
+    460:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 230]
+    461:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 947]
+    462:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 231]
+    463:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 948]
+    464:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 232]
+    465:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 949]
+    466:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 233]
+    467:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 950]
+    468:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 234]
+    469:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 951]
+    470:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 235]
+    471:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 952]
+    472:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 236]
+    473:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 953]
+    474:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 237]
+    475:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 954]
+    476:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 238]
+    477:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 955]
+    478:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 239]
+    479:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 956]
+    480:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 240]
+    481:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 957]
+    482:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 241]
+    483:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 958]
+    484:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 242]
+    485:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 959]
+    486:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 243]
+    487:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 960]
+    488:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 244]
+    489:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 961]
+    490:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 245]
+    491:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 962]
+    492:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 246]
+    493:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 963]
+    494:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 247]
+    495:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 964]
+    496:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 248]
+    497:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 965]
+    498:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 249]
+    499:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 966]
+    500:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 250]
+    501:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 967]
+    502:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 251]
+    503:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 968]
+    504:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 252]
+    505:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 969]
+    506:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 253]
+    507:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 970]
+    508:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 254]
+    509:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 971]
+    510:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 255]
+    511:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 972]
+    512:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 256]
+    513:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 973]
+    514:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 257]
+    515:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 974]
+    516:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 258]
+    517:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 975]
+    518:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 259]
+    519:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 976]
+    520:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 260]
+    521:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 977]
+    522:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 261]
+    523:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 978]
+    524:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 262]
+    525:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 979]
+    526:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 263]
+    527:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 980]
+    528:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 264]
+    529:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 981]
+    530:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 265]
+    531:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 982]
+    532:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 266]
+    533:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 983]
+    534:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 267]
+    535:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 984]
+    536:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 268]
+    537:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 985]
+    538:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 269]
+    539:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 986]
+    540:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 270]
+    541:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 987]
+    542:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 271]
+    543:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 988]
+    544:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 272]
+    545:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 989]
+    546:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 273]
+    547:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 990]
+    548:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 274]
+    549:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 991]
+    550:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 275]
+    551:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 992]
+    552:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 276]
+    553:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 993]
+    554:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 277]
+    555:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 994]
+    556:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 278]
+    557:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 995]
+    558:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 279]
+    559:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 996]
+    560:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 280]
+    561:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 997]
+    562:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 281]
+    563:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 998]
+    564:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 282]
+    565:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 999]
+    566:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 283]
+    567:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1000]
+    568:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 284]
+    569:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1001]
+    570:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 285]
+    571:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1002]
+    572:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 286]
+    573:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1003]
+    574:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 287]
+    575:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1004]
+    576:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 288]
+    577:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1005]
+    578:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 289]
+    579:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1006]
+    580:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 290]
+    581:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1007]
+    582:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 291]
+    583:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1008]
+    584:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 292]
+    585:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1009]
+    586:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 293]
+    587:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1010]
+    588:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 294]
+    589:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1011]
+    590:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 295]
+    591:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1012]
+    592:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 296]
+    593:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1013]
+    594:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 297]
+    595:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1014]
+    596:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 298]
+    597:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1015]
+    598:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 299]
+    599:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1016]
+    600:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 300]
+    601:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1017]
+    602:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 301]
+    603:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1018]
+    604:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 302]
+    605:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1019]
+    606:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 303]
+    607:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1020]
+    608:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 304]
+    609:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1021]
+    610:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 305]
+    611:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1022]
+    612:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 306]
+    613:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1023]
+    614:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 307]
+    615:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1024]
+    616:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 308]
+    617:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1025]
+    618:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 309]
+    619:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1026]
+    620:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 310]
+    621:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1027]
+    622:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 311]
+    623:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1028]
+    624:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 312]
+    625:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1029]
+    626:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 313]
+    627:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1030]
+    628:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 314]
+    629:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1031]
+    630:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 315]
+    631:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1032]
+    632:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 316]
+    633:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1033]
+    634:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 317]
+    635:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1034]
+    636:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 318]
+    637:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1035]
+    638:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 319]
+    639:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1036]
+    640:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 320]
+    641:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1037]
+    642:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 321]
+    643:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1038]
+    644:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 322]
+    645:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1039]
+    646:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 323]
+    647:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1040]
+    648:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 324]
+    649:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1041]
+    650:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 325]
+    651:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1042]
+    652:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 326]
+    653:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1043]
+    654:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 327]
+    655:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1044]
+    656:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 328]
+    657:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1045]
+    658:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 329]
+    659:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1046]
+    660:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 330]
+    661:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1047]
+    662:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 331]
+    663:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1048]
+    664:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 332]
+    665:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1049]
+    666:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 333]
+    667:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1050]
+    668:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 334]
+    669:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1051]
+    670:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 335]
+    671:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1052]
+    672:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 336]
+    673:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1053]
+    674:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 337]
+    675:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1054]
+    676:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 338]
+    677:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1055]
+    678:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 339]
+    679:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1056]
+    680:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 340]
+    681:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1057]
+    682:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 341]
+    683:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1058]
+    684:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 342]
+    685:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1059]
+    686:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 343]
+    687:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1060]
+    688:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 344]
+    689:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1061]
+    690:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 345]
+    691:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1062]
+    692:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 346]
+    693:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1063]
+    694:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 347]
+    695:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1064]
+    696:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 348]
+    697:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1065]
+    698:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 349]
+    699:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1066]
+    700:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 350]
+    701:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1067]
+    702:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 351]
+    703:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1068]
+    704:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 352]
+    705:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1069]
+    706:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 353]
+    707:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1070]
+    708:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 354]
+    709:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1071]
+    710:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 355]
+    711:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1072]
+    712:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 356]
+    713:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1073]
+    714:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 357]
+    715:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1074]
+    716:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 358]
+    717:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1075]
+    718:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 359]
+    719:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1076]
+    720:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 360]
+    721:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1077]
+    722:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 361]
+    723:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1078]
+    724:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 362]
+    725:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1079]
+    726:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 363]
+    727:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1080]
+    728:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 364]
+    729:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1081]
+    730:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 365]
+    731:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1082]
+    732:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 366]
+    733:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1083]
+    734:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 367]
+    735:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1084]
+    736:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 368]
+    737:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1085]
+    738:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 369]
+    739:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1086]
+    740:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 370]
+    741:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1087]
+    742:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 371]
+    743:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1088]
+    744:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 372]
+    745:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1089]
+    746:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 373]
+    747:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1090]
+    748:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 374]
+    749:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1091]
+    750:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 375]
+    751:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1092]
+    752:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 376]
+    753:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1093]
+    754:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 377]
+    755:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1094]
+    756:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 378]
+    757:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1095]
+    758:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 379]
+    759:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1096]
+    760:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 380]
+    761:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1097]
+    762:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 381]
+    763:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1098]
+    764:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 382]
+    765:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1099]
+    766:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 383]
+    767:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1100]
+    768:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 384]
+    769:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1101]
+    770:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 385]
+    771:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1102]
+    772:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 386]
+    773:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1103]
+    774:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 387]
+    775:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1104]
+    776:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 388]
+    777:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1105]
+    778:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 389]
+    779:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1106]
+    780:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 390]
+    781:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1107]
+    782:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 391]
+    783:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1108]
+    784:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 392]
+    785:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1109]
+    786:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 393]
+    787:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1110]
+    788:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 394]
+    789:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1111]
+    790:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 395]
+    791:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1112]
+    792:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 396]
+    793:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1113]
+    794:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 397]
+    795:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1114]
+    796:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 398]
+    797:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1115]
+    798:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 399]
+    799:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1116]
+    800:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 400]
+    801:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1117]
+    802:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 401]
+    803:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1118]
+    804:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 402]
+    805:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1119]
+    806:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 403]
+    807:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1120]
+    808:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 404]
+    809:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1121]
+    810:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 405]
+    811:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1122]
+    812:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 406]
+    813:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1123]
+    814:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 407]
+    815:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1124]
+    816:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 408]
+    817:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1125]
+    818:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 409]
+    819:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1126]
+    820:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 410]
+    821:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1127]
+    822:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 411]
+    823:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1128]
+    824:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 412]
+    825:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1129]
+    826:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 413]
+    827:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1130]
+    828:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 414]
+    829:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1131]
+    830:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 415]
+    831:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1132]
+    832:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 416]
+    833:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1133]
+    834:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 417]
+    835:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1134]
+    836:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 418]
+    837:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1135]
+    838:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 419]
+    839:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1136]
+    840:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 420]
+    841:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1137]
+    842:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 421]
+    843:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1138]
+    844:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 422]
+    845:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1139]
+    846:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 423]
+    847:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1140]
+    848:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 424]
+    849:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1141]
+    850:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 425]
+    851:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1142]
+    852:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 426]
+    853:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1143]
+    854:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 427]
+    855:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1144]
+    856:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 428]
+    857:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1145]
+    858:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 429]
+    859:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1146]
+    860:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 430]
+    861:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1147]
+    862:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 431]
+    863:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1148]
+    864:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 432]
+    865:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1149]
+    866:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 433]
+    867:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1150]
+    868:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 434]
+    869:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1151]
+    870:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 435]
+    871:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1152]
+    872:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 436]
+    873:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1153]
+    874:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 437]
+    875:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1154]
+    876:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 438]
+    877:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1155]
+    878:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 439]
+    879:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1156]
+    880:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 440]
+    881:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1157]
+    882:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 441]
+    883:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1158]
+    884:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 442]
+    885:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1159]
+    886:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 443]
+    887:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1160]
+    888:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 444]
+    889:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1161]
+    890:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 445]
+    891:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1162]
+    892:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 446]
+    893:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1163]
+    894:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 447]
+    895:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1164]
+    896:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 448]
+    897:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1165]
+    898:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 449]
+    899:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1166]
+    900:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 450]
+    901:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1167]
+    902:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 451]
+    903:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1168]
+    904:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 452]
+    905:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1169]
+    906:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 453]
+    907:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1170]
+    908:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 454]
+    909:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1171]
+    910:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 455]
+    911:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1172]
+    912:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 456]
+    913:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1173]
+    914:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 457]
+    915:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1174]
+    916:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 458]
+    917:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1175]
+    918:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 459]
+    919:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1176]
+    920:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 460]
+    921:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1177]
+    922:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 461]
+    923:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1178]
+    924:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 462]
+    925:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1179]
+    926:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 463]
+    927:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1180]
+    928:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 464]
+    929:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1181]
+    930:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 465]
+    931:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1182]
+    932:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 466]
+    933:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1183]
+    934:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 467]
+    935:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1184]
+    936:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 468]
+    937:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1185]
+    938:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 469]
+    939:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1186]
+    940:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 470]
+    941:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1187]
+    942:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 471]
+    943:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1188]
+    944:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 472]
+    945:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1189]
+    946:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 473]
+    947:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1190]
+    948:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 474]
+    949:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1191]
+    950:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 475]
+    951:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1192]
+    952:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 476]
+    953:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1193]
+    954:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 477]
+    955:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1194]
+    956:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 478]
+    957:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1195]
+    958:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 479]
+    959:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1196]
+    960:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 480]
+    961:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1197]
+    962:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 481]
+    963:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1198]
+    964:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 482]
+    965:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1199]
+    966:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 483]
+    967:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1200]
+    968:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 484]
+    969:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1201]
+    970:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 485]
+    971:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1202]
+    972:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 486]
+    973:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1203]
+    974:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 487]
+    975:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1204]
+    976:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 488]
+    977:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1205]
+    978:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 489]
+    979:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1206]
+    980:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 490]
+    981:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1207]
+    982:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 491]
+    983:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1208]
+    984:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 492]
+    985:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1209]
+    986:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 493]
+    987:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1210]
+    988:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 494]
+    989:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1211]
+    990:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 495]
+    991:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1212]
+    992:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 496]
+    993:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1213]
+    994:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 497]
+    995:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1214]
+    996:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 498]
+    997:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1215]
+    998:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 499]
+    999:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1216]
+    1000:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 500]
+    1001:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1217]
+    1002:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 501]
+    1003:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1218]
+    1004:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 502]
+    1005:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1219]
+    1006:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 503]
+    1007:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1220]
+    1008:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 504]
+    1009:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1221]
+    1010:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 505]
+    1011:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1222]
+    1012:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 506]
+    1013:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1223]
+    1014:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 507]
+    1015:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1224]
+    1016:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 508]
+    1017:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1225]
+    1018:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 509]
+    1019:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1226]
+    1020:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 510]
+    1021:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1227]
+    1022:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 511]
+    1023:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1228]
+    1024:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 512]
+    1025:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1229]
+    1026:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 513]
+    1027:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1230]
+    1028:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 514]
+    1029:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1231]
+    1030:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 515]
+    1031:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1232]
+    1032:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 516]
+    1033:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1233]
+    1034:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 517]
+    1035:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1234]
+    1036:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 518]
+    1037:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1235]
+    1038:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 519]
+    1039:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1236]
+    1040:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 520]
+    1041:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1237]
+    1042:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 521]
+    1043:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1238]
+    1044:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 522]
+    1045:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1239]
+    1046:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 523]
+    1047:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1240]
+    1048:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 524]
+    1049:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1241]
+    1050:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 525]
+    1051:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1242]
+    1052:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 526]
+    1053:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1243]
+    1054:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 527]
+    1055:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1244]
+    1056:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 528]
+    1057:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1245]
+    1058:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 529]
+    1059:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1246]
+    1060:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 530]
+    1061:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1247]
+    1062:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 531]
+    1063:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1248]
+    1064:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 532]
+    1065:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1249]
+    1066:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 533]
+    1067:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1250]
+    1068:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 534]
+    1069:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1251]
+    1070:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 535]
+    1071:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1252]
+    1072:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 536]
+    1073:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1253]
+    1074:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 537]
+    1075:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1254]
+    1076:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 538]
+    1077:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1255]
+    1078:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 539]
+    1079:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1256]
+    1080:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 540]
+    1081:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1257]
+    1082:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 541]
+    1083:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1258]
+    1084:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 542]
+    1085:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1259]
+    1086:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 543]
+    1087:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1260]
+    1088:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 544]
+    1089:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1261]
+    1090:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 545]
+    1091:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1262]
+    1092:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 546]
+    1093:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1263]
+    1094:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 547]
+    1095:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1264]
+    1096:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 548]
+    1097:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1265]
+    1098:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 549]
+    1099:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1266]
+    1100:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 550]
+    1101:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1267]
+    1102:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 551]
+    1103:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1268]
+    1104:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 552]
+    1105:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1269]
+    1106:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 553]
+    1107:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1270]
+    1108:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 554]
+    1109:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1271]
+    1110:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 555]
+    1111:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1272]
+    1112:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 556]
+    1113:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1273]
+    1114:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 557]
+    1115:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1274]
+    1116:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 558]
+    1117:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1275]
+    1118:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 559]
+    1119:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1276]
+    1120:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 560]
+    1121:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1277]
+    1122:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 561]
+    1123:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1278]
+    1124:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 562]
+    1125:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1279]
+    1126:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 563]
+    1127:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1280]
+    1128:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 564]
+    1129:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1281]
+    1130:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 565]
+    1131:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1282]
+    1132:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 566]
+    1133:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1283]
+    1134:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 567]
+    1135:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1284]
+    1136:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 568]
+    1137:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1285]
+    1138:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 569]
+    1139:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1286]
+    1140:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 570]
+    1141:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1287]
+    1142:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 571]
+    1143:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1288]
+    1144:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 572]
+    1145:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1289]
+    1146:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 573]
+    1147:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1290]
+    1148:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 574]
+    1149:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1291]
+    1150:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 575]
+    1151:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1292]
+    1152:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 576]
+    1153:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1293]
+    1154:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 577]
+    1155:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1294]
+    1156:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 578]
+    1157:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1295]
+    1158:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 579]
+    1159:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1296]
+    1160:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 580]
+    1161:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1297]
+    1162:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 581]
+    1163:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1298]
+    1164:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 582]
+    1165:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1299]
+    1166:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 583]
+    1167:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1300]
+    1168:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 584]
+    1169:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1301]
+    1170:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 585]
+    1171:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1302]
+    1172:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 586]
+    1173:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1303]
+    1174:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 587]
+    1175:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1304]
+    1176:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 588]
+    1177:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1305]
+    1178:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 589]
+    1179:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1306]
+    1180:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 590]
+    1181:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1307]
+    1182:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 591]
+    1183:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1308]
+    1184:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 592]
+    1185:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1309]
+    1186:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 593]
+    1187:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1310]
+    1188:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 594]
+    1189:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1311]
+    1190:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 595]
+    1191:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1312]
+    1192:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 596]
+    1193:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1313]
+    1194:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 597]
+    1195:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1314]
+    1196:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 598]
+    1197:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1315]
+    1198:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 599]
+    1199:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1316]
+    1200:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 600]
+    1201:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1317]
+    1202:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 601]
+    1203:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1318]
+    1204:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 602]
+    1205:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1319]
+    1206:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 603]
+    1207:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1320]
+    1208:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 604]
+    1209:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1321]
+    1210:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 605]
+    1211:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1322]
+    1212:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 606]
+    1213:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1323]
+    1214:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 607]
+    1215:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1324]
+    1216:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 608]
+    1217:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1325]
+    1218:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 609]
+    1219:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1326]
+    1220:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 610]
+    1221:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1327]
+    1222:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 611]
+    1223:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1328]
+    1224:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 612]
+    1225:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1329]
+    1226:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 613]
+    1227:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1330]
+    1228:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 614]
+    1229:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1331]
+    1230:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 615]
+    1231:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1332]
+    1232:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 616]
+    1233:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1333]
+    1234:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 617]
+    1235:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1334]
+    1236:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 618]
+    1237:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1335]
+    1238:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 619]
+    1239:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1336]
+    1240:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 620]
+    1241:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1337]
+    1242:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 621]
+    1243:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1338]
+    1244:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 622]
+    1245:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1339]
+    1246:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 623]
+    1247:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1340]
+    1248:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 624]
+    1249:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1341]
+    1250:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 625]
+    1251:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1342]
+    1252:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 626]
+    1253:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1343]
+    1254:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 627]
+    1255:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1344]
+    1256:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 628]
+    1257:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1345]
+    1258:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 629]
+    1259:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1346]
+    1260:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 630]
+    1261:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1347]
+    1262:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 631]
+    1263:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1348]
+    1264:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 632]
+    1265:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1349]
+    1266:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 633]
+    1267:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1350]
+    1268:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 634]
+    1269:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1351]
+    1270:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 635]
+    1271:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1352]
+    1272:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 636]
+    1273:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1353]
+    1274:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 637]
+    1275:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1354]
+    1276:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 638]
+    1277:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1355]
+    1278:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 639]
+    1279:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1356]
+    1280:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 640]
+    1281:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1357]
+    1282:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 641]
+    1283:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1358]
+    1284:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 642]
+    1285:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1359]
+    1286:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 643]
+    1287:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1360]
+    1288:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 644]
+    1289:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1361]
+    1290:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 645]
+    1291:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1362]
+    1292:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 646]
+    1293:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1363]
+    1294:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 647]
+    1295:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1364]
+    1296:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 648]
+    1297:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1365]
+    1298:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 649]
+    1299:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1366]
+    1300:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 650]
+    1301:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1367]
+    1302:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 651]
+    1303:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1368]
+    1304:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 652]
+    1305:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1369]
+    1306:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 653]
+    1307:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1370]
+    1308:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 654]
+    1309:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1371]
+    1310:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 655]
+    1311:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1372]
+    1312:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 656]
+    1313:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1373]
+    1314:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 657]
+    1315:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1374]
+    1316:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 658]
+    1317:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1375]
+    1318:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 659]
+    1319:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1376]
+    1320:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 660]
+    1321:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1377]
+    1322:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 661]
+    1323:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1378]
+    1324:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 662]
+    1325:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1379]
+    1326:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 663]
+    1327:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1380]
+    1328:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 664]
+    1329:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1381]
+    1330:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 665]
+    1331:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1382]
+    1332:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 666]
+    1333:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1383]
+    1334:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 667]
+    1335:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1384]
+    1336:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 668]
+    1337:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1385]
+    1338:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 669]
+    1339:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1386]
+    1340:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 670]
+    1341:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1387]
+    1342:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 671]
+    1343:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1388]
+    1344:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 672]
+    1345:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1389]
+    1346:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 673]
+    1347:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1390]
+    1348:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 674]
+    1349:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1391]
+    1350:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 675]
+    1351:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1392]
+    1352:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 676]
+    1353:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1393]
+    1354:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 677]
+    1355:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1394]
+    1356:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 678]
+    1357:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1395]
+    1358:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 679]
+    1359:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1396]
+    1360:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 680]
+    1361:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1397]
+    1362:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 681]
+    1363:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1398]
+    1364:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 682]
+    1365:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1399]
+    1366:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 683]
+    1367:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1400]
+    1368:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 684]
+    1369:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1401]
+    1370:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 685]
+    1371:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1402]
+    1372:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 686]
+    1373:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1403]
+    1374:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 687]
+    1375:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1404]
+    1376:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 688]
+    1377:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1405]
+    1378:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 689]
+    1379:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1406]
+    1380:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 690]
+    1381:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1407]
+    1382:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 691]
+    1383:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1408]
+    1384:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 692]
+    1385:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1409]
+    1386:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 693]
+    1387:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1410]
+    1388:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 694]
+    1389:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1411]
+    1390:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 695]
+    1391:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1412]
+    1392:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 696]
+    1393:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1413]
+    1394:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 697]
+    1395:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1414]
+    1396:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 698]
+    1397:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1415]
+    1398:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 699]
+    1399:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1416]
+    1400:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 700]
+    1401:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1417]
+    1402:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 701]
+    1403:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1418]
+    1404:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 702]
+    1405:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1419]
+    1406:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 703]
+    1407:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1420]
+    1408:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 704]
+    1409:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1421]
+    1410:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 705]
+    1411:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1422]
+    1412:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 706]
+    1413:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1423]
+    1414:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 707]
+    1415:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1424]
+    1416:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 708]
+    1417:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1425]
+    1418:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 709]
+    1419:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1426]
+    1420:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 710]
+    1421:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1427]
+    1422:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 711]
+    1423:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1428]
+    1424:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 712]
+    1425:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1429]
+    1426:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 713]
+    1427:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1430]
+    1428:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 714]
+    1429:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1431]
+    1430:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 715]
+    1431:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1432]
+    1432:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 716]
+    1433:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  Z data[dbase + 1433]
+

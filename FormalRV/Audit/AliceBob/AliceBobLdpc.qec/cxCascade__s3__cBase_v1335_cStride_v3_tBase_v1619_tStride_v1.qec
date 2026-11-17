@@ -1,0 +1,21 @@
+gadget cxCascade__s3__cBase_v1335_cStride_v3_tBase_v1619_tStride_v1[LogicData: 308, c: 174372, ancilla: 174471](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < cStride ∧ 0 < tStride ∧ (∀ i < n . cBase + cStride*i < dim) ∧ (∀ i < n . tBase + tStride*i < dim) ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
+  for 0 <= qecSpecial49 < 3:
+    alloc LogicalAncilla[qecSpecial49,qecSpecial49 + 1)
+    prepare |+> -> LogicalAncilla[qecSpecial49,qecSpecial49 + 1)
+    transversal CX LogicalAncilla[qecSpecial49] X[Aux[qecSpecial49 + 240][0]]
+    alloc ancilla[qecSpecial49*58157,qecSpecial49*58157 + 1)
+    prepare |+> -> ancilla[qecSpecial49*58157,qecSpecial49*58157 + 1)
+    alloc ancilla[qecSpecial49*58157 + 1,qecSpecial49*58157 + 33)
+    merged_operand_2 LogicDataMerged0 = merge Z[LogicalAncilla[qecSpecial49][0]] Z[Data[(qecSpecial49*3 + 1335)/1434][(qecSpecial49*3 + 1335)%1434]] with ancilla[qecSpecial49*58157,qecSpecial49*58157 + 1) checks ancilla[qecSpecial49*58157 + 1,qecSpecial49*58157 + 33) -> c[qecSpecial49*45,qecSpecial49*45 + 32) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=16 using ancilla[qecSpecial49*58157 + 33,qecSpecial49*58157 + 58001) -> syndrome[qecSpecial49*58124,qecSpecial49*58124 + 57968)
+    decode rounds=16 syndrome[qecSpecial49*58124,qecSpecial49*58124 + 57968)
+    decode rounds=16 c[qecSpecial49*45,qecSpecial49*45 + 32)
+    Z[LogicalAncilla[qecSpecial49][0]] Z[Data[(qecSpecial49*3 + 1335)/1434][(qecSpecial49*3 + 1335)%1434]] = split LogicDataMerged0
+    extract Aux[qecSpecial49 + 240][0] rounds=13 using ancilla[qecSpecial49*58157 + 58001,qecSpecial49*58157 + 58157) -> syndrome[qecSpecial49*58124 + 57968,qecSpecial49*58124 + 58124)
+    decode rounds=13 syndrome[qecSpecial49*58124 + 57968,qecSpecial49*58124 + 58124)
+    measure X[LogicalAncilla[qecSpecial49][0]] -> c[qecSpecial49*45 + 32,qecSpecial49*45 + 45)
+    decode rounds=1 c[qecSpecial49*45 + 32,qecSpecial49*45 + 45)
+    frame on c[qecSpecial49*45 + 30,qecSpecial49*45 + 32) X[Aux[qecSpecial49 + 240][0]]
+    frame on c[qecSpecial49*45 + 32,qecSpecial49*45 + 45) Z[Data[(qecSpecial49*3 + 1335)/1434][(qecSpecial49*3 + 1335)%1434]]
+

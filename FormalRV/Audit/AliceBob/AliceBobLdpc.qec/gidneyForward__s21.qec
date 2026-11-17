@@ -1,0 +1,5 @@
+gadget gidneyForward__s21[LogicData: 308, c: 87540, ancilla: 93075](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ 21 ∧ 63 ≤ dim ∧ n = 21 ∧ 1379 ≤ rv_database ∧ 1379 ≤ rv_database + 1 ∧ 1379 ≤ rv_database + 2 ∧ 1379 ≤ rv_database + 3 ∧ 1379 ≤ rv_database + 4 ∧ 1379 ≤ rv_database + 60 ∧ 1379 ≤ rv_database + 61 ∧ 1379 ≤ rv_database + 62 ∧ 1379 ≤ rv_database + 59
+  gidneyForwardProp__s20__Aux(20, rv_database, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gidneyLast__i_v20(20, rv_database, 90840, 280, 85440, 8840, Data, LogicalAncilla, Aux)
+
