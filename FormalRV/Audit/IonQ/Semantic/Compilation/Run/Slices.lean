@@ -1,4 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModNeg
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Release
 
 /-!
 # The runs of the squarer's slice arithmetic on words
@@ -19,6 +20,14 @@ complementing the target, adding, and complementing again.
   sign.
 * `wrapSubVal`, `wrapSub_run`: **`iqWrapSub`**: `iqComplC`, the wrap addition into the target's
   top bits, `iqComplC`; the only sign is the wrap addition's, at the complemented target.
+* `complC_rel`, `localAdd_rel`, `localSub_rel`: the sign-free steps as runs of releases
+  (`Release.Rel`), the target written over one segment of records.
+* `SliceInv`: what a chain of slice steps keeps of the word under the target (the slice register,
+  the clear carries and pad, the records not yet used); `SliceInv.step`.
+* `digitR`, `digitVal`, `addBDigit_run`: **`iqAddBDigit`**: the slice added into the window from
+  the digit's position, or subtracted, by the program constant `sg`.
+* `digitsVal`, `digitsPos`, `digitsRec`, `addBDigit_step`, `addBDigits5_run`: the digits one after
+  the other, each with its records in its own slot.
 -/
 
 set_option autoImplicit false
@@ -283,6 +292,26 @@ theorem SliceLay.sub {sw n cw zw rw sA tB cB zB cb dim : Nat}
     cZ := by have := L.cZ; omega
     cR := by have := L.cR; omega
     zR := by have := L.zR; omega }
+
+/-- A part of the addend. -/
+theorem SliceLay.slice {sw n cw zw rw sA tB cB zB cb dim : Nat}
+    (L : SliceLay sw n cw zw rw sA tB cB zB cb dim) {a sw' : Nat} (ha : a + sw' ≤ sw) :
+    SliceLay sw' n cw zw rw (sA + a) tB cB zB cb dim :=
+  { aLt := by have := L.aLt; omega
+    tLt := L.tLt
+    cLt := L.cLt
+    zLt := L.zLt
+    rLt := L.rLt
+    sT := by have := L.sT; omega
+    sC := by have := L.sC; omega
+    sZ := by have := L.sZ; omega
+    sR := by have := L.sR; omega
+    tC := L.tC
+    tZ := L.tZ
+    tR := L.tR
+    cZ := L.cZ
+    cR := L.cR
+    zR := L.zR }
 
 /-- A slice gadget's registers are a complement's. -/
 theorem SliceLay.complC {sw n cw zw rw sA tB cB zB cb dim : Nat}
@@ -801,11 +830,372 @@ theorem wrapSub_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       rfl
     rw [hsub, hg2, seg_comm br2, seg_comm br1, seg_idem]
 
+/-! ## The slice steps as runs of releases -/
+
+/-- `iqComplC` is `kap − 1` releases (`Release.Rel`), the target written over the records. -/
+theorem complC_rel (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n kap K tB cB zB cb : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n, kap, K, tB, cB, zB, cb])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) (hkap : 2 ≤ kap) (hkn : kap ≤ n)
+    (lay : ComplCLay n kap tB cB zB cb dim) (T : Nat) (s : WState) (hs : s.pend = none)
+    (hT : ∀ i < n, s.word (tB + i) = T.testBit i)
+    (hC : ∀ j < kap - 1, s.word (cB + j) = false) (hZ : ∀ k < kap, s.word (zB + k) = false)
+    (hR : ∀ k < kap - 1, s.word (cb + k) = false) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 5) (.call "iqComplC" args (.gen x)) env W s)
+      s (kap - 1)
+      (seg tB n (complCVal n kap K T).testBit (seg cb (kap - 1) (relOut tape s.pos) s.word)) :=
+  (complC_run ae dim tape d env W args x n kap K tB cB zB cb hargs hW hkap hkn lay T s hs hT hC
+    hZ hR).congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ seg_comm lay.tr.symm) rfl
+
+/-- **The target after a slice addition**: the slice `X` of `w` bits added into the window of
+`w + rr` bits from `t`, the carry out of the window dropped. -/
+def localAddVal (w rr t X T : Nat) : Nat := setRegN T t (w + rr) (X % 2 ^ w + (T >>> t))
+
+/-- `iqLocalAdd` into the window from `t` of a target register is `w + rr − 1` releases, the
+target written over the records. -/
+theorem localAdd_rel (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (w rr sA tB t cB zB cb n : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [w, rr, sA, tB + t, cB, zB, cb])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) (hwr : 2 ≤ w + rr)
+    (htn : t + (w + rr) ≤ n)
+    (lay : SliceLay w n (w + rr - 1) rr (w + rr - 1) sA tB cB zB cb dim) (X T : Nat)
+    (s : WState) (hs : s.pend = none) (hX : ∀ i < w, s.word (sA + i) = X.testBit i)
+    (hT : ∀ i < n, s.word (tB + i) = T.testBit i)
+    (hC : ∀ j < w + rr - 1, s.word (cB + j) = false) (hZ : ∀ j < rr, s.word (zB + j) = false)
+    (hR : ∀ k < w + rr - 1, s.word (cb + k) = false) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 5) (.call "iqLocalAdd" args (.gen x)) env W s)
+      s (w + rr - 1)
+      (seg tB n (localAddVal w rr t X T).testBit
+        (seg cb (w + rr - 1) (relOut tape s.pos) s.word)) := by
+  have lay' : SliceLay w (w + rr) (w + rr - 1) rr (w + rr - 1) sA (tB + t) cB zB cb dim :=
+    lay.sub htn (Nat.le_refl _) (Nat.le_refl _) (Nat.le_refl _) (Nat.le_refl _)
+  have hY : ∀ i < w + rr, s.word (tB + t + i) = (T >>> t).testBit i := fun i hi ↦ by
+    rw [Nat.testBit_shiftRight, Nat.add_assoc]
+    exact hT (t + i) (by omega)
+  have tR := lay.tR
+  have h1 : tB + t + (w + rr) ≤ cb ∨ cb + (w + rr - 1) ≤ tB + t := by omega
+  have h2 : seg tB n T.testBit (seg cb (w + rr - 1) (relOut tape s.pos) s.word) =
+      seg cb (w + rr - 1) (relOut tape s.pos) s.word :=
+    seg_self fun i hi ↦ by
+      seg_read []
+      exact hT i hi
+  unfold Rel
+  refine (localAddAt_run ae dim tape d env W args x w rr sA (tB + t) cB zB cb hargs hW hwr lay' X
+    (T >>> t) s hs hX hY hC hZ hR).congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ ?_) rfl
+  exact (seg_comm h1).symm.trans
+    ((congrArg (seg (tB + t) (w + rr) (X % 2 ^ w + (T >>> t)).testBit) h2.symm).trans
+      ((seg_sub htn).trans (seg_congr fun i hi ↦ (testBit_setRegN T t (w + rr) _ i).symm)))
+
+/-- `iqLocalSub` is `2·(kap − 1) + (w + rr − 1)` releases, the target written over the
+records. -/
+theorem localSub_rel (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n kap K w rr sA tB t cB zB cb cw zw : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n, kap, K, w, rr, sA, tB, t, cB, zB, cb])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) (hkap : 2 ≤ kap) (hkn : kap ≤ n)
+    (hwr : 2 ≤ w + rr) (htn : t + (w + rr) ≤ n) (hcw1 : kap - 1 ≤ cw) (hcw2 : w + rr - 1 ≤ cw)
+    (hzw1 : kap ≤ zw) (hzw2 : rr ≤ zw)
+    (lay : SliceLay w n cw zw (2 * kap + w + rr - 3) sA tB cB zB cb dim) (X T : Nat)
+    (s : WState) (hs : s.pend = none) (hX : ∀ i < w, s.word (sA + i) = X.testBit i)
+    (hT : ∀ i < n, s.word (tB + i) = T.testBit i) (hC : ∀ j < cw, s.word (cB + j) = false)
+    (hZ : ∀ k < zw, s.word (zB + k) = false)
+    (hR : ∀ k < 2 * kap + w + rr - 3, s.word (cb + k) = false) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 6) (.call "iqLocalSub" args (.gen x)) env W s)
+      s (2 * (kap - 1) + (w + rr - 1))
+      (seg tB n (localSubVal n kap K w rr t X T).testBit
+        (seg cb (2 * (kap - 1) + (w + rr - 1)) (relOut tape s.pos) s.word)) := by
+  have tR := lay.tR
+  have hbr : cb + (kap - 1 + (w + rr - 1) + (kap - 1)) ≤ tB ∨ tB + n ≤ cb := by omega
+  unfold Rel
+  refine (localSub_run ae dim tape d env W args x n kap K w rr sA tB t cB zB cb cw zw hargs hW
+    hkap hkn hwr htn hcw1 hcw2 hzw1 hzw2 lay X T s hs hX hT hC hZ hR).congr ?_ (fun _ ↦ ?_)
+    (fun _ ↦ ?_) (by omega)
+  · rw [show 2 * (kap - 1) + (w + rr - 1) = (kap - 1) + ((w + rr - 1) + (kap - 1)) by omega,
+      relLive_add, relLive_add]
+    exact Iff.rfl
+  · congr 1
+    omega
+  · show seg (cb + kap + w + rr - 2) (kap - 1)
+      (relOut tape (s.pos + 2 * (kap - 1) + 2 * (w + rr - 1)))
+      (seg (cb + kap - 1) (w + rr - 1) (relOut tape (s.pos + 2 * (kap - 1)))
+        (seg cb (kap - 1) (relOut tape s.pos)
+          (seg tB n (localSubVal n kap K w rr t X T).testBit s.word))) = _
+    rw [show cb + kap - 1 = cb + (kap - 1) by omega, seg_relOut_append,
+      show cb + kap + w + rr - 2 = cb + (kap - 1 + (w + rr - 1)) by omega,
+      show s.pos + 2 * (kap - 1) + 2 * (w + rr - 1) = s.pos + 2 * (kap - 1 + (w + rr - 1)) by
+        omega,
+      seg_relOut_append, seg_comm hbr,
+      show kap - 1 + (w + rr - 1) + (kap - 1) = 2 * (kap - 1) + (w + rr - 1) by omega]
+
+/-! ## A chain of slice steps -/
+
+/-- **What a chain of slice steps keeps of the word under the target**: the slice register, the
+clear carries and pad, and the records from `lo` on, not yet used. -/
+structure SliceInv (sw cw zw tot sA cB zB cb lo : Nat) (S : Nat) (R : Word) : Prop where
+  x : ∀ j < sw, R (sA + j) = S.testBit j
+  c : ∀ j < cw, R (cB + j) = false
+  z : ∀ j < zw, R (zB + j) = false
+  r : ∀ k, lo ≤ k → k < tot → R (cb + k) = false
+
+/-- A step that writes `m` records from `lo` keeps the rest. -/
+theorem SliceInv.step {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
+    (L : SliceLay sw n cw zw tot sA tB cB zB cb dim)
+    (h : SliceInv sw cw zw tot sA cB zB cb lo S R) {m lo' : Nat} (o : Nat → Bool)
+    (hlo : lo + m ≤ lo') (hm : lo + m ≤ tot) :
+    SliceInv sw cw zw tot sA cB zB cb lo' S (seg (cb + lo) m o R) :=
+  { x := fun j hj ↦ by
+      have := L.sR
+      rw [seg_out (by omega)]
+      exact h.x j hj
+    c := fun j hj ↦ by
+      have := L.cR
+      rw [seg_out (by omega)]
+      exact h.c j hj
+    z := fun j hj ↦ by
+      have := L.zR
+      rw [seg_out (by omega)]
+      exact h.z j hj
+    r := fun k hk1 hk2 ↦ by
+      rw [seg_out (by omega)]
+      exact h.r k (by omega) hk2 }
+
+/-! ## A digit of the product's slice -/
+
+/-- The records a digit uses: the adder's `m`, and the two complements' when it subtracts. -/
+def digitR (sg kap m : Nat) : Nat := if sg = 0 then m else 2 * (kap - 1) + m
+
+/-- The target after a digit: the slice added into the window from `t`, or subtracted. -/
+def digitVal (sg n kap K w rr t X T : Nat) : Nat :=
+  if sg = 0 then localAddVal w rr t X T else localSubVal n kap K w rr t X T
+
+/-- **`iqAddBDigit(n, ns, kap, rr, K, sg, d, sB, tB, cB, zB, cb)` on words**, called on the
+caller's wires, `w = ns − n/2` the slice's width and `sA = sB + n/2` its first wire: the slice
+is added into the window from `d` when `sg = 0` and subtracted otherwise.  A run of
+`digitR sg kap (w + rr − 1)` releases. -/
+theorem addBDigit_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n ns kap rr K sg t sB tB cB zB cb cw zw w sA : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n, ns, kap, rr, K, sg, t, sB, tB, cB, zB, cb])
+    (hw : w = ns - n / 2) (hsA : sA = sB + n / 2)
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) (hkap : 2 ≤ kap) (hkn : kap ≤ n)
+    (hwr : 2 ≤ w + rr) (htn : t + (w + rr) ≤ n) (hcw1 : kap - 1 ≤ cw) (hcw2 : w + rr - 1 ≤ cw)
+    (hzw1 : kap ≤ zw) (hzw2 : rr ≤ zw)
+    (lay : SliceLay w n cw zw (2 * kap + w + rr - 3) sA tB cB zB cb dim) (X T : Nat)
+    (s : WState) (hs : s.pend = none) (hX : ∀ i < w, s.word (sA + i) = X.testBit i)
+    (hT : ∀ i < n, s.word (tB + i) = T.testBit i) (hC : ∀ j < cw, s.word (cB + j) = false)
+    (hZ : ∀ k < zw, s.word (zB + k) = false)
+    (hR : ∀ k < 2 * kap + w + rr - 3, s.word (cb + k) = false) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 7) (.call "iqAddBDigit" args (.gen x)) env W
+        s) s (digitR sg kap (w + rr - 1))
+      (seg tB n (digitVal sg n kap K w rr t X T).testBit
+        (seg cb (digitR sg kap (w + rr - 1)) (relOut tape s.pos) s.word)) := by
+  subst hw hsA
+  obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "iqAddBDigit" = some d0 := ⟨_, rfl⟩
+  rw [exec_call iqGadgets ae dim true tape (d + 6) env W s hd0 (by decide) args x (Or.inl rfl),
+    show (fun u ↦ W (x.eval ((idxVar, u) :: env) ae)) = fun u ↦ u from funext hW]
+  simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
+  simp at hd0
+  subst hd0
+  simp only [hargs]
+  have hp : (GPred.isZero (.var "sg")).eval
+      (List.zip ["n", "ns", "kap", "rr", "K", "sg", "d", "sB", "tB", "cB", "zB", "cb"]
+        [n, ns, kap, rr, K, sg, t, sB, tB, cB, zB, cb] ++ env) ae = (sg == 0) := by
+    simp [GPred.eval, nexpr_eval]
+  rw [exec_ite, hp]
+  by_cases h0 : sg = 0
+  · have lay' : SliceLay (ns - n / 2) n (ns - n / 2 + rr - 1) rr (ns - n / 2 + rr - 1)
+        (sB + n / 2) tB cB zB cb dim :=
+      lay.sub (t := 0) (Nat.le_of_eq (Nat.zero_add n)) hcw2 hzw2 (Nat.le_refl _) (by omega)
+    rw [if_pos (by simp [h0]), digitR, digitVal, if_pos h0, if_pos h0]
+    exact localAdd_rel ae dim tape (d + 1) _ (fun u ↦ u) _ _ (ns - n / 2) rr (sB + n / 2) tB t cB
+      zB cb n (by simp [nexpr_eval]) (fun u ↦ idxVar_eval ae u _) hwr htn lay' X T s hs hX hT
+      (fun j hj ↦ hC j (by omega)) (fun j hj ↦ hZ j (by omega)) (fun k hk ↦ hR k (by omega))
+  · rw [if_neg (by simp [h0]), digitR, digitVal, if_neg h0, if_neg h0]
+    exact localSub_rel ae dim tape d _ (fun u ↦ u) _ _ n kap K (ns - n / 2) rr (sB + n / 2) tB t
+      cB zB cb cw zw (by simp [nexpr_eval]) (fun u ↦ idxVar_eval ae u _) hkap hkn hwr htn hcw1
+      hcw2 hzw1 hzw2 lay X T s hs hX hT hC hZ hR
+
+/-! ## The digits of a product's slice, one after the other -/
+
+/-- The target after the first `k` digits: digit `i` adds the slice `X` into the window from
+`t i` when `sg i = 0` and subtracts it otherwise. -/
+def digitsVal (sg t : Nat → Nat) (n kap K w rr X : Nat) : Nat → Nat → Nat
+  | 0, T => T
+  | k + 1, T => digitVal (sg k) n kap K w rr (t k) X (digitsVal sg t n kap K w rr X k T)
+
+/-- The tape position after the first `k` digits from `p`. -/
+def digitsPos (sg : Nat → Nat) (kap m p : Nat) : Nat → Nat
+  | 0 => p
+  | k + 1 => digitsPos sg kap m p k + 2 * digitR (sg k) kap m
+
+/-- The records of the first `k` digits over the word `R`: digit `i` in the slot of `stride`
+wires from `cb + lo + i·stride`. -/
+def digitsRec (sg : Nat → Nat) (kap m cb lo stride p : Nat) : Nat → Word → Word
+  | 0, R => R
+  | k + 1, R => seg (cb + (lo + k * stride)) (digitR (sg k) kap m)
+      (relOut tape (digitsPos sg kap m p k)) (digitsRec sg kap m cb lo stride p k R)
+
+theorem digitR_le (sg kap m : Nat) : digitR sg kap m ≤ 2 * (kap - 1) + m := by
+  unfold digitR
+  split_ifs <;> omega
+
+/-- The digits' records keep the slice register, the carries, the pad and the later slots. -/
+theorem digitsRec_inv {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
+    (L : SliceLay sw n cw zw tot sA tB cB zB cb dim)
+    (h : SliceInv sw cw zw tot sA cB zB cb lo S R) (sg : Nat → Nat) (kap m stride p : Nat)
+    (hst : 2 * (kap - 1) + m ≤ stride) :
+    ∀ k, lo + k * stride ≤ tot →
+      SliceInv sw cw zw tot sA cB zB cb (lo + k * stride) S
+        (digitsRec tape sg kap m cb lo stride p k R)
+  | 0, _ => by
+      rw [Nat.zero_mul, Nat.add_zero]
+      exact h
+  | k + 1, hk => by
+      have hmul : (k + 1) * stride = k * stride + stride := Nat.succ_mul k stride
+      have hdr := digitR_le (sg k) kap m
+      exact (digitsRec_inv L h sg kap m stride p hst k (by omega)).step L
+        (relOut tape (digitsPos sg kap m p k)) (by omega) (by omega)
+
+set_option maxHeartbeats 1000000 in
+/-- **Digit `k` of a chain**, from the word the first `k` digits leave: the target holds
+`digitsVal … k T` over their records (`digitsRec`), and the digit is a run of
+`digitR (sg k) kap (w + rr − 1)` releases to the same word for `k + 1`. -/
+theorem addBDigit_step (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n ns kap rr K sB tB cB zB cb cw zw w sA tot lo stride p0 slot : Nat) (sg t : Nat → Nat)
+    (k : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg k, t k, sB, tB, cB, zB, slot])
+    (hslot : slot = cb + (lo + k * stride)) (hw : w = ns - n / 2) (hsA : sA = sB + n / 2)
+    (hns : n / 2 ≤ ns) (hstride : stride = 2 * (kap - 1) + (w + rr - 1))
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) (hkap : 2 ≤ kap) (hkn : kap ≤ n)
+    (hwr : 2 ≤ w + rr) (htn : t k + (w + rr) ≤ n) (hcw1 : kap - 1 ≤ cw) (hcw2 : w + rr - 1 ≤ cw)
+    (hzw1 : kap ≤ zw) (hzw2 : rr ≤ zw) (L : SliceLay ns n cw zw tot sB tB cB zB cb dim)
+    (hk : lo + (k + 1) * stride ≤ tot) (S T : Nat) (R0 : Word)
+    (inv : SliceInv ns cw zw tot sB cB zB cb lo S R0) (s : WState) (hs : s.pend = none)
+    (hword : s.word = seg tB n (digitsVal sg t n kap K w rr (S >>> (n / 2)) k T).testBit
+      (digitsRec tape sg kap (w + rr - 1) cb lo stride p0 k R0))
+    (hpos : s.pos = digitsPos sg kap (w + rr - 1) p0 k) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 7) (.call "iqAddBDigit" args (.gen x)) env W
+        s) s (digitR (sg k) kap (w + rr - 1))
+      (seg tB n (digitsVal sg t n kap K w rr (S >>> (n / 2)) (k + 1) T).testBit
+        (digitsRec tape sg kap (w + rr - 1) cb lo stride p0 (k + 1) R0)) := by
+  subst hslot
+  have hmul : (k + 1) * stride = k * stride + stride := Nat.succ_mul k stride
+  have hdr := digitR_le (sg k) kap (w + rr - 1)
+  have invk := digitsRec_inv tape L inv sg kap (w + rr - 1) stride p0 (by omega) k (by omega)
+  obtain ⟨Rk, hRk⟩ : ∃ Rk : Word,
+      Rk = digitsRec tape sg kap (w + rr - 1) cb lo stride p0 k R0 := ⟨_, rfl⟩
+  obtain ⟨Tk, hTk⟩ : ∃ Tk : Nat, Tk = digitsVal sg t n kap K w rr (S >>> (n / 2)) k T :=
+    ⟨_, rfl⟩
+  rw [← hRk] at invk hword
+  rw [← hTk] at hword
+  have lay : SliceLay w n cw zw (2 * kap + w + rr - 3) sA tB cB zB (cb + (lo + k * stride))
+      dim := by
+    subst hw hsA
+    exact (L.slice (a := n / 2) (by omega)).sub (t := 0) (Nat.le_of_eq (Nat.zero_add n))
+      (Nat.le_refl _) (Nat.le_refl _) (by omega) (by omega)
+  have sT := L.sT
+  have tC := L.tC
+  have tZ := L.tZ
+  have tR := L.tR
+  have hX : ∀ i < w, s.word (sA + i) = (S >>> (n / 2)).testBit i := fun i hi ↦ by
+    rw [hword, hsA, seg_out (by omega), Nat.add_assoc, invk.x _ (by omega),
+      Nat.testBit_shiftRight]
+  have hT : ∀ i < n, s.word (tB + i) = Tk.testBit i := fun i hi ↦ by rw [hword, seg_at hi]
+  have hC : ∀ j < cw, s.word (cB + j) = false := fun j hj ↦ by
+    rw [hword, seg_out (by omega)]
+    exact invk.c j hj
+  have hZ : ∀ j < zw, s.word (zB + j) = false := fun j hj ↦ by
+    rw [hword, seg_out (by omega)]
+    exact invk.z j hj
+  have hR : ∀ j < 2 * kap + w + rr - 3, s.word (cb + (lo + k * stride) + j) = false :=
+    fun j hj ↦ by
+      rw [hword, seg_out (by omega), Nat.add_assoc]
+      exact invk.r _ (by omega) (by omega)
+  have key := addBDigit_run ae dim tape d env W args x n ns kap rr K (sg k) (t k) sB tB cB zB
+    (cb + (lo + k * stride)) cw zw w sA hargs hw hsA hW hkap hkn hwr htn hcw1 hcw2 hzw1 hzw2 lay
+    (S >>> (n / 2)) Tk s hs hX hT hC hZ hR
+  unfold Rel at key ⊢
+  refine key.congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ ?_) rfl
+  rw [hword, hpos, hTk, hRk]
+  exact seg_absorb (by omega)
+
+/-- The releases of five digits. -/
+def digits5R (sg : Nat → Nat) (kap m : Nat) : Nat :=
+  digitR (sg 0) kap m + (digitR (sg 1) kap m + (digitR (sg 2) kap m +
+    (digitR (sg 3) kap m + digitR (sg 4) kap m)))
+
+set_option maxHeartbeats 2000000 in
+/-- **Five digits one after the other**, from a word whose target holds `T` over `R0`: a run of
+releases to the word with the target `digitsVal … 5 T` over the five digits' records. -/
+theorem addBDigits5_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3 a4 : List GExpr)
+    (x0 x1 x2 x3 x4 : GExpr)
+    (n ns kap rr K sB tB cB zB cb cw zw w sA tot lo stride : Nat) (sg t slot : Nat → Nat)
+    (h0 : a0.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg 0, t 0, sB, tB, cB, zB, slot 0])
+    (h1 : a1.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg 1, t 1, sB, tB, cB, zB, slot 1])
+    (h2 : a2.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg 2, t 2, sB, tB, cB, zB, slot 2])
+    (h3 : a3.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg 3, t 3, sB, tB, cB, zB, slot 3])
+    (h4 : a4.map (fun e ↦ e.eval env ae) =
+      [n, ns, kap, rr, K, sg 4, t 4, sB, tB, cB, zB, slot 4])
+    (hslot : ∀ k < 5, slot k = cb + (lo + k * stride)) (hw : w = ns - n / 2)
+    (hsA : sA = sB + n / 2) (hns : n / 2 ≤ ns) (hstride : stride = 2 * (kap - 1) + (w + rr - 1))
+    (hW0 : ∀ u, W (x0.eval ((idxVar, u) :: env) ae) = u)
+    (hW1 : ∀ u, W (x1.eval ((idxVar, u) :: env) ae) = u)
+    (hW2 : ∀ u, W (x2.eval ((idxVar, u) :: env) ae) = u)
+    (hW3 : ∀ u, W (x3.eval ((idxVar, u) :: env) ae) = u)
+    (hW4 : ∀ u, W (x4.eval ((idxVar, u) :: env) ae) = u) (hkap : 2 ≤ kap) (hkn : kap ≤ n)
+    (hwr : 2 ≤ w + rr) (htn : ∀ k < 5, t k + (w + rr) ≤ n) (hcw1 : kap - 1 ≤ cw)
+    (hcw2 : w + rr - 1 ≤ cw) (hzw1 : kap ≤ zw) (hzw2 : rr ≤ zw)
+    (L : SliceLay ns n cw zw tot sB tB cB zB cb dim) (htot : lo + 5 * stride ≤ tot)
+    (S T : Nat) (R0 : Word) (inv : SliceInv ns cw zw tot sB cB zB cb lo S R0) (s : WState)
+    (hs : s.pend = none) (hword : s.word = seg tB n T.testBit R0) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 7)
+        (.seq (.call "iqAddBDigit" a0 (.gen x0)) (.seq (.call "iqAddBDigit" a1 (.gen x1))
+          (.seq (.call "iqAddBDigit" a2 (.gen x2)) (.seq (.call "iqAddBDigit" a3 (.gen x3))
+            (.call "iqAddBDigit" a4 (.gen x4)))))) env W s) s
+      (digits5R sg kap (w + rr - 1))
+      (seg tB n (digitsVal sg t n kap K w rr (S >>> (n / 2)) 5 T).testBit
+        (digitsRec tape sg kap (w + rr - 1) cb lo stride s.pos 5 R0)) := by
+  unfold digits5R
+  rw [exec_seq]
+  refine Rel.bind tape (addBDigit_step ae dim tape d env W a0 x0 n ns kap rr K sB tB cB zB cb cw
+    zw w sA tot lo stride s.pos (slot 0) sg t 0 h0 (hslot 0 (by omega)) hw hsA hns hstride hW0
+    hkap hkn hwr (htn 0 (by omega)) hcw1 hcw2 hzw1 hzw2 L (by omega) S T R0 inv s hs hword rfl)
+    ?_
+  rw [exec_seq]
+  refine Rel.bind tape (addBDigit_step ae dim tape d env W a1 x1 n ns kap rr K sB tB cB zB cb cw
+    zw w sA tot lo stride s.pos (slot 1) sg t 1 h1 (hslot 1 (by omega)) hw hsA hns hstride hW1
+    hkap hkn hwr (htn 1 (by omega)) hcw1 hcw2 hzw1 hzw2 L (by omega) S T R0 inv _ rfl rfl rfl)
+    ?_
+  rw [exec_seq]
+  refine Rel.bind tape (addBDigit_step ae dim tape d env W a2 x2 n ns kap rr K sB tB cB zB cb cw
+    zw w sA tot lo stride s.pos (slot 2) sg t 2 h2 (hslot 2 (by omega)) hw hsA hns hstride hW2
+    hkap hkn hwr (htn 2 (by omega)) hcw1 hcw2 hzw1 hzw2 L (by omega) S T R0 inv _ rfl rfl rfl)
+    ?_
+  rw [exec_seq]
+  refine Rel.bind tape (addBDigit_step ae dim tape d env W a3 x3 n ns kap rr K sB tB cB zB cb cw
+    zw w sA tot lo stride s.pos (slot 3) sg t 3 h3 (hslot 3 (by omega)) hw hsA hns hstride hW3
+    hkap hkn hwr (htn 3 (by omega)) hcw1 hcw2 hzw1 hzw2 L (by omega) S T R0 inv _ rfl rfl rfl)
+    ?_
+  exact addBDigit_step ae dim tape d env W a4 x4 n ns kap rr K sB tB cB zB cb cw zw w sA tot lo
+    stride s.pos (slot 4) sg t 4 h4 (hslot 4 (by omega)) hw hsA hns hstride hW4 hkap hkn hwr
+    (htn 4 (by omega)) hcw1 hcw2 hzw1 hzw2 L (by omega) S T R0 inv _ rfl rfl rfl
+
 #verify_clean complC_run
 #verify_clean rails_triPad
 #verify_clean recsOff_triPad
 #verify_clean localAddAt_run
 #verify_clean localSub_run
 #verify_clean wrapSub_run
+#verify_clean complC_rel
+#verify_clean localAdd_rel
+#verify_clean localSub_rel
+#verify_clean SliceInv.step
+#verify_clean addBDigit_run
+#verify_clean digitsRec_inv
+#verify_clean addBDigit_step
+#verify_clean addBDigits5_run
 
 end FormalRV.Audit.IonQ.Compilation.Run
