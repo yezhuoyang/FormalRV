@@ -71,9 +71,9 @@
   },
   {
     "session": "formalrv-3d (formerly formalrv-d8; owner's order 2026-11-16: the ResourceVC paper's final results, values, gap and hierarchy analysis on the seven installed audits)",
-    "lane": "ResourceVC brought in line with FormalRV main: hierarchical_runtime.json synced from the installed hierarchy reports, expected attempts, generated rows and figures, Tables I/II/IV and the prose values",
+    "lane": "ResourceVC final results (pushed 4e36ae7); now the gap-attribution reruns on the standard machines: G25's service interventions and operation accounting on listing 2bc9b096, CX26's paired LP24 component experiment on the standard machine, export_attribution pins, the supplement sections that cite them",
     "rule": "in flight: tell formalrv-3d before editing",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{figures,sections,appendix,docs}/** (values of the seven audits), D:/formalrv_work/rvc-final-20261116/**",
+    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{figures,sections,appendix,docs}/** (values of the seven audits), compiler/analysis/system_sensitivity/export_attribution.ml, FormalRV/Audit/Gidney2025/Resource/Reports/{GAP_ATTRIBUTION.md,GapAttribution_2026_11_16/**}, FormalRV/Audit/CainXu2026/Resource/Reports/ComponentAttribution_2026_11_16/**, D:/formalrv_work/rvc-final-20261116/**",
     "since": "2026-11-16"
   }
 ]
