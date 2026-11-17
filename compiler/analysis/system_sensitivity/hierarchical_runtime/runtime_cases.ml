@@ -369,6 +369,48 @@ let () =
     (* the plan made first, on the first trip's placement, leaves its instance behind *)
     check "a loop whose cell is read after it: one form, a placement a trip"
       (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
+    (* Relocated loops nest: a loop inside a loop, each trip of the two on its own cell.
+       The nest against the six calls written out and against one run of their statements
+       (each copy on bands of its own); then with a statement after the nest that reads the
+       cell of an inner trip, which makes the loops loops as any other. *)
+    let cell_of i j = i*10+j*3+7 in
+    let nest tail = stage ~gadgets:(gadget "t" ["cb"] trip)
+      (["for 0 <= i < 3:";"  for 0 <= j < 2:";("    t(i*10 + j*3 + 7, "^rest^")")] @ tail) in
+    let written tail = stage ~gadgets:(gadget "t" ["cb"] trip)
+      (List.concat (List.init 3 (fun i -> List.init 2 (fun j -> Printf.sprintf "t(%d, %s)" (cell_of i j) rest))) @ tail) in
+    let one_run tail = stage (List.concat (List.init 6 (fun k ->
+      let cb=cell_of (k/2) (k mod 2) and at=100*k in
+      [Printf.sprintf "measure X[Aux[0][0]] -> c[%d,%d)" at (at+3);Printf.sprintf "decode rounds=1 c[%d,%d)" at (at+3);
+       Printf.sprintf "source c[%d] <- c[%d,%d)" cb at (at+3);Printf.sprintf "frame on source c[%d] X[Data[0][0]]" cb;
+       Printf.sprintf "extract Data[0][0] rounds=1 using ancilla[0,5) -> syndrome[%d,%d)" at (at+5);
+       Printf.sprintf "decode rounds=1 syndrome[%d,%d)" at (at+5)])) @ tail) in
+    same "a loop inside a loop, each trip on its own cell" (walk (one_run [])) [walk (nest []);walk (written [])];
+    check "a nest on its own cells: one form, one placement" (units (nest [])=(1,1));
+    check "the six calls written out: one form, six placements" (units (written [])=(1,6));
+    let tail = reader (string_of_int (cell_of 1 1)) in
+    same "a cell of an inner trip read after the nest" (walk (one_run tail)) [walk (nest tail);walk (written tail)];
+    check "a nest whose cell is read after it: one form, a placement a trip"
+      (let forms,placements=units (nest tail) in forms=1 && placements >= 6);
+    (* An outer loop whose trips differ in their work is walked trip by trip; the loop
+       inside is one loop at every outer trip, on cells that move with both loops. *)
+    let work = gadget "v" ["p"] ["for 0 <= g < p:";"  extract Data[0][0] rounds=1 using ancilla[0,5) -> syndrome[0,5)";
+      "  decode rounds=1 syndrome[0,5)"] in
+    let varying tail = stage ~gadgets:(gadget "t" ["cb"] trip @ work)
+      (["for 0 <= i < 3:";("  v(i, "^rest^")");"  for 0 <= j < 2:";("    t(i*10 + j*3 + 7, "^rest^")")] @ tail)
+    and varying_written tail = stage ~gadgets:(gadget "t" ["cb"] trip @ work)
+      (List.concat (List.init 3 (fun i -> Printf.sprintf "v(%d, %s)" i rest
+        :: List.init 2 (fun j -> Printf.sprintf "t(%d, %s)" (cell_of i j) rest))) @ tail) in
+    same "a loop inside a loop whose trips differ" (walk (varying_written [])) [walk (varying [])];
+    check "a nest whose outer trips differ: one form, one placement" (units (varying [])=(1,1));
+    same "a cell of an inner trip read after a nest whose outer trips differ"
+      (walk (varying_written tail)) [walk (varying tail)];
+    (* An inner loop on cells that do not move with the outer loop: the same cells at every
+       outer trip, so the inner loop is not relocated, and the nest is the calls written out. *)
+    let reused = stage ~gadgets:(gadget "t" ["cb"] trip)
+      ["for 0 <= i < 3:";"  for 0 <= j < 2:";("    t(j*3 + 7, "^rest^")")]
+    and reused_written = stage ~gadgets:(gadget "t" ["cb"] trip)
+      (List.concat (List.init 3 (fun _ -> List.init 2 (fun j -> Printf.sprintf "t(%d, %s)" (j*3+7) rest)))) in
+    same "an inner loop on the same cells at every outer trip" (walk reused_written) [walk reused];
     (* A known over-approximation, pinned: a walked gadget's formal that is unavailable at
        one call is unavailable at every call (its unit then reserves what the formal
        decides), where the gadget as a unit is keyed call by call. The round is reserved
@@ -417,7 +459,37 @@ let () =
     let t = ["gadget t(cb):";"  measure Z q[0] -> c[cb]";"  when c[cb]:";"    frame X q[1]";"  measure Z q[1] -> c[cb+1]"] in
     let looped = t @ program ["for 0 <= i < 4:";"  t(3·i+7) @ id()"]
     and unrolled = t @ program (List.init 4 (fun i -> Printf.sprintf "t(%d) @ id()" (3*i+7))) in
-    same "PPM: a loop on records that move with its trips" (walk unrolled) [walk looped] in
+    same "PPM: a loop on records that move with its trips" (walk unrolled) [walk looped];
+    let nest = t @ program ["for 0 <= i < 3:";"  for 0 <= j < 2:";"    t(10·i+3·j+7) @ id()"]
+    and written = t @ program (List.concat (List.init 3 (fun i -> List.init 2 (fun j -> Printf.sprintf "t(%d) @ id()" (10*i+3*j+7))))) in
+    same "PPM: a loop inside a loop, each trip on its own records" (walk written) [walk nest];
+    (* the outer trips differ in their work: walked trip by trip, the inner loop one loop *)
+    let v = ["gadget v(n):";"  for 0 <= g < n:";"    measure Z q[2] Z q[3] -> m[g]"] in
+    let varying = t @ v @ program ["for 0 <= i < 3:";"  v(i) @ id()";"  for 0 <= j < 2:";"    t(10·i+3·j+7) @ id()"]
+    and written = t @ v @ program (List.concat (List.init 3 (fun i ->
+      Printf.sprintf "v(%d) @ id()" i :: List.init 2 (fun j -> Printf.sprintf "t(%d) @ id()" (10*i+3*j+7))))) in
+    same "PPM: a loop inside a loop whose trips differ" (walk written) [walk varying];
+    (* A lookup's tree, a call and a record a node, in the inner loop of such a nest, each
+       lookup on its own records: the nest against the lookups written out, with the tree a
+       unit and with the tree walked through its calls (computed for the first lookup, found
+       again at the others). *)
+    let tree = ["gadget tree(d, cb):";"  if d != 0:";"    measure Z q[0] -> c[cb+2^(d)-2]";"    when c[cb+2^(d)-2]:";
+      "      frame X q[1]";"    tree(d-1, cb) @ id()";"    measure Z q[1] -> m[0]";"    tree(d-1, cb+2^(d-1)-1) @ id()"] in
+    let lookups = tree @ v @ program ["for 0 <= i < 2:";"  v(i) @ id()";"  for 0 <= j < 2:";"    tree(2, 7+3·j+6·i) @ id()"]
+    and written = tree @ v @ program (List.concat (List.init 2 (fun i ->
+      Printf.sprintf "v(%d) @ id()" i :: List.init 2 (fun j -> Printf.sprintf "tree(2, %d) @ id()" (7+3*j+6*i))))) in
+    same "PPM: a tree of calls in a nest whose outer trips differ" (walk written) [walk lookups];
+    same "PPM: the tree walked through its calls, in the nest and written out"
+      (walk ~decompose:["tree"] written) [walk ~decompose:["tree"] lookups];
+    (* A known over-approximation, pinned: a gadget that calls itself and is walked through
+       its calls starts its frame afresh at the inner call, and after that call the outer
+       call's records are the inner call's of the same name, so the outer call's measurement
+       into m[0] waits for the inner call's. One lookup of depth two takes 32 as a unit (and
+       walked through its calls with a record of its own at each depth) and 43 walked through
+       its calls. *)
+    let one = tree @ program ["tree(2, 7) @ id()"] in
+    check (Printf.sprintf "PPM: a gadget that calls itself, as a unit and walked through its calls: 32 and 43 (got %d and %d)"
+      (walk one) (walk ~decompose:["tree"] one)) (walk one=32 && walk ~decompose:["tree"] one=43) in
 
   (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
      10, nothing else takes time ---- *)

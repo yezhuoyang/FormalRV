@@ -194,30 +194,104 @@ let () =
   let cell=Add(Var "b",Mul(Lit 3,Var "i")) in
   let r,ps=walk (Loop("i",Lit 2,Lit 6,false,placed [cell;Sub(Var "b",Var "i");Var "b"])) in
   check "a loop on moving placements is charged for every trip" "8" "4" r;
-  assert(ps=[{cells=[Some 106,3;Some 98,-1;Some 100,0];trips=Some (1,4)}]);
+  assert(ps=[{cells=[Some 106,[1,3];Some 98,[1,-1];Some 100,[]];trips=[1,4]}]);
   assert(r.relocated=[1,("program","i")]);
   let r,ps=walk ~no_relocate:["program","i"] (Loop("i",Lit 2,Lit 6,false,placed [cell])) in
   check "a named loop is walked trip by trip" "8" "4" r;
-  assert(List.map (fun p -> p.cells) ps=List.init 4 (fun k -> [Some (106+3*k),0]) && r.relocated=[]);
+  assert(List.map (fun p -> p.cells) ps=List.init 4 (fun k -> [Some (106+3*k),[]]) && r.relocated=[]);
   let _,ps=walk (Loop("i",Lit 0,Lit 4,false,placed [Mul(Var "i",Var "i")])) in
-  assert(List.length ps=4 && List.for_all (fun p -> p.trips=None) ps);
+  assert(List.length ps=4 && List.for_all (fun p -> p.trips=[]) ps);
   (* a difference that truncates on the way: 2, 1, 0, 0 *)
   let _,ps=walk (Loop("i",Lit 0,Lit 4,false,placed [Sub(Lit 2,Var "i")])) in
-  assert(List.map (fun p -> p.cells) ps=[[Some 2,0];[Some 1,0];[Some 0,0]]);
-  let _,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,placed [Add(cell,Var "j")]))) in
-  assert(List.map (fun p -> p.cells,p.trips) ps=[[Some 100,3],Some (1,3);[Some 101,3],Some (1,3)]);
+  assert(List.map (fun p -> p.cells) ps=[[Some 2,[]];[Some 1,[]];[Some 0,[]]]);
+  (* relocated loops nest: the unit gets the placement at the first trip of both, with a
+     slope a trip of each; a placement that moves with the outer loop alone has one slope *)
+  let r,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,placed [Add(cell,Var "j");cell]))) in
+  assert(ps=[{cells=[Some 100,[1,3;2,1];Some 100,[1,3]];trips=[1,3;2,2]}]);
+  assert(r.relocated=[2,("program","j");1,("program","i")] && r.repeated=[]);
+  (* the inner loop walked trip by trip inside the outer one walked once: the same placement
+     at each of its trips *)
+  let _,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,
+    Computed_placed([Var "j"],[Add(cell,Var "j")],fun _ (p:placement) -> seen:=p :: !seen;charge(Lit 1))))) in
+  assert(ps=[{cells=[Some 100,[1,3;2,1]];trips=[1,3;2,2]};{cells=[Some 100,[1,3;2,1]];trips=[1,3;2,2]}]);
+  (* a difference that keeps its sign over the trips of both loops moves; one that does not
+     (i - j truncates at some trips of the two) leaves the outer loop a loop as any other,
+     inside which the inner loop is relocated alone *)
+  let _,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,placed [Sub(Add(Var "b",Var "i"),Var "j")]))) in
+  assert(ps=[{cells=[Some 100,[1,1;2,-1]];trips=[1,3;2,2]}]);
+  let _,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,placed [Sub(Var "i",Var "j")]))) in
+  assert(ps<>[] && List.for_all (fun p -> List.length p.trips <= 1) ps);
+  (* a relocated loop in a loop walked once whose binder it does not read runs again on the
+     same placements, and so does one in a call found again at the same trips *)
+  let r,_=walk (Loop("r",Lit 0,Lit 3,false,Loop("i",Lit 0,Lit 4,false,placed [cell]))) in
+  assert(r.relocated=[1,("program","i")] && r.repeated=[1]);
+  let again=Hashtbl.create 1 in
+  add_decl again "h" ["c"] (Loop("i",Lit 0,Lit 4,false,placed [Add(Var "c",Var "i")]));
+  let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile again (Sequence(Invoke("h",[Lit 7]),Invoke("h",[Lit 7]))) in
+  assert(r.repeated=[1]);
+  let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile again
+    (Loop("k",Lit 0,Lit 3,false,Invoke("h",[Mul(Lit 10,Var "k")]))) in
+  assert(List.length r.relocated=2 && r.repeated=[]);
+  (* An outer loop walked trip by trip (its work reads the binder): the loop inside is one
+     loop at every outer trip, its unit computed once on the placement at the first trips;
+     so is an inner loop whose lower bound moves with the trips of a relocated loop. *)
+  let reads_i=Computed([Var "i"],fun _ -> charge(Lit 1)) in
+  let r,ps=walk (Loop("i",Lit 0,Lit 3,false,Sequence(reads_i,Loop("j",Lit 0,Lit 2,false,placed [Add(cell,Var "j")])))) in
+  check "a relocated loop inside one walked trip by trip" "18" "9" r;
+  assert(ps=[{cells=[Some 100,[1,3;2,1]];trips=[1,3;2,2]}]);
+  assert(r.relocated=[2,("program","j");1,("program","i")] && r.repeated=[]);
+  let r,ps=walk (Loop("i",Lit 0,Lit 3,false,Sequence(reads_i,Sequence(placed [cell],
+    Loop("j",Mul(Lit 2,Var "i"),Add(Mul(Lit 2,Var "i"),Lit 2),false,placed [Add(Var "b",Var "j")]))))) in
+  assert(List.sort compare ps=[{cells=[Some 100,[1,2;2,1]];trips=[1,3;2,2]};{cells=[Some 100,[1,3]];trips=[1,3]}]);
+  assert(List.length r.relocated=2 && r.repeated=[]);
+  (* the same loop met twice at the same trips runs twice on the same cells; two loops
+     written alike are two loops (the check of the cells tells whether they share cells) *)
+  let twice=Loop("i",Lit 0,Lit 4,false,placed [cell]) in
+  let r,_=walk (Sequence(twice,twice)) in
+  assert(r.relocated=[1,("program","i")] && r.repeated=[1]);
+  let r,_=walk (Sequence(Loop("i",Lit 0,Lit 4,false,placed [cell]),Loop("i",Lit 0,Lit 4,false,placed [cell]))) in
+  assert(List.length r.relocated=2 && r.repeated=[]);
+  (* and so in two calls that differ in what their work reads and not in their cells *)
+  let alike=Hashtbl.create 1 in
+  add_decl alike "h" ["c";"w"] (Sequence(Computed([Var "w"],fun _ -> charge(Lit 1)),
+    Loop("i",Lit 0,Lit 4,false,placed [Add(Var "c",Var "i")])));
+  let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile alike (Sequence(Invoke("h",[Lit 7;Lit 1]),Invoke("h",[Lit 7;Lit 2]))) in
+  assert(r.stats.calls_computed=2 && r.relocated=[1,("h","i")] && r.repeated=[1]);
+  (* A call in a relocated loop walked trip by trip is computed once when its formal only
+     places cells (found again at the other trips, on the placement at the first trip), and
+     at every trip when its work reads the formal. *)
+  let calls=Hashtbl.create 2 in
+  add_decl calls "g" ["c"] (placed [Add(Var "c",Lit 1)]);
+  add_decl calls "r" ["c"] (Sequence(Computed([Var "c"],fun _ -> charge(Lit 1)),placed [Add(Var "c",Lit 1)]));
+  let in_loop callee =
+    seen:=[];
+    let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile calls
+      (Loop("i",Lit 0,Lit 5,false,Sequence(reads_i,Invoke(callee,[Mul(Lit 7,Var "i")])))) in
+    r.stats.calls_computed,r.stats.cache_hits,!seen in
+  assert(in_loop "g"=(1,4,[{cells=[Some 1,[1,7]];trips=[1,5]}]));
+  assert(in_loop "r"=(5,0,[{cells=[Some 1,[1,7]];trips=[1,5]}]));
+  (* a call found again brings the loops relocated inside it: found again in a loop walked
+     once at a later trip, they run again on the same cells *)
+  let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile again
+    (Loop("k",Lit 0,Lit 2,false,Choice(PIsZero(Var "k"),Invoke("h",[Mul(Lit 10,Var "k")]),
+      Loop("r",Lit 0,Lit 3,false,Invoke("h",[Mul(Lit 10,Var "k")]))))) in
+  assert(r.stats.calls_computed=1 && List.length r.relocated=2 && r.repeated=[2]);
+  (* a unit on more placements than its table keeps is computed for each *)
+  let r,ps=walk ~no_relocate:["program","i"] (Loop("i",Lit 0,Lit 5000,false,placed [cell])) in
+  check "a unit on five thousand placements" "10000" "5000" r;
+  assert(List.length ps=5000 && r.relocated=[]);
   (* a body whose work reads the binder is walked trip by trip, each trip's unit given the
      placement of the first trip *)
   let varying=Computed_placed([Var "i"],[cell],fun _ (p:placement) -> seen:=p :: !seen;charge(Lit 1)) in
   let r,ps=walk (Loop("i",Lit 2,Lit 6,false,varying)) in
   check "a relocated loop walked trip by trip" "8" "4" r;
-  assert(List.length ps=4 && List.for_all (fun p -> p={cells=[Some 106,3];trips=Some (1,4)}) ps && r.relocated=[1,("program","i")]);
+  assert(List.length ps=4 && List.for_all (fun p -> p={cells=[Some 106,[1,3]];trips=[1,4]}) ps && r.relocated=[1,("program","i")]);
   let _,ps=walk (Loop("i",Lit 5,Lit 6,false,placed [cell])) in
-  assert(ps=[{cells=[Some 115,0];trips=None}]);
+  assert(ps=[{cells=[Some 115,[]];trips=[]}]);
   (* through a call: the callee's formal moves with the caller's loop *)
   let decls=Hashtbl.create 1 in
   add_decl decls "g" ["c"] (placed [Add(Var "c",Lit 1)]);
   seen:=[];
   ignore (Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile decls (Loop("i",Lit 0,Lit 5,false,Invoke("g",[Mul(Lit 7,Var "i")]))));
-  assert(!seen=[{cells=[Some 1,7];trips=Some (1,5)}]);
+  assert(!seen=[{cells=[Some 1,[1,7]];trips=[1,5]}]);
   print_endline "layer_walk_cases: serial/parallel/calls/guards/refusals/Program/placement checks passed"

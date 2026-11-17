@@ -103,10 +103,12 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    gadget is known to be too large (an inverse QFT over the whole exponent register), `decompose`
    names it and `split` the loop depth of its runs, and the plan starts with them cut. Finer units
    keep every dependency: a source cell is the program's cell in every unit, and a unit cut out from
-   under a guard waits for the guard's records. Two cuts of one stage can still differ by a few parts
-   in ten thousand, because three rules of the walk add dependencies by an amount that depends on
-   the cut; each cut's row is an upper bound of the stage's longest path ("Known limits", the entry
-   of 2026-11-17). Decomposing a timed macro at the PPM
+   under a guard waits for the guard's records. Two cuts of one stage can still differ (by a few
+   parts in ten thousand on the Alice & Bob stages), because four rules of the walk add
+   dependencies by an amount that depends on the cut; each cut's row is an upper bound of the
+   stage's longest path, with one case that is not covered and that no audited stage has: a record
+   of a gadget that calls itself, used on both sides of that call, when the gadget is walked
+   through its calls ("Known limits", the entry of 2026-11-17). Decomposing a timed macro at the PPM
    and QEC layers keeps it timed at the prog layer, where its Toffolis need their service: the
    textbook program's `!ctl!cAddModN` is one unit there, and at the PPM and QEC layers its pieces are
    (the adders do not depend on the multiplier bit that controls the addition, so one unit serves
@@ -314,12 +316,34 @@ error names the unit:
     fresh at each trip (`Longest_path.loop_scope`). The loop is planned once when its body does the
     same work every trip, as before, and trip by trip otherwise; either way the records of the
     stage do not grow with the trips (GE2021's program stage has 2.6·10⁶ cells in its loop's
-    frame; named by their own index, the cells of all its trips did not fit 16 GB). That is exact
-    when no cell of another trip is a cell anything else names: `Layer_runtime.verify_cells`
-    checks it over the whole plan (no cell named by its index on a trip's cell; no two cells of
-    the loop a multiple of the slope apart; no two ranges of different slopes or loops meeting),
-    and a loop that fails is planned again as any other loop, every cell named by its own index.
-    Only the outermost such loop is relocated; a descending or parallel loop is not. With
+    frame; named by their own index, the cells of all its trips did not fit 16 GB).
+
+    Relocated loops nest. A unit inside several gets each placement at the first trip of all of
+    them, with a slope for each loop it moves with, and a cell is a record of the frame of the
+    innermost loop it moves with. Inside a relocated loop that is walked trip by trip nothing is
+    planned again for a trip that differs only in where its cells are: a loop met again at another
+    trip of the loops around it is the same loop (one number for one body, the same loops around,
+    the same trips, and the same first-trip values and slopes of the names that place its cells),
+    and a call whose formal only places cells is keyed by the formal's value at the first trips
+    and its slopes, so it is computed at one trip and found again at the others. GE2021's PPM
+    stage is planned so: the loop over its multiplications is walked trip by trip (each copies
+    another window of the exponent), the two loops over the windows of a multiplication are one
+    loop each at every multiplication, and the lookup, walked through its tree with a call and a
+    cell a node, is computed once for each of the two.
+
+    That is exact when the cells a moved cell stands for (the cell of the first trips plus each
+    loop's slope times its trip) are distinct at distinct trips and are cells of no other name of
+    the plan. `Layer_runtime.verify_cells` checks it over the whole plan, class by class (a class:
+    the cells of one loop that move with it and with the loops around it by the same slopes): a
+    cell moves with every relocated loop around the innermost one it moves with; no two cells of
+    a class with no loop inside are a multiple of the slope apart within the trips' reach; one
+    trip of a class with loops inside is narrower than its slope; the ranges that classes side by
+    side sweep over their trips do not meet; and no cell named by its index, nor a class's own
+    cell, is a cell of a class inside it (found exactly, by taking the cell to its trip). A loop
+    whose plan runs twice at the same trips of the loops around it (in a loop walked once that
+    does not move it, in a call found again, or met again on the same placements) runs on the
+    same cells and fails as well. A loop that fails is planned again as any other loop, every
+    cell named by its own index. A descending or parallel loop is not relocated. With
     `walk wide-parities` no loop is relocated (a wide parity reads every cell).
   - **Everything cut out from under a guard waits for the guard's records.** The guard is a unit of
     its own (an empty frame under the guard), charged in the plan as the first part of an envelope;
@@ -332,37 +356,41 @@ error names the unit:
 
   | Stage | Before | After | | Time, footprint |
   |---|---:|---:|---:|---|
-  | `AliceBob.prog` | 17,553,230,730,000 | 18,753,241,878,000 | +6.84% | 2.4 s, 0.1 GB |
-  | `AliceBob.qppm` | 96,736,099,630,000 | 98,920,823,407,000 | +2.26% | 52 s, 0.5 GB |
-  | `AliceBob.qec` | 49,734,322,623,000 | 50,216,930,236,000 | +0.97% | 5 s, 0.4 GB |
-  | `AliceBobLdpc.prog` | 17,553,230,730,000 | 18,753,241,878,000 | +6.84% | 2.5 s, 0.1 GB |
-  | `AliceBobLdpc.qppm` | 101,163,793,708,000 | 103,478,972,103,000 | +2.29% | 58 s, 0.6 GB |
-  | `AliceBobLdpc.qec` | 113,394,521,225,000 | 113,394,521,225,000 | none | 130 s, 10.3 GB |
-  | `Gidney2025.prog` | 13,027,321,700,000 | 14,359,549,500,000 | +10.23% | 2.4 s, 0.2 GB |
-  | `Gidney2025.qppm` | 143,089,270,790,000 | 146,579,474,063,000 | +2.44% | 65 s, 1.2 GB |
-  | `Gidney2025.qec` | 159,627,796,987,000 | 168,614,597,037,000 | +5.63% | 21 s, 0.8 GB |
-  | `GE2021.prog` | 17,936,222,975,500 | 17,936,222,975,500 | none | 245 s, 5.1 GB |
-  | `GE2021.qppm` | 57,564,323,388,377,000 | not computed | | stopped at 17.9 GB after 282 s |
+  | `AliceBob.prog` | 17,553,230,730,000 | 18,753,241,878,000 | +6.84% | 3 s, 0.2 GB |
+  | `AliceBob.qppm` | 96,736,099,630,000 | 98,920,823,407,000 | +2.26% | 94 s, 0.6 GB |
+  | `AliceBob.qec` | 49,734,322,623,000 | 50,216,930,236,000 | +0.97% | 8 s, 0.4 GB |
+  | `AliceBobLdpc.prog` | 17,553,230,730,000 | 18,753,241,878,000 | +6.84% | 4 s, 0.2 GB |
+  | `AliceBobLdpc.qppm` | 101,163,793,708,000 | 103,478,972,103,000 | +2.29% | 89 s, 0.6 GB |
+  | `AliceBobLdpc.qec` | 113,394,521,225,000 | 113,394,521,225,000 | none | 141 s, 10.5 GB |
+  | `Gidney2025.prog` | 13,027,321,700,000 | 14,359,549,500,000 | +10.23% | 4 s, 0.2 GB |
+  | `Gidney2025.qppm` | 143,089,270,790,000 | 146,579,474,063,000 | +2.44% | 102 s, 1.2 GB |
+  | `Gidney2025.qec` | 159,627,796,987,000 | 168,614,597,037,000 | +5.63% | 31 s, 0.8 GB |
+  | `GE2021.prog` | 17,936,222,975,500 | 17,936,222,975,500 | none | 195 s, 2.8 GB |
+  | `GE2021.qppm` | 57,564,323,388,377,000 | 57,601,240,479,443,000 | +0.064% | 712 s, 3.9 GB |
+  | `GE2021.qec` | 94,178,989,472,000 | 94,178,989,472,000 | none | 769 s, 8.4 GB |
 
   `AliceBobLdpc.qec` does not change: its plan has whole gadgets as units (its `timed` lines name no
   gadget of the stage), with no guard cut and no cell crossing two units. Units recur as before:
   the forms are those of before with the guards' own units (Gidney2025's QEC stage: 99 where it
   had 95; GE2021's program stage: 27 and 27), and a form has one instance a placement
-  (Gidney2025's QEC stage: 154,685 where it had 13,680, and 3.0·10⁶ unit applications where it had
-  1.7·10⁶; GE2021's program stage: 7,326 where it had 5,656, and 3.6·10⁶ applications where it had
-  2.0·10⁶). In each of these stages the loop over the primes or windows of the outermost level is
-  a relocated loop; a loop first planned so and found to share a cell with something else
-  (`gLoop1:j` and `gQftMeasure:u` in the Alice & Bob and Gidney2025 stages) is planned again as any
-  other, which is where the planning time goes.
+  (Gidney2025's QEC stage: 3.0·10⁶ unit applications where it had 1.7·10⁶; GE2021's program stage:
+  7,102 instances where it had 5,656, and 2.0·10⁶ applications as before). GE2021's three stages
+  have three relocated loops each and none planned again; at the PPM layer they are the loop over
+  the multiplications and, inside it, the two loops over the windows of a multiplication, with
+  12,210 instances and 2.1·10⁶ applications (5.2·10⁵ calls computed, the lookup's tree twice); the
+  QEC layer has 10,124 and 3.6·10⁶. In the Alice & Bob and Gidney2025 stages a loop first planned
+  as a relocated loop and found to share a cell with something else (six loops a stage and seven
+  in Gidney2025's QEC stage, `gLoop1:j` and `gQftMeasure:u` among them) is planned again as any
+  other, which is where the planning time goes: each such finding plans the stage again, and the
+  instances of the plans given up stay (Gidney2025's QEC stage has 226,395 instances).
 
   Rows computed before this fix are to be computed again. Of the rows above, the six of the Alice &
-  Bob audit are installed; the others are measurements. `GE2021.qppm` does not fit the machine yet: its planning passed 16 GB (its walk of
-  before peaked at 4.1 GB), and `GE2021.qec` was not started. In that stage the instances of the
-  units of one trip of the relocated loop, one a placement, are what grows: a loop inside a
-  relocated loop is planned trip by trip with every placement at its own value.
+  Bob audit are installed and `GE2021.qec` stands as installed (its row does not change); the
+  others are measurements against the bounds installed before the fix.
 
-  **What still depends on the cut, upward only.** After the fix no cut drops a dependency; three
-  rules add some, by an amount that depends on the cut, each pinned by a case in the tests:
+  **What still depends on the cut, upward only.** After the fix no cut drops a dependency, but for
+  the one case named below, which no stage of the audits has; four rules add some, by an amount
+  that depends on the cut, each pinned by a case in the tests:
   - *The blocks of a magic request* (`Source_events.qec_extract`): beyond the blocks of the events
     on its state's blocks, a request waits for the blocks of every event of its unit that reads,
     through any chain of records, what those events wrote. The reach ends with the unit, so a
@@ -373,6 +401,12 @@ error names the unit:
   - *The lagging-wire rule* (`Longest_path.apply`): a wire that enters a unit earlier than the
     others by more than the unit's length starts late, and leaves the unit later than its events
     need. It depends on the units' lengths.
+  - *The frame of a gadget that calls itself* (`Longest_path`, `enter_scope`): a gadget walked
+    through its calls has one frame, started afresh at each call of it, also at a call it makes
+    of itself. After that call the outer call's records are the inner call's of the same name, so
+    a write of one waits for the inner call's accesses. A lookup's tree of depth two whose nodes
+    measure into one record takes 32 ns as a unit and 43 walked through its calls. The lookup of
+    GE2021's PPM stage is walked so (`unaryQROMSegCoh` is larger than one unit).
 
   On two steps of Alice & Bob's phaseup loop (`gLoop4Step`, the constant given every bit so that
   the second rule reserves nothing more), four cuts (one unit, a unit a step, the steps walked, the
@@ -380,6 +414,19 @@ error names the unit:
   scratch build 23,407, 23,407, 23,444 and 23,444; with the first and the third off, 23,407 in every
   cut. Before the fix the walked cuts of one step gave 11,438 and 11,439 µs where one unit gives
   11,685; they give 11,638 and 11,737 now.
+
+  **The case that is not covered: a record of a frame on both sides of a call of the gadget
+  itself.** In a gadget that calls itself and is walked through its calls, a record that the outer
+  call writes before the inner call and reads after it has lost its write when the inner call
+  started the frame afresh, and the read does not wait for it: a stage of a few statements (a
+  measurement into `m[0]`, the call, a frame under `m[0]`, a measurement of the framed qubit; the
+  inner call measures another qubit into another record) takes 21 ns as a unit and 11 walked
+  through its calls. It is so before the fix and after it (no source cell is in it).
+  No stage of the audits has such a record: the gadgets that call themselves are the lookups'
+  trees (`unaryQROMSegCoh`, `jcQROM`, `iqQrom1`, `iqQrom2`, in twelve PPM and QEC stages), and in
+  none of them is a record of the gadget, by its index as written, on both sides of a call of the
+  gadget. Until the walker keeps the outer call's frame over the inner call, a gadget that calls
+  itself is to be read for such a record before it is named in `decompose`.
 
   The Alice & Bob stages with whole gadgets as units (their `timed` lines removed) against the rows
   as written: `AliceBob.qppm` 98,585,054,505,000 ns (the row as written is 0.34% above),
