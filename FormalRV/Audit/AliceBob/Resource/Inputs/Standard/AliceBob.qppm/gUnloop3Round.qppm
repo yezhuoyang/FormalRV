@@ -1,6 +1,0 @@
-gadget gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
-  gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) @ id()
-  ventCorrectAt(3·(W3b·ell)+3·((W3b·ell)·(W3a-(u2+3)))+(W3b·(W3a-(u2+3)))·(2^(2·w3)-2·w3)+W3b·(2^(2·w3)-2·w3)+cb+ell·(W3a-(u2+3))+(W3a-(u2+3))-(10·((W3b·ell)·u2)+3·((W3b·ell)·(W3a-2))+10·(W3b·u2)+4·((W3b·u2)·(2^(w3)-(w3+1)))+4·((W3b·u2)·(2^(2·w3)-(2·w3+1)))+(W3b·(W3a-2))·(2^(2·w3)-2·w3)+W4·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+ell+ell·(W3a-2)+(W3a-2)+1), 1, ell+1, helpBase+1, 3) @ id()
-  accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
-  gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 5·W3b+5·(W3b·ell)+2·(W3b·(2^(w3)-(w3+1)))+2·(W3b·(2^(2·w3)-(2·w3+1)))+cb) @ id()
-

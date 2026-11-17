@@ -1,5 +1,0 @@
-gadget addConstMeasured(W, d, cb):
-  prepConst(W, d) @ id()
-  gidneyAddMeasured(W, cb) @ id()
-  prepConst(W, d) @ id()
-

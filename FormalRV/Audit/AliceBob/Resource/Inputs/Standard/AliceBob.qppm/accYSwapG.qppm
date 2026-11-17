@@ -1,5 +1,0 @@
-gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
-  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
-  cxCascade(bits, yStride, yBase, aStride, aBase) @ id()
-  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
-

@@ -1,6 +1,0 @@
-gadget gidneyMeasReverse(n, cb):
-  gidneyMeasLastRev(n-1, cb) @ id()
-  for 0 <= k < (if 0 < n-2 then n-2 else 0):
-    gidneyMeasInteriorRev(n-(k+2), cb+k+1) @ id()
-  gidneyMeasFirstRev(cb+n-1) @ id()
-

@@ -1087,6 +1087,73 @@ rewritten. All subsequent admission and lowering checks still run. This is an
 OCaml compiler option, with controls in `test/program_completeness.ml`, not a
 new source-language construct or a claimed compiler-correctness theorem.
 
+**The cat form selected again (`cat-cells`, opt-in).** A `.qppm` compiled with the standard Toffoli form
+(`prepare_mapped_qppm --accx-open`: every Toffoli window one `|AutoCCZ⟩` consumption) measures the Toffoli's
+target through `X_t Z_anc`, a product a cat qubit's operations do not measure. `Cat_cells` reaches the cat form
+(`TofAndOpen`, [the selection note](CCZ_SELECTION_PASS.md) §8.17) from that `.qppm`, with the front end's own
+passes ([the pass chain](PROG_TO_QPPM_PASSES.md)), on every gadget body and on the program body:
+
+1. *Templates.* P6 is inverted. Under the control skeleton (`Pass_ir`: a measurement, a call, `when`, a record
+   parity and its guard, a loop, a choice) every statement starts an instance of a template: a frame, a `|Y+⟩`
+   quarter rotation, a `|T⟩` injection, a synthesised rotation, a Toffoli through `|AutoCCZ⟩` or through a plain
+   `|CCZ⟩`, a CCZ through `|CCZ⟩`. An instance is recognised by regeneration: its operands, its ancilla site
+   and its record base are read off its first statements, `Pass_alloc.instantiate` writes the candidate there,
+   and the statements found must be the statements written. The whole body must then be `Pass_alloc.run` of
+   the templates read, line for line. A body that is not is refused with its name, the line and both texts; a
+   body already in the cat form is refused at its first `X`-coupled quarter or AND cell. A loop whose pitch
+   the allocator bounds otherwise from the printed bounds than it did from the source's is refused the same
+   way: the interval bound follows the spelling, and the canonical spelling can simplify a bound
+   (`Pinnacle.prog`'s `pnReverseStep`: the source's `2^(2·w3 − (2·w3)/2 − 1 − i)` prints as `2^(w3 − (i+1))`,
+   whose bound over `i` is `2^(w3 − 1)` where the source's is `2^(2·w3 − 1)`).
+2. *Rotations.* P5 is inverted on each block. A frame is its Pauli, a quarter rotation or an injection its
+   rotation, and a Toffoli template the dictionary's Toffoli as P4 leaves it: the closed window
+   `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`, with the distinctness of its three wires. After an open window
+   the standard form wrote the quarter `Q(−Z_t)` it gave back to the run, and that template is read as that
+   rotation.
+3. *`M-CxPCx`.* The cat form conjugates a Pauli between two equal CNOTs before the merge, and a `.qppm` holds
+   merged rotations. Where the rotations at a CNOT's first quarter are `merge(CX(c,t) P CX(c,t))`, for `P` the
+   dictionary's `Z` on `t` or `X` on `c`, they become `conjugate_cx(CX(c,t) P CX(c,t))`. Both sides are
+   computed by the front end's functions (`Ppmc.merge_cliffords`, `Pass_merge.conjugate_cx`) and both are the
+   product `CX P CX`. A Pauli the CNOT does not move leaves frames and no measurement; they stay as the merge
+   wrote them, where the direct compile writes one frame.
+4. *Selection and allocation.* `Pass_select.run` under `TofAndOpen` (`S-AND`, `S-AND-OPEN`, `S-HX` with the
+   measurement that follows the block, `S-CXCX`), then `Pass_alloc.run`. A body whose statements do not change
+   is kept as it was read.
+
+A `.qppm` prints its indices as the allocator wrote them or through the verified normaliser (`Canon_emit`, as
+`prepare_mapped_qppm` does). The pass reads the first spelling, then the second (`Canon_service`, which needs
+`nexpr_canon`), and writes its bodies in the spelling it read, as the reader reads the front end's text.
+
+The driver runs it first, on the parsed source: after the closed-program projection and the entry-contract
+wrapping, before `--specialize` and before every other pass. It reads a body as the allocator's output, which
+specialisation, root inlining, the copies of `split-residues` and the other rewrites do not keep; the passes
+after it then see the source that `prepare_mapped_qppm --and-open` writes. Its line lists the bodies selected
+again and counts the Toffoli windows, the Hadamards, the CNOT pairs and the conjugated Paulis.
+
+The result is the direct compile's body (`--and-open`) wherever the standard merge and the cat form's merge
+leave the same rotations, and what a `.qppm` does not print cannot change a match: the sign and exponent of a
+Pauli, a rotation by a multiple of 2π, a positive quarter rotation followed by its own Pauli, which prints as
+the negative one, and in the canonical spelling the source's spelling of a wire (`S-HX` compares the
+Hadamard's wire with the measured one as they are written). A `|T⟩` injection is never taken into a window,
+since the standard form did not take it. Where the two differ, the pass's body is another selection of the
+same rotation product. On `AliceBob.prog` (53 bodies) the two forms write ten bodies differently, and the pass
+gives the direct compile's statements for each of them; one is `gidneyCompare`, whose phase is a `Z` between
+two equal CNOTs. On the audit root's `AliceBob.qppm`, with the options of the audit's standard point,
+`prepare_qec --opt cat-cells` writes the `.qec` installed at that point.
+
+Premise, not checked: the AND cell is the window's Toffoli only on a target that is `|0⟩` (`Ppmc.and_tel`), as
+for the form itself. The pass has no Lean pass; `prepare_qec` prints `Cat_cells.status` with the lowering and
+with the output's notes, as it prints the status of `reset-read`.
+
+Tests: `test/cat_cells.ml`. The pass on the standard compile gives the direct compile, body by body, on small
+sources (a Toffoli, an open window, a Hadamard that is not read out next and one that is, two CNOTs from one
+control, a `Z` on the target and an `X` on the control between two equal CNOTs, a loop and a nest with a Toffoli
+inside, a Toffoli through a plain `|CCZ⟩`, a CCZ window), on the measured adder and on `AliceBob.prog`, in both
+spellings; a Toffoli written as seven injections keeps them; a body in the cat form, a rotation statement, an
+instance with another record and an instance at another site are refused; `prepare_qec --opt cat-cells` on the
+measured adder's standard compile writes the `.qec` of its direct compile and prints the line and the status,
+and on the installed `AliceBob.qppm` the installed `.qec` of the standard point.
+
 **After the copies.** A pass that copies gadgets (`split-residues`, `clone-by-value`, `window-copies`) sends
 the calls it can to the copies; a gadget whose every call went to a copy is then reached by no call. With
 `--closed-program` the driver closes the program again after that pass (`Split_residues.close_after`): a gadget

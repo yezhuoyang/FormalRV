@@ -23,6 +23,9 @@
 /FormalRV/Audit/Zhou2025/Resource/Inputs/** -text
 /FormalRV/Audit/Zhou2025/Resource/Sensitivity/** -text
 /FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/AliceBob/*.sysprog/** -text
+/FormalRV/Audit/AliceBob/Resource/Inputs/** -text
+/FormalRV/Audit/AliceBob/Resource/Reports/PaperPoint/** -text
 # These new audit stages have byte-identity ledgers; preserve their emitted bytes.
 /FormalRV/Audit/Beverland2022/*.prog/** -text
 /FormalRV/Audit/Beverland2022/*.qppm/** -text

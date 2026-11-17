@@ -1,5 +1,0 @@
-gadget addConstNoCarry(W, d, cb):
-  prepConst(W, d) @ id()
-  gidneyAddNoCarry(W, cb) @ id()
-  prepConst(W, d) @ id()
-

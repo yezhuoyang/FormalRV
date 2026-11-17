@@ -1,9 +1,0 @@
-spec gQftStage:
-  ∀ r < 2 . ∀α .
-  requires     base + k < dim ∧ mb < dim ∧ base + k ≠ mb ∧ top ≤ mb
-  assumes      {{ Σ z < 2^dim . (Σ s < 2 . (Σ x < 2 . (α(z + 2^dim*s) * ω(s*x, 2)/sqrt(2)) * (
-  |z⟩_q[0, dim) ⊗ |x⟩_q[base+k] ⊗ |0⟩_q[mb]))) }}
-  ensures {{ Σ z < 2^dim . α(z + 2^dim*r) * ( |z⟩_q[0, dim) ⊗ |r⟩_q[base+k] ⊗ |r⟩_q[mb]) }} given c[mb-top, mb+1-top) = r  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gQftStage(base, k, mb) + pT * NT_gQftStage(base, k, mb) + pI * N_I)
-  outcomes     none
-  resource   { meas: 7, frame: 6, magicT: 0, synthEps: 0 }
-

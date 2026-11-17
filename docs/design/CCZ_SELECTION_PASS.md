@@ -566,8 +566,8 @@ Every product has one letter type; the products 5, 6 and 10 share no qubit and r
 selected by a record.
 
 **Option.** `Pass_select.TofAndOpen`; `prepare_mapped_qppm --and-open`. No unit of `progc`'s table uses it.
-`FormalRV/Audit/AliceBob/Resource/Inputs/Standard/AliceBob.qppm`, the stage of that audit's chip, is compiled with it; the
-audit root's `AliceBob.qppm` is compiled with `--accx-open`.
+`FormalRV/Audit/AliceBob/AliceBob.qppm` is compiled with `--accx-open`; that audit's `.qec` reaches this form through
+`prepare_qec --opt cat-cells`.
 
 **Tests.** `compiler/test/and_form.ml`: on a clean target the template is `Ppmc.ccx_tel`'s channel on 48
 state-vector runs and on another target it is not; the measured adder of `FormalRV/Examples/MeasAdder` on 2,
@@ -611,6 +611,14 @@ letters out of the text. Both are equalities of the rotation product.
 
 Tests: `compiler/test/and_form.ml` (a `Z` or an `X` between two equal CNOTs measures nothing with the form and
 leaves the same state; a pair is six quarters with the form, four without, the same state).
+
+**From a standard-form `.qppm`.** The form is also reached without the source: `prepare_qec --opt cat-cells`
+(`Cat_cells`, [the lowering note](QPPM_TO_QEC_PASSES.md) §8.5) reads the templates of a `.qppm` compiled with
+`--accx-open` or `--ccx-open` back to their rotations and selects them again with `TofAndOpen`, by
+`Pass_select.run` and `Pass_alloc.run`. `M-CxPCx` runs before the merge, so the pass applies it to what the
+merge leaves of `CX(c,t) P CX(c,t)` for a Pauli the CNOT moves. On `AliceBob.prog` it gives the statements of
+`--and-open` for every body, and the audit root's `AliceBob.qppm` lowers with it to the `.qec` of the chip's
+stage (`compiler/test/cat_cells.ml`). The premise of `S-AND` is the same and is not checked there either.
 
 **What it is not.** It is not the paper's cell qubit for qubit. The paper teleports its Hadamard through a
 `|CZ>` state made from two `|i>` states and a third kept as a catalyst for the whole operation; the template

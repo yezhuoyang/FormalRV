@@ -1,4 +1,5 @@
 import FormalRV.Audit.AliceBob.Resource.Logical.PaperModel
+import FormalRV.Audit.AliceBob.Resource.Runtime.HierarchicalRuntime
 import FormalRV.Audit.AliceBob.Semantic.Bindings.Source
 import FormalRV.Audit.AliceBob.Semantic.Reduce.ReduceSource
 import FormalRV.Audit.AliceBob.Semantic.Unreduce.UnreduceSource
@@ -27,6 +28,8 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
 - the paper-model certificate, which evaluates the paper's closed forms at its RSA-2048 point
   (Toffoli and `|i⟩` counts, the physical qubits of the repetition-cat and LDPC-cat chips, the
   cycles of a shot);
+- the layer runtimes: the services, the written bounds of the `.prog`, `.qppm` and `.qec` stages, the
+  System row and the gaps between them (`Resource.Runtime.HierarchicalRuntime`);
 - the gadget table of `AliceBob.prog` and its agreement with Gidney2025's gadgets
   (`Semantic.Bindings.Source`);
 - the arithmetic of the windowed reduction step (`Semantic.Reduce.WindowArith`) and the source rows

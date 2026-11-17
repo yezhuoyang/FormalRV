@@ -1,5 +1,0 @@
-gadget prepConst(W, d):
-  for 0 <= j < W:
-    if (d >> j) % 2 = 1:
-      frame X q[3·j]
-

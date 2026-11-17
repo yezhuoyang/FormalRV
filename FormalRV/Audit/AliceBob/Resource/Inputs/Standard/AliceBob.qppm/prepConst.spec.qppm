@@ -1,8 +1,0 @@
-spec prepConst:
-  ∀ x < 2^W .
-  requires 3*W ≤ dim
-  assumes {{ |x⟩_q[0, 3*W : 3) }}
-  ensures {{ |bitXor(W, x, d)⟩_q[0, 3*W : 3) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_prepConst(W, d) + pT * NT_prepConst(W, d) + pI * N_I)
-  outcomes none
-  resource   { meas: 0, frame: W, magicT: 0, synthEps: 0 }
-

@@ -396,7 +396,7 @@ row of weight 16 takes the same chain of 17 qubits: one covering code a covered 
 
 ### The audit's program on two kinds of block
 
-**The small point.** The chip's measurement-level stage (`Resource/Inputs/Standard/AliceBob.qppm`, its header's code set to the point's
+**The small point.** The audit program compiled with `--and-open` (the form the option `cat-cells` gives; its header's code set to the point's
 repetition code) at the parameters of the earlier small point (two primes, a 4-bit exponent, 114 wires), on one
 block of the toy family and repetition blocks of distance 5. Two layouts:
 

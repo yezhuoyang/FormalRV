@@ -1,4 +1,0 @@
-gadget gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
-  for 0 <= k2 < W3b:
-    gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, W3a-(u2+1), W3b-(k2+1), tOff+2·((2·W3b+2·(W3b·(W3a-(u2+1)))-(k2+1))·2^(2·w3)), W3b+W3b·(W3a-(u2+3))+recBase-(cb+5·(ell·k2)+6·k2+2·(k2·(2^(w3)-(w3+1)))+2·(k2·(2^(2·w3)-(2·w3+1)))+1), cb+5·(ell·k2)+5·k2+2·(k2·(2^(w3)-(w3+1)))+2·(k2·(2^(2·w3)-(2·w3+1)))) @ id()
-

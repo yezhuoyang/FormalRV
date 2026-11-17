@@ -1910,6 +1910,13 @@
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
 
 (test
+ (name cat_cells)
+ (modules cat_cells)
+ (libraries formalrv_compile unix)
+ (deps (universe))
+ (action (run %{test} %{exe:../bin/prepare_qec.exe})))
+
+(test
  (name alicebob_reduce)
  (modules alicebob_reduce)
  (deps (universe))

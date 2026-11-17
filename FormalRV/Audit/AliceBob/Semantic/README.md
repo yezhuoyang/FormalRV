@@ -82,8 +82,10 @@ with the reduced exponent, which the parked qubit does here, and `ell + 1 ≤ W4
 
 ## What is not proved
 
-- **The chip's Toffoli form.** The stages of the chip (`Resource/Inputs/Standard`) are the same program under
-  the form `TofAndOpen` (`--and-open`), the paper's cell: an AND into a clean qubit. The Lean pass chain does
-  not have it; it is correct only on a target in `|0⟩`, and no layer of the chain carries a fact about the data
-  state. `compiler/test/and_form.ml` runs the adder and the power products of this program on state vectors
-  against their lowering through `|AutoCCZ⟩`, on registers of two and three qubits (finding A19).
+- **The encoded stage's option `cat-cells`.** The `.qec` is lowered from the proved `.qppm` with an option that
+  selects the Toffoli and Clifford templates again in the forms a cat qubit's operations run; every Toffoli
+  becomes the paper's cell, an AND into a clean qubit (the form `TofAndOpen`). The option has no Lean pass, as
+  the other options of that stage have none; its cell is correct only on a target in `|0⟩`, and no layer of the
+  Lean chain carries a fact about the data state. `compiler/test/and_form.ml` runs the adder and the power
+  products of this program on state vectors against their lowering through `|AutoCCZ⟩`, on registers of two
+  and three qubits (finding A19).

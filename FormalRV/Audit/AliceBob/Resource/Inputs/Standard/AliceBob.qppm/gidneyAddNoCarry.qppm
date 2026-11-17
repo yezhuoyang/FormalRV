@@ -1,9 +1,0 @@
-gadget gidneyAddNoCarry(n, cb):
-  gidneyForwardProp(n-1) @ id()
-  finalCxCascade(n) @ id()
-  for 0 <= k < n-1:
-    if n-(k+2) != 0:
-      gidneyMeasInteriorRev(n-(k+2), cb+k) @ id()
-    else:
-      gidneyMeasFirstRev(cb+k) @ id()
-

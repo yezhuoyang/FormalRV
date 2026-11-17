@@ -37,7 +37,7 @@ less were refused, and are why the offer stays there:
 
 | Item | Value |
 |---|---|
-| Stages and inputs | those of [`../Standard`](../Standard/README.md): its `AliceBob.qec/` (md5 `0eb64bb1`), `../Instance/rsa2048.inputs` (md5 `5d486b70`) |
+| Stages and inputs | those of [`../Standard`](../Standard/README.md): the audit root's `AliceBob.qec/` (md5 `0eb64bb1`), `../Instance/rsa2048.inputs` (md5 `5d486b70`) |
 | Compiler | `qec_sys_staged` with `--maintenance background`, the point, and `--opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,route-rounds,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,late-prep,wide-loops,guard-windows,factory-holds,derive-contracts,cat-gates,cat-rotations-outside`. `frame-order`, which the Gidney2025 recipe also names, is refused on this program at C4 (two record-frame orders of `powerProductRelease` not proved). With `trip-clocks` and `dyadic-clocks` as well the compiler writes a listing the VM refuses (`RECORD_NOT_READY`: in `gGradientPrep`, the loop of the rotations' words reads a record 20 ms before its write completes); before the Fourier readout was in the program the two options were part of this point, which then gave 6.22 days. |
 | Listing | [`AliceBob.sysprog/`](AliceBob.sysprog) here, joined md5 `783e292dbdc0f4d3ac9e2abd99056b7e`; `gate_alphabet --cat`: CNOT gates and Hadamards on ancilla qubits, and the `CZ` (9 lines) and `CY` (1) of the rotation items (finding A17) |
 | VM | the VM and environment of the standard run: [`vm.json`](vm.json) |
