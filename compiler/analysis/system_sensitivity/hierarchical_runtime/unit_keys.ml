@@ -4,6 +4,26 @@ open Formalrv_compile
 
 (* The charge tag whose count is the instance id of a registered unit. *)
 let id_tag = "runtime_unit_id"
+(* The charge tag whose count is the instance that holds a guard's records:
+   what a plan puts under a guard waits for them (Longest_path). *)
+let guard_tag = "runtime_guard_records"
+
+(* The variables of a source cell's index [e] that the index does not read as
+   a plain sum: both sides of a product of two expressions with variables, and
+   everything under a power, a quotient, a remainder, a table index, a
+   comparison or a bounded sum. A cell moves with a placement only through
+   sums, differences and products by a number (Source_events.Moved), so these
+   are keyed by their values, like the variables that decide events. *)
+let rec rigid_vars (e : Gexpr.idx) : string list =
+  let vars = Sysc_ir.expr_vars in
+  match e with
+  | Gexpr.Lit _ | Var _ -> []
+  | Add (a,b) | Sub (a,b) -> rigid_vars a @ rigid_vars b
+  | Mul (a,b) -> if vars a<>[] && vars b<>[] then vars a @ vars b else rigid_vars a @ rigid_vars b
+  | Pow (a,b) | Div (a,b) | Mod (a,b) | Sum (_,a,b) -> vars a @ vars b
+  | Arr (_,a) | TableMax (_,a) -> vars a
+  | IfLt (a,b,c,d) -> vars a @ vars b @ rigid_vars c @ rigid_vars d
+  | RecBand (a,b,c) -> vars a @ vars b @ vars c
 
 let rec idx_mentions_tables tables (e : Gexpr.idx) = match e with
   | Gexpr.Arr (n,a) -> List.mem n tables || idx_mentions_tables tables a

@@ -117,6 +117,42 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
       @ List.filter_map (fun (fam,patch) -> if fam="LogicalAncilla" then None else Some patch) c.cmblocks @ [c.cmrounds]
   | _ -> []
 
+(* The indices of the source cells a statement names. Their variables place
+   the cells: a unit is extracted once at one base for each, and the program's
+   cells are named from their values at each call (Layer_runtime). *)
+let rec sel_cells = function
+  | Qec_ast.SelSrc (_,i) -> [i] | SelNot s -> sel_cells s | SelBits _ | SelSeam -> []
+let stmt_cell_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let factor (f : lfactor) = match f.lsel with Some s -> sel_cells s | None -> [] in
+  let target t = List.concat_map factor t in
+  let family = function Some (_,_,_,t) -> target t | None -> [] in
+  match s with
+  | MergeOp (t,m) -> target t @ (match m with
+      | Some { mfan=Some f;_ } -> factor f.ffactor @ Option.to_list f.fsrc | _ -> [])
+  | Extract (_,Some s) -> (match s.eparents with Some t -> target t | None -> [])
+  | Split (Some s) -> target s.yields
+  | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
+  | Frame t -> target t
+  | CondFrame (sels,t) -> List.concat_map sel_cells sels @ target t
+  | ParityRec (_,_,_,sels,_) -> List.concat_map sel_cells sels
+  | StoreSrc (_,i,s) -> i :: sel_cells s
+  | CondMerge (sels,a,b) -> List.concat_map sel_cells sels @ target a @ target b
+  | MergeBatch (ts,_) -> List.concat_map target ts
+  | Transversal { tblocks; _ } -> target tblocks
+  | TransversalFan x -> factor x.ucover @ factor x.ufan.ffactor
+  | PpmRot r -> target r.raxis
+  | Surgery s -> List.concat_map target s.products @ family s.pfam
+  | SplitSurgery (ts,pfam,_,_) -> List.concat_map target ts @ family pfam
+  | CatMeasure c -> List.concat_map target c.cmproducts
+  | _ -> []
+let rec prog_cell_exprs (p : Qec_ast.prog) = match p with
+  | Qec_ast.Skip | Call _ -> []
+  | Stmt s -> stmt_cell_exprs s
+  | Seq (a,b) -> prog_cell_exprs a @ prog_cell_exprs b
+  | ForRange (_,_,_,b) -> prog_cell_exprs b
+  | Guard (sels,b) -> List.concat_map sel_cells sels @ prog_cell_exprs b
+
 (* The variables inside a power (its base or its exponent) of [e]. A variable a
    unit binds to the relocation base (record-only, frame-local ancilla) must not
    be one: 2^65536 has no value. *)
@@ -216,10 +252,27 @@ type plan = {
 }
 
 (* [register key values] is called for each evaluated unit and returns the
-   charges of that unit: its identifier and its Toffoli requests. *)
-let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+   charges of that unit: its identifier and its Toffoli requests.
+
+   Source cells. A variable that only places source cells (it occurs in the
+   index of a cell and decides no event) is a placement of the unit: the unit
+   is extracted once with each placement at the relocation base
+   (Source_events.placed), and [register] receives the value of each at the
+   call, so that a cell stored in one unit and read in another is one record,
+   the program's. A unit named in [fixed_cells] (a unit gadget, or the gadget
+   that owns a run) takes the values in its key instead and is extracted for
+   each. Every other base is given as Source_events.rebased, which no cell
+   index may read.
+
+   Guards. A guard around a call or a walked loop is, in the plan, an envelope
+   whose first part is the guard's own unit (a frame on no block under the
+   guard, which reads the guard's records), charged as [Unit_keys.guard_tag]:
+   everything cut out from under the guard waits for those records, as the
+   events of one run under that guard do. *)
+let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ?(fixed_cells=[]) ?(no_relocate=[])
+    ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
     ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option
-      -> (relocation_key * int) option -> Layer_walk.charge list) =
+      -> (relocation_key * int) option -> Layer_walk.placement -> Layer_walk.charge list) =
   let open Qec_ast in
   let gadgets=Hashtbl.create 64 in
   List.iter (fun (g:gadget) -> Hashtbl.replace gadgets g.gname g) qec.gadgets;
@@ -239,7 +292,11 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
      through its own loops and calls, like a gadget with a timed macro inside. *)
   let ancestor name=(has_timed name && not (List.mem name timed)) || List.mem name decompose in
   (* Unavailable names: program parameters without a value, unavailable
-     tables, and (to a fixpoint) formals that receive an unavailable value. *)
+     tables, and (to a fixpoint) formals that receive an unavailable value.
+     A walked gadget's formal that is unavailable at one call is unavailable at
+     every call, and its units then reserve what it decides, where the gadget
+     as one unit is keyed call by call: an over-approximation of the walked
+     cut, which only adds events. *)
   let point_names=List.map fst point in
   let unavailable_params=List.filter (fun p -> not (List.mem p point_names)) qec.params in
   let blocked=Hashtbl.create 64 in
@@ -301,8 +358,38 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
     changed:=false;
     Hashtbl.iter (fun name (g:gadget) -> if arg_flows name g.gbody then changed:=true) gadgets
   done;
+  (* Formals that place source cells, to a fixpoint through call arguments. *)
+  let placing=Hashtbl.create 64 and rigid=Hashtbl.create 64 in
+  let places g x = Hashtbl.mem placing (g,x) and is_rigid g x = Hashtbl.mem rigid (g,x) in
+  let mark t g changed v = if not (Hashtbl.mem t (g,v)) then (Hashtbl.replace t (g,v) (); changed:=true) in
+  let rec cell_flows g = function
+    | Skip | Stmt _ -> false
+    | Seq (a,b) -> let x=cell_flows g a in cell_flows g b || x
+    | ForRange (_,_,_,b) | Guard (_,b) -> cell_flows g b
+    | Call (n,args) ->
+        let changed=ref false in
+        (match Hashtbl.find_opt gadgets n with
+        | Some callee -> List.iter2 (fun f a -> match f with
+            | FIdx y when places n y ->
+                List.iter (mark placing g changed) (Sysc_ir.expr_vars a);
+                List.iter (mark rigid g changed) (if is_rigid n y then Sysc_ir.expr_vars a else rigid_vars a)
+            | _ -> ()) callee.gformals args
+        | None -> ());
+        !changed in
+  Hashtbl.iter (fun name (g:gadget) ->
+    let cells=prog_cell_exprs g.gbody in
+    List.iter (fun v -> Hashtbl.replace placing (name,v) ()) (List.concat_map Sysc_ir.expr_vars cells);
+    List.iter (fun v -> Hashtbl.replace rigid (name,v) ()) (List.concat_map rigid_vars cells)) gadgets;
+  let changed=ref true in
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun name (g:gadget) -> if cell_flows name g.gbody then changed:=true) gadgets
+  done;
   let relative x = String.starts_with ~prefix:"rv_" x && x<>"rv_database" in
-  let base=Source_events.Known (Source_events.const relative_base) in
+  let base=Source_events.Known (Source_events.rebased relative_base) in
+  let cell j=Source_events.Known (Source_events.placed j relative_base) in
+  let natural name = function Some n -> n | None -> fail ("an input of "^name^" is unavailable or beyond the machine integers") in
+  let as_guard cs = List.map (fun (c:Layer_walk.charge) -> if c.tag=id_tag then {c with tag=guard_tag} else c) cs in
   let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
   let rec convert ~owner ~scope p =
     let formal_blocked x = Hashtbl.mem blocked (owner,x) in
@@ -323,7 +410,7 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
       | Guard (_,b) -> SS.is_empty (callees SS.empty b) && (loop_runs || not (let rec loops = function
           | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b))
       | _ -> false in
-    let segment run =
+    let segment ?(guard=false) run =
       let body=List.fold_left (fun a s -> if a=Skip then s else Seq (a,s)) Skip run in
       let exprs,binders=prog_exprs body in
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
@@ -335,10 +422,14 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
       let formals=if owner="program" then [] else formal_names (formals_of owner) in
       let constant v = not (relative v) && List.mem v point_names && not (List.mem v formals)
         && not (List.mem v scope) in
-      let keyed v = not (relative v) && (List.mem v data || constant v) in
+      let cell_exprs=prog_cell_exprs body in
+      let cells=List.concat_map Sysc_ir.expr_vars cell_exprs and stiff=List.concat_map rigid_vars cell_exprs in
+      let keyed v = (not (relative v) && (List.mem v data || constant v)) || List.mem v stiff
+        || (List.mem owner fixed_cells && List.mem v cells) in
       let known=List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars
       and hidden=List.filter (fun v -> keyed v && not (avail (Gexpr.Var v))) vars
-      and rebased=List.filter (fun v -> not (keyed v)) vars in
+      and placed=List.filter (fun v -> not (keyed v) && List.mem v cells) vars
+      and rebased=List.filter (fun v -> not (keyed v) && not (List.mem v cells)) vars in
       let id=Hashtbl.length segments+1 in
       let name=Printf.sprintf "%s#%d" owner id in
       Hashtbl.add segments id ();
@@ -351,9 +442,10 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
       let blocks=List.concat_map stmt_block_exprs stmts in
       let others=List.filter (fun e -> not (List.memq e blocks)) exprs in
       let movable=binders=[] && blocks<>[] && extracts_own_merges stmts in
-      Computed (List.map (fun v -> Gexpr.Var v) known, fun values ->
-        let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) known values
-          @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.map (fun v -> v,base) rebased in
+      Computed_placed (List.map (fun v -> Gexpr.Var v) known,List.map (fun v -> Gexpr.Var v) placed,fun values placement ->
+        let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const (natural name n))) known values
+          @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.mapi (fun j v -> v,cell j) placed
+          @ List.map (fun v -> v,base) rebased in
         let relocation=if not movable then None else
           try
             let slot e = Source_events.known_or_hidden ~arrays ~unknown:unknown_tables bindings e in
@@ -363,7 +455,8 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
             let low=List.fold_left min max_int bs in
             Some ((List.map (fun b -> b-low) bs,List.map slot others),low)
           with Exit | Gexpr.Refused _ | Source_events.Withheld _ -> None in
-        register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body)) relocation) in
+        let charges=register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body)) relocation placement in
+        if guard then as_guard charges else charges) in
     let rec go acc run = function
       | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
       | x::rest when loose x -> go acc (x::run) rest
@@ -379,21 +472,26 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
           Envelope (Zero,Loop (v,Gexpr.Lit 0,Gexpr.Lit (Option.get (Sysc_box.upper [] hi)),par_name v,
             convert ~owner ~scope:(v::scope) b))
       | ForRange (v,lo,hi,b) -> Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
-      | Guard (_,b) -> Envelope (Zero,convert ~owner ~scope b)
+      | Guard (sels,b) -> Envelope (segment ~guard:true [Guard (sels,Stmt (Frame []))],convert ~owner ~scope b)
       | Call (n,args) when ancestor n -> Invoke (n,args)
       | Call (n,args) ->
           unit_names:=SS.add n !unit_names;
           let formals=formals_of n in
           let pairs=List.combine formals args in
-          let keyed = function FIdx y -> not (relative y) && is_relevant n y | FFam _ -> false in
+          let keyed = function
+            | FIdx y -> (not (relative y) && is_relevant n y) || is_rigid n y || (List.mem n fixed_cells && places n y)
+            | FFam _ -> false in
+          let placed = function FIdx y -> places n y | FFam _ -> false in
           (* The call is keyed by the variables of its keyed arguments, and
              evaluates them itself: an argument beyond the machine integers
              (an all-ones mask of 2,048 bits) is an unavailable input, whose
              bits are reserved as taken. *)
           let vars=List.concat_map (fun (f,a) -> if keyed f && avail a then Sysc_ir.expr_vars a else []) pairs
             |> List.sort_uniq compare in
-          Computed (List.map (fun v -> Gexpr.Var v) vars, fun values ->
-            let env=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) vars values in
+          let placements=List.filter_map (fun (f,a) -> if not (keyed f) && placed f then Some a else None) pairs in
+          Computed_placed (List.map (fun v -> Gexpr.Var v) vars,placements,fun values placement ->
+            let env=List.map2 (fun v x -> v,Source_events.Known (Source_events.const (natural n x))) vars values in
+            let next=ref 0 in
             let slots=List.map (fun (f,a) -> match f with
               | FFam _ -> Source_events.Hidden
               | FIdx _ when keyed f && avail a ->
@@ -401,8 +499,9 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
                   | v -> Source_events.Known (Source_events.const v.base)
                   | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Hidden)
               | FIdx _ when keyed f -> Source_events.Hidden
+              | FIdx _ when placed f -> let j= !next in incr next; cell j
               | FIdx _ -> base) pairs in
-            register (Unit_gadget n) slots None None)
+            register (Unit_gadget n) slots None None placement)
       | _ -> fail "unexpected QEC structural node" in
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
@@ -410,11 +509,11 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays
     add_decl decls name (formal_names g.gformals) (convert ~owner:name ~scope:[] g.gbody)) gadgets;
   let root=convert ~owner:"program" ~scope:[] qec.body in
   let profile : profile = {name="QEC program units";
-    prices=[id_tag,Q.zero;"qec_toffoli_requests",Q.zero];
+    prices=[id_tag,Q.zero;guard_tag,Q.zero;"qec_toffoli_requests",Q.zero];
     ppm_leaf=(fun _ -> fail "QEC plan has no PPM leaves");
     qec_leaf=(fun _ _ _ -> fail "QEC plan charges only its units")} in
   let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:shared_calls ~trip_limit:200000000 ~unknown_tables
-    ~point ~arrays ~profile decls root in
+    ~no_relocate ~point ~arrays ~profile decls root in
   let plan=match interpreted.plan with Some p -> p | None -> fail "QEC plan missing" in
   {plan;unit_gadgets=SS.elements !unit_names;interpreted}
 

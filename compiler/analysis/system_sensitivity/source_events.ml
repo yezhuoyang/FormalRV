@@ -26,11 +26,61 @@ let refuse fmt = Printf.ksprintf (fun s -> invalid_arg ("source events: " ^ s)) 
 
 exception Withheld of string
 
-(* origin * O + base, for the single macro-local record origin O. *)
-type value = { origin : bool; base : int }
-let const n = { origin=false; base=n }
+(* origin * O + base, for the single macro-local record origin O.
+
+   [rel] says how the value follows the placement of the unit's source cells. A
+   unit is extracted once, with each variable that only places records at one
+   base; a source cell must still be the program's cell wherever the unit is
+   called. [Moved (cs, z, needs)]: the value is z + sum of c * (placement j)
+   over the (j, c) of [cs], exactly, at every natural placement where each
+   form (cs', z') of [needs] is not negative (a truncated subtraction inside
+   did not truncate; the caller checks them at each placement); [base] is its
+   value at the bases the unit was extracted at. [Fixed]: no placement enters it.
+   [Unmovable]: a placement, or a base that is no cell placement, enters it in
+   a way that is not such a sum. Only source-cell indices read [rel]; wires,
+   bounds, bands and ancillas read [base], as before. *)
+type form = (int * int) list * int
+type rel = Fixed | Moved of (int * int) list * int * form list | Unmovable
+type value = { origin : bool; base : int; rel : rel }
+let const n = { origin=false; base=n; rel=Fixed }
+(* Placement [j] of the unit's source cells, at the base [b]. *)
+let placed j b = { origin=false; base=b; rel=Moved ([j,1],0,[]) }
+(* A base that places bands and ancillas only: no source cell may read it. *)
+let rebased b = { origin=false; base=b; rel=Unmovable }
 type slot = Known of value | Hidden
 type argument = Value of int | Withheld_argument | Record_origin
+  | Placed of int * int   (* [placed j b] *)
+  | Rebased of int        (* [rebased b] *)
+let argument_slot = function
+  | Value n -> if n < 0 then invalid_arg "source events: negative argument" else Known (const n)
+  | Withheld_argument -> Hidden
+  | Record_origin -> Known { origin=true; base=0; rel=Fixed }
+  | Placed (j,b) -> Known (placed j b)
+  | Rebased b -> Known (rebased b)
+
+let rel_parts v = match v.rel with Fixed -> Some ([],v.base,[]) | Moved (c,z,n) -> Some (c,z,n) | Unmovable -> None
+(* c * a + d * b over the placements, coefficients that cancel dropped *)
+let rel_mix c a d b =
+  let rec merge x y = match x,y with
+    | [],l -> List.map (fun (j,k) -> j,d*k) l
+    | l,[] -> List.map (fun (i,k) -> i,c*k) l
+    | (i,k)::xs,(j,l)::ys ->
+        if i < j then (i,c*k)::merge xs y else if j < i then (j,d*l)::merge x ys else (i,c*k+d*l)::merge xs ys in
+  List.filter (fun (_,k) -> k<>0) (merge a b)
+let rel_made c z needs = if c=[] && needs=[] then Fixed else Moved (c,z,needs)
+let rel_sum a b = match rel_parts a,rel_parts b with
+  | Some (ca,za,na),Some (cb,zb,nb) -> rel_made (rel_mix 1 ca 1 cb) (za+zb) (na @ nb)
+  | _ -> Unmovable
+(* Truncated subtraction: the plain difference wherever it is not negative.
+   That holds at every placement when the subtrahend is fixed, at most the
+   minuend's fixed part, and the minuend's coefficients are naturals;
+   otherwise it becomes a need of the value. *)
+let rel_diff a b = match rel_parts a,rel_parts b with
+  | Some (ca,za,na),Some (cb,zb,nb) ->
+      let c=rel_mix 1 ca (-1) cb and z=za-zb in
+      let sure=cb=[] && z >= 0 && List.for_all (fun (_,k) -> k >= 0) ca in
+      rel_made c (if c=[] then max 0 z else z) ((if sure || c=[] then [] else [c,z]) @ na @ nb)
+  | _ -> Unmovable
 
 let natural what v = if v.origin then refuse "%s depends on the record origin" what else v.base
 
@@ -44,7 +94,9 @@ let merged_record = max_int - 3
 
 let rec symbolic ~arrays ~unknown env e =
   let v = symbolic ~arrays ~unknown env in
-  let plain e = natural "arithmetic operand" (v e) in
+  (* an operand's natural value, and whether no placement enters it *)
+  let operand e = let x=v e in natural "arithmetic operand" x,x.rel=Fixed in
+  let made ok n = if ok then const n else { (const n) with rel=Unmovable } in
   match e with
   | Lit n -> if n < 0 then refuse "negative literal" else const n
   | Var x -> (match List.assoc_opt x env with
@@ -54,55 +106,67 @@ let rec symbolic ~arrays ~unknown env e =
   | Add (a,b) ->
       let a=v a and b=v b in
       if a.origin && b.origin then refuse "doubled record origin";
-      { origin=a.origin || b.origin; base=checked_add a.base b.base }
+      { origin=a.origin || b.origin; base=checked_add a.base b.base; rel=rel_sum a b }
   | Sub (a,b) ->
       let a=v a and b=v b in
       (match a.origin,b.origin with
-      | true,true | false,false -> const (max 0 (a.base-b.base))
+      | true,true | false,false -> { (const (max 0 (a.base-b.base))) with rel=rel_diff a b }
       | false,true -> refuse "subtraction of the record origin"
       | true,false ->
           if a.base < b.base then refuse "record-origin subtraction may truncate";
-          { origin=true; base=a.base-b.base })
+          { origin=true; base=a.base-b.base; rel=rel_diff a b })
   | Mul (a,b) ->
       (match v a,v b with
-      | { origin=false; base=0 },_ | _,{ origin=false; base=0 } -> const 0
-      | { origin=false; base=1 },x | x,{ origin=false; base=1 } -> x
-      | { origin=false; base=x },{ origin=false; base=y } -> const (checked_mul x y)
+      | { origin=false; base=0; rel=Fixed },_ | _,{ origin=false; base=0; rel=Fixed } -> const 0
+      | { origin=false; base=1; rel=Fixed },x | x,{ origin=false; base=1; rel=Fixed } -> x
+      | { origin=false; base=x; rel=rx },{ origin=false; base=y; rel=ry } ->
+          let scaled k c z needs = Moved (List.map (fun (i,n) -> i,n*k) c,z*k,needs) in
+          { (const (checked_mul x y)) with rel=(match rx,ry with
+            | Fixed,Fixed -> Fixed
+            | Fixed,Moved (c,z,n) -> scaled x c z n
+            | Moved (c,z,n),Fixed -> scaled y c z n
+            | _ -> Unmovable) }
       | _ -> refuse "scaled record origin")
-  | Pow (a,b) -> const (checked_pow (plain a) (plain b))
+  | Pow (a,b) -> let x,fx=operand a in let y,fy=operand b in made (fx && fy) (checked_pow x y)
   (* A divisor beyond the machine integers exceeds every natural here: the
      quotient is 0 and the remainder the dividend (a bit far above a constant). *)
   | Div (a,b) ->
-      let x=plain a in
-      (match plain b with
-      | y -> if y=0 then refuse "division by zero" else const (x/y)
-      | exception Gexpr.Refused m when beyond_machine m -> const 0)
+      let x,fx=operand a in
+      (match operand b with
+      | y,fy -> if y=0 then refuse "division by zero" else made (fx && fy) (x/y)
+      | exception Gexpr.Refused m when beyond_machine m -> made fx 0)
   | Mod (a,b) ->
-      let x=plain a in
-      (match plain b with
-      | y -> if y=0 then refuse "remainder by zero" else const (x mod y)
-      | exception Gexpr.Refused m when beyond_machine m -> const x)
+      let x,fx=operand a in
+      (match operand b with
+      | y,fy -> if y=0 then refuse "remainder by zero" else made (fx && fy) (x mod y)
+      | exception Gexpr.Refused m when beyond_machine m -> made fx x)
   | Arr (name,i) ->
-      let i=plain i in
+      let i,fi=operand i in
       if List.mem name unknown then raise (Withheld name);
       (match arrays name i with
-      | Some n when n >= 0 -> const n
+      | Some n when n >= 0 -> made fi n
       | _ -> refuse "unavailable table cell %s[%d]" name i)
   | TableMax (name,bound) ->
       if List.mem name unknown then raise (Withheld name);
-      let upper=plain bound in
+      let upper,fu=operand bound in
       let rec go i acc = if i >= upper then acc else
         match arrays name i with
         | Some n when n >= 0 -> go (i+1) (max acc n)
         | _ -> refuse "unavailable table cell %s[%d]" name i in
-      const (go 0 0)
-  | IfLt (x,y,a,b) -> if plain x < plain y then v a else v b
+      made fu (go 0 0)
+  | IfLt (x,y,a,b) ->
+      let x,fx=operand x in let y,fy=operand y in
+      let r=if x < y then v a else v b in
+      if fx && fy then r else { r with rel=Unmovable }
   | Sum (binder,bound,body) ->
-      let upper=plain bound in
+      let upper,fu=operand bound in
+      let fixed=ref fu in
       let rec go i acc = if i >= upper then acc else
-        go (i+1) (checked_add acc (natural "bounded sum"
-          (symbolic ~arrays ~unknown ((binder,Known (const i))::env) body))) in
-      const (go 0 0)
+        let x=symbolic ~arrays ~unknown ((binder,Known (const i))::env) body in
+        if x.rel<>Fixed then fixed:=false;
+        go (i+1) (checked_add acc (natural "bounded sum" x)) in
+      let total=go 0 0 in
+      made !fixed total
   | RecBand _ -> refuse "record band used as a source operand"
 
 (* A call's argument: its value, or withheld when a table hides it or it lies
@@ -159,6 +223,28 @@ let decide ~arrays ~unknown env p =
       let x=n e and bit=n k in
       bit < Sys.int_size-1 && (x lsr bit) land 1 = 1
 
+(* The source cells of a unit that move with its placement, for the extractors
+   whose record identifiers are integers: cell k of the table has the index
+   z + sum of c * (placement j) ([Moved]); an event names it by an identifier
+   from [moved_base] on. *)
+type cell_table = { cell_index : (form, int) Hashtbl.t; cell_forms : (int, form) Hashtbl.t;
+  mutable cell_needs : form list }
+let cell_table () = { cell_index=Hashtbl.create 16; cell_forms=Hashtbl.create 16; cell_needs=[] }
+let moved_cell (t : cell_table option) what (v : value) = match v.rel,t with
+  | Fixed,_ -> None
+  | Moved (c,z,needs),Some t ->
+      List.iter (fun n -> if not (List.mem n t.cell_needs) then t.cell_needs<-n::t.cell_needs) needs;
+      Some (match Hashtbl.find_opt t.cell_index (c,z) with
+        | Some k -> k
+        | None -> let k=Hashtbl.length t.cell_index in
+            Hashtbl.add t.cell_index (c,z) k; Hashtbl.add t.cell_forms k (c,z); k)
+  | Moved _,None -> refuse "%s moves with a record placement, and this extraction places none" what
+  | Unmovable,_ -> refuse "%s does not move with its record placement" what
+(* Program records: a moved cell is [prog_moved_base + k]. *)
+let prog_moved_base = 1 lsl 60
+(* PPM records: a moved cell has the base [ppm_moved_base + k] in its identifier. *)
+let ppm_moved_base = 1 lsl 54
+
 type event = {
   gate : string;
   quantum : int array;
@@ -190,7 +276,10 @@ type extraction = {
 
 (* [globals]: the program's declared parameters at the input, visible in every
    frame below its formals (a gadget may read `params` it does not take). *)
-let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
+(* [cells]: the table of the unit's moved source cells. [probe]: a guard with
+   an empty body is one zero-time event on no wire that reads the guard's
+   records (the records a unit cut out from under that guard waits for). *)
+let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
   let declarations=Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) ->
     if Hashtbl.mem declarations g.dname then refuse "duplicate source gadget: %s" g.dname;
@@ -214,7 +303,9 @@ let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~argum
     | Some origin when origin <> v.origin ->
         refuse "macro mixes origin-relative and absolute records"
     | Some _ -> ());
-    v.base in
+    match moved_cell cells (Printf.sprintf "a record index (%s)" (Gexpr.pp e)) v with
+    | Some k -> prog_moved_base+k
+    | None -> v.base in
   let nonunitary what = if options.unitary_only then
     refuse "unitary X/H/CX/CCX source required; found %s" what in
   let emit stack gate quantum reads writes =
@@ -230,7 +321,7 @@ let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~argum
     let wire e = mapping (plain env "quantum operand" e) in
     let emit gate quantum writes = emit stack gate quantum reads writes in
     match p with
-    | Prog.CSkip -> ()
+    | Prog.CSkip -> if probe && Array.length reads > 0 then emit "guard" [] [||]
     | CX_ q ->
         (match controls with
         | [] -> emit "X" [wire q] [||]
@@ -325,10 +416,7 @@ let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~argum
       mapping [] reads (name::stack) body in
   let origins=List.length (List.filter ((=) Record_origin) arguments) in
   if origins > 1 then refuse "more than one record origin";
-  invoke 128 (fun q -> q) [||] [] gadget (List.map (function
-    | Value n -> if n < 0 then refuse "negative argument" else Known (const n)
-    | Withheld_argument -> Hidden
-    | Record_origin -> Known { origin=true; base=0 }) arguments);
+  invoke 128 (fun q -> q) [||] [] gadget (List.map argument_slot arguments);
   { events=Array.of_list (List.rev !events); calls= !calls;
     invocations=Hashtbl.fold (fun k v acc -> (k,v)::acc) invocations [] |> List.sort compare;
     envelopes= !envelopes; guarded_events= !guarded;
@@ -396,7 +484,7 @@ let record_frame r = match r land 7 with
    program record written after it in the same unit is refused, since nothing
    in the unit would order the two. *)
 let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(rotations=false) ?sink ?(on_exit=fun _ -> ())
-    ?(wide_parity=max_int)
+    ?(wide_parity=max_int) ?cells
     ~unknown_tables ~arrays ~classify (file : Qppm_ast.qppm_file) ~gadget ~arguments =
   let open Qppm_ast in
   let declarations=Hashtbl.create 64 in
@@ -447,7 +535,9 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
           | None -> records:=Some v.origin
           | Some o when o<>v.origin -> refuse "PPM macro mixes origin-relative and absolute records"
           | Some _ -> ());
-          source_record ~settled v.origin (min v.base ((1 lsl 55)-1)))
+          (match moved_cell cells (Printf.sprintf "a source record's index (%s)" (Gexpr.pp s.cidx)) v with
+           | Some k -> source_record ~settled false (ppm_moved_base+k)
+           | None -> source_record ~settled v.origin (min v.base ((1 lsl 55)-1))))
       | M -> outcome_record ~settled frame (outcome_index env s.cidx) in
     let selectors fs = List.filter_map (fun (f : pfactor) ->
       Option.map (fun s -> site s true) f.sel) fs in
@@ -503,7 +593,10 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
         let sources=List.init (plain env "parity count" n) (fun i ->
           let env=(binder,Known (const i))::env in
           match src.creg with
-          | C -> let v=value env src.cidx in source_record ~settled:true v.origin v.base
+          | C -> let v=value env src.cidx in
+              (match moved_cell cells (Printf.sprintf "a source record's index (%s)" (Gexpr.pp src.cidx)) v with
+               | Some k -> source_record ~settled:true false (ppm_moved_base+k)
+               | None -> source_record ~settled:true v.origin v.base)
           | M -> outcome_record ~settled:true frame (outcome_index env src.cidx)) in
         emit "parity" [] (sources @ reads) [site dst true]
     | Call (raw,args,placement) ->
@@ -532,10 +625,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
       (Hashtbl.create 16) reads g.gbody;
     on_exit frame in
   if List.length (List.filter ((=) Record_origin) arguments) > 1 then refuse "more than one record origin";
-  invoke 128 [] [] (fun q -> q) [] gadget (List.map (function
-    | Value n -> if n < 0 then refuse "negative argument" else Known (const n)
-    | Withheld_argument -> Hidden
-    | Record_origin -> Known { origin=true; base=0 }) arguments);
+  invoke 128 [] [] (fun q -> q) [] gadget (List.map argument_slot arguments);
   { events=Array.of_list (List.rev !events); calls= !calls;
     invocations=Hashtbl.fold (fun k v acc -> (k,v)::acc) invocations [] |> List.sort compare;
     envelopes= !envelopes; guarded_events= !guarded;
@@ -728,6 +818,12 @@ let template_stream ?(merge_threshold=4096) rule ~extract =
    Each magic request is a zero-time "request" event on the data blocks its
    Toffoli touches, followed by the production of the state on its own
    blocks: a state is asked for when its data are free, never ahead.
+   The blocks of a request are those of the events on its state's blocks (the
+   state never leaves its unit, so these are the same in every cut of a
+   stage) and, beyond them, those of every event of the unit that reads,
+   through any chain of records, what such an event wrote: an
+   over-approximation, which only adds dependencies and whose reach ends with
+   the unit, so a coarser cut of a stage can give a longer path than a finer one.
    Program qubits are the blocks of LogicData, from the macro's placement 0.
    With [intern_data], every block of a
    family other than the fresh-block families is its own wire, a block holding
@@ -773,10 +869,14 @@ let qec_logical_ancilla k = {Qec_ast.lfam="LogicalAncilla";patch=Gexpr.Lit k;log
 type qec_record_name =
   | Qec_frame of int
   | Qec_source of bool * bool * int
+  (* a source cell that moves with the unit's placement: register c, the
+     coefficient of each placement, the index at placements 0 ([Moved]) *)
+  | Qec_cell of bool * (int * int) list * int
   | Qec_band_read of Qec_ast.creg * int * int
   | Qec_band_write of Qec_ast.creg * int * int
   | Qec_all_sources   (* every source cell at once: a wide parity's read (`walk wide-parities`) *)
 
+(* [cell_needs] receives the needs of the unit's moved source cells ([Moved]). *)
 (* [data_names] receives each interned data wire's (family, block); [outside]
    receives each logical-ancilla wire first used here but allocated elsewhere;
    [record_names] the names of records other units may access. With
@@ -787,7 +887,7 @@ type qec_record_name =
 (* [wide_parity]: a parity over more than this many source cells reads every
    source cell at once (Qec_all_sources); a source cell written after it in the
    same unit is refused, since nothing in the unit would order the two. *)
-let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
+let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?cell_needs ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -812,6 +912,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
         (match key with
          | `Frame w -> name i (Qec_frame w)
          | `Source (c,o,b) -> name i (Qec_source (c,o,b))
+         | `Cell (c,cs,z) -> name i (Qec_cell (c,cs,z))
          | `All_sources -> name i Qec_all_sources);
         i in
   let source_ids=Hashtbl.create 64 and wide_read=ref false in
@@ -833,12 +934,19 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w;
         (match data_names with Some t -> Hashtbl.replace t w (fam,block) | None -> ()); w in
   let records=ref None in
-  let source_cell reg (v:value) =
+  let source_cell ?(index=Gexpr.Lit 0) reg (v:value) =
     (match !records with
     | None -> records:=Some v.origin
     | Some o when o<>v.origin -> refuse "QEC macro mixes origin-relative and absolute records"
     | Some _ -> ());
-    let i=intern (`Source (reg=Qppm_ast.C,v.origin,v.base)) in
+    let i=intern (match v.rel with
+      | Fixed -> `Source (reg=Qppm_ast.C,v.origin,v.base)
+      | Moved (cs,z,needs) ->
+          (match cell_needs with
+           | Some t -> List.iter (fun n -> if not (List.mem n !t) then t:=n :: !t) needs
+           | None -> if needs<>[] then refuse "a source cell's index may truncate at another record placement");
+          `Cell (reg=Qppm_ast.C,cs,z)
+      | Unmovable -> refuse "a source cell's index (%s) does not move with its record placement" (Gexpr.pp index)) in
     Hashtbl.replace source_ids i (); i in
   (* Bands of one frame and register, keyed by their lower end. *)
   let bands=Hashtbl.create 1024 in
@@ -939,7 +1047,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
       | SelSeam -> (match !merges with
           | m::_ -> List.map current (covering frame CRec (fst m.outcome) (snd m.outcome))
           | [] -> refuse "seam selector outside a merge")
-      | SelSrc (reg,i) -> [source_cell reg (value env i)]
+      | SelSrc (reg,i) -> [source_cell ~index:i reg (value env i)]
       | SelNot s -> selector env s in
     let selectors env sels = List.concat_map (selector env) sels in
     let factor_reads env (fs : ltarget) = List.concat_map (fun (f : lfactor) ->
@@ -1074,7 +1182,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
         let lo,hi=band env b in
         emit "parity" [] (sources @ reads) (write_band frame CRec lo hi [] :: band_name CRec lo hi false)
     | StoreSrc (reg,i,sel) ->
-        emit "store" [] (selector env sel @ reads) [source_cell reg (value env i)]
+        emit "store" [] (selector env sel @ reads) [source_cell ~index:i reg (value env i)]
     | Magic (_,_,None) | MergeOp (_,None) | Extract (_,None) | Split None | Decode (_,None) ->
         refuse "QEC statement without its bands in %s" (List.hd stack)
     | PpmRot r ->
@@ -1199,10 +1307,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     refuse "QEC macro %s: %d parameters and %d relocation bases for %d source arguments"
       gadget (List.length params) (List.length bases) (List.length arguments);
   if List.length (List.filter ((=) Record_origin) arguments) > 1 then refuse "more than one record origin";
-  let source=List.combine params (List.map (function
-    | Value n -> if n < 0 then refuse "negative argument" else Known (const n)
-    | Withheld_argument -> Hidden
-    | Record_origin -> Known { origin=true; base=0 }) arguments) in
+  let source=List.combine params (List.map argument_slot arguments) in
   let values=List.map (function
     | FIdx x when List.mem_assoc x source -> List.assoc x source
     | FIdx "rv_database" -> Known (const data_base)

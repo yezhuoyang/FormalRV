@@ -181,4 +181,43 @@ let () =
   let r=Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile (Hashtbl.create 0)
     (Loop("i",Lit 0,Lit 20,false,charges(charge scaled))) in
   check "round-scaled conditional charge stays exact without Iverson expansion" "360" "180" r;
-  print_endline "layer_walk_cases: serial/parallel/calls/guards/refusals/Program checks passed"
+  (* Placed units. A loop whose body depends on its binder only through the placement of
+     its cells is walked once, with the slope of each placement and the loop's trips; a
+     placement that is not its first value plus a slope a trip, a named loop, a loop inside
+     such a loop and a loop of one trip are walked trip by trip. *)
+  let seen=ref [] in
+  let placed cells = Computed_placed([],cells,fun _ (p:placement) -> seen:=p :: !seen;charge(Lit 1)) in
+  let walk ?no_relocate node =
+    seen:=[];
+    let r=Layer_walk.run ?no_relocate ~point:["b",100] ~arrays:(fun _ _->None) ~profile (Hashtbl.create 0) node in
+    r,List.rev !seen in
+  let cell=Add(Var "b",Mul(Lit 3,Var "i")) in
+  let r,ps=walk (Loop("i",Lit 2,Lit 6,false,placed [cell;Sub(Var "b",Var "i");Var "b"])) in
+  check "a loop on moving placements is charged for every trip" "8" "4" r;
+  assert(ps=[{cells=[Some 106,3;Some 98,-1;Some 100,0];trips=Some (1,4)}]);
+  assert(r.relocated=[1,("program","i")]);
+  let r,ps=walk ~no_relocate:["program","i"] (Loop("i",Lit 2,Lit 6,false,placed [cell])) in
+  check "a named loop is walked trip by trip" "8" "4" r;
+  assert(List.map (fun p -> p.cells) ps=List.init 4 (fun k -> [Some (106+3*k),0]) && r.relocated=[]);
+  let _,ps=walk (Loop("i",Lit 0,Lit 4,false,placed [Mul(Var "i",Var "i")])) in
+  assert(List.length ps=4 && List.for_all (fun p -> p.trips=None) ps);
+  (* a difference that truncates on the way: 2, 1, 0, 0 *)
+  let _,ps=walk (Loop("i",Lit 0,Lit 4,false,placed [Sub(Lit 2,Var "i")])) in
+  assert(List.map (fun p -> p.cells) ps=[[Some 2,0];[Some 1,0];[Some 0,0]]);
+  let _,ps=walk (Loop("i",Lit 0,Lit 3,false,Loop("j",Lit 0,Lit 2,false,placed [Add(cell,Var "j")]))) in
+  assert(List.map (fun p -> p.cells,p.trips) ps=[[Some 100,3],Some (1,3);[Some 101,3],Some (1,3)]);
+  (* a body whose work reads the binder is walked trip by trip, each trip's unit given the
+     placement of the first trip *)
+  let varying=Computed_placed([Var "i"],[cell],fun _ (p:placement) -> seen:=p :: !seen;charge(Lit 1)) in
+  let r,ps=walk (Loop("i",Lit 2,Lit 6,false,varying)) in
+  check "a relocated loop walked trip by trip" "8" "4" r;
+  assert(List.length ps=4 && List.for_all (fun p -> p={cells=[Some 106,3];trips=Some (1,4)}) ps && r.relocated=[1,("program","i")]);
+  let _,ps=walk (Loop("i",Lit 5,Lit 6,false,placed [cell])) in
+  assert(ps=[{cells=[Some 115,0];trips=None}]);
+  (* through a call: the callee's formal moves with the caller's loop *)
+  let decls=Hashtbl.create 1 in
+  add_decl decls "g" ["c"] (placed [Add(Var "c",Lit 1)]);
+  seen:=[];
+  ignore (Layer_walk.run ~point:[] ~arrays:(fun _ _->None) ~profile decls (Loop("i",Lit 0,Lit 5,false,Invoke("g",[Mul(Lit 7,Var "i")]))));
+  assert(!seen=[{cells=[Some 1,7];trips=Some (1,5)}]);
+  print_endline "layer_walk_cases: serial/parallel/calls/guards/refusals/Program/placement checks passed"

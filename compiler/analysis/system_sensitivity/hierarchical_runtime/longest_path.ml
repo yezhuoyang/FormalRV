@@ -41,6 +41,26 @@
    raising lagging wires and old marks, against D_max, the longest any unit
    takes alone).
 
+   Source cells of a relocated loop (Layer_walk: a loop the placement of whose
+   source cells moves with its trips by fixed slopes, planned once or trip by
+   trip). Its plan opens each trip with a charge, and the cells that move are
+   records of the loop's own frame ([loop_scope]), named by the cell of the
+   first trip and fresh at each trip, so the records of a stage do not grow
+   with the trips. That is exact when no cell of another trip is a cell
+   anything else names, which the layer checks before the walk
+   (Layer_runtime.verify_cells); a loop that fails is planned as any other,
+   every cell named by its own index.
+
+   Guards. A unit cut out from under a runtime guard is under the guard's
+   records in the plan (an envelope whose first part is a [guard_tag] charge
+   naming a unit whose records are the guard's). Every event of such a unit
+   reads those records, as it does when the guarded statements are one run:
+   it starts no earlier than their latest write (the floor of the unit: its
+   wires, its fresh wires and its events on no wire are ready no earlier), and
+   the records' access marks are raised to the latest finish under the guard.
+   A unit that writes a record of a guard it is under is refused: its later
+   events would have to wait for that write.
+
    Generation and checking are separate: the generator records each unit's
    earliest starts under its relative entry; the checker reads them and checks
    every dependency (entry frontier, record marks, the unit's own order) before
@@ -51,6 +71,12 @@
    planning with the plan's record statistics. *)
 
 let fail s = invalid_arg ("longest path: "^s)
+(* The charge whose count is the instance of a guard's records. *)
+let guard_tag = Unit_keys.guard_tag
+(* The frame of the cells that move with the trips of relocated loop [id]. *)
+let loop_scope id = Printf.sprintf "loop:%d" id
+(* Two records of a placed instance are one program record. *)
+exception Named_alike of string
 let imax (a : int) b = if a >= b then a else b
 let imin (a : int) b = if a <= b then a else b
 
@@ -266,6 +292,7 @@ type t = {
   mutable record_scope : int array;  (* the gadget whose frame holds it, or -1 *)
   mutable record_kind : int array;
   scopes : (string, int) Hashtbl.t;
+  loops : (int, unit) Hashtbl.t;   (* the scopes that are frames of relocated loops *)
   mutable mode : [ `Generate | `Check ];
   mutable applied : int;
   mutable memo_hits : int;
@@ -288,7 +315,8 @@ type t = {
 
 let create mode = { forms=Hashtbl.create 64; instances=Hashtbl.create 1024; digests=Hashtbl.create 64;
   d_max=0; translations=Hashtbl.create 1024; memo=Unit_memo.create 4096; certificates=Hashtbl.create 4096;
-  record_index=Hashtbl.create 4096; record_key=[||]; record_scope=[||]; record_kind=[||]; scopes=Hashtbl.create 16; mode;
+  record_index=Hashtbl.create 4096; record_key=[||]; record_scope=[||]; record_kind=[||]; scopes=Hashtbl.create 16;
+  loops=Hashtbl.create 16; mode;
   applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; program_all= -1;
   beside=false; feed=None; beside_check=None }
 
@@ -306,7 +334,12 @@ let intern_key lp key scope kind =
 
 let intern lp r =
   let scope gadget = match Hashtbl.find_opt lp.scopes gadget with
-    | Some s -> s | None -> let s=Hashtbl.length lp.scopes in Hashtbl.add lp.scopes gadget s; s in
+    | Some s -> s
+    | None ->
+        let s=Hashtbl.length lp.scopes in
+        Hashtbl.add lp.scopes gadget s;
+        if String.starts_with ~prefix:"loop:" gadget then Hashtbl.replace lp.loops s ();
+        s in
   let range f gadget reg lo hi kind =
     if hi <= lo then fail "an empty range of records";
     let s=scope gadget in intern_key lp (f (s,reg,lo,hi)) s kind in
@@ -454,7 +487,9 @@ let canonical_events_with_names (events:Source_events.event array) =
    private to the unit; [record_id] names each record (by default every record
    is a program record). Which records are named, and how they group into
    runs, is part of the form. Returns the instance id. *)
-let register ?(record_id=fun r -> Program r) lp ~label ~(durations:int array) ~is_local (events:Source_events.event array) =
+(* [positions] receives, for each record of the events that is named one by
+   one, its place among the instance's records ([with_records]). *)
+let register ?(record_id=fun r -> Program r) ?positions lp ~label ~(durations:int array) ~is_local (events:Source_events.event array) =
   if Array.length durations<>Array.length events then fail ("durations do not cover "^label);
   if Array.exists (fun d -> d<0) durations then fail ("negative duration in "^label);
   let canon,pairs,record_pairs=canonical_events_with_names events in
@@ -471,6 +506,13 @@ let register ?(record_id=fun r -> Program r) lp ~label ~(durations:int array) ~i
     | x -> one:=(c,intern lp x) :: !one) record_pairs;
   let one=List.sort compare !one in
   let named=Array.of_list (List.map fst one) and records=Array.of_list (List.map snd one) in
+  (match positions with
+   | None -> ()
+   | Some t ->
+       let place=Hashtbl.create (Array.length named) in
+       Array.iteri (fun i c -> Hashtbl.replace place c i) named;
+       List.iter (fun (c,r) -> match Hashtbl.find_opt place c with
+         | Some i -> Hashtbl.replace t r i | None -> ()) record_pairs);
   let groups=List.sort compare (Hashtbl.fold (fun id cs acc ->
     let cs=List.sort Int.compare cs in (List.hd cs,id,Array.of_list cs)::acc) groups []) in
   let runs=Array.of_list (List.map (fun (_,_,cs) -> cs) groups)
@@ -540,6 +582,23 @@ let relabel lp iid f =
     | _ -> id) i.records in
   let j=Hashtbl.length lp.instances+1 in
   Hashtbl.add lp.instances j {i with wires;records};
+  j
+
+(* The instance [iid] with the records at the given places named anew: a unit
+   extracted once is placed on the source cells of another call. Two records
+   of the instance must not become one: their order inside the unit is not in
+   its events. *)
+let with_records lp iid (changes : (int * record_id) list) =
+  let i=Hashtbl.find lp.instances iid in
+  let records=Array.copy i.records in
+  List.iter (fun (place,x) -> records.(place)<-intern lp x) changes;
+  let single=Array.of_list (List.filter (fun r -> lp.record_kind.(r)=k_marks) (Array.to_list records)) in
+  Array.sort Int.compare single;
+  for k=1 to Array.length single-1 do
+    if single.(k)=single.(k-1) then raise (Named_alike (Hashtbl.find lp.forms i.form).label)
+  done;
+  let j=Hashtbl.length lp.instances+1 in
+  Hashtbl.add lp.instances j {i with records};
   j
 
 (* Earliest starts of a form from entry ready ticks of its globals, the ready
@@ -622,7 +681,9 @@ let progress lp =
       (Hashtbl.length lp.record_index) (Hashtbl.length lp.certificates) ((Gc.quick_stat ()).heap_words / 131072)
   end
 
-let apply lp (st : state) iid =
+(* [floor]: the latest write of the records of the guards the unit is under
+   (min_int under none): no event of the unit starts before it. *)
+let apply ?(floor=min_int) lp (st : state) iid =
   lp.applied<-lp.applied+1;
   if lp.applied land 63 = 0 then progress lp;
   let inst=match Hashtbl.find_opt lp.instances iid with Some i -> i | None -> fail "unknown instance" in
@@ -633,7 +694,10 @@ let apply lp (st : state) iid =
      below the highest such gap start at the lowest entry above it minus a.
      Their chains then finish by that entry and bind no event on the other
      wires; a later start only delays. A window's idle zone register thus joins
-     its unit's relative frontier. *)
+     its unit's relative frontier. The lagging wire leaves the unit later than
+     its events need, so a later unit on that wire alone can be delayed: an
+     over-approximation, which depends on how the stage is cut into units
+     (a unit's length is the gap that counts). *)
   (* The marks the unit's named records and runs see, filled in place. *)
   let nn=Array.length inst.records and ng=Array.length inst.runs in
   let records=inst.records and runs=inst.runs and wires=inst.wires in
@@ -662,7 +726,7 @@ let apply lp (st : state) iid =
   for i=0 to ng-1 do read gw ga i runs.(i) done;
   let frontier=st.frontier in
   let nf=Array.length frontier in
-  let ready_at i = let w=wires.(i) in if w < nf then frontier.(w) else 0 in
+  let ready_at i = let w=wires.(i) in let t=if w < nf then frontier.(w) else 0 in if t < floor then floor else t in
   (* The lagging-wire rule over the wires (and with `walk marks` the record
      marks too, which are reference points as wires are): [fl] is the floor
      every entry is raised to, [min_int] when no gap is wider than [a]. *)
@@ -694,7 +758,7 @@ let apply lp (st : state) iid =
       let b=ref 0 in
       for i=0 to nn-1 do if oa.(i) > !b then b:=oa.(i) done;
       for i=0 to ng-1 do if ga.(i) > !b then b:=ga.(i) done;
-      !b
+      imax !b floor
     end in
   (* Once every program wire is ready at or after the unit's own alone length
      [a], its fresh ancillas and local records are ready at base - a and every
@@ -705,10 +769,15 @@ let apply lp (st : state) iid =
      [local], [local]; a mark above it is "marked" and keys the unit. *)
   let translatable=base >= a in
   let local=if translatable then base-a else 0 in
+  (* Under a guard written later than that, the fresh wires and the events on
+     no wire wait for the guard: the floor then keys the unit, after its
+     records. *)
+  let floored=floor > local in
+  let local=if floored then floor else local in
   let marked=ref 0 in
   for i=0 to nn-1 do if oa.(i) > local then incr marked done;
   for i=0 to ng-1 do if ga.(i) > local then incr marked done;
-  let klen=nw+3 * !marked in
+  let klen=nw+3 * !marked+(if floored then 1 else 0) in
   (* The key, as [rel] would hold it: wires relative to base, then (named
      record or run, write mark, access mark) for each marked above the floor;
      its hash is [hash_ints form rel]. *)
@@ -718,6 +787,7 @@ let apply lp (st : state) iid =
     for i=0 to nw-1 do mix (entry_at i-base) done;
     for i=0 to nn-1 do let x=oa.(i) in if x > local then begin mix i; mix (imax ow.(i) local-base); mix (x-base) end done;
     for i=0 to ng-1 do let x=ga.(i) in if x > local then begin mix (nn+i); mix (imax gw.(i) local-base); mix (x-base) end done;
+    if floored then mix (local-base);
     !h land max_int in
   let key_equal (k : int array) =
     Array.length k = klen && begin
@@ -744,7 +814,7 @@ let apply lp (st : state) iid =
         end;
         incr r
       done;
-      !ok
+      !ok && (not floored || k.(klen-1)=local-base)
     end in
   (* The unit's finishes, [d] after the stored ones; [record_finish] with the
      writes of Program_all (one per program record written) raised once, to
@@ -789,6 +859,7 @@ let apply lp (st : state) iid =
         for i=0 to ng-1 do
           if ga.(i) > local then begin let jj= !j in r.(jj)<-nn+i; r.(jj+1)<-gw'.(i)-base; r.(jj+2)<-ga.(i)-base; j:=jj+3 end
         done;
+        if floored then r.(klen-1)<-local-base;
         r in
       let seed_w=Array.make f.nrecords local and seed_a=Array.make f.nrecords local in
       Array.iteri (fun i c -> seed_w.(c)<-ow'.(i); seed_a.(c)<-oa'.(i)) f.named;
@@ -933,7 +1004,10 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
           let inst=Hashtbl.find lp.instances iid in
           Array.iter (fun w -> Hashtbl.replace wires w ()) inst.wires;
           iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then Hashtbl.replace recs id ()) inst
-        end) cs
+        end
+        (* the records of a guard are read by everything under it *)
+        else if tag=guard_tag then
+          iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then Hashtbl.replace recs id ()) (Hashtbl.find lp.instances iid)) cs
     | Plan_seq (a,b) | Plan_envelope (a,b) -> go a; go b
     | Plan_repeat (_,b) -> go b
     | Plan_shared (id,b) when not (Hashtbl.mem seen_shared id) ->
@@ -951,7 +1025,8 @@ and shared_contents lp shared id b =
   | Some s -> s
   | None ->
       let w,r=plan_contents lp shared b in
-      let outlive=List.filter (fun x -> lp.record_scope.(x) < 0) (Array.to_list r) in
+      (* a cell of a relocated loop's frame lives to the end of its trip, past the call *)
+      let outlive=List.filter (fun x -> let s=lp.record_scope.(x) in s < 0 || Hashtbl.mem lp.loops s) (Array.to_list r) in
       if List.exists (fun x -> lp.record_kind.(x)<>k_marks) outlive then fail "a range outside a gadget's frame";
       let s=(w,Array.of_list outlive) in
       Hashtbl.add shared id s; s
@@ -964,12 +1039,12 @@ let body_scopes lp inst_scopes (p:Layer_walk.execution_plan) =
     | None ->
         let l=ref [] in
         iter_ids (fun id -> let s=lp.record_scope.(id) in
-          if s >= 0 && not (List.mem s !l) then l:=s :: !l) (Hashtbl.find lp.instances iid);
+          if s >= 0 && not (Hashtbl.mem lp.loops s) && not (List.mem s !l) then l:=s :: !l) (Hashtbl.find lp.instances iid);
         Hashtbl.add inst_scopes iid !l; !l in
   let rec go acc (p:Layer_walk.execution_plan) = match p with
     | Plan_empty | Plan_shared _ -> acc
     | Plan_charges cs -> List.fold_left (fun acc (tag,n) ->
-        if tag<>Unit_keys.id_tag then acc else
+        if tag<>Unit_keys.id_tag && tag<>guard_tag then acc else
         List.fold_left (fun acc s -> if List.mem s acc then acc else s::acc) acc (of_inst (Z.to_int n))) acc cs
     | Plan_seq (a,b) | Plan_envelope (a,b) -> go (go acc a) b
     | Plan_repeat (_,b) -> go acc b
@@ -992,6 +1067,23 @@ let walk lp (plan:Layer_walk.execution_plan) =
   let st={frontier=Array.make 4096 0;wmark=Array.make 4096 0;amark=Array.make 4096 0;epoch_of=Array.make 4096 0;
     epochs=Array.make 16 0;ranges=Hashtbl.create 64;makespan=0;counts=Hashtbl.create 16} in
   let shared=Hashtbl.create 256 and nodes=Node_key.create 256 in
+  (* The records of the guards around what is being walked, innermost first,
+     and the latest write of any of them: the floor of every unit under them. *)
+  let guards=ref [] in
+  let guard_floor () = List.fold_left (fun m gs ->
+    Array.fold_left (fun m id -> imax m (fst (marks_of lp st id))) m gs) min_int !guards in
+  let guard_records cs = Array.of_list (List.concat_map (fun (tag,n) ->
+    if tag<>guard_tag then [] else
+    let l=ref [] in
+    iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then l:=id :: !l) (Hashtbl.find lp.instances (Z.to_int n));
+    !l) cs) in
+  let enter_loop id = match Hashtbl.find_opt lp.scopes (loop_scope id) with
+    | Some s -> enter_scope st s | None -> () in
+  (* The loops whose trip a plan opens first. *)
+  let opened (p:Layer_walk.execution_plan) = match p with
+    | Plan_charges cs | Plan_seq (Plan_charges cs,_) ->
+        List.filter_map (fun (tag,n) -> if tag=Layer_walk.trip_tag then Some (Z.to_int n) else None) cs
+    | _ -> [] in
   (* The wires and records of a shared call or a loop body, once per node. *)
   let contents (p:Layer_walk.execution_plan) = match p with
     | Plan_shared (id,b) -> shared_contents lp shared id b
@@ -1047,6 +1139,11 @@ let walk lp (plan:Layer_walk.execution_plan) =
      buffers, so they are used before the walk goes on. *)
   let key_of wires recs =
     let nw=Array.length wires and nr=Array.length recs in
+    (* Under guards every wire of the body is ready no earlier than their
+       latest write: each is first used by an event that waits for it. *)
+    let gf=guard_floor () in
+    if gf > min_int then
+      for i=0 to nw-1 do let w=wires.(i) in if ready st w < gf then set_ready st w gf done;
     let top=ref min_int in
     for i=0 to nw-1 do top:=imax !top (ready st wires.(i)) done;
     (* `walk marks`: the latest mark of the body's records counts as its latest tick *)
@@ -1078,12 +1175,17 @@ let walk lp (plan:Layer_walk.execution_plan) =
        else let w,x=marks_of lp st id in mw.(i)<-w; mx.(i)<-x);
       if mx.(i) > floor then incr marked
     done;
-    let klen=nw+3 * !marked in
+    (* A guard written above the floor can bind a fresh wire of a unit inside
+       (ready no earlier than its unit's first wire less its alone length):
+       it keys the body, after its records. *)
+    let guarded=gf > floor in
+    let klen=nw+3 * !marked+(if guarded then 1 else 0) in
     let hash=
       let h=ref 17 in
       let mix v = h:=(!h * 1000003) lxor v in
       for i=0 to nw-1 do mix (ready st wires.(i)-base) done;
       for i=0 to nr-1 do if mx.(i) > floor then begin mix i; mix (mw.(i)-base); mix (mx.(i)-base) end done;
+      if guarded then mix (gf-base);
       !h land max_int in
     let equal (k : int array) =
       Array.length k = klen && begin
@@ -1099,13 +1201,14 @@ let walk lp (plan:Layer_walk.execution_plan) =
           end;
           incr r
         done;
-        !ok
+        !ok && (not guarded || k.(klen-1)=gf-base)
       end in
     let key () = fresh klen (fun k ->
       for i=0 to nw-1 do k.(i)<-ready st wires.(i)-base done;
       let j=ref nw in
       for i=0 to nr-1 do if mx.(i) > floor then begin
-        let jj= !j in k.(jj)<-i; k.(jj+1)<-mw.(i)-base; k.(jj+2)<-mx.(i)-base; j:=jj+3 end done) in
+        let jj= !j in k.(jj)<-i; k.(jj+1)<-mw.(i)-base; k.(jj+2)<-mx.(i)-base; j:=jj+3 end done;
+      if guarded then k.(klen-1)<-gf-base) in
     base,hash,equal,key in
   (* Every mark of the records a body touches moves by [d], each range once. *)
   let shift_marks recs d =
@@ -1129,8 +1232,27 @@ let walk lp (plan:Layer_walk.execution_plan) =
     match p with
     | Plan_empty -> ()
     | Plan_charges cs ->
-        List.iter (fun (tag,n) -> if tag=Unit_keys.id_tag then apply lp st (Z.to_int n)) cs
+        List.iter (fun (tag,n) ->
+          if tag=Unit_keys.id_tag then begin
+            let floor=guard_floor () in
+            apply ~floor lp st (Z.to_int n);
+            written_under floor
+          end else if tag=Layer_walk.trip_tag then enter_loop (Z.to_int n)) cs
     | Plan_seq (a,b) -> go a; go b
+    (* What is under a guard: every event reads the guard's records. *)
+    | Plan_envelope (Plan_charges cs,b) when List.exists (fun (tag,_) -> tag=guard_tag) cs ->
+        let gs=guard_records cs in
+        let outer=st.makespan in
+        st.makespan<-0;
+        guards:=gs :: !guards;
+        go b;
+        guards:=List.tl !guards;
+        let finish=st.makespan in
+        if finish > 0 then Array.iter (fun id -> match lp.record_kind.(id) with
+          | 0 -> raise_marks lp st id 0 finish
+          | 3 -> range_raise lp st id 0 finish
+          | _ -> ()) gs;
+        st.makespan<-imax outer finish
     (* Both alternatives are reserved: removing events never lengthens a path. *)
     | Plan_envelope (a,b) -> go a; go b
     | Plan_shared (id,b) when not (Hashtbl.mem shared_visits id) ->
@@ -1143,7 +1265,9 @@ let walk lp (plan:Layer_walk.execution_plan) =
         (match Unit_memo.find memo h 0 equal with
         | Some r -> lp.memo_hits<-lp.memo_hits+1; lp.shared_hits<-lp.shared_hits+1;
             if lp.shared_hits land 1023 = 0 then progress lp;
-            restore base wires recs r
+            let floor=guard_floor () in
+            restore base wires recs r;
+            written_under floor
         | None ->
             (* the key of the entry, built before the call moves the frontier *)
             let key=key () in
@@ -1183,8 +1307,11 @@ let walk lp (plan:Layer_walk.execution_plan) =
            shifts only them. *)
         let outer=st.makespan in
         st.makespan<-0;
+        (* a relocated loop's cells are fresh at each trip, before its key *)
+        let trip=opened b in
         let i=ref Z.zero in
         while Z.lt !i n do
+          List.iter enter_loop trip;
           let base,h,equal,key=key_of wires recs in
           let recurrence=if base < lp.d_max then None else match !saved with
             | Some (j,h',k,old_base,old_counts) when h'=h && equal k -> Some (j,old_base,old_counts)
@@ -1217,7 +1344,11 @@ let walk lp (plan:Layer_walk.execution_plan) =
         st.makespan<-imax outer st.makespan
     | Plan_parallel _ | Plan_parallel_repeat _ -> fail "parallel plans are composed by their dependencies, not declared"
   (* A call starts its gadget's frame afresh. *)
-  and call id b = List.iter (enter_scope st) (opens id b); incr depth; go b; decr depth in
+  and call id b = List.iter (enter_scope st) (opens id b); incr depth; go b; decr depth
+  (* What ran under guards whose latest write was [floor] wrote none of their records. *)
+  and written_under floor =
+    if !guards<>[] && guard_floor () > floor then
+      fail "a unit under a guard writes a record the guard reads" in
   go plan;
   let final=Array.fold_left imax st.makespan st.frontier in
   Array.fold_left imax final st.amark,snapshot st
@@ -1286,6 +1417,7 @@ let restore lp s =
   Hashtbl.iter (Hashtbl.replace lp.translations) s.s_translations;
   Hashtbl.iter (Hashtbl.replace lp.record_index) s.s_record_index;
   Hashtbl.iter (Hashtbl.replace lp.scopes) s.s_scopes;
+  Hashtbl.iter (fun name scope -> if String.starts_with ~prefix:"loop:" name then Hashtbl.replace lp.loops scope ()) s.s_scopes;
   lp.record_key<-s.s_record_key; lp.record_scope<-s.s_record_scope; lp.record_kind<-s.s_record_kind;
   lp.program_all<-Option.value ~default:(-1) (Hashtbl.find_opt lp.record_index K_program_all)
 
