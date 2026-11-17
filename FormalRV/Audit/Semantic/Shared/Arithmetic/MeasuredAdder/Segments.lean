@@ -13,6 +13,8 @@ the values `a i` on the wires `b + i`, `i < n`, as a conditional on the wire.
   segment reads its values below its width only; a write of one wire is a segment.
 * `seg_comm`, `seg_idem`: segments on disjoint wires commute, and a segment written over one on
   the same wires replaces it: a nest of segments is put in order by rewriting.
+* `seg_zero`, `seg_grow_down`, `seg_grow_up`, `upd_seg_out`: a loop that writes one wire a step
+  grows a segment.
 * `wr_seg`, `lab3_seg`: `wr` at the wire map `i ↦ b + i` is a segment, and the adder's three
   registers on consecutive wires (`WireLabels.lab3`) are three segments.
 * `lab3_of_reads`: a word is three registers over itself, with the values it holds on them.
@@ -58,6 +60,32 @@ theorem seg_congr {a' : Nat → Bool} (h : ∀ i < n, a i = a' i) : seg b n a f 
 
 /-- A write of one wire is a segment of one wire. -/
 theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) f = update f c v := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- A segment of no wire. -/
+theorem seg_zero : seg b 0 a f = f := by
+  funext u
+  exact if_neg (by omega)
+
+/-- A segment of values of the wires grows downward by one write. -/
+theorem seg_grow_down {φ : Nat → Bool} (hb : 1 ≤ b) :
+    update (seg b n (fun j ↦ φ (b + j)) f) (b - 1) (φ (b - 1)) =
+      seg (b - 1) (n + 1) (fun j ↦ φ (b - 1 + j)) f := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
+/-- A segment grows upward by one write. -/
+theorem seg_grow_up : update (seg b n a f) (b + n) (a n) = seg b (n + 1) a f := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
+/-- A write off a segment goes to the word below it. -/
+theorem upd_seg_out {w : Nat} (h : w < b ∨ b + n ≤ w) (v : Bool) :
+    update (seg b n a f) w v = seg b n a (update f w v) := by
   funext u
   simp only [seg, update]
   split_ifs <;> first | rfl | (exfalso; omega)
