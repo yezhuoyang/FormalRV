@@ -98,6 +98,19 @@ let () =
      && Q.equal (code_rate ge2021 "Surface").per_round (Q.mul tenth (pow tenth 14)));
   require "GidneyEkera2021Fixed logical measurement: d = 31 rounds"
     (Q.equal ge2021fixed.measurement (Q.mul (Q.of_int 31) (code_rate ge2021fixed "Surface").per_round));
+  (* cainxufixedsmallercode's block-cycle is the paper's fit for its distance-20 lifted-product code,
+     10^18.5·p^10 at p = 10^-3, rounded up to three figures; the rest is Cain-Xu's. *)
+  let sc = cainxufixedsmallercode in
+  let lp36 = (code_rate sc "LP36").per_round in
+  let law = 10. ** 18.5 *. (1e-3 ** 10.) in
+  require "cainxufixedsmallercode block-cycle: 10^18.5 p^10 at p = 10^-3, rounded up"
+    (law <= Q.to_float lp36 && Q.to_float lp36 <= 1.003 *. law && (code_rate sc "LP36").logicals = 36);
+  require "cainxufixedsmallercode logical measurement: one surgery of 14 cycles"
+    (Q.equal sc.measurement (Q.mul (Q.of_int 14) lp36));
+  require "cainxufixedsmallercode states and bound are Cain-Xu's, and the record is found by name"
+    (Q.equal sc.ccz cainxu.ccz && Q.equal sc.t cainxu.t && Q.equal sc.bound cainxu.bound
+     && Q.equal sc.source_success cainxu.source_success && Q.equal sc.synthesis_error cainxu.synthesis_error
+     && (of_paper "cainxufixedsmallercode").paper = "cainxufixedsmallercode");
   (* gidney2025fixed's rates are Gidney2025's at its stated d = 25 and d_in = 11, scaled to d = 27
      by (100p)^((27-25)/2) at p = 10^-3 and to d_in = 13 by the yoked 2D fit 50^-(13-11). *)
   let g = gidney2025 and gf = gidney2025fixed in

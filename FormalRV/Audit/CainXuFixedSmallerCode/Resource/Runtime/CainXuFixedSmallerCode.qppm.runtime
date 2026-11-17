@@ -1,0 +1,12 @@
+runtime CainXuFixedSmallerCode.qppm
+layer qppm
+program FormalRV/Audit/CainXuFixedSmallerCode/CainXuFixedSmallerCode.qppm
+inputs FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs
+services ../../../CainXu2026/Resource/Runtime/CainXu2026.qppm.services
+paper cainxufixedsmallercode
+source FormalRV/Audit/CainXuFixedSmallerCode/CainXuFixedSmallerCode.prog
+timed qclaPieceAddC
+timed relocAdder
+timed decodedQROMSegCoh
+timed powerProduct
+bound 48217729910000000 ns
