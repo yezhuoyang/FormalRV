@@ -256,6 +256,43 @@ let textbook = {
   source="FormalRV/Audit/Textbook/Resource/Logical/ErrorBudget/Shots.lean (four_div_300_pi_sq_gt, success_gt_of_ideal)";
   assumed_source=None;per_request_error=None}
 
+(* AliceBob/Semantic/Compilation/StochasticSuccess.lean, the abRate definitions: the repetition-cat
+   chip of arXiv:2610.37839 at d = 15, p_Z = 5·10^-4. A block-cycle at the paper's fit for one
+   logical cycle over its d cycles, 0.12·(23·5·10^-4)^(0.99·8) <= 5.2476·10^-17 (rate_cycle_law); a
+   logical measurement or |Y+> at its 15 cycles; a CCZ-type state at the |CxCxX> factory's output
+   error 2.02·10^-13; a |T> state at Gidney 2025's 10^-7 (the paper has no |T> state). The source
+   success 1/8 of one Ekerå–Håstad good pair at the paper's point, under the paper's Assumption 2
+   (Validation/PointFault.lean, point_success_fault), less the gradient preparation's synthesis
+   budget 2·10^-9·25. A |Y+> state the chip takes from a factory (9.43·10^-13) is charged as a
+   |Y+> preparation: this record has no rate for it. *)
+let alicebob = {
+  paper="alicebob";
+  toffoli=Ccz_state;
+  codes=["RepCat15",{per_round=q "52476/1000000000000000000000";logicals=1}];
+  measurement=q "787140/1000000000000000000000";
+  ccz=q "202/1000000000000000"; t=q "1/10000000";
+  source_success=q "1/8"; synthesis_error=q "50/1000000000";
+  bound=q "124999950/1000000000";
+  event="one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)";
+  source="FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)";
+  assumed_source=None;per_request_error=None}
+
+(* The same program on the paper's LDPC-cat chip, the ldpcRate definitions of the same module: a
+   block-cycle of a repetition block of distance 13 at 0.12·(23·5·10^-4)^(0.99·7) <= 4.3644·10^-15
+   (ldpc_rate_rep_law); a cycle of the block [[5045, 1434, 16]] at its 1,434 logical qubits times
+   the paper's fit for one logical qubit and one logical cycle over its 16 cycles,
+   0.1·(29.8·5·10^-4)^8 (ldpc_rate_block_law); a logical measurement or |Y+> at one logical cycle
+   of each layer, 13 cycles of a repetition block and 16 of a logical qubit of the block; the
+   factory states and the source success as on the repetition-cat chip
+   (ldpc_point_success_fault). *)
+let alicebobldpc = {
+  alicebob with
+  paper="alicebobldpc";
+  codes=["RepCat13",{per_round=q "43644/10000000000000000000";logicals=1};
+         "LdpcCat16w717",{per_round=q "348368836962250700634/1000000000000000000000000000000000";logicals=1434}];
+  measurement=q "3789010032749128801/62500000000000000000000000000000";
+  source="FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (ldpc_point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (ldpcRate*)"}
+
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
@@ -263,6 +300,7 @@ let of_paper p =
     | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026 | "ge2021fixed" -> ge2021fixed
     | "gidney2025fixed" -> gidney2025fixed
     | "textbook" -> textbook
+    | "alicebob" -> alicebob | "alicebobldpc" -> alicebobldpc
     | p -> fail ("no published rates for " ^ p) in
   if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
     fail (p ^ ": the bound exceeds the source success less the synthesis error");
