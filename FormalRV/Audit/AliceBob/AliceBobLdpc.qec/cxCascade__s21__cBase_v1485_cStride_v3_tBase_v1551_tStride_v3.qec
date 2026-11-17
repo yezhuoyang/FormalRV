@@ -1,0 +1,9 @@
+gadget cxCascade__s21__cBase_v1485_cStride_v3_tBase_v1551_tStride_v3[LogicData: 308, c: 504, ancilla: 504](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < cStride ∧ 0 < tStride ∧ (∀ i < n . cBase + cStride*i < dim) ∧ (∀ i < n . tBase + tStride*i < dim) ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
+  for 0 <= qecSpecial49 < 21:
+    transversal CX Aux[qecSpecial49*3 + 1485 - 1379] Aux[qecSpecial49*3 + 172]
+    extract Aux[qecSpecial49*3 + 1485 - 1379][0] rounds=1 using ancilla[qecSpecial49*24,qecSpecial49*24 + 12) -> syndrome[qecSpecial49*24,qecSpecial49*24 + 12)
+    extract Aux[qecSpecial49*3 + 172][0] rounds=1 using ancilla[qecSpecial49*24 + 12,qecSpecial49*24 + 24) -> syndrome[qecSpecial49*24 + 12,qecSpecial49*24 + 24)
+    decode rounds=1 syndrome[qecSpecial49*24,qecSpecial49*24 + 12)
+    decode rounds=1 syndrome[qecSpecial49*24 + 12,qecSpecial49*24 + 24)
+

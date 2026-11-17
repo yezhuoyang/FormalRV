@@ -1,0 +1,5 @@
+gadget gLoop2Step[LogicData: 1686, c: 328776, ancilla: 350538](modulus, qecParam8, qecParam9, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 20 ∧ 20 ≤ 20 ∧ modulus < 1048576 ∧ modulus < 1048576 ∧ qecParam8 + 66 ≤ qecParam9 ∧ qecParam9 + 39 ≤ dim
+  addConstNoCarry(2097152 - modulus, qecParam9, rv_database + qecParam8, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  conditionalAddPNC(20, 61, modulus, qecParam9 + 20, rv_database + qecParam8, 179188, 360, 168028, 16800, LogicData, LogicalAncilla)
+

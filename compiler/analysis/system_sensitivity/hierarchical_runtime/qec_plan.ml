@@ -44,7 +44,7 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | Split site -> (match site with Some s -> target s.yields | None -> []),[]
   | Decode (r,b) -> r::(match b with Some (_,b) -> band b | None -> []),[]
   | Magic (_,c,b) -> c::(match b with Some b -> band b | None -> []),[]
-  | PrepState (_,PFresh b) -> band b,[]
+  | PrepState (_,(PFresh b | PFreshOf (_,b))) -> band b,[]
   | PrepState (_,PLogical f) -> factor f,[]
   | Frame t -> target t,[]
   | CondFrame (sels,t) -> List.concat_map sel sels @ target t,[]
@@ -54,6 +54,7 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
   | Transversal { tblocks; _ } -> target tblocks,[]
+  | TransversalFan x -> let e,b=fan (Some x.ufan) in factor x.ucover @ e,b
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds] @ band r.ranc @ band r.rbits,[]
   | Surgery s ->
       let pf,pb=match s.pfam with Some (v,lo,hi,t) -> lo::hi::target t,[v] | None -> [],[] in
@@ -97,6 +98,7 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
   | Transversal { tblocks; _ } -> target tblocks
+  | TransversalFan x -> factor x.ucover @ [x.ufan.flo;x.ufan.fhi;x.ufan.fmask] @ factor x.ufan.ffactor
   (* its axis names data; its depth, states and rounds decide its timing *)
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds]
   (* a surgery's products and data blocks name data; its rounds decide its timing *)
@@ -158,6 +160,7 @@ let stmt_block_exprs (s : Qec_ast.stmt) =
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
   | Transversal { tblocks; _ } -> target tblocks
+  | TransversalFan x -> factor x.ucover @ factor x.ufan.ffactor
   | CatMeasure c -> List.concat_map target c.cmproducts
   | PpmRot r -> target r.raxis
   | _ -> []

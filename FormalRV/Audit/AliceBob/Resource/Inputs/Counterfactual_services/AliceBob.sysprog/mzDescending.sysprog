@@ -1,0 +1,19 @@
+gadget mzDescending[data: 25290, ancilla: 239*W + rv_anc, c: 14*W + rv_ic + rv_qrec + (W - 1) + 1, syndrome: 210*W + rv_is + rv_qsyn + 14*(W - 1) + 14](W, base, qecParam57, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 574*(W - 1) + 27514 ns:
+  for 0 <= qecSpecial83 < W every 574 ns:
+    @0 ns  request_ancilla  count=15  patch  ancilla[239*qecSpecial83 + rv_anc:239*qecSpecial83 + rv_anc + 14]
+    for 0 <= rv_round4 < 15 every 1100 ns:
+      @250 ns  call surfaceRoundLogicalAncilla(239*qecSpecial83 + rv_anc, 239*qecSpecial83 + rv_anc + 14*rv_round4 + 15, 210*qecSpecial83 + rv_is + 14*rv_round4)
+    @18064 ns  syndrome[210*qecSpecial83 + rv_is:210*qecSpecial83 + rv_is + 209] -> decode_syndrome  rounds=15  bits=210  streamed  window_ns=16500 ns
+    for 0 <= rv_tv5 < 15 every 1 ns:
+      @16750 ns  route  data[15*base + 45*qecSpecial83 + 15*rv_database + rv_tv5], ancilla[239*qecSpecial83 + rv_anc + rv_tv5]
+      @16850 ns  CNOT  data[15*base + 45*qecSpecial83 + 15*rv_database + rv_tv5], ancilla[239*qecSpecial83 + rv_anc + rv_tv5]
+    @16964 ns  call surfaceRound(15*base + 45*qecSpecial83 + 15*rv_database, 239*qecSpecial83 + rv_anc + 225, 14*qecSpecial83 + rv_qsyn)
+    @18064 ns  syndrome[14*qecSpecial83 + rv_qsyn:14*qecSpecial83 + rv_qsyn + 13] -> decode_syndrome  rounds=1  bits=14  streamed  window_ns=1100 ns
+    @16977 ns  measure  basis=Z  ancilla[239*qecSpecial83 + rv_anc]  -> c[qecSpecial83 + rv_qrec]
+    for 0 <= rv_rest9 < 14 every 1 ns:
+      @16964 ns  measure  basis=Z  ancilla[239*qecSpecial83 + rv_anc + rv_rest9 + 1]  -> c[14*qecSpecial83 + rv_ic + rv_rest9]
+    @17527 ns  release_ancilla  count=15  patch  ancilla[239*qecSpecial83 + rv_anc:239*qecSpecial83 + rv_anc + 14]
+    @17984 ns  c[qecSpecial83 + rv_qrec] -> decode_syndrome  rounds=1
+    @27434 ns  c[qecSpecial83 + rv_qrec] -> parity  bits=1  ⊕ rv_parity10 < 1 . (c[qecSpecial83 + rv_qrec] ∧ 1)  -> source c[qecParam57 + qecSpecial83]
+    @27474 ns  source c[qecParam57 + qecSpecial83] -> pauli_frame_update  X data[15*base + 45*qecSpecial83 + 15*rv_database:15*base + 45*qecSpecial83 + 15*rv_database + 14]
+

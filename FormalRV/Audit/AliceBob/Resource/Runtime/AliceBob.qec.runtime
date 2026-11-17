@@ -1,0 +1,17 @@
+runtime AliceBob.qec
+layer qec
+program FormalRV/Audit/AliceBob/AliceBob.qec
+inputs FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs
+services AliceBob.qec.services
+paper alicebob
+source FormalRV/Audit/AliceBob/AliceBob.prog
+timed gidneyAddNoCarry
+timed gidneyAddMeasured
+timed gidneyCompare
+timed lookupPP
+timed powerProduct
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args
+walk loop-runs
+bound 49734322623000 ns

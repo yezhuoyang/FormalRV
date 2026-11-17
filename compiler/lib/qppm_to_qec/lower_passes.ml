@@ -444,7 +444,11 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     | None -> Some c.code
     | Some fs -> (try Some (Code_layout.code_for fs ~ancilla:c.code family) with
                   | Code_layout.Invalid _ -> None) in
-  let passes p = readout (Lower_fuse.apply ~family_ok ~one_logical:(c.code.Code.k = 1) ~reset_code p) in
+  (* `cover-fanout`: the family a block can be laid over, as `Lower_alloc` decides it at the layout *)
+  let cover_ok v lo hi mask (t : Qec_ast.lfactor) =
+    Lower_alloc.fan_cover ~layout ~ancilla:c.code
+      { Qec_ast.fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = t; finput = false; fsrc = None; frec = None } <> None in
+  let passes p = readout (Lower_fuse.apply ~family_ok ~one_logical:(c.code.Code.k = 1) ~reset_code ~cover_ok p) in
   let vgadgets = List.map (fun (g : V.gadget) ->
       Lower_fuse.current_unit := g.name; { g with body = passes g.body }) vgadgets in
   Lower_fuse.current_unit := "program";
@@ -584,7 +588,8 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       ; witness =
           (match f.Qppm_ast.witness_decl with Some w -> w | None -> [])
       ; codes = (match layout with None -> [code] | Some fs ->
-          List.sort_uniq (fun a b -> compare a.Code.name b.Code.name) (code :: Code_layout.codes fs))
+          List.sort_uniq (fun a b -> compare a.Code.name b.Code.name)
+            (code :: Code_layout.codes fs @ Lower_alloc.cover_codes ()))
       ; merged_decls
       ; gadgets
       ; prog_formals =

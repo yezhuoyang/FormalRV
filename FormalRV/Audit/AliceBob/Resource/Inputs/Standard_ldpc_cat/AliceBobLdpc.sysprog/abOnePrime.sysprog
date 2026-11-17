@@ -1,0 +1,10 @@
+gadget abOnePrime[data: 9036, ancilla: rv_anc + 55472230420, c: rv_ic + rv_qrec + 72826760, syndrome: rv_is + rv_qsyn + 55337783536](i, qecParam74, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 44116860455 ns:
+  @0 ns  call gLoop1(i*primeStride + offL1, qecParam74, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @27851155190 ns  call abReduce(Pm1[i], qecParam74 + 25252, 0, 52380484894, 1160094, rv_qsyn + 52347104104, rv_qrec + 51617870, rv_anc + 52529025290, rv_is + 12418848, rv_ic + 1585526)
+  @28780301012 ns  call accYSwapG__s1__aBase_v1341_yBase_v1377(1, 1341, 1377, 0, 53677499833, 1176429, rv_qsyn + 53643646912, rv_qrec + 52322189, rv_anc + 53828418308, rv_is + 12418848, rv_ic + 1600145)
+  @28780713125 ns  call gLoop3(Pmod[i], i*primeStride + offL3c, 37*i + recBase, qecParam74 + 25791, 0, 53677847356, 1176432, rv_qsyn + 53643994336, rv_qrec + 52322336, rv_anc + 53828765882, rv_is + 12418848, rv_ic + 1600148)
+  @31371690348 ns  call gLoop4(trunc, i*primeStride + offL4, qecParam74 + 30104, 0, 53722020625, 1263802, rv_qsyn + 53686259236, rv_qrec + 55430707, rv_anc + 53898638877, rv_is + 15654600, rv_ic + 1805602)
+  @31722844596 ns  call gUnloop3(Pmod[i], i*primeStride + offL3b, i*primeStride + offL3c, i*primeStride + offL3a, 37*i + recBase, qecParam74 + 31008, 0, 53727353605, 1278390, rv_qsyn + 53691268756, rv_qrec + 55952935, rv_anc + 53908131689, rv_is + 16148808, rv_ic + 1838174)
+  @43187302520 ns  call accYSwapG__s1__aBase_v1341_yBase_v1377(1, 1341, 1377, 0, 53888275720, 1653284, rv_qsyn + 53843738872, rv_qrec + 69470110, rv_anc + 54172489828, rv_is + 27823536, rv_ic + 2637562)
+  @43187714633 ns  call abUnreduce(Pm1[i], qecParam74 + 46948, 0, 53888623243, 1653287, rv_qsyn + 53844086296, rv_qrec + 69470257, rv_anc + 54172837402, rv_is + 27823536, rv_ic + 2637565)
+

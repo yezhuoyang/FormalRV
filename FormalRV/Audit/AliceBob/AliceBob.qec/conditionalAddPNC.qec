@@ -1,0 +1,6 @@
+gadget conditionalAddPNC[LogicData: 1686, c: W*84 + (W - 1)*9212, ancilla: W*84 + (W - 1)*8930](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ W ∧ base + 3*W ≤ qecParam63 ∧ qecParam63 + (W - 1) ≤ dim ∧ 3*W ≤ flag ∧ base + flag < qecParam63
+  prepMaskedP(W, p, flag, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidneyAddNoCarry(W, qecParam63, rv_database, W*28, 0, W*28, 0, LogicData, LogicalAncilla)
+  prepMaskedP(W, p, flag, rv_database, W*56 + (W - 1)*8930, (W - 1)*18, W*56 + (W - 1)*8372, (W - 1)*840, LogicData, LogicalAncilla)
+

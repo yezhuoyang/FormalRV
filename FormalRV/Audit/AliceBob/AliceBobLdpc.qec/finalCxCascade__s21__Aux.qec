@@ -1,0 +1,9 @@
+gadget finalCxCascade__s21__Aux[LogicData: 308, c: 504, ancilla: 504](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 1 ≤ n ∧ base + 3*n - 1 ≤ dim ∧ 1379 ≤ rv_database ∧ 1379 ≤ rv_database + 1
+  for 0 <= qecSpecial2 < 21:
+    transversal CX Aux[rv_database + qecSpecial2*3 - 1379] Aux[rv_database + qecSpecial2*3 + 1 - 1379]
+    extract Aux[rv_database + qecSpecial2*3 - 1379][0] rounds=1 using ancilla[qecSpecial2*24,qecSpecial2*24 + 12) -> syndrome[qecSpecial2*24,qecSpecial2*24 + 12)
+    extract Aux[rv_database + qecSpecial2*3 + 1 - 1379][0] rounds=1 using ancilla[qecSpecial2*24 + 12,qecSpecial2*24 + 24) -> syndrome[qecSpecial2*24 + 12,qecSpecial2*24 + 24)
+    decode rounds=1 syndrome[qecSpecial2*24,qecSpecial2*24 + 12)
+    decode rounds=1 syndrome[qecSpecial2*24 + 12,qecSpecial2*24 + 24)
+

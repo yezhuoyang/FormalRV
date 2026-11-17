@@ -1,0 +1,7 @@
+gadget gLoop4[LogicData: 308, c: 5009520, ancilla: 5332980](trunc, tOff, qecParam26, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ ell + 1 ≤ 20 ∧ trunc ≤ 8589934592 ∧ tOff = i*primeStride + offL4 ∧ modN/2^shT ≤ trunc ∧ 1484 ≤ 1484 ∧ 1484 + 3*(ell + 2) ≤ 1616 ∧ 1621 ≤ 1622 ∧ 1654 ≤ dim ∧ qecParam26 + 904 ≤ recTop ∧ 1654 ≤ top ∧ top ≤ qecParam26 ∧ recTop ≤ dim ∧ 1544 ≤ 1616
+  gLoop4Step__j_v0(trunc, 0, tOff, qecParam26, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gLoop4Step__j_v1(trunc, 1, tOff + 64, qecParam26 + 226, 0, 1333245, 3647, 1252380, 130557, Data, LogicalAncilla, Aux)
+  gLoop4Step__j_v2(trunc, 2, tOff + 128, qecParam26 + 452, 0, 2666490, 7294, 2504760, 261114, Data, LogicalAncilla, Aux)
+  gLoop4Step__j_v3(trunc, 3, tOff + 192, qecParam26 + 678, 0, 3999735, 10941, 3757140, 391671, Data, LogicalAncilla, Aux)
+

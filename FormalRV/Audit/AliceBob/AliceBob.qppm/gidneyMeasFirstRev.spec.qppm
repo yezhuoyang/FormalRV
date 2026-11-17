@@ -1,0 +1,9 @@
+spec gidneyMeasFirstRev:
+  ∀ base < dim . ∀ s < 2 . ∀α .
+  requires base + 5 ≤ cb ∧ cb < dim
+  assumes {{ Σ z < 2^dim . (α(z)*(1 - (relCls(2, 0, 1, z >> base) ⊕ s)))
+  * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb]) }}
+  ensures {{ Σ z < 2^dim . (α(z)*(1 - (relCls(2, 0, 1, z >> base) ⊕ s))) * (|z % 2^base + 2^base * vMFirst(z >> base)⟩_q[0, cb) ⊗ |z >> (cb+1)⟩_q[cb+1, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasFirstRev(cb) + pT * NT_gidneyMeasFirstRev(cb) + pI * N_I)
+  outcomes none
+  resource   { meas: 21, frame: 28, magicT: 0, synthEps: 0 }
+

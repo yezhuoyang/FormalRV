@@ -195,7 +195,24 @@ and the lowering with and without the option, and an end-to-end program through 
 `qec_sys_staged` and the VM with a surgery control.
 
 Non-goals: movement, distance or atom-transport timing (owner decision above); a transversal gate
-between blocks of different codes.
+between two whole blocks of different codes.
+
+## A block and logical rows of another code
+
+`transversal CX F[e] X[G[b][j]] ..` and `transversal CX Z[G[b][j]] .. F[e]` pair a block, the cover,
+with the support of a product of logical rows of a block of another code: one CNOT a pair, the
+cover the control for X rows and the target for Z rows. The certificate is this note's, on that
+pairing (`Sysc_transversal.realise_cover`); the statement, its fresh blocks `LogicalAncilla@CODE`,
+its lowerings (`cover-gates`) and its tests are in
+[COVER_ACCESS_PROPOSAL.md](COVER_ACCESS_PROPOSAL.md).
+
+`transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]` lays the cover over the union of the
+supports of a family of X rows of one block, the family written as a merge writes one. Covering qubit
+`i` is paired with the `i`-th qubit of the union, whatever the masks; the CNOT of a pair runs when an
+odd number of the rows with mask 1 hold its data qubit, so the layer is the CX from the cover onto the
+product of the selected rows. The certificate is taken row by row on that pairing
+(`Sysc_transversal.realise_cover_union`): the layer of a selection is the product of its rows' layers.
+Lowering: `cover-fanout`.
 
 ## State of stages 1 to 3 (2026-10-18)
 

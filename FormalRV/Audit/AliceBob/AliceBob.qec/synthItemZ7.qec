@@ -1,0 +1,51 @@
+gadget synthItemZ7[LogicData: 1686, c: 1260, ancilla: 1353](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,31)
+  merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,31) -> c[0,30) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=15 using ancilla[31,451) -> syndrome[0,420)
+  decode rounds=15 syndrome[0,420)
+  decode rounds=15 c[0,30)
+  Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  source m[0] <- c[28,30)
+  measure X[LogicalAncilla[0][0]] -> c[30,45)
+  decode rounds=1 c[30,45)
+  source m[1] <- c[30,45)
+  frame on source m[1] Z[LogicData[rv_database + w0][0]]
+  when source m[0]:
+    alloc LogicalAncilla[1,2)
+    prepare |Y+> -> LogicalAncilla[1,2)
+    alloc ancilla[451,452)
+    prepare |+> -> ancilla[451,452)
+    alloc ancilla[452,482)
+    merged2 LogicDataMerged1 = merge Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[1][0]] with ancilla[451,452) checks ancilla[452,482) -> c[45,75) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=15 using ancilla[482,902) -> syndrome[420,840)
+    decode rounds=15 syndrome[420,840)
+    decode rounds=15 c[45,75)
+    Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[1][0]] = split LogicDataMerged1
+    source m[2] <- c[73,75)
+    measure X[LogicalAncilla[1][0]] -> c[75,90)
+    decode rounds=1 c[75,90)
+    source m[3] <- c[75,90)
+    frame on source m[2] Z[LogicData[rv_database + w0][0]]
+    frame on source m[3] Z[LogicData[rv_database + w0][0]]
+  alloc LogicalAncilla[2,3)
+  prepare |Y+> -> LogicalAncilla[2,3)
+  alloc ancilla[902,903)
+  prepare |+> -> ancilla[902,903)
+  alloc ancilla[903,933)
+  merged2 LogicDataMerged2 = merge Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[2][0]] with ancilla[902,903) checks ancilla[903,933) -> c[90,120) commuting=proved
+  extract LogicDataMerged2[0][0] rounds=15 using ancilla[933,1353) -> syndrome[840,1260)
+  decode rounds=15 syndrome[840,1260)
+  decode rounds=15 c[90,120)
+  Z[LogicData[rv_database + w0][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged2
+  source m[4] <- c[118,120)
+  measure X[LogicalAncilla[2][0]] -> c[120,135)
+  decode rounds=1 c[120,135)
+  source m[5] <- c[120,135)
+  frame on source m[4] Z[LogicData[rv_database + w0][0]]
+  frame on source m[5] Z[LogicData[rv_database + w0][0]]
+  frame Z[LogicData[rv_database + w0][0]]
+

@@ -144,5 +144,17 @@ let () =
     (source ~transported:true ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ())).Qppm_ast.gadgets).gbody in
   check "without reset-read-transported the transported orientation is left as it is"
     (Rules1.match_reset_read transported_items = None);
+  (* operands a layout placed on a family of 98 logical qubits a block: wire w is (w / 98, w mod 98), so two
+     wires a constant apart are two qubits; two wires not ordered, or blocks of two sizes, are reported *)
+  let placed ?(k = 98) (w : Gexpr.idx) : Qec_ast.lfactor =
+    { Qec_ast.lkind = Qppm_ast.Z; lfam = "Data"; patch = Gexpr.Div (w, Gexpr.Lit k); logical = Gexpr.Mod (w, Gexpr.Lit k)
+    ; bound_depth = 0; lsel = None } in
+  let at (v : string) (n : int) = Gexpr.Add (Gexpr.Var v, Gexpr.Lit n) in
+  let judged q body =
+    (Reset_read_check.application ~requires:[] ~fixed:[] ("g", q, body, [])).Reset_read_check.not_proved = [] in
+  check "placed wires b + 12 and b + 13 are other qubits than b + 14" (judged (placed (at "b" 14)) [ placed (at "b" 12); placed (at "b" 13) ]);
+  check "placed wires b + 14 and c + 12 are not told apart" (not (judged (placed (at "b" 14)) [ placed (at "c" 12) ]));
+  check "the same wire is not told apart from itself" (not (judged (placed (at "b" 14)) [ placed (at "b" 14) ]));
+  check "blocks of two sizes are not compared by their wires" (not (judged (placed (at "b" 14)) [ placed ~k:49 (at "b" 12) ]));
   print_endline
     "reset read check: both Hadamard orientations preserve source outcomes in both backends; disjointness is proved or reported"

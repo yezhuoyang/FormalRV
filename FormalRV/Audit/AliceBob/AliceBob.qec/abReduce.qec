@@ -1,0 +1,5 @@
+gadget abReduce[LogicData: 1686, c: 3616536, ancilla: 3855918](modulus, qecParam76, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 20 ∧ 20 ≤ 31 ∧ 0 < modulus ∧ modulus < 1048576 ∧ qecParam76 + 539 ≤ dim ∧ 1379 ≤ qecParam76
+  for 0 <= qecSpecial87 < 11:
+    gLoop2Step(modulus, (31 - (qecSpecial87 + 21))*3 + 1280, qecParam76 + qecSpecial87*39, rv_database, qecSpecial87*350538, qecSpecial87*702, qecSpecial87*328776, qecSpecial87*32760, LogicData, LogicalAncilla)
+

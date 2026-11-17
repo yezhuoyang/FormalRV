@@ -1,0 +1,14 @@
+gadget abUnreduce[LogicData: 308, c: 1296542808, ancilla: 1297014939](modulus, qecParam78, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ 20 ∧ 20 ≤ 31 ∧ modulus < 1048576 ∧ qecParam78 + 539 ≤ dim ∧ 1379 ≤ qecParam78
+  gUnloop2Step__qecParam10_v1280(modulus, 1280, qecParam78, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1283(modulus, 1283, qecParam78 + 39, 0, 117910449, 1485, 117867528, 64029, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1286(modulus, 1286, qecParam78 + 78, 0, 235820898, 2970, 235735056, 128058, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1289(modulus, 1289, qecParam78 + 117, 0, 353731347, 4455, 353602584, 192087, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1292(modulus, 1292, qecParam78 + 156, 0, 471641796, 5940, 471470112, 256116, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1295(modulus, 1295, qecParam78 + 195, 0, 589552245, 7425, 589337640, 320145, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1298(modulus, 1298, qecParam78 + 234, 0, 707462694, 8910, 707205168, 384174, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1301(modulus, 1301, qecParam78 + 273, 0, 825373143, 10395, 825072696, 448203, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1304(modulus, 1304, qecParam78 + 312, 0, 943283592, 11880, 942940224, 512232, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1307(modulus, 1307, qecParam78 + 351, 0, 1061194041, 13365, 1060807752, 576261, Data, LogicalAncilla, Aux)
+  gUnloop2Step__qecParam10_v1310(modulus, 1310, qecParam78 + 390, 0, 1179104490, 14850, 1178675280, 640290, Data, LogicalAncilla, Aux)
+

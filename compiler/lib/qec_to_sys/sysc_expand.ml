@@ -129,7 +129,10 @@ let ladder_prefix = "logicalLadder"
 let frame_prefix = "logicalFrame"
 (* `fan-ladders`: a ladder helper whose arms fan the check qubit out over a workspace *)
 let fan_prefix = "fanLadder"
+(* the layer that lays a block over a logical row whose index is not a number in its unit *)
+let cover_prefix = "coverLayer"
 let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n || has_prefix fan_prefix n
+                           || has_prefix cover_prefix n
 (* The word walk of a synthesized rotation, per sign and axis shape (a framed gadget). *)
 let is_walk n = has_prefix "synthRot" n
 (* Helpers the compiler introduces, whose header and contract it derives. *)
@@ -183,6 +186,13 @@ let dispatch_units : (string, unit_) Hashtbl.t = Hashtbl.create 8
 
 (* (unit, group) of every logical-ancilla block: a maintained patch under P3. *)
 let port_groups : (string * string) list ref = ref []
+(* The qubits of one block of a port group whose code is not the file's (`alloc LogicalAncilla@CODE`),
+   by the group's name. *)
+let port_group_n : (string, int) Hashtbl.t = Hashtbl.create 8
+(* (unit, group, statement) of every block a statement lays over logical rows (`transversal CX F[e] X[..]`
+   and its family form): the group that holds the block, none when the block is not one of `LogicalAncilla`.
+   Read by `cover-overlap` (Sysc_cover_overlap). *)
+let cover_groups : (string * string option * string) list ref = ref []
 let unverified : string list ref = ref []
 
 (* A round unit of a lattice merge (`lattice-surgery`, Sysc_expand.expand_lattice_merge): its name, rows a
@@ -329,11 +339,15 @@ let fresh (e : env) (stem : string) : string =
 
 let n_of (e : env) = e.code.Code.n
 (* The code of a factor's block: the file's one code, or (multi-code) its family's; a
-   LogicalAncilla factor is a block of the encoded-ancilla code `e.code`. *)
+   LogicalAncilla factor is a block of the encoded-ancilla code `e.code`, a `LogicalAncilla@CODE`
+   factor one of the declared code CODE. *)
 let code_of_family (e : env) (fam : string) : Code.block =
-  match e.families with
-  | None -> e.code
-  | Some fs ->
+  match e.families, Qec_ast.lanc_code fam with
+  | None, Some code when code <> e.code.Code.name ->
+      refuse "%s: blocks of `%s` need a file of several codes; this file has the one code `%s`"
+        e.unit_name fam e.code.Code.name
+  | None, _ -> e.code
+  | Some fs, _ ->
       if fam = "LogicalAncilla" then e.code
       else (try Qec_families.code fs fam with Qec_families.Invalid m -> refuse "%s" m)
 let factor_code (e : env) (f : Qec_ast.lfactor) : Code.block = code_of_family e f.Qec_ast.lfam
@@ -374,6 +388,7 @@ let anc_group (e : env) (b : Qec_ast.band) : string * idx =
    (patch - lo) * n of that group. This is the surgery-windows pass's hoisted ports: a trip names
    `LogicalAncilla[w v + c]` of a band allocated once before its loop (the exact form alone refused it). *)
 let port_of ?last (e : env) (patch : idx) : string * idx =
+  let n_of e g = match Hashtbl.find_opt port_group_n g with Some n -> n | None -> n_of e in
   match List.assoc_opt (key "LogicalAncilla" patch) e.port with
   | Some x -> x
   | None ->
@@ -387,7 +402,7 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
               cp >= cl && List.for_all (fun (_, k) -> k >= 0) tp
               && List.for_all (fun (v, k) -> Option.value ~default:0 (List.assoc_opt v tp) >= k) tl in
             if w < 0 && at_or_after
-            then Some (g, fold (Mul (Sub (patch, lo), Lit (n_of e)))) else None) e.port_bands in
+            then Some (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))) else None) e.port_bands in
       let no () = match in_symbolic () with
         | Some _ -> raise Exit
         | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name in
@@ -417,11 +432,11 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
                  | None -> None in
                if List.exists (fun (k, (g', _)) -> g' <> g && (match literal_key k with Some n -> a <= n && n <= b | None -> false)) e.port
                then no ()
-               else (g, fold (Mul (Sub (patch, lo), Lit (n_of e)))))
+               else (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))))
       | _ -> no ()
       with Exit -> Option.get (in_symbolic ())
 
-let is_port (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam "LogicalAncilla"
+let is_port (f : Qec_ast.lfactor) = Qec_ast.is_lanc f.Qec_ast.lfam
 
 let check_family (e : env) (f : Qec_ast.lfactor) =
   (match e.families with
@@ -2791,7 +2806,121 @@ let request_state (e : env) (kind : int) ~(out_q : int) (g : string) (site : int
    as every factor is (`block_qubit_at`).  P4 puts a route before each of its two-qubit gates, as
    before every gate between patches: the route is where the blocks are brought together, on every
    architecture.  The syndrome rounds after the gate are the `.qec`'s own `extract` statements. *)
+(* `coverLayer<K>__<Code>(sel, cw, dbase)`: alternative j lays the block at `cw` over row K[j] of
+   the block at `dbase`: with q_0 < q_1 < .. the row's sites, one CNOT between covering qubit
+   `cw + i` and `dbase + q_i`, the cover the control for K = X and the target for K = Z.  The
+   formals follow the fan helper's: `cw` is the covering block's base, a band of
+   `fan_widths` qubits (the heaviest row's) to the header and contract derivations. *)
+let cover_name ?tag kind = cover_prefix ^ kind_name kind ^ tag_suffix tag
+let cover_sites (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : int list =
+  List.sort compare (Code.support (factor_row code kind j))
+let cover_helper (code : Code.block) (kind : Qppm_ast.pkind) : unit_ =
+  { uname = cover_name ?tag:(code_tag code) kind
+  ; uformals = [ "sel"; "cw"; "dbase" ]
+  ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
+      (j, seq_all (List.mapi (fun i q ->
+           let c = QP (fold (Add (Var "cw", Lit i))) and d = helper_block ~port:false q in
+           if kind = Qppm_ast.X then shared_g2 "CNOT" c d else shared_g2 "CNOT" d c) (cover_sites code kind j)))))
+  ; uprogram = false }
+
+(* the group of a covering block and its statement, for `cover-overlap` ([cover_groups]) *)
+let note_cover (e : env) (cover : Qec_ast.lfactor) (s : Qec_ast.stmt) : unit =
+  let group = if is_port cover then Some (fst (port_of e cover.Qec_ast.patch)) else None in
+  cover_groups := (e.unit_name, group, String.concat " " (Qec_print.stmt_lines e.data_family s)) :: !cover_groups
+
+(* `transversal CX F[e] X[G[b][j]] ..` and `transversal CX Z[G[b][j]] .. F[e]`
+   (docs/design/COVER_ACCESS_PROPOSAL.md): the certified pairs of `Sysc_transversal.realise_cover`,
+   one CNOT a pair, the cover the control for X rows and the target for Z rows.  The pairs touch
+   distinct qubits, so the layer is one moment; P4 puts its route before it.  One row whose index
+   is not a number in this unit calls the row's alternative of `coverLayer<K>`, every alternative
+   certified for the cover's code. *)
+let expand_cover (e : env) (gate : string) (cover : Qec_ast.lfactor) (letter : Qppm_ast.pkind)
+    (rows : Qec_ast.ltarget) : prog =
+  if gate <> "CX" then refuse "a block and logical rows take `transversal CX`, not `transversal %s`" gate;
+  let first = List.hd rows in
+  if List.exists (fun (r : Qec_ast.lfactor) ->
+      r.Qec_ast.lfam <> first.Qec_ast.lfam || not (lit_eq r.Qec_ast.patch first.Qec_ast.patch)) rows then
+    refuse "%s: the logical rows a block is laid over lie on one block" e.unit_name;
+  if List.exists (fun (r : Qec_ast.lfactor) -> r.Qec_ast.lsel <> None) rows then
+    refuse "%s: a block laid over record-selected rows is not lowered yet" e.unit_name;
+  if cover.Qec_ast.lfam = first.Qec_ast.lfam && lit_eq cover.Qec_ast.patch first.Qec_ast.patch then
+    refuse "%s: a block cannot be laid over its own rows" e.unit_name;
+  let pauli = match letter with Qppm_ast.X -> Code.PX | _ -> Code.PZ in
+  let ccode = factor_code e cover and dcode = factor_code e first in
+  note_cover e cover (Qec_ast.Transversal { tgate = gate; tblocks = Qec_ast.cover_operands cover letter rows });
+  match rows, List.map (fun (r : Qec_ast.lfactor) -> fold r.Qec_ast.logical) rows with
+  | [ row ], [ label ] when (match label with Lit _ -> false | _ -> true) ->
+      if is_port row then refuse "%s: a block laid over a row of an encoded ancilla block, the row %s not a number here"
+          e.unit_name (pp label);
+      (* every alternative is certified for this cover's code, and is the helper's arm *)
+      for j = 0 to dcode.Code.k - 1 do
+        match Sysc_transversal.realise_cover ccode dcode pauli [ j ] with
+        | Error m -> refuse "%s: row %d: %s" e.unit_name j m
+        | Ok pairs ->
+            if pairs <> List.mapi (fun i q -> (i, q)) (cover_sites dcode letter j) then
+              refuse "%s: row %d: the certified pairs are not the row's sites in order" e.unit_name j
+      done;
+      let name = cover_name ?tag:(code_tag dcode) letter in
+      need_helper (lazy (cover_helper dcode letter)) name;
+      let width = Option.value ~default:0 (Sysc_transversal.heaviest_row dcode pauli) in
+      Hashtbl.replace fan_widths name width;
+      Call (name, [ label; block_base e cover; block_base e row ])
+  | _, labels ->
+      let labels = List.map (function
+          | Lit l -> l
+          | x -> refuse "%s: a block laid over several rows, the row %s not a number here, is not lowered"
+                   e.unit_name (pp x)) labels in
+      match Sysc_transversal.realise_cover ccode dcode pauli labels with
+      | Error m -> refuse "%s: %s" e.unit_name m
+      | Ok pairs ->
+          seq_all (List.map (fun (i, site) ->
+              let c = block_qubit e cover i and d = block_qubit e first site in
+              if letter = Qppm_ast.X then Op (G2 ("CNOT", c, d)) else Op (G2 ("CNOT", d, c))) pairs)
+
+(* `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]` (COVER_ACCESS_PROPOSAL, D): the
+   block F[e] laid over the union of the family's rows, the pairs those of
+   `Sysc_transversal.realise_cover_union` (covering qubit i with the i-th qubit of the union, every
+   row certified through its own pairs).  The CNOT of a pair runs when an odd number of the rows
+   with mask 1 hold its data qubit: a `case` on the parity of those rows' masks, its one arm the
+   gate.  The pairs touch distinct qubits; a `case` is a barrier of the scheduler unless
+   `pack-loops` and `case-windows` place it as an item, and the layer is then one moment. *)
+let expand_cover_fan (e : env) (gate : string) (cover : Qec_ast.lfactor) (fn : Qec_ast.fan) : prog =
+  if gate <> "CX" then refuse "a block and a family of logical rows take `transversal CX`, not `transversal %s`" gate;
+  let first, labels = match Qec_ast.fan_rows fn with
+    | Some rows -> rows
+    | None -> refuse "%s: a block is laid over a family of X rows of one block, its bounds, its block and every row \
+                      numbers here and no row twice, under a parameter mask" e.unit_name in
+  if is_port first then refuse "%s: a block laid over a family of rows of an encoded ancilla block" e.unit_name;
+  if cover.Qec_ast.lfam = first.Qec_ast.lfam && lit_eq cover.Qec_ast.patch first.Qec_ast.patch then
+    refuse "%s: a block cannot be laid over its own rows" e.unit_name;
+  let ccode = factor_code e cover and dcode = factor_code e first in
+  note_cover e cover (Qec_ast.TransversalFan { ugate = gate; ucover = cover; ufan = fn });
+  match Sysc_transversal.realise_cover_union ccode dcode Code.PX labels with
+  | Error m -> refuse "%s: transversal CX between a block of `%s` and a family of logical X rows of `%s`: %s"
+                 e.unit_name ccode.Code.name dcode.Code.name m
+  | Ok pairs ->
+      let lo = match fold fn.Qec_ast.flo with Lit lo -> lo | _ -> 0 in
+      (* the masks of the rows that hold each data qubit of the union *)
+      let holders : (int, idx list) Hashtbl.t = Hashtbl.create 256 in
+      List.iteri (fun k label ->
+          let mask = fold (subst_idx [ (fn.Qec_ast.fbinder, Lit (lo + k)) ] fn.Qec_ast.fmask) in
+          List.iter (fun q -> Hashtbl.replace holders q (mask :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
+            (cover_sites dcode Qppm_ast.X label)) labels;
+      seq_all (List.map (fun (i, q) ->
+          let present = match List.rev (Option.value ~default:[] (Hashtbl.find_opt holders q)) with
+            | [] -> Lit 0
+            | [ m ] -> m
+            | m :: ms -> Mod (List.fold_left (fun a b -> Add (a, b)) m ms, Lit 2) in
+          let gate = Op (G2 ("CNOT", block_qubit e cover i, block_qubit e first q)) in
+          match fold present with
+          | Lit 0 -> Skip
+          | Lit 1 -> gate
+          | p -> Cases (p, [ (1, gate) ])) pairs)
+
 let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : prog =
+  match Qec_ast.transversal_form blocks with
+  | Qec_ast.TCover { cover; letter; rows } -> expand_cover e gate cover letter rows
+  | Qec_ast.TBlocks _ ->
   match blocks with
   | [ fa; fb ] ->
       let ca = factor_code e fa and cb = factor_code e fb in
@@ -2861,9 +2990,12 @@ let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : pr
   | [] -> refuse "transversal %s names no block" gate
 
 let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog =
-  let code = e.code and n = n_of e in
+  (* a fresh block of the file's code, or of a declared one (`LogicalAncilla@CODE`) *)
+  let typed = match dst with Qec_ast.PFreshOf (code, _) -> Some (code_of_family e (Qec_ast.lanc_of code)) | _ -> None in
+  let code = Option.value typed ~default:e.code in
+  let n = code.Code.n in
   match dst with
-  | Qec_ast.PFresh b ->
+  | Qec_ast.PFresh b | Qec_ast.PFreshOf (_, b) ->
       require_width "a preparation destination" b (Lit 1);
       let g, off = port_of e b.lo in
       let base = fold (Add (Var (base_var g), off)) in
@@ -2888,9 +3020,11 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
         | Qec_ast.PSYPlus -> Skip in
       (match st with
        (* |Y+> is a resource state: the machine's factory delivers it encoded, as it does |T> *)
+       | Qec_ast.PSYPlus when typed <> None ->
+           refuse "|Y+> is delivered on a block of the file's code, not of `LogicalAncilla@%s`" code.Code.name
        | Qec_ast.PSYPlus -> request_state e 3 ~out_q:n g (fun i -> fold (Add (off, Lit i)))
        | _ when !prep_before_merge -> layer
-       | _ -> seq layer (reencode e ~port:true base))
+       | _ -> seq layer (reencode ?code:typed e ~port:true base))
   | Qec_ast.PLogical f ->
       let code = factor_code e f in
       let n = code.Code.n in
@@ -5231,6 +5365,19 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
        | _ -> e.port <- (key "LogicalAncilla" b.lo, (g, Lit 0)) :: e.port; e.port_bands <- (fold b.lo, -1, g) :: e.port_bands);
       port_groups := (e.unit_name, g) :: !port_groups;
       Def (g, fold (Mul (w, Lit n)), GPhys)
+  | Qec_ast.Alloc (Qec_ast.ALogicalOf code, b) ->
+      (* blocks of a declared code, numbered in LogicalAncilla's frame.  Their group is not a
+         maintained patch: the VM charges patches to the one code of `LogicalAncilla`, so these
+         blocks' rounds are the listing's own extractions. *)
+      let w = width_of b and g = fresh e "p" in
+      let n = (code_of_family e (Qec_ast.lanc_of code)).Code.n in
+      Hashtbl.replace port_group_n g n;
+      (match fold w with
+       | Lit k -> for j = 0 to k - 1 do
+           e.port <- (key "LogicalAncilla" (fold (Add (b.lo, Lit j))), (g, Lit (j * n))) :: e.port done;
+           e.port_bands <- (fold b.lo, k, g) :: e.port_bands
+       | _ -> e.port <- (key "LogicalAncilla" b.lo, (g, Lit 0)) :: e.port; e.port_bands <- (fold b.lo, -1, g) :: e.port_bands);
+      Def (g, fold (Mul (w, Lit n)), GPhys)
   | Qec_ast.PrepPlus b ->
       let g, off = anc_group e b in
       let v = fresh e "rv_plus" in
@@ -5339,6 +5486,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
           | [] -> None | rest -> Some { h with htgt = rest }) e.held;
       seq pre (expand_measure e f b)
   | Qec_ast.Transversal { tgate; tblocks } -> expand_transversal e tgate tblocks
+  | Qec_ast.TransversalFan { ugate; ucover; ufan } -> expand_cover_fan e ugate ucover ufan
   | Qec_ast.CatMeasure { cmcats; cmname; cmproducts; cmblocks; cmstitch; cmanc; cmrounds; cmout; _ } ->
       expand_cat_measure e ~cats:cmcats ~wname:cmname ~products:cmproducts ~blocks:cmblocks ~stitch:cmstitch
         ~anc:cmanc ~rounds:cmrounds ~out:cmout
@@ -5534,6 +5682,19 @@ let surgery_residue_dispatch (e : env) items =
            collect 0 None [] [] items
        | _ -> None)
   | _ -> None
+
+(* Whether the next statement is the layer that lays the fresh block at [b] over logical rows
+   (`transversal CX F[b] X[..]`, docs/design/COVER_ACCESS_PROPOSAL.md).  The layer commutes with the
+   block's checks, so the block's preparation before it is its physical layer alone and the
+   extraction after the layer is its rounds. *)
+let covers_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
+  | Qec_ast.Stmt (Qec_ast.Transversal { tblocks; _ }) :: _ ->
+      (match Qec_ast.transversal_form tblocks with
+       | Qec_ast.TCover { cover; _ } -> Qec_ast.is_lanc cover.Qec_ast.lfam && lit_eq cover.Qec_ast.patch b.Qec_ast.lo
+       | Qec_ast.TBlocks _ -> false)
+  | Qec_ast.Stmt (Qec_ast.TransversalFan { ucover; _ }) :: _ ->
+      Qec_ast.is_lanc ucover.Qec_ast.lfam && lit_eq ucover.Qec_ast.patch b.Qec_ast.lo
+  | _ -> false
 
 (* `merge-prep`: whether the next surgery after these statements merges the block at [b]; only the
    helpers of that merge may lie between. *)
@@ -6058,6 +6219,12 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             premise_noted "one_round_prep";
             Hashtbl.replace premised (e.unit_name, "prep:" ^ f.Qec_ast.lfam ^ ":" ^ pp (fold f.Qec_ast.patch)) ();
             go (Op (Premise ("one_round_prep", qs, [])) :: pre :: acc) rest
+        | (Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), (Qec_ast.PFresh b | Qec_ast.PFreshOf (_, b)))) as prep) :: rest
+          when covers_next b rest ->
+            Hashtbl.replace preps_before_merge (e.unit_name, pp (fold b.Qec_ast.lo)) ();
+            prep_before_merge := true;
+            let p = Fun.protect ~finally:(fun () -> prep_before_merge := false) (fun () -> expand_prog e prep) in
+            go (p :: acc) rest
         | (Qec_ast.Stmt (Qec_ast.PrepState ((Qec_ast.PSPlus | Qec_ast.PSZero), Qec_ast.PFresh b)) as prep) :: rest
           when !merge_prep && merged_next b rest ->
             Hashtbl.replace preps_before_merge (e.unit_name, pp (fold b.Qec_ast.lo)) ();
@@ -6170,6 +6337,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
+  Hashtbl.reset port_group_n;
   file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_unit_guards; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset logical_products; Hashtbl.reset table_by_content;
   Hashtbl.reset extractor_merges; extractor_certs := []; extractor_emitted := []; Hashtbl.reset extractor_unit_records; Hashtbl.reset extractor_tables;
   cadence_certs := [];
@@ -6461,6 +6629,8 @@ let reset () =
   Hashtbl.reset unit_requires;
   Hashtbl.reset dispatch_units;
   port_groups := [];
+  Hashtbl.reset port_group_n;
+  cover_groups := [];
   unverified := [];
   Hashtbl.reset helper_blocks;
   Hashtbl.reset shared_ops;

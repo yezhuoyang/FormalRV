@@ -75,13 +75,23 @@ let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops :
     Sysc_lin.known_distinct a b
     || at_least pairs a (fold (Add (b, Lit 1))) || at_least pairs b (fold (Add (a, Lit 1))))
 
+(* The wire of an operand a layout placed on a family of k logical qubits a block: the layout's map is
+   w ↦ (w / k, w mod k) (`Code_layout.place`), which sends two wires to one qubit only if they are equal. *)
+let placed_wire (f : Qec_ast.lfactor) : (idx * int) option =
+  match fold f.Qec_ast.patch, fold f.Qec_ast.logical with
+  | Div (w, Lit k), Mod (w', Lit k') when k = k' && k >= 1 && w = w' -> Some (w, k)
+  | _ -> None
+
 (* One application: the qubits of [body] proved apart from [q], and those not proved. *)
 let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_name, q, body, loops) :
     string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) : verdict =
   in_context ~requires ~fixed ~loops @@ fun differ ->
   let apart (x : Qec_ast.lfactor) : bool =
     not (String.equal x.Qec_ast.lfam q.Qec_ast.lfam)
-    || differ x.Qec_ast.patch q.Qec_ast.patch || differ x.Qec_ast.logical q.Qec_ast.logical in
+    || differ x.Qec_ast.patch q.Qec_ast.patch || differ x.Qec_ast.logical q.Qec_ast.logical
+    || (match placed_wire x, placed_wire q with
+        | Some (a, k), Some (b, k') -> k = k' && differ a b
+        | _ -> false) in
   let body = List.sort_uniq compare (List.map (fun (x : Qec_ast.lfactor) -> { x with Qec_ast.lkind = Qppm_ast.Z }) body) in
   let ok, bad = List.partition apart body in
   { unit_name; read = factor_text q; proved = List.length ok; not_proved = List.map factor_text bad }

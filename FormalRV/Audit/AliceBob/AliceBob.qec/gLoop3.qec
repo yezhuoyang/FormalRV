@@ -1,0 +1,12 @@
+gadget gLoop3[LogicData: 1686, c: 37409358, ancilla: 39851166](modulus, tOff, qecParam19, qecParam20, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ 7 ∧ 2 ≤ 20 ∧ 0 < 3 ∧ 20 ≤ 21 ∧ 0 < 7 ∧ modulus = Pmod[i] ∧ Pmod[i] ≤ 1048576 ∧ tOff = i*primeStride + offL3c ∧ 1280 + 3*(D + 2) ≤ 1484 ∧ 1550 ≤ 1550 ∧ 1616 ≤ 1616 ∧ 1622 ≤ 1622 ∧ 1686 ≤ dim ∧ 1686 ≤ qecParam20 ∧ qecParam20 + 4313 ≤ recTop ∧ qecParam19 + 35 ≤ recTop ∧ recTop ≤ dim ∧ 21 ≤ D ∧ 1547 ≤ 1550 ∧ 2 ≤ modulus ∧ qecParam20 + 4313 ≤ qecParam19 ∧ top ≤ qecParam20
+  cxCascade(6, 3, 1281, 1, 1616, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  lookupPP(6, 21, 1485, tOff, qecParam20, rv_database, 168, 0, 168, 0, LogicData, LogicalAncilla)
+  cxCascade(6, 3, 1281, 1, 1616, rv_database, 756964, 1488, 710836, 69750, LogicData, LogicalAncilla)
+  for 2 <= qecSpecial75 < 7:
+    for 0 <= qecSpecial76 < 7:
+      gLoop3Step(modulus, qecSpecial75, qecSpecial76, 7*qecSpecial75*64 + qecSpecial76*64 + tOff + 64, (qecSpecial75 - 2)*7 + qecSpecial76 + qecParam19, 140*(qecSpecial75 - 2)*3 + 7*(qecSpecial75 - 2)*58 + 20*qecSpecial76*3 + (qecSpecial75 - 2)*21 + qecSpecial76*58 + qecParam20 + 57, rv_database, (qecSpecial75 - 2)*7818748 + qecSpecial76*1116712 + 757132, (qecSpecial75 - 2)*15456 + qecSpecial76*2208 + 1488, (qecSpecial75 - 2)*7339612 + qecSpecial76*1048264 + 711004, (qecSpecial75 - 2)*726075 + qecSpecial76*103680 + 69750, LogicData, LogicalAncilla)
+    accYSwapG(21, 1485, 1551, rv_database, (qecSpecial75 - 2)*7818748 + 8574116, (qecSpecial75 - 2)*15456 + 16944, (qecSpecial75 - 2)*7339612 + 8048852, (qecSpecial75 - 2)*726075 + 795510, LogicData, LogicalAncilla)
+    mxDescending(21, 1551, 140*(qecSpecial75 - 2)*3 + 7*(qecSpecial75 - 2)*58 + (qecSpecial75 - 2)*21 + qecParam20 + 883, rv_database, (qecSpecial75 - 2)*7818748 + 8575880, (qecSpecial75 - 2)*15456 + 16944, (qecSpecial75 - 2)*7339612 + 8050616, (qecSpecial75 - 2)*726075 + 795510, LogicData, LogicalAncilla)
+  mzDescending(21, 1551, qecParam20 + 4292, rv_database, 39850872, 78768, 37409064, 3700125, LogicData, LogicalAncilla)
+

@@ -980,7 +980,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
           | FIdx _ -> known_or_hidden ~arrays ~unknown env a) g.gformals args)
     | Stmt s ->
     match s with
-    | Alloc (ALogical,b) ->
+    | Alloc ((ALogical | ALogicalOf _),b) ->
         let lo,hi=band env b in
         for k=lo to hi-1 do
           let instance=1+Option.value ~default:0 (Hashtbl.find_opt ancillas (-1)) in
@@ -998,7 +998,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
             emit "request" [] reads [asked];
             emit ~starts:asked (if kind=MCczState then "magic:CCZ" else "magic:AutoCCZ")
               wires (asked::reads) [])
-    | PrepState (_,PFresh b) ->
+    | PrepState (_,(PFresh b | PFreshOf (_,b))) ->
         let lo,hi=band env b in
         emit "prep" (List.init (hi-lo) (fun i -> wire env (qec_logical_ancilla (lo+i)))) reads []
     | PrepState (_,PLogical f) -> emit "prep" [wire env f] (factor_reads env [f] @ reads) []
@@ -1127,7 +1127,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
            it (`extract ... rounds=1`, docs/design/TRANSVERSAL_GATES.md). *)
         emit (qec_gate "transversal" (merge_code x.tblocks) None 0)
           (List.map (wire env) x.tblocks) (factor_reads env x.tblocks @ reads) []
-    | CondMerge _ | MergeBatch _ ->
+    | CondMerge _ | MergeBatch _ | TransversalFan _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
     if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";

@@ -1,0 +1,19 @@
+services AliceBob.qppm
+tick 1000 ns
+service joint_pauli_product_measurement 15000 ns
+service single_qubit_measurement 1000 ns
+service measured_outcome_reaction 10000 ns
+service ccz_state_preparation 21000 ns
+service t_state_preparation 21000 ns
+service y_state_preparation 7000 ns
+service rotation_t_step 26000 ns
+assumption joint_ppm source Library/2610.37839/src/tex_files/05-5_final_count.tex:17-19,307,339-340 text A joint Pauli-product measurement is one lattice surgery, T_surg = d = 15 cycles of 1 us; the paper states it for an X-parity measurement on repetition codes.
+assumption single_measurement source Library/2610.37839/src/tex_files/05-5_final_count.tex:309-310,341 text A single-qubit logical measurement is a transversal destructive measurement, T_meas = 1 cycle.
+assumption reaction source Library/2610.37839/src/tex_files/05-5_final_count.tex:17-19,308 text A measured outcome is usable 10 us (the reaction time, T_react = 10 cycles) after its measurement.
+assumption ccz_states source Library/2610.37839/src/tex_files/05_ressource-estimation.tex:272-276 text An |AutoCCZ> or |CCZ> state (the paper's |CxCxX>, in the catalog's frame) is ready 21 cycles after its preparation starts, the factory's mean production time (Table tab:adder_reference_factories); preparations are not limited in number at this layer.
+assumption t_states source OURS text A |T> state is ready 21 us after its preparation starts: the paper has no |T> state and no preparation of the phase gradient (finding A17); the value is that of the standard machine's |T> factory, which has the |CxCxX> factory's contract (Resource/Inputs/Standard/AliceBob.machine).
+assumption y_states source Library/2610.37839/src/tex_files/05_ressource-estimation.tex:272-278 text A |Y+> state (the paper's |i>, in the catalog's frame) is ready 7 cycles after its preparation starts, the |i> factory's mean production time (Table tab:adder_reference_factories).
+assumption rotation_steps source OURS text A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (15 us), an ancilla readout (1 us) and the reaction (10 us).
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time; dependencies through their records are kept.
+assumption system_limits source Library/2610.37839/src/tex_files/05-5_final_count.tex:19-29 text The one |CxCxX> factory, the two |i> factories, the buffers and the cadence they impose are System assumptions; this layer's value is the longest path.
+assumption per_prime_constants source OURS text The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime.

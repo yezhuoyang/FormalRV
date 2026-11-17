@@ -1147,7 +1147,7 @@ let declared_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : (int * 
 
 let dispatch_kind (name : string) : Qppm_ast.pkind * bool =
   let prefix = List.find (fun p -> Sysc_expand.has_prefix p name)
-      [ Sysc_expand.ladder_prefix; Sysc_expand.fan_prefix; Sysc_expand.frame_prefix ] in
+      [ Sysc_expand.ladder_prefix; Sysc_expand.fan_prefix; Sysc_expand.frame_prefix; Sysc_expand.cover_prefix ] in
   let rest = String.sub name (String.length prefix) (String.length name - String.length prefix) in
   let kind = match rest.[0] with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z
     | _ -> mismatch "%s: unknown Pauli kind" name in
@@ -1224,6 +1224,7 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
   let kind, port = dispatch_kind u.uname in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix u.uname in
   let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix u.uname in
+  let cover = Sysc_expand.has_prefix Sysc_expand.cover_prefix u.uname in
   let alts = match u.ubody with
     | Cases (Var "sel", alts) -> alts
     | _ -> mismatch "%s: a representative helper must be one case on its selector" u.uname in
@@ -1257,6 +1258,25 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
         | o -> mismatch "%s: unexpected %s" what (op_pretty o)) ops in
       let w = fan_arm what sites negative fops in
       Hashtbl.replace fan_used u.uname (max w (Option.value ~default:0 (Hashtbl.find_opt fan_used u.uname)))
+    end else if cover then begin
+      (* the layer that lays the block at `cw` over the row: its sites q_0 < q_1 < .., one CNOT
+         between `cw + i` and `dbase + q_i`, the cover the control for an X row and the target for
+         a Z row, and nothing else (`Sysc_expand.cover_helper`) *)
+      let letter = match kind with Qppm_ast.X -> Code.PX | Qppm_ast.Z -> Code.PZ
+        | Qppm_ast.Y -> mismatch "%s: a covering layer of Y rows" what in
+      if negative || List.exists (fun (_, p) -> p <> letter) sites then
+        mismatch "%s: the row is not a positive product of its letter alone" what;
+      let cell q = match q with
+        | QP e -> (match Sysc_lin.exact (fold e) with
+            | [ ("cw", 1) ], c when c >= 0 -> c
+            | _ -> mismatch "%s: `%s` is not cw + a covering qubit" what (pp e))
+        | _ -> mismatch "%s: a covering qubit outside the ancilla register" what in
+      let got = List.map (function
+        | G2 ("CNOT", a, b) ->
+            if letter = Code.PX then (cell a, block_offset ~port:false what b) else (cell b, block_offset ~port:false what a)
+        | o -> mismatch "%s: unexpected %s" what (op_pretty o)) ops in
+      if List.sort compare got <> List.mapi (fun i (q, _) -> (i, q)) sites then
+        mismatch "%s: the layer is not the declared row, covering qubit i on its i-th site" what
     end else if ladder then begin
       let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
         | g -> mismatch "%s: gate %s is not a controlled Pauli" what g in

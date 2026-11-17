@@ -13,7 +13,9 @@ let prefix = P.starts_with
 let drop = P.drop
 let identifier s =
   let char = function 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' | '!' -> true | _ -> false in
-  if s = "" || (s.[0] >= '0' && s.[0] <= '9') || not (String.for_all char s)
+  (* `LogicalAncilla@CODE`, the family of the encoded ancilla blocks of a declared code *)
+  let name = match Qec_ast.lanc_code s with Some code -> code | None -> s in
+  if name = "" || (name.[0] >= '0' && name.[0] <= '9') || not (String.for_all char name)
   then bad ("invalid identifier `" ^ s ^ "`"); s
 (* Target indices include generated rv_ binders, remainder and table maxima.
    Feeding them back through the QPPM source grammar rejects valid compiler output. *)
@@ -50,11 +52,21 @@ let band name s =
   | [lo;hi] -> {lo=expr lo;hi=expr hi}
   | _ -> bad "expected a half-open band with exactly two endpoints"
 
+(* `LogicalAncilla@CODE[lo,hi)`: the code and the band *)
+let typed_band s =
+  match String.index_opt s '[' with
+  | Some i when P.ends_with ")" s ->
+      let fam=identifier (trim (String.sub s 0 i)) in
+      Option.map (fun code -> code,band fam s) (Qec_ast.lanc_code fam)
+  | _ -> None
+
 let address families s =
   let fam,(blk,tail) = named_group s in
   let log,tail = group '[' ']' tail in
   if tail <> "" then bad "trailing text after QEC address";
-  if not (List.exists (function FFam(_,_,f) -> f=fam | _ -> false) families) then
+  (* `LogicalAncilla@CODE` is declared by `LogicalAncilla`, in whose frame its blocks are numbered *)
+  let declared = if Qec_ast.lanc_code fam <> None then Qec_ast.lanc else fam in
+  if not (List.exists (function FFam(_,_,f) -> f=declared | _ -> false) families) then
     bad ("undeclared data family `" ^ fam ^ "` (merged parents need explicit reconstruction)");
   {fam;blk=expr blk;log=expr log}
 
@@ -311,6 +323,10 @@ let leaf families templates active t =
   else if prefix "alloc " t then
     let s=drop 6 t in
     if prefix "LogicalAncilla[" s then Stmt(Alloc(ALogical,band "LogicalAncilla" s))
+    else if prefix "LogicalAncilla@" s then
+      (match typed_band s with
+       | Some (code,b) -> Stmt(Alloc(ALogicalOf code,b))
+       | None -> bad "expected `alloc LogicalAncilla@CODE[lo,hi)`")
     else Stmt(Alloc(APhys,band "ancilla" s))
   else if prefix "parity c[" t then begin
     let dst,rhs=pair " <- " (drop 7 t) in
@@ -352,6 +368,10 @@ let leaf families templates active t =
       | _ -> bad "unsupported QEC instruction" in
     if prefix "LogicalAncilla[" dest && P.ends_with ")" dest then
       Stmt(PrepState(s,PFresh(band "LogicalAncilla" dest)))
+    else if prefix "LogicalAncilla@" dest then
+      (match typed_band dest with
+       | Some (code,b) -> Stmt(PrepState(s,PFreshOf(code,b)))
+       | None -> bad "expected `prepare STATE -> LogicalAncilla@CODE[lo,hi)`")
     else
       Stmt(PrepState(s,prep_factor s
         (factor families (Qppm_ast.pkind_pretty (pstate_pauli s) ^ "[" ^ dest ^ "]"))))
@@ -468,7 +488,11 @@ let leaf families templates active t =
     let tgt=target families factors in
     if List.length tgt<>count then bad "merge factor count differs from its template";
     List.iter (fun f -> if not(List.exists (function
-      | FFam(ty,_,name) -> (ty=base || base=Qec_families.operand_base) && name=f.lfam | _ -> false) families) then
+      | FFam(ty,_,name) -> (ty=base || base=Qec_families.operand_base) && name=f.lfam
+          (* a block of `LogicalAncilla@CODE`: declared by `LogicalAncilla`, its code CODE *)
+          || (name=Qec_ast.lanc && (match Qec_ast.lanc_code f.lfam with
+                | Some code -> code=base || base=Qec_families.operand_base | None -> false))
+      | _ -> false) families) then
       bad "merge operand code differs from its template base") tgt;
     let anc,rest=pair " checks " rest in
     let checks,rest=pair " -> " rest in
@@ -601,17 +625,61 @@ let leaf families templates active t =
   end
   else if prefix "measure " t then
     let f,dst=pair " -> " (drop 8 t) in Stmt(MeasLogical(factor families f,band "c" dst))
-  (* `transversal CX|CZ|XCX F[e1] F[e2]` or `transversal H|S|Sdg F[e]` (docs/design/TRANSVERSAL_GATES.md) *)
+  (* `transversal CX|CZ|XCX F[e1] F[e2]` or `transversal H|S|Sdg F[e]` (docs/design/TRANSVERSAL_GATES.md);
+     `transversal CX F[e] X[G[b][j]] ..` or `transversal CX Z[G[b][j]] .. F[e]`, a block and the
+     logical rows it is laid over (docs/design/COVER_ACCESS_PROPOSAL.md) *)
+  else if prefix "transversal " t && split " PROD " t <> [t] then begin
+    (* `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`: a block laid over the union of
+       a family's rows (docs/design/COVER_ACCESS_PROPOSAL.md, D), the family written as in a merge *)
+    if !active<>None then bad "a transversal gate inside an active merge";
+    let form="`transversal CX F[a] PROD v from LO to HI if MASK . X[G[b][j]]`" in
+    let head,family=match split " PROD " (drop 12 t) with
+      | [h;f] -> h,f | _ -> bad ("a block laid over a family of rows is " ^ form) in
+    let cover=match List.filter (fun w -> w <> "") (P.split_top ' ' head) with
+      | ["CX";b] -> let f,(i,tail)=named_group b in
+          if tail<>"" then bad ("the covering block is FAMILY[index]: " ^ form); block_factor f (expr i)
+      | _ -> bad ("a block laid over a family of rows is " ^ form) in
+    let v,rest=pair " from " family in
+    let lo,rest=pair " to " rest in
+    let hi,rest=pair " if " rest in
+    let mask,member=pair " . " rest in
+    let member=match target families member with
+      | [f] when f.lkind=Qppm_ast.X && f.lsel=None -> f
+      | _ -> bad ("the family names one X row: " ^ form) in
+    Stmt(TransversalFan{ugate="CX";ucover=cover;
+      ufan={fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask=expr mask;ffactor=member;finput=false;fsrc=None;frec=None}})
+  end
   else if prefix "transversal " t then begin
     if !active<>None then bad "a transversal gate inside an active merge";
     match List.filter (fun w -> w <> "") (P.split_top ' ' (drop 12 t)) with
     | gate :: blist ->
         let block b = let f,(i,tail)=named_group b in
           if tail<>"" then bad "a transversal gate acts on blocks FAMILY[index]"; block_factor f (expr i) in
-        let tblocks=List.map block blist in
-        (match gate, List.length tblocks with
-         | ("CX" | "CZ" | "XCX"), 2 | ("H" | "S" | "Sdg"), 1 -> ()
-         | _ -> bad "a transversal gate is `transversal CX|CZ|XCX F[a] F[b]` or `transversal H|S|Sdg F[a]`");
+        (* a row is written as a Pauli factor, `X[F[e][l]]`: its letter, then one bracket group *)
+        let is_row b = String.length b > 2 && b.[1]='[' && (b.[0]='X' || b.[0]='Y' || b.[0]='Z') in
+        let rows bs = target families (String.concat " " bs) in
+        let one_letter k (fs:lfactor list) = List.for_all (fun (f:lfactor) -> f.lkind=k && f.lsel=None) fs in
+        let cover_form="`transversal CX F[a] X[G[b][j]] ..` or `transversal CX Z[G[b][j]] .. F[a]`" in
+        let tblocks=
+          if not (List.exists is_row blist) then begin
+            let tblocks=List.map block blist in
+            (match gate, List.length tblocks with
+             | ("CX" | "CZ" | "XCX"), 2 | ("H" | "S" | "Sdg"), 1 -> ()
+             | _ -> bad "a transversal gate is `transversal CX|CZ|XCX F[a] F[b]` or `transversal H|S|Sdg F[a]`");
+            tblocks
+          end else begin
+            if gate<>"CX" then bad ("a block and logical rows take `transversal CX`: " ^ cover_form);
+            match blist, List.rev blist with
+            | cover :: (_ :: _ as rs), _ when not (is_row cover) && List.for_all is_row rs ->
+                let rs=rows rs in
+                if not (one_letter Qppm_ast.X rs) then bad ("after the block, the rows are X rows: " ^ cover_form);
+                Qec_ast.cover_operands (block cover) Qppm_ast.X rs
+            | _, cover :: (_ :: _ as rs) when not (is_row cover) && List.for_all is_row rs ->
+                let rs=rows (List.rev rs) in
+                if not (one_letter Qppm_ast.Z rs) then bad ("before the block, the rows are Z rows: " ^ cover_form);
+                Qec_ast.cover_operands (block cover) Qppm_ast.Z rs
+            | _ -> bad ("a transversal gate on logical rows is " ^ cover_form)
+          end in
         Stmt(Transversal{tgate=gate;tblocks})
     | [] -> bad "a transversal gate names its gate and its blocks"
   end

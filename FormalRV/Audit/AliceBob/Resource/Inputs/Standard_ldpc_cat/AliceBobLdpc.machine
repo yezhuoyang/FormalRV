@@ -1,0 +1,11 @@
+machine { qubits: 23619 total, decoders: 558 total, factories: 3 total, classical_data_bandwidth: 24474 bits/us, qubit_routing_bandwidth: 200370 qubits/us, ancilla_bandwidth: 41180 qubits/us, max_parallel_gates: 10295 total, decoder_bandwidth: 3611 bits/us, gate1q_ns: 25 ns, gate2q_ns: 100 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 100 ns, decoder_latency_ns: 9450 ns, magic_state_latency_ns: 21000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total }
+spec factory:
+  resource { output_qubits: 13 total, workspace_qubits: 1566 total, latency: 21000 ns, gates: 783 total, decoders: 1 total, classical_data_bandwidth: 1566 bits/us, qubit_routing_bandwidth: 13 qubits/us }
+spec factory_ccz:
+  resource { output_qubits: 39 total, workspace_qubits: 1566 total, latency: 21000 ns, gates: 783 total, decoders: 1 total, classical_data_bandwidth: 1566 bits/us, qubit_routing_bandwidth: 39 qubits/us }
+spec factory_y:
+  resource { output_qubits: 13 total, workspace_qubits: 153 total, latency: 7000 ns, gates: 76 total, decoders: 1 total, classical_data_bandwidth: 152 bits/us, qubit_routing_bandwidth: 13 qubits/us }
+spec inputs.maintenance@LdpcCat16w717:
+  resource { blocks: 1 total }
+spec inputs.maintenance@RepCat13:
+  resource { blocks: 307 total, logical_ancilla: 1 total }

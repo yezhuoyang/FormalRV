@@ -724,6 +724,15 @@ to keep:
   negative quarter of a Toffoli pattern. The chain leaves that quarter unfused, so its
   output has more merges.
 
+A third difference is closed (2026-11-16). With `fuse-cx-pair` R1 fuses a `CX` whose `Z_c` quarter
+comes first, `R(Z_c) R(Z_c X_t) R(X_t)`, as the Toffoli fusion leaves the first of two CNOTs from one
+control; the chain matched the order `R(Z_c X_t) R(Z_c) R(X_t)` only and left that CNOT as three
+rotations, one of them a product of a Z and an X on the data. `Lower_fuse.match_fused` now has R1's
+second arm under the same option. The leaf is the `Fused` leaf of the first arm: the three rotations
+commute, so the pattern's operator is the same; the Lean matcher of the overlay has the first order
+only. Control: `test/fuse_cx_order.ml` (the chain prints R1's file on both orders, with and without
+the option).
+
 R1's walk (`Rules1.lower_step`, `lower_pass`, `lower_to_fix` and the `compile_analyzed` body)
 stays until the options above are in the chain; then it is deleted, and the helpers it
 shares with L5 move into `Lower_layout`.
@@ -1078,6 +1087,73 @@ rewritten. All subsequent admission and lowering checks still run. This is an
 OCaml compiler option, with controls in `test/program_completeness.ml`, not a
 new source-language construct or a claimed compiler-correctness theorem.
 
+**The cat form selected again (`cat-cells`, opt-in).** A `.qppm` compiled with the standard Toffoli form
+(`prepare_mapped_qppm --accx-open`: every Toffoli window one `|AutoCCZ⟩` consumption) measures the Toffoli's
+target through `X_t Z_anc`, a product a cat qubit's operations do not measure. `Cat_cells` reaches the cat form
+(`TofAndOpen`, [the selection note](CCZ_SELECTION_PASS.md) §8.17) from that `.qppm`, with the front end's own
+passes ([the pass chain](PROG_TO_QPPM_PASSES.md)), on every gadget body and on the program body:
+
+1. *Templates.* P6 is inverted. Under the control skeleton (`Pass_ir`: a measurement, a call, `when`, a record
+   parity and its guard, a loop, a choice) every statement starts an instance of a template: a frame, a `|Y+⟩`
+   quarter rotation, a `|T⟩` injection, a synthesised rotation, a Toffoli through `|AutoCCZ⟩` or through a plain
+   `|CCZ⟩`, a CCZ through `|CCZ⟩`. An instance is recognised by regeneration: its operands, its ancilla site
+   and its record base are read off its first statements, `Pass_alloc.instantiate` writes the candidate there,
+   and the statements found must be the statements written. The whole body must then be `Pass_alloc.run` of
+   the templates read, line for line. A body that is not is refused with its name, the line and both texts; a
+   body already in the cat form is refused at its first `X`-coupled quarter or AND cell. A loop whose pitch
+   the allocator bounds otherwise from the printed bounds than it did from the source's is refused the same
+   way: the interval bound follows the spelling, and the canonical spelling can simplify a bound
+   (`Pinnacle.prog`'s `pnReverseStep`: the source's `2^(2·w3 − (2·w3)/2 − 1 − i)` prints as `2^(w3 − (i+1))`,
+   whose bound over `i` is `2^(w3 − 1)` where the source's is `2^(2·w3 − 1)`).
+2. *Rotations.* P5 is inverted on each block. A frame is its Pauli, a quarter rotation or an injection its
+   rotation, and a Toffoli template the dictionary's Toffoli as P4 leaves it: the closed window
+   `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`, with the distinctness of its three wires. After an open window
+   the standard form wrote the quarter `Q(−Z_t)` it gave back to the run, and that template is read as that
+   rotation.
+3. *`M-CxPCx`.* The cat form conjugates a Pauli between two equal CNOTs before the merge, and a `.qppm` holds
+   merged rotations. Where the rotations at a CNOT's first quarter are `merge(CX(c,t) P CX(c,t))`, for `P` the
+   dictionary's `Z` on `t` or `X` on `c`, they become `conjugate_cx(CX(c,t) P CX(c,t))`. Both sides are
+   computed by the front end's functions (`Ppmc.merge_cliffords`, `Pass_merge.conjugate_cx`) and both are the
+   product `CX P CX`. A Pauli the CNOT does not move leaves frames and no measurement; they stay as the merge
+   wrote them, where the direct compile writes one frame.
+4. *Selection and allocation.* `Pass_select.run` under `TofAndOpen` (`S-AND`, `S-AND-OPEN`, `S-HX` with the
+   measurement that follows the block, `S-CXCX`), then `Pass_alloc.run`. A body whose statements do not change
+   is kept as it was read.
+
+A `.qppm` prints its indices as the allocator wrote them or through the verified normaliser (`Canon_emit`, as
+`prepare_mapped_qppm` does). The pass reads the first spelling, then the second (`Canon_service`, which needs
+`nexpr_canon`), and writes its bodies in the spelling it read, as the reader reads the front end's text.
+
+The driver runs it first, on the parsed source: after the closed-program projection and the entry-contract
+wrapping, before `--specialize` and before every other pass. It reads a body as the allocator's output, which
+specialisation, root inlining, the copies of `split-residues` and the other rewrites do not keep; the passes
+after it then see the source that `prepare_mapped_qppm --and-open` writes. Its line lists the bodies selected
+again and counts the Toffoli windows, the Hadamards, the CNOT pairs and the conjugated Paulis.
+
+The result is the direct compile's body (`--and-open`) wherever the standard merge and the cat form's merge
+leave the same rotations, and what a `.qppm` does not print cannot change a match: the sign and exponent of a
+Pauli, a rotation by a multiple of 2π, a positive quarter rotation followed by its own Pauli, which prints as
+the negative one, and in the canonical spelling the source's spelling of a wire (`S-HX` compares the
+Hadamard's wire with the measured one as they are written). A `|T⟩` injection is never taken into a window,
+since the standard form did not take it. Where the two differ, the pass's body is another selection of the
+same rotation product. On `AliceBob.prog` (53 bodies) the two forms write ten bodies differently, and the pass
+gives the direct compile's statements for each of them; one is `gidneyCompare`, whose phase is a `Z` between
+two equal CNOTs. On the audit root's `AliceBob.qppm`, with the options of the audit's standard point,
+`prepare_qec --opt cat-cells` writes the `.qec` installed at that point.
+
+Premise, not checked: the AND cell is the window's Toffoli only on a target that is `|0⟩` (`Ppmc.and_tel`), as
+for the form itself. The pass has no Lean pass; `prepare_qec` prints `Cat_cells.status` with the lowering and
+with the output's notes, as it prints the status of `reset-read`.
+
+Tests: `test/cat_cells.ml`. The pass on the standard compile gives the direct compile, body by body, on small
+sources (a Toffoli, an open window, a Hadamard that is not read out next and one that is, two CNOTs from one
+control, a `Z` on the target and an `X` on the control between two equal CNOTs, a loop and a nest with a Toffoli
+inside, a Toffoli through a plain `|CCZ⟩`, a CCZ window), on the measured adder and on `AliceBob.prog`, in both
+spellings; a Toffoli written as seven injections keeps them; a body in the cat form, a rotation statement, an
+instance with another record and an instance at another site are refused; `prepare_qec --opt cat-cells` on the
+measured adder's standard compile writes the `.qec` of its direct compile and prints the line and the status,
+and on the installed `AliceBob.qppm` the installed `.qec` of the standard point.
+
 **After the copies.** A pass that copies gadgets (`split-residues`, `clone-by-value`, `window-copies`) sends
 the calls it can to the copies; a gadget whose every call went to a copy is then reached by no call. With
 `--closed-program` the driver closes the program again after that pass (`Split_residues.close_after`): a gadget
@@ -1086,6 +1162,15 @@ no call statement named before the copies stays: the items of the rotation synth
 rotations. On the Cain–Xu program with window copies, 78 of 327 gadgets go this way; among them is the
 exponentiation gadget in its general form, whose loop unrolled by two with a symbolic count the staged
 compiler's span check does not prove. Control: `test/split_residues.ml`.
+
+**A choice whose condition is a number (`literal-choices`, opt-in).** A loop whose trips choose a call by
+their index, `for 0 <= i < n: if i != 0: interior(i) else: first()`, is unrolled by `clone-by-value` when its
+variable reaches an address. Each trip then holds a choice with a literal condition, and the pass made a copy
+for both arms: `interior__i_v0` for the call no trip makes. That copy need not be a gadget the lowering accepts
+(an adder's interior cell at `i = 0` names one wire in two letters). With `literal-choices` a choice whose
+condition is a number after the substitution is the arm taken, as `pair-levels` already decides the choices it
+writes; nothing else changes, and without the option the output is the bytes it was. Control:
+`test/split_residues.ml` (the copy at 0 with and without the option, the same trace as the source).
 
 **Families without the data base (`literal-families`, opt-in).** A gadget names its data wires from
 `rv_database`, the wire its caller embeds it at. In a program whose calls all pass it through from the
@@ -1443,6 +1528,9 @@ are not expanded. Merges are listed as `base → flag`, with magic where it chan
 | `SITE_BOUNDS` | `site-bounds` | layout analysis (`Site_facts`) | no rewrite: a gadget's call-site facts are also proposed from the bounded endpoints of its loop wires, the bounded part of an unknown footprint and the ranges callers pass for scaled or passed-on formals, are proved with the finite interval prover and at proved-empty sites, and are iterated while they change (at most nine rounds) | every candidate is still proved at every reachable call site, as every site fact is | layout facts (`requires` conjuncts) | Pinnacle's and Beverland2022's call-site placement (700d81af to b55ce66d). Opt-in since the merge of 2026-10-26: by default the facts are main's. The merge keeps main's `Nat_inequality`, without the branch's finite prover, so these candidates are proved with main's engine and the scaled-formal and proved-empty-site candidates rarely hold; Pinnacle's and Beverland's QEC stages were compiled with the branch's prover and are kept as generated |
 | `MERGE_PHASE` | `merge-phase` | QEC, under a layout (`Local_plan.measurement_protocol_for_families`) | a merge with a block of a code that declares check phases extracts, of that block, only its phase of period one (`extract ... phase=NAME`); a parent of an unphased code is extracted in full; the ancilla and syndrome bands count those checks | the code's own declaration: its other phases run at their periods whether the block idles or is merged (the maintenance service charges them), and a merge's extraction is rounds of its parents' checks, so it measures every check the declaration schedules every round. The paper has the streaming "interleaved with the required yoke checks" (Gidney 2025 l.1178–1179); YOKED_COLD_STORAGE_PROPOSAL.md P4 and section 6. No Lean statement | a phased merge extraction (`Code.parent_phase`) | Gidney2025 (layout, yoked [[34969,194,44]] and d = 25): the 13 merges with a cold block extract 34,680 checks a round, not 34,775; a round 11,775 → 2,425 ns; a prime 33,680,292,233 → 32,619,908,537 ns; VM-validated at 8.19 d against 8.46 d (2026-10-12, `Counterfactual_q1048k_merge_phase`) |
 | `GADGET_READ` | `gadget-read` | layout rule (R1 `lower_fused`, `rv_readout`; chain `Lower_alloc.readout_block`) | under a family layout, the block `x` that a fused CX, CZ, H or fan-out CNOT prepares for itself is read out transversally; without the option the layout case measures `Z_x` by a one-body surgery | the Lean rule's own readout (`LayoutRules.fusedBlock`: `readoutBlock` of `Z_x`); without a layout this is what both lowerings always did; `x` is a `LogicalAncilla` block of the ancilla code, as a port is | readout | Gidney2025 (layout, d = 25): 36 one-body surgeries on logical-ancilla blocks become readouts; a prime 58,470,463,800 → 52,714,126,733 ns (−9.8%) on the same machine, compile only (2026-10-12); with `reset-read` the VM-validated point `Counterfactual_q1048k_reset_read` |
+| `TRANSVERSAL_CX` | `transversal-cx` | layout rule of the chain (`Lower_alloc.transversal_cx` in A-Fused) | R1's rule of `transversal-gates` for a CX, which the chain did not have (R1 does not lower a layout of two codes): a fused CX whose control and targets are logical 0 of data blocks of one code with one logical qubit and a certified transversal CX is `transversal CX`, then the rounds of the two blocks (one per physical layer) and their decodes; no fresh block, no product, no record | the transversal gate is certified by `Sysc_transversal.realise`; on a source of one code the chain prints R1's file with `transversal-gates` (`test/transversal_cx_chain.ml`) | none | AliceBob on the LDPC-cat block: 151 CNOTs between repetition blocks, a run 14.59 d → 11.02 d |
+| `COVER_FANOUT` | `cover-fanout` (with `cover-gates`) | VQECᴿ matcher and layout rule (`Lower_fuse.apply ~cover_ok`, the loop `fuse-fanout` matches; `Lower_alloc.fan_cover`, `cover_fan` in A-Fan) | `for v: if mask(v): CX(c, t(v))` with the targets logical X rows of one block, the bounds, the block and every row numbers in the unit, becomes one covering chain over the union of the rows: `transversal CX COVER PROD v from lo to hi if mask . X[..]`, then as the fused CX of `cover-gates`: the product `Z_cover Z_c`, the block's rounds, the chain's X readout, the frame `X_t(v)` on the product's outcome for every selected `v` and `Z_c` on the readout's parity. A family on blocks of the ancilla code, or with a row that is not a number, is left to `fuse-fanout` or to the loop | the CX from the cover onto a product of rows is the product of the CXs onto each; a pair two selected rows share cancels. Checked on the stabilizer simulator at every selection of the toy block's rows and on the audit block's 31-row register (`test/cover_gates.ml`), and at the logical level at every value of a table word (`test/cover_lowering.ml`) | the family form of `transversal` | AliceBob on the LDPC-cat block: a lookup's word in one step ([COVER_ACCESS_PROPOSAL](COVER_ACCESS_PROPOSAL.md), section 11) |
+| `COVER_GATES` | `cover-gates` | layout rule (chain `Lower_alloc`: `cover_measure`, `cover_fused`, the reset read of A-Readout; `Lower_fuse.apply` lets `reset-read` fire on a block with several logical qubits) | a logical X row that is a product of X alone is reached through a block laid over its support ([COVER_ACCESS_PROPOSAL](COVER_ACCESS_PROPOSAL.md)). A measurement of such a row, or of a product of rows named by numbers: a fresh chain in `\|+⟩`, `transversal CX` from it onto the rows, the rounds of the chain and of the block, the chain's X readout. A fused CX or CX pair onto such rows: the same chain joined to the control by one Z product, then the block's rounds, the readout and two frames. With `reset-read`, the X readout of a qubit of a block with several logical qubits: that measurement, a Z measurement and an X frame. The chain is a `LogicalAncilla` block when the file's code has its width, else a block of `LogicalAncilla@Chain<m>Z[d<d>]`, a chain the lowering declares | a CNOT from a qubit in `\|+⟩` onto a row copies the row's X value onto it; the frames are those of a CNOT through a `\|+⟩` ancilla; checked at the logical level with every logical qubit in a Bell pair with a reference (`compiler/test/cover_lowering.ml`) and on the physical qubits (`compiler/test/cover_gates.ml`) | `transversal CX` with rows as an operand, blocks of `LogicalAncilla@CODE`, a direct extraction of an encoded ancilla block | an X readout of a toy block's qubit: the three `\|Y+⟩` rotations and six merges of its Hadamard become one covering block and one Z measurement. Not covered, lowered as before: two rows of which one is not a number, a fan-out over a family, a Hadamard that no readout follows |
 | `DEAD_PORT_READ` (+ `PORT_READ_ANY_K`) | `dead-port-read` | VQECᴿ | a single-factor `X`/`Z` measurement of a port with no later use → transversal readout of its block | readout of a uniform positive representative = projective logical measurement, then the block is dead | readout | Shor 1161→581, Cuccaro 174→87; after Toffoli fusion, Shor 376→301. `ANY_K` changes nothing at `k = 1` and is sound at every `k`: a port uses logical 0 of its own fresh block. The flag goes |
 | `QEC_BATCH` | `batch` | QEC | consecutive commuting surgery blocks → one `mergebatch` | commuting projective measurements | `mergebatch` semantics | with Toffoli fusion and the twist: Shor 301→226 (25 batches), Cuccaro 74→65, GE2021 181→169; VM −29.5 % (Cuccaro, d = 3) |
 | `PARALLEL_TOFFOLI` | none: moves to R2 | QEC | wraps independent members in one-trip loops | a one-trip loop is its body | — | merges unchanged (Shor loops 38→538): a scheduling hint for R2, which can derive independence from the operands |
@@ -1488,6 +1576,10 @@ qubit only if the two expressions differ wherever the gadget runs, and nothing a
   among them that each block index lies in its family, without which `w − 1280` is not linear), the
   loops' ranges, `k^e ≥ 1`, and the specialized constants; the prover is the staged compiler's
   (`Sysc_lin`, `Sysc_prove`). An application that is not proved refuses the output.
+  On a family of `k > 1` logical qubits a block the layout writes wire `w` as block `w / k`, logical
+  `w mod k`, and neither index of `w + 12` is proved to differ from that of `w + 14`. The map is
+  injective, so two operands of one family written this way with one `k` are two qubits when their
+  wires are proved to differ (`Reset_read_check.placed_wire`).
 - **Gidney2025.** Four applications, four proved: the two measured adder cells and the comparison
   by a literal offset on one base (`3i + 2` against `3i`, `3i + 1`), the power product's release by
   `2^e ≥ 1` and the gadget's precondition `addrBase + k ≤ ppBase`. The `.qec` is the same bytes.

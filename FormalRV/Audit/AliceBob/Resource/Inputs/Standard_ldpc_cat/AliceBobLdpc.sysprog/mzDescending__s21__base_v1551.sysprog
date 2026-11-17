@@ -1,0 +1,21 @@
+gadget mzDescending__s21__base_v1551[data: 9036, ancilla: rv_anc + 3843, c: rv_ic + rv_qrec + 567, syndrome: rv_is + rv_qsyn + 3276](W, base, qecParam57, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 34650 ns:
+  for 0 <= qecSpecial83 < 21 every 50 ns:
+    @0 ns  request_ancilla  count=1  ancilla[183*qecSpecial83 + rv_anc]
+    @0 ns  request_ancilla  count=26  ancilla[183*qecSpecial83 + rv_anc + 1:183*qecSpecial83 + rv_anc + 26]
+    for 0 <= rv_s4 < 13 every 400 ns:
+      @250 ns  route  data[39*qecSpecial83 + 7281], ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 1], ancilla[183*qecSpecial83 + rv_anc], ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 2]
+      @350 ns  CNOT  data[39*qecSpecial83 + 7281], ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 1]
+      @450 ns  CNOT  ancilla[183*qecSpecial83 + rv_anc], ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 1]
+      @650 ns  measure  basis=Z  ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 1]  -> c[26*qecSpecial83 + rv_qrec + 2*rv_s4]
+      @550 ns  CNOT  ancilla[183*qecSpecial83 + rv_anc], ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 2]
+      @650 ns  measure  basis=Z  ancilla[183*qecSpecial83 + rv_anc + 2*rv_s4 + 2]  -> c[26*qecSpecial83 + rv_qrec + 2*rv_s4 + 1]
+    @33650 ns  release_ancilla  count=26  ancilla[183*qecSpecial83 + rv_anc + 1:183*qecSpecial83 + rv_anc + 26]
+    for 0 <= rv_r6 < 13 every 1400 ns:
+      @6000 ns  call surfaceRound__RepCat13(39*qecSpecial83 + 7281, 183*qecSpecial83 + rv_anc + 12*rv_r6 + 27, 156*qecSpecial83 + rv_qsyn + 12*rv_r6)
+    @24200 ns  syndrome[156*qecSpecial83 + rv_qsyn:156*qecSpecial83 + rv_qsyn + 155] -> decode_syndrome  rounds=13
+    @24120 ns  c[26*qecSpecial83 + rv_qrec:26*qecSpecial83 + rv_qrec + 25] -> decode_syndrome  rounds=13
+    @33100 ns  measure  basis=X  ancilla[183*qecSpecial83 + rv_anc]  -> c[qecSpecial83 + rv_ic]
+    @33650 ns  release_ancilla  count=1  ancilla[183*qecSpecial83 + rv_anc]
+    @33570 ns  c[26*qecSpecial83 + rv_qrec + 24:26*qecSpecial83 + rv_qrec + 25] -> parity  bits=2  ⊕ rv_parity8 < 1 . (c[26*qecSpecial83 + rv_qrec + 24:26*qecSpecial83 + rv_qrec + 25] ∧ 1)  -> source c[qecParam57 + qecSpecial83]
+    @33610 ns  source c[qecParam57 + qecSpecial83] -> pauli_frame_update  X data[39*qecSpecial83 + 7281:39*qecSpecial83 + 7293]
+

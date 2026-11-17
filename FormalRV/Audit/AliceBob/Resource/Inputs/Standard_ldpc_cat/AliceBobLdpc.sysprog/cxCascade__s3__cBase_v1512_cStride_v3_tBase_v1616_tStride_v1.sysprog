@@ -1,0 +1,12 @@
+gadget cxCascade__s3__cBase_v1512_cStride_v3_tBase_v1616_tStride_v1[data: 9036, ancilla: rv_anc + 72, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 72](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 11082 ns:
+  for 0 <= qecSpecial49 < 3 every 10 ns:
+    for 0 <= rv_tv1 < 13 every 1 ns:
+      @0 ns  route  data[39*qecSpecial49 + rv_tv1 + 6774], data[13*qecSpecial49 + rv_tv1 + 8126]
+      @100 ns  CNOT  data[39*qecSpecial49 + rv_tv1 + 6774], data[13*qecSpecial49 + rv_tv1 + 8126]
+    for 0 <= rv_r3 < 1 every 1400 ns:
+      @212 ns  call surfaceRound__RepCat13(39*qecSpecial49 + 6774, 24*qecSpecial49 + rv_anc + 12*rv_r3, 24*qecSpecial49 + rv_qsyn + 12*rv_r3)
+    for 0 <= rv_r5 < 1 every 1400 ns:
+      @212 ns  call surfaceRound__RepCat13(13*qecSpecial49 + 8126, 24*qecSpecial49 + rv_anc + 12*rv_r5 + 12, 24*qecSpecial49 + rv_qsyn + 12*rv_r5 + 12)
+    @1612 ns  syndrome[24*qecSpecial49 + rv_qsyn:24*qecSpecial49 + rv_qsyn + 11] -> decode_syndrome  rounds=1
+    @1612 ns  syndrome[24*qecSpecial49 + rv_qsyn + 12:24*qecSpecial49 + rv_qsyn + 23] -> decode_syndrome  rounds=1
+

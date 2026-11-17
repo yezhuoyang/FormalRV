@@ -1,0 +1,13 @@
+gadget prepMaskedP__s34__flag_v104[data: 9036, ancilla: rv_anc + 816, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn + 816](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 64258 ns:
+  for 0 <= qecSpecial46 < 34 every 1612 ns:
+    for 0 <= rv_g0 < p/2^qecSpecial46%2 every 11062 ns:
+      for 0 <= rv_tv1 < 13 every 1 ns:
+        @0 ns  route  data[rv_tv1 + 13*(rv_database - 1275) + 5045], data[rv_tv1 + 13*(3*qecSpecial46 + rv_database - 1379) + 5045]
+        @100 ns  CNOT  data[rv_tv1 + 13*(rv_database - 1275) + 5045], data[rv_tv1 + 13*(3*qecSpecial46 + rv_database - 1379) + 5045]
+      for 0 <= rv_r3 < 1 every 1400 ns:
+        @212 ns  call surfaceRound__RepCat13(13*(rv_database - 1275) + 5045, 24*qecSpecial46 + rv_anc + 12*rv_r3, 24*qecSpecial46 + rv_qsyn + 12*rv_r3)
+      for 0 <= rv_r5 < 1 every 1400 ns:
+        @212 ns  call surfaceRound__RepCat13(13*(3*qecSpecial46 + rv_database - 1379) + 5045, 24*qecSpecial46 + rv_anc + 12*rv_r5 + 12, 24*qecSpecial46 + rv_qsyn + 12*rv_r5 + 12)
+      @1612 ns  syndrome[24*qecSpecial46 + rv_qsyn:24*qecSpecial46 + rv_qsyn + 11] -> decode_syndrome  rounds=1
+      @1612 ns  syndrome[24*qecSpecial46 + rv_qsyn + 12:24*qecSpecial46 + rv_qsyn + 23] -> decode_syndrome  rounds=1
+

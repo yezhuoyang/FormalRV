@@ -1,0 +1,10 @@
+gadget gidneyAddNoCarry__s34[data: 9036, ancilla: rv_anc + 425196, c: rv_ic + rv_qrec + 24552, syndrome: rv_is + rv_qsyn + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1283) + (rv_database - (rv_database - 1379 + 1282))))) + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1379) + (rv_database - (rv_database - 1379 + 1378))))) + 454788](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 7984324 ns:
+  @0 ns  call gidneyForwardProp__s33(33, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @3523344 ns  call finalCxCascade__s34(34, rv_database, 149886, 462, rv_qsyn + 140976, rv_qrec + 14586, rv_anc + 289542, rv_is, rv_ic + 330)
+  for 0 <= qecSpecial0 < 33 every 134836 ns:
+    case 1 - (1 - (32 - qecSpecial0)):
+      1:
+        @3534736 ns  call gidneyMeasInteriorRev__Aux(32 - qecSpecial0, qecParam0 + qecSpecial0, rv_database, 2466*qecSpecial0 + 150702, 6*qecSpecial0 + 462, 2304*qecSpecial0 + rv_qsyn + 141792, 260*qecSpecial0 + rv_qrec + 14586, 4086*qecSpecial0 + rv_anc + 290358, 624*qecSpecial0 + rv_is, 32*qecSpecial0 + rv_ic + 330)
+      0:
+        @3534736 ns  call gidneyMeasFirstRev__Aux(qecParam0 + qecSpecial0, rv_database, 2466*qecSpecial0 + 151947, 6*qecSpecial0 + 465, 2304*qecSpecial0 + rv_qsyn + 142956, 260*qecSpecial0 + rv_qrec + 14716, 4086*qecSpecial0 + rv_anc + 292413, 624*qecSpecial0 + rv_is + 312, 32*qecSpecial0 + rv_ic + 346)
+

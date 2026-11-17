@@ -1,0 +1,13 @@
+gadget abReduce[data: 9036, ancilla: rv_anc + 1299393018, c: rv_ic + rv_qrec + 718938, syndrome: rv_is + rv_qsyn + 1464138912](modulus, qecParam76, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 929145822 ns:
+  @0 ns  call gLoop2Step__qecParam8_v1310(modulus, 1310, qecParam76, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @84467802 ns  call gLoop2Step__qecParam8_v1307(modulus, 1307, qecParam76 + 39, 0, 117910449, 1485, rv_qsyn + 117867528, rv_qrec + 64029, rv_anc + 118126638, rv_is, rv_ic + 1329)
+  @168935604 ns  call gLoop2Step__qecParam8_v1304(modulus, 1304, qecParam76 + 78, 0, 235820898, 2970, rv_qsyn + 235735056, rv_qrec + 128058, rv_anc + 236253276, rv_is, rv_ic + 2658)
+  @253403406 ns  call gLoop2Step__qecParam8_v1301(modulus, 1301, qecParam76 + 117, 0, 353731347, 4455, rv_qsyn + 353602584, rv_qrec + 192087, rv_anc + 354379914, rv_is, rv_ic + 3987)
+  @337871208 ns  call gLoop2Step__qecParam8_v1298(modulus, 1298, qecParam76 + 156, 0, 471641796, 5940, rv_qsyn + 471470112, rv_qrec + 256116, rv_anc + 472506552, rv_is, rv_ic + 5316)
+  @422339010 ns  call gLoop2Step__qecParam8_v1295(modulus, 1295, qecParam76 + 195, 0, 589552245, 7425, rv_qsyn + 589337640, rv_qrec + 320145, rv_anc + 590633190, rv_is, rv_ic + 6645)
+  @506806812 ns  call gLoop2Step__qecParam8_v1292(modulus, 1292, qecParam76 + 234, 0, 707462694, 8910, rv_qsyn + 707205168, rv_qrec + 384174, rv_anc + 708759828, rv_is, rv_ic + 7974)
+  @591274614 ns  call gLoop2Step__qecParam8_v1289(modulus, 1289, qecParam76 + 273, 0, 825373143, 10395, rv_qsyn + 825072696, rv_qrec + 448203, rv_anc + 826886466, rv_is, rv_ic + 9303)
+  @675742416 ns  call gLoop2Step__qecParam8_v1286(modulus, 1286, qecParam76 + 312, 0, 943283592, 11880, rv_qsyn + 942940224, rv_qrec + 512232, rv_anc + 945013104, rv_is, rv_ic + 10632)
+  @760210218 ns  call gLoop2Step__qecParam8_v1283(modulus, 1283, qecParam76 + 351, 0, 1061194041, 13365, rv_qsyn + 1060807752, rv_qrec + 576261, rv_anc + 1063139742, rv_is, rv_ic + 11961)
+  @844678020 ns  call gLoop2Step__qecParam8_v1280(modulus, 1280, qecParam76 + 390, 0, 1179104490, 14850, rv_qsyn + 1178675280, rv_qrec + 640290, rv_anc + 1181266380, rv_is, rv_ic + 13290)
+

@@ -1,0 +1,4 @@
+gadget gidneyModAddSub[LogicData: 1686, c: bits*9212 + (bits + 1)*28, ancilla: bits*8930 + (bits + 1)*28](bits, qecParam61, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 1 ≤ bits ∧ base + 3*(bits + 1) ≤ qecParam61 ∧ qecParam61 + bits ≤ dim
+  gidneyAddNoCarry(bits + 1, qecParam61, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+

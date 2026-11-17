@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
+ (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model alicebob_model alicebob_code)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -172,8 +172,52 @@
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (universe)))
 
+(executable
+ (name export_alicebob)
+ (modules export_alicebob)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name alicebob_cases)
+ (modules alicebob_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity))
+
+(test
+ (name alicebob_code_cases)
+ (modules alicebob_code_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(executable
+ (name export_alicebob_codes)
+ (modules export_alicebob_codes)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
 (test
  (name entry_contract_cases)
  (modules entry_contract_cases)
  (modes byte exe)
  (libraries formalrv_compile))
+
+(executable
+ (name export_alicebob_instance)
+ (modules export_alicebob_instance)
+ (libraries finite_service_sensitivity residue_instance zarith))
+
+(test
+ (name alicebob_instance_cases)
+ (modules alicebob_instance_cases)
+ (deps
+  (file ../../../FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs)
+  (file ../../../FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs)
+  (file ../../../FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args)
+  (glob_files ../../../FormalRV/Shor/Witness/RSA2048ResidueAB/*.lean)
+  (file ../../../FormalRV/Audit/AliceBob/Semantic/Validation/PointTables.lean)
+  (file ../../../FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointRequires.lean))
+ (libraries residue_instance zarith)
+ (action
+  (run %{test} %{exe:export_alicebob_instance.exe}
+   %{exe:../residue_instance/emit_residue_lean.exe})))

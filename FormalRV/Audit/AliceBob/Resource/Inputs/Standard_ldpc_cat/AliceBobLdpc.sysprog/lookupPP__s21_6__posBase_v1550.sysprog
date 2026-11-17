@@ -1,0 +1,16 @@
+gadget lookupPP__s21_6__posBase_v1550[data: 9036, ancilla: rv_anc + 1072067, c: rv_ic + rv_qrec + 62186, syndrome: rv_is + rv_qsyn + 615468](a, W, posBase, tOff, qecParam60, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 61814084 ns:
+  @0 ns  call powerProduct__s6__qecParam66_v1616_qecParam67_v1622(6, 1616, 1622, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  for 0 <= qecSpecial113 < 64 every 43302 ns:
+    for 0 <= qecSpecial114 < 21 every 1612 ns:
+      for 0 <= rv_g1 < Tanf[qecSpecial113 + tOff]/2^qecSpecial114%2 every 11062 ns:
+        for 0 <= rv_tv1 < 13 every 1 ns:
+          @21996242 ns  route  data[13*qecSpecial113 + rv_tv1 + 8204], data[39*qecSpecial114 + rv_tv1 + 7268]
+          @21996342 ns  CNOT  data[13*qecSpecial113 + rv_tv1 + 8204], data[39*qecSpecial114 + rv_tv1 + 7268]
+        for 0 <= rv_r3 < 1 every 1400 ns:
+          @21996454 ns  call surfaceRound__RepCat13(13*qecSpecial113 + 8204, 504*qecSpecial113 + 24*qecSpecial114 + rv_anc + 12*rv_r3 + 670829, 504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 12*rv_r3 + 321924)
+        for 0 <= rv_r5 < 1 every 1400 ns:
+          @21996454 ns  call surfaceRound__RepCat13(39*qecSpecial114 + 7268, 504*qecSpecial113 + 24*qecSpecial114 + rv_anc + 12*rv_r5 + 670841, 504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 12*rv_r5 + 321936)
+        @21997854 ns  syndrome[504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 321924:504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 321935] -> decode_syndrome  rounds=1
+        @21997854 ns  syndrome[504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 321936:504*qecSpecial113 + 24*qecSpecial114 + rv_qsyn + 321947] -> decode_syndrome  rounds=1
+  @24767570 ns  call powerProductRelease__s6__qecParam68_v1616_qecParam69_v1622(6, 1616, 1622, qecParam60, 0, 375105, 1085, rv_qsyn + 354180, rv_qrec + 34255, rv_anc + 703085, rv_is, rv_ic + 775)
+

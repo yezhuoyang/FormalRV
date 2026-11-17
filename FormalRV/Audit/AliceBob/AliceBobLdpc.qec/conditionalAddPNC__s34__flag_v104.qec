@@ -1,0 +1,6 @@
+gadget conditionalAddPNC__s34__flag_v104[LogicData: 308, c: 219456, ancilla: 233712](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ W ∧ base + 3*W ≤ qecParam63 ∧ qecParam63 + (W - 1) ≤ dim ∧ 3*W ≤ flag ∧ base + flag < qecParam63 ∧ 1379 ≤ rv_database + 104 ∧ 1379 ≤ rv_database ∧ 1379 ≤ rv_database + 1 ∧ 1379 ≤ rv_database + 2 ∧ 1379 ≤ rv_database + 3 ∧ 1379 ≤ rv_database + 4
+  prepMaskedP__s34__flag_v104(34, p, 104, rv_database, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gidneyAddNoCarry__s34(34, qecParam63, rv_database, 816, 0, 816, 0, Data, LogicalAncilla, Aux)
+  prepMaskedP__s34__flag_v104(34, p, 104, rv_database, 232896, 660, 218640, 23166, Data, LogicalAncilla, Aux)
+

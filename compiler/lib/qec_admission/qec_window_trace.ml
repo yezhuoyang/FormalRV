@@ -263,7 +263,7 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
              emit ~outcome:o ~conds (Printf.sprintf "parity over %s < %s of %s and %s" v (text n) cells (text m))
                [ (OOuter ("c", lo, hi - lo), "written") ] [])
     | PpmRot _ -> unsupported "a rotation"
-    | Transversal _ -> unsupported "a transversal gate"
+    | Transversal _ | TransversalFan _ -> unsupported "a transversal gate"
     | CatMeasure _ -> unsupported "a cat-state measurement"
     | MergeBatch _ -> unsupported "a merge batch" in
   let rec walk ~conds env (p : prog) = match p with

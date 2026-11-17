@@ -1,0 +1,3 @@
+spec gidneyAddNoCarry__s31:
+  resource { qubits: 11167 total, runtime: 60673171 ns, service_window: 0 .. 60673171 ns, gates: 1021 total, factories: 3 total, decoders: 11 total, classical_data_bandwidth: 11204 bits/us, qubit_routing_bandwidth: 49750 qubits/us, ancilla_bandwidth: 4196 qubits/us }
+

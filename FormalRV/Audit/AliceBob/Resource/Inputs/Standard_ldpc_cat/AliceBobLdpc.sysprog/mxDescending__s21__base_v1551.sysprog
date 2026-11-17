@@ -1,0 +1,27 @@
+gadget mxDescending__s21__base_v1551[data: 9036, ancilla: rv_anc + 6552, c: rv_ic + rv_qrec + 546, syndrome: rv_is + rv_qsyn + 6552](W, base, qecParam56, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 48842 ns:
+  for 0 <= qecSpecial82 < 21 every 92 ns:
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7281]  -> c[13*qecSpecial82 + rv_qrec]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7282]  -> c[13*qecSpecial82 + rv_qrec + 1]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7283]  -> c[13*qecSpecial82 + rv_qrec + 2]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7284]  -> c[13*qecSpecial82 + rv_qrec + 3]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7285]  -> c[13*qecSpecial82 + rv_qrec + 4]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7286]  -> c[13*qecSpecial82 + rv_qrec + 5]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7287]  -> c[13*qecSpecial82 + rv_qrec + 6]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7288]  -> c[13*qecSpecial82 + rv_qrec + 7]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7289]  -> c[13*qecSpecial82 + rv_qrec + 8]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7290]  -> c[13*qecSpecial82 + rv_qrec + 9]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7291]  -> c[13*qecSpecial82 + rv_qrec + 10]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7292]  -> c[13*qecSpecial82 + rv_qrec + 11]
+    @0 ns  measure  basis=X  data[39*qecSpecial82 + 7293]  -> c[13*qecSpecial82 + rv_qrec + 12]
+    for 0 <= rv_round3 < 13 every 1400 ns:
+      @550 ns  call surfaceRound__RepCat13(39*qecSpecial82 + 7281, 312*qecSpecial82 + rv_anc + 12*rv_round3, 312*qecSpecial82 + rv_is + 12*rv_round3)
+    @37552 ns  syndrome[312*qecSpecial82 + rv_is:312*qecSpecial82 + rv_is + 155] -> decode_syndrome  rounds=13
+    for 0 <= rv_reset5 < 13 every 1 ns:
+      @18750 ns  measure  basis=Z  data[39*qecSpecial82 + rv_reset5 + 7281]  -> c[13*qecSpecial82 + rv_ic + rv_reset5]
+      @19300 ns  c[13*qecSpecial82 + rv_ic + rv_reset5] -> pauli_frame_update  X data[39*qecSpecial82 + rv_reset5 + 7281]
+    for 0 <= rv_round8 < 13 every 1400 ns:
+      @19352 ns  call surfaceRound__RepCat13(39*qecSpecial82 + 7281, 312*qecSpecial82 + rv_anc + 12*rv_round8 + 156, 312*qecSpecial82 + rv_is + 12*rv_round8 + 156)
+    @37552 ns  syndrome[312*qecSpecial82 + rv_is + 156:312*qecSpecial82 + rv_is + 311] -> decode_syndrome  rounds=13
+    @37512 ns  c[13*qecSpecial82 + rv_qrec:13*qecSpecial82 + rv_qrec + 12] -> decode_syndrome  rounds=1
+    @46962 ns  c[13*qecSpecial82 + rv_qrec:13*qecSpecial82 + rv_qrec + 12] -> parity  bits=13  ⊕ rv_parity9 < 1 . (c[13*qecSpecial82 + rv_qrec:13*qecSpecial82 + rv_qrec + 12] ∧ 1)  -> source c[qecParam56 + qecSpecial82]
+

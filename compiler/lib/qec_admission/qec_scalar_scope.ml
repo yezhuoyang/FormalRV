@@ -10,7 +10,7 @@ let factor f = [f.patch;f.logical] @ (match f.lsel with Some s -> selectors [ s 
 let target t = List.concat_map factor t
 let optional f = function None -> [] | Some x -> f x
 let statement = function
-  | Alloc(_,b) | PrepPlus b | PrepState(_,PFresh b) -> band b
+  | Alloc(_,b) | PrepPlus b | PrepState(_,(PFresh b | PFreshOf(_,b))) -> band b
   | PrepState(_,PLogical f) -> factor f
   | Request(RCells sites) -> List.concat_map (fun (a,b) -> [a;b]) sites
   | Request(RRect(a,b,c)) -> [a;b;c]
@@ -36,6 +36,7 @@ let statement = function
   | ExtractSurgery (_, r, u, s) -> r :: band u @ band s
   | SplitSurgery (ts, f, _, b) -> List.concat_map target (surgery_products ~products:ts ~pfam:f) @ band b
   | Transversal x -> List.concat_map factor x.tblocks
+  | TransversalFan x -> factor x.ucover @ [x.ufan.flo; x.ufan.fhi]
   | CatMeasure x -> List.concat_map target x.cmproducts @ List.map snd x.cmblocks @ [ x.cmrounds ] @ band x.cmanc @ band x.cmout
 let totals t = [t.t_bits;t.t_anc;t.t_qubits]
 

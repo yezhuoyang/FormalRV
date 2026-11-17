@@ -1,0 +1,6 @@
+gadget conditionalAddPNC__s20__flag_v61[LogicData: 308, c: 59801160, ancilla: 59822748](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ W ∧ base + 3*W ≤ qecParam63 ∧ qecParam63 + (W - 1) ≤ dim ∧ 3*W ≤ flag ∧ base + flag < qecParam63
+  prepMaskedP__s20__flag_v61(20, p, 61, rv_database, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gidneyAddNoCarry__s20(20, qecParam63, rv_database, 2316820, 20, 2316160, 980, Data, LogicalAncilla, Aux)
+  prepMaskedP__s20__flag_v61(20, p, 61, rv_database, 57505928, 724, 57485000, 31220, Data, LogicalAncilla, Aux)
+

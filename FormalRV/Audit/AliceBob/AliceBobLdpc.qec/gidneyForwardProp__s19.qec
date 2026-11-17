@@ -1,0 +1,8 @@
+gadget gidneyForwardProp__s19[LogicData: 308, c: 28646376, ancilla: 28657833](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 1 ≤ 19 ∧ base + 59 ≤ dim ∧ nSeg = 19
+  for 0 <= qecSpecial1 < 19:
+    for 0 <= rv_g0 < 1 - (1 - qecSpecial1):
+      gidneyInterior__Data(qecSpecial1, rv_database, qecSpecial1*1508307, qecSpecial1*23, qecSpecial1*1507704, qecSpecial1*927, Data, LogicalAncilla, Aux)
+    for 0 <= rv_e0 < 1 - (1 - (1 - qecSpecial1)):
+      gidneyFirst__Data(rv_database, qecSpecial1*1508307 + 812074, qecSpecial1*23 + 12, qecSpecial1*1507704 + 811756, qecSpecial1*927 + 488, Data, LogicalAncilla, Aux)
+

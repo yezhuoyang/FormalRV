@@ -1,0 +1,24 @@
+gadget prepMaskedP__s20__flag_v61[LogicData: 308, c: 2316160, ancilla: 2316820](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 3*W ≤ dim ∧ flag < dim ∧ (∀ i < W . flag ≠ 3*i)
+  for 0 <= qecSpecial46 < 20:
+    for 0 <= rv_g0 < p/2^qecSpecial46%2:
+      alloc LogicalAncilla@Chain17Zd16[qecSpecial46,qecSpecial46 + 1)
+      prepare |+> -> LogicalAncilla@Chain17Zd16[qecSpecial46,qecSpecial46 + 1)
+      transversal CX LogicalAncilla@Chain17Zd16[qecSpecial46] X[Data[(rv_database + qecSpecial46*3)/1434][(rv_database + qecSpecial46*3)%1434]]
+      alloc ancilla[qecSpecial46*115841,qecSpecial46*115841 + 1)
+      prepare |+> -> ancilla[qecSpecial46*115841,qecSpecial46*115841 + 1)
+      alloc ancilla[qecSpecial46*115841 + 1,qecSpecial46*115841 + 33)
+      merged_operand_2 LogicDataMerged0 = merge Z[LogicalAncilla@Chain17Zd16[qecSpecial46][0]] Z[Data[(rv_database + 61)/1434][(rv_database + 61)%1434]] with ancilla[qecSpecial46*115841,qecSpecial46*115841 + 1) checks ancilla[qecSpecial46*115841 + 1,qecSpecial46*115841 + 33) -> c[qecSpecial46*49,qecSpecial46*49 + 32) commuting=proved
+      extract LogicDataMerged0[0][0] rounds=16 using ancilla[qecSpecial46*115841 + 33,qecSpecial46*115841 + 58065) -> syndrome[qecSpecial46*115808,qecSpecial46*115808 + 58032)
+      decode rounds=16 syndrome[qecSpecial46*115808,qecSpecial46*115808 + 58032)
+      decode rounds=16 c[qecSpecial46*49,qecSpecial46*49 + 32)
+      Z[LogicalAncilla@Chain17Zd16[qecSpecial46][0]] Z[Data[(rv_database + 61)/1434][(rv_database + 61)%1434]] = split LogicDataMerged0
+      extract Data[(rv_database + qecSpecial46*3)/1434][0] rounds=16 using ancilla[qecSpecial46*115841 + 58065,qecSpecial46*115841 + 115841) -> syndrome[qecSpecial46*115808 + 58032,qecSpecial46*115808 + 115808)
+      decode rounds=16 syndrome[qecSpecial46*115808 + 58032,qecSpecial46*115808 + 115808)
+      measure X[LogicalAncilla@Chain17Zd16[qecSpecial46][0]] -> c[qecSpecial46*49 + 32,qecSpecial46*49 + 49)
+      decode rounds=1 c[qecSpecial46*49 + 32,qecSpecial46*49 + 49)
+      frame on c[qecSpecial46*49 + 30,qecSpecial46*49 + 32) X[Data[(rv_database + qecSpecial46*3)/1434][(rv_database + qecSpecial46*3)%1434]]
+      frame on c[qecSpecial46*49 + 32,qecSpecial46*49 + 49) Z[Data[(rv_database + 61)/1434][(rv_database + 61)%1434]]
+    for 0 <= rv_e0 < 1 - p/2^qecSpecial46%2:
+      skip
+

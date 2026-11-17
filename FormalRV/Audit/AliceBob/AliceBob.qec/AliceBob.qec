@@ -1,0 +1,24 @@
+params  P, trunc, recTop, ehLogD, recBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4, modN, shT, baseG, baseH
+
+codes:
+  RepCat15 [[15,1,15]]:
+    stab    Z[0]Z[1]
+    stab    Z[1]Z[2]
+    stab    Z[2]Z[3]
+    stab    Z[3]Z[4]
+    stab    Z[4]Z[5]
+    stab    Z[5]Z[6]
+    stab    Z[6]Z[7]
+    stab    Z[7]Z[8]
+    stab    Z[8]Z[9]
+    stab    Z[9]Z[10]
+    stab    Z[10]Z[11]
+    stab    Z[11]Z[12]
+    stab    Z[12]Z[13]
+    stab    Z[13]Z[14]
+    logX[0] X[0]X[1]X[2]X[3]X[4]X[5]X[6]X[7]X[8]X[9]X[10]X[11]X[12]X[13]X[14]
+    logZ[0] Z[0]
+  merged1 = canonical_product base=RepCat15 factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+  merged2 = canonical_product base=RepCat15 factors=2 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+  merged3 = canonical_product base=RepCat15 factors=3 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+

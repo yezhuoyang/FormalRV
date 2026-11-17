@@ -1,0 +1,14 @@
+services AliceBob.qec
+tick 1000 ns
+service syndrome_round 1000 ns
+service readout_round 1000 ns
+service decode_reaction 10000 ns
+service magic_state_production 21000 ns
+assumption rounds source Library/2610.37839/src/tex_files/05-5_final_count.tex:17-19,307 text Every error-correction cycle of a repetition block, in a merge of d = 15 rounds or after a transversal CNOT, takes 1 us.
+assumption readout source Library/2610.37839/src/tex_files/05-5_final_count.tex:309-310,341 text A transversal destructive readout takes one 1-us cycle (T_meas = 1).
+assumption decode source Library/2610.37839/src/tex_files/05-5_final_count.tex:17-19,308 text A decode makes its outcome usable 10 us (the reaction time, T_react = 10 cycles) after the rounds it reads.
+assumption magic source Library/2610.37839/src/tex_files/05_ressource-estimation.tex:272-276 text A |CCZ> state (the paper's |CxCxX>, in the catalog's frame) is produced 21 cycles after its production starts, the factory's mean production time (Table tab:adder_reference_factories); productions are not limited in number at this layer.
+assumption t_states source OURS text A |T> state takes the same 21 us: the paper has no |T> state (finding A17); the value is that of the standard machine's |T> factory, which has the |CxCxX> factory's contract (Resource/Inputs/Standard/AliceBob.machine).
+assumption y_states source OURS text A |Y+> preparation is a preparation statement of the encoded stage and takes zero time at this layer, as in the other audits; the paper's |i> factory takes 7 cycles (05_ressource-estimation.tex:277-278), which the PPM layer and the System machine charge.
+assumption per_prime_constants source OURS text The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime.
+assumption system_limits source OURS text Factory counts, decoders, routing, parallel gates and qubits are System assumptions.

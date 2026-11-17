@@ -1,0 +1,16 @@
+runtime AliceBob.qppm
+layer qppm
+program FormalRV/Audit/AliceBob/AliceBob.qppm
+inputs FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs
+services AliceBob.qppm.services
+paper alicebob
+source FormalRV/Audit/AliceBob/AliceBob.prog
+timed gidneyAddNoCarry
+timed gidneyAddMeasured
+timed gidneyCompare
+timed lookupPP
+timed powerProduct
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args
+bound 96736099630000 ns

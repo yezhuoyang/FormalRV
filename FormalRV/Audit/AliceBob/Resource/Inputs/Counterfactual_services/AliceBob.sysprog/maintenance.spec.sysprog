@@ -1,0 +1,4 @@
+spec maintenance:
+  resource { block_qubits: 15 total, measure_qubits: 14 total, gates: 14 total, decoders: 1 total, classical_data_bandwidth: 28 bits/us, ancilla_bandwidth: 56 qubits/us, round: 1100 ns, qubit_routing_bandwidth: 290 qubits/us, decode_batch_rounds: 9 total, buffer_bits: 140 bits }
+  round_body surfaceRound(0, 0, 0)
+

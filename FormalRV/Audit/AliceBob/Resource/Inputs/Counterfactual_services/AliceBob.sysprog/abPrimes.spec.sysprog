@@ -1,0 +1,3 @@
+spec abPrimes:
+  resource { qubits: 33526 total, runtime: 690185430150086 ns, service_window: 0 .. 690185430150086 ns, gates: 2548 total, factories: 3 total, decoders: 188 total, classical_data_bandwidth: 14552 bits/us, qubit_routing_bandwidth: 52780 qubits/us, ancilla_bandwidth: 10192 qubits/us }
+

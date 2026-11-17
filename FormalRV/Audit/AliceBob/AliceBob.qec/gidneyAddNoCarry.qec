@@ -1,0 +1,10 @@
+gadget gidneyAddNoCarry[LogicData: 1686, c: (n - 1)*9212 + n*28, ancilla: (n - 1)*8930 + n*28](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 2 ≤ n ∧ base + 3*n ≤ qecParam0 ∧ qecParam0 + (n - 1) ≤ dim
+  gidneyForwardProp(n - 1, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  finalCxCascade(n, rv_database, (n - 1)*5664, (n - 1)*12, (n - 1)*5292, (n - 1)*540, LogicData, LogicalAncilla)
+  for 0 <= qecSpecial0 < n - 1:
+    for 0 <= rv_g2 < 1 - (1 - (n - (qecSpecial0 + 2))):
+      gidneyMeasInteriorRev(n - (qecSpecial0 + 2), qecParam0 + qecSpecial0, rv_database, (n - 1)*5664 + n*28 + qecSpecial0*3266, (n - 1)*12 + qecSpecial0*6, (n - 1)*5292 + n*28 + qecSpecial0*3080, (n - 1)*540 + qecSpecial0*300, LogicData, LogicalAncilla)
+    for 0 <= rv_e2 < 1 - (1 - (1 - (n - (qecSpecial0 + 2)))):
+      gidneyMeasFirstRev(qecParam0 + qecSpecial0, rv_database, (n - 1)*5664 + n*28 + qecSpecial0*3266 + 1647, (n - 1)*12 + qecSpecial0*6 + 3, (n - 1)*5292 + n*28 + qecSpecial0*3080 + 1554, (n - 1)*540 + qecSpecial0*300 + 150, LogicData, LogicalAncilla)
+

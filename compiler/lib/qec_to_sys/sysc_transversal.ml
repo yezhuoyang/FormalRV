@@ -237,8 +237,18 @@ let certify_single (code : Code.block) (gate : string) : (realisation, string) r
 (* keyed by the code itself, not its name: two declarations of one name (one with gates, one
    without) are two codes *)
 let memo : (Code.block * string, (realisation, string) result) Hashtbl.t = Hashtbl.create 8
+(* For a block laid over logical rows of another code (the last section): the reduced basis of
+   the group the checks of the cover (at 0) and of the data block (after it) generate, and the
+   certified pairs of a cover, a data code, a letter and the rows. *)
+let cover_groups : (Code.block * Code.block, (int * S.row) list) Hashtbl.t = Hashtbl.create 4
+let cover_memo : (Code.block * Code.block * Code.pauli * int list, ((int * int) list, string) result) Hashtbl.t = Hashtbl.create 64
+(* The same for a cover laid over the union of rows (the last section). *)
+let union_memo : (Code.block * Code.block * Code.pauli * int list, ((int * int) list, string) result) Hashtbl.t = Hashtbl.create 16
 let reset () =
-  Hashtbl.reset memo
+  Hashtbl.reset memo;
+  Hashtbl.reset cover_groups;
+  Hashtbl.reset cover_memo;
+  Hashtbl.reset union_memo
 
 (* How [code] realises `transversal [gate]`, certified, or why it does not. *)
 let realise (code : Code.block) (gate : string) : (realisation, string) result =
@@ -257,3 +267,200 @@ let realise (code : Code.block) (gate : string) : (realisation, string) result =
 (* Whether [code] admits `transversal [gate]`. *)
 let admits (code : Code.block) (gate : string) : (unit, string) result =
   Result.map (fun _ -> ()) (realise code gate)
+
+(* ---- a block and a logical product of a block of another code ----
+
+   `transversal CX F[e] X[G[b][j1]] ..` and `transversal CX Z[G[b][j1]] .. F[e]`
+   (docs/design/COVER_ACCESS_PROPOSAL.md, A).  The cover F[e] is a block of a code with one logical
+   qubit; the rows are distinct declared logical rows of one letter of one block of the other code.
+   With s_0 < .. < s_(m-1) the support of the rows' product, the layer is one CNOT a pair: from
+   cover qubit i onto data qubit s_i for an X product, from s_i onto cover qubit i for a Z product.
+   A cover may be longer than the support: its qubits from m on are in no pair (rows of
+   different weights then take blocks of one code).
+
+   Certified as a two-block gate is, on the register cover (its qubits first) then data:
+     T1  the cover's code has at least m qubits and one logical qubit; the rows are positive, of
+         the one letter and distinct;
+     T2  the layer maps every check of the two blocks into the group their checks generate;
+     T3  it maps every declared logical row of the two blocks onto its image under the CX between
+         the cover's logical qubit and every listed one, times an element of that group.
+   A check or row that meets no qubit of a pair is its own image, so only the ones that do are
+   conjugated. *)
+
+(* The support of the product of the rows [labels] of letter [letter] of [data], increasing. *)
+let product_support (data : Code.block) (letter : Code.pauli) (labels : int list) : (int list, string) result =
+  let name = Code.pauli_pretty letter in
+  let rows = match letter with Code.PX -> data.Code.log_x | Code.PZ -> data.Code.log_z | Code.PY -> [] in
+  if letter = Code.PY then Error "a covered product has the letter X or Z"
+  else if labels = [] then Error "a covered product names no logical row"
+  else if List.length (List.sort_uniq compare labels) <> List.length labels then
+    Error (Printf.sprintf "a covered product names a logical row of code `%s` twice" data.Code.name)
+  else
+    match List.find_opt (fun l -> l < 0 || l >= List.length rows) labels with
+    | Some l -> Error (Printf.sprintf "code `%s` declares no logical %s row %d" data.Code.name name l)
+    | None ->
+        (match List.find_opt (fun l -> let o = List.nth rows l in o.Code.negative || Code.uniform_kind o <> Some letter) labels with
+         | Some l -> Error (Printf.sprintf "logical %s row %d of code `%s` is not a positive product of %s alone" name l data.Code.name name)
+         | None ->
+             let odd = Hashtbl.create 64 in
+             List.iter (fun l -> List.iter (fun q ->
+                 if Hashtbl.mem odd q then Hashtbl.remove odd q else Hashtbl.replace odd q ())
+                 (Code.support (List.nth rows l))) labels;
+             Ok (List.sort compare (Hashtbl.fold (fun q () acc -> q :: acc) odd [])))
+
+let cover_group (cover : Code.block) (data : Code.block) =
+  match Hashtbl.find_opt cover_groups (cover, data) with
+  | Some g -> g
+  | None ->
+      let m = cover.Code.n in
+      let n = m + data.Code.n in
+      let g = basis n (List.map (row_of n 0) cover.Code.stabs @ List.map (row_of n m) data.Code.stabs) in
+      Hashtbl.replace cover_groups (cover, data) g; g
+
+(* [pairs]: with [None] covering qubit i meets the i-th qubit of the product's support; with
+   [Some place] the qubit s of that support meets covering qubit [place s] (a cover laid over more
+   than this product, below). *)
+let certify_cover ?(place : (int -> int) option) (cover : Code.block) (data : Code.block) (letter : Code.pauli)
+    (labels : int list) : ((int * int) list, string) result =
+  let what = Printf.sprintf "transversal CX between a block of `%s` and logical %s rows of `%s`"
+      cover.Code.name (Code.pauli_pretty letter) data.Code.name in
+  if not (logicals_declared cover && logicals_declared data) then
+    Error (what ^ ": a code does not declare one X and one Z logical per logical qubit")
+  else if cover.Code.k <> 1 then
+    Error (Printf.sprintf "%s: the covering code has %d logical qubits, not one" what cover.Code.k)
+  else
+    match product_support data letter labels with
+    | Error e -> Error (what ^ ": " ^ e)
+    | Ok support when List.length support > cover.Code.n ->
+        Error (Printf.sprintf "%s: the product's support has %d qubits and the covering code %d"
+                 what (List.length support) cover.Code.n)
+    | Ok support ->
+        let m = cover.Code.n in
+        let n = m + data.Code.n in
+        let pairs = match place with
+          | None -> List.mapi (fun i s -> (i, s)) support
+          | Some place -> List.map (fun s -> (place s, s)) support in
+        let gates = Array.of_list (List.concat_map (fun (i, s) ->
+            if letter = Code.PX then S.rgates2 "CNOT" i (m + s) else S.rgates2 "CNOT" (m + s) i) pairs) in
+        let layer = conjugate gates in
+        let group = cover_group cover data in
+        let paired = Hashtbl.create m in
+        List.iter (fun s -> Hashtbl.replace paired s ()) support;
+        let meets (o : Code.oper) = List.exists (fun (q, _) -> Hashtbl.mem paired q) o.Code.sites in
+        let maps image claimed =
+          let q = S.copy_row image in
+          match S.rowmul n q claimed with
+          | exception Invalid_argument _ -> false
+          | () -> member n group q in
+        let checks = List.map (row_of n 0) cover.Code.stabs
+                     @ List.filter_map (fun c -> if meets c then Some (row_of n m c) else None) data.Code.stabs in
+        if List.exists (fun c -> not (member n group (layer c))) checks then
+          Error (what ^ " does not preserve the checks")
+        else begin
+          let cx = row_of n 0 (List.hd cover.Code.log_x) and cz = row_of n 0 (List.hd cover.Code.log_z) in
+          let row rows l = row_of n m (List.nth rows l) in
+          let listed_x = List.map (row data.Code.log_x) labels and listed_z = List.map (row data.Code.log_z) labels in
+          (* X product: the cover is the control.  Z product: the cover is the target. *)
+          let cover_claims =
+            if letter = Code.PX then [ ("X̄ of the cover", cx, product n (cx :: listed_x)); ("Z̄ of the cover", cz, cz) ]
+            else [ ("X̄ of the cover", cx, cx); ("Z̄ of the cover", cz, product n (cz :: listed_z)) ] in
+          (* CX from the cover (an X product): X̄_l is fixed, and Z̄_l -> Z̄_cover Z̄_l for a listed l.
+             CX onto the cover (a Z product): Z̄_l is fixed, and X̄_l -> X̄_l X̄_cover for a listed l. *)
+          let data_claims = List.concat (List.init data.Code.k (fun l ->
+              let listed = List.mem l labels in
+              let claim label (o : Code.oper) moved partner =
+                if not (meets o) then [] else
+                let r = row_of n m o in
+                [ (Printf.sprintf "%s of logical %d" label l, r,
+                   if listed && moved then product n [ partner; r ] else r) ] in
+              claim "X̄" (List.nth data.Code.log_x l) (letter = Code.PZ) cx
+              @ claim "Z̄" (List.nth data.Code.log_z l) (letter = Code.PX) cz)) in
+          match List.find_opt (fun (_, r, claimed) -> not (maps (layer r) claimed)) (cover_claims @ data_claims) with
+          | Some (label, _, _) -> Error (Printf.sprintf "%s does not act as claimed on %s" what label)
+          | None -> Ok pairs
+        end
+
+(* The pairs (cover qubit, data qubit) of the layer of `transversal CX` between a block of [cover]
+   and the product of the rows [labels] of letter [letter] of a block of [data], certified, or why
+   the two codes do not admit it. *)
+let realise_cover (cover : Code.block) (data : Code.block) (letter : Code.pauli) (labels : int list)
+  : ((int * int) list, string) result =
+  let key = (cover, data, letter, List.sort compare labels) in
+  match Hashtbl.find_opt cover_memo key with
+  | Some r -> r
+  | None ->
+      let r = try certify_cover cover data letter labels with Invalid_argument m -> Error m in
+      Hashtbl.replace cover_memo key r; r
+
+(* ---- a block laid over the union of rows ----
+
+   `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j(v)]]`
+   (docs/design/COVER_ACCESS_PROPOSAL.md, D).  With q_0 < q_1 < .. the union of the supports of the
+   rows [labels], covering qubit i is paired with q_i whatever the masks, and the layer of a
+   selection is the pairs whose data qubit an odd number of the selected rows hold.
+
+   Certified row by row: each row alone, through its own pairs of that pairing, passes T1 to T3.
+   Every selection then does.  The layer of a selection is the product of its rows' layers, a pair
+   two of them share cancelling; the image of a check or of a logical row under it is its image
+   under each in turn, and the claimed images multiply the same way: the CX from the cover onto a
+   product of rows is the product of the CXs onto each. *)
+
+(* The union of the supports of the rows [labels] of letter [letter] of [data], increasing. *)
+let union_support (data : Code.block) (letter : Code.pauli) (labels : int list) : (int list, string) result =
+  let rec all acc = function
+    | [] -> Ok (List.sort_uniq compare acc)
+    | l :: rest -> (match product_support data letter [ l ] with
+        | Ok s -> all (s @ acc) rest
+        | Error e -> Error e) in
+  if List.length (List.sort_uniq compare labels) <> List.length labels then
+    Error (Printf.sprintf "a covered family names a logical row of code `%s` twice" data.Code.name)
+  else if labels = [] then Error "a covered family has no member"
+  else all [] labels
+
+(* The pairs (cover qubit, data qubit) of a block of [cover] laid over the union of the rows
+   [labels] of letter X of a block of [data], every row certified through its pairs, or why not. *)
+let realise_cover_union (cover : Code.block) (data : Code.block) (letter : Code.pauli) (labels : int list)
+  : ((int * int) list, string) result =
+  let key = (cover, data, letter, List.sort compare labels) in
+  match Hashtbl.find_opt union_memo key with
+  | Some r -> r
+  | None ->
+      let r =
+        if letter <> Code.PX then Error "a block is laid over a family of X rows"
+        else match union_support data letter labels with
+          | Error e -> Error e
+          | Ok union when List.length union > cover.Code.n ->
+              Error (Printf.sprintf "the union of the family's rows has %d qubits and the covering code `%s` %d"
+                       (List.length union) cover.Code.name cover.Code.n)
+          | Ok union ->
+              let position = Hashtbl.create (List.length union) in
+              List.iteri (fun i q -> Hashtbl.replace position q i) union;
+              let place q = Hashtbl.find position q in
+              let rec rows = function
+                | [] -> Ok (List.mapi (fun i q -> (i, q)) union)
+                | l :: rest -> (match (try certify_cover ~place cover data letter [ l ] with Invalid_argument m -> Error m) with
+                    | Ok _ -> rows rest
+                    | Error e -> Error (Printf.sprintf "row %d: %s" l e)) in
+              rows labels in
+      Hashtbl.replace union_memo key r; r
+
+(* The weight of the heaviest logical row of [letter] of [code], when every such row is a positive
+   product of that letter alone (the rows a block can be laid over); None otherwise. *)
+let heaviest_row (code : Code.block) (letter : Code.pauli) : int option =
+  let rows = match letter with Code.PX -> code.Code.log_x | Code.PZ -> code.Code.log_z | Code.PY -> [] in
+  if rows = [] || List.exists (fun (o : Code.oper) -> o.Code.negative || Code.uniform_kind o <> Some letter) rows then None
+  else Some (List.fold_left (fun m (o : Code.oper) -> max m (List.length o.Code.sites)) 0 rows)
+
+(* The repetition code on a chain of [m] qubits whose links carry the letter other than [letter]:
+   the cover of a product of [letter] rows.  Its logical operator of [letter] is the whole chain
+   and the other one its first qubit; on a CSS code with positive rows it passes [certify_cover]
+   for every product of that length (a check of the other letter meets the product's support
+   evenly, and an even string on a chain is a product of its links). *)
+let chain_cover (letter : Code.pauli) (m : int) : Code.block =
+  let link = match letter with Code.PX -> Code.PZ | _ -> Code.PX in
+  let whole = Code.uniform letter (List.init m Fun.id) and first = Code.uniform link [ 0 ] in
+  { Code.name = Printf.sprintf "Chain%d%s" m (Code.pauli_pretty link); n = m; k = 1; d = m
+  ; stabs = List.init (m - 1) (fun i -> Code.uniform link [ i; i + 1 ])
+  ; log_x = [ (if letter = Code.PX then whole else first) ]
+  ; log_z = [ (if letter = Code.PX then first else whole) ]
+  ; phases = []; tgates = [] }

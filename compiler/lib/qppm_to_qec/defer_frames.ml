@@ -48,8 +48,10 @@ let effect_of (s : stmt) : effect_ = match s with
   | MeasLogical (f, _) -> Paulis [ f ]
   | PpmRot r -> Paulis r.raxis
   | PrepState (_, PLogical f) -> Any [ f ]
-  | PrepState (_, PFresh _) -> Nothing
+  | PrepState (_, (PFresh _ | PFreshOf _)) -> Nothing
   | Transversal t -> Any t.tblocks
+  (* a member of the family is not a factor of this unit's frame: every frame stays where it is *)
+  | TransversalFan _ -> Unknown
   | CatMeasure c -> Paulis (List.concat c.cmproducts)
   | StoreSrc _ -> Unknown
 

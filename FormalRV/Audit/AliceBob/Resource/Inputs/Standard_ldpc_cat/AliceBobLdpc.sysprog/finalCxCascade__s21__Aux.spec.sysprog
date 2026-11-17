@@ -1,0 +1,3 @@
+spec finalCxCascade__s21__Aux:
+  resource { qubits: 1310 total, runtime: 11262 ns, service_window: 0 .. 11262 ns, gates: 273 total, factories: 0 total, decoders: 42 total, classical_data_bandwidth: 1008 bits/us, qubit_routing_bandwidth: 7560 qubits/us, ancilla_bandwidth: 1008 qubits/us }
+

@@ -1,0 +1,4 @@
+gadget abPrimes[data: 25290, ancilla: 664945944*P + rv_anc, c: 2251016*P + rv_ic + rv_qrec + 41495952*(P - 1) + 41506752, syndrome: 41446440*P + rv_is + rv_qsyn + 439946780*(P - 1) + 440159048](rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 30461004067*P ns:
+  for 0 <= qecSpecial100 < P every 30461004067 ns:
+    @0 ns  call abOnePrime(qecSpecial100, 47487*qecSpecial100 + 1686, rv_database, 467379548*qecSpecial100, 885040*qecSpecial100, 439946780*qecSpecial100 + rv_qsyn, 41495952*qecSpecial100 + rv_qrec, 664945944*qecSpecial100 + rv_anc, 41446440*qecSpecial100 + rv_is, 2251016*qecSpecial100 + rv_ic)
+

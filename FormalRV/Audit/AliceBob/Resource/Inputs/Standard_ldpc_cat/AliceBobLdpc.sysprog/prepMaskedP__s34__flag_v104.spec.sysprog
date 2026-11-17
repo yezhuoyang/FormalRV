@@ -1,0 +1,3 @@
+spec prepMaskedP__s34__flag_v104:
+  resource { qubits: 1481 total, runtime: 64258 ns, service_window: 0 .. 64258 ns, gates: 91 total, factories: 0 total, decoders: 14 total, classical_data_bandwidth: 336 bits/us, qubit_routing_bandwidth: 2520 qubits/us, ancilla_bandwidth: 336 qubits/us }
+

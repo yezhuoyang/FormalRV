@@ -4157,8 +4157,10 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       refuse "legacy R2 does not lower high-rate surgery (`surgery` / `extract surgery` / `split .. -> c`)"
   | Qec_ast.CatMeasure _ ->
       refuse "legacy R2 does not lower cat-state measurements (`catmeasure`); use the staged compiler"
-  | Qec_ast.Transversal _ ->
+  | Qec_ast.Transversal _ | Qec_ast.TransversalFan _ ->
       refuse "legacy R2 does not lower transversal gates (`transversal`); use the staged compiler"
+  | Qec_ast.Alloc (Qec_ast.ALogicalOf code, _) | Qec_ast.PrepState (_, Qec_ast.PFreshOf (code, _)) ->
+      refuse "legacy R2 does not lower blocks of `LogicalAncilla@%s`; use the staged compiler" code
   (* The extraction of an open merge over a family extracts every parent, the
      fixed factors and each member, from one origin. *)
   | Qec_ast.Extract (_, site) when !open_fan <> None && Sys_ast.background_maintenance () ->
@@ -4234,7 +4236,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       pre
   | Qec_ast.Alloc (areg, b) ->
       let w = port_width "allocation" b in
-      (match areg with Qec_ast.ALogical -> c.live <- c.live + 1 | Qec_ast.APhys -> ());
+      (match areg with Qec_ast.ALogical | Qec_ast.ALogicalOf _ -> c.live <- c.live + 1 | Qec_ast.APhys -> ());
       (* A PATCH IS A RANGE OF THE ONE `ancilla` REGISTER.  It used to be its own
          register with its own index space, taken straight from the `.qec` band base:
          `ancilla_patch[6]`.  With one spelling there can be only one index space, so
@@ -4266,7 +4268,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
            downstream width is cursor-derived, so the headers follow by themselves. *)
       let n =
         match areg with
-        | Qec_ast.ALogical -> fold (Mul (w, Lit c.code.Code.n))
+        | Qec_ast.ALogical | Qec_ast.ALogicalOf _ -> fold (Mul (w, Lit c.code.Code.n))
         | Qec_ast.APhys -> fold w
       in
       let base = fresh_pa c n in
@@ -4276,7 +4278,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
              fold (Add (base, Lit (j * c.code.Code.n))), Lit 1)
        | Qec_ast.ALogical, _ ->
            c.maintained_ranges <- c.maintained_ranges @ [base,fold w,[]]
-       | Qec_ast.APhys, _ -> ());
+       | (Qec_ast.APhys | Qec_ast.ALogicalOf _), _ -> ());
       bind_allocation c areg b base;
       (* A multi-block state (CCZ) binds each constituent logical block. *)
       (match areg, fold w with

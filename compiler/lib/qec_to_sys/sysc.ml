@@ -348,7 +348,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = ["bit-slots"; "parity-hulls"; "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"; "extractors"]
+let optimizations = ["bit-slots"; "parity-hulls"; "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"; "extractors"; "cat-gates"; "cat-rotations-outside"; "cover-overlap"]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -501,7 +501,8 @@ let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
     ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset
-    ; Sysc_transversal.reset; Sysc_record_cases.reset; Sysc_table_cert.reset ]
+    ; Sysc_transversal.reset; Sysc_record_cases.reset; Sysc_table_cert.reset; Sysc_cat_gates.reset
+    ; Sysc_cover_overlap.reset ]
 
 (* The options the provers and the listing checks read, set at the start of every pass (and by the
    replay tools, from SYSC_REPLAY_OPTS); the branch's rules are opt-in since the merge with main of
@@ -971,6 +972,36 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           { u with ubody = Sysc_opt.monus_bounds (Sysc_opt.map_idx_prog Sysc_opt.decide_presences u.ubody) }))
     ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
+  (* optional: the controls of product measurements and the merge qubits in the conjugate basis,
+     so that a unit holds CNOT gates, X and Z readouts and preparations of |0> and |+> only
+     (Sysc_cat_gates; after C2, which checked the units as P2 wrote them) *)
+  let ex = if List.mem "cat-gates" opts then begin
+      (* `cat-rotations-outside`: the item gadgets of a rotation's Clifford+T word (`synthItem..`) hold
+         Hadamard, S and Y-controlled gates, which a cat qubit does not have and the pass cannot
+         rewrite.  With the option they stay as P2 wrote them and are counted; the listing's census
+         (`gate_alphabet --cat`) then reports their gates outside the alphabet.  Without it such a
+         unit refuses the compile.  On a block with several logical qubits an item's factor is a call
+         of its row's ladder (Sysc_cat_gates.left_as_written): an item that calls a Z ladder is
+         rewritten with it, and a Y ladder only kept items call stays as written with them, its
+         contract printed over every arm (Sysc_schedule.every_arm). *)
+      let is_item = Sysc_expand.has_prefix "synthItem" in
+      let items, ladders = if not (List.mem "cat-rotations-outside" opts) then ([], []) else
+          Sysc_cat_gates.left_as_written ~item:is_item
+            (List.map (fun (u : unit_) -> (u.uname, u.ubody)) ex.Sysc_expand.units) in
+      Sysc_schedule.every_arm := ladders;
+      let ex = { ex with Sysc_expand.units = List.map (fun (u : unit_) ->
+          if List.mem u.uname items || List.mem u.uname ladders then u else
+          try { u with ubody = Sysc_cat_gates.apply u.uname u.ubody }
+          with Sysc_cat_gates.Not_cat m -> refuse "cat-gates refused: %s" m) ex.Sysc_expand.units } in
+      if items <> [] then
+        Printf.eprintf "[sysc] cat-rotations-outside: %d rotation item gadgets left as written, outside a cat qubit's operations%s\n%!"
+          (List.length items)
+          (if ladders = [] then "" else Printf.sprintf ", with %d Y ladders they call" (List.length ladders));
+      Printf.eprintf "[sysc] cat-gates: %d product measurements with their control in the conjugate basis, %d merge groups conjugated, %d Hadamards kept as preparations of |+> on fresh qubits%s\n%!"
+        !Sysc_cat_gates.windows !Sysc_cat_gates.conjugated !Sysc_cat_gates.plus_preparations
+        (if !Sysc_cat_gates.dispatched = 0 then ""
+         else Printf.sprintf ", %d Z ladders with their alternatives conjugated" !Sysc_cat_gates.dispatched);
+      ex end else ex in
   (* optional: a guard and the negated guard on one band, one after the other, as a record case
      (Sysc_record_cases; the VM's record case is a draft awaiting the owner's approval) *)
   let ex = if List.mem "record-cases" opts then begin
@@ -1139,6 +1170,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   timed "K4 syscalls keep" (fun () -> List.iter2 (fun (a : unit_) (b : unit_) ->
     keep "K4 (P4 keeps the operations)" (fun () -> Sysc_keep.k4 a.uname a.ubody b.ubody)) units vsc);
   let d4 = if keep_ir then [ dump_units "P4 syscalls (VSC)" vsc ] else [] in
+  (* optional: the covering blocks of each unit and the operations on them, read here, where a group has
+     its name and its request; their lifetimes are compared on the schedule, after P6 (Sysc_cover_overlap) *)
+  let cover_roles = if not (List.mem "cover-overlap" opts) then None else
+      Some (timed "cover-overlap roles" (fun () ->
+        try Sysc_cover_overlap.roles vsc
+        with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m)) in
   let n_vsc = List.length vsc in
   (* P2's helper table is not needed past C2 *)
   Hashtbl.reset Sysc_expand.dispatch_units;
@@ -1795,6 +1832,18 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         refuse "%s: the extraction is scheduled from %s ns to %s ns, more than the %s ns its idle \
                 maintenance covers" what (pp s) (pp e) (pp c.Sysc_expand.cc_wall)) ends) starts;
     incr cadence_checked) !Sysc_expand.cadence_certs;
+  (* optional: no two covering blocks that may face one qubit are alive at once in the schedule
+     (Sysc_cover_overlap; after P6, whose printed starts it reads; it changes no unit) *)
+  (match cover_roles with
+   | None -> ()
+   | Some roles ->
+       timed "cover-overlap" (fun () ->
+         try Sysc_cover_overlap.check ~measure_ns:machine.Sysc_machine.measure_ns
+               ~decode_fit:(Sysc_schedule.decode_fit machine) roles
+               (List.map (fun ((u : unit_), (body, _)) -> (u.uname, u.uformals, body)) scheduled)
+         with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m);
+       Printf.eprintf "[sysc] cover-overlap: %d covers in %d units, no two that may face one qubit alive at once; %d pairs alive together face different qubits\n%!"
+         !Sysc_cover_overlap.covers !Sysc_cover_overlap.units_with_covers !Sysc_cover_overlap.together);
   (* P7 *)
   let n = code.Code.n and per = Code.check_count code in
   let widths name = List.assoc name unit_widths in

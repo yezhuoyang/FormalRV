@@ -1,0 +1,3 @@
+spec synthItemZ7:
+  resource { qubits: 1641 total, runtime: 259325 ns, service_window: 0 .. 259325 ns, gates: 791 total, factories: 1 total, decoders: 5 total, classical_data_bandwidth: 1594 bits/us, qubit_routing_bandwidth: 420 qubits/us, ancilla_bandwidth: 240 qubits/us }
+

@@ -805,6 +805,217 @@ after the other, whatever they touch, and each frame call a barrier inside its o
   two calls one after the other; on, the helper of width 2 and the two calls together; L1 on the helper, and
   three controls (a band of another base, of a width that is not a number, of no width).
 
+**A block laid over logical rows (2026-11-16).** `transversal CX F[e] X[G[b][j]] ..` (and the mirror with Z
+rows) is expanded by `Sysc_expand.expand_cover` ([COVER_ACCESS_PROPOSAL](COVER_ACCESS_PROPOSAL.md)).
+- **Rows named by numbers.** The pairs `Sysc_transversal.realise_cover` certifies, one CNOT each, in one moment;
+  P4 routes each pair.
+- **One row that is not a number in its unit.** A call of `coverLayer<K>__<Code>(sel, cw, dbase)`, a dispatch
+  helper with one alternative a row: covering qubit `cw + i` and the row's i-th site. Every alternative is
+  certified for the cover's code before the helper is emitted; C2 and L1 check each alternative against the
+  declared row (`Sysc_templates.check_dispatch`, `Sysc_listing.check_dispatch`). Its header and contract are a
+  fan helper's, the covering block its workspace of the heaviest row's width.
+- **The cover's blocks.** `alloc LogicalAncilla@CODE[lo, hi)` defines a group of `|CODE|` qubits a block,
+  numbered in `LogicalAncilla`'s frame. It is not a maintained patch: the VM charges patches to the one code of
+  `LogicalAncilla`, so the rounds of these blocks are the listing's own extractions. A cover of the file's own
+  code is a `LogicalAncilla` block and a patch as before.
+- **Its preparation.** A `prepare` that the layer follows is the physical layer alone; the extraction after
+  the layer is its rounds, as `merge-prep` has it before a merge. L2 counts it so.
+- **A family of rows under masks** (`transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`,
+  `Sysc_expand.expand_cover_fan`). The pairs are those of `Sysc_transversal.realise_cover_union`: covering
+  qubit `i` and the `i`-th qubit of the union of the family's rows, every row certified through its own pairs.
+  The CNOT of a pair is the one arm of a `case` on the parity of the masks of the rows that hold its data
+  qubit (`case (T[0]/4%2 + T[0]%2)%2: 1: CNOT ..`); a pair one row holds reads that row's mask. The bounds, the
+  block and every row are numbers in the unit, the mask a parameter expression; anything else is refused. A
+  `case` is a barrier of the scheduler, 200 ns a pair with its route; with `pack-loops` and `case-windows` the
+  cases are items of one segment and the layer is one moment.
+- **Not done.** Several rows of which one is not a number; rows under record selectors; an extraction of the
+  cover and of the block in one loop of rounds (they run one after the other in the basic schedule).
+
+**`cat-gates` (after C2; 2026-11-15; off unless named).** A bias-preserving qubit, such as the dissipative cat
+qubit of arXiv:2610.37839, is prepared in |0> or |+>, takes CNOT gates and is read in X or Z; it has no
+Hadamard and no CZ gate. P2 measures a Pauli product through a control qubit (a Hadamard on a fresh qubit, one
+controlled Pauli per site, an X readout), and a merge's own qubit starts with a Hadamard, takes a CNOT from
+each control and is read in Z: for a product of Z letters the controlled Paulis are CZ gates.
+- **What it does.** `Sysc_cat_gates.apply` rewrites each unit by `H_x CZ(x, q) H_x = CNOT(q, x)` and
+  `(H_x H_a) CNOT(x, a) (H_x H_a) = CNOT(a, x)`. A window (the Hadamard on a fresh control, its gates, its X
+  readout) that holds a CZ loses its Hadamard, has its gates conjugated and is read in Z. The groups of fresh
+  qubits its CNOTs target, the merge qubits, are conjugated for the whole unit: the preparing Hadamard goes and
+  the readouts change basis. A merge of a Z product on `k` blocks is then, per round, `k + 1` CNOTs onto a
+  check qubit read in Z and one CNOT onto a second one, and at the end an X readout of the merge qubit.
+- **What it refuses**, naming the operation: a window with a CZ and a CNOT onto a data qubit (a product with X
+  and Z letters on the data, such as the target coupling `X_t Z_z` of the Toffoli templates), a CZ, CY, S or
+  S-dagger outside a window, a Hadamard on a data qubit, a control used again after its readout, a merge qubit
+  that no Hadamard prepares or that one prepares after its first use. A window of CNOT gates only (a product of
+  X letters) is left: its Hadamard on a fresh qubit is the preparation of |+>, counted in the report line.
+- **What checks it.** C2 has checked the unit as P2 wrote it; the pass applies the two identities and no
+  other change. `compiler/test/cat_gates.ml` runs a merge before and after the pass on a state vector, over
+  every branch of the readouts: the same records have the same probability and leave the same state on the
+  data (products `ZZ`, `-ZZ`, `ZZZ`, `Z`, two rounds, five entangled inputs each), with a control that the
+  comparison tells two different products apart, and the six refusals.
+- **The listing's own check.** `gate_alphabet LISTING.sysprog --cat` (`Gate_alphabet`, a reading of the
+  listing's text that shares nothing with the compiler) counts the instruction lines by gate and the readouts
+  by basis, and exits 1 on a gate other than CNOT, X, Z and a Hadamard on an ancilla qubit. An instruction's
+  start may be an expression written with spaces (`@200*(T[0]%2) + 550 ns  CNOT ..`); until 16 November the
+  census read only a start of one word and passed over such lines, so its counts were low on a listing with
+  symbolic starts (AliceBob's standard listing: 488 CNOT lines counted of 533). No listing it had passed
+  holds a gate outside the alphabet when read again.
+- **Rotations (`cat-rotations-outside`, with `cat-gates`).** The item gadgets of a rotation's Clifford+T word
+  (`synthItem..`) hold Hadamard, S and Y-controlled gates on data qubits. A cat qubit has none of them and the
+  pass refuses such a unit. With this option those units stay as P2 wrote them, are counted in the report, and
+  the census names their gates outside the alphabet: an explicit hole, for a program whose paper does not say
+  how its rotations are made (AliceBob's phase gradient).
+  On a block with several logical qubits an item names its row by a parameter, so its factor on that row is a
+  call of the row's ladder, and the ladder decides (`Sysc_cat_gates.left_as_written`). An item that calls a Z
+  ladder is not kept: that ladder's alternatives are conjugated for every caller, so the item is rewritten with
+  them like any unit; kept as written it would call CNOT gates onto its control where it wrote CZ gates from
+  it. A Y ladder (`logicalLadderY__<code>`) is kept as written when every call of it is in an item that is
+  kept: the Y-controlled gate of such an item is that call, as its own `CY` is on a block with one logical
+  qubit, and the census counts the ladder's `CY` lines, one an alternative. A Y ladder another unit calls
+  goes to the pass, which refuses its `CY` as before. The report line reads `N rotation item gadgets left as
+  written, .., with M Y ladders they call`.
+  A ladder kept this way has its contract printed over every alternative (`Sysc_schedule.every_arm`). A
+  printed contract bounds the instances the program calls, so under `derive-contracts` an alternative no
+  instance selects is charged nothing; the VM bounds a `case` whose selector is a parameter of its walk by
+  all its alternatives, and a ladder reached at the rows of a few rotations can have none of the heavy rows
+  among them (a rotation on one light row of a toy block: 30 qubits/µs of routing printed, 40 charged,
+  `GADGET_PROFILE_NOT_ADMITTED`). The other dispatch helpers keep the rule of the called instances.
+  Tests: `test/cat_gates.ml` (the selection; an item that calls a Z ladder, rewritten, against the written
+  one on a state vector; the census on a ladder's text) and `test/cover_lowering.ml` (a rotation on a qubit
+  of the toy block, the commands as a user runs them: accepted, the ladder's `CY` lines outside the
+  operations, its contract at the heaviest row's routes, and refused without the option or when the program
+  calls the ladder too).
+- **Not done.** The Hadamard that prepares |+> stays a one-qubit gate of the listing (the listing has no
+  preparation in the X basis), and the VM does not check a machine's gate alphabet.
+- **Measured** (a joint Z parity of two blocks of the repetition code `[[5, 1, 5]]` with Z checks): 15 CNOTs,
+  8 Z readouts and 2 X readouts where there were 12 CNOTs, 3 CZ, 6 H, 6 Z readouts and 4 X readouts; the VM
+  admits both listings.
+- **A factor whose index is not a number.** Such a factor is coupled by a call of the row's alternative of
+  `logicalLadder<K>(sel, cq, dbase)`. For `K = Z` the helper's every `CZ(cq, q)` becomes `CNOT(q, cq)` and its
+  sign `Z` on `cq` an `X` (`Sysc_cat_gates.conjugate_ladder`), and a window whose control is the `cq` of such a
+  call is rewritten as one that holds a CZ. The helper is rewritten whenever the option is on, so a call of
+  it outside a rewritten window is refused. L1 accepts a Z ladder in either form and refuses a mixture
+  (`Sysc_listing.check_dispatch`).
+- **A whole program.** A source lowered with the Toffoli form `TofAndOpen` (`CCZ_SELECTION_PASS.md`, section
+  8.17) has no product of mixed letters, so the pass accepts every unit: the listing of
+  `FormalRV/Audit/AliceBob` (45 units on the repetition code `[[15, 1, 15]]`) has 144 conjugated product
+  measurements and 72 conjugated merge groups, and the VM counts 1.0·10¹³ CNOTs and no CZ, CY or S on it.
+
+**`cover-overlap` (a check: read after P4, decided after P6; 2026-11-16; off unless named).** On the LDPC-cat
+chip of arXiv:2610.37839 the qubit that faces a data qubit is one fixed qubit (Sec. `sec:ldpc-cat-zaccess` of
+its source). Two covering blocks ([COVER_ACCESS_PROPOSAL](COVER_ACCESS_PROPOSAL.md)) that face one data qubit
+hold that same qubit, so they cannot be alive together. The listing gives each cover ancilla qubits of its
+own, and the VM keeps two gates on one data qubit apart and no more. The option checks the rule on the
+schedule P6 wrote and refuses the compile otherwise (`Sysc_cover_overlap`). It changes no unit: an accepted
+listing is the listing written without the option, byte for byte. The rule is a property of that machine and
+not of the statement, so a listing for another machine is compiled without the option.
+- **The words, as the compiler holds them.**
+  - *A cover*: a group of qubits a unit requests (`alloc LogicalAncilla[..]`, `LogicalAncilla@CODE`) that holds
+    a covering block. P2 records it at the statement (`Sysc_expand.cover_groups`: unit, group, statement); a
+    copy of the group that a loop pass makes is a cover too (`Sysc_ir.group_origin`).
+  - *Its support*: every qubit of another block that a two-qubit gate couples to one of its qubits, anywhere
+    in the unit, taken or not. For rows named by numbers these are the certified pairs; for a family, the
+    pairs under every arm of its `case`s; for a row that is not a number in the unit, the sites of every row
+    of the code (every alternative of `coverLayer<K>__<Code>`) on the block the call names. A gate with a
+    qubit of a plain group, such as the check qubit of a merge, is not a coupling to a block.
+  - *Alive*: from the start of the `request_ancilla` of its group (the reset of its qubits) to the end of the
+    last readout of its qubits (its printed start plus the machine's `measure_ns`) when every qubit of the
+    group is read in the sequence of the request; otherwise to the group's `release_ancilla`, which follows
+    every use of its qubits. A release that `late-items` moves after the readout does not prolong the cover.
+  - *At once*: by the printed starts of P6's schedule. An operation in a loop runs at its printed start plus
+    the trips before it times the loop's period; a callee's operations at the call's start plus their own.
+- **Where it runs.** After P4, where a group still has its name and has its request and release,
+  `Sysc_cover_overlap.roles` reads each unit that holds a cover: which operation, by its place in the unit's
+  order, is the request, the release, a readout or a coupling of which cover, and which call is the layer of
+  a row that is not a number. After P6, beside C6's idle cadence and before P7, `Sysc_cover_overlap.check`
+  walks the scheduled units, callees first, each under its carried precondition as P6 scheduled it.
+- **What it decides.**
+  - In one sequence: two lifetimes in one frame of time. One ends no later than the other starts, or their
+    supports share no qubit, or the compile is refused.
+  - A loop: the covers of one trip against those of the next, a period later. The loop then stands in the
+    sequence around it for its covers, from the first trip's start to the last trip's end; a time that reads
+    the index (a loop inside whose trip count reads it) is bounded over the trips (`Gexpr.extremes`).
+  - A call: the callee's covers at the call's arguments, moved to the call's start. So a cover the caller
+    holds across a call is compared with the covers inside it, and two calls packed together with each other.
+  - The alternatives of a `case` exclude each other and are not compared; a guard's body is taken as run.
+  - Supports: two addresses of one register with one symbolic part (`Sysc_lin.split`) are compared by their
+    constants; others are apart only where one provably lies above the other (`Sysc_lin.geq_by`). Times: by
+    their constants when their symbolic parts are one, else by `Sysc_lin.geq`.
+  - An end that reads a count written as a minimum. `[x >= 1]*a + [x = 0]*b` with `x = b - a` is the lesser
+    of a and b; `Sysc_keep.min_arms` proves the identity under the facts in force. Where one arm is a number
+    and the end grows with the minimum (a sum, a product, the left of a truncated subtraction, a dividend),
+    the lifetime has a second end with the minimum at that number (`raised`). A cascade of
+    `min(6, 1280 - 6j)` trips, a cover a trip, then ends by the sixth trip's end at every `j`. A minimum
+    with no arm that is a number, a choice on another condition and a count that is a parameter stay as they
+    are: undecided where the times are not ordered. A refusal that still stands names the bound: `.. ; with
+    `<minimum>` at most 2, the cover of `A` in cascade ends by 5550 ns`.
+- **What it refuses as undecided**, never accepting on a guess: times the provers do not order; supports not
+  shown apart (two rows that are not numbers on one block share every row; an address that reads the index of
+  a loop whose range is not a number is any qubit, and so is, between two trips of a loop, an address that
+  reads its index); the trips of a loop with a declared step; a unit that
+  calls itself and holds a cover; a cover that is a stored block and not one its unit requests; a cover handed
+  to a unit other than a round helper or a dispatch helper, or to a premise; a cover whose request and
+  release are not in one sequence.
+- **What an acceptance rests on.**
+  - P4, P5 and P6 keep each unit's operations in the unit's order (K4, K5 and K6 check the content), so the
+    n-th operation after P4 is the n-th of the schedule. The walk checks this as far as it reads: the kinds
+    agree one by one, and every operation of a cover names qubits of that cover's request. A difference is
+    refused.
+  - One operation that P6 lists twice is read as the one it is. A decode whose width is not a number is listed
+    under its presence; where the width may pass the widest band whose input fits the decoder's latency
+    (`Sysc_schedule.decode_fit`: `decode_cap * decoder latency / 1000` bits) P6 lists both forms, the plain
+    decode under `[bits >= 1]*[bits <= fit]` trips and the decode with an input phase under `[bits > fit]`
+    trips, one after the other at one start, as one barrier after the segment before is flushed: nothing
+    stands between the two and nothing around them is reordered. The check takes the pair for the unit's
+    decode only where the two loops follow each other and hold one decode each, the decodes read the same
+    records over the same rounds from the same start, and the two counts are P6's for the width of those
+    records at the machine's threshold, computed again in the check (`split_decode`); the counts exclude
+    each other at every width. A pair that differs in its records, its counts or the threshold is two
+    operations, and the walk refuses it. A cover's own operations are never decodes: only positions shift.
+  - A unit's carried precondition holds at its calls, as P5, P6 and C6 take it.
+  - The VM runs the printed schedule: it starts no operation before its printed start. The VM is not
+    changed and does not see the rule: a listing edited after the compile, or compiled without the option,
+    is not checked.
+- **The refusal** names the unit, the two statements, their lifetimes and the qubit:
+
+      cover-overlap refused: program: the cover of `transversal CX LogicalAncilla[0] X[Data[0][0]]` is alive from 0 ns to 6125 ns and the cover of `transversal CX LogicalAncilla[1] X[Data[0][4]]` from 0 ns to 16365 ns: both face data[7]
+
+  Where the supports are not shown apart it ends `they are not shown to face different qubits (..)`; where the
+  times are not ordered it says so; a cover of a callee is named `.. in <callee>`; two trips read `in the loop
+  over v, a trip every P ns, .. and .. of the next trip from T ns`.
+- **What the schedules do** (the toy block of `cover_lowering`, logical X rows 0 and 4 sharing data qubit 7).
+  - In the basic schedule a cover's request waits for nothing, so it is placed at the start of its segment:
+    two covers written one after the other in one sequence are 550 ns alive together, the second requested
+    while the first is read (`.. alive from 0 ns to 25325 ns and .. from 24775 ns to 59890 ns`). Refused.
+    With `late-items` the request moves to the cover's first use and the compile is accepted.
+  - Under the packing options (`pack-calls`, `pack-loops`, ..) both covers are requested at the unit's
+    start. Refused on rows 0 and 4; accepted on rows 0 and 2, which share no qubit.
+  - Two trips of a loop, one cover a trip: a trip's cover ends before the next trip starts. Accepted.
+- **On the audit's program** at its small point (`COVER_ACCESS_PROPOSAL`, section 11, "E: the overlap rule"):
+  the basic schedule is accepted on the three layouts; `pack-calls` is refused alone (a cover requested while
+  the one before is read) and accepted with `late-items`; `pack-loops` and `unroll-small` put two covers of one
+  repetition block alive together on some layouts. The installed listing of the LDPC-cat chip (the current
+  program, wires `[0, 1379)` on the block, the options `pack-calls,late-items,pipeline-loops,colour-rounds,
+  parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside,pack-loops,
+  case-windows,min-arms,cover-overlap`) is accepted: `[sysc] cover-overlap: 52 covers in 36 units, no two that may face one qubit alive at once; 0 pairs alive together face different qubits`; the same bytes as without the option. Without
+  `late-items` it is refused on the two chains of the adder's first cell. The split decode is in the adder's
+  cells on the block (a product on two rows not placed in one block, at a decoder rate of 3,611 bits/µs); the
+  minimum is the count of the cascade that copies exponent qubits onto the address.
+- **Test** `compiler/test/cover_overlap.ml`: the commands on small sources (the cases above; an accepted
+  listing compared byte for byte with the one written without the option; a refused compile writes none; the
+  sources of `cover_lowering` and the family form at each table word under the packing options), and units
+  with their schedules built by hand for what the lowering does not write: trips that overlap, a callee's
+  cover inside the caller's, two calls at once, the alternatives of a `case`, a guard, rows that are not
+  numbers on one block and on two, a release after the readout, times that are not numbers, a loop whose
+  range is not a number, and refusals of undecided cases (a declared step, a unit that calls itself, a cover
+  handed to a gadget, a stored block, addresses not told apart, a schedule in another order); a decode in its
+  two forms between two covers (accepted one after the other, refused alive together, and two operations
+  where the records, the counts or the threshold differ or none is given); a cover whose end reads a callee's
+  trip count (accepted and, where the bound does not suffice, refused with the bound named, for a minimum
+  with the arm 2; undecided for a parameter and for a choice on another condition).
+- **Not done.** Two rows that are not numbers on one block are never told apart, so two such covers are
+  accepted only one after the other. The ranges of the loops around a point are not given to the provers as
+  facts. The rule is applied to every covered block, a repetition block under a repetition block included.
+
 **`extractors` (P2, C2, L3; 2026-11-13; with `layered-windows`; off unless named).** A `mask=input` family merge
 of literal blocks and labels, with fixed factors on encoded ancillas and one Pauli letter throughout (the table
 write of a lookup: X on an ancilla and on the bits of a word that a table's entry selects), went through a cat

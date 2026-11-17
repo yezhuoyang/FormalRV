@@ -1,0 +1,92 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "alicebob",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "the listing at the audit root on the machine of the seven-audit standard (16 November 2026); qec_sys_staged of a clean archive of ac842f1e8 compiles the encoded stage to the same listing byte for byte",
+ "binaries_built_from": "the listing: qec_sys_staged of main at ac842f1e8; the VM: resource_vm with ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b and symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a (the provenance of the VM report)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
+ "recipe": {
+  "qppm": "prepare_mapped_qppm AliceBob.prog --accx-open -o AliceBob.qppm (each Toffoli through one |AutoCCZ>, the form of the other audits' stages)",
+  "qec": "prepare_qec AliceBob.qppm --code RepCat15 --distance 15 --codes-from Resource/Inputs/RepetitionCat.codes with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --opt cat-cells,synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,transversal-gates,dead-port-read (cat-cells first: the Toffoli and Clifford templates selected again in a cat qubit's forms, each Toffoli the paper's cell, an AND into a clean qubit through one |CCZ> and three |Y+> states)",
+  "system": "qec_sys_staged AliceBob.qec --machine Resource/Inputs/Standard/AliceBob.machine --maintenance background --point Resource/Inputs/Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside",
+  "vm": "resource_vm AliceBob.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/Standard/AliceBob.machine --inputs Resource/Inputs/Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard/AliceBob.machine",
+   "md5": "5db0555a1d9e87c4a1eb74027cd95751"
+  },
+  {
+   "path": "FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs",
+   "md5": "5d486b7013b77087e4b4fcb1acb79d3b"
+  }
+ ],
+ "qec_md5": "0eb64bb1a611a6a2e2d5a5cf225f0f4e",
+ "listing_md5": "fe23439b845cf62bd65bab138135c6ae",
+ "vm_report": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard/vm.json",
+ "listing_installed": "FormalRV/Audit/AliceBob/AliceBob.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "2025009740062490",
+  "program_qubits": 318846,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 2025009740062490,
+  "peak_qubits_upper_bound": 50971,
+  "cpu_seconds": 8.572655,
+  "listing_md5": "fe23439b845cf62bd65bab138135c6ae",
+  "inputs_md5": "5d486b7013b77087e4b4fcb1acb79d3b",
+  "machine_md5": "5db0555a1d9e87c4a1eb74027cd95751",
+  "service_reservations": {
+   "max_parallel_gates": 12779,
+   "factories": 3,
+   "decoders": 1699,
+   "classical_data_bandwidth": 49250,
+   "qubit_routing_bandwidth": 356160,
+   "ancilla_bandwidth": 95236
+  }
+ },
+ "result": {
+  "runtime_ns": "2025009740062490",
+  "hours": 562.5027055729139,
+  "days": 23.437612732204745
+ },
+ "failures": [],
+ "compile_seconds": 379,
+ "compile_peak_gb": 5.64,
+ "vm_seconds": 10,
+ "vm_peak_gb": 0.5,
+ "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard/README.md, by the standard of the seven audits: 50,971 qubits, the program's peak, in place of the paper's 49,649; the shared superconducting gate, readout and reset times with a 100 ns two-qubit gate (the paper's 1 us cycle is a reset, two CNOT layers and a readout); a 9,450 ns decoder (the paper's 10 us reaction time less the readout); board-sized capacities raised to the program's peak (1,712 decoders, 14 bits/us of decoder input, 23,968 parallel gates, 49,250 bits/us of classical data, 95,872 qubits/us of ancilla supply, 356,160 qubits/us of routing)."
+  },
+  {
+   "name": "factories",
+   "source": "Library/2610.37839/src/tex_files/05_ressource-estimation.tex:272-278",
+   "text": "A |CxCxX> state (here |CCZ>) every 21 cycles from a factory of 1,566 qubits and an |i> state (here |Y+>) every 7 cycles from a factory of 153 qubits (Table tab:adder_reference_factories); the machine holds the paper's one and two factories as a pool of three that serves either kind."
+  },
+  {
+   "name": "t_factory",
+   "source": "OURS",
+   "text": "The |T> states of the phase-gradient preparation come from a factory with the |CxCxX> factory's contract; the paper names no source of |T> states (finding A17)."
+  },
+  {
+   "name": "guards_taken",
+   "source": "OURS",
+   "text": "The verdict is an upper bound with every guard taken and the lookup tables abstract (Tanf and Tbar by their bounds, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1): each phase correction of the program is charged, where the paper's count takes half of them."
+  },
+  {
+   "name": "toffoli_form",
+   "source": "OURS",
+   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen), which the lowering option cat-cells selects from the measurement-level stage; the cell is correct on a target in |0>, a premise the compiler does not check and Lean does not prove, and cat-cells has no Lean pass (finding A19)."
+  }
+ ]
+}

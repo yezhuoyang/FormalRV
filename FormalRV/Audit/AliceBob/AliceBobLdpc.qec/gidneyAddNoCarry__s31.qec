@@ -1,0 +1,10 @@
+gadget gidneyAddNoCarry__s31[LogicData: 308, c: 87041648, ancilla: 87073631](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ 31 ∧ base + 93 ≤ qecParam0 ∧ qecParam0 + 30 ≤ dim ∧ n = 31
+  gidneyForwardProp__s30(30, rv_database, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  finalCxCascade__s31(31, rv_database, 45249210, 690, 45231120, 27810, Data, LogicalAncilla, Aux)
+  for 0 <= qecSpecial0 < 30:
+    for 0 <= rv_g2 < 1 - (1 - (31 - (qecSpecial0 + 2))):
+      gidneyMeasInteriorRev__Data(31 - (qecSpecial0 + 2), qecParam0 + qecSpecial0, rv_database, qecSpecial0*1274445 + 48840281, qecSpecial0*13 + 721, qecSpecial0*1274016 + 48821168, qecSpecial0*613 + 29329, Data, LogicalAncilla, Aux)
+    for 0 <= rv_e2 < 1 - (1 - (1 - (31 - (qecSpecial0 + 2)))):
+      gidneyMeasFirstRev__Data(qecParam0 + qecSpecial0, rv_database, qecSpecial0*1274445 + 49535424, qecSpecial0*13 + 728, qecSpecial0*1274016 + 49516080, qecSpecial0*613 + 29660, Data, LogicalAncilla, Aux)
+

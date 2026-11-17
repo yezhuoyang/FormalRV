@@ -1,0 +1,8 @@
+gadget gQftStage[LogicData: 1686, c: 15, ancilla: 0](base, k, mb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires base + k < dim ∧ mb < dim ∧ base + k ≠ mb ∧ top ≤ mb
+  measure X[LogicData[rv_database + base + k][0]] -> c[0,15)
+  prepare |0> -> LogicData[rv_database + base + k][0]
+  decode rounds=1 c[0,15)
+  source c[mb] <- c[0,15)
+  frame on source c[mb] X[LogicData[rv_database + base + k][0]]
+

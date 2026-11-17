@@ -1,0 +1,5 @@
+gadget abApproxModexp[data: 9036, ancilla: 55472230420*P + rv_anc + 84612677065, c: 72826760*P + rv_ic + rv_qrec + 70174576*(P - 1) + 153161255, syndrome: 55168452640*P + rv_is + rv_qsyn + 55140629104*(P - 1) + 139703954088](rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 44116860455*P + 31310941108 ns:
+  @0 ns  call scatterBand(0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @4042780 ns  call abPrimes(0, 28476, 84, rv_qsyn + 26208, rv_qrec + 2940, rv_anc + 42420, rv_is, rv_ic + 420)
+  @44116860455*P + 4042780 ns  call tailAfterPrimes(47487*P + 1686, 0, 55185638182*P + 28476, 1669622*P + 84, 55140629104*P + rv_qsyn + 26208, 70174576*P + rv_qrec + 2940, 55472230420*P + rv_anc + 42420, 27823536*P + rv_is, 2652184*P + rv_ic + 420)
+

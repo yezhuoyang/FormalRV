@@ -1,0 +1,8 @@
+gadget mxDescending__s21__base_v1551[LogicData: 308, c: 273, ancilla: 0](W, base, qecParam56, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < 3 ∧ (∀ k < W . base + 3*k < dim) ∧ qecParam56 + W ≤ dim ∧ (∀ i < W . ∀ j < W . base + 3*i ≠ qecParam56 + j) ∧ top ≤ qecParam56
+  for 0 <= qecSpecial82 < 21:
+    measure X[Aux[qecSpecial82*3 + 1551 - 1379][0]] -> c[qecSpecial82*13,qecSpecial82*13 + 13)
+    prepare |0> -> Aux[qecSpecial82*3 + 1551 - 1379][0]
+    decode rounds=1 c[qecSpecial82*13,qecSpecial82*13 + 13)
+    source c[qecParam56 + qecSpecial82] <- c[qecSpecial82*13,qecSpecial82*13 + 13)
+

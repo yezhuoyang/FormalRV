@@ -1,0 +1,5 @@
+gadget addConstNoCarry[data: 25290, ancilla: rv_anc + 300748, c: rv_ic + rv_qrec + 28560, syndrome: rv_is + rv_qsyn + 397096](d, qecParam64, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 18710484 ns:
+  @0 ns  call prepConst(d, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @60 ns  call gidneyAddNoCarry(21, qecParam64, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @18710424 ns  call prepConst(d, rv_database, 179188, 360, rv_qsyn + 168028, rv_qrec + 16800, rv_anc + 300748, rv_is + 16800, rv_ic + 960)
+

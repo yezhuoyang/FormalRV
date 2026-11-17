@@ -1,0 +1,4305 @@
+gadget logicalLadderZ__LdpcCat16w717[data: dbase + 5045, ancilla: cq + 1, c: 0, syndrome: 0](sel, cq, dbase) spans 200 ns:
+  case sel:
+    0:
+      @0 ns  route  data[dbase], ancilla[cq]
+      @100 ns  CNOT  data[dbase], ancilla[cq]
+    1:
+      @0 ns  route  data[dbase + 717], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 717], ancilla[cq]
+    2:
+      @0 ns  route  data[dbase + 1], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1], ancilla[cq]
+    3:
+      @0 ns  route  data[dbase + 718], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 718], ancilla[cq]
+    4:
+      @0 ns  route  data[dbase + 2], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 2], ancilla[cq]
+    5:
+      @0 ns  route  data[dbase + 719], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 719], ancilla[cq]
+    6:
+      @0 ns  route  data[dbase + 3], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 3], ancilla[cq]
+    7:
+      @0 ns  route  data[dbase + 720], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 720], ancilla[cq]
+    8:
+      @0 ns  route  data[dbase + 4], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 4], ancilla[cq]
+    9:
+      @0 ns  route  data[dbase + 721], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 721], ancilla[cq]
+    10:
+      @0 ns  route  data[dbase + 5], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 5], ancilla[cq]
+    11:
+      @0 ns  route  data[dbase + 722], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 722], ancilla[cq]
+    12:
+      @0 ns  route  data[dbase + 6], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 6], ancilla[cq]
+    13:
+      @0 ns  route  data[dbase + 723], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 723], ancilla[cq]
+    14:
+      @0 ns  route  data[dbase + 7], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 7], ancilla[cq]
+    15:
+      @0 ns  route  data[dbase + 724], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 724], ancilla[cq]
+    16:
+      @0 ns  route  data[dbase + 8], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 8], ancilla[cq]
+    17:
+      @0 ns  route  data[dbase + 725], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 725], ancilla[cq]
+    18:
+      @0 ns  route  data[dbase + 9], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 9], ancilla[cq]
+    19:
+      @0 ns  route  data[dbase + 726], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 726], ancilla[cq]
+    20:
+      @0 ns  route  data[dbase + 10], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 10], ancilla[cq]
+    21:
+      @0 ns  route  data[dbase + 727], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 727], ancilla[cq]
+    22:
+      @0 ns  route  data[dbase + 11], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 11], ancilla[cq]
+    23:
+      @0 ns  route  data[dbase + 728], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 728], ancilla[cq]
+    24:
+      @0 ns  route  data[dbase + 12], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 12], ancilla[cq]
+    25:
+      @0 ns  route  data[dbase + 729], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 729], ancilla[cq]
+    26:
+      @0 ns  route  data[dbase + 13], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 13], ancilla[cq]
+    27:
+      @0 ns  route  data[dbase + 730], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 730], ancilla[cq]
+    28:
+      @0 ns  route  data[dbase + 14], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 14], ancilla[cq]
+    29:
+      @0 ns  route  data[dbase + 731], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 731], ancilla[cq]
+    30:
+      @0 ns  route  data[dbase + 15], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 15], ancilla[cq]
+    31:
+      @0 ns  route  data[dbase + 732], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 732], ancilla[cq]
+    32:
+      @0 ns  route  data[dbase + 16], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 16], ancilla[cq]
+    33:
+      @0 ns  route  data[dbase + 733], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 733], ancilla[cq]
+    34:
+      @0 ns  route  data[dbase + 17], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 17], ancilla[cq]
+    35:
+      @0 ns  route  data[dbase + 734], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 734], ancilla[cq]
+    36:
+      @0 ns  route  data[dbase + 18], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 18], ancilla[cq]
+    37:
+      @0 ns  route  data[dbase + 735], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 735], ancilla[cq]
+    38:
+      @0 ns  route  data[dbase + 19], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 19], ancilla[cq]
+    39:
+      @0 ns  route  data[dbase + 736], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 736], ancilla[cq]
+    40:
+      @0 ns  route  data[dbase + 20], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 20], ancilla[cq]
+    41:
+      @0 ns  route  data[dbase + 737], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 737], ancilla[cq]
+    42:
+      @0 ns  route  data[dbase + 21], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 21], ancilla[cq]
+    43:
+      @0 ns  route  data[dbase + 738], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 738], ancilla[cq]
+    44:
+      @0 ns  route  data[dbase + 22], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 22], ancilla[cq]
+    45:
+      @0 ns  route  data[dbase + 739], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 739], ancilla[cq]
+    46:
+      @0 ns  route  data[dbase + 23], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 23], ancilla[cq]
+    47:
+      @0 ns  route  data[dbase + 740], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 740], ancilla[cq]
+    48:
+      @0 ns  route  data[dbase + 24], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 24], ancilla[cq]
+    49:
+      @0 ns  route  data[dbase + 741], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 741], ancilla[cq]
+    50:
+      @0 ns  route  data[dbase + 25], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 25], ancilla[cq]
+    51:
+      @0 ns  route  data[dbase + 742], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 742], ancilla[cq]
+    52:
+      @0 ns  route  data[dbase + 26], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 26], ancilla[cq]
+    53:
+      @0 ns  route  data[dbase + 743], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 743], ancilla[cq]
+    54:
+      @0 ns  route  data[dbase + 27], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 27], ancilla[cq]
+    55:
+      @0 ns  route  data[dbase + 744], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 744], ancilla[cq]
+    56:
+      @0 ns  route  data[dbase + 28], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 28], ancilla[cq]
+    57:
+      @0 ns  route  data[dbase + 745], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 745], ancilla[cq]
+    58:
+      @0 ns  route  data[dbase + 29], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 29], ancilla[cq]
+    59:
+      @0 ns  route  data[dbase + 746], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 746], ancilla[cq]
+    60:
+      @0 ns  route  data[dbase + 30], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 30], ancilla[cq]
+    61:
+      @0 ns  route  data[dbase + 747], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 747], ancilla[cq]
+    62:
+      @0 ns  route  data[dbase + 31], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 31], ancilla[cq]
+    63:
+      @0 ns  route  data[dbase + 748], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 748], ancilla[cq]
+    64:
+      @0 ns  route  data[dbase + 32], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 32], ancilla[cq]
+    65:
+      @0 ns  route  data[dbase + 749], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 749], ancilla[cq]
+    66:
+      @0 ns  route  data[dbase + 33], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 33], ancilla[cq]
+    67:
+      @0 ns  route  data[dbase + 750], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 750], ancilla[cq]
+    68:
+      @0 ns  route  data[dbase + 34], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 34], ancilla[cq]
+    69:
+      @0 ns  route  data[dbase + 751], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 751], ancilla[cq]
+    70:
+      @0 ns  route  data[dbase + 35], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 35], ancilla[cq]
+    71:
+      @0 ns  route  data[dbase + 752], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 752], ancilla[cq]
+    72:
+      @0 ns  route  data[dbase + 36], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 36], ancilla[cq]
+    73:
+      @0 ns  route  data[dbase + 753], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 753], ancilla[cq]
+    74:
+      @0 ns  route  data[dbase + 37], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 37], ancilla[cq]
+    75:
+      @0 ns  route  data[dbase + 754], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 754], ancilla[cq]
+    76:
+      @0 ns  route  data[dbase + 38], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 38], ancilla[cq]
+    77:
+      @0 ns  route  data[dbase + 755], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 755], ancilla[cq]
+    78:
+      @0 ns  route  data[dbase + 39], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 39], ancilla[cq]
+    79:
+      @0 ns  route  data[dbase + 756], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 756], ancilla[cq]
+    80:
+      @0 ns  route  data[dbase + 40], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 40], ancilla[cq]
+    81:
+      @0 ns  route  data[dbase + 757], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 757], ancilla[cq]
+    82:
+      @0 ns  route  data[dbase + 41], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 41], ancilla[cq]
+    83:
+      @0 ns  route  data[dbase + 758], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 758], ancilla[cq]
+    84:
+      @0 ns  route  data[dbase + 42], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 42], ancilla[cq]
+    85:
+      @0 ns  route  data[dbase + 759], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 759], ancilla[cq]
+    86:
+      @0 ns  route  data[dbase + 43], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 43], ancilla[cq]
+    87:
+      @0 ns  route  data[dbase + 760], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 760], ancilla[cq]
+    88:
+      @0 ns  route  data[dbase + 44], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 44], ancilla[cq]
+    89:
+      @0 ns  route  data[dbase + 761], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 761], ancilla[cq]
+    90:
+      @0 ns  route  data[dbase + 45], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 45], ancilla[cq]
+    91:
+      @0 ns  route  data[dbase + 762], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 762], ancilla[cq]
+    92:
+      @0 ns  route  data[dbase + 46], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 46], ancilla[cq]
+    93:
+      @0 ns  route  data[dbase + 763], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 763], ancilla[cq]
+    94:
+      @0 ns  route  data[dbase + 47], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 47], ancilla[cq]
+    95:
+      @0 ns  route  data[dbase + 764], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 764], ancilla[cq]
+    96:
+      @0 ns  route  data[dbase + 48], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 48], ancilla[cq]
+    97:
+      @0 ns  route  data[dbase + 765], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 765], ancilla[cq]
+    98:
+      @0 ns  route  data[dbase + 49], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 49], ancilla[cq]
+    99:
+      @0 ns  route  data[dbase + 766], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 766], ancilla[cq]
+    100:
+      @0 ns  route  data[dbase + 50], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 50], ancilla[cq]
+    101:
+      @0 ns  route  data[dbase + 767], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 767], ancilla[cq]
+    102:
+      @0 ns  route  data[dbase + 51], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 51], ancilla[cq]
+    103:
+      @0 ns  route  data[dbase + 768], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 768], ancilla[cq]
+    104:
+      @0 ns  route  data[dbase + 52], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 52], ancilla[cq]
+    105:
+      @0 ns  route  data[dbase + 769], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 769], ancilla[cq]
+    106:
+      @0 ns  route  data[dbase + 53], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 53], ancilla[cq]
+    107:
+      @0 ns  route  data[dbase + 770], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 770], ancilla[cq]
+    108:
+      @0 ns  route  data[dbase + 54], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 54], ancilla[cq]
+    109:
+      @0 ns  route  data[dbase + 771], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 771], ancilla[cq]
+    110:
+      @0 ns  route  data[dbase + 55], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 55], ancilla[cq]
+    111:
+      @0 ns  route  data[dbase + 772], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 772], ancilla[cq]
+    112:
+      @0 ns  route  data[dbase + 56], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 56], ancilla[cq]
+    113:
+      @0 ns  route  data[dbase + 773], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 773], ancilla[cq]
+    114:
+      @0 ns  route  data[dbase + 57], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 57], ancilla[cq]
+    115:
+      @0 ns  route  data[dbase + 774], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 774], ancilla[cq]
+    116:
+      @0 ns  route  data[dbase + 58], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 58], ancilla[cq]
+    117:
+      @0 ns  route  data[dbase + 775], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 775], ancilla[cq]
+    118:
+      @0 ns  route  data[dbase + 59], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 59], ancilla[cq]
+    119:
+      @0 ns  route  data[dbase + 776], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 776], ancilla[cq]
+    120:
+      @0 ns  route  data[dbase + 60], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 60], ancilla[cq]
+    121:
+      @0 ns  route  data[dbase + 777], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 777], ancilla[cq]
+    122:
+      @0 ns  route  data[dbase + 61], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 61], ancilla[cq]
+    123:
+      @0 ns  route  data[dbase + 778], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 778], ancilla[cq]
+    124:
+      @0 ns  route  data[dbase + 62], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 62], ancilla[cq]
+    125:
+      @0 ns  route  data[dbase + 779], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 779], ancilla[cq]
+    126:
+      @0 ns  route  data[dbase + 63], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 63], ancilla[cq]
+    127:
+      @0 ns  route  data[dbase + 780], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 780], ancilla[cq]
+    128:
+      @0 ns  route  data[dbase + 64], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 64], ancilla[cq]
+    129:
+      @0 ns  route  data[dbase + 781], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 781], ancilla[cq]
+    130:
+      @0 ns  route  data[dbase + 65], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 65], ancilla[cq]
+    131:
+      @0 ns  route  data[dbase + 782], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 782], ancilla[cq]
+    132:
+      @0 ns  route  data[dbase + 66], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 66], ancilla[cq]
+    133:
+      @0 ns  route  data[dbase + 783], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 783], ancilla[cq]
+    134:
+      @0 ns  route  data[dbase + 67], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 67], ancilla[cq]
+    135:
+      @0 ns  route  data[dbase + 784], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 784], ancilla[cq]
+    136:
+      @0 ns  route  data[dbase + 68], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 68], ancilla[cq]
+    137:
+      @0 ns  route  data[dbase + 785], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 785], ancilla[cq]
+    138:
+      @0 ns  route  data[dbase + 69], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 69], ancilla[cq]
+    139:
+      @0 ns  route  data[dbase + 786], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 786], ancilla[cq]
+    140:
+      @0 ns  route  data[dbase + 70], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 70], ancilla[cq]
+    141:
+      @0 ns  route  data[dbase + 787], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 787], ancilla[cq]
+    142:
+      @0 ns  route  data[dbase + 71], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 71], ancilla[cq]
+    143:
+      @0 ns  route  data[dbase + 788], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 788], ancilla[cq]
+    144:
+      @0 ns  route  data[dbase + 72], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 72], ancilla[cq]
+    145:
+      @0 ns  route  data[dbase + 789], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 789], ancilla[cq]
+    146:
+      @0 ns  route  data[dbase + 73], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 73], ancilla[cq]
+    147:
+      @0 ns  route  data[dbase + 790], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 790], ancilla[cq]
+    148:
+      @0 ns  route  data[dbase + 74], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 74], ancilla[cq]
+    149:
+      @0 ns  route  data[dbase + 791], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 791], ancilla[cq]
+    150:
+      @0 ns  route  data[dbase + 75], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 75], ancilla[cq]
+    151:
+      @0 ns  route  data[dbase + 792], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 792], ancilla[cq]
+    152:
+      @0 ns  route  data[dbase + 76], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 76], ancilla[cq]
+    153:
+      @0 ns  route  data[dbase + 793], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 793], ancilla[cq]
+    154:
+      @0 ns  route  data[dbase + 77], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 77], ancilla[cq]
+    155:
+      @0 ns  route  data[dbase + 794], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 794], ancilla[cq]
+    156:
+      @0 ns  route  data[dbase + 78], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 78], ancilla[cq]
+    157:
+      @0 ns  route  data[dbase + 795], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 795], ancilla[cq]
+    158:
+      @0 ns  route  data[dbase + 79], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 79], ancilla[cq]
+    159:
+      @0 ns  route  data[dbase + 796], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 796], ancilla[cq]
+    160:
+      @0 ns  route  data[dbase + 80], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 80], ancilla[cq]
+    161:
+      @0 ns  route  data[dbase + 797], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 797], ancilla[cq]
+    162:
+      @0 ns  route  data[dbase + 81], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 81], ancilla[cq]
+    163:
+      @0 ns  route  data[dbase + 798], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 798], ancilla[cq]
+    164:
+      @0 ns  route  data[dbase + 82], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 82], ancilla[cq]
+    165:
+      @0 ns  route  data[dbase + 799], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 799], ancilla[cq]
+    166:
+      @0 ns  route  data[dbase + 83], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 83], ancilla[cq]
+    167:
+      @0 ns  route  data[dbase + 800], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 800], ancilla[cq]
+    168:
+      @0 ns  route  data[dbase + 84], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 84], ancilla[cq]
+    169:
+      @0 ns  route  data[dbase + 801], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 801], ancilla[cq]
+    170:
+      @0 ns  route  data[dbase + 85], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 85], ancilla[cq]
+    171:
+      @0 ns  route  data[dbase + 802], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 802], ancilla[cq]
+    172:
+      @0 ns  route  data[dbase + 86], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 86], ancilla[cq]
+    173:
+      @0 ns  route  data[dbase + 803], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 803], ancilla[cq]
+    174:
+      @0 ns  route  data[dbase + 87], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 87], ancilla[cq]
+    175:
+      @0 ns  route  data[dbase + 804], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 804], ancilla[cq]
+    176:
+      @0 ns  route  data[dbase + 88], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 88], ancilla[cq]
+    177:
+      @0 ns  route  data[dbase + 805], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 805], ancilla[cq]
+    178:
+      @0 ns  route  data[dbase + 89], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 89], ancilla[cq]
+    179:
+      @0 ns  route  data[dbase + 806], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 806], ancilla[cq]
+    180:
+      @0 ns  route  data[dbase + 90], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 90], ancilla[cq]
+    181:
+      @0 ns  route  data[dbase + 807], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 807], ancilla[cq]
+    182:
+      @0 ns  route  data[dbase + 91], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 91], ancilla[cq]
+    183:
+      @0 ns  route  data[dbase + 808], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 808], ancilla[cq]
+    184:
+      @0 ns  route  data[dbase + 92], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 92], ancilla[cq]
+    185:
+      @0 ns  route  data[dbase + 809], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 809], ancilla[cq]
+    186:
+      @0 ns  route  data[dbase + 93], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 93], ancilla[cq]
+    187:
+      @0 ns  route  data[dbase + 810], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 810], ancilla[cq]
+    188:
+      @0 ns  route  data[dbase + 94], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 94], ancilla[cq]
+    189:
+      @0 ns  route  data[dbase + 811], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 811], ancilla[cq]
+    190:
+      @0 ns  route  data[dbase + 95], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 95], ancilla[cq]
+    191:
+      @0 ns  route  data[dbase + 812], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 812], ancilla[cq]
+    192:
+      @0 ns  route  data[dbase + 96], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 96], ancilla[cq]
+    193:
+      @0 ns  route  data[dbase + 813], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 813], ancilla[cq]
+    194:
+      @0 ns  route  data[dbase + 97], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 97], ancilla[cq]
+    195:
+      @0 ns  route  data[dbase + 814], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 814], ancilla[cq]
+    196:
+      @0 ns  route  data[dbase + 98], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 98], ancilla[cq]
+    197:
+      @0 ns  route  data[dbase + 815], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 815], ancilla[cq]
+    198:
+      @0 ns  route  data[dbase + 99], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 99], ancilla[cq]
+    199:
+      @0 ns  route  data[dbase + 816], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 816], ancilla[cq]
+    200:
+      @0 ns  route  data[dbase + 100], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 100], ancilla[cq]
+    201:
+      @0 ns  route  data[dbase + 817], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 817], ancilla[cq]
+    202:
+      @0 ns  route  data[dbase + 101], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 101], ancilla[cq]
+    203:
+      @0 ns  route  data[dbase + 818], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 818], ancilla[cq]
+    204:
+      @0 ns  route  data[dbase + 102], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 102], ancilla[cq]
+    205:
+      @0 ns  route  data[dbase + 819], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 819], ancilla[cq]
+    206:
+      @0 ns  route  data[dbase + 103], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 103], ancilla[cq]
+    207:
+      @0 ns  route  data[dbase + 820], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 820], ancilla[cq]
+    208:
+      @0 ns  route  data[dbase + 104], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 104], ancilla[cq]
+    209:
+      @0 ns  route  data[dbase + 821], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 821], ancilla[cq]
+    210:
+      @0 ns  route  data[dbase + 105], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 105], ancilla[cq]
+    211:
+      @0 ns  route  data[dbase + 822], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 822], ancilla[cq]
+    212:
+      @0 ns  route  data[dbase + 106], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 106], ancilla[cq]
+    213:
+      @0 ns  route  data[dbase + 823], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 823], ancilla[cq]
+    214:
+      @0 ns  route  data[dbase + 107], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 107], ancilla[cq]
+    215:
+      @0 ns  route  data[dbase + 824], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 824], ancilla[cq]
+    216:
+      @0 ns  route  data[dbase + 108], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 108], ancilla[cq]
+    217:
+      @0 ns  route  data[dbase + 825], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 825], ancilla[cq]
+    218:
+      @0 ns  route  data[dbase + 109], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 109], ancilla[cq]
+    219:
+      @0 ns  route  data[dbase + 826], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 826], ancilla[cq]
+    220:
+      @0 ns  route  data[dbase + 110], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 110], ancilla[cq]
+    221:
+      @0 ns  route  data[dbase + 827], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 827], ancilla[cq]
+    222:
+      @0 ns  route  data[dbase + 111], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 111], ancilla[cq]
+    223:
+      @0 ns  route  data[dbase + 828], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 828], ancilla[cq]
+    224:
+      @0 ns  route  data[dbase + 112], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 112], ancilla[cq]
+    225:
+      @0 ns  route  data[dbase + 829], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 829], ancilla[cq]
+    226:
+      @0 ns  route  data[dbase + 113], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 113], ancilla[cq]
+    227:
+      @0 ns  route  data[dbase + 830], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 830], ancilla[cq]
+    228:
+      @0 ns  route  data[dbase + 114], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 114], ancilla[cq]
+    229:
+      @0 ns  route  data[dbase + 831], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 831], ancilla[cq]
+    230:
+      @0 ns  route  data[dbase + 115], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 115], ancilla[cq]
+    231:
+      @0 ns  route  data[dbase + 832], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 832], ancilla[cq]
+    232:
+      @0 ns  route  data[dbase + 116], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 116], ancilla[cq]
+    233:
+      @0 ns  route  data[dbase + 833], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 833], ancilla[cq]
+    234:
+      @0 ns  route  data[dbase + 117], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 117], ancilla[cq]
+    235:
+      @0 ns  route  data[dbase + 834], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 834], ancilla[cq]
+    236:
+      @0 ns  route  data[dbase + 118], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 118], ancilla[cq]
+    237:
+      @0 ns  route  data[dbase + 835], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 835], ancilla[cq]
+    238:
+      @0 ns  route  data[dbase + 119], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 119], ancilla[cq]
+    239:
+      @0 ns  route  data[dbase + 836], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 836], ancilla[cq]
+    240:
+      @0 ns  route  data[dbase + 120], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 120], ancilla[cq]
+    241:
+      @0 ns  route  data[dbase + 837], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 837], ancilla[cq]
+    242:
+      @0 ns  route  data[dbase + 121], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 121], ancilla[cq]
+    243:
+      @0 ns  route  data[dbase + 838], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 838], ancilla[cq]
+    244:
+      @0 ns  route  data[dbase + 122], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 122], ancilla[cq]
+    245:
+      @0 ns  route  data[dbase + 839], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 839], ancilla[cq]
+    246:
+      @0 ns  route  data[dbase + 123], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 123], ancilla[cq]
+    247:
+      @0 ns  route  data[dbase + 840], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 840], ancilla[cq]
+    248:
+      @0 ns  route  data[dbase + 124], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 124], ancilla[cq]
+    249:
+      @0 ns  route  data[dbase + 841], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 841], ancilla[cq]
+    250:
+      @0 ns  route  data[dbase + 125], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 125], ancilla[cq]
+    251:
+      @0 ns  route  data[dbase + 842], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 842], ancilla[cq]
+    252:
+      @0 ns  route  data[dbase + 126], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 126], ancilla[cq]
+    253:
+      @0 ns  route  data[dbase + 843], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 843], ancilla[cq]
+    254:
+      @0 ns  route  data[dbase + 127], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 127], ancilla[cq]
+    255:
+      @0 ns  route  data[dbase + 844], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 844], ancilla[cq]
+    256:
+      @0 ns  route  data[dbase + 128], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 128], ancilla[cq]
+    257:
+      @0 ns  route  data[dbase + 845], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 845], ancilla[cq]
+    258:
+      @0 ns  route  data[dbase + 129], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 129], ancilla[cq]
+    259:
+      @0 ns  route  data[dbase + 846], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 846], ancilla[cq]
+    260:
+      @0 ns  route  data[dbase + 130], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 130], ancilla[cq]
+    261:
+      @0 ns  route  data[dbase + 847], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 847], ancilla[cq]
+    262:
+      @0 ns  route  data[dbase + 131], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 131], ancilla[cq]
+    263:
+      @0 ns  route  data[dbase + 848], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 848], ancilla[cq]
+    264:
+      @0 ns  route  data[dbase + 132], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 132], ancilla[cq]
+    265:
+      @0 ns  route  data[dbase + 849], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 849], ancilla[cq]
+    266:
+      @0 ns  route  data[dbase + 133], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 133], ancilla[cq]
+    267:
+      @0 ns  route  data[dbase + 850], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 850], ancilla[cq]
+    268:
+      @0 ns  route  data[dbase + 134], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 134], ancilla[cq]
+    269:
+      @0 ns  route  data[dbase + 851], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 851], ancilla[cq]
+    270:
+      @0 ns  route  data[dbase + 135], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 135], ancilla[cq]
+    271:
+      @0 ns  route  data[dbase + 852], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 852], ancilla[cq]
+    272:
+      @0 ns  route  data[dbase + 136], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 136], ancilla[cq]
+    273:
+      @0 ns  route  data[dbase + 853], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 853], ancilla[cq]
+    274:
+      @0 ns  route  data[dbase + 137], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 137], ancilla[cq]
+    275:
+      @0 ns  route  data[dbase + 854], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 854], ancilla[cq]
+    276:
+      @0 ns  route  data[dbase + 138], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 138], ancilla[cq]
+    277:
+      @0 ns  route  data[dbase + 855], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 855], ancilla[cq]
+    278:
+      @0 ns  route  data[dbase + 139], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 139], ancilla[cq]
+    279:
+      @0 ns  route  data[dbase + 856], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 856], ancilla[cq]
+    280:
+      @0 ns  route  data[dbase + 140], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 140], ancilla[cq]
+    281:
+      @0 ns  route  data[dbase + 857], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 857], ancilla[cq]
+    282:
+      @0 ns  route  data[dbase + 141], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 141], ancilla[cq]
+    283:
+      @0 ns  route  data[dbase + 858], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 858], ancilla[cq]
+    284:
+      @0 ns  route  data[dbase + 142], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 142], ancilla[cq]
+    285:
+      @0 ns  route  data[dbase + 859], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 859], ancilla[cq]
+    286:
+      @0 ns  route  data[dbase + 143], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 143], ancilla[cq]
+    287:
+      @0 ns  route  data[dbase + 860], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 860], ancilla[cq]
+    288:
+      @0 ns  route  data[dbase + 144], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 144], ancilla[cq]
+    289:
+      @0 ns  route  data[dbase + 861], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 861], ancilla[cq]
+    290:
+      @0 ns  route  data[dbase + 145], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 145], ancilla[cq]
+    291:
+      @0 ns  route  data[dbase + 862], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 862], ancilla[cq]
+    292:
+      @0 ns  route  data[dbase + 146], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 146], ancilla[cq]
+    293:
+      @0 ns  route  data[dbase + 863], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 863], ancilla[cq]
+    294:
+      @0 ns  route  data[dbase + 147], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 147], ancilla[cq]
+    295:
+      @0 ns  route  data[dbase + 864], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 864], ancilla[cq]
+    296:
+      @0 ns  route  data[dbase + 148], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 148], ancilla[cq]
+    297:
+      @0 ns  route  data[dbase + 865], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 865], ancilla[cq]
+    298:
+      @0 ns  route  data[dbase + 149], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 149], ancilla[cq]
+    299:
+      @0 ns  route  data[dbase + 866], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 866], ancilla[cq]
+    300:
+      @0 ns  route  data[dbase + 150], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 150], ancilla[cq]
+    301:
+      @0 ns  route  data[dbase + 867], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 867], ancilla[cq]
+    302:
+      @0 ns  route  data[dbase + 151], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 151], ancilla[cq]
+    303:
+      @0 ns  route  data[dbase + 868], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 868], ancilla[cq]
+    304:
+      @0 ns  route  data[dbase + 152], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 152], ancilla[cq]
+    305:
+      @0 ns  route  data[dbase + 869], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 869], ancilla[cq]
+    306:
+      @0 ns  route  data[dbase + 153], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 153], ancilla[cq]
+    307:
+      @0 ns  route  data[dbase + 870], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 870], ancilla[cq]
+    308:
+      @0 ns  route  data[dbase + 154], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 154], ancilla[cq]
+    309:
+      @0 ns  route  data[dbase + 871], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 871], ancilla[cq]
+    310:
+      @0 ns  route  data[dbase + 155], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 155], ancilla[cq]
+    311:
+      @0 ns  route  data[dbase + 872], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 872], ancilla[cq]
+    312:
+      @0 ns  route  data[dbase + 156], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 156], ancilla[cq]
+    313:
+      @0 ns  route  data[dbase + 873], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 873], ancilla[cq]
+    314:
+      @0 ns  route  data[dbase + 157], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 157], ancilla[cq]
+    315:
+      @0 ns  route  data[dbase + 874], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 874], ancilla[cq]
+    316:
+      @0 ns  route  data[dbase + 158], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 158], ancilla[cq]
+    317:
+      @0 ns  route  data[dbase + 875], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 875], ancilla[cq]
+    318:
+      @0 ns  route  data[dbase + 159], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 159], ancilla[cq]
+    319:
+      @0 ns  route  data[dbase + 876], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 876], ancilla[cq]
+    320:
+      @0 ns  route  data[dbase + 160], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 160], ancilla[cq]
+    321:
+      @0 ns  route  data[dbase + 877], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 877], ancilla[cq]
+    322:
+      @0 ns  route  data[dbase + 161], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 161], ancilla[cq]
+    323:
+      @0 ns  route  data[dbase + 878], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 878], ancilla[cq]
+    324:
+      @0 ns  route  data[dbase + 162], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 162], ancilla[cq]
+    325:
+      @0 ns  route  data[dbase + 879], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 879], ancilla[cq]
+    326:
+      @0 ns  route  data[dbase + 163], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 163], ancilla[cq]
+    327:
+      @0 ns  route  data[dbase + 880], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 880], ancilla[cq]
+    328:
+      @0 ns  route  data[dbase + 164], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 164], ancilla[cq]
+    329:
+      @0 ns  route  data[dbase + 881], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 881], ancilla[cq]
+    330:
+      @0 ns  route  data[dbase + 165], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 165], ancilla[cq]
+    331:
+      @0 ns  route  data[dbase + 882], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 882], ancilla[cq]
+    332:
+      @0 ns  route  data[dbase + 166], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 166], ancilla[cq]
+    333:
+      @0 ns  route  data[dbase + 883], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 883], ancilla[cq]
+    334:
+      @0 ns  route  data[dbase + 167], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 167], ancilla[cq]
+    335:
+      @0 ns  route  data[dbase + 884], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 884], ancilla[cq]
+    336:
+      @0 ns  route  data[dbase + 168], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 168], ancilla[cq]
+    337:
+      @0 ns  route  data[dbase + 885], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 885], ancilla[cq]
+    338:
+      @0 ns  route  data[dbase + 169], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 169], ancilla[cq]
+    339:
+      @0 ns  route  data[dbase + 886], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 886], ancilla[cq]
+    340:
+      @0 ns  route  data[dbase + 170], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 170], ancilla[cq]
+    341:
+      @0 ns  route  data[dbase + 887], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 887], ancilla[cq]
+    342:
+      @0 ns  route  data[dbase + 171], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 171], ancilla[cq]
+    343:
+      @0 ns  route  data[dbase + 888], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 888], ancilla[cq]
+    344:
+      @0 ns  route  data[dbase + 172], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 172], ancilla[cq]
+    345:
+      @0 ns  route  data[dbase + 889], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 889], ancilla[cq]
+    346:
+      @0 ns  route  data[dbase + 173], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 173], ancilla[cq]
+    347:
+      @0 ns  route  data[dbase + 890], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 890], ancilla[cq]
+    348:
+      @0 ns  route  data[dbase + 174], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 174], ancilla[cq]
+    349:
+      @0 ns  route  data[dbase + 891], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 891], ancilla[cq]
+    350:
+      @0 ns  route  data[dbase + 175], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 175], ancilla[cq]
+    351:
+      @0 ns  route  data[dbase + 892], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 892], ancilla[cq]
+    352:
+      @0 ns  route  data[dbase + 176], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 176], ancilla[cq]
+    353:
+      @0 ns  route  data[dbase + 893], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 893], ancilla[cq]
+    354:
+      @0 ns  route  data[dbase + 177], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 177], ancilla[cq]
+    355:
+      @0 ns  route  data[dbase + 894], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 894], ancilla[cq]
+    356:
+      @0 ns  route  data[dbase + 178], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 178], ancilla[cq]
+    357:
+      @0 ns  route  data[dbase + 895], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 895], ancilla[cq]
+    358:
+      @0 ns  route  data[dbase + 179], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 179], ancilla[cq]
+    359:
+      @0 ns  route  data[dbase + 896], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 896], ancilla[cq]
+    360:
+      @0 ns  route  data[dbase + 180], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 180], ancilla[cq]
+    361:
+      @0 ns  route  data[dbase + 897], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 897], ancilla[cq]
+    362:
+      @0 ns  route  data[dbase + 181], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 181], ancilla[cq]
+    363:
+      @0 ns  route  data[dbase + 898], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 898], ancilla[cq]
+    364:
+      @0 ns  route  data[dbase + 182], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 182], ancilla[cq]
+    365:
+      @0 ns  route  data[dbase + 899], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 899], ancilla[cq]
+    366:
+      @0 ns  route  data[dbase + 183], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 183], ancilla[cq]
+    367:
+      @0 ns  route  data[dbase + 900], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 900], ancilla[cq]
+    368:
+      @0 ns  route  data[dbase + 184], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 184], ancilla[cq]
+    369:
+      @0 ns  route  data[dbase + 901], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 901], ancilla[cq]
+    370:
+      @0 ns  route  data[dbase + 185], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 185], ancilla[cq]
+    371:
+      @0 ns  route  data[dbase + 902], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 902], ancilla[cq]
+    372:
+      @0 ns  route  data[dbase + 186], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 186], ancilla[cq]
+    373:
+      @0 ns  route  data[dbase + 903], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 903], ancilla[cq]
+    374:
+      @0 ns  route  data[dbase + 187], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 187], ancilla[cq]
+    375:
+      @0 ns  route  data[dbase + 904], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 904], ancilla[cq]
+    376:
+      @0 ns  route  data[dbase + 188], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 188], ancilla[cq]
+    377:
+      @0 ns  route  data[dbase + 905], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 905], ancilla[cq]
+    378:
+      @0 ns  route  data[dbase + 189], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 189], ancilla[cq]
+    379:
+      @0 ns  route  data[dbase + 906], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 906], ancilla[cq]
+    380:
+      @0 ns  route  data[dbase + 190], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 190], ancilla[cq]
+    381:
+      @0 ns  route  data[dbase + 907], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 907], ancilla[cq]
+    382:
+      @0 ns  route  data[dbase + 191], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 191], ancilla[cq]
+    383:
+      @0 ns  route  data[dbase + 908], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 908], ancilla[cq]
+    384:
+      @0 ns  route  data[dbase + 192], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 192], ancilla[cq]
+    385:
+      @0 ns  route  data[dbase + 909], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 909], ancilla[cq]
+    386:
+      @0 ns  route  data[dbase + 193], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 193], ancilla[cq]
+    387:
+      @0 ns  route  data[dbase + 910], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 910], ancilla[cq]
+    388:
+      @0 ns  route  data[dbase + 194], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 194], ancilla[cq]
+    389:
+      @0 ns  route  data[dbase + 911], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 911], ancilla[cq]
+    390:
+      @0 ns  route  data[dbase + 195], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 195], ancilla[cq]
+    391:
+      @0 ns  route  data[dbase + 912], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 912], ancilla[cq]
+    392:
+      @0 ns  route  data[dbase + 196], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 196], ancilla[cq]
+    393:
+      @0 ns  route  data[dbase + 913], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 913], ancilla[cq]
+    394:
+      @0 ns  route  data[dbase + 197], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 197], ancilla[cq]
+    395:
+      @0 ns  route  data[dbase + 914], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 914], ancilla[cq]
+    396:
+      @0 ns  route  data[dbase + 198], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 198], ancilla[cq]
+    397:
+      @0 ns  route  data[dbase + 915], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 915], ancilla[cq]
+    398:
+      @0 ns  route  data[dbase + 199], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 199], ancilla[cq]
+    399:
+      @0 ns  route  data[dbase + 916], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 916], ancilla[cq]
+    400:
+      @0 ns  route  data[dbase + 200], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 200], ancilla[cq]
+    401:
+      @0 ns  route  data[dbase + 917], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 917], ancilla[cq]
+    402:
+      @0 ns  route  data[dbase + 201], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 201], ancilla[cq]
+    403:
+      @0 ns  route  data[dbase + 918], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 918], ancilla[cq]
+    404:
+      @0 ns  route  data[dbase + 202], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 202], ancilla[cq]
+    405:
+      @0 ns  route  data[dbase + 919], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 919], ancilla[cq]
+    406:
+      @0 ns  route  data[dbase + 203], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 203], ancilla[cq]
+    407:
+      @0 ns  route  data[dbase + 920], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 920], ancilla[cq]
+    408:
+      @0 ns  route  data[dbase + 204], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 204], ancilla[cq]
+    409:
+      @0 ns  route  data[dbase + 921], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 921], ancilla[cq]
+    410:
+      @0 ns  route  data[dbase + 205], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 205], ancilla[cq]
+    411:
+      @0 ns  route  data[dbase + 922], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 922], ancilla[cq]
+    412:
+      @0 ns  route  data[dbase + 206], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 206], ancilla[cq]
+    413:
+      @0 ns  route  data[dbase + 923], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 923], ancilla[cq]
+    414:
+      @0 ns  route  data[dbase + 207], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 207], ancilla[cq]
+    415:
+      @0 ns  route  data[dbase + 924], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 924], ancilla[cq]
+    416:
+      @0 ns  route  data[dbase + 208], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 208], ancilla[cq]
+    417:
+      @0 ns  route  data[dbase + 925], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 925], ancilla[cq]
+    418:
+      @0 ns  route  data[dbase + 209], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 209], ancilla[cq]
+    419:
+      @0 ns  route  data[dbase + 926], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 926], ancilla[cq]
+    420:
+      @0 ns  route  data[dbase + 210], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 210], ancilla[cq]
+    421:
+      @0 ns  route  data[dbase + 927], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 927], ancilla[cq]
+    422:
+      @0 ns  route  data[dbase + 211], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 211], ancilla[cq]
+    423:
+      @0 ns  route  data[dbase + 928], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 928], ancilla[cq]
+    424:
+      @0 ns  route  data[dbase + 212], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 212], ancilla[cq]
+    425:
+      @0 ns  route  data[dbase + 929], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 929], ancilla[cq]
+    426:
+      @0 ns  route  data[dbase + 213], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 213], ancilla[cq]
+    427:
+      @0 ns  route  data[dbase + 930], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 930], ancilla[cq]
+    428:
+      @0 ns  route  data[dbase + 214], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 214], ancilla[cq]
+    429:
+      @0 ns  route  data[dbase + 931], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 931], ancilla[cq]
+    430:
+      @0 ns  route  data[dbase + 215], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 215], ancilla[cq]
+    431:
+      @0 ns  route  data[dbase + 932], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 932], ancilla[cq]
+    432:
+      @0 ns  route  data[dbase + 216], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 216], ancilla[cq]
+    433:
+      @0 ns  route  data[dbase + 933], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 933], ancilla[cq]
+    434:
+      @0 ns  route  data[dbase + 217], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 217], ancilla[cq]
+    435:
+      @0 ns  route  data[dbase + 934], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 934], ancilla[cq]
+    436:
+      @0 ns  route  data[dbase + 218], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 218], ancilla[cq]
+    437:
+      @0 ns  route  data[dbase + 935], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 935], ancilla[cq]
+    438:
+      @0 ns  route  data[dbase + 219], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 219], ancilla[cq]
+    439:
+      @0 ns  route  data[dbase + 936], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 936], ancilla[cq]
+    440:
+      @0 ns  route  data[dbase + 220], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 220], ancilla[cq]
+    441:
+      @0 ns  route  data[dbase + 937], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 937], ancilla[cq]
+    442:
+      @0 ns  route  data[dbase + 221], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 221], ancilla[cq]
+    443:
+      @0 ns  route  data[dbase + 938], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 938], ancilla[cq]
+    444:
+      @0 ns  route  data[dbase + 222], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 222], ancilla[cq]
+    445:
+      @0 ns  route  data[dbase + 939], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 939], ancilla[cq]
+    446:
+      @0 ns  route  data[dbase + 223], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 223], ancilla[cq]
+    447:
+      @0 ns  route  data[dbase + 940], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 940], ancilla[cq]
+    448:
+      @0 ns  route  data[dbase + 224], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 224], ancilla[cq]
+    449:
+      @0 ns  route  data[dbase + 941], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 941], ancilla[cq]
+    450:
+      @0 ns  route  data[dbase + 225], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 225], ancilla[cq]
+    451:
+      @0 ns  route  data[dbase + 942], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 942], ancilla[cq]
+    452:
+      @0 ns  route  data[dbase + 226], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 226], ancilla[cq]
+    453:
+      @0 ns  route  data[dbase + 943], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 943], ancilla[cq]
+    454:
+      @0 ns  route  data[dbase + 227], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 227], ancilla[cq]
+    455:
+      @0 ns  route  data[dbase + 944], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 944], ancilla[cq]
+    456:
+      @0 ns  route  data[dbase + 228], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 228], ancilla[cq]
+    457:
+      @0 ns  route  data[dbase + 945], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 945], ancilla[cq]
+    458:
+      @0 ns  route  data[dbase + 229], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 229], ancilla[cq]
+    459:
+      @0 ns  route  data[dbase + 946], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 946], ancilla[cq]
+    460:
+      @0 ns  route  data[dbase + 230], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 230], ancilla[cq]
+    461:
+      @0 ns  route  data[dbase + 947], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 947], ancilla[cq]
+    462:
+      @0 ns  route  data[dbase + 231], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 231], ancilla[cq]
+    463:
+      @0 ns  route  data[dbase + 948], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 948], ancilla[cq]
+    464:
+      @0 ns  route  data[dbase + 232], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 232], ancilla[cq]
+    465:
+      @0 ns  route  data[dbase + 949], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 949], ancilla[cq]
+    466:
+      @0 ns  route  data[dbase + 233], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 233], ancilla[cq]
+    467:
+      @0 ns  route  data[dbase + 950], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 950], ancilla[cq]
+    468:
+      @0 ns  route  data[dbase + 234], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 234], ancilla[cq]
+    469:
+      @0 ns  route  data[dbase + 951], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 951], ancilla[cq]
+    470:
+      @0 ns  route  data[dbase + 235], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 235], ancilla[cq]
+    471:
+      @0 ns  route  data[dbase + 952], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 952], ancilla[cq]
+    472:
+      @0 ns  route  data[dbase + 236], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 236], ancilla[cq]
+    473:
+      @0 ns  route  data[dbase + 953], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 953], ancilla[cq]
+    474:
+      @0 ns  route  data[dbase + 237], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 237], ancilla[cq]
+    475:
+      @0 ns  route  data[dbase + 954], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 954], ancilla[cq]
+    476:
+      @0 ns  route  data[dbase + 238], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 238], ancilla[cq]
+    477:
+      @0 ns  route  data[dbase + 955], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 955], ancilla[cq]
+    478:
+      @0 ns  route  data[dbase + 239], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 239], ancilla[cq]
+    479:
+      @0 ns  route  data[dbase + 956], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 956], ancilla[cq]
+    480:
+      @0 ns  route  data[dbase + 240], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 240], ancilla[cq]
+    481:
+      @0 ns  route  data[dbase + 957], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 957], ancilla[cq]
+    482:
+      @0 ns  route  data[dbase + 241], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 241], ancilla[cq]
+    483:
+      @0 ns  route  data[dbase + 958], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 958], ancilla[cq]
+    484:
+      @0 ns  route  data[dbase + 242], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 242], ancilla[cq]
+    485:
+      @0 ns  route  data[dbase + 959], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 959], ancilla[cq]
+    486:
+      @0 ns  route  data[dbase + 243], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 243], ancilla[cq]
+    487:
+      @0 ns  route  data[dbase + 960], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 960], ancilla[cq]
+    488:
+      @0 ns  route  data[dbase + 244], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 244], ancilla[cq]
+    489:
+      @0 ns  route  data[dbase + 961], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 961], ancilla[cq]
+    490:
+      @0 ns  route  data[dbase + 245], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 245], ancilla[cq]
+    491:
+      @0 ns  route  data[dbase + 962], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 962], ancilla[cq]
+    492:
+      @0 ns  route  data[dbase + 246], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 246], ancilla[cq]
+    493:
+      @0 ns  route  data[dbase + 963], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 963], ancilla[cq]
+    494:
+      @0 ns  route  data[dbase + 247], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 247], ancilla[cq]
+    495:
+      @0 ns  route  data[dbase + 964], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 964], ancilla[cq]
+    496:
+      @0 ns  route  data[dbase + 248], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 248], ancilla[cq]
+    497:
+      @0 ns  route  data[dbase + 965], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 965], ancilla[cq]
+    498:
+      @0 ns  route  data[dbase + 249], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 249], ancilla[cq]
+    499:
+      @0 ns  route  data[dbase + 966], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 966], ancilla[cq]
+    500:
+      @0 ns  route  data[dbase + 250], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 250], ancilla[cq]
+    501:
+      @0 ns  route  data[dbase + 967], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 967], ancilla[cq]
+    502:
+      @0 ns  route  data[dbase + 251], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 251], ancilla[cq]
+    503:
+      @0 ns  route  data[dbase + 968], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 968], ancilla[cq]
+    504:
+      @0 ns  route  data[dbase + 252], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 252], ancilla[cq]
+    505:
+      @0 ns  route  data[dbase + 969], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 969], ancilla[cq]
+    506:
+      @0 ns  route  data[dbase + 253], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 253], ancilla[cq]
+    507:
+      @0 ns  route  data[dbase + 970], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 970], ancilla[cq]
+    508:
+      @0 ns  route  data[dbase + 254], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 254], ancilla[cq]
+    509:
+      @0 ns  route  data[dbase + 971], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 971], ancilla[cq]
+    510:
+      @0 ns  route  data[dbase + 255], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 255], ancilla[cq]
+    511:
+      @0 ns  route  data[dbase + 972], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 972], ancilla[cq]
+    512:
+      @0 ns  route  data[dbase + 256], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 256], ancilla[cq]
+    513:
+      @0 ns  route  data[dbase + 973], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 973], ancilla[cq]
+    514:
+      @0 ns  route  data[dbase + 257], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 257], ancilla[cq]
+    515:
+      @0 ns  route  data[dbase + 974], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 974], ancilla[cq]
+    516:
+      @0 ns  route  data[dbase + 258], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 258], ancilla[cq]
+    517:
+      @0 ns  route  data[dbase + 975], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 975], ancilla[cq]
+    518:
+      @0 ns  route  data[dbase + 259], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 259], ancilla[cq]
+    519:
+      @0 ns  route  data[dbase + 976], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 976], ancilla[cq]
+    520:
+      @0 ns  route  data[dbase + 260], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 260], ancilla[cq]
+    521:
+      @0 ns  route  data[dbase + 977], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 977], ancilla[cq]
+    522:
+      @0 ns  route  data[dbase + 261], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 261], ancilla[cq]
+    523:
+      @0 ns  route  data[dbase + 978], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 978], ancilla[cq]
+    524:
+      @0 ns  route  data[dbase + 262], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 262], ancilla[cq]
+    525:
+      @0 ns  route  data[dbase + 979], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 979], ancilla[cq]
+    526:
+      @0 ns  route  data[dbase + 263], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 263], ancilla[cq]
+    527:
+      @0 ns  route  data[dbase + 980], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 980], ancilla[cq]
+    528:
+      @0 ns  route  data[dbase + 264], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 264], ancilla[cq]
+    529:
+      @0 ns  route  data[dbase + 981], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 981], ancilla[cq]
+    530:
+      @0 ns  route  data[dbase + 265], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 265], ancilla[cq]
+    531:
+      @0 ns  route  data[dbase + 982], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 982], ancilla[cq]
+    532:
+      @0 ns  route  data[dbase + 266], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 266], ancilla[cq]
+    533:
+      @0 ns  route  data[dbase + 983], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 983], ancilla[cq]
+    534:
+      @0 ns  route  data[dbase + 267], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 267], ancilla[cq]
+    535:
+      @0 ns  route  data[dbase + 984], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 984], ancilla[cq]
+    536:
+      @0 ns  route  data[dbase + 268], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 268], ancilla[cq]
+    537:
+      @0 ns  route  data[dbase + 985], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 985], ancilla[cq]
+    538:
+      @0 ns  route  data[dbase + 269], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 269], ancilla[cq]
+    539:
+      @0 ns  route  data[dbase + 986], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 986], ancilla[cq]
+    540:
+      @0 ns  route  data[dbase + 270], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 270], ancilla[cq]
+    541:
+      @0 ns  route  data[dbase + 987], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 987], ancilla[cq]
+    542:
+      @0 ns  route  data[dbase + 271], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 271], ancilla[cq]
+    543:
+      @0 ns  route  data[dbase + 988], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 988], ancilla[cq]
+    544:
+      @0 ns  route  data[dbase + 272], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 272], ancilla[cq]
+    545:
+      @0 ns  route  data[dbase + 989], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 989], ancilla[cq]
+    546:
+      @0 ns  route  data[dbase + 273], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 273], ancilla[cq]
+    547:
+      @0 ns  route  data[dbase + 990], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 990], ancilla[cq]
+    548:
+      @0 ns  route  data[dbase + 274], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 274], ancilla[cq]
+    549:
+      @0 ns  route  data[dbase + 991], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 991], ancilla[cq]
+    550:
+      @0 ns  route  data[dbase + 275], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 275], ancilla[cq]
+    551:
+      @0 ns  route  data[dbase + 992], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 992], ancilla[cq]
+    552:
+      @0 ns  route  data[dbase + 276], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 276], ancilla[cq]
+    553:
+      @0 ns  route  data[dbase + 993], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 993], ancilla[cq]
+    554:
+      @0 ns  route  data[dbase + 277], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 277], ancilla[cq]
+    555:
+      @0 ns  route  data[dbase + 994], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 994], ancilla[cq]
+    556:
+      @0 ns  route  data[dbase + 278], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 278], ancilla[cq]
+    557:
+      @0 ns  route  data[dbase + 995], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 995], ancilla[cq]
+    558:
+      @0 ns  route  data[dbase + 279], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 279], ancilla[cq]
+    559:
+      @0 ns  route  data[dbase + 996], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 996], ancilla[cq]
+    560:
+      @0 ns  route  data[dbase + 280], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 280], ancilla[cq]
+    561:
+      @0 ns  route  data[dbase + 997], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 997], ancilla[cq]
+    562:
+      @0 ns  route  data[dbase + 281], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 281], ancilla[cq]
+    563:
+      @0 ns  route  data[dbase + 998], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 998], ancilla[cq]
+    564:
+      @0 ns  route  data[dbase + 282], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 282], ancilla[cq]
+    565:
+      @0 ns  route  data[dbase + 999], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 999], ancilla[cq]
+    566:
+      @0 ns  route  data[dbase + 283], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 283], ancilla[cq]
+    567:
+      @0 ns  route  data[dbase + 1000], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1000], ancilla[cq]
+    568:
+      @0 ns  route  data[dbase + 284], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 284], ancilla[cq]
+    569:
+      @0 ns  route  data[dbase + 1001], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1001], ancilla[cq]
+    570:
+      @0 ns  route  data[dbase + 285], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 285], ancilla[cq]
+    571:
+      @0 ns  route  data[dbase + 1002], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1002], ancilla[cq]
+    572:
+      @0 ns  route  data[dbase + 286], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 286], ancilla[cq]
+    573:
+      @0 ns  route  data[dbase + 1003], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1003], ancilla[cq]
+    574:
+      @0 ns  route  data[dbase + 287], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 287], ancilla[cq]
+    575:
+      @0 ns  route  data[dbase + 1004], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1004], ancilla[cq]
+    576:
+      @0 ns  route  data[dbase + 288], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 288], ancilla[cq]
+    577:
+      @0 ns  route  data[dbase + 1005], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1005], ancilla[cq]
+    578:
+      @0 ns  route  data[dbase + 289], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 289], ancilla[cq]
+    579:
+      @0 ns  route  data[dbase + 1006], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1006], ancilla[cq]
+    580:
+      @0 ns  route  data[dbase + 290], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 290], ancilla[cq]
+    581:
+      @0 ns  route  data[dbase + 1007], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1007], ancilla[cq]
+    582:
+      @0 ns  route  data[dbase + 291], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 291], ancilla[cq]
+    583:
+      @0 ns  route  data[dbase + 1008], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1008], ancilla[cq]
+    584:
+      @0 ns  route  data[dbase + 292], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 292], ancilla[cq]
+    585:
+      @0 ns  route  data[dbase + 1009], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1009], ancilla[cq]
+    586:
+      @0 ns  route  data[dbase + 293], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 293], ancilla[cq]
+    587:
+      @0 ns  route  data[dbase + 1010], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1010], ancilla[cq]
+    588:
+      @0 ns  route  data[dbase + 294], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 294], ancilla[cq]
+    589:
+      @0 ns  route  data[dbase + 1011], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1011], ancilla[cq]
+    590:
+      @0 ns  route  data[dbase + 295], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 295], ancilla[cq]
+    591:
+      @0 ns  route  data[dbase + 1012], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1012], ancilla[cq]
+    592:
+      @0 ns  route  data[dbase + 296], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 296], ancilla[cq]
+    593:
+      @0 ns  route  data[dbase + 1013], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1013], ancilla[cq]
+    594:
+      @0 ns  route  data[dbase + 297], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 297], ancilla[cq]
+    595:
+      @0 ns  route  data[dbase + 1014], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1014], ancilla[cq]
+    596:
+      @0 ns  route  data[dbase + 298], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 298], ancilla[cq]
+    597:
+      @0 ns  route  data[dbase + 1015], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1015], ancilla[cq]
+    598:
+      @0 ns  route  data[dbase + 299], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 299], ancilla[cq]
+    599:
+      @0 ns  route  data[dbase + 1016], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1016], ancilla[cq]
+    600:
+      @0 ns  route  data[dbase + 300], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 300], ancilla[cq]
+    601:
+      @0 ns  route  data[dbase + 1017], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1017], ancilla[cq]
+    602:
+      @0 ns  route  data[dbase + 301], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 301], ancilla[cq]
+    603:
+      @0 ns  route  data[dbase + 1018], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1018], ancilla[cq]
+    604:
+      @0 ns  route  data[dbase + 302], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 302], ancilla[cq]
+    605:
+      @0 ns  route  data[dbase + 1019], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1019], ancilla[cq]
+    606:
+      @0 ns  route  data[dbase + 303], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 303], ancilla[cq]
+    607:
+      @0 ns  route  data[dbase + 1020], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1020], ancilla[cq]
+    608:
+      @0 ns  route  data[dbase + 304], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 304], ancilla[cq]
+    609:
+      @0 ns  route  data[dbase + 1021], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1021], ancilla[cq]
+    610:
+      @0 ns  route  data[dbase + 305], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 305], ancilla[cq]
+    611:
+      @0 ns  route  data[dbase + 1022], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1022], ancilla[cq]
+    612:
+      @0 ns  route  data[dbase + 306], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 306], ancilla[cq]
+    613:
+      @0 ns  route  data[dbase + 1023], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1023], ancilla[cq]
+    614:
+      @0 ns  route  data[dbase + 307], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 307], ancilla[cq]
+    615:
+      @0 ns  route  data[dbase + 1024], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1024], ancilla[cq]
+    616:
+      @0 ns  route  data[dbase + 308], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 308], ancilla[cq]
+    617:
+      @0 ns  route  data[dbase + 1025], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1025], ancilla[cq]
+    618:
+      @0 ns  route  data[dbase + 309], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 309], ancilla[cq]
+    619:
+      @0 ns  route  data[dbase + 1026], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1026], ancilla[cq]
+    620:
+      @0 ns  route  data[dbase + 310], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 310], ancilla[cq]
+    621:
+      @0 ns  route  data[dbase + 1027], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1027], ancilla[cq]
+    622:
+      @0 ns  route  data[dbase + 311], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 311], ancilla[cq]
+    623:
+      @0 ns  route  data[dbase + 1028], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1028], ancilla[cq]
+    624:
+      @0 ns  route  data[dbase + 312], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 312], ancilla[cq]
+    625:
+      @0 ns  route  data[dbase + 1029], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1029], ancilla[cq]
+    626:
+      @0 ns  route  data[dbase + 313], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 313], ancilla[cq]
+    627:
+      @0 ns  route  data[dbase + 1030], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1030], ancilla[cq]
+    628:
+      @0 ns  route  data[dbase + 314], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 314], ancilla[cq]
+    629:
+      @0 ns  route  data[dbase + 1031], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1031], ancilla[cq]
+    630:
+      @0 ns  route  data[dbase + 315], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 315], ancilla[cq]
+    631:
+      @0 ns  route  data[dbase + 1032], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1032], ancilla[cq]
+    632:
+      @0 ns  route  data[dbase + 316], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 316], ancilla[cq]
+    633:
+      @0 ns  route  data[dbase + 1033], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1033], ancilla[cq]
+    634:
+      @0 ns  route  data[dbase + 317], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 317], ancilla[cq]
+    635:
+      @0 ns  route  data[dbase + 1034], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1034], ancilla[cq]
+    636:
+      @0 ns  route  data[dbase + 318], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 318], ancilla[cq]
+    637:
+      @0 ns  route  data[dbase + 1035], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1035], ancilla[cq]
+    638:
+      @0 ns  route  data[dbase + 319], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 319], ancilla[cq]
+    639:
+      @0 ns  route  data[dbase + 1036], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1036], ancilla[cq]
+    640:
+      @0 ns  route  data[dbase + 320], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 320], ancilla[cq]
+    641:
+      @0 ns  route  data[dbase + 1037], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1037], ancilla[cq]
+    642:
+      @0 ns  route  data[dbase + 321], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 321], ancilla[cq]
+    643:
+      @0 ns  route  data[dbase + 1038], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1038], ancilla[cq]
+    644:
+      @0 ns  route  data[dbase + 322], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 322], ancilla[cq]
+    645:
+      @0 ns  route  data[dbase + 1039], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1039], ancilla[cq]
+    646:
+      @0 ns  route  data[dbase + 323], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 323], ancilla[cq]
+    647:
+      @0 ns  route  data[dbase + 1040], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1040], ancilla[cq]
+    648:
+      @0 ns  route  data[dbase + 324], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 324], ancilla[cq]
+    649:
+      @0 ns  route  data[dbase + 1041], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1041], ancilla[cq]
+    650:
+      @0 ns  route  data[dbase + 325], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 325], ancilla[cq]
+    651:
+      @0 ns  route  data[dbase + 1042], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1042], ancilla[cq]
+    652:
+      @0 ns  route  data[dbase + 326], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 326], ancilla[cq]
+    653:
+      @0 ns  route  data[dbase + 1043], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1043], ancilla[cq]
+    654:
+      @0 ns  route  data[dbase + 327], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 327], ancilla[cq]
+    655:
+      @0 ns  route  data[dbase + 1044], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1044], ancilla[cq]
+    656:
+      @0 ns  route  data[dbase + 328], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 328], ancilla[cq]
+    657:
+      @0 ns  route  data[dbase + 1045], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1045], ancilla[cq]
+    658:
+      @0 ns  route  data[dbase + 329], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 329], ancilla[cq]
+    659:
+      @0 ns  route  data[dbase + 1046], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1046], ancilla[cq]
+    660:
+      @0 ns  route  data[dbase + 330], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 330], ancilla[cq]
+    661:
+      @0 ns  route  data[dbase + 1047], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1047], ancilla[cq]
+    662:
+      @0 ns  route  data[dbase + 331], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 331], ancilla[cq]
+    663:
+      @0 ns  route  data[dbase + 1048], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1048], ancilla[cq]
+    664:
+      @0 ns  route  data[dbase + 332], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 332], ancilla[cq]
+    665:
+      @0 ns  route  data[dbase + 1049], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1049], ancilla[cq]
+    666:
+      @0 ns  route  data[dbase + 333], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 333], ancilla[cq]
+    667:
+      @0 ns  route  data[dbase + 1050], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1050], ancilla[cq]
+    668:
+      @0 ns  route  data[dbase + 334], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 334], ancilla[cq]
+    669:
+      @0 ns  route  data[dbase + 1051], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1051], ancilla[cq]
+    670:
+      @0 ns  route  data[dbase + 335], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 335], ancilla[cq]
+    671:
+      @0 ns  route  data[dbase + 1052], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1052], ancilla[cq]
+    672:
+      @0 ns  route  data[dbase + 336], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 336], ancilla[cq]
+    673:
+      @0 ns  route  data[dbase + 1053], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1053], ancilla[cq]
+    674:
+      @0 ns  route  data[dbase + 337], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 337], ancilla[cq]
+    675:
+      @0 ns  route  data[dbase + 1054], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1054], ancilla[cq]
+    676:
+      @0 ns  route  data[dbase + 338], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 338], ancilla[cq]
+    677:
+      @0 ns  route  data[dbase + 1055], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1055], ancilla[cq]
+    678:
+      @0 ns  route  data[dbase + 339], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 339], ancilla[cq]
+    679:
+      @0 ns  route  data[dbase + 1056], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1056], ancilla[cq]
+    680:
+      @0 ns  route  data[dbase + 340], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 340], ancilla[cq]
+    681:
+      @0 ns  route  data[dbase + 1057], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1057], ancilla[cq]
+    682:
+      @0 ns  route  data[dbase + 341], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 341], ancilla[cq]
+    683:
+      @0 ns  route  data[dbase + 1058], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1058], ancilla[cq]
+    684:
+      @0 ns  route  data[dbase + 342], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 342], ancilla[cq]
+    685:
+      @0 ns  route  data[dbase + 1059], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1059], ancilla[cq]
+    686:
+      @0 ns  route  data[dbase + 343], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 343], ancilla[cq]
+    687:
+      @0 ns  route  data[dbase + 1060], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1060], ancilla[cq]
+    688:
+      @0 ns  route  data[dbase + 344], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 344], ancilla[cq]
+    689:
+      @0 ns  route  data[dbase + 1061], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1061], ancilla[cq]
+    690:
+      @0 ns  route  data[dbase + 345], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 345], ancilla[cq]
+    691:
+      @0 ns  route  data[dbase + 1062], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1062], ancilla[cq]
+    692:
+      @0 ns  route  data[dbase + 346], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 346], ancilla[cq]
+    693:
+      @0 ns  route  data[dbase + 1063], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1063], ancilla[cq]
+    694:
+      @0 ns  route  data[dbase + 347], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 347], ancilla[cq]
+    695:
+      @0 ns  route  data[dbase + 1064], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1064], ancilla[cq]
+    696:
+      @0 ns  route  data[dbase + 348], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 348], ancilla[cq]
+    697:
+      @0 ns  route  data[dbase + 1065], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1065], ancilla[cq]
+    698:
+      @0 ns  route  data[dbase + 349], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 349], ancilla[cq]
+    699:
+      @0 ns  route  data[dbase + 1066], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1066], ancilla[cq]
+    700:
+      @0 ns  route  data[dbase + 350], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 350], ancilla[cq]
+    701:
+      @0 ns  route  data[dbase + 1067], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1067], ancilla[cq]
+    702:
+      @0 ns  route  data[dbase + 351], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 351], ancilla[cq]
+    703:
+      @0 ns  route  data[dbase + 1068], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1068], ancilla[cq]
+    704:
+      @0 ns  route  data[dbase + 352], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 352], ancilla[cq]
+    705:
+      @0 ns  route  data[dbase + 1069], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1069], ancilla[cq]
+    706:
+      @0 ns  route  data[dbase + 353], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 353], ancilla[cq]
+    707:
+      @0 ns  route  data[dbase + 1070], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1070], ancilla[cq]
+    708:
+      @0 ns  route  data[dbase + 354], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 354], ancilla[cq]
+    709:
+      @0 ns  route  data[dbase + 1071], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1071], ancilla[cq]
+    710:
+      @0 ns  route  data[dbase + 355], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 355], ancilla[cq]
+    711:
+      @0 ns  route  data[dbase + 1072], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1072], ancilla[cq]
+    712:
+      @0 ns  route  data[dbase + 356], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 356], ancilla[cq]
+    713:
+      @0 ns  route  data[dbase + 1073], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1073], ancilla[cq]
+    714:
+      @0 ns  route  data[dbase + 357], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 357], ancilla[cq]
+    715:
+      @0 ns  route  data[dbase + 1074], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1074], ancilla[cq]
+    716:
+      @0 ns  route  data[dbase + 358], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 358], ancilla[cq]
+    717:
+      @0 ns  route  data[dbase + 1075], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1075], ancilla[cq]
+    718:
+      @0 ns  route  data[dbase + 359], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 359], ancilla[cq]
+    719:
+      @0 ns  route  data[dbase + 1076], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1076], ancilla[cq]
+    720:
+      @0 ns  route  data[dbase + 360], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 360], ancilla[cq]
+    721:
+      @0 ns  route  data[dbase + 1077], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1077], ancilla[cq]
+    722:
+      @0 ns  route  data[dbase + 361], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 361], ancilla[cq]
+    723:
+      @0 ns  route  data[dbase + 1078], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1078], ancilla[cq]
+    724:
+      @0 ns  route  data[dbase + 362], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 362], ancilla[cq]
+    725:
+      @0 ns  route  data[dbase + 1079], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1079], ancilla[cq]
+    726:
+      @0 ns  route  data[dbase + 363], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 363], ancilla[cq]
+    727:
+      @0 ns  route  data[dbase + 1080], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1080], ancilla[cq]
+    728:
+      @0 ns  route  data[dbase + 364], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 364], ancilla[cq]
+    729:
+      @0 ns  route  data[dbase + 1081], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1081], ancilla[cq]
+    730:
+      @0 ns  route  data[dbase + 365], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 365], ancilla[cq]
+    731:
+      @0 ns  route  data[dbase + 1082], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1082], ancilla[cq]
+    732:
+      @0 ns  route  data[dbase + 366], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 366], ancilla[cq]
+    733:
+      @0 ns  route  data[dbase + 1083], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1083], ancilla[cq]
+    734:
+      @0 ns  route  data[dbase + 367], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 367], ancilla[cq]
+    735:
+      @0 ns  route  data[dbase + 1084], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1084], ancilla[cq]
+    736:
+      @0 ns  route  data[dbase + 368], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 368], ancilla[cq]
+    737:
+      @0 ns  route  data[dbase + 1085], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1085], ancilla[cq]
+    738:
+      @0 ns  route  data[dbase + 369], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 369], ancilla[cq]
+    739:
+      @0 ns  route  data[dbase + 1086], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1086], ancilla[cq]
+    740:
+      @0 ns  route  data[dbase + 370], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 370], ancilla[cq]
+    741:
+      @0 ns  route  data[dbase + 1087], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1087], ancilla[cq]
+    742:
+      @0 ns  route  data[dbase + 371], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 371], ancilla[cq]
+    743:
+      @0 ns  route  data[dbase + 1088], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1088], ancilla[cq]
+    744:
+      @0 ns  route  data[dbase + 372], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 372], ancilla[cq]
+    745:
+      @0 ns  route  data[dbase + 1089], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1089], ancilla[cq]
+    746:
+      @0 ns  route  data[dbase + 373], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 373], ancilla[cq]
+    747:
+      @0 ns  route  data[dbase + 1090], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1090], ancilla[cq]
+    748:
+      @0 ns  route  data[dbase + 374], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 374], ancilla[cq]
+    749:
+      @0 ns  route  data[dbase + 1091], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1091], ancilla[cq]
+    750:
+      @0 ns  route  data[dbase + 375], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 375], ancilla[cq]
+    751:
+      @0 ns  route  data[dbase + 1092], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1092], ancilla[cq]
+    752:
+      @0 ns  route  data[dbase + 376], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 376], ancilla[cq]
+    753:
+      @0 ns  route  data[dbase + 1093], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1093], ancilla[cq]
+    754:
+      @0 ns  route  data[dbase + 377], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 377], ancilla[cq]
+    755:
+      @0 ns  route  data[dbase + 1094], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1094], ancilla[cq]
+    756:
+      @0 ns  route  data[dbase + 378], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 378], ancilla[cq]
+    757:
+      @0 ns  route  data[dbase + 1095], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1095], ancilla[cq]
+    758:
+      @0 ns  route  data[dbase + 379], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 379], ancilla[cq]
+    759:
+      @0 ns  route  data[dbase + 1096], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1096], ancilla[cq]
+    760:
+      @0 ns  route  data[dbase + 380], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 380], ancilla[cq]
+    761:
+      @0 ns  route  data[dbase + 1097], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1097], ancilla[cq]
+    762:
+      @0 ns  route  data[dbase + 381], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 381], ancilla[cq]
+    763:
+      @0 ns  route  data[dbase + 1098], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1098], ancilla[cq]
+    764:
+      @0 ns  route  data[dbase + 382], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 382], ancilla[cq]
+    765:
+      @0 ns  route  data[dbase + 1099], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1099], ancilla[cq]
+    766:
+      @0 ns  route  data[dbase + 383], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 383], ancilla[cq]
+    767:
+      @0 ns  route  data[dbase + 1100], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1100], ancilla[cq]
+    768:
+      @0 ns  route  data[dbase + 384], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 384], ancilla[cq]
+    769:
+      @0 ns  route  data[dbase + 1101], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1101], ancilla[cq]
+    770:
+      @0 ns  route  data[dbase + 385], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 385], ancilla[cq]
+    771:
+      @0 ns  route  data[dbase + 1102], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1102], ancilla[cq]
+    772:
+      @0 ns  route  data[dbase + 386], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 386], ancilla[cq]
+    773:
+      @0 ns  route  data[dbase + 1103], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1103], ancilla[cq]
+    774:
+      @0 ns  route  data[dbase + 387], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 387], ancilla[cq]
+    775:
+      @0 ns  route  data[dbase + 1104], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1104], ancilla[cq]
+    776:
+      @0 ns  route  data[dbase + 388], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 388], ancilla[cq]
+    777:
+      @0 ns  route  data[dbase + 1105], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1105], ancilla[cq]
+    778:
+      @0 ns  route  data[dbase + 389], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 389], ancilla[cq]
+    779:
+      @0 ns  route  data[dbase + 1106], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1106], ancilla[cq]
+    780:
+      @0 ns  route  data[dbase + 390], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 390], ancilla[cq]
+    781:
+      @0 ns  route  data[dbase + 1107], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1107], ancilla[cq]
+    782:
+      @0 ns  route  data[dbase + 391], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 391], ancilla[cq]
+    783:
+      @0 ns  route  data[dbase + 1108], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1108], ancilla[cq]
+    784:
+      @0 ns  route  data[dbase + 392], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 392], ancilla[cq]
+    785:
+      @0 ns  route  data[dbase + 1109], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1109], ancilla[cq]
+    786:
+      @0 ns  route  data[dbase + 393], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 393], ancilla[cq]
+    787:
+      @0 ns  route  data[dbase + 1110], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1110], ancilla[cq]
+    788:
+      @0 ns  route  data[dbase + 394], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 394], ancilla[cq]
+    789:
+      @0 ns  route  data[dbase + 1111], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1111], ancilla[cq]
+    790:
+      @0 ns  route  data[dbase + 395], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 395], ancilla[cq]
+    791:
+      @0 ns  route  data[dbase + 1112], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1112], ancilla[cq]
+    792:
+      @0 ns  route  data[dbase + 396], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 396], ancilla[cq]
+    793:
+      @0 ns  route  data[dbase + 1113], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1113], ancilla[cq]
+    794:
+      @0 ns  route  data[dbase + 397], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 397], ancilla[cq]
+    795:
+      @0 ns  route  data[dbase + 1114], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1114], ancilla[cq]
+    796:
+      @0 ns  route  data[dbase + 398], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 398], ancilla[cq]
+    797:
+      @0 ns  route  data[dbase + 1115], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1115], ancilla[cq]
+    798:
+      @0 ns  route  data[dbase + 399], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 399], ancilla[cq]
+    799:
+      @0 ns  route  data[dbase + 1116], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1116], ancilla[cq]
+    800:
+      @0 ns  route  data[dbase + 400], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 400], ancilla[cq]
+    801:
+      @0 ns  route  data[dbase + 1117], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1117], ancilla[cq]
+    802:
+      @0 ns  route  data[dbase + 401], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 401], ancilla[cq]
+    803:
+      @0 ns  route  data[dbase + 1118], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1118], ancilla[cq]
+    804:
+      @0 ns  route  data[dbase + 402], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 402], ancilla[cq]
+    805:
+      @0 ns  route  data[dbase + 1119], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1119], ancilla[cq]
+    806:
+      @0 ns  route  data[dbase + 403], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 403], ancilla[cq]
+    807:
+      @0 ns  route  data[dbase + 1120], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1120], ancilla[cq]
+    808:
+      @0 ns  route  data[dbase + 404], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 404], ancilla[cq]
+    809:
+      @0 ns  route  data[dbase + 1121], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1121], ancilla[cq]
+    810:
+      @0 ns  route  data[dbase + 405], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 405], ancilla[cq]
+    811:
+      @0 ns  route  data[dbase + 1122], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1122], ancilla[cq]
+    812:
+      @0 ns  route  data[dbase + 406], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 406], ancilla[cq]
+    813:
+      @0 ns  route  data[dbase + 1123], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1123], ancilla[cq]
+    814:
+      @0 ns  route  data[dbase + 407], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 407], ancilla[cq]
+    815:
+      @0 ns  route  data[dbase + 1124], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1124], ancilla[cq]
+    816:
+      @0 ns  route  data[dbase + 408], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 408], ancilla[cq]
+    817:
+      @0 ns  route  data[dbase + 1125], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1125], ancilla[cq]
+    818:
+      @0 ns  route  data[dbase + 409], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 409], ancilla[cq]
+    819:
+      @0 ns  route  data[dbase + 1126], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1126], ancilla[cq]
+    820:
+      @0 ns  route  data[dbase + 410], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 410], ancilla[cq]
+    821:
+      @0 ns  route  data[dbase + 1127], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1127], ancilla[cq]
+    822:
+      @0 ns  route  data[dbase + 411], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 411], ancilla[cq]
+    823:
+      @0 ns  route  data[dbase + 1128], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1128], ancilla[cq]
+    824:
+      @0 ns  route  data[dbase + 412], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 412], ancilla[cq]
+    825:
+      @0 ns  route  data[dbase + 1129], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1129], ancilla[cq]
+    826:
+      @0 ns  route  data[dbase + 413], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 413], ancilla[cq]
+    827:
+      @0 ns  route  data[dbase + 1130], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1130], ancilla[cq]
+    828:
+      @0 ns  route  data[dbase + 414], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 414], ancilla[cq]
+    829:
+      @0 ns  route  data[dbase + 1131], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1131], ancilla[cq]
+    830:
+      @0 ns  route  data[dbase + 415], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 415], ancilla[cq]
+    831:
+      @0 ns  route  data[dbase + 1132], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1132], ancilla[cq]
+    832:
+      @0 ns  route  data[dbase + 416], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 416], ancilla[cq]
+    833:
+      @0 ns  route  data[dbase + 1133], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1133], ancilla[cq]
+    834:
+      @0 ns  route  data[dbase + 417], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 417], ancilla[cq]
+    835:
+      @0 ns  route  data[dbase + 1134], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1134], ancilla[cq]
+    836:
+      @0 ns  route  data[dbase + 418], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 418], ancilla[cq]
+    837:
+      @0 ns  route  data[dbase + 1135], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1135], ancilla[cq]
+    838:
+      @0 ns  route  data[dbase + 419], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 419], ancilla[cq]
+    839:
+      @0 ns  route  data[dbase + 1136], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1136], ancilla[cq]
+    840:
+      @0 ns  route  data[dbase + 420], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 420], ancilla[cq]
+    841:
+      @0 ns  route  data[dbase + 1137], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1137], ancilla[cq]
+    842:
+      @0 ns  route  data[dbase + 421], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 421], ancilla[cq]
+    843:
+      @0 ns  route  data[dbase + 1138], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1138], ancilla[cq]
+    844:
+      @0 ns  route  data[dbase + 422], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 422], ancilla[cq]
+    845:
+      @0 ns  route  data[dbase + 1139], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1139], ancilla[cq]
+    846:
+      @0 ns  route  data[dbase + 423], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 423], ancilla[cq]
+    847:
+      @0 ns  route  data[dbase + 1140], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1140], ancilla[cq]
+    848:
+      @0 ns  route  data[dbase + 424], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 424], ancilla[cq]
+    849:
+      @0 ns  route  data[dbase + 1141], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1141], ancilla[cq]
+    850:
+      @0 ns  route  data[dbase + 425], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 425], ancilla[cq]
+    851:
+      @0 ns  route  data[dbase + 1142], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1142], ancilla[cq]
+    852:
+      @0 ns  route  data[dbase + 426], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 426], ancilla[cq]
+    853:
+      @0 ns  route  data[dbase + 1143], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1143], ancilla[cq]
+    854:
+      @0 ns  route  data[dbase + 427], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 427], ancilla[cq]
+    855:
+      @0 ns  route  data[dbase + 1144], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1144], ancilla[cq]
+    856:
+      @0 ns  route  data[dbase + 428], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 428], ancilla[cq]
+    857:
+      @0 ns  route  data[dbase + 1145], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1145], ancilla[cq]
+    858:
+      @0 ns  route  data[dbase + 429], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 429], ancilla[cq]
+    859:
+      @0 ns  route  data[dbase + 1146], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1146], ancilla[cq]
+    860:
+      @0 ns  route  data[dbase + 430], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 430], ancilla[cq]
+    861:
+      @0 ns  route  data[dbase + 1147], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1147], ancilla[cq]
+    862:
+      @0 ns  route  data[dbase + 431], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 431], ancilla[cq]
+    863:
+      @0 ns  route  data[dbase + 1148], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1148], ancilla[cq]
+    864:
+      @0 ns  route  data[dbase + 432], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 432], ancilla[cq]
+    865:
+      @0 ns  route  data[dbase + 1149], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1149], ancilla[cq]
+    866:
+      @0 ns  route  data[dbase + 433], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 433], ancilla[cq]
+    867:
+      @0 ns  route  data[dbase + 1150], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1150], ancilla[cq]
+    868:
+      @0 ns  route  data[dbase + 434], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 434], ancilla[cq]
+    869:
+      @0 ns  route  data[dbase + 1151], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1151], ancilla[cq]
+    870:
+      @0 ns  route  data[dbase + 435], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 435], ancilla[cq]
+    871:
+      @0 ns  route  data[dbase + 1152], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1152], ancilla[cq]
+    872:
+      @0 ns  route  data[dbase + 436], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 436], ancilla[cq]
+    873:
+      @0 ns  route  data[dbase + 1153], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1153], ancilla[cq]
+    874:
+      @0 ns  route  data[dbase + 437], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 437], ancilla[cq]
+    875:
+      @0 ns  route  data[dbase + 1154], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1154], ancilla[cq]
+    876:
+      @0 ns  route  data[dbase + 438], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 438], ancilla[cq]
+    877:
+      @0 ns  route  data[dbase + 1155], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1155], ancilla[cq]
+    878:
+      @0 ns  route  data[dbase + 439], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 439], ancilla[cq]
+    879:
+      @0 ns  route  data[dbase + 1156], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1156], ancilla[cq]
+    880:
+      @0 ns  route  data[dbase + 440], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 440], ancilla[cq]
+    881:
+      @0 ns  route  data[dbase + 1157], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1157], ancilla[cq]
+    882:
+      @0 ns  route  data[dbase + 441], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 441], ancilla[cq]
+    883:
+      @0 ns  route  data[dbase + 1158], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1158], ancilla[cq]
+    884:
+      @0 ns  route  data[dbase + 442], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 442], ancilla[cq]
+    885:
+      @0 ns  route  data[dbase + 1159], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1159], ancilla[cq]
+    886:
+      @0 ns  route  data[dbase + 443], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 443], ancilla[cq]
+    887:
+      @0 ns  route  data[dbase + 1160], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1160], ancilla[cq]
+    888:
+      @0 ns  route  data[dbase + 444], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 444], ancilla[cq]
+    889:
+      @0 ns  route  data[dbase + 1161], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1161], ancilla[cq]
+    890:
+      @0 ns  route  data[dbase + 445], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 445], ancilla[cq]
+    891:
+      @0 ns  route  data[dbase + 1162], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1162], ancilla[cq]
+    892:
+      @0 ns  route  data[dbase + 446], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 446], ancilla[cq]
+    893:
+      @0 ns  route  data[dbase + 1163], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1163], ancilla[cq]
+    894:
+      @0 ns  route  data[dbase + 447], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 447], ancilla[cq]
+    895:
+      @0 ns  route  data[dbase + 1164], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1164], ancilla[cq]
+    896:
+      @0 ns  route  data[dbase + 448], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 448], ancilla[cq]
+    897:
+      @0 ns  route  data[dbase + 1165], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1165], ancilla[cq]
+    898:
+      @0 ns  route  data[dbase + 449], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 449], ancilla[cq]
+    899:
+      @0 ns  route  data[dbase + 1166], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1166], ancilla[cq]
+    900:
+      @0 ns  route  data[dbase + 450], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 450], ancilla[cq]
+    901:
+      @0 ns  route  data[dbase + 1167], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1167], ancilla[cq]
+    902:
+      @0 ns  route  data[dbase + 451], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 451], ancilla[cq]
+    903:
+      @0 ns  route  data[dbase + 1168], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1168], ancilla[cq]
+    904:
+      @0 ns  route  data[dbase + 452], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 452], ancilla[cq]
+    905:
+      @0 ns  route  data[dbase + 1169], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1169], ancilla[cq]
+    906:
+      @0 ns  route  data[dbase + 453], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 453], ancilla[cq]
+    907:
+      @0 ns  route  data[dbase + 1170], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1170], ancilla[cq]
+    908:
+      @0 ns  route  data[dbase + 454], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 454], ancilla[cq]
+    909:
+      @0 ns  route  data[dbase + 1171], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1171], ancilla[cq]
+    910:
+      @0 ns  route  data[dbase + 455], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 455], ancilla[cq]
+    911:
+      @0 ns  route  data[dbase + 1172], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1172], ancilla[cq]
+    912:
+      @0 ns  route  data[dbase + 456], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 456], ancilla[cq]
+    913:
+      @0 ns  route  data[dbase + 1173], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1173], ancilla[cq]
+    914:
+      @0 ns  route  data[dbase + 457], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 457], ancilla[cq]
+    915:
+      @0 ns  route  data[dbase + 1174], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1174], ancilla[cq]
+    916:
+      @0 ns  route  data[dbase + 458], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 458], ancilla[cq]
+    917:
+      @0 ns  route  data[dbase + 1175], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1175], ancilla[cq]
+    918:
+      @0 ns  route  data[dbase + 459], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 459], ancilla[cq]
+    919:
+      @0 ns  route  data[dbase + 1176], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1176], ancilla[cq]
+    920:
+      @0 ns  route  data[dbase + 460], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 460], ancilla[cq]
+    921:
+      @0 ns  route  data[dbase + 1177], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1177], ancilla[cq]
+    922:
+      @0 ns  route  data[dbase + 461], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 461], ancilla[cq]
+    923:
+      @0 ns  route  data[dbase + 1178], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1178], ancilla[cq]
+    924:
+      @0 ns  route  data[dbase + 462], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 462], ancilla[cq]
+    925:
+      @0 ns  route  data[dbase + 1179], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1179], ancilla[cq]
+    926:
+      @0 ns  route  data[dbase + 463], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 463], ancilla[cq]
+    927:
+      @0 ns  route  data[dbase + 1180], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1180], ancilla[cq]
+    928:
+      @0 ns  route  data[dbase + 464], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 464], ancilla[cq]
+    929:
+      @0 ns  route  data[dbase + 1181], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1181], ancilla[cq]
+    930:
+      @0 ns  route  data[dbase + 465], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 465], ancilla[cq]
+    931:
+      @0 ns  route  data[dbase + 1182], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1182], ancilla[cq]
+    932:
+      @0 ns  route  data[dbase + 466], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 466], ancilla[cq]
+    933:
+      @0 ns  route  data[dbase + 1183], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1183], ancilla[cq]
+    934:
+      @0 ns  route  data[dbase + 467], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 467], ancilla[cq]
+    935:
+      @0 ns  route  data[dbase + 1184], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1184], ancilla[cq]
+    936:
+      @0 ns  route  data[dbase + 468], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 468], ancilla[cq]
+    937:
+      @0 ns  route  data[dbase + 1185], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1185], ancilla[cq]
+    938:
+      @0 ns  route  data[dbase + 469], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 469], ancilla[cq]
+    939:
+      @0 ns  route  data[dbase + 1186], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1186], ancilla[cq]
+    940:
+      @0 ns  route  data[dbase + 470], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 470], ancilla[cq]
+    941:
+      @0 ns  route  data[dbase + 1187], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1187], ancilla[cq]
+    942:
+      @0 ns  route  data[dbase + 471], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 471], ancilla[cq]
+    943:
+      @0 ns  route  data[dbase + 1188], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1188], ancilla[cq]
+    944:
+      @0 ns  route  data[dbase + 472], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 472], ancilla[cq]
+    945:
+      @0 ns  route  data[dbase + 1189], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1189], ancilla[cq]
+    946:
+      @0 ns  route  data[dbase + 473], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 473], ancilla[cq]
+    947:
+      @0 ns  route  data[dbase + 1190], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1190], ancilla[cq]
+    948:
+      @0 ns  route  data[dbase + 474], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 474], ancilla[cq]
+    949:
+      @0 ns  route  data[dbase + 1191], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1191], ancilla[cq]
+    950:
+      @0 ns  route  data[dbase + 475], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 475], ancilla[cq]
+    951:
+      @0 ns  route  data[dbase + 1192], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1192], ancilla[cq]
+    952:
+      @0 ns  route  data[dbase + 476], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 476], ancilla[cq]
+    953:
+      @0 ns  route  data[dbase + 1193], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1193], ancilla[cq]
+    954:
+      @0 ns  route  data[dbase + 477], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 477], ancilla[cq]
+    955:
+      @0 ns  route  data[dbase + 1194], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1194], ancilla[cq]
+    956:
+      @0 ns  route  data[dbase + 478], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 478], ancilla[cq]
+    957:
+      @0 ns  route  data[dbase + 1195], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1195], ancilla[cq]
+    958:
+      @0 ns  route  data[dbase + 479], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 479], ancilla[cq]
+    959:
+      @0 ns  route  data[dbase + 1196], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1196], ancilla[cq]
+    960:
+      @0 ns  route  data[dbase + 480], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 480], ancilla[cq]
+    961:
+      @0 ns  route  data[dbase + 1197], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1197], ancilla[cq]
+    962:
+      @0 ns  route  data[dbase + 481], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 481], ancilla[cq]
+    963:
+      @0 ns  route  data[dbase + 1198], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1198], ancilla[cq]
+    964:
+      @0 ns  route  data[dbase + 482], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 482], ancilla[cq]
+    965:
+      @0 ns  route  data[dbase + 1199], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1199], ancilla[cq]
+    966:
+      @0 ns  route  data[dbase + 483], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 483], ancilla[cq]
+    967:
+      @0 ns  route  data[dbase + 1200], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1200], ancilla[cq]
+    968:
+      @0 ns  route  data[dbase + 484], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 484], ancilla[cq]
+    969:
+      @0 ns  route  data[dbase + 1201], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1201], ancilla[cq]
+    970:
+      @0 ns  route  data[dbase + 485], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 485], ancilla[cq]
+    971:
+      @0 ns  route  data[dbase + 1202], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1202], ancilla[cq]
+    972:
+      @0 ns  route  data[dbase + 486], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 486], ancilla[cq]
+    973:
+      @0 ns  route  data[dbase + 1203], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1203], ancilla[cq]
+    974:
+      @0 ns  route  data[dbase + 487], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 487], ancilla[cq]
+    975:
+      @0 ns  route  data[dbase + 1204], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1204], ancilla[cq]
+    976:
+      @0 ns  route  data[dbase + 488], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 488], ancilla[cq]
+    977:
+      @0 ns  route  data[dbase + 1205], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1205], ancilla[cq]
+    978:
+      @0 ns  route  data[dbase + 489], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 489], ancilla[cq]
+    979:
+      @0 ns  route  data[dbase + 1206], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1206], ancilla[cq]
+    980:
+      @0 ns  route  data[dbase + 490], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 490], ancilla[cq]
+    981:
+      @0 ns  route  data[dbase + 1207], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1207], ancilla[cq]
+    982:
+      @0 ns  route  data[dbase + 491], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 491], ancilla[cq]
+    983:
+      @0 ns  route  data[dbase + 1208], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1208], ancilla[cq]
+    984:
+      @0 ns  route  data[dbase + 492], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 492], ancilla[cq]
+    985:
+      @0 ns  route  data[dbase + 1209], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1209], ancilla[cq]
+    986:
+      @0 ns  route  data[dbase + 493], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 493], ancilla[cq]
+    987:
+      @0 ns  route  data[dbase + 1210], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1210], ancilla[cq]
+    988:
+      @0 ns  route  data[dbase + 494], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 494], ancilla[cq]
+    989:
+      @0 ns  route  data[dbase + 1211], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1211], ancilla[cq]
+    990:
+      @0 ns  route  data[dbase + 495], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 495], ancilla[cq]
+    991:
+      @0 ns  route  data[dbase + 1212], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1212], ancilla[cq]
+    992:
+      @0 ns  route  data[dbase + 496], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 496], ancilla[cq]
+    993:
+      @0 ns  route  data[dbase + 1213], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1213], ancilla[cq]
+    994:
+      @0 ns  route  data[dbase + 497], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 497], ancilla[cq]
+    995:
+      @0 ns  route  data[dbase + 1214], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1214], ancilla[cq]
+    996:
+      @0 ns  route  data[dbase + 498], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 498], ancilla[cq]
+    997:
+      @0 ns  route  data[dbase + 1215], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1215], ancilla[cq]
+    998:
+      @0 ns  route  data[dbase + 499], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 499], ancilla[cq]
+    999:
+      @0 ns  route  data[dbase + 1216], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1216], ancilla[cq]
+    1000:
+      @0 ns  route  data[dbase + 500], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 500], ancilla[cq]
+    1001:
+      @0 ns  route  data[dbase + 1217], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1217], ancilla[cq]
+    1002:
+      @0 ns  route  data[dbase + 501], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 501], ancilla[cq]
+    1003:
+      @0 ns  route  data[dbase + 1218], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1218], ancilla[cq]
+    1004:
+      @0 ns  route  data[dbase + 502], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 502], ancilla[cq]
+    1005:
+      @0 ns  route  data[dbase + 1219], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1219], ancilla[cq]
+    1006:
+      @0 ns  route  data[dbase + 503], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 503], ancilla[cq]
+    1007:
+      @0 ns  route  data[dbase + 1220], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1220], ancilla[cq]
+    1008:
+      @0 ns  route  data[dbase + 504], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 504], ancilla[cq]
+    1009:
+      @0 ns  route  data[dbase + 1221], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1221], ancilla[cq]
+    1010:
+      @0 ns  route  data[dbase + 505], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 505], ancilla[cq]
+    1011:
+      @0 ns  route  data[dbase + 1222], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1222], ancilla[cq]
+    1012:
+      @0 ns  route  data[dbase + 506], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 506], ancilla[cq]
+    1013:
+      @0 ns  route  data[dbase + 1223], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1223], ancilla[cq]
+    1014:
+      @0 ns  route  data[dbase + 507], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 507], ancilla[cq]
+    1015:
+      @0 ns  route  data[dbase + 1224], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1224], ancilla[cq]
+    1016:
+      @0 ns  route  data[dbase + 508], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 508], ancilla[cq]
+    1017:
+      @0 ns  route  data[dbase + 1225], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1225], ancilla[cq]
+    1018:
+      @0 ns  route  data[dbase + 509], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 509], ancilla[cq]
+    1019:
+      @0 ns  route  data[dbase + 1226], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1226], ancilla[cq]
+    1020:
+      @0 ns  route  data[dbase + 510], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 510], ancilla[cq]
+    1021:
+      @0 ns  route  data[dbase + 1227], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1227], ancilla[cq]
+    1022:
+      @0 ns  route  data[dbase + 511], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 511], ancilla[cq]
+    1023:
+      @0 ns  route  data[dbase + 1228], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1228], ancilla[cq]
+    1024:
+      @0 ns  route  data[dbase + 512], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 512], ancilla[cq]
+    1025:
+      @0 ns  route  data[dbase + 1229], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1229], ancilla[cq]
+    1026:
+      @0 ns  route  data[dbase + 513], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 513], ancilla[cq]
+    1027:
+      @0 ns  route  data[dbase + 1230], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1230], ancilla[cq]
+    1028:
+      @0 ns  route  data[dbase + 514], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 514], ancilla[cq]
+    1029:
+      @0 ns  route  data[dbase + 1231], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1231], ancilla[cq]
+    1030:
+      @0 ns  route  data[dbase + 515], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 515], ancilla[cq]
+    1031:
+      @0 ns  route  data[dbase + 1232], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1232], ancilla[cq]
+    1032:
+      @0 ns  route  data[dbase + 516], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 516], ancilla[cq]
+    1033:
+      @0 ns  route  data[dbase + 1233], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1233], ancilla[cq]
+    1034:
+      @0 ns  route  data[dbase + 517], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 517], ancilla[cq]
+    1035:
+      @0 ns  route  data[dbase + 1234], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1234], ancilla[cq]
+    1036:
+      @0 ns  route  data[dbase + 518], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 518], ancilla[cq]
+    1037:
+      @0 ns  route  data[dbase + 1235], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1235], ancilla[cq]
+    1038:
+      @0 ns  route  data[dbase + 519], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 519], ancilla[cq]
+    1039:
+      @0 ns  route  data[dbase + 1236], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1236], ancilla[cq]
+    1040:
+      @0 ns  route  data[dbase + 520], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 520], ancilla[cq]
+    1041:
+      @0 ns  route  data[dbase + 1237], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1237], ancilla[cq]
+    1042:
+      @0 ns  route  data[dbase + 521], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 521], ancilla[cq]
+    1043:
+      @0 ns  route  data[dbase + 1238], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1238], ancilla[cq]
+    1044:
+      @0 ns  route  data[dbase + 522], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 522], ancilla[cq]
+    1045:
+      @0 ns  route  data[dbase + 1239], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1239], ancilla[cq]
+    1046:
+      @0 ns  route  data[dbase + 523], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 523], ancilla[cq]
+    1047:
+      @0 ns  route  data[dbase + 1240], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1240], ancilla[cq]
+    1048:
+      @0 ns  route  data[dbase + 524], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 524], ancilla[cq]
+    1049:
+      @0 ns  route  data[dbase + 1241], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1241], ancilla[cq]
+    1050:
+      @0 ns  route  data[dbase + 525], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 525], ancilla[cq]
+    1051:
+      @0 ns  route  data[dbase + 1242], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1242], ancilla[cq]
+    1052:
+      @0 ns  route  data[dbase + 526], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 526], ancilla[cq]
+    1053:
+      @0 ns  route  data[dbase + 1243], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1243], ancilla[cq]
+    1054:
+      @0 ns  route  data[dbase + 527], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 527], ancilla[cq]
+    1055:
+      @0 ns  route  data[dbase + 1244], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1244], ancilla[cq]
+    1056:
+      @0 ns  route  data[dbase + 528], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 528], ancilla[cq]
+    1057:
+      @0 ns  route  data[dbase + 1245], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1245], ancilla[cq]
+    1058:
+      @0 ns  route  data[dbase + 529], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 529], ancilla[cq]
+    1059:
+      @0 ns  route  data[dbase + 1246], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1246], ancilla[cq]
+    1060:
+      @0 ns  route  data[dbase + 530], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 530], ancilla[cq]
+    1061:
+      @0 ns  route  data[dbase + 1247], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1247], ancilla[cq]
+    1062:
+      @0 ns  route  data[dbase + 531], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 531], ancilla[cq]
+    1063:
+      @0 ns  route  data[dbase + 1248], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1248], ancilla[cq]
+    1064:
+      @0 ns  route  data[dbase + 532], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 532], ancilla[cq]
+    1065:
+      @0 ns  route  data[dbase + 1249], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1249], ancilla[cq]
+    1066:
+      @0 ns  route  data[dbase + 533], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 533], ancilla[cq]
+    1067:
+      @0 ns  route  data[dbase + 1250], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1250], ancilla[cq]
+    1068:
+      @0 ns  route  data[dbase + 534], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 534], ancilla[cq]
+    1069:
+      @0 ns  route  data[dbase + 1251], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1251], ancilla[cq]
+    1070:
+      @0 ns  route  data[dbase + 535], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 535], ancilla[cq]
+    1071:
+      @0 ns  route  data[dbase + 1252], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1252], ancilla[cq]
+    1072:
+      @0 ns  route  data[dbase + 536], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 536], ancilla[cq]
+    1073:
+      @0 ns  route  data[dbase + 1253], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1253], ancilla[cq]
+    1074:
+      @0 ns  route  data[dbase + 537], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 537], ancilla[cq]
+    1075:
+      @0 ns  route  data[dbase + 1254], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1254], ancilla[cq]
+    1076:
+      @0 ns  route  data[dbase + 538], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 538], ancilla[cq]
+    1077:
+      @0 ns  route  data[dbase + 1255], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1255], ancilla[cq]
+    1078:
+      @0 ns  route  data[dbase + 539], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 539], ancilla[cq]
+    1079:
+      @0 ns  route  data[dbase + 1256], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1256], ancilla[cq]
+    1080:
+      @0 ns  route  data[dbase + 540], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 540], ancilla[cq]
+    1081:
+      @0 ns  route  data[dbase + 1257], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1257], ancilla[cq]
+    1082:
+      @0 ns  route  data[dbase + 541], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 541], ancilla[cq]
+    1083:
+      @0 ns  route  data[dbase + 1258], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1258], ancilla[cq]
+    1084:
+      @0 ns  route  data[dbase + 542], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 542], ancilla[cq]
+    1085:
+      @0 ns  route  data[dbase + 1259], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1259], ancilla[cq]
+    1086:
+      @0 ns  route  data[dbase + 543], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 543], ancilla[cq]
+    1087:
+      @0 ns  route  data[dbase + 1260], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1260], ancilla[cq]
+    1088:
+      @0 ns  route  data[dbase + 544], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 544], ancilla[cq]
+    1089:
+      @0 ns  route  data[dbase + 1261], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1261], ancilla[cq]
+    1090:
+      @0 ns  route  data[dbase + 545], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 545], ancilla[cq]
+    1091:
+      @0 ns  route  data[dbase + 1262], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1262], ancilla[cq]
+    1092:
+      @0 ns  route  data[dbase + 546], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 546], ancilla[cq]
+    1093:
+      @0 ns  route  data[dbase + 1263], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1263], ancilla[cq]
+    1094:
+      @0 ns  route  data[dbase + 547], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 547], ancilla[cq]
+    1095:
+      @0 ns  route  data[dbase + 1264], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1264], ancilla[cq]
+    1096:
+      @0 ns  route  data[dbase + 548], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 548], ancilla[cq]
+    1097:
+      @0 ns  route  data[dbase + 1265], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1265], ancilla[cq]
+    1098:
+      @0 ns  route  data[dbase + 549], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 549], ancilla[cq]
+    1099:
+      @0 ns  route  data[dbase + 1266], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1266], ancilla[cq]
+    1100:
+      @0 ns  route  data[dbase + 550], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 550], ancilla[cq]
+    1101:
+      @0 ns  route  data[dbase + 1267], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1267], ancilla[cq]
+    1102:
+      @0 ns  route  data[dbase + 551], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 551], ancilla[cq]
+    1103:
+      @0 ns  route  data[dbase + 1268], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1268], ancilla[cq]
+    1104:
+      @0 ns  route  data[dbase + 552], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 552], ancilla[cq]
+    1105:
+      @0 ns  route  data[dbase + 1269], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1269], ancilla[cq]
+    1106:
+      @0 ns  route  data[dbase + 553], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 553], ancilla[cq]
+    1107:
+      @0 ns  route  data[dbase + 1270], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1270], ancilla[cq]
+    1108:
+      @0 ns  route  data[dbase + 554], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 554], ancilla[cq]
+    1109:
+      @0 ns  route  data[dbase + 1271], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1271], ancilla[cq]
+    1110:
+      @0 ns  route  data[dbase + 555], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 555], ancilla[cq]
+    1111:
+      @0 ns  route  data[dbase + 1272], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1272], ancilla[cq]
+    1112:
+      @0 ns  route  data[dbase + 556], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 556], ancilla[cq]
+    1113:
+      @0 ns  route  data[dbase + 1273], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1273], ancilla[cq]
+    1114:
+      @0 ns  route  data[dbase + 557], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 557], ancilla[cq]
+    1115:
+      @0 ns  route  data[dbase + 1274], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1274], ancilla[cq]
+    1116:
+      @0 ns  route  data[dbase + 558], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 558], ancilla[cq]
+    1117:
+      @0 ns  route  data[dbase + 1275], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1275], ancilla[cq]
+    1118:
+      @0 ns  route  data[dbase + 559], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 559], ancilla[cq]
+    1119:
+      @0 ns  route  data[dbase + 1276], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1276], ancilla[cq]
+    1120:
+      @0 ns  route  data[dbase + 560], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 560], ancilla[cq]
+    1121:
+      @0 ns  route  data[dbase + 1277], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1277], ancilla[cq]
+    1122:
+      @0 ns  route  data[dbase + 561], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 561], ancilla[cq]
+    1123:
+      @0 ns  route  data[dbase + 1278], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1278], ancilla[cq]
+    1124:
+      @0 ns  route  data[dbase + 562], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 562], ancilla[cq]
+    1125:
+      @0 ns  route  data[dbase + 1279], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1279], ancilla[cq]
+    1126:
+      @0 ns  route  data[dbase + 563], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 563], ancilla[cq]
+    1127:
+      @0 ns  route  data[dbase + 1280], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1280], ancilla[cq]
+    1128:
+      @0 ns  route  data[dbase + 564], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 564], ancilla[cq]
+    1129:
+      @0 ns  route  data[dbase + 1281], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1281], ancilla[cq]
+    1130:
+      @0 ns  route  data[dbase + 565], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 565], ancilla[cq]
+    1131:
+      @0 ns  route  data[dbase + 1282], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1282], ancilla[cq]
+    1132:
+      @0 ns  route  data[dbase + 566], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 566], ancilla[cq]
+    1133:
+      @0 ns  route  data[dbase + 1283], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1283], ancilla[cq]
+    1134:
+      @0 ns  route  data[dbase + 567], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 567], ancilla[cq]
+    1135:
+      @0 ns  route  data[dbase + 1284], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1284], ancilla[cq]
+    1136:
+      @0 ns  route  data[dbase + 568], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 568], ancilla[cq]
+    1137:
+      @0 ns  route  data[dbase + 1285], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1285], ancilla[cq]
+    1138:
+      @0 ns  route  data[dbase + 569], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 569], ancilla[cq]
+    1139:
+      @0 ns  route  data[dbase + 1286], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1286], ancilla[cq]
+    1140:
+      @0 ns  route  data[dbase + 570], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 570], ancilla[cq]
+    1141:
+      @0 ns  route  data[dbase + 1287], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1287], ancilla[cq]
+    1142:
+      @0 ns  route  data[dbase + 571], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 571], ancilla[cq]
+    1143:
+      @0 ns  route  data[dbase + 1288], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1288], ancilla[cq]
+    1144:
+      @0 ns  route  data[dbase + 572], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 572], ancilla[cq]
+    1145:
+      @0 ns  route  data[dbase + 1289], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1289], ancilla[cq]
+    1146:
+      @0 ns  route  data[dbase + 573], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 573], ancilla[cq]
+    1147:
+      @0 ns  route  data[dbase + 1290], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1290], ancilla[cq]
+    1148:
+      @0 ns  route  data[dbase + 574], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 574], ancilla[cq]
+    1149:
+      @0 ns  route  data[dbase + 1291], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1291], ancilla[cq]
+    1150:
+      @0 ns  route  data[dbase + 575], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 575], ancilla[cq]
+    1151:
+      @0 ns  route  data[dbase + 1292], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1292], ancilla[cq]
+    1152:
+      @0 ns  route  data[dbase + 576], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 576], ancilla[cq]
+    1153:
+      @0 ns  route  data[dbase + 1293], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1293], ancilla[cq]
+    1154:
+      @0 ns  route  data[dbase + 577], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 577], ancilla[cq]
+    1155:
+      @0 ns  route  data[dbase + 1294], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1294], ancilla[cq]
+    1156:
+      @0 ns  route  data[dbase + 578], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 578], ancilla[cq]
+    1157:
+      @0 ns  route  data[dbase + 1295], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1295], ancilla[cq]
+    1158:
+      @0 ns  route  data[dbase + 579], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 579], ancilla[cq]
+    1159:
+      @0 ns  route  data[dbase + 1296], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1296], ancilla[cq]
+    1160:
+      @0 ns  route  data[dbase + 580], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 580], ancilla[cq]
+    1161:
+      @0 ns  route  data[dbase + 1297], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1297], ancilla[cq]
+    1162:
+      @0 ns  route  data[dbase + 581], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 581], ancilla[cq]
+    1163:
+      @0 ns  route  data[dbase + 1298], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1298], ancilla[cq]
+    1164:
+      @0 ns  route  data[dbase + 582], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 582], ancilla[cq]
+    1165:
+      @0 ns  route  data[dbase + 1299], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1299], ancilla[cq]
+    1166:
+      @0 ns  route  data[dbase + 583], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 583], ancilla[cq]
+    1167:
+      @0 ns  route  data[dbase + 1300], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1300], ancilla[cq]
+    1168:
+      @0 ns  route  data[dbase + 584], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 584], ancilla[cq]
+    1169:
+      @0 ns  route  data[dbase + 1301], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1301], ancilla[cq]
+    1170:
+      @0 ns  route  data[dbase + 585], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 585], ancilla[cq]
+    1171:
+      @0 ns  route  data[dbase + 1302], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1302], ancilla[cq]
+    1172:
+      @0 ns  route  data[dbase + 586], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 586], ancilla[cq]
+    1173:
+      @0 ns  route  data[dbase + 1303], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1303], ancilla[cq]
+    1174:
+      @0 ns  route  data[dbase + 587], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 587], ancilla[cq]
+    1175:
+      @0 ns  route  data[dbase + 1304], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1304], ancilla[cq]
+    1176:
+      @0 ns  route  data[dbase + 588], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 588], ancilla[cq]
+    1177:
+      @0 ns  route  data[dbase + 1305], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1305], ancilla[cq]
+    1178:
+      @0 ns  route  data[dbase + 589], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 589], ancilla[cq]
+    1179:
+      @0 ns  route  data[dbase + 1306], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1306], ancilla[cq]
+    1180:
+      @0 ns  route  data[dbase + 590], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 590], ancilla[cq]
+    1181:
+      @0 ns  route  data[dbase + 1307], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1307], ancilla[cq]
+    1182:
+      @0 ns  route  data[dbase + 591], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 591], ancilla[cq]
+    1183:
+      @0 ns  route  data[dbase + 1308], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1308], ancilla[cq]
+    1184:
+      @0 ns  route  data[dbase + 592], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 592], ancilla[cq]
+    1185:
+      @0 ns  route  data[dbase + 1309], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1309], ancilla[cq]
+    1186:
+      @0 ns  route  data[dbase + 593], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 593], ancilla[cq]
+    1187:
+      @0 ns  route  data[dbase + 1310], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1310], ancilla[cq]
+    1188:
+      @0 ns  route  data[dbase + 594], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 594], ancilla[cq]
+    1189:
+      @0 ns  route  data[dbase + 1311], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1311], ancilla[cq]
+    1190:
+      @0 ns  route  data[dbase + 595], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 595], ancilla[cq]
+    1191:
+      @0 ns  route  data[dbase + 1312], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1312], ancilla[cq]
+    1192:
+      @0 ns  route  data[dbase + 596], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 596], ancilla[cq]
+    1193:
+      @0 ns  route  data[dbase + 1313], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1313], ancilla[cq]
+    1194:
+      @0 ns  route  data[dbase + 597], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 597], ancilla[cq]
+    1195:
+      @0 ns  route  data[dbase + 1314], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1314], ancilla[cq]
+    1196:
+      @0 ns  route  data[dbase + 598], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 598], ancilla[cq]
+    1197:
+      @0 ns  route  data[dbase + 1315], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1315], ancilla[cq]
+    1198:
+      @0 ns  route  data[dbase + 599], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 599], ancilla[cq]
+    1199:
+      @0 ns  route  data[dbase + 1316], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1316], ancilla[cq]
+    1200:
+      @0 ns  route  data[dbase + 600], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 600], ancilla[cq]
+    1201:
+      @0 ns  route  data[dbase + 1317], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1317], ancilla[cq]
+    1202:
+      @0 ns  route  data[dbase + 601], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 601], ancilla[cq]
+    1203:
+      @0 ns  route  data[dbase + 1318], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1318], ancilla[cq]
+    1204:
+      @0 ns  route  data[dbase + 602], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 602], ancilla[cq]
+    1205:
+      @0 ns  route  data[dbase + 1319], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1319], ancilla[cq]
+    1206:
+      @0 ns  route  data[dbase + 603], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 603], ancilla[cq]
+    1207:
+      @0 ns  route  data[dbase + 1320], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1320], ancilla[cq]
+    1208:
+      @0 ns  route  data[dbase + 604], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 604], ancilla[cq]
+    1209:
+      @0 ns  route  data[dbase + 1321], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1321], ancilla[cq]
+    1210:
+      @0 ns  route  data[dbase + 605], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 605], ancilla[cq]
+    1211:
+      @0 ns  route  data[dbase + 1322], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1322], ancilla[cq]
+    1212:
+      @0 ns  route  data[dbase + 606], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 606], ancilla[cq]
+    1213:
+      @0 ns  route  data[dbase + 1323], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1323], ancilla[cq]
+    1214:
+      @0 ns  route  data[dbase + 607], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 607], ancilla[cq]
+    1215:
+      @0 ns  route  data[dbase + 1324], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1324], ancilla[cq]
+    1216:
+      @0 ns  route  data[dbase + 608], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 608], ancilla[cq]
+    1217:
+      @0 ns  route  data[dbase + 1325], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1325], ancilla[cq]
+    1218:
+      @0 ns  route  data[dbase + 609], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 609], ancilla[cq]
+    1219:
+      @0 ns  route  data[dbase + 1326], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1326], ancilla[cq]
+    1220:
+      @0 ns  route  data[dbase + 610], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 610], ancilla[cq]
+    1221:
+      @0 ns  route  data[dbase + 1327], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1327], ancilla[cq]
+    1222:
+      @0 ns  route  data[dbase + 611], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 611], ancilla[cq]
+    1223:
+      @0 ns  route  data[dbase + 1328], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1328], ancilla[cq]
+    1224:
+      @0 ns  route  data[dbase + 612], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 612], ancilla[cq]
+    1225:
+      @0 ns  route  data[dbase + 1329], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1329], ancilla[cq]
+    1226:
+      @0 ns  route  data[dbase + 613], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 613], ancilla[cq]
+    1227:
+      @0 ns  route  data[dbase + 1330], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1330], ancilla[cq]
+    1228:
+      @0 ns  route  data[dbase + 614], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 614], ancilla[cq]
+    1229:
+      @0 ns  route  data[dbase + 1331], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1331], ancilla[cq]
+    1230:
+      @0 ns  route  data[dbase + 615], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 615], ancilla[cq]
+    1231:
+      @0 ns  route  data[dbase + 1332], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1332], ancilla[cq]
+    1232:
+      @0 ns  route  data[dbase + 616], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 616], ancilla[cq]
+    1233:
+      @0 ns  route  data[dbase + 1333], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1333], ancilla[cq]
+    1234:
+      @0 ns  route  data[dbase + 617], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 617], ancilla[cq]
+    1235:
+      @0 ns  route  data[dbase + 1334], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1334], ancilla[cq]
+    1236:
+      @0 ns  route  data[dbase + 618], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 618], ancilla[cq]
+    1237:
+      @0 ns  route  data[dbase + 1335], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1335], ancilla[cq]
+    1238:
+      @0 ns  route  data[dbase + 619], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 619], ancilla[cq]
+    1239:
+      @0 ns  route  data[dbase + 1336], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1336], ancilla[cq]
+    1240:
+      @0 ns  route  data[dbase + 620], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 620], ancilla[cq]
+    1241:
+      @0 ns  route  data[dbase + 1337], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1337], ancilla[cq]
+    1242:
+      @0 ns  route  data[dbase + 621], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 621], ancilla[cq]
+    1243:
+      @0 ns  route  data[dbase + 1338], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1338], ancilla[cq]
+    1244:
+      @0 ns  route  data[dbase + 622], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 622], ancilla[cq]
+    1245:
+      @0 ns  route  data[dbase + 1339], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1339], ancilla[cq]
+    1246:
+      @0 ns  route  data[dbase + 623], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 623], ancilla[cq]
+    1247:
+      @0 ns  route  data[dbase + 1340], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1340], ancilla[cq]
+    1248:
+      @0 ns  route  data[dbase + 624], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 624], ancilla[cq]
+    1249:
+      @0 ns  route  data[dbase + 1341], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1341], ancilla[cq]
+    1250:
+      @0 ns  route  data[dbase + 625], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 625], ancilla[cq]
+    1251:
+      @0 ns  route  data[dbase + 1342], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1342], ancilla[cq]
+    1252:
+      @0 ns  route  data[dbase + 626], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 626], ancilla[cq]
+    1253:
+      @0 ns  route  data[dbase + 1343], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1343], ancilla[cq]
+    1254:
+      @0 ns  route  data[dbase + 627], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 627], ancilla[cq]
+    1255:
+      @0 ns  route  data[dbase + 1344], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1344], ancilla[cq]
+    1256:
+      @0 ns  route  data[dbase + 628], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 628], ancilla[cq]
+    1257:
+      @0 ns  route  data[dbase + 1345], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1345], ancilla[cq]
+    1258:
+      @0 ns  route  data[dbase + 629], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 629], ancilla[cq]
+    1259:
+      @0 ns  route  data[dbase + 1346], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1346], ancilla[cq]
+    1260:
+      @0 ns  route  data[dbase + 630], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 630], ancilla[cq]
+    1261:
+      @0 ns  route  data[dbase + 1347], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1347], ancilla[cq]
+    1262:
+      @0 ns  route  data[dbase + 631], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 631], ancilla[cq]
+    1263:
+      @0 ns  route  data[dbase + 1348], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1348], ancilla[cq]
+    1264:
+      @0 ns  route  data[dbase + 632], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 632], ancilla[cq]
+    1265:
+      @0 ns  route  data[dbase + 1349], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1349], ancilla[cq]
+    1266:
+      @0 ns  route  data[dbase + 633], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 633], ancilla[cq]
+    1267:
+      @0 ns  route  data[dbase + 1350], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1350], ancilla[cq]
+    1268:
+      @0 ns  route  data[dbase + 634], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 634], ancilla[cq]
+    1269:
+      @0 ns  route  data[dbase + 1351], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1351], ancilla[cq]
+    1270:
+      @0 ns  route  data[dbase + 635], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 635], ancilla[cq]
+    1271:
+      @0 ns  route  data[dbase + 1352], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1352], ancilla[cq]
+    1272:
+      @0 ns  route  data[dbase + 636], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 636], ancilla[cq]
+    1273:
+      @0 ns  route  data[dbase + 1353], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1353], ancilla[cq]
+    1274:
+      @0 ns  route  data[dbase + 637], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 637], ancilla[cq]
+    1275:
+      @0 ns  route  data[dbase + 1354], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1354], ancilla[cq]
+    1276:
+      @0 ns  route  data[dbase + 638], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 638], ancilla[cq]
+    1277:
+      @0 ns  route  data[dbase + 1355], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1355], ancilla[cq]
+    1278:
+      @0 ns  route  data[dbase + 639], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 639], ancilla[cq]
+    1279:
+      @0 ns  route  data[dbase + 1356], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1356], ancilla[cq]
+    1280:
+      @0 ns  route  data[dbase + 640], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 640], ancilla[cq]
+    1281:
+      @0 ns  route  data[dbase + 1357], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1357], ancilla[cq]
+    1282:
+      @0 ns  route  data[dbase + 641], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 641], ancilla[cq]
+    1283:
+      @0 ns  route  data[dbase + 1358], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1358], ancilla[cq]
+    1284:
+      @0 ns  route  data[dbase + 642], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 642], ancilla[cq]
+    1285:
+      @0 ns  route  data[dbase + 1359], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1359], ancilla[cq]
+    1286:
+      @0 ns  route  data[dbase + 643], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 643], ancilla[cq]
+    1287:
+      @0 ns  route  data[dbase + 1360], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1360], ancilla[cq]
+    1288:
+      @0 ns  route  data[dbase + 644], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 644], ancilla[cq]
+    1289:
+      @0 ns  route  data[dbase + 1361], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1361], ancilla[cq]
+    1290:
+      @0 ns  route  data[dbase + 645], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 645], ancilla[cq]
+    1291:
+      @0 ns  route  data[dbase + 1362], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1362], ancilla[cq]
+    1292:
+      @0 ns  route  data[dbase + 646], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 646], ancilla[cq]
+    1293:
+      @0 ns  route  data[dbase + 1363], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1363], ancilla[cq]
+    1294:
+      @0 ns  route  data[dbase + 647], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 647], ancilla[cq]
+    1295:
+      @0 ns  route  data[dbase + 1364], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1364], ancilla[cq]
+    1296:
+      @0 ns  route  data[dbase + 648], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 648], ancilla[cq]
+    1297:
+      @0 ns  route  data[dbase + 1365], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1365], ancilla[cq]
+    1298:
+      @0 ns  route  data[dbase + 649], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 649], ancilla[cq]
+    1299:
+      @0 ns  route  data[dbase + 1366], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1366], ancilla[cq]
+    1300:
+      @0 ns  route  data[dbase + 650], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 650], ancilla[cq]
+    1301:
+      @0 ns  route  data[dbase + 1367], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1367], ancilla[cq]
+    1302:
+      @0 ns  route  data[dbase + 651], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 651], ancilla[cq]
+    1303:
+      @0 ns  route  data[dbase + 1368], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1368], ancilla[cq]
+    1304:
+      @0 ns  route  data[dbase + 652], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 652], ancilla[cq]
+    1305:
+      @0 ns  route  data[dbase + 1369], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1369], ancilla[cq]
+    1306:
+      @0 ns  route  data[dbase + 653], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 653], ancilla[cq]
+    1307:
+      @0 ns  route  data[dbase + 1370], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1370], ancilla[cq]
+    1308:
+      @0 ns  route  data[dbase + 654], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 654], ancilla[cq]
+    1309:
+      @0 ns  route  data[dbase + 1371], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1371], ancilla[cq]
+    1310:
+      @0 ns  route  data[dbase + 655], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 655], ancilla[cq]
+    1311:
+      @0 ns  route  data[dbase + 1372], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1372], ancilla[cq]
+    1312:
+      @0 ns  route  data[dbase + 656], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 656], ancilla[cq]
+    1313:
+      @0 ns  route  data[dbase + 1373], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1373], ancilla[cq]
+    1314:
+      @0 ns  route  data[dbase + 657], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 657], ancilla[cq]
+    1315:
+      @0 ns  route  data[dbase + 1374], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1374], ancilla[cq]
+    1316:
+      @0 ns  route  data[dbase + 658], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 658], ancilla[cq]
+    1317:
+      @0 ns  route  data[dbase + 1375], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1375], ancilla[cq]
+    1318:
+      @0 ns  route  data[dbase + 659], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 659], ancilla[cq]
+    1319:
+      @0 ns  route  data[dbase + 1376], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1376], ancilla[cq]
+    1320:
+      @0 ns  route  data[dbase + 660], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 660], ancilla[cq]
+    1321:
+      @0 ns  route  data[dbase + 1377], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1377], ancilla[cq]
+    1322:
+      @0 ns  route  data[dbase + 661], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 661], ancilla[cq]
+    1323:
+      @0 ns  route  data[dbase + 1378], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1378], ancilla[cq]
+    1324:
+      @0 ns  route  data[dbase + 662], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 662], ancilla[cq]
+    1325:
+      @0 ns  route  data[dbase + 1379], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1379], ancilla[cq]
+    1326:
+      @0 ns  route  data[dbase + 663], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 663], ancilla[cq]
+    1327:
+      @0 ns  route  data[dbase + 1380], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1380], ancilla[cq]
+    1328:
+      @0 ns  route  data[dbase + 664], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 664], ancilla[cq]
+    1329:
+      @0 ns  route  data[dbase + 1381], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1381], ancilla[cq]
+    1330:
+      @0 ns  route  data[dbase + 665], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 665], ancilla[cq]
+    1331:
+      @0 ns  route  data[dbase + 1382], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1382], ancilla[cq]
+    1332:
+      @0 ns  route  data[dbase + 666], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 666], ancilla[cq]
+    1333:
+      @0 ns  route  data[dbase + 1383], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1383], ancilla[cq]
+    1334:
+      @0 ns  route  data[dbase + 667], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 667], ancilla[cq]
+    1335:
+      @0 ns  route  data[dbase + 1384], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1384], ancilla[cq]
+    1336:
+      @0 ns  route  data[dbase + 668], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 668], ancilla[cq]
+    1337:
+      @0 ns  route  data[dbase + 1385], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1385], ancilla[cq]
+    1338:
+      @0 ns  route  data[dbase + 669], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 669], ancilla[cq]
+    1339:
+      @0 ns  route  data[dbase + 1386], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1386], ancilla[cq]
+    1340:
+      @0 ns  route  data[dbase + 670], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 670], ancilla[cq]
+    1341:
+      @0 ns  route  data[dbase + 1387], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1387], ancilla[cq]
+    1342:
+      @0 ns  route  data[dbase + 671], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 671], ancilla[cq]
+    1343:
+      @0 ns  route  data[dbase + 1388], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1388], ancilla[cq]
+    1344:
+      @0 ns  route  data[dbase + 672], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 672], ancilla[cq]
+    1345:
+      @0 ns  route  data[dbase + 1389], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1389], ancilla[cq]
+    1346:
+      @0 ns  route  data[dbase + 673], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 673], ancilla[cq]
+    1347:
+      @0 ns  route  data[dbase + 1390], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1390], ancilla[cq]
+    1348:
+      @0 ns  route  data[dbase + 674], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 674], ancilla[cq]
+    1349:
+      @0 ns  route  data[dbase + 1391], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1391], ancilla[cq]
+    1350:
+      @0 ns  route  data[dbase + 675], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 675], ancilla[cq]
+    1351:
+      @0 ns  route  data[dbase + 1392], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1392], ancilla[cq]
+    1352:
+      @0 ns  route  data[dbase + 676], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 676], ancilla[cq]
+    1353:
+      @0 ns  route  data[dbase + 1393], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1393], ancilla[cq]
+    1354:
+      @0 ns  route  data[dbase + 677], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 677], ancilla[cq]
+    1355:
+      @0 ns  route  data[dbase + 1394], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1394], ancilla[cq]
+    1356:
+      @0 ns  route  data[dbase + 678], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 678], ancilla[cq]
+    1357:
+      @0 ns  route  data[dbase + 1395], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1395], ancilla[cq]
+    1358:
+      @0 ns  route  data[dbase + 679], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 679], ancilla[cq]
+    1359:
+      @0 ns  route  data[dbase + 1396], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1396], ancilla[cq]
+    1360:
+      @0 ns  route  data[dbase + 680], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 680], ancilla[cq]
+    1361:
+      @0 ns  route  data[dbase + 1397], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1397], ancilla[cq]
+    1362:
+      @0 ns  route  data[dbase + 681], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 681], ancilla[cq]
+    1363:
+      @0 ns  route  data[dbase + 1398], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1398], ancilla[cq]
+    1364:
+      @0 ns  route  data[dbase + 682], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 682], ancilla[cq]
+    1365:
+      @0 ns  route  data[dbase + 1399], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1399], ancilla[cq]
+    1366:
+      @0 ns  route  data[dbase + 683], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 683], ancilla[cq]
+    1367:
+      @0 ns  route  data[dbase + 1400], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1400], ancilla[cq]
+    1368:
+      @0 ns  route  data[dbase + 684], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 684], ancilla[cq]
+    1369:
+      @0 ns  route  data[dbase + 1401], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1401], ancilla[cq]
+    1370:
+      @0 ns  route  data[dbase + 685], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 685], ancilla[cq]
+    1371:
+      @0 ns  route  data[dbase + 1402], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1402], ancilla[cq]
+    1372:
+      @0 ns  route  data[dbase + 686], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 686], ancilla[cq]
+    1373:
+      @0 ns  route  data[dbase + 1403], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1403], ancilla[cq]
+    1374:
+      @0 ns  route  data[dbase + 687], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 687], ancilla[cq]
+    1375:
+      @0 ns  route  data[dbase + 1404], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1404], ancilla[cq]
+    1376:
+      @0 ns  route  data[dbase + 688], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 688], ancilla[cq]
+    1377:
+      @0 ns  route  data[dbase + 1405], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1405], ancilla[cq]
+    1378:
+      @0 ns  route  data[dbase + 689], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 689], ancilla[cq]
+    1379:
+      @0 ns  route  data[dbase + 1406], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1406], ancilla[cq]
+    1380:
+      @0 ns  route  data[dbase + 690], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 690], ancilla[cq]
+    1381:
+      @0 ns  route  data[dbase + 1407], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1407], ancilla[cq]
+    1382:
+      @0 ns  route  data[dbase + 691], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 691], ancilla[cq]
+    1383:
+      @0 ns  route  data[dbase + 1408], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1408], ancilla[cq]
+    1384:
+      @0 ns  route  data[dbase + 692], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 692], ancilla[cq]
+    1385:
+      @0 ns  route  data[dbase + 1409], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1409], ancilla[cq]
+    1386:
+      @0 ns  route  data[dbase + 693], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 693], ancilla[cq]
+    1387:
+      @0 ns  route  data[dbase + 1410], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1410], ancilla[cq]
+    1388:
+      @0 ns  route  data[dbase + 694], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 694], ancilla[cq]
+    1389:
+      @0 ns  route  data[dbase + 1411], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1411], ancilla[cq]
+    1390:
+      @0 ns  route  data[dbase + 695], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 695], ancilla[cq]
+    1391:
+      @0 ns  route  data[dbase + 1412], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1412], ancilla[cq]
+    1392:
+      @0 ns  route  data[dbase + 696], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 696], ancilla[cq]
+    1393:
+      @0 ns  route  data[dbase + 1413], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1413], ancilla[cq]
+    1394:
+      @0 ns  route  data[dbase + 697], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 697], ancilla[cq]
+    1395:
+      @0 ns  route  data[dbase + 1414], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1414], ancilla[cq]
+    1396:
+      @0 ns  route  data[dbase + 698], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 698], ancilla[cq]
+    1397:
+      @0 ns  route  data[dbase + 1415], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1415], ancilla[cq]
+    1398:
+      @0 ns  route  data[dbase + 699], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 699], ancilla[cq]
+    1399:
+      @0 ns  route  data[dbase + 1416], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1416], ancilla[cq]
+    1400:
+      @0 ns  route  data[dbase + 700], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 700], ancilla[cq]
+    1401:
+      @0 ns  route  data[dbase + 1417], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1417], ancilla[cq]
+    1402:
+      @0 ns  route  data[dbase + 701], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 701], ancilla[cq]
+    1403:
+      @0 ns  route  data[dbase + 1418], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1418], ancilla[cq]
+    1404:
+      @0 ns  route  data[dbase + 702], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 702], ancilla[cq]
+    1405:
+      @0 ns  route  data[dbase + 1419], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1419], ancilla[cq]
+    1406:
+      @0 ns  route  data[dbase + 703], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 703], ancilla[cq]
+    1407:
+      @0 ns  route  data[dbase + 1420], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1420], ancilla[cq]
+    1408:
+      @0 ns  route  data[dbase + 704], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 704], ancilla[cq]
+    1409:
+      @0 ns  route  data[dbase + 1421], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1421], ancilla[cq]
+    1410:
+      @0 ns  route  data[dbase + 705], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 705], ancilla[cq]
+    1411:
+      @0 ns  route  data[dbase + 1422], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1422], ancilla[cq]
+    1412:
+      @0 ns  route  data[dbase + 706], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 706], ancilla[cq]
+    1413:
+      @0 ns  route  data[dbase + 1423], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1423], ancilla[cq]
+    1414:
+      @0 ns  route  data[dbase + 707], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 707], ancilla[cq]
+    1415:
+      @0 ns  route  data[dbase + 1424], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1424], ancilla[cq]
+    1416:
+      @0 ns  route  data[dbase + 708], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 708], ancilla[cq]
+    1417:
+      @0 ns  route  data[dbase + 1425], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1425], ancilla[cq]
+    1418:
+      @0 ns  route  data[dbase + 709], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 709], ancilla[cq]
+    1419:
+      @0 ns  route  data[dbase + 1426], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1426], ancilla[cq]
+    1420:
+      @0 ns  route  data[dbase + 710], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 710], ancilla[cq]
+    1421:
+      @0 ns  route  data[dbase + 1427], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1427], ancilla[cq]
+    1422:
+      @0 ns  route  data[dbase + 711], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 711], ancilla[cq]
+    1423:
+      @0 ns  route  data[dbase + 1428], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1428], ancilla[cq]
+    1424:
+      @0 ns  route  data[dbase + 712], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 712], ancilla[cq]
+    1425:
+      @0 ns  route  data[dbase + 1429], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1429], ancilla[cq]
+    1426:
+      @0 ns  route  data[dbase + 713], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 713], ancilla[cq]
+    1427:
+      @0 ns  route  data[dbase + 1430], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1430], ancilla[cq]
+    1428:
+      @0 ns  route  data[dbase + 714], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 714], ancilla[cq]
+    1429:
+      @0 ns  route  data[dbase + 1431], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1431], ancilla[cq]
+    1430:
+      @0 ns  route  data[dbase + 715], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 715], ancilla[cq]
+    1431:
+      @0 ns  route  data[dbase + 1432], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1432], ancilla[cq]
+    1432:
+      @0 ns  route  data[dbase + 716], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 716], ancilla[cq]
+    1433:
+      @0 ns  route  data[dbase + 1433], ancilla[cq]
+      @100 ns  CNOT  data[dbase + 1433], ancilla[cq]
+

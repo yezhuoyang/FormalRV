@@ -1,0 +1,3 @@
+spec addConstNoCarry:
+  resource { qubits: 3907 total, runtime: 18710484 ns, service_window: 60 .. 18710424 ns, gates: 977 total, factories: 3 total, decoders: 11 total, classical_data_bandwidth: 2038 bits/us, qubit_routing_bandwidth: 1680 qubits/us, ancilla_bandwidth: 820 qubits/us }
+

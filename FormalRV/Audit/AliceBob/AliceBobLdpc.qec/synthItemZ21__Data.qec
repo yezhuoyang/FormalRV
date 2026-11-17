@@ -1,0 +1,18 @@
+gadget synthItemZ21__Data[LogicData: 308, c: 57968, ancilla: 58001](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires w0 + 1 ≤ 1434
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,33)
+  merged_operand_2 LogicDataMerged0 = merge Y[Data[w0/1434][w0%1434]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,33) -> c[0,32) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=16 using ancilla[33,58001) -> syndrome[0,57968)
+  decode rounds=16 syndrome[0,57968)
+  decode rounds=16 c[0,32)
+  Y[Data[w0/1434][w0%1434]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  measure X[LogicalAncilla[0][0]] -> c[32,45)
+  decode rounds=1 c[32,45)
+  frame on c[30,32) Y[Data[w0/1434][w0%1434]]
+  frame on c[32,45) Y[Data[w0/1434][w0%1434]]
+  frame Y[Data[w0/1434][w0%1434]]
+

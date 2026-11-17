@@ -1,0 +1,14 @@
+gadget mzDescending__s34__base_v1380[LogicData: 308, c: 5304, ancilla: 6222](W, base, qecParam57, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < 3 ∧ (∀ k < W . base + 3*k < dim) ∧ qecParam57 + W ≤ dim ∧ (∀ i < W . ∀ j < W . base + 3*i ≠ qecParam57 + j)
+  for 0 <= qecSpecial83 < 34:
+    alloc ancilla[qecSpecial83*183,qecSpecial83*183 + 1)
+    prepare |+> -> ancilla[qecSpecial83*183,qecSpecial83*183 + 1)
+    alloc ancilla[qecSpecial83*183 + 1,qecSpecial83*183 + 27)
+    merged_operand_1 LogicDataMerged0 = merge Z[Aux[qecSpecial83*3 + 1380 - 1379][0]] with ancilla[qecSpecial83*183,qecSpecial83*183 + 1) checks ancilla[qecSpecial83*183 + 1,qecSpecial83*183 + 27) -> c[qecSpecial83*26,qecSpecial83*26 + 26) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=13 using ancilla[qecSpecial83*183 + 27,qecSpecial83*183 + 183) -> syndrome[qecSpecial83*156,qecSpecial83*156 + 156)
+    decode rounds=13 syndrome[qecSpecial83*156,qecSpecial83*156 + 156)
+    decode rounds=13 c[qecSpecial83*26,qecSpecial83*26 + 26)
+    Z[Aux[qecSpecial83*3 + 1380 - 1379][0]] = split LogicDataMerged0
+    source c[qecParam57 + qecSpecial83] <- c[qecSpecial83*26 + 24,qecSpecial83*26 + 26)
+    frame on source c[qecParam57 + qecSpecial83] X[Aux[qecSpecial83*3 + 1380 - 1379][0]]
+

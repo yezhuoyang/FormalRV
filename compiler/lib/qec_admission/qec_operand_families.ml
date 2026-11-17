@@ -12,11 +12,12 @@ let factors = function
   | MeasLogical(f,_) | PrepState(_,PLogical f) -> [f]
   | PpmRot r -> r.raxis
   | Transversal x -> x.tblocks
+  | TransversalFan x -> [x.ucover; x.ufan.ffactor]
   | Surgery x -> List.concat (surgery_products ~products:x.products ~pfam:x.pfam)
   | SplitSurgery (ts, f, _, _) -> List.concat (surgery_products ~products:ts ~pfam:f)
   | ExtractSurgery _ -> []
   | CatMeasure x -> List.concat x.cmproducts
-  | Alloc _ | PrepPlus _ | PrepState(_,PFresh _) | Request _ | Extract(_,None)
+  | Alloc _ | PrepPlus _ | PrepState(_,(PFresh _ | PFreshOf _)) | Request _ | Extract(_,None)
   | Split None | Release | Decode _ | Magic _ | ParityRec _ | StoreSrc _ -> []
 
 let data_name fallback formals =
@@ -40,7 +41,7 @@ let validate (file : qec_file) =
       | (ForRange(_,_,_,b) | Guard(_,b)) :: rest -> walk (b :: rest)
       | Stmt s :: rest ->
           List.iter (fun f ->
-            if f.lfam <> data && f.lfam <> "LogicalAncilla" then
+            if f.lfam <> data && not (is_lanc f.lfam) then
               raise (Invalid (Printf.sprintf
                 "%s: unknown operand family `%s`; this unit has data family `%s` and LogicalAncilla"
                 where f.lfam data))) (factors s);

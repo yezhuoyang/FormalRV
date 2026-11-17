@@ -114,3 +114,8 @@
  (name window_trace)
  (modules window_trace)
  (libraries formalrv_compile))
+
+(executable
+ (name gate_alphabet)
+ (modules gate_alphabet)
+ (libraries formalrv_compile))

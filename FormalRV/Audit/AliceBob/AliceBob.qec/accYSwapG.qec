@@ -1,0 +1,6 @@
+gadget accYSwapG[LogicData: 1686, c: bits*84, ancilla: bits*84](bits, aBase, yBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 0 < 3 ∧ 0 < 3 ∧ (∀ i < bits . aBase + 3*i < dim) ∧ (∀ i < bits . yBase + 3*i < dim) ∧ (∀ i < bits . ∀ k < bits . aBase + 3*i ≠ yBase + 3*k)
+  cxCascade(bits, 3, aBase, 3, yBase, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  cxCascade(bits, 3, yBase, 3, aBase, rv_database, bits*28, 0, bits*28, 0, LogicData, LogicalAncilla)
+  cxCascade(bits, 3, aBase, 3, yBase, rv_database, bits*56, 0, bits*56, 0, LogicData, LogicalAncilla)
+

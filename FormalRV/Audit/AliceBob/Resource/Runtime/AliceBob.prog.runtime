@@ -1,0 +1,16 @@
+runtime AliceBob.prog
+layer prog
+program FormalRV/Audit/AliceBob/AliceBob.prog
+inputs FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs
+services AliceBob.prog.services
+paper alicebob
+source FormalRV/Audit/AliceBob/AliceBob.prog
+timed gidneyAddNoCarry adder_toffoli
+timed gidneyAddMeasured adder_toffoli
+timed gidneyCompare adder_toffoli
+timed lookupPP lookup_toffoli
+timed powerProduct lookup_toffoli
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args
+bound 17553230730000 ns

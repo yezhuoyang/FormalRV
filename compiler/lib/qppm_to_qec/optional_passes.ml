@@ -32,6 +32,8 @@ let split_residues = make "split-residues" "FORMALRV_SPLIT_RESIDUES" "QPPM"
   "a choice by `e mod k` on a gadget's formals becomes a literal: copies of the gadget under the residues its calls establish, loops reaching such a formal unrolled by k in order"
 let clone_by_value = make "clone-by-value" "FORMALRV_CLONE_BY_VALUE" "QPPM"
   "a gadget whose formal reaches a data-qubit address gets a copy per closed parameter expression its calls pass; short literal loops reaching an address are unrolled (placement by regions)"
+let literal_choices = make "literal-choices" "FORMALRV_LITERAL_CHOICES" "QPPM"
+  "with a pass that copies gadgets: a choice whose condition is a number in a copy or in an unrolled trip is the arm taken, so no copy is made for a call no trip makes"
 let clone_fan_widths = make "clone-fan-widths" "FORMALRV_CLONE_FAN_WIDTHS" "QPPM"
   "a gadget whose formal bounds a fan-out (the loop `fuse-fanout` fuses) gets a copy per closed expression its calls pass, so the family merge has a literal size"
 let window_copies = make "window-copies" "FORMALRV_WINDOW_COPIES" "QPPM"
@@ -98,6 +100,8 @@ let boundary_contacts = make "boundary-contacts" "FORMALRV_BOUNDARY_CONTACTS" "Q
   "with merge-batches: products that touch a shared block with different Paulis join a batch when they commute overall, so their contacts on that block's different boundaries run in the same rounds, ordered only on the qubits they share"
 let transversal_s = make "transversal-s" "FORMALRV_TRANSVERSAL_S" "VQEC"
   "a |Y+> quarter rotation of a Z logical on a k = 1 code that declares S or Sdg as a gate without a move is that gate and one round: no port, no merge, no record"
+let cat_cells = make "cat-cells" "FORMALRV_CAT_CELLS" "QPPM"
+  "a .qppm compiled with the standard form (each Toffoli through |AutoCCZ> or |CCZ>) has its templates read back and selected again in the cat form (TofAndOpen, as `prepare_mapped_qppm --and-open` selects them from the source): each Toffoli window the AND cell, which assumes a target in |0>, the X quarter of a Hadamard coupled in X, two CNOTs from one control selected one by one, a Pauli between two equal CNOTs conjugated; a body that is not the standard form's output is refused"
 let root_inline = make "root-inline" "FORMALRV_ROOT_INLINE" "QPPM"
   "the program body's calls become their gadgets' bodies (FORMALRV_ROOT_INLINE_DEPTH levels, default 1), so each phase is a statement of the program frame"
 let zone_to_use = make "zone-to-use" "FORMALRV_ZONE_TO_USE" "QPPM"
@@ -144,6 +148,12 @@ let fuse_h = make "fuse-h" "FORMALRV_FUSE_H" "VQEC"
   "R(Z) R(X) R(Z) becomes H through one |+> block"
 let fuse_fanout = make "fuse-fanout" "FORMALRV_FUSE_FANOUT" "VQEC"
   "a loop of guarded CX with one control becomes one fan-out CNOT over the family"
+let cover_gates = make "cover-gates" "FORMALRV_COVER_GATES" "VQEC"
+  "a logical X row that is a product of X alone is reached through a block laid over its support (docs/design/COVER_ACCESS_PROPOSAL.md): a measurement of such a row, or of a product of rows named by numbers, is a fresh chain in |+>, `transversal CX` from it onto the rows, the rounds of both blocks and the chain's X readout; a fused CX or CX pair onto such rows is the same chain joined to the control by one Z product; with reset-read, the X readout of a qubit of a block with several logical qubits is that measurement, a Z measurement and a frame"
+let transversal_cx = make "transversal-cx" "FORMALRV_TRANSVERSAL_CX" "VQEC"
+  "the pass chain's part of transversal-gates (which the chain does not lower): a fused CX between logical 0 of two data blocks of one k = 1 code whose transversal CX is certified is `transversal CX` and one syndrome round per physical layer of each block; under a layout, where the blocks' family has that code"
+let cover_fanout = make "cover-fanout" "FORMALRV_COVER_FANOUT" "VQEC"
+  "with cover-gates: a loop of guarded CX with one control onto logical X rows of one block, the rows numbers in the loop, becomes one covering block laid over the union of the rows, its CNOT gates under the guards (docs/design/COVER_ACCESS_PROPOSAL.md, D)"
 let dead_port_read = make "dead-port-read" "FORMALRV_DEAD_PORT_READ" "VQEC"
   "an X or Z measurement of a port with no later use becomes a transversal readout of its block"
 let port_read_any_k = make "port-read-any-k" "FORMALRV_PORT_READ_ANY_K" "VQEC"
@@ -215,9 +225,9 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
-let all = [ root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; pair_levels; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
+let all = [ cat_cells; root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; pair_levels; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; literal_choices; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
-            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families; commuting_groups; port_lanes; trip_bodies; data_first; source_stores; magic_chunks; literal_base; cat_measure; joint_windows; masked_fixups; shared_ports; trip_outcomes;
+            transversal_cx; cover_gates; cover_fanout; dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families; commuting_groups; port_lanes; trip_bodies; data_first; source_stores; magic_chunks; literal_base; cat_measure; joint_windows; masked_fixups; shared_ports; trip_outcomes;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 
 let unselectable : (string * string) list = []

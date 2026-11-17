@@ -1,0 +1,8 @@
+gadget gidneyForwardProp[LogicData: 1686, c: nSeg*5832, ancilla: nSeg*5664](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 1 ≤ nSeg ∧ base + 3*nSeg + 2 ≤ dim
+  for 0 <= qecSpecial1 < nSeg:
+    for 0 <= rv_g0 < 1 - (1 - qecSpecial1):
+      gidneyInterior(qecSpecial1, rv_database, qecSpecial1*5664, qecSpecial1*12, qecSpecial1*5292, qecSpecial1*540, LogicData, LogicalAncilla)
+    for 0 <= rv_e0 < 1 - (1 - (1 - qecSpecial1)):
+      gidneyFirst(rv_database, qecSpecial1*5664 + 2846, qecSpecial1*12 + 6, qecSpecial1*5292 + 2660, qecSpecial1*540 + 270, LogicData, LogicalAncilla)
+

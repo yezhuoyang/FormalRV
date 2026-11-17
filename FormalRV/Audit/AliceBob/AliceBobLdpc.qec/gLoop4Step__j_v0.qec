@@ -1,0 +1,218 @@
+gadget gLoop4Step__j_v0[LogicData: 308, c: 1252380, ancilla: 1333245](trunc, j, tOff, qecParam23, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ 0 < trunc ∧ trunc ≤ 8589934592 ∧ ell + 1 ≤ W4*5 ∧ j < W4 ∧ tOff = i*primeStride + offL4 + j*2*32 ∧ modN/2^shT ≤ trunc ∧ 1484 ≤ 1484 ∧ 1484 + 3*(ell + 2) ≤ 1616 ∧ 1621 ≤ 1622 ∧ 1654 ≤ dim ∧ qecParam23 + 226 ≤ recTop ∧ 1484 + 3*(ell + 1) + 1 ≤ top ∧ 1654 ≤ top ∧ top ≤ qecParam23 ∧ recTop ≤ dim ∧ 1484 + 3*(W4*5) ≤ 1616
+  cxCascade__s5__cBase_v1485_cStride_v3_tBase_v1616_tStride_v1(5, 3, 1485, 1, 1616, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  lookupPP__s34_5__posBase_v1379(5, 34, 1379, tOff, qecParam23, 0, 120, 0, 120, 0, Data, LogicalAncilla, Aux)
+  gidneyModAddSub__s33(33, qecParam23 + 26, 1379, 247107, 645, 232932, 23010, Data, LogicalAncilla, Aux)
+  mxDescending__s34__base_v1379(34, 1379, qecParam23 + 59, 0, 479187, 1305, 450756, 46176, Data, LogicalAncilla, Aux)
+  transversal CX Aux[100] Aux[104]
+  extract Aux[100][0] rounds=1 using ancilla[479187,479199) -> syndrome[450756,450768)
+  extract Aux[104][0] rounds=1 using ancilla[479199,479211) -> syndrome[450768,450780)
+  decode rounds=1 syndrome[450756,450768)
+  decode rounds=1 syndrome[450768,450780)
+  conditionalAddPNC__s34__flag_v104(34, 104, trunc, qecParam23 + 93, 1379, 479211, 1305, 450780, 46618, Data, LogicalAncilla, Aux)
+  measure X[Aux[104][0]] -> c[69784,69797)
+  prepare |0> -> Aux[104][0]
+  decode rounds=1 c[69784,69797)
+  source c[qecParam23 + 126] <- c[69784,69797)
+  when source c[qecParam23 + 126]:
+    lookupPP__s34_5__posBase_v1379(5, 34, 1379, tOff + 32, qecParam23 + 127, 0, 712923, 1965, 670236, 69797, Data, LogicalAncilla, Aux)
+    gidneyCompare__s34(34, qecParam23 + 153, 1379, 959910, 2610, 903048, 92807, Data, LogicalAncilla, Aux)
+    mxDescending__s34__base_v1379(34, 1379, qecParam23 + 187, 0, 1154361, 3181, 1085700, 112034, Data, LogicalAncilla, Aux)
+  powerProduct__s2__qecParam66_v1616_qecParam67_v1622(2, 1616, 1622, 0, 1154361, 3181, 1085700, 112476, Data, LogicalAncilla, Aux)
+  powerProduct__s3__qecParam66_v1618_qecParam67_v1626(3, 1618, 1626, 0, 1156620, 3188, 1087824, 112697, Data, LogicalAncilla, Aux)
+  for 0 <= gridpass_layer3 < 8:
+    for 0 <= gridpass_row3__par < 4:
+      for 0 <= rv_g10 < 1 - (1 - (1 - (gridpass_row3__par + gridpass_layer3 - 7))):
+        parity c[gridpass_layer3*944 + gridpass_row3__par*236 + 114023,gridpass_layer3*944 + gridpass_row3__par*236 + 114024) <- ⊕ qecSpecial98 < 34 . (source c[qecSpecial98 + qecParam23 + 59] ∧ Tbar[qecSpecial98*4 + gridpass_row3__par + tOff*4096]/2^(gridpass_row3__par + gridpass_layer3)%2)
+        when c[gridpass_layer3*944 + gridpass_row3__par*236 + 114023,gridpass_layer3*944 + gridpass_row3__par*236 + 114024):
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3230,gridpass_layer3*24 + gridpass_row3__par*6 + 3231)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3230,gridpass_layer3*24 + gridpass_row3__par*6 + 3231)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169958,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169959)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169958,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169959)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169959,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169985)
+          merged_operand_2 LogicDataMerged0 = merge Z[Aux[gridpass_row3__par + 243][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3230][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169958,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169959) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169959,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169985) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114024,gridpass_layer3*944 + gridpass_row3__par*236 + 114050) commuting=proved
+          extract LogicDataMerged0[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1169985,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170297) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100352,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100664)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100352,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100664)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114024,gridpass_layer3*944 + gridpass_row3__par*236 + 114050)
+          Z[Aux[gridpass_row3__par + 243][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3230][0]] = split LogicDataMerged0
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3230][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114050,gridpass_layer3*944 + gridpass_row3__par*236 + 114063)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114050,gridpass_layer3*944 + gridpass_row3__par*236 + 114063)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114048,gridpass_layer3*944 + gridpass_row3__par*236 + 114050) Z[Aux[gridpass_row3__par + 243][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114050,gridpass_layer3*944 + gridpass_row3__par*236 + 114063) Z[Aux[gridpass_row3__par + 243][0]]
+          frame Z[Aux[gridpass_row3__par + 243][0]]
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3231,gridpass_layer3*24 + gridpass_row3__par*6 + 3232)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3231,gridpass_layer3*24 + gridpass_row3__par*6 + 3232)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170297,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170298)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170297,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170298)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170298,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170324)
+          merged_operand_2 LogicDataMerged1 = merge Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3231][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170297,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170298) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170298,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170324) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114063,gridpass_layer3*944 + gridpass_row3__par*236 + 114089) commuting=proved
+          extract LogicDataMerged1[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170324,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170636) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100664,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100976)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100664,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100976)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114063,gridpass_layer3*944 + gridpass_row3__par*236 + 114089)
+          Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3231][0]] = split LogicDataMerged1
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3231][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114089,gridpass_layer3*944 + gridpass_row3__par*236 + 114102)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114089,gridpass_layer3*944 + gridpass_row3__par*236 + 114102)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114087,gridpass_layer3*944 + gridpass_row3__par*236 + 114089) Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114089,gridpass_layer3*944 + gridpass_row3__par*236 + 114102) Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]]
+          frame Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]]
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3232,gridpass_layer3*24 + gridpass_row3__par*6 + 3233)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3232,gridpass_layer3*24 + gridpass_row3__par*6 + 3233)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170636,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170637)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170636,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170637)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170637,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170663)
+          merged_operand_3 LogicDataMerged2 = merge Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3232][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170636,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170637) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170637,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170663) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114102,gridpass_layer3*944 + gridpass_row3__par*236 + 114128) commuting=proved
+          extract LogicDataMerged2[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1170663,gridpass_layer3*9384 + gridpass_row3__par*2346 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 + 247)))))*12 + 24)*13 + 1170663) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100976,gridpass_layer3*8736 + gridpass_row3__par*2184 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 + 247)))))*12 + 24)*13 + 1100976)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1100976,gridpass_layer3*8736 + gridpass_row3__par*2184 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 + 247)))))*12 + 24)*13 + 1100976)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114102,gridpass_layer3*944 + gridpass_row3__par*236 + 114128)
+          Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3232][0]] = split LogicDataMerged2
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3232][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114128,gridpass_layer3*944 + gridpass_row3__par*236 + 114141)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114128,gridpass_layer3*944 + gridpass_row3__par*236 + 114141)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114126,gridpass_layer3*944 + gridpass_row3__par*236 + 114128) Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114128,gridpass_layer3*944 + gridpass_row3__par*236 + 114141) Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 + 247][0]]
+      for 0 <= rv_e10 < 1 - (1 - (gridpass_row3__par + gridpass_layer3 - 7)):
+        parity c[gridpass_layer3*944 + gridpass_row3__par*236 + 114141,gridpass_layer3*944 + gridpass_row3__par*236 + 114142) <- ⊕ qecSpecial98 < 34 . (source c[qecSpecial98 + qecParam23 + 59] ∧ Tbar[qecSpecial98*4 + gridpass_row3__par + tOff*4096]/2^(gridpass_row3__par + gridpass_layer3 - 8)%2)
+        when c[gridpass_layer3*944 + gridpass_row3__par*236 + 114141,gridpass_layer3*944 + gridpass_row3__par*236 + 114142):
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3233,gridpass_layer3*24 + gridpass_row3__par*6 + 3234)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3233,gridpass_layer3*24 + gridpass_row3__par*6 + 3234)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171131,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171132)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171131,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171132)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171132,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171158)
+          merged_operand_2 LogicDataMerged3 = merge Z[Aux[gridpass_row3__par + 243][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3233][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171131,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171132) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171132,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171158) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114142,gridpass_layer3*944 + gridpass_row3__par*236 + 114168) commuting=proved
+          extract LogicDataMerged3[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171158,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171470) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101444,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101756)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101444,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101756)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114142,gridpass_layer3*944 + gridpass_row3__par*236 + 114168)
+          Z[Aux[gridpass_row3__par + 243][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3233][0]] = split LogicDataMerged3
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3233][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114168,gridpass_layer3*944 + gridpass_row3__par*236 + 114181)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114168,gridpass_layer3*944 + gridpass_row3__par*236 + 114181)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114166,gridpass_layer3*944 + gridpass_row3__par*236 + 114168) Z[Aux[gridpass_row3__par + 243][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114168,gridpass_layer3*944 + gridpass_row3__par*236 + 114181) Z[Aux[gridpass_row3__par + 243][0]]
+          frame Z[Aux[gridpass_row3__par + 243][0]]
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3234,gridpass_layer3*24 + gridpass_row3__par*6 + 3235)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3234,gridpass_layer3*24 + gridpass_row3__par*6 + 3235)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171470,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171471)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171470,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171471)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171471,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171497)
+          merged_operand_2 LogicDataMerged4 = merge Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3234][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171470,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171471) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171471,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171497) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114181,gridpass_layer3*944 + gridpass_row3__par*236 + 114207) commuting=proved
+          extract LogicDataMerged4[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171497,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171809) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101756,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1102068)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1101756,gridpass_layer3*8736 + gridpass_row3__par*2184 + 1102068)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114181,gridpass_layer3*944 + gridpass_row3__par*236 + 114207)
+          Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3234][0]] = split LogicDataMerged4
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3234][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114207,gridpass_layer3*944 + gridpass_row3__par*236 + 114220)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114207,gridpass_layer3*944 + gridpass_row3__par*236 + 114220)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114205,gridpass_layer3*944 + gridpass_row3__par*236 + 114207) Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114207,gridpass_layer3*944 + gridpass_row3__par*236 + 114220) Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]]
+          frame Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]]
+          alloc LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3235,gridpass_layer3*24 + gridpass_row3__par*6 + 3236)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3235,gridpass_layer3*24 + gridpass_row3__par*6 + 3236)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171809,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171810)
+          prepare |+> -> ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171809,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171810)
+          alloc ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171810,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171836)
+          merged_operand_3 LogicDataMerged5 = merge Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3235][0]] with ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171809,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171810) checks ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171810,gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171836) -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114220,gridpass_layer3*944 + gridpass_row3__par*236 + 114246) commuting=proved
+          extract LogicDataMerged5[0][0] rounds=13 using ancilla[gridpass_layer3*9384 + gridpass_row3__par*2346 + 1171836,gridpass_layer3*9384 + gridpass_row3__par*2346 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 - 8 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 - 8 + 247)))))*12 + 24)*13 + 1171836) -> syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1102068,gridpass_layer3*8736 + gridpass_row3__par*2184 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 - 8 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 - 8 + 247)))))*12 + 24)*13 + 1102068)
+          decode rounds=13 syndrome[gridpass_layer3*8736 + gridpass_row3__par*2184 + 1102068,gridpass_layer3*8736 + gridpass_row3__par*2184 + ((1 - (1 - (gridpass_row3__par + gridpass_layer3 - 8 + 247 - (gridpass_row3__par + 243) + (gridpass_row3__par + 243 - (gridpass_row3__par + gridpass_layer3 - 8 + 247)))))*12 + 24)*13 + 1102068)
+          decode rounds=13 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114220,gridpass_layer3*944 + gridpass_row3__par*236 + 114246)
+          Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3235][0]] = split LogicDataMerged5
+          measure X[LogicalAncilla[gridpass_layer3*24 + gridpass_row3__par*6 + 3235][0]] -> c[gridpass_layer3*944 + gridpass_row3__par*236 + 114246,gridpass_layer3*944 + gridpass_row3__par*236 + 114259)
+          decode rounds=1 c[gridpass_layer3*944 + gridpass_row3__par*236 + 114246,gridpass_layer3*944 + gridpass_row3__par*236 + 114259)
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114244,gridpass_layer3*944 + gridpass_row3__par*236 + 114246) Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]]
+          frame on c[gridpass_layer3*944 + gridpass_row3__par*236 + 114246,gridpass_layer3*944 + gridpass_row3__par*236 + 114259) Z[Aux[gridpass_row3__par + 243][0]] Z[Aux[gridpass_row3__par + gridpass_layer3 - 8 + 247][0]]
+  for 0 <= gridpass_layer1 < 8:
+    for 0 <= gridpass_row1__par < 4:
+      for 0 <= rv_g11 < 1 - (1 - (1 - (gridpass_row1__par + gridpass_layer1 - 7))):
+        parity c[gridpass_layer1*944 + gridpass_row1__par*236 + 121575,gridpass_layer1*944 + gridpass_row1__par*236 + 121576) <- ⊕ qecSpecial95 < 34 . (source c[qecParam23 + qecSpecial95 + 187] ∧ Tbar[qecSpecial95*4 + gridpass_row1__par + tOff*4096 + 131072]/2^(gridpass_row1__par + gridpass_layer1)%2)
+        when c[gridpass_layer1*944 + gridpass_row1__par*236 + 121575,gridpass_layer1*944 + gridpass_row1__par*236 + 121576):
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3422,gridpass_layer1*24 + gridpass_row1__par*6 + 3423)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3422,gridpass_layer1*24 + gridpass_row1__par*6 + 3423)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245030,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245031)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245030,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245031)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245031,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245057)
+          merged_operand_2 LogicDataMerged6 = merge Z[Aux[gridpass_row1__par + 243][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3422][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245030,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245031) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245031,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245057) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121576,gridpass_layer1*944 + gridpass_row1__par*236 + 121602) commuting=proved
+          extract LogicDataMerged6[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245057,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245369) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170240,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170552)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170240,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170552)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121576,gridpass_layer1*944 + gridpass_row1__par*236 + 121602)
+          Z[Aux[gridpass_row1__par + 243][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3422][0]] = split LogicDataMerged6
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3422][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121602,gridpass_layer1*944 + gridpass_row1__par*236 + 121615)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121602,gridpass_layer1*944 + gridpass_row1__par*236 + 121615)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121600,gridpass_layer1*944 + gridpass_row1__par*236 + 121602) Z[Aux[gridpass_row1__par + 243][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121602,gridpass_layer1*944 + gridpass_row1__par*236 + 121615) Z[Aux[gridpass_row1__par + 243][0]]
+          frame Z[Aux[gridpass_row1__par + 243][0]]
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3423,gridpass_layer1*24 + gridpass_row1__par*6 + 3424)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3423,gridpass_layer1*24 + gridpass_row1__par*6 + 3424)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245369,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245370)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245369,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245370)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245370,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245396)
+          merged_operand_2 LogicDataMerged7 = merge Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3423][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245369,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245370) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245370,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245396) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121615,gridpass_layer1*944 + gridpass_row1__par*236 + 121641) commuting=proved
+          extract LogicDataMerged7[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245396,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245708) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170552,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170864)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170552,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170864)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121615,gridpass_layer1*944 + gridpass_row1__par*236 + 121641)
+          Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3423][0]] = split LogicDataMerged7
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3423][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121641,gridpass_layer1*944 + gridpass_row1__par*236 + 121654)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121641,gridpass_layer1*944 + gridpass_row1__par*236 + 121654)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121639,gridpass_layer1*944 + gridpass_row1__par*236 + 121641) Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121641,gridpass_layer1*944 + gridpass_row1__par*236 + 121654) Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]]
+          frame Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]]
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3424,gridpass_layer1*24 + gridpass_row1__par*6 + 3425)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3424,gridpass_layer1*24 + gridpass_row1__par*6 + 3425)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245708,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245709)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245708,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245709)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245709,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245735)
+          merged_operand_3 LogicDataMerged8 = merge Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3424][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245708,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245709) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245709,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245735) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121654,gridpass_layer1*944 + gridpass_row1__par*236 + 121680) commuting=proved
+          extract LogicDataMerged8[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1245735,gridpass_layer1*9384 + gridpass_row1__par*2346 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 + 247)))))*12 + 24)*13 + 1245735) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170864,gridpass_layer1*8736 + gridpass_row1__par*2184 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 + 247)))))*12 + 24)*13 + 1170864)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1170864,gridpass_layer1*8736 + gridpass_row1__par*2184 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 + 247)))))*12 + 24)*13 + 1170864)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121654,gridpass_layer1*944 + gridpass_row1__par*236 + 121680)
+          Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3424][0]] = split LogicDataMerged8
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3424][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121680,gridpass_layer1*944 + gridpass_row1__par*236 + 121693)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121680,gridpass_layer1*944 + gridpass_row1__par*236 + 121693)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121678,gridpass_layer1*944 + gridpass_row1__par*236 + 121680) Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121680,gridpass_layer1*944 + gridpass_row1__par*236 + 121693) Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 + 247][0]]
+      for 0 <= rv_e11 < 1 - (1 - (gridpass_row1__par + gridpass_layer1 - 7)):
+        parity c[gridpass_layer1*944 + gridpass_row1__par*236 + 121693,gridpass_layer1*944 + gridpass_row1__par*236 + 121694) <- ⊕ qecSpecial95 < 34 . (source c[qecParam23 + qecSpecial95 + 187] ∧ Tbar[qecSpecial95*4 + gridpass_row1__par + tOff*4096 + 131072]/2^(gridpass_row1__par + gridpass_layer1 - 8)%2)
+        when c[gridpass_layer1*944 + gridpass_row1__par*236 + 121693,gridpass_layer1*944 + gridpass_row1__par*236 + 121694):
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3425,gridpass_layer1*24 + gridpass_row1__par*6 + 3426)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3425,gridpass_layer1*24 + gridpass_row1__par*6 + 3426)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246203,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246204)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246203,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246204)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246204,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246230)
+          merged_operand_2 LogicDataMerged9 = merge Z[Aux[gridpass_row1__par + 243][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3425][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246203,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246204) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246204,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246230) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121694,gridpass_layer1*944 + gridpass_row1__par*236 + 121720) commuting=proved
+          extract LogicDataMerged9[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246230,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246542) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171332,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171644)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171332,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171644)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121694,gridpass_layer1*944 + gridpass_row1__par*236 + 121720)
+          Z[Aux[gridpass_row1__par + 243][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3425][0]] = split LogicDataMerged9
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3425][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121720,gridpass_layer1*944 + gridpass_row1__par*236 + 121733)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121720,gridpass_layer1*944 + gridpass_row1__par*236 + 121733)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121718,gridpass_layer1*944 + gridpass_row1__par*236 + 121720) Z[Aux[gridpass_row1__par + 243][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121720,gridpass_layer1*944 + gridpass_row1__par*236 + 121733) Z[Aux[gridpass_row1__par + 243][0]]
+          frame Z[Aux[gridpass_row1__par + 243][0]]
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3426,gridpass_layer1*24 + gridpass_row1__par*6 + 3427)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3426,gridpass_layer1*24 + gridpass_row1__par*6 + 3427)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246542,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246543)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246542,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246543)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246543,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246569)
+          merged_operand_2 LogicDataMerged10 = merge Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3426][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246542,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246543) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246543,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246569) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121733,gridpass_layer1*944 + gridpass_row1__par*236 + 121759) commuting=proved
+          extract LogicDataMerged10[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246569,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246881) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171644,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171956)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171644,gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171956)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121733,gridpass_layer1*944 + gridpass_row1__par*236 + 121759)
+          Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3426][0]] = split LogicDataMerged10
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3426][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121759,gridpass_layer1*944 + gridpass_row1__par*236 + 121772)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121759,gridpass_layer1*944 + gridpass_row1__par*236 + 121772)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121757,gridpass_layer1*944 + gridpass_row1__par*236 + 121759) Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121759,gridpass_layer1*944 + gridpass_row1__par*236 + 121772) Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]]
+          frame Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]]
+          alloc LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3427,gridpass_layer1*24 + gridpass_row1__par*6 + 3428)
+          prepare |Y+> -> LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3427,gridpass_layer1*24 + gridpass_row1__par*6 + 3428)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246881,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246882)
+          prepare |+> -> ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246881,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246882)
+          alloc ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246882,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246908)
+          merged_operand_3 LogicDataMerged11 = merge Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3427][0]] with ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246881,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246882) checks ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246882,gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246908) -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121772,gridpass_layer1*944 + gridpass_row1__par*236 + 121798) commuting=proved
+          extract LogicDataMerged11[0][0] rounds=13 using ancilla[gridpass_layer1*9384 + gridpass_row1__par*2346 + 1246908,gridpass_layer1*9384 + gridpass_row1__par*2346 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 - 8 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 - 8 + 247)))))*12 + 24)*13 + 1246908) -> syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171956,gridpass_layer1*8736 + gridpass_row1__par*2184 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 - 8 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 - 8 + 247)))))*12 + 24)*13 + 1171956)
+          decode rounds=13 syndrome[gridpass_layer1*8736 + gridpass_row1__par*2184 + 1171956,gridpass_layer1*8736 + gridpass_row1__par*2184 + ((1 - (1 - (gridpass_row1__par + gridpass_layer1 - 8 + 247 - (gridpass_row1__par + 243) + (gridpass_row1__par + 243 - (gridpass_row1__par + gridpass_layer1 - 8 + 247)))))*12 + 24)*13 + 1171956)
+          decode rounds=13 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121772,gridpass_layer1*944 + gridpass_row1__par*236 + 121798)
+          Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]] Z[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3427][0]] = split LogicDataMerged11
+          measure X[LogicalAncilla[gridpass_layer1*24 + gridpass_row1__par*6 + 3427][0]] -> c[gridpass_layer1*944 + gridpass_row1__par*236 + 121798,gridpass_layer1*944 + gridpass_row1__par*236 + 121811)
+          decode rounds=1 c[gridpass_layer1*944 + gridpass_row1__par*236 + 121798,gridpass_layer1*944 + gridpass_row1__par*236 + 121811)
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121796,gridpass_layer1*944 + gridpass_row1__par*236 + 121798) Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]]
+          frame on c[gridpass_layer1*944 + gridpass_row1__par*236 + 121798,gridpass_layer1*944 + gridpass_row1__par*236 + 121811) Z[Aux[gridpass_row1__par + 243][0]] Z[Aux[gridpass_row1__par + gridpass_layer1 - 8 + 247][0]]
+  powerProductRelease__s2__qecParam68_v1616_qecParam69_v1622(2, 1616, 1622, qecParam23 + 221, 0, 1320102, 3614, 1240128, 129127, Data, LogicalAncilla, Aux)
+  powerProductRelease__s3__qecParam68_v1618_qecParam69_v1626(3, 1618, 1626, qecParam23 + 222, 0, 1322496, 3620, 1242360, 129387, Data, LogicalAncilla, Aux)
+  cxCascade__s5__cBase_v1485_cStride_v3_tBase_v1616_tStride_v1(5, 3, 1485, 1, 1616, 0, 1333125, 3647, 1252260, 130557, Data, LogicalAncilla, Aux)
+

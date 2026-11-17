@@ -1,0 +1,3 @@
+spec scatterBand:
+  resource { qubits: 1705 total, runtime: 4042780 ns, service_window: 0 .. 4042780 ns, gates: 246 total, factories: 3 total, decoders: 11 total, classical_data_bandwidth: 529 bits/us, qubit_routing_bandwidth: 1120 qubits/us, ancilla_bandwidth: 246 qubits/us }
+

@@ -1,0 +1,13 @@
+gadget gidneyModAddBackRec[LogicData: 1686, c: 169232, ancilla: 180392](p, rOff, qecParam62, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 1 ≤ 20 ∧ base + 66 ≤ qecParam62 ∧ 20 ≤ rOff ∧ qecParam62 + rOff + 1 ≤ dim
+  transversal CX LogicData[rv_database + 61] LogicData[rv_database + 65]
+  extract LogicData[rv_database + 61][0] rounds=1 using ancilla[0,14) -> syndrome[0,14)
+  extract LogicData[rv_database + 65][0] rounds=1 using ancilla[14,28) -> syndrome[14,28)
+  decode rounds=1 syndrome[0,14)
+  decode rounds=1 syndrome[14,28)
+  conditionalAddPNC(21, 65, p, qecParam62, rv_database, 28, 0, 28, 0, LogicData, LogicalAncilla)
+  measure X[LogicData[rv_database + 65][0]] -> c[16800,16815)
+  prepare |0> -> LogicData[rv_database + 65][0]
+  decode rounds=1 c[16800,16815)
+  source c[qecParam62 + rOff] <- c[16800,16815)
+

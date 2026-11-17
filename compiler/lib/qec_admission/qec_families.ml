@@ -7,7 +7,7 @@ exception Invalid of string
 let bad fmt = Printf.ksprintf (fun s -> raise(Invalid s)) fmt
 let operand_base = "operand_codes"
 let merged_name n = "merged_operand_" ^ string_of_int n
-let data fs = List.filter (fun f -> f.name<>"LogicalAncilla") fs
+let data fs = List.filter (fun f -> not (is_lanc f.name)) fs
 let find fs name = match List.find_opt (fun f -> f.name=name) fs with
   | Some f -> f | None -> bad "QEC layout: undeclared family %s" name
 let code fs name = (find fs name).code
@@ -59,13 +59,19 @@ let rec admit ?(allow_default=true) (file:qec_file) =
     if name<>"LogicalAncilla" then offset:=fold(Add(base,Mul(count,Lit code.n)));
     Some{name;code;count;base}) file.prog_formals in
   if data fs=[] then bad "QEC layout: typed data families are required";
+  (* `LogicalAncilla@CODE`: the encoded ancilla blocks of a declared code, numbered in the frame of
+     `LogicalAncilla` (docs/design/COVER_ACCESS_PROPOSAL.md, B) *)
+  let declared=fs in
+  let fs=match List.find_opt (fun f -> f.name=lanc) fs with
+    | None -> fs
+    | Some l -> fs @ List.map (fun (c:Code.block) -> {name=lanc_of c.Code.name;code=c;count=l.count;base=Lit 0}) file.codes in
   (match file.prog_q with Some n when same_count n (blocks fs) -> ()
     | _ -> bad "QEC layout: program LogicData bound must equal the sum of typed family extents");
   List.iter (fun g ->
     let declarations=List.filter_map(function FIdx _->None|FFam(t,n,f)->Some(t,n,f)) g.gformals in
     List.iter (fun f -> match List.find_opt(fun(_,_,name)->name=f.name) declarations with
       | Some(ty,count,_) when ty=f.code.name && (f.name="LogicalAncilla" || same_count count f.count) -> ()
-      | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) fs;
+      | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) declared;
     List.iter (fun(_,_,name)->ignore(find fs name)) declarations) file.gadgets;
   let by_facts_memo=Hashtbl.create 4096 and discharge_memo=Hashtbl.create 4096 in
   let inspect home body =
@@ -82,6 +88,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
                     (base=operand_base || List.for_all(fun f->(code fs f.lfam).Code.name=base) target) -> ()
                 | _ -> bad "QEC layout: merge does not match its declared operand-code construction")
            | Alloc(ALogical,_) | PrepState(_,PFresh _) | Magic _ -> ignore(find fs "LogicalAncilla")
+           | Alloc(ALogicalOf c,_) | PrepState(_,PFreshOf(c,_)) -> ignore(find fs (lanc_of c))
            | _ -> ());
           let factors=match s with
             | Extract(_,Some st) when st.eparents=None && List.exists(fun f->f.name=st.eblk.fam) fs ->
@@ -90,7 +97,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
             | _ -> Qec_operand_families.factors s in
           (* a family factor reads its own binder: in [flo, fhi), like a loop's *)
           let fan_binder=match s with
-            | MergeOp(_,Some {mfan=Some fn;_}) -> Some(fn.ffactor,(fn.fbinder,(fn.flo,fn.fhi)))
+            | MergeOp(_,Some {mfan=Some fn;_}) | TransversalFan {ufan=fn;_} -> Some(fn.ffactor,(fn.fbinder,(fn.flo,fn.fhi)))
             | _ -> None in
           List.iter(fun (f:lfactor) ->
           let binders=match fan_binder with Some(ff,b) when ff==f -> b::binders | _ -> binders in
@@ -98,7 +105,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
           (match Code_layout.interval binders f.logical with
            | Some(a,b) when a>=0 && b<family.code.k -> ()
            | _ -> bad "QEC layout: logical index %s is not within %s (k=%d)" (pp f.logical) f.lfam family.code.k);
-          if f.lfam<>"LogicalAncilla" then
+          if not (is_lanc f.lfam) then
             (* the two proofs below are memoized per unit, binders, index and extent: a cloned
                family repeats one access in many statements (Pinnacle: 4.8 h in this walk) *)
             let memo tbl key run = match Hashtbl.find_opt tbl key with

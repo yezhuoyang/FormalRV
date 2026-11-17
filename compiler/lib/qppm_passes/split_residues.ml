@@ -384,6 +384,7 @@ let apply (file : qppm_file) : qppm_file * string list =
           | None -> []
           | Some c -> List.concat (List.mapi (fun i y -> match List.assoc_opt y relf, List.nth_opt args i with
               | Some ks, Some a when mentions v a -> ks | _ -> []) c.gparams)) (calls x)) in
+    let decided () = !(Optional_passes.pair_levels.cell) || !(Optional_passes.literal_choices.cell) in
     (* a body under facts: substitute, unroll loops that reach relevant formals, redirect calls *)
     let rec body (env : facts) (b : ast) : ast =
       match b with
@@ -438,9 +439,11 @@ let apply (file : qppm_file) : qppm_file * string list =
            | _ -> ForRangeDown (v, hi, under v (fun () -> body env' x)))
       | Ite (p, x, y) -> map_exprs (fun e -> (sfold env e)) (Ite (p, Nop, Nop)) |> (function
           (* `pair-levels` writes a trip of a carry tree as a choice among three calls; a condition that is a
-             literal here is decided, so that no copy is made for a call no trip makes *)
-          | Ite (PNonzero (Lit c), _, _) when !(Optional_passes.pair_levels.cell) -> body env (if c <> 0 then x else y)
-          | Ite (PIsZero (Lit c), _, _) when !(Optional_passes.pair_levels.cell) -> body env (if c = 0 then x else y)
+             literal here is decided, so that no copy is made for a call no trip makes.  `literal-choices` asks
+             for the same of any choice: an unrolled `if i != 0: interior(i) else: first()` would leave a copy
+             of the interior cell at i = 0, which need not be a gadget the lowering accepts *)
+          | Ite (PNonzero (Lit c), _, _) when decided () -> body env (if c <> 0 then x else y)
+          | Ite (PIsZero (Lit c), _, _) when decided () -> body env (if c = 0 then x else y)
           | Ite (p', _, _) -> Ite (p', body env x, body env y) | other -> other)
       | Cond (c, x) -> (match map_exprs (fun e -> (sfold env e)) (Cond (c, Nop)) with
           | Cond (c', _) -> Cond (c', body env x) | other -> other)

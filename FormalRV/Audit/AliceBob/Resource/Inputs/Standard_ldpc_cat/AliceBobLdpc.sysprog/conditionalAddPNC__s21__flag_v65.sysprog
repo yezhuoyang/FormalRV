@@ -1,0 +1,5 @@
+gadget conditionalAddPNC__s21__flag_v65[data: 9036, ancilla: rv_anc + 258712, c: rv_ic + rv_qrec + 14880, syndrome: rv_is + rv_qsyn + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1322) + (rv_database - (rv_database - 1379 + 1321))))) + 156*(1 - (1 - (rv_database - (rv_database - 1378 + 1379) + (rv_database - (rv_database - 1379 + 1378))))) + 275580](W, flag, p, qecParam63, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4929946 ns:
+  @0 ns  call prepMaskedP__s21__flag_v65(21, p, 65, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @43302 ns  call gidneyAddNoCarry__s21__Aux(21, qecParam63, rv_database, 504, 0, rv_qsyn + 504, rv_qrec, rv_anc + 504, rv_is, rv_ic)
+  @4886644 ns  call prepMaskedP__s21__flag_v65(21, p, 65, rv_database, 141168, 400, rv_qsyn + 132528, rv_qrec + 14040, rv_anc + 258208, rv_is + 12480, rv_ic + 840)
+

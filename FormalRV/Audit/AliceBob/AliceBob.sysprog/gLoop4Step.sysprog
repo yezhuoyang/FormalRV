@@ -1,0 +1,636 @@
+gadget gLoop4Step[data: 25290, ancilla: rv_anc + 2788575, c: rv_ic + rv_qrec + 179226, syndrome: rv_is + rv_qsyn + 1895908](trunc, j, tOff, qecParam23, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 275354757 ns:
+  @0 ns  call cxCascade(5, 3, 15*j + 1485, 1, 1616, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @55320 ns  call lookupPP(5, 34, 1379, tOff, qecParam23, rv_database, 140, 0, rv_qsyn + 140, rv_qrec, rv_anc + 140, rv_is, rv_ic)
+  @74942428 ns  call gidneyModAddSub(33, qecParam23 + 26, rv_database + 1379, 313829, 585, rv_qsyn + 295694, rv_qrec + 27450, rv_anc + 510029, rv_is + 31500, rv_ic + 1710)
+  @105807337 ns  call mxDescending(34, 1379, qecParam23 + 59, rv_database, 609471, 1179, rv_qsyn + 572922, rv_qrec + 55170, rv_anc + 1006245, rv_is + 59220, rv_ic + 3294)
+  for 0 <= rv_tv1 < 15 every 1 ns:
+    @108937173 ns  route  data[15*rv_database + rv_tv1 + 22185], data[15*rv_database + rv_tv1 + 22245]
+    @108937273 ns  CNOT  data[15*rv_database + rv_tv1 + 22185], data[15*rv_database + rv_tv1 + 22245]
+  @108937387 ns  call surfaceRound(15*rv_database + 22185, rv_anc + 1020525, rv_qsyn + 572922)
+  @108937387 ns  call surfaceRound(15*rv_database + 22245, rv_anc + 1020539, rv_qsyn + 572936)
+  @140547148 ns  syndrome[rv_qsyn + 572922:rv_qsyn + 572935] -> decode_syndrome  rounds=1
+  @140547148 ns  syndrome[rv_qsyn + 572936:rv_qsyn + 572949] -> decode_syndrome  rounds=1
+  @108938787 ns  call conditionalAddPNC(34, 104, trunc, qecParam23 + 93, rv_database + 1379, 609499, 1179, rv_qsyn + 572950, rv_qrec + 55680, rv_anc + 1020553, rv_is + 73500, rv_ic + 3804)
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22245]  -> c[rv_qrec + 83400]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22246]  -> c[rv_qrec + 83401]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22247]  -> c[rv_qrec + 83402]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22248]  -> c[rv_qrec + 83403]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22249]  -> c[rv_qrec + 83404]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22250]  -> c[rv_qrec + 83405]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22251]  -> c[rv_qrec + 83406]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22252]  -> c[rv_qrec + 83407]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22253]  -> c[rv_qrec + 83408]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22254]  -> c[rv_qrec + 83409]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22255]  -> c[rv_qrec + 83410]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22256]  -> c[rv_qrec + 83411]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22257]  -> c[rv_qrec + 83412]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22258]  -> c[rv_qrec + 83413]
+  @140556048 ns  measure  basis=X  data[15*rv_database + 22259]  -> c[rv_qrec + 83414]
+  for 0 <= rv_round8 < 15 every 1400 ns:
+    @140556598 ns  call surfaceRound(15*rv_database + 22245, rv_anc + 14*rv_round8 + 1518673, rv_is + 14*rv_round8 + 101220)
+  @140577598 ns  syndrome[rv_is + 101220:rv_is + 101429] -> decode_syndrome  rounds=15  input_ns=15000 ns
+  for 0 <= rv_reset10 < 15 every 1 ns:
+    @140602048 ns  measure  basis=Z  data[15*rv_database + rv_reset10 + 22245]  -> c[rv_ic + rv_reset10 + 5388]
+    @140602598 ns  c[rv_ic + rv_reset10 + 5388] -> pauli_frame_update  X data[15*rv_database + rv_reset10 + 22245]
+  for 0 <= rv_round13 < 15 every 1400 ns:
+    @140602652 ns  call surfaceRound(15*rv_database + 22245, rv_anc + 14*rv_round13 + 1518883, rv_is + 14*rv_round13 + 101430)
+  @140623652 ns  syndrome[rv_is + 101430:rv_is + 101639] -> decode_syndrome  rounds=15  input_ns=15000 ns
+  @140623652 ns  c[rv_qrec + 83400:rv_qrec + 83414] -> decode_syndrome  rounds=1
+  @140633102 ns  c[rv_qrec + 83400:rv_qrec + 83414] -> parity  bits=15  ⊕ rv_parity14 < 1 . (c[rv_qrec + 83400:rv_qrec + 83414] ∧ 1)  -> source c[qecParam23 + 126]
+  @140633142 ns  source c[qecParam23 + 126] -> pauli_frame_update
+  when source c[qecParam23 + 126]:
+    @140648102 ns  call lookupPP(5, 34, 1379, tOff + 32, qecParam23 + 127, rv_database, 907045, 1773, rv_qsyn + 852082, rv_qrec + 83415, rv_anc + 1519093, rv_is + 101640, rv_ic + 5403)
+    @215535210 ns  call gidneyCompare(34, qecParam23 + 153, rv_database + 1379, 1220734, 2358, rv_qsyn + 1147636, rv_qrec + 110865, rv_anc + 2028982, rv_is + 133140, rv_ic + 7113)
+    @246944456 ns  call mxDescending(34, 1379, qecParam23 + 187, rv_database, 1466434, 2862, rv_qsyn + 1377712, rv_qrec + 134055, rv_anc + 2447803, rv_is + 147420, rv_ic + 8127)
+  @250074292 ns  call powerProduct(2, 1616, 1622, rv_database, 1466434, 2862, rv_qsyn + 1377712, rv_qrec + 134565, rv_anc + 2462083, rv_is + 161700, rv_ic + 8637)
+  @250609587 ns  call powerProduct(3, 1618, 1626, rv_database, 1469252, 2868, rv_qsyn + 1380344, rv_qrec + 134835, rv_anc + 2467016, rv_is + 161700, rv_ic + 8643)
+  for 0 <= gridpass_layer3 < 8 every 1093920 ns:
+    for 0 <= gridpass_row3__par < 4 every 273480 ns:
+      case 1 - (1 - (gridpass_layer3 + gridpass_row3__par - 7)):
+        1:
+          @253720853 ns  source c[qecParam23 + 59:qecParam23 + 92] -> parity  bits=34  ⊕ rv_parity58 < 34 . (source c[qecParam23 + rv_parity58 + 59] ∧ Tbar[gridpass_row3__par + 4*rv_parity58 + 4096*tOff]/2^(gridpass_layer3 + gridpass_row3__par - 8)%2)  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136591]
+          @253720893 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136591] -> parity  bits=1  ⊕ rv_parity59 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136591] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 12]
+          @253720933 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 12] -> pauli_frame_update
+          when source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 12]:
+            @253720973 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498443]
+            @253721223 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498443] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498444:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498596]
+            @253728223 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498444:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498596]
+            @253720973 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597]
+            @253720973 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498598:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498627]
+            for 0 <= rv_s65 < 15 every 500 ns:
+              @253728223 ns  route  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498598], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498599]
+              @253728323 ns  CNOT  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498598]
+              @253728423 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498598]
+              @253728523 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498598]
+              @253728623 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498598]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s65 + 136592]
+              @253728623 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498599]
+              @253728723 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s65 + 2498599]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s65 + 136593]
+            @253736273 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498598:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498627]
+            for 0 <= rv_r67 < 15 every 1400 ns:
+              @253736273 ns  call surfaceRound(15*gridpass_row3__par + 15*rv_database + 24330, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r67 + 2498628, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r67 + 1397354)
+            for 0 <= rv_r68 < 15 every 1400 ns:
+              @253757273 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r68 + 2498838, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r68 + 1397564)
+            @253778273 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397354:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397563] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253778273 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397564:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397773] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253778273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136592:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136621] -> decode_syndrome  rounds=15
+            @253787723 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8682]
+            @253788273 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498597]
+            @253788273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136620:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136621] -> parity  bits=2  ⊕ rv_parity71 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136620:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136621] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 13]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136622]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498430]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136623]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498431]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136624]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498432]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136625]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498433]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136626]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498434]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136627]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498435]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136628]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498436]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136629]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498437]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136630]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498438]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136631]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498439]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136632]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498440]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136633]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498441]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136634]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498442]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136635]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498443]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136636]
+            @253788823 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498429:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2498443]
+            @253788823 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136622:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136636] -> decode_syndrome  rounds=1
+            @253798273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136622:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136636] -> parity  bits=15  ⊕ rv_parity72 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136622:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136636] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 14]
+            @253788313 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 13] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253798313 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 14] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253798353 ns  pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253778273 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499062]
+            @253778523 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499062] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499063:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499215]
+            @253785523 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499063:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499215]
+            @253778273 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216]
+            @253778273 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499217:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499246]
+            for 0 <= rv_s78 < 15 every 500 ns:
+              @253802723 ns  route  data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499217], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499218]
+              @253802823 ns  CNOT  data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499217]
+              @253802923 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499217]
+              @253803023 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499217]
+              @253803123 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499217]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s78 + 136637]
+              @253803123 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499218]
+              @253803223 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s78 + 2499218]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s78 + 136638]
+            @253810773 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499217:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499246]
+            for 0 <= rv_r80 < 15 every 1400 ns:
+              @253810773 ns  call surfaceRound(15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r80 + 2499247, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r80 + 1397774)
+            for 0 <= rv_r81 < 15 every 1400 ns:
+              @253831773 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r81 + 2499457, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r81 + 1397984)
+            @253852773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397774:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397983] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253852773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397984:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1398193] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253852773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136637:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136666] -> decode_syndrome  rounds=15
+            @253862223 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8683]
+            @253862773 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499216]
+            @253862773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136665:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136666] -> parity  bits=2  ⊕ rv_parity84 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136665:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136666] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 15]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136667]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499049]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136668]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499050]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136669]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499051]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136670]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499052]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136671]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499053]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136672]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499054]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136673]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499055]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136674]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499056]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136675]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499057]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136676]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499058]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136677]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499059]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136678]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499060]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136679]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499061]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136680]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499062]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136681]
+            @253863323 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499048:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499062]
+            @253863323 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136667:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136681] -> decode_syndrome  rounds=1
+            @253872773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136667:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136681] -> parity  bits=15  ⊕ rv_parity85 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136667:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136681] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 16]
+            @253862813 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 15] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390]
+            @253872813 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 16] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390]
+            @253872853 ns  pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390]
+            @253852773 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499681]
+            @253853023 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499681] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499682:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499834]
+            @253860023 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499682:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499834]
+            @253852773 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835]
+            @253852773 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499836:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499865]
+            for 0 <= rv_s91 < 15 every 600 ns:
+              @253877223 ns  route  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836], data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499837]
+              @253877323 ns  CNOT  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836]
+              @253877423 ns  CNOT  data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836]
+              @253877523 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836]
+              @253877623 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836]
+              @253877723 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499836]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s91 + 136682]
+              @253877723 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499837]
+              @253877823 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s91 + 2499837]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s91 + 136683]
+            @253886773 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499836:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499865]
+            for 0 <= rv_r93 < 15 every 1400 ns:
+              @253886773 ns  call surfaceRound(15*gridpass_row3__par + 15*rv_database + 24330, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r93 + 2499866, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r93 + 1398194)
+            for 0 <= rv_case95 < 1 - (1 - (gridpass_row3__par - (gridpass_layer3 + gridpass_row3__par - 8 + 4) + (gridpass_layer3 + gridpass_row3__par - 8 + 4 - gridpass_row3__par))) every 21000 ns:
+              for 0 <= rv_r94 < 15 every 1400 ns:
+                @253907773 ns  call surfaceRound(15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r94 + 2500076, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r94 + 1398404)
+            for 0 <= rv_r96 < 15 every 1400 ns:
+              @253928773 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r96 + 210*(1 - (1 - (gridpass_row3__par - (gridpass_layer3 + gridpass_row3__par - 8 + 4) + (gridpass_layer3 + gridpass_row3__par - 8 + 4 - gridpass_row3__par)))) + 2500076, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r96 + 210*(1 - (1 - (gridpass_row3__par - (gridpass_layer3 + gridpass_row3__par - 8 + 4) + (gridpass_layer3 + gridpass_row3__par - 8 + 4 - gridpass_row3__par)))) + 1398404)
+            for 0 <= rv_dec97 < 1 - (1 - (gridpass_row3__par - (gridpass_layer3 + gridpass_row3__par - 8 + 4) + (gridpass_layer3 + gridpass_row3__par - 8 + 4 - gridpass_row3__par))) + 2 every 15 ns:
+              @253949773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + 210*rv_dec97 + rv_qsyn + 1398194:11760*gridpass_layer3 + 2940*gridpass_row3__par + 210*rv_dec97 + rv_qsyn + 1398403] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253974253 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136682:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136711] -> decode_syndrome  rounds=15
+            @253983703 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8684]
+            @253984253 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499835]
+            @253984253 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136710:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136711] -> parity  bits=2  ⊕ rv_parity99 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136710:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136711] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 17]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136712]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499668]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136713]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499669]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136714]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499670]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136715]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499671]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136716]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499672]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136717]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499673]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136718]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499674]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136719]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499675]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136720]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499676]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136721]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499677]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136722]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499678]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136723]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499679]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136724]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499680]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136725]
+            @253984253 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499681]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136726]
+            @253984803 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499667:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2499681]
+            @253984803 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136712:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136726] -> decode_syndrome  rounds=1
+            @253994253 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136712:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136726] -> parity  bits=15  ⊕ rv_parity100 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136712:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136726] ∧ 1)  -> source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 18]
+            @253984293 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 17] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253984293 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 17] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390]
+            @253994293 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 18] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253994293 ns  source m[56*gridpass_row3__par + 7*(gridpass_layer3 + gridpass_row3__par - 8) + 18] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer3 + gridpass_row3__par - 8) + 24390]
+        0:
+          @253720853 ns  source c[qecParam23 + 59:qecParam23 + 92] -> parity  bits=34  ⊕ rv_parity15 < 34 . (source c[qecParam23 + rv_parity15 + 59] ∧ Tbar[gridpass_row3__par + 4*rv_parity15 + 4096*tOff]/2^(gridpass_layer3 + gridpass_row3__par)%2)  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136455]
+          @253720893 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136455] -> parity  bits=1  ⊕ rv_parity16 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136455] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 12]
+          @253720933 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 12] -> pauli_frame_update
+          when source m[7*gridpass_layer3 + 63*gridpass_row3__par + 12]:
+            @253720973 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496376]
+            @253721223 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496376] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496377:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496529]
+            @253728223 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496377:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496529]
+            @253720973 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530]
+            @253720973 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496531:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496560]
+            for 0 <= rv_s22 < 15 every 500 ns:
+              @253728223 ns  route  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496531], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496532]
+              @253728323 ns  CNOT  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496531]
+              @253728423 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496531]
+              @253728523 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496531]
+              @253728623 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496531]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s22 + 136456]
+              @253728623 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496532]
+              @253728723 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s22 + 2496532]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s22 + 136457]
+            @253736273 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496531:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496560]
+            for 0 <= rv_r24 < 15 every 1400 ns:
+              @253736273 ns  call surfaceRound(15*gridpass_row3__par + 15*rv_database + 24330, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r24 + 2496561, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r24 + 1395884)
+            for 0 <= rv_r25 < 15 every 1400 ns:
+              @253757273 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r25 + 2496771, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r25 + 1396094)
+            @253778273 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1395884:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396093] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253778273 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396094:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396303] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253778273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136456:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136485] -> decode_syndrome  rounds=15
+            @253787723 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8679]
+            @253788273 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496530]
+            @253788273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136484:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136485] -> parity  bits=2  ⊕ rv_parity28 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136484:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136485] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 13]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136486]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496363]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136487]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496364]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136488]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496365]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136489]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496366]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136490]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496367]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136491]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496368]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136492]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496369]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136493]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496370]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136494]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496371]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136495]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496372]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136496]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496373]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136497]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496374]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136498]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496375]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136499]
+            @253788273 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496376]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136500]
+            @253788823 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496362:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496376]
+            @253788823 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136486:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136500] -> decode_syndrome  rounds=1
+            @253798273 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136486:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136500] -> parity  bits=15  ⊕ rv_parity29 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136486:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136500] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 14]
+            @253788313 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 13] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253798313 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 14] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253798353 ns  pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253778273 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496995]
+            @253778523 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496995] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496996:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497148]
+            @253785523 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496996:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497148]
+            @253778273 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149]
+            @253778273 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497150:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497179]
+            for 0 <= rv_s35 < 15 every 500 ns:
+              @253802723 ns  route  data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497150], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497151]
+              @253802823 ns  CNOT  data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497150]
+              @253802923 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497150]
+              @253803023 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497150]
+              @253803123 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497150]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s35 + 136501]
+              @253803123 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497151]
+              @253803223 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s35 + 2497151]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s35 + 136502]
+            @253810773 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497150:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497179]
+            for 0 <= rv_r37 < 15 every 1400 ns:
+              @253810773 ns  call surfaceRound(15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r37 + 2497180, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r37 + 1396304)
+            for 0 <= rv_r38 < 15 every 1400 ns:
+              @253831773 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r38 + 2497390, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r38 + 1396514)
+            @253852773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396304:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396513] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253852773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396514:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396723] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253852773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136501:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136530] -> decode_syndrome  rounds=15
+            @253862223 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8680]
+            @253862773 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497149]
+            @253862773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136529:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136530] -> parity  bits=2  ⊕ rv_parity41 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136529:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136530] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 15]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136531]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496982]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136532]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496983]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136533]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496984]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136534]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496985]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136535]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496986]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136536]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496987]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136537]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496988]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136538]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496989]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136539]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496990]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136540]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496991]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136541]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496992]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136542]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496993]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136543]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496994]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136544]
+            @253862773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496995]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136545]
+            @253863323 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496981:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2496995]
+            @253863323 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136531:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136545] -> decode_syndrome  rounds=1
+            @253872773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136531:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136545] -> parity  bits=15  ⊕ rv_parity42 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136531:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136545] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 16]
+            @253862813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 15] -> pauli_frame_update  Z data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390]
+            @253872813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 16] -> pauli_frame_update  Z data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390]
+            @253872853 ns  pauli_frame_update  Z data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390]
+            @253852773 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497614]
+            @253853023 ns  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497614] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497615:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497767]
+            @253860023 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497615:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497767]
+            @253852773 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768]
+            @253852773 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497769:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497798]
+            for 0 <= rv_s48 < 15 every 600 ns:
+              @253877223 ns  route  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769], data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497770]
+              @253877323 ns  CNOT  data[15*gridpass_row3__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769]
+              @253877423 ns  CNOT  data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769]
+              @253877523 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769]
+              @253877623 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769]
+              @253877723 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497769]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s48 + 136546]
+              @253877723 ns  CNOT  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768], ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497770]
+              @253877823 ns  measure  basis=Z  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2*rv_s48 + 2497770]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 2*rv_s48 + 136547]
+            @253886773 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497769:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497798]
+            for 0 <= rv_r50 < 15 every 1400 ns:
+              @253886773 ns  call surfaceRound(15*gridpass_row3__par + 15*rv_database + 24330, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r50 + 2497799, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r50 + 1396724)
+            for 0 <= rv_r51 < 15 every 1400 ns:
+              @253907773 ns  call surfaceRound(15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r51 + 2498009, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r51 + 1396934)
+            for 0 <= rv_r53 < 15 every 1400 ns:
+              @253928773 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600, 16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 14*rv_r53 + 2498219, 11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 14*rv_r53 + 1397144)
+            @253949773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396724:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396933] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253949773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1396934:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397143] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253949773 ns  syndrome[11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397144:11760*gridpass_layer3 + 2940*gridpass_row3__par + rv_qsyn + 1397353] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @253949773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136546:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136575] -> decode_syndrome  rounds=15
+            @253959223 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768]  -> c[24*gridpass_layer3 + 6*gridpass_row3__par + rv_ic + 8681]
+            @253959773 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497768]
+            @253959773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136574:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136575] -> parity  bits=2  ⊕ rv_parity56 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136574:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136575] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 17]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136576]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497601]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136577]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497602]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136578]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497603]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136579]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497604]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136580]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497605]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136581]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497606]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136582]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497607]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136583]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497608]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136584]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497609]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136585]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497610]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136586]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497611]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136587]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497612]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136588]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497613]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136589]
+            @253959773 ns  measure  basis=X  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497614]  -> c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136590]
+            @253960323 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497600:16536*gridpass_layer3 + 4134*gridpass_row3__par + rv_anc + 2497614]
+            @253960323 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136576:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136590] -> decode_syndrome  rounds=1
+            @253969773 ns  c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136576:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136590] -> parity  bits=15  ⊕ rv_parity57 < 1 . (c[1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136576:1088*gridpass_layer3 + 272*gridpass_row3__par + rv_qrec + 136590] ∧ 1)  -> source m[7*gridpass_layer3 + 63*gridpass_row3__par + 18]
+            @253959813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 17] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253959813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 17] -> pauli_frame_update  Z data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390]
+            @253969813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 18] -> pauli_frame_update  Z data[15*gridpass_row3__par + 15*rv_database + 24330]
+            @253969813 ns  source m[7*gridpass_layer3 + 63*gridpass_row3__par + 18] -> pauli_frame_update  Z data[15*gridpass_layer3 + 15*gridpass_row3__par + 15*rv_database + 24390]
+  for 0 <= gridpass_layer1 < 8 every 1093920 ns:
+    for 0 <= gridpass_row1__par < 4 every 273480 ns:
+      case 1 - (1 - (gridpass_layer1 + gridpass_row1__par - 7)):
+        1:
+          @262472213 ns  source c[qecParam23 + 187:qecParam23 + 220] -> parity  bits=34  ⊕ rv_parity144 < 34 . (source c[qecParam23 + rv_parity144 + 187] ∧ Tbar[gridpass_row1__par + 4*rv_parity144 + 4096*tOff + 131072]/2^(gridpass_layer1 + gridpass_row1__par - 8)%2)  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145295]
+          @262472253 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145295] -> parity  bits=1  ⊕ rv_parity145 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145295] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 236]
+          @262472293 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 236] -> pauli_frame_update
+          when source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 236]:
+            @262472333 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630731]
+            @262472583 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630731] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630732:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630884]
+            @262479583 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630732:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630884]
+            @262472333 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885]
+            @262472333 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630886:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630915]
+            for 0 <= rv_s151 < 15 every 500 ns:
+              @262479583 ns  route  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630886], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630887]
+              @262479683 ns  CNOT  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630886]
+              @262479783 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630886]
+              @262479883 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630886]
+              @262479983 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630886]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s151 + 145296]
+              @262479983 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630887]
+              @262480083 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s151 + 2630887]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s151 + 145297]
+            @262487633 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630886:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630915]
+            for 0 <= rv_r153 < 15 every 1400 ns:
+              @262487633 ns  call surfaceRound(15*gridpass_row1__par + 15*rv_database + 24330, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r153 + 2630916, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r153 + 1491434)
+            for 0 <= rv_r154 < 15 every 1400 ns:
+              @262508633 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r154 + 2631126, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r154 + 1491644)
+            @262529633 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491434:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491643] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262529633 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491644:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491853] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262529633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145296:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145325] -> decode_syndrome  rounds=15
+            @262539083 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8874]
+            @262539633 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630885]
+            @262539633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145324:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145325] -> parity  bits=2  ⊕ rv_parity157 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145324:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145325] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 237]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145326]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630718]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145327]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630719]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145328]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630720]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145329]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630721]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145330]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630722]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145331]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630723]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145332]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630724]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145333]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630725]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145334]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630726]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145335]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630727]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145336]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630728]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145337]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630729]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145338]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630730]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145339]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630731]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145340]
+            @262540183 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630717:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630731]
+            @262540183 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145326:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145340] -> decode_syndrome  rounds=1
+            @262549633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145326:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145340] -> parity  bits=15  ⊕ rv_parity158 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145326:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145340] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 238]
+            @262539673 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 237] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262549673 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 238] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262549713 ns  pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262529633 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631350]
+            @262529883 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631350] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631351:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631503]
+            @262536883 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631351:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631503]
+            @262529633 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504]
+            @262529633 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631505:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631534]
+            for 0 <= rv_s164 < 15 every 500 ns:
+              @262554083 ns  route  data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631505], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631506]
+              @262554183 ns  CNOT  data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631505]
+              @262554283 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631505]
+              @262554383 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631505]
+              @262554483 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631505]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s164 + 145341]
+              @262554483 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631506]
+              @262554583 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s164 + 2631506]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s164 + 145342]
+            @262562133 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631505:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631534]
+            for 0 <= rv_r166 < 15 every 1400 ns:
+              @262562133 ns  call surfaceRound(15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r166 + 2631535, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r166 + 1491854)
+            for 0 <= rv_r167 < 15 every 1400 ns:
+              @262583133 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r167 + 2631745, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r167 + 1492064)
+            @262604133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491854:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1492063] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262604133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1492064:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1492273] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262604133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145341:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145370] -> decode_syndrome  rounds=15
+            @262613583 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8875]
+            @262614133 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631504]
+            @262614133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145369:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145370] -> parity  bits=2  ⊕ rv_parity170 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145369:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145370] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 239]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145371]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631337]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145372]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631338]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145373]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631339]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145374]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631340]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145375]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631341]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145376]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631342]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145377]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631343]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145378]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631344]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145379]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631345]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145380]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631346]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145381]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631347]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145382]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631348]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145383]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631349]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145384]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631350]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145385]
+            @262614683 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631336:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631350]
+            @262614683 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145371:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145385] -> decode_syndrome  rounds=1
+            @262624133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145371:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145385] -> parity  bits=15  ⊕ rv_parity171 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145371:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145385] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 240]
+            @262614173 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 239] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390]
+            @262624173 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 240] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390]
+            @262624213 ns  pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390]
+            @262604133 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631969]
+            @262604383 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631969] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631970:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632122]
+            @262611383 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631970:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632122]
+            @262604133 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123]
+            @262604133 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632124:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632153]
+            for 0 <= rv_s177 < 15 every 600 ns:
+              @262628583 ns  route  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124], data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632125]
+              @262628683 ns  CNOT  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124]
+              @262628783 ns  CNOT  data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124]
+              @262628883 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124]
+              @262628983 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124]
+              @262629083 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632124]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s177 + 145386]
+              @262629083 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632125]
+              @262629183 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s177 + 2632125]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s177 + 145387]
+            @262638133 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632124:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632153]
+            for 0 <= rv_r179 < 15 every 1400 ns:
+              @262638133 ns  call surfaceRound(15*gridpass_row1__par + 15*rv_database + 24330, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r179 + 2632154, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r179 + 1492274)
+            for 0 <= rv_case181 < 1 - (1 - (gridpass_row1__par - (gridpass_layer1 + gridpass_row1__par - 8 + 4) + (gridpass_layer1 + gridpass_row1__par - 8 + 4 - gridpass_row1__par))) every 21000 ns:
+              for 0 <= rv_r180 < 15 every 1400 ns:
+                @262659133 ns  call surfaceRound(15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r180 + 2632364, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r180 + 1492484)
+            for 0 <= rv_r182 < 15 every 1400 ns:
+              @262680133 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r182 + 210*(1 - (1 - (gridpass_row1__par - (gridpass_layer1 + gridpass_row1__par - 8 + 4) + (gridpass_layer1 + gridpass_row1__par - 8 + 4 - gridpass_row1__par)))) + 2632364, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r182 + 210*(1 - (1 - (gridpass_row1__par - (gridpass_layer1 + gridpass_row1__par - 8 + 4) + (gridpass_layer1 + gridpass_row1__par - 8 + 4 - gridpass_row1__par)))) + 1492484)
+            for 0 <= rv_dec183 < 1 - (1 - (gridpass_row1__par - (gridpass_layer1 + gridpass_row1__par - 8 + 4) + (gridpass_layer1 + gridpass_row1__par - 8 + 4 - gridpass_row1__par))) + 2 every 15 ns:
+              @262701133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + 210*rv_dec183 + rv_qsyn + 1492274:11760*gridpass_layer1 + 2940*gridpass_row1__par + 210*rv_dec183 + rv_qsyn + 1492483] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262725613 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145386:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145415] -> decode_syndrome  rounds=15
+            @262735063 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8876]
+            @262735613 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2632123]
+            @262735613 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145414:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145415] -> parity  bits=2  ⊕ rv_parity185 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145414:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145415] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 241]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145416]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631956]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145417]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631957]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145418]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631958]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145419]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631959]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145420]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631960]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145421]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631961]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145422]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631962]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145423]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631963]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145424]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631964]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145425]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631965]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145426]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631966]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145427]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631967]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145428]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631968]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145429]
+            @262735613 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631969]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145430]
+            @262736163 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631955:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2631969]
+            @262736163 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145416:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145430] -> decode_syndrome  rounds=1
+            @262745613 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145416:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145430] -> parity  bits=15  ⊕ rv_parity186 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145416:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145430] ∧ 1)  -> source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 242]
+            @262735653 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 241] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262735653 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 241] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390]
+            @262745653 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 242] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262745653 ns  source m[56*gridpass_row1__par + 7*(gridpass_layer1 + gridpass_row1__par - 8) + 242] -> pauli_frame_update  Z data[15*rv_database + 15*(gridpass_layer1 + gridpass_row1__par - 8) + 24390]
+        0:
+          @262472213 ns  source c[qecParam23 + 187:qecParam23 + 220] -> parity  bits=34  ⊕ rv_parity101 < 34 . (source c[qecParam23 + rv_parity101 + 187] ∧ Tbar[gridpass_row1__par + 4*rv_parity101 + 4096*tOff + 131072]/2^(gridpass_layer1 + gridpass_row1__par)%2)  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145159]
+          @262472253 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145159] -> parity  bits=1  ⊕ rv_parity102 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145159] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 236]
+          @262472293 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 236] -> pauli_frame_update
+          when source m[7*gridpass_layer1 + 63*gridpass_row1__par + 236]:
+            @262472333 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628664]
+            @262472583 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628664] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628665:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628817]
+            @262479583 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628665:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628817]
+            @262472333 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818]
+            @262472333 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628819:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628848]
+            for 0 <= rv_s108 < 15 every 500 ns:
+              @262479583 ns  route  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628819], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628820]
+              @262479683 ns  CNOT  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628819]
+              @262479783 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628819]
+              @262479883 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628819]
+              @262479983 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628819]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s108 + 145160]
+              @262479983 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628820]
+              @262480083 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s108 + 2628820]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s108 + 145161]
+            @262487633 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628819:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628848]
+            for 0 <= rv_r110 < 15 every 1400 ns:
+              @262487633 ns  call surfaceRound(15*gridpass_row1__par + 15*rv_database + 24330, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r110 + 2628849, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r110 + 1489964)
+            for 0 <= rv_r111 < 15 every 1400 ns:
+              @262508633 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r111 + 2629059, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r111 + 1490174)
+            @262529633 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1489964:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490173] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262529633 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490174:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490383] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262529633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145160:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145189] -> decode_syndrome  rounds=15
+            @262539083 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8871]
+            @262539633 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628818]
+            @262539633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145188:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145189] -> parity  bits=2  ⊕ rv_parity114 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145188:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145189] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 237]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145190]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628651]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145191]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628652]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145192]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628653]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145193]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628654]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145194]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628655]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145195]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628656]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145196]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628657]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145197]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628658]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145198]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628659]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145199]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628660]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145200]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628661]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145201]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628662]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145202]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628663]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145203]
+            @262539633 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628664]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145204]
+            @262540183 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628650:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2628664]
+            @262540183 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145190:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145204] -> decode_syndrome  rounds=1
+            @262549633 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145190:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145204] -> parity  bits=15  ⊕ rv_parity115 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145190:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145204] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 238]
+            @262539673 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 237] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262549673 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 238] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262549713 ns  pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262529633 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629283]
+            @262529883 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629283] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629284:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629436]
+            @262536883 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629284:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629436]
+            @262529633 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437]
+            @262529633 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629438:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629467]
+            for 0 <= rv_s121 < 15 every 500 ns:
+              @262554083 ns  route  data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629438], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629439]
+              @262554183 ns  CNOT  data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629438]
+              @262554283 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629438]
+              @262554383 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629438]
+              @262554483 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629438]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s121 + 145205]
+              @262554483 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629439]
+              @262554583 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s121 + 2629439]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s121 + 145206]
+            @262562133 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629438:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629467]
+            for 0 <= rv_r123 < 15 every 1400 ns:
+              @262562133 ns  call surfaceRound(15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r123 + 2629468, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r123 + 1490384)
+            for 0 <= rv_r124 < 15 every 1400 ns:
+              @262583133 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r124 + 2629678, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r124 + 1490594)
+            @262604133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490384:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490593] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262604133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490594:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490803] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262604133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145205:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145234] -> decode_syndrome  rounds=15
+            @262613583 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8872]
+            @262614133 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629437]
+            @262614133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145233:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145234] -> parity  bits=2  ⊕ rv_parity127 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145233:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145234] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 239]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145235]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629270]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145236]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629271]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145237]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629272]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145238]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629273]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145239]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629274]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145240]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629275]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145241]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629276]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145242]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629277]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145243]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629278]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145244]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629279]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145245]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629280]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145246]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629281]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145247]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629282]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145248]
+            @262614133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629283]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145249]
+            @262614683 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629269:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629283]
+            @262614683 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145235:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145249] -> decode_syndrome  rounds=1
+            @262624133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145235:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145249] -> parity  bits=15  ⊕ rv_parity128 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145235:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145249] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 240]
+            @262614173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 239] -> pauli_frame_update  Z data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390]
+            @262624173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 240] -> pauli_frame_update  Z data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390]
+            @262624213 ns  pauli_frame_update  Z data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390]
+            @262604133 ns  request_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629902]
+            @262604383 ns  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629902] request_magic  state=|Y+>  with ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629903:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630055]
+            @262611383 ns  release_ancilla  count=153  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629903:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630055]
+            @262604133 ns  request_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056]
+            @262604133 ns  request_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630057:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630086]
+            for 0 <= rv_s134 < 15 every 600 ns:
+              @262628583 ns  route  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057], data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630058]
+              @262628683 ns  CNOT  data[15*gridpass_row1__par + 15*rv_database + 24330], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057]
+              @262628783 ns  CNOT  data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057]
+              @262628883 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057]
+              @262628983 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057]
+              @262629083 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630057]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s134 + 145250]
+              @262629083 ns  CNOT  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056], ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630058]
+              @262629183 ns  measure  basis=Z  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2*rv_s134 + 2630058]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 2*rv_s134 + 145251]
+            @262638133 ns  release_ancilla  count=30  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630057:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630086]
+            for 0 <= rv_r136 < 15 every 1400 ns:
+              @262638133 ns  call surfaceRound(15*gridpass_row1__par + 15*rv_database + 24330, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r136 + 2630087, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r136 + 1490804)
+            for 0 <= rv_r137 < 15 every 1400 ns:
+              @262659133 ns  call surfaceRound(15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r137 + 2630297, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r137 + 1491014)
+            for 0 <= rv_r139 < 15 every 1400 ns:
+              @262680133 ns  call surfaceRoundLogicalAncilla(16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888, 16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 14*rv_r139 + 2630507, 11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 14*rv_r139 + 1491224)
+            @262701133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1490804:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491013] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262701133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491014:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491223] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262701133 ns  syndrome[11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491224:11760*gridpass_layer1 + 2940*gridpass_row1__par + rv_qsyn + 1491433] -> decode_syndrome  rounds=15  input_ns=15000 ns
+            @262701133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145250:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145279] -> decode_syndrome  rounds=15
+            @262710583 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056]  -> c[24*gridpass_layer1 + 6*gridpass_row1__par + rv_ic + 8873]
+            @262711133 ns  release_ancilla  count=1  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2630056]
+            @262711133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145278:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145279] -> parity  bits=2  ⊕ rv_parity142 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145278:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145279] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 241]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145280]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629889]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145281]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629890]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145282]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629891]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145283]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629892]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145284]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629893]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145285]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629894]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145286]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629895]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145287]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629896]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145288]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629897]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145289]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629898]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145290]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629899]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145291]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629900]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145292]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629901]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145293]
+            @262711133 ns  measure  basis=X  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629902]  -> c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145294]
+            @262711683 ns  release_ancilla  count=15  patch  ancilla[16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629888:16536*gridpass_layer1 + 4134*gridpass_row1__par + rv_anc + 2629902]
+            @262711683 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145280:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145294] -> decode_syndrome  rounds=1
+            @262721133 ns  c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145280:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145294] -> parity  bits=15  ⊕ rv_parity143 < 1 . (c[1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145280:1088*gridpass_layer1 + 272*gridpass_row1__par + rv_qrec + 145294] ∧ 1)  -> source m[7*gridpass_layer1 + 63*gridpass_row1__par + 242]
+            @262711173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 241] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262711173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 241] -> pauli_frame_update  Z data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390]
+            @262721173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 242] -> pauli_frame_update  Z data[15*gridpass_row1__par + 15*rv_database + 24330]
+            @262721173 ns  source m[7*gridpass_layer1 + 63*gridpass_row1__par + 242] -> pauli_frame_update  Z data[15*gridpass_layer1 + 15*gridpass_row1__par + 15*rv_database + 24390]
+  @271223573 ns  call powerProductRelease(2, 1616, 1622, qecParam23 + 221, rv_database, 1685972, 3288, rv_qsyn + 1584044, rv_qrec + 153863, rv_anc + 2760938, rv_is + 161700, rv_ic + 9063)
+  @271976933 ns  call powerProductRelease(3, 1618, 1626, qecParam23 + 222, rv_database, 1689154, 3294, rv_qsyn + 1587040, rv_qrec + 154163, rv_anc + 2765968, rv_is + 162540, rv_ic + 9099)
+  @275299437 ns  call cxCascade(5, 3, 15*j + 1485, 1, 1616, rv_database, 1703305, 3321, rv_qsyn + 1600354, rv_qrec + 155513, rv_anc + 2788435, rv_is + 166320, rv_ic + 9261)
+

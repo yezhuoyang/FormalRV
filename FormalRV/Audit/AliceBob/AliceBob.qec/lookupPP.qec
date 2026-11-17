@@ -1,0 +1,15 @@
+gadget lookupPP[LogicData: 1686, c: (a - 1)*((2^(a - 1) - 1)*2576 + 28) + 2^a*(W*28) + a*((2^(a - 1) - 1)*1470) + a*28 + (a - 1)*((2^(a - 1) - 1)*270) + a*((2^(a - 1) - 1)*150) + 28, ancilla: (a - 1)*((2^(a - 1) - 1)*2762 + 28) + 2^a*(W*28) + a*((2^(a - 1) - 1)*1563) + a*28 + 28](a, W, posBase, tOff, qecParam60, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, RepCat15[1686] LogicData, RepCat15[84 + P*885040 + 1099208] LogicalAncilla):
+  requires 0 < a ∧ 0 < W ∧ 0 < 3 ∧ qecParam60 + 2^a - a - 1 ≤ dim
+  powerProduct(a, 1616, 1622, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  for 0 <= qecSpecial113 < 2^a:
+    for 0 <= qecSpecial114 < W:
+      for 0 <= rv_g1 < Tanf[qecSpecial113 + tOff]/2^qecSpecial114%2:
+        transversal CX LogicData[rv_database + qecSpecial113 + 1622] LogicData[rv_database + qecSpecial114*3 + posBase]
+        extract LogicData[rv_database + qecSpecial113 + 1622][0] rounds=1 using ancilla[(a - 1)*((2^(a - 1) - 1)*2762 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 28,(a - 1)*((2^(a - 1) - 1)*2762 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42) -> syndrome[(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 28,(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42)
+        extract LogicData[rv_database + qecSpecial114*3 + posBase][0] rounds=1 using ancilla[(a - 1)*((2^(a - 1) - 1)*2762 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42,(a - 1)*((2^(a - 1) - 1)*2762 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 56) -> syndrome[(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42,(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 56)
+        decode rounds=1 syndrome[(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 28,(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42)
+        decode rounds=1 syndrome[(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 42,(a - 1)*((2^(a - 1) - 1)*2576 + 28) + qecSpecial113*(W*28) + qecSpecial114*28 + 56)
+      for 0 <= rv_e1 < 1 - Tanf[qecSpecial113 + tOff]/2^qecSpecial114%2:
+        skip
+  powerProductRelease(a, 1616, 1622, qecParam60, rv_database, (a - 1)*((2^(a - 1) - 1)*2762 + 28) + 2^a*(W*28) + 28, (a - 1)*((2^(a - 1) - 1)*6), (a - 1)*((2^(a - 1) - 1)*2576 + 28) + 2^a*(W*28) + 28, (a - 1)*((2^(a - 1) - 1)*270), LogicData, LogicalAncilla)
+

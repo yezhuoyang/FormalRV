@@ -47,11 +47,13 @@ let instantiate (site : gexpr) (mb : gexpr) (t : tmpl) : ast =
   | Phase -> Nop
   | Frame ax -> FrameP ax
   | Quarter r -> Ppmc.quarter_rot site mb r
+  | QuarterX r -> Ppmc.quarter_rot_x site mb r
   | Inject r -> Ppmc.inject_t_rot site (Add (site, Lit 1)) (Add (site, Lit 2)) mb r
   | Synth r -> Ppmc.ppm_rot_synth r
   | CczTel (a, b, c) -> Ppmc.ccz_tel site mb a b c
   | CcxTel (a, b, t) -> Ppmc.ccx_tel site mb a b t
   | AutoCcx (a, b, t) -> Ppmc.auto_ccx site mb a b t
+  | AndTel (a, b, t) -> Ppmc.and_tel site mb a b t
 
 (** [A-Block]. *)
 let block (c : cursor) (ts : block) : ast * cursor =

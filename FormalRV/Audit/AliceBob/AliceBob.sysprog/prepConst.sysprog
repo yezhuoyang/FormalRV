@@ -1,0 +1,5 @@
+gadget prepConst[data: 25290, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 60 ns:
+  for 0 <= qecSpecial104 < 21 every 1 ns:
+    for 0 <= rv_g0 < d/2^qecSpecial104%2 every 40 ns:
+      @0 ns  pauli_frame_update  X data[45*qecSpecial104 + 15*rv_database:45*qecSpecial104 + 15*rv_database + 14]
+

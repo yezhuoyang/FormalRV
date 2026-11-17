@@ -1,0 +1,10 @@
+gadget gUnloop3HalfA__u2_v1[LogicData: 308, c: 15157716, ancilla: 16001475](modulus, u2, tOff, qecParam34, qecParam35, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, LdpcCat16w717[1] Data, RepCat13[84 + P*1669622 + 5709307] LogicalAncilla, RepCat13[307] Aux):
+  requires 0 < 7 ∧ (∀ k2 < 7 . 2 ≤ 20) ∧ (∀ k2 < 7 . 0 < 3) ∧ (∀ k2 < 7 . 2 ≤ modulus) ∧ (∀ k2 < 7 . 2 ≤ 6 - u2) ∧ (∀ k2 < 7 . 6 - k2 < 7) ∧ (∀ k2 < 7 . 227 ≤ qecParam34 + 35 - (qecParam35 + k2*227)) ∧ (∀ k2 < 7 . 1280 ≤ 1550) ∧ (∀ k2 < 7 . 1616 ≤ 1616) ∧ (∀ k2 < 7 . 1622 ≤ 1622) ∧ (∀ k2 < 7 . 1686 ≤ dim) ∧ (∀ k2 < 7 . qecParam35 + k2*227 + 227 ≤ recTop) ∧ (∀ k2 < 7 . qecParam35 + k2*227 + (qecParam34 + 35 - (qecParam35 + k2*227)) < recTop) ∧ (∀ k2 < 7 . 1280 + 3*(6 - u2 + 1)*3 ≤ 1484) ∧ (∀ k2 < 7 . 1484 + 3*(6 - k2 + 1)*3 ≤ 1550) ∧ (∀ k2 < 7 . 1686 ≤ top) ∧ (∀ k2 < 7 . top ≤ qecParam35 + k2*227) ∧ (∀ k2 < 7 . recTop ≤ dim) ∧ (∀ k2 < 7 . modulus ≤ 1048576) ∧ (∀ k2 < 7 . modulus ≤ 1048576)
+  gUnloop3Step__j_v5_k_v6(modulus, 5, 6, tOff + 9728, qecParam34 + 35 - qecParam35, qecParam35, 0, 0, 0, 0, 0, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v5(modulus, 5, 5, tOff + 9600, qecParam34 + 35 - (qecParam35 + 227), qecParam35 + 227, 0, 2285925, 5348, 2165388, 192796, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v4(modulus, 5, 4, tOff + 9472, qecParam34 + 35 - (qecParam35 + 454), qecParam35 + 454, 0, 4571850, 10696, 4330776, 385592, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v3(modulus, 5, 3, tOff + 9344, qecParam34 + 35 - (qecParam35 + 681), qecParam35 + 681, 0, 6857775, 16044, 6496164, 578388, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v2(modulus, 5, 2, tOff + 9216, qecParam34 + 35 - (qecParam35 + 908), qecParam35 + 908, 0, 9143700, 21392, 8661552, 771184, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v1(modulus, 5, 1, tOff + 9088, qecParam34 + 35 - (qecParam35 + 1135), qecParam35 + 1135, 0, 11429625, 26740, 10826940, 963980, Data, LogicalAncilla, Aux)
+  gUnloop3Step__j_v5_k_v0(modulus, 5, 0, tOff + 8960, qecParam34 + 35 - (qecParam35 + 1362), qecParam35 + 1362, 0, 13715550, 32088, 12992328, 1156776, Data, LogicalAncilla, Aux)
+

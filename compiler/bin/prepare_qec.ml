@@ -89,6 +89,13 @@ let () = try
         "Entry contract: semantic dim bound to parsed QPPM q+c = %s; this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.\n%!"
         (Gexpr.pp width)) wrapped.dimension;
       wrapped.source,wrapped.file,Some (wrapped.entry,wrapped.dimension) in
+  (* The cat form (--opt cat-cells): on the source as the front end wrote it, before specialisation and every other
+     pass. It reads each body as the allocator's output of standard templates, which no later pass keeps, and the
+     passes after it then see the source `prepare_mapped_qppm --and-open` writes. *)
+  let input=if not (Cat_cells.enabled ()) then input else (
+    let input,r=try Cat_cells.apply input with Cat_cells.Refused message -> failwith message in
+    Printf.eprintf "%s\n%!" (Cat_cells.report_line r);
+    input) in
   let input,report=Qppm_specialize.apply ~bindings:!bindings input in
   (* Root inlining (--opt root-inline): first, so every later pass sees the program's phases. *)
   let input=if not (Root_inline.enabled ()) then input else (
@@ -365,6 +372,7 @@ let () = try
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
   if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
     Printf.printf "  (%s)\n%!" Qec_lowering.record_fanout_status;
+  if Cat_cells.enabled () then Printf.printf "  (%s)\n%!" Cat_cells.status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
     (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
@@ -457,6 +465,20 @@ let () = try
        let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
        if made <> [] then Printf.eprintf "Fused (pass chain): %s\n%!"
          (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made));
+       (* `cover-gates`: the statements of the lowered file that lay a block over logical rows, by the
+          covering block's family, and the chains declared for them *)
+       (let file = lowered.Rules1.file in
+        let layers = List.concat_map Qec_ast.cover_layers
+            (file.Qec_ast.body :: List.map (fun (g : Qec_ast.gadget) -> g.Qec_ast.gbody) file.Qec_ast.gadgets) in
+        let families = List.sort_uniq compare (List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam) layers) in
+        if layers <> [] then
+          Printf.eprintf "Covering blocks (pass chain): %d statements lay a block over logical rows (%s)%s\n%!"
+            (List.length layers)
+            (String.concat ", " (List.map (fun fam ->
+               Printf.sprintf "%s %d" fam (List.length (List.filter (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam = fam) layers))) families))
+            (match Lower_alloc.cover_codes () with
+             | [] -> ""
+             | cs -> "; declared " ^ String.concat ", " (List.map (fun (c : Code.block) -> c.Code.name) cs)));
        (* `reset-read`: the side condition of every application, proved from the unit's own
           preconditions (Reset_read_check); an application that is not proved refuses the output *)
        if !Lower_fuse.reset_reads <> [] then begin
@@ -516,6 +538,7 @@ let () = try
     Buffer.add_string notes ("# " ^ Qec_lowering.reset_read_status ^ "\n");
   if lowering = Qec_lowering.Chain && !(Optional_passes.record_fanout.cell) then
     Buffer.add_string notes ("# " ^ Qec_lowering.record_fanout_status ^ "\n");
+  if Cat_cells.enabled () then Buffer.add_string notes ("# " ^ Cat_cells.status ^ "\n");
   List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
     !Code_layout.obligations;
   (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)
