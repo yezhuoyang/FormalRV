@@ -1,0 +1,212 @@
+{
+  "generation": {
+    "cpu_seconds": 246.40001999999998,
+    "certificate_md5": "c9cb5a5e1968e7aa8206d08900c17f56",
+    "runtime": {
+      "exact_ns": "1884588680000000",
+      "seconds": 1884588.68,
+      "hours": 523.4968555555556,
+      "days": 21.812368981481484
+    },
+    "engine": {
+      "unit_forms": 32,
+      "unit_instances": 13156,
+      "unit_applications_computed": 6092160,
+      "memo_hits": 6598719,
+      "certificates_checked": 0,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 4172,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxExpMeasure", "cxIQFT", "decodedQROMSegCoh", "hadamards",
+        "maskedPhaseParity", "powerProduct", "powerProductRelease",
+        "qclaPieceAddC", "relocAdder"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 7202,
+        "relocated_loops": 1,
+        "cells_of_relocated_loops": 2610828,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 47114717,
+    "coverage": {
+      "toffolis_scheduled": "11078678128",
+      "toffolis_in_source_census": "11078678128",
+      "toffolis_by_service": { "toffoli_teleportation": "11078678128" }
+    },
+    "engine": {
+      "unit_forms": 32,
+      "unit_instances": 13156,
+      "unit_applications_computed": 6092160,
+      "memo_hits": 6598719,
+      "certificates_checked": 48,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 4172,
+      "walk_cpu_seconds": 176.30266499999996
+    }
+  },
+  "cpu_seconds": 424.639097,
+  "certificate": {
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/f8ea3392-874c-4bd0-8755-ff8e45128af2/scratchpad/hrs/post/prog.cert",
+    "md5": "c9cb5a5e1968e7aa8206d08900c17f56",
+    "unit_schedules": 48,
+    "checked": 48
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "CainXu2026.prog",
+    "tick": {
+      "exact_ns": "40000000",
+      "seconds": 0.04,
+      "hours": 1.1111111111111112e-05,
+      "days": 4.6296296296296297e-07
+    },
+    "services": [
+      {
+        "name": "toffoli_teleportation",
+        "duration": {
+          "exact_ns": "40000000",
+          "seconds": 0.04,
+          "hours": 1.1111111111111112e-05,
+          "days": 4.6296296296296297e-07
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "toffoli",
+        "source": "Library/2603.28627/source/main.tex:177,766",
+        "text": "Each Toffoli is a CCZ teleportation and its CZ fix-ups: three layers of parallel two-body Pauli-product measurements, 3 tau_s = 2d = 40 cycles at d = 20 and a 1-ms cycle (40 ms), its CCZ state included."
+      },
+      {
+        "name": "free_operations",
+        "source": "Library/2603.28627/source/main.tex:205,766",
+        "text": "Clifford work (at most six CNOT layers per adder), measurements, guards and rotations take zero time; dependencies through them are kept. The paper charges Toffolis only."
+      },
+      {
+        "name": "system_limits",
+        "source": "Library/2603.28627/source/main.tex:762-770,780",
+        "text": "The parallelism P = 1160 and the blocking batches of 1160 CCZ states per 240 ms are System assumptions; this layer's value is the longest path."
+      },
+      {
+        "name": "unavailable_tables",
+        "source": "OURS",
+        "text": "Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "ehB": 8,
+      "ehL": 1003,
+      "ehM": 1023,
+      "recSlots": 1582168970,
+      "nA": 2026,
+      "ctrlWire": 57864,
+      "tSize": 1024,
+      "numWinMul": 418,
+      "numMults": 606,
+      "recBase": 54834,
+      "expWire": 51804,
+      "ancZone": 8346,
+      "addrZone": 12519,
+      "lgPiece": 11,
+      "pieceLen": 2086,
+      "gSep": 2086,
+      "W": 2048,
+      "wMul": 5,
+      "wExp": 5,
+      "addBase": 49717,
+      "accBase": 47631,
+      "wBase": 4173,
+      "pBase": 0,
+      "g": 5,
+      "cm": 38,
+      "bits": 2086
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "ehD", "ehA", "ehR0", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "cd5c01b52d28ccd3bcb42b8bba662c4e",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/CainXuFixedSmallerCode/CainXuFixedSmallerCode.prog",
+      "joined_bytes_md5": "8701fd6aa3eedc4e2a9e673af614d153"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
+    },
+    {
+      "path": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Runtime/CainXuFixedSmallerCode.prog.runtime",
+      "joined_bytes_md5": "48841869f4f5e2d3d5e8d9bd2fdfbd14"
+    },
+    {
+      "path": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Runtime/../../../CainXu2026/Resource/Runtime/CainXu2026.prog.services",
+      "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
+    }
+  ],
+  "producing_executable_md5": "3f51a5329aa63d0a95e90fa4f47fa9b0",
+  "uncommitted_sources": [],
+  "source_revision": "07633164d041fb5d46147216be0d7c3bdb22452b",
+  "label": "CainXuFixedSmallerCode.prog",
+  "layer": "prog",
+  "paper": "cainxufixedsmallercode",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "1884588680000000",
+      "seconds": 1884588.68,
+      "hours": 523.4968555555556,
+      "days": 21.812368981481484
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "1884588680000000",
+      "seconds": 1884588.68,
+      "hours": 523.4968555555556,
+      "days": 21.812368981481484
+    },
+    "walk": [],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "875feb1d48551ac8ab241e9f3156f8d4",
+    "spec_md5": "48841869f4f5e2d3d5e8d9bd2fdfbd14",
+    "source_revision": "07633164d041fb5d46147216be0d7c3bdb22452b",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}
