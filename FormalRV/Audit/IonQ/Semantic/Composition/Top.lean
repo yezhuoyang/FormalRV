@@ -8,8 +8,9 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 weights `w ω`, if the two callees lower to windows that preserve trace, avoid the readout's
 records and read the exponent wires as controls (`Contracts.WinOK`, which
 `Compilation/Callees.iq_windows_ok` proves) and are exact on their admitted inputs for integer
-models `mdl ω` (`Contracts.IqExact`, which `Compilation/Exact/FirstWindow.iqContracts_exact`
-derives from the named premise `Contracts.IqContracts`), the data after the windows determines the group element on the pairs of scalars
+models `mdl ω` (`Contracts.IqExact`, which `Compilation/Exact/Addition.iqContracts_exact`
+derives from the named premise `Compilation/Exact/Contracts.IqContracts`, a statement about
+words), the data after the windows determines the group element on the pairs of scalars
 with every window exact (`hcurve`), and every pair has an inexact window with probability at most
 `p` over the masks, then the parsed program eventually lowers under each `ω` to a command `C ω`,
 and from `|0…0⟩` the readout's records hold a good pair with expected probability at least

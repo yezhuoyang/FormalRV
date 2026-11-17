@@ -28,7 +28,7 @@ run; `MeanSuccess` joins the runs ([semantic guide](../README.md#why-the-rows-bo
 | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | `gadgets_are_the_compilation`: the stored library is `compileGadgetsW false .plainOpen` of the inlined library, from the pins ([ProgramPointwise](../../../../Descent/Passes/CczLeaf/ProgramPointwise.lean)); `program_is_the_compilation`: the stored program body is the compilation of the inlined program. |
 | [SpecText](SpecText.lean) | The artifact's `spec` blocks are the source's, transported by P8: ten source rows (the nine cells of the measured adder and the program), 81 artifact rows, the 71 gadgets of the paper's arithmetic printed `ensures unspecified within E_u + 2 * (L_u)`. |
 | [EndToEnd](EndToEnd.lean) | `inlined_gadgets_ok`, `inlined_shift_free`: the inlined library is in the pass chain's shapes (kernel checks). `inlined_source_row`: the source row holds of the command the inlined source eventually lowers to, for the bound that command's probability of a good pair meets. `artifact_meets_spec_e2e`: `IonQ.qppm` meets `ionq` (its `ensures` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen`) on every fitted realisation, within the certified synthesis budget; `artifact_meets_spec_ct`: at most `2·10⁻⁹` a request. `artifact_checked`: the artifact passes the located checker. These three take the admission as a hypothesis (`hadm`); the modules below take it from `Admission.main_admitCall_of_requires`. |
-| [Callees](Callees.lean) | `calls_contracts`: the call of the first lookup and the call of each point addition meet their callees' admission contracts, with the quantum width `iqQ` and any data width from `iqR0` on, the readout's first record. `call_window`: a call site that meets its contract lowers in the inlined library, to a command that preserves trace and acts below the data width ([GroundLowers](../../../../Descent/Passes/Ground/GroundLowers.lean) `callLowers`, [GroundChannel](../../../../Descent/Passes/Ground/GroundChannel.lean) `callTracePres`, [GroundFresh](../../../../Descent/Passes/Ground/GroundFresh.lean) `callFreshAbove`). `calls_control`: for an exponent window wire `q`, the two calls meet their callees' control contracts; `call_ctl`: the command's channel then commutes with the basis projectors of `q` ([GroundControl](../../../../Descent/Passes/Ground/GroundControl.lean) `callChanPar`). `mapInline_lit`, `lit_gAt`: a call with literal arguments is unchanged by map inlining, so that command is the source library's. `iq_windows_ok`: both callees lower to windows meeting `Contracts.WinOK`. |
+| [Callees](Callees.lean) | `calls_contracts`: the call of the first lookup and the call of each point addition meet their callees' admission contracts, with the quantum width `iqQ` and any data width from `iqR0` on, the readout's first record. `call_window`: a call site that meets its contract lowers in the inlined library, to a command that preserves trace and acts below the data width ([GroundLowers](../../../../Descent/Passes/Ground/GroundLowers.lean) `callLowers`, [GroundChannel](../../../../Descent/Passes/Ground/GroundChannel.lean) `callTracePres`, [GroundFresh](../../../../Descent/Passes/Ground/GroundFresh.lean) `callFreshAbove`). `calls_control`: for an exponent window wire `q`, the two calls meet their callees' control contracts; `call_ctl`: the command's channel then commutes with the basis projectors of `q` ([GroundControl](../../../../Descent/Passes/Ground/GroundControl.lean) `callChanPar`). `mapInline_lit`, `lit_gAt`: a call with literal arguments is unchanged by map inlining, so that command is the source library's. `lib_callsOK`, `lit_exec`: every call of the authored library is at its callee's arity and none is placed by a shift, so a run on words of such a call in the authored library that is not refused is its run in the inlined library ([MapInlineExec](../../../../Descent/Passes/MapInline/MapInlineExec.lean) `mapInline_exec`). `iq_windows_ok`: both callees lower to windows meeting `Contracts.WinOK`. |
 | [PrintedSpec](PrintedSpec.lean) | `row_clauses`, `row_bounds`: the parsed printed row is the source row with its outcome bound relaxed by `E` then `L`, and its trace-norm bound is `E + 2·L`; `E` is the readout's budget with its first window apart ([HeadReadoutBudget](../../../../Descent/Passes/Budget/HeadReadoutBudget.lean) `headBound`). `program_budgetR`, `program_budget`: the artifact's synthesis requests are the readout's, in the program body. `noise_tables`, `noise_program`: the printed count functions are the gadgets' (kernel checks; they read the tables `Tx`, `Ty`, `T3` and the masks `Rp`, `Rn`). `artifact_meets_printed_spec`: the parsed printed row, `ensures … within ‖Tr_anc(.)‖₁ ≤ E + 2L` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen − E − L`, for every located realisation. |
 | [StochasticSuccess](StochasticSuccess.lean) | `fault_clauses`: the printed `faults`, `success` and `shots` lines are the row's. `success_probability_fault`: `Pr[ iqGood(…) ] ≥ exp(−Λ)·(pGoodNum/pGoodDen − E)` under independent stochastic faults of budget `Λ`. `expected_runs_printed`: the `shots` line. `mean_success`: the mean over the masks, as arithmetic. `printed_budget_at_point`: `E ≤ 2·10⁻⁵` at the paper's 466 bits. `mean_at_point`, `runs_at_point`: `0.4066` and at most `2.46` runs at the paper's figures. |
 | [MeanSuccess](MeanSuccess.lean) | `ionq_mean_success`: one theorem from the callees' contracts, the masks' failure bound and the fault budget to the mean over the masks of the probability that the artifact's records hold a good pair, `exp(−Λ)·((max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))² − 1/pGoodDen − E)`. Each run's row context is the point with its own bound numerator (`withNum`). |
@@ -92,12 +92,60 @@ operator of `C` is zero on the words of `P` or sends each `f` of `P` to `c o f` 
 `F o f`, for one outcome `o` of the operator; a Hadamard goes with the measurement that follows it
 (`Computes.hmeas`, `Computes.mbu`).
 
+The lookup is proved that way, its body composed rule by rule. The point addition is 58 gadgets;
+for it the Kraus operators are read off the source once, for every program:
+[GroundExec](../../../../Descent/Passes/Ground/GroundExec.lean) `exec` runs a source on a basis
+word, given a tape of bits (the outcomes of its measurements and the values its classical
+controls read, in order), and `exec_sound` proves that for every Kraus operator of the command
+the source lowers to there is a list of bits on whose tapes the run, when not refused, is the
+operator's action: zero, or the run's coefficient times the run's word (`exec_kraus`, from
+position `0`). The induction is on the call depth and the source: the inversions of
+[GroundSource](../../../../Descent/Passes/Ground/GroundSource.lean) give the lowered command of
+each construct, a call lowers as its body (`GAt.call_iff`), and the matrices are four facts: a
+gate on a word, a projector on a word, and the two branches of a Hadamard followed by the
+measurement of its wire (`KrausWords.hmeas_true`, `hmeas_false`). What is left of a window's
+exactness is then a statement about `exec` on the source, with no matrix in it.
+
+The lowering's rules invert calls placed by `#i` only, so `exec_sound` is about the map-inlined
+source, whose wire expressions are the placements substituted into the callees' bodies. The
+interpreter also runs the authored source as written: a call placed by a map runs its callee's
+body with the wires sent through the map. [MapInlineExec](../../../../Descent/Passes/MapInline/MapInlineExec.lean)
+`walk_exec` proves that the two runs agree, by induction on the source's call depth along the
+walk of map inlining, with the relation between the two contexts that
+`MapInlineSound.walk_sound` uses for the lowering; `mapInline_exec` is the statement for a file.
+A premise about a run is therefore stated on `IonQ.prog` as it is written.
+
 | Module | Statement |
 |---|---|
 | [Lookup](Exact/Lookup.lean) | `call_body`: the Kraus operators of a lowered call of the inlined library are those of the callee's regrouped IR. `qromWord`: the lookup on words. `leaf_computes`: the leaf's loop writes the entries' bits under the control. `qrom_step_word`: one level of the lookup on words. `qrom2_computes`: by induction on the depth, a lowered call of `iqQrom2` computes `qromWord` with the coefficient `(√2/2)^(2^d − 1)`: the two halves of the table under the AND of the control and the top address wire, the AND uncomputed by measurement, its phase repaired at once. |
-| [FirstWindow](Exact/FirstWindow.lean) | `first_exact`: the first window is exact for every model that reads the first lookup's words (`Contracts.IqFirst`). `iqContracts_exact`: the named contracts give what the program's proof uses (`Contracts.IqExact`). |
+| [Contracts](Exact/Contracts.lean) | The named contracts, on words. `firstBits`, `IqFirst`: what the model reads of the first lookup's words. `addRun`: the run of the point addition of window `m + 1` by `exec`, in the authored library with its placed calls, on a word with the exponent value on the window wires. `IqAdd`: for every tape the run is zero on every admitted word, or ends on every admitted word in a clean word with the model's data and a coefficient that is a function of the tape alone; some tape is of the second kind. `IqContracts`: the two, the clean word after the flag's flip, and that a word is determined by its data and its rest. |
+| [FirstWindow](Exact/FirstWindow.lean) | `first_exact`: the first window is exact for every model that reads the first lookup's words (`Contracts.IqFirst`). |
+| [Addition](Exact/Addition.lean) | `add_exact`: the window of each point addition is exact for every model that reads the point additions' runs (`Contracts.IqAdd`): each Kraus operator of the lowered call is the run of the inlined source on its tape (`GroundExec.exec_kraus`), which is the run of the authored source (`Callees.lit_exec`), zero when the tape is refused by its own tags. `iqContracts_exact`: the named contracts give what the program's proof uses (`Composition/Contracts.IqExact`). |
 
-The point addition is not proved: its gadgets are the paper's arithmetic.
+The runs of the point addition are not proved (`IqAdd` is a premise): its gadgets are the
+paper's arithmetic, now a classical computation with signs. They are described callees first in
+[Run](#runs).
+
+## Runs
+
+The run of a gadget of `IonQ.prog` on basis words, by the reference interpreter, in the calculus
+of [GroundRun](../../../../Descent/Passes/Ground/GroundRun.lean): `WRun.Is r s L c f n`, the run
+`r` from the state `s` is zero unless `L`, and when `L` it ends with the coefficient multiplied
+by `c` in the word `f`, `n` positions on along the tape. Descriptions compose (`Is.bind`), a loop
+of releases by `runList_releases`, a loop of gates by `runList_word`. A description holds for
+every wire function, so a caller that places the gadget by a map uses it as it is. The cell every
+measured uncomputation is made of is `exec_releaseBy`: a Hadamard on a wire, its measurement
+into a clear record, and under the record a correction and the wire's flip; the tag must be the
+outcome `o`, the wire is left clear, and the coefficient is `(√2/2)·(−1)^(o ∧ wire)` times the
+correction's phase.
+
+| Module | Statement |
+|---|---|
+| [Leaves](Run/Leaves.lean) | `andRelease_run`: `iqAndRelease(cb)` releases the AND on its third wire: coefficient `(√2/2)·(−1)^(o ∧ (wire ⊕ a·b))`, `√2/2` when the wire holds the AND. `xClear_run`: `iqXClear(n, base, cb)` leaves the register clear and the outcomes in the records, with the coefficient `(√2/2)^n` and the sign of the outcomes' inner product with the register's value (`clearSign`), which the point addition's phase lookup repairs. |
+| [Adder](Run/Adder.lean) | The measured adder `gidneyAddNoCarry(n, cb)`. `fwdProp_run`, `cascade_run`: the forward sweep and the cascade on the stage labels of [WireLabels](../../../Semantic/Shared/Arithmetic/MeasuredAdder/WireLabels.lean) (three registers on any wire maps). `revInt_cell`, `revFirst_cell`: a reverse cell, three or two `CNOT`s and the carry released by measurement with the correction `X(b); CZ(a, b); X(b)`. `addNoCarry_run`: from the addend `X` and the target `Y` on the rails, carries and records clear, the run is live when every tag is its outcome and leaves the addend, the sum `X + Y` on the target, the carries clear and the outcomes in the records, with the coefficient `(√2/2)^(n − 1)`. `localAdd_run`: `iqLocalAdd`, the adder placed by the map `triPad` (the addend's first `w` wires from `sA`, a pad from `zB`): the call's map is composed into the adder's wire function (`triPad_a`, `triPad_b`, `triPad_c`) and the adder's description is used as it is. |
+
+The gadgets above the adder (the approximate modular arithmetic, the squarer, the binary GCD, the
+lookups and the phase repair) are not described yet.
 
 ## The numbers at the paper's point
 

@@ -3,6 +3,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Admission.Top
 import FormalRV.Audit.IonQ.Semantic.Compilation.Control.Top
 import FormalRV.Descent.Passes.Ground.GroundLowers
 import FormalRV.Descent.Passes.Ground.GroundFresh
+import FormalRV.Descent.Passes.MapInline.MapInlineExec
 
 /-!
 # The two callees' lowerings: trace, records, controls
@@ -23,7 +24,9 @@ on every input (`Contracts.WinOK`), at every parameter point meeting the row's `
   (`call_ctl`, from `Control/Top.libKC` and `GroundControl.callChanPar`): the command reads `q` as
   a control (`Blocks/ControlChannel.readsAsControl_of_chan`).
 * A call with literal arguments is unchanged by map inlining (`mapInline_lit`), so that command
-  is the one the source library lowers the call to (`MapInlineSound.mapInline_gAt`).
+  is the one the source library lowers the call to (`MapInlineSound.mapInline_gAt`), and the run
+  of the call on words in the authored library, its placed calls run through their maps, is its
+  run in the inlined library (`lit_exec`, from `MapInlineExec.mapInline_exec`).
 
 `iq_windows_ok`: both callees lower to windows meeting `WinOK`.
 -/
@@ -284,6 +287,40 @@ theorem lit_gAt (ae : ArrEnv) (dim : Nat) (g : String) (hg : isRev g = false) (n
     (ambientOK_of_b side_conditions.2.1) (idxOK_of_b side_conditions.2.2.1)
     (by simp [shapeB, hg, MapExpr.idM]) rfl (by simp [idxFree, mentions]) env off C
 
+/-- Every call of the authored library is at its callee's arity, and none is placed by a
+shift. -/
+theorem lib_callsOK : (iqGadgets.all fun d ↦ callsOK iqGadgets d.body) = true := by
+  qppm_kernel_rfl
+
+/-- A call with literal arguments at its callee's arity. -/
+theorem calls_lit (g : String) (ns : List Nat) (n : Nat)
+    (hf : ((GadgetEnv.find iqGadgets g).map fun d ↦ d.params.length) = some n)
+    (hl : ns.length = n) :
+    callsOK iqGadgets (.call g (ns.map GExpr.lit) MapExpr.idM) = true := by
+  cases hfind : GadgetEnv.find iqGadgets g with
+  | none => rw [hfind] at hf; simp at hf
+  | some d =>
+      rw [hfind] at hf
+      have hn : d.params.length = n := by simpa using hf
+      simp [callsOK, MapExpr.idM, hfind, hn, hl]
+
+/-- **The run of a forward call with literal arguments in the authored library is its run in the
+inlined library**: every run on words of the authored source, its placed calls run through their
+maps, that is not refused is the run of the inlined source, at every depth at least the
+source's. -/
+theorem lit_exec (ae : ArrEnv) (dim : Nat) (g : String) (hg : isRev g = false) (ns : List Nat)
+    (hc : callsOK iqGadgets (.call g (ns.map GExpr.lit) MapExpr.idM) = true)
+    (tape : Nat → Bool) (env : VarEnv) (W : Nat → Nat) (d : Nat) (s : GroundExec.WState)
+    (d' : Nat) (hd : d ≤ d') :
+    (GroundExec.exec iqInlinedGadgets ae dim false tape d'
+        (.call g (ns.map GExpr.lit) MapExpr.idM) env W s).Ext
+      (GroundExec.exec iqGadgets ae dim true tape d
+        (.call g (ns.map GExpr.lit) MapExpr.idM) env W s) :=
+  mapInline_exec iqGadgets ae dim (mapInline_lit g ns) (by simp [lib_needed])
+    (libOK_of_b side_conditions.1) (ambientOK_of_b side_conditions.2.1)
+    (idxOK_of_b side_conditions.2.2.1) (fun d hd ↦ List.all_eq_true.mp lib_callsOK d hd)
+    (by simp [shapeB, hg, MapExpr.idM]) rfl (by simp [idxFree, mentions]) hc tape env W d s d' hd
+
 /-! ## The windows -/
 
 /-- **Both callees lower to windows meeting `WinOK`**: they preserve trace, avoid the readout's
@@ -333,6 +370,8 @@ theorem iq_windows_ok (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → 
 #verify_clean call_ctl
 #verify_clean mapInline_lit
 #verify_clean lit_gAt
+#verify_clean lib_callsOK
+#verify_clean lit_exec
 #verify_clean iq_windows_ok
 
 end FormalRV.Audit.IonQ.Compilation.Admission

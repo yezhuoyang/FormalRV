@@ -1,4 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Lookup
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Contracts
 
 /-!
 # The first window is exact
@@ -12,9 +13,6 @@ set to the operator's outcomes.
 `first_exact`: so the window is exact (`Blocks/Exact.ExactWindow`) for every model that reads
 those words (`Contracts.IqFirst`): the coefficient of an operator is `(√2/2)^(2^w0 − 1)` or zero,
 its rest the model's function of its outcomes.
-
-`iqContracts_exact`: the named contracts (`Contracts.IqContracts`) give what the program's proof
-uses (`Contracts.IqExact`).
 -/
 
 set_option autoImplicit false
@@ -31,7 +29,7 @@ open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall IqWin IqModel
-  IqFirst IqContracts IqExact firstBits iqWid)
+  iqWid)
 open FormalRV.Audit.Shared.Semiclassical (ExactWindow blkWord blkWord_bit)
 open GEWordContract (word)
 open FormalRV.Symbolic (tableOf)
@@ -178,23 +176,7 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
             · simp only [hR, hX, hrec, ho1, ho2, if_true, if_false]
   · rw [(hcomp K hK).resolve_right hb f hP, if_neg hb, zero_smul]
 
-/-- **The named contracts give what the program's proof uses**: the first window's exactness
-from the model's reading of the first lookup's words, and the point additions' windows, which
-exist (`Callees.iq_windows_ok`). -/
-theorem iqContracts_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv)
-    (v : String → Nat) (hv : ∀ s, s ≠ "dim" → (GExpr.var s).eval env0 ae = v s) (A : IqAdm v)
-    (hdim : iqR0 v + iqNE v ≤ dim) (mdl : IqModel δ) (h : IqContracts dim ae env0 v mdl) :
-    IqExact dim ae env0 v mdl :=
-  { first := first_exact dim ae env0 v hv A hdim mdl h.first
-    add := fun m hm ↦ by
-      obtain ⟨M, hM, -⟩ :=
-        (iq_windows_ok dim ae env0 v hv A (Nat.le_trans (Nat.le_add_right _ _) hdim)).add m hm
-      exact ⟨M, hM, h.add m hm M hM⟩
-    init := h.init
-    inj := h.inj }
-
 #verify_clean bitsVal_eq_mod
 #verify_clean first_exact
-#verify_clean iqContracts_exact
 
 end FormalRV.Audit.IonQ.Compilation.Exact

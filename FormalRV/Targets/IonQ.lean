@@ -9,6 +9,7 @@ import FormalRV.Audit.IonQ.Semantic.Success.PaperPoint
 import FormalRV.Audit.IonQ.Semantic.Success.ProgramOracle
 import FormalRV.Audit.IonQ.Semantic.Composition.Row
 import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Adder
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -65,8 +66,10 @@ infrastructure, and conditional on named premises.
   `2.46` runs (`StochasticSuccess.mean_at_point`, `runs_at_point`).
 
 The premises, none discharged: for an integer model, the model reads the words of the first
-lookup, and the window each point addition `iqAffineAdd` lowers to is exact on its admitted
-inputs (`Composition/Contracts.IqContracts`); the data after exact windows
+lookup and the runs of each point addition `iqAffineAdd` on words by the reference interpreter
+of the authored source, each run zero or ending in a clean word with the model's data and a coefficient
+that depends on the tape of outcomes alone (`Compilation/Exact/Contracts.IqContracts`); the
+data after exact windows
 determines the group element (`hcurve`); every pair of scalars has an inexact window with
 probability at most `p` over the masks (`hp`; the paper's `p_f`); the fault budget `Λ` (the
 paper's own count, no validated listing).  The admission of the inlined program is proved, one
@@ -74,9 +77,17 @@ contract a gadget and the program body from the row's `requires`
 (`Compilation/Admission/Top.main_admitCall_of_requires`); from the same contracts, and one
 control contract a gadget (`Compilation/Control`), the two callees lower, to commands that preserve
 trace, never touch the readout's records and read the exponent window wires as controls
-(`Compilation/Callees.iq_windows_ok`); and the first lookup computes on words, at every depth,
+(`Compilation/Callees.iq_windows_ok`); the first lookup computes on words, at every depth,
 so the first window is exact (`Compilation/Exact/Lookup.qrom2_computes`,
-`Exact/FirstWindow.first_exact`).  The arithmetic itself is checked by the finite regression
+`Exact/FirstWindow.first_exact`); and every Kraus operator of a lowered point addition is a run
+of the interpreter on its own tape (`Descent/Passes/Ground/GroundExec.exec_sound`), the run of
+the authored source being the run of its map-inlined form
+(`Descent/Passes/MapInline/MapInlineExec.mapInline_exec`), so the windows of the point
+additions are exact for a model that reads the runs (`Exact/Addition.add_exact`).  The runs
+of the gadgets are described callees first (`Compilation/Run`): so far the release of an AND,
+the register cleared by `X` measurements and the measured adder
+(`Run/Adder.addNoCarry_run`: the sum on the target, the carries clear, the coefficient
+`(√2/2)^(n − 1)`), under any placement.  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
