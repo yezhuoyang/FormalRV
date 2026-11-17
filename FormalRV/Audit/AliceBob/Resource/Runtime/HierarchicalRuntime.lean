@@ -12,8 +12,10 @@ a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
 
-The rows are those of the repetition-cat chip at distance 15, on the four stages at the audit
-root: `AliceBob.prog`, `AliceBob.qppm`, `AliceBob.qec` and the listing `AliceBob.sysprog`.
+The first rows are those of the repetition-cat chip at distance 15, on the four stages at the
+audit root: `AliceBob.prog`, `AliceBob.qppm`, `AliceBob.qec` and the listing `AliceBob.sysprog`.
+The rows of the LDPC-cat chip (`ldpc*`) are those of `AliceBobLdpc.prog`, `AliceBobLdpc.qppm`,
+`AliceBobLdpc.qec` and the listing of `Resource/Inputs/Standard_ldpc_cat`.
 -/
 
 set_option autoImplicit false
@@ -87,5 +89,73 @@ theorem gaps :
       qecBound / qppmBound = 49734322623 / 96736099630 ∧
       systemNs / qecBound = 202500974006249 / 4973432262300 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
+
+/-! ## The LDPC-cat chip -/
+
+runtime_services ldpcProgServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.services"
+runtime_bound ldpcProgBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.runtime"
+runtime_services ldpcQppmServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.services"
+runtime_bound ldpcQppmBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime"
+runtime_services ldpcQecServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.services"
+runtime_bound ldpcQecBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.runtime"
+
+/-- Full QParam program on the LDPC-cat chip: the services of the repetition-cat chip's row, the
+cadence being 21 cycles on both chips. -/
+theorem ldpc_prog_assumptions :
+    ldpcProgServices.tickNs = 1000 ∧ ldpcProgServices.services.map Service.ticks = [0, 42, 21] ∧
+      ldpcProgServices.services.all (·.cap = none) ∧ ldpcProgServices.factory = none :=
+  ⟨by norm_num [ldpcProgServices], rfl, rfl, rfl⟩
+
+/-- PPM program on the LDPC-cat chip: joint measurement 16 us (one surgery involving the block,
+`d_LDPC = 16` cycles), single measurement 1 us, reaction 10 us, CCZ-type and T preparations 21 us,
+Y preparation 7 us, a rotation's T step 27 us. No limits. -/
+theorem ldpc_qppm_assumptions :
+    ldpcQppmServices.tickNs = 1000 ∧
+      ldpcQppmServices.services.map Service.ticks = [0, 16, 1, 10, 21, 21, 7, 27] ∧
+      ldpcQppmServices.services.all (·.cap = none) ∧ ldpcQppmServices.factory = none :=
+  ⟨by norm_num [ldpcQppmServices], rfl, rfl, rfl⟩
+
+/-- QEC program on the LDPC-cat chip: a syndrome or readout round 1 us, a decode 10 us, a magic
+state 21 us. No limits. -/
+theorem ldpc_qec_assumptions :
+    ldpcQecServices.tickNs = 1000 ∧ ldpcQecServices.services.map Service.ticks = [0, 1, 1, 10, 21] ∧
+      ldpcQecServices.services.all (·.cap = none) ∧ ldpcQecServices.factory = none :=
+  ⟨by norm_num [ldpcQecServices], rfl, rfl, rfl⟩
+
+/-- The written bounds of the LDPC-cat chip's stages, exactly (ns): the longest paths the checker
+of record computed at the paper's point
+(`Resource/Reports/HierarchicalRuntime/AliceBobLdpc.<stage>.json`). The program's is the
+repetition-cat chip's: the two stages hold one program and the services are the same. In the QEC
+stage the block `[[5045, 1434, 16]]` is one wire. -/
+theorem ldpc_bounds :
+    ldpcProgBound = 17553230730000 ∧ ldpcQppmBound = 101163793708000 ∧
+      ldpcQecBound = 113394521225000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound]
+
+/-- The paper's estimate per shot on the LDPC-cat chip: 28,227,082,456 error-correction cycles of
+1 us (Eq. `eq:Tshot-ldpc`: `2.82·10¹⁰` cycles, 7.84 hours; `PaperModel.ldpc_cycles_per_shot`). -/
+def ldpcPaperNs : ℚ := 28227082456000
+
+/-- The System row of the LDPC-cat chip: the listing's written program deadline, validated by the
+VM in strict mode on the machine of the seven-audit standard for that chip
+(`Resource/Inputs/Standard_ldpc_cat/`,
+`Resource/Reports/HierarchicalRuntime/AliceBobLdpc.system.json`). -/
+def ldpcSystemNs : ℚ := 999704798731295
+
+/-- The LDPC-cat chip's rows in days: the program's longest path 0.2032 d, the PPM program's
+1.1709 d, the QEC program's 1.3124 d. -/
+theorem ldpc_days : ldpcProgBound / (86400 * 10 ^ 9) = 195035897 / 960000000 ∧
+    ldpcQppmBound / (86400 * 10 ^ 9) = 25290948427 / 21600000000 ∧
+    ldpcQecBound / (86400 * 10 ^ 9) = 4535780849 / 3456000000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound]
+
+/-- The gaps of the LDPC-cat chip's table, each the ratio to the preceding row, exactly. -/
+theorem ldpc_gaps :
+    ldpcProgBound / ldpcPaperNs = 8776615365 / 14113541228 ∧
+      ldpcQppmBound / ldpcProgBound = 50581896854 / 8776615365 ∧
+      ldpcQecBound / ldpcQppmBound = 113394521225 / 101163793708 ∧
+      ldpcSystemNs / ldpcQecBound = 199940959746259 / 22678904245000 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    norm_num [ldpcProgBound, ldpcQppmBound, ldpcQecBound, ldpcPaperNs, ldpcSystemNs]
 
 end FormalRV.Audit.AliceBob.HierarchicalRuntime

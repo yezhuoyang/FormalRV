@@ -207,6 +207,95 @@ let () =
       Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
         ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30))}) in
 
+  (* Covering statements (docs/design/COVER_ACCESS_PROPOSAL.md), read from the text of a small
+     stage: two blocks of a toy code with six logical qubits each (family Data) and fresh blocks
+     of declared chain codes laid over their logical X rows. A round takes 1 ns, a readout 1 ns
+     and a decode 100 ns. *)
+  let () =
+    let stage ?(gadgets=[]) body = Qec_text_input.parse (String.concat "\n" ([
+      "codes:";
+      "  RepCat3 [[3,1,3]]:";
+      "    stab    Z[0]Z[1]";"    stab    Z[1]Z[2]";
+      "    logX[0] X[0]X[1]X[2]";"    logZ[0] Z[0]";
+      "  CatLDPC11 [[11,6,2]]:";
+      "    stab    Z[1]Z[3]Z[6]";"    stab    Z[0]Z[2]Z[4]Z[7]";"    stab    Z[1]Z[5]Z[8]";
+      "    stab    Z[0]Z[9]";"    stab    Z[2]Z[10]";
+      "    logX[0] X[0]X[7]X[9]";"    logX[1] X[3]X[6]";"    logX[2] X[1]X[6]X[8]";
+      "    logX[3] X[4]X[7]";"    logX[4] X[2]X[7]X[10]";"    logX[5] X[5]X[8]";
+      "    logZ[0] Z[0]";"    logZ[1] Z[3]";"    logZ[2] Z[1]";"    logZ[3] Z[4]";"    logZ[4] Z[2]";"    logZ[5] Z[5]";
+      "  Chain3Zd2 [[3,1,2]]:";
+      "    stab    Z[0]Z[1]";"    stab    Z[1]Z[2]";
+      "    logX[0] X[0]X[1]X[2]";"    logZ[0] Z[0]";
+      "  Chain8Zd2 [[8,1,2]]:";
+      "    stab    Z[0]Z[1]";"    stab    Z[1]Z[2]";"    stab    Z[2]Z[3]";"    stab    Z[3]Z[4]";
+      "    stab    Z[4]Z[5]";"    stab    Z[5]Z[6]";"    stab    Z[6]Z[7]";
+      "    logX[0] X[0]X[1]X[2]X[3]X[4]X[5]X[6]X[7]";"    logZ[0] Z[0]";
+      ""] @ gadgets @ [
+      "program[LogicData: 13, c: 64, ancilla: 64] (CatLDPC11[2] Data, RepCat3[1] Aux, RepCat3[4] LogicalAncilla):"]
+      @ List.map (fun l -> "  "^l) body @ [""])) in
+    let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
+      "service syndrome_round 1 ns";"service readout_round 1 ns";"service decode_reaction 100 ns";
+      "service magic_state_production 1 ns";""]) in
+    let ticks ?(unknown_tables=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+      ~arrays:(fun _ _ -> None) ~unknown_tables file).ticks in
+    let lay k code rows = [
+      Printf.sprintf "alloc LogicalAncilla@%s[%d,%d)" code k (k+1);
+      Printf.sprintf "prepare |+> -> LogicalAncilla@%s[%d,%d)" code k (k+1);
+      Printf.sprintf "transversal CX LogicalAncilla@%s[%d] %s" code k rows] in
+    let read k code lo = [
+      Printf.sprintf "measure X[LogicalAncilla@%s[%d][0]] -> c[%d,%d)" code k lo (lo+3);
+      Printf.sprintf "decode rounds=1 c[%d,%d)" lo (lo+3)] in
+    (* One cover: its two rounds beside the block's two, its readout, the decode. *)
+    let one=stage (lay 0 "Chain3Zd2" "X[Data[0][0]]" @ [
+      "extract LogicalAncilla@Chain3Zd2[0][0] rounds=2 using ancilla[0,2) -> syndrome[0,4)";
+      "extract Data[0][0] rounds=2 using ancilla[2,7) -> syndrome[4,14)"] @ read 0 "Chain3Zd2" 0) in
+    check (Printf.sprintf "a cover, the rounds after it and its readout: 103 (got %d)" (ticks one)) (ticks one=103);
+    (* The second cover is laid after 4 rounds of the block the first one covers: it waits for
+       them when its row is on that block (4 + 3 rounds, readout, decode), not on another. *)
+    let two second = stage (lay 0 "Chain3Zd2" "X[Data[0][0]]" @ [
+      "extract Data[0][0] rounds=4 using ancilla[0,5) -> syndrome[0,20)"]
+      @ lay 1 "Chain3Zd2" second @ [
+      "extract LogicalAncilla@Chain3Zd2[1][0] rounds=3 using ancilla[5,7) -> syndrome[20,26)"] @ read 1 "Chain3Zd2" 0) in
+    check (Printf.sprintf "two covers on one block are ordered: 108 (got %d)" (ticks (two "X[Data[0][3]]")))
+      (ticks (two "X[Data[0][3]]")=108);
+    check (Printf.sprintf "covers on two blocks overlap: 104 (got %d)" (ticks (two "X[Data[1][3]]")))
+      (ticks (two "X[Data[1][3]]")=104);
+    (* The family form holds the block whatever its word selects, an unavailable word included. *)
+    let family mask = two (Printf.sprintf "PROD j from 0 to 3 if %s . X[Data[0][2*j]]" mask) in
+    check "a cover a table word selects is read from the stage's text"
+      (List.exists (function Qec_ast.TransversalFan _ -> true | _ -> false) (Qec_plan.prog_stmts (family "T[0]/2^j%2").body));
+    check (Printf.sprintf "a cover under an unavailable word is ordered after the block's rounds: 108 (got %d)"
+      (ticks ~unknown_tables:["T"] (family "T[0]/2^j%2"))) (ticks ~unknown_tables:["T"] (family "T[0]/2^j%2")=108);
+    check "a cover whose word selects no row is ordered the same" (ticks (family "0")=108);
+    (* A fresh block of a declared code is its unit's own: allocated in the program's run and
+       used in a gadget's unit, nothing would order the two. *)
+    let across=stage ~gadgets:[
+      "gadget use[LogicData: 13, c: 8, ancilla: 8](rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, CatLDPC11[2] Data, RepCat3[1] Aux, RepCat3[4] LogicalAncilla):";
+      "  transversal CX LogicalAncilla@Chain3Zd2[0] X[Data[0][0]]";
+      ""]
+      ["alloc LogicalAncilla@Chain3Zd2[0,1)";"prepare |+> -> LogicalAncilla@Chain3Zd2[0,1)";
+       "use(0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"] in
+    refuses "a fresh block of a declared code used in another unit than its alloc" (fun () -> ticks across);
+    (* The index of a fresh block names no data: a gadget called at three of them is one unit,
+       and at two data rows two. *)
+    let keys body =
+      let seen=Hashtbl.create 8 in
+      ignore (Qec_plan.plan ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["lay"]
+        (stage ~gadgets:[
+          "gadget lay[LogicData: 13, c: 8, ancilla: 8](s, l, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, CatLDPC11[2] Data, RepCat3[1] Aux, RepCat3[4] LogicalAncilla):";
+          "  alloc LogicalAncilla@Chain3Zd2[s,s + 1)";
+          "  prepare |+> -> LogicalAncilla@Chain3Zd2[s,s + 1)";
+          "  transversal CX LogicalAncilla@Chain3Zd2[s] X[Data[0][l]]";
+          "  extract LogicalAncilla@Chain3Zd2[s][0] rounds=2 using ancilla[0,2) -> syndrome[0,4)";
+          ""] body)
+        ~register:(fun key slots _ _ -> Hashtbl.replace seen (key,slots) ();
+          [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit (Hashtbl.length seen)}]));
+      Hashtbl.length seen in
+    check "the index of a fresh block of a declared code keys no unit"
+      (keys ["for 0 <= i < 3:";"  lay(i, 0, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=1);
+    check "the covered row keys the unit"
+      (keys ["for 0 <= i < 2:";"  lay(0, i, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=2) in
+
   refuses "two records of one unit named alike" (fun () ->
     unit (Longest_path.create `Generate) ~record_id:(fun _ -> Longest_path.Program 0)
       [ev ~writes:[|1|] "a" [|0|];ev ~writes:[|2|] "b" [|1|]] [1;1]);

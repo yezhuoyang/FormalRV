@@ -102,7 +102,8 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    extracted for many arguments is walked through its calls. Each such cut restarts the plan; where a
    gadget is known to be too large (an inverse QFT over the whole exponent register), `decompose`
    names it and `split` the loop depth of its runs, and the plan starts with them cut. Finer units
-   keep every dependency, so the longest path does not change. Decomposing a timed macro at the PPM
+   are meant to keep every dependency, so that the longest path does not change; two cases where they
+   do not are in "Known limits" (2026-11-17). Decomposing a timed macro at the PPM
    and QEC layers keeps it timed at the prog layer, where its Toffolis need their service: the
    textbook program's `!ctl!cAddModN` is one unit there, and at the PPM and QEC layers its pieces are
    (the adders do not depend on the multiplier bit that controls the addition, so one unit serves
@@ -276,6 +277,27 @@ names the unit:
 - a logical ancilla allocated in one unit and used in another.
 
 ## Known limits (2026-10-21, Zhou2025 and Jacinto2026)
+
+- **Open, 2026-11-17: a finer cut can lose dependencies, so a row can be below the stage's longest
+  path.** Found on the Alice & Bob stages: `AliceBob.qec` walks to 49,734,322,623,000 ns with its
+  `timed` macros as units and to 50,207,550,852,000 ns (+0.95%) with whole gadgets as units;
+  `AliceBobLdpc.qppm` to 101,163,793,708,000 ns and 102,987,635,222,000 ns (+1.80%). Two causes, each
+  reproduced on a stage of a few statements:
+  - *A source cell loses its identity across units.* The QEC planner's unit key leaves the indices of
+    source cells out (`stmt_data_exprs` in `qec_plan.ml`), and their variables are bound to the
+    relocation base in every unit. A cell stored in a gadget through its formal and read by its
+    caller's run is then two records, and the read does not wait for the store (101 ticks walked, 201
+    in one run).
+  - *A unit called under a guard does not wait for the guard's record.* A guard around a call is an
+    envelope with no read (`Guard (_, b) -> Envelope (Zero, ..)`); the units inside start without the
+    record the guard reads (`when source c[5]: g(..)`: 101 ticks walked, 202 with the statements
+    under the guard in one run).
+
+  `qppm_plan.ml` and `prog_plan.ml` have the same two patterns. With source cells keyed (an
+  experiment, not installed), every cut of `AliceBobLdpc.qec` at two primes that keeps its guarded
+  calls inside units gives one value. Rows of the other audits computed with units below a guarded
+  call or on both sides of a stored source cell are to be computed again once the planner keys the
+  cells and gives the envelope its read; how many units the keys then leave shared is not measured.
 
 - **Pauli-frame writes are ordered.** A write of a wire's frame waits for the frame's earlier accesses.
   Frame updates commute, so two writes need no order, only a read after them. Where every unit of a

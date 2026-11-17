@@ -1,0 +1,106 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "alicebob",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "the listing of the LDPC-cat chip in Resource/Inputs/Standard_ldpc_cat on the machine of the seven-audit standard for that chip (16 November 2026); qec_sys_staged of main at 1bb4693c3 compiles the encoded stage to the same listing byte for byte",
+ "binaries_built_from": "the listing: qec_sys_staged of main at 1bb4693c3; the VM: resource_vm with ftq_vm/ocaml/resource_vm.ml sha1 0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b and symsum.ml sha1 0ef7819a25b83f858064c909ed5d5abe091e085a (the provenance of the VM report)",
+ "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
+ "recipe": {
+  "qppm": "prepare_mapped_qppm AliceBobLdpc.prog --accx-open -o AliceBobLdpc.qppm (each Toffoli through one |AutoCCZ>, the form of the other audits' stages)",
+  "qec": "prepare_qec AliceBobLdpc.qppm --code RepCat13 --distance 13 --codes-from (Resource/Inputs/RepetitionCat.codes followed by Resource/Inputs/LdpcCat.codes without its first line) --layout Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.layout with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --point Resource/Inputs/Instance/rsa2048.inputs --opt cat-cells,synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,cover-gates,cover-fanout,transversal-cx,dead-port-read,clone-by-value,literal-choices,shape-copies,site-bounds (the exponent and the discrete-logarithm register, 1,379 wires, on the block LdpcCat16w717 [[5045, 1434, 16]]; the other 307 wires on blocks of RepCat13)",
+  "system": "qec_sys_staged AliceBobLdpc.qec --machine Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.machine --maintenance background --point Resource/Inputs/Instance/rsa2048.inputs --opt pack-calls,late-items,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside,pack-loops,case-windows,min-arms,cover-overlap",
+  "vm": "resource_vm AliceBobLdpc.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.machine --inputs Resource/Inputs/Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.machine",
+   "md5": "6d71d3932cfcd8691c9cad12c12a82f1"
+  },
+  {
+   "path": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.layout",
+   "md5": "0be397aa7d1f264b155fd93b14a7e932"
+  },
+  {
+   "path": "FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs",
+   "md5": "5d486b7013b77087e4b4fcb1acb79d3b"
+  }
+ ],
+ "qec_md5": "f61ea7e3bb6c5916e945bc6c08f9cfb3",
+ "listing_md5": "99d44ebf499400adf10f274c462412c0",
+ "vm_report": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat/vm.json",
+ "listing_installed": "FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "999704798731295",
+  "program_qubits": 75227,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 999704798731295,
+  "peak_qubits_upper_bound": 23619,
+  "cpu_seconds": 51.444414,
+  "listing_md5": "99d44ebf499400adf10f274c462412c0",
+  "inputs_md5": "5d486b7013b77087e4b4fcb1acb79d3b",
+  "machine_md5": "6d71d3932cfcd8691c9cad12c12a82f1",
+  "service_reservations": {
+   "max_parallel_gates": 4767,
+   "factories": 3,
+   "decoders": 420,
+   "classical_data_bandwidth": 24474,
+   "qubit_routing_bandwidth": 200370,
+   "ancilla_bandwidth": 19080
+  }
+ },
+ "result": {
+  "runtime_ns": "999704798731295",
+  "hours": 277.6957774253597,
+  "days": 11.570657392723321
+ },
+ "failures": [],
+ "compile_seconds": 556,
+ "compile_peak_gb": 5.1,
+ "vm_seconds": 51,
+ "vm_peak_gb": 1.6,
+ "assumptions": [
+  {
+   "name": "machine_standard",
+   "source": "owner decision 2026-11-10 (issue #27)",
+   "text": "The machine of Resource/Inputs/Standard_ldpc_cat/README.md, by the standard of the seven audits, sized from the paper's LDPC-cat board of 22,593 qubits: 23,619 qubits, the program's peak, in place of the board's; 558 decoders and 10,295 parallel gates (the board's blocks and checks); a decoder input of 3,611 bits/us (the block's checks each 1 us cycle); the shared superconducting gate, readout and reset times with a 100 ns two-qubit gate; a 9,450 ns decoder (the paper's 10 us reaction time less the readout); classical data and routing raised to the program's peak (24,474 bits/us, 200,370 qubits/us)."
+  },
+  {
+   "name": "layout",
+   "source": "OURS",
+   "text": "The exponent and the discrete-logarithm register are on the block and the other registers on 307 repetition blocks of distance 13; the paper keeps every register in the block. The program has 1,686 wires and the block 1,434 logical qubits."
+  },
+  {
+   "name": "overlap_rule",
+   "source": "Library/2610.37839/src/tex_files/05-6_ldpc_cat.tex:428-441",
+   "text": "Two covering blocks that may face one data qubit are not alive at once: the staged check cover-overlap, among the listing's options, accepts the compile (52 covers in 36 units)."
+  },
+  {
+   "name": "factories",
+   "source": "Library/2610.37839/src/tex_files/05_ressource-estimation.tex:272-278",
+   "text": "A |CxCxX> state (here |CCZ>) every 21 cycles from a factory of 1,566 qubits and an |i> state (here |Y+>) every 7 cycles from a factory of 153 qubits (Table tab:adder_reference_factories); the machine holds the paper's one and two factories as a pool of three that serves either kind."
+  },
+  {
+   "name": "t_factory",
+   "source": "OURS",
+   "text": "The |T> states of the phase-gradient preparation come from a factory with the |CxCxX> factory's contract; the paper names no source of |T> states (finding A17)."
+  },
+  {
+   "name": "guards_taken",
+   "source": "OURS",
+   "text": "The verdict is an upper bound with every guard taken and the lookup tables abstract (Tanf and Tbar by their bounds, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1): each phase correction of the program is charged, where the paper's count takes half of them."
+  },
+  {
+   "name": "toffoli_form",
+   "source": "OURS",
+   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen), which the lowering option cat-cells selects from the measurement-level stage; the cell is correct on a target in |0>, a premise the compiler does not check and Lean does not prove, and cat-cells has no Lean pass (finding A19)."
+  }
+ ]
+}

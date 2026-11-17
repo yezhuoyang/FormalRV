@@ -267,7 +267,71 @@ let qec_cases () =
     ~classify:(fun ~template:_ _ -> 0) (file (ForRange ("k",Lit 0,Var "q",Stmt (MeasLogical (data 0 X,b 0 1)))))
     ~gadget:"t" ~arguments:[Withheld_argument]);
   rejects "source arity" (fun () -> qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
-    ~classify:(fun ~template:_ _ -> 0) (file Skip) ~gadget:"t" ~arguments:[])
+    ~classify:(fun ~template:_ _ -> 0) (file Skip) ~gadget:"t" ~arguments:[]);
+  (* Covering statements (docs/design/COVER_ACCESS_PROPOSAL.md): a fresh block of a declared
+     code laid over logical X rows of a block with several logical qubits. Blocks are whole
+     wires, as the stage walk reads them: family Data, two blocks of six logical qubits. *)
+  let chain=lanc_of "Chain4Zd2" in
+  let cover k = block_factor chain (Lit k) in
+  let row ?(block=0) l = {lfam="Data";patch=Lit block;logical=l;lkind=Qppm_ast.X;bound_depth=0;lsel=None} in
+  let fresh k = [Stmt (Alloc (ALogicalOf "Chain4Zd2",b k (k+1)));Stmt (PrepState (PSPlus,PFreshOf ("Chain4Zd2",b k (k+1))))] in
+  let rounds fam block r = Stmt (Extract (Lit r,Some {eblk={fam;blk=Lit block;log=Lit 0};edst=b 0 1;eblocks=1;
+    eanc=None;eparents=None;ephase=None;erange=None})) in
+  let listed k rows = Stmt (Transversal {tgate="CX";tblocks=cover_operands (cover k) Qppm_ast.X rows}) in
+  let toy body = {(file body) with gadgets=[{gname="t";gbody=body;gtotals=totals;grequires=[];gmagic_in=[];
+    gformals=FIdx "q"::bases @ [FFam ("Toy",Lit 2,"Data");FFam ("Rep",Lit 4,"LogicalAncilla")]}]} in
+  (* An extraction or a readout is its rounds long, anything else takes no time. *)
+  let rounds_of gate = match String.split_on_char ':' gate with
+    | [("extract" | "merge" | "readout");_;r] -> int_of_string r | _ -> 0 in
+  let walk ?(intern_data=true) body = qec_extract ~intern_data ~unknown_tables:["T"] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template:_ gate -> rounds_of gate) (toy body) ~gadget:"t" ~arguments:[Value 3] in
+  let clock={tick_ns=Q.of_int 1;services=Array.init 8 (fun i -> if i=0 then ideal else {name="r";ticks=i})} in
+  let x=walk (seq (fresh 0 @ [listed 0 [row (Lit 0);row (Lit 4)];rounds chain 0 2;rounds "Data" 0 2;
+    Stmt (MeasLogical ({(cover 0) with lkind=Qppm_ast.X},b 0 4));Stmt (Decode (Lit 1,Some (CRec,b 0 4)))])) in
+  require "a cover over listed rows: its events, named after the codes of their blocks"
+    (Array.to_list (Array.map (fun e -> e.gate) x.events)
+     =["prep";"transversal:Toy:0";"extract:Chain4Zd2:2";"extract:Toy:2";"readout:Chain4Zd2:1";"decode:1"]);
+  let c=x.events.(0).quantum.(0) in
+  require "a fresh block of a declared code is one ancilla wire from its preparation to its readout"
+    (c land 1=1 && x.events.(0).quantum=[|c|] && x.events.(2).quantum=[|c|] && x.events.(4).quantum=[|c|]);
+  require "the cover holds the covered block once, whatever the number of rows"
+    (x.events.(1).quantum=[|0;c|] && x.events.(3).quantum=[|0|]);
+  require "the cover's rounds and the block's run together" (fst (asap clock x.events)=[|0;0;0;0;2;3|]);
+  (* The dependency a cover adds: a second cover over another row of the block waits for the
+     block's rounds; over a row of another block it does not. *)
+  let second block = walk (seq (fresh 0 @ [listed 0 [row (Lit 0)];rounds "Data" 0 4]
+    @ fresh 1 @ [listed 1 [row ~block (Lit 3)];rounds chain 1 3])) in
+  require "two covers on one block are ordered" (fst (asap clock (second 0).events)=[|0;0;0;0;4;4|]);
+  require "covers on two blocks are not" (fst (asap clock (second 1).events)=[|0;0;0;0;0;0|]);
+  (* The family form: the cover is laid over the union of the rows whatever the word selects. *)
+  let fan ?(lo=0) mask = {fbinder="v";flo=Lit lo;fhi=Lit 3;fmask=mask;ffactor=row (Mul (Lit 2,Var "v"));
+    finput=false;fsrc=None;frec=None} in
+  let family ?(guard=[]) f = walk (seq (fresh 0 @ [Guard (guard,Stmt (TransversalFan {ugate="CX";ucover=cover 0;ufan=f}))])) in
+  let word=Mod (Div (Arr ("T",Lit 0),Pow (Lit 2,Var "v")),Lit 2) in
+  let unavailable=family (fan word) and none=family (fan (Lit 0)) in
+  require "a family under an unavailable table word is one layer on the cover and the block"
+    (Array.map (fun e -> e.gate) unavailable.events=[|"prep";"transversal:Toy:0"|]
+     && Array.length unavailable.events.(1).quantum=2 && unavailable.events.(1).quantum.(0)=0);
+  require "a family whose word selects no row still holds the block" (none.events=unavailable.events);
+  require "a family without members is the cover alone" (Array.length (family (fan ~lo:3 word)).events.(1).quantum=1);
+  require "a family under a guard reads the guard's record"
+    (Array.length (family ~guard:[SelSrc (Qppm_ast.C,Lit 5)] (fan word)).events.(1).reads=1
+     && unavailable.events.(1).reads=[||]);
+  rejects "a covering family with an input mask" (fun () -> family {(fan word) with finput=true;fsrc=Some (Lit 0)});
+  rejects "a covering family with a record mask" (fun () -> family {(fan word) with frec=Some (Lit 0)});
+  rejects "a guarded merge is still refused beside a cover" (fun () ->
+    walk (seq (fresh 0 @ [listed 0 [row (Lit 0)];Stmt (CondMerge ([SelSeam],[row (Lit 0)],[row (Lit 1)]))])));
+  (* Without whole-block wires a fresh block of a declared code is an ancilla all the same, and
+     a row of a block with several logical qubits is refused. *)
+  require "a fresh block of a declared code without whole-block wires"
+    (Array.map (fun e -> e.gate) (walk ~intern_data:false (seq (fresh 0
+      @ [Stmt (MeasLogical ({(cover 0) with lkind=Qppm_ast.X},b 0 4))]))).events=[|"prep";"readout:Chain4Zd2:1"|]);
+  rejects "a fresh block of a declared code before its alloc" (fun () ->
+    walk ~intern_data:false (Stmt (MeasLogical ({(cover 0) with lkind=Qppm_ast.X},b 0 4))));
+  rejects "a second logical qubit of a fresh block" (fun () ->
+    walk (seq (fresh 0 @ [Stmt (MeasLogical ({(cover 0) with lkind=Qppm_ast.X;logical=Lit 1},b 0 4))])));
+  rejects "a cover over a row without whole-block wires" (fun () ->
+    walk ~intern_data:false (seq (fresh 0 @ [listed 0 [row (Lit 4)]])))
 
 let () =
   extraction_cases ();
