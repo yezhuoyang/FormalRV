@@ -11,9 +11,11 @@ flag, the Hadamards of the first window, the first lookup `iqQrom2(w0, …)` and
 readouts are the shared readout text with the program's index expressions
 (`Blocks/Lower.blkReadT`).
 
-`prog_lower`: with the two callees lowered as the contracts state (`Contracts.IqWindows`), the
-program lowers to `iqProgCom`; `c_eval_iqProgCom`: that command is the flip, the shared window
-loop of `nWin + 1` windows (`Blocks/Loop.blkLoop`, window `k` of width `iqWid v k`) and the flip.
+`prog_lower_at`: at a fuel where the two callees lower, the program lowers to `iqProgCom`;
+`prog_lower`: with the two callees eventually lowered as the contracts state
+(`Contracts.IqWindows`), so is the program; `c_eval_iqProgCom`: that command is the flip, the
+shared window loop of `nWin + 1` windows (`Blocks/Loop.blkLoop`, window `k` of width `iqWid v k`)
+and the flip.
 -/
 
 set_option autoImplicit false
@@ -25,6 +27,8 @@ namespace FormalRV.Audit.IonQ.Driver
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
+open FormalRV.Descent.Passes (GAt)
+open FormalRV.QParamSpecPPM.SourceExecution (At)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 open FormalRV.Audit.Shared.Semiclassical
@@ -269,39 +273,19 @@ theorem readM_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (v : Strin
 
 /-! ## The program, lowered -/
 
-/-- **The program lowers to the flip, the windows and the flip**, both callees as the contracts
-state. -/
-theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : String → Nat)
-    (P : Nat → BaseCom dim → Prop)
+/-- **The program lowers to the flip, the windows and the flip**, at a fuel where both callees
+lower. -/
+theorem prog_lower_at (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv)
+    (v : String → Nat) (Mf : Nat → BaseCom dim)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)
-    (hcon : IqWindows dim aenv v f0 P) :
-    ∃ M : Nat → BaseCom dim, (∀ k < v "nWin" + 1, P k (M k)) ∧
-      (elabAt iqGadgets aenv (fuel + f0 + 14) env0 iqProgram).toBaseCom aenv dim venv 0 =
-        some (iqProgCom dim v M) := by
-  have e : IqEnv env0 v := fun name hn _ _ _ ↦ hargs name hn
-  -- the callees
-  obtain ⟨M0, hl0, hP0⟩ := hcon.first (fuel + 11) env0 venv e
-  have hw : ∀ m, ∃ M : BaseCom dim, m < v "nWin" →
+    (hl0 : (elabAt iqGadgets aenv ((fuel + 11) + f0) env0 (firstCall v)).toBaseCom aenv dim venv
+      0 = some (Mf 0))
+    (hlw : ∀ m < v "nWin",
       (elabAt iqGadgets aenv ((fuel + 6) + f0) (("m", m) :: env0) (addCall v m)).toBaseCom aenv
-          dim venv 0 = some M ∧ P (m + 1) M := by
-    intro m
-    by_cases hm : m < v "nWin"
-    · obtain ⟨M, h1, h2⟩ := hcon.add (fuel + 6) (("m", m) :: env0) venv
-        (e.cons "m" m (Or.inl rfl)) m hm
-      exact ⟨M, fun _ ↦ ⟨h1, h2⟩⟩
-    · exact ⟨Com.cskip, fun h ↦ absurd h hm⟩
-  choose Mw hMw using hw
-  obtain ⟨Mf, hMf⟩ : ∃ Mf : Nat → BaseCom dim, Mf = fun k ↦ if k = 0 then M0 else Mw (k - 1) :=
-    ⟨_, rfl⟩
-  have hM0 : Mf 0 = M0 := by rw [hMf]; simp
-  have hMs : ∀ m, Mf (m + 1) = Mw m := fun m ↦ by rw [hMf]; simp
-  refine ⟨Mf, fun k hk ↦ ?_, ?_⟩
-  · rcases Nat.eq_zero_or_pos k with h0 | h0
-    · rw [h0, hM0]; exact hP0
-    · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-      rw [hMs]
-      exact (hMw m (by omega)).2
-  -- the lowering
+        dim venv 0 = some (Mf (m + 1))) :
+    (elabAt iqGadgets aenv (fuel + f0 + 14) env0 iqProgram).toBaseCom aenv dim venv 0 =
+      some (iqProgCom dim v Mf) := by
+  have e : IqEnv env0 v := fun name hn _ _ _ ↦ hargs name hn
   rw [program_body, show fuel + f0 + 14 = (fuel + f0 + 13) + 1 by rfl, iqBody,
     FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
@@ -332,7 +316,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
             rw [e "nb" (by decide) (by decide) (by decide) (by decide)]
           rw [h1, h2]
           rfl)]
-    rw [show fuel + f0 + 10 + 1 = (fuel + 11) + f0 by omega, hM0]
+    rw [show fuel + f0 + 10 + 1 = (fuel + 11) + f0 by omega]
     exact hl0
   rw [show fuel + f0 + 11 = (fuel + f0 + 10) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
@@ -382,19 +366,60 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
               rw [eval_eQ aenv ek, hmk, ek "w0" (by decide) (by decide) (by decide) (by decide),
                 ek "bAff" (by decide) (by decide) (by decide) (by decide)]
             rw [h1, h2, h3])]
-      rw [show fuel + f0 + 5 + 1 = (fuel + 6) + f0 by omega, hMs k]
-      exact (hMw k hk).1
+      rw [show fuel + f0 + 5 + 1 = (fuel + 6) + f0 by omega]
+      exact hlw k hk
     · rw [show fuel + f0 + 6 = (fuel + f0) + 6 by rfl]
       exact readM_lower dim _ aenv env0 venv v e k
   · rw [show fuel + f0 + 9 = (fuel + f0 + 8) + 1 by rfl, FormalRV.QParam.elab_X,
       eval_eCtl aenv e]
     simp [Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
 
+/-- **The program eventually lowers to the flip, the windows and the flip**, both callees as the
+contracts state. -/
+theorem prog_lower (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
+    (P : Nat → BaseCom dim → Prop)
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)
+    (hcon : IqWindows dim aenv env0 v P) :
+    ∃ M : Nat → BaseCom dim, (∀ k < v "nWin" + 1, P k (M k)) ∧
+      GAt iqGadgets aenv dim env0 0 iqProgram (iqProgCom dim v M) := by
+  -- the callees, each from its own fuel on
+  obtain ⟨M0, ⟨f1, hl0⟩, hP0⟩ := hcon.first
+  have hw : ∀ m, ∃ (M : BaseCom dim) (f : Nat), m < v "nWin" →
+      (∀ g, f ≤ g → At iqGadgets g aenv dim (("m", m) :: env0) 0 (addCall v m) M) ∧
+        P (m + 1) M := by
+    intro m
+    by_cases hm : m < v "nWin"
+    · obtain ⟨M, ⟨f, hf⟩, h2⟩ := hcon.add m hm
+      exact ⟨M, f, fun _ ↦ ⟨hf, h2⟩⟩
+    · exact ⟨Com.cskip, 0, fun h ↦ absurd h hm⟩
+  choose Mw fw hMw using hw
+  -- a fuel above every callee's
+  obtain ⟨f0, hf1, hfw⟩ : ∃ f0, f1 ≤ f0 ∧ ∀ m < v "nWin", fw m ≤ f0 :=
+    ⟨max f1 ((Finset.range (v "nWin")).sup fw), le_max_left _ _, fun m hm ↦
+      le_trans (Finset.le_sup (Finset.mem_range.mpr hm)) (le_max_right _ _)⟩
+  obtain ⟨Mf, hMf⟩ : ∃ Mf : Nat → BaseCom dim, Mf = fun k ↦ if k = 0 then M0 else Mw (k - 1) :=
+    ⟨_, rfl⟩
+  have hM0 : Mf 0 = M0 := by rw [hMf]; simp
+  have hMs : ∀ m, Mf (m + 1) = Mw m := fun m ↦ by rw [hMf]; simp
+  refine ⟨Mf, fun k hk ↦ ?_, f0 + 14, fun g hg venv ↦ ?_⟩
+  · rcases Nat.eq_zero_or_pos k with h0 | h0
+    · rw [h0, hM0]; exact hP0
+    · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+      rw [hMs]
+      exact (hMw m (by omega)).2
+  · obtain ⟨fuel, rfl⟩ : ∃ fuel, g = fuel + f0 + 14 := ⟨g - f0 - 14, by omega⟩
+    refine prog_lower_at dim fuel f0 aenv env0 venv v Mf hargs ?_ (fun m hm ↦ ?_)
+    · rw [hM0]
+      exact hl0 _ (by omega) venv
+    · rw [hMs]
+      exact (hMw m hm).1 _ (le_trans (hfw m hm) (by omega)) venv
+
 #verify_clean program_body
 #verify_clean c_eval_iqLoop
 #verify_clean c_eval_iqProgCom
 #verify_clean read0_lower
 #verify_clean readM_lower
+#verify_clean prog_lower_at
 #verify_clean prog_lower
 
 end FormalRV.Audit.IonQ.Driver

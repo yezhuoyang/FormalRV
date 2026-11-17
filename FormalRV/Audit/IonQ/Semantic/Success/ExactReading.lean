@@ -17,7 +17,7 @@ depending on the operator only.
   branch, the branch's coefficient on one word.
 * `workState_exact_inner`: two such work states have inner product one when the data after the
   windows agree, zero otherwise.
-* `exact_controls_good`: the success bound for windows that are well formed, avoid the readout's
+* `exact_controls_good`: the success bound for windows that preserve trace, avoid the readout's
   records, read the exponent wires as controls and are exact on their admitted inputs, when the
   data after the windows determines the group element (`hcurve`) and every pair has an inexact
   window with probability at most `p` over the masks.
@@ -32,7 +32,6 @@ open scoped BigOperators
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (krausList ComAvoids)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Shor.DiscreteLog
 open GEWordContract (Vec word)
@@ -161,12 +160,13 @@ theorem blkMass_indicator (nE z0 : ℕ) (hz0 : z0 < 2 ^ dim)
     exact absurd (Finset.mem_range.mpr hz0) h
 
 /-- **Two exact pairs' work states**: inner product one when the data after the windows agree,
-zero otherwise.  The windows are well formed, avoid the readout's records and read the exponent
+zero otherwise.  The windows preserve trace, avoid the readout's records and read the exponent
 wires as controls; a word with clear exponent wires and records is determined by its data and
 its rest (`hinj`). -/
 theorem workState_exact_inner {δ : Type} [DecidableEq δ] (n1 n2 : ℕ) (hx : xw + wE ≤ dim)
     (hfit : R0 + (n1 + n2) ≤ dim) (M : ℕ → BaseCom dim) (wid : ℕ → ℕ) (n : ℕ)
-    (hpos : blkPos wid n = n1 + n2) (hM : ∀ k < n, ComOK (M k))
+    (hpos : blkPos wid n = n1 + n2)
+    (hM : ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ)
     (hrec : ∀ k < n, ∀ q, R0 ≤ q → q < R0 + (n1 + n2) → ComAvoids q (M k))
     (hexp : ∀ k < n, ∀ q, xw ≤ q → q < xw + wE → ReadsAsControl q (M k))
     (dat : ℕ → δ) (rest : ℕ → ℕ) (Cl : ℕ → ℕ → Prop)
@@ -248,7 +248,7 @@ theorem workState_exact_inner {δ : Type} [DecidableEq δ] (n1 n2 : ℕ) (hx : x
 
 open scoped Classical in
 /-- **The success bound for windows exact on their admitted inputs.**  For each choice `ω` of
-the masks, windows `M ω k` that are well formed, avoid the readout's records, read the exponent
+the masks, windows `M ω k` that preserve trace, avoid the readout's records, read the exponent
 wires as controls and are exact on their admitted inputs (`ExactWindow`, with the data `dat ω`,
 the admission `G ω` and the step `nx ω`).  If, on the pairs with every window exact, the data
 after the windows determines the group element (`hcurve`), and every pair has an inexact window
@@ -260,7 +260,7 @@ theorem exact_controls_good {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
     (hdis : xw + wE ≤ R0 ∨ R0 + (n1 + n2) ≤ xw)
     (M : Ω → ℕ → BaseCom dim) (wid : ℕ → ℕ) (n : ℕ)
     (hwid : ∀ k < n, wid k ≤ wE) (hpos : blkPos wid n = n1 + n2)
-    (hM : ∀ ω, ∀ k < n, ComOK (M ω k))
+    (hM : ∀ ω, ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M ω k) ρ) = Matrix.trace ρ)
     (hrec : ∀ ω, ∀ k < n, ∀ q, R0 ≤ q → q < R0 + (n1 + n2) → ComAvoids q (M ω k))
     (hexp : ∀ ω, ∀ k < n, ∀ q, xw ≤ q → q < xw + wE → ReadsAsControl q (M ω k))
     (dat : Ω → ℕ → δ) (rest : Ω → ℕ → ℕ) (Cl : Ω → ℕ → ℕ → Prop)

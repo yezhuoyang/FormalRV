@@ -16,7 +16,7 @@ The top row states, for one run (one choice of the masks):
     ensures  {{ |0⟩_q[iqXw, iqXw + w0) }}
     outcomes Pr[ iqGood(ordR, dlog, …, c[…), c[…)) ]  ≥  pGoodNum/pGoodDen
 
-`iq_row`: the lowered program `iqProgCom dim v M`, its windows well formed, off the readout's
+`iq_row`: the lowered program `iqProgCom dim v M`, its windows preserving trace, off the readout's
 records and reading the exponent wires as controls (`Contracts.WinOK`), meets the row
 (`Hoare.SemanticAt`) in every context whose two parameters `pGoodNum`, `pGoodDen` state a bound
 that the program's probability of a good pair meets (`hgood`).
@@ -32,8 +32,8 @@ the probability that the records read the pair (`Success.outWord`), the form of
 `Top.iq_top_success`; `iqGoodProb v C` names that probability for a command `C`.
 
 `iq_top_semantic`: at every context meeting the parsed `requires`, with the callees lowering to
-windows that meet `WinOK`, the parsed program lowers to a command that meets the row whenever the
-row's bound is at most the command's `iqGoodProb`.  `iq_top_success_prob`: the mean of
+windows that meet `WinOK`, the parsed program eventually lowers to a command that meets the row
+whenever the row's bound is at most the command's `iqGoodProb`.  `iq_top_success_prob`: the mean of
 `iqGoodProb` over the masks is at least `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`
 (`Top.iq_top_success` at the row's `ordR` and `dlog`).
 -/
@@ -49,9 +49,10 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisReadoutEvent
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
+open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
+open FormalRV.Descent.Passes (GAt)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqTop iqDefs iqGadgets iqProgram)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Success
@@ -189,12 +190,12 @@ theorem good_sum (r d n1 n2 : Nat) (f : Nat → ℂ) :
   rw [e1, e2]
   rfl
 
-/-! ## The lowered program is well formed -/
+/-! ## The lowered program preserves trace -/
 
-theorem comOK_iqProgCom (dim : Nat) (v : String → Nat) (M : Nat → BaseCom dim)
-    (hM : ∀ k < v "nWin" + 1, ComOK (M k)) (hww : v "wWin" ≤ v "w0")
-    (hdim : iqR0 v + iqNE v ≤ dim) : ComOK (iqProgCom dim v M) := by
-  have hww' := hww
+theorem trace_iqProgCom (dim : Nat) (v : String → Nat) (M : Nat → BaseCom dim)
+    (hM : ∀ k < v "nWin" + 1, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ)
+    (hww : v "wWin" ≤ v "w0") (hdim : iqR0 v + iqNE v ≤ dim) (ρ : DensityMat dim) :
+    Matrix.trace (c_eval (iqProgCom dim v M) ρ) = Matrix.trace ρ := by
   have hNEd : iqNE v = v "w0" + v "nWin" * v "wWin" := rfl
   have hR : iqR0 v = iqXw v + 2 * v "w0" + 1 + iqRb v := by
     show 3 * v "nb" + 10 + 2 * v "gM" + 2 * v "w0" + iqRb v =
@@ -203,23 +204,10 @@ theorem comOK_iqProgCom (dim : Nat) (v : String → Nat) (M : Nat → BaseCom di
   have hc : iqCtl v = iqXw v + 2 * v "w0" := rfl
   have hX : ComOK (Com.embedU (BaseUCom.X (iqCtl v)) : BaseCom dim) :=
     ComOK.embedU (UCom.WellTyped.app1 (by omega))
-  have hcells : ∀ m, m ≤ v "nWin" → ComOK (comAsc (iqWinCom dim v M) m) := by
-    intro m
-    induction m with
-    | zero => intro _; exact ComOK.cskip
-    | succ m ih =>
-        intro hm
-        have hmul : (m + 1) * v "wWin" ≤ v "nWin" * v "wWin" := Nat.mul_le_mul_right _ hm
-        rw [Nat.succ_mul] at hmul
-        exact ComOK.useq (ih (by omega))
-          (ComOK.useq (FormalRV.QParamSpec.BasisForget.comOK_hBandCom dim _ _ (by omega))
-            (ComOK.useq (hM (m + 1) (by omega))
-              (comOK_qpeRead dim _ _ _ _ _ (by omega) (by omega))))
-  exact ComOK.useq hX
-    (ComOK.useq (FormalRV.QParamSpec.BasisForget.comOK_hBandCom dim _ _ (by omega))
-      (ComOK.useq (hM 0 (by omega))
-        (ComOK.useq (comOK_qpeRead dim _ _ _ _ _ (by omega) (by omega))
-          (ComOK.useq (hcells (v "nWin") (le_refl _)) hX))))
+  rw [c_eval_iqProgCom, c_eval_trace_preserving hX,
+    trace_blkLoop dim (iqXw v) (iqR0 v) (iqNA v) (iqWid v) M (v "nWin" + 1) hM
+      (fun k _ ↦ by have := iqWid_le v hww k; omega) (by rw [iqPos_last]; exact hdim),
+    c_eval_trace_preserving hX]
 
 /-! ## The row -/
 
@@ -247,8 +235,8 @@ theorem iq_row (F : Nat) (c : Ctx) (v : String → Nat) (M : Nat → BaseCom (v 
     omega
   have hctl : iqCtl v < v "dim" := by omega
   have hbase := record_base (F + 6) c v hv hrecord
-  refine semanticAt_of_comOK
-    (comOK_iqProgCom (v "dim") v M (fun k hk ↦ (hM k hk).ok) hww hdim)
+  refine semanticAt_of_trace
+    (trace_iqProgCom (v "dim") v M (fun k hk ↦ (hM k hk).tr) hww hdim)
     ⟨_, iqTop_assumes, rfl⟩ ⟨_, iqTop_ensures, rfl⟩ ?_
   intro ρ hρ
   have hρ0 := assumes_eq_zero (F + 6) c v (hv "dim") ρ hρ.1 hρ.2
@@ -301,35 +289,32 @@ noncomputable def iqGoodProb (v : String → Nat) (C : BaseCom (v "dim")) : ℝ 
 
 /-- **The parsed program meets the row `ionq`** at every context meeting the parsed `requires`,
 its callees lowering to windows that meet `WinOK`, whenever the row's bound is at most the
-probability of a good pair of the command it lowers to. -/
-theorem iq_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+probability of a good pair of the command it eventually lowers to. -/
+theorem iq_top_semantic (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx)
     (v : String → Nat) (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqDefs (F + 6) c width))
     (hreq : SProp'.holds iqDefs (F + 6) c iqTop.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M)) :
-    ∃ C : BaseCom (v "dim"),
-      (elabAt iqGadgets aenv (fuel + f0 + 14) env iqProgram).toBaseCom aenv (v "dim") venv 0 =
-        some C ∧
+    (hcon : IqWindows (v "dim") aenv env v (fun _ M ↦ WinOK v M)) :
+    ∃ C : BaseCom (v "dim"), GAt iqGadgets aenv (v "dim") env 0 iqProgram C ∧
       ((v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v C →
         SemanticAt iqTop iqDefs (F + 6) c (v "dim") C) := by
   have R := iq_req_of_requires (F + 6) c v hv hreq
   obtain ⟨hdim, hn2, -⟩ := R.layout
-  obtain ⟨M, hP, hlow⟩ := prog_lower (v "dim") fuel f0 aenv env venv v (fun _ M ↦ WinOK v M)
-    hargs hcon
+  obtain ⟨M, hP, hlow⟩ := prog_lower (v "dim") aenv env v (fun _ M ↦ WinOK v M) hargs hcon
   exact ⟨_, hlow, fun hg ↦ iq_row F c v M hv hrecord R.ww hn2 hdim hP hg⟩
 
 /-- **The mean over the masks of the probability of a good pair** of the commands the parsed
 program lowers to, from the callees' contracts: `Top.iq_top_success` at the row's `ordR` and
 `dlog`. -/
 theorem iq_top_success_prob {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
-    (fuel f0 : Nat) (aenv : Ω → ArrEnv) (env0 venv : VarEnv) (v : String → Nat)
-    (hr : 0 < v "ordR")
+    (aenv : Ω → ArrEnv) (env0 : VarEnv) (v : String → Nat) (hr : 0 < v "ordR")
     (hargs : ∀ ω name, name ≠ "dim" → (GExpr.var name).eval env0 (aenv ω) = v name)
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
-    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) v f0 (mdl ω))
+    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinWF v M))
+    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →
       (iqData v (mdl ω) e = iqData v (mdl ω) e' ↔
@@ -338,18 +323,17 @@ theorem iq_top_success_prob {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
     (hp : ∀ e : Pair (iqNA v) (iqNE v - iqNA v),
       ∑ ω, w ω * (if iqExact v (mdl ω) e then 0 else 1) ≤ p) :
     ∃ C : Ω → BaseCom (v "dim"),
-      (∀ ω, (elabAt iqGadgets (aenv ω) (fuel + f0 + 14) env0 iqProgram).toBaseCom (aenv ω)
-        (v "dim") venv 0 = some (C ω)) ∧
+      (∀ ω, GAt iqGadgets (aenv ω) (v "dim") env0 0 iqProgram (C ω)) ∧
       (max 0 (Real.sqrt (((v "ordR" : ℝ) - 1) / v "ordR" * (8 / Real.pi ^ 2) ^ 2) - 2 * p)) ^ 2 ≤
         ∑ ω, w ω * iqGoodProb v (C ω) :=
-  iq_top_success (v "ordR") (v "dlog") hr fuel f0 aenv env0 venv v hargs hww hn2 hn hdim mdl hcon
+  iq_top_success (v "ordR") (v "dlog") hr aenv env0 v hargs hww hn2 hn hdim hwf mdl hcon
     hcurve w hw0 hw1 p hp
 
 #verify_clean assumes_eq_zero
 #verify_clean ensures_iff_cells
 #verify_clean record_base
 #verify_clean good_sum
-#verify_clean comOK_iqProgCom
+#verify_clean trace_iqProgCom
 #verify_clean iq_row
 #verify_clean iq_top_semantic
 #verify_clean iq_top_success_prob

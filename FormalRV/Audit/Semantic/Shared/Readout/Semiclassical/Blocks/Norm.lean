@@ -2,13 +2,14 @@ import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Blocks.Read
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
 /-!
-# The work amplitudes of a well-formed window keep their mass
+# The work amplitudes of a trace-preserving window keep their mass
 
-The mass of an amplitude function is the squared norm of its branch, `blkMass u = Σ_c |blkFold u c|²`
-(`blkVec_trace`: the trace of `blkVec a r u · (blkVec a r u)ᴴ`, whatever `a` and `r`).
+The mass of an amplitude function is the squared norm of its branch,
+`blkMass u = Σ_c |blkFold u c|²` (`blkVec_trace`: the trace of
+`blkVec a r u · (blkVec a r u)ᴴ`, whatever `a` and `r`).
 
-`blk_mass_step`: a well-formed window, whose Kraus operators act by blocks, shares the mass of
-a branch among its Kraus branches: `Σ_K blkMass (Λ K a u) = blkMass u` (trace preservation).
+`blk_mass_step`: a window that preserves trace, whose Kraus operators act by blocks, shares the
+mass of a branch among its Kraus branches: `Σ_K blkMass (Λ K a u) = blkMass u`.
 
 `blkU_mass`: so the work amplitudes `blkU … J e` of the Kraus branches of the first `m` windows,
 for any exponent `e` read so far, have total mass `blkMass u0`.  The work state of an exponent
@@ -23,7 +24,6 @@ namespace FormalRV.Audit.Shared.Semiclassical
 open scoped BigOperators Classical
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open GEWordContract (Vec word word_inner)
 open Matrix
 
@@ -125,14 +125,15 @@ theorem blkVec_trace (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r : Nat)
   push_cast
   rfl
 
-/-- **A well-formed window shares the mass among its Kraus branches.** -/
+/-- **A trace-preserving window shares the mass among its Kraus branches.** -/
 theorem blk_mass_step (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (M : BaseCom dim)
-    (hM : ComOK M) (Λ : Square dim → Nat → (Nat → ℂ) → Nat → ℂ) (a r : Nat) (u : Nat → ℂ)
+    (hM : ∀ ρ, Matrix.trace (c_eval M ρ) = Matrix.trace ρ)
+    (Λ : Square dim → Nat → (Nat → ℂ) → Nat → ℂ) (a r : Nat) (u : Nat → ℂ)
     (hΛ : ∀ K ∈ krausList M,
       K * blkVec dim xw wE R0 nE a r u = blkVec dim xw wE R0 nE a r (Λ K a u)) :
     ((krausList M).map fun K ↦ blkMass dim xw wE R0 nE (Λ K a u)).sum =
       blkMass dim xw wE R0 nE u := by
-  have htr := c_eval_trace_preserving hM
+  have htr := hM
     (blkVec dim xw wE R0 nE a r u * (blkVec dim xw wE R0 nE a r u)ᴴ)
   rw [c_eval_kraus_pure, Matrix.trace_list_sum, List.map_map, blkVec_trace hx hfit] at htr
   have hmap : (krausList M).map (Matrix.trace ∘ fun K ↦
@@ -154,7 +155,7 @@ theorem blk_mass_step (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (M : BaseC
 every exponent read so far. -/
 theorem blkU_mass (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (M : Nat → BaseCom dim)
     (Λ : Nat → Square dim → Nat → (Nat → ℂ) → Nat → ℂ) (wid : Nat → Nat) (u0 : Nat → ℂ)
-    (n : Nat) (hM : ∀ k < n, ComOK (M k))
+    (n : Nat) (hM : ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ)
     (hΛ : ∀ k < n, ∀ K ∈ krausList (M k), ∀ a < 2 ^ wid k, ∀ u,
       K * blkVec dim xw wE R0 nE a 0 u = blkVec dim xw wE R0 nE a 0 (Λ k K a u)) :
     ∀ m ≤ n, ∀ e < 2 ^ blkPos wid m,

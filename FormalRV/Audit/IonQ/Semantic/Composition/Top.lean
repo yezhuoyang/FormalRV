@@ -5,11 +5,12 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 # The success bound of `ionq`, from the callees' contracts
 
 `iq_top_success`: over the choices `ω` of the masks (the arrays `aenv ω` the program reads), with
-weights `w ω`, if the two callees meet the named contracts (`Contracts.IqContracts`) for integer
+weights `w ω`, if the two callees lower to windows that preserve trace and avoid the readout's
+records (`Contracts.WinWF`) and meet the named contracts (`Contracts.IqContracts`) for integer
 models `mdl ω`, the data after the windows determines the group element on the pairs of scalars
 with every window exact (`hcurve`), and every pair has an inexact window with probability at most
-`p` over the masks, then the parsed program lowers under each `ω` to a command `C ω`, and from
-`|0…0⟩` the readout's records hold a good pair with expected probability at least
+`p` over the masks, then the parsed program eventually lowers under each `ω` to a command `C ω`,
+and from `|0…0⟩` the readout's records hold a good pair with expected probability at least
 
     (max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²
 
@@ -37,6 +38,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
+open FormalRV.Descent.Passes (GAt)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Success
@@ -111,14 +113,16 @@ def iqData {δ : Type} (v : String → Nat) (mdl : IqModel δ)
 
 open scoped Classical in
 /-- **The success bound for windows meeting their contracts.**  For each choice `ω` of the masks,
-windows `M ω k` that meet `IqWin` for the model `mdl ω`; the word after the flag's flip is clean
-and a word is determined by its data and its rest.  The lowered programs `iqProgCom … (M ω)`
-read a good pair with expected probability at least `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`. -/
+windows `M ω k` that meet `WinWF` and, for the model `mdl ω`, `IqWin`; the word after the flag's
+flip is clean and a word is determined by its data and its rest.  The lowered programs
+`iqProgCom … (M ω)` read a good pair with expected probability at least
+`(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`. -/
 theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     (r d : Nat) (hr : 0 < r) (v : String → Nat)
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
     (mdl : Ω → IqModel δ) (M : Ω → Nat → BaseCom (v "dim"))
+    (hW : ∀ ω, ∀ k < v "nWin" + 1, WinWF v (M ω k))
     (hP : ∀ ω, ∀ k < v "nWin" + 1, IqWin v (mdl ω) k (M ω k))
     (hinit : ∀ ω, (mdl ω).Cl 0 (2 ^ iqCtl v))
     (hinj : ∀ ω, ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
@@ -163,9 +167,9 @@ theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ
     (by omega) (xw := iqXw v) (wE := v "w0") (R0 := iqR0 v) (by omega)
     (by rw [← hNE]; exact hdim) (Or.inl (by omega)) M (iqWid v) (v "nWin" + 1)
     (fun k _ ↦ iqWid_le v hww k) (by rw [iqPos_last]; exact hNE)
-    (fun ω k hk ↦ (hP ω k hk).1.ok)
-    (fun ω k hk q h1 h2 ↦ (hP ω k hk).1.recs q h1 (by rw [hNE]; exact h2))
-    (fun ω k hk ↦ (hP ω k hk).1.ctrl)
+    (fun ω k hk ↦ (hW ω k hk).tr)
+    (fun ω k hk q h1 h2 ↦ (hW ω k hk).recs q h1 (by rw [hNE]; exact h2))
+    (fun ω k hk ↦ (hP ω k hk).1)
     (fun ω ↦ (mdl ω).dat) (fun ω ↦ (mdl ω).rest) (fun ω ↦ (mdl ω).Cl) (fun ω ↦ (mdl ω).G)
     (fun ω ↦ (mdl ω).nx) rs cf (fun ω k hk ↦ hwin ω k hk)
     (fun ω ↦ by rw [← hNE]; exact hinj ω) (2 ^ iqCtl v) hz0
@@ -184,12 +188,12 @@ open scoped Classical in
 /-- **The success bound of `ionq`, from the callees' contracts.**  The registers are of
 `nb + 1` and `w0 + nWin·wWin − (nb + 1)` bits. -/
 theorem iq_top_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
-    (r d : Nat) (hr : 0 < r) (fuel f0 : Nat) (aenv : Ω → ArrEnv) (env0 venv : VarEnv)
-    (v : String → Nat)
+    (r d : Nat) (hr : 0 < r) (aenv : Ω → ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (hargs : ∀ ω name, name ≠ "dim" → (GExpr.var name).eval env0 (aenv ω) = v name)
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
-    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) v f0 (mdl ω))
+    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinWF v M))
+    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →
       (iqData v (mdl ω) e = iqData v (mdl ω) e' ↔
@@ -198,20 +202,20 @@ theorem iq_top_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     (hp : ∀ e : Pair (iqNA v) (iqNE v - iqNA v),
       ∑ ω, w ω * (if iqExact v (mdl ω) e then 0 else 1) ≤ p) :
     ∃ C : Ω → BaseCom (v "dim"),
-      (∀ ω, (elabAt iqGadgets (aenv ω) (fuel + f0 + 14) env0 iqProgram).toBaseCom (aenv ω)
-        (v "dim") venv 0 = some (C ω)) ∧
+      (∀ ω, GAt iqGadgets (aenv ω) (v "dim") env0 0 iqProgram (C ω)) ∧
       (max 0 (Real.sqrt (((r : ℝ) - 1) / r * (8 / Real.pi ^ 2) ^ 2) - 2 * p)) ^ 2 ≤
         ∑ ω, w ω * ∑ y ∈ goodOutcomes r d (iqNA v) (iqNE v - iqNA v),
           (bandReadsProb (v "dim") ((List.range (iqNE v)).map (fun j ↦ iqR0 v + j))
             (outWord (iqNA v) (iqNE v - iqNA v) y)
             (c_eval (C ω) (word (v "dim") 0 * (word (v "dim") 0)ᴴ))).re := by
   -- the lowering under each choice of the masks
-  have hlow := fun ω ↦ prog_lower (v "dim") fuel f0 (aenv ω) env0 venv v (IqWin v (mdl ω))
-    (hargs ω) (hcon ω).toIqWindows
+  have hlow := fun ω ↦ prog_lower (v "dim") (aenv ω) env0 v
+    (fun k M ↦ WinWF v M ∧ IqWin v (mdl ω) k M) (hargs ω) ((hwf ω).and (hcon ω).toIqWindows)
   choose M hP hC using hlow
   exact ⟨fun ω ↦ iqProgCom (v "dim") v (M ω), hC,
-    iq_windows_success r d hr v hww hn2 hn hdim mdl M hP (fun ω ↦ (hcon ω).init)
-      (fun ω ↦ (hcon ω).inj) hcurve w hw0 hw1 p hp⟩
+    iq_windows_success r d hr v hww hn2 hn hdim mdl M (fun ω k hk ↦ (hP ω k hk).1)
+      (fun ω k hk ↦ (hP ω k hk).2) (fun ω ↦ (hcon ω).init) (fun ω ↦ (hcon ω).inj) hcurve w hw0
+      hw1 p hp⟩
 
 #verify_clean flag_flip
 #verify_clean read_after_flip

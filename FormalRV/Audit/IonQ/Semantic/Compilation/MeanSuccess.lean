@@ -10,7 +10,8 @@ context: the point's values `v0` and its own bound numerator `num ω` (`withNum`
 `ionq_mean_success`: if
 
 * under each choice of the masks the two callees meet the named contracts for an integer model
-  (`Contracts.IqContracts`), the data after the windows determines the group element on the pairs
+  (`Contracts.IqContracts`: their windows read the exponent wires as controls and are exact on
+  their admitted inputs), the data after the windows determines the group element on the pairs
   with every window exact (`hcurve`), and every pair has an inexact window with probability at most
   `p` over the masks (`hp`);
 * each run's row carries as its bound `num ω / pGoodDen`, the run's probability of a good pair
@@ -27,6 +28,9 @@ with `r = ordR` and `E = (w0 + nWin·wWin)·(29·10⁻⁹ + 2⁻²⁸)` the cert
 readout.  The first term is the source bound (`Top.iq_windows_success`), the second the rounding
 of the rows' bounds, the third the approximation error, and `exp(−Λ)` the logical error
 (`StochasticSuccess.success_probability_fault`, `mean_success`).
+
+That the callees lower, to windows that preserve trace and avoid the readout's records, is not
+asked: it follows from the row's `requires` (`Callees.iq_windows_wf`).
 
 At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.4066` and at most
 `2.46` runs.
@@ -59,7 +63,7 @@ open scoped Classical in
 /-- **The mean over the masks of the artifact's success under stochastic faults**, from the
 callees' contracts, the masks' failure bound and the fault budget. -/
 theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
-    (F f0 : Nat) (venv : VarEnv) (v0 : String → Nat) (num : Ω → Nat)
+    (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
     (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
     (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
     (hargs : ∀ ω name, name ≠ "dim" →
@@ -76,7 +80,7 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
       inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
     -- the callees' contracts and the model under each choice of the masks
     (mdl : Ω → IqModel δ)
-    (hcon : ∀ ω, IqContracts (v0 "dim") (aenv ω) (withNum v0 (num ω)) f0 (mdl ω))
+    (hcon : ∀ ω, IqContracts (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       iqExact v0 (mdl ω) e → iqExact v0 (mdl ω) e' →
       (iqData v0 (mdl ω) e = iqData v0 (mdl ω) e' ↔
@@ -129,23 +133,33 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
   obtain ⟨hdim, hn2, hn⟩ := R.layout
   have hr : 0 < v0 "ordR" := R.ord
   have hD0 : 0 < v0 "pGoodDen" := R.den
+  -- the callees lower, to windows that preserve trace and avoid the readout's records
+  have hwf : ∀ ω, IqWindows (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω))
+      (fun _ M ↦ WinWF v0 M) := by
+    intro ω
+    have hreqω : SProp'.holds iqDefs (F + 6) (c ω) iqTop.requires := by
+      have h := hreq ω
+      rwa [row_clauses.1, row_defs] at h
+    have hR0 : iqR0 v0 ≤ v0 "dim" := by omega
+    exact (Admission.iq_windows_wf (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (hargs ω)
+      (Admission.iq_adm_of_requires (F + 6) (c ω) _ (hv ω) hreqω) hR0).mono
+      fun _ _ h ↦ ⟨h.tr, h.recs⟩
   -- each run's command is the lowered program on windows meeting their contracts
   have hwin : ∀ ω, ∃ M : Nat → BaseCom (v0 "dim"),
-      (∀ k < v0 "nWin" + 1, IqWin v0 (mdl ω) k (M k)) ∧ Cs ω = iqProgCom (v0 "dim") v0 M := by
+      (∀ k < v0 "nWin" + 1, WinWF v0 (M k) ∧ IqWin v0 (mdl ω) k (M k)) ∧
+        Cs ω = iqProgCom (v0 "dim") v0 M := by
     intro ω
-    obtain ⟨fu, hf⟩ := inlined_gAt (aenv ω) (v0 "dim") (env ω) 0 (Cs ω) (hCs ω)
-    obtain ⟨M, hP, hlow⟩ := prog_lower (v0 "dim") fu f0 (aenv ω) (env ω) venv
-      (withNum v0 (num ω)) (IqWin v0 (mdl ω)) (hargs ω)
-      ((hcon ω).toIqWindows.mono fun _ _ h ↦ ⟨⟨h.1.ok, h.1.recs, h.1.ctrl⟩, h.2⟩)
-    have h := hf (fu + f0 + 14) (by omega) venv
-    rw [hlow, Option.some.injEq] at h
-    exact ⟨M, hP, h.symm⟩
+    obtain ⟨M, hP, hlow⟩ := prog_lower (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω))
+      (fun k M ↦ WinWF v0 M ∧ IqWin v0 (mdl ω) k M) (hargs ω)
+      ((hwf ω).and (hcon ω).toIqWindows)
+    exact ⟨M, hP, GAt.unique (inlined_gAt (aenv ω) (v0 "dim") (env ω) 0 (Cs ω) (hCs ω)) hlow⟩
   choose M hP hCsM using hwin
   -- the mean before errors
   have hB : (max 0 (Real.sqrt (((v0 "ordR" : ℝ) - 1) / v0 "ordR" * (8 / Real.pi ^ 2) ^ 2) -
       2 * p)) ^ 2 ≤ ∑ ω, w ω * iqGoodProb v0 (Cs ω) := by
-    refine (iq_windows_success (v0 "ordR") (v0 "dlog") hr v0 R.ww hn2 hn hdim mdl M hP
-      (fun ω ↦ (hcon ω).init) (fun ω ↦ (hcon ω).inj) hcurve w hw0 hw1 p hp).trans (le_of_eq ?_)
+    refine (iq_windows_success (v0 "ordR") (v0 "dlog") hr v0 R.ww hn2 hn hdim mdl M
+      (fun ω k hk ↦ (hP ω k hk).1) (fun ω k hk ↦ (hP ω k hk).2) (fun ω ↦ (hcon ω).init)
+      (fun ω ↦ (hcon ω).inj) hcurve w hw0 hw1 p hp).trans (le_of_eq ?_)
     refine Finset.sum_congr rfl fun ω _ ↦ ?_
     rw [hCsM ω]
     rfl
@@ -161,7 +175,7 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
       intro Cs' h'
       rw [GAt.unique h' (hCs ω), div_le_iff₀ hDr]
       linarith [(hnum ω).1]
-    have h := success_probability_fault F f0 (env ω) venv (aenv ω) (c ω) (withNum v0 (num ω))
+    have h := success_probability_fault F (env ω) (aenv ω) (c ω) (withNum v0 (num ω))
       (hv ω) (hargs ω) (hrecord ω) (harr ω) (hreq ω)
       ((hcon ω).toIqWindows.mono fun _ _ h ↦ h.1) hgood (fun k ↦ (hsynEq ω k).ge) (hwL ω)
       (hwT ω) (hfuel ω) D Bmax Rmax ab mb ma hdata hD hA hR hM (f ω) (F' ω)

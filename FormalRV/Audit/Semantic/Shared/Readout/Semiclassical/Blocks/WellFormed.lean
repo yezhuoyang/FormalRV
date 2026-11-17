@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-!
-# The window loop is well formed
+# The window loop preserves trace
 
-The readout of a window and the loop of windows are well-formed commands when their wires and
-records are on the device and the windows are well formed (`comOK_qpeRead`, `comOK_blkLoop`): they
-preserve the trace and positivity of a state.
+The readout of a window is a well-formed command when its wires and records are on the device
+(`comOK_qpeRead`), and the loop of windows preserves the trace of a state when the windows do
+(`trace_blkLoop`).  The windows are asked for trace preservation only: a lowered callee is known
+to preserve trace (`Descent/Passes/Ground/GroundChannel`), not to be syntactically well formed.
 
 `blkLoop_satCells`: after the loop, from a branch with clear exponent wires and records, every
 exponent wire is in `|0⟩` (it is measured and reset by its window's readout, and the windows read
@@ -22,7 +23,7 @@ namespace FormalRV.Audit.Shared.Semiclassical
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList ComAvoids)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
+open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParam.Ex1 (hBandCom)
 open GEWordContract (Vec word)
@@ -73,20 +74,27 @@ theorem comOK_qpeRead (dim xw R0 nA p w : Nat) (hx : xw + w ≤ dim) (hr : R0 + 
   unfold qpeRead
   refine comOK_windowCells dim _ _ _ _ _ w fun i hi ↦ ⟨by omega, by omega, fun t _ ↦ by omega⟩
 
-/-- **The window loop is well formed** when the windows are, and the window wires and the records
+/-- **The window loop preserves trace** when the windows do, and the window wires and the records
 are on the device. -/
-theorem comOK_blkLoop (dim xw R0 nA : Nat) (wid : Nat → Nat) (M : Nat → BaseCom dim) :
-    ∀ n, (∀ k < n, ComOK (M k)) → (∀ k < n, xw + wid k ≤ dim) → R0 + blkPos wid n ≤ dim →
-      ComOK (blkLoop dim xw R0 nA wid M n)
-  | 0, _, _, _ => ComOK.cskip
-  | n + 1, hM, hx, hr => by
+theorem trace_blkLoop (dim xw R0 nA : Nat) (wid : Nat → Nat) (M : Nat → BaseCom dim) :
+    ∀ n, (∀ k < n, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ) →
+      (∀ k < n, xw + wid k ≤ dim) → R0 + blkPos wid n ≤ dim →
+      ∀ ρ, Matrix.trace (c_eval (blkLoop dim xw R0 nA wid M n) ρ) = Matrix.trace ρ
+  | 0, _, _, _, _ => rfl
+  | n + 1, hM, hx, hr, ρ => by
       have hp : blkPos wid (n + 1) = blkPos wid n + wid n := rfl
-      exact ComOK.useq
-        (comOK_blkLoop dim xw R0 nA wid M n (fun k hk ↦ hM k (by omega))
-          (fun k hk ↦ hx k (by omega)) (by omega))
-        (ComOK.useq (FormalRV.QParamSpec.BasisForget.comOK_hBandCom dim xw (wid n) (hx n (by omega)))
-          (ComOK.useq (hM n (by omega))
-            (comOK_qpeRead dim xw R0 nA (blkPos wid n) (wid n) (hx n (by omega)) (by omega))))
+      rw [show blkLoop dim xw R0 nA wid M (n + 1) =
+        Com.useq (blkLoop dim xw R0 nA wid M n)
+          (Com.useq (hBandCom dim xw (wid n))
+            (Com.useq (M n) (qpeRead dim xw R0 nA (blkPos wid n) (wid n)))) from rfl]
+      simp only [c_eval_useq]
+      rw [c_eval_trace_preserving
+          (comOK_qpeRead dim xw R0 nA (blkPos wid n) (wid n) (hx n (by omega)) (by omega)),
+        hM n (by omega),
+        c_eval_trace_preserving
+          (FormalRV.QParamSpec.BasisForget.comOK_hBandCom dim xw (wid n) (hx n (by omega)))]
+      exact trace_blkLoop dim xw R0 nA wid M n (fun k hk ↦ hM k (by omega))
+        (fun k hk ↦ hx k (by omega)) (by omega) ρ
 
 /-! ## The exponent wires end clear -/
 
@@ -150,7 +158,7 @@ end Cells
 #verify_clean comOK_stageCell
 #verify_clean comOK_windowCells
 #verify_clean comOK_qpeRead
-#verify_clean comOK_blkLoop
+#verify_clean trace_blkLoop
 #verify_clean satCells_list_sum
 #verify_clean blkVec_cells
 #verify_clean blkLoop_satCells

@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqDefs iqTop)
-open FormalRV.Audit.IonQ.Driver (IqWindows WinOK iqGoodProb IqReq iq_req_of_requires iqQ iqR0 iqRb
+open FormalRV.Audit.IonQ.Driver (IqWindows WinCtl iqGoodProb IqReq iq_req_of_requires iqQ iqR0 iqRb
   iqNE iqNA iqEvent iqBound source_outcomes bound_value)
 
 /-- The row's context with the rates set to zero, the printed counts, and no idle location. -/
@@ -83,7 +83,7 @@ stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` mee
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every
 admitted input; `b` is the row's bound less the printed synthesis budget. -/
 theorem success_probability_printed
-    (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
@@ -91,7 +91,7 @@ theorem success_probability_printed
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
       c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M))
+    (hctl : IqWindows (v "dim") aenv env v (fun _ M ↦ WinCtl v M))
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs)
@@ -117,7 +117,7 @@ theorem success_probability_printed
       (eventProb iqRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ) P).re := by
   rw [success_line] at hP
   cases hP
-  have hmeet := artifact_meets_printed_spec F f0 env venv aenv c v hv hargs hrecord harr hreq hcon
+  have hmeet := artifact_meets_printed_spec F env aenv c v hv hargs hrecord harr hreq hctl
     hgood hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM
   obtain ⟨⟨actual, hden⟩, hrow⟩ := hmeet.2 f F' sites r hfit hsites hrec
   have hreq' := hreq
@@ -158,7 +158,7 @@ theorem success_probability_printed
 with its bound read: under the run's masks the records hold a good pair with probability at least
 `exp(−Λ) · (pGoodNum/pGoodDen − E)`, `E` the printed synthesis budget. -/
 theorem success_probability_fault
-    (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
@@ -166,7 +166,7 @@ theorem success_probability_fault
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
       c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M))
+    (hctl : IqWindows (v "dim") aenv env v (fun _ M ↦ WinCtl v M))
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs)
@@ -190,7 +190,7 @@ theorem success_probability_fault
     Real.exp (-Λ) * ((v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) -
         (SExpr.evalF iqRow_defs (F + 6) (zeroCtx F c) headBound).re) ≤
       (eventProb iqRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ) iqEvent).re := by
-  have h := success_probability_printed F f0 env venv aenv c v hv hargs hrecord harr hreq hcon
+  have h := success_probability_printed F env aenv c v hv hargs hrecord harr hreq hctl
     hgood hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF iqNoise.defs (F + 6) c iqNoise.nL)

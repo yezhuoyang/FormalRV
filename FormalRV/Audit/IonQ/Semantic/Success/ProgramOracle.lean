@@ -22,10 +22,10 @@ whose Kraus operators act on the exponent values by linear blocks, in the recycl
 `blkLoop`; the expected probability that the readout's records hold a good pair is at least
 `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`.
 
-The work states have norm at most one because the windows are well formed (`workState_norm`, from
-`Blocks/Norm.blkU_mass`: trace preservation, window by window).
+The work states have norm at most one because the windows preserve trace (`workState_norm`, from
+`Blocks/Norm.blkU_mass`, window by window).
 
-`windowed_controls_good` constructs the blocks: each window is well formed (`hM`), avoids the
+`windowed_controls_good` constructs the blocks: each window preserves trace (`hM`), avoids the
 readout's records (`hrec`) and reads the exponent wires as controls (`hexp`,
 `Blocks/Controls.ReadsAsControl`).
 
@@ -43,7 +43,6 @@ open scoped BigOperators
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (krausList ComAvoids)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
 open FormalRV.QParamSpec.CorpusShor (revN)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Shor.DiscreteLog
@@ -144,11 +143,12 @@ theorem expWord_lt (n1 n2 : ℕ) (e : Pair n1 n2) : expWord n1 n2 e < 2 ^ (n1 + 
   rw [pow_add]
   nlinarith
 
-/-- **The work states keep the initial norm**: for well-formed windows the squared norm of a work
-state is the mass of the initial amplitudes. -/
+/-- **The work states keep the initial norm**: for windows that preserve trace the squared norm
+of a work state is the mass of the initial amplitudes. -/
 theorem workState_norm_sq (n1 n2 : ℕ) (hx : xw + wE ≤ dim) (hfit : R0 + (n1 + n2) ≤ dim)
     (M : ℕ → BaseCom dim) (Λ : ℕ → Square dim → ℕ → (ℕ → ℂ) → ℕ → ℂ) (wid : ℕ → ℕ) (u0 : ℕ → ℂ)
-    (n : ℕ) (hpos : blkPos wid n = n1 + n2) (hM : ∀ k < n, ComOK (M k))
+    (n : ℕ) (hpos : blkPos wid n = n1 + n2)
+    (hM : ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ)
     (hΛ : ∀ k < n, ∀ K ∈ krausList (M k), ∀ a < 2 ^ wid k, ∀ u,
       K * blkVec dim xw wE R0 (n1 + n2) a 0 u = blkVec dim xw wE R0 (n1 + n2) a 0 (Λ k K a u))
     (e : Pair n1 n2) :
@@ -165,10 +165,11 @@ theorem workState_norm_sq (n1 n2 : ℕ) (hx : xw + wE ≤ dim) (hfit : R0 + (n1 
   rfl
 
 /-- **The work state of a pair of scalars has the norm of the initial state**, when the windows
-are well formed and act by blocks. -/
+preserve trace and act by blocks. -/
 theorem workState_norm (n1 n2 : ℕ) (hx : xw + wE ≤ dim) (hfit : R0 + (n1 + n2) ≤ dim)
     (M : ℕ → BaseCom dim) (Λ : ℕ → Square dim → ℕ → (ℕ → ℂ) → ℕ → ℂ) (wid : ℕ → ℕ) (u0 : ℕ → ℂ)
-    (n : ℕ) (hpos : blkPos wid n = n1 + n2) (hM : ∀ k < n, ComOK (M k))
+    (n : ℕ) (hpos : blkPos wid n = n1 + n2)
+    (hM : ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M k) ρ) = Matrix.trace ρ)
     (hΛ : ∀ k < n, ∀ K ∈ krausList (M k), ∀ a < 2 ^ wid k, ∀ u,
       K * blkVec dim xw wE R0 (n1 + n2) a 0 u = blkVec dim xw wE R0 (n1 + n2) a 0 (Λ k K a u))
     (hu0 : blkMass dim xw wE R0 (n1 + n2) u0 ≤ 1) (e : Pair n1 n2) :
@@ -179,9 +180,9 @@ theorem workState_norm (n1 n2 : ℕ) (hx : xw + wE ≤ dim) (hfit : R0 + (n1 + n
 open scoped Classical in
 /-- **The success bound for the recycled-window program.**  For each choice `ω` of the masks,
 window commands `M ω k` whose Kraus operators act on the exponent values by linear blocks
-`Λ ω`, each window well formed, from an initial state of norm at most one.  With the work states
-of `readout_is_oracle` read by contractions `T ω` as the ideal values outside the failing pairs,
-the readout's records hold a good pair with expected probability at least
+`Λ ω`, each window preserving trace, from an initial state of norm at most one.  With the work
+states of `readout_is_oracle` read by contractions `T ω` as the ideal values outside the failing
+pairs, the readout's records hold a good pair with expected probability at least
 `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`. -/
 theorem windowed_program_good {Ω : Type*} [Fintype Ω] {Y : Type*} [Fintype Y] [DecidableEq Y]
     (r d n1 n2 : ℕ) (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) (hn : n2 ≤ n1)
@@ -192,7 +193,8 @@ theorem windowed_program_good {Ω : Type*} [Fintype Ω] {Y : Type*} [Fintype Y] 
     (hΛ : ∀ ω, ∀ k < n, ∀ K ∈ krausList (M ω k), ∀ a < 2 ^ wid k, ∀ r' < 2 ^ blkPos wid k, ∀ u,
       K * blkVec dim xw wE R0 (n1 + n2) a r' u =
         blkVec dim xw wE R0 (n1 + n2) a r' (Λ ω k K a u))
-    (hlin : ∀ ω k K a, BlkLinear (Λ ω k K a)) (hM : ∀ ω, ∀ k < n, ComOK (M ω k))
+    (hlin : ∀ ω k K a, BlkLinear (Λ ω k K a))
+    (hM : ∀ ω, ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M ω k) ρ) = Matrix.trace ρ)
     (hu0 : blkMass dim xw wE R0 (n1 + n2) u0 ≤ 1)
     (val : Pair n1 n2 → Y)
     (hval : ∀ e e', val e = val e' ↔
@@ -235,7 +237,7 @@ theorem windowed_controls_good {Ω : Type*} [Fintype Ω] {Y : Type*} [Fintype Y]
     (hdis : xw + wE ≤ R0 ∨ R0 + (n1 + n2) ≤ xw)
     (M : Ω → ℕ → BaseCom dim) (wid : ℕ → ℕ) (u0 : ℕ → ℂ) (n : ℕ)
     (hwid : ∀ k < n, wid k ≤ wE) (hpos : blkPos wid n = n1 + n2)
-    (hM : ∀ ω, ∀ k < n, ComOK (M ω k))
+    (hM : ∀ ω, ∀ k < n, ∀ ρ, Matrix.trace (c_eval (M ω k) ρ) = Matrix.trace ρ)
     (hrec : ∀ ω, ∀ k < n, ∀ q, R0 ≤ q → q < R0 + (n1 + n2) → ComAvoids q (M ω k))
     (hexp : ∀ ω, ∀ k < n, ∀ q, xw ≤ q → q < xw + wE → ReadsAsControl q (M ω k))
     (hu0 : blkMass dim xw wE R0 (n1 + n2) u0 ≤ 1)

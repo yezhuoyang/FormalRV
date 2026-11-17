@@ -1,6 +1,6 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.IonQ.Semantic.Compilation.SpecText
-import FormalRV.Audit.IonQ.Semantic.Compilation.Admission.Top
+import FormalRV.Audit.IonQ.Semantic.Compilation.Callees
 import FormalRV.Descent.Passes.Budget.HeadReadoutBudget
 import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
@@ -36,10 +36,12 @@ masks `Rp`, `Rn` (`count_agree`).  `success_probability_value` reads the outcome
 the run's masks the records hold a good pair with probability at least
 `pGoodNum/pGoodDen − E − L`.
 
-The hypotheses are those of `EndToEnd.artifact_meets_spec_e2e` (the windows' `WinOK`, the bound
-`hgood`) and the row's premises.  The admission of the inlined program is no hypothesis: it
-follows from the row's `requires` and the data width covering the records
-(`Admission.main_admitCall_of_requires`).
+The hypotheses are the bound `hgood` of `EndToEnd.artifact_meets_spec_e2e`, the row's premises,
+and of the callees only that their windows read the exponent wires as controls (`hctl`,
+`Contracts.WinCtl`).  The admission of the inlined program is no hypothesis: it follows from the
+row's `requires` and the data width covering the records
+(`Admission.main_admitCall_of_requires`); nor is the rest of the windows' `WinOK`: the callees
+lower, to commands that preserve trace and avoid the readout's records (`Callees.iq_windows_ok`).
 -/
 
 set_option autoImplicit false
@@ -57,7 +59,7 @@ open FormalRV.QParamSpec.BasisRail (valN_var)
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqDefs iqTop)
-open FormalRV.Audit.IonQ.Driver (IqWindows WinOK iqGoodProb IqReq iq_req_of_requires iqQ iqR0 iqRb
+open FormalRV.Audit.IonQ.Driver (IqWindows WinCtl iqGoodProb IqReq iq_req_of_requires iqQ iqR0 iqRb
   iqNE iqNA iqEvent iqBound source_outcomes eventWidth_value eventProb_eq_band bound_value
   iqTop_qWidth)
 
@@ -221,7 +223,7 @@ with the noise specification's names bound
 (`ensures … within ||Tr_anc(.)||_1 <= E + 2·L`,
 `outcomes Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen - E - L`). -/
 theorem artifact_meets_printed_spec
-    (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
@@ -229,7 +231,7 @@ theorem artifact_meets_printed_spec
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
       c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M))
+    (hctl : IqWindows (v "dim") aenv env v (fun _ M ↦ WinCtl v M))
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs)
@@ -257,8 +259,10 @@ theorem artifact_meets_printed_spec
   obtain ⟨hreqs, hassm, hens, -, hout⟩ := row_clauses
   rw [hreqs, row_defs] at hreq
   have hadm := Admission.main_admitCall_of_requires D aenv (F + 6) c v hv hreq env hargs hdata
+  have hcon := Admission.iq_windows_ok (v "dim") aenv env v hargs
+    (Admission.iq_adm_of_requires (F + 6) c v hv hreq) (by omega) hctl
   have hrecord := record_of_row F c v hv hrecord
-  have hE := artifact_meets_spec_e2e F f0 env venv aenv c v hv hargs hrecord hreq hcon hgood D
+  have hE := artifact_meets_spec_e2e F env aenv c v hv hargs hrecord hreq hcon hgood D
     Bmax Rmax ab mb ma _ hadm hD hA hR hM
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := hE.2 f F' sites r hfit hsites hrec

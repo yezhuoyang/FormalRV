@@ -64,14 +64,16 @@ infrastructure, and conditional on named premises.
   `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`; at the paper's figures `0.4066`, so at most
   `2.46` runs (`StochasticSuccess.mean_at_point`, `runs_at_point`).
 
-The premises, none discharged: the two callees (`iqQrom2` for the first window, `iqAffineAdd`)
-lower to windows that are well formed, avoid the readout's records, read the exponent wires as
-controls and are exact on their admitted inputs for an integer model
-(`Composition/Contracts.IqContracts`); the data after exact windows determines the group element
-(`hcurve`); every pair of scalars has an inexact window with probability at most `p` over the
-masks (`hp`; the paper's `p_f`); the fault budget `Λ` (the paper's own count, no validated
-listing).  The admission of the inlined program is proved, one contract a gadget and the program
-body from the row's `requires` (`Compilation/Admission/Top.main_admitCall_of_requires`).  The arithmetic itself is checked by the finite regression
+The premises, none discharged: the windows the two callees lower to (`iqQrom2` for the first
+window, `iqAffineAdd`) read the exponent wires as controls and are exact on their admitted inputs
+for an integer model (`Composition/Contracts.IqContracts`); the data after exact windows
+determines the group element (`hcurve`); every pair of scalars has an inexact window with
+probability at most `p` over the masks (`hp`; the paper's `p_f`); the fault budget `Λ` (the
+paper's own count, no validated listing).  The admission of the inlined program is proved, one
+contract a gadget and the program body from the row's `requires`
+(`Compilation/Admission/Top.main_admitCall_of_requires`); from the same contracts the two callees
+lower, to commands that preserve trace and never touch the readout's records
+(`Compilation/Callees.iq_windows_wf`).  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

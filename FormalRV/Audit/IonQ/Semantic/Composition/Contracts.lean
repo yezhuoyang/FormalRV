@@ -2,6 +2,7 @@ import FormalRV.Audit.IonQ.Semantic.Bindings.Source
 import FormalRV.Audit.IonQ.Semantic.Success.ExactReading
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Blocks.Lower
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Descent.Passes.Ground.GroundSource
 
 /-!
 # The windows of `ionq`: layout and named contracts
@@ -12,19 +13,21 @@ by the semiclassical readout of its bits.  This module names the layout the prog
 as expressions (`iqXw`, `iqCtl`, `iqQ`, `iqR0`, …) and states what the proof of the program takes
 from its two callees, as named premises:
 
-* `WinOK`: the lowered window is well formed, never touches the readout's records and reads the
-  exponent wires as controls.  These hold on every input, the failing ones included.
-* `IqWin`: besides, the window is exact on its admitted inputs
+* `WinWF`: the lowered window preserves trace and never touches the readout's records;
+  `WinCtl`: it reads the exponent wires as controls; `WinOK`: both.  These hold on every input,
+  the failing ones included.
+* `IqWin`: the window reads the exponent wires as controls and is exact on its admitted inputs
   (`Blocks/Exact.ExactWindow`) for an integer model `IqModel` of the arithmetic under the run's
   masks: the data of a word, the rest of the word, the clean words before each window, the
   admission `G k a y` (window `k` computes exactly on the exponent value `a` and the data `y`) and
   the step `nx k a y`.
-* `IqContracts`: both callees lower, at every fuel above `f0` and in every environment carrying
-  the point's values, to windows with these properties; the word after the flag's flip is clean;
-  a word is determined by its data and its rest.
+* `IqWindows`: both callees eventually lower (`GroundSource.GAt`), in the program's environment,
+  to windows with a given property.
+* `IqContracts`: the windows meet `IqWin`; the word after the flag's flip is clean; a word is
+  determined by its data and its rest.
 
-None of these premises is discharged here.  `Lower` lowers the program given the callees'
-lowerings; `Top` derives the success bound.
+`WinWF` is a theorem of the admission (`Compilation/Callees`); `IqContracts` is not discharged.
+`Lower` lowers the program given the callees' lowerings; `Top` derives the success bound.
 -/
 
 set_option autoImplicit false
@@ -35,8 +38,8 @@ namespace FormalRV.Audit.IonQ.Driver
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
+open FormalRV.Descent.Passes (GAt)
 open FormalRV.QParamSpec.Hoare (ComAvoids)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Symbolic (ScalarEnv)
@@ -120,12 +123,20 @@ theorem IqEnv.cons {env : VarEnv} {v : String → Nat} (he : IqEnv env v) (x : S
 
 /-! ## The contracts -/
 
-/-- **What the readout argument uses of a lowered window**, on every input: it is well formed,
-avoids the readout's records and reads the exponent wires as controls. -/
-structure WinOK {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop where
-  ok : ComOK M
+/-- **What the admission gives of a lowered window**, on every input: it preserves trace and
+avoids the readout's records. -/
+structure WinWF {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop where
+  tr : ∀ ρ, Matrix.trace (c_eval M ρ) = Matrix.trace ρ
   recs : ∀ q, iqR0 v ≤ q → q < iqR0 v + iqNE v → ComAvoids q M
-  ctrl : ∀ q, iqXw v ≤ q → q < iqXw v + v "w0" → ReadsAsControl q M
+
+/-- A lowered window reads the exponent wires as controls. -/
+def WinCtl {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop :=
+  ∀ q, iqXw v ≤ q → q < iqXw v + v "w0" → ReadsAsControl q M
+
+/-- **What the readout argument uses of a lowered window**, on every input: it preserves trace,
+avoids the readout's records and reads the exponent wires as controls. -/
+structure WinOK {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop extends WinWF v M where
+  ctrl : WinCtl v M
 
 /-- **An integer model of the windows under one choice of the masks**: the data of a word, the
 rest of the word, the clean words before each window, the inputs on which a window is exact and
@@ -137,40 +148,54 @@ structure IqModel (δ : Type) where
   G : Nat → Nat → δ → Prop
   nx : Nat → Nat → δ → δ
 
-/-- **Window `k`'s contract**: `WinOK`, and exact on its admitted inputs. -/
+/-- **Window `k`'s contract**: it reads the exponent wires as controls and is exact on its
+admitted inputs. -/
 def IqWin {δ : Type} {dim : Nat} (v : String → Nat) (mdl : IqModel δ) (k : Nat)
     (M : BaseCom dim) : Prop :=
-  WinOK v M ∧ ∃ (rs : Square dim → Nat → Nat) (cf : Square dim → ℂ),
+  WinCtl v M ∧ ∃ (rs : Square dim → Nat → Nat) (cf : Square dim → ℂ),
     ExactWindow dim (iqXw v) (v "w0") (iqR0 v) (iqNE v) M (iqWid v k) mdl.dat mdl.rest (mdl.Cl k)
       (mdl.Cl (k + 1)) (mdl.G k) (mdl.nx k) rs cf
 
-/-- The two callees lower, at every fuel above `f0` and in every environment carrying the
-point's values, to windows with the property `P`. -/
-structure IqWindows (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (f0 : Nat)
+/-- The two callees eventually lower, in the program's environment `env0` (the point addition
+under the loop's binder `m`), to windows with the property `P`. -/
+structure IqWindows (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (P : Nat → BaseCom dim → Prop) : Prop where
-  first : ∀ (f : Nat) (env venv : VarEnv), IqEnv env v → ∃ M : BaseCom dim,
-    (elabAt iqGadgets aenv (f + f0) env (firstCall v)).toBaseCom aenv dim venv 0 = some M ∧ P 0 M
-  add : ∀ (f : Nat) (env venv : VarEnv), IqEnv env v → ∀ m < v "nWin", ∃ M : BaseCom dim,
-    (elabAt iqGadgets aenv (f + f0) env (addCall v m)).toBaseCom aenv dim venv 0 = some M ∧
-      P (m + 1) M
+  first : ∃ M : BaseCom dim, GAt iqGadgets aenv dim env0 0 (firstCall v) M ∧ P 0 M
+  add : ∀ m < v "nWin", ∃ M : BaseCom dim,
+    GAt iqGadgets aenv dim (("m", m) :: env0) 0 (addCall v m) M ∧ P (m + 1) M
 
 /-- A weaker property of the windows. -/
-theorem IqWindows.mono {dim : Nat} {aenv : ArrEnv} {v : String → Nat} {f0 : Nat}
+theorem IqWindows.mono {dim : Nat} {aenv : ArrEnv} {env0 : VarEnv} {v : String → Nat}
     {P Q : Nat → BaseCom dim → Prop} (h : ∀ k M, P k M → Q k M)
-    (hc : IqWindows dim aenv v f0 P) : IqWindows dim aenv v f0 Q where
-  first f env venv he := by
-    obtain ⟨M, h1, h2⟩ := hc.first f env venv he
+    (hc : IqWindows dim aenv env0 v P) : IqWindows dim aenv env0 v Q where
+  first := by
+    obtain ⟨M, h1, h2⟩ := hc.first
     exact ⟨M, h1, h _ _ h2⟩
-  add f env venv he m hm := by
-    obtain ⟨M, h1, h2⟩ := hc.add f env venv he m hm
+  add m hm := by
+    obtain ⟨M, h1, h2⟩ := hc.add m hm
     exact ⟨M, h1, h _ _ h2⟩
+
+/-- Two properties of the same windows: a call lowers to one command. -/
+theorem IqWindows.and {dim : Nat} {aenv : ArrEnv} {env0 : VarEnv} {v : String → Nat}
+    {P Q : Nat → BaseCom dim → Prop} (hp : IqWindows dim aenv env0 v P)
+    (hq : IqWindows dim aenv env0 v Q) : IqWindows dim aenv env0 v (fun k M ↦ P k M ∧ Q k M) where
+  first := by
+    obtain ⟨M, h1, h2⟩ := hp.first
+    obtain ⟨M', h1', h2'⟩ := hq.first
+    obtain rfl := GAt.unique h1 h1'
+    exact ⟨M, h1, h2, h2'⟩
+  add m hm := by
+    obtain ⟨M, h1, h2⟩ := hp.add m hm
+    obtain ⟨M', h1', h2'⟩ := hq.add m hm
+    obtain rfl := GAt.unique h1 h1'
+    exact ⟨M, h1, h2, h2'⟩
 
 /-- **The named contracts of the program's callees** under one choice of the masks (the arrays
 `aenv`), for the model `mdl`: both callees lower to windows meeting `IqWin`; the word after the
 flag's flip is clean; a word with clear exponent wires and records is determined by its data and
 its rest. -/
-structure IqContracts {δ : Type} (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (f0 : Nat)
-    (mdl : IqModel δ) : Prop extends IqWindows dim aenv v f0 (IqWin v mdl) where
+structure IqContracts {δ : Type} (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
+    (mdl : IqModel δ) : Prop extends IqWindows dim aenv env0 v (IqWin v mdl) where
   init : mdl.Cl 0 (2 ^ iqCtl v)
   inj : ∀ z z', z < 2 ^ dim → z' < 2 ^ dim →
     blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) 0 0 z = z →

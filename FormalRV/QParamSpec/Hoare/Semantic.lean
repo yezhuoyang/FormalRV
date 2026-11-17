@@ -15,6 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
@@ -43,13 +44,23 @@ noncomputable def SemanticAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
     InvariantTriple ValidState (StateAssertionHolds de fuel c dim b.assumes) C
       (SemanticPost b de fuel c dim)
 
+/-- Trace preservation supplies the invariant, positivity being preserved by every command; the
+semantic proof still consumes a normalized input. -/
+theorem semanticAt_of_trace {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
+    {dim : Nat} {C : BaseCom dim} (htr : ∀ ρ, Matrix.trace (c_eval C ρ) = Matrix.trace ρ)
+    (hpre : ExactAssertion b.assumes) (hpost : ExactAssertion b.ensures)
+    (h : Triple (fun ρ ↦ ValidState ρ ∧ StateAssertionHolds de fuel c dim b.assumes ρ)
+      C (SemanticPost b de fuel c dim)) : SemanticAt b de fuel c dim C :=
+  ⟨hpre, hpost, fun ρ hp ↦
+    ⟨⟨c_eval_psd_preserving C ρ hp.1.1, (htr ρ).trans hp.1.2⟩, h ρ hp⟩⟩
+
 /-- Well-formedness supplies preservation; the semantic proof still consumes a normalized input. -/
 theorem semanticAt_of_comOK {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C : BaseCom dim} (hwell : ComOK C)
     (hpre : ExactAssertion b.assumes) (hpost : ExactAssertion b.ensures)
     (h : Triple (fun ρ ↦ ValidState ρ ∧ StateAssertionHolds de fuel c dim b.assumes ρ)
       C (SemanticPost b de fuel c dim)) : SemanticAt b de fuel c dim C :=
-  ⟨hpre, hpost, fun ρ hp ↦ ⟨validState_preserved hwell ρ hp.1, h ρ hp⟩⟩
+  semanticAt_of_trace (c_eval_trace_preserving hwell) hpre hpost h
 
 /-- Projection retains physical and classical input conditions; it is not a universal BlockAt. -/
 theorem SemanticAt.quantum {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

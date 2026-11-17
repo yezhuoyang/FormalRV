@@ -28,7 +28,10 @@ Hypotheses that remain, each named:
   the row's `requires` for a data width that covers the records (`main_admitCall_of_requires`),
   one admission contract a gadget.  It stays a hypothesis here, where the data width is any, and
   `PrintedSpec` discharges it.
-* `hcon`: the two callees lower to windows meeting `Contracts.WinOK`.
+* `hcon`: the two callees lower to windows meeting `Contracts.WinOK`.  `Callees` proves the
+  lowering, the trace preservation and the avoidance of the readout's records from the
+  admission; that the windows read the exponent wires as controls stays a premise
+  (`Contracts.WinCtl`).
 * `hgood`: the row's bound `pGoodNum/pGoodDen` is at most the probability of a good pair of the
   command the source eventually lowers to (`Row.iqGoodProb`).  The row's bound is the run's own
   probability; `Row.iq_top_success_prob` bounds its mean over the masks.
@@ -65,23 +68,20 @@ theorem inlined_shift_free :
 /-- **The source row holds of the command the inlined source eventually lowers to**, through the
 eventual lowering and map inlining's soundness, when the row's bound is at most that command's
 probability of a good pair. -/
-theorem inlined_source_row (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+theorem inlined_source_row (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx)
     (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqDefs (F + 6) c width))
     (hreq : SProp'.holds iqDefs (F + 6) c iqTop.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M)) :
+    (hcon : IqWindows (v "dim") aenv env v (fun _ M ↦ WinOK v M)) :
     ∀ Cs : BaseCom (v "dim"), GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs →
       SemanticAt iqTop iqDefs (F + 6) c (v "dim") Cs := by
   intro Cs hCs hgood
-  obtain ⟨f, hf⟩ := inlined_gAt aenv (v "dim") env 0 Cs hCs
-  obtain ⟨C, hC, hsem⟩ := iq_top_semantic F f f0 env venv aenv c v hv hargs hrecord hreq hcon
-  have h := hf (f + f0 + 14) (by omega) venv
-  rw [hC, Option.some.injEq] at h
-  subst h
+  obtain ⟨C, hC, hsem⟩ := iq_top_semantic F env aenv c v hv hargs hrecord hreq hcon
+  obtain rfl := GAt.unique hC (inlined_gAt aenv (v "dim") env 0 Cs hCs)
   exact hsem hgood
 
 /-- **`IonQ.qppm` meets `ionq` at every admitted parameter point meeting the row's `requires`**:
@@ -89,13 +89,13 @@ a fitted realisation exists, and every fitted realisation within the machine's r
 row (its `ensures` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen`) within the certified synthesis
 budget `Σ ctEps` of the instantiated artifact's requests. -/
 theorem artifact_meets_spec_e2e
-    (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqDefs (F + 6) c width))
     (hreq : SProp'.holds iqDefs (F + 6) c iqTop.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M))
+    (hcon : IqWindows (v "dim") aenv env v (fun _ M ↦ WinOK v M))
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs)
@@ -128,7 +128,7 @@ theorem artifact_meets_spec_e2e
   have hsrc : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       SemanticAt iqTop iqDefs (F + 6) c (v "dim") Cs := fun Cs hCs ↦
-    inlined_source_row F f0 env venv aenv c v hv hargs hrecord hreq hcon Cs hCs (hgood Cs hCs)
+    inlined_source_row F env aenv c v hv hargs hrecord hreq hcon Cs hCs (hgood Cs hCs)
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   · obtain ⟨f, F', sites, r, h⟩ := hE.1
     rw [hLp, hTp] at h
@@ -143,13 +143,13 @@ theorem artifact_meets_spec_e2e
 /-- **The same, at most `2·10⁻⁹` per synthesis request** of the instantiated artifact
 (`ct_budget_le`). -/
 theorem artifact_meets_spec_ct
-    (F f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, iqTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqDefs (F + 6) c width))
     (hreq : SProp'.holds iqDefs (F + 6) c iqTop.requires)
-    (hcon : IqWindows (v "dim") aenv v f0 (fun _ M ↦ WinOK v M))
+    (hcon : IqWindows (v "dim") aenv env v (fun _ M ↦ WinOK v M))
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
       (v "pGoodNum" : ℝ) / (v "pGoodDen" : ℝ) ≤ iqGoodProb v Cs)
@@ -168,7 +168,7 @@ theorem artifact_meets_spec_ct
       ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
       ApproxSemanticAt iqTop iqDefs (F + 6) c (v "dim") D (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    (artifact_meets_spec_e2e F f0 env venv aenv c v hv hargs hrecord hreq hcon hgood D Bmax Rmax
+    (artifact_meets_spec_e2e F env aenv c v hv hargs hrecord hreq hcon hgood D Bmax Rmax
       ab mb ma rk hadm hD hA hR hM).2 f F' sites r hfit hsites hrec
   exact ⟨actual, ε, Gp, hden, hinst, hε.trans (ct_budget_le _ _ _ _ _ _ hinst), happ⟩
 
