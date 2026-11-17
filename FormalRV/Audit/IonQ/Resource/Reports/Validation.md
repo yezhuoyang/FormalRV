@@ -154,7 +154,7 @@ The theorems, in the order they compose:
 | `xorConst_run`, `cxConst_run`, `wrapAdd_run`, `modAddAt_run` | the approximate modular addition `iqWrapAdd` on words: the target becomes `wrapVal`, every other register is left as it was, and the coefficient is `(√2/2)^(w + kap + del − 1)·(−1)^(o ∧ (wrapCarry ⊕ wrapCmp))`; `iqModAddAt` is that gadget on a whole register |
 | `complAt_run`, `subAt_run` | the modular complement `iqModComplAt` (the register becomes `complVal`, no sign) and the subtraction `iqModSubAt` (the second operand becomes `subVal`; the only sign is the wrap addition's) |
 | `topEqLow_run`, `andLadder_run`, `andLadderRelease_run`, `negAt_run`, `modulus_top_eq_low` | the modular negation `iqModNegAt`: the register becomes `negVal`, and the ladder of ANDs is released with no sign when the top `tau` bits of `2^n − K` equal its low bit, which an odd `K ≤ 2^(n − tau)` gives |
-| `complC_run` | the squarer's `iqComplC`: the constant added into the target's low bits, then the target complemented; no sign |
+| `complC_run`, `localAddAt_run`, `localSub_run`, `wrapSub_run` | the squarer's slice arithmetic: `iqComplC` (the constant added into the target's low bits, then the target complemented; no sign), `iqLocalAdd` (a padded slice added into a window of the target), `iqLocalSub` and `iqWrapSub` (complement, add, complement; the only sign is the wrap addition's) |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
