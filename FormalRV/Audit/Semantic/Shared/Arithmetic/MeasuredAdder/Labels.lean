@@ -242,6 +242,16 @@ theorem sA_unstep (p : Nat) :
   · simp only [update, h, if_false, sA]
     split_ifs <;> first | rfl | omega
 
+/-- the comparator's reverse sweep restores a target cell -/
+theorem sB_unstep (p : Nat) :
+    update (sB X Y (p + 1)) p (xor (sB X Y (p + 1) p) (carryAtB X Y p)) = sB X Y p := by
+  funext i
+  by_cases h : i = p
+  · subst h
+    simp [update, sB]
+  · simp only [update, h, if_false, sB]
+    split_ifs <;> first | rfl | omega
+
 /-- ...and writes a sum bit -/
 theorem uB_unstep (p : Nat) :
     update (uB X Y (p + 1)) p (xor (uB X Y (p + 1) p) (carryAtB X Y p)) = uB X Y p := by
@@ -294,6 +304,13 @@ theorem tail_release {j L : Nat} (hjL : j < L) (hX : X.testBit j = false) :
   rw [sB_lt hjL, carryAtB_succ, hX]
   unfold maj3B
   cases Y.testBit j <;> cases carryAtB X Y j <;> rfl
+
+/-- a forward release: the carry cell holds `a i ∧ b i`, the phase of `CZ(a, b)` -/
+theorem fwd_release {i q : Nat} (hq : i < q) :
+    xor (carryAtB X Y (i + 1)) (carryAtB X Y i) = (sA X Y q i && sB X Y q i) := by
+  rw [sA_lt hq, sB_lt hq, carryAtB_succ]
+  unfold maj3B
+  cases X.testBit i <;> cases Y.testBit i <;> cases carryAtB X Y i <;> rfl
 
 /-- a reverse release: the carry cell holds `a i ∧ ¬b i`, the phase of `X b; CZ(a, b); X b` -/
 theorem rev_release {i q : Nat} (hq : i < q) :

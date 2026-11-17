@@ -2,25 +2,30 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Leaves
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.WireLabels
 
 /-!
-# The run of the measured adder on words
+# The runs of the measured adders on words
 
-`gidneyAddNoCarry(n, cb)` is Gidney's measured ripple-carry adder with no carry out: the addend
-on the wires `3·i`, the target on `3·i + 1`, the carries on `3·i + 2` of its own space, its
-`n − 1` records from `cb`.  A caller places it by a map; the wire function `V` is the caller's
-after the map.
+Gidney's measured ripple-carry adder has the addend on the wires `3·i`, the target on `3·i + 1`
+and the carries on `3·i + 2` of its own space.  A caller places it by a map; the wire function
+`V` is the caller's after the map (`wA`, `wB`, `wC`).  `Rails V n m dim`: the `n` addend wires,
+the `n` target wires and the `m` carry wires are on the device and distinct.
 
-* `first_cell`, `interior_cell`, `fwdProp_run`: the forward sweep.  A cell changes the word as
-  the label calculus says (`cxA`, `ccxA`); the sweep takes the stage labels of
-  `Shared/Arithmetic/MeasuredAdder/WireLabels` (`fwd3`) from the operands to the carries.
+* `first_cell`, `interior_cell`, `last_cell`: a forward cell changes the word as the label
+  calculus says (`cxA`, `ccxA`).  `fwdProp_run`: the forward sweep over `nSeg` cells takes the
+  stage labels of `Shared/Arithmetic/MeasuredAdder/WireLabels` (`fwd3`) from the operands to the
+  carries; `forward_run`: `gidneyForward(n)`, the sweep and the carry out of the top bit.
 * `cascade_run`: the addend into the target.
 * `revFix_run`: the reverse correction `X(b); CZ(a, b); X(b)` and the carry's flip, a sign
   `(−1)^(a ∧ ¬b)`.  `revInt_cell`, `revFirst_cell`: a reverse cell, its carry released by
   measurement (`GroundRun.exec_releaseBy`).
-* `addNoCarry_run`: **the adder**.  From the addend `X` and the target `Y` on the rails, carries
-  and records clear, the run is live when every release's tag is its outcome; it leaves the
-  addend, the sum `X + Y` on the target's `n` wires, the carries clear, the outcomes in the
-  records, and the coefficient `(√2/2)^(n − 1)`: at each release the carry holds `a ∧ ¬b`
-  (`Labels.rev_release`), so the correction's sign cancels the measurement's.
+* `revSweep_run`: the reverse sweep, for any carries above the released ones.  At each release
+  the carry holds `a ∧ ¬b` (`Labels.rev_release`), so the correction's sign cancels the
+  measurement's: the coefficient is `(√2/2)^(n − 1)`.
+* `addNoCarry_run`: **`gidneyAddNoCarry(n, cb)`**.  From the addend `X` and the target `Y` on the
+  rails, carries and records clear, the run is live when every release's tag is its outcome; it
+  leaves the addend, the sum `X + Y` on the target's `n` wires, the carries clear and the
+  outcomes in the records.
+* `addCarry_run`: **`iqAddCarry(n, cb)`**, the same with the carry out of the top bit kept on the
+  carry wire `n − 1`.
 * `localAdd_run`: `iqLocalAdd`, the adder placed by the map `triPad`.  The call's map is composed
   into the adder's wire function and the adder's description is used as it is.
 -/
@@ -49,25 +54,34 @@ abbrev wB (V : Nat → Nat) (i : Nat) : Nat := V (3 * i + 1)
 /-- The carry's wire `i`. -/
 abbrev wC (V : Nat → Nat) (i : Nat) : Nat := V (3 * i + 2)
 
-/-- The three rails of an adder on `n` bits are on the device, on distinct wires. -/
-structure Rails (V : Nat → Nat) (n dim : Nat) : Prop where
-  sep : Sep3 (wA V) (wB V) (wC V) n
+/-- The three rails of an adder, `n` addend and target wires and `m` carry wires, are on the
+device, on distinct wires. -/
+structure Rails (V : Nat → Nat) (n m dim : Nat) : Prop where
+  sep : Sep3 (wA V) (wB V) (wC V) n m
   aLt : ∀ i < n, wA V i < dim
   bLt : ∀ i < n, wB V i < dim
-  cLt : ∀ j < n - 1, wC V j < dim
+  cLt : ∀ j < m, wC V j < dim
+
+/-- `r` records from the wire `cb` are on the device, off the rails. -/
+structure RecsOff (V : Nat → Nat) (n m cb r dim : Nat) : Prop where
+  lt : cb + r ≤ dim
+  a : ∀ j < n, ∀ k < r, wA V j ≠ cb + k
+  b : ∀ j < n, ∀ k < r, wB V j ≠ cb + k
+  c : ∀ j < m, ∀ k < r, wC V j ≠ cb + k
 
 /-- Evaluate a straight-line body: the interpreter's steps, the expressions and the formals'
 lookups, with the wires' facts given. -/
-macro "run_simp" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| simp only [exec, execC, nexpr_eval,
-  nexpr_env, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?,
-  beq_self_eq_true, Option.map_some, Option.getD_some, WRun.bind_st, WState.setWord, ne_eq,
-  not_false_eq_true, and_self, if_true, $ts,*])
+macro "run_simp" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic| simp only [exec, execC, nexpr_eval, nexpr_env, List.zip, List.zipWith,
+    List.cons_append, List.nil_append, List.find?, beq_self_eq_true, Option.map_some,
+    Option.getD_some, WRun.bind_st, WState.setWord, ne_eq, not_false_eq_true, and_self, if_true,
+    $ts,*])
 
 /-! ## The forward sweep -/
 
 /-- The first forward cell. -/
-theorem first_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤ n) (d : Nat)
-    (env : VarEnv) (s : WState) (hs : s.pend = none) :
+theorem first_cell {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 2 ≤ n) (hm : 1 ≤ m)
+    (d : Nat) (env : VarEnv) (s : WState) (hs : s.pend = none) :
     exec iqGadgets ae dim true tape (d + 2) (.call "gidneyFirst" [] MapExpr.idM) env V s =
       .st (s.setWord (cxA (wC V 0) (wB V 1) (cxA (wC V 0) (wA V 1)
         (ccxA (wA V 0) (wB V 0) (wC V 0) s.word)))) := by
@@ -92,8 +106,8 @@ theorem first_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤ 
   rfl
 
 /-- An interior forward cell, at bit `i ≥ 1`. -/
-theorem interior_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (i : Nat) (hi : 1 ≤ i)
-    (hin : i + 1 < n) (d : Nat) (env : VarEnv) (args : List GExpr)
+theorem interior_cell {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (i : Nat) (hi : 1 ≤ i)
+    (hin : i + 1 < n) (him : i < m) (d : Nat) (env : VarEnv) (args : List GExpr)
     (hargs : args.map (fun e ↦ e.eval env ae) = [i]) (s : WState) (hs : s.pend = none) :
     exec iqGadgets ae dim true tape (d + 2) (.call "gidneyInterior" args MapExpr.idM) env V s =
       .st (s.setWord (cxA (wC V i) (wB V (i + 1)) (cxA (wC V i) (wA V (i + 1))
@@ -122,14 +136,40 @@ theorem interior_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (i : Nat)
   run_simp [hargs, ai, bi, ci, cp, an, bn, hab, hac, hbc, hcc, hca, hcb]
   rfl
 
-/-- **The forward sweep**: from the addend `X` and the target `Y` on the rails, carries clear,
-to the carries of `X + Y`, each spread into the next bit. -/
-theorem fwdProp_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤ n) (X Y : Nat)
-    (f : Word) (d : Nat) (env : VarEnv) (args : List GExpr)
-    (hargs : args.map (fun e ↦ e.eval env ae) = [n - 1]) (s : WState) (hs : s.pend = none)
-    (hw : s.word = fwd3 (wA V) (wB V) (wC V) n X Y f 1 1 0) :
+/-- The last forward cell, at bit `i ≥ 1`: the carry out of bit `i`, not spread. -/
+theorem last_cell {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (i : Nat) (hi : 1 ≤ i)
+    (hin : i < n) (him : i < m) (d : Nat) (env : VarEnv) (args : List GExpr)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [i]) (s : WState) (hs : s.pend = none) :
+    exec iqGadgets ae dim true tape (d + 2) (.call "gidneyLast" args MapExpr.idM) env V s =
+      .st (s.setWord (cxA (wC V (i - 1)) (wC V i) (ccxA (wA V i) (wB V i) (wC V i) s.word))) := by
+  obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "gidneyLast" = some d0 := ⟨_, rfl⟩
+  rw [exec_call_id iqGadgets ae dim true tape (d + 1) env V s hd0 (by decide)]
+  simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
+  simp at hd0
+  subst hd0
+  have ai : V (3 * i) < dim := hr.aLt i (by omega)
+  have bi : V (3 * i + 1) < dim := hr.bLt i (by omega)
+  have ci : V (3 * i + 2) < dim := hr.cLt i (by omega)
+  have cp : V (3 * (i - 1) + 2) < dim := hr.cLt (i - 1) (by omega)
+  have hab : V (3 * i) ≠ V (3 * i + 1) := hr.sep.ab i i (by omega) (by omega)
+  have hac : V (3 * i) ≠ V (3 * i + 2) := hr.sep.ac i i (by omega) (by omega)
+  have hbc : V (3 * i + 1) ≠ V (3 * i + 2) := hr.sep.bc i i (by omega) (by omega)
+  have hcc : V (3 * (i - 1) + 2) ≠ V (3 * i + 2) := fun e ↦
+    absurd (hr.sep.injC (i - 1) i (by omega) (by omega) e) (by omega)
+  have hi0 : i ≠ 0 := by omega
+  obtain ⟨c, f, p, pos⟩ := s
+  cases hs
+  run_simp [hargs, GPred.eval, bne_iff_ne, hi0, ai, bi, ci, cp, hab, hac, hbc, hcc]
+  rfl
+
+/-- **The forward sweep** over `nSeg` cells: from the addend `X` and the target `Y` on the rails,
+carries clear, to the carries of `X + Y`, each spread into the next bit. -/
+theorem fwdProp_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (X Y : Nat) (f : Word)
+    (nSeg : Nat) (h1 : 1 ≤ nSeg) (hsn : nSeg + 1 ≤ n) (hsm : nSeg ≤ m) (d : Nat) (env : VarEnv)
+    (args : List GExpr) (hargs : args.map (fun e ↦ e.eval env ae) = [nSeg]) (s : WState)
+    (hs : s.pend = none) (hw : s.word = fwd3 (wA V) (wB V) (wC V) n m X Y f 1 1 0) :
     exec iqGadgets ae dim true tape (d + 3) (.call "gidneyForwardProp" args MapExpr.idM) env V s =
-      .st (s.setWord (fwd3 (wA V) (wB V) (wC V) n X Y f n n (n - 1))) := by
+      .st (s.setWord (fwd3 (wA V) (wB V) (wC V) n m X Y f (nSeg + 1) (nSeg + 1) nSeg)) := by
   obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "gidneyForwardProp" = some d0 := ⟨_, rfl⟩
   rw [exec_call_id iqGadgets ae dim true tape (d + 2) env V s hd0 (by decide)]
   simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
@@ -137,42 +177,69 @@ theorem fwdProp_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤
   subst hd0
   rw [exec_forRange]
   simp only [hargs]
-  have hrange : (GExpr.var "nSeg").eval (List.zip ["nSeg"] [n - 1] ++ env) ae -
-      (GExpr.lit 0).eval (List.zip ["nSeg"] [n - 1] ++ env) ae = n - 1 := by
+  have hrange : (GExpr.var "nSeg").eval (List.zip ["nSeg"] [nSeg] ++ env) ae -
+      (GExpr.lit 0).eval (List.zip ["nSeg"] [nSeg] ++ env) ae = nSeg := by
     simp [nexpr_eval]
   rw [hrange]
-  have key := runList_word (s := s)
+  exact (runList_word (s := s)
     (e := fun k ↦ exec iqGadgets ae dim true tape (d + 1 + 1)
       (.ite (.nonzero (.var "i")) (.call "gidneyInterior" [.var "i"] MapExpr.idM)
         (.call "gidneyFirst" [] MapExpr.idM))
-      (("i", (GExpr.lit 0).eval (List.zip ["nSeg"] [n - 1] ++ env) ae + k) ::
-        (List.zip ["nSeg"] [n - 1] ++ env)) V)
-    (g := fun k ↦ fwd3 (wA V) (wB V) (wC V) n X Y f (k + 1) (k + 1) k) (n - 1)
+      (("i", (GExpr.lit 0).eval (List.zip ["nSeg"] [nSeg] ++ env) ae + k) ::
+        (List.zip ["nSeg"] [nSeg] ++ env)) V)
+    (g := fun k ↦ fwd3 (wA V) (wB V) (wC V) n m X Y f (k + 1) (k + 1) k) nSeg
     (fun k hk s' hs' hw' ↦ by
       beta_reduce at hw' ⊢
       rw [exec_ite]
       by_cases hk0 : k = 0
       · subst hk0
-        rw [if_neg (by simp [GPred.eval, nexpr_eval]), first_cell ae dim tape hr hn d _ s' hs',
-          hw']
-        exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (first3 f hr.sep hn)
+        rw [if_neg (by simp [GPred.eval, nexpr_eval]),
+          first_cell ae dim tape hr (by omega) (by omega) d _ s' hs', hw']
+        exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (first3 f hr.sep (by omega) (by omega))
       · rw [if_pos (by simp [GPred.eval, nexpr_eval, hk0]),
-          interior_cell ae dim tape hr k (by omega) (by omega) d _ _ (by simp [nexpr_eval]) s'
-            hs', hw']
-        exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (int3 f hr.sep (by omega) (by omega)))
-    hs hw
-  refine key.trans ?_
-  show WRun.st (s.setWord (fwd3 (wA V) (wB V) (wC V) n X Y f (n - 1 + 1) (n - 1 + 1) (n - 1))) = _
-  rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
+          interior_cell ae dim tape hr k (by omega) (by omega) (by omega) d _ _
+            (by simp [nexpr_eval]) s' hs', hw']
+        exact congrArg (fun g ↦ WRun.st (s'.setWord g))
+          (int3 f hr.sep (by omega) (by omega) (by omega)))
+    hs hw).trans rfl
+
+/-- **`gidneyForward(n)`**: the forward sweep and the carry out of the top bit. -/
+theorem forward_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 2 ≤ n) (hnm : n ≤ m)
+    (X Y : Nat) (f : Word) (d : Nat) (env : VarEnv) (args : List GExpr)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n]) (s : WState) (hs : s.pend = none)
+    (hw : s.word = fwd3 (wA V) (wB V) (wC V) n m X Y f 1 1 0) :
+    exec iqGadgets ae dim true tape (d + 4) (.call "gidneyForward" args MapExpr.idM) env V s =
+      .st (s.setWord (fwd3 (wA V) (wB V) (wC V) n m X Y f n n n)) := by
+  obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "gidneyForward" = some d0 := ⟨_, rfl⟩
+  rw [exec_call_id iqGadgets ae dim true tape (d + 3) env V s hd0 (by decide)]
+  simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
+  simp at hd0
+  subst hd0
+  simp only [hargs]
+  have e1 : [GExpr.sub (.var "n") (.lit 1)].map
+      (fun e ↦ e.eval (List.zip ["n"] [n] ++ env) ae) = [n - 1] := by
+    simp [nexpr_eval]
+  have hfwd := fwdProp_run ae dim tape hr X Y f (n - 1) (by omega) (by omega) (by omega) d
+    (List.zip ["n"] [n] ++ env) [.sub (.var "n") (.lit 1)] e1 s hs hw
+  have hlast := last_cell ae dim tape hr (n - 1) (by omega) (by omega) (by omega) (d + 1)
+    (List.zip ["n"] [n] ++ env) [.sub (.var "n") (.lit 1)] e1
+    (s.setWord (fwd3 (wA V) (wB V) (wC V) n m X Y f (n - 1 + 1) (n - 1 + 1) (n - 1))) hs
+  refine (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ hfwd).trans (hlast.trans ?_)
+  show WRun.st (s.setWord (cxA (wC V (n - 1 - 1)) (wC V (n - 1))
+    (ccxA (wA V (n - 1)) (wB V (n - 1)) (wC V (n - 1))
+      (fwd3 (wA V) (wB V) (wC V) n m X Y f (n - 1 + 1) (n - 1 + 1) (n - 1))))) = _
+  rw [last3 f hr.sep (by omega : 1 ≤ n - 1) (by omega) (by omega),
+    Nat.sub_add_cancel (by omega : 1 ≤ n)]
 
 /-! ## The cascade -/
 
 /-- **The cascade**: the addend into the target, bit by bit. -/
-theorem cascade_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (f a b c : Word) (d : Nat)
-    (env : VarEnv) (args : List GExpr) (hargs : args.map (fun e ↦ e.eval env ae) = [n])
-    (s : WState) (hs : s.pend = none) (hw : s.word = lab3 (wA V) (wB V) (wC V) n f a b c) :
+theorem cascade_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (f a b c : Word)
+    (d : Nat) (env : VarEnv) (args : List GExpr)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n]) (s : WState) (hs : s.pend = none)
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) n m f a b c) :
     exec iqGadgets ae dim true tape (d + 2) (.call "finalCxCascade" args MapExpr.idM) env V s =
-      .st (s.setWord (lab3 (wA V) (wB V) (wC V) n f a (casB a b n) c)) := by
+      .st (s.setWord (lab3 (wA V) (wB V) (wC V) n m f a (casB a b n) c)) := by
   obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "finalCxCascade" = some d0 := ⟨_, rfl⟩
   rw [exec_call_id iqGadgets ae dim true tape (d + 1) env V s hd0 (by decide)]
   simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
@@ -189,9 +256,9 @@ theorem cascade_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (f a b c : 
       (.CX (.mul (.lit 3) (.var "i")) (.add (.mul (.lit 3) (.var "i")) (.lit 1)))
       (("i", (GExpr.lit 0).eval (List.zip ["n"] [n] ++ env) ae + k) ::
         (List.zip ["n"] [n] ++ env)) V)
-    (g := fun m ↦ lab3 (wA V) (wB V) (wC V) n f a (casB a b m) c) n
+    (g := fun k ↦ lab3 (wA V) (wB V) (wC V) n m f a (casB a b k) c) n
     (fun k hk s' hs' hw' ↦ ?_) hs (by
-      show _ = lab3 (wA V) (wB V) (wC V) n f a (casB a b 0) c
+      show _ = lab3 (wA V) (wB V) (wC V) n m f a (casB a b 0) c
       rw [hw, casB_zero])).trans rfl
   beta_reduce at hw' ⊢
   have e1 : (GExpr.mul (.lit 3) (.var "i")).eval
@@ -233,9 +300,9 @@ theorem revFix_run (gs : GadgetEnv) (pl : Bool) (d : Nat) (env : VarEnv) (V : Na
 
 /-- **An interior reverse cell**, at bit `i ≥ 1`, its record the wire `r`: three `CNOT`s, then
 the carry released by measurement.  `G` is the word after the `CNOT`s. -/
-theorem revInt_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (i : Nat) (hi : 1 ≤ i)
-    (hin : i + 2 ≤ n) (r : Nat) (hrl : r < dim) (hra : ∀ j < n, wA V j ≠ r)
-    (hrb : ∀ j < n, wB V j ≠ r) (hrc : ∀ j < n - 1, wC V j ≠ r) (d : Nat) (env : VarEnv)
+theorem revInt_cell {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (i : Nat) (hi : 1 ≤ i)
+    (hin : i + 2 ≤ n) (him : i < m) (r : Nat) (hrl : r < dim) (hra : ∀ j < n, wA V j ≠ r)
+    (hrb : ∀ j < n, wB V j ≠ r) (hrc : ∀ j < m, wC V j ≠ r) (d : Nat) (env : VarEnv)
     (args : List GExpr) (hargs : args.map (fun e ↦ e.eval env ae) = [i, r]) (s : WState)
     (hs : s.pend = none) (hrec : s.word r = false) (G : Word)
     (hG : G = cxA (wC V (i - 1)) (wC V i) (cxA (wC V i) (wA V (i + 1))
@@ -344,11 +411,11 @@ theorem revInt_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (i : Nat) (
 
 /-- **The first reverse cell**, at bit `0`, its record the wire `r`: two `CNOT`s, then the
 carry released by measurement.  `G` is the word after the `CNOT`s. -/
-theorem revFirst_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤ n) (r : Nat)
-    (hrl : r < dim) (hra : ∀ j < n, wA V j ≠ r) (hrb : ∀ j < n, wB V j ≠ r)
-    (hrc : ∀ j < n - 1, wC V j ≠ r) (d : Nat) (env : VarEnv) (args : List GExpr)
-    (hargs : args.map (fun e ↦ e.eval env ae) = [r]) (s : WState) (hs : s.pend = none)
-    (hrec : s.word r = false) (G : Word)
+theorem revFirst_cell {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 2 ≤ n)
+    (hm : 1 ≤ m) (r : Nat) (hrl : r < dim) (hra : ∀ j < n, wA V j ≠ r)
+    (hrb : ∀ j < n, wB V j ≠ r) (hrc : ∀ j < m, wC V j ≠ r) (d : Nat) (env : VarEnv)
+    (args : List GExpr) (hargs : args.map (fun e ↦ e.eval env ae) = [r]) (s : WState)
+    (hs : s.pend = none) (hrec : s.word r = false) (G : Word)
     (hG : G = cxA (wC V 0) (wA V 1) (cxA (wC V 0) (wB V 1) s.word)) :
     (exec iqGadgets ae dim true tape (d + 2)
         (.call "gidneyMeasFirstRev" args MapExpr.idM) env V s).Is s
@@ -413,32 +480,165 @@ theorem revFirst_cell {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 �
   congr 1
   cases tape pos <;> simp [sgn_mul]
 
-/-! ## The adder -/
-
-/-- The records of an adder on `n` bits: `n − 1` wires from `cb`, on the device, off the
-rails. -/
-structure AddRecs (V : Nat → Nat) (n cb dim : Nat) : Prop where
-  lt : cb + (n - 1) ≤ dim
-  a : ∀ j < n, ∀ k < n - 1, wA V j ≠ cb + k
-  b : ∀ j < n, ∀ k < n - 1, wB V j ≠ cb + k
-  c : ∀ j < n - 1, ∀ k < n - 1, wC V j ≠ cb + k
+/-- The loop of the reverse sweep, as the two measured adders write it. -/
+def revLoop : Circ :=
+  .forRange "k" (.lit 0) (.sub (.var "n") (.lit 1))
+    (.ite (.nonzero (.sub (.sub (.var "n") (.lit 2)) (.var "k")))
+      (.call "gidneyMeasInteriorRev"
+        [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")] MapExpr.idM)
+      (.call "gidneyMeasFirstRev" [.add (.var "cb") (.var "k")] MapExpr.idM))
 
 set_option maxHeartbeats 1000000 in
+/-- **The reverse sweep.**  From the addend's and the target's reverse labels (`sA n`, `uB n`)
+and carries `cK 0`, release `k` at bit `n − 2 − k` into record `cb + k`.  The carries `cK k`
+before release `k` hold the ripple carries at the bit and below it; a release clears its bit.
+The run is live when every tag is its outcome and the coefficient is `(√2/2)^(n − 1)`. -/
+theorem revSweep_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 2 ≤ n)
+    (hm : n - 1 ≤ m) (cb : Nat) (hrc : RecsOff V n m cb (n - 1) dim) (X Y : Nat) (f : Word)
+    (cK : Nat → Nat → Bool)
+    (h1 : ∀ k < n - 1, cK k (n - 2 - k) = carryAtB X Y (n - 2 - k + 1))
+    (h2 : ∀ k < n - 1, 1 ≤ n - 2 - k → cK k (n - 2 - k - 1) = carryAtB X Y (n - 2 - k))
+    (h3 : ∀ k < n - 1, cK (k + 1) = update (cK k) (n - 2 - k) false) (d : Nat) (env0 : VarEnv)
+    (s : WState) (hs : s.pend = none)
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) n m f (sA X Y n) (uB X Y n) (cK 0))
+    (hclr : ∀ k < n - 1, f (cb + k) = false) :
+    (exec iqGadgets ae dim true tape (d + 3) revLoop (List.zip ["n", "cb"] [n, cb] ++ env0) V
+        s).Is s
+      (∀ k < n - 1, tape (s.pos + 2 * k + 1) = tape (s.pos + 2 * k))
+      ((Real.sqrt 2 / 2 : ℂ) ^ (n - 1))
+      (lab3 (wA V) (wB V) (wC V) n m
+        (wr (fun k ↦ cb + k) (fun k ↦ tape (s.pos + 2 * k)) (n - 1) f)
+        (sA X Y 1) (uB X Y 1) (cK (n - 1)))
+      (2 * (n - 1)) := by
+  obtain ⟨c, f0, p, pos⟩ := s
+  cases hs
+  simp only at hw
+  subst hw
+  unfold revLoop
+  rw [exec_forRange]
+  have hrange : (GExpr.sub (.var "n") (.lit 1)).eval (List.zip ["n", "cb"] [n, cb] ++ env0) ae -
+      (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env0) ae = n - 1 := by
+    simp [nexpr_eval]
+  rw [hrange]
+  have key := runList_releases tape
+    (s := ⟨c, lab3 (wA V) (wB V) (wC V) n m f (sA X Y n) (uB X Y n) (cK 0), none, pos⟩)
+    (e := fun k ↦ exec iqGadgets ae dim true tape (d + 2 + 1)
+      (.ite (.nonzero (.sub (.sub (.var "n") (.lit 2)) (.var "k")))
+        (.call "gidneyMeasInteriorRev"
+          [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")] MapExpr.idM)
+        (.call "gidneyMeasFirstRev" [.add (.var "cb") (.var "k")] MapExpr.idM))
+      (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env0) ae + k) ::
+        (List.zip ["n", "cb"] [n, cb] ++ env0)) V)
+    rfl (fun _ ↦ (Real.sqrt 2 / 2 : ℂ)) (fun k ↦ (Real.sqrt 2 / 2 : ℂ) ^ k)
+    (fun k ↦ lab3 (wA V) (wB V) (wC V) n m
+      (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+      (sA X Y (n - k)) (uB X Y (n - k)) (cK k))
+    (pow_zero _) rfl (n - 1) (fun k _ ↦ pow_succ _ _) (fun k hk ↦ ?_)
+  · have hword : lab3 (wA V) (wB V) (wC V) n m
+        (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
+        (sA X Y (n - (n - 1))) (uB X Y (n - (n - 1))) (cK (n - 1)) =
+        lab3 (wA V) (wB V) (wC V) n m
+          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
+          (sA X Y 1) (uB X Y 1) (cK (n - 1)) := by
+      rw [show n - (n - 1) = 1 by omega]
+    exact WRun.Is.of_eq rfl (key.congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ hword) rfl)
+  · -- one reverse cell: bit `i = n − 2 − k`, record `cb + k`
+    have hrl : cb + k < dim := by have := hrc.lt; omega
+    have hrecK : lab3 (wA V) (wB V) (wC V) n m
+        (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+        (sA X Y (n - k)) (uB X Y (n - k)) (cK k) (cb + k) = false := by
+      rw [lab3_off (fun j hj ↦ (hrc.a j hj k hk).symm) (fun j hj ↦ (hrc.b j hj k hk).symm)
+        (fun j hj ↦ (hrc.c j hj k hk).symm), wr_off k (fun j hj ↦ by omega)]
+      exact hclr k hk
+    beta_reduce
+    rw [exec_ite]
+    by_cases hi0 : n - 2 - k = 0
+    · -- the first cell
+      rw [if_neg (by simp [GPred.eval, nexpr_eval, hi0])]
+      have cell := revFirst_cell ae dim tape hr hn (by omega) (cb + k) hrl
+        (fun j hj ↦ hrc.a j hj k hk) (fun j hj ↦ hrc.b j hj k hk) (fun j hj ↦ hrc.c j hj k hk)
+        (d + 1)
+        (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env0) ae + k) ::
+          (List.zip ["n", "cb"] [n, cb] ++ env0)) [.add (.var "cb") (.var "k")]
+        (by simp [nexpr_eval])
+        ⟨c * (Real.sqrt 2 / 2 : ℂ) ^ k, lab3 (wA V) (wB V) (wC V) n m
+          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+          (sA X Y (n - k)) (uB X Y (n - k)) (cK k), none, pos + 2 * k⟩ rfl hrecK _ rfl
+      have hc0 : cK k 0 = carryAtB X Y 1 := by
+        have := h1 k hk
+        rwa [hi0] at this
+      have hG : cxA (wC V 0) (wA V 1) (cxA (wC V 0) (wB V 1) (lab3 (wA V) (wB V) (wC V) n m
+          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+          (sA X Y (n - k)) (uB X Y (n - k)) (cK k))) =
+          lab3 (wA V) (wB V) (wC V) n m (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+            (sA X Y 1) (uB X Y 1) (cK k) := by
+        rw [show n - k = 1 + 1 by omega]
+        exact revFirstPre3 _ hr.sep hn (by omega) (cK k) hc0
+      simp only [hG] at cell
+      refine cell.congr Iff.rfl (fun _ ↦ ?_) (fun _ ↦ ?_) rfl
+      · rw [lab3_c hr.sep (by omega), lab3_a hr.sep (by omega), lab3_b hr.sep (by omega), hc0,
+          rev_release0 (X := X) (Y := Y) Nat.zero_lt_one]
+        simp
+      · rw [upd3_c hr.sep (by omega), upd3_off (fun j hj ↦ (hrc.a j hj k hk).symm)
+          (fun j hj ↦ (hrc.b j hj k hk).symm) (fun j hj ↦ (hrc.c j hj k hk).symm)]
+        show _ = lab3 (wA V) (wB V) (wC V) n m _ (sA X Y (n - (k + 1))) (uB X Y (n - (k + 1)))
+          (cK (k + 1))
+        rw [show n - (k + 1) = 1 by omega, h3 k hk, hi0]
+        rfl
+    · -- an interior cell
+      rw [if_pos (by simp [GPred.eval, nexpr_eval, hi0])]
+      have cell := revInt_cell ae dim tape hr (n - 2 - k) (by omega) (by omega) (by omega)
+        (cb + k) hrl (fun j hj ↦ hrc.a j hj k hk) (fun j hj ↦ hrc.b j hj k hk)
+        (fun j hj ↦ hrc.c j hj k hk) (d + 1)
+        (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env0) ae + k) ::
+          (List.zip ["n", "cb"] [n, cb] ++ env0))
+        [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")]
+        (by simp [nexpr_eval])
+        ⟨c * (Real.sqrt 2 / 2 : ℂ) ^ k, lab3 (wA V) (wB V) (wC V) n m
+          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+          (sA X Y (n - k)) (uB X Y (n - k)) (cK k), none, pos + 2 * k⟩ rfl hrecK _ rfl
+      have hG : cxA (wC V (n - 2 - k - 1)) (wC V (n - 2 - k))
+          (cxA (wC V (n - 2 - k)) (wA V (n - 2 - k + 1)) (cxA (wC V (n - 2 - k))
+            (wB V (n - 2 - k + 1)) (lab3 (wA V) (wB V) (wC V) n m
+              (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+              (sA X Y (n - k)) (uB X Y (n - k)) (cK k)))) =
+          lab3 (wA V) (wB V) (wC V) n m (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
+            (sA X Y (n - 2 - k + 1)) (uB X Y (n - 2 - k + 1))
+            (update (cK k) (n - 2 - k)
+              (xor (carryAtB X Y (n - 2 - k + 1)) (carryAtB X Y (n - 2 - k)))) := by
+        rw [show n - k = n - 2 - k + 1 + 1 by omega]
+        exact revIntPre3 _ hr.sep (by omega) (by omega) (by omega) (cK k) (h1 k hk)
+          (h2 k hk (by omega))
+      simp only [hG] at cell
+      refine cell.congr Iff.rfl (fun _ ↦ ?_) (fun _ ↦ ?_) rfl
+      · rw [lab3_c hr.sep (by omega), lab3_a hr.sep (by omega), lab3_b hr.sep (by omega),
+          update_eq, rev_release (X := X) (Y := Y) (Nat.lt_succ_self (n - 2 - k))]
+        simp
+      · rw [upd3_c hr.sep (by omega), upd3_off (fun j hj ↦ (hrc.a j hj k hk).symm)
+          (fun j hj ↦ (hrc.b j hj k hk).symm) (fun j hj ↦ (hrc.c j hj k hk).symm), update_idem]
+        show _ = lab3 (wA V) (wB V) (wC V) n m _ (sA X Y (n - (k + 1))) (uB X Y (n - (k + 1)))
+          (cK (k + 1))
+        rw [show n - (k + 1) = n - 2 - k + 1 by omega, h3 k hk]
+        rfl
+
+/-! ## The adders -/
+
 /-- **`gidneyAddNoCarry(n, cb)` on words**, under any placement.  From a word with the addend
 `X` and the target `Y` on the rails, the carries and the records clear, the run is live when
 every release's tag is its outcome; it leaves the addend, the sum `X + Y` on the target's `n`
 wires, the carries clear and the outcomes in the records, with the coefficient `(√2/2)^(n − 1)`:
 every release's sign is cancelled by its correction. -/
-theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 ≤ n) (cb : Nat)
-    (hrc : AddRecs V n cb dim) (X Y : Nat) (f : Word) (d : Nat) (env : VarEnv) (W : Nat → Nat)
-    (args : List GExpr) (x : GExpr) (hargs : args.map (fun e ↦ e.eval env ae) = [n, cb])
+theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n (n - 1) dim) (hn : 2 ≤ n)
+    (cb : Nat) (hrc : RecsOff V n (n - 1) cb (n - 1) dim) (X Y : Nat) (f : Word) (d : Nat)
+    (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n, cb])
     (hV : V = fun w ↦ W (x.eval ((idxVar, w) :: env) ae)) (s : WState) (hs : s.pend = none)
-    (hw : s.word = lab3 (wA V) (wB V) (wC V) n f X.testBit Y.testBit (fun _ ↦ false))
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) n (n - 1) f X.testBit Y.testBit (fun _ ↦ false))
     (hclr : ∀ k < n - 1, f (cb + k) = false) :
     (exec iqGadgets ae dim true tape (d + 4) (.call "gidneyAddNoCarry" args (.gen x)) env W s).Is
       s (∀ k < n - 1, tape (s.pos + 2 * k + 1) = tape (s.pos + 2 * k))
       ((Real.sqrt 2 / 2 : ℂ) ^ (n - 1))
-      (lab3 (wA V) (wB V) (wC V) n
+      (lab3 (wA V) (wB V) (wC V) n (n - 1)
         (wr (fun k ↦ cb + k) (fun k ↦ tape (s.pos + 2 * k)) (n - 1) f)
         X.testBit (X + Y).testBit (fun _ ↦ false))
       (2 * (n - 1)) := by
@@ -457,10 +657,11 @@ theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 
   have e1 : [GExpr.sub (.var "n") (.lit 1)].map
       (fun e ↦ e.eval (List.zip ["n", "cb"] [n, cb] ++ env) ae) = [n - 1] := by
     simp [nexpr_eval]
-  have hfwd := fwdProp_run ae dim tape hr hn X Y f d (List.zip ["n", "cb"] [n, cb] ++ env)
-    [.sub (.var "n") (.lit 1)] e1
-    ⟨c, lab3 (wA V) (wB V) (wC V) n f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩ rfl (by
-      show _ = fwd3 (wA V) (wB V) (wC V) n X Y f 1 1 0
+  have hfwd := fwdProp_run ae dim tape hr X Y f (n - 1) (by omega) (by omega) le_rfl d
+    (List.zip ["n", "cb"] [n, cb] ++ env) [.sub (.var "n") (.lit 1)] e1
+    ⟨c, lab3 (wA V) (wB V) (wC V) n (n - 1) f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩
+    rfl (by
+      show _ = fwd3 (wA V) (wB V) (wC V) n (n - 1) X Y f 1 1 0
       unfold fwd3
       rw [sA_one, sA_zero, sB_one, sB_zero, sC_zero])
   refine WRun.Is.of_eq (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ hfwd) ?_
@@ -468,121 +669,131 @@ theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 
   have e2 : [GExpr.var "n"].map
       (fun e ↦ e.eval (List.zip ["n", "cb"] [n, cb] ++ env) ae) = [n] := by
     simp [nexpr_eval]
-  have hcas := cascade_run ae dim tape hr f (sA X Y n) (sB X Y n) (sC X Y (n - 1)) (d + 1)
+  have hcas := cascade_run ae dim tape hr f (sA X Y (n - 1 + 1)) (sB X Y (n - 1 + 1))
+    (sC X Y (n - 1)) (d + 1) (List.zip ["n", "cb"] [n, cb] ++ env) [.var "n"] e2
+    (WState.setWord
+      ⟨c, lab3 (wA V) (wB V) (wC V) n (n - 1) f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩
+      (fwd3 (wA V) (wB V) (wC V) n (n - 1) X Y f (n - 1 + 1) (n - 1 + 1) (n - 1))) rfl rfl
+  refine WRun.Is.of_eq (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ hcas) ?_
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ n), casEnd3]
+  -- the reverse sweep
+  have hrev := revSweep_run ae dim tape hr hn le_rfl cb hrc X Y f
+    (fun k ↦ sC X Y (n - 1 - k))
+    (fun k hk ↦ by
+      show sC X Y (n - 1 - k) (n - 2 - k) = _
+      exact sC_lt (by omega))
+    (fun k hk hi ↦ by
+      show sC X Y (n - 1 - k) (n - 2 - k - 1) = _
+      rw [sC_lt (by omega)]
+      congr 1
+      omega)
+    (fun k hk ↦ by
+      show sC X Y (n - 1 - (k + 1)) = update (sC X Y (n - 1 - k)) (n - 2 - k) false
+      rw [show n - 1 - k = n - 2 - k + 1 by omega, show n - 1 - (k + 1) = n - 2 - k by omega]
+      exact (sC_drop _).symm)
+    d env ⟨c, lab3 (wA V) (wB V) (wC V) n (n - 1) f (sA X Y n) (uB X Y n) (sC X Y (n - 1)), none,
+      pos⟩ rfl rfl hclr
+  have hword : lab3 (wA V) (wB V) (wC V) n (n - 1)
+      (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
+      (sA X Y 1) (uB X Y 1) (sC X Y (n - 1 - (n - 1))) =
+      lab3 (wA V) (wB V) (wC V) n (n - 1)
+        (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
+        X.testBit (X + Y).testBit (fun _ ↦ false) := by
+    rw [Nat.sub_self, sA_one, sA_zero, uB_one, uB_zero, sC_zero]
+  exact WRun.Is.of_eq rfl ((hrev.rebase
+    (s' := ⟨c, lab3 (wA V) (wB V) (wC V) n (n - 1) f X.testBit Y.testBit (fun _ ↦ false), none,
+      pos⟩) rfl rfl).congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ hword) rfl)
+
+/-- The carries after `iqAddCarry`: clear, but the carry out of the top bit on wire `n − 1`. -/
+def topCarry (X Y n : Nat) : Nat → Bool := update (fun _ ↦ false) (n - 1) (carryAtB X Y n)
+
+set_option maxHeartbeats 1000000 in
+/-- **`iqAddCarry(n, cb)` on words**, under any placement: the measured adder with the carry out
+of the top bit kept.  From the addend `X` and the target `Y` on the rails, the `n` carries and
+the records clear, it leaves the addend, the sum's `n` low bits on the target, the carry out
+`carryAtB X Y n` on the carry wire `n − 1`, the other carries clear and the outcomes in the
+`n − 1` records, with the coefficient `(√2/2)^(n − 1)`. -/
+theorem addCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n n dim) (hn : 2 ≤ n) (cb : Nat)
+    (hrc : RecsOff V n n cb (n - 1) dim) (X Y : Nat) (f : Word) (d : Nat) (env : VarEnv)
+    (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [n, cb])
+    (hV : V = fun w ↦ W (x.eval ((idxVar, w) :: env) ae)) (s : WState) (hs : s.pend = none)
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) n n f X.testBit Y.testBit (fun _ ↦ false))
+    (hclr : ∀ k < n - 1, f (cb + k) = false) :
+    (exec iqGadgets ae dim true tape (d + 5) (.call "iqAddCarry" args (.gen x)) env W s).Is
+      s (∀ k < n - 1, tape (s.pos + 2 * k + 1) = tape (s.pos + 2 * k))
+      ((Real.sqrt 2 / 2 : ℂ) ^ (n - 1))
+      (lab3 (wA V) (wB V) (wC V) n n
+        (wr (fun k ↦ cb + k) (fun k ↦ tape (s.pos + 2 * k)) (n - 1) f)
+        X.testBit (X + Y).testBit (topCarry X Y n))
+      (2 * (n - 1)) := by
+  obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "iqAddCarry" = some d0 := ⟨_, rfl⟩
+  rw [exec_call iqGadgets ae dim true tape (d + 4) env W s hd0 (by decide) args x (Or.inl rfl),
+    ← hV]
+  simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
+  simp at hd0
+  subst hd0
+  simp only [hargs]
+  obtain ⟨c, f0, p, pos⟩ := s
+  cases hs
+  simp only at hw
+  subst hw
+  -- the forward sweep, with the carry out
+  have e2 : [GExpr.var "n"].map
+      (fun e ↦ e.eval (List.zip ["n", "cb"] [n, cb] ++ env) ae) = [n] := by
+    simp [nexpr_eval]
+  have hfwd := forward_run ae dim tape hr hn le_rfl X Y f d
+    (List.zip ["n", "cb"] [n, cb] ++ env) [.var "n"] e2
+    ⟨c, lab3 (wA V) (wB V) (wC V) n n f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩
+    rfl (by
+      show _ = fwd3 (wA V) (wB V) (wC V) n n X Y f 1 1 0
+      unfold fwd3
+      rw [sA_one, sA_zero, sB_one, sB_zero, sC_zero])
+  refine WRun.Is.of_eq (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ hfwd) ?_
+  -- the cascade
+  have hcas := cascade_run ae dim tape hr f (sA X Y n) (sB X Y n) (sC X Y n) (d + 2)
     (List.zip ["n", "cb"] [n, cb] ++ env) [.var "n"] e2
     (WState.setWord
-      ⟨c, lab3 (wA V) (wB V) (wC V) n f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩
-      (fwd3 (wA V) (wB V) (wC V) n X Y f n n (n - 1))) rfl rfl
+      ⟨c, lab3 (wA V) (wB V) (wC V) n n f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩
+      (fwd3 (wA V) (wB V) (wC V) n n X Y f n n n)) rfl rfl
   refine WRun.Is.of_eq (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ hcas) ?_
   rw [casEnd3]
-  -- the reverse sweep
-  rw [exec_forRange]
-  have hrange : (GExpr.sub (.var "n") (.lit 1)).eval (List.zip ["n", "cb"] [n, cb] ++ env) ae -
-      (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env) ae = n - 1 := by
-    simp [nexpr_eval]
-  rw [hrange]
-  have key := runList_releases tape
-    (s := ⟨c, rev3 (wA V) (wB V) (wC V) n X Y f n (n - 1), none, pos⟩)
-    (e := fun k ↦ exec iqGadgets ae dim true tape (d + 2 + 1)
-      (.ite (.nonzero (.sub (.sub (.var "n") (.lit 2)) (.var "k")))
-        (.call "gidneyMeasInteriorRev"
-          [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")] MapExpr.idM)
-        (.call "gidneyMeasFirstRev" [.add (.var "cb") (.var "k")] MapExpr.idM))
-      (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env) ae + k) ::
-        (List.zip ["n", "cb"] [n, cb] ++ env)) V)
-    rfl (fun _ ↦ (Real.sqrt 2 / 2 : ℂ)) (fun k ↦ (Real.sqrt 2 / 2 : ℂ) ^ k)
-    (fun k ↦ lab3 (wA V) (wB V) (wC V) n
-      (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-      (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k)))
-    (pow_zero _) rfl (n - 1) (fun k _ ↦ pow_succ _ _) (fun k hk ↦ ?_)
-  · have key2 := key.rebase
-      (s' := ⟨c, lab3 (wA V) (wB V) (wC V) n f X.testBit Y.testBit (fun _ ↦ false), none, pos⟩)
-      rfl rfl
-    have hword : lab3 (wA V) (wB V) (wC V) n
+  -- the reverse sweep: the top carry stays
+  have hcK0 : sC X Y n = update (sC X Y (n - 1 - 0)) (n - 1) (carryAtB X Y n) := by
+    rw [Nat.sub_zero]
+    have := sC_step (X := X) (Y := Y) (n - 1)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at this
+    exact this.symm
+  have hrev := revSweep_run ae dim tape hr hn (by omega) cb hrc X Y f
+    (fun k ↦ update (sC X Y (n - 1 - k)) (n - 1) (carryAtB X Y n))
+    (fun k hk ↦ by
+      show update (sC X Y (n - 1 - k)) (n - 1) (carryAtB X Y n) (n - 2 - k) = _
+      rw [update_neq _ _ _ _ (by omega), sC_lt (by omega)])
+    (fun k hk hi ↦ by
+      show update (sC X Y (n - 1 - k)) (n - 1) (carryAtB X Y n) (n - 2 - k - 1) = _
+      rw [update_neq _ _ _ _ (by omega), sC_lt (by omega)]
+      congr 1
+      omega)
+    (fun k hk ↦ by
+      show update (sC X Y (n - 1 - (k + 1))) (n - 1) (carryAtB X Y n) =
+        update (update (sC X Y (n - 1 - k)) (n - 1) (carryAtB X Y n)) (n - 2 - k) false
+      rw [update_comm _ _ _ _ _ (by omega : n - 1 ≠ n - 2 - k),
+        show n - 1 - k = n - 2 - k + 1 by omega, show n - 1 - (k + 1) = n - 2 - k by omega,
+        sC_drop])
+    (d + 1) env
+    ⟨c, lab3 (wA V) (wB V) (wC V) n n f (sA X Y n) (uB X Y n) (sC X Y n), none, pos⟩ rfl
+    (by rw [hcK0]) hclr
+  have hword : lab3 (wA V) (wB V) (wC V) n n
+      (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
+      (sA X Y 1) (uB X Y 1) (update (sC X Y (n - 1 - (n - 1))) (n - 1) (carryAtB X Y n)) =
+      lab3 (wA V) (wB V) (wC V) n n
         (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
-        (sA X Y (n - (n - 1))) (uB X Y (n - (n - 1))) (sC X Y (n - 1 - (n - 1))) =
-        lab3 (wA V) (wB V) (wC V) n
-          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) (n - 1) f)
-          X.testBit (X + Y).testBit (fun _ ↦ false) := by
-      rw [show n - (n - 1) = 1 by omega, Nat.sub_self, sA_one, sA_zero, uB_one, uB_zero,
-        sC_zero]
-    exact WRun.Is.of_eq rfl (key2.congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ hword) rfl)
-  · -- one reverse cell: bit `i = n − 2 − k`, record `cb + k`
-    have hrl : cb + k < dim := by have := hrc.lt; omega
-    have hrecK : lab3 (wA V) (wB V) (wC V) n
-        (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-        (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k)) (cb + k) = false := by
-      rw [lab3_off (fun j hj ↦ (hrc.a j hj k hk).symm) (fun j hj ↦ (hrc.b j hj k hk).symm)
-        (fun j hj ↦ (hrc.c j hj k hk).symm), wr_off k (fun j hj ↦ by omega)]
-      exact hclr k hk
-    beta_reduce
-    rw [exec_ite]
-    by_cases hi0 : n - 2 - k = 0
-    · -- the first cell
-      rw [if_neg (by simp [GPred.eval, nexpr_eval, hi0])]
-      have cell := revFirst_cell ae dim tape hr hn (cb + k) hrl (fun j hj ↦ hrc.a j hj k hk)
-        (fun j hj ↦ hrc.b j hj k hk) (fun j hj ↦ hrc.c j hj k hk) (d + 1)
-        (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env) ae + k) ::
-          (List.zip ["n", "cb"] [n, cb] ++ env)) [.add (.var "cb") (.var "k")]
-        (by simp [nexpr_eval])
-        ⟨c * (Real.sqrt 2 / 2 : ℂ) ^ k, lab3 (wA V) (wB V) (wC V) n
-          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-          (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k)), none, pos + 2 * k⟩ rfl hrecK _
-        rfl
-      have hG : cxA (wC V 0) (wA V 1) (cxA (wC V 0) (wB V 1) (lab3 (wA V) (wB V) (wC V) n
-          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-          (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k)))) =
-          lab3 (wA V) (wB V) (wC V) n (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-            (sA X Y 1) (uB X Y 1) (sC X Y 1) := by
-        rw [show n - k = 1 + 1 by omega, show n - 1 - k = 1 by omega]
-        exact revFirstPre3 _ hr.sep hn
-      simp only [hG] at cell
-      refine cell.congr Iff.rfl (fun _ ↦ ?_) (fun _ ↦ ?_) rfl
-      · rw [lab3_c hr.sep (by omega), lab3_a hr.sep (by omega), lab3_b hr.sep (by omega),
-          sC_lt Nat.zero_lt_one, rev_release0 (X := X) (Y := Y) Nat.zero_lt_one]
-        simp
-      · rw [upd3_c hr.sep (by omega), upd3_off (fun j hj ↦ (hrc.a j hj k hk).symm)
-          (fun j hj ↦ (hrc.b j hj k hk).symm) (fun j hj ↦ (hrc.c j hj k hk).symm), sC_drop]
-        show _ = lab3 (wA V) (wB V) (wC V) n _ (sA X Y (n - (k + 1))) (uB X Y (n - (k + 1)))
-          (sC X Y (n - 1 - (k + 1)))
-        rw [show n - (k + 1) = 1 by omega, show n - 1 - (k + 1) = 0 by omega]
-        rfl
-    · -- an interior cell
-      rw [if_pos (by simp [GPred.eval, nexpr_eval, hi0])]
-      have cell := revInt_cell ae dim tape hr (n - 2 - k) (by omega) (by omega) (cb + k) hrl
-        (fun j hj ↦ hrc.a j hj k hk) (fun j hj ↦ hrc.b j hj k hk) (fun j hj ↦ hrc.c j hj k hk)
-        (d + 1)
-        (("k", (GExpr.lit 0).eval (List.zip ["n", "cb"] [n, cb] ++ env) ae + k) ::
-          (List.zip ["n", "cb"] [n, cb] ++ env))
-        [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")]
-        (by simp [nexpr_eval])
-        ⟨c * (Real.sqrt 2 / 2 : ℂ) ^ k, lab3 (wA V) (wB V) (wC V) n
-          (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-          (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k)), none, pos + 2 * k⟩ rfl hrecK _
-        rfl
-      have hG : cxA (wC V (n - 2 - k - 1)) (wC V (n - 2 - k))
-          (cxA (wC V (n - 2 - k)) (wA V (n - 2 - k + 1)) (cxA (wC V (n - 2 - k))
-            (wB V (n - 2 - k + 1)) (lab3 (wA V) (wB V) (wC V) n
-              (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-              (sA X Y (n - k)) (uB X Y (n - k)) (sC X Y (n - 1 - k))))) =
-          lab3 (wA V) (wB V) (wC V) n (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
-            (sA X Y (n - 2 - k + 1)) (uB X Y (n - 2 - k + 1))
-            (update (sC X Y (n - 2 - k + 1)) (n - 2 - k)
-              (xor (carryAtB X Y (n - 2 - k + 1)) (carryAtB X Y (n - 2 - k)))) := by
-        rw [show n - k = n - 2 - k + 1 + 1 by omega, show n - 1 - k = n - 2 - k + 1 by omega]
-        exact revIntPre3 _ hr.sep (by omega) (by omega)
-      simp only [hG] at cell
-      refine cell.congr Iff.rfl (fun _ ↦ ?_) (fun _ ↦ ?_) rfl
-      · rw [lab3_c hr.sep (by omega), lab3_a hr.sep (by omega), lab3_b hr.sep (by omega),
-          update_eq, rev_release (X := X) (Y := Y) (Nat.lt_succ_self (n - 2 - k))]
-        simp
-      · rw [upd3_c hr.sep (by omega), upd3_off (fun j hj ↦ (hrc.a j hj k hk).symm)
-          (fun j hj ↦ (hrc.b j hj k hk).symm) (fun j hj ↦ (hrc.c j hj k hk).symm), update_idem,
-          sC_drop]
-        show _ = lab3 (wA V) (wB V) (wC V) n _ (sA X Y (n - (k + 1))) (uB X Y (n - (k + 1)))
-          (sC X Y (n - 1 - (k + 1)))
-        rw [show n - (k + 1) = n - 2 - k + 1 by omega, show n - 1 - (k + 1) = n - 2 - k by omega]
-        rfl
+        X.testBit (X + Y).testBit (topCarry X Y n) := by
+    rw [Nat.sub_self, sA_one, sA_zero, uB_one, uB_zero, sC_zero]
+    rfl
+  exact WRun.Is.of_eq rfl ((hrev.rebase
+    (s' := ⟨c, lab3 (wA V) (wB V) (wC V) n n f X.testBit Y.testBit (fun _ ↦ false), none,
+      pos⟩) rfl rfl).congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ hword) rfl)
 
 /-! ## A placed adder: `iqLocalAdd` -/
 
@@ -613,15 +824,16 @@ theorem localAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
     (w rr sA tW cB zB cb : Nat)
     (hargs : args.map (fun e ↦ e.eval env ae) = [w, rr, sA, tW, cB, zB, cb]) (U : Nat → Nat)
     (hU : U = fun z ↦ W (x.eval ((idxVar, z) :: env) ae)) (V : Nat → Nat)
-    (hV : V = fun z ↦ U (triPad w sA tW cB zB z)) (hr : Rails V (w + rr) dim)
-    (hn : 2 ≤ w + rr) (hrc : AddRecs V (w + rr) cb dim) (X Y : Nat) (f : Word) (s : WState)
-    (hs : s.pend = none)
-    (hw : s.word = lab3 (wA V) (wB V) (wC V) (w + rr) f X.testBit Y.testBit (fun _ ↦ false))
+    (hV : V = fun z ↦ U (triPad w sA tW cB zB z)) (hr : Rails V (w + rr) (w + rr - 1) dim)
+    (hn : 2 ≤ w + rr) (hrc : RecsOff V (w + rr) (w + rr - 1) cb (w + rr - 1) dim) (X Y : Nat)
+    (f : Word) (s : WState) (hs : s.pend = none)
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) (w + rr) (w + rr - 1) f X.testBit Y.testBit
+      (fun _ ↦ false))
     (hclr : ∀ k < w + rr - 1, f (cb + k) = false) :
     (exec iqGadgets ae dim true tape (d + 5) (.call "iqLocalAdd" args (.gen x)) env W s).Is s
       (∀ k < w + rr - 1, tape (s.pos + 2 * k + 1) = tape (s.pos + 2 * k))
       ((Real.sqrt 2 / 2 : ℂ) ^ (w + rr - 1))
-      (lab3 (wA V) (wB V) (wC V) (w + rr)
+      (lab3 (wA V) (wB V) (wC V) (w + rr) (w + rr - 1)
         (wr (fun k ↦ cb + k) (fun k ↦ tape (s.pos + 2 * k)) (w + rr - 1) f)
         X.testBit (X + Y).testBit (fun _ ↦ false))
       (2 * (w + rr - 1)) := by
@@ -640,12 +852,16 @@ theorem localAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
 
 #verify_clean first_cell
 #verify_clean interior_cell
-#verify_clean revInt_cell
-#verify_clean revFirst_cell
-#verify_clean addNoCarry_run
-#verify_clean localAdd_run
+#verify_clean last_cell
 #verify_clean fwdProp_run
+#verify_clean forward_run
 #verify_clean cascade_run
 #verify_clean revFix_run
+#verify_clean revInt_cell
+#verify_clean revFirst_cell
+#verify_clean revSweep_run
+#verify_clean addNoCarry_run
+#verify_clean addCarry_run
+#verify_clean localAdd_run
 
 end FormalRV.Audit.IonQ.Compilation.Run
