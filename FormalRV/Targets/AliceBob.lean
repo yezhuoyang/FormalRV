@@ -1,4 +1,6 @@
 import FormalRV.Audit.AliceBob.Resource.Logical.PaperModel
+import FormalRV.Audit.AliceBob.Resource.Logical.ToffoliCount
+import FormalRV.Audit.AliceBob.Resource.Logical.ResourceRows
 import FormalRV.Audit.AliceBob.Resource.Runtime.HierarchicalRuntime
 import FormalRV.Audit.AliceBob.Semantic.Bindings.Source
 import FormalRV.Audit.AliceBob.Semantic.Reduce.ReduceSource
@@ -28,6 +30,9 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
 - the paper-model certificate, which evaluates the paper's closed forms at its RSA-2048 point
   (Toffoli and `|i⟩` counts, the physical qubits of the repetition-cat and LDPC-cat chips, the
   cycles of a shot);
+- the program's logical resource: the parsed program elaborates and prices to its resource row at
+  every parameter point, 824,213,094 Toffoli gates at the paper's point, and the six parsed `resource`
+  rows hold (`Resource.Logical.ToffoliCount`, `Resource.Logical.ResourceRows`);
 - the layer runtimes: the services, the written bounds of the `.prog`, `.qppm` and `.qec` stages, the
   System row and the gaps between them (`Resource.Runtime.HierarchicalRuntime`);
 - the gadget table of `AliceBob.prog` and its agreement with Gidney2025's gadgets

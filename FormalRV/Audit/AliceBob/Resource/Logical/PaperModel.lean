@@ -9,7 +9,8 @@ days" (arXiv:2610.37839v1), estimate a shot by summing, over the operations of t
 circuit, a number of calls times a duration, and a chip by adding the zones of a layout. This
 module writes those closed forms over `ℕ` and evaluates them at the paper's point: the operation
 rows (`rows`, Tables `tab:operation_count_recap` and `tab:physical_cycle_breakdown` of the arXiv
-source), the Toffoli and `|i⟩` counts (`toffoli_per_shot`, `i_states_per_shot`), the physical
+source), the Toffoli and `|i⟩` counts (`toffoli_per_shot`, `i_states_per_shot`), the Toffoli
+count with every phase correction applied (`toffoli_every_correction`), the physical
 qubits of both architectures (`rep_physical_qubits`, `ldpc_physical_qubits`) and the cycles of a
 shot (`rep_cycles_per_shot`, `ldpc_cycles_per_shot`), with the rational arithmetic of the headline
 (`ldpc_hours_per_shot`, `ldpc_expected_days`, `ldpc_layer_expected_errors`).
@@ -88,6 +89,21 @@ def rows (i : Instance) : List (ℕ × Op) :=
 
 /-- Toffoli gates of one shot. -/
 def toffoliPerShot (i : Instance) : ℕ := ((rows i).map fun r => r.1 * r.2.toffoli).sum
+
+/-- The rows of `rows` that are a phase correction of an underflow qubit, a lookup and a
+comparison in AccumulateResidue and in the adjoint of ComputeResidue. Their calls in `rows` are
+half the places where they stand: a correction is applied when its measurement asks for it. -/
+def correctionRows (i : Instance) : List (ℕ × Op) :=
+  let c := (i.ell + i.w3 - 1) / i.w3
+  let cr := i.primes * (c - 2) * c
+  let ar := i.primes * ((i.ell + i.w4 - 1) / i.w4)
+  [(ar / 2, .lookup i.w4 i.kappa), (ar / 2, .adder (i.kappa + 1)),
+   (cr, .lookup (2 * i.w3) i.ell), (cr, .adder (i.ell + 1))]
+
+/-- Toffoli gates of one shot when every phase correction is applied: the rows of
+`correctionRows` counted twice. -/
+def toffoliEveryCorrection (i : Instance) : ℕ :=
+  toffoliPerShot i + ((correctionRows i).map fun r => r.1 * r.2.toffoli).sum
 
 /-- `|i⟩` states of one shot. -/
 def iStatesPerShot (i : Instance) : ℕ := ((rows i).map fun r => r.1 * r.2.iStates).sum
@@ -184,6 +200,15 @@ theorem logical_qubits : logicalQubits rsa2048 = 1433 := by decide
 /-- One shot has 756 299 054 Toffoli gates, the paper's `7.56 × 10⁸`. -/
 theorem toffoli_per_shot : toffoliPerShot rsa2048 = 756299054 := by decide
 
+/-- With every phase correction applied one shot has 820 036 008 Toffoli gates: 36 191 a prime
+and 20 330 for the last pass and its phaseups, where the expectation `toffoliPerShot` has 33 378
+a prime. -/
+theorem toffoli_every_correction :
+    toffoliEveryCorrection rsa2048 = 820036008
+      ∧ toffoliEveryCorrection rsa2048 = 36191 * rsa2048.primes + 20330
+      ∧ toffoliPerShot rsa2048 = 33378 * rsa2048.primes + 20330 := by
+  decide
+
 /-- One shot consumes 2 165 507 424 `|i⟩` states on average, the paper's `2.17 × 10⁹`. -/
 theorem i_states_per_shot : iStatesPerShot rsa2048 = 2165507424 := by decide
 
@@ -236,6 +261,7 @@ theorem ldpc_layer_expected_errors :
 
 #verify_clean logical_qubits
 #verify_clean toffoli_per_shot
+#verify_clean toffoli_every_correction
 #verify_clean i_states_per_shot
 #verify_clean other_slices
 #verify_clean rep_physical_qubits
