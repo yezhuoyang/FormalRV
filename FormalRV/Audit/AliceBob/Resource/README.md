@@ -22,13 +22,14 @@ more scheduling options and larger service capacities the same stages give
 [7.99 days](Inputs/Counterfactual_services/README.md). Nothing here confirms the error rates.
 
 Between the paper's shot and the listing, each stage has its runtime as a longest path under the
-paper's service times, with no limit on factories or decoders ([Runtime](Runtime/README.md)): 4.88 hours
-for the program, 26.87 hours for the measurement-level stage and 13.82 hours for the encoded stage,
-twice the paper's shot before any machine is fixed. The listing is 40.7 times the encoded stage's
-path ([attribution](Reports/RUNTIME_ATTRIBUTION.md)). On the LDPC-cat chip the rows are 4.88, 28.10 and
-31.50 hours, the last four times the paper's shot of 7.84 hours, and the listing is 8.8 times it. Two of
-these bounds are below their stages' longest paths by about 1% or more, a defect of the walk's planner
-that every audit's rows share ([Runtime](Runtime/README.md#the-cut-of-a-stage-into-units-changes-its-row)).
+paper's service times, with no limit on factories or decoders ([Runtime](Runtime/README.md)): 5.21 hours
+for the program, 27.48 hours for the measurement-level stage and 13.95 hours for the encoded stage,
+twice the paper's shot before any machine is fixed. The listing is 40.3 times the encoded stage's
+path ([attribution](Reports/RUNTIME_ATTRIBUTION.md)). On the LDPC-cat chip the rows are 5.21, 28.74 and
+31.50 hours, the last four times the paper's shot of 7.84 hours, and the listing is 8.8 times it. With the
+proved success of one good pair, 1/8 a run, and the paper's error rates over each row's time, the listings
+take at most 9.57 and 43.77 expected attempts for a pair, 224 and 506 days
+([Runtime](Runtime/README.md#success-probability-row-by-row)).
 
 The LDPC-cat chip has a listing too. The block `[5045, 1434, 16]` is constructed and declared as a code,
 and the paper's access to its heavy logical operators is a statement of the encoded stage
@@ -99,7 +100,7 @@ ComputeResidue 9,983 (12,678), and 20,330 once for the last pass and its phaseup
 | [Inputs/Standard](Inputs/Standard/README.md), [Inputs/Counterfactual_services](Inputs/Counterfactual_services/README.md) | The two machines of the repetition-cat chip, the recipes and the VM's verdicts |
 | [Inputs/Standard_ldpc_cat](Inputs/Standard_ldpc_cat/README.md) | The LDPC-cat chip: the layout, the machine of the standard, the recipe, the listing and the VM's verdict, the covering statements and the overlap check; the stages `AliceBobLdpc.{prog,qppm,qec}` are at the audit root |
 | [Inputs/Counterfactual_exponent_block](Inputs/Counterfactual_exponent_block/README.md) | The same recipe with the exponent alone on the block: layout, machine, compile report and verdict; its stages are written by the recipe |
-| [Runtime/](Runtime/README.md) | The layer runtimes as longest paths: the services and written bounds of the `.prog`, `.qppm` and `.qec` stages, the paper's success model (`AliceBob.success`), `HierarchicalRuntime.lean` (the services, bounds and gaps as Lean terms), and the table with the cause of each gap. The expected-attempts table is not computed: the tool has no rates record for this paper |
+| [Runtime/](Runtime/README.md) | The layer runtimes as longest paths: the services and written bounds of the `.prog`, `.qppm` and `.qec` stages, the paper's success models (`AliceBob.success`, `AliceBobLdpc.success`), `HierarchicalRuntime.lean` (the services, bounds and gaps of both chips as Lean terms), the tables with the cause of each gap, and the expected attempts of every row |
 | [Reports/HierarchicalRuntime/](Reports/HierarchicalRuntime/) | The checker's reports of the three longest paths and the System row (`AliceBob.{prog,qppm,qec,system}.json`) |
 | [Reports/RUNTIME_ATTRIBUTION.md](Reports/RUNTIME_ATTRIBUTION.md), [Reports/Validation.md](Reports/Validation.md) | The listing's time per subroutine and per operation against the paper's, and the receipts of the resource-side checks. The paper point is [`Reports/PaperPoint/`](Reports/PaperPoint/) (`point_folder install-paper`: the standard machine's listing, machine, inputs and verdict) |
 | `compiler/lib/prog_to_qppm` (`TofAndOpen`), `compiler/lib/qec_to_sys/{sysc_cat_gates,gate_alphabet}.ml` | The two compiler options of the lowering, with their tests `compiler/test/{and_form,cat_gates,cat_adder}.ml` |

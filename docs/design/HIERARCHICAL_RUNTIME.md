@@ -355,8 +355,8 @@ error names the unit:
   (`gLoop1:j` and `gQftMeasure:u` in the Alice & Bob and Gidney2025 stages) is planned again as any
   other, which is where the planning time goes.
 
-  Rows computed before this fix are to be computed again; the rows above are not installed by
-  this change. `GE2021.qppm` does not fit the machine yet: its planning passed 16 GB (its walk of
+  Rows computed before this fix are to be computed again. Of the rows above, the six of the Alice &
+  Bob audit are installed; the others are measurements. `GE2021.qppm` does not fit the machine yet: its planning passed 16 GB (its walk of
   before peaked at 4.1 GB), and `GE2021.qec` was not started. In that stage the instances of the
   units of one trip of the relocated loop, one a placement, are what grows: a loop inside a
   relocated loop is planned trip by trip with every placement at its own value.

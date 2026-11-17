@@ -1,20 +1,20 @@
 {
   "generation": {
-    "cpu_seconds": 17.978786,
-    "certificate_md5": "0e1b09d45fcd5c16681b624f58ab9598",
+    "cpu_seconds": 40.267221,
+    "certificate_md5": "13dce5cd9e7d02fb586e7a1b6ef24fe0",
     "runtime": {
-      "exact_ns": "101163793708000",
-      "seconds": 101163.793708,
-      "hours": 28.101053807777777,
-      "days": 1.1708772419907407
+      "exact_ns": "103478972103000",
+      "seconds": 103478.972103,
+      "hours": 28.7441589175,
+      "days": 1.1976732882291665
     },
     "engine": {
-      "unit_forms": 101,
-      "unit_instances": 4601,
-      "unit_applications_computed": 12614,
-      "memo_hits": 12678,
+      "unit_forms": 103,
+      "unit_instances": 16782,
+      "unit_applications_computed": 16361,
+      "memo_hits": 16146,
       "certificates_checked": 0,
-      "certificates": 325,
+      "certificates": 215,
       "longest_unit_alone_ticks": 8255,
       "unit_gadgets": [
         "accYSwapG", "cxCascade", "gGradientPrep", "gQftStage",
@@ -24,7 +24,14 @@
         "ventCorrectAt"
       ],
       "decomposed": [],
-      "unresolved_branches": 39,
+      "unresolved_branches": 74,
+      "source_cells": {
+        "cells_named_by_their_index": 114538,
+        "relocated_loops": 2,
+        "cells_of_relocated_loops": 94621,
+        "loops_walked_trip_by_trip": [ "gLoop1:j", "gQftMeasure:u" ],
+        "units_extracted_at_their_own_cells": []
+      },
       "census": {
         "M": "60209761089",
         "M1": "71172145914",
@@ -35,7 +42,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 101163793708,
+    "longest_path_ticks": 103478972103,
     "coverage": {
       "joint_pauli_product_measurement": "60401732865",
       "ideal": "184937245741",
@@ -46,22 +53,22 @@
       "single_qubit_measurement": "71364117690"
     },
     "engine": {
-      "unit_forms": 101,
-      "unit_instances": 4601,
-      "unit_applications_computed": 12614,
-      "memo_hits": 12678,
-      "certificates_checked": 325,
-      "certificates": 325,
+      "unit_forms": 103,
+      "unit_instances": 16782,
+      "unit_applications_computed": 16361,
+      "memo_hits": 16146,
+      "certificates_checked": 215,
+      "certificates": 215,
       "longest_unit_alone_ticks": 8255,
-      "walk_cpu_seconds": 0.25121700000000047
+      "walk_cpu_seconds": 0.448016999999993
     }
   },
-  "cpu_seconds": 18.348274000000004,
+  "cpu_seconds": 40.816316,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/hrs/ldpc.qppm.cert",
-    "md5": "0e1b09d45fcd5c16681b624f58ab9598",
-    "unit_schedules": 325,
-    "checked": 325
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.qppm.cert",
+    "md5": "13dce5cd9e7d02fb586e7a1b6ef24fe0",
+    "unit_schedules": 215,
+    "checked": 215
   },
   "mode": "check",
   "theorems": [
@@ -290,54 +297,56 @@
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime",
-      "joined_bytes_md5": "b62660c4432b31121a0930221c841f08"
+      "joined_bytes_md5": "2d831cf96de0137783cc084b018ea22e"
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.services",
       "joined_bytes_md5": "bcdc6320c448ed2c1256b13615ef83f5"
     }
   ],
-  "producing_executable_md5": "5d0161838b605d4d3e07e9538c7e991c",
-  "uncommitted_sources": [],
-  "source_revision": "633ac9567fc517d11b3f044bca1ff0c2ef3dc67c",
+  "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
+  "uncommitted_sources": [
+    "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime"
+  ],
+  "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
   "label": "AliceBobLdpc.qppm",
   "layer": "qppm",
-  "paper": "alicebob",
+  "paper": "alicebobldpc",
   "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
   "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
   "schema": "formalrv-hierarchical-runtime-v1",
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "101163793708000",
-      "seconds": 101163.793708,
-      "hours": 28.101053807777777,
-      "days": 1.1708772419907407
+      "exact_ns": "103478972103000",
+      "seconds": 103478.972103,
+      "hours": 28.7441589175,
+      "days": 1.1976732882291665
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "576458117717998000",
-      "seconds": 576458117.717998,
-      "hours": 160127.2549216661,
-      "days": 6671.968955069421
+      "exact_ns": "504414608204760000",
+      "seconds": 504414608.20476,
+      "hours": 140115.16894576667,
+      "days": 5838.132039406944
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "101163793708000",
-      "seconds": 101163.793708,
-      "hours": 28.101053807777777,
-      "days": 1.1708772419907407
+      "exact_ns": "103478972103000",
+      "seconds": 103478.972103,
+      "hours": 28.7441589175,
+      "days": 1.1976732882291665
     },
     "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "273c042d5bbde14782c2dbd2f86c8795",
-    "spec_md5": "b62660c4432b31121a0930221c841f08",
-    "source_revision": "633ac9567fc517d11b3f044bca1ff0c2ef3dc67c",
+    "check_report_md5": "4669ab89af653c4dd441b99ccf2e3b92",
+    "spec_md5": "211bda26d40fe1e40d0303eaa0609122",
+    "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

@@ -1,0 +1,430 @@
+{
+  "schema": "expected-attempts-v2",
+  "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
+  "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+  "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
+  "papers": {
+    "alicebob": {
+      "stem": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBob",
+      "rates": "FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)",
+      "event": "one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)",
+      "round_ns": {
+        "exact_ns": "1000",
+        "seconds": 1e-06,
+        "hours": 2.7777777777777777e-10,
+        "days": 1.1574074074074074e-11
+      },
+      "register": { "RepCat15": 1686 },
+      "ancilla_code": "RepCat15",
+      "printed_qppm_counts": {
+        "N_L": "189119054885",
+        "N_T": "824215165",
+        "CCZ_type": "824213094",
+        "T_plain": "0",
+        "synthesized_rotation_requests": "25"
+      },
+      "source_toffoli_census": "824213094",
+      "toffoli_construction": "one CCZ-type state per Toffoli",
+      "success_model": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBob.success",
+      "success_hierarchy": [
+        {
+          "row": "paper",
+          "change": "the paper's estimate",
+          "status": "ESTABLISHED",
+          "lambda": { "exact": "0", "value": 0.0 },
+          "noiseless_bound": "487/500",
+          "success_lower_bound": 0.974,
+          "expected_attempts_upper_bound": 1.026694045174538,
+          "log10_expected_attempts_upper_bound": 0.011441043121384482,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 7.108940825918322,
+          "log10_expected_time_upper_bound_hours": 0.8518048992213304
+        },
+        {
+          "row": "paper_formula",
+          "change": "the paper's own formula, recomputed from its stated inputs",
+          "reproduced_exactly": true,
+          "before_the_paper_rounding": 0.9740594768964893,
+          "status": "ESTABLISHED",
+          "lambda": { "exact": "0", "value": 0.0 },
+          "noiseless_bound": "487/500",
+          "success_lower_bound": 0.974,
+          "expected_attempts_upper_bound": 1.026694045174538,
+          "log10_expected_attempts_upper_bound": 0.011441043121384482,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 7.108940825918322,
+          "log10_expected_time_upper_bound_hours": 0.8518048992213304
+        },
+        {
+          "row": "authors",
+          "change": "the paper's locations, rates and factors, in this bound's form",
+          "lambda_terms": [
+            {
+              "kind": "paper's idle exposure",
+              "lambda": 0.002109160000000002
+            },
+            {
+              "kind": "paper's other locations",
+              "lambda": 0.0021948459097419566
+            }
+          ],
+          "status": "ESTABLISHED",
+          "lambda": {
+            "exact": "11386259020468324659332013568316050320213382/2645502645499614320105820612135224867724471131",
+            "value": 0.0043040059097419585
+          },
+          "noiseless_bound": "45/46",
+          "success_lower_bound": 0.9740594768964883,
+          "expected_attempts_upper_bound": 1.02663135436674,
+          "log10_expected_attempts_upper_bound": 0.011414523922910307,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 7.108506747971673,
+          "log10_expected_time_upper_bound_hours": 0.8517783800228562
+        },
+        {
+          "row": "source",
+          "change": "the proved source success, for the paper's factors",
+          "lambda_terms": [
+            {
+              "kind": "paper's idle exposure",
+              "lambda": 0.002109160000000002
+            },
+            {
+              "kind": "paper's other locations",
+              "lambda": 0.0021948459097419566
+            }
+          ],
+          "status": "ESTABLISHED",
+          "lambda": {
+            "exact": "11386259020468324659332013568316050320213382/2645502645499614320105820612135224867724471131",
+            "value": 0.0043040059097419585
+          },
+          "noiseless_bound": "1/8",
+          "success_lower_bound": 0.12446315538121795,
+          "expected_attempts_upper_bound": 8.034506251565791,
+          "log10_expected_attempts_upper_bound": 0.9049591930086233,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 55.63179194064787,
+          "log10_expected_time_upper_bound_hours": 1.7453230491085692
+        },
+        {
+          "row": "synthesis",
+          "change": "less the synthesis (approximation) error",
+          "lambda_terms": [
+            {
+              "kind": "paper's idle exposure",
+              "lambda": 0.002109160000000002
+            },
+            {
+              "kind": "paper's other locations",
+              "lambda": 0.0021948459097419566
+            }
+          ],
+          "status": "ESTABLISHED",
+          "synthesis_error": "1/20000000",
+          "lambda": {
+            "exact": "11386259020468324659332013568316050320213382/2645502645499614320105820612135224867724471131",
+            "value": 0.0043040059097419585
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.1244631055959558,
+          "expected_attempts_upper_bound": 8.034509465369576,
+          "log10_expected_attempts_upper_bound": 0.9049593667264509,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 55.63181419337354,
+          "log10_expected_time_upper_bound_hours": 1.7453232228263968
+        },
+        {
+          "row": "qppm_counts",
+          "change": "the .qppm's logical measurements and states, for the paper's counted locations",
+          "lambda_terms": [
+            {
+              "kind": "paper's idle exposure",
+              "lambda": 0.002109160000000002
+            },
+            {
+              "kind": ".qppm logical measurements and |Y+>",
+              "lambda": 0.00014886317286217903
+            },
+            {
+              "kind": ".qppm CCZ-type states",
+              "lambda": 0.00016649104498803362
+            },
+            { "kind": ".qppm |T> states", "lambda": 0.00020710002071000207 }
+          ],
+          "status": "ESTABLISHED",
+          "lambda": {
+            "exact": "73100388205507133186191134789092017076890290153921397450/27777774999994345163343261508849881314456221024033837596651",
+            "value": 0.0026316142385602163
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.12467143080924441,
+          "expected_attempts_upper_bound": 8.021083848231971,
+          "log10_expected_attempts_upper_bound": 0.9042330562520756,
+          "attempt": {
+            "exact_ns": "24926790112000",
+            "seconds": 24926.790112,
+            "hours": 6.924108364444445,
+            "days": 0.2885045151851852
+          },
+          "expected_time_upper_bound_hours": 55.538853765453226,
+          "log10_expected_time_upper_bound_hours": 1.7445969123520215
+        }
+      ],
+      "rows": {
+        "program": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "18753241878000",
+            "seconds": 18753.241878,
+            "hours": 5.209233855,
+            "days": 0.217051410625
+          },
+          "event": "one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)",
+          "locations": [
+            {
+              "kind": "block-rounds RepCat15",
+              "count": "31617965806308",
+              "rate": "13119/250000000000000000000",
+              "budget": 0.0016591843736518186
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "189119054885",
+              "rate": "39357/50000000000000000000",
+              "budget": 0.00014886317286217903
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "824213094",
+              "rate": "101/500000000000000",
+              "budget": 0.00016649104498803362
+            },
+            {
+              "kind": "|T> states",
+              "count": "2071",
+              "rate": "1/10000000",
+              "budget": 0.00020710002071000207
+            }
+          ],
+          "lambda": {
+            "exact": "45450799875994368136195223547049754931175333060663490278562/20833331249995774175089249203534244187380545745670774772924261",
+            "value": 0.0021816386122120333
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.12472754253791886,
+          "expected_attempts_upper_bound": 8.01747536792835,
+          "log10_expected_attempts_upper_bound": 0.9040376343205618,
+          "attempt": {
+            "exact_ns": "18753241878000",
+            "seconds": 18753.241878,
+            "hours": 5.209233855,
+            "days": 0.217051410625
+          },
+          "expected_time_upper_bound_hours": 41.76490411824094,
+          "log10_expected_time_upper_bound_hours": 1.6208114887116678,
+          "rates": "FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)"
+        },
+        "ppm": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "98920823407000",
+            "seconds": 98920.823407,
+            "hours": 27.478006501944446,
+            "days": 1.1449169375810186
+          },
+          "event": "one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)",
+          "locations": [
+            {
+              "kind": "block-rounds RepCat15",
+              "count": "643358655859197",
+              "rate": "13119/250000000000000000000",
+              "budget": 0.033760888824867226
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "189119054885",
+              "rate": "39357/50000000000000000000",
+              "budget": 0.00014886317286217903
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "824213094",
+              "rate": "101/500000000000000",
+              "budget": 0.00016649104498803362
+            },
+            {
+              "kind": "|T> states",
+              "count": "2071",
+              "rate": "1/10000000",
+              "budget": 0.00020710002071000207
+            }
+          ],
+          "lambda": {
+            "exact": "714236242397628706266942674535620448502059270711818209038533/20833331249995774175089249203534244187380545745670774772924261",
+            "value": 0.03428334306342744
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.12078716069792485,
+          "expected_attempts_upper_bound": 8.279025636680773,
+          "log10_expected_attempts_upper_bound": 0.9179792274234136,
+          "attempt": {
+            "exact_ns": "98920823407000",
+            "seconds": 98920.823407,
+            "hours": 27.478006501944446,
+            "days": 1.1449169375810186
+          },
+          "expected_time_upper_bound_hours": 227.49112027447904,
+          "log10_expected_time_upper_bound_hours": 2.3569644493840856,
+          "rates": "FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)"
+        },
+        "qec": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "50216930236000",
+            "seconds": 50216.930236,
+            "hours": 13.949147287777778,
+            "days": 0.5812144703240741
+          },
+          "event": "one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)",
+          "locations": [
+            {
+              "kind": "block-rounds RepCat15",
+              "count": "84665744377896",
+              "rate": "13119/250000000000000000000",
+              "budget": 0.00444291960197447
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "189119054885",
+              "rate": "39357/50000000000000000000",
+              "budget": 0.00014886317286217903
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "824213094",
+              "rate": "101/500000000000000",
+              "budget": 0.00016649104498803362
+            },
+            {
+              "kind": "|T> states",
+              "count": "2071",
+              "rate": "1/10000000",
+              "budget": 0.00020710002071000207
+            }
+          ],
+          "lambda": {
+            "exact": "103445277999922796262982577159881355785256779641415199782094/20833331249995774175089249203534244187380545745670774772924261",
+            "value": 0.004965373840534686
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.12438081690389824,
+          "expected_attempts_upper_bound": 8.039824989834576,
+          "log10_expected_attempts_upper_bound": 0.9052465951693021,
+          "attempt": {
+            "exact_ns": "50216930236000",
+            "seconds": 50216.930236,
+            "hours": 13.949147287777778,
+            "days": 0.5812144703240741
+          },
+          "expected_time_upper_bound_hours": 112.14870295115898,
+          "log10_expected_time_upper_bound_hours": 2.049794255142243,
+          "rates": "FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)"
+        },
+        "system": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "2025009740062490",
+            "seconds": 2025009.74006249,
+            "hours": 562.5027055729139,
+            "days": 23.437612732204745
+          },
+          "event": "one good pair: the Ekerå–Håstad good pair on the two measured frequency words (the paper recovers from s + 1 = 9 samples)",
+          "locations": [
+            {
+              "kind": "block-rounds RepCat15",
+              "count": "3414166421745359",
+              "rate": "13119/250000000000000000000",
+              "budget": 0.17916179714750946
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "189119054885",
+              "rate": "39357/50000000000000000000",
+              "budget": 0.00014886317286217903
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "824213094",
+              "rate": "101/500000000000000",
+              "budget": 0.00016649104498803362
+            },
+            {
+              "kind": "|T> states",
+              "count": "2071",
+              "rate": "1/10000000",
+              "budget": 0.00020710002071000207
+            }
+          ],
+          "lambda": {
+            "exact": "3743421529533502027441373537907016509679099511461807435062251/20833331249995774175089249203534244187380545745670774772924261",
+            "value": 0.1796842513860697
+          },
+          "noiseless_bound": "2499999/20000000",
+          "success_lower_bound": 0.10444170678132687,
+          "expected_attempts_upper_bound": 9.57471905446484,
+          "log10_expected_attempts_upper_bound": 0.9811260395716578,
+          "attempt": {
+            "exact_ns": "2025009740062490",
+            "seconds": 2025009.74006249,
+            "hours": 562.5027055729139,
+            "days": 23.437612732204745
+          },
+          "expected_time_upper_bound_hours": 5385.8053732370045,
+          "log10_expected_time_upper_bound_hours": 3.7312506552662774,
+          "rates": "FormalRV/Audit/AliceBob/Semantic/Validation/PointFault.lean (point_success_fault); rates: FormalRV/Audit/AliceBob/Semantic/Compilation/StochasticSuccess.lean (abRate*)",
+          "report": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBob.system.json"
+        }
+      },
+      "reports": {
+        "prog": {
+          "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBob.prog.json",
+          "md5": "c19723355135693612b167be376f9efa"
+        },
+        "qppm": {
+          "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBob.qppm.json",
+          "md5": "b217c12c98534fe142e9145ea051873d"
+        },
+        "qec": {
+          "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBob.qec.json",
+          "md5": "2e7e66e566c6b83450b09c905843b932"
+        }
+      }
+    }
+  }
+}
