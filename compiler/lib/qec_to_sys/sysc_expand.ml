@@ -189,6 +189,10 @@ let port_groups : (string * string) list ref = ref []
 (* The qubits of one block of a port group whose code is not the file's (`alloc LogicalAncilla@CODE`),
    by the group's name. *)
 let port_group_n : (string, int) Hashtbl.t = Hashtbl.create 8
+(* (unit, group, statement) of every block a statement lays over logical rows (`transversal CX F[e] X[..]`
+   and its family form): the group that holds the block, none when the block is not one of `LogicalAncilla`.
+   Read by `cover-overlap` (Sysc_cover_overlap). *)
+let cover_groups : (string * string option * string) list ref = ref []
 let unverified : string list ref = ref []
 
 (* A round unit of a lattice merge (`lattice-surgery`, Sysc_expand.expand_lattice_merge): its name, rows a
@@ -2819,6 +2823,11 @@ let cover_helper (code : Code.block) (kind : Qppm_ast.pkind) : unit_ =
            if kind = Qppm_ast.X then shared_g2 "CNOT" c d else shared_g2 "CNOT" d c) (cover_sites code kind j)))))
   ; uprogram = false }
 
+(* the group of a covering block and its statement, for `cover-overlap` ([cover_groups]) *)
+let note_cover (e : env) (cover : Qec_ast.lfactor) (s : Qec_ast.stmt) : unit =
+  let group = if is_port cover then Some (fst (port_of e cover.Qec_ast.patch)) else None in
+  cover_groups := (e.unit_name, group, String.concat " " (Qec_print.stmt_lines e.data_family s)) :: !cover_groups
+
 (* `transversal CX F[e] X[G[b][j]] ..` and `transversal CX Z[G[b][j]] .. F[e]`
    (docs/design/COVER_ACCESS_PROPOSAL.md): the certified pairs of `Sysc_transversal.realise_cover`,
    one CNOT a pair, the cover the control for X rows and the target for Z rows.  The pairs touch
@@ -2838,6 +2847,7 @@ let expand_cover (e : env) (gate : string) (cover : Qec_ast.lfactor) (letter : Q
     refuse "%s: a block cannot be laid over its own rows" e.unit_name;
   let pauli = match letter with Qppm_ast.X -> Code.PX | _ -> Code.PZ in
   let ccode = factor_code e cover and dcode = factor_code e first in
+  note_cover e cover (Qec_ast.Transversal { tgate = gate; tblocks = Qec_ast.cover_operands cover letter rows });
   match rows, List.map (fun (r : Qec_ast.lfactor) -> fold r.Qec_ast.logical) rows with
   | [ row ], [ label ] when (match label with Lit _ -> false | _ -> true) ->
       if is_port row then refuse "%s: a block laid over a row of an encoded ancilla block, the row %s not a number here"
@@ -2884,6 +2894,7 @@ let expand_cover_fan (e : env) (gate : string) (cover : Qec_ast.lfactor) (fn : Q
   if cover.Qec_ast.lfam = first.Qec_ast.lfam && lit_eq cover.Qec_ast.patch first.Qec_ast.patch then
     refuse "%s: a block cannot be laid over its own rows" e.unit_name;
   let ccode = factor_code e cover and dcode = factor_code e first in
+  note_cover e cover (Qec_ast.TransversalFan { ugate = gate; ucover = cover; ufan = fn });
   match Sysc_transversal.realise_cover_union ccode dcode Code.PX labels with
   | Error m -> refuse "%s: transversal CX between a block of `%s` and a family of logical X rows of `%s`: %s"
                  e.unit_name ccode.Code.name dcode.Code.name m
@@ -6470,6 +6481,7 @@ let reset () =
   Hashtbl.reset dispatch_units;
   port_groups := [];
   Hashtbl.reset port_group_n;
+  cover_groups := [];
   unverified := [];
   Hashtbl.reset helper_blocks;
   Hashtbl.reset shared_ops;

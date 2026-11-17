@@ -9,7 +9,15 @@
    Z letters on the data, of a CZ outside a window, of a Hadamard on a data qubit, of a control
    used again after its readout and of a merge qubit that no Hadamard prepares, or prepares late.
    After the rewrite the unit holds no Hadamard and no CZ.  The census of a listing's text
-   (`Gate_alphabet`) is checked on a small listing. *)
+   (`Gate_alphabet`) is checked on a small listing.
+
+   `cat-rotations-outside` (`Sysc_cat_gates.left_as_written`), on a block with several logical
+   qubits, where a rotation item's factor is a call of its row's ladder: a Y ladder that only
+   rotation items call is left as written with them, and goes to the pass, which refuses its CY,
+   when another unit calls it; an item that calls a Z ladder is rewritten, and run on a state
+   vector with the ladder's alternatives it is the channel the written item is with the written
+   ladder, where the written item with the conjugated ladder is another; the census reads a
+   ladder's alternatives. *)
 open Formalrv_compile
 open Sysc_ir
 
@@ -54,11 +62,16 @@ let value env e = match Gexpr.fold (Gexpr.subst_env env e) with
   | _ -> failwith "a loop bound or an index is not closed"
 
 (* Every branch of the readouts: the records in the order written, its probability, the state. *)
-let run ~(n : int) ~(qubit : (string * Gexpr.idx) list -> qubit -> int) (body : prog)
+let run ?(env = []) ?(units = []) ~(n : int) ~(qubit : (string * Gexpr.idx) list -> qubit -> int) (body : prog)
     (v0 : float array) : (int list * float * float array) list =
   let rec go env p (branches : (int list * float * float array) list) =
     match p with
     | Skip | Def _ | IDef _ -> branches
+    (* a helper's alternative, and a call of a helper given as (formals, body) *)
+    | Cases (sel, alts) -> go env (List.assoc (value env sel) alts) branches
+    | Call (name, args) ->
+        let formals, callee = List.assoc name units in
+        go (List.map2 (fun f a -> (f, Gexpr.Lit (value env a))) formals args) callee branches
     | Seq _ -> List.fold_left (fun bs s -> go env s bs) branches (items p)
     | For (x, lo, hi, b) ->
         let lo = value env lo and hi = value env hi in
@@ -75,7 +88,7 @@ let run ~(n : int) ~(qubit : (string * Gexpr.idx) list -> qubit -> int) (body : 
                 (r @ [ b ], pr *. p, if basis = Sys_ast.BX then apply1 n "H" q w else w))
               (read_z q v)) branches
     | _ -> failwith "a statement the interpreter does not run" in
-  go [] body [ ([], 1., v0) ]
+  go env body [ ([], 1., v0) ]
 
 (* The state of the data qubits [0, d) of a branch whose other qubits are each in an eigenstate:
    the amplitudes against the heaviest setting of the other qubits, with the sign of its first
@@ -144,6 +157,7 @@ let () =
     | QD e -> value env e
     | QG ("m", e) -> d + value env e
     | QG ("k", e) -> d + 1 + value env e
+    | QP e -> value env e
     | _ -> failwith "qubit" in
   (* an entangled input on the data qubits, the others in |0> *)
   let input seed =
@@ -203,6 +217,83 @@ let () =
         (match items (merge_unit ~rounds [ 0; 1 ]) with
          | dm :: prep :: rest -> seq_all ((dm :: rest) @ [ prep ])
          | _ -> Skip));
+  (* ---- `cat-rotations-outside` on a block with several logical qubits ---- *)
+  let ladder k = Sysc_expand.ladder_prefix ^ k ^ "__Toy" in
+  let cq = QP (var "cq") and row k = QD (var "dbase" +! lit k) in
+  (* two rows: logical Z on one qubit; logical Y a CY on it and a CNOT onto the rest of the X row *)
+  let z_ladder = Cases (var "sel", [ (0, Op (G2 ("CZ", cq, row 0))); (1, Op (G2 ("CZ", cq, row 1))) ]) in
+  let y_ladder = Cases (var "sel",
+      [ (0, Seq (Op (G2 ("CY", cq, row 0)), Op (G2 ("CNOT", cq, row 2)))); (1, Op (G2 ("CY", cq, row 1))) ]) in
+  let calling name = Call (name, [ var "w0"; var (Sysc_expand.base_var "k") +! lit 0; lit 0 ]) in
+  let item = Sysc_expand.has_prefix "synthItem" in
+  let units =
+    [ ("synthItemZ21__Data", calling (ladder "Y")); ("synthItemZ5__Data", calling (ladder "Z"))
+    ; ("synthItemZ3__Data", Skip); (ladder "Y", y_ladder); (ladder "Z", z_ladder) ] in
+  check "a Y ladder only rotation items call is left as written with them; an item that calls a Z ladder is not"
+    (Sysc_cat_gates.left_as_written ~item units = ([ "synthItemZ21__Data"; "synthItemZ3__Data" ], [ ladder "Y" ]));
+  check "a Y ladder another unit calls is not left as written"
+    (snd (Sysc_cat_gates.left_as_written ~item (("gidneyCompare", calling (ladder "Y")) :: units)) = []);
+  refused "and the pass refuses its CY, as it does without the option"
+    (fun () -> Sysc_cat_gates.apply (ladder "Y") y_ladder);
+  check "a Y ladder called from an item that calls a Z ladder too is not left as written"
+    (Sysc_cat_gates.left_as_written ~item
+       [ ("synthItemZ9__Data", Seq (calling (ladder "Y"), calling (ladder "Z"))); (ladder "Y", y_ladder); (ladder "Z", z_ladder) ]
+     = ([], []));
+  check "a Y ladder no unit calls is not left as written"
+    (Sysc_cat_gates.left_as_written ~item [ ("synthItemZ3__Data", Skip); (ladder "Y", y_ladder) ]
+     = ([ "synthItemZ3__Data" ], []));
+  (* an item that calls a Z ladder: the merge of Z on the row `sel` names and Z on data qubit 2,
+     P2's unit with the row's factor a call of the ladder *)
+  let item_unit ~sel =
+    let k e = QG ("k", e) and m = QG ("m", lit 0) in
+    let rec_ i = BQ (Rec, i, lit 1) in
+    let s = var "s" in
+    seq_all
+      [ Def ("m", lit 1, GPhys)
+      ; For ("p", lit 0, lit 1, Op (G1 ("H", QG ("m", var "p"))))
+      ; Def ("k", lit (2 * rounds), GPhys)
+      ; For ("s", lit 0, lit rounds, seq_all
+          [ Op (G1 ("H", k (s *! lit 2)))
+          ; Call (ladder "Z", [ lit sel; var (Sysc_expand.base_var "k") +! (s *! lit 2); lit 0 ])
+          ; Op (G2 ("CZ", k (s *! lit 2), QD (lit 2)))
+          ; Op (G2 ("CNOT", k (s *! lit 2), m))
+          ; Op (Meas (Sys_ast.BX, k (s *! lit 2), rec_ (s *! lit 2)))
+          ; Op (G1 ("H", k (s *! lit 2 +! lit 1)))
+          ; Op (G2 ("CNOT", k (s *! lit 2 +! lit 1), m))
+          ; Op (Meas (Sys_ast.BX, k (s *! lit 2 +! lit 1), rec_ (s *! lit 2 +! lit 1))) ])
+      ; Op (Meas (Sys_ast.BZ, m, rec_ (lit (2 * rounds)))) ] in
+  let env = [ (Sysc_expand.base_var "k", lit (d + 1)) ] in
+  let formals = [ "sel"; "cq"; "dbase" ] in
+  Sysc_cat_gates.reset ();
+  let z_turned = Sysc_cat_gates.apply (ladder "Z") z_ladder in
+  check "the Z ladder's alternatives are conjugated" (gates z_turned = [ "CNOT"; "CNOT" ] && !Sysc_cat_gates.dispatched = 1);
+  List.iter (fun sel ->
+      let written = item_unit ~sel in
+      let turned = Sysc_cat_gates.apply "synthItemZ5__Data" written in
+      check (Printf.sprintf "row %d: the rewritten item holds no Hadamard and no CZ" sel)
+        (List.for_all (fun g -> g = "CNOT") (gates turned));
+      let as_written = [ (ladder "Z", (formals, z_ladder)) ] and conjugated = [ (ladder "Z", (formals, z_turned)) ] in
+      List.iter (fun seed ->
+          let v = input seed in
+          check (Printf.sprintf "row %d: the rewritten item with the conjugated ladder is the written item with the written one (input %d)" sel seed)
+            (same_channel ~d (run ~env ~units:as_written ~n ~qubit written v) (run ~env ~units:conjugated ~n ~qubit turned v));
+          check (Printf.sprintf "row %d: the written item with the conjugated ladder is another channel (input %d)" sel seed)
+            (not (same_channel ~d (run ~env ~units:as_written ~n ~qubit written v) (run ~env ~units:conjugated ~n ~qubit written v))))
+        [ 1; 2; 3 ]) [ 0; 1 ];
+  (* the census reads a ladder's alternatives: a Y ladder left as written is outside the operations *)
+  let helper = Gate_alphabet.census (String.concat "\n"
+      [ "gadget logicalLadderY__Toy[data: dbase + 3, ancilla: cq + 1, c: 0, syndrome: 0](sel, cq, dbase) spans 300 ns:"
+      ; "  case sel:"
+      ; "    0:"
+      ; "      @0 ns  route  ancilla[cq], data[dbase], data[dbase + 2]"
+      ; "      @100 ns  CY  ancilla[cq], data[dbase]"
+      ; "      @200 ns  CNOT  ancilla[cq], data[dbase + 2]"
+      ; "    1:"
+      ; "      @0 ns  route  ancilla[cq], data[dbase + 1]"
+      ; "      @100 ns  CY  ancilla[cq], data[dbase + 1]" ]) in
+  check "the census counts a ladder's CY lines, one an alternative, and holds them against the alphabet"
+    (helper.Gate_alphabet.gates = [ ("CNOT", 1); ("CY", 2) ]
+     && Gate_alphabet.outside ~alphabet:Gate_alphabet.cat helper = [ ("CY", 2) ]);
   (* the listing's own census (Gate_alphabet): lines by operation, readouts by basis *)
   let listing = String.concat "\n"
       [ "gadget g[data: 2, ancilla: 3, c: 2, syndrome: 0]() spans 2000 ns:"
@@ -236,4 +327,5 @@ let () =
      && timed.Gate_alphabet.hadamards_on_data = 1);
   check "and held against the alphabet"
     (Gate_alphabet.outside ~alphabet:Gate_alphabet.cat timed = [ ("CZ", 1); ("H on data", 1) ]);
-  Printf.printf "cat gates: %d checks (merges of Z products on a state vector, X products, refusals, the listing census)\n" !checked
+  Printf.printf "cat gates: %d checks (merges of Z products on a state vector, X products, refusals, rotation items \
+                 and their ladders, the listing census)\n" !checked

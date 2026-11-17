@@ -37,7 +37,8 @@
    call is rewritten as one that holds a CZ.  The helper is rewritten whenever the option is on, so
    a call of it outside a window is refused.  [dispatched] counts the rewritten helpers.
 
-   Entry point: [apply], called by `Sysc.compile` on every unit. *)
+   Entry points: [apply], called by `Sysc.compile` on every unit, and [left_as_written], the units
+   `cat-rotations-outside` keeps as P2 wrote them. *)
 
 open Sysc_ir
 
@@ -245,3 +246,33 @@ let apply (name : string) (body : prog) : prog =
       | G1 ("H", _) -> fail "%s: %s is a Hadamard on a data qubit" name (op_pretty o)
       | _ -> ()) (ops_of body);
   body
+
+(* ---- `cat-rotations-outside` ----
+
+   The item gadgets of a rotation's Clifford+T word hold gates a cat qubit does not have, and stay
+   as P2 wrote them.  On a block with several logical qubits an item names its row by a parameter,
+   so its factor on that row is a call of the row's ladder, and the ladder decides what the item
+   may be:
+
+   - an item that calls a Z ladder is not kept.  That ladder's alternatives are conjugated for
+     every caller ([conjugate_ladder]), so the item's windows are rewritten with them, by [apply]
+     like any unit's; kept as written it would call CNOT gates onto its control where it wrote CZ
+     gates from it, another channel;
+   - a Y ladder is kept as written when it is called, and every call of it is in an item that is
+     kept: the Y-controlled gate of such an item is that call, as its own CY is on a block with
+     one logical qubit.  A Y ladder some other unit calls goes to [apply], which refuses its CY.
+
+   [left_as_written ~item units]: the names of the items kept and of the Y ladders kept, of the
+   units given as (name, body). *)
+let callees (body : prog) : string list =
+  fold_prog (fun acc -> function Call (name, _) -> name :: acc | _ -> acc) [] body
+
+let left_as_written ~(item : string -> bool) (units : (string * prog) list) : string list * string list =
+  let called = List.map (fun (name, body) -> (name, callees body)) units in
+  let items = List.filter_map (fun (name, cs) ->
+      if item name && not (List.exists (fun c -> ladder_letter c = Some 'Z') cs) then Some name else None) called in
+  let ladders = List.filter_map (fun (name, _) ->
+      if ladder_letter name <> Some 'Y' then None else
+      let callers = List.filter_map (fun (u, cs) -> if List.mem name cs then Some u else None) called in
+      if callers <> [] && List.for_all (fun u -> List.mem u items) callers then Some name else None) units in
+  (items, ladders)

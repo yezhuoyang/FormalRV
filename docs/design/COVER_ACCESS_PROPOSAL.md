@@ -4,7 +4,7 @@
 
 Status: approved by the owner on 2026-11-16 as recommended: A and B as written, the family form
 `LogicalAncilla@CODE`, D after the first listing, E as a check of the staged compiler. Whether the IonQ audit's
-cat-state measurement becomes the same primitive (§7) is not decided. A, B and C are implemented in OCaml;
+cat-state measurement becomes the same primitive (§7) is not decided. A to E are implemented in OCaml;
 §11 states what is implemented, what changed while implementing, and what is not done. Sections 1 to 10 are the
 proposal as approved. The figures of §2 and §5 come from the proposal's prototype,
 `compiler/_scratch/alicebob-cover-2026-11-16/run.sh` (about 25 s).
@@ -334,12 +334,12 @@ audit's program on two kinds of block.
 |---|---|---|
 | 1. Certificate | done | `Sysc_transversal.realise_cover`, `chain_cover`, `heaviest_row`; `compiler/test/cover_gates.ml` |
 | 2. Syntax, OCaml | done | `Qec_ast` (`transversal_form`, `cover_operands`, `ALogicalOf`, `PFreshOf`, `is_lanc`), `Qec_print`, `Qec_text_input`; admission in `Qec_families`, `Qec_operand_families` |
-| 2. Syntax, Lean | not done | the reader and printer of `FormalRV/Compile/Artifact` do not read a stage that holds a covering block; `AReg` needs a constructor for `LogicalAncilla@CODE`, a change of the shared Lean syntax tree |
+| 2. Syntax, Lean | not done | the reader and printer of `FormalRV/Compile/Artifact` do not read a stage that holds a covering block; `AReg` needs a constructor for `LogicalAncilla@CODE`, a change of the shared Lean syntax tree. This is not a condition of installing an encoded stage: `ArtifactRead.target` reads none of the audits' installed encoded stages (it returns `none` on `AliceBob.qec`, `Gidney2025.qec` and `Gidney2025FixedLanes.qec` as on `AliceBobLdpc.qec`), and no Lean module or check reads one |
 | 3. Expansion | done | `Sysc_expand.expand_cover`, `cover_helper`; typed port groups; `Sysc_templates` and `Sysc_listing` (`check_dispatch`) |
 | 4. Lowering | done for L1, L2 and the reset read | option `cover-gates` of `prepare_qec`: `Lower_alloc.cover_measure`, `cover_fused`; `compiler/test/cover_lowering.ml` |
 | 5. The audit's program | done at a small point; the RSA-2048 program below | "The audit's program on two kinds of block" below |
 | D | done for a table word (2026-11-16) | "D: a row a table word selects" below: `Qec_ast.TransversalFan`, `Sysc_transversal.realise_cover_union`, `Sysc_expand.expand_cover_fan`, option `cover-fanout` (`Lower_alloc.fan_cover`, `cover_fan`) |
-| E | not done | |
+| E | done, as a check of the staged compiler (2026-11-16) | "E: the overlap rule" below: option `cover-overlap` of `qec_sys_staged` (`Sysc_cover_overlap`; the covers P2 records, `Sysc_expand.cover_groups`); `compiler/test/cover_overlap.ml` |
 
 **What the tests establish.**
 - `cover_gates`: the certificate accepts every row of the toy block, products, the surface code's logical X row
@@ -352,6 +352,12 @@ audit's program on two kinds of block.
   repetition block. The encoded stage of each acts as the source's gates at the logical level (and does not
   without the lowering's frames); each stage reads back and prints the same text; each listing is in a cat
   qubit's operations.
+- `cover_overlap`: the commands on small sources over the same toy block, with the option `cover-overlap`: two
+  covers on rows that share no qubit, alive together, are accepted; two covers on rows that share a qubit are
+  accepted one after the other and refused alive together, the refusal naming both and the qubit; an accepted
+  listing is the one written without the option; the sources of `cover_lowering` pass under the packing
+  options. Units and schedules built by hand cover what the lowering does not write and each case the check
+  refuses as undecided.
 
 **What changed while implementing.** Each is a refinement of the text above, forced by a case the proposal
 did not meet.
@@ -485,8 +491,17 @@ file needs `spec inputs.maintenance@LdpcCat16w717: resource { blocks: 1 total }`
 `spec inputs.maintenance@RepCat13: resource { blocks: 307 total, logical_ancilla: 1 total }`, and factory
 outputs of 39 and 13 qubits.
 
-**Not installed in the audit folder.** The stage with covering blocks is one the Lean reader does not read yet
-(step 2), and the machine of the standard is not derived for this chip.
+**Installed in the audit folder.** The listings above are of the program before its Fourier readout, on a
+probe machine. The audit's stage of this chip is the current program under the header `code RepCat13 d=13`
+(`FormalRV/Audit/AliceBob/AliceBobLdpc.{prog,qppm,qec}`), on the layout above, with the machine of the
+audits' standard derived for the chip, its listing and the VM's verdict in
+`FormalRV/Audit/AliceBob/Resource/Inputs/Standard_ldpc_cat`: 11.57 days a run on a peak of 23,619 qubits. The
+readout's phase gradient stands on the discrete-logarithm register, so on the block: the Y-controlled gate of
+a rotation item is there a call of the block's Y ladder, which `cat-rotations-outside` leaves as written with
+the item (`QEC_TO_SYS_PASSES.md`). The same recipe with the exponent alone on the block is
+`Resource/Inputs/Counterfactual_exponent_block` (7.81 days on 22,571 qubits). Both are compiled with the
+overlap check (E, below), which accepts them: 52 covers in 36 units and 19 covers in 17 units, no two that may
+face one qubit alive at once.
 
 ### D: a row a table word selects
 
@@ -589,3 +604,97 @@ A prime's 42.0 s: ComputeExponent 26.0 s (61.8%), the inverse of ComputeResidue 
 ReduceExponent and its inverse 1.6 s, AccumulateResidue 0.4 s. A window of ComputeExponent is now the adder on
 the register of the block, 53.5 ms of 121.4, the release of the power products 37.0 ms and the power products
 22.0 ms. Files: `full_tx/`.
+
+### E: the overlap rule
+
+**The rule.** A covering qubit is the one qubit that faces its data qubit (§1), so two covers that face one
+data qubit hold that same qubit and are not alive at once. It is a property of this machine and not of the
+statement. The listing gives each cover ancilla qubits of its own; the VM keeps two gates on one data qubit
+apart and does not see the rule.
+
+**The check** (`cover-overlap`, an option of `qec_sys_staged`, as `cat-gates` is; `Sysc_cover_overlap`;
+[QEC_TO_SYS_PASSES](QEC_TO_SYS_PASSES.md), "`cover-overlap`"). It reads the schedule P6 wrote, changes no
+unit, and refuses the compile when two covers that may face one qubit can be alive at once. An accepted
+listing is the one written without the option, byte for byte.
+- A cover is the group of qubits its unit requests for the covering block; P2 records it at the statement.
+- Its support is every qubit of another block that a two-qubit gate couples to it: the certified pairs of
+  rows named by numbers, the pairs of a family whatever its masks, and for a row that is not a number in its
+  unit every row of the code, so that the check holds at every value the row takes.
+- It is alive from the start of its request (the reset of its qubits) to the end of its readout; where not
+  every one of its qubits is read in the sequence of the request, to its release.
+- Time is the printed start of each operation in P6's schedule: a loop's trips a period apart, a callee's
+  operations from the call's start.
+
+**What it decides.** Two covers of one sequence are ordered in time or face different qubits. The covers of
+two trips of a loop are compared a period apart, and the loop then counts in the sequence around it from its
+first trip's start to its last trip's end. A callee's covers are placed at the call, at its arguments, so a
+cover the caller holds across a call and two calls packed together are compared. The alternatives of a
+`case` exclude each other.
+
+**What it refuses as undecided.** Times the provers do not order; supports not shown apart (two rows that
+are not numbers on one block; an address that reads the index of a loop whose range is not a number); the
+trips of a loop with a declared step; a unit that calls itself and holds a cover; a cover that is a stored
+block; a cover handed to a gadget; a cover whose request and release are not in one sequence.
+
+**What it assumes.** The VM runs the printed schedule, no operation before its printed start. P4, P5 and P6
+keep each unit's operations in the unit's order, which the check verifies as far as it reads (the kinds one
+by one, and that each operation of a cover names that cover's qubits). A unit's carried precondition holds
+at its calls, as P6 takes it. A listing compiled without the option, or edited after the compile, is not
+checked.
+
+**Measured on the toy block** (`compiler/test/cover_overlap.ml`; logical X rows 0 and 4 share data qubit 7).
+
+| Source | Staged options | Verdict |
+|---|---|---|
+| CNOTs onto qubits 0 and 2, two controls | the LDPC-cat listing's (`pack-calls`, `pack-loops`, ..) | accepted: both covers requested at 0 ns, alive together on different qubits |
+| CNOTs onto qubits 0 and 4, two controls | the basic schedule and `late-items` | accepted: the second cover is requested at its first use, after the first is read |
+| the same | the basic schedule | refused: the second cover is requested at 24,775 ns, when the readout of the first starts (it ends at 25,325 ns) |
+| the same | the LDPC-cat listing's | refused: both covers requested at 0 ns (`.. alive from 0 ns to 6125 ns and .. from 0 ns to 16365 ns: both face data[7]`) |
+| a loop of two CNOTs onto qubits 0 and 4 | the basic schedule; the LDPC-cat listing's | accepted: a trip's cover ends before the next trip starts |
+| the sources of `cover_lowering`, the family form at each table word | the LDPC-cat listing's | accepted |
+
+In the basic schedule a request waits for nothing and is placed at the start of its segment, so two covers
+written one after the other in one sequence overlap by the readout of the first, 550 ns. `late-items` places
+a request at the cover's first use.
+
+**Measured on the audit's program at its small point** (the stages of "The audit's program on two kinds of
+block": `small/` on the block `[[149, 98, 2]]`, `small2/` on `[[53, 34, 2]]`, `small2f/` the latter lowered
+with `cover-fanout` and `transversal-cx`; the option added to the staged options; 3 to 25 s and under 1 GB a
+compile).
+
+| Staged options beside `colour-rounds,layered-rounds,derive-contracts,cat-gates` | `small` | `small2` | `small2f` |
+|---|---|---|---|
+| none | accepted: 162 covers in 69 units | accepted: 195 in 77 | accepted: 93 in 38 |
+| `late-items` | accepted | accepted | accepted |
+| `pack-calls` | refused: a cover requested while the one before is read | refused, the same | refused, the same |
+| `pack-calls,late-items` | accepted | accepted | accepted |
+| `pack-calls,pack-loops,late-items` | accepted | refused: two covers of one repetition block alive together | accepted |
+| the same and `unroll-small` | refused: two covers of one repetition block alive together | refused, the same | accepted by the check |
+| the LDPC-cat listing's options | refused: two covers of the block requested at 0 ns | refused, the same | refused, the same |
+
+- The basic schedule, where a call and a loop are barriers of the scheduler, is accepted: no two covers that
+  may face one qubit are alive together. On `small2` 20 pairs of covers are alive together, each pair on
+  different qubits.
+- With `pack-calls` and no `late-items` the next cover's request is placed during the readout of the one
+  before (`gidneyFirst`, `small`: `.. alive from 274765 ns to 297840 ns and .. from 297290 ns to 330195 ns`).
+  Both rows are not numbers in the gadget, so the check does not tell their qubits apart.
+- With `pack-loops` (`small2`) or `unroll-small` (`small`, `small2`) two covers of one repetition block, the
+  covers of two CNOTs onto it, are alive together (`powerProduct__s2..`, `small`: `.. alive from 38305 ns to
+  115985 ns and .. from 86255 ns to 96930 ns: both face data[5*qecSpecial47 + 159]`). `transversal-cx` writes
+  a CNOT between two repetition blocks as a transversal gate, without a cover: `small2f` has 93 covers where
+  `small2` has 195.
+- Under the LDPC-cat listing's options the three stages are refused by L3 (record discipline) without the
+  option, so these points have no listing under them; with the option the check, which runs before L3, refuses
+  first. `small2f` with `unroll-small` (the row above) passes the check and is then refused by L3.
+- The RSA-2048 listings above (the program before its readout, on a probe machine) were compiled without the
+  option. The audit's installed listing is compiled with it, among the options `pack-calls,late-items,..,
+  pack-loops,case-windows,min-arms`, and accepted: `[sysc] cover-overlap: 52 covers in 36 units, no two that may face one qubit alive at once; 0 pairs alive together face different qubits`. Without `late-items` it is refused on the
+  two chains of the adder's first cell, both requested at the unit's start. Two shapes of that program are
+  decided by what the check verifies there: a decode the scheduler lists in two forms is read as the unit's
+  one decode where the two forms read the same records and their counts are the scheduler's at the machine's
+  threshold; an end that reads a trip count written as a minimum with an arm that is a number is taken at
+  that arm ([QEC_TO_SYS_PASSES](QEC_TO_SYS_PASSES.md), "`cover-overlap`").
+
+**Not done.** Two rows that are not numbers in their unit are not told apart, so two such covers on one block
+are accepted only one after the other; a table of the rows that share no qubit would decide it. The rule is
+applied to every covered block, a repetition block under a repetition block included.

@@ -99,6 +99,12 @@ let bits_of (bs : band list) : idx =
 (* The decoder's input rate: the classical capacity, or one job's rate when declared. *)
 let decode_cap (m : M.t) = match m.M.decoder_bw with Some d -> min d m.M.classical_bw | None -> m.M.classical_bw
 
+(* The widest band, in bits, whose input fits the latency of the narrowest decode: every band up to it
+   is decoded in the plain form.  A decode whose width is not a number and may pass it is listed in both
+   forms, each under its presence (the item loop of the scheduler, `Decode` under `present`);
+   Sysc_cover_overlap reads the pair as the one decode it is. *)
+let decode_fit (m : M.t) : int = decode_cap m * M.decode_latency m 0 / 1000
+
 (* A decode whose input does not fit the decoder latency receives an explicit input phase long
    enough for the capacity.  The latency is the machine's for the band's width (`decoder_latency_model`,
    Sysc_machine.decode_latency; the constant `decoder_latency_ns` without it). *)
@@ -929,6 +935,12 @@ let note_symbolic (o : op) =
      `first_block`, the start of its first statement that is not a single operation: the
      declared service window. *)
 let derive_contracts = ref false
+(* The units whose `case` is printed at every arm (`Sysc.compile` names them: a ladder that
+   `cat-rotations-outside` keeps as written).  A printed contract bounds the instances the program
+   calls, so an arm no instance selects is charged nothing (`printed_unless`).  The VM bounds a
+   `case` whose selector is a parameter of its walk by all its arms, and a helper reached at the
+   rows of a few rotations can have no heavy row among them. *)
+let every_arm : string list ref = ref []
 let printed_services : (string, int array) Hashtbl.t = Hashtbl.create 16
 let unit_printed : int array = Array.make M.n_services 0
 let unit_fallback : (int * string) list ref = ref []
@@ -4643,7 +4655,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let arms = List.map (fun (j, b) ->
       holds := entry_holds;
       let run () = prof "case arm" (fun () ->
-          printed_unless (!derive_contracts && not (Sysc_box.selects (loop_env ()) sel j))
+          printed_unless (!derive_contracts && not (List.mem !current_unit !every_arm)
+                          && not (Sysc_box.selects (loop_env ()) sel j))
             (fun () -> nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b)) in
       let body, finish, after = match arm_facts j with
         | [] -> run ()
@@ -4821,7 +4834,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              let bits = bits_of bs and m = ctx.m in
              (* every width up to t fits the latency of the narrowest band (the latency only grows
                 with the width): the plain form there, at the latency of its own width *)
-             let t = decode_cap m * M.decode_latency m 0 / 1000 in
+             let t = decode_fit m in
              let pres e = Sub (Lit 1, Sub (Lit 1, e)) in
              let plain = { f with kind = S.DecodeSyndrome r; dur = M.decode_latency_idx m bits } in
              let v = fresh ctx "rv_present" in
@@ -5317,6 +5330,7 @@ let rederive_step_tables ctx (u : unit_) (body : S.prog) : bool =
   List.for_all (Hashtbl.mem Sys_ast.listing_tables) needed
 
 let reset () =
+  every_arm := [];
   spacelike_trips := false;
   spacelike_fine_now := false;
   merge_maintenance := false;

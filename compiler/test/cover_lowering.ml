@@ -18,7 +18,14 @@
    are lowered with no covering block.
 
    The staged compiler lists each stage in the operations of a cat qubit (`cat-gates`,
-   `Gate_alphabet`), a row that is not a number through the `coverLayer` helper. *)
+   `Gate_alphabet`), a row that is not a number through the `coverLayer` helper.
+
+   A rotation on a qubit of the block (`synth-rotations`): its word has an item with a Y factor on
+   its row, a call of the row's Y ladder.  With `cat-rotations-outside` the ladder stays as written
+   with the items that call it, its CY lines outside the operations in the census, and its printed
+   contract bounds every alternative, the heaviest row's routes though the rotation is on a light
+   one; without the option, and when the program measures a Y product through the same ladder, the
+   compile is refused at the ladder's CY. *)
 open Formalrv_compile
 open Qec_ast
 module S = Sysc_stab
@@ -287,7 +294,48 @@ let () =
        contains listing "gadget coverLayerX__CatLDPC11[" && contains listing "call coverLayerX__CatLDPC11(");
     check "a chain of another code than the file's is requested as plain ancilla qubits, with its own round helper"
       (let listing = Artifact_io.read_file (file "pair.sysprog") in
-       contains listing "call surfaceRoundLogicalAncilla__Chain4Zd2(" && contains listing "request_ancilla  count=4  ancilla["));
+       contains listing "call surfaceRoundLogicalAncilla__Chain4Zd2(" && contains listing "request_ancilla  count=4  ancilla[");
+    (* ---- a rotation on a qubit of the block ---- *)
+    let rotation = "  ppmrot(-pi/2^(4)) Z q[1] with tSynth[4] magic states anc[0,synthAnc[4]) c[0,synthBits[4])\n" in
+    Artifact_io.write_file (file "rot.inputs")
+      "tSynth=[0,0,0,1,92,94,94,92]\nsynthAnc=[0,0,1,1,1,1,1,1]\nsynthBits=[0,0,3,8,1156,1190,1169,1162]\n";
+    let rotated stem body options =
+      Artifact_io.write_file (file (stem ^ ".qppm")) ("code RepCat3 d=3\n\nprogram[q: 7, c: 2]:\n" ^ body);
+      let ok, log = invoke prepare
+          [ file (stem ^ ".qppm"); "--code"; "RepCat3"; "--distance"; "3"; "--codes-from"; file "toy.codes"
+          ; "--layout"; file "toy.layout"; "--opt"; "synth-rotations"; "--opt"; "cover-gates"; "-o"; file (stem ^ ".qec") ] in
+      if not ok then (Printf.printf "FAIL cover lowering: prepare_qec on %s:\n%s\n" stem log; exit 1);
+      invoke staged
+        [ file (stem ^ ".qec"); "--machine"; file "toy.machine"; "--maintenance"; "background"
+        ; "--point"; file "rot.inputs"; "--opt"; "colour-rounds,layered-rounds,derive-contracts,cat-gates" ^ options
+        ; "-o"; file (stem ^ ".sysprog") ] in
+    let refusal = "cat-gates refused: logicalLadderY__CatLDPC11: CY ancilla[cq], data[dbase] is not an operation of a cat qubit" in
+    (let ok, log = rotated "rot" rotation ",cat-rotations-outside" in
+     if not ok then (Printf.printf "FAIL cover lowering: the staged compiler on the rotation:\n%s\n" log; exit 1);
+     check "rotation: the items that call no Z ladder and the Y ladder they call are left as written"
+       (contains log "3 rotation item gadgets left as written, outside a cat qubit's operations, with 1 Y ladders they call");
+     let listing = Artifact_io.read_file (file "rot.sysprog") in
+     let outside = Gate_alphabet.outside ~alphabet:Gate_alphabet.cat (Gate_alphabet.census listing) in
+     check "rotation: the census reads the ladder: one CY an alternative, six rows, outside the operations"
+       (List.assoc_opt "CY" outside = Some 6);
+     check "rotation: an item that calls the Z ladder is rewritten with it (no CZ but the Y item's own)"
+       (List.assoc_opt "CZ" outside = Some 1);
+     (* row 1 routes the check qubit and two data qubits (30 qubits/us at a route of 100 ns); rows 0, 2 and 4 three *)
+     let spec =
+       let head = "spec logicalLadderY__CatLDPC11:\n" in
+       let rec at i = if i + String.length head > String.length listing then ""
+         else if String.sub listing i (String.length head) = head then
+           (let from = i + String.length head in
+            String.sub listing from (String.index_from listing from '\n' - from))
+         else at (i + 1) in
+       at 0 in
+     check "rotation: the Y ladder's contract bounds every alternative, not only the rotation's row"
+       (contains spec "qubit_routing_bandwidth: 40 qubits/us"));
+    (let ok, log = rotated "rot" rotation "" in
+     check "rotation: without `cat-rotations-outside` the compile is refused at the ladder's CY" (not ok && contains log refusal));
+    (let ok, log = rotated "both" (rotation ^ "  for 0 <= i < 2:\n    measure Y q[2·i] Z q[6] -> m[i]\n") ",cat-rotations-outside" in
+     check "rotation: a Y ladder the program calls too is refused as before" (not ok && contains log refusal)));
   print_endline
     "cover lowering: CNOTs onto a block and an X readout of it are lowered through covering blocks, the encoded \
-     stage acts as the source at the logical level, and the listings are in a cat qubit's operations"
+     stage acts as the source at the logical level, the listings are in a cat qubit's operations, and a rotation \
+     on the block keeps its Y ladder as written"
