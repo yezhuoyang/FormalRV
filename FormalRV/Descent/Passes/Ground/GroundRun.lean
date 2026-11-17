@@ -100,6 +100,24 @@ theorem bind {e : WState → WRun} {L₂ : Prop} {c₂ : ℂ} {f₂ : Word} {n�
     rw [(h₂ hL).live hL₂]
     simp only [mul_assoc, Nat.add_assoc]
 
+/-- **A run that only changes the word, continued.** -/
+theorem after_word {e : WState → WRun} {g : Word} (hr : r = .st (s.setWord g))
+    (h : (e (s.setWord g)).Is (s.setWord g) L c f n) : (r.bind e).Is s L c f n := by
+  rw [hr]
+  exact h.rebase rfl rfl
+
+/-- **A described run, then a step that only changes the word.** -/
+theorem then_word {e : WState → WRun} {f' : Word} (h : r.Is s L c f n)
+    (he : e ⟨s.coef * c, f, none, s.pos + n⟩ =
+      .st (WState.setWord ⟨s.coef * c, f, none, s.pos + n⟩ f')) : (r.bind e).Is s L c f' n := by
+  constructor
+  · intro hL
+    rw [h.dead hL]
+    rfl
+  · intro hL
+    rw [h.live hL]
+    exact he
+
 /-- A state with no Hadamard waiting, left as it is. -/
 theorem st (hs : s.pend = none) : (WRun.st s).Is s True 1 s.word 0 := by
   refine ⟨fun h ↦ absurd trivial h, fun _ ↦ ?_⟩
@@ -144,6 +162,18 @@ theorem exec_seq_st (a b : Circ) {s₁ : WState}
       exec gs ae dim pl tape (d + 1) b env W s₁ := by
   rw [exec_seq, h]
   rfl
+
+theorem exec_seq_fun (a b : Circ) :
+    exec gs ae dim pl tape (d + 1) (.seq a b) env W =
+      fun s ↦ (exec gs ae dim pl tape (d + 1) a env W s).bind
+        (exec gs ae dim pl tape (d + 1) b env W) := rfl
+
+/-- Three statements at the head of a sequence, taken together. -/
+theorem exec_seq3 (a b c r : Circ) :
+    exec gs ae dim pl tape (d + 1) (.seq a (.seq b (.seq c r))) env W s =
+      (exec gs ae dim pl tape (d + 1) (.seq a (.seq b c)) env W s).bind
+        (exec gs ae dim pl tape (d + 1) r env W) := by
+  simp only [exec_seq_fun, WRun.bind_assoc]
 
 theorem exec_cif (k : GExpr) (b : Circ) :
     exec gs ae dim pl tape (d + 1) (.cif k b) env W s =
@@ -304,6 +334,34 @@ theorem exec_CZ (hs : s.pend = none) (a t k : GExpr) (hk : k.eval env ae = 0)
   congr 2
   cases s.word (W (a.eval env ae)) <;> cases s.word (W (t.eval env ae)) <;> simp [sgn]
 
+/-! ## A phase under a record -/
+
+/-- **A correction under a record.**  When the body only multiplies the coefficient, by `φ` of
+the word, the control is live when its tag is the record's value, and the coefficient is `φ`
+when the record is set. -/
+theorem exec_guardPhase (hs : s.pend = none) (k : GExpr) (fix : Circ)
+    (hk : k.eval env ae < dim) (φ : Word → ℂ)
+    (hfix : ∀ s' : WState, s'.pend = none →
+      exec gs ae dim pl tape (d + 1) fix env W s' = .st (s'.scale (φ s'.word))) :
+    (exec gs ae dim pl tape (d + 1) (.cif k fix) env W s).Is s
+      (tape s.pos = s.word (k.eval env ae))
+      (if s.word (k.eval env ae) = true then φ s.word else 1) s.word 1 := by
+  obtain ⟨c, f, p, n⟩ := s
+  cases hs
+  rw [exec_cif]
+  unfold guardStep
+  simp only [and_self, hk, if_true, WState.step]
+  constructor
+  · intro hL
+    rw [if_neg (fun e ↦ hL e.symm)]
+  · intro hL
+    have hL' : f (k.eval env ae) = tape n := hL.symm
+    rw [if_pos hL']
+    by_cases ht : tape n = true
+    · rw [if_pos ht, hfix _ rfl, hL', if_pos ht]
+      rfl
+    · rw [if_neg ht, hL', if_neg ht, mul_one]
+
 /-! ## A wire released by measurement -/
 
 /-- **A wire released by measurement.**  A Hadamard on the wire `q`, its measurement into the
@@ -422,6 +480,7 @@ end Step
 #verify_clean runList_word
 #verify_clean runList_releases
 #verify_clean exec_CZ
+#verify_clean exec_guardPhase
 #verify_clean exec_releaseBy
 #verify_clean exec_release
 #verify_clean exec_clear

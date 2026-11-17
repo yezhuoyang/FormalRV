@@ -1,0 +1,115 @@
+import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.WireLabels
+
+/-!
+# Registers on consecutive wires, in closed form
+
+A gadget that places the measured adder puts each rail on consecutive wires, and the next
+statement of the gadget reads the word on other registers.  `seg b n a f` is the word `f` with
+the values `a i` on the wires `b + i`, `i < n`, as a conditional on the wire.
+
+* `seg_in`, `seg_out`, `seg_at`: a read of a segment is decided by the wire's place, so
+  `simp (disch := omega) only [seg_in, seg_out]` reads a nest of segments at a wire.
+* `seg_self`, `seg_congr`, `seg_one`: a segment that writes what the word holds is the word; a
+  segment reads its values below its width only; a write of one wire is a segment.
+* `seg_comm`, `seg_idem`: segments on disjoint wires commute, and a segment written over one on
+  the same wires replaces it: a nest of segments is put in order by rewriting.
+* `wr_seg`, `lab3_seg`: `wr` at the wire map `i ↦ b + i` is a segment, and the adder's three
+  registers on consecutive wires (`WireLabels.lab3`) are three segments.
+* `lab3_of_reads`: a word is three registers over itself, with the values it holds on them.
+-/
+
+set_option autoImplicit false
+
+namespace FormalRV.Audit.Shared.MeasAdder
+
+open FormalRV.Framework
+
+/-- The word `f` with the values `a i` on the wires `b + i`, `i < n`. -/
+def seg (b n : Nat) (a : Nat → Bool) (f : Nat → Bool) : Nat → Bool :=
+  fun u ↦ if b ≤ u ∧ u < b + n then a (u - b) else f u
+
+section Seg
+
+variable {b n u : Nat} {a f : Nat → Bool}
+
+theorem seg_in (h1 : b ≤ u) (h2 : u < b + n) : seg b n a f u = a (u - b) := if_pos ⟨h1, h2⟩
+
+theorem seg_out (h : u < b ∨ b + n ≤ u) : seg b n a f u = f u :=
+  if_neg (fun h' ↦ by omega)
+
+theorem seg_at {i : Nat} (hi : i < n) : seg b n a f (b + i) = a i := by
+  rw [seg_in (Nat.le_add_right b i) (by omega), Nat.add_sub_cancel_left]
+
+/-- A segment that writes what the word holds is the word. -/
+theorem seg_self (h : ∀ i < n, f (b + i) = a i) : seg b n a f = f := by
+  funext u
+  unfold seg
+  split_ifs with hu
+  · rw [← h (u - b) (by omega), show b + (u - b) = u by omega]
+  · rfl
+
+/-- A segment reads its values below its width only. -/
+theorem seg_congr {a' : Nat → Bool} (h : ∀ i < n, a i = a' i) : seg b n a f = seg b n a' f := by
+  funext u
+  unfold seg
+  split_ifs with hu
+  · exact h _ (by omega)
+  · rfl
+
+/-- A write of one wire is a segment of one wire. -/
+theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) f = update f c v := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- Segments on disjoint wires commute. -/
+theorem seg_comm {b' n' : Nat} {a' : Nat → Bool} (h : b + n ≤ b' ∨ b' + n' ≤ b) :
+    seg b n a (seg b' n' a' f) = seg b' n' a' (seg b n a f) := by
+  funext u
+  simp only [seg]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- A segment written over a segment on the same wires. -/
+theorem seg_idem {a' : Nat → Bool} : seg b n a (seg b n a' f) = seg b n a f := by
+  funext u
+  simp only [seg]
+  split_ifs <;> rfl
+
+end Seg
+
+/-- `wr` reads its wire map below the register's width only. -/
+theorem wr_map_congr {A A' : Nat → Nat} {a f : Nat → Bool} :
+    ∀ (m : Nat), (∀ i < m, A i = A' i) → wr A a m f = wr A' a m f
+  | 0, _ => rfl
+  | m + 1, h => by
+      rw [wr, wr, wr_map_congr m (fun i hi ↦ h i (by omega)), h m (Nat.lt_succ_self m)]
+
+/-- A register written on consecutive wires is a segment. -/
+theorem wr_seg (b : Nat) (a f : Nat → Bool) : ∀ n : Nat, wr (fun i ↦ b + i) a n f = seg b n a f
+  | 0 => by
+      funext u
+      simp [wr, seg]
+  | n + 1 => by
+      rw [wr, wr_seg b a f n]
+      funext u
+      simp only [seg, update]
+      split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
+/-- **The adder's three registers on consecutive wires are three segments.** -/
+theorem lab3_seg {A B C : Nat → Nat} {n m sa sb sc : Nat} {f a b c : Nat → Bool}
+    (hA : ∀ i < n, A i = sa + i) (hB : ∀ i < n, B i = sb + i) (hC : ∀ j < m, C j = sc + j) :
+    lab3 A B C n m f a b c = seg sc m c (seg sb n b (seg sa n a f)) := by
+  unfold lab3
+  rw [wr_map_congr n hA, wr_map_congr n hB, wr_map_congr m hC, wr_seg, wr_seg, wr_seg]
+
+/-- **A word is three registers over itself**, with the values it holds on them. -/
+theorem lab3_of_reads {A B C : Nat → Nat} {n m : Nat} {g a b c : Nat → Bool}
+    (ha : ∀ i < n, g (A i) = a i) (hb : ∀ i < n, g (B i) = b i) (hc : ∀ j < m, g (C j) = c j) :
+    g = lab3 A B C n m g a b c :=
+  ((lab3_congr ha hb hc).symm.trans (lab3_self g)).symm
+
+#verify_clean wr_seg
+#verify_clean lab3_seg
+#verify_clean lab3_of_reads
+
+end FormalRV.Audit.Shared.MeasAdder
