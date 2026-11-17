@@ -5,8 +5,10 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 # The success bound of `ionq`, from the callees' contracts
 
 `iq_top_success`: over the choices `ω` of the masks (the arrays `aenv ω` the program reads), with
-weights `w ω`, if the two callees lower to windows that preserve trace and avoid the readout's
-records (`Contracts.WinWF`) and meet the named contracts (`Contracts.IqContracts`) for integer
+weights `w ω`, if the two callees lower to windows that preserve trace, avoid the readout's
+records and read the exponent wires as controls (`Contracts.WinOK`, which
+`Compilation/Callees.iq_windows_ok` proves) and meet the named contracts
+(`Contracts.IqContracts`) for integer
 models `mdl ω`, the data after the windows determines the group element on the pairs of scalars
 with every window exact (`hcurve`), and every pair has an inexact window with probability at most
 `p` over the masks, then the parsed program eventually lowers under each `ω` to a command `C ω`,
@@ -113,7 +115,7 @@ def iqData {δ : Type} (v : String → Nat) (mdl : IqModel δ)
 
 open scoped Classical in
 /-- **The success bound for windows meeting their contracts.**  For each choice `ω` of the masks,
-windows `M ω k` that meet `WinWF` and, for the model `mdl ω`, `IqWin`; the word after the flag's
+windows `M ω k` that meet `WinOK` and, for the model `mdl ω`, `IqWin`; the word after the flag's
 flip is clean and a word is determined by its data and its rest.  The lowered programs
 `iqProgCom … (M ω)` read a good pair with expected probability at least
 `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`. -/
@@ -122,7 +124,7 @@ theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
     (mdl : Ω → IqModel δ) (M : Ω → Nat → BaseCom (v "dim"))
-    (hW : ∀ ω, ∀ k < v "nWin" + 1, WinWF v (M ω k))
+    (hW : ∀ ω, ∀ k < v "nWin" + 1, WinOK v (M ω k))
     (hP : ∀ ω, ∀ k < v "nWin" + 1, IqWin v (mdl ω) k (M ω k))
     (hinit : ∀ ω, (mdl ω).Cl 0 (2 ^ iqCtl v))
     (hinj : ∀ ω, ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
@@ -158,7 +160,7 @@ theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ
         ((mdl ω).nx k) rs cf := by
     intro ω k
     by_cases hk : k < v "nWin" + 1
-    · obtain ⟨_, rs, cf, h⟩ := hP ω k hk
+    · obtain ⟨rs, cf, h⟩ := hP ω k hk
       exact ⟨rs, cf, fun _ ↦ by rw [← hNE]; exact h⟩
     · exact ⟨fun _ _ ↦ 0, fun _ ↦ 0, fun h ↦ absurd h hk⟩
   choose rs cf hwin using hrc
@@ -169,7 +171,7 @@ theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ
     (fun k _ ↦ iqWid_le v hww k) (by rw [iqPos_last]; exact hNE)
     (fun ω k hk ↦ (hW ω k hk).tr)
     (fun ω k hk q h1 h2 ↦ (hW ω k hk).recs q h1 (by rw [hNE]; exact h2))
-    (fun ω k hk ↦ (hP ω k hk).1)
+    (fun ω k hk ↦ (hW ω k hk).ctrl)
     (fun ω ↦ (mdl ω).dat) (fun ω ↦ (mdl ω).rest) (fun ω ↦ (mdl ω).Cl) (fun ω ↦ (mdl ω).G)
     (fun ω ↦ (mdl ω).nx) rs cf (fun ω k hk ↦ hwin ω k hk)
     (fun ω ↦ by rw [← hNE]; exact hinj ω) (2 ^ iqCtl v) hz0
@@ -192,7 +194,7 @@ theorem iq_top_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     (hargs : ∀ ω name, name ≠ "dim" → (GExpr.var name).eval env0 (aenv ω) = v name)
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
-    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinWF v M))
+    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinOK v M))
     (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →
@@ -210,7 +212,7 @@ theorem iq_top_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
             (c_eval (C ω) (word (v "dim") 0 * (word (v "dim") 0)ᴴ))).re := by
   -- the lowering under each choice of the masks
   have hlow := fun ω ↦ prog_lower (v "dim") (aenv ω) env0 v
-    (fun k M ↦ WinWF v M ∧ IqWin v (mdl ω) k M) (hargs ω) ((hwf ω).and (hcon ω).toIqWindows)
+    (fun k M ↦ WinOK v M ∧ IqWin v (mdl ω) k M) (hargs ω) ((hwf ω).and (hcon ω).toIqWindows)
   choose M hP hC using hlow
   exact ⟨fun ω ↦ iqProgCom (v "dim") v (M ω), hC,
     iq_windows_success r d hr v hww hn2 hn hdim mdl M (fun ω k hk ↦ (hP ω k hk).1)

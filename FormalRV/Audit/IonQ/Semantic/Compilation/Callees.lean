@@ -1,14 +1,15 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Admission.Top
+import FormalRV.Audit.IonQ.Semantic.Compilation.Control.Top
 import FormalRV.Descent.Passes.Ground.GroundLowers
 import FormalRV.Descent.Passes.Ground.GroundFresh
 
 /-!
-# The two callees lower, preserve trace and stay off the readout's records
+# The two callees' lowerings: trace, records, controls
 
 The program's proof takes the lowerings of its two callees as windows
-(`Composition/Contracts.IqWindows`).  This module proves what the admission gives of them
-(`Contracts.WinWF`), at every parameter point meeting the row's `requires`:
+(`Composition/Contracts.IqWindows`).  This module proves what the readout argument uses of them
+on every input (`Contracts.WinOK`), at every parameter point meeting the row's `requires`:
 
 * `calls_contracts`: the call of the first lookup and the call of each point addition meet their
   callees' admission contracts, with the quantum width `iqQ` and any data width from `iqR0` on.
@@ -16,12 +17,15 @@ The program's proof takes the lowerings of its two callees as windows
 * Each call is therefore admitted (`Admission/Top.libK`), eventually lowers in the inlined library
   (`GroundLowers.callLowers`), to a command that preserves trace (`GroundChannel.callTracePres`)
   and acts below `iqR0` (`GroundFresh.callFreshAbove`).
+* `calls_control`: for each exponent window wire `q`, the two calls meet their callees' control
+  contracts (`Control/Contracts.KC`): `q` is an address wire of the lookup, off its ancillas and
+  its outputs.  So the command's channel commutes with the basis projectors of `q`
+  (`call_ctl`, from `Control/Top.libKC` and `GroundControl.callChanPar`): the command reads `q` as
+  a control (`Blocks/ControlChannel.readsAsControl_of_chan`).
 * A call with literal arguments is unchanged by map inlining (`mapInline_lit`), so that command
   is the one the source library lowers the call to (`MapInlineSound.mapInline_gAt`).
 
-`iq_windows_wf`: both callees lower to windows meeting `WinWF`.  `iq_windows_ok`: with the
-premise that they read the exponent wires as controls (`Contracts.WinCtl`), to windows meeting
-`WinOK`, the form `EndToEnd` takes.
+`iq_windows_ok`: both callees lower to windows meeting `WinOK`.
 -/
 
 set_option autoImplicit false
@@ -42,6 +46,8 @@ open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall addCall IqWindows
   WinWF WinCtl WinOK)
+open FormalRV.Audit.Shared.Semiclassical (readsAsControl_of_chan)
+open FormalRV.QParamSpec.Hoare (ChanPar)
 
 /-! ## The two calls meet their callees' contracts -/
 
@@ -124,6 +130,69 @@ theorem calls_contracts_of (v : String → Nat) (env : VarEnv)
   have h := calls_contracts D ae _ env hu A' hD
   exact h
 
+set_option maxHeartbeats 4000000 in
+/-- **The two call sites meet their callees' control contracts** for an exponent window wire
+`q`: an address wire of the first lookup, off its ancillas and its outputs; one of the window
+wires the point addition's contract names. -/
+theorem calls_control (u : String → Nat) (env : VarEnv)
+    (hu : ∀ s, (GExpr.var s).eval env ae = u s) (A : IqAdm u) (hD : iqR0 u ≤ D) (q : Nat)
+    (hq1 : iqXw u ≤ q) (hq2 : q < iqXw u + u "w0") :
+    CallKC iqInlinedLit ae (Control.KC q (iqQ u) D) (u "w0" + u "wWin" + 21) "iqQrom2"
+        ([u "w0", u "nb", iqXw u, iqAnc u, u "nb" + 1, 0, iqCtl u, 0, 0, iqQ u].map GExpr.lit)
+        MapExpr.idM env 0 ∧
+      ∀ m < u "nWin",
+        CallKC iqInlinedLit ae (Control.KC q (iqQ u) D) (u "w0" + u "wWin" + 21) "iqAffineAdd"
+          ([m, 2 ^ u "w0" + m * 2 ^ u "wWin", iqQ u + (2 ^ u "w0" - 1 + m * u "bAff")].map
+            GExpr.lit) MapExpr.idM env 0 := by
+  obtain ⟨h1, h2⟩ := calls_contracts D ae u env hu A hD
+  have hu' : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
+    fun s ↦ by simpa [nexpr_eval] using hu s
+  simp only [iqXw] at hq1 hq2
+  refine ⟨callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) h1 ?_, fun m hm ↦
+    callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) (h2 m hm) ?_⟩
+  · refine upgC_id _ (params_of_find rfl) rfl ?_
+    simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false, false_or, or_true,
+      true_or, ↓reduceIte]
+    refine fun h _ ↦ ⟨h, ?_⟩
+    simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+      List.cons_append, List.nil_append, List.find?, nexpr_eval, Off, iqXw, iqAnc, iqCtl, iqQ]
+    simp
+    omega
+  · refine upgC_id _ (params_of_find rfl) rfl ?_
+    simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false, false_or, or_true,
+      true_or, ↓reduceIte]
+    refine fun h _ ↦ ⟨h, ?_⟩
+    simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+      List.cons_append, List.nil_append, List.find?, nexpr_eval]
+    simp
+    simp only [hu']
+    omega
+
+/-- The same at a parameter point given but for `dim` and the loop's binder `m`. -/
+theorem calls_control_of (v : String → Nat) (env : VarEnv)
+    (hv : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval env ae = v s) (A : IqAdm v)
+    (hD : iqR0 v ≤ D) (q : Nat) (hq1 : iqXw v ≤ q) (hq2 : q < iqXw v + v "w0") :
+    CallKC iqInlinedLit ae (Control.KC q (iqQ v) D) (v "w0" + v "wWin" + 21) "iqQrom2"
+        ([v "w0", v "nb", iqXw v, iqAnc v, v "nb" + 1, 0, iqCtl v, 0, 0, iqQ v].map GExpr.lit)
+        MapExpr.idM env 0 ∧
+      ∀ m < v "nWin",
+        CallKC iqInlinedLit ae (Control.KC q (iqQ v) D) (v "w0" + v "wWin" + 21) "iqAffineAdd"
+          ([m, 2 ^ v "w0" + m * 2 ^ v "wWin", iqQ v + (2 ^ v "w0" - 1 + m * v "bAff")].map
+            GExpr.lit) MapExpr.idM env 0 := by
+  have hu : ∀ s, (GExpr.var s).eval env ae =
+      (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) s := by
+    intro s
+    by_cases hs : s = "dim" ∨ s = "m"
+    · simp only [hs, if_true]
+    · simp only [hs, if_false]
+      exact hv s (fun h ↦ hs (Or.inl h)) (fun h ↦ hs (Or.inr h))
+  have A' : IqAdm (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) :=
+    ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
+      A.dFit, A.hw2, A.gw, A.gwFit, A.gG2, A.tr1, A.trFit, A.mKap, A.mRho, A.mGw, A.mG, A.shrink,
+      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff⟩
+  have h := calls_control D ae _ env hu A' hD q hq1 hq2
+  exact h
+
 end Contracts
 
 /-! ## An admitted call lowers -/
@@ -160,6 +229,25 @@ theorem call_window (Q D dim : Nat) (ae : ArrEnv) (hQD : Q ≤ D) (hD : D ≤ di
   obtain ⟨C, hC⟩ := callLowers D hD hgs inlined_lib_dicts n g as _ env 0 hadm
   exact ⟨C, hsrc ▸ hC, callTracePres D hD hgs inlined_lib_dicts n g as _ env 0 C hadm hC,
     callFreshAbove D hD hgs inlined_lib_dicts n g as _ env 0 C hadm hC⟩
+
+/-- **A call site that meets its callee's control contract for the wire `q` lowers to a command
+whose channel commutes with the basis projectors of `q`.** -/
+theorem call_ctl (q Q D dim : Nat) (ae : ArrEnv) (hlt : q < Q) (hQD : Q ≤ D) (hD : D ≤ dim)
+    {n : Nat} {g : String} {as : List GExpr} {env : VarEnv} {C : BaseCom dim}
+    (h : CallKP iqInlinedLit ae (K Q D) n g as MapExpr.idM env 0)
+    (hc : CallKC iqInlinedLit ae (Control.KC q Q D) n g as MapExpr.idM env 0)
+    (hC : GAt iqInlinedGadgets ae dim env 0 (.call g as MapExpr.idM) C) : ChanPar q false C := by
+  have hgs := gadgetsOK_of_b inlined_gadgets_ok
+  have hadm : AdmitCall iqInlinedGadgets (SynthOK D ae) D ae n g as MapExpr.idM env 0 := by
+    rw [inlined_lit]
+    exact callKP_admit (libK Q D ae hQD) n g as _ env 0 h
+  have hctl : CtlCall iqInlinedGadgets q ae n g as MapExpr.idM env 0 := by
+    rw [inlined_lit]
+    exact callKC_ctl (Control.libKC q Q D ae hlt hQD) n g as _ env 0 hc
+  have hsrc : callSrc g as MapExpr.idM = .call g as MapExpr.idM := by
+    simp [callSrc, shiftOf, MapExpr.idM]
+  exact callChanPar q D (by omega) hD hgs inlined_lib_dicts n g as _ env 0 C hadm hctl
+    (hsrc ▸ hC)
 
 /-! ## A call with literal arguments, from the inlined library to the source's -/
 
@@ -198,44 +286,53 @@ theorem lit_gAt (ae : ArrEnv) (dim : Nat) (g : String) (hg : isRev g = false) (n
 
 /-! ## The windows -/
 
-/-- **Both callees lower to windows that preserve trace and avoid the readout's records**, at
-every parameter point whose values meet the clauses of the row's `requires`, on a device that
-holds the callees' records. -/
-theorem iq_windows_wf (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → Nat)
+/-- **Both callees lower to windows meeting `WinOK`**: they preserve trace, avoid the readout's
+records and read the exponent window wires as controls, at every parameter point whose values
+meet the clauses of the row's `requires`, on a device that holds the callees' records. -/
+theorem iq_windows_ok (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (hv : ∀ s, s ≠ "dim" → (GExpr.var s).eval env0 ae = v s) (A : IqAdm v)
-    (hdim : iqR0 v ≤ dim) : IqWindows dim ae env0 v (fun _ M ↦ WinWF v M) := by
+    (hdim : iqR0 v ≤ dim) : IqWindows dim ae env0 v (fun _ M ↦ WinOK v M) := by
   have hQD : iqQ v ≤ iqR0 v := Nat.le_add_right _ _
   have key : ∀ (env : VarEnv) (g : String) (ns : List Nat) (n : Nat), isRev g = false →
       CallKP iqInlinedLit ae (K (iqQ v) (iqR0 v)) n g (ns.map GExpr.lit) MapExpr.idM env 0 →
+      (∀ q, iqXw v ≤ q → q < iqXw v + v "w0" →
+        CallKC iqInlinedLit ae (Control.KC q (iqQ v) (iqR0 v)) n g (ns.map GExpr.lit)
+          MapExpr.idM env 0) →
       ∃ M : BaseCom dim,
-        GAt iqGadgets ae dim env 0 (.call g (ns.map GExpr.lit) MapExpr.idM) M ∧ WinWF v M := by
-    intro env g ns n hg h
+        GAt iqGadgets ae dim env 0 (.call g (ns.map GExpr.lit) MapExpr.idM) M ∧ WinOK v M := by
+    intro env g ns n hg h hc
     obtain ⟨C, hC, htr, hfr⟩ := call_window (iqQ v) (iqR0 v) dim ae hQD hdim h
-    exact ⟨C, lit_gAt ae dim g hg ns env 0 C hC, htr, fun q hq _ ↦ hfr.avoids hq⟩
-  refine ⟨?_, fun m hm ↦ ?_⟩
-  · exact key env0 _ _ _ (by decide)
-      (calls_contracts_of (iqR0 v) ae v env0 (fun s h _ ↦ hv s h) A le_rfl).1
-  · refine key _ _ _ _ (by decide)
-      ((calls_contracts_of (iqR0 v) ae v (("m", m) :: env0) (fun s hd hm' ↦ ?_) A le_rfl).2 m hm)
+    refine ⟨C, lit_gAt ae dim g hg ns env 0 C hC, ⟨htr, fun q hq _ ↦ hfr.avoids hq⟩,
+      fun q h1 h2 ↦ ?_⟩
+    have hlt : q < iqQ v := by
+      simp only [iqXw, iqQ] at h1 h2 ⊢
+      omega
+    exact readsAsControl_of_chan
+      (call_ctl q (iqQ v) (iqR0 v) dim ae hlt hQD hdim h (hc q h1 h2) hC)
+  have hm : ∀ m s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) ae = v s := by
+    intro m s hd hm'
     show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
     rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hm')]
     exact hv s hd
-
-/-- **Both callees lower to windows meeting `WinOK`**, given that the windows read the exponent
-wires as controls. -/
-theorem iq_windows_ok (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → Nat)
-    (hv : ∀ s, s ≠ "dim" → (GExpr.var s).eval env0 ae = v s) (A : IqAdm v)
-    (hdim : iqR0 v ≤ dim) (hctl : IqWindows dim ae env0 v (fun _ M ↦ WinCtl v M)) :
-    IqWindows dim ae env0 v (fun _ M ↦ WinOK v M) :=
-  ((iq_windows_wf dim ae env0 v hv A hdim).and hctl).mono fun _ _ h ↦ ⟨h.1, h.2⟩
+  refine ⟨?_, fun m hmn ↦ ?_⟩
+  · exact key env0 _ _ _ (by decide)
+      (calls_contracts_of (iqR0 v) ae v env0 (fun s h _ ↦ hv s h) A le_rfl).1
+      (fun q h1 h2 ↦
+        (calls_control_of (iqR0 v) ae v env0 (fun s h _ ↦ hv s h) A le_rfl q h1 h2).1)
+  · exact key _ _ _ _ (by decide)
+      ((calls_contracts_of (iqR0 v) ae v (("m", m) :: env0) (hm m) A le_rfl).2 m hmn)
+      (fun q h1 h2 ↦
+        (calls_control_of (iqR0 v) ae v (("m", m) :: env0) (hm m) A le_rfl q h1 h2).2 m hmn)
 
 #verify_clean calls_contracts
 #verify_clean calls_contracts_of
+#verify_clean calls_control
+#verify_clean calls_control_of
 #verify_clean inlined_lib_dicts
 #verify_clean call_window
+#verify_clean call_ctl
 #verify_clean mapInline_lit
 #verify_clean lit_gAt
-#verify_clean iq_windows_wf
 #verify_clean iq_windows_ok
 
 end FormalRV.Audit.IonQ.Compilation.Admission
