@@ -313,7 +313,7 @@ theorem iq_top_success_prob {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
     (hargs : ∀ ω name, name ≠ "dim" → (GExpr.var name).eval env0 (aenv ω) = v name)
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
-    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinWF v M))
+    (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinOK v M))
     (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →

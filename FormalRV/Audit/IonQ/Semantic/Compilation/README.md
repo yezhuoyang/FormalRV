@@ -11,12 +11,13 @@ printed row with the synthesis error `E` and the located logical error `L` as se
 success probability under independent stochastic faults, and to the mean over the masks.
 
 The admission of the inlined program is proved ([Admission](#admission)): one contract a gadget,
-and the program body from the row's `requires`. From the same contracts the two callees lower, to
-commands that preserve trace and never touch the readout's records ([Callees](Callees.lean)). The
-theorems remain conditional on the rest of the callees' contracts of the source proof, which the
-other audits prove: the windows read the exponent wires as controls (`hctl`) and are exact on their
-admitted inputs (`hcon` of `MeanSuccess`). The row's bound is a parameter of each run; `MeanSuccess`
-joins the runs ([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)).
+and the program body from the row's `requires`. From the same contracts, and one control contract a
+gadget ([Control](#control-reading)), the two callees lower, to commands that preserve trace, never
+touch the readout's records and read the exponent window wires as controls
+([Callees](Callees.lean)). The theorems remain conditional on the rest of the callees' contracts of
+the source proof, which the other audits prove: the windows are exact on their admitted inputs
+(`hcon` of `MeanSuccess`). The row's bound is a parameter of each run; `MeanSuccess` joins the runs
+([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)).
 
 | Module | Statement |
 |---|---|
@@ -26,7 +27,7 @@ joins the runs ([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)
 | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | `gadgets_are_the_compilation`: the stored library is `compileGadgetsW false .plainOpen` of the inlined library, from the pins ([ProgramPointwise](../../../../Descent/Passes/CczLeaf/ProgramPointwise.lean)); `program_is_the_compilation`: the stored program body is the compilation of the inlined program. |
 | [SpecText](SpecText.lean) | The artifact's `spec` blocks are the source's, transported by P8: ten source rows (the nine cells of the measured adder and the program), 81 artifact rows, the 71 gadgets of the paper's arithmetic printed `ensures unspecified within E_u + 2 * (L_u)`. |
 | [EndToEnd](EndToEnd.lean) | `inlined_gadgets_ok`, `inlined_shift_free`: the inlined library is in the pass chain's shapes (kernel checks). `inlined_source_row`: the source row holds of the command the inlined source eventually lowers to, for the bound that command's probability of a good pair meets. `artifact_meets_spec_e2e`: `IonQ.qppm` meets `ionq` (its `ensures` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen`) on every fitted realisation, within the certified synthesis budget; `artifact_meets_spec_ct`: at most `2·10⁻⁹` a request. `artifact_checked`: the artifact passes the located checker. These three take the admission as a hypothesis (`hadm`); the modules below take it from `Admission.main_admitCall_of_requires`. |
-| [Callees](Callees.lean) | `calls_contracts`: the call of the first lookup and the call of each point addition meet their callees' admission contracts, with the quantum width `iqQ` and any data width from `iqR0` on, the readout's first record. `call_window`: a call site that meets its contract lowers in the inlined library, to a command that preserves trace and acts below the data width ([GroundLowers](../../../../Descent/Passes/Ground/GroundLowers.lean) `callLowers`, [GroundChannel](../../../../Descent/Passes/Ground/GroundChannel.lean) `callTracePres`, [GroundFresh](../../../../Descent/Passes/Ground/GroundFresh.lean) `callFreshAbove`). `mapInline_lit`, `lit_gAt`: a call with literal arguments is unchanged by map inlining, so that command is the source library's. `iq_windows_wf`: both callees lower to windows meeting `Contracts.WinWF`; `iq_windows_ok`: to windows meeting `WinOK`, given that they read the exponent wires as controls. |
+| [Callees](Callees.lean) | `calls_contracts`: the call of the first lookup and the call of each point addition meet their callees' admission contracts, with the quantum width `iqQ` and any data width from `iqR0` on, the readout's first record. `call_window`: a call site that meets its contract lowers in the inlined library, to a command that preserves trace and acts below the data width ([GroundLowers](../../../../Descent/Passes/Ground/GroundLowers.lean) `callLowers`, [GroundChannel](../../../../Descent/Passes/Ground/GroundChannel.lean) `callTracePres`, [GroundFresh](../../../../Descent/Passes/Ground/GroundFresh.lean) `callFreshAbove`). `calls_control`: for an exponent window wire `q`, the two calls meet their callees' control contracts; `call_ctl`: the command's channel then commutes with the basis projectors of `q` ([GroundControl](../../../../Descent/Passes/Ground/GroundControl.lean) `callChanPar`). `mapInline_lit`, `lit_gAt`: a call with literal arguments is unchanged by map inlining, so that command is the source library's. `iq_windows_ok`: both callees lower to windows meeting `Contracts.WinOK`. |
 | [PrintedSpec](PrintedSpec.lean) | `row_clauses`, `row_bounds`: the parsed printed row is the source row with its outcome bound relaxed by `E` then `L`, and its trace-norm bound is `E + 2·L`; `E` is the readout's budget with its first window apart ([HeadReadoutBudget](../../../../Descent/Passes/Budget/HeadReadoutBudget.lean) `headBound`). `program_budgetR`, `program_budget`: the artifact's synthesis requests are the readout's, in the program body. `noise_tables`, `noise_program`: the printed count functions are the gadgets' (kernel checks; they read the tables `Tx`, `Ty`, `T3` and the masks `Rp`, `Rn`). `artifact_meets_printed_spec`: the parsed printed row, `ensures … within ‖Tr_anc(.)‖₁ ≤ E + 2L` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen − E − L`, for every located realisation. |
 | [StochasticSuccess](StochasticSuccess.lean) | `fault_clauses`: the printed `faults`, `success` and `shots` lines are the row's. `success_probability_fault`: `Pr[ iqGood(…) ] ≥ exp(−Λ)·(pGoodNum/pGoodDen − E)` under independent stochastic faults of budget `Λ`. `expected_runs_printed`: the `shots` line. `mean_success`: the mean over the masks, as arithmetic. `printed_budget_at_point`: `E ≤ 2·10⁻⁵` at the paper's 466 bits. `mean_at_point`, `runs_at_point`: `0.4066` and at most `2.46` runs at the paper's figures. |
 | [MeanSuccess](MeanSuccess.lean) | `ionq_mean_success`: one theorem from the callees' contracts, the masks' failure bound and the fault budget to the mean over the masks of the probability that the artifact's records hold a good pair, `exp(−Λ)·((max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))² − 1/pGoodDen − E)`. Each run's row context is the point with its own bound numerator (`withNum`). |
@@ -54,6 +55,27 @@ The arithmetic is `omega`'s, with each goal given the hypotheses it needs: `omeg
 useful time on a records goal beside the layout's inequalities and the record budgets, so the layout
 and the budgets are kept folded (`Lay`, `Rcd`, `Bud`) and a records goal is first reduced to one
 without the data width. `Affine` takes about five minutes and under 5 GB.
+
+## Control reading
+
+The readout argument needs each window to read the exponent window wires as controls, on every
+input. [Control/](Control) proves it for the two callees the admission's way: one control contract
+a gadget, for a wire `q` below the quantum width, against the judgment of
+[Descent/Passes/Ground/GroundControl](../../../../Descent/Passes/Ground/GroundControl.lean) (no gate
+of a run targets `q` but a flip; no measurement records into `q`; every body that runs
+conditionally or repeatedly is even on `q`) and its contract layer
+([ControlContract](../../../../Descent/Passes/Admit/ControlContract.lean)).
+
+| Module | Statement |
+|---|---|
+| [Contracts](Control/Contracts.lean) | The control contract `KC`. The admission contracts state a gadget's wires against the quantum width they are given and its records above it, so for every gadget but five the control contract is the admission contract twice, at the width `q` (the wires lie below `q`) and at the true width (the records lie above `q`); a call site then has nothing to prove, the caller's two admissions stating both. The two lookups, the two steps of the phase lookup and the point addition keep the true width, with a clause: `q` off the ancillas and the outputs, or `q` among the window wires. The tactics `ctl_start`, `ctl_special`, `upg`, `upgX`, `frz_all`. |
+| [Leaves](Control/Leaves.lean), [Arithmetic](Control/Arithmetic.lean) | The 54 gadgets of the arithmetic never target `q` (`frz_*`): the bodies of `Admission/{Leaves,Adders,SquareParts,Square,Gcd,Affine}`. |
+| [Lookups](Control/Lookups.lean) | The two lookups and the two steps of the phase lookup never target `q`: an address wire is the control of a Toffoli or under a `CZ`. |
+| [Affine](Control/Affine.lean) | `down_*`: a callee's admission precondition at the width `q` from the one at the true width, its registers lying below the window. `ctl_affineAdd`: the point addition meets the judgment and is even on `q`; its own gates on the window are `CZ` under parities and two flips of the lowest window wire in each trip of the phase fix's loop. |
+| [Top](Control/Top.lean) | `libKC`: every gadget meets its control contract, for every `q` below the quantum width. |
+
+The proofs take seconds: the obligations are that a wire differs from `q`, from the layout
+clauses alone. `omega` is never given a record offset: it splits on every truncated subtraction.
 
 ## The numbers at the paper's point
 

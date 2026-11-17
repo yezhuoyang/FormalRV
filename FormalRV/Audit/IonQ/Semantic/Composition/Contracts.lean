@@ -19,7 +19,7 @@ from its two callees, as named premises:
   the failing ones included.  `WinCtl` is a property of the window's channel
   (`winCtl_iff_chan`, from `Blocks/ControlChannel`): the channel commutes with the basis
   projectors of each exponent wire.
-* `IqWin`: the window reads the exponent wires as controls and is exact on its admitted inputs
+* `IqWin`: the window is exact on its admitted inputs
   (`Blocks/Exact.ExactWindow`) for an integer model `IqModel` of the arithmetic under the run's
   masks: the data of a word, the rest of the word, the clean words before each window, the
   admission `G k a y` (window `k` computes exactly on the exponent value `a` and the data `y`) and
@@ -29,7 +29,8 @@ from its two callees, as named premises:
 * `IqContracts`: the windows meet `IqWin`; the word after the flag's flip is clean; a word is
   determined by its data and its rest.
 
-`WinWF` is a theorem of the admission (`Compilation/Callees`); `IqContracts` is not discharged.
+`WinOK` is a theorem (`Compilation/Callees.iq_windows_ok`, from the admission and the control
+contracts of the gadgets); `IqContracts` is not discharged.
 `Lower` lowers the program given the callees' lowerings; `Top` derives the success bound.
 -/
 
@@ -42,7 +43,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Descent.Passes (GAt)
-open FormalRV.QParamSpec.Hoare (ComAvoids)
+open FormalRV.QParamSpec.Hoare (ComAvoids ChanPar)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Symbolic (ScalarEnv)
@@ -126,8 +127,7 @@ theorem IqEnv.cons {env : VarEnv} {v : String → Nat} (he : IqEnv env v) (x : S
 
 /-! ## The contracts -/
 
-/-- **What the admission gives of a lowered window**, on every input: it preserves trace and
-avoids the readout's records. -/
+/-- A lowered window preserves trace and avoids the readout's records, on every input. -/
 structure WinWF {dim : Nat} (v : String → Nat) (M : BaseCom dim) : Prop where
   tr : ∀ ρ, Matrix.trace (c_eval M ρ) = Matrix.trace ρ
   recs : ∀ q, iqR0 v ≤ q → q < iqR0 v + iqNE v → ComAvoids q M
@@ -158,11 +158,10 @@ structure IqModel (δ : Type) where
   G : Nat → Nat → δ → Prop
   nx : Nat → Nat → δ → δ
 
-/-- **Window `k`'s contract**: it reads the exponent wires as controls and is exact on its
-admitted inputs. -/
+/-- **Window `k`'s contract**: it is exact on its admitted inputs. -/
 def IqWin {δ : Type} {dim : Nat} (v : String → Nat) (mdl : IqModel δ) (k : Nat)
     (M : BaseCom dim) : Prop :=
-  WinCtl v M ∧ ∃ (rs : Square dim → Nat → Nat) (cf : Square dim → ℂ),
+  ∃ (rs : Square dim → Nat → Nat) (cf : Square dim → ℂ),
     ExactWindow dim (iqXw v) (v "w0") (iqR0 v) (iqNE v) M (iqWid v k) mdl.dat mdl.rest (mdl.Cl k)
       (mdl.Cl (k + 1)) (mdl.G k) (mdl.nx k) rs cf
 

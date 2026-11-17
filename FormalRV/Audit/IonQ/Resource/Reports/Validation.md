@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-16, 4,668 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,677 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -108,9 +108,13 @@ builds (2026-11-16, 4,668 jobs, every theorem accepted by `#verify_clean`):
 - `Semantic/Composition`: `Contracts`, `Lower`, `Top`, `Event`, `Requires`, `Row` (2 to 4 s each);
 - `Semantic/Compilation`: `Inlined` (5 s), `Artifact` and the eight files of `ArtifactPins` (6 to 15 s each),
   `ArtifactIsTheCompilation`, `SpecText` (17 s), `EndToEnd` (12 s), `PrintedSpec` (32 s, its kernel checks of
-  the count tables included), `Callees` (8 s), `StochasticSuccess`, `MeanSuccess`, with
-  `FormalRV/Descent/Passes/Budget/HeadReadoutBudget.lean` and
-  `FormalRV/Descent/Passes/Ground/{GroundLowers,GroundFresh}.lean`;
+  the count tables included), `Callees` (10 s), `StochasticSuccess`, `MeanSuccess`, with
+  `FormalRV/Descent/Passes/Budget/HeadReadoutBudget.lean`,
+  `FormalRV/Descent/Passes/Ground/{GroundLowers,GroundFresh,GroundControl}.lean`,
+  `FormalRV/Descent/Passes/Admit/ControlContract.lean` and
+  `FormalRV/QParamSpec/Hoare/Frame/ProjectorParity.lean`;
+- `Semantic/Compilation/Control`: `Contracts`, `Leaves` (9 s), `Arithmetic` (21 s), `Lookups` (7 s),
+  `Affine` (25 s), `Top`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
   (20 s to 2 min each), `Affine` (about 5 min, under 5 GB), `TopReq`, `Top`.
 
@@ -132,7 +136,8 @@ The theorems, in the order they compose:
 | `event_holds_iff`, `eventProb_eq_band` | the parsed outcome clause is the good-pair event on the two record words |
 | `iq_row`, `iq_top_semantic` | the parsed program meets its parsed row (`assumes`, `ensures`, `outcomes`) |
 | `libK`, `main_admitCall_of_requires` | every gadget of the inlined source meets its admission contract, and the program body is admitted at every point meeting the row's `requires` |
-| `callLowers`, `callTracePres`, `callFreshAbove`, `iq_windows_wf` | an admitted call site lowers, to a command that preserves trace and acts below the data width; so the program's two callees lower to windows that preserve trace and never touch the readout's records |
+| `callLowers`, `callTracePres`, `callFreshAbove`, `callChanPar` | an admitted call site lowers, to a command that preserves trace and acts below the data width; one that meets the control judgment for a wire reads the wire as a control |
+| `libKC`, `iq_windows_ok` | every gadget meets its control contract; so the program's two callees lower to windows that preserve trace, never touch the readout's records and read the exponent window wires as controls |
 | `artifact_meets_spec_e2e` | `IonQ.qppm` meets the row within the certified synthesis budget |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
@@ -140,8 +145,8 @@ The theorems, in the order they compose:
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
 
 The chain's premises, named hypotheses of `ionq_mean_success` and proved nowhere: the two callees' contracts
-(`IqContracts`: the lowered first lookup and point addition read the exponent wires as controls and are exact
-on their admitted inputs for an integer model), the curve's group
+(`IqContracts`: the lowered first lookup and point addition are exact on their admitted inputs for an integer
+model), the curve's group
 law on the exact pairs (`hcurve`), the masks' failure bound (`hp`) and the fault budget `Λ`
 ([semantic guide](../../Semantic/README.md#the-premises)).
 

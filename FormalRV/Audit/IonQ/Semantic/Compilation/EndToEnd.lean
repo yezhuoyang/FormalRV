@@ -28,10 +28,8 @@ Hypotheses that remain, each named:
   the row's `requires` for a data width that covers the records (`main_admitCall_of_requires`),
   one admission contract a gadget.  It stays a hypothesis here, where the data width is any, and
   `PrintedSpec` discharges it.
-* `hcon`: the two callees lower to windows meeting `Contracts.WinOK`.  `Callees` proves the
-  lowering, the trace preservation and the avoidance of the readout's records from the
-  admission; that the windows read the exponent wires as controls stays a premise
-  (`Contracts.WinCtl`).
+* `hcon`: the two callees lower to windows meeting `Contracts.WinOK`.  `Callees.iq_windows_ok`
+  proves it from the row's `requires`, and `PrintedSpec` discharges it.
 * `hgood`: the row's bound `pGoodNum/pGoodDen` is at most the probability of a good pair of the
   command the source eventually lowers to (`Row.iqGoodProb`).  The row's bound is the run's own
   probability; `Row.iq_top_success_prob` bounds its mean over the masks.
