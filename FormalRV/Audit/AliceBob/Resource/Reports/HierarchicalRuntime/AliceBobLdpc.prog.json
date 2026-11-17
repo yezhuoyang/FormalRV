@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 1.744969,
+    "cpu_seconds": 0.21117899999999998,
     "certificate_md5": "d3ffee5d75c0b4b81c4dcc7fd9bf40be",
     "runtime": {
       "exact_ns": "18753241878000",
@@ -52,10 +52,10 @@
       "certificates_checked": 131,
       "certificates": 131,
       "longest_unit_alone_ticks": 1428,
-      "walk_cpu_seconds": 0.10143999999999997
+      "walk_cpu_seconds": 0.13296200000000002
     }
   },
-  "cpu_seconds": 1.84815,
+  "cpu_seconds": 0.346523,
   "certificate": {
     "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.prog.cert",
     "md5": "d3ffee5d75c0b4b81c4dcc7fd9bf40be",
@@ -234,7 +234,7 @@
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.runtime",
-      "joined_bytes_md5": "0e894a76a9115af5d61e15bfbf9f317f"
+      "joined_bytes_md5": "7600ca6bd5c2e1c0c10b878b1280bf08"
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.services",
@@ -242,10 +242,8 @@
     }
   ],
   "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
-  "uncommitted_sources": [
-    "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.runtime"
-  ],
-  "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+  "uncommitted_sources": [],
+  "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
   "label": "AliceBobLdpc.prog",
   "layer": "prog",
   "paper": "alicebobldpc",
@@ -281,9 +279,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "ee27b4d377e11745f09803ac581b6527",
+    "check_report_md5": "f08993f43dbab3d7db5462176bfc65df",
     "spec_md5": "7600ca6bd5c2e1c0c10b878b1280bf08",
-    "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+    "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

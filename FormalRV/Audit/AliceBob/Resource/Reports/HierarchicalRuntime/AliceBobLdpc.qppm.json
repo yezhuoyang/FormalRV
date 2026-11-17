@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 40.267221,
+    "cpu_seconds": 4.5750649999999995,
     "certificate_md5": "13dce5cd9e7d02fb586e7a1b6ef24fe0",
     "runtime": {
       "exact_ns": "103478972103000",
@@ -60,10 +60,10 @@
       "certificates_checked": 215,
       "certificates": 215,
       "longest_unit_alone_ticks": 8255,
-      "walk_cpu_seconds": 0.448016999999993
+      "walk_cpu_seconds": 0.5885369999999988
     }
   },
-  "cpu_seconds": 40.816316,
+  "cpu_seconds": 5.243627999999999,
   "certificate": {
     "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.qppm.cert",
     "md5": "13dce5cd9e7d02fb586e7a1b6ef24fe0",
@@ -297,7 +297,7 @@
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime",
-      "joined_bytes_md5": "2d831cf96de0137783cc084b018ea22e"
+      "joined_bytes_md5": "211bda26d40fe1e40d0303eaa0609122"
     },
     {
       "path": "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.services",
@@ -305,10 +305,8 @@
     }
   ],
   "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
-  "uncommitted_sources": [
-    "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime"
-  ],
-  "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+  "uncommitted_sources": [],
+  "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
   "label": "AliceBobLdpc.qppm",
   "layer": "qppm",
   "paper": "alicebobldpc",
@@ -344,9 +342,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "4669ab89af653c4dd441b99ccf2e3b92",
+    "check_report_md5": "f6b1ff85a1630caf26dc365976a0573a",
     "spec_md5": "211bda26d40fe1e40d0303eaa0609122",
-    "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+    "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

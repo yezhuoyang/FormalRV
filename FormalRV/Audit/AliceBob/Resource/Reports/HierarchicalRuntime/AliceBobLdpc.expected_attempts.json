@@ -1,7 +1,7 @@
 {
   "schema": "expected-attempts-v2",
   "producing_executable_md5": "481f37ebbfa1eb0143551a2663bc29c5",
-  "source_revision": "2b847179d2f61fceee768b5069e20956997da4ec",
+  "source_revision": "c067015dd79867696198831f1acc7b05c5df3253",
   "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
   "papers": {
     "alicebobldpc": {
@@ -438,15 +438,15 @@
       "reports": {
         "prog": {
           "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBobLdpc.prog.json",
-          "md5": "fd5d5344d2c620aef06f420a819a2c6d"
+          "md5": "88eae603c61ae171baa738dcd0191a6f"
         },
         "qppm": {
           "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBobLdpc.qppm.json",
-          "md5": "35471bc608bfee990f6195ae8fb28a1e"
+          "md5": "a4182bf3ae546c13e21df7985bfa8b5a"
         },
         "qec": {
           "path": "FormalRV/Audit/AliceBob/Resource/Reports/HierarchicalRuntime/AliceBobLdpc.qec.json",
-          "md5": "724a3fe4abd0d0caa87c923d9c83bde3"
+          "md5": "755bff55e4b1c77b1bea66c9df2ee534"
         }
       }
     }
