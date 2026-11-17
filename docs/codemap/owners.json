@@ -68,5 +68,12 @@
     "rule": "in flight: tell this session before editing",
     "paths": "compiler/analysis/system_sensitivity/{shot_count,shot_count_cases,export_hierarchy}.ml",
     "since": "2026-10-31"
+  },
+  {
+    "session": "formalrv-3d (formerly formalrv-d8; owner's order 2026-11-16: the ResourceVC paper's final results, values, gap and hierarchy analysis on the seven installed audits)",
+    "lane": "ResourceVC brought in line with FormalRV main: hierarchical_runtime.json synced from the installed hierarchy reports, expected attempts, generated rows and figures, Tables I/II/IV and the prose values",
+    "rule": "in flight: tell formalrv-3d before editing",
+    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{figures,sections,appendix,docs}/** (values of the seven audits), D:/formalrv_work/rvc-final-20261116/**",
+    "since": "2026-11-16"
   }
 ]
