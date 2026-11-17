@@ -69,6 +69,13 @@
     "paths": "compiler/analysis/system_sensitivity/{shot_count,shot_count_cases,export_hierarchy}.ml",
     "since": "2026-10-31"
   },
+  {
+    "session": "formalrv-3d (formerly formalrv-d8; owner's order 2026-11-16: the ResourceVC paper's final results, values, gap and hierarchy analysis on the seven installed audits)",
+    "lane": "ResourceVC brought in line with FormalRV main: hierarchical_runtime.json synced from the installed hierarchy reports, expected attempts, generated rows and figures, Tables I/II/IV and the prose values",
+    "rule": "in flight: tell formalrv-3d before editing",
+    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{figures,sections,appendix,docs}/** (values of the seven audits), D:/formalrv_work/rvc-final-20261116/**",
+    "since": "2026-11-16"
+  },
  {
   "session": "claude-alicebob-0003dbd0 (owner's order 2026-11-15: formalize and verify Alice & Bob's \"Shor's algorithm compiled on cat qubits: 22 593 qubits for RSA-2048 in 3.14 days\", arXiv:2610.37839)",
   "lane": "New paper audit FormalRV/Audit/AliceBob: paper model, authored logical program, lowering and proofs; a syntax or language extension only after the owner approves it",
