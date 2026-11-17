@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-17, 4,693 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,694 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-17, 4,693 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -152,6 +152,7 @@ The theorems, in the order they compose:
 | `andRelease_run`, `xClear_run`, `addNoCarry_run`, `addCarry_run`, `localAdd_run` | the runs on words of the AND release, the register cleared by `X` measurements and the measured adder of `IonQ.prog`, under any placement: the adder leaves the sum on the target and the coefficient `(√2/2)^(n − 1)`, with the carry out kept on its wire for `iqAddCarry`; `iqLocalAdd` is the adder under the map `triPad` |
 | `cmpReverse_run`, `mbuLT_run` | the measured comparison `iqMbuLT`: a wire that holds `h` is released by measurement, and the coefficient is `(√2/2)^(d + 1)·(−1)^(o ∧ (h ⊕ κ))`, `κ` the carry out of the first register plus the complement of the second |
 | `xorConst_run`, `cxConst_run`, `wrapAdd_run`, `modAddAt_run` | the approximate modular addition `iqWrapAdd` on words: the target becomes `wrapVal`, every other register is left as it was, and the coefficient is `(√2/2)^(w + kap + del − 1)·(−1)^(o ∧ (wrapCarry ⊕ wrapCmp))`; `iqModAddAt` is that gadget on a whole register |
+| `complAt_run`, `subAt_run` | the modular complement `iqModComplAt` (the register becomes `complVal`, no sign) and the subtraction `iqModSubAt` (the second operand becomes `subVal`; the only sign is the wrap addition's) |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |

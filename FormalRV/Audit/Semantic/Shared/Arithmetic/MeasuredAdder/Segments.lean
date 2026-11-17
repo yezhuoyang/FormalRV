@@ -11,6 +11,8 @@ the values `a i` on the wires `b + i`, `i < n`, as a conditional on the wire.
   `simp (disch := omega) only [seg_in, seg_out]` reads a nest of segments at a wire.
 * `seg_self`, `seg_congr`, `seg_one`: a segment that writes what the word holds is the word; a
   segment reads its values below its width only; a write of one wire is a segment.
+* `seg_comm`, `seg_idem`: segments on disjoint wires commute, and a segment written over one on
+  the same wires replaces it: a nest of segments is put in order by rewriting.
 * `wr_seg`, `lab3_seg`: `wr` at the wire map `i ↦ b + i` is a segment, and the adder's three
   registers on consecutive wires (`WireLabels.lab3`) are three segments.
 * `lab3_of_reads`: a word is three registers over itself, with the values it holds on them.
@@ -59,6 +61,19 @@ theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) 
   funext u
   simp only [seg, update]
   split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- Segments on disjoint wires commute. -/
+theorem seg_comm {b' n' : Nat} {a' : Nat → Bool} (h : b + n ≤ b' ∨ b' + n' ≤ b) :
+    seg b n a (seg b' n' a' f) = seg b' n' a' (seg b n a f) := by
+  funext u
+  simp only [seg]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- A segment written over a segment on the same wires. -/
+theorem seg_idem {a' : Nat → Bool} : seg b n a (seg b n a' f) = seg b n a f := by
+  funext u
+  simp only [seg]
+  split_ifs <;> rfl
 
 end Seg
 

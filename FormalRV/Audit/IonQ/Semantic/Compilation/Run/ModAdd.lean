@@ -13,7 +13,8 @@ its sign repaired by a comparison of the top `del` bits of the addend and of the
 
 * `tri`, `rails_tri`, `recsOff_tri`: the placement of the adder's three rails on consecutive
   wires.
-* `xorConst_run`, `cxConst_run`: the constant writers `iqXorConst` and `iqCxConst`.
+* `xLoop_run`, `xorConst_run`, `cxConst_run`: a loop of `X` gates and the constant writers
+  `iqXorConst` and `iqCxConst`.
 * `wrapVal`, `wrapCarry`, `wrapCmp`: the target after the gadget, the carry out of the window
   addition, and the comparison that repairs the released carry's sign.
 * `WrapLay`: the gadget's registers on the device; the pad may lie among the carries.
@@ -90,6 +91,27 @@ theorem recsOff_tri {a b c n m cb r : Nat} (hl : cb + r ≤ dim) (ha : cb + r �
     c := fun j hj k hk ↦ by rw [wC_tri]; omega }
 
 /-! ## The constant writers -/
+
+/-- **A loop of `X` gates**, `X q` for the loop variable below `n`: the wire of step `k`, `T k`,
+is flipped. -/
+theorem xLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String) (top q : GExpr) (n : Nat)
+    (hn : top.eval env ae = n) (T : Nat → Nat)
+    (hT : ∀ k < n, W (q.eval ((v, 0 + k) :: env) ae) = T k)
+    (hinj : ∀ i j, i < n → j < n → T i = T j → i = j) (hlt : ∀ k < n, T k < dim) (s : WState)
+    (hs : s.pend = none) :
+    exec iqGadgets ae dim true tape (d + 1) (.forRange v (.lit 0) top (.X q)) env W s =
+      .st (s.setWord (wr T (fun k ↦ !s.word (T k)) n s.word)) := by
+  obtain ⟨a, ha⟩ : ∃ a : Nat → Bool, a = fun k ↦ !s.word (T k) := ⟨_, rfl⟩
+  rw [← ha, exec_forRange, hn, show (GExpr.lit 0).eval env ae = 0 from rfl, Nat.sub_zero]
+  refine (runList_word (s := s) (g := fun k ↦ wr T a k s.word) n (fun k hk s' hs' hw' ↦ ?_) hs
+    rfl).trans rfl
+  beta_reduce at hw' ⊢
+  have hGt : wr T a k s.word (T k) = s.word (T k) :=
+    wr_off k (fun i hi e ↦ absurd (hinj k i hk (by omega) e) (by omega))
+  have hak : a k = !s.word (T k) := by rw [ha]
+  rw [exec_X iqGadgets ae dim true tape d _ W hs' _ (by rw [hT k hk]; exact hlt k hk), hT k hk,
+    hw', hGt]
+  exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k hak.symm)
 
 /-- **`iqXorConst(base, stride, n, K)` on words**, under any placement: the wire of bit `k`,
 `T k`, flipped when bit `k` of `K` is set, `k < n`. -/
@@ -806,6 +828,7 @@ theorem modAddAt_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
 
 #verify_clean rails_tri
 #verify_clean recsOff_tri
+#verify_clean xLoop_run
 #verify_clean xorConst_run
 #verify_clean cxConst_run
 #verify_clean wrapAdd_run
