@@ -1,0 +1,13 @@
+(library
+ (name ionq_source)
+ (wrapped false)
+ (modules ionq_interp)
+ (modes byte native)
+ (libraries zarith formalrv_compile))
+
+(test
+ (name ionq_source_cases)
+ (modules ionq_source_cases)
+ (modes byte exe)
+ (libraries ionq_source formalrv_compile zarith)
+ (deps (universe)))

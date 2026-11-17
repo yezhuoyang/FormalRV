@@ -1,0 +1,5 @@
+gadget iqPfFinish[q: max(aTop, max(ancB + L, ctl)) + 1, c: cb + L](L, aTop, ancB, ctl, cb):
+  for 0 ≤ i < L:
+    CX((if i + 2 < L + 1 then ancB + L - i - 2 else ctl), ancB + L - i - 1)
+    iqAndRelease(cb + i) @ pick3((if i + 2 < L + 1 then ancB + L - i - 2 else ctl), aTop + 1 - (L - i), ancB + L - i - 1)
+

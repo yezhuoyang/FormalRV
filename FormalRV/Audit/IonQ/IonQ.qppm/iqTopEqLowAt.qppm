@@ -1,0 +1,27 @@
+gadget iqTopEqLowAt(n, tau, bB):
+  for 0 <= i < tau:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[bB] X q[bB+n-(i+1)] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[bB] X q[bB+n-(i+1)]
+    when m[6·i+1]:
+      frame Z q[bB] X q[bB+n-(i+1)]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[bB] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[bB]
+    when m[6·i+3]:
+      frame Z q[bB]
+    frame Z q[bB]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[bB+n-(i+1)] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[bB+n-(i+1)]
+    when m[6·i+5]:
+      frame X q[bB+n-(i+1)]
+    frame X q[bB+n-(i+1)]
+    frame X q[bB+n-(i+1)]
+

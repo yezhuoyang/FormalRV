@@ -1,0 +1,189 @@
+import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
+
+/-!
+# The mean success of `IonQ.qppm` over the masks
+
+One theorem from the source to the artifact under faults, for the family of runs.  A run is a
+choice `ω` of the masks (the arrays `aenv ω`), with weight `w ω`.  Each run has its own row
+context: the point's values `v0` and its own bound numerator `num ω` (`withNum`).
+
+`ionq_mean_success`: if
+
+* under each choice of the masks the two callees meet the named contracts for an integer model
+  (`Contracts.IqContracts`), the data after the windows determines the group element on the pairs
+  with every window exact (`hcurve`), and every pair has an inexact window with probability at most
+  `p` over the masks (`hp`);
+* each run's row carries as its bound `num ω / pGoodDen`, the run's probability of a good pair
+  before errors rounded down to a multiple of `1/pGoodDen` (`hnum`);
+* each run's footprint fits the machine (the data width covering the records, `hdata`), and its
+  realisation `N ω` has independent stochastic faults of budget at most `Λ`;
+
+then the mean over the masks of the probability that the artifact's records hold a good pair is
+at least
+
+    exp(−Λ) · ( (max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²  −  1/pGoodDen  −  E ),
+
+with `r = ordR` and `E = (w0 + nWin·wWin)·(29·10⁻⁹ + 2⁻²⁸)` the certified synthesis budget of the
+readout.  The first term is the source bound (`Top.iq_windows_success`), the second the rounding
+of the rows' bounds, the third the approximation error, and `exp(−Λ)` the logical error
+(`StochasticSuccess.success_probability_fault`, `mean_success`).
+
+At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.4066` and at most
+`2.46` runs.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+set_option maxHeartbeats 2000000
+
+namespace FormalRV.Audit.IonQ.Compilation
+
+open scoped BigOperators
+open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParamSpecPPM
+open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpecPPM.RegionComposition (pool)
+open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
+open FormalRV.Audit.IonQ.Semantic.Bindings (iqDefs iqTop)
+open FormalRV.Audit.IonQ.Driver
+open FormalRV.Audit.IonQ.Success (Pair)
+
+/-- The point's values with the row's bound numerator `pGoodNum` set to `n`. -/
+def withNum (v0 : String → Nat) (n : Nat) : String → Nat :=
+  fun s ↦ if s = "pGoodNum" then n else v0 s
+
+open scoped Classical in
+/-- **The mean over the masks of the artifact's success under stochastic faults**, from the
+callees' contracts, the masks' failure bound and the fault budget. -/
+theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
+    (F f0 : Nat) (venv : VarEnv) (v0 : String → Nat) (num : Ω → Nat)
+    (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
+    (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
+    (hargs : ∀ ω name, name ≠ "dim" →
+      (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
+    (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
+      (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
+    (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
+      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+    (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
+    (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
+    (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)
+    (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
+    (hfuel : ∀ ω, ∃ f₀ G₀,
+      inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    -- the callees' contracts and the model under each choice of the masks
+    (mdl : Ω → IqModel δ)
+    (hcon : ∀ ω, IqContracts (v0 "dim") (aenv ω) (withNum v0 (num ω)) f0 (mdl ω))
+    (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      iqExact v0 (mdl ω) e → iqExact v0 (mdl ω) e' →
+      (iqData v0 (mdl ω) e = iqData v0 (mdl ω) e' ↔
+        (e.1.val + v0 "dlog" * e.2.val) % v0 "ordR" =
+          (e'.1.val + v0 "dlog" * e'.2.val) % v0 "ordR"))
+    (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (p : ℝ)
+    (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if iqExact v0 (mdl ω) e then 0 else 1) ≤ p)
+    -- the command each run's source eventually lowers to, and the run's bound
+    (Cs : Ω → BaseCom (v0 "dim"))
+    (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
+    (hnum : ∀ ω, (num ω : ℝ) ≤ (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) ∧
+      (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) < num ω + 1)
+    -- the machine, each run's footprint and realisation
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : iqR0 v0 + iqNE v0 ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v0 "dim")
+    (f F' sites r : Ω → Nat)
+    (hfit : ∀ ω, groundFit (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω) ab mb ma
+      (env ω) iqArtifact.prog = some (sites ω, r ω))
+    (hsites : ∀ ω, sites ω ≤ Bmax) (hrec : ∀ ω, r ω ≤ Rmax)
+    (N : Ω → Square (v0 "dim") → Square (v0 "dim")) (qs : Ω → List ℝ)
+    (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
+      (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
+    (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1) (Λ : ℝ)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
+    (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
+      iqRow.assumes (ρ ω))
+    (hcl : ∀ ω, FormalRV.QParamSpecPPM.Junk.CleanOn (v0 "dim") (pool ma mb (mb + r ω)) (ρ ω)) :
+    Real.exp (-Λ) *
+        ((max 0 (Real.sqrt (((v0 "ordR" : ℝ) - 1) / v0 "ordR" * (8 / Real.pi ^ 2) ^ 2) -
+            2 * p)) ^ 2 - 1 / (v0 "pGoodDen" : ℝ) -
+          ((v0 "w0" + v0 "nWin" * v0 "wWin" : ℕ) : ℝ) * (29 / 10 ^ 9 + 1 / 2 ^ 28)) ≤
+      ∑ ω, w ω *
+        (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
+  -- there is a run: the weights sum to one
+  have hne : Nonempty Ω := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    rw [Finset.univ_eq_empty, Finset.sum_empty] at hw1
+    exact zero_ne_one hw1
+  obtain ⟨ω0⟩ := hne
+  -- the point's clauses
+  have hreq0 : SProp'.holds iqDefs (F + 6) (c ω0) iqTop.requires := by
+    have h := hreq ω0
+    rwa [row_clauses.1, row_defs] at h
+  have R0 := iq_req_of_requires (F + 6) (c ω0) (withNum v0 (num ω0)) (hv ω0) hreq0
+  have R : IqReq v0 := ⟨R0.ww, R0.fit, R0.n2, R0.n1, R0.ord, R0.den⟩
+  obtain ⟨hdim, hn2, hn⟩ := R.layout
+  have hr : 0 < v0 "ordR" := R.ord
+  have hD0 : 0 < v0 "pGoodDen" := R.den
+  -- each run's command is the lowered program on windows meeting their contracts
+  have hwin : ∀ ω, ∃ M : Nat → BaseCom (v0 "dim"),
+      (∀ k < v0 "nWin" + 1, IqWin v0 (mdl ω) k (M k)) ∧ Cs ω = iqProgCom (v0 "dim") v0 M := by
+    intro ω
+    obtain ⟨fu, hf⟩ := inlined_gAt (aenv ω) (v0 "dim") (env ω) 0 (Cs ω) (hCs ω)
+    obtain ⟨M, hP, hlow⟩ := prog_lower (v0 "dim") fu f0 (aenv ω) (env ω) venv
+      (withNum v0 (num ω)) (IqWin v0 (mdl ω)) (hargs ω)
+      ((hcon ω).toIqWindows.mono fun _ _ h ↦ ⟨⟨h.1.ok, h.1.recs, h.1.ctrl⟩, h.2⟩)
+    have h := hf (fu + f0 + 14) (by omega) venv
+    rw [hlow, Option.some.injEq] at h
+    exact ⟨M, hP, h.symm⟩
+  choose M hP hCsM using hwin
+  -- the mean before errors
+  have hB : (max 0 (Real.sqrt (((v0 "ordR" : ℝ) - 1) / v0 "ordR" * (8 / Real.pi ^ 2) ^ 2) -
+      2 * p)) ^ 2 ≤ ∑ ω, w ω * iqGoodProb v0 (Cs ω) := by
+    refine (iq_windows_success (v0 "ordR") (v0 "dlog") hr v0 R.ww hn2 hn hdim mdl M hP
+      (fun ω ↦ (hcon ω).init) (fun ω ↦ (hcon ω).inj) hcurve w hw0 hw1 p hp).trans (le_of_eq ?_)
+    refine Finset.sum_congr rfl fun ω _ ↦ ?_
+    rw [hCsM ω]
+    rfl
+  -- each run under faults
+  have hrun : ∀ ω, Real.exp (-Λ) * ((num ω : ℝ) / (v0 "pGoodDen" : ℕ) -
+      ((v0 "w0" + v0 "nWin" * v0 "wWin" : ℕ) : ℝ) * (29 / 10 ^ 9 + 1 / 2 ^ 28)) ≤
+      (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
+    intro ω
+    have hDr : (0 : ℝ) < (v0 "pGoodDen" : ℝ) := by exact_mod_cast hD0
+    have hgood : ∀ Cs' : BaseCom (v0 "dim"),
+        GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram Cs' →
+        ((num ω : ℕ) : ℝ) / (v0 "pGoodDen" : ℝ) ≤ iqGoodProb v0 Cs' := by
+      intro Cs' h'
+      rw [GAt.unique h' (hCs ω), div_le_iff₀ hDr]
+      linarith [(hnum ω).1]
+    have h := success_probability_fault F f0 (env ω) venv (aenv ω) (c ω) (withNum v0 (num ω))
+      (hv ω) (hargs ω) (hrecord ω) (harr ω) (hreq ω)
+      ((hcon ω).toIqWindows.mono fun _ _ h ↦ h.1) hgood (fun k ↦ (hsynEq ω k).ge) (hwL ω)
+      (hwT ω) (hfuel ω) D Bmax Rmax ab mb ma hdata hD hA hR hM (f ω) (F' ω)
+      (sites ω) (r ω) (hfit ω) (hsites ω) (hrec ω) (N ω) (qs ω) (hN ω) (hlt ω) Λ (hΛ ω) (ρ ω)
+      (hvρ ω) (ha ω) (hcl ω)
+    have hagree := withLoc_agree (c ω) 0 0 0
+      (SExpr.evalF iqNoise.defs (F + 6) (c ω) iqNoise.nL)
+      (SExpr.evalF iqNoise.defs (F + 6) (c ω) iqNoise.nT) ((0 : Nat) : ℂ)
+    have hlook : ∀ s, s ∉ locNames →
+        (zeroCtx F (c ω)).lookupVar s = (withNum v0 (num ω) s : ℂ) := fun s hs ↦
+      (hagree.vars s hs).trans (hv ω s)
+    have hE := printed_budget_le (F + 6) (zeroCtx F (c ω)) (withNum v0 (num ω)) hlook
+      (fun k ↦ by
+        have e : (zeroCtx F (c ω)).lookupArr "synthEps" k = (c ω).lookupArr "synthEps" k := by
+          simp only [Ctx.lookupArr, zeroCtx, hagree.arrs]
+        rw [e]
+        exact hsynEq ω k)
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le) h
+    exact sub_le_sub_left hE _
+  exact mean_success w hw0 hw1 Λ _ _ (v0 "pGoodDen") hD0 (fun ω ↦ iqGoodProb v0 (Cs ω)) _ num
+    (fun ω ↦ (hnum ω).2) hrun hB
+
+#verify_clean ionq_mean_success
+
+end FormalRV.Audit.IonQ.Compilation

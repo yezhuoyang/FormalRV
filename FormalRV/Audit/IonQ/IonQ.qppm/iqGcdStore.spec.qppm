@@ -1,0 +1,4 @@
+spec iqGcdStore:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdStore(M, j, uB, wB, zB) + pT * NT_iqGcdStore(M, j, uB, wB, zB) + pI * N_I)
+  resource   { meas: 60, frame: 80, magicT: 0, synthEps: 0 }
+

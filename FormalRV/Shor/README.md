@@ -31,4 +31,4 @@ status are stated there.
 
 </details>
 
-Related guides: [CFS](CFS/README.md), [EkeraHastad](EkeraHastad/README.md), [GidneyInPlace](GidneyInPlace/README.md), [MainAlgorithm](MainAlgorithm/README.md), [Resource](Resource/README.md), [StandardShor](StandardShor/README.md), [VerifiedShor](VerifiedShor/README.md), [Witness](Witness/README.md).
+Related guides: [CFS](CFS/README.md), [DiscreteLog](DiscreteLog/README.md), [EkeraHastad](EkeraHastad/README.md), [GidneyInPlace](GidneyInPlace/README.md), [MainAlgorithm](MainAlgorithm/README.md), [Resource](Resource/README.md), [StandardShor](StandardShor/README.md), [VerifiedShor](VerifiedShor/README.md), [Witness](Witness/README.md).

@@ -151,17 +151,17 @@ let gidney2025 root observation =
     mul (numeric (member "qft_additions" price)) (numeric (member "addition" family_price))] in
   checked_equal "G25 source-price reconstruction" baseline (numeric (member "runtime_ns" price));
   let pinned = member "baseline" observation in
-  if text (member "listing_md5" pinned) <> "fe52f317ef5e38e8f81b59ffe7b97edd" then
+  (* The full point is the installed listing of the seven-audit standard and its strict VM report. *)
+  if text (member "listing_md5" pinned) <> "2bc9b0968a731a86e12f78cc36d113c8" then
     failwith "G25 baseline listing changed";
   let full = numeric (member "runtime_ns" pinned) in
-  checked_equal "G25 pinned full runtime" full (integer "574585943241604");
+  checked_equal "G25 pinned full runtime" full (integer "583201379307414");
   let recorded = Yojson.Safe.from_file (Filename.concat root
-    "FormalRV/Audit/Gidney2025/Resource/Reports/Sensitivity_2026_10_15/g25_sensitivity_2026_10_15.json")
-    |> member "baseline" in
+    "FormalRV/Audit/Gidney2025/Resource/Inputs/Standard/vm.json") in
   if member "status" recorded <> `String "RESOURCE_VALIDATED" ||
-     member "listing_md5" recorded <> member "listing_md5" pinned then
-    failwith "G25 cited baseline admission disagrees with the manifest";
-  checked_equal "G25 recorded baseline runtime" full (numeric (member "runtime_ns" recorded));
+     member "listing_md5" (member "provenance" recorded) <> member "listing_md5" pinned then
+    failwith "G25 cited baseline admission disagrees with the installed standard VM report";
+  checked_equal "G25 recorded baseline runtime" full (numeric (member "runtime_upper_bound_ns" recorded));
   let runs = Yojson.Safe.Util.to_list (member "runs" observation) in
   let predecessor = ref "baseline" in
   List.iter (fun r ->
@@ -284,7 +284,7 @@ let cainxu root observation =
        member "inputs_md5" provenance <> input_md5 ||
        member "machine" report <> member "machine" (member "vm_report" slow) then
       failwith "Cain-Xu paired receipt identity changed") ["vm_report";"cnot_vm_report"])
-    [slow,"a5847ba1a20ba2365ea3db10f29bbdf8"; fast,"17eab5696c38c357fd3ad6177966f7c3"];
+    [slow,"4c66734ca720767c0b53f408c514924c"; fast,"d695ca12cbfc4444f2f06c3f1ee93bad"];
   let admitted point key =
     let report = member key point in
     if text (member "status" report) <> "RESOURCE_VALIDATED" ||

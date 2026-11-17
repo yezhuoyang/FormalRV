@@ -1,0 +1,9 @@
+gadget iqHsDigit[q: max(max(sB + n, hB + hw), max(cB + hw, zB + hw)) + 1, c: cb + hw - 1](n, hw, sg, d, sB, hB, cB, zB, cb):
+  if d ≠ 0:
+    if sg = 0:
+      gidneyAddNoCarry(hw, cb) @ triPad(sB + n - d, d, zB, hB, cB)
+    else:
+      iqXorConst(hB, 1, hw, 2^hw - 1) @ id()
+      gidneyAddNoCarry(hw, cb) @ triPad(sB + n - d, d, zB, hB, cB)
+      iqXorConst(hB, 1, hw, 2^hw - 1) @ id()
+

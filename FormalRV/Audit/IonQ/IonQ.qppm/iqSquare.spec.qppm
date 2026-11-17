@@ -1,0 +1,4 @@
+spec iqSquare:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqSquare(n, xB, pB, vB, cB, cb) + pT * NT_iqSquare(n, xB, pB, vB, cB, cb) + pI * N_I)
+  resource   { meas: 128·n+128·(n·(n-1))+28·(n-1)+12·(n-1)^(2)+12, frame: 169·n+169·(n·(n-1))+40·(n-1)+16·(n-1)^(2)+18, magicT: 2·n+2·(n·(n-1)), synthEps: 0 }
+

@@ -1,0 +1,7 @@
+gadget iqHsUncompute(n, hw, sB, hB, cB, zB, cb):
+  iqHsDigit(n, hw, 1-tcE4, tcD4, sB, hB, cB, zB, cb) @ id()
+  iqHsDigit(n, hw, 1-tcE3, tcD3, sB, hB, cB, zB, cb+(hw-1)) @ id()
+  iqHsDigit(n, hw, 1-tcE2, tcD2, sB, hB, cB, zB, cb+2·(hw-1)) @ id()
+  iqHsDigit(n, hw, 1-tcE1, tcD1, sB, hB, cB, zB, cb+3·(hw-1)) @ id()
+  iqHsDigit(n, hw, 1-tcE0, tcD0, sB, hB, cB, zB, cb+4·(hw-1)) @ id()
+

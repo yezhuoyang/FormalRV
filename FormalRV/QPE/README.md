@@ -17,6 +17,7 @@ status are stated there.
 - [ControlledGates.lean](ControlledGates.lean)
 - [PhaseKickback.lean](PhaseKickback.lean)
 - [QPEAmplitude.lean](QPEAmplitude.lean)
+- [QPETwoNearest.lean](QPETwoNearest.lean): the two estimates on either side of a phase have probability at least $`8/\pi^2`$
 - [QPE.lean](QPE.lean)
 - [ControlCompileAdequacy.lean](ControlCompileAdequacy.lean)
 - [ControlCompileChannel.lean](ControlCompileChannel.lean)

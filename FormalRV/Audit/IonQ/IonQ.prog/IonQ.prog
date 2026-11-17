@@ -1,0 +1,13 @@
+use ../../Arithmetic/MeasuredAdder/measured_adder.prog
+
+params  nb, cc, kappa, delta, rho, tauz, tcD0, tcD1, tcD2, tcD3, tcD4, tcE0, tcE1, tcE2, tcE3, tcE4, gwid, hwid, gPad, gTr, gM, gG, gFix, wWin, w0, nWin, bSq, bRec, bRpl, bAff, ordR, dlog, pGoodNum, pGoodDen
+arrays  Tx, Ty, T3, Rp, Rn
+
+map pick3(a, b, c)(i) = (1-i)*a + (i%2)*b + (i/2)*c
+map tri(a, b, c)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3)
+map triS(a, sa, b, sb, c, sc)(i) = (1-i%3)*(a+sa*(i//3)) + ((i%3)%2)*(b+sb*(i//3)) + ((i%3)//2)*(c+sc*(i//3))
+map cmpMap(a, b, c, d, x)(i) = if i < 3*d then (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3) else x + (i - 3*d)
+map triPad(a, w, z, b, c)(i) = (1-i%3)*(if i//3 < w then a + i//3 else z + (i//3 - w)) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3)
+
+define iqGood(r, d, n1, n2, j, k) = ∃ t < r . 0 < t ∧ (j = ((2^n1*t) // r) % 2^n1 ∨ j = (((2^n1*t) // r) + 1) % 2^n1) ∧ (k = ((2^n2*((d*t) % r)) // r) % 2^n2 ∨ k = (((2^n2*((d*t) % r)) // r) + 1) % 2^n2)
+

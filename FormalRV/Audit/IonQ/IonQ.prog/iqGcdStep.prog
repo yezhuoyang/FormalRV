@@ -1,0 +1,14 @@
+gadget iqGcdStep[q: max(max(uB + D, wB + D), max(zM, cB + D)) + 1, c: cb + D + tr - 1](D, tr, uB, wB, zA, zM, cB, cb):
+  CX(wB + 1, zA)
+  CX(uB + 1, zA)
+  for 0 ≤ i < D:
+    CX(zA, wB + i)
+  gidneyAddNoCarry(D, cb) @ tri(uB, wB, cB)
+  for 0 ≤ i < D:
+    CX(zA, wB + i)
+  for 0 ≤ i < D-1:
+    CX(wB + i + 1, wB + i)
+    CX(wB + i, wB + i + 1)
+  iqCmpAnd(tr, cb + D - 1) @ cmpMap(uB + D - tr, wB + D - tr, cB, tr, zA)
+  iqCswap(D, zM, uB, wB) @ id()
+

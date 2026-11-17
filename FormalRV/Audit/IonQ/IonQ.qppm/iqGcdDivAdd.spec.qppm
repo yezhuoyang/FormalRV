@@ -1,0 +1,4 @@
+spec iqGcdDivAdd:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb) + pT * NT_iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb) + pI * N_I)
+  resource   { meas: 35·del+36·kap+18·n+74·(del-1)+244·(kap-1)+134·(n-1)+85, frame: 47·del+50·kap+24·n+95·(del-1)+318·(kap-1)+175·(n-1)+108, magicT: 2·(del-1)+4·(kap-1)+2·(n-1)+2, synthEps: 0 }
+

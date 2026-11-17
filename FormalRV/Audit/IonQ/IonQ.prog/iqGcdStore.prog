@@ -1,0 +1,5 @@
+gadget iqGcdStore[q: max(max(uB + M, wB + M), zB + 6) + 1](M, j, uB, wB, zB):
+  for 0 ≤ b < 5:
+    CX(zB + b, (1 - (5*j+b)%2)*(wB + M - 1 - (5*j+b)/2) + ((5*j+b)%2)*(uB + M - 1 - (5*j+b)/2))
+    CX((1 - (5*j+b)%2)*(wB + M - 1 - (5*j+b)/2) + ((5*j+b)%2)*(uB + M - 1 - (5*j+b)/2), zB + b)
+

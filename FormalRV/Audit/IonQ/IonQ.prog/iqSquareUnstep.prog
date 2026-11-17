@@ -1,0 +1,11 @@
+gadget iqSquareUnstep[q: max(pB + 2, max(vB + 2*n, cB + n + 1)), c: cb + n - si](n, si, xB, pB, vB, cB, cb):
+  for 0 ≤ k < n-1-si:
+    CX(xB + si, xB + si + 1 + k)
+  CX(xB + si, pB)
+  CX(xB + si, pB + 1)
+  gidneyAddNoCarry(n+1-si, cb) @ triPad(xB + si + 1, n-1-si, pB, vB + 2*si + 1, cB)
+  for 0 ≤ k < n-1-si:
+    CX(xB + si, xB + si + 1 + k)
+  CX(xB + si, pB)
+  CX(xB + si, pB + 1)
+

@@ -4155,6 +4155,8 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   match s with
   | Qec_ast.Surgery _ | Qec_ast.ExtractSurgery _ | Qec_ast.SplitSurgery _ ->
       refuse "legacy R2 does not lower high-rate surgery (`surgery` / `extract surgery` / `split .. -> c`)"
+  | Qec_ast.CatMeasure _ ->
+      refuse "legacy R2 does not lower cat-state measurements (`catmeasure`); use the staged compiler"
   | Qec_ast.Transversal _ | Qec_ast.TransversalFan _ ->
       refuse "legacy R2 does not lower transversal gates (`transversal`); use the staged compiler"
   | Qec_ast.Alloc (Qec_ast.ALogicalOf code, _) | Qec_ast.PrepState (_, Qec_ast.PFreshOf (code, _)) ->

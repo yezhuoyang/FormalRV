@@ -1,0 +1,19 @@
+gadget iqQrom2[q: max(max(addrB + d, ancB + d), max(o1 + n, o2 + n)) + 1, c: cb + 2^d - 1](d, n, addrB, ancB, o1, o2, ctl, base, tOff, cb):
+  if d ≠ 0:
+    CCX(ctl, addrB + d - 1, ancB + d - 1)
+    iqQrom2(d - 1, n, addrB, ancB, o1, o2, ancB + d - 1, base + 2^(d-1), tOff, cb) @ id()
+    CX(ctl, ancB + d - 1)
+    iqQrom2(d - 1, n, addrB, ancB, o1, o2, ancB + d - 1, base, tOff, cb + 2^(d-1) - 1) @ id()
+    CX(ctl, ancB + d - 1)
+    H(ancB + d - 1)
+    measure ancB + d - 1 ↦ c[cb + 2^d - 2]
+    when c[cb + 2^d - 2]:
+      CZ(ctl, addrB + d - 1)
+      X(ancB + d - 1)
+  else:
+    for 0 ≤ j < n:
+      if (Tx[tOff + base] >> j) % 2 = 1:
+        CX(ctl, o1 + j)
+      if (Ty[tOff + base] >> j) % 2 = 1:
+        CX(ctl, o2 + j)
+

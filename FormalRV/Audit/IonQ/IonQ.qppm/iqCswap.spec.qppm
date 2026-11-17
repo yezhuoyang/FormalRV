@@ -1,0 +1,4 @@
+spec iqCswap:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqCswap(n, ctl, aB, bB) + pT * NT_iqCswap(n, ctl, aB, bB) + pI * N_I)
+  resource   { meas: 46·n, frame: 45·n, magicT: 7·n, synthEps: 0 }
+

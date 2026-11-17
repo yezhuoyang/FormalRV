@@ -1,0 +1,6 @@
+gadget iqGcdGroup[q: max(max(uB + M, wB + M), max(zB + 6, cB + n + 2)) + 1, c: cb + 3*(n + 2 + tr)](n, pad, tr, M, j, uB, wB, zB, cB, cb):
+  for 0 ≤ t < 3:
+    iqGcdStep(min(n + 2, n + pad + 2 - (1000*(3*j+t))/1413), min(tr, n + pad + 2 - (1000*(3*j+t))/1413), uB, wB, zB + 2*t, zB + 2*t + 1, cB, cb + t*(n + 2 + tr)) @ id()
+  iqCompress6(zB) @ id()
+  iqGcdStore(M, j, uB, wB, zB) @ id()
+

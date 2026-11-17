@@ -1,0 +1,5 @@
+gadget iqXorConst[q: base + stride*n](base, stride, n, K):
+  for 0 ≤ k < n:
+    if (K >> k) % 2 = 1:
+      X(base + stride*k)
+

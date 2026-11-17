@@ -1,0 +1,49 @@
+gadget iqGcdStore(M, j, uB, wB, zB):
+  for 0 <= b < 5:
+    prepare |Y+> -> anc[6·b]
+    measure Z q[b+zB] X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] Z anc[6·b] -> m[12·b]
+    measure X anc[6·b] -> m[12·b+1]
+    when m[12·b]:
+      frame Z q[b+zB] X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    when m[12·b+1]:
+      frame Z q[b+zB] X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    prepare |Y+> -> anc[6·b+1]
+    measure Z q[b+zB] Z anc[6·b+1] -> m[12·b+2]
+    measure X anc[6·b+1] -> m[12·b+3]
+    when m[12·b+2]:
+      frame Z q[b+zB]
+    when m[12·b+3]:
+      frame Z q[b+zB]
+    frame Z q[b+zB]
+    prepare |Y+> -> anc[6·b+2]
+    measure X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] Z anc[6·b+2] -> m[12·b+4]
+    measure X anc[6·b+2] -> m[12·b+5]
+    when m[12·b+4]:
+      frame X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    when m[12·b+5]:
+      frame X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    frame X q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    prepare |Y+> -> anc[6·b+3]
+    measure Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] X q[b+zB] Z anc[6·b+3] -> m[12·b+6]
+    measure X anc[6·b+3] -> m[12·b+7]
+    when m[12·b+6]:
+      frame Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] X q[b+zB]
+    when m[12·b+7]:
+      frame Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] X q[b+zB]
+    prepare |Y+> -> anc[6·b+4]
+    measure Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)] Z anc[6·b+4] -> m[12·b+8]
+    measure X anc[6·b+4] -> m[12·b+9]
+    when m[12·b+8]:
+      frame Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    when m[12·b+9]:
+      frame Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    frame Z q[(1-(b+5·j) mod 2)·(M+wB-((b+5·j)/2+1))+(M+uB-((b+5·j)/2+1))·((b+5·j) mod 2)]
+    prepare |Y+> -> anc[6·b+5]
+    measure X q[b+zB] Z anc[6·b+5] -> m[12·b+10]
+    measure X anc[6·b+5] -> m[12·b+11]
+    when m[12·b+10]:
+      frame X q[b+zB]
+    when m[12·b+11]:
+      frame X q[b+zB]
+    frame X q[b+zB]
+

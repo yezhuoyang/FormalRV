@@ -1,0 +1,17 @@
+gadget iqPfStep[q: max(aTop, max(ancB + L, ctl)) + 1, c: cb + L](L, s, aTop, ancB, ctl, cb):
+  if s = 0:
+    for 1 ≤ j < L + 1:
+      CCX((if 1 < j then ancB + j - 2 else ctl), aTop + 1 - j, ancB + j - 1)
+  else:
+    for 0 ≤ i < L:
+      if s % 2^(i+1) = 0:
+        CX((if i + 2 < L + 1 then ancB + L - i - 2 else ctl), ancB + L - i - 1)
+        iqAndRelease(cb + i) @ pick3((if i + 2 < L + 1 then ancB + L - i - 2 else ctl), aTop + 1 - (L - i), ancB + L - i - 1)
+    for 1 ≤ j < L + 1:
+      if s % 2^(L-j) = 0:
+        if s % 2^(L-j+1) ≠ 0:
+          CX((if 1 < j then ancB + j - 2 else ctl), ancB + j - 1)
+    for 1 ≤ j < L + 1:
+      if s % 2^(L-j+1) = 0:
+        CCX((if 1 < j then ancB + j - 2 else ctl), aTop + 1 - j, ancB + j - 1)
+

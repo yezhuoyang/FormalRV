@@ -1,0 +1,4 @@
+spec iqGcdRecord:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdRecord(n, pad, tr, M, nG, K, uB, wB, zB, cB, cb) + pT * NT_iqGcdRecord(n, pad, tr, M, nG, K, uB, wB, zB, cB, cb) + pI * N_I)
+  resource   { meas: 140·n+1515·(n·nG)+2832·nG+921·(nG·pad)+327·(nG·tr)+134, frame: 184·n+1890·(n·nG)+3494·nG+1158·(nG·pad)+426·(nG·tr)+177, magicT: 2·n+60·(n·nG)+131·nG+33·(nG·pad)+6·(nG·tr)+2, synthEps: 0 }
+

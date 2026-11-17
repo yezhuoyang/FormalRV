@@ -264,6 +264,7 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
                [ (OOuter ("c", lo, hi - lo), "written") ] [])
     | PpmRot _ -> unsupported "a rotation"
     | Transversal _ | TransversalFan _ -> unsupported "a transversal gate"
+    | CatMeasure _ -> unsupported "a cat-state measurement"
     | MergeBatch _ -> unsupported "a merge batch" in
   let rec walk ~conds env (p : prog) = match p with
     | Skip -> ()

@@ -1,0 +1,4 @@
+spec iqAndLadderRelease:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAndLadderRelease(n, tau, cb) + pT * NT_iqAndLadderRelease(n, tau, cb) + pI * N_I)
+  resource   { meas: 13·(tau-3)+26, frame: 15·(tau-3)+30, magicT: 0, synthEps: 0 }
+

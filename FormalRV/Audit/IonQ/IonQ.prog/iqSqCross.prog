@@ -1,0 +1,9 @@
+gadget iqSqCross[q: max(max(max(xB + n, pB + 2), max(vB + n + 2, tB + n)), max(max(cB + n + 2, zB + gw), max(gB + gw, hB + hw))) + 1, c: cb + 2*(n/2) + 2*(((n/2+1)*((n/2+1)+3))/2 - 1) + 3*kap + n/2 + del - 3 + 5*(2*kap + n+2 - n/2 + rr - 3)](n, kap, del, rr, K, gw, hw, xB, pB, vB, tB, cB, zB, gB, hB, cb):
+  gidneyAddNoCarry(n/2+1, cb) @ triPad(xB, n/2, pB, xB + n/2, cB)
+  iqSquare(n/2+1, xB + n/2, pB, vB, cB, cb + n/2) @ id()
+  iqAddBMinus(n, n+2, kap, del, rr, K, vB, tB, cB, zB, cb + n/2 + ((n/2+1)*((n/2+1)+3))/2 - 1) @ id()
+  iqSquareInv(n/2+1, xB + n/2, pB, vB, cB, cb + n/2 + ((n/2+1)*((n/2+1)+3))/2 - 1 + 3*kap + n/2 + del - 3 + 5*(2*kap + n+2 - n/2 + rr - 3)) @ id()
+  iqXorConst(xB + n/2, 1, n/2+1, 2^(n/2+1) - 1) @ id()
+  gidneyAddNoCarry(n/2+1, cb + n/2 + 2*(((n/2+1)*((n/2+1)+3))/2 - 1) + 3*kap + n/2 + del - 3 + 5*(2*kap + n+2 - n/2 + rr - 3)) @ triPad(xB, n/2, pB, xB + n/2, cB)
+  iqXorConst(xB + n/2, 1, n/2+1, 2^(n/2+1) - 1) @ id()
+

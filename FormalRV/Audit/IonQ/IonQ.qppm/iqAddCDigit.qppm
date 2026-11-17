@@ -1,0 +1,6 @@
+gadget iqAddCDigit(n, kap, del, K, sg, d, sB, tB, cB, zB, cb):
+  if sg = 0:
+    iqWrapAdd(n-d, kap, del, K, sB, d+tB, tB, cB, zB, cb) @ id()
+  else:
+    iqWrapSub(n, kap, del, K, n-d, sB, tB, cB, zB, cb) @ id()
+

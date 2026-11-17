@@ -1,0 +1,4 @@
+spec iqAddBDigit:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAddBDigit(n, ns, kap, rr, K, sg, d, sB, tB, cB, zB, cb) + pT * NT_iqAddBDigit(n, ns, kap, rr, K, sg, d, sB, tB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 12·kap+12·rr+244·(kap-1)+12·(ns-n/2)+244·(rr+(ns-n/2)-1), frame: 20·kap+2·n+16·rr+318·(kap-1)+16·(ns-n/2)+318·(rr+(ns-n/2)-1), magicT: 4·(kap-1)+4·(rr+(ns-n/2)-1), synthEps: 0 }
+

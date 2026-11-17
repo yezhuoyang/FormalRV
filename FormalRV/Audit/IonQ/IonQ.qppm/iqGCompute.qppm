@@ -1,0 +1,7 @@
+gadget iqGCompute(gw, hw, hB, gB, cB, zB, cb):
+  iqGDigit(gw, hw, tcE0, tcD0, hB, gB, cB, zB, cb) @ id()
+  iqGDigit(gw, hw, tcE1, tcD1, hB, gB, cB, zB, cb+(gw-1)) @ id()
+  iqGDigit(gw, hw, tcE2, tcD2, hB, gB, cB, zB, cb+2·(gw-1)) @ id()
+  iqGDigit(gw, hw, tcE3, tcD3, hB, gB, cB, zB, cb+3·(gw-1)) @ id()
+  iqGDigit(gw, hw, tcE4, tcD4, hB, gB, cB, zB, cb+4·(gw-1)) @ id()
+

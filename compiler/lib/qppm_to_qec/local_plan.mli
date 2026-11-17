@@ -25,8 +25,10 @@ type measurement_implementation =
 
 (** Scoped provider selection before native allocation and source resolution.
     Kept source-register reads use source cells throughout this scope. Both
-    policies are restored on every exit; ordinary lowering is unchanged. *)
+    policies are restored on every exit; ordinary lowering is unchanged.
+    [internal] provides the compiler's own measurements (omitted: none does). *)
 val with_measurement_provider :
+  ?internal:(measurement_protocol -> string -> measurement_implementation option) ->
   (measurement_protocol -> string -> Qppm_ast.csite -> source_store:bool -> measurement_implementation option) ->
   (unit -> 'a) -> 'a
 val uses_source_bindings : unit -> bool

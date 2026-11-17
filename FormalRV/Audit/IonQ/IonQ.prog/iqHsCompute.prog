@@ -1,0 +1,7 @@
+gadget iqHsCompute[q: max(max(sB + n, hB + hw), max(cB + hw, zB + hw)) + 1, c: cb + 5*(hw - 1)](n, hw, sB, hB, cB, zB, cb):
+  iqHsDigit(n, hw, tcE0, tcD0, sB, hB, cB, zB, cb) @ id()
+  iqHsDigit(n, hw, tcE1, tcD1, sB, hB, cB, zB, cb + 1*(hw - 1)) @ id()
+  iqHsDigit(n, hw, tcE2, tcD2, sB, hB, cB, zB, cb + 2*(hw - 1)) @ id()
+  iqHsDigit(n, hw, tcE3, tcD3, sB, hB, cB, zB, cb + 3*(hw - 1)) @ id()
+  iqHsDigit(n, hw, tcE4, tcD4, sB, hB, cB, zB, cb + 4*(hw - 1)) @ id()
+

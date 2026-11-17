@@ -1,0 +1,6 @@
+gadget iqAddBDigit(n, ns, kap, rr, K, sg, d, sB, tB, cB, zB, cb):
+  if sg = 0:
+    iqLocalAdd(ns-n/2, rr, sB+n/2, d+tB, cB, zB, cb) @ id()
+  else:
+    iqLocalSub(n, kap, K, ns-n/2, rr, sB+n/2, tB, d, cB, zB, cb) @ id()
+

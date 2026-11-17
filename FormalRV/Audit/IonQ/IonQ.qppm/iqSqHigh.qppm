@@ -1,0 +1,6 @@
+gadget iqSqHigh(n, kap, del, rr, K, gw, hw, xB, pB, vB, tB, cB, zB, gB, hB, cb):
+  iqSquare(n/2, xB+n/2, pB, vB, cB, cb) @ id()
+  iqAddBPlus(n, n, kap, del, rr, K, vB, tB, cB, zB, cb+(3·(n/2)+(n/2)^(2))/2-1) @ id()
+  iqAddCMinus(n, kap, del, rr, K, gw, hw, vB, tB, cB, zB, gB, hB, 5·(rr+(2·kap+n-n/2)-3)+(del+kap+(cb+(3·(n/2)+(n/2)^(2))/2-1)+n/2-1)) @ id()
+  iqSquareInv(n/2, xB+n/2, pB, vB, cB, gw+2·kap+rr+10·(gw-1)+10·(hw-1)+5·(rr+(2·kap+n-n/2)-3)+5·(del+3·kap+n-3)+(del+kap+(cb+(3·(n/2)+(n/2)^(2))/2-1)+n/2-1)-3) @ id()
+

@@ -1,0 +1,4 @@
+spec iqCompress6:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqCompress6(b) + pT * NT_iqCompress6(b) + pI * N_I)
+  resource   { meas: 180, frame: 207, magicT: 17, synthEps: 0 }
+

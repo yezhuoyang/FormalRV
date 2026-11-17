@@ -1,0 +1,15 @@
+gadget iqHalveMod[q: max(bB + n, cB + 2*kap) + 1, c: cb + kap - 1](n, kap, K, bB, cB, cb):
+  CX(bB, bB + n)
+  for 0 ≤ i < kap:
+    X(bB + i)
+  iqCxConst(bB + n, cB + kap, 1, kap, K) @ id()
+  gidneyAddNoCarry(kap, cb) @ tri(cB + kap, bB, cB)
+  iqCxConst(bB + n, cB + kap, 1, kap, K) @ id()
+  for 0 ≤ i < kap:
+    X(bB + i)
+  for 0 ≤ i < n-1:
+    CX(bB + i + 1, bB + i)
+    CX(bB + i, bB + i + 1)
+  CX(bB + n, bB + n - 1)
+  CX(bB + n - 1, bB + n)
+

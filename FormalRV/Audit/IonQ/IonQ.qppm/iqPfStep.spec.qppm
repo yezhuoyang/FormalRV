@@ -1,0 +1,4 @@
+spec iqPfStep:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqPfStep(L, s, aTop, ancB, ctl, cb) + pT * NT_iqPfStep(L, s, aTop, ancB, ctl, cb) + pI * N_I)
+  resource   { meas: 73·L, frame: 91·L, magicT: 2·L, synthEps: 0 }
+

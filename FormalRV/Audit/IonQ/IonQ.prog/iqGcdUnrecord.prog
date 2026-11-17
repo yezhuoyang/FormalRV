@@ -1,0 +1,16 @@
+gadget iqGcdUnrecord[q: max(max(uB + M, wB + M), max(zB + 6, cB + n + 2)) + 1, c: cb + n + 1 + 3*nG*(n + 2 + tr)](n, pad, tr, M, nG, K, uB, wB, zB, cB, cb):
+  X(uB)
+  X(wB)
+  iqGcdUngroup(n, pad, tr, M, nG - 1, uB, wB, zB, cB, cb) @ id()
+  for 1 ≤ j < nG:
+    iqGcdUngroup(n, pad, tr, M, nG - 1 - j, uB, wB, zB, cB, cb + j*(3*(n + 2 + tr))) @ id()
+  for 0 ≤ i < n + 2:
+    X(wB + i)
+  gidneyAddNoCarry(n + 2, cb + 3*nG*(n + 2 + tr)) @ tri(uB, wB, cB)
+  for 0 ≤ i < n + 2:
+    X(wB + i)
+  for 0 ≤ i < n:
+    CX(wB + i + 1, wB + i)
+    CX(wB + i, wB + i + 1)
+  iqXorConst(uB, 1, n, 2^n - K) @ id()
+

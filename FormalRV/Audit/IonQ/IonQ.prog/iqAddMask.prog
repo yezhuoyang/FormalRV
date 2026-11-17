@@ -1,0 +1,17 @@
+gadget iqAddMask[q: 3*nb + 10 + 2*gM + 2*w0, c: cb + (nb + kappa + delta - 1)](neg, wi, cb):
+  for 0 ≤ k < nb:
+    if neg = 0:
+      if (Rp[wi] >> k) % 2 = 1:
+        X((2*nb + 9 + 2*gM) + k)
+    else:
+      if (Rn[wi] >> k) % 2 = 1:
+        X((2*nb + 9 + 2*gM) + k)
+  iqModAddAt(nb, kappa, delta, cc, cb, (2*nb + 9 + 2*gM), (nb + 1), (nb + 7 + 2*gM)) @ id()
+  for 0 ≤ k < nb:
+    if neg = 0:
+      if (Rp[wi] >> k) % 2 = 1:
+        X((2*nb + 9 + 2*gM) + k)
+    else:
+      if (Rn[wi] >> k) % 2 = 1:
+        X((2*nb + 9 + 2*gM) + k)
+

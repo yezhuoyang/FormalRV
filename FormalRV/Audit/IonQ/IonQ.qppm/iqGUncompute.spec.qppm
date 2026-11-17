@@ -1,0 +1,4 @@
+spec iqGUncompute:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGUncompute(gw, hw, hB, gB, cB, zB, cb) + pT * NT_iqGUncompute(gw, hw, hB, gB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 12·(gw-tcD0)+12·(gw-tcD1)+12·(gw-tcD2)+12·(gw-tcD3)+12·(gw-tcD4)+244·(gw-(tcD0+1))+244·(gw-(tcD1+1))+244·(gw-(tcD2+1))+244·(gw-(tcD3+1))+244·(gw-(tcD4+1)), frame: 18·(gw-tcD0)+18·(gw-tcD1)+18·(gw-tcD2)+18·(gw-tcD3)+18·(gw-tcD4)+318·(gw-(tcD0+1))+318·(gw-(tcD1+1))+318·(gw-(tcD2+1))+318·(gw-(tcD3+1))+318·(gw-(tcD4+1)), magicT: 4·(gw-(tcD0+1))+4·(gw-(tcD1+1))+4·(gw-(tcD2+1))+4·(gw-(tcD3+1))+4·(gw-(tcD4+1)), synthEps: 0 }
+

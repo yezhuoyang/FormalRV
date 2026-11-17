@@ -1,0 +1,7 @@
+gadget iqModCompl[q: 3*n, c: cb + kap - 1](n, kap, K, cb):
+  for 0 ≤ i < n:
+    X(3*i+1)
+  iqXorConst(3*kap+2, 3, kap, 2^kap - K) @ id()
+  gidneyAddNoCarry(kap, cb) @ triS(3*kap+2, 3, 1, 3, 2, 3)
+  iqXorConst(3*kap+2, 3, kap, 2^kap - K) @ id()
+

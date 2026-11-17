@@ -5205,6 +5205,151 @@ let () =
   extractor_extract := expand_extractor_extract;
   extractor_split := expand_extractor_split
 
+(* ---- a cat-state measurement (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A) ----
+
+   `CAT W = catmeasure P0 & P1 .. on F[e] with ancilla[..) rounds=R -> c[..) ..`: R cycles; in each,
+   every product's cat cycle (`Sysc_cat_measure.cycle`) and then one round of the block's checks (the
+   block's round helper, as a re-encoding calls it). After the cycles: the decode of the block's
+   syndrome, the decode of the cats' bits, and for each product its outcome bit, the parity of the last
+   cycle's value bits.
+
+   A factor with a symbolic logical qubit is dispatched as `factor_cases` dispatches a merge's: one
+   alternative a case, each under its 0/1 presence, and the declaration must give a representative of
+   every case. The certificate is run here on every case (A-C1 and A-C2 for the declaration, A-C3 for
+   every two alternatives of two products that the presences do not exclude). The cat qubits of a cycle
+   are requested by it, so the statement's ancilla band is only checked for its width, 2 W a product. *)
+let cat_decls () : Qec_ast.cat_decl list =
+  List.filter_map (function Qec_ast.SCat d -> Some d | _ -> None) !file_surgery
+
+let expand_cat_measure (e : env) ~(cats : string list) ~(wname : string) ~(products : Qec_ast.ltarget list)
+    ~(blocks : (string * idx) list) ~(stitch : int) ~(anc : Qec_ast.band) ~(rounds : idx) ~(out : Qec_ast.band) : prog =
+  let where = Printf.sprintf "%s: catmeasure `%s`" e.unit_name wname in
+  if products = [] then refuse "%s measures no product" where;
+  (match blocks with
+   | [ _ ] -> ()
+   | [ (fa, pa); (fb, pb) ] ->
+       (* two blocks of one family are different when their indices differ by a nonzero number *)
+       if String.equal fa fb && (match fold (Sub (pa, pb)), fold (Sub (pb, pa)) with
+                                 | Lit 0, Lit 0 -> true
+                                 | Lit _, _ | _, Lit _ -> false
+                                 | _ -> true) then
+         refuse "%s: its two blocks are not shown to be different" where
+   | _ -> refuse "%s measures on one block or on two" where);
+  if List.length cats <> List.length blocks then
+    refuse "%s names %d cats for %d blocks" where (List.length cats) (List.length blocks);
+  let on (fam, patch) (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam fam && lit_eq f.Qec_ast.patch patch in
+  List.iter (List.iter (fun (f : Qec_ast.lfactor) ->
+      if f.Qec_ast.lsel <> None then refuse "%s: a factor under a record selector" where;
+      if not (List.exists (fun b -> on b f) blocks) then
+        refuse "%s: a factor outside the measured blocks" where)) products;
+  (* each block: a factor that names it, its code and its declaration *)
+  let sides = List.map2 (fun cat ((fam, patch) as b) ->
+      let anchor = match List.find_opt (on b) (List.concat products) with
+        | Some f -> f | None -> refuse "%s: no product has a factor on %s[%s]" where fam (pp (fold patch)) in
+      let d = match List.find_opt (fun (d : Qec_ast.cat_decl) -> d.Qec_ast.cname = cat) (cat_decls ()) with
+        | Some d -> d | None -> refuse "%s names the cat `%s`, which the file does not declare" where cat in
+      let code = factor_code e anchor in
+      (try ignore (Qec_cat_measure_certificate.check_decl [ code ] d)
+       with Qec_cat_measure_certificate.Invalid m -> refuse "%s: %s" where m);
+      (b, anchor, d, code)) cats blocks in
+  let verify = match List.sort_uniq compare (List.map (fun (_, _, (d : Qec_ast.cat_decl), _) -> d.Qec_ast.cverify) sides) with
+    | [ v ] -> v | _ -> refuse "%s: its cats declare different numbers of verification rounds" where in
+  (* the cases of a part: every assignment of literal logical qubits to its factors *)
+  let cases (d : Qec_ast.cat_decl) (t : Qec_ast.ltarget) : (idx * Qec_ast.cat_row) list =
+    let rec go (fs : Qec_ast.lfactor list) : (idx * (Qppm_ast.pkind * int) list) list =
+      match fs with
+      | [] -> [ (Lit 1, []) ]
+      | f :: rest ->
+          let tails = go rest in
+          List.concat_map (fun (present, j) ->
+              List.map (fun (p, ops) -> (fold (Mul (present, p)), (f.Qec_ast.lkind, j) :: ops)) tails)
+            (factor_cases e f) in
+    let all = List.filter (fun (p, ops) ->
+        fold p <> Lit 0 && List.length (List.sort_uniq compare (List.map snd ops)) = List.length ops) (go t) in
+    if List.length all > 4096 then refuse "%s: a product has %d cases of its logical qubits" where (List.length all);
+    List.map (fun (present, ops) ->
+        match Qec_cat_measure_certificate.row_of d ops with
+        | Some r -> (present, r)
+        | None -> refuse "%s: the cat `%s` gives no representative of `%s`" where d.Qec_ast.cname
+                    (Cat_measure_certificate.product_pretty ops)) all in
+  (* a product: its parts, in the blocks' order *)
+  let parts_of (t : Qec_ast.ltarget) =
+    List.filter_map (fun (b, anchor, d, _) ->
+        match List.filter (on b) t with
+        | [] -> None
+        | part -> Some (b, anchor, d, cases d part)) sides in
+  let per_product = List.map parts_of products in
+  (* A-C3 on every two alternatives of two products on one block *)
+  let rec pairs = function
+    | [] -> ()
+    | a :: rest ->
+        List.iter (fun b ->
+            List.iter (fun (ba, _, _, ca) -> List.iter (fun (bb, _, _, cb) ->
+                if ba = bb then
+                  List.iter (fun (pa, ra) -> List.iter (fun (pb, rb) ->
+                      if fold (Mul (pa, pb)) <> Lit 0 then
+                        (try Qec_cat_measure_certificate.check_together ~where [ ra; rb ]
+                         with Qec_cat_measure_certificate.Invalid m -> refuse "%s" m)) cb) ca) b) a) rest;
+        pairs rest in
+  pairs per_product;
+  let two = List.filter (fun ps -> List.length ps = 2) per_product in
+  if two <> [] && stitch < 1 then refuse "%s: a product on two blocks needs `stitch=K`" where;
+  if two = [] && stitch <> 0 then refuse "%s: `stitch=` without a product on two blocks" where;
+  let room = List.fold_left (fun n ps ->
+      List.fold_left (fun n (_, _, (d : Qec_ast.cat_decl), _) -> n + 2 * d.Qec_ast.cweight) n ps
+      + (if List.length ps = 2 then 2 * stitch else 0)) 0 per_product in
+  let count = List.length products in
+  require_width "catmeasure ancilla band" anc (Lit room);
+  require_width "catmeasure outcome band" out (Lit (count + List.length two));
+  let pre = release_held e in
+  (* the cat of a part is as wide as its widest representative *)
+  let part (_, anchor, _, cs) : Sysc_cat_measure.part =
+    { Sysc_cat_measure.w = List.fold_left (fun m (_, (r : Qec_ast.cat_row)) -> max m (List.length r.Qec_ast.cgphysical)) 1 cs
+    ; alternatives = List.map (fun (present, (r : Qec_ast.cat_row)) ->
+          { Sysc_cat_measure.present; negative = r.Qec_ast.cgnegative
+          ; sites = List.map (fun (l, q) -> (block_qubit e anchor q, Surgery_algebra.code_pauli l)) r.Qec_ast.cgphysical }) cs } in
+  let parts = List.map (List.map part) per_product in
+  let v = fresh e "rv_catround" in
+  let bits = List.map (fun _ -> fresh e "catbits") products in
+  let cycles = List.map2 (fun ps b ->
+      Sysc_cat_measure.cycle ~fresh:(fresh e) ~when_present:(when_present e) ~verify ~stitch ~parts:ps ~bits:b ~at:(Var v))
+      parts bits in
+  (* each block's round of the cycle, into fresh invented syndrome bits. The rounds of one cycle
+     work in one frame, a cycle after another: the allocations of a cycle then lie within its pitch *)
+  let pitch = List.fold_left (fun n (_, _, _, code) -> n + Code.check_count code) 0 sides in
+  let work = fresh e "w" in
+  let rounds_of = List.mapi (fun i (_, anchor, _, code) ->
+      let checks = Code.check_count code in
+      let before = List.fold_left (fun n (_, _, _, c) -> n + Code.check_count c) 0 (List.filteri (fun j _ -> j < i) sides) in
+      let helper = round_helper_name ?code:(code_tag code) ~port:(is_port anchor) None in
+      use_helper e helper;
+      let syn = fresh e "s" in
+      ( [ IDef (syn, fold (Mul (rounds, Lit checks)), Syn) ]
+      , Call (helper,
+          [ block_base e anchor
+          ; fold (Add (Var (base_var work), Add (Mul (Var v, Lit pitch), Lit before)))
+          ; fold (Add (Var (base_var syn), Mul (Var v, Lit checks))) ])
+      , decode_jobs ~per:checks e rounds syn (Lit 0) )) sides in
+  let last = fold (Sub (rounds, Lit 1)) in
+  let per ps = Sysc_cat_measure.bits_per_cycle ~verify ~stitch ps in
+  let outcomes = List.mapi (fun j (ps, b) ->
+      Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ Sysc_cat_measure.value_bits ~verify ~stitch ~parts:ps ~bits:b ~at:last ],
+                  BQ (Rec, fold (Add (out.Qec_ast.lo, Lit j)), Lit 1), Lit (2 * Sysc_cat_measure.weight ps))))
+      (List.combine parts bits) in
+  (* the stitches of a product on two blocks: the parity of the first pair, over the cycles *)
+  let flips = List.mapi (fun s (ps, b) ->
+      let r = fresh e "rv_parity" in
+      Op (Parity (r, rounds, Lit 1, [ Sysc_cat_measure.stitch_bits ~verify ~stitch ~parts:ps ~bits:b ~at:(Var r) ],
+                  BQ (Rec, fold (Add (out.Qec_ast.lo, Lit (count + s))), Lit 1), fold (Mul (rounds, Lit 2)))))
+      (List.filter (fun (ps, _) -> Sysc_cat_measure.stitched ps) (List.combine parts bits)) in
+  seq pre (seq_all
+    (Def (work, fold (Mul (rounds, Lit pitch)), GFrame) :: List.concat_map (fun (defs, _, _) -> defs) rounds_of
+     @ List.map2 (fun ps b -> IDef (b, fold (Mul (rounds, Lit (per ps))), Syn)) parts bits
+     @ [ For (v, Lit 0, rounds, seq_all (cycles @ List.map (fun (_, call, _) -> call) rounds_of)) ]
+     @ List.map (fun (_, _, jobs) -> jobs) rounds_of
+     @ List.map2 (fun ps b -> Op (Decode (rounds, [ BI (b, Lit 0, fold (Mul (rounds, Lit (per ps)))) ], None))) parts bits
+     @ outcomes @ flips))
+
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
   | Qec_ast.Alloc (Qec_ast.APhys, b) ->
@@ -5342,6 +5487,9 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       seq pre (expand_measure e f b)
   | Qec_ast.Transversal { tgate; tblocks } -> expand_transversal e tgate tblocks
   | Qec_ast.TransversalFan { ugate; ucover; ufan } -> expand_cover_fan e ugate ucover ufan
+  | Qec_ast.CatMeasure { cmcats; cmname; cmproducts; cmblocks; cmstitch; cmanc; cmrounds; cmout; _ } ->
+      expand_cat_measure e ~cats:cmcats ~wname:cmname ~products:cmproducts ~blocks:cmblocks ~stitch:cmstitch
+        ~anc:cmanc ~rounds:cmrounds ~out:cmout
   | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
       let fv = fresh e "rv_parity" in
       let bands = List.map (band_rename e v fv) (sel_bands e sels) in
@@ -6309,6 +6457,7 @@ let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
     | Qec_ast.CondFrame (ss, _) | Qec_ast.CondMerge (ss, _, _) -> sels ss
     | Qec_ast.StoreSrc (_, _, sel) -> sels [ sel ]
     | Qec_ast.Surgery { sout; _ } -> b Rec sout
+    | Qec_ast.CatMeasure { cmout; _ } -> b Rec cmout
     | Qec_ast.ExtractSurgery (_, _, _, s) -> b Syn s
     | Qec_ast.SplitSurgery (_, _, _, x) -> b Rec x
     | _ -> [] in

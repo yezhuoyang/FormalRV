@@ -1,0 +1,4 @@
+spec iqModCompl:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqModCompl(n, kap, K, cb) + pT * NT_iqModCompl(n, kap, K, cb) + pI * N_I)
+  resource   { meas: 6·kap+122·(kap-1), frame: 10·kap+n+159·(kap-1), magicT: 2·(kap-1), synthEps: 0 }
+

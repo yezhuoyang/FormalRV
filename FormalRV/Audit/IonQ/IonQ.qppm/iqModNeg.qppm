@@ -1,0 +1,10 @@
+gadget iqModNeg(n, kap, tau, K, cb):
+  iqModCompl(n, kap, K-1, cb) @ id()
+  iqTopEqLow(n, tau) @ id()
+  iqAndLadder(n, tau) @ id()
+  iqTopEqLow(n, tau) @ id()
+  iqCxConst(3·(n-tau)+2, 1, 3, n, 2^(n)-K) @ id()
+  iqTopEqLow(n, tau) @ id()
+  iqAndLadderRelease(n, tau, cb+kap-1) @ id()
+  iqTopEqLow(n, tau) @ id()
+

@@ -151,6 +151,11 @@ let surgery_decl_lines ?(syms : code_symmetry list = []) d =
                  | None -> List.map system_row_line s.srows)
        | None -> (header ^ ":") :: List.map (fun r -> "    " ^ system_row_line r) s.srows)
   | SSym y -> [ Printf.sprintf "  symmetry %s of %s shift=%d labels=%d" y.yname y.ycode y.yorder y.ystride ]
+  | SCat c ->
+      let word ops = String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (surgery_letter l) i) ops) in
+      Printf.sprintf "  cat %s on %s weight=%d verify=%d:" c.cname c.ccode c.cweight c.cverify
+      :: List.map (fun r -> Printf.sprintf "    gives[%d] %s =%s %s" r.cgindex (word r.cglogical)
+                             (if r.cgnegative then " -" else "") (word r.cgphysical)) c.crows
 
 let stmt_lines (fam : string) (s : stmt) : string list =
   match s with
@@ -198,6 +203,13 @@ let stmt_lines (fam : string) (s : stmt) : string list =
                                    [ Printf.sprintf "ALL %s from %s to %s . %s[%s]" v (pp (fold_pr lo)) (pp (fold_pr hi)) f (pp (fold_pr i)) ])))
           (fmt_band x.sanc) (fmt_band x.sout)
           (if x.scommuting then "proved" else "required") (if x.sdistinct then "proved" else "required") ]
+  | CatMeasure x ->
+      [ Printf.sprintf "%s %s = catmeasure %s on %s%s with ancilla%s rounds=%s -> c%s commuting=%s disjoint=%s"
+          (String.concat "+" x.cmcats) x.cmname (String.concat " & " (List.map (fmt_target fam) x.cmproducts))
+          (String.concat ", " (List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") x.cmblocks))
+          (if x.cmstitch = 0 then "" else Printf.sprintf " stitch=%d" x.cmstitch)
+          (fmt_band x.cmanc) (pp (fold_pr x.cmrounds)) (fmt_band x.cmout)
+          (if x.cmcommuting then "proved" else "required") (if x.cmdisjoint then "proved" else "required") ]
   | ExtractSurgery (n, r, a, s) ->
       [ Printf.sprintf "extract surgery %s rounds=%s using ancilla%s -> syndrome%s" n (pp (fold_pr r)) (fmt_band a) (fmt_band s) ]
   | SplitSurgery (ps, pf, n, b) ->

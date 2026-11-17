@@ -1,0 +1,163 @@
+gadget iqCswap(n, ctl, aB, bB):
+  for 0 <= i < n:
+    prepare |Y+> -> anc[27·i]
+    measure Z q[bB+i] X q[aB+i] Z anc[27·i] -> m[46·i]
+    measure X anc[27·i] -> m[46·i+1]
+    when m[46·i]:
+      frame Z q[bB+i] X q[aB+i]
+    when m[46·i+1]:
+      frame Z q[bB+i] X q[aB+i]
+    prepare |Y+> -> anc[27·i+1]
+    measure X q[aB+i] Z anc[27·i+1] -> m[46·i+2]
+    measure X anc[27·i+1] -> m[46·i+3]
+    when m[46·i+2]:
+      frame X q[aB+i]
+    when m[46·i+3]:
+      frame X q[aB+i]
+    frame X q[aB+i]
+    prepare |Y+> -> anc[27·i+2]
+    measure X q[bB+i] Z anc[27·i+2] -> m[46·i+4]
+    measure X anc[27·i+2] -> m[46·i+5]
+    when m[46·i+4]:
+      frame X q[bB+i]
+    when m[46·i+5]:
+      frame X q[bB+i]
+    frame Z q[bB+i]
+    prepare |T> -> anc[27·i+3]
+    measure Z q[ctl] Z anc[27·i+3] -> m[46·i+6]
+    measure X anc[27·i+3] -> m[46·i+7]
+    when m[46·i+7]:
+      frame Z q[ctl]
+    when m[46·i+6]:
+      prepare |Y+> -> anc[27·i+4]
+      measure Z q[ctl] Z anc[27·i+4] -> m[46·i+8]
+      measure X anc[27·i+4] -> m[46·i+9]
+      when m[46·i+8]:
+        frame Z q[ctl]
+      when m[46·i+9]:
+        frame Z q[ctl]
+    prepare |T> -> anc[27·i+6]
+    measure Z q[aB+i] Z anc[27·i+6] -> m[46·i+10]
+    measure X anc[27·i+6] -> m[46·i+11]
+    when m[46·i+11]:
+      frame Z q[aB+i]
+    when m[46·i+10]:
+      prepare |Y+> -> anc[27·i+7]
+      measure Z q[aB+i] Z anc[27·i+7] -> m[46·i+12]
+      measure X anc[27·i+7] -> m[46·i+13]
+      when m[46·i+12]:
+        frame Z q[aB+i]
+      when m[46·i+13]:
+        frame Z q[aB+i]
+    prepare |T> -> anc[27·i+9]
+    measure Z q[bB+i] Z anc[27·i+9] -> m[46·i+14]
+    measure X anc[27·i+9] -> m[46·i+15]
+    when m[46·i+15]:
+      frame Z q[bB+i]
+    when m[46·i+14]:
+      prepare |Y+> -> anc[27·i+10]
+      measure Z q[bB+i] Z anc[27·i+10] -> m[46·i+16]
+      measure X anc[27·i+10] -> m[46·i+17]
+      when m[46·i+16]:
+        frame Z q[bB+i]
+      when m[46·i+17]:
+        frame Z q[bB+i]
+    prepare |T> -> anc[27·i+12]
+    measure Z q[ctl] Z q[aB+i] Z anc[27·i+12] -> m[46·i+18]
+    measure X anc[27·i+12] -> m[46·i+19]
+    when m[46·i+19]:
+      frame Z q[ctl] Z q[aB+i]
+    when m[46·i+18]:
+      prepare |Y+> -> anc[27·i+13]
+      measure Z q[ctl] Z q[aB+i] Z anc[27·i+13] -> m[46·i+20]
+      measure X anc[27·i+13] -> m[46·i+21]
+      when m[46·i+20]:
+        frame Z q[ctl] Z q[aB+i]
+      when m[46·i+21]:
+        frame Z q[ctl] Z q[aB+i]
+    prepare |Y+> -> anc[27·i+14]
+    measure Z q[ctl] Z q[aB+i] Z anc[27·i+14] -> m[46·i+22]
+    measure X anc[27·i+14] -> m[46·i+23]
+    when m[46·i+22]:
+      frame Z q[ctl] Z q[aB+i]
+    when m[46·i+23]:
+      frame Z q[ctl] Z q[aB+i]
+    frame Z q[ctl] Z q[aB+i]
+    prepare |T> -> anc[27·i+15]
+    measure Z q[ctl] Z q[bB+i] Z anc[27·i+15] -> m[46·i+24]
+    measure X anc[27·i+15] -> m[46·i+25]
+    when m[46·i+25]:
+      frame Z q[ctl] Z q[bB+i]
+    when m[46·i+24]:
+      prepare |Y+> -> anc[27·i+16]
+      measure Z q[ctl] Z q[bB+i] Z anc[27·i+16] -> m[46·i+26]
+      measure X anc[27·i+16] -> m[46·i+27]
+      when m[46·i+26]:
+        frame Z q[ctl] Z q[bB+i]
+      when m[46·i+27]:
+        frame Z q[ctl] Z q[bB+i]
+    prepare |Y+> -> anc[27·i+17]
+    measure Z q[ctl] Z q[bB+i] Z anc[27·i+17] -> m[46·i+28]
+    measure X anc[27·i+17] -> m[46·i+29]
+    when m[46·i+28]:
+      frame Z q[ctl] Z q[bB+i]
+    when m[46·i+29]:
+      frame Z q[ctl] Z q[bB+i]
+    frame Z q[ctl] Z q[bB+i]
+    prepare |T> -> anc[27·i+18]
+    measure Z q[aB+i] Z q[bB+i] Z anc[27·i+18] -> m[46·i+30]
+    measure X anc[27·i+18] -> m[46·i+31]
+    when m[46·i+31]:
+      frame Z q[aB+i] Z q[bB+i]
+    when m[46·i+30]:
+      prepare |Y+> -> anc[27·i+19]
+      measure Z q[aB+i] Z q[bB+i] Z anc[27·i+19] -> m[46·i+32]
+      measure X anc[27·i+19] -> m[46·i+33]
+      when m[46·i+32]:
+        frame Z q[aB+i] Z q[bB+i]
+      when m[46·i+33]:
+        frame Z q[aB+i] Z q[bB+i]
+    prepare |Y+> -> anc[27·i+20]
+    measure Z q[aB+i] Z q[bB+i] Z anc[27·i+20] -> m[46·i+34]
+    measure X anc[27·i+20] -> m[46·i+35]
+    when m[46·i+34]:
+      frame Z q[aB+i] Z q[bB+i]
+    when m[46·i+35]:
+      frame Z q[aB+i] Z q[bB+i]
+    frame Z q[aB+i] Z q[bB+i]
+    prepare |T> -> anc[27·i+21]
+    measure Z q[ctl] Z q[aB+i] Z q[bB+i] Z anc[27·i+21] -> m[46·i+36]
+    measure X anc[27·i+21] -> m[46·i+37]
+    when m[46·i+37]:
+      frame Z q[ctl] Z q[aB+i] Z q[bB+i]
+    when m[46·i+36]:
+      prepare |Y+> -> anc[27·i+22]
+      measure Z q[ctl] Z q[aB+i] Z q[bB+i] Z anc[27·i+22] -> m[46·i+38]
+      measure X anc[27·i+22] -> m[46·i+39]
+      when m[46·i+38]:
+        frame Z q[ctl] Z q[aB+i] Z q[bB+i]
+      when m[46·i+39]:
+        frame Z q[ctl] Z q[aB+i] Z q[bB+i]
+    prepare |Y+> -> anc[27·i+24]
+    measure X q[bB+i] Z anc[27·i+24] -> m[46·i+40]
+    measure X anc[27·i+24] -> m[46·i+41]
+    when m[46·i+40]:
+      frame X q[bB+i]
+    when m[46·i+41]:
+      frame X q[bB+i]
+    prepare |Y+> -> anc[27·i+25]
+    measure Z q[bB+i] X q[aB+i] Z anc[27·i+25] -> m[46·i+42]
+    measure X anc[27·i+25] -> m[46·i+43]
+    when m[46·i+42]:
+      frame Z q[bB+i] X q[aB+i]
+    when m[46·i+43]:
+      frame Z q[bB+i] X q[aB+i]
+    prepare |Y+> -> anc[27·i+26]
+    measure X q[aB+i] Z anc[27·i+26] -> m[46·i+44]
+    measure X anc[27·i+26] -> m[46·i+45]
+    when m[46·i+44]:
+      frame X q[aB+i]
+    when m[46·i+45]:
+      frame X q[aB+i]
+    frame X q[aB+i]
+

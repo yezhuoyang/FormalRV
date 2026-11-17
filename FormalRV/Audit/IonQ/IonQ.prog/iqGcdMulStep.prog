@@ -1,0 +1,13 @@
+gadget iqGcdMulStep[q: max(max(aB + n, bB + n + 1), max(zM, cB + n)) + 1, c: cb + (n + 2*kap + del + tau - 2)](n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb):
+  iqCswap(n, zM, aB, bB) @ id()
+  iqDoubleMod(n, kap, K, bB, cB, cb) @ id()
+  for 0 ≤ i < n:
+    CX(zA, bB + i)
+    X(bB + i)
+  iqModAddAt(n, kap, del, K, cb + kap - 1, aB, bB, cB) @ id()
+  for 0 ≤ i < n:
+    CX(zA, bB + i)
+    X(bB + i)
+  if fix ≠ 0:
+    iqZeroPSwap(n, tau, K, zA, bB, cB, cb + n + 2*kap + del - 2) @ id()
+

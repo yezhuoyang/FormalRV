@@ -1,0 +1,5 @@
+gadget iqModSubAt[q: max(aB, max(bB, cB)) + n, c: cb + n + 3*kap + del - 3](n, kap, del, K, cb, aB, bB, cB):
+  iqModComplAt(n, kap, K, cb, bB, cB) @ id()
+  iqWrapAdd(n, kap, del, K, aB, bB, bB, cB, cB + kap, cb + kap - 1) @ id()
+  iqModComplAt(n, kap, K, cb + n + 2*kap + del - 2, bB, cB) @ id()
+

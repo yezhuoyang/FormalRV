@@ -1,0 +1,4 @@
+spec iqHsUncompute:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqHsUncompute(n, hw, sB, hB, cB, zB, cb) + pT * NT_iqHsUncompute(n, hw, sB, hB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 60·hw+1220·(hw-1), frame: 90·hw+1590·(hw-1), magicT: 20·(hw-1), synthEps: 0 }
+

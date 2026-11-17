@@ -37,6 +37,7 @@ let statement = function
   | SplitSurgery (ts, f, _, b) -> List.concat_map target (surgery_products ~products:ts ~pfam:f) @ band b
   | Transversal x -> List.concat_map factor x.tblocks
   | TransversalFan x -> factor x.ucover @ [x.ufan.flo; x.ufan.fhi]
+  | CatMeasure x -> List.concat_map target x.cmproducts @ List.map snd x.cmblocks @ [ x.cmrounds ] @ band x.cmanc @ band x.cmout
 let totals t = [t.t_bits;t.t_anc;t.t_qubits]
 
 let validate (file : qec_file) =

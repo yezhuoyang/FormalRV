@@ -1,0 +1,4 @@
+spec iqTopEqLowAt:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqTopEqLowAt(n, tau, bB) + pT * NT_iqTopEqLowAt(n, tau, bB) + pI * N_I)
+  resource   { meas: 6·tau, frame: 9·tau, magicT: 0, synthEps: 0 }
+

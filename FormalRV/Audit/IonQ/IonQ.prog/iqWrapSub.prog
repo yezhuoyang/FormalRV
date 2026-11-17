@@ -1,0 +1,5 @@
+gadget iqWrapSub[q: max(max(sA + w, tB + n), max(cB + n, zB + kap)) + 1, c: cb + 3*kap + w + del - 3](n, kap, del, K, w, sA, tB, cB, zB, cb):
+  iqComplC(n, kap, K, tB, cB, zB, cb) @ id()
+  iqWrapAdd(w, kap, del, K, sA, tB + n - w, tB, cB, zB, cb + kap - 1) @ id()
+  iqComplC(n, kap, K, tB, cB, zB, cb + 2*kap + w + del - 2) @ id()
+

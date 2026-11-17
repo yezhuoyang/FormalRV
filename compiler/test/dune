@@ -1941,3 +1941,14 @@
  (libraries formalrv_compile unix)
  (deps (universe))
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
+
+(test
+ (name cat_measure)
+ (modules cat_measure)
+ (libraries formalrv_compile))
+
+
+(test
+ (name cat_measure_pass)
+ (modules cat_measure_pass)
+ (libraries formalrv_compile))

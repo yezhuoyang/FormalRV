@@ -1,0 +1,4 @@
+spec iqSqCross:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqSqCross(n, kap, del, rr, K, gw, hw, xB, pB, vB, tB, cB, zB, gB, hB, cb) + pT * NT_iqSqCross(n, kap, del, rr, K, gw, hw, xB, pB, vB, tB, cB, zB, gB, hB, cb) + pI * N_I)
+  resource   { meas: 35·del+90·kap+60·rr+74·(del-1)+1586·(kap-1)+60·(n+2-n/2)+1220·(rr+(n+2-n/2)-1)+122·(n/2+1-(n/2-1))+6·(n/2+2-(n/2-1))+278·(n/2-1)+140·((n/2-1)·(n/2))+12·(n/2-(n/2-1))+674·(n/2)+140·(n/2)^(2)+381, frame: 47·del+144·kap+12·n+80·rr+95·(del-1)+2067·(kap-1)+80·(n+2-n/2)+1590·(rr+(n+2-n/2)-1)+159·(n/2+1-(n/2-1))+8·(n/2+2-(n/2-1))+364·(n/2-1)+183·((n/2-1)·(n/2))+16·(n/2-(n/2-1))+889·(n/2)+185·(n/2)^(2)+502, magicT: 2·(del-1)+26·(kap-1)+20·(rr+(n+2-n/2)-1)+2·(n/2+1-(n/2-1))+4·(n/2-1)+2·((n/2-1)·(n/2))+10·(n/2)+2·(n/2)^(2)+6, synthEps: 0 }
+

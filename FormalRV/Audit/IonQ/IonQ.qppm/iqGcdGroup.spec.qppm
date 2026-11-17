@@ -1,0 +1,4 @@
+spec iqGcdGroup:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdGroup(n, pad, tr, M, j, uB, wB, zB, cB, cb) + pT * NT_iqGcdGroup(n, pad, tr, M, j, uB, wB, zB, cB, cb) + pI * N_I)
+  resource   { meas: 1515·n+921·pad+327·tr+2832, frame: 1890·n+1158·pad+426·tr+3494, magicT: 60·n+33·pad+6·tr+131, synthEps: 0 }
+

@@ -1,0 +1,13 @@
+gadget iqCmpReverse[q: 3*d, c: cb + d](d, cb):
+  for 0 ≤ k < d:
+    if d-1-k ≠ 0:
+      if k ≠ 0:
+        CX(3*(d-1-k)+2, 3*(d-k)+1)
+        CX(3*(d-1-k)+2, 3*(d-k))
+      CX(3*(d-2-k)+2, 3*(d-1-k)+2)
+    else:
+      if k ≠ 0:
+        CX(2, 4)
+        CX(2, 3)
+    iqAndRelease(cb + k) @ pick3(3*(d-1-k), 3*(d-1-k)+1, 3*(d-1-k)+2)
+

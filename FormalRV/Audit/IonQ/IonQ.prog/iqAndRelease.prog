@@ -1,0 +1,7 @@
+gadget iqAndRelease[q: 3, c: cb+1](cb):
+  H(2)
+  measure 2 ↦ c[cb]
+  when c[cb]:
+    CZ(0, 1)
+    X(2)
+

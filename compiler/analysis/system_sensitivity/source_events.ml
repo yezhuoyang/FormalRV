@@ -1111,6 +1111,16 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
             emit "split" m.merge_wires reads (write_band frame CRec lo hi m.merge_wires :: band_name CRec lo hi false);
             merges:=List.filter (fun x -> x.merge_name<>name) !merges
         | None -> refuse "split of %s, which is not open" name)
+    | CatMeasure c ->
+        (* A cat-state measurement holds its block for its cycles, one syndrome round of the block
+           each, and writes its outcome bits: timed as a merge's extraction of that many rounds. *)
+        let factors=List.concat c.cmproducts in
+        let block (fam,patch)={Qec_ast.lfam=fam;patch;logical=Gexpr.Lit 0;lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
+        let wires=List.sort_uniq compare (List.map (wire env) (factors @ List.map block c.cmblocks)) in
+        let rounds=plain env "rounds" c.cmrounds and lo,hi=band env c.cmout in
+        emit (qec_gate "merge" (merge_code factors) None rounds) wires
+          (List.concat_map (factor_reads env) c.cmproducts @ reads)
+          (write_band frame CRec lo hi wires :: band_name CRec lo hi false)
     | Transversal x ->
         (* A transversal gate is one layer of physical gates between syndrome rounds: it orders
            the blocks it acts on, and its time is in the extraction rounds the stage writes after

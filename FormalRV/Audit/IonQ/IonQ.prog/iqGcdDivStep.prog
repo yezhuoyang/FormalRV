@@ -1,0 +1,8 @@
+gadget iqGcdDivStep[q: max(max(aB + n, bB + n + 1), max(zM, cB + n)) + 1, c: cb + (n + 2*kap + del + tau - 2)](n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb):
+  if fix ≠ 0:
+    iqZeroPSwap(n, tau, K, zA, bB, cB, cb) @ id()
+    iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb + tau) @ id()
+  else:
+    iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb) @ id()
+  iqCswap(n, zM, aB, bB) @ id()
+

@@ -249,6 +249,7 @@ let stmt = function
   | Split s -> node "split" [option split s]
   | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
       failwith "Lean export: high-rate surgery (`surgery` / `extract surgery` / `split .. -> c`) has no Lean form yet"
+  | CatMeasure _ -> failwith "Lean export: a cat-state measurement (`catmeasure`) has no Lean form yet"
   | Release -> text ".release"
   | Decode (r,s) -> node "decode" [idx r;option (fun (c,b) -> tuple [creg c;band b]) s]
   | Magic (k,n,b) -> node "magic" [magic k;idx n;option band b]

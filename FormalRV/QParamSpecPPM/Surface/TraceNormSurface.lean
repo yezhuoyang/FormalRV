@@ -149,7 +149,9 @@ def rowOf (src : String) (f : QppmFile) (unit : String) : Except String Row := d
     throw s!"the bound or `given` clause mentions names this artifact cannot resolve — each would \
 denote 0 at `SExpr.evalF`: defines {bad}"
   let b ← if unit == "program" then do
-      let some width := parseQWidth pc unit (src.splitOn "\n")
+      -- `normOps`: the header is printed with the artifact's `·`, which `parseExpr` refuses; a
+      -- width that is a product (`2·gM+…`) is read as the semantic lines are
+      let some width := parseQWidth pc unit ((src.splitOn "\n").map SpecParse.normOps)
         | throw "cannot read the program's record base from its `q:` header"
       pure { b with qWidth := some width }
     else pure b

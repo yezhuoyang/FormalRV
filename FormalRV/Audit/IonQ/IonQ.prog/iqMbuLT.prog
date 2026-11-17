@@ -1,0 +1,14 @@
+gadget iqMbuLT[q: 3*d, c: cb + d + 1](d, cb):
+  H(3*d-1)
+  measure 3*d-1 ↦ c[cb]
+  when c[cb]:
+    X(3*d-1)
+  for 0 ≤ i < d:
+    X(3*i+1)
+  gidneyForward(d) @ id()
+  when c[cb]:
+    Z(3*d-1)
+  iqCmpReverse(d, cb+1) @ id()
+  for 0 ≤ i < d:
+    X(3*i+1)
+

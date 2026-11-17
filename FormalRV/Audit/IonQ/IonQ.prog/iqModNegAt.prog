@@ -1,0 +1,10 @@
+gadget iqModNegAt[q: max(aB, max(bB, cB)) + n, c: cb + kap + tau - 2](n, kap, tau, K, cb, aB, bB, cB):
+  iqModComplAt(n, kap, K - 1, cb, bB, cB) @ id()
+  iqTopEqLowAt(n, tau, bB) @ id()
+  iqAndLadderAt(n, tau, bB, cB) @ id()
+  iqTopEqLowAt(n, tau, bB) @ id()
+  iqCxConst(cB + n - tau, bB, 1, n, 2^n - K) @ id()
+  iqTopEqLowAt(n, tau, bB) @ id()
+  iqAndLadderReleaseAt(n, tau, cb + kap - 1, bB, cB) @ id()
+  iqTopEqLowAt(n, tau, bB) @ id()
+
