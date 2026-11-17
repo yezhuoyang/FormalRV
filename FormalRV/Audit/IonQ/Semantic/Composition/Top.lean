@@ -7,9 +7,9 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 `iq_top_success`: over the choices `ω` of the masks (the arrays `aenv ω` the program reads), with
 weights `w ω`, if the two callees lower to windows that preserve trace, avoid the readout's
 records and read the exponent wires as controls (`Contracts.WinOK`, which
-`Compilation/Callees.iq_windows_ok` proves) and meet the named contracts
-(`Contracts.IqContracts`) for integer
-models `mdl ω`, the data after the windows determines the group element on the pairs of scalars
+`Compilation/Callees.iq_windows_ok` proves) and are exact on their admitted inputs for integer
+models `mdl ω` (`Contracts.IqExact`, which `Compilation/Exact/FirstWindow.iqContracts_exact`
+derives from the named premise `Contracts.IqContracts`), the data after the windows determines the group element on the pairs of scalars
 with every window exact (`hcurve`), and every pair has an inexact window with probability at most
 `p` over the masks, then the parsed program eventually lowers under each `ω` to a command `C ω`,
 and from `|0…0⟩` the readout's records hold a good pair with expected probability at least
@@ -195,7 +195,7 @@ theorem iq_top_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     (hww : v "wWin" ≤ v "w0") (hn2 : v "nb" + 2 ≤ iqNE v) (hn : iqNE v ≤ 2 * (v "nb" + 1))
     (hdim : iqR0 v + iqNE v ≤ v "dim")
     (hwf : ∀ ω, IqWindows (v "dim") (aenv ω) env0 v (fun _ M ↦ WinOK v M))
-    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqContracts (v "dim") (aenv ω) env0 v (mdl ω))
+    (mdl : Ω → IqModel δ) (hcon : ∀ ω, IqExact (v "dim") (aenv ω) env0 v (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (mdl ω) e → iqExact v (mdl ω) e' →
       (iqData v (mdl ω) e = iqData v (mdl ω) e' ↔

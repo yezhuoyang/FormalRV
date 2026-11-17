@@ -21,8 +21,9 @@ the mean is at least `exp(−Λ)·((max 0 (√P − 2p))² − 1/pGoodDen − E)
 runs, against the paper's `40.7 %`.
 
 The premises are the rest of a result about the paper. The paper's arithmetic has no proved contract: the
-chain takes as a hypothesis that the first lookup and the point addition are exact on their admitted inputs
-for an integer model, and the arithmetic itself rests on a finite regression. That the two lower, to commands
+chain takes as a hypothesis that the point addition is exact on its admitted inputs for an integer model, and
+its arithmetic rests on a finite regression; the first lookup is proved on basis words at every depth
+(`Semantic/Compilation/Exact/Lookup.qrom2_computes`), and of it the model is only asked to read the words. That the two lower, to commands
 that preserve trace, never touch the readout's records and read the exponent window wires as controls, is
 proved, one admission contract and one control contract a gadget
 (`Semantic/Compilation/Callees.iq_windows_ok`). The failure bound `p_f` of

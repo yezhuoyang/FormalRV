@@ -26,11 +26,17 @@ from its two callees, as named premises:
   the step `nx k a y`.
 * `IqWindows`: both callees eventually lower (`GroundSource.GAt`), in the program's environment,
   to windows with a given property.
-* `IqContracts`: the windows meet `IqWin`; the word after the flag's flip is clean; a word is
-  determined by its data and its rest.
+* `IqExact`: what the program's proof uses of the arithmetic: the windows meet `IqWin`; the word
+  after the flag's flip is clean; a word is determined by its data and its rest.
+* `IqContracts`, the named premise: the same with the first window's exactness replaced by what
+  the model reads of the first lookup's words (`IqFirst`, `firstBits`), a statement about words
+  and the model with no command in it.
 
 `WinOK` is a theorem (`Compilation/Callees.iq_windows_ok`, from the admission and the control
-contracts of the gadgets); `IqContracts` is not discharged.
+contracts of the gadgets).  The first lookup computes `firstBits` on words
+(`Compilation/Exact/Lookup.qrom2_computes`), so `IqContracts` gives `IqExact`
+(`Compilation/Exact/FirstWindow.iqContracts_exact`).  The point addition's exactness, the rest
+of `IqContracts`, is not discharged.
 `Lower` lowers the program given the callees' lowerings; `Top` derives the success bound.
 -/
 
@@ -46,7 +52,7 @@ open FormalRV.Descent.Passes (GAt)
 open FormalRV.QParamSpec.Hoare (ComAvoids ChanPar)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Symbolic (ScalarEnv tableOf)
 
 /-! ## The layout -/
 
@@ -199,12 +205,54 @@ theorem IqWindows.and {dim : Nat} {aenv : ArrEnv} {env0 : VarEnv} {v : String �
     obtain rfl := GAt.unique h1 h1'
     exact ⟨M, h1, h2, h2'⟩
 
-/-- **The named contracts of the program's callees** under one choice of the masks (the arrays
-`aenv`), for the model `mdl`: both callees lower to windows meeting `IqWin`; the word after the
-flag's flip is clean; a word with clear exponent wires and records is determined by its data and
-its rest. -/
-structure IqContracts {δ : Type} (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
+/-- **What the program's proof uses of its callees' arithmetic** under one choice of the masks
+(the arrays `aenv`), for the model `mdl`: both callees lower to windows meeting `IqWin`; the word
+after the flag's flip is clean; a word with clear exponent wires and records is determined by its
+data and its rest. -/
+structure IqExact {δ : Type} (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (mdl : IqModel δ) : Prop extends IqWindows dim aenv env0 v (IqWin v mdl) where
+  init : mdl.Cl 0 (2 ^ iqCtl v)
+  inj : ∀ z z', z < 2 ^ dim → z' < 2 ^ dim →
+    blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) 0 0 z = z →
+    blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) 0 0 z' = z' →
+    mdl.dat z = mdl.dat z' → mdl.rest z = mdl.rest z' → z = z'
+
+/-- **The first lookup on words**: wire `w` of the word the first lookup leaves from the word
+`z` at the address `a`, its records holding the outcomes `o`.  The register `[nb + 1, 2·nb + 1)`
+is XORed by `Tx[a]` and the register `[0, nb)` by `Ty[a]` when the flag is set; the lookup's
+records `[iqQ, iqQ + 2^w0 − 1)` are `o`. -/
+def firstBits (aenv : ArrEnv) (v : String → Nat) (o : Nat → Bool) (a z w : Nat) : Bool :=
+  if iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1) then o (w - iqQ v)
+  else if v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb" then
+    xor (z.testBit w) (z.testBit (iqCtl v) && (tableOf aenv "Tx" a).testBit (w - (v "nb" + 1)))
+  else if w < v "nb" then
+    xor (z.testBit w) (z.testBit (iqCtl v) && (tableOf aenv "Ty" a).testBit w)
+  else z.testBit w
+
+/-- **The model reads the first lookup.**  A clean word before the first window has the lookup's
+ancillas and records clear; and, whatever the outcomes `o` of the lookup's measurements, the word
+the lookup leaves from an admitted word at the address `a` is clean, its data is the model's step
+and its rest a function of the outcomes and of the rest before.  A statement about words and the
+model: the lookup's command is not in it. -/
+structure IqFirst {δ : Type} (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (mdl : IqModel δ) :
+    Prop where
+  clean : ∀ z, mdl.Cl 0 z → (∀ i < v "w0", z.testBit (iqAnc v + i) = false) ∧
+    ∀ j < 2 ^ v "w0" - 1, z.testBit (iqQ v + j) = false
+  reads : ∃ ρ : (Nat → Bool) → Nat → Nat, ∀ (o : Nat → Bool) (a z z' : Nat),
+    a < 2 ^ v "w0" → z < 2 ^ dim → blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) 0 0 z = z →
+    mdl.Cl 0 z → mdl.G 0 a (mdl.dat z) → z' < 2 ^ dim →
+    (∀ w < dim, z'.testBit w = firstBits aenv v o a z w) →
+    mdl.Cl 1 z' ∧ mdl.dat z' = mdl.nx 0 a (mdl.dat z) ∧ mdl.rest z' = ρ o (mdl.rest z)
+
+/-- **The named contracts of the program's callees** under one choice of the masks (the arrays
+`aenv`), for the model `mdl`: the model reads the first lookup (`IqFirst`); the window each point
+addition lowers to meets `IqWin`; the word after the flag's flip is clean; a word with clear
+exponent wires and records is determined by its data and its rest. -/
+structure IqContracts {δ : Type} (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
+    (mdl : IqModel δ) : Prop where
+  first : IqFirst dim aenv v mdl
+  add : ∀ m < v "nWin", ∀ M : BaseCom dim,
+    GAt iqGadgets aenv dim (("m", m) :: env0) 0 (addCall v m) M → IqWin v mdl (m + 1) M
   init : mdl.Cl 0 (2 ^ iqCtl v)
   inj : ∀ z z', z < 2 ^ dim → z' < 2 ^ dim →
     blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) 0 0 z = z →

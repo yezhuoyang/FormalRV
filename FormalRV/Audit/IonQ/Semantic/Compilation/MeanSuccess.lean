@@ -1,4 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.FirstWindow
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -10,8 +11,9 @@ context: the point's values `v0` and its own bound numerator `num ω` (`withNum`
 `ionq_mean_success`: if
 
 * under each choice of the masks the two callees meet the named contracts for an integer model
-  (`Contracts.IqContracts`: their windows are exact on their admitted inputs), the data after
-  the windows determines the group element on the pairs
+  (`Contracts.IqContracts`: the model reads the words of the first lookup, and each point
+  addition's window is exact on its admitted inputs), the data after the windows determines the
+  group element on the pairs
   with every window exact (`hcurve`), and every pair has an inexact window with probability at most
   `p` over the masks (`hp`);
 * each run's row carries as its bound `num ω / pGoodDen`, the run's probability of a good pair
@@ -31,7 +33,8 @@ of the rows' bounds, the third the approximation error, and `exp(−Λ)` the log
 
 That the callees lower, to windows that preserve trace, avoid the readout's records and read the
 exponent wires as controls, is not asked: it follows from the row's `requires`
-(`Callees.iq_windows_ok`).
+(`Callees.iq_windows_ok`).  Nor is the exactness of the first window: the first lookup computes
+on words what the model is asked to read (`Exact/FirstWindow.iqContracts_exact`).
 
 At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.4066` and at most
 `2.46` runs.
@@ -146,6 +149,14 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     exact (Admission.iq_windows_ok (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (hargs ω)
       (Admission.iq_adm_of_requires (F + 6) (c ω) _ (hv ω) hreqω) hR0).mono
       fun _ _ h ↦ ⟨⟨h.tr, h.recs⟩, h.ctrl⟩
+  -- the first window is exact: the first lookup computes the words the model reads
+  have hex : ∀ ω, IqExact (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (mdl ω) := by
+    intro ω
+    have hreqω : SProp'.holds iqDefs (F + 6) (c ω) iqTop.requires := by
+      have h := hreq ω
+      rwa [row_clauses.1, row_defs] at h
+    exact Exact.iqContracts_exact (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (hargs ω)
+      (Admission.iq_adm_of_requires (F + 6) (c ω) _ (hv ω) hreqω) hdim (mdl ω) (hcon ω)
   -- each run's command is the lowered program on windows meeting their contracts
   have hwin : ∀ ω, ∃ M : Nat → BaseCom (v0 "dim"),
       (∀ k < v0 "nWin" + 1, WinOK v0 (M k) ∧ IqWin v0 (mdl ω) k (M k)) ∧
@@ -153,7 +164,7 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
     intro ω
     obtain ⟨M, hP, hlow⟩ := prog_lower (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω))
       (fun k M ↦ WinOK v0 M ∧ IqWin v0 (mdl ω) k M) (hargs ω)
-      ((hwf ω).and (hcon ω).toIqWindows)
+      ((hwf ω).and (hex ω).toIqWindows)
     exact ⟨M, hP, GAt.unique (inlined_gAt (aenv ω) (v0 "dim") (env ω) 0 (Cs ω) (hCs ω)) hlow⟩
   choose M hP hCsM using hwin
   -- the mean before errors
