@@ -1,0 +1,8 @@
+gadget iqGcdDivAdd[q: max(max(aB + n, bB + n + 1), max(zA, cB + n)) + 1, c: cb + n + 2*kap + del - 2](n, kap, del, K, aB, bB, cB, zA, cb):
+  for 0 ≤ i < n:
+    CX(zA, bB + i)
+  iqModAddAt(n, kap, del, K, cb, aB, bB, cB) @ id()
+  for 0 ≤ i < n:
+    CX(zA, bB + i)
+  iqHalveMod(n, kap, K, bB, cB, cb + n + kap + del - 1) @ id()
+

@@ -1,0 +1,4 @@
+spec iqGcdStep:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdStep(D, tr, uB, wB, zA, zM, cB, cb) + pT * NT_iqGcdStep(D, tr, uB, wB, zA, zM, cB, cb) + pI * N_I)
+  resource   { meas: 64·D+35·tr+134·(D-1)+74·(tr-1)+62, frame: 69·D+47·tr+175·(D-1)+95·(tr-1)+79, magicT: 7·D+2·(D-1)+2·(tr-1)+2, synthEps: 0 }
+

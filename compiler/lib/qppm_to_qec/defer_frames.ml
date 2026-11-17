@@ -50,6 +50,7 @@ let effect_of (s : stmt) : effect_ = match s with
   | PrepState (_, PLogical f) -> Any [ f ]
   | PrepState (_, PFresh _) -> Nothing
   | Transversal t -> Any t.tblocks
+  | CatMeasure c -> Paulis (List.concat c.cmproducts)
   | StoreSrc _ -> Unknown
 
 (* the record bands a statement writes, by register *)
@@ -58,6 +59,7 @@ let writes (s : stmt) : (creg * band) list = match s with
   | ParityRec (_, _, _, _, b) -> [ (CRec, b) ]
   | SplitSurgery (_, _, _, b) -> [ (CRec, b) ]
   | Surgery s -> [ (CRec, s.sout) ]
+  | CatMeasure c -> [ (CRec, c.cmout) ]
   | MergeOp (_, Some m) | MergeBatch (_, Some m) -> [ (CRec, m.mout) ]
   | Extract (_, Some e) -> [ (CSyn, e.edst) ]
   | ExtractSurgery (_, _, _, b) -> [ (CSyn, b) ]

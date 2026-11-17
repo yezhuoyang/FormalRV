@@ -1,0 +1,144 @@
+gadget iqAndLadderReleaseAt(n, tau, cb, bB, cB):
+  prepare |Y+> -> anc[0]
+  measure Z q[cB+n-tau] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cB+n-tau]
+  when m[1]:
+    frame Z q[cB+n-tau]
+  prepare |Y+> -> anc[1]
+  measure X q[cB+n-tau] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[cB+n-tau]
+  when m[3]:
+    frame X q[cB+n-tau]
+  prepare |Y+> -> anc[2]
+  measure Z q[cB+n-tau] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[cB+n-tau]
+  when m[5]:
+    frame Z q[cB+n-tau]
+  measure Z q[cB+n-tau] -> c[cb]
+  when c[cb]:
+    prepare |Y+> -> anc[3]
+    measure Z q[cB+n-tau+1] Z anc[3] -> m[6]
+    measure X anc[3] -> m[7]
+    when m[6]:
+      frame Z q[cB+n-tau+1]
+    when m[7]:
+      frame Z q[cB+n-tau+1]
+    frame Z q[cB+n-tau+1]
+    prepare |Y+> -> anc[4]
+    measure Z q[bB+n-tau] Z anc[4] -> m[8]
+    measure X anc[4] -> m[9]
+    when m[8]:
+      frame Z q[bB+n-tau]
+    when m[9]:
+      frame Z q[bB+n-tau]
+    frame Z q[bB+n-tau]
+    prepare |Y+> -> anc[5]
+    measure Z q[cB+n-tau+1] Z q[bB+n-tau] Z anc[5] -> m[10]
+    measure X anc[5] -> m[11]
+    when m[10]:
+      frame Z q[cB+n-tau+1] Z q[bB+n-tau]
+    when m[11]:
+      frame Z q[cB+n-tau+1] Z q[bB+n-tau]
+    frame X q[cB+n-tau]
+  for 1 <= k < tau-2:
+    prepare |Y+> -> anc[6·(k-1)+6]
+    measure Z q[k+(cB+n-tau)] Z anc[6·(k-1)+6] -> m[12·(k-1)+12]
+    measure X anc[6·(k-1)+6] -> m[12·(k-1)+13]
+    when m[12·(k-1)+12]:
+      frame Z q[k+(cB+n-tau)]
+    when m[12·(k-1)+13]:
+      frame Z q[k+(cB+n-tau)]
+    prepare |Y+> -> anc[6·(k-1)+7]
+    measure X q[k+(cB+n-tau)] Z anc[6·(k-1)+7] -> m[12·(k-1)+14]
+    measure X anc[6·(k-1)+7] -> m[12·(k-1)+15]
+    when m[12·(k-1)+14]:
+      frame X q[k+(cB+n-tau)]
+    when m[12·(k-1)+15]:
+      frame X q[k+(cB+n-tau)]
+    prepare |Y+> -> anc[6·(k-1)+8]
+    measure Z q[k+(cB+n-tau)] Z anc[6·(k-1)+8] -> m[12·(k-1)+16]
+    measure X anc[6·(k-1)+8] -> m[12·(k-1)+17]
+    when m[12·(k-1)+16]:
+      frame Z q[k+(cB+n-tau)]
+    when m[12·(k-1)+17]:
+      frame Z q[k+(cB+n-tau)]
+    measure Z q[k+(cB+n-tau)] -> c[cb+k]
+    when c[cb+k]:
+      prepare |Y+> -> anc[6·(k-1)+9]
+      measure Z q[k+(cB+n-tau)+1] Z anc[6·(k-1)+9] -> m[12·(k-1)+18]
+      measure X anc[6·(k-1)+9] -> m[12·(k-1)+19]
+      when m[12·(k-1)+18]:
+        frame Z q[k+(cB+n-tau)+1]
+      when m[12·(k-1)+19]:
+        frame Z q[k+(cB+n-tau)+1]
+      frame Z q[k+(cB+n-tau)+1]
+      prepare |Y+> -> anc[6·(k-1)+10]
+      measure Z q[k+(bB+n-tau)] Z anc[6·(k-1)+10] -> m[12·(k-1)+20]
+      measure X anc[6·(k-1)+10] -> m[12·(k-1)+21]
+      when m[12·(k-1)+20]:
+        frame Z q[k+(bB+n-tau)]
+      when m[12·(k-1)+21]:
+        frame Z q[k+(bB+n-tau)]
+      frame Z q[k+(bB+n-tau)]
+      prepare |Y+> -> anc[6·(k-1)+11]
+      measure Z q[k+(cB+n-tau)+1] Z q[k+(bB+n-tau)] Z anc[6·(k-1)+11] -> m[12·(k-1)+22]
+      measure X anc[6·(k-1)+11] -> m[12·(k-1)+23]
+      when m[12·(k-1)+22]:
+        frame Z q[k+(cB+n-tau)+1] Z q[k+(bB+n-tau)]
+      when m[12·(k-1)+23]:
+        frame Z q[k+(cB+n-tau)+1] Z q[k+(bB+n-tau)]
+      frame X q[k+(cB+n-tau)]
+  prepare |Y+> -> anc[6·(tau-3)+6]
+  measure Z q[cB+n-2] Z anc[6·(tau-3)+6] -> m[12·(tau-3)+12]
+  measure X anc[6·(tau-3)+6] -> m[12·(tau-3)+13]
+  when m[12·(tau-3)+12]:
+    frame Z q[cB+n-2]
+  when m[12·(tau-3)+13]:
+    frame Z q[cB+n-2]
+  prepare |Y+> -> anc[6·(tau-3)+7]
+  measure X q[cB+n-2] Z anc[6·(tau-3)+7] -> m[12·(tau-3)+14]
+  measure X anc[6·(tau-3)+7] -> m[12·(tau-3)+15]
+  when m[12·(tau-3)+14]:
+    frame X q[cB+n-2]
+  when m[12·(tau-3)+15]:
+    frame X q[cB+n-2]
+  prepare |Y+> -> anc[6·(tau-3)+8]
+  measure Z q[cB+n-2] Z anc[6·(tau-3)+8] -> m[12·(tau-3)+16]
+  measure X anc[6·(tau-3)+8] -> m[12·(tau-3)+17]
+  when m[12·(tau-3)+16]:
+    frame Z q[cB+n-2]
+  when m[12·(tau-3)+17]:
+    frame Z q[cB+n-2]
+  measure Z q[cB+n-2] -> c[cb+tau-2]
+  when c[cb+tau-2]:
+    prepare |Y+> -> anc[6·(tau-3)+9]
+    measure Z q[bB+n-1] Z anc[6·(tau-3)+9] -> m[12·(tau-3)+18]
+    measure X anc[6·(tau-3)+9] -> m[12·(tau-3)+19]
+    when m[12·(tau-3)+18]:
+      frame Z q[bB+n-1]
+    when m[12·(tau-3)+19]:
+      frame Z q[bB+n-1]
+    frame Z q[bB+n-1]
+    prepare |Y+> -> anc[6·(tau-3)+10]
+    measure Z q[bB+n-2] Z anc[6·(tau-3)+10] -> m[12·(tau-3)+20]
+    measure X anc[6·(tau-3)+10] -> m[12·(tau-3)+21]
+    when m[12·(tau-3)+20]:
+      frame Z q[bB+n-2]
+    when m[12·(tau-3)+21]:
+      frame Z q[bB+n-2]
+    frame Z q[bB+n-2]
+    prepare |Y+> -> anc[6·(tau-3)+11]
+    measure Z q[bB+n-1] Z q[bB+n-2] Z anc[6·(tau-3)+11] -> m[12·(tau-3)+22]
+    measure X anc[6·(tau-3)+11] -> m[12·(tau-3)+23]
+    when m[12·(tau-3)+22]:
+      frame Z q[bB+n-1] Z q[bB+n-2]
+    when m[12·(tau-3)+23]:
+      frame Z q[bB+n-1] Z q[bB+n-2]
+    frame X q[cB+n-2]
+

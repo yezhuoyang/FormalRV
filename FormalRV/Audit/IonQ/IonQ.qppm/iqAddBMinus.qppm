@@ -1,0 +1,8 @@
+gadget iqAddBMinus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb):
+  iqWrapSub(n, kap, del, K, n/2, sB, tB, cB, zB, cb) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, 1-tcE0, tcD0, sB, tB, cB, zB, cb+del+3·kap+n/2-3) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, 1-tcE1, tcD1, sB, tB, cB, zB, rr+(2·kap+ns-n/2)-3+(cb+del+3·kap+n/2-3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, 1-tcE2, tcD2, sB, tB, cB, zB, 2·(rr+(2·kap+ns-n/2)-3)+(cb+del+3·kap+n/2-3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, 1-tcE3, tcD3, sB, tB, cB, zB, 3·(rr+(2·kap+ns-n/2)-3)+(cb+del+3·kap+n/2-3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, 1-tcE4, tcD4, sB, tB, cB, zB, 4·(rr+(2·kap+ns-n/2)-3)+(cb+del+3·kap+n/2-3)) @ id()
+

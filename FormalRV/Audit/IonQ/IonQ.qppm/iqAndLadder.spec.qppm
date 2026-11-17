@@ -1,0 +1,4 @@
+spec iqAndLadder:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAndLadder(n, tau) + pT * NT_iqAndLadder(n, tau) + pI * N_I)
+  resource   { meas: 24·(tau-2)+24, frame: 30·(tau-2)+30, magicT: tau-2+1, synthEps: 0 }
+

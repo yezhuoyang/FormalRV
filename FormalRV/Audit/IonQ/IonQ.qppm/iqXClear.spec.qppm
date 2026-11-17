@@ -1,0 +1,4 @@
+spec iqXClear:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqXClear(n, base, cb) + pT * NT_iqXClear(n, base, cb) + pI * N_I)
+  resource   { meas: 7·n, frame: 7·n, magicT: 0, synthEps: 0 }
+

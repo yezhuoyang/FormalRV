@@ -1,0 +1,5 @@
+gadget iqAndLadderAt[q: max(bB, cB) + n](n, tau, bB, cB):
+  CCX(bB + n-1, bB + n-2, cB + n-2)
+  for 2 ≤ i < tau:
+    CCX(cB + n-i, bB + n-1-i, cB + n-1-i)
+

@@ -1,0 +1,52 @@
+gadget iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb):
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[zA] X q[bB+i] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[zA] X q[bB+i]
+    when m[6·i+1]:
+      frame Z q[zA] X q[bB+i]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[zA] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[zA]
+    when m[6·i+3]:
+      frame Z q[zA]
+    frame Z q[zA]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[bB+i] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[bB+i]
+    when m[6·i+5]:
+      frame X q[bB+i]
+    frame X q[bB+i]
+  iqModAddAt(n, kap, del, K, cb, aB, bB, cB) @ id()
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i+3·n]
+    measure Z q[zA] X q[bB+i] Z anc[3·i+3·n] -> m[6·i+6·n]
+    measure X anc[3·i+3·n] -> m[6·i+6·n+1]
+    when m[6·i+6·n]:
+      frame Z q[zA] X q[bB+i]
+    when m[6·i+6·n+1]:
+      frame Z q[zA] X q[bB+i]
+    prepare |Y+> -> anc[3·i+3·n+1]
+    measure Z q[zA] Z anc[3·i+3·n+1] -> m[6·i+6·n+2]
+    measure X anc[3·i+3·n+1] -> m[6·i+6·n+3]
+    when m[6·i+6·n+2]:
+      frame Z q[zA]
+    when m[6·i+6·n+3]:
+      frame Z q[zA]
+    frame Z q[zA]
+    prepare |Y+> -> anc[3·i+3·n+2]
+    measure X q[bB+i] Z anc[3·i+3·n+2] -> m[6·i+6·n+4]
+    measure X anc[3·i+3·n+2] -> m[6·i+6·n+5]
+    when m[6·i+6·n+4]:
+      frame X q[bB+i]
+    when m[6·i+6·n+5]:
+      frame X q[bB+i]
+    frame X q[bB+i]
+  iqHalveMod(n, kap, K, bB, cB, cb+del+kap+n-1) @ id()
+

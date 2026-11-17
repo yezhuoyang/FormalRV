@@ -1,0 +1,4 @@
+spec iqAddCDigit:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAddCDigit(n, kap, del, K, sg, d, sB, tB, cB, zB, cb) + pT * NT_iqAddCDigit(n, kap, del, K, sg, d, sB, tB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 70·del+48·kap+148·(del-1)+488·(kap-1)+12·(n-d)+244·(n-(d+1))+134, frame: 94·del+68·kap+2·n+190·(del-1)+636·(kap-1)+16·(n-d)+318·(n-(d+1))+168, magicT: 4·(del-1)+8·(kap-1)+4·(n-(d+1))+4, synthEps: 0 }
+

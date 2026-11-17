@@ -1,0 +1,4 @@
+spec iqHsDigit:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqHsDigit(n, hw, sg, d, sB, hB, cB, zB, cb) + pT * NT_iqHsDigit(n, hw, sg, d, sB, hB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 12·hw+244·(hw-1), frame: 18·hw+318·(hw-1), magicT: 4·(hw-1), synthEps: 0 }
+

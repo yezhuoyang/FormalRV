@@ -1,0 +1,6 @@
+gadget iqSqLow[q: max(max(max(xB + n, pB + 2), max(vB + n + 2, tB + n)), max(max(cB + n + 2, zB + gw), max(gB + gw, hB + hw))) + 1, c: cb + 2*(((n/2)*((n/2)+3))/2 - 1) + n/2 + kap + del - 1 + 5*(2*kap + n - n/2 + rr - 3) + 3*kap + n + del - 3](n, kap, del, rr, K, gw, hw, xB, pB, vB, tB, cB, zB, gB, hB, cb):
+  iqSquare(n/2, xB, pB, vB, cB, cb) @ id()
+  iqAddBPlus(n, n, kap, del, rr, K, vB, tB, cB, zB, cb + ((n/2)*((n/2)+3))/2 - 1) @ id()
+  iqWrapSub(n, kap, del, K, n, vB, tB, cB, zB, cb + ((n/2)*((n/2)+3))/2 - 1 + n/2 + kap + del - 1 + 5*(2*kap + n - n/2 + rr - 3)) @ id()
+  iqSquareInv(n/2, xB, pB, vB, cB, cb + ((n/2)*((n/2)+3))/2 - 1 + n/2 + kap + del - 1 + 5*(2*kap + n - n/2 + rr - 3) + 3*kap + n + del - 3) @ id()
+

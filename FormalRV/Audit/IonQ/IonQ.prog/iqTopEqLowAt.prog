@@ -1,0 +1,5 @@
+gadget iqTopEqLowAt[q: bB + n](n, tau, bB):
+  for 0 ≤ i < tau:
+    CX(bB, bB + n-1-i)
+    X(bB + n-1-i)
+

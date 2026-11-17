@@ -1,0 +1,4 @@
+spec iqXorConst:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqXorConst(base, stride, n, K) + pT * NT_iqXorConst(base, stride, n, K) + pI * N_I)
+  resource   { meas: 0, frame: n, magicT: 0, synthEps: 0 }
+

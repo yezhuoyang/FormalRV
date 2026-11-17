@@ -1,0 +1,4 @@
+spec iqSquareStep:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqSquareStep(n, si, xB, pB, vB, cB, cb) + pT * NT_iqSquareStep(n, si, xB, pB, vB, cB, cb) + pI * N_I)
+  resource   { meas: 122·(n-si)+12·(n-(si+1))+6·(n+1-si)+16, frame: 159·(n-si)+16·(n-(si+1))+10·(n+1-si)+22, magicT: 2·(n-si), synthEps: 0 }
+

@@ -1,0 +1,27 @@
+program ionq[q: 3*nb + 10 + 2*gM + 2*w0, c: 2^w0 - 1 + nWin*bAff + w0 + nWin*wWin]:
+  X((3*nb + 9 + 2*gM + 2*w0))
+  for 0 ≤ i < w0:
+    H((3*nb + 9 + 2*gM) + i)
+  iqQrom2(w0, nb, (3*nb + 9 + 2*gM), (3*nb + 9 + 2*gM + w0), (nb + 1), 0, (3*nb + 9 + 2*gM + 2*w0), 0, 0, 0) @ id()
+  for 0 ≤ i < w0:
+    for 1 ≤ d < i % (nb + 1) + 1:
+      when c[2^w0 - 1 + nWin*bAff + i - d]:
+        Rz((3*nb + 9 + 2*gM) + i, d)
+    H((3*nb + 9 + 2*gM) + i)
+    measure (3*nb + 9 + 2*gM) + i ↦ c[2^w0 - 1 + nWin*bAff + i]
+    when c[2^w0 - 1 + nWin*bAff + i]:
+      X((3*nb + 9 + 2*gM) + i)
+  for 0 ≤ m < nWin:
+    for 0 ≤ i < wWin:
+      H((3*nb + 9 + 2*gM) + i)
+    iqAffineAdd(m, 2^w0 + m*2^wWin, 2^w0 - 1 + m*bAff) @ id()
+    for 0 ≤ i < wWin:
+      for 1 ≤ d < (w0 + m*wWin + i) % (nb + 1) + 1:
+        when c[2^w0 - 1 + nWin*bAff + w0 + m*wWin + i - d]:
+          Rz((3*nb + 9 + 2*gM) + i, d)
+      H((3*nb + 9 + 2*gM) + i)
+      measure (3*nb + 9 + 2*gM) + i ↦ c[2^w0 - 1 + nWin*bAff + w0 + m*wWin + i]
+      when c[2^w0 - 1 + nWin*bAff + w0 + m*wWin + i]:
+        X((3*nb + 9 + 2*gM) + i)
+  X((3*nb + 9 + 2*gM + 2*w0))
+

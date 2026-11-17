@@ -1,0 +1,4 @@
+spec iqGcdDivStep:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqGcdDivStep(n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb) + pT * NT_iqGcdDivStep(n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb) + pI * N_I)
+  resource   { meas: 70·del+72·kap+88·n+24·tau+148·(del-1)+488·(kap-1)+268·(n-1)+24·(tau-1)+13·(tau-2)+220, frame: 94·del+100·kap+101·n+36·tau+190·(del-1)+636·(kap-1)+350·(n-1)+30·(tau-1)+15·(tau-2)+276, magicT: 7·n+4·(del-1)+8·(kap-1)+4·(n-1)+(tau-1)+5, synthEps: 0 }
+

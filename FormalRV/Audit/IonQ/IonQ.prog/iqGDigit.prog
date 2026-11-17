@@ -1,0 +1,8 @@
+gadget iqGDigit[q: max(max(hB + hw, gB + gw), max(cB + gw, zB + gw)) + 1, c: cb + gw - 1](gw, hw, sg, d, hB, gB, cB, zB, cb):
+  if sg = 0:
+    gidneyAddNoCarry(gw - d, cb) @ triPad(hB, hw, zB, gB + d, cB)
+  else:
+    iqXorConst(gB + d, 1, gw - d, 2^(gw - d) - 1) @ id()
+    gidneyAddNoCarry(gw - d, cb) @ triPad(hB, hw, zB, gB + d, cB)
+    iqXorConst(gB + d, 1, gw - d, 2^(gw - d) - 1) @ id()
+

@@ -1,0 +1,15 @@
+gadget iqCompress6[q: b + 6](b):
+  CX(b + 1, b)
+  CX(b + 3, b + 2)
+  CX(b + 5, b + 4)
+  CX(b, b + 2)
+  CX(b + 5, b + 3)
+  X(b + 4)
+  CCX(b + 1, b + 3, b + 5)
+  CX(b + 1, b + 4)
+  X(b + 2)
+  CCX(b + 3, b + 4, b + 5)
+  CCX(b + 4, b + 5, b + 1)
+  CCX(b + 2, b + 5, b)
+  CCX(b, b + 1, b + 5)
+

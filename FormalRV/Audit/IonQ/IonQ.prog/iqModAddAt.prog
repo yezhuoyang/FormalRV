@@ -1,0 +1,3 @@
+gadget iqModAddAt[q: max(aB, max(bB, cB)) + n, c: cb + n + kap + del - 1](n, kap, del, K, cb, aB, bB, cB):
+  iqWrapAdd(n, kap, del, K, aB, bB, bB, cB, cB + kap, cb) @ id()
+

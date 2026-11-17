@@ -1,0 +1,6 @@
+gadget iqAndLadderReleaseAt[q: max(bB, cB) + n, c: cb + tau - 1](n, tau, cb, bB, cB):
+  iqAndRelease(cb) @ pick3(cB + n-tau+1, bB + n-tau, cB + n-tau)
+  for 1 ≤ k < tau-2:
+    iqAndRelease(cb + k) @ pick3(cB + n-tau+k+1, bB + n-tau+k, cB + n-tau+k)
+  iqAndRelease(cb + tau - 2) @ pick3(bB + n-1, bB + n-2, cB + n-2)
+

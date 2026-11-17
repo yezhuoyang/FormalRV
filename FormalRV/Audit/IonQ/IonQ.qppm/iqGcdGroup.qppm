@@ -1,0 +1,6 @@
+gadget iqGcdGroup(n, pad, tr, M, j, uB, wB, zB, cB, cb):
+  for 0 <= t < 3:
+    iqGcdStep((if n+2 < n+pad+2-(3000·j+1000·t)/1413 then n+2 else n+pad+2-(3000·j+1000·t)/1413), (if tr < n+pad+2-(3000·j+1000·t)/1413 then tr else n+pad+2-(3000·j+1000·t)/1413), uB, wB, 2·t+zB, 2·t+zB+1, cB, cb+n·t+2·t+t·tr) @ id()
+  iqCompress6(zB) @ id()
+  iqGcdStore(M, j, uB, wB, zB) @ id()
+

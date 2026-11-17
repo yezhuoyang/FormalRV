@@ -890,7 +890,7 @@ type shape = { decls : surgery_decl list; sys : string; anc : int; rows : int }
 let append_declarations existing added =
   let key = function
     | SPart p -> "part", p.pname | SSystem s -> "system", s.sname
-    | SSym y -> "symmetry", y.yname | SPlace p -> "placement", p.plfam in
+    | SSym y -> "symmetry", y.yname | SPlace p -> "placement", p.plfam | SCat c -> "cat", c.cname in
   List.fold_left (fun acc d ->
     match List.find_opt (fun old -> key old = key d) acc with
     | None -> acc @ [d]

@@ -1,0 +1,4 @@
+spec iqAddMask:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAddMask(neg, wi, cb) + pT * NT_iqAddMask(neg, wi, cb) + pI * N_I)
+  resource   { meas: 35·delta+18·kappa+6·nb+74·(delta-1)+122·(kappa-1)+122·(nb-1)+67, frame: 47·delta+24·kappa+12·nb+95·(delta-1)+159·(kappa-1)+159·(nb-1)+84, magicT: 2·(delta-1)+2·(kappa-1)+2·(nb-1)+2, synthEps: 0 }
+

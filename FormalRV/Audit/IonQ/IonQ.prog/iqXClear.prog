@@ -1,0 +1,7 @@
+gadget iqXClear[q: base + n, c: cb + n](n, base, cb):
+  for 0 ≤ i < n:
+    H(base + i)
+    measure base + i ↦ c[cb + i]
+    when c[cb + i]:
+      X(base + i)
+

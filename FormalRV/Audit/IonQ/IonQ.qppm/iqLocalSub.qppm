@@ -1,0 +1,5 @@
+gadget iqLocalSub(n, kap, K, w, rr, sA, tB, t, cB, zB, cb):
+  iqComplC(n, kap, K, tB, cB, zB, cb) @ id()
+  iqLocalAdd(w, rr, sA, t+tB, cB, zB, cb+kap-1) @ id()
+  iqComplC(n, kap, K, tB, cB, zB, cb+kap+rr+w-2) @ id()
+

@@ -64,11 +64,16 @@ let measurement_provider :
     (measurement_protocol -> string -> Qppm_ast.csite -> source_store:bool -> measurement_implementation option) ref =
   ref (fun _ _ _ ~source_store:_ -> None)
 let source_bindings = ref false
+(* The provider of the compiler's own measurements (those inside a fused gate, which no source slot
+   receives): none unless a pass that replaces every measurement gives one (`Cat_measure_pass`). *)
+let internal_provider : (measurement_protocol -> string -> measurement_implementation option) ref =
+  ref (fun _ _ -> None)
 
-let with_measurement_provider provider run =
-  let saved = !measurement_provider and saved_source = !source_bindings in
-  measurement_provider := provider; source_bindings := true;
-  Fun.protect ~finally:(fun () -> measurement_provider := saved;source_bindings:=saved_source) run
+let with_measurement_provider ?(internal = fun _ _ -> None) provider run =
+  let saved = !measurement_provider and saved_source = !source_bindings and saved_internal = !internal_provider in
+  measurement_provider := provider; source_bindings := true; internal_provider := internal;
+  Fun.protect ~finally:(fun () -> measurement_provider := saved;source_bindings:=saved_source;
+                         internal_provider := saved_internal) run
 
 let uses_source_bindings () = !source_bindings
 
@@ -80,8 +85,9 @@ type measurement =
 let place_measurement ?source_store ~(start:Resource_frame.t) ~block_name ~destination protocol =
   (* An absent flag denotes an anonymous compiler-internal measurement. An
      explicit false is a real source leaf whose result stays in private records. *)
-  let implementation = Option.bind source_store (fun source_store ->
-    !measurement_provider protocol block_name destination ~source_store) in
+  let implementation = match source_store with
+    | Some source_store -> !measurement_provider protocol block_name destination ~source_store
+    | None -> !internal_provider protocol block_name in
   let widths = match implementation with
     | None -> measurement_resources protocol
     | Some {resources=requested;_} ->

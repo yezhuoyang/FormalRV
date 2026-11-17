@@ -351,7 +351,22 @@ type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : i
    densely in the first blocks, at p minus the lengths of the regions below it. Bounds are index expressions in
    the parameters. *)
 type placement = { plfam : string; plunit : int; plregions : (Gexpr.idx * Gexpr.idx * Gexpr.idx) list }
-type surgery_decl = SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry | SPlace of placement
+(* `cat NAME on CODE weight=W verify=M:` with rows `gives[g] L[l].. = [-] P[q]..`
+   (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A): logical Pauli products of one block of CODE, each with the
+   physical representative a cat state couples to. W is the weight of the cat states of a measurement through
+   this declaration (a lighter representative leaves cat qubits uncoupled) and M the number of their
+   verification rounds. A row is a claim: admission checks that the representative is the product of the
+   declared logical rows times checks, sign included, and that its weight is at most W
+   (`Cat_measure_certificate`). *)
+type cat_row =
+  { cgindex : int
+  ; cglogical : (Qppm_ast.pkind * int) list     (* letter, logical qubit of the block *)
+  ; cgnegative : bool
+  ; cgphysical : (Qppm_ast.pkind * int) list }  (* letter, data qubit of the block *)
+type cat_decl = { cname : string; ccode : string; cweight : int; cverify : int; crows : cat_row list }
+type surgery_decl =
+  | SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry | SPlace of placement
+  | SCat of cat_decl
 
 (* The index maps of a symmetry of order m and stride c, applied s times: block-cyclic for qubits, checks, new
    checks and the cyclic part of the ancilla / gives / products; by c per step for orbit labels. *)
@@ -451,6 +466,23 @@ type stmt =
   (* `P0 & P1 .. = split W -> c[lo,hi)` *)
   (* the yielded products: the listed ones, then the family `& ALL v from LO to HI . TARGET` (surgery_products) *)
   | SplitSurgery of ltarget list * (string * idx * idx * ltarget) option * string * band
+  (* `CAT W = catmeasure P0 & P1 .. on F[e] with ancilla[lo,hi) rounds=R -> c[lo,hi) commuting=.. disjoint=..`
+     `CATF+CATG W = catmeasure P0 & .. on F[e], G[e'] stitch=K with ancilla[lo,hi) rounds=R -> c[lo,hi) ..`
+     (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A): each product, of logical rows of the one or two blocks,
+     is measured through a verified cat state on the representative that the block's declaration (CATF for
+     F[e], CATG for G[e']) gives for the product's part on that block, once a cycle for R cycles, each block's
+     syndrome round between two couplings. A product with a part on both blocks has a cat state at each,
+     stitched into one by K Bell pairs (`cmstitch`; 0 when the statement has no such product).
+     The outcome band holds one bit a product, `c[lo + j]`: the parity of the last cycle's readout, which the
+     statement's `decode` corrects by the vote over the cycles; then one bit for each product on both blocks,
+     in the products' order: when it is set, the stitches have applied the product's part on the first block
+     to the data, and a `frame` on that bit follows the statement.
+     The ancilla band is the room of the cat qubits: for each product, twice the declared cat weight of every
+     block it is on, and 2 K for its stitch. The blocks are left encoded. `cmdisjoint`: the representatives
+     measured together on a block have disjoint supports. *)
+  | CatMeasure of { cmcats : string list; cmname : string; cmproducts : ltarget list
+                  ; cmblocks : (string * idx) list; cmstitch : int
+                  ; cmanc : band; cmrounds : idx; cmout : band; cmcommuting : bool; cmdisjoint : bool }
   | Release                                             (* SYSCALL *)
   (* A DECODE NAMES ITS REGISTER AS WELL AS ITS RANGE.  A logical
      measurement's decode reads `c`; a seam's reads `syndrome`.  Hardcoding one
@@ -820,6 +852,7 @@ let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
       pfam=Option.map (fun (v,lo,hi,p) -> v,lo,hi,t p) s.pfam}
   | SplitSurgery (ps,pfam,w,b) -> SplitSurgery (List.map t ps,
       Option.map (fun (v,lo,hi,p) -> v,lo,hi,t p) pfam,w,b)
+  | CatMeasure c -> CatMeasure {c with cmproducts=List.map t c.cmproducts}
   | x -> x
 
 let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
@@ -902,6 +935,7 @@ let rec shift_anc (base : idx) (p : prog) : prog =
     | Alloc (APhys, bd) -> Alloc (APhys, b bd)
     | PrepPlus bd -> PrepPlus (b bd)
     | Surgery s -> Surgery {s with sanc=b s.sanc}
+    | CatMeasure c -> CatMeasure {c with cmanc=b c.cmanc}
     | ExtractSurgery (w, r, checks, syn) -> ExtractSurgery (w, r, b checks, syn)
     | PpmRot r -> PpmRot { r with ranc = b r.ranc }
     | MergeOp (t, Some m) ->
@@ -975,6 +1009,17 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
           pfam=Option.map(fun(v,lo,hi,xs)->v,lo,hi,t xs)s.pfam}
     | SplitSurgery (ps,pfam,w,rd) ->
         SplitSurgery(List.map t ps,Option.map(fun(v,lo,hi,xs)->v,lo,hi,t xs)pfam,w,rd)
+    | CatMeasure c ->
+        (* a block moves as the factors bound to it do (the rule of a surgery slot, above) *)
+        let block (fam,patch) =
+          if fam<>areg_pretty ALogical then fam,patch else
+          let depths=List.filter_map(fun (x:lfactor) ->
+            if x.lfam=fam && fold x.patch=fold patch then Some x.bound_depth else None) (List.concat c.cmproducts)
+            |> List.sort_uniq compare in
+          match depths with
+          | [depth] -> fam,(if depth>above then Add(base,patch) else patch)
+          | _ -> invalid_arg "shift_lanc: a catmeasure block has no unambiguous product binding depth" in
+        CatMeasure {c with cmproducts=List.map t c.cmproducts;cmblocks=List.map block c.cmblocks}
     | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
     | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
     | Split (Some s) -> Split (Some { s with yields = t s.yields })
@@ -1085,6 +1130,7 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
     | PpmRot r -> PpmRot { r with rbits = b r.rbits }
     | MeasLogical (f, bd) -> MeasLogical (f, b bd)
     | Surgery s -> Surgery {s with sout=b s.sout}
+    | CatMeasure c -> CatMeasure {c with cmout=b c.cmout}
     | SplitSurgery (ts, pfam, w, rd) -> SplitSurgery (ts, pfam, w, b rd)
     | ParityRec (v, n, m, s, bd) -> ParityRec (v, n, m, selm CRec s, b bd)
     | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CRec [ s ]))
@@ -1276,6 +1322,9 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         | Surgery s ->
             List.iter seepatch (surgery_products ~products:s.products ~pfam:s.pfam);
             (s.sout.hi, Lit 0)
+        | CatMeasure c ->
+            List.iter seepatch c.cmproducts;
+            (c.cmout.hi, Lit 0)
         | ExtractSurgery (_, _, _, syn) -> (syn.hi, Lit 0)
         | SplitSurgery (ps, pfam, _, rd) ->
             List.iter seepatch (surgery_products ~products:ps ~pfam);

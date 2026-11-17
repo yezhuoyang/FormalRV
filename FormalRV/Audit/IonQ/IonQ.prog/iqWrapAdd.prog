@@ -1,0 +1,7 @@
+gadget iqWrapAdd[q: max(max(sA + w, tW + w), max(cB + w, zB + kap)) + 1, c: cb + w + kap + del - 1](w, kap, del, K, sA, tW, tL, cB, zB, cb):
+  iqAddCarry(w, cb) @ tri(sA, tW, cB)
+  iqCxConst(cB + w - 1, zB, 1, kap, K) @ id()
+  gidneyAddNoCarry(kap, cb + w - 1) @ tri(zB, tL, cB)
+  iqCxConst(cB + w - 1, zB, 1, kap, K) @ id()
+  iqMbuLT(del, cb + w + kap - 2) @ tri(sA + w - del, tW + w - del, cB + w - del)
+

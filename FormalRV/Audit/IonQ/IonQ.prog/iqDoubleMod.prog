@@ -1,0 +1,11 @@
+gadget iqDoubleMod[q: max(bB + n, cB + 2*kap) + 1, c: cb + kap - 1](n, kap, K, bB, cB, cb):
+  CX(bB + n - 1, bB + n)
+  CX(bB + n, bB + n - 1)
+  for n-1 > i ≥ 0:
+    CX(bB + i, bB + i + 1)
+    CX(bB + i + 1, bB + i)
+  iqCxConst(bB + n, cB + kap, 1, kap, K) @ id()
+  gidneyAddNoCarry(kap, cb) @ tri(cB + kap, bB, cB)
+  iqCxConst(bB + n, cB + kap, 1, kap, K) @ id()
+  CX(bB, bB + n)
+

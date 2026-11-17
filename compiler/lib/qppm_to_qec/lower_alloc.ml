@@ -133,7 +133,7 @@ let surgery_block (st : state) (tgt : lfactor list) : prog * csel =
   set_cursors st (Local_plan.measurement_finish plan);
   st.blk_next <- st.blk_next + 1;
   let _, sel = Local_plan.measurement_binding ~depth:st.depth plan in
-  (Local_plan.measurement_body plan, sel)
+  (Local_plan.measurement_body ~depth:st.depth plan, sel)
 
 (** The destructive readout of a port factor when the code's logical-0 representative of its
     kind is uniform and positive, else a surgery (R1 [rv_readout]). *)
@@ -473,7 +473,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
         set_cursors st (Local_plan.measurement_finish plan);
         st.blk_next <- st.blk_next + 1;
         let _, sel = Local_plan.measurement_binding ~depth:st.depth plan in
-        (Local_plan.measurement_body plan, sel) in
+        (Local_plan.measurement_body ~depth:st.depth plan, sel) in
       let s1, m1 = surgery [ xq; port Qppm_ast.Z ] in
       let s2, m2 = surgery [ zq ] in
       let s3, m3 = surgery [ port Qppm_ast.X; xq ] in

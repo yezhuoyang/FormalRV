@@ -1,0 +1,8 @@
+gadget iqAddBPlus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb):
+  iqWrapAdd(n/2, kap, del, K, sB, tB+n/2, tB, cB, zB, cb) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE0, tcD0, sB, tB, cB, zB, cb+del+kap+n/2-1) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE1, tcD1, sB, tB, cB, zB, rr+(2·kap+ns-n/2)-3+(cb+del+kap+n/2-1)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE2, tcD2, sB, tB, cB, zB, 2·(rr+(2·kap+ns-n/2)-3)+(cb+del+kap+n/2-1)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE3, tcD3, sB, tB, cB, zB, 3·(rr+(2·kap+ns-n/2)-3)+(cb+del+kap+n/2-1)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE4, tcD4, sB, tB, cB, zB, 4·(rr+(2·kap+ns-n/2)-3)+(cb+del+kap+n/2-1)) @ id()
+

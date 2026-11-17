@@ -1,0 +1,5 @@
+gadget iqXorConst(base, stride, n, K):
+  for 0 <= k < n:
+    if (K >> k) % 2 = 1:
+      frame X q[base+k·stride]
+

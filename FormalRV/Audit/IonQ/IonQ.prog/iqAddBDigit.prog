@@ -1,0 +1,6 @@
+gadget iqAddBDigit[q: max(max(sB + ns, tB + n), max(cB + n, zB + kap + rr)) + 1, c: cb + 2*kap + ns - n/2 + rr - 3](n, ns, kap, rr, K, sg, d, sB, tB, cB, zB, cb):
+  if sg = 0:
+    iqLocalAdd(ns - n/2, rr, sB + n/2, tB + d, cB, zB, cb) @ id()
+  else:
+    iqLocalSub(n, kap, K, ns - n/2, rr, sB + n/2, tB, d, cB, zB, cb) @ id()
+

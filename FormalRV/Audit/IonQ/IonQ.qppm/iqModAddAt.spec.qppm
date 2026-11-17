@@ -1,0 +1,4 @@
+spec iqModAddAt:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqModAddAt(n, kap, del, K, cb, aB, bB, cB) + pT * NT_iqModAddAt(n, kap, del, K, cb, aB, bB, cB) + pI * N_I)
+  resource   { meas: 35·del+18·kap+6·n+74·(del-1)+122·(kap-1)+122·(n-1)+67, frame: 47·del+24·kap+8·n+95·(del-1)+159·(kap-1)+159·(n-1)+84, magicT: 2·(del-1)+2·(kap-1)+2·(n-1)+2, synthEps: 0 }
+

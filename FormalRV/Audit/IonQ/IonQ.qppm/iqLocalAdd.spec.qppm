@@ -1,0 +1,4 @@
+spec iqLocalAdd:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqLocalAdd(w, rr, sA, tW, cB, zB, cb) + pT * NT_iqLocalAdd(w, rr, sA, tW, cB, zB, cb) + pI * N_I)
+  resource   { meas: 6·rr+6·w+122·(rr+w-1), frame: 8·rr+8·w+159·(rr+w-1), magicT: 2·(rr+w-1), synthEps: 0 }
+

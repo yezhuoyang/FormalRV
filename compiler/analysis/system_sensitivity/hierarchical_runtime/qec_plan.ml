@@ -60,6 +60,7 @@ let stmt_exprs (s : Qec_ast.stmt) =
       let bf,bb=match s.bfam with Some (v,lo,hi,_,e) -> [lo;hi;e],[v] | None -> [],[] in
       List.concat_map target s.products @ pf @ List.map snd s.blocks @ bf @ band s.sanc @ band s.sout,pb @ bb
   | ExtractSurgery (_,r,a,y) -> r::band a @ band y,[]
+  | CatMeasure c -> List.concat_map target c.cmproducts @ List.map snd c.cmblocks @ [c.cmrounds] @ band c.cmanc @ band c.cmout,[]
   | SplitSurgery (ts,pfam,_,b) ->
       let pf,pb=match pfam with Some (v,lo,hi,t) -> lo::hi::target t,[v] | None -> [],[] in
       List.concat_map target ts @ pf @ band b,pb
@@ -106,6 +107,10 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
       @ (match s.bfam with Some (_,lo,hi,f,e) -> lo::hi::(if f="LogicalAncilla" then [] else [e]) | None -> [])
   | ExtractSurgery (_,r,_,_) -> [r]
   | SplitSurgery (ts,pfam,_,_) -> List.concat_map target ts @ (match pfam with Some (_,lo,hi,t) -> lo::hi::target t | None -> [])
+  (* a cat-state measurement's products and block name data; its cycles decide its timing *)
+  | CatMeasure c ->
+      List.concat_map target c.cmproducts
+      @ List.filter_map (fun (fam,patch) -> if fam="LogicalAncilla" then None else Some patch) c.cmblocks @ [c.cmrounds]
   | _ -> []
 
 (* The variables inside a power (its base or its exponent) of [e]. A variable a
@@ -153,6 +158,7 @@ let stmt_block_exprs (s : Qec_ast.stmt) =
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
   | Transversal { tblocks; _ } -> target tblocks
+  | CatMeasure c -> List.concat_map target c.cmproducts
   | PpmRot r -> target r.raxis
   | _ -> []
 

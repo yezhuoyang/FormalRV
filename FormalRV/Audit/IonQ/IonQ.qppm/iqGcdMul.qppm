@@ -1,0 +1,47 @@
+gadget iqGcdMul(n, kap, del, tau, nFix, K, M, nG, uB, wB, zB, aB, bB, cB, cb):
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[bB+i] X q[aB+i] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[bB+i] X q[aB+i]
+    when m[6·i+1]:
+      frame Z q[bB+i] X q[aB+i]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[bB+i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[bB+i]
+    when m[6·i+3]:
+      frame Z q[bB+i]
+    frame Z q[bB+i]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[aB+i] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[aB+i]
+    when m[6·i+5]:
+      frame X q[aB+i]
+    frame X q[aB+i]
+  iqGcdFetch(M, nG-1, uB, wB, zB) @ id()
+  iqDecompress6(zB) @ id()
+  iqGcdMulStep(n, kap, del, tau, nFix+1-(3·nG-1), K, aB, bB, cB, zB+4, zB+5, cb) @ id()
+  iqGcdMulStep(n, kap, del, tau, nFix+1-(3·nG-2), K, aB, bB, cB, zB+2, zB+3, cb+(del+2·kap+n+tau-2)) @ id()
+  iqGcdMulStep(n, kap, del, tau, nFix+1-(3·nG-3), K, aB, bB, cB, zB, zB+1, cb+2·(del+2·kap+n+tau-2)) @ id()
+  iqCompress6(zB) @ id()
+  iqGcdStore(M, nG-1, uB, wB, zB) @ id()
+  for 1 <= j < nG-1:
+    iqGcdFetch(M, nG-(j+1), uB, wB, zB) @ id()
+    iqDecompress6(zB) @ id()
+    for 0 <= t < 3:
+      iqGcdMulStep(n, kap, del, tau, nFix+1-(3·(nG-(j+1))+2-t), K, aB, bB, cB, zB+4-2·t, zB+5-2·t, cb+3·(j·(del+2·kap+n+tau-2))+t·(del+2·kap+n+tau-2)) @ id()
+    iqCompress6(zB) @ id()
+    iqGcdStore(M, nG-(j+1), uB, wB, zB) @ id()
+  iqGcdFetch(M, 0, uB, wB, zB) @ id()
+  iqDecompress6(zB) @ id()
+  iqGcdMulStep(n, kap, del, tau, nFix-1, K, aB, bB, cB, zB+4, zB+5, cb+(del+2·kap+n+tau-2)·(3·nG-3)) @ id()
+  iqGcdMulStep(n, kap, del, tau, nFix, K, aB, bB, cB, zB+2, zB+3, cb+(del+2·kap+n+tau-2)·(3·nG-2)) @ id()
+  iqCswap(n, zB+1, aB, bB) @ id()
+  iqCompress6(zB) @ id()
+  iqGcdStore(M, 0, uB, wB, zB) @ id()
+

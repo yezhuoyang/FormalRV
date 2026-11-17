@@ -1,0 +1,8 @@
+gadget iqAddBPlus[q: max(max(sB + ns, tB + n), max(cB + n, zB + kap + rr)) + 1, c: cb + n/2 + kap + del - 1 + 5*(2*kap + ns - n/2 + rr - 3)](n, ns, kap, del, rr, K, sB, tB, cB, zB, cb):
+  iqWrapAdd(n/2, kap, del, K, sB, tB + n/2, tB, cB, zB, cb) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE0, tcD0, sB, tB, cB, zB, cb + n/2 + kap + del - 1 + 0*(2*kap + ns - n/2 + rr - 3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE1, tcD1, sB, tB, cB, zB, cb + n/2 + kap + del - 1 + 1*(2*kap + ns - n/2 + rr - 3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE2, tcD2, sB, tB, cB, zB, cb + n/2 + kap + del - 1 + 2*(2*kap + ns - n/2 + rr - 3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE3, tcD3, sB, tB, cB, zB, cb + n/2 + kap + del - 1 + 3*(2*kap + ns - n/2 + rr - 3)) @ id()
+  iqAddBDigit(n, ns, kap, rr, K, tcE4, tcD4, sB, tB, cB, zB, cb + n/2 + kap + del - 1 + 4*(2*kap + ns - n/2 + rr - 3)) @ id()
+

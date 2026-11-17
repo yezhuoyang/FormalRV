@@ -1,0 +1,5 @@
+gadget iqWrapSub(n, kap, del, K, w, sA, tB, cB, zB, cb):
+  iqComplC(n, kap, K, tB, cB, zB, cb) @ id()
+  iqWrapAdd(w, kap, del, K, sA, n+tB-w, tB, cB, zB, cb+kap-1) @ id()
+  iqComplC(n, kap, K, tB, cB, zB, cb+del+2·kap+w-2) @ id()
+

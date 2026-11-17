@@ -1,0 +1,5 @@
+gadget iqModSub[q: 3*n, c: cb + n + 3*kap + del - 3](n, kap, del, K, cb):
+  iqModCompl(n, kap, K, cb) @ id()
+  iqModAdd(n, kap, del, K, cb + kap - 1) @ id()
+  iqModCompl(n, kap, K, cb + n + 2*kap + del - 2) @ id()
+

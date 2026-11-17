@@ -1,0 +1,11 @@
+gadget iqSquare[q: max(pB + 2, max(vB + 2*n, cB + n + 1)), c: cb + (n*(n+3))/2 - 1](n, xB, pB, vB, cB, cb):
+  for 0 ≤ k < n+1:
+    X(vB + k)
+  gidneyAddNoCarry(n+1, cb) @ triPad(xB, n, pB, vB, cB)
+  for 0 ≤ k < n+1:
+    X(vB + k)
+  for 0 ≤ i < n-1:
+    CX(vB + n + i, vB + n + i + 1)
+    iqSquareStep(n, i, xB, pB, vB, cB, cb + n + i*n - (i*(i-1))/2) @ id()
+  CX(xB + n - 1, vB + 2*n - 1)
+

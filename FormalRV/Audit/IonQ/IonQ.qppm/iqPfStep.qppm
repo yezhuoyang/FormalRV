@@ -1,0 +1,293 @@
+gadget iqPfStep(L, s, aTop, ancB, ctl, cb):
+  if s = 0:
+    for 1 <= j < L+1:
+      prepare |CCZ> -> anc[12·(j-1)]
+      measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·(j-1)] -> m[24·(j-1)]
+      measure Z q[aTop+1-j] Z anc[12·(j-1)+1] -> m[24·(j-1)+1]
+      measure X q[ancB+j-1] Z anc[12·(j-1)+2] -> m[24·(j-1)+2]
+      measure X anc[12·(j-1)] -> m[24·(j-1)+3]
+      measure X anc[12·(j-1)+1] -> m[24·(j-1)+4]
+      measure X anc[12·(j-1)+2] -> m[24·(j-1)+5]
+      when m[24·(j-1)+3]:
+        frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+      when m[24·(j-1)+4]:
+        frame Z q[aTop+1-j]
+      when m[24·(j-1)+5]:
+        frame X q[ancB+j-1]
+      when m[24·(j-1)]:
+        prepare |Y+> -> anc[12·(j-1)+3]
+        measure Z q[aTop+1-j] X q[ancB+j-1] Z anc[12·(j-1)+3] -> m[24·(j-1)+6]
+        measure X anc[12·(j-1)+3] -> m[24·(j-1)+7]
+        when m[24·(j-1)+6]:
+          frame Z q[aTop+1-j] X q[ancB+j-1]
+        when m[24·(j-1)+7]:
+          frame Z q[aTop+1-j] X q[ancB+j-1]
+        prepare |Y+> -> anc[12·(j-1)+4]
+        measure Z q[aTop+1-j] Z anc[12·(j-1)+4] -> m[24·(j-1)+8]
+        measure X anc[12·(j-1)+4] -> m[24·(j-1)+9]
+        when m[24·(j-1)+8]:
+          frame Z q[aTop+1-j]
+        when m[24·(j-1)+9]:
+          frame Z q[aTop+1-j]
+        frame Z q[aTop+1-j]
+        prepare |Y+> -> anc[12·(j-1)+5]
+        measure X q[ancB+j-1] Z anc[12·(j-1)+5] -> m[24·(j-1)+10]
+        measure X anc[12·(j-1)+5] -> m[24·(j-1)+11]
+        when m[24·(j-1)+10]:
+          frame X q[ancB+j-1]
+        when m[24·(j-1)+11]:
+          frame X q[ancB+j-1]
+        frame X q[ancB+j-1]
+      when m[24·(j-1)+1]:
+        prepare |Y+> -> anc[12·(j-1)+6]
+        measure Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1] Z anc[12·(j-1)+6] -> m[24·(j-1)+12]
+        measure X anc[12·(j-1)+6] -> m[24·(j-1)+13]
+        when m[24·(j-1)+12]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+        when m[24·(j-1)+13]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+        prepare |Y+> -> anc[12·(j-1)+7]
+        measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·(j-1)+7] -> m[24·(j-1)+14]
+        measure X anc[12·(j-1)+7] -> m[24·(j-1)+15]
+        when m[24·(j-1)+14]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        when m[24·(j-1)+15]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        prepare |Y+> -> anc[12·(j-1)+8]
+        measure X q[ancB+j-1] Z anc[12·(j-1)+8] -> m[24·(j-1)+16]
+        measure X anc[12·(j-1)+8] -> m[24·(j-1)+17]
+        when m[24·(j-1)+16]:
+          frame X q[ancB+j-1]
+        when m[24·(j-1)+17]:
+          frame X q[ancB+j-1]
+        frame X q[ancB+j-1]
+      when m[24·(j-1)+2]:
+        prepare |Y+> -> anc[12·(j-1)+9]
+        measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·(j-1)+9] -> m[24·(j-1)+18]
+        measure X anc[12·(j-1)+9] -> m[24·(j-1)+19]
+        when m[24·(j-1)+18]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        when m[24·(j-1)+19]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        prepare |Y+> -> anc[12·(j-1)+10]
+        measure Z q[aTop+1-j] Z anc[12·(j-1)+10] -> m[24·(j-1)+20]
+        measure X anc[12·(j-1)+10] -> m[24·(j-1)+21]
+        when m[24·(j-1)+20]:
+          frame Z q[aTop+1-j]
+        when m[24·(j-1)+21]:
+          frame Z q[aTop+1-j]
+        frame Z q[aTop+1-j]
+        prepare |Y+> -> anc[12·(j-1)+11]
+        measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j] Z anc[12·(j-1)+11] -> m[24·(j-1)+22]
+        measure X anc[12·(j-1)+11] -> m[24·(j-1)+23]
+        when m[24·(j-1)+22]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j]
+        when m[24·(j-1)+23]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j]
+      when m[24·(j-1)]:
+        when m[24·(j-1)+1]:
+          frame X q[ancB+j-1]
+      when m[24·(j-1)]:
+        when m[24·(j-1)+2]:
+          frame Z q[aTop+1-j]
+      when m[24·(j-1)+1]:
+        when m[24·(j-1)+2]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+  else:
+    for 0 <= i < L:
+      if s mod (2·2^(i)) = 0:
+        prepare |Y+> -> anc[9·i]
+        measure Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] X q[L+ancB-(i+1)] Z anc[9·i] -> m[18·i]
+        measure X anc[9·i] -> m[18·i+1]
+        when m[18·i]:
+          frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] X q[L+ancB-(i+1)]
+        when m[18·i+1]:
+          frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] X q[L+ancB-(i+1)]
+        prepare |Y+> -> anc[9·i+1]
+        measure Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] Z anc[9·i+1] -> m[18·i+2]
+        measure X anc[9·i+1] -> m[18·i+3]
+        when m[18·i+2]:
+          frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+        when m[18·i+3]:
+          frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+        frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+        prepare |Y+> -> anc[9·i+2]
+        measure X q[L+ancB-(i+1)] Z anc[9·i+2] -> m[18·i+4]
+        measure X anc[9·i+2] -> m[18·i+5]
+        when m[18·i+4]:
+          frame X q[L+ancB-(i+1)]
+        when m[18·i+5]:
+          frame X q[L+ancB-(i+1)]
+        frame X q[L+ancB-(i+1)]
+        prepare |Y+> -> anc[9·i+3]
+        measure Z q[L+ancB-(i+1)] Z anc[9·i+3] -> m[18·i+6]
+        measure X anc[9·i+3] -> m[18·i+7]
+        when m[18·i+6]:
+          frame Z q[L+ancB-(i+1)]
+        when m[18·i+7]:
+          frame Z q[L+ancB-(i+1)]
+        prepare |Y+> -> anc[9·i+4]
+        measure X q[L+ancB-(i+1)] Z anc[9·i+4] -> m[18·i+8]
+        measure X anc[9·i+4] -> m[18·i+9]
+        when m[18·i+8]:
+          frame X q[L+ancB-(i+1)]
+        when m[18·i+9]:
+          frame X q[L+ancB-(i+1)]
+        prepare |Y+> -> anc[9·i+5]
+        measure Z q[L+ancB-(i+1)] Z anc[9·i+5] -> m[18·i+10]
+        measure X anc[9·i+5] -> m[18·i+11]
+        when m[18·i+10]:
+          frame Z q[L+ancB-(i+1)]
+        when m[18·i+11]:
+          frame Z q[L+ancB-(i+1)]
+        measure Z q[L+ancB-(i+1)] -> c[cb+i]
+        when c[cb+i]:
+          prepare |Y+> -> anc[9·i+6]
+          measure Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] Z anc[9·i+6] -> m[18·i+12]
+          measure X anc[9·i+6] -> m[18·i+13]
+          when m[18·i+12]:
+            frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+          when m[18·i+13]:
+            frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+          frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)]
+          prepare |Y+> -> anc[9·i+7]
+          measure Z q[aTop+1-(L-i)] Z anc[9·i+7] -> m[18·i+14]
+          measure X anc[9·i+7] -> m[18·i+15]
+          when m[18·i+14]:
+            frame Z q[aTop+1-(L-i)]
+          when m[18·i+15]:
+            frame Z q[aTop+1-(L-i)]
+          frame Z q[aTop+1-(L-i)]
+          prepare |Y+> -> anc[9·i+8]
+          measure Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] Z q[aTop+1-(L-i)] Z anc[9·i+8] -> m[18·i+16]
+          measure X anc[9·i+8] -> m[18·i+17]
+          when m[18·i+16]:
+            frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] Z q[aTop+1-(L-i)]
+          when m[18·i+17]:
+            frame Z q[(if i+2 < L+1 then L+ancB-(i+2) else ctl)] Z q[aTop+1-(L-i)]
+          frame X q[L+ancB-(i+1)]
+    for 1 <= j < L+1:
+      if s mod 2^(L-j) = 0:
+        if s mod (2·2^(L-j)) != 0:
+          prepare |Y+> -> anc[9·L+3·(j-1)]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1] Z anc[9·L+3·(j-1)] -> m[18·L+6·(j-1)]
+          measure X anc[9·L+3·(j-1)] -> m[18·L+6·(j-1)+1]
+          when m[18·L+6·(j-1)]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+          when m[18·L+6·(j-1)+1]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+          prepare |Y+> -> anc[9·L+3·(j-1)+1]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[9·L+3·(j-1)+1] -> m[18·L+6·(j-1)+2]
+          measure X anc[9·L+3·(j-1)+1] -> m[18·L+6·(j-1)+3]
+          when m[18·L+6·(j-1)+2]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          when m[18·L+6·(j-1)+3]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          prepare |Y+> -> anc[9·L+3·(j-1)+2]
+          measure X q[ancB+j-1] Z anc[9·L+3·(j-1)+2] -> m[18·L+6·(j-1)+4]
+          measure X anc[9·L+3·(j-1)+2] -> m[18·L+6·(j-1)+5]
+          when m[18·L+6·(j-1)+4]:
+            frame X q[ancB+j-1]
+          when m[18·L+6·(j-1)+5]:
+            frame X q[ancB+j-1]
+          frame X q[ancB+j-1]
+    for 1 <= j < L+1:
+      if s mod (2·2^(L-j)) = 0:
+        prepare |CCZ> -> anc[12·L+12·(j-1)]
+        measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·L+12·(j-1)] -> m[24·L+24·(j-1)]
+        measure Z q[aTop+1-j] Z anc[12·L+12·(j-1)+1] -> m[24·L+24·(j-1)+1]
+        measure X q[ancB+j-1] Z anc[12·L+12·(j-1)+2] -> m[24·L+24·(j-1)+2]
+        measure X anc[12·L+12·(j-1)] -> m[24·L+24·(j-1)+3]
+        measure X anc[12·L+12·(j-1)+1] -> m[24·L+24·(j-1)+4]
+        measure X anc[12·L+12·(j-1)+2] -> m[24·L+24·(j-1)+5]
+        when m[24·L+24·(j-1)+3]:
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+        when m[24·L+24·(j-1)+4]:
+          frame Z q[aTop+1-j]
+        when m[24·L+24·(j-1)+5]:
+          frame X q[ancB+j-1]
+        when m[24·L+24·(j-1)]:
+          prepare |Y+> -> anc[12·L+12·(j-1)+3]
+          measure Z q[aTop+1-j] X q[ancB+j-1] Z anc[12·L+12·(j-1)+3] -> m[24·L+24·(j-1)+6]
+          measure X anc[12·L+12·(j-1)+3] -> m[24·L+24·(j-1)+7]
+          when m[24·L+24·(j-1)+6]:
+            frame Z q[aTop+1-j] X q[ancB+j-1]
+          when m[24·L+24·(j-1)+7]:
+            frame Z q[aTop+1-j] X q[ancB+j-1]
+          prepare |Y+> -> anc[12·L+12·(j-1)+4]
+          measure Z q[aTop+1-j] Z anc[12·L+12·(j-1)+4] -> m[24·L+24·(j-1)+8]
+          measure X anc[12·L+12·(j-1)+4] -> m[24·L+24·(j-1)+9]
+          when m[24·L+24·(j-1)+8]:
+            frame Z q[aTop+1-j]
+          when m[24·L+24·(j-1)+9]:
+            frame Z q[aTop+1-j]
+          frame Z q[aTop+1-j]
+          prepare |Y+> -> anc[12·L+12·(j-1)+5]
+          measure X q[ancB+j-1] Z anc[12·L+12·(j-1)+5] -> m[24·L+24·(j-1)+10]
+          measure X anc[12·L+12·(j-1)+5] -> m[24·L+24·(j-1)+11]
+          when m[24·L+24·(j-1)+10]:
+            frame X q[ancB+j-1]
+          when m[24·L+24·(j-1)+11]:
+            frame X q[ancB+j-1]
+          frame X q[ancB+j-1]
+        when m[24·L+24·(j-1)+1]:
+          prepare |Y+> -> anc[12·L+12·(j-1)+6]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1] Z anc[12·L+12·(j-1)+6] -> m[24·L+24·(j-1)+12]
+          measure X anc[12·L+12·(j-1)+6] -> m[24·L+24·(j-1)+13]
+          when m[24·L+24·(j-1)+12]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+          when m[24·L+24·(j-1)+13]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] X q[ancB+j-1]
+          prepare |Y+> -> anc[12·L+12·(j-1)+7]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·L+12·(j-1)+7] -> m[24·L+24·(j-1)+14]
+          measure X anc[12·L+12·(j-1)+7] -> m[24·L+24·(j-1)+15]
+          when m[24·L+24·(j-1)+14]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          when m[24·L+24·(j-1)+15]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          prepare |Y+> -> anc[12·L+12·(j-1)+8]
+          measure X q[ancB+j-1] Z anc[12·L+12·(j-1)+8] -> m[24·L+24·(j-1)+16]
+          measure X anc[12·L+12·(j-1)+8] -> m[24·L+24·(j-1)+17]
+          when m[24·L+24·(j-1)+16]:
+            frame X q[ancB+j-1]
+          when m[24·L+24·(j-1)+17]:
+            frame X q[ancB+j-1]
+          frame X q[ancB+j-1]
+        when m[24·L+24·(j-1)+2]:
+          prepare |Y+> -> anc[12·L+12·(j-1)+9]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z anc[12·L+12·(j-1)+9] -> m[24·L+24·(j-1)+18]
+          measure X anc[12·L+12·(j-1)+9] -> m[24·L+24·(j-1)+19]
+          when m[24·L+24·(j-1)+18]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          when m[24·L+24·(j-1)+19]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+          prepare |Y+> -> anc[12·L+12·(j-1)+10]
+          measure Z q[aTop+1-j] Z anc[12·L+12·(j-1)+10] -> m[24·L+24·(j-1)+20]
+          measure X anc[12·L+12·(j-1)+10] -> m[24·L+24·(j-1)+21]
+          when m[24·L+24·(j-1)+20]:
+            frame Z q[aTop+1-j]
+          when m[24·L+24·(j-1)+21]:
+            frame Z q[aTop+1-j]
+          frame Z q[aTop+1-j]
+          prepare |Y+> -> anc[12·L+12·(j-1)+11]
+          measure Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j] Z anc[12·L+12·(j-1)+11] -> m[24·L+24·(j-1)+22]
+          measure X anc[12·L+12·(j-1)+11] -> m[24·L+24·(j-1)+23]
+          when m[24·L+24·(j-1)+22]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j]
+          when m[24·L+24·(j-1)+23]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)] Z q[aTop+1-j]
+        when m[24·L+24·(j-1)]:
+          when m[24·L+24·(j-1)+1]:
+            frame X q[ancB+j-1]
+        when m[24·L+24·(j-1)]:
+          when m[24·L+24·(j-1)+2]:
+            frame Z q[aTop+1-j]
+        when m[24·L+24·(j-1)+1]:
+          when m[24·L+24·(j-1)+2]:
+            frame Z q[(if 1 < j then ancB+j-2 else ctl)]
+

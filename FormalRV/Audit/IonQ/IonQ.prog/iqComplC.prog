@@ -1,0 +1,7 @@
+gadget iqComplC[q: max(tB + n, max(cB + kap, zB + kap)) + 1, c: cb + kap - 1](n, kap, K, tB, cB, zB, cb):
+  iqXorConst(zB, 1, kap, K) @ id()
+  gidneyAddNoCarry(kap, cb) @ tri(zB, tB, cB)
+  iqXorConst(zB, 1, kap, K) @ id()
+  for 0 ≤ i < n:
+    X(tB + i)
+

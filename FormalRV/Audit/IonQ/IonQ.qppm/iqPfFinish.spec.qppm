@@ -1,0 +1,4 @@
+spec iqPfFinish:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqPfFinish(L, aTop, ancB, ctl, cb) + pT * NT_iqPfFinish(L, aTop, ancB, ctl, cb) + pI * N_I)
+  resource   { meas: 19·L, frame: 23·L, magicT: 0, synthEps: 0 }
+

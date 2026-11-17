@@ -1,0 +1,81 @@
+import FormalRV.Audit.IonQ.Semantic.Bindings.Source
+import FormalRV.Audit.IonQ.Resource.Logical.PaperModel
+import FormalRV.Audit.IonQ.Resource.Logical.MeasurementModel
+import FormalRV.Audit.IonQ.Resource.Logical.SyndromeCycle
+import FormalRV.Audit.IonQ.Resource.Logical.SuccessModel
+import FormalRV.Audit.IonQ.Semantic.Success.ApproximateOracle
+import FormalRV.Audit.IonQ.Semantic.Success.IdealOracle
+import FormalRV.Audit.IonQ.Semantic.Success.PaperPoint
+import FormalRV.Audit.IonQ.Semantic.Success.ProgramOracle
+import FormalRV.Audit.IonQ.Semantic.Composition.Row
+import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
+
+/-!
+# Build target `FormalRV.Targets.IonQ`
+
+The audit of Häner, Tripier, Young et al., "Computing 256-bit elliptic curve discrete logarithms in
+26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits" (arXiv:2609.05625v1):
+the parsed logical program `IonQ.prog` (`Semantic/Bindings/Source`) and the paper's own accounting
+checked as exact arithmetic: the layers, runtime and footprint of its tables
+(`Resource/Logical/PaperModel`), its model of cat-state logical measurements and of cat-state
+supply (`Resource/Logical/MeasurementModel`), and the transport of a syndrome-extraction cycle by
+the Walking Cat architecture's rule, which does not give the depths the paper prints
+(`Resource/Logical/SyndromeCycle`).
+
+The paper's success probability before logical errors is proved as mathematics, from hypotheses
+about the oracle alone.  Its bound for an approximate oracle under random masks holds in any finite
+setting (`Semantic/Success/ApproximateOracle`).  The ideal double-scalar oracle on registers of any
+two widths has the outcome distribution of Shor's algorithm for discrete logarithms, a mixture of
+two phase estimations over the group's characters (`Semantic/Success/IdealOracle.prob_dlogOracle`),
+and reads a good pair with probability at least Mosca's `((r − 1)/r)·(8/π²)²`
+(`Shor/DiscreteLog/TwoRegister.dlog_good_prob`, from the bound `8/π²` for the two nearest estimates
+of a phase, `QPE/QPETwoNearest`).  At the paper's point, registers of 257 and 209 bits on
+secp256k1 with every input failing with probability at most `0.03346` over the masks, a good pair
+is read with probability at least `0.553` (`Semantic/Success/PaperPoint.paper_oracle_success`); the
+first outcome of a good pair determines the character and the second leaves at most `2^48`
+candidates for the logarithm.  Its chain of figures after that (logical failure `0.2646`, `40.7 %`,
+`63.3 %`, the expected runs) is arithmetic on its stated inputs (`Resource/Logical/SuccessModel`).
+The `.prog` → `.qppm`
+step is pinned (`Semantic/Compilation`): the Lean mirror of the compiler's inlining of placed calls
+runs on this source, checked by the kernel, and keeps its meaning (`Inlined.inlined_gAt`); the
+stored `IonQ.qppm` is the verified pass chain's output on the inlined source, each Toffoli through
+one plain `|CCZ>` (`ArtifactIsTheCompilation`, one kernel check a gadget); and its `spec` blocks
+are the source's, transported by P8 (`SpecText`).
+
+The chain from the source row to the number of runs is in place, with the other audits'
+infrastructure, and conditional on named premises.
+
+* **Source row** (`Semantic/Composition`).  The top row of `IonQ.prog` has an `ensures` (the
+  exponent window wires end in `|0⟩`) and an `outcomes` clause, `Pr[ iqGood(…) ] ≥
+  pGoodNum/pGoodDen`: the readout's records hold a good pair of the two-register algorithm.  The
+  program is pinned to its parse and lowers to the flag's flips around the shared window loop
+  (`Lower.prog_lower`); the lowered program meets the parsed row (`Row.iq_row`,
+  `Row.iq_top_semantic`); the mean over the masks of the probability of a good pair is at least
+  `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²` (`Top.iq_top_success`).  The row's bound is a parameter:
+  the paper's `0.553` is a mean over the masks and no single run has that bound.
+* **Artifact** (`Semantic/Compilation`).  The stored `IonQ.qppm` meets the row within the
+  certified synthesis budget (`EndToEnd.artifact_meets_spec_e2e`); it meets its own printed row,
+  `within ||Tr_anc(.)||_1 <= E + 2·L` and `Pr[…] ≥ pGoodNum/pGoodDen − E − L`, for every located
+  realisation (`PrintedSpec.artifact_meets_printed_spec`); under independent stochastic faults
+  `Pr[…] ≥ exp(−Λ)·(pGoodNum/pGoodDen − E)`, the printed `success` line
+  (`StochasticSuccess.success_probability_fault`).
+* **The mean and the runs** (`Compilation/MeanSuccess.ionq_mean_success`).  Over the masks, the
+  artifact's records hold a good pair with mean probability at least
+  `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`; at the paper's figures `0.4066`, so at most
+  `2.46` runs (`StochasticSuccess.mean_at_point`, `runs_at_point`).
+
+The premises, none discharged: the two callees (`iqQrom2` for the first window, `iqAffineAdd`)
+lower to windows that are well formed, avoid the readout's records, read the exponent wires as
+controls and are exact on their admitted inputs for an integer model
+(`Composition/Contracts.IqContracts`); the data after exact windows determines the group element
+(`hcurve`); every pair of scalars has an inexact window with probability at most `p` over the
+masks (`hp`; the paper's `p_f`); the fault budget `Λ` (the paper's own count, no validated
+listing).  The admission of the inlined program is proved, one contract a gadget and the program
+body from the row's `requires` (`Compilation/Admission/Top.main_admitCall_of_requires`).  The arithmetic itself is checked by the finite regression
+`compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
+codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
+`.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
+premises.
+
+Build with `LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ`.
+-/

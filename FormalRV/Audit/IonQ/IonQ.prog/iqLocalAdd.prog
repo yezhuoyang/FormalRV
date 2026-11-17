@@ -1,0 +1,3 @@
+gadget iqLocalAdd[q: max(max(sA + w, tW + w + rr), max(cB + w + rr, zB + rr)) + 1, c: cb + w + rr - 1](w, rr, sA, tW, cB, zB, cb):
+  gidneyAddNoCarry(w + rr, cb) @ triPad(sA, w, zB, tW, cB)
+

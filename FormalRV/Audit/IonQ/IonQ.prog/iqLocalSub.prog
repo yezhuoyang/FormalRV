@@ -1,0 +1,5 @@
+gadget iqLocalSub[q: max(max(sA + w, tB + n), max(cB + n, zB + kap + rr)) + 1, c: cb + 2*kap + w + rr - 3](n, kap, K, w, rr, sA, tB, t, cB, zB, cb):
+  iqComplC(n, kap, K, tB, cB, zB, cb) @ id()
+  iqLocalAdd(w, rr, sA, tB + t, cB, zB, cb + kap - 1) @ id()
+  iqComplC(n, kap, K, tB, cB, zB, cb + kap + w + rr - 2) @ id()
+

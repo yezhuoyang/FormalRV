@@ -15,6 +15,7 @@ let factors = function
   | Surgery x -> List.concat (surgery_products ~products:x.products ~pfam:x.pfam)
   | SplitSurgery (ts, f, _, _) -> List.concat (surgery_products ~products:ts ~pfam:f)
   | ExtractSurgery _ -> []
+  | CatMeasure x -> List.concat x.cmproducts
   | Alloc _ | PrepPlus _ | PrepState(_,PFresh _) | Request _ | Extract(_,None)
   | Split None | Release | Decode _ | Magic _ | ParityRec _ | StoreSrc _ -> []
 
@@ -51,6 +52,12 @@ let validate (file : qec_file) =
                    "%s: surgery `%s` binds a block of unknown family `%s`; this unit has data family `%s` and LogicalAncilla"
                    where x.wname fam data)))
                (x.blocks @ (match x.bfam with Some (_, _, _, f, i) -> [ (f, i) ] | None -> []))
+           | CatMeasure x ->
+               List.iter (fun (fam, _) ->
+                 if fam <> data && fam <> "LogicalAncilla" then
+                   raise (Invalid (Printf.sprintf
+                     "%s: catmeasure `%s` measures a block of unknown family `%s`; this unit has data family `%s` and LogicalAncilla"
+                     where x.cmname fam data))) x.cmblocks
            | _ -> ());
           walk rest in
     walk [body] in

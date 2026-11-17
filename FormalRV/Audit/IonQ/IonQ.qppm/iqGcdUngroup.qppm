@@ -1,0 +1,6 @@
+gadget iqGcdUngroup(n, pad, tr, M, j, uB, wB, zB, cB, cb):
+  iqGcdFetch(M, j, uB, wB, zB) @ id()
+  iqDecompress6(zB) @ id()
+  for 0 <= t < 3:
+    iqGcdUnstep((if n+2 < n+pad+2-(1000·(3·j+2-t))/1413 then n+2 else n+pad+2-(1000·(3·j+2-t))/1413), (if tr < n+pad+2-(1000·(3·j+2-t))/1413 then tr else n+pad+2-(1000·(3·j+2-t))/1413), uB, wB, zB+4-2·t, zB+5-2·t, cB, cb+n·t+2·t+t·tr) @ id()
+

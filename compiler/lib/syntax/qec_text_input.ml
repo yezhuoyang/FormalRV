@@ -270,6 +270,22 @@ let surgery_decl ?(syms : code_symmetry list = []) (hdr : string) (rows : string
             Some (y.yname,g_cyc), family y.yorder (expand_system_row ~m:y.yorder ~g_cyc) system_row rows
         | _ -> bad ("unsupported system header `" ^ hdr ^ "`") in
       SSystem{sname=identifier name;smeasures=nat (drop 9 m);sbridges=nat (drop 8 b);srows;sfamily}
+  | ["cat";name;"on";code;w;m] when prefix "weight=" w && prefix "verify=" m ->
+      (* rows `gives[g] L[l].. = [-] P[q]..` *)
+      let row t = match words t with
+        | g::logical::"="::rest when prefix "gives[" g ->
+            let neg,physical = match rest with
+              | ["-";p] -> true,p | [p] -> false,p
+              | _ -> bad "expected `gives[g] L[l].. = [-] P[q]..`" in
+            { cgindex=indexed "gives" g
+            ; cglogical=List.map (fun (l,c) -> l,nat c) (letter_groups logical)
+            ; cgnegative=neg
+            ; cgphysical=List.map (fun (l,c) -> l,nat c) (letter_groups physical) }
+        | _ -> bad ("unsupported cat row `" ^ t ^ "`") in
+      no_family rows;
+      let cweight=nat (drop 7 w) and cverify=nat (drop 7 m) in
+      if cweight < 1 then bad "a cat state has weight at least 1";
+      SCat{cname=identifier name;ccode=identifier code;cweight;cverify;crows=List.map row rows}
   | _ -> bad ("unsupported part/system header `" ^ hdr ^ "`")
 
 (* `symmetry NAME of CODE shift=m labels=c` *)
@@ -371,6 +387,29 @@ let leaf families templates active t =
       (List.filteri (fun i _ -> i < List.length plist) (split_list " & " prods));
     Stmt(Surgery{sys;wname;products;blocks;pfam;bfam;sanc=band "ancilla" anc;sout=band "c" out;
       scommuting=commuting comm;sdistinct=commuting dist})
+  end else if List.length (split " = catmeasure " t)=2 then begin
+    (* `CAT W = catmeasure P0 & P1 .. on F[e] with ancilla[..) rounds=R -> c[..) commuting=.. disjoint=..`
+       `CATF+CATG W = catmeasure P0 & .. on F[e], G[e'] stitch=K with ancilla[..) ..` *)
+    let names,rest=pair " = catmeasure " t in
+    let cats,wname=match Machine_decl.words names with
+      | [c;w] -> List.map identifier (String.split_on_char '+' c),identifier w
+      | _ -> bad "expected `CAT NAME = catmeasure ...`" in
+    let prods,rest=pair " on " rest in
+    let blk,rest=pair " with " rest in
+    let anc,rest=pair " rounds=" rest in
+    let rounds,rest=pair " -> " rest in
+    let out,rest=pair " commuting=" rest in
+    let comm,disj=pair " disjoint=" rest in
+    let blk,stitch=match split " stitch=" blk with
+      | [b;k] -> (match int_of_string_opt (String.trim k) with
+          | Some k when k>0 -> b,k | _ -> bad "`stitch=K` takes a positive number of Bell pairs")
+      | _ -> blk,0 in
+    let block b = let f,(i,tail)=named_group b in
+      if tail<>"" then bad "a measured block is FAMILY[index]"; f,expr i in
+    Stmt(CatMeasure{cmcats=cats;cmname=wname;cmproducts=List.map (target families) (split_list " & " prods);
+      cmblocks=List.map block (split_list ", " blk);cmstitch=stitch;
+      cmanc=band "ancilla" anc;cmrounds=expr rounds;cmout=band "c" out;
+      cmcommuting=commuting comm;cmdisjoint=commuting disj})
   end else if prefix "extract surgery " t then begin
     let name,rest=pair " rounds=" (drop 16 t) in
     let rounds,rest=pair " using " rest in
@@ -637,7 +676,7 @@ let code_declarations rows =
       | (c:P.line) :: cs when c.ind = ind0 && prefix "symmetry " c.txt ->
           surgery := at c (fun () -> symmetry_decl c.txt) :: !surgery;
           sep keep cs
-      | (c:P.line) :: cs when c.ind = ind0 && (prefix "part " c.txt || prefix "system " c.txt) ->
+      | (c:P.line) :: cs when c.ind = ind0 && (prefix "part " c.txt || prefix "system " c.txt || prefix "cat " c.txt) ->
           let rec take acc = function
             | (d:P.line) :: ds when d.ind > ind0 -> take (d :: acc) ds
             | ds -> List.rev acc, ds in

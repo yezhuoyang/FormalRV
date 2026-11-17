@@ -1,0 +1,6 @@
+gadget iqCswap[q: max(ctl, max(aB + n, bB + n)) + 1](n, ctl, aB, bB):
+  for 0 ≤ i < n:
+    CX(bB + i, aB + i)
+    CCX(ctl, aB + i, bB + i)
+    CX(bB + i, aB + i)
+

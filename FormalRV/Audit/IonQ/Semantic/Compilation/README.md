@@ -1,0 +1,70 @@
+# IonQ 2026: from the source row to the printed success probability
+
+[Semantic guide](../README.md) · [Composition](../Composition/README.md) · [Audit guide](../../README.md) · [Pass design](../../../../../docs/design/PROG_TO_QPPM_PASSES.md)
+
+The logical stage [IonQ.qppm](../../IonQ.qppm/sources) is written by the OCaml driver
+`prepare_mapped_qppm --ccx-open`: progc's front end, then the normalisation of the calls placed by
+non-affine maps (`Map_inline`), then the verified pass chain with each Toffoli through one plain
+`|CCZ⟩` (S-CCX and S-CCX-OPEN), as the paper's factory supplies. These modules pin the artifact to
+that chain, carry the source row ([Composition/Row](../Composition/Row.lean)) to it, then to its own
+printed row with the synthesis error `E` and the located logical error `L` as separate terms, to a
+success probability under independent stochastic faults, and to the mean over the masks.
+
+The admission of the inlined program is proved ([Admission](#admission)): one contract a gadget,
+and the program body from the row's `requires`. The theorems remain conditional on the callees'
+contracts of the source proof (`hcon`), which the other audits prove. The row's bound is a parameter of each run; `MeanSuccess` joins the runs
+([semantic guide](../README.md#why-the-rows-bound-is-a-parameter)).
+
+| Module | Statement |
+|---|---|
+| [Inlined](Inlined.lean) | The Lean mirror of `Map_inline` ([Descent/Passes/MapInline](../../../../Descent/Passes/MapInline/MapInline.lean)) inlines the parsed source, checked by the kernel (`mapInline_iq`); the program body is unchanged (`inlined_program`); the source is in the covered shapes (`side_conditions`: no reversed call, no `embed`, `#i` only in maps, no implicit read named like a formal); every command the inlined source eventually lowers to is one the source lowers to (`inlined_gAt`). |
+| [Artifact](Artifact.lean) | `iqArtifact`, the parse of the stored stage, declared for the kernel and not compiled ([FromQppmKernel](../../../../QParamSpecPPM/Surface/FromQppmKernel.lean)); it and the inlined source have 80 gadgets. |
+| [ArtifactPins/](ArtifactPins) | `pin_0` to `pin_79`: the stored gadget at each position is the printed compilation of the inlined source gadget there (`compiledAt false .plainOpen`), one kernel check each, ten a file. |
+| [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | `gadgets_are_the_compilation`: the stored library is `compileGadgetsW false .plainOpen` of the inlined library, from the pins ([ProgramPointwise](../../../../Descent/Passes/CczLeaf/ProgramPointwise.lean)); `program_is_the_compilation`: the stored program body is the compilation of the inlined program. |
+| [SpecText](SpecText.lean) | The artifact's `spec` blocks are the source's, transported by P8: ten source rows (the nine cells of the measured adder and the program), 81 artifact rows, the 71 gadgets of the paper's arithmetic printed `ensures unspecified within E_u + 2 * (L_u)`. |
+| [EndToEnd](EndToEnd.lean) | `inlined_gadgets_ok`, `inlined_shift_free`: the inlined library is in the pass chain's shapes (kernel checks). `inlined_source_row`: the source row holds of the command the inlined source eventually lowers to, for the bound that command's probability of a good pair meets. `artifact_meets_spec_e2e`: `IonQ.qppm` meets `ionq` (its `ensures` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen`) on every fitted realisation, within the certified synthesis budget; `artifact_meets_spec_ct`: at most `2·10⁻⁹` a request. `artifact_checked`: the artifact passes the located checker. These three take the admission as a hypothesis (`hadm`); the modules below take it from `Admission.main_admitCall_of_requires`. |
+| [PrintedSpec](PrintedSpec.lean) | `row_clauses`, `row_bounds`: the parsed printed row is the source row with its outcome bound relaxed by `E` then `L`, and its trace-norm bound is `E + 2·L`; `E` is the readout's budget with its first window apart ([HeadReadoutBudget](../../../../Descent/Passes/Budget/HeadReadoutBudget.lean) `headBound`). `program_budgetR`, `program_budget`: the artifact's synthesis requests are the readout's, in the program body. `noise_tables`, `noise_program`: the printed count functions are the gadgets' (kernel checks; they read the tables `Tx`, `Ty`, `T3` and the masks `Rp`, `Rn`). `artifact_meets_printed_spec`: the parsed printed row, `ensures … within ‖Tr_anc(.)‖₁ ≤ E + 2L` and `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen − E − L`, for every located realisation. |
+| [StochasticSuccess](StochasticSuccess.lean) | `fault_clauses`: the printed `faults`, `success` and `shots` lines are the row's. `success_probability_fault`: `Pr[ iqGood(…) ] ≥ exp(−Λ)·(pGoodNum/pGoodDen − E)` under independent stochastic faults of budget `Λ`. `expected_runs_printed`: the `shots` line. `mean_success`: the mean over the masks, as arithmetic. `printed_budget_at_point`: `E ≤ 2·10⁻⁵` at the paper's 466 bits. `mean_at_point`, `runs_at_point`: `0.4066` and at most `2.46` runs at the paper's figures. |
+| [MeanSuccess](MeanSuccess.lean) | `ionq_mean_success`: one theorem from the callees' contracts, the masks' failure bound and the fault budget to the mean over the masks of the probability that the artifact's records hold a good pair, `exp(−Λ)·((max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))² − 1/pGoodDen − E)`. Each run's row context is the point with its own bound numerator (`withNum`). |
+
+## Admission
+
+The certified compilation covers a source that is admitted: every gate on wires below the data
+width with its operands distinct, every measured wire apart from its record, every call within the
+callee's own conditions. [Admission/](Admission) proves it for the inlined source, the other
+audits' way ([Descent/Passes/Admit](../../../../Descent/Passes/Admit/AdmitContractIntro.lean)): one
+contract for each gadget, a precondition on its formals and a rank bounding its call depth.
+
+| Module | Statement |
+|---|---|
+| [Lit](Admission/Lit.lean) | The inlined library as a literal the proofs read (`inlined_lit`), and its 80 names in order. |
+| [Contracts](Admission/Contracts.lean) | The contract table `K`. A precondition states the registers' layout, the sizes and the record band. Gadgets called with registers in several orders state disjointness (`Disj`, `Off`); the square-subtract's and the GCD's gadgets, called at one place each, state the program's order of registers. The tactics: `gadget_start`, `callk` (a call site by the callee's contract), `arith`. |
+| [Leaves](Admission/Leaves.lean), [Adders](Admission/Adders.lean) | The gadgets that call no other (constant writers, swaps, the tape, the lookups ranked by their depth, the phase lookup's steps), and the measured adder placed on registers: local and wraparound additions and subtractions, complements, the modular addition, subtraction and negation. |
+| [SquareParts](Admission/SquareParts.lean), [Square](Admission/Square.lean) | The square-subtract: the digits of the multiples added to the accumulator, the square and its inverse (`sq_step_records`, `sq_inv_records`: their records' offsets are quadratic in the step), the three parts and `iqSquareSub`. |
+| [Gcd](Admission/Gcd.lean) | The binary GCD: a step and its inverse, the groups of three steps with their tape, the record and its inverse, and the replays on the dividend (halving, doubling, the exchange of zero with the prime). |
+| [Affine](Admission/Affine.lean) | The masked addition and the point addition `iqAffineAdd`: 28 call sites, the ten `CZ` under parities of the lookups' cleared records, its records within `bAff`. |
+| [TopReq](Admission/TopReq.lean) | `IqAdm`, the clauses of the row's `requires` the admission reads, and `iq_adm_of_requires`, which reads them off the parsed row; `sq_budget`, `aff_budget`: the budget clauses bound the records the gadgets write. |
+| [Top](Admission/Top.lean) | `libK`: every gadget meets its contract (59 proved; the 21 no call reaches have the contract `False`). `main_admitted`, `main_admitCall`, `main_admitCall_of_requires`: the program body is admitted at every parameter point meeting the row's `requires`, with quantum width `3·nb + 10 + 2·gM + 2·w0`, a data width covering the records, and call depth `w0 + wWin + 21`. |
+
+The arithmetic is `omega`'s, with each goal given the hypotheses it needs: `omega` does not end in
+useful time on a records goal beside the layout's inequalities and the record budgets, so the layout
+and the budgets are kept folded (`Lay`, `Rcd`, `Bud`) and a records goal is first reduced to one
+without the data width. `Affine` takes about five minutes and under 5 GB.
+
+## The numbers at the paper's point
+
+| Term | Value | Source |
+|---|---|---|
+| mean before errors | `≥ 0.553` | `Success/PaperPoint.paper_oracle_success`, with `p_f ≤ 0.03346` a premise |
+| `E` | `≤ 2·10⁻⁵` | 466 bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`printed_budget_at_point`) |
+| `Λ` | `≤ 0.30731` | the paper's own count at its own rates ([SuccessModel](../../Resource/Logical/SuccessModel.lean)); no listing of this program on the paper's architecture exists, so these are not the locations of a validated run |
+| mean success | `≥ exp(−0.30731)·0.55297 ≥ 0.4066` | `iq_value`, `mean_at_point` |
+| runs | `≤ 2.46` | `runs_at_point` |
+
+## Form
+
+Why this folder differs from the other audits' in form. The stage is 1.9 MB with 80 gadgets, four
+times the largest other. The code generator does not walk its literal, so the artifact is bound
+without compilation. The kernel check of the whole library at once exceeds a worker's 8 GB, and a
+worker keeps what each check allocated, so the library is checked one gadget at a time in files of
+ten. Build with `LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ`.

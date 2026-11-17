@@ -1,0 +1,17 @@
+gadget iqAddMask(neg, wi, cb):
+  for 0 <= k < nb:
+    if neg = 0:
+      if (Rp[wi] >> k) % 2 = 1:
+        frame X q[2·gM+k+2·nb+9]
+    else:
+      if (Rn[wi] >> k) % 2 = 1:
+        frame X q[2·gM+k+2·nb+9]
+  iqModAddAt(nb, kappa, delta, cc, cb, 2·gM+2·nb+9, nb+1, 2·gM+nb+7) @ id()
+  for 0 <= k < nb:
+    if neg = 0:
+      if (Rp[wi] >> k) % 2 = 1:
+        frame X q[2·gM+k+2·nb+9]
+    else:
+      if (Rn[wi] >> k) % 2 = 1:
+        frame X q[2·gM+k+2·nb+9]
+

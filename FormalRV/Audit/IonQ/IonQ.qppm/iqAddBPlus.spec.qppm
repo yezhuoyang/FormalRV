@@ -1,0 +1,4 @@
+spec iqAddBPlus:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_iqAddBPlus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb) + pT * NT_iqAddBPlus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb) + pI * N_I)
+  resource   { meas: 35·del+78·kap+60·rr+74·(del-1)+1342·(kap-1)+60·(ns-n/2)+1220·(rr+(ns-n/2)-1)+122·(n/2-1)+6·(n/2)+67, frame: 47·del+124·kap+10·n+80·rr+95·(del-1)+1749·(kap-1)+80·(ns-n/2)+1590·(rr+(ns-n/2)-1)+159·(n/2-1)+8·(n/2)+84, magicT: 2·(del-1)+22·(kap-1)+20·(rr+(ns-n/2)-1)+2·(n/2-1)+2, synthEps: 0 }
+

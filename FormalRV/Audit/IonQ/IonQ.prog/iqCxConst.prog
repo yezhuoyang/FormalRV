@@ -1,0 +1,5 @@
+gadget iqCxConst[q: max(ctl, base + stride*n) + 1](ctl, base, stride, n, K):
+  for 0 ≤ k < n:
+    if (K >> k) % 2 = 1:
+      CX(ctl, base + stride*k)
+

@@ -46,6 +46,7 @@ let factors (s : stmt) : lfactor list =
   | PpmRot r -> r.raxis
   | PrepState (_, PLogical f) -> [ f ]
   | Transversal t -> t.tblocks
+  | CatMeasure c -> List.concat c.cmproducts
   | _ -> []
 
 (* does the statement name logical-ancilla block [p], by a factor, a surgery block or a band *)
@@ -105,6 +106,9 @@ let rename (k : idx) (p : lfactor) (q : prog) : prog =
     | PpmRot r -> PpmRot { r with raxis = t r.raxis }
     | PrepState (sp, PLogical x) -> PrepState (sp, PLogical (f x))
     | Transversal x -> Transversal { x with tblocks = t x.tblocks }
+    | CatMeasure c ->
+        CatMeasure { c with cmproducts = List.map t c.cmproducts
+                   ; cmblocks = List.map (fun (fam, q) -> if fam = logical_fam && same q k then (fam, p.patch) else (fam, q)) c.cmblocks }
     | x -> x in
   let rec go = function
     | Skip -> Skip

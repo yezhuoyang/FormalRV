@@ -1,0 +1,12 @@
+gadget iqAddCMinus(n, kap, del, rr, K, gw, hw, sB, tB, cB, zB, gB, hB, cb):
+  iqAddCDigit(n, kap, del, K, 1-tcE0, tcD0, sB, tB, cB, zB, cb) @ id()
+  iqAddCDigit(n, kap, del, K, 1-tcE1, tcD1, sB, tB, cB, zB, cb+(del+3·kap+n-3)) @ id()
+  iqAddCDigit(n, kap, del, K, 1-tcE2, tcD2, sB, tB, cB, zB, cb+2·(del+3·kap+n-3)) @ id()
+  iqAddCDigit(n, kap, del, K, 1-tcE3, tcD3, sB, tB, cB, zB, cb+3·(del+3·kap+n-3)) @ id()
+  iqAddCDigit(n, kap, del, K, 1-tcE4, tcD4, sB, tB, cB, zB, cb+4·(del+3·kap+n-3)) @ id()
+  iqHsCompute(n, hw, sB, hB, cB, zB, cb+5·(del+3·kap+n-3)) @ id()
+  iqGCompute(gw, hw, hB, gB, cB, zB, cb+5·(hw-1)+5·(del+3·kap+n-3)) @ id()
+  iqLocalSub(n, kap, K, gw, rr, gB, tB, 0, cB, zB, cb+5·(gw-1)+5·(hw-1)+5·(del+3·kap+n-3)) @ id()
+  iqGUncompute(gw, hw, hB, gB, cB, zB, cb+gw+2·kap+rr+5·(gw-1)+5·(hw-1)+5·(del+3·kap+n-3)-3) @ id()
+  iqHsUncompute(n, hw, sB, hB, cB, zB, cb+gw+2·kap+rr+10·(gw-1)+5·(hw-1)+5·(del+3·kap+n-3)-3) @ id()
+

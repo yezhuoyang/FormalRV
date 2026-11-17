@@ -1,0 +1,149 @@
+# IonQ 2026: meaning of the program
+
+[Paper guide](../README.md) · [Resource](../Resource/README.md)
+
+The chain is the other audits': a Hoare row of the source program with its success outcome, the
+row carried to the stored `.qppm` by the certified compilation, the `.qppm`'s own printed row with
+the approximation error and the located logical error as separate terms, and from them a success
+probability per run and a number of runs. Every link is stated and proved in Lean
+(`lake build FormalRV.Targets.IonQ`). The chain is conditional: four premises are named
+hypotheses, not theorems ([below](#the-premises)).
+
+```mermaid
+flowchart LR
+  P["IonQ.prog, pinned"] --> L["Lower: flips and window loop"]
+  C["Contracts of the two callees (premise)"] --> L
+  L --> R["Row: assumes, ensures, outcomes"]
+  L --> M["Top: mean over the masks"]
+  R --> E["EndToEnd: IonQ.qppm meets the row"]
+  A["Admission: one contract a gadget"] --> E
+  E --> Q["PrintedSpec: E + 2L"]
+  Q --> S["StochasticSuccess: exp(−Λ)·(bound − E)"]
+  M --> F["MeanSuccess: mean over the masks, runs"]
+  S --> F
+```
+
+## Why the row's bound is a parameter
+
+The paper's `0.553` before logical errors is a mean over the random masks of the approximate
+arithmetic: the proof averages the state vectors of the runs. Under one choice of masks the bound
+is only `(max 0 (√P − 2√β))²`, `β` the fraction of failing inputs, about `0.20` at the paper's
+failure rate. A row of `IonQ.prog` speaks of one run (the masks are the arrays `Rp`, `Rn`), so it
+cannot carry `0.553`.
+
+The row therefore states `Pr[ iqGood(…) ] ≥ pGoodNum/pGoodDen` with the bound a parameter: the
+probability of a good pair under the run's masks. The row carries that bound, with the `ensures`,
+through the compilation to the printed `success` and `shots` lines; what the program achieves is a
+theorem about the family of runs, the mean over the masks
+([Composition/Top](Composition/Top.lean) `iq_top_success`), and
+[Compilation/MeanSuccess](Compilation/MeanSuccess.lean) joins the two. A row form with an
+expectation over random arrays would state the mean in the source; it would be a language
+extension.
+
+## What is proved
+
+| Module | Statement |
+|---|---|
+| [Bindings/Source.lean](Bindings/Source.lean) | `iqGadgets`, `iqProgram`, `iqDefs` and `iqTop` are the parse of [IonQ.prog](../IonQ.prog/sources), accepted by the Lean reader's checks (the record discipline included). |
+| [Composition/](Composition/README.md) | The source row. `Lower.program_body`, `prog_lower`: the program is pinned to its parse and lowers to the flag's flips around the shared window loop, given its two callees' lowerings. `Row.iq_row`, `iq_top_semantic`: the lowered program meets the parsed row (`assumes`, the `ensures` on the exponent window wires, the `outcomes` clause for the bound its probability meets). `Top.iq_windows_success`, `iq_top_success`: the mean over the masks of the probability of a good pair is at least `(max 0 (√(((r − 1)/r)·(8/π²)²) − 2p))²`. `Event`: the parsed outcome clause is the good-pair event on the two record words. `Requires`: the clauses of the top `requires` the proof reads. |
+| [Compilation/](Compilation/README.md) | The artifact. The stored [IonQ.qppm](../IonQ.qppm/sources) is pinned to the source (`Inlined`, `ArtifactIsTheCompilation`, `SpecText`). `EndToEnd.artifact_meets_spec_e2e`: it meets the row within the certified synthesis budget. `PrintedSpec.artifact_meets_printed_spec`: it meets its own printed row, `within ‖Tr_anc(.)‖₁ ≤ E + 2·L` and `Pr[…] ≥ bound − E − L`, for every located realisation. `StochasticSuccess.success_probability_fault`: under independent stochastic faults, `Pr[…] ≥ exp(−Λ)·(bound − E)`, the printed `success` line; `expected_runs_printed`: the `shots` line. `MeanSuccess.ionq_mean_success`: over the masks, the artifact's records hold a good pair with mean probability at least `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`. |
+| [Compilation/Admission/](Compilation/README.md#admission) | The admission of the inlined source, which the certified compilation asks of it. One contract (a precondition on the formals and a rank) for each of the 59 gadgets a call reaches, proved against the gadget's body: wires below the quantum width, the operands of a gate distinct, records in the record band. The other 21 gadgets (the measured adder's cells and the arithmetic at fixed registers, inlined into their callers) have the contract `False`. `Top.libK`: the library meets its contracts. `Top.main_admitCall_of_requires`: the program body is admitted at every parameter point meeting the row's `requires`, with a data width covering the records. |
+| [Success/ApproximateOracle.lean](Success/ApproximateOracle.lean) | The paper's bound for an approximate oracle, for any finite input set, work space and transform with orthogonal columns. `sqrt_prob_agree`: an oracle that agrees with the ideal one outside a set `B` of inputs loses at most `2·√(|B|/|E|)` in the square root of the probability of any outcome set. `expected_prob`: when the oracle is drawn at random (the paper's masks) and every input fails with probability at most `p`, the expected probability is at least `(max 0 (√P − 2p))²`. This is the paper's Appendix "Proof of the success bound", and it is correct as stated. |
+| [Success/IdealOracle.lean](Success/IdealOracle.lean) | The ideal oracle `(a, b) ↦ [a + d·b]G` on registers of `n1` and `n2` bits, in a group of order `r`, under the inverse Fourier transform of each register. `prob_dlogOracle`: its outcome distribution is the mixture, over the characters `k < r`, of the phase estimations of `k/r` and `(d·k mod r)/r`. `ideal_good`: it reads a good pair with probability at least Mosca's `((r − 1)/r)·(8/π²)²` ([Shor/DiscreteLog/TwoRegister](../../../Shor/DiscreteLog/TwoRegister.lean) `dlog_good_prob`, from [QPE/QPETwoNearest](../../../QPE/QPETwoNearest.lean)). |
+| [Success/PaperPoint.lean](Success/PaperPoint.lean) | The paper's point. `paper_oracle_success`: on secp256k1, with registers of 257 and 209 bits and every input failing with probability at most `0.03346` over the masks, a good pair is read with expected probability at least `0.553`. `first_register` (`2r < 2^257`): the first outcome of a good pair determines the character. `second_register`: the second leaves at most `2^48` candidates, the search that the three windows the paper drops leave to the post-processing. |
+| [Success/ReadoutOracle.lean](Success/ReadoutOracle.lean) | The readout as the transform. `readout_is_oracle`: for any window commands whose Kraus operators act on the exponent values by linear blocks, the records read `(y1, y2)` with probability `prob dlogKernel {(y1, y2)} workState`. It rests on [Shared/Readout/Semiclassical/Blocks](../../Semantic/Shared/Readout/Semiclassical/Blocks/Read.lean) (`blk_readout`): the recycled-window readout for any measuring windows, of any widths, none assumed exact. |
+| [Success/ProgramOracle.lean](Success/ProgramOracle.lean) | The reduction to the commands. `windowed_controls_good`: for windows that are well formed, avoid the readout's records and read the exponent wires as controls, the bound holds when a linear map that does not increase norms reads the work states as the ideal values outside the failing pairs. |
+| [Success/ExactReading.lean](Success/ExactReading.lean) | That map, constructed. `exists_reading`: vectors with the inner products of basis states are read as basis states (Bessel's inequality). `workState_exact`, `workState_exact_inner`: for windows exact on their admitted inputs ([Blocks/Exact](../../Semantic/Shared/Readout/Semiclassical/Blocks/Exact.lean) `ExactWindow`: each Kraus operator sends an admitted word to a multiple of a word, the coefficient and the rest of the word depending on the operator only), the work states of two exact pairs have inner product one when the data after the windows agree, zero otherwise. `exact_controls_good`: the bound from the windows' contracts. |
+| [../Resource/Logical/SuccessModel.lean](../Resource/Logical/SuccessModel.lean) | The paper's chain of figures as arithmetic: logical failure `0.2646` from its five components, Mosca's bound `0.657` and `0.553` as numbers, `40.7 %` and `63.3 %` per run, at most `2.46` and `1.58` runs on average. |
+
+## The numbers at the paper's point
+
+| Term | Value | Source |
+|---|---|---|
+| mean before errors | `≥ 0.553` | `Success/PaperPoint.paper_oracle_success` (Mosca's bound proved; `p_f ≤ 0.03346` a premise) |
+| rounding of the rows' bounds | `1/pGoodDen` | each row carries its run's probability rounded down to a multiple of `1/pGoodDen` |
+| `E` | `≤ 2·10⁻⁵` | 466 exponent bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`StochasticSuccess.printed_budget_at_point`) |
+| `Λ` | `≤ 0.30731` | the paper's own count of logical operations at its own rates (`Resource/Logical/SuccessModel`); not the locations of a validated listing |
+| mean success | `≥ 0.4066` | `StochasticSuccess.mean_at_point` |
+| runs | `≤ 2.46` | `StochasticSuccess.runs_at_point` |
+
+## The premises
+
+None of these is proved. Each is a named hypothesis of `MeanSuccess.ionq_mean_success`.
+
+1. **The callees' contracts** ([Composition/Contracts](Composition/Contracts.lean) `IqContracts`).
+   Under each choice of the masks, the first lookup `iqQrom2(w0, …)` and the point addition
+   `iqAffineAdd(m, …)` lower to commands that (a) are well formed, (b) never touch the readout's
+   records, (c) read the exponent wires as controls, on every input; and (d) are exact on their
+   admitted inputs for an integer model of the arithmetic: each Kraus operator sends an admitted
+   word to a multiple of a word with the model's data, the coefficient and the rest of the word
+   depending on the operator only. This is the proof of the paper's arithmetic: the measured adder
+   cells are the library's; the approximate modular addition, subtraction and negation, the squarer
+   and the square-subtract, the record of the binary GCD and its replays, the lookups with their
+   phase repair and the affine addition are 71 gadgets with no proved row. Every measurement in them
+   follows a Hadamard on the measured wire, so every Kraus operator of a gadget sends a basis word
+   to a multiple of a basis word: (d) is a statement about a classical computation with phases.
+2. **The curve** (`hcurve`). On the pairs of scalars with every window exact, the data after the
+   windows determines the group element `[a + d·b]G`: the tables are multiples of two points of a
+   group of order `ordR`, and the model's step is the group law.
+3. **The failure bound** (`hp`). Every pair of scalars has an inexact window with probability at
+   most `p` over the masks. The paper's `p_f = 0.03346` rests on a Monte Carlo estimate for the
+   in-place multiplications.
+4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
+   take the locations of a listing validated by the resource VM; this program has no listing on the
+   paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.
+
+## What is checked but not proved
+
+The arithmetic is checked by a finite regression, `compiler/analysis/ionq_source`: the parsed source
+is interpreted on basis states of the full registers and compared with integer models of the paper's
+algorithms, and the point addition with the group law of `secp256k1`. The same run evaluates every
+conjunct of the top `requires` at the paper's parameters (48 clauses hold, see
+[Validation](../Resource/Reports/Validation.md)).
+
+## The source as the Lean mirror needs it
+
+Changes to `IonQ.prog` on 2026-11-16 keep the gates and their order (the regression's Toffoli
+counts and its group-law check are unchanged) and make the source acceptable to the certified path:
+- five global parameters no longer have the name of a gadget's formal (`kappa`, `delta`, `tauz`,
+  `gwid`, `hwid`): the inlining's soundness needs a body's implicit reads to be distinct from every
+  formal;
+- no call is placed by a shift (`@ shift(e)` is an `embed`, which the inlining's soundness does not
+  cover); the fourteen such calls are placed by `pick3` or `triS`;
+- a formal `i` of the squarer's step is `si`: a loop binder of the adder it places would capture it;
+- the comparison width of a GCD step is `min(tr, …)` with `gTr ≤ nb + 2` in the `requires`, not a
+  minimum inside a minimum: the Lean reader of a `.qppm` reads one conditional in an expression;
+- the modular addition, subtraction and negation placed on separate registers are gadgets of their
+  own, written on the registers (`iqModAddAt`, `iqModComplAt`, `iqModSubAt`, `iqModNegAt` with
+  `iqTopEqLowAt`, `iqAndLadderAt`, `iqAndLadderReleaseAt`), and the two six-qubit compression
+  gadgets take their base as a parameter: none of them is inlined at its calls any more, and the
+  `.qppm` is 1.9 MB where it was 12.2 MB.
+
+Changes for the source row, the same day (the regression's counts are unchanged):
+- the top row has an `ensures` (the exponent window wires in `|0⟩`: the infrastructure's contract
+  needs an exact postcondition) and the `outcomes` clause, with four more `requires` conjuncts (the
+  second register has at least one bit and at most `nb + 1`; `ordR` and `pGoodDen` are positive);
+- four parameters the program does not read: `ordR` (the group order), `dlog` (the logarithm),
+  `pGoodNum`, `pGoodDen` (the row's bound); the event is the `define` `iqGood`;
+- the window wires are written `w0` wide, not `max(w0, wWin)`: the row requires `wWin ≤ w0`, and the
+  artifact's `q:` header is then an expression the row reader reads.
+
+Changes for the admission, the same day. The proof of the admission found that the source could
+not be admitted as it stood, in two places:
+- the top `requires` did not bound the records at every parameter point. `3·nb² ≤ bSq` does not
+  cover the square-subtract's records when `nb` is small, and the clause for `bAff` did not count
+  `tauz`. Both clauses now bound the records the gadgets write (`Admission/TopReq.sq_budget`,
+  `aff_budget`). Two clauses are new: the GCD's shrinking register keeps two wires to its last step
+  (`(1000·(3·gG − 1))//1413 ≤ nb + gPad`) and its tape's last group lies in the registers
+  (`(5·gG + 1)//2 ≤ gM`). Three clauses write `//` where they wrote `/`, the floor the admission
+  reads. The row has 48 clauses; the paper's point is unchanged and meets them;
+- the phase fix of the lookups applied `Z` under a parity of records, five times an address. The
+  certified chain admits `X`, `CX` and `CZ` under a record parity
+  ([Descent/Passes/Ground/GroundParity](../../../Descent/Passes/Ground/GroundParity.lean)
+  `parLeaf`), not `Z`, so no realisation of the program was covered by the chain's theorem. With
+  `L` the ladder's last ancilla and `x0` the lowest address wire, `Z(L)` and `CZ(L, x0)` under one
+  parity and `CZ(L, x0)` under the next are `CZ(L, ¬x0)` under the first and `CZ(L, x0)` under the
+  second. The source now writes `X(x0)`, the five `CZ` of the first parities, `X(x0)`, the five of
+  the second. The measurements, the `CCZ` states and the count tables of the printed row are
+  unchanged; an address has 82 frame operations where it had 85. The regression's check of the
+  point addition (no phase left) passes, and fails when one `X` is removed.

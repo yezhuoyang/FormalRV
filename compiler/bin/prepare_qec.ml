@@ -423,6 +423,12 @@ let () = try
   (* --opt surgery-windows (Surgery_windows_pass): whole-orbit windows; the code symmetries are declared in the
      output. A window's bands go in a tail of its gadget's frame: the source is lowered twice, the second time
      with each gadget's tail reserved (Surgery_windows_pass.lower_with_windows). *)
+  (* --opt cat-measure (Cat_measure_pass): every measurement through a cat state, on the representatives of
+     the catalogs' `cat` declarations; the rows the output uses are declared in it *)
+  let lower=if not (Cat_measure_pass.enabled ()) then lower else begin
+    if lowering <> Qec_lowering.Chain then failwith "--opt cat-measure is lowered by the pass chain; an option selects R1";
+    let cats=Cat_measure_pass.lowerer ~catalog:(input.Qppm_ast.codes_decl,code_surgery) lower in
+    fun ~quiet -> let lowered,log=cats ~quiet in if not quiet then List.iter (Printf.eprintf "%s\n%!") log; lowered end in
   let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
     (* `lp-windows` names the data code's labels through its declared symmetry (the canonical labels are its
        orbit labels), so the symmetries are passed to the pass and declared in the output *)

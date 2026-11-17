@@ -1,0 +1,279 @@
+# IonQ 2026: what was run
+
+[Paper guide](../../README.md) · [Resource](../README.md)
+
+Run on 2026-11-15 at commit `685212c48`, on macOS (OCaml switch `qccd-release`, Lean 4.29.1); the sections
+dated 2026-11-16 on branch `audit/ionq` (based on `187a03540`, uncommitted). No resource verdict of the paper
+is here: its program has no listing. The VM verdicts below are of component checks of the cat-state
+measurement.
+
+## Source regression
+
+```sh
+dune build --root compiler ./analysis/ionq_source/ionq_source_cases.exe
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe
+```
+
+Output:
+
+```text
+ionq source: Toffolis record 150306, division replay 272252, multiplication replay 272252
+ionq source: point addition without lookups 1207292 Toffolis; 1476 wires at a window of 3 bits
+ionq source: 20542 cases; Toffolis add 352, subtract 480, negate 95, square-subtract 58493
+ionq source: the top requires holds at the paper's parameters: 48 clauses, 1506 logical qubits, 51282384 wires and records
+```
+
+What the cases are:
+
+| Part | Field | Check |
+|---|---|---|
+| 1 | `2^10 − 3` | modular addition and subtraction on 8,192 pairs of 10-bit values, canonical or not, and the negation of every value, against the integer models, the phase included |
+| 2 | — | the squarer and its inverse on every input of 2 to 7 bits |
+| 3 | `2^20 − 3` | the square-subtract on 1,200 pairs against the integer model; exact whenever the model drops no carry |
+| 4 | `2^10 − 3`, `2^20 − 3` | record, division or multiplication replay, unrecord, on 600 inputs against the integer models; exact whenever the record stays in its registers and no carry is dropped |
+| 5 | `secp256k1` | each modular operation, the square-subtract, the in-place division and multiplication on random canonical inputs: the exact field operation, a clean phase, every other qubit zero |
+| 6 | `secp256k1` | the point addition with a window of three bits on three random accumulators and tables: the sum on the curve, the address unchanged, every other qubit zero, a clean phase |
+| 7 | `secp256k1` | every conjunct of the top `requires` (48 clauses, the quantified one at each of its 135 values; the group order `ordR` is secp256k1's, the outcome clause's bound `pGoodNum/pGoodDen` the paper's mean `553/1000`) at windows of 16 bits after a first lookup of 18 and 28 point additions, the record budgets at the least values the clause admits, in big integers |
+
+Part 7 was added on 2026-11-16 and found two conjuncts false at the paper's parameters. Both were layout
+conditions written stronger than the program needs: `nb + 4 + kap + rho + hw + gw ≤ gM` (455 against 346) for
+the square-subtract's scratch register, which is used on `max(kappa, rho, gwid)` qubits, not on their sum;
+and `5·gG + 2·(nb + gPad + 3) ≤ 2·gM` (1,262 against 692) for the history of the binary GCD, which is stored
+in the qubits its two registers free step by step. They are now `nb + 4 + kappa ≤ gM`, `nb + 4 + rho ≤ gM`,
+`nb + 4 + gwid ≤ gM` and, for every number `t` of stored groups, `min(nb + 2, nb + gPad + 2 − ⌊3000t/1413⌋) +
+⌈5t/2⌉ ≤ gM` (written as a disjunction); the last holds with equality at `t = 133` and `134`, which is how
+`gM = 346` was chosen. Before the correction the top row said nothing at the paper's parameters.
+
+That the conditions suffice for the layout is now proved in Lean, at every parameter point
+([admission](../../Semantic/Compilation/README.md#admission)). The proof changed the source in two places the
+same day ([semantic guide](../../Semantic/README.md), last section). Four clauses of the `requires`: the
+budgets `bSq` and `bAff` are bounded by the records the gadgets write, and two clauses are new (the GCD's
+register keeps two wires to its last step, and its tape's last group lies in the registers); the paper's point
+is unchanged. And the lookups' phase fix: its five `Z` gates an address under a parity of records, a form the
+certified chain does not admit, are written as two `X` on the lowest address wire around `CZ` gates. Part 6
+checks the new form: no phase is left (also on 24 seeds over the eight addresses, run once), and the check
+fails when one of the two `X` is removed.
+
+A window of three bits changes the lookups only (eight table points instead of 65,536); the arithmetic of
+the point addition runs at 256 bits.
+
+## Failure rate from the integer models
+
+```sh
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --failure-rate 1000000
+```
+
+```text
+division: 1000000 runs, record 17, value 0, phase 0
+multiplication: 1000000 runs, record 10, value 0, phase 0
+```
+
+`record`: the record left its registers or did not end at `(1, 1)` after 402 steps. `value`: the replay's
+result or its cleared register is wrong. `phase`: a truncated phase comparison differs from its carry. The
+paper reports 21 failures in 10⁶ samples for each operation of its circuit (Appendix, "Approximate in-place
+multiplication and division"); the two circuits differ in the choices listed in the paper guide.
+
+## Logical measurements
+
+```sh
+dune build --root compiler ./analysis/system_sensitivity/prepare_mapped_qppm.exe
+compiler/_build/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/IonQ/IonQ.prog --ccx-open -o OUT.qppm
+```
+
+The source checks pass, 207 mapped calls are inlined, and the output is 1,896,787 bytes with MD5
+`942e58dafcb39868d87d82474660e2d1` (the source of 2026-11-16 after the admission proof's two changes); it is installed as the stage folder
+[IonQ.qppm](../../IonQ.qppm/sources) (80 gadgets, `scripts/program_sources.py split`, which needs Python 3.10
+or later). On 2026-11-15 the same program compiled to 12,190,314 bytes: the modular addition, subtraction and
+negation placed on separate registers were inlined at each of their calls with the caller's long base
+expressions, and the six-qubit compression of the GCD's history at each of its twelve calls; they are now
+gadgets written on their registers ([semantic guide](../../Semantic/README.md), last section).
+
+## Lean
+
+```sh
+LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
+```
+
+builds (2026-11-16, 4,663 jobs, every theorem accepted by `#verify_clean`):
+- the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
+  `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
+  `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
+  `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Compilation/{Artifact,SpecText}.*`);
+- the four modules of `Resource/Logical`;
+- `Semantic/Success`: `ApproximateOracle`, `IdealOracle`, `PaperPoint`, `ReadoutOracle`, `ProgramOracle`,
+  `ExactReading`, with the shared modules they rest on: `FormalRV/QPE/QPETwoNearest.lean`,
+  `FormalRV/Shor/DiscreteLog/{TwoRegister,GoodEvent}.lean` and
+  `FormalRV/Audit/Semantic/Shared/Readout/Semiclassical/Blocks/{Step,Loop,Amplitude,Read,Norm,Controls,Lower,Exact,WellFormed}.lean`
+  (a few seconds each; the first build of the shared readout's imports takes about ten minutes);
+- `Semantic/Composition`: `Contracts`, `Lower`, `Top`, `Event`, `Requires`, `Row` (2 to 4 s each);
+- `Semantic/Compilation`: `Inlined` (5 s), `Artifact` and the eight files of `ArtifactPins` (6 to 15 s each),
+  `ArtifactIsTheCompilation`, `SpecText` (17 s), `EndToEnd` (12 s), `PrintedSpec` (32 s, its kernel checks of
+  the count tables included), `StochasticSuccess`, `MeanSuccess`, with
+  `FormalRV/Descent/Passes/Budget/HeadReadoutBudget.lean`;
+- `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
+  (20 s to 2 min each), `Affine` (about 5 min, under 5 GB), `TopReq`, `Top`.
+
+The theorems, in the order they compose:
+
+| Theorem | Statement |
+|---|---|
+| `qpe_prob_two_nearest` | the two estimates on either side of a phase have probability at least `8/π²` |
+| `dlog_good_prob` | Mosca's bound `((r − 1)/r)·(8/π²)²` for registers of any two widths |
+| `prob_dlogOracle`, `ideal_good` | the ideal oracle has that distribution, and reads a good pair with at least that probability |
+| `expected_prob` | approximate oracles under random masks: `(max 0 (√P − 2p))²` |
+| `paper_oracle_success` | at 257 and 209 bits on `secp256k1` with `p_f ≤ 0.03346`: at least `0.553` |
+| `blk_readout`, `readout_is_oracle` | the recycled, semiclassical readout over any measuring windows is the two-register transform of the work states |
+| `blk_of_controls`, `windowed_controls_good` | the bound for windows that are well formed, avoid the readout's records and read the exponent wires as controls |
+| `blkU_exact`, `exists_reading`, `exact_controls_good` | windows exact on their admitted inputs leave orthonormal work states by group element; the bound from the windows' contracts |
+| `program_body`, `prog_lower`, `c_eval_iqProgCom` | `IonQ.prog` is pinned to its parse and lowers to the flag's flips around the shared window loop |
+| `iq_windows_success`, `iq_top_success` | the mean over the masks of the lowered programs' probability of a good pair |
+| `event_holds_iff`, `eventProb_eq_band` | the parsed outcome clause is the good-pair event on the two record words |
+| `iq_row`, `iq_top_semantic` | the parsed program meets its parsed row (`assumes`, `ensures`, `outcomes`) |
+| `libK`, `main_admitCall_of_requires` | every gadget of the inlined source meets its admission contract, and the program body is admitted at every point meeting the row's `requires` |
+| `artifact_meets_spec_e2e` | `IonQ.qppm` meets the row within the certified synthesis budget |
+| `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
+| `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
+| `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
+| `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
+
+The chain's premises, named hypotheses of `ionq_mean_success` and proved nowhere: the two callees' contracts
+(`IqContracts`: the lowered first lookup and point addition are well formed, avoid the readout's records, read
+the exponent wires as controls and are exact on their admitted inputs for an integer model), the curve's group
+law on the exact pairs (`hcurve`), the masks' failure bound (`hp`) and the fault budget `Λ`
+([semantic guide](../../Semantic/README.md#the-premises)).
+
+One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the
+program's `q:` header through `SpecParse.normOps`, as the semantic lines are read. The header is printed with
+the artifact's `·`, which the specification's expression reader refuses, so a width that is a product
+(`2·gM+3·nb+2·w0+10`) could not be read; the other audits' widths are sums of names.
+
+How the pinned compilation was made to fit a worker (each a limit of size, none of the statement):
+- the Lean mirror of the inlining refused the source as first written (`mapInline … = none`, and three of its
+  soundness conditions false); the [semantic guide](../../Semantic/README.md) lists the source changes;
+- `qppm_file_def` overflowed the thread stack on the stage (at 12.2, 5.2 and 1.9 MB alike): the code generator
+  walks the declaration's literal as one chain of bindings. The artifact is declared without compilation
+  (`FormalRV/QParamSpecPPM/Surface/FromQppmKernel.lean`); reading and declaring it takes seven seconds;
+- the kernel check of the whole library at once exceeded the worker's 8 GB, and 80 checks in one file did
+  too at the 32nd (a worker keeps what each check allocated). The library is checked one gadget at a time,
+  ten a file, and put together by `FormalRV/Descent/Passes/CczLeaf/ProgramPointwise.lean`.
+
+## Codes and the Q66 table (2026-11-16, branch `audit/ionq`)
+
+```sh
+dune build --root compiler ./analysis/ionq_codes/ionq_code_cases.exe
+compiler/_build/default/analysis/ionq_codes/ionq_code_cases.exe
+```
+
+```text
+ionq codes: Q102 basis weights X 11, Z 12, Y 21; Q66 table 190 rows in 100 classes, heaviest 22, 66 rows negated in the derived basis
+ionq codes: Q102 representatives of 43725 products of at most three logical qubits, heaviest 30 (18 rows)
+```
+
+The `Y` weight is that of the plain product of a basis pair; the Walking Cat paper's 20 is after its
+weight reduction.
+
+## The catalog and the representatives on Q102 (2026-11-16)
+
+```sh
+dune build --root compiler ./analysis/ionq_codes/export_ionq_codes.exe
+compiler/_build/default/analysis/ionq_codes/export_ionq_codes.exe FormalRV/Audit/IonQ/Resource/Inputs/Q66Representatives.txt FormalRV/Audit/IonQ/Resource/Inputs/IonQCodes.codes
+```
+
+```text
+X: 1794 cosets, heaviest lightest element 19
+Z: 1794 cosets, heaviest lightest element 19
+Q102 [[102,22,9]]: 102 checks
+Q66 [[66,4,10]]: 66 checks
+C6 [[6,2,2]]: 6 checks
+products of at most three logical qubits: 43725; heaviest 30
+weights: 9:35 10:71 11:79 12:159 13:227 14:396 15:671 16:971 17:1039 18:776 19:1108 20:1685 21:2785 22:4890 23:6626 24:6320 25:4937 26:4399 27:3935 28:2098 29:500 30:18
+```
+
+The stored catalog has MD5 `b88daac46e50705905fcab877ca8f443` (OCaml 5.3.0; the search draws from
+`Random.State`, so another OCaml version may write other rows of the same kind). The X part and the Z part
+of a product are searched apart by information-set decoding (10,000 random echelon forms), up to 64 elements
+within three of the lightest are kept for each, and the pair with the smallest union is written. With the
+lightest element alone for each part (arguments `10000 1 0`) the heaviest product has weight 36 and 2,352
+products are above 30; the bound of 30 that the Walking Cat paper states needs the two parts chosen
+together. The search proves no minimum.
+
+## Cat-state measurement on `[[6, 2, 2]]` blocks (2026-11-16)
+
+```sh
+dune build --root compiler ./test/cat_measure.exe ./test/cat_measure_pass.exe
+compiler/_build/default/test/cat_measure.exe
+compiler/_build/default/test/cat_measure_pass.exe
+```
+
+end with `cat measure: all checks hold` (reader and printer; the refusals; the state-vector control of one
+cycle on one block and of one cycle on two blocks through two stitched cats, the first block's
+representative left on the data when the stitch's parity is 1; the staged compile; a logical qubit given by
+a gadget's argument) and `cat measure pass: all checks hold` (the lowering `cat-measure`: a product on one
+block, on two blocks, a wire that depends on an argument written out by residue, the declared rows, the two
+refusals).
+
+Two files with the code, the declaration and one statement for five cycles, compiled with
+`qec_sys_staged --maintenance background --opt derive-contracts` on a machine with every operation at 200 µs
+and a route at 421.4 µs, then judged by the VM with `--require-specs --machine`, with the default schedule:
+
+| Statement | Verdict | Runtime | Qubits |
+|---|---|---:|---:|
+| `X[L[0][0]] & Z[L[0][1]] on L[0]` (two products on one block) | `RESOURCE_VALIDATED` | 234.965 ms | 18 |
+| `X[L[0][0]] Z[L[1][1]] & Z[L[0][1]] on L[0], L[1] stitch=4` with its frame update | `RESOURCE_VALIDATED` | 314.357 ms | 34 |
+
+These check the statement through the chain on a toy block; they say nothing about the paper's figures.
+
+## Single measurements on Q102 blocks (2026-11-16)
+
+Each of four `.qppm` programs on 44 wires (two Q102 blocks, layout `Memory Q102 d=9 wires=[0,44)`) is one
+product measurement. It is lowered by
+
+```sh
+compiler/_build/default/bin/prepare_qec.exe IN.qppm --code Q102 --distance 9 --layout L --codes-from FormalRV/Audit/IonQ/Resource/Inputs/IonQCodes.codes --opt cat-measure -o OUT.qec
+```
+
+compiled by `qec_sys_staged --maintenance background` with the option list of the other audits' standard runs
+(`pack-calls`, `unroll-small`, `pipeline-loops`, `colour-rounds`, `parallel-decode`, `cat-checks`,
+`route-rounds`, `trip-clocks`, `round-major`, `actual-services`, `layered-rounds`, `pack-loops`, `late-items`,
+`min-arms`, `presence-split`, `dyadic-clocks`, `fan-ladders`, `derive-decoders`, `reserve-maintenance`,
+`local-rounds`, `peel-first`, `program-room`, `stream-decodes`, `prompt-releases`, `frame-order`, `heavy-route`,
+`cell-decode`, `late-prep`, `wide-loops`, `guard-windows`, `derive-contracts`) and judged by the VM
+(`0a2ebfcc`) with `--require-specs --machine`. The machine is
+
+```text
+machine { qubits: 20000 total, decoders: 64 total, factories: 4 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000 qubits/us, ancilla_bandwidth: 1000 qubits/us, max_parallel_gates: 10000 total, decoder_bandwidth: 1000 bits/us, gate1q_ns: 200000 ns, gate2q_ns: 200000 ns, measure_ns: 200000 ns, reset_ns: 200000 ns, route_latency_ns: 421400 ns, decoder_latency_ns: 200000 ns, magic_state_latency_ns: 27790000 ns, pauli_frame_update_ns: 1000 ns, decoder_window_rounds: 10 total }
+```
+
+Its gate, measurement and reset times are the paper's operation cycle and its route is decision E's
+constant; its capacities and its decoder are placeholders, not the paper's (the paper states no decoding
+time).
+
+| Measurement | Representative weights | Cycle | Nine cycles | Peak qubits | Verdict |
+|---|---:|---:|---:|---:|---|
+| `Z q[0]`: one logical qubit | 9 | 4.6428 ms | 47.519 ms | 741 | `RESOURCE_VALIDATED` |
+| `X q[1] Y q[2] Z q[3]`: three logical qubits of one block | 23 | 4.6428 ms | 47.732 ms | 783 | `RESOURCE_VALIDATED` |
+| `Z q[0] Z q[23]`: one logical qubit on each of two blocks | 9 and 9 | 5.4642 ms | 54.912 ms | 852 | `RESOURCE_VALIDATED` |
+| `X q[5] Z q[6] Y q[7] X q[22] Z q[24] Y q[25]`: three on each of two blocks | 24 and 22 | 5.4658 ms | 55.140 ms | 1,158 | `RESOURCE_VALIDATED` |
+
+A CNOT between logical qubits of the two blocks and the two readouts (`CX(0, 23)` and two measurements in
+`.prog`, lowered with `--opt fuse-cx --opt cat-measure`: a `|+>` port block, `Z Z` and `X X` on two blocks
+each with its frame update, the port's `Z`, then the two readouts) is `RESOURCE_VALIDATED` at 241.056 ms and
+1,278 qubits.
+
+What the figures are and are not:
+- The block's round in these listings is the staged compiler's generic one: 18 layers of gates and one route,
+  4.0214 ms. The paper's syndrome cycle is 27 operation cycles, 5.4 ms. A cycle of a measurement is the round,
+  one route and the coupling layer (4.6428 ms), and with a stitch 5.4642 ms. The cat states of a cycle are
+  prepared while the round before runs.
+- Nine cycles are the lowering's fixed number (the code's rounds). The paper's rule stops at a vote margin
+  of five, 5.17 cycles on average (27.9 ms at its cycle); a fixed-round figure for its error target has not
+  been derived.
+- These are component checks of the measurement on the paper's memory code, not a resource result of the
+  paper. No factory, no `CCZ` state and no part of the paper's program is in them.
+
+## Recomputed numerically, not in Lean
+
+From the paper's stated inputs, in floating point: the mean duration of three Viterbi measurements together
+(5.46218 cycles), the factory's acceptance (84.06 %), mean preparation (19.52 Q66 cycles) and logical error
+(9.36 × 10⁻¹⁰), the logical failure probability (0.2646) and the two success probabilities (0.553 and 0.861
+before logical errors, 40.7 % and 63.3 % after). All agree with the printed values to the printed digits.

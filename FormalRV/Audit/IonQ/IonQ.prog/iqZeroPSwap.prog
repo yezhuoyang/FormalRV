@@ -1,0 +1,22 @@
+gadget iqZeroPSwap[q: max(ctl, max(bB + n, cB + tau)) + 1, c: cb + tau](n, tau, K, ctl, bB, cB, cb):
+  for 0 ≤ i < tau:
+    CX(bB, bB + n - 1 - i)
+    X(bB + n - 1 - i)
+  CCX(ctl, bB + n - 1, cB)
+  for 1 ≤ i < tau:
+    CCX(cB + i - 1, bB + n - 1 - i, cB + i)
+  for 0 ≤ i < tau:
+    X(bB + n - 1 - i)
+    CX(bB, bB + n - 1 - i)
+  iqCxConst(cB + tau - 1, bB, 1, n, 2^n - K) @ id()
+  for 0 ≤ i < tau:
+    CX(bB, bB + n - 1 - i)
+    X(bB + n - 1 - i)
+  iqAndRelease(cb) @ pick3(cB + tau - 2, bB + n - tau, cB + tau - 1)
+  for 1 ≤ k < tau - 1:
+    iqAndRelease(cb + k) @ pick3(cB + tau - 2 - k, bB + n - tau + k, cB + tau - 1 - k)
+  iqAndRelease(cb + tau - 1) @ pick3(ctl, bB + n - 1, cB)
+  for 0 ≤ i < tau:
+    X(bB + n - 1 - i)
+    CX(bB, bB + n - 1 - i)
+

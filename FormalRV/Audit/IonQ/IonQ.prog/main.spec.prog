@@ -1,0 +1,27 @@
+spec ionq:
+  requires 4 ≤ nb ∧ nb % 2 = 0 ∧ cc % 2 = 1 ∧ 2*cc ≤ 2^kappa ∧ kappa + rho < nb
+           ∧ 1 ≤ delta ∧ delta ≤ nb//2 ∧ kappa + 1 ≤ nb//2 ∧ 3 ≤ tauz ∧ 2*kappa + tauz ≤ nb
+           ∧ tcE0 ≤ 1 ∧ tcE1 ≤ 1 ∧ tcE2 ≤ 1 ∧ tcE3 ≤ 1 ∧ tcE4 ≤ 1
+           ∧ 2^tcD0 + 2^tcD1 + 2^tcD2 + 2^tcD3 + 2^tcD4
+               = cc + 2*(tcE0*2^tcD0 + tcE1*2^tcD1 + tcE2*2^tcD2 + tcE3*2^tcD3 + tcE4*2^tcD4)
+           ∧ tcD1 ≤ tcD0 ∧ tcD2 ≤ tcD0 ∧ tcD3 ≤ tcD0 ∧ tcD4 ≤ tcD0
+           ∧ tcD0 + nb//2 + 2 + rho < nb ∧ 2 ≤ hwid ∧ gwid = tcD0 + hwid ∧ cc*cc ≤ 2^gwid ∧ gwid + rho < nb
+           ∧ 2 ≤ gG ∧ gFix + 1 ≤ 3*gG ∧ 1 ≤ gTr ∧ gTr ≤ nb + 2
+           ∧ nb + 4 + kappa ≤ gM ∧ nb + 4 + rho ≤ gM ∧ nb + 4 + gwid ≤ gM ∧ nb + gwid ≤ gM
+           ∧ (∀ t < gG + 1 . nb + 2 + (5*t + 1)/2 ≤ gM ∨ nb + gPad + 2 + (5*t + 1)/2 ≤ gM + (3000*t)/1413)
+           ∧ (1000*(3*gG - 1))//1413 ≤ nb + gPad ∧ (5*gG + 1)//2 ≤ gM
+           ∧ 2 ≤ wWin ∧ wWin ≤ w0
+           ∧ nb + 1 + 3*gG*(nb + 2 + gTr) ≤ bRec
+           ∧ 3*gG*(nb + 2*kappa + delta + tauz - 2) ≤ bRpl
+           ∧ 4*(((nb//2)*(nb//2 + 3))//2) + 2*(((nb//2 + 1)*(nb//2 + 1 + 3))//2) + 16*nb + 55*kappa + 9*delta + 16*rho + 10*hwid + 11*gwid + 10 ≤ bSq
+           ∧ 3*(2^wWin) + 4*(nb + 3*kappa + delta) + 3*(nb + kappa + delta) + (kappa + tauz) + 4*bRec + 2*bRpl + bSq + 5*nb + (2^(wWin-1) + 1)*wWin ≤ bAff
+           ∧ 3*nb + 10 + 2*gM + 2*w0 ≤ dim
+           ∧ 3*nb + 10 + 2*gM + 2*w0 + 2^w0 + nWin*bAff + w0 + nWin*wWin ≤ dim
+           ∧ nb + 2 ≤ w0 + nWin*wWin ∧ w0 + nWin*wWin ≤ 2*nb + 2
+           ∧ 1 ≤ ordR ∧ 1 ≤ pGoodDen
+  assumes {{ |0⟩_q[0,dim) }}
+  ensures {{ |0⟩_q[3*nb + 9 + 2*gM, 3*nb + 9 + 2*gM + w0) }}
+  outcomes Pr[ iqGood(ordR, dlog, nb + 1, w0 + nWin*wWin - nb - 1,
+                      c[2^w0 - 1 + nWin*bAff, 2^w0 - 1 + nWin*bAff + nb + 1),
+                      c[2^w0 - 1 + nWin*bAff + nb + 1, 2^w0 - 1 + nWin*bAff + w0 + nWin*wWin)) ]
+           ≥ pGoodNum/pGoodDen

@@ -1,0 +1,107 @@
+program[q: 2·gM+3·nb+2·w0+10, c: bAff·nWin+2·gM+nWin·wWin+3·nb+3·w0+(2^(w0)-1)+10]:
+  frame X q[2·gM+3·nb+2·w0+9]
+  for 0 <= i < w0:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[2·gM+i+3·nb+9] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[2·gM+i+3·nb+9]
+    when m[6·i+1]:
+      frame Z q[2·gM+i+3·nb+9]
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[2·gM+i+3·nb+9] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame X q[2·gM+i+3·nb+9]
+    when m[6·i+3]:
+      frame X q[2·gM+i+3·nb+9]
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[2·gM+i+3·nb+9] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame Z q[2·gM+i+3·nb+9]
+    when m[6·i+5]:
+      frame Z q[2·gM+i+3·nb+9]
+  iqQrom2(w0, nb, 2·gM+3·nb+9, 2·gM+3·nb+w0+9, nb+1, 0, 2·gM+3·nb+2·w0+9, 0, 0, 2·gM+3·nb+2·w0+10) @ id()
+  for 0 <= i < w0:
+    for 1 <= d < i mod (nb+1)+1:
+      when c[2·gM+3·nb+2·w0+(bAff·nWin+i+(2^(w0)-1)-d)+10]:
+        ppmrot(-pi/2^(d+1)) Z q[2·gM+i+3·nb+9] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+    prepare |Y+> -> anc[3·i+3·w0]
+    measure Z q[2·gM+i+3·nb+9] Z anc[3·i+3·w0] -> m[6·i+6·w0]
+    measure X anc[3·i+3·w0] -> m[6·i+6·w0+1]
+    when m[6·i+6·w0]:
+      frame Z q[2·gM+i+3·nb+9]
+    when m[6·i+6·w0+1]:
+      frame Z q[2·gM+i+3·nb+9]
+    prepare |Y+> -> anc[3·i+3·w0+1]
+    measure X q[2·gM+i+3·nb+9] Z anc[3·i+3·w0+1] -> m[6·i+6·w0+2]
+    measure X anc[3·i+3·w0+1] -> m[6·i+6·w0+3]
+    when m[6·i+6·w0+2]:
+      frame X q[2·gM+i+3·nb+9]
+    when m[6·i+6·w0+3]:
+      frame X q[2·gM+i+3·nb+9]
+    prepare |Y+> -> anc[3·i+3·w0+2]
+    measure Z q[2·gM+i+3·nb+9] Z anc[3·i+3·w0+2] -> m[6·i+6·w0+4]
+    measure X anc[3·i+3·w0+2] -> m[6·i+6·w0+5]
+    when m[6·i+6·w0+4]:
+      frame Z q[2·gM+i+3·nb+9]
+    when m[6·i+6·w0+5]:
+      frame Z q[2·gM+i+3·nb+9]
+    measure Z q[2·gM+i+3·nb+9] -> c[bAff·nWin+2·gM+i+3·nb+2·w0+(2^(w0)-1)+10]
+    when c[bAff·nWin+2·gM+i+3·nb+2·w0+(2^(w0)-1)+10]:
+      frame X q[2·gM+i+3·nb+9]
+  for 0 <= m < nWin:
+    for 0 <= i < wWin:
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0]
+      measure Z q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0] -> m[6·i+12·(m·wWin)+12·w0]
+      measure X anc[3·i+6·(m·wWin)+6·w0] -> m[6·i+12·(m·wWin)+12·w0+1]
+      when m[6·i+12·(m·wWin)+12·w0]:
+        frame Z q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+1]:
+        frame Z q[2·gM+i+3·nb+9]
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0+1]
+      measure X q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0+1] -> m[6·i+12·(m·wWin)+12·w0+2]
+      measure X anc[3·i+6·(m·wWin)+6·w0+1] -> m[6·i+12·(m·wWin)+12·w0+3]
+      when m[6·i+12·(m·wWin)+12·w0+2]:
+        frame X q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+3]:
+        frame X q[2·gM+i+3·nb+9]
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0+2]
+      measure Z q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0+2] -> m[6·i+12·(m·wWin)+12·w0+4]
+      measure X anc[3·i+6·(m·wWin)+6·w0+2] -> m[6·i+12·(m·wWin)+12·w0+5]
+      when m[6·i+12·(m·wWin)+12·w0+4]:
+        frame Z q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+5]:
+        frame Z q[2·gM+i+3·nb+9]
+    iqAffineAdd(m, m·2^(wWin)+2^(w0), bAff·m+2·gM+3·nb+2·w0+(2^(w0)-1)+10) @ id()
+    for 0 <= i < wWin:
+      for 1 <= d < (i+m·wWin+w0) mod (nb+1)+1:
+        when c[2·gM+3·nb+2·w0+(bAff·nWin+i+m·wWin+w0+(2^(w0)-1)-d)+10]:
+          ppmrot(-pi/2^(d+1)) Z q[2·gM+i+3·nb+9] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0+3·wWin]
+      measure Z q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0+3·wWin] -> m[6·i+12·(m·wWin)+12·w0+6·wWin]
+      measure X anc[3·i+6·(m·wWin)+6·w0+3·wWin] -> m[6·i+12·(m·wWin)+12·w0+6·wWin+1]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin]:
+        frame Z q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin+1]:
+        frame Z q[2·gM+i+3·nb+9]
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0+3·wWin+1]
+      measure X q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0+3·wWin+1] -> m[6·i+12·(m·wWin)+12·w0+6·wWin+2]
+      measure X anc[3·i+6·(m·wWin)+6·w0+3·wWin+1] -> m[6·i+12·(m·wWin)+12·w0+6·wWin+3]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin+2]:
+        frame X q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin+3]:
+        frame X q[2·gM+i+3·nb+9]
+      prepare |Y+> -> anc[3·i+6·(m·wWin)+6·w0+3·wWin+2]
+      measure Z q[2·gM+i+3·nb+9] Z anc[3·i+6·(m·wWin)+6·w0+3·wWin+2] -> m[6·i+12·(m·wWin)+12·w0+6·wWin+4]
+      measure X anc[3·i+6·(m·wWin)+6·w0+3·wWin+2] -> m[6·i+12·(m·wWin)+12·w0+6·wWin+5]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin+4]:
+        frame Z q[2·gM+i+3·nb+9]
+      when m[6·i+12·(m·wWin)+12·w0+6·wWin+5]:
+        frame Z q[2·gM+i+3·nb+9]
+      measure Z q[2·gM+i+3·nb+9] -> c[bAff·nWin+2·gM+i+m·wWin+3·nb+3·w0+(2^(w0)-1)+10]
+      when c[bAff·nWin+2·gM+i+m·wWin+3·nb+3·w0+(2^(w0)-1)+10]:
+        frame X q[2·gM+i+3·nb+9]
+  frame X q[2·gM+3·nb+2·w0+9]
+

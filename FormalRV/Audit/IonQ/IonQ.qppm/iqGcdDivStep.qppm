@@ -1,0 +1,8 @@
+gadget iqGcdDivStep(n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb):
+  if fix != 0:
+    iqZeroPSwap(n, tau, K, zA, bB, cB, cb) @ id()
+    iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb+tau) @ id()
+  else:
+    iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb) @ id()
+  iqCswap(n, zM, aB, bB) @ id()
+

@@ -1880,3 +1880,14 @@
  (name lp_windows)
  (modules lp_windows)
  (libraries unix formalrv_compile))
+
+(test
+ (name cat_measure)
+ (modules cat_measure)
+ (libraries formalrv_compile))
+
+
+(test
+ (name cat_measure_pass)
+ (modules cat_measure_pass)
+ (libraries formalrv_compile))

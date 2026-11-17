@@ -1,0 +1,34 @@
+gadget iqMbuLT(d, cb):
+  prepare |Y+> -> anc[0]
+  measure Z q[3·d-1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[3·d-1]
+  when m[1]:
+    frame Z q[3·d-1]
+  prepare |Y+> -> anc[1]
+  measure X q[3·d-1] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[3·d-1]
+  when m[3]:
+    frame X q[3·d-1]
+  prepare |Y+> -> anc[2]
+  measure Z q[3·d-1] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[3·d-1]
+  when m[5]:
+    frame Z q[3·d-1]
+  measure Z q[3·d-1] -> c[cb]
+  when c[cb]:
+    frame X q[3·d-1]
+  for 0 <= i < d:
+    frame X q[3·i+1]
+  gidneyForward(d) @ id()
+  when c[cb]:
+    frame Z q[3·d-1]
+  iqCmpReverse(d, cb+1) @ id()
+  for 0 <= i < d:
+    frame X q[3·i+1]
+
