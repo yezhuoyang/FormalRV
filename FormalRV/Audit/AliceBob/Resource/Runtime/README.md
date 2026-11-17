@@ -123,6 +123,14 @@ The record it needs, with the values of [`StochasticSuccess`](../../Semantic/Com
 
 One location of the Lean budget has no field in that record: a `|Y+⟩` state taken from a factory, the paper's `|i⟩`, at `9.43·10⁻¹³` (`abRateY`), 5,576,140,721 of them on the listing. The record's `measurement` rate charges a `|Y+⟩` preparation as one logical cycle, 1,200 times less.
 
+For the LDPC-cat chip's rows the record differs in three fields, so it is a second record, under a second name on the `paper` line of the `AliceBobLdpc.*.runtime` files:
+
+| Field | Value | Source |
+|---|---|---|
+| `codes` | `RepCat13`: `per_round` 10911/(25·10¹⁷), `logicals` 1; `LdpcCat16w717`: `per_round` 1434 · 242935032749128801/10³³, `logicals` 1434 | `ldpcRateRepCycle` (`4.3644·10⁻¹⁵` a cycle of a block); `ldpcRateBlockCycle` (`2.4294·10⁻¹⁶` a cycle of one logical qubit) for the block's 1,434 logical qubits |
+| `measurement` | 3789010032749128801/(625·10²⁹) | `ldpcRateL`: one logical cycle of each layer, `6.0624·10⁻¹⁴` |
+| `source` | `PointFault.lean` (`ldpc_point_success_fault`); rates: `StochasticSuccess.lean` (`ldpcRate*`) | |
+
 What exists without the table:
 
 | Row | Failure or budget | Shots or runs | Time | Source |
@@ -130,10 +138,10 @@ What exists without the table:
 | Paper's estimate | 0.43% a shot (0.211% the blocks, 0.015% the `\|CxCxX⟩` states, 0.20% the `\|i⟩` states) | 9.2/(1 − 0.0043) = 9.24 shots | 2.67 days | Sec. `sec:C7-budget` (`05-5_final_count.tex:515-532`); written as [`AliceBob.success`](AliceBob.success) |
 | Program, PPM and QEC rows | not computed | not computed | not computed | |
 | System row, in Lean | `Λ ≤ 0.1851` over the listing's 23.44 days, of which 0.179 the idle blocks | at least 0.1038 a run for one good pair, at most 9.64 runs | not computed | `StochasticSuccess.ab_budget`, `PointFault.success_at_point`, `expected_runs_at_point` (finding A18) |
-| Paper's estimate, LDPC-cat chip | 4.16% a shot (3.0% the repetition layer, 0.98% the block, 0.015% and 0.20% the factory states) | 9.2/(1 − 0.0416) = 9.60 shots | 3.14 days | Sec. `sec:ldpc-cat-b` (`05-6_ldpc_cat.tex:816-871`) |
+| Paper's estimate, LDPC-cat chip | 4.16% a shot (3.0% the repetition layer, 0.98% the block, 0.015% and 0.20% the factory states) | 9.2/(1 − 0.0416) = 9.60 shots | 3.14 days | Sec. `sec:ldpc-cat-b` (`05-6_ldpc_cat.tex:816-871`); written as [`AliceBobLdpc.success`](AliceBobLdpc.success) |
 | LDPC-cat chip's listing, in Lean | `Λ ≤ 1.0754` over the rounds of the listing's 11.57 days, of which 0.957 the 307 wires on repetition blocks and 0.101 the 1,379 wires in the block; `Λ ≤ 1.6915` with a cycle of every wire each microsecond | at least 0.0426 a run, at most 23.48 runs; at least 0.0230 and at most 43.48 | not computed | `StochasticSuccess.ldpc_budget`, `ldpc_budget_cycles`, `PointFault.ldpc_success_at_point`, `ldpc_expected_runs_at_point` (finding A20) |
 
-[`AliceBob.success`](AliceBob.success) states the paper's model in the form the table reads: the effective logical volume `2.68·10¹²` at `p_logical = 7.87·10⁻¹⁶`, 756,299,054 `|CxCxX⟩` states at `2.02·10⁻¹³`, 2,165,507,424 `|i⟩` states at `9.43·10⁻¹³`, the factor 9/9.2 of the nine samples, and an attempt of 24,926,790,112 µs; nine samples in 9.24 shots is 0.974 a shot.
+[`AliceBob.success`](AliceBob.success) states the paper's model in the form the table reads: the effective logical volume `2.68·10¹²` at `p_logical = 7.87·10⁻¹⁶`, 756,299,054 `|CxCxX⟩` states at `2.02·10⁻¹³`, 2,165,507,424 `|i⟩` states at `9.43·10⁻¹³`, the factor 9/9.2 of the nine samples, and an attempt of 24,926,790,112 µs; nine samples in 9.24 shots is 0.974 a shot. [`AliceBobLdpc.success`](AliceBobLdpc.success) does the same for the LDPC-cat chip: the repetition layer's volume `5.4·10¹¹` at `5.67·10⁻¹⁴` (printed as 3.0%), the block's volume `1434 · 28,227,082,456 / 16` at `0.1 · 16 · (29.8 · 5·10⁻⁴)⁸` (printed as 0.98%), the same two factory lines and factor, and an attempt of 28,227,082,456 µs; nine samples in 9.60 shots is 0.938 a shot. The tool's parser reads both files, and its formula gives the reported 0.974 and 0.938.
 
 ## The QEC walk
 
