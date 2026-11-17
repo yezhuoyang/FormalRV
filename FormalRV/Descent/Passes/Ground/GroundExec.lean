@@ -21,13 +21,21 @@ bits: the outcomes of its measurements and the values its classical controls rea
   tape and is zero unless the wire holds it.  A classical control reads its tag from the tape, is
   zero unless the record holds it, and runs its body when the tag is set (`guardStep`).  A record
   parity is the loop over its records.  A call runs the callee's body one depth down.
+* The wires of the source go through a wire function `W`: an `embed` composes a shift into it,
+  and a call placed by a map `i ↦ e` composes the map.  The flag `pl` says whether placed calls
+  are run (`true`: the authored source is run as written) or refused (`false`: only calls placed
+  by `#i` run, which is the fragment the lowering's rules invert).
 * `Sound C e`: for every Kraus operator `K` of `C` there is a list of bits such that, on every
   tape that continues it from the state's position and on every state, the run `e` is refused,
   or is zero and `K` sends the state's vector to zero, or ends in a state whose vector is `K`
   applied to the first, the position advanced by the list's length.
 * `exec_sound`: a source that eventually lowers to `C` (`GAt`) runs soundly for `C`, at every
-  depth, in a `GadgetsOK` library.  `exec_kraus` is the form used on a word from position `0`:
-  for every Kraus operator there is a tape whose run gives the operator's action on every word.
+  depth, in a `GadgetsOK` library, placed calls refused and `W` the `embed` shift.  `exec_kraus`
+  is the form used on a word from position `0`: for every Kraus operator there is a tape whose
+  run gives the operator's action on every word.
+* `WRun.Ext r' r`: `r'` is `r` unless `r` is refused; it passes through sequences, loops and
+  classical controls.  `MapInline/MapInlineExec` proves with it that the run of an authored
+  source with its placed calls is the run of its map-inlined form.
 
 So a statement about the Kraus operators of a lowered program on words is a statement about
 `exec` on the source: no matrix is left in it.
@@ -183,7 +191,7 @@ noncomputable def rzPhase (k : Nat) : ℂ :=
 
 section Exec
 
-variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
+variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (pl : Bool) (tape : Nat → Bool)
 
 /-- **A classical control on the record wire `wk`**: the tag read from the tape is the record's
 value, or the run is zero; the body runs when the tag is set. -/
@@ -214,79 +222,115 @@ noncomputable def measStep (w wk : Nat) (s : WState) : WRun :=
         else .zero
       else .err
 
-/-- One level of the interpreter: calls run by `rec`. -/
-noncomputable def execC (rec : Circ → VarEnv → Nat → WState → WRun) :
-    Circ → VarEnv → Nat → WState → WRun
+/-- One level of the interpreter: calls run by `rec`.  `W` sends a wire of the source to its
+wire on the device: an `embed` and a placed call compose it. -/
+noncomputable def execC (rec : Circ → VarEnv → (Nat → Nat) → WState → WRun) :
+    Circ → VarEnv → (Nat → Nat) → WState → WRun
   | .skip, _, _, s => .st s
-  | .X q, env, off, s =>
-      if s.pend = none ∧ off + q.eval env ae < dim then
-        .st (s.setWord (update s.word (off + q.eval env ae) (!s.word (off + q.eval env ae))))
+  | .X q, env, W, s =>
+      if s.pend = none ∧ W (q.eval env ae) < dim then
+        .st (s.setWord (update s.word (W (q.eval env ae)) (!s.word (W (q.eval env ae)))))
       else .err
-  | .CX a t, env, off, s =>
-      if s.pend = none ∧ off + a.eval env ae < dim ∧ off + t.eval env ae < dim ∧
-          off + a.eval env ae ≠ off + t.eval env ae then
-        .st (s.setWord (update s.word (off + t.eval env ae)
-          (xor (s.word (off + t.eval env ae)) (s.word (off + a.eval env ae)))))
+  | .CX a t, env, W, s =>
+      if s.pend = none ∧ W (a.eval env ae) < dim ∧ W (t.eval env ae) < dim ∧
+          W (a.eval env ae) ≠ W (t.eval env ae) then
+        .st (s.setWord (update s.word (W (t.eval env ae))
+          (xor (s.word (W (t.eval env ae))) (s.word (W (a.eval env ae))))))
       else .err
-  | .CCX a b t, env, off, s =>
-      if s.pend = none ∧ off + a.eval env ae < dim ∧ off + b.eval env ae < dim ∧
-          off + t.eval env ae < dim ∧ off + a.eval env ae ≠ off + b.eval env ae ∧
-          off + a.eval env ae ≠ off + t.eval env ae ∧
-          off + b.eval env ae ≠ off + t.eval env ae then
-        .st (s.setWord (update s.word (off + t.eval env ae)
-          (xor (s.word (off + t.eval env ae))
-            (s.word (off + a.eval env ae) && s.word (off + b.eval env ae)))))
+  | .CCX a b t, env, W, s =>
+      if s.pend = none ∧ W (a.eval env ae) < dim ∧ W (b.eval env ae) < dim ∧
+          W (t.eval env ae) < dim ∧ W (a.eval env ae) ≠ W (b.eval env ae) ∧
+          W (a.eval env ae) ≠ W (t.eval env ae) ∧ W (b.eval env ae) ≠ W (t.eval env ae) then
+        .st (s.setWord (update s.word (W (t.eval env ae))
+          (xor (s.word (W (t.eval env ae)))
+            (s.word (W (a.eval env ae)) && s.word (W (b.eval env ae))))))
       else .err
-  | .H q, env, off, s =>
-      if s.pend = none ∧ off + q.eval env ae < dim then
-        .st { s with pend := some (off + q.eval env ae) }
+  | .H q, env, W, s =>
+      if s.pend = none ∧ W (q.eval env ae) < dim then
+        .st { s with pend := some (W (q.eval env ae)) }
       else .err
-  | .Rz q k, env, off, s =>
-      if s.pend = none ∧ off + q.eval env ae < dim then
-        .st (s.scale (if s.word (off + q.eval env ae) = true then rzPhase (k.eval env ae) else 1))
+  | .Rz q k, env, W, s =>
+      if s.pend = none ∧ W (q.eval env ae) < dim then
+        .st (s.scale (if s.word (W (q.eval env ae)) = true then rzPhase (k.eval env ae) else 1))
       else .err
-  | .measure q k, env, off, s => measStep dim tape (off + q.eval env ae) (k.eval env ae) s
-  | .cif k b, env, off, s => guardStep dim tape (k.eval env ae) (execC rec b env off) s
+  | .measure q k, env, W, s => measStep dim tape (W (q.eval env ae)) (k.eval env ae) s
+  | .cif k b, env, W, s => guardStep dim tape (k.eval env ae) (execC rec b env W) s
   | .prim _ _, _, _, _ => .err
-  | .call g args m, env, off, s =>
-      if m.isId = true ∧ isRev g = false then
+  | .call g args (.gen x), env, W, s =>
+      if isRev g = false ∧ (pl = true ∨ (MapExpr.gen x).isId = true) then
         match gs.find g with
-        | some d => rec d.body (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) off s
+        | some d => rec d.body (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env)
+            (fun w ↦ W (x.eval ((idxVar, w) :: env) ae)) s
         | none => .err
       else .err
-  | .ctrl a (.Rz t k), env, off, s =>
-      if s.pend = none ∧ off + a.eval env ae < dim ∧ off + t.eval env ae < dim ∧
-          off + a.eval env ae ≠ off + t.eval env ae then
+  | .call _ _ (.table _), _, _, _ => .err
+  | .ctrl a (.Rz t k), env, W, s =>
+      if s.pend = none ∧ W (a.eval env ae) < dim ∧ W (t.eval env ae) < dim ∧
+          W (a.eval env ae) ≠ W (t.eval env ae) then
         .st (s.scale
-          (if s.word (off + a.eval env ae) = true ∧ s.word (off + t.eval env ae) = true then
+          (if s.word (W (a.eval env ae)) = true ∧ s.word (W (t.eval env ae)) = true then
             rzPhase (k.eval env ae) else 1))
       else .err
   | .ctrl _ _, _, _, _ => .err
-  | .embed o b, env, off, s => execC rec b env (off + o.eval env ae) s
-  | .ite p a b, env, off, s =>
-      if p.eval env ae = true then execC rec a env off s else execC rec b env off s
-  | .seq a b, env, off, s => (execC rec a env off s).bind (execC rec b env off)
-  | .forRange v lo hi b, env, off, s =>
+  | .embed o b, env, W, s => execC rec b env (fun w ↦ W (o.eval env ae + w)) s
+  | .ite p a b, env, W, s =>
+      if p.eval env ae = true then execC rec a env W s else execC rec b env W s
+  | .seq a b, env, W, s => (execC rec a env W s).bind (execC rec b env W)
+  | .forRange v lo hi b, env, W, s =>
       runList (List.range (hi.eval env ae - lo.eval env ae))
-        (fun k ↦ execC rec b ((v, lo.eval env ae + k) :: env) off) s
-  | .forRangeH v lo hi b, env, off, s =>
+        (fun k ↦ execC rec b ((v, lo.eval env ae + k) :: env) W) s
+  | .forRangeH v lo hi b, env, W, s =>
       runList (List.range (hi.eval env ae - lo.eval env ae))
-        (fun k ↦ execC rec b ((v, lo.eval env ae + k) :: env) off) s
-  | .forRangeDown v hi b, env, off, s =>
+        (fun k ↦ execC rec b ((v, lo.eval env ae + k) :: env) W) s
+  | .forRangeDown v hi b, env, W, s =>
       runList (List.range (hi.eval env ae)).reverse
-        (fun k ↦ execC rec b ((v, k) :: env) off) s
-  | .cifPar v n k q b, env, off, s =>
+        (fun k ↦ execC rec b ((v, k) :: env) W) s
+  | .cifPar v n k q b, env, W, s =>
       runList (List.range (n.eval env ae))
         (fun j s ↦ if q.eval ((v, j) :: env) ae = true then
-            guardStep dim tape (k.eval ((v, j) :: env) ae) (execC rec b ((v, j) :: env) off) s
+            guardStep dim tape (k.eval ((v, j) :: env) ae) (execC rec b ((v, j) :: env) W) s
           else .st s) s
 
-/-- **The run of a source on a word**, to call depth `d`. -/
-noncomputable def exec : Nat → Circ → VarEnv → Nat → WState → WRun
+/-- **The run of a source on a word**, to call depth `d`, its wires sent through `W`. -/
+noncomputable def exec : Nat → Circ → VarEnv → (Nat → Nat) → WState → WRun
   | 0 => fun _ _ _ _ ↦ .err
-  | d + 1 => execC gs ae dim tape (exec d)
+  | d + 1 => execC gs ae dim pl tape (exec d)
 
 end Exec
+
+/-! ## One run in place of another -/
+
+/-- `r'` is `r`, unless `r` is refused. -/
+def WRun.Ext (r' r : WRun) : Prop := r ≠ .err → r' = r
+
+theorem WRun.Ext.refl (r : WRun) : r.Ext r := fun _ ↦ rfl
+
+theorem WRun.Ext.bind {r' r : WRun} {f' f : WState → WRun} (h : r'.Ext r)
+    (hf : ∀ s, (f' s).Ext (f s)) : (r'.bind f').Ext (r.bind f) := by
+  intro hne
+  cases r with
+  | err => exact absurd rfl hne
+  | zero => rw [h (by simp)]; rfl
+  | st s => rw [h (by simp)]; exact hf s hne
+
+theorem runList_ext {e' e : Nat → WState → WRun} :
+    ∀ (ks : List Nat), (∀ k ∈ ks, ∀ s, (e' k s).Ext (e k s)) →
+      ∀ s, (runList ks e' s).Ext (runList ks e s)
+  | [], _, s => WRun.Ext.refl _
+  | k :: ks, h, s => by
+      rw [runList_cons, runList_cons]
+      exact (h k (by simp) s).bind (runList_ext ks fun j hj ↦ h j (by simp [hj]))
+
+theorem guardStep_ext (dim : Nat) (tape : Nat → Bool) (wk : Nat) {b' b : WState → WRun}
+    (h : ∀ s, (b' s).Ext (b s)) (s : WState) :
+    (guardStep dim tape wk b' s).Ext (guardStep dim tape wk b s) := by
+  intro hne
+  unfold guardStep at hne ⊢
+  split_ifs at hne ⊢ with h1 h2 h3
+  · exact h _ hne
+  · rfl
+  · rfl
+  · rfl
 
 /-! ## Soundness for the Kraus operators -/
 
@@ -588,13 +632,14 @@ section Main
 
 variable {gs : GadgetEnv} {ae : ArrEnv} {dim : Nat}
 
-/-- **One level of the interpreter is sound**, when the runs of its calls are. -/
+/-- **One level of the interpreter is sound**, when the runs of its calls are: with placed
+calls refused and the wires shifted by the `embed` offset. -/
 theorem execC_sound (hgs : GadgetsOK gs)
-    (rec : (Nat → Bool) → Circ → VarEnv → Nat → WState → WRun)
+    (rec : (Nat → Bool) → Circ → VarEnv → (Nat → Nat) → WState → WRun)
     (hrec : ∀ (c : Circ) (env : VarEnv) (off : Nat) (C : BaseCom dim),
-      GAt gs ae dim env off c C → Sound C (fun tape ↦ rec tape c env off)) :
+      GAt gs ae dim env off c C → Sound C (fun tape ↦ rec tape c env (fun w ↦ off + w))) :
     ∀ (c : Circ) (env : VarEnv) (off : Nat) (C : BaseCom dim), GAt gs ae dim env off c C →
-      Sound C (fun tape ↦ execC gs ae dim tape (rec tape) c env off) := by
+      Sound C (fun tape ↦ execC gs ae dim false tape (rec tape) c env (fun w ↦ off + w)) := by
   intro c
   induction c with
   | skip =>
@@ -663,18 +708,28 @@ theorem execC_sound (hgs : GadgetsOK gs)
       exact Sound.err
   | call g args m =>
       intro env off C h
-      by_cases hc : m.isId = true ∧ isRev g = false
-      · obtain rfl := isId_eq hc.1
-        cases hfind : gs.find g with
-        | none =>
-            refine Sound.err.congr fun tape s ↦ ?_
-            simp only [execC, hc, hfind, and_self, if_true]
-        | some d =>
-            refine (hrec _ _ _ _ ((GAt.call_iff gs ae dim hgs hfind hc.2 env off C).mp h)).congr
-              fun tape s ↦ ?_
-            simp only [execC, hc, hfind, and_self, if_true]
-      · refine Sound.err.congr fun tape s ↦ ?_
-        simp only [execC, hc, if_false]
+      cases m with
+      | table es => exact Sound.err
+      | gen x =>
+          by_cases hc : isRev g = false ∧ (false = true ∨ (MapExpr.gen x).isId = true)
+          · have hid : (MapExpr.gen x).isId = true := by simpa using hc.2
+            have hm := isId_eq hid
+            rw [hm] at h
+            have hx : x = GExpr.var idxVar := by
+              have h' : MapExpr.gen x = MapExpr.gen (GExpr.var idxVar) := hm
+              injection h'
+            subst hx
+            cases hfind : gs.find g with
+            | none =>
+                refine Sound.err.congr fun tape s ↦ ?_
+                simp only [execC, hc, hfind, and_self, if_true]
+            | some d =>
+                refine (hrec _ _ _ _ ((GAt.call_iff gs ae dim hgs hfind hc.1 env off C).mp h)).congr
+                  fun tape s ↦ ?_
+                simp only [execC, hc, hfind, and_self, if_true]
+                rfl
+          · refine Sound.err.congr fun tape s ↦ ?_
+            simp only [execC, hc, if_false]
   | ctrl a b _ =>
       intro env off C h
       cases b with
@@ -693,7 +748,8 @@ theorem execC_sound (hgs : GadgetsOK gs)
       | _ => exact Sound.err
   | embed o b ih =>
       intro env off C h
-      exact ih env _ C (GAt.embed_iff.mp h)
+      exact (ih env _ C (GAt.embed_iff.mp h)).congr fun tape s ↦ by
+        simp only [execC, Nat.add_assoc]
   | ite p a b iha ihb =>
       intro env off C h
       have h' := GAt.ite_iff.mp h
@@ -709,19 +765,20 @@ theorem execC_sound (hgs : GadgetsOK gs)
   | forRange v lo hi b ih =>
       intro env off C h
       obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h
-      exact Sound.loop (e := fun tape k ↦
-          execC gs ae dim tape (rec tape) b ((v, lo.eval env ae + k) :: env) off) _
+      exact Sound.loop (e := fun tape k ↦ execC gs ae dim false tape (rec tape) b
+          ((v, lo.eval env ae + k) :: env) (fun w ↦ off + w)) _
         fun k hk ↦ ih _ off (X k) (hX k (List.mem_range.mp hk))
   | forRangeH v lo hi b ih =>
       intro env off C h
       obtain ⟨X, hX, rfl⟩ := GAt.forRangeH_iff.mp h
-      exact Sound.foldr (e := fun tape k ↦
-          execC gs ae dim tape (rec tape) b ((v, lo.eval env ae + k) :: env) off) _
+      exact Sound.foldr (e := fun tape k ↦ execC gs ae dim false tape (rec tape) b
+          ((v, lo.eval env ae + k) :: env) (fun w ↦ off + w)) _
         fun k hk ↦ ih _ off (X k) (hX k (List.mem_range.mp hk))
   | forRangeDown v hi b ih =>
       intro env off C h
       obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
-      exact Sound.loop (e := fun tape k ↦ execC gs ae dim tape (rec tape) b ((v, k) :: env) off) _
+      exact Sound.loop (e := fun tape k ↦ execC gs ae dim false tape (rec tape) b
+          ((v, k) :: env) (fun w ↦ off + w)) _
         fun k hk ↦ ih _ off (X k) (hX k (by simpa using hk))
   | cifPar v n k q b ih =>
       intro env off C h
@@ -730,7 +787,7 @@ theorem execC_sound (hgs : GadgetsOK gs)
       rw [h0, Nat.sub_zero] at hX ⊢
       refine Sound.loop (e := fun tape j s ↦ if q.eval ((v, j) :: env) ae = true then
           guardStep dim tape (k.eval ((v, j) :: env) ae)
-            (execC gs ae dim tape (rec tape) b ((v, j) :: env) off) s
+            (execC gs ae dim false tape (rec tape) b ((v, j) :: env) (fun w ↦ off + w)) s
         else .st s) _ fun j hj ↦ ?_
       have hj' := hX j (List.mem_range.mp hj)
       rw [Nat.zero_add] at hj'
@@ -744,15 +801,16 @@ theorem execC_sound (hgs : GadgetsOK gs)
         rw [GAt.skip_inv h2]
         exact Sound.skip.congr fun tape s ↦ by beta_reduce; rw [if_neg hq]
 
-/-- **The interpreter is sound.**  A source that eventually lowers to `C` runs soundly for `C`:
-for every Kraus operator of `C` there is a list of bits on whose tapes the run, when not refused,
-is the operator's action. -/
+/-- **The interpreter is sound.**  A source that eventually lowers to `C` runs soundly for `C`,
+its placed calls refused: for every Kraus operator of `C` there is a list of bits on whose tapes
+the run, when not refused, is the operator's action. -/
 theorem exec_sound (hgs : GadgetsOK gs) :
     ∀ (d : Nat) (c : Circ) (env : VarEnv) (off : Nat) (C : BaseCom dim),
-      GAt gs ae dim env off c C → Sound C (fun tape ↦ exec gs ae dim tape d c env off)
+      GAt gs ae dim env off c C →
+        Sound C (fun tape ↦ exec gs ae dim false tape d c env (fun w ↦ off + w))
   | 0, _, _, _, _, _ => Sound.err
   | d + 1, c, env, off, C, h =>
-      execC_sound hgs (fun tape ↦ exec gs ae dim tape d) (exec_sound hgs d) c env off C h
+      execC_sound hgs (fun tape ↦ exec gs ae dim false tape d) (exec_sound hgs d) c env off C h
 
 /-- **Every Kraus operator of a lowered source is a run on words.**  For each operator there is a
 tape such that on every word the run from position `0`, when not refused, is zero and the
@@ -761,18 +819,18 @@ word. -/
 theorem exec_kraus (hgs : GadgetsOK gs) (d : Nat) {c : Circ} {env : VarEnv} {off : Nat}
     {C : BaseCom dim} (h : GAt gs ae dim env off c C) :
     ∀ K ∈ krausList C, ∃ tape : Nat → Bool, ∀ f : Word,
-      match exec gs ae dim tape d c env off ⟨1, f, none, 0⟩ with
+      match exec gs ae dim false tape d c env (fun w ↦ off + w) ⟨1, f, none, 0⟩ with
       | .err => True
       | .zero => K * f_to_vec dim f = 0
       | .st r => K * f_to_vec dim f = r.vec dim := by
   intro K hK
   obtain ⟨τ, hτ⟩ := exec_sound hgs d c env off C h K hK
   refine ⟨tapeOf τ, fun f ↦ ?_⟩
-  have h1 : (exec gs ae dim (tapeOf τ) d c env off ⟨1, f, none, 0⟩).Holds dim K
-      ⟨1, f, none, 0⟩ τ.length := hτ (tapeOf τ) ⟨1, f, none, 0⟩ (tapeAt_tapeOf τ)
+  have h1 : (exec gs ae dim false (tapeOf τ) d c env (fun w ↦ off + w) ⟨1, f, none, 0⟩).Holds
+      dim K ⟨1, f, none, 0⟩ τ.length := hτ (tapeOf τ) ⟨1, f, none, 0⟩ (tapeAt_tapeOf τ)
   have hv : WState.vec dim ⟨1, f, none, 0⟩ = f_to_vec dim f := by
     rw [WState.vec_none rfl, one_smul]
-  cases hr : exec gs ae dim (tapeOf τ) d c env off ⟨1, f, none, 0⟩ with
+  cases hr : exec gs ae dim false (tapeOf τ) d c env (fun w ↦ off + w) ⟨1, f, none, 0⟩ with
   | err => trivial
   | zero =>
       rw [hr] at h1
@@ -783,6 +841,9 @@ theorem exec_kraus (hgs : GadgetsOK gs) (d : Nat) {c : Circ} {env : VarEnv} {off
 
 end Main
 
+#verify_clean WRun.Ext.bind
+#verify_clean runList_ext
+#verify_clean guardStep_ext
 #verify_clean foldl_bind
 #verify_clean tapeAt_append
 #verify_clean tapeAt_tapeOf

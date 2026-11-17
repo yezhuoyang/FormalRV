@@ -66,7 +66,7 @@ infrastructure, and conditional on named premises.
 
 The premises, none discharged: for an integer model, the model reads the words of the first
 lookup and the runs of each point addition `iqAffineAdd` on words by the reference interpreter
-of the source, each run zero or ending in a clean word with the model's data and a coefficient
+of the authored source, each run zero or ending in a clean word with the model's data and a coefficient
 that depends on the tape of outcomes alone (`Compilation/Exact/Contracts.IqContracts`); the
 data after exact windows
 determines the group element (`hcurve`); every pair of scalars has an inexact window with
@@ -79,9 +79,10 @@ trace, never touch the readout's records and read the exponent window wires as c
 (`Compilation/Callees.iq_windows_ok`); the first lookup computes on words, at every depth,
 so the first window is exact (`Compilation/Exact/Lookup.qrom2_computes`,
 `Exact/FirstWindow.first_exact`); and every Kraus operator of a lowered point addition is a run
-of the interpreter on its own tape (`Descent/Passes/Ground/GroundExec.exec_sound`), so the
-windows of the point additions are exact for a model that reads the runs
-(`Exact/Addition.add_exact`).  The arithmetic itself is checked by the finite regression
+of the interpreter on its own tape (`Descent/Passes/Ground/GroundExec.exec_sound`), the run of
+the authored source being the run of its map-inlined form
+(`Descent/Passes/MapInline/MapInlineExec.mapInline_exec`), so the windows of the point
+additions are exact for a model that reads the runs (`Exact/Addition.add_exact`).  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

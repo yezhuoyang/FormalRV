@@ -23,9 +23,10 @@ runs, against the paper's `40.7 %`.
 The premises are the rest of a result about the paper. The paper's arithmetic has no proved contract: the
 chain takes as a hypothesis what an integer model reads of the point addition's runs on basis words, and
 its arithmetic rests on a finite regression. The hypothesis has no lowered command and no matrix in it: the
-run is the reference interpreter of the source on a word and a tape of measurement outcomes
+run is the reference interpreter of `IonQ.prog` as written, on a word and a tape of measurement outcomes
 (`Descent/Passes/Ground/GroundExec.exec`), and every Kraus operator of the lowered point addition is proved
-to be such a run (`exec_sound`, `Semantic/Compilation/Exact/Addition.add_exact`). The first lookup is proved
+to be such a run (`exec_sound`, `Descent/Passes/MapInline/MapInlineExec.mapInline_exec`,
+`Semantic/Compilation/Exact/Addition.add_exact`). The first lookup is proved
 on basis words at every depth (`Semantic/Compilation/Exact/Lookup.qrom2_computes`), and of it the model is
 only asked to read the words. That the two lower, to commands
 that preserve trace, never touch the readout's records and read the exponent window wires as controls, is

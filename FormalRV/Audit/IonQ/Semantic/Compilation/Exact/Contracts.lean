@@ -1,4 +1,3 @@
-import FormalRV.Audit.IonQ.Semantic.Compilation.Inlined
 import FormalRV.Audit.IonQ.Semantic.Composition.Contracts
 import FormalRV.Descent.Passes.Ground.GroundExec
 
@@ -11,9 +10,9 @@ words.  No lowered command and no matrix is in them.
 * `IqFirst`: what the model reads of the first lookup's words (`firstBits`).
 * `IqAdd`: what the model reads of the point additions' runs.  `addRun` is the run of the point
   addition of window `m + 1` by the reference interpreter of the source
-  (`Descent/Passes/Ground/GroundExec.exec`, in the inlined library) on a word with the exponent
-  value `a` on the window wires, from position `0` of a tape of measurement outcomes and record
-  tags.  For every tape the run is zero on every admitted word (the tape's tags contradict its
+  (`Descent/Passes/Ground/GroundExec.exec`), in the authored library `iqGadgets`, the parse of
+  `IonQ.prog`, a placed call run through its map, on a word with the exponent value `a` on the
+  window wires, from position `0` of a tape of measurement outcomes and record tags.  For every tape the run is zero on every admitted word (the tape's tags contradict its
   outcomes), or on every admitted word it ends in a clean word with the data the model's step
   gives, the exponent value kept, a rest that is a function of the tape and the rest before, and
   a coefficient that is a function of the tape alone: no phase is left that depends on the data.
@@ -31,7 +30,7 @@ namespace FormalRV.Audit.IonQ.Compilation.Exact
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.Passes.GroundExec (WState WRun exec)
-open FormalRV.Audit.IonQ.Compilation (iqInlinedGadgets)
+open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqXw iqAnc iqCtl addCall IqModel)
 open FormalRV.Audit.Shared.Semiclassical (blkWord)
 open FormalRV.Symbolic (tableOf)
@@ -64,11 +63,11 @@ structure IqFirst {δ : Type} (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (
     mdl.Cl 1 z' ∧ mdl.dat z' = mdl.nx 0 a (mdl.dat z) ∧ mdl.rest z' = ρ o (mdl.rest z)
 
 /-- **The run of the point addition of window `m + 1` on a word**: the reference interpreter of
-the source, to call depth `d`, on the word `z` with the exponent value `a` on the window wires,
-from position `0` of the tape. -/
+the authored source, its placed calls run through their maps, to call depth `d`, on the word `z`
+with the exponent value `a` on the window wires, from position `0` of the tape. -/
 noncomputable def addRun (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (m d : Nat) (tape : Nat → Bool) (a z : Nat) : WRun :=
-  exec iqInlinedGadgets aenv dim tape d (addCall v m) (("m", m) :: env0) 0
+  exec iqGadgets aenv dim true tape d (addCall v m) (("m", m) :: env0) (fun w ↦ w)
     ⟨1, Nat.testBit (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z), none, 0⟩
 
 /-- **The model reads the point additions' runs.**  For each window there are a call depth, the

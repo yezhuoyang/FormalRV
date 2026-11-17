@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-17, 4,684 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,685 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -116,7 +116,8 @@ builds (2026-11-17, 4,684 jobs, every theorem accepted by `#verify_clean`):
 - `Semantic/Compilation/Control`: `Contracts`, `Leaves` (9 s), `Arithmetic` (21 s), `Lookups` (7 s),
   `Affine` (25 s), `Top`;
 - `Semantic/Compilation/Exact`: `Contracts`, `Lookup` (6 s), `FirstWindow`, `Addition`, with
-  `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean` and
+  `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
+  `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
   (20 s to 2 min each), `Affine` (about 5 min, under 5 GB), `TopReq`, `Top`.
@@ -142,7 +143,7 @@ The theorems, in the order they compose:
 | `callLowers`, `callTracePres`, `callFreshAbove`, `callChanPar` | an admitted call site lowers, to a command that preserves trace and acts below the data width; one that meets the control judgment for a wire reads the wire as a control |
 | `SrcEquiv.kraus`, `GAt.call_kraus` | the regrouping of a call's body keeps the Kraus operators, in order |
 | `qrom2_computes`, `first_exact` | a lowered call of the lookup computes on basis words at every depth; so the first window is exact for every model that reads the lookup's words |
-| `exec_sound`, `exec_kraus`, `add_exact` | every Kraus operator of the command a source lowers to is a run of the reference interpreter on words, on its own tape of outcomes; so the window of each point addition is exact for every model that reads the point addition's runs |
+| `exec_sound`, `exec_kraus`, `mapInline_exec`, `add_exact` | every Kraus operator of the command a source lowers to is a run of the reference interpreter on words, on its own tape of outcomes; the run of an authored source with its placed calls is the run of its map-inlined form; so the window of each point addition is exact for every model that reads the point addition's runs on `IonQ.prog` as written |
 | `libKC`, `iq_windows_ok` | every gadget meets its control contract; so the program's two callees lower to windows that preserve trace, never touch the readout's records and read the exponent window wires as controls |
 | `artifact_meets_spec_e2e` | `IonQ.qppm` meets the row within the certified synthesis budget |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
