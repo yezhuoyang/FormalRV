@@ -18,7 +18,8 @@ records a branch writes and the phases it leaves are the same function of the in
 * The gates: a flip, a `CNOT`, a Toffoli (`Computes.X`, `CNOT`, `CCX`), a controlled `Z`
   (`Computes.CZ`).  A Hadamard alone sends a word to a sum of two; followed by the measurement of
   its wire into a record it is a branch again (`Computes.hmeas`): outcome `o` leaves the wire in
-  `o`, the record flipped by `o`, and the coefficient `(√2/2)·(−1)^(o ∧ f q)`.
+  `o`, the record flipped by `o`, and the coefficient `(√2/2)·(−1)^(o ∧ f q)`.  The two branches
+  on a word are `hmeas_true` and `hmeas_false`.
 -/
 
 set_option autoImplicit false
@@ -64,6 +65,38 @@ theorem mem_krausList_meas {n : Nat} {A B : BaseCom dim} {K : Square dim} :
   · rintro (⟨K', h, rfl⟩ | ⟨K', h, rfl⟩)
     · exact Or.inl ⟨K', h, rfl⟩
     · exact Or.inr ⟨K', h, rfl⟩
+
+/-! ## A Hadamard, then the measurement of its wire -/
+
+/-- The branch of outcome `1`, with the flip of the record `k`: the wire is left set, the record
+flipped, with the sign of the wire's value. -/
+theorem hmeas_true {q k : Nat} (hq : q < dim) (hk : k < dim) (hqk : q ≠ k) (f : Word) :
+    uc_eval (BaseUCom.X k : BaseUCom dim) * (BaseUCom.proj q dim true *
+        (uc_eval (BaseUCom.H q : BaseUCom dim) * f_to_vec dim f)) =
+      ((Real.sqrt 2 / 2 : ℂ) * (if f q = true then -1 else 1)) •
+        f_to_vec dim (update (update f q true) k (!f k)) := by
+  have hkq : k ≠ q := fun e ↦ hqk e.symm
+  have pt0 : BaseUCom.proj q dim true * f_to_vec dim (update f q false) = 0 := by
+    rw [f_to_vec_proj dim q hq true, update_eq]; simp
+  have pt1 : BaseUCom.proj q dim true * f_to_vec dim (update f q true) =
+      f_to_vec dim (update f q true) := by
+    rw [f_to_vec_proj dim q hq true, update_eq]; simp
+  rw [f_to_vec_H_uc_eval dim q hq f, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, pt0, pt1,
+    smul_zero, zero_add, Matrix.mul_smul, f_to_vec_X_uc_eval dim k hk, update_neq _ _ _ _ hkq]
+  congr 1
+  by_cases hf : f q = true <;> simp [hf, mul_comm]
+
+/-- The branch of outcome `0`: the wire is left clear, with no sign. -/
+theorem hmeas_false {q : Nat} (hq : q < dim) (f : Word) :
+    BaseUCom.proj q dim false * (uc_eval (BaseUCom.H q : BaseUCom dim) * f_to_vec dim f) =
+      (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f q false) := by
+  have pf0 : BaseUCom.proj q dim false * f_to_vec dim (update f q false) =
+      f_to_vec dim (update f q false) := by
+    rw [f_to_vec_proj dim q hq false, update_eq]; simp
+  have pf1 : BaseUCom.proj q dim false * f_to_vec dim (update f q true) = 0 := by
+    rw [f_to_vec_proj dim q hq false, update_eq]; simp
+  rw [f_to_vec_H_uc_eval dim q hq f, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, pf0, pf1,
+    smul_zero, add_zero]
 
 /-! ## Commands that compute on basis words -/
 
@@ -239,16 +272,6 @@ theorem hmeas {q k : Nat} (hq : q < dim) (hk : k < dim) (hqk : q ≠ k) :
   obtain ⟨K₂, h₂, K₁, h₁, rfl⟩ := mem_krausList_useq.mp hK
   rw [mem_krausList_embedU.mp h₁]
   have hkq : k ≠ q := fun e ↦ hqk e.symm
-  have pt0 : ∀ f : Word, BaseUCom.proj q dim true * f_to_vec dim (update f q false) = 0 :=
-    fun f ↦ by rw [f_to_vec_proj dim q hq true, update_eq]; simp
-  have pt1 : ∀ f : Word, BaseUCom.proj q dim true * f_to_vec dim (update f q true) =
-      f_to_vec dim (update f q true) :=
-    fun f ↦ by rw [f_to_vec_proj dim q hq true, update_eq]; simp
-  have pf0 : ∀ f : Word, BaseUCom.proj q dim false * f_to_vec dim (update f q false) =
-      f_to_vec dim (update f q false) :=
-    fun f ↦ by rw [f_to_vec_proj dim q hq false, update_eq]; simp
-  have pf1 : ∀ f : Word, BaseUCom.proj q dim false * f_to_vec dim (update f q true) = 0 :=
-    fun f ↦ by rw [f_to_vec_proj dim q hq false, update_eq]; simp
   rcases mem_krausList_meas.mp h₂ with ⟨K', hK', rfl⟩ | ⟨K', hK', rfl⟩
   · rw [mem_krausList_embedU.mp hK']
     refine Or.inr ⟨true, fun f _ ↦ ?_⟩
@@ -256,18 +279,15 @@ theorem hmeas {q k : Nat} (hq : q < dim) (hk : k < dim) (hqk : q ≠ k) :
         f_to_vec dim f =
       ((Real.sqrt 2 / 2 : ℂ) * (if true = true ∧ f q = true then -1 else 1)) •
         f_to_vec dim (update (update f q true) k (xor (f k) true))
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, f_to_vec_H_uc_eval dim q hq f, Matrix.mul_add,
-      Matrix.mul_smul, Matrix.mul_smul, pt0, pt1, smul_zero, zero_add, Matrix.mul_smul,
-      f_to_vec_X_uc_eval dim k hk, update_neq _ _ _ _ hkq, Bool.xor_true]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, hmeas_true hq hk hqk f, Bool.xor_true]
     congr 1
-    by_cases hf : f q = true <;> simp [hf, mul_comm]
+    simp
   · rw [mem_krausList_skip.mp hK']
     refine Or.inr ⟨false, fun f _ ↦ ?_⟩
     show 1 * BaseUCom.proj q dim false * uc_eval (BaseUCom.H q) * f_to_vec dim f =
       ((Real.sqrt 2 / 2 : ℂ) * (if false = true ∧ f q = true then -1 else 1)) •
         f_to_vec dim (update (update f q false) k (xor (f k) false))
-    rw [Matrix.one_mul, Matrix.mul_assoc, f_to_vec_H_uc_eval dim q hq f, Matrix.mul_add,
-      Matrix.mul_smul, Matrix.mul_smul, pf0, pf1, smul_zero, add_zero, Bool.xor_false]
+    rw [Matrix.one_mul, Matrix.mul_assoc, hmeas_false hq f, Bool.xor_false]
     congr 1
     · simp
     · refine f_to_vec_congr dim _ _ fun w _ ↦ ?_
@@ -298,7 +318,7 @@ theorem mbu {q k a t : Nat} (hq : q < dim) (hk : k < dim) (ha : a < dim) (ht : t
   obtain ⟨b, s⟩ := o
   cases b <;> rcases s with ⟨⟨⟩, ⟨⟩⟩ | ⟨⟩
   · refine Or.inl fun f hf ↦ ?_
-    simp [update_neq _ _ _ _ hkq, hf]
+    simp [hf]
   · refine Or.inr ⟨false, fun f hf ↦ ⟨?_, fun w _ ↦ ?_⟩⟩
     · simp [hf]
     · simp [hf]
@@ -319,6 +339,8 @@ end Computes
 
 #verify_clean mem_krausList_useq
 #verify_clean mem_krausList_meas
+#verify_clean hmeas_true
+#verify_clean hmeas_false
 #verify_clean Computes.useq
 #verify_clean Computes.meas
 #verify_clean Computes.relabel

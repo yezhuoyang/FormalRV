@@ -92,12 +92,29 @@ operator of `C` is zero on the words of `P` or sends each `f` of `P` to `c o f` 
 `F o f`, for one outcome `o` of the operator; a Hadamard goes with the measurement that follows it
 (`Computes.hmeas`, `Computes.mbu`).
 
+The lookup is proved that way, its body composed rule by rule. The point addition is 58 gadgets;
+for it the Kraus operators are read off the source once, for every program:
+[GroundExec](../../../../Descent/Passes/Ground/GroundExec.lean) `exec` runs a source on a basis
+word, given a tape of bits (the outcomes of its measurements and the values its classical
+controls read, in order), and `exec_sound` proves that for every Kraus operator of the command
+the source lowers to there is a list of bits on whose tapes the run, when not refused, is the
+operator's action: zero, or the run's coefficient times the run's word (`exec_kraus`, from
+position `0`). The induction is on the call depth and the source: the inversions of
+[GroundSource](../../../../Descent/Passes/Ground/GroundSource.lean) give the lowered command of
+each construct, a call lowers as its body (`GAt.call_iff`), and the matrices are four facts: a
+gate on a word, a projector on a word, and the two branches of a Hadamard followed by the
+measurement of its wire (`KrausWords.hmeas_true`, `hmeas_false`). What is left of a window's
+exactness is then a statement about `exec` on the source, with no matrix in it.
+
 | Module | Statement |
 |---|---|
 | [Lookup](Exact/Lookup.lean) | `call_body`: the Kraus operators of a lowered call of the inlined library are those of the callee's regrouped IR. `qromWord`: the lookup on words. `leaf_computes`: the leaf's loop writes the entries' bits under the control. `qrom_step_word`: one level of the lookup on words. `qrom2_computes`: by induction on the depth, a lowered call of `iqQrom2` computes `qromWord` with the coefficient `(√2/2)^(2^d − 1)`: the two halves of the table under the AND of the control and the top address wire, the AND uncomputed by measurement, its phase repaired at once. |
-| [FirstWindow](Exact/FirstWindow.lean) | `first_exact`: the first window is exact for every model that reads the first lookup's words (`Contracts.IqFirst`). `iqContracts_exact`: the named contracts give what the program's proof uses (`Contracts.IqExact`). |
+| [Contracts](Exact/Contracts.lean) | The named contracts, on words. `firstBits`, `IqFirst`: what the model reads of the first lookup's words. `addRun`: the run of the point addition of window `m + 1` by `exec`, in the inlined library, on a word with the exponent value on the window wires. `IqAdd`: for every tape the run is zero on every admitted word, or ends on every admitted word in a clean word with the model's data and a coefficient that is a function of the tape alone; some tape is of the second kind. `IqContracts`: the two, the clean word after the flag's flip, and that a word is determined by its data and its rest. |
+| [FirstWindow](Exact/FirstWindow.lean) | `first_exact`: the first window is exact for every model that reads the first lookup's words (`Contracts.IqFirst`). |
+| [Addition](Exact/Addition.lean) | `add_exact`: the window of each point addition is exact for every model that reads the point additions' runs (`Contracts.IqAdd`): each Kraus operator of the lowered call is the run on its tape (`GroundExec.exec_kraus`), zero when the tape is refused by its own tags. `iqContracts_exact`: the named contracts give what the program's proof uses (`Composition/Contracts.IqExact`). |
 
-The point addition is not proved: its gadgets are the paper's arithmetic.
+The runs of the point addition are not proved (`IqAdd` is a premise): its gadgets are the
+paper's arithmetic, now a classical computation with signs.
 
 ## The numbers at the paper's point
 

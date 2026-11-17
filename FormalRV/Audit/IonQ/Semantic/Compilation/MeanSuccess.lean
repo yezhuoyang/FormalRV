@@ -1,5 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
-import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.FirstWindow
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Addition
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -11,11 +11,10 @@ context: the point's values `v0` and its own bound numerator `num ω` (`withNum`
 `ionq_mean_success`: if
 
 * under each choice of the masks the two callees meet the named contracts for an integer model
-  (`Contracts.IqContracts`: the model reads the words of the first lookup, and each point
-  addition's window is exact on its admitted inputs), the data after the windows determines the
-  group element on the pairs
-  with every window exact (`hcurve`), and every pair has an inexact window with probability at most
-  `p` over the masks (`hp`);
+  (`Exact/Contracts.IqContracts`: the model reads the words of the first lookup and the runs of
+  the point additions on words by the reference interpreter of the source), the data after the
+  windows determines the group element on the pairs with every window exact (`hcurve`), and
+  every pair has an inexact window with probability at most `p` over the masks (`hp`);
 * each run's row carries as its bound `num ω / pGoodDen`, the run's probability of a good pair
   before errors rounded down to a multiple of `1/pGoodDen` (`hnum`);
 * each run's footprint fits the machine (the data width covering the records, `hdata`), and its
@@ -33,8 +32,11 @@ of the rows' bounds, the third the approximation error, and `exp(−Λ)` the log
 
 That the callees lower, to windows that preserve trace, avoid the readout's records and read the
 exponent wires as controls, is not asked: it follows from the row's `requires`
-(`Callees.iq_windows_ok`).  Nor is the exactness of the first window: the first lookup computes
-on words what the model is asked to read (`Exact/FirstWindow.iqContracts_exact`).
+(`Callees.iq_windows_ok`).  Nor is the exactness of the windows, a statement about the Kraus
+operators of the commands the callees lower to: the first lookup computes on words what the
+model is asked to read (`Exact/FirstWindow.first_exact`), and the Kraus operators of a point
+addition's command are the interpreter's runs (`Exact/Addition.add_exact`,
+`GroundExec.exec_kraus`).
 
 At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.4066` and at most
 `2.46` runs.
@@ -84,7 +86,7 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
       inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
     -- the callees' contracts and the model under each choice of the masks
     (mdl : Ω → IqModel δ)
-    (hcon : ∀ ω, IqContracts (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (mdl ω))
+    (hcon : ∀ ω, Exact.IqContracts (v0 "dim") (aenv ω) (env ω) (withNum v0 (num ω)) (mdl ω))
     (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       iqExact v0 (mdl ω) e → iqExact v0 (mdl ω) e' →
       (iqData v0 (mdl ω) e = iqData v0 (mdl ω) e' ↔
