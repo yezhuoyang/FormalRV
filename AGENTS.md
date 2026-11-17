@@ -16,6 +16,7 @@ No legacy code, no leftover temporary files and no duplicated code. Every agent 
 - When you add a component, retire code or change what a directory is for, update `docs/codemap/areas.json` (purpose, status, entry points, where new code goes) in the same change. A superseded implementation is deleted or archived in the change that supersedes it, not left beside the new one.
 - Do not add flat files to `FormalRV/Compile`, `FormalRV/QParamSpecSys` or `FormalRV/QParamSpecPPM`; new code goes in the subject subfolder that `codemap.py where` names.
 - Scratch work lives in `compiler/_scratch/<topic>-<date>/` or the session scratchpad and is deleted by its owner when the work is installed. Private build directories (`compiler/_build_*`) are deleted the same way.
+- Do not commit anything temporary, in this repository or in the paper's (ResourceVC). Temporary means scratch and probe files, run and queue logs, build outputs and private binaries, per-session reports, drafts, notes of work in progress, and by-products a worktree or a tool run leaves behind. Before each commit, read `git diff --cached --stat` and unstage any such file. A temporary file committed by mistake is deleted in the next commit. Evidence that a README or report cites, such as a validation log or a VM receipt, is not temporary.
 - In this shared tree, stage and commit by explicit path (`git add <paths>`, `git commit -- <paths>`); never `git add -A` or `git commit -a`.
 
 # Checkers and evaluators (owner rule, 2026-10-11)
