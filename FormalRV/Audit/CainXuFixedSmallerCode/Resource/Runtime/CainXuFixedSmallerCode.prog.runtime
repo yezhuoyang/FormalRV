@@ -1,0 +1,12 @@
+runtime CainXuFixedSmallerCode.prog
+layer prog
+program FormalRV/Audit/CainXuFixedSmallerCode/CainXuFixedSmallerCode.prog
+inputs FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs
+services ../../../CainXu2026/Resource/Runtime/CainXu2026.prog.services
+paper cainxufixedsmallercode
+source FormalRV/Audit/CainXuFixedSmallerCode/CainXuFixedSmallerCode.prog
+timed qclaPieceAddC toffoli_teleportation
+timed relocAdder toffoli_teleportation
+timed decodedQROMSegCoh toffoli_teleportation
+timed powerProduct toffoli_teleportation
+bound 1884588680000000 ns

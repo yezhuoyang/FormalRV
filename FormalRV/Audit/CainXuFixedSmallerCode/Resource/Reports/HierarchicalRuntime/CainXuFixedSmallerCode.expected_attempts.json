@@ -1,0 +1,268 @@
+{
+  "schema": "expected-attempts-v2",
+  "producing_executable_md5": "3f51a5329aa63d0a95e90fa4f47fa9b0",
+  "source_revision": "df24bf4a97bbed7311e2efbce47118978bf2031f",
+  "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
+  "papers": {
+    "cainxufixedsmallercode": {
+      "stem": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Runtime/CainXuFixedSmallerCode",
+      "rates": "FormalRV/Audit/CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean (scRate*, sc_budget)",
+      "event": "one recovery: ehRecoverable on the measured exponent registers",
+      "round_ns": {
+        "exact_ns": "1000000",
+        "seconds": 0.001,
+        "hours": 2.7777777777777776e-07,
+        "days": 1.1574074074074074e-08
+      },
+      "register": { "LP36": 1608 },
+      "ancilla_code": "LP36",
+      "printed_qppm_counts": {
+        "N_L": "10019993748560",
+        "N_T": "11104284673",
+        "CCZ_type": "11078678128",
+        "T_plain": "0",
+        "synthesized_rotation_requests": "7661484"
+      },
+      "source_toffoli_census": "11078678128",
+      "toffoli_construction": "one CCZ-type state per Toffoli",
+      "success_model": null,
+      "success_hierarchy": [
+        {
+          "row": "paper",
+          "change": "the paper's estimate",
+          "status": "NOT_STATED"
+        },
+        {
+          "row": "paper_formula",
+          "change": "the paper's own formula, recomputed from its stated inputs",
+          "status": "NOT_STATED"
+        },
+        {
+          "row": "authors",
+          "change": "the paper's locations, rates and factors, in this bound's form",
+          "status": "NOT_STATED"
+        },
+        {
+          "row": "source",
+          "change": "the proved source success, for the paper's factors",
+          "lambda_terms": [],
+          "status": "ESTABLISHED",
+          "lambda": { "exact": "0", "value": 0.0 },
+          "noiseless_bound": "99/100",
+          "success_lower_bound": 0.99,
+          "expected_attempts_upper_bound": 1.0101010101010102,
+          "log10_expected_attempts_upper_bound": 0.004364805402450088
+        },
+        {
+          "row": "synthesis",
+          "change": "less the synthesis (approximation) error",
+          "lambda_terms": [],
+          "status": "ESTABLISHED",
+          "synthesis_error": "281/1000000",
+          "lambda": { "exact": "0", "value": 0.0 },
+          "noiseless_bound": "9897/10000",
+          "success_lower_bound": 0.9897,
+          "expected_attempts_upper_bound": 1.0104071940992219,
+          "log10_expected_attempts_upper_bound": 0.0044964297349936715
+        },
+        {
+          "row": "qppm_counts",
+          "change": "the .qppm's logical measurements and states, for the paper's counted locations",
+          "lambda_terms": [
+            {
+              "kind": ".qppm logical measurements and |Y+>",
+              "lambda": 444.68732258082804
+            },
+            { "kind": ".qppm CCZ-type states", "lambda": 1.2408119504749708 },
+            { "kind": ".qppm |T> states", "lambda": 51.21319242638485 }
+          ],
+          "status": "ESTABLISHED",
+          "lambda": {
+            "exact": "258927256561089128378828632736063/520832291585218912898422161489",
+            "value": 497.14132695768785
+          },
+          "noiseless_bound": "9897/10000",
+          "success_lower_bound": 1.2296132843065365e-216,
+          "expected_attempts_upper_bound": 8.132638226692295e+215,
+          "log10_expected_attempts_upper_bound": 215.91023145351915
+        }
+      ],
+      "rows": {
+        "program": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "1884588680000000",
+            "seconds": 1884588.68,
+            "hours": 523.4968555555556,
+            "days": 21.812368981481484
+          },
+          "event": "one recovery: ehRecoverable on the measured exponent registers",
+          "locations": [
+            {
+              "kind": "block-rounds LP36",
+              "count": "3030418597440",
+              "rate": "317/100000000000000",
+              "budget": 9.606426953915252
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "10019993748560",
+              "rate": "2219/50000000000000",
+              "budget": 444.68732258082804
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "11078678128",
+              "rate": "7/62500000000",
+              "budget": 1.2408119504749708
+            },
+            {
+              "kind": "|T> states",
+              "count": "25606545",
+              "rate": "1/500000",
+              "budget": 51.21319242638485
+            }
+          ],
+          "lambda": {
+            "exact": "26393059392460616344839734389653508537572914749/52083229158356787453409701753511200174807987",
+            "value": 506.7477539116031
+          },
+          "noiseless_bound": "9897/10000",
+          "success_lower_bound": 8.274663270111222e-221,
+          "expected_attempts_upper_bound": 1.2085083916491006e+220,
+          "log10_expected_attempts_upper_bound": 220.08224967041122,
+          "attempt": {
+            "exact_ns": "1884588680000000",
+            "seconds": 1884588.68,
+            "hours": 523.4968555555556,
+            "days": 21.812368981481484
+          },
+          "expected_time_upper_bound_hours": 6.326503429408061e+222,
+          "log10_expected_time_upper_bound_hours": 222.80116374779385,
+          "rates": "FormalRV/Audit/CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean (scRate*, sc_budget)"
+        },
+        "ppm": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "48217729910000000",
+            "seconds": 48217729.91,
+            "hours": 13393.813863888889,
+            "days": 558.0755776620371
+          },
+          "event": "one recovery: ehRecoverable on the measured exponent registers",
+          "locations": [
+            {
+              "kind": "block-rounds LP36",
+              "count": "8638407219721103",
+              "rate": "317/100000000000000",
+              "budget": 27383.750886602702
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "10019993748560",
+              "rate": "2219/50000000000000",
+              "budget": 444.68732258082804
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "11078678128",
+              "rate": "7/62500000000",
+              "budget": 1.2408119504749708
+            },
+            {
+              "kind": "|T> states",
+              "count": "25606545",
+              "rate": "1/500000",
+              "budget": 51.21319242638485
+            }
+          ],
+          "lambda": {
+            "exact": "1452126898298311264108577147762583092010705818368/52083229158356787453409701753511200174807987",
+            "value": 27880.89221356039
+          },
+          "noiseless_bound": "9897/10000",
+          "success_lower_bound": 0.0,
+          "expected_attempts_upper_bound": Infinity,
+          "log10_expected_attempts_upper_bound": 12108.522135318352,
+          "attempt": {
+            "exact_ns": "48217729910000000",
+            "seconds": 48217729.91,
+            "hours": 13393.813863888889,
+            "days": 558.0755776620371
+          },
+          "expected_time_upper_bound_hours": Infinity,
+          "log10_expected_time_upper_bound_hours": 12112.649039577529,
+          "rates": "FormalRV/Audit/CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean (scRate*, sc_budget)"
+        },
+        "qec": {
+          "status": "NOT_ESTABLISHED",
+          "blocker": "no installed report"
+        },
+        "system": {
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "50528818244291000",
+            "seconds": 50528818.244291,
+            "hours": 14035.78284563639,
+            "days": 584.8242852348495
+          },
+          "event": "one recovery: ehRecoverable on the measured exponent registers",
+          "locations": [
+            {
+              "kind": "block-rounds LP36",
+              "count": "81250339736820",
+              "rate": "317/100000000000000",
+              "budget": 257.5635769665359
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "10019993748560",
+              "rate": "2219/50000000000000",
+              "budget": 444.68732258082804
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "11078678128",
+              "rate": "7/62500000000",
+              "budget": 1.2408119504749708
+            },
+            {
+              "kind": "|T> states",
+              "count": "25606545",
+              "rate": "1/500000",
+              "budget": 51.21319242638485
+            }
+          ],
+          "lambda": {
+            "exact": "39307468458020986905478277430277494863808686689/52083229158356787453409701753511200174807987",
+            "value": 754.7049039242237
+          },
+          "noiseless_bound": "9897/10000",
+          "success_lower_bound": 0.0,
+          "expected_attempts_upper_bound": Infinity,
+          "log10_expected_attempts_upper_bound": 327.7686716693491,
+          "attempt": {
+            "exact_ns": "50528818244291000",
+            "seconds": 50528818.244291,
+            "hours": 14035.78284563639,
+            "days": 584.8242852348495
+          },
+          "expected_time_upper_bound_hours": Infinity,
+          "log10_expected_time_upper_bound_hours": 331.9159083097651,
+          "rates": "FormalRV/Audit/CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean (scRate*, sc_budget)",
+          "runtime_source": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Surgery/README.md: the whole program with windows (listing md5 c57cf3fe6467c9c30c14b1ce27770786), the compiler's schedule; the VM validates seven of the eight statements and the step the exponentiation repeats, and gives no verdict on the exponentiation as a whole"
+        }
+      },
+      "reports": {
+        "prog": {
+          "path": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Reports/HierarchicalRuntime/CainXuFixedSmallerCode.prog.json",
+          "md5": "c03fb6770296da97622ac9a567b7628e"
+        },
+        "qppm": {
+          "path": "FormalRV/Audit/CainXuFixedSmallerCode/Resource/Reports/HierarchicalRuntime/CainXuFixedSmallerCode.qppm.json",
+          "md5": "afb3be58b233d83629e5cdeb70f3d160"
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,8 @@
 # CainXuFixedSmallerCode: resource findings
 
 [Guide](../README.md) · [Inputs](Inputs/README.md) · [Surgery windows, layer and adder](Surgery/README.md) ·
-[The serial listing](System/README.md) · [The baseline's findings](../../CainXu2026/Resource/README.md)
+[The serial listing](System/README.md) · [Layer runtimes and the success of a run](Runtime/README.md) ·
+[The baseline's findings](../../CainXu2026/Resource/README.md)
 
 ## Current evidence
 
@@ -18,6 +19,7 @@
 | The table write through the code's extractor, the base address, layers in loops of the factories' size, table bits in spans (13 November, second batch) | the product of the table write through the paper's canonical extractor, not a cat state; the carry tree's paired levels written as one sweep; every statement without the data base address; a layer of more Toffolis than factories in loops of 1,160, its blocks held from first to last use; a span that charges a table bit as set, without which the VM refuses the loops of the exponentiation | the same step: 73.9 s on 23.0 million qubits, VM-validated (98.3 s on 31.4 million before); an exponentiation of four multiplications with the program's loops, VM-validated ([Surgery](Surgery/README.md#the-table-write-through-the-extractor-the-base-address-and-what-a-span-reads-13-november-second-batch)) |
 | A fix-up under its outcome, its ancilla in a shared block, two levels side by side (14 November) | the paper's fix-up of a Toffoli, one ancilla measured with the data when the outcome that selects it is 1, in a window whose products are each under a measured bit (a record bit or a stored outcome); that ancilla a label of a block that trips share; a product on one wire at every trip as a window a trip; the two levels of a pair of the carry tree as one gadget, their windows on a shared block one window | the same step: 65.5 s on 9.3 million qubits, VM-validated (73.9 s on 23.0 million before); a layer of 36 Toffolis 425.7 ms on 172,296 qubits against 484.9 ms on 435,378; the exponentiation of four multiplications, VM-validated ([Surgery](Surgery/README.md#a-fix-up-under-its-outcome-its-ancilla-in-a-shared-block-and-two-levels-side-by-side-14-november)) |
 | The whole program with windows | lowered, certified, compared with its serial stage, compiled; VM: seven of eight statements; no walk of the exponentiation on this listing | 35,088 windows of 968 shapes in a listing of 492 MB: 1.60 years (584.8 days) against 205.4 years for the same lowering without windows ([Surgery](Surgery/README.md#the-whole-program-with-windows)) |
+| The success of a run with windows (17 November) | a bound proved in Lean at an extrapolated block rate; it guarantees nothing | the budget of the 584.8 days is 754.70, so the bound is exp(−754.71) · 0.9897, about 10^-328; the block's rate, 3.17·10⁻¹² per cycle, is the Cain–Xu paper's fit for its own code of distance 20, not a simulation of this code ([Runtime](Runtime/README.md#success-probability-row-by-row)) |
 
 ## The same logical baseline, three ways
 

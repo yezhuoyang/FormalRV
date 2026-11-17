@@ -106,6 +106,21 @@ let cainxu = {
   source="FormalRV/Audit/CainXu2026/Semantic/Compilation/StochasticSuccess.lean (cxRate*, cx_budget)";
   assumed_source=None;per_request_error=None}
 
+(* CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean, the scRate definitions:
+   Cain-Xu's program on the canonical [[468, 36, 20]] lifted-product code. No block error rate of
+   that code is published or simulated, so its rate is extrapolated by the law the paper fits to its
+   own lifted-product code of distance 20 (lp^{3,5}_20, [[1122, 148, <= 20]]; main.tex l.403):
+   10^18.5·p^(d/2) per block and cycle, 10^-11.5 at d = 20 and p = 10^-3, rounded up to
+   3.17·10^-12. An estimate for a block of this distance, not scaled down for the smaller block.
+   A logical measurement or |Y+> at one surgery's 14 cycles at that rate; the states, the source
+   success and the synthesis error are Cain-Xu's. *)
+let cainxufixedsmallercode = {
+  cainxu with
+  paper="cainxufixedsmallercode";
+  codes=["LP36",{per_round=q "317/100000000000000";logicals=36}];
+  measurement=q "4438/100000000000000";
+  source="FormalRV/Audit/CainXuFixedSmallerCode/Semantic/Compilation/StochasticSuccess.lean (scRate*, sc_budget)"}
+
 (* Papers with no proved source success. Every synthesized rotation request
    has certified error at most 2*10^-9 (CliffordTSpec.ctEps_le, for every
    request with a literal depth, which instantiation gives), so E is at most
@@ -296,6 +311,7 @@ let alicebobldpc = {
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
+    | "cainxufixedsmallercode" -> cainxufixedsmallercode
     | "beverland" -> beverland | "pinnacle" -> pinnacle
     | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026 | "ge2021fixed" -> ge2021fixed
     | "gidney2025fixed" -> gidney2025fixed

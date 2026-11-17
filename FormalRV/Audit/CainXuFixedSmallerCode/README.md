@@ -12,7 +12,8 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 
 [Resource findings](Resource/README.md) · [Code and machine inputs](Resource/Inputs/README.md) ·
 [Surgery windows](Resource/Surgery/README.md) · [The serial listing](Resource/System/README.md) ·
-[Semantic scope](Semantic/README.md) · [The baseline audit](../CainXu2026/README.md) ·
+[Success of a run](Resource/Runtime/README.md) · [Semantic scope](Semantic/README.md) ·
+[The baseline audit](../CainXu2026/README.md) ·
 [The construction](../../../docs/design/CANONICAL_LP_SURGERY.md) ·
 [The same study on LP24](../CainXuFixedFixCode/README.md)
 
@@ -23,7 +24,7 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 | Logical program | `CainXu2026.prog`, `CainXu2026.qppm` | the same: a `use` of `CainXu2026.prog`; the parsed source and the logical stage are the baseline's (Lean, by `rfl`) |
 | Code | LP24 `[[5278, 1480, <= 24]]`, a stand-in whose declared representatives are heavy (X on 1,274 sites on average, Z on 398) | LP36 `[[468, 36, 20]]`, canonical basis, every representative of weight 20; the distance 20 is the paper's statement, an input here |
 | Blocks for the program's 57,865 logical wires | 40 (211,120 data qubits) | 1,608 (752,544 data qubits) |
-| Whole program, serial lowering: runtime bound | 80,178,156,211,480,799,000 ns, 2,541 years (VM, 18 pieces) | 14,920,606,017,535,817,000 ns, 472.8 years: the compiler's schedule, of which the VM has validated six of eight statements and not the exponentiation or the inverse transform, which are 99.9% of it ([the verdict](Resource/System/README.md)) |
+| Whole program, serial lowering: runtime bound | 80,178,156,211,480,799,000 ns, 2,541 years (VM, 18 pieces) on this study's machine, the baseline's latencies of `System/Full`. On the machine of the audits' standard the baseline of record is 141,174,472,738,582,350,950 ns, 4,474 years ([the standard machine](../CainXu2026/Resource/System/Standard/README.md)); this study is not repeated on it | 14,920,606,017,535,817,000 ns, 472.8 years: the compiler's schedule, of which the VM has validated six of eight statements and not the exponentiation or the inverse transform, which are 99.9% of it ([the verdict](Resource/System/README.md)) |
 | Whole program, serial lowering: peak qubits | 400,371 | 1,473,589 |
 | A layer of 12 Toffolis (`qclaInitG(12, ..)`), serial | 41,971,236,000 ns on 45,152 qubits (VM) | 7,562,196,000 ns on 5,188 qubits (VM) |
 | The same layer in parallel windows | not constructed | **1,012,911,000 ns on 162,276 qubits** (VM): 9 windows, every one admitted by the surgery certificate with its fault-distance obligations checked. With unthickened windows: 1,021,911,000 ns on 126,348 qubits (VM) |
@@ -32,6 +33,8 @@ code's rate is 7.7%, not the 20 to 30% the paper assumes.
 | **Whole program with windows** (unthickened) | not constructed | **compiled: 35,088 windows of 968 shapes for 423,752 products, a listing of 492 MB, of which the VM validates seven of the eight statements and, of the exponentiation, the unit it repeats; the VM's walk of the whole exponentiation is not run on this listing (on the listing before it gave no verdict: it was stopped at 16 GB of memory after 56.9 cpu-hours), and an exponentiation of four multiplications with the program's loops is validated. The schedule ends at 50,528,818,244,291,000 ns, 584.8 days (1.60 years), against 205.4 years for the same lowering without windows, on 9.3 million qubits against 1.47 million** ([the chain, step by step](Resource/Surgery/README.md#the-whole-program-with-windows)) |
 | An addition of 2,086 bits inside it | | **23.4 s** against 7,690 s lowered serially: a layer of 2,085 Toffolis is 0.67 s against 661 s |
 | One lookup with its addition and unlookup, the unit repeated 506,616 times | | **65.5 s on 9.3 million qubits** (VM, as a program of its own) against 12,762 s lowered serially: 32.5 s the lookup, 23.4 s the addition, 9.7 s the unlookup ([the table lookup](Resource/Surgery/README.md#the-table-lookup)) |
+| A run succeeds, without faults | at least 0.9897 (Lean, `success_probability_printed`) | the same theorem: the logical stage is the baseline's |
+| A run succeeds, with faults at the stated rates | Λ = 57,925 over the 4,474 years: at least 10^-25,157, no guarantee | **Λ = 754.70 over the 584.8 days with windows: at least exp(−754.71) · 0.9897, about 10^-328, no guarantee** (Lean, `sc_budget`, `success_at_windows`). The block's rate is not published or simulated: it is extrapolated by the Cain–Xu paper's fit for its code of distance 20, 3.17·10⁻¹² per block and cycle. Over the serial reference's 205.4 years Λ = 33,542 ([the budget, row by row](Resource/Runtime/README.md)) |
 
 The paper's parallel layer is 2d = 40 cycles of 1 ms for any number of Toffolis. The constructed layer of 12
 takes 25 times that, and the first 240 ms of it are the factory's declared latency
@@ -155,12 +158,15 @@ then give a phenomenological fault distance of at least `d` are cited, not prove
 `[[100, 26, 4]]` toy code an exhaustive search finds no logical operator of weight below 4 in the merged code of
 a thickened window, over one block and over two, and finds one when the window is not thickened
 (`compiler/test/lp_surgery.ml`). Not established: the code's distance, any circuit-level fault distance (gate
-order, hook errors), a decoder, a threshold, atom loss, or the success of a run.
+order, hook errors), a decoder, a threshold, atom loss, a simulated logical error rate of the block or of a
+window, or a useful bound on the success of a run: with the block's rate extrapolated, the proved bound for the
+run with windows is about 10^-328 ([the budget](Resource/Runtime/README.md)).
 
 **The resources.** Every number above marked VM is a `RESOURCE_VALIDATED` verdict of the resource VM on a listing
 the staged compiler produced, with the window's ancilla, check and bridge qubits, the factory outputs and
 workspace, decoders and background maintenance of idle blocks charged. The machine has the baseline's latencies
-and permissive capacities; no finite machine is proved to hold the program.
+and permissive capacities, those of `CainXu2026/Resource/System/Full` before the audits' standard machine; no
+finite machine is proved to hold the program, and the study is not repeated on the standard machine.
 
 ## Which gaps of the baseline audit close
 
@@ -194,7 +200,8 @@ LP_LAYERS=1 LP_COPIES=1 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/rep
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR listing   # .qec -> .sysprog (about 3 min, 2.5 GB)
 FormalRV/Audit/CainXuFixedSmallerCode/Resource/Tools/reproduce.sh OUT_DIR vm        # the VM on the installed listing, by pieces
 dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range @test/runtest-split_residues @test/runtest-cat_labels
-lake build FormalRV.Targets.CainXuFixedSmallerCode                                   # the logical stage is the baseline's
+lake build FormalRV.Targets.CainXuFixedSmallerCode                                   # the logical stage is the baseline's; the budget of a run with windows
+compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --expected-attempts . OUT.json --system-runtime FormalRV/Audit/CainXuFixedSmallerCode/Resource/Runtime/CainXuFixedSmallerCode 50528818244291000 "the whole program with windows" FormalRV/Audit/CainXuFixedSmallerCode/Resource/Runtime/CainXuFixedSmallerCode   # the budget from the stage's locations
 ```
 
 Each step compares what it makes with the installed stage or stops at the first verdict that is not
@@ -209,4 +216,4 @@ Each step compares what it makes with the installed stage or stops at the first 
 | `CainXuFixedSmallerCode.qec/` | its serial lowering to LP36 blocks (md5 `9c5e38441ef912c8d93db55404a67f41`) |
 | `CainXuFixedSmallerCode.sysprog/` | the timed listing of the serial lowering at the paper point (md5 `d34576ae03f23a2b9e565a588f74fbb8`, 7.7 MB) |
 | [`Resource/`](Resource/README.md) | findings, inputs, the windows' evidence, the listing's verdict, the reproduction script |
-| [`Semantic/`](Semantic/README.md) | the Lean module that identifies the logical stage with the baseline's |
+| [`Semantic/`](Semantic/README.md) | the Lean modules: the logical stage is the baseline's, and the budget of a run with windows under stochastic faults |
