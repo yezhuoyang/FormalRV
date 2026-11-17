@@ -149,7 +149,7 @@ The theorems, in the order they compose:
 | `exec_sound`, `exec_kraus`, `mapInline_exec`, `add_exact` | every Kraus operator of the command a source lowers to is a run of the reference interpreter on words, on its own tape of outcomes; the run of an authored source with its placed calls is the run of its map-inlined form; so the window of each point addition is exact for every model that reads the point addition's runs on `IonQ.prog` as written |
 | `libKC`, `iq_windows_ok` | every gadget meets its control contract; so the program's two callees lower to windows that preserve trace, never touch the readout's records and read the exponent window wires as controls |
 | `artifact_meets_spec_e2e` | `IonQ.qppm` meets the row within the certified synthesis budget |
-| `andRelease_run`, `xClear_run`, `addNoCarry_run` | the runs on words of the AND release, the register cleared by `X` measurements and the measured adder of `IonQ.prog`, under any placement: the adder leaves the sum on the target and the coefficient `(√2/2)^(n − 1)` |
+| `andRelease_run`, `xClear_run`, `addNoCarry_run`, `localAdd_run` | the runs on words of the AND release, the register cleared by `X` measurements and the measured adder of `IonQ.prog`, under any placement: the adder leaves the sum on the target and the coefficient `(√2/2)^(n − 1)`; `iqLocalAdd` is the adder under the map `triPad` |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |

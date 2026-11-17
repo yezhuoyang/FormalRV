@@ -21,6 +21,8 @@ after the map.
   addend, the sum `X + Y` on the target's `n` wires, the carries clear, the outcomes in the
   records, and the coefficient `(√2/2)^(n − 1)`: at each release the carry holds `a ∧ ¬b`
   (`Labels.rev_release`), so the correction's sign cancels the measurement's.
+* `localAdd_run`: `iqLocalAdd`, the adder placed by the map `triPad`.  The call's map is composed
+  into the adder's wire function and the adder's description is used as it is.
 -/
 
 set_option autoImplicit false
@@ -582,11 +584,66 @@ theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n dim) (hn : 2 
         rw [show n - (k + 1) = n - 2 - k + 1 by omega, show n - 1 - (k + 1) = n - 2 - k by omega]
         rfl
 
+/-! ## A placed adder: `iqLocalAdd` -/
+
+/-- The placement `triPad(sA, w, zB, tW, cB)` of `IonQ.prog`: the addend's first `w` wires from
+`sA`, its other wires a pad from `zB`, the target from `tW`, the carries from `cB`. -/
+def triPad (w sA tW cB zB : Nat) (z : Nat) : Nat :=
+  (1 - z % 3) * (if z / 3 < w then sA + z / 3 else zB + (z / 3 - w)) + z % 3 % 2 * (tW + z / 3) +
+    z % 3 / 2 * (cB + z / 3)
+
+theorem triPad_a (w sA tW cB zB i : Nat) :
+    triPad w sA tW cB zB (3 * i) = if i < w then sA + i else zB + (i - w) := by
+  simp [triPad]
+
+theorem triPad_b (w sA tW cB zB i : Nat) : triPad w sA tW cB zB (3 * i + 1) = tW + i := by
+  have h1 : (3 * i + 1) % 3 = 1 := by omega
+  have h2 : (3 * i + 1) / 3 = i := by omega
+  simp [triPad, h1, h2]
+
+theorem triPad_c (w sA tW cB zB i : Nat) : triPad w sA tW cB zB (3 * i + 2) = cB + i := by
+  have h1 : (3 * i + 2) % 3 = 2 := by omega
+  have h2 : (3 * i + 2) / 3 = i := by omega
+  simp [triPad, h1, h2]
+
+/-- **`iqLocalAdd(w, rr, sA, tW, cB, zB, cb)` on words**: the measured adder on `w + rr` bits
+placed by `triPad`.  `U` is the gadget's own wire function; the adder's is `U` after the
+placement, and its description is the adder's (`addNoCarry_run`), used as it is. -/
+theorem localAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (w rr sA tW cB zB cb : Nat)
+    (hargs : args.map (fun e ↦ e.eval env ae) = [w, rr, sA, tW, cB, zB, cb]) (U : Nat → Nat)
+    (hU : U = fun z ↦ W (x.eval ((idxVar, z) :: env) ae)) (V : Nat → Nat)
+    (hV : V = fun z ↦ U (triPad w sA tW cB zB z)) (hr : Rails V (w + rr) dim)
+    (hn : 2 ≤ w + rr) (hrc : AddRecs V (w + rr) cb dim) (X Y : Nat) (f : Word) (s : WState)
+    (hs : s.pend = none)
+    (hw : s.word = lab3 (wA V) (wB V) (wC V) (w + rr) f X.testBit Y.testBit (fun _ ↦ false))
+    (hclr : ∀ k < w + rr - 1, f (cb + k) = false) :
+    (exec iqGadgets ae dim true tape (d + 5) (.call "iqLocalAdd" args (.gen x)) env W s).Is s
+      (∀ k < w + rr - 1, tape (s.pos + 2 * k + 1) = tape (s.pos + 2 * k))
+      ((Real.sqrt 2 / 2 : ℂ) ^ (w + rr - 1))
+      (lab3 (wA V) (wB V) (wC V) (w + rr)
+        (wr (fun k ↦ cb + k) (fun k ↦ tape (s.pos + 2 * k)) (w + rr - 1) f)
+        X.testBit (X + Y).testBit (fun _ ↦ false))
+      (2 * (w + rr - 1)) := by
+  obtain ⟨d0, hd0⟩ : ∃ d0, GadgetEnv.find iqGadgets "iqLocalAdd" = some d0 := ⟨_, rfl⟩
+  rw [exec_call iqGadgets ae dim true tape (d + 4) env W s hd0 (by decide) args x (Or.inl rfl),
+    ← hU]
+  simp only [iqGadgets, GadgetEnv.find, List.find?] at hd0
+  simp at hd0
+  subst hd0
+  simp only [hargs]
+  refine addNoCarry_run ae dim tape hr hn cb hrc X Y f d _ U _ _ (by simp [nexpr_eval]) ?_ s hs hw
+    hclr
+  rw [hV]
+  funext z
+  simp [nexpr_eval, triPad, idxVar]
+
 #verify_clean first_cell
 #verify_clean interior_cell
 #verify_clean revInt_cell
 #verify_clean revFirst_cell
 #verify_clean addNoCarry_run
+#verify_clean localAdd_run
 #verify_clean fwdProp_run
 #verify_clean cascade_run
 #verify_clean revFix_run
