@@ -271,6 +271,52 @@ theorem runList_word {e : Nat → WState → WRun} {g : Nat → Word} :
         h m (Nat.lt_succ_self m) (s.setWord (g m)) hs rfl]
       rfl
 
+/-- **A descending loop of steps that only change the word**: step `j` runs the index
+`m − 1 − j`. -/
+theorem runList_word_rev {e : Nat → WState → WRun} :
+    ∀ (m : Nat) (t : WState) (g : Nat → Word),
+      (∀ j < m, ∀ s' : WState, s'.pend = none → s'.word = g j →
+        e (m - 1 - j) s' = .st (s'.setWord (g (j + 1)))) →
+      t.pend = none → t.word = g 0 →
+      runList (List.range m).reverse e t = .st (t.setWord (g m))
+  | 0, t, g, _, _, h0 => by
+      obtain ⟨c, f, p, n⟩ := t
+      simp only at h0
+      subst h0
+      rfl
+  | m + 1, t, g, h, hs, h0 => by
+      have h1 : e m t = .st (t.setWord (g 1)) := by
+        have h2 := h 0 (Nat.succ_pos m) t hs h0
+        rwa [show m + 1 - 1 - 0 = m by omega] at h2
+      rw [List.range_succ, List.reverse_append, List.reverse_singleton, List.singleton_append,
+        runList_cons, h1, WRun.bind_st,
+        runList_word_rev m (t.setWord (g 1)) (fun j ↦ g (j + 1)) (fun j hj s' hs' hw' ↦ by
+          have h2 := h (j + 1) (by omega) s' hs' hw'
+          rwa [show m + 1 - 1 - (j + 1) = m - 1 - j by omega] at h2) hs rfl]
+      rfl
+
+/-- **A `for` loop of steps that only change the word**, the loop variable from `l0`. -/
+theorem forRange_word (v : String) (lo top : GExpr) (b : Circ) (m l0 : Nat)
+    (hlo : lo.eval env ae = l0) (htop : top.eval env ae = l0 + m) (g : Nat → Word)
+    (h : ∀ k < m, ∀ s' : WState, s'.pend = none → s'.word = g k →
+      exec gs ae dim pl tape (d + 1) b ((v, l0 + k) :: env) W s' = .st (s'.setWord (g (k + 1))))
+    (hs : s.pend = none) (hw : s.word = g 0) :
+    exec gs ae dim pl tape (d + 1) (.forRange v lo top b) env W s = .st (s.setWord (g m)) := by
+  rw [exec_forRange, hlo, htop, Nat.add_sub_cancel_left]
+  exact runList_word (s := s) m h hs hw
+
+/-- **A descending `for` loop of steps that only change the word**: step `j` runs the loop
+variable `m − 1 − j`. -/
+theorem forRangeDown_word (v : String) (top : GExpr) (b : Circ) (m : Nat)
+    (htop : top.eval env ae = m) (g : Nat → Word)
+    (h : ∀ j < m, ∀ s' : WState, s'.pend = none → s'.word = g j →
+      exec gs ae dim pl tape (d + 1) b ((v, m - 1 - j) :: env) W s' =
+        .st (s'.setWord (g (j + 1))))
+    (hs : s.pend = none) (hw : s.word = g 0) :
+    exec gs ae dim pl tape (d + 1) (.forRangeDown v top b) env W s = .st (s.setWord (g m)) := by
+  rw [exec_forRangeDown, htop]
+  exact runList_word_rev m s g h hs hw
+
 /-- **A loop of releases**: step `k` reads two positions of the tape, is live when its tag is
 its outcome, multiplies the coefficient by `γ k` and leaves the word `g (k + 1)`. -/
 theorem runList_releases {e : Nat → WState → WRun} (hs : s.pend = none) (γ : Nat → ℂ)

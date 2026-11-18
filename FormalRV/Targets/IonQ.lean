@@ -14,6 +14,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.HsG
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ProductCMinus
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.SquareValue
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.SquareSub
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdLeaves
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
