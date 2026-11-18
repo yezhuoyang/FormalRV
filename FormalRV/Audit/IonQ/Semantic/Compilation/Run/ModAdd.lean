@@ -137,6 +137,48 @@ theorem cxLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String) (top 
     hT k hk, ha k hk, hw', hGt, hGc]
   exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k hbk.symm)
 
+/-- **A loop of `CX` gates from one control, each followed by an `X`**: the wire of step `k`,
+`T k`, is XORed by the control wire `c` and complemented. -/
+theorem cxxLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String) (top a q q' : GExpr)
+    (n : Nat) (hn : top.eval env ae = n) (c : Nat)
+    (ha : ∀ k < n, W (a.eval ((v, 0 + k) :: env) ae) = c) (T : Nat → Nat)
+    (hT : ∀ k < n, W (q.eval ((v, 0 + k) :: env) ae) = T k)
+    (hT' : ∀ k < n, W (q'.eval ((v, 0 + k) :: env) ae) = T k)
+    (hinj : ∀ i j, i < n → j < n → T i = T j → i = j) (hlt : ∀ k < n, T k < dim) (hc : c < dim)
+    (hcT : ∀ k < n, T k ≠ c) (s : WState) (hs : s.pend = none) :
+    exec iqGadgets ae dim true tape (d + 1) (.forRange v (.lit 0) top (.seq (.CX a q) (.X q')))
+        env W s =
+      .st (s.setWord (wr T (fun k ↦ !xor (s.word (T k)) (s.word c)) n s.word)) := by
+  obtain ⟨b, hb⟩ : ∃ b : Nat → Bool, b = fun k ↦ !xor (s.word (T k)) (s.word c) := ⟨_, rfl⟩
+  rw [← hb, exec_forRange, hn, show (GExpr.lit 0).eval env ae = 0 from rfl, Nat.sub_zero]
+  refine (runList_word (s := s) (g := fun k ↦ wr T b k s.word) n (fun k hk s' hs' hw' ↦ ?_) hs
+    rfl).trans rfl
+  beta_reduce at hw' ⊢
+  obtain ⟨c', f', p', pos'⟩ := s'
+  cases hs'
+  simp only at hw'
+  subst hw'
+  have hGt : wr T b k s.word (T k) = s.word (T k) :=
+    wr_off k (fun i hi e ↦ absurd (hinj k i hk (by omega) e) (by omega))
+  have hGc : wr T b k s.word c = s.word c := wr_off k (fun i hi ↦ (hcT i (by omega)).symm)
+  have hbk : b k = !xor (s.word (T k)) (s.word c) := by rw [hb]
+  refine (exec_seq_st _ _ _ _ _ _ _ _ _ _ _
+    (s₁ := ⟨c', update (wr T b k s.word) (T k) (xor (s.word (T k)) (s.word c)), none, pos'⟩)
+    ?_).trans ?_
+  · rw [exec_CX iqGadgets ae dim true tape d _ W rfl _ _ (by rw [ha k hk]; exact hc)
+      (by rw [hT k hk]; exact hlt k hk) (by rw [ha k hk, hT k hk]; exact (hcT k hk).symm),
+      hT k hk, ha k hk]
+    show WRun.st ⟨c', update (wr T b k s.word) (T k)
+      (xor (wr T b k s.word (T k)) (wr T b k s.word c)), none, pos'⟩ = _
+    rw [hGt, hGc]
+  rw [exec_X iqGadgets ae dim true tape d _ W rfl _ (by rw [hT' k hk]; exact hlt k hk),
+    hT' k hk]
+  show WRun.st ⟨c', update (update (wr T b k s.word) (T k) (xor (s.word (T k)) (s.word c)))
+    (T k) (!update (wr T b k s.word) (T k) (xor (s.word (T k)) (s.word c)) (T k)), none,
+    pos'⟩ = _
+  rw [update_eq, update_idem]
+  exact congrArg (fun g ↦ WRun.st (⟨c', g, none, pos'⟩ : WState)) (wr_step k hbk.symm)
+
 /-- **`iqXorConst(base, stride, n, K)` on words**, under any placement: the wire of bit `k`,
 `T k`, flipped when bit `k` of `K` is set, `k < n`. -/
 theorem xorConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)

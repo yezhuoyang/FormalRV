@@ -120,6 +120,14 @@ theorem Rel.skip {s : WState} {f : Word} (hs : s.pend = none) (hf : f = s.word) 
     ⟨fun _ k hk ↦ absurd hk (Nat.not_lt_zero k), fun _ ↦ trivial⟩ (fun _ ↦ (pow_zero _).symm)
     (fun _ ↦ hf.symm) rfl
 
+/-- A step that only changes the word is a run of no release. -/
+theorem Rel.of_word {run : WRun} {s : WState} {g : Word} (hs : s.pend = none)
+    (hr : run = .st (s.setWord g)) : Rel tape run s 0 g := by
+  rw [hr]
+  exact (WRun.Is.word hs).congr
+    ⟨fun _ k hk ↦ absurd hk (Nat.not_lt_zero k), fun _ ↦ trivial⟩ (fun _ ↦ (pow_zero _).symm)
+    (fun _ ↦ rfl) rfl
+
 /-- The tape position after `k` steps of `cnt i` releases each from `p`. -/
 def chainPos (cnt : Nat → Nat) (p : Nat) : Nat → Nat
   | 0 => p
