@@ -103,6 +103,89 @@ let () =
   check "another call's run is its own: 10"
     (path lp (seq [Layer_walk.Plan_shared (2,charge w);Layer_walk.Plan_shared (3,charge r)])=10);
 
+  (* A gadget that calls itself. The call starts the gadget's frame afresh, so a plan in
+     which the outer call uses a record of the frame on both sides of it, one use a write, is
+     refused (Longest_path.check_frames): the later use would not wait for the earlier one. A
+     record on one side of the call only is accepted, and so is a call inside that uses no
+     record of the frame (it starts nothing afresh). *)
+  let crossed ?(first=true) ?(second=false) name f = match f () with
+    | (_ : int) -> incr failures; Printf.printf "FAIL %s: accepted\n%!" name
+    | exception Longest_path.Frame_crossed c ->
+        check (name^": the gadget and its two uses") (c.gadget="X" && c.first.write=first && c.second.write=second) in
+  let lp=Longest_path.create `Generate in
+  let framed r = if r >= 5 then Longest_path.Frame ("X",r) else Longest_path.Program r in
+  let w5=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
+  and r5=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1]
+  and g5=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [||]] [0]
+  and w6=unit lp ~record_id:framed [ev ~writes:[|6|] "measure" [|1|]] [3]
+  and r6=unit lp ~record_id:framed [ev ~reads:[|6|] "guard" [|3|]] [1]
+  and plain=unit lp [ev "g" [|4|]] [5] in
+  let inner k = Layer_walk.Plan_shared (k,seq [charge w6;charge r6]) in
+  crossed "a record written before the gadget's call of itself and read after it"
+    (fun () -> path lp (Layer_walk.Plan_shared (10,seq [charge w5;inner 11;charge r5])));
+  crossed ~first:false ~second:true "a record read before the call and written after it"
+    (fun () -> path lp (Layer_walk.Plan_shared (12,seq [charge r5;inner 13;charge w5])));
+  crossed ~second:true "a record written on both sides of the call"
+    (fun () -> path lp (Layer_walk.Plan_shared (14,seq [charge w5;inner 15;charge w5])));
+  (* the checker refuses the plan as the generator does, before it reads a certificate *)
+  let checker=Longest_path.create `Check in
+  let cw=unit checker ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
+  and cr=unit checker ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1]
+  and cx=unit checker ~record_id:framed [ev ~writes:[|6|] "measure" [|1|]] [3] in
+  crossed "a record written before the call and read after it, in the checker"
+    (fun () -> path checker (Layer_walk.Plan_shared (1,seq [charge cw;Layer_walk.Plan_shared (2,charge cx);charge cr])));
+  check "each record on one side of the call: 11"
+    (path lp (Layer_walk.Plan_shared (16,seq [charge w5;charge r5;inner 17;charge w6;charge r6]))=11);
+  check "a call inside that uses no record of the frame: 11"
+    (path lp (Layer_walk.Plan_shared (18,seq [charge w5;Layer_walk.Plan_shared (19,charge plain);charge r5]))=11);
+  (* the gadget's call of itself inside a call of another gadget *)
+  let other r = if r=7 then Longest_path.Frame ("Y",7) else Longest_path.Program r in
+  let y=unit lp ~record_id:other [ev ~writes:[|7|] "measure" [|5|]] [2] in
+  crossed "the call of the gadget itself inside a call of another gadget"
+    (fun () -> path lp (Layer_walk.Plan_shared (20,seq [charge w5;Layer_walk.Plan_shared (21,seq [charge y;inner 22]);charge r5])));
+  (* a guard on a record of the frame, around the call or after it: what is under the guard
+     reads the record *)
+  let guard iid = Layer_walk.Plan_charges [Unit_keys.guard_tag,Z.of_int iid] in
+  crossed "a guard around the call on a record written before it"
+    (fun () -> path lp (Layer_walk.Plan_shared (23,seq [charge w5;Layer_walk.Plan_envelope (guard g5,inner 24)])));
+  crossed "a guard after the call on a record written before it"
+    (fun () -> path lp (Layer_walk.Plan_shared (25,seq [charge w5;inner 26;Layer_walk.Plan_envelope (guard g5,charge plain)])));
+  (* two runs of one register that meet are one record to the walk *)
+  let lp=Longest_path.create `Generate in
+  let run r = match r with
+    | 1 | 2 -> Longest_path.Run ("X",0,0,2) | 3 -> Longest_path.Run ("X",0,1,2)
+    | 4 -> Longest_path.Run ("X",0,2,3) | 5 -> Longest_path.Run ("X",0,7,8) | _ -> Longest_path.Program r in
+  let w=unit lp ~record_id:run [ev ~writes:[|1|] "measure" [|0|];ev ~writes:[|2|] "measure" [|1|]] [10;1]
+  and r=unit lp ~record_id:run [ev ~reads:[|3|] "guard" [|2|]] [1]
+  and beside=unit lp ~record_id:run [ev ~writes:[|4|] "measure" [|3|];ev ~reads:[|4|] "guard" [|3|]] [1;1]
+  and x=unit lp ~record_id:run [ev ~writes:[|5|] "measure" [|4|]] [1] in
+  let inner k = Layer_walk.Plan_shared (k,charge x) in
+  crossed "a run written before the call and a run that meets it read after"
+    (fun () -> path lp (Layer_walk.Plan_shared (1,seq [charge w;inner 2;charge r])));
+  check "a run beside it after the call: 11"
+    (path lp (Layer_walk.Plan_shared (3,seq [charge w;charge r;inner 4;charge beside]))=11);
+  (* bands: only a write before the call and a read after it; in a loop the read of the
+     third trip comes after the second trip's call, and the first trip's write before it *)
+  let lp=Longest_path.create `Generate in
+  let band r = match r with
+    | 1 -> Longest_path.Band_write ("X",0,0,10) | 2 -> Longest_path.Band_read ("X",0,5,7)
+    | 3 -> Longest_path.Band_write ("X",0,20,30) | 4 -> Longest_path.Band_read ("X",0,20,22) | _ -> Longest_path.Program r in
+  let w=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|0|]] [10]
+  and r=unit lp ~record_id:band [ev ~reads:[|2|] "frame" [|1|]] [1]
+  and w'=unit lp ~record_id:band [ev ~writes:[|3|] "merge" [|2|]] [3]
+  and r'=unit lp ~record_id:band [ev ~reads:[|4|] "frame" [|3|]] [1] in
+  let inner k = Layer_walk.Plan_shared (k,seq [charge w';charge r']) in
+  crossed "the bits of a band written before the call and read after it"
+    (fun () -> path lp (Layer_walk.Plan_shared (1,seq [charge w;inner 2;charge r])));
+  check "a band read before the call and written after it: 10"
+    (path lp (Layer_walk.Plan_shared (3,seq [charge r;inner 4;charge w]))=10);
+  let trip k = seq [charge r;inner k;charge w] in
+  let two=path lp (Layer_walk.Plan_shared (5,Layer_walk.Plan_repeat (Z.of_int 2,trip 6))) in
+  check (Printf.sprintf "two trips of read, call, write: each read follows its write with no call between: 20 (got %d)" two)
+    (two=20);
+  crossed "three trips of read, call, write"
+    (fun () -> path lp (Layer_walk.Plan_shared (7,Layer_walk.Plan_repeat (Z.of_int 3,trip 8))));
+
   (* Past the shared memo's budget the tables of the deepest calls go first: a
      call repeated around many distinct inner calls whose entries fill the memo
      is still found again (the textbook program's 4,096 multiplications, each
@@ -411,6 +494,28 @@ let () =
     and reused_written = stage ~gadgets:(gadget "t" ["cb"] trip)
       (List.concat (List.init 3 (fun _ -> List.init 2 (fun j -> Printf.sprintf "t(%d, %s)" (j*3+7) rest)))) in
     same "an inner loop on the same cells at every outer trip" (walk reused_written) [walk reused];
+    (* A gadget that calls itself, its calls shared plans (`walk shared-calls`): a band it
+       measures and decodes before the call and frames a block under after it is refused
+       when the gadget is walked through its calls (Longest_path.check_frames); with the
+       frame before the call, it is accepted. Without shared calls the gadget has one
+       frame for the stage and nothing is started afresh. *)
+    let rec_gadget lines = gadget "w" ["d"] ("for 0 <= g < 1 - (1 - d):" :: List.map (fun l -> "  "^l) lines) in
+    let self = "w(d - 1, "^rest^")" in
+    let readout = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)"] and framed = "frame on c[0,3) X[Data[0][0]]" in
+    let across = rec_gadget (readout @ [self;framed]) and one_side = rec_gadget (readout @ [framed;self]) in
+    let walked ?(shared_calls=true) ?(decompose=["w"]) g = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[]
+      ~decompose ~shared_calls ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (stage ~gadgets:g [("w(2, "^rest^")")])).ticks in
+    (match walked across with
+     | n -> incr failures; Printf.printf "FAIL a band on both sides of the gadget's call of itself: walked to %d\n%!" n
+     | exception Invalid_argument m ->
+         List.iter (fun part ->
+           check (Printf.sprintf "a band on both sides of the gadget's call of itself: the refusal says `%s` (it says: %s)" part m)
+             (try ignore (Str.search_forward (Str.regexp_string part) m 0); true with Not_found -> false))
+           ["w is walked through its calls and calls itself between two uses of a record of its frame";"c[0,3)";
+            "written by w#";"read by w#";"Keep w as one unit"]);
+    same "a band on both sides of the call, the gadget a unit or its calls not shared" (walked ~decompose:[] across)
+      [walked ~shared_calls:false across];
+    same "a band on one side of the gadget's call of itself" (walked ~decompose:[] one_side) [walked one_side];
     (* A known over-approximation, pinned: a walked gadget's formal that is unavailable at
        one call is unavailable at every call (its unit then reserves what the formal
        decides), where the gadget as a unit is keyed call by call. The round is reserved
@@ -489,7 +594,56 @@ let () =
        its calls. *)
     let one = tree @ program ["tree(2, 7) @ id()"] in
     check (Printf.sprintf "PPM: a gadget that calls itself, as a unit and walked through its calls: 32 and 43 (got %d and %d)"
-      (walk one) (walk ~decompose:["tree"] one)) (walk one=32 && walk ~decompose:["tree"] one=43) in
+      (walk one) (walk ~decompose:["tree"] one)) (walk one=32 && walk ~decompose:["tree"] one=43);
+    (* A record of the frame on both sides of the gadget's call of itself is refused when the
+       gadget is walked through its calls (Longest_path.check_frames): the outer call
+       measures into m[0], calls itself (the inner call measures another qubit into m[5]),
+       then frames a qubit under m[0] and measures it. A unit, it takes 21; walked, the
+       frame would not wait for m[0] and the walk would take 11. The refusal names the
+       gadget, the record, the two runs with their statements, and what to do. *)
+    let refused name ~mentions lines gadget = match walk ~decompose:[gadget] lines with
+      | n -> incr failures; Printf.printf "FAIL %s: walked to %d\n%!" name n
+      | exception Invalid_argument m ->
+          List.iter (fun part ->
+            check (Printf.sprintf "%s: the refusal says `%s` (it says: %s)" name part m)
+              (try ignore (Str.search_forward (Str.regexp_string part) m 0); true with Not_found -> false)) mentions in
+    let lost = ["gadget tr(d):";"  if d != 0:";"    for 0 <= g < d-1:";"      measure Z q[0] -> m[0]";"    for 0 <= g < 2-d:";
+      "      measure Z q[2] -> m[5]";"    tr(d-1) @ id()";"    for 0 <= g < d-1:";"      when m[0]:";"        frame X q[1]";
+      "      measure Z q[1] -> m[1]";"program[q: 8, c: 100]:";"  tr(2) @ id()"] in
+    check (Printf.sprintf "PPM: a record on both sides of the gadget's call of itself, the gadget a unit: 21 (got %d)" (walk lost))
+      (walk lost=21);
+    refused "PPM: a record on both sides of the gadget's call of itself, the gadget walked" lost "tr" ~mentions:[
+      "tr is walked through its calls and calls itself between two uses of a record of its frame";
+      "m[0] as settled";"by tr#1";"by tr#2";"before the call, tr#1:";"measure Z q[0] -> m[0]";
+      "after the call, tr#2:";"when m[0]:";"Keep tr as one unit";"or change the stage"];
+    (* the same record written again after the call, and a guard on it around the call *)
+    refused "PPM: a record written on both sides of the call"
+      ["gadget ww(d):";"  if d != 0:";"    measure Z q[0] -> m[0]";"    ww(d-1) @ id()";"    measure Z q[1] -> m[0]";
+       "program[q: 4, c: 100]:";"  ww(2) @ id()"] "ww" ~mentions:["m[0]";"by ww#1";"by ww#2"];
+    refused "PPM: a guard on a record of the frame around the call"
+      ["gadget gd(d):";"  if d != 0:";"    measure Z q[0] -> m[0]";"    when m[0]:";"      gd(d-1) @ id()";
+       "program[q: 4, c: 100]:";"  gd(2) @ id()"] "gd" ~mentions:["m[0] as settled";"read by what is under the guard gd#2"];
+    (* What is not told apart is refused: m[1], which nothing writes, is read on both sides of
+       the call (no dependency), but before the call it is in one run of outcomes with m[0],
+       which the run writes, and the walk knows a run as written or not. *)
+    refused "PPM: a read on both sides of the call, in a run that is written"
+      ["gadget und(d):";"  if d != 0:";"    measure Z q[0] -> m[0]";"    when m[1]:";"      frame X q[1]";"    und(d-1) @ id()";
+       "    when m[1]:";"      frame X q[2]";"program[q: 4, c: 100]:";"  und(2) @ id()"] "und"
+      ~mentions:["m[1] as settled";"in a run of records written by und#1";"read by und#2"];
+    (* A lookup of the installed kind is accepted: its nodes use outcomes before the first call
+       of the gadget itself, between the two calls and after the second, each outcome on one
+       side of each call, a source cell after both, and its leaves use the outcomes of the
+       nodes' names. Walked, it takes what the frame's names add (the fourth rule). *)
+    let look = ["gadget look(d, cb):";"  if d != 0:";"    prepare |Y+> -> anc[0]";"    measure Z q[0] Z anc[0] -> m[0]";
+      "    measure X anc[0] -> m[1]";"    when m[0]:";"      frame Z q[0]";"    when m[1]:";"      frame Z q[0]";
+      "    look(d-1, cb) @ id()";"    prepare |Y+> -> anc[1]";"    measure Z q[1] Z anc[1] -> m[2]";"    measure X anc[1] -> m[3]";
+      "    when m[2]:";"      frame Z q[1]";"    when m[3]:";"      frame Z q[1]";"    look(d-1, cb+2^(d-1)-1) @ id()";
+      "    measure Z q[1] -> c[cb+2^(d)-2]";"    when c[cb+2^(d)-2]:";"      prepare |Y+> -> anc[2]";
+      "      measure Z q[0] Z anc[2] -> m[4]";"      measure X anc[2] -> m[5]";"      when m[4]:";"        frame Z q[0]";
+      "  else:";"    measure Z q[2] -> m[0]";"    when m[0]:";"      frame X q[2]";
+      "program[q: 4, c: 100]:";"  look(2, 7) @ id()"] in
+    check (Printf.sprintf "PPM: a lookup whose outcomes each lie on one side of its calls of itself: 81 a unit, 86 walked (got %d and %d)"
+      (walk look) (walk ~decompose:["look"] look)) (walk look=81 && walk ~decompose:["look"] look=86) in
 
   (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
      10, nothing else takes time ---- *)
