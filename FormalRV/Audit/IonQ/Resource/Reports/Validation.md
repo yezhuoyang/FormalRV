@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-17, 4,699 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,701 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-17, 4,699 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -157,6 +157,7 @@ The theorems, in the order they compose:
 | `complC_run`, `localAddAt_run`, `localSub_run`, `wrapSub_run` | the squarer's slice arithmetic: `iqComplC` (the constant added into the target's low bits, then the target complemented; no sign), `iqLocalAdd` (a padded slice added into a window of the target), `iqLocalSub` and `iqWrapSub` (complement, add, complement; the only sign is the wrap addition's) |
 | `Rel.bind`, `addBDigit_run`, `addBDigits5_run`, `addBPlus_run`, `addBMinus_run` | runs made of releases compose by their counts; a digit of the product adds or subtracts the slice by a program constant; `iqAddBPlus` and `iqAddBMinus` are the wrap addition or subtraction and five digits, the target `digitsVal … 5` of the wrap result, the only sign the wrap addition's |
 | `SRel.bind`, `addCDigit_run`, `addCDigits5_run` | signed runs of releases compose, their signs multiplying; `iqAddCDigit` is the wrap addition or the wrap subtraction of the slice's low `n − d` bits by a program constant, and five of them one after the other carry the XOR of their signs |
+| `accIte_run`, `acc_inv`, `hsCompute_run`, `hsUncompute_run`, `hs_roundtrip`, `gCompute_run`, `gUncompute_run`, `g_roundtrip` | the scratch registers `H` and `G` of the high half are filled by five accumulating digits each and emptied by the same digits in reverse with their signs flipped; modulo `2^hw` and `2^gw` the uncompute restores them |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |

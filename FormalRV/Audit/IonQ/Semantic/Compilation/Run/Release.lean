@@ -17,13 +17,16 @@ by `√2/2` a release.  So its description depends on one number, the count `r` 
 * `SRel run s L r B f n`, `SRel.bind`: a run of `r` releases with a sign `(−1)^B`, as the wrap
   addition's; the signs of runs one after the other multiply (`B` is their XOR).
 * `seg_absorb`: a register written, records written under it, and the register written again.
+* `chainPos`, `relChain5`: five runs of releases one after the other, through stage words.
+* `RecT cb tot F`: `F` changes the records `[cb, cb + tot)` only; such changes compose
+  (`RecT.comp`) and pass a register written off the records (`RecT.comm`).
 -/
 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework
+open FormalRV.Framework FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.Shared.MeasAdder
@@ -103,7 +106,100 @@ theorem Rel.srel {run : WRun} {s : WState} {r : Nat} {f : Word} (h : Rel tape ru
     SRel run s (relLive tape s.pos r) r false f (2 * r) :=
   WRun.Is.congr h Iff.rfl (fun _ ↦ by simp [sgn]) (fun _ ↦ rfl) rfl
 
+/-- A run that does nothing is no release. -/
+theorem Rel.skip {s : WState} {f : Word} (hs : s.pend = none) (hf : f = s.word) :
+    Rel tape (WRun.st s) s 0 f :=
+  (WRun.Is.st hs).congr
+    ⟨fun _ k hk ↦ absurd hk (Nat.not_lt_zero k), fun _ ↦ trivial⟩ (fun _ ↦ (pow_zero _).symm)
+    (fun _ ↦ hf.symm) rfl
+
+/-- The tape position after `k` steps of `cnt i` releases each from `p`. -/
+def chainPos (cnt : Nat → Nat) (p : Nat) : Nat → Nat
+  | 0 => p
+  | k + 1 => chainPos cnt p k + 2 * cnt k
+
+section Chain5
+
+variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (pl : Bool) (d : Nat) (env : VarEnv)
+  (W : Nat → Nat)
+
+/-- **Five runs of releases one after the other**, through the stage words `stg`. -/
+theorem relChain5 (c0 c1 c2 c3 c4 : Circ) (cnt : Nat → Nat) (stg : Nat → Word) (p0 : Nat)
+    (h0 : ∀ s : WState, s.pend = none → s.word = stg 0 → s.pos = chainPos cnt p0 0 →
+      Rel tape (exec gs ae dim pl tape (d + 1) c0 env W s) s (cnt 0) (stg 1))
+    (h1 : ∀ s : WState, s.pend = none → s.word = stg 1 → s.pos = chainPos cnt p0 1 →
+      Rel tape (exec gs ae dim pl tape (d + 1) c1 env W s) s (cnt 1) (stg 2))
+    (h2 : ∀ s : WState, s.pend = none → s.word = stg 2 → s.pos = chainPos cnt p0 2 →
+      Rel tape (exec gs ae dim pl tape (d + 1) c2 env W s) s (cnt 2) (stg 3))
+    (h3 : ∀ s : WState, s.pend = none → s.word = stg 3 → s.pos = chainPos cnt p0 3 →
+      Rel tape (exec gs ae dim pl tape (d + 1) c3 env W s) s (cnt 3) (stg 4))
+    (h4 : ∀ s : WState, s.pend = none → s.word = stg 4 → s.pos = chainPos cnt p0 4 →
+      Rel tape (exec gs ae dim pl tape (d + 1) c4 env W s) s (cnt 4) (stg 5))
+    (s : WState) (hs : s.pend = none) (hword : s.word = stg 0) (hpos : s.pos = p0) :
+    Rel tape (exec gs ae dim pl tape (d + 1) (.seq c0 (.seq c1 (.seq c2 (.seq c3 c4)))) env W s)
+      s (cnt 0 + (cnt 1 + (cnt 2 + (cnt 3 + cnt 4)))) (stg 5) := by
+  subst hpos
+  rw [exec_seq]
+  refine Rel.bind tape (h0 s hs hword rfl) ?_
+  rw [exec_seq]
+  refine Rel.bind tape (h1 _ rfl rfl rfl) ?_
+  rw [exec_seq]
+  refine Rel.bind tape (h2 _ rfl rfl rfl) ?_
+  rw [exec_seq]
+  refine Rel.bind tape (h3 _ rfl rfl rfl) ?_
+  exact h4 _ rfl rfl rfl
+
+end Chain5
+
+/-! ## Words that differ in records only -/
+
+/-- **A change of the records `[cb, cb + tot)` only**: off them the word is kept, and on them
+the result reads the word's records only. -/
+structure RecT (cb tot : Nat) (F : Word → Word) : Prop where
+  off : ∀ (R : Word) (u : Nat), (u < cb ∨ cb + tot ≤ u) → F R u = R u
+  on : ∀ (R R' : Word), (∀ v, cb ≤ v → v < cb + tot → R v = R' v) →
+    ∀ u, cb ≤ u → u < cb + tot → F R u = F R' u
+
+theorem RecT.id (cb tot : Nat) : RecT cb tot (fun R ↦ R) :=
+  ⟨fun _ _ _ ↦ rfl, fun _ _ h u h1 h2 ↦ h u h1 h2⟩
+
+theorem RecT.ofSeg {cb tot b m : Nat} (o : Nat → Bool) (hb : cb ≤ b) (hm : b + m ≤ cb + tot) :
+    RecT cb tot (seg b m o) :=
+  ⟨fun R u hu ↦ seg_out (by omega), fun R R' h u h1 h2 ↦ by
+    unfold seg
+    split_ifs
+    · rfl
+    · exact h u h1 h2⟩
+
+theorem RecT.comp {cb tot : Nat} {F G : Word → Word} (hF : RecT cb tot F) (hG : RecT cb tot G) :
+    RecT cb tot (fun R ↦ F (G R)) :=
+  ⟨fun R u hu ↦ (hF.off (G R) u hu).trans (hG.off R u hu), fun R R' h u h1 h2 ↦
+    hF.on (G R) (G R') (fun v hv1 hv2 ↦ hG.on R R' h v hv1 hv2) u h1 h2⟩
+
+theorem RecT.mono {cb tot cb' tot' : Nat} {F : Word → Word} (h : RecT cb' tot' F) (h1 : cb ≤ cb')
+    (h2 : cb' + tot' ≤ cb + tot) : RecT cb tot F :=
+  ⟨fun R u hu ↦ h.off R u (by omega), fun R R' hR u hu1 hu2 ↦ by
+    by_cases hin : cb' ≤ u ∧ u < cb' + tot'
+    · exact h.on R R' (fun v hv1 hv2 ↦ hR v (by omega) (by omega)) u hin.1 hin.2
+    · rw [h.off R u (by omega), h.off R' u (by omega)]
+      exact hR u hu1 hu2⟩
+
+/-- A change of records passes a register written off the records. -/
+theorem RecT.comm {cb tot b n : Nat} {F : Word → Word} (hF : RecT cb tot F) (a : Nat → Bool)
+    (R : Word) (hd : b + n ≤ cb ∨ cb + tot ≤ b) : F (seg b n a R) = seg b n a (F R) := by
+  funext u
+  by_cases hin : cb ≤ u ∧ u < cb + tot
+  · rw [seg_out (by omega)]
+    exact hF.on _ _ (fun v hv1 hv2 ↦ seg_out (by omega)) u hin.1 hin.2
+  · rw [hF.off _ u (by omega)]
+    unfold seg
+    split_ifs
+    · rfl
+    · exact (hF.off R u (by omega)).symm
+
 #verify_clean relLive_add
+#verify_clean relChain5
+#verify_clean RecT.comm
 #verify_clean SRel.bind
 #verify_clean Rel.srel
 #verify_clean seg_relOut_append
