@@ -113,6 +113,30 @@ theorem xLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String) (top q
     hw', hGt]
   exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k hak.symm)
 
+/-- **A loop of `CX` gates from one control**, `CX a q` for the loop variable below `n`: the
+wire of step `k`, `T k`, is XORed by the control wire `c`. -/
+theorem cxLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String) (top a q : GExpr)
+    (n : Nat) (hn : top.eval env ae = n) (c : Nat)
+    (ha : ∀ k < n, W (a.eval ((v, 0 + k) :: env) ae) = c) (T : Nat → Nat)
+    (hT : ∀ k < n, W (q.eval ((v, 0 + k) :: env) ae) = T k)
+    (hinj : ∀ i j, i < n → j < n → T i = T j → i = j) (hlt : ∀ k < n, T k < dim) (hc : c < dim)
+    (hcT : ∀ k < n, T k ≠ c) (s : WState) (hs : s.pend = none) :
+    exec iqGadgets ae dim true tape (d + 1) (.forRange v (.lit 0) top (.CX a q)) env W s =
+      .st (s.setWord (wr T (fun k ↦ xor (s.word (T k)) (s.word c)) n s.word)) := by
+  obtain ⟨b, hb⟩ : ∃ b : Nat → Bool, b = fun k ↦ xor (s.word (T k)) (s.word c) := ⟨_, rfl⟩
+  rw [← hb, exec_forRange, hn, show (GExpr.lit 0).eval env ae = 0 from rfl, Nat.sub_zero]
+  refine (runList_word (s := s) (g := fun k ↦ wr T b k s.word) n (fun k hk s' hs' hw' ↦ ?_) hs
+    rfl).trans rfl
+  beta_reduce at hw' ⊢
+  have hGt : wr T b k s.word (T k) = s.word (T k) :=
+    wr_off k (fun i hi e ↦ absurd (hinj k i hk (by omega) e) (by omega))
+  have hGc : wr T b k s.word c = s.word c := wr_off k (fun i hi ↦ (hcT i (by omega)).symm)
+  have hbk : b k = xor (s.word (T k)) (s.word c) := by rw [hb]
+  rw [exec_CX iqGadgets ae dim true tape d _ W hs' _ _ (by rw [ha k hk]; exact hc)
+    (by rw [hT k hk]; exact hlt k hk) (by rw [ha k hk, hT k hk]; exact (hcT k hk).symm),
+    hT k hk, ha k hk, hw', hGt, hGc]
+  exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k hbk.symm)
+
 /-- **`iqXorConst(base, stride, n, K)` on words**, under any placement: the wire of bit `k`,
 `T k`, flipped when bit `k` of `K` is set, `k < n`. -/
 theorem xorConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)

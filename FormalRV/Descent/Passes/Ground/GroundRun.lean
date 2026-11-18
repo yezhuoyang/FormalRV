@@ -169,6 +169,12 @@ theorem exec_seq_fun (a b : Circ) :
         (exec gs ae dim pl tape (d + 1) b env W) := rfl
 
 /-- Three statements at the head of a sequence, taken together. -/
+theorem exec_seq2 (a b r : Circ) :
+    exec gs ae dim pl tape (d + 1) (.seq a (.seq b r)) env W s =
+      (exec gs ae dim pl tape (d + 1) (.seq a b) env W s).bind
+        (exec gs ae dim pl tape (d + 1) r env W) := by
+  simp only [exec_seq_fun, WRun.bind_assoc]
+
 theorem exec_seq3 (a b c r : Circ) :
     exec gs ae dim pl tape (d + 1) (.seq a (.seq b (.seq c r))) env W s =
       (exec gs ae dim pl tape (d + 1) (.seq a (.seq b c)) env W s).bind

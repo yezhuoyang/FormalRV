@@ -17,7 +17,9 @@ by `√2/2` a release.  So its description depends on one number, the count `r` 
 * `SRel run s L r B f n`, `SRel.bind`: a run of `r` releases with a sign `(−1)^B`, as the wrap
   addition's; the signs of runs one after the other multiply (`B` is their XOR).
 * `seg_absorb`: a register written, records written under it, and the register written again.
-* `chainPos`, `relChain5`: five runs of releases one after the other, through stage words.
+* `chainPos`, `relChain5`: five runs of releases one after the other, through stage words;
+  `relSum`, `Rel.loop`: a loop of them; `Rel.after_word`, `Rel.then_word`: a step that only
+  changes the word before or after.
 * `RecT cb tot F`: `F` changes the records `[cb, cb + tot)` only; such changes compose
   (`RecT.comp`) and pass a register written off the records (`RecT.comm`).
 -/
@@ -123,10 +125,76 @@ def chainPos (cnt : Nat → Nat) (p : Nat) : Nat → Nat
   | 0 => p
   | k + 1 => chainPos cnt p k + 2 * cnt k
 
+/-- The releases of the first `k` steps of `cnt i` releases each. -/
+def relSum (cnt : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | k + 1 => relSum cnt k + cnt k
+
+theorem chainPos_eq (cnt : Nat → Nat) (p : Nat) : ∀ k, chainPos cnt p k = p + 2 * relSum cnt k
+  | 0 => rfl
+  | k + 1 => by
+      rw [chainPos, chainPos_eq cnt p k, relSum]
+      omega
+
+/-- A run of releases, its count and its word restated. -/
+theorem Rel.cast {run : WRun} {s : WState} {r r' : Nat} {f f' : Word} (h : Rel tape run s r f)
+    (hr : r = r') (hf : f = f') : Rel tape run s r' f' :=
+  hr ▸ hf ▸ h
+
+/-- **A run of releases after a step that only changes the word.** -/
+theorem Rel.after_word {r : WRun} {e : WState → WRun} {s : WState} {g f : Word} {k : Nat}
+    (hr : r = .st (s.setWord g)) (h : Rel tape (e (s.setWord g)) (s.setWord g) k f) :
+    Rel tape (r.bind e) s k f :=
+  WRun.Is.after_word hr h
+
+/-- **A run of releases, then a step that only changes the word.** -/
+theorem Rel.then_word {r : WRun} {e : WState → WRun} {s : WState} {f f' : Word} {k : Nat}
+    (h : Rel tape r s k f)
+    (he : e ⟨s.coef * (Real.sqrt 2 / 2 : ℂ) ^ k, f, none, s.pos + 2 * k⟩ =
+      .st (WState.setWord ⟨s.coef * (Real.sqrt 2 / 2 : ℂ) ^ k, f, none, s.pos + 2 * k⟩ f')) :
+    Rel tape (r.bind e) s k f' :=
+  WRun.Is.then_word h he
+
+/-- **A loop of runs of releases**, through the stage words `stg`: step `k` is `cnt k`
+releases from the word `stg k` to the word `stg (k + 1)`. -/
+theorem Rel.loop {e : Nat → WState → WRun} (cnt : Nat → Nat) (stg : Nat → Word) (p0 : Nat) :
+    ∀ (m : Nat), (∀ k < m, ∀ s : WState, s.pend = none → s.word = stg k →
+        s.pos = chainPos cnt p0 k → Rel tape (e k s) s (cnt k) (stg (k + 1))) →
+      ∀ s : WState, s.pend = none → s.word = stg 0 → s.pos = p0 →
+        Rel tape (runList (List.range m) e s) s (relSum cnt m) (stg m)
+  | 0, _, _, hs, hw, _ => Rel.skip tape hs hw.symm
+  | m + 1, h, s, hs, hw, hp => by
+      rw [List.range_succ, runList_append]
+      refine Rel.bind tape (Rel.loop cnt stg p0 m (fun k hk ↦ h k (by omega)) s hs hw hp) ?_
+      rw [runList_singleton]
+      refine h m (Nat.lt_succ_self m) _ rfl rfl ?_
+      show s.pos + 2 * relSum cnt m = _
+      rw [chainPos_eq, hp]
+
+theorem relSum_mono (cnt : Nat → Nat) {a b : Nat} (h : a ≤ b) : relSum cnt a ≤ relSum cnt b := by
+  obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le h
+  induction c with
+  | zero => exact Nat.le_refl _
+  | succ c ih => exact Nat.le_trans (ih (Nat.le_add_right a c)) (Nat.le_add_right _ _)
+
 section Chain5
 
 variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (pl : Bool) (d : Nat) (env : VarEnv)
   (W : Nat → Nat)
+
+/-- **A `for` loop of runs of releases**, the loop variable from `l0`, through the stage words
+`stg`. -/
+theorem Rel.forRange (v : String) (lo top : GExpr) (b : Circ) (m l0 : Nat)
+    (hlo : lo.eval env ae = l0) (htop : top.eval env ae = l0 + m) (cnt : Nat → Nat)
+    (stg : Nat → Word) (p0 : Nat)
+    (h : ∀ k < m, ∀ s : WState, s.pend = none → s.word = stg k → s.pos = chainPos cnt p0 k →
+      Rel tape (exec gs ae dim pl tape (d + 1) b ((v, l0 + k) :: env) W s) s (cnt k)
+        (stg (k + 1)))
+    (s : WState) (hs : s.pend = none) (hword : s.word = stg 0) (hpos : s.pos = p0) :
+    Rel tape (exec gs ae dim pl tape (d + 1) (.forRange v lo top b) env W s) s (relSum cnt m)
+      (stg m) := by
+  rw [exec_forRange, hlo, htop, Nat.add_sub_cancel_left]
+  exact Rel.loop tape cnt stg p0 m h s hs hword hpos
 
 /-- **Five runs of releases one after the other**, through the stage words `stg`. -/
 theorem relChain5 (c0 c1 c2 c3 c4 : Circ) (cnt : Nat → Nat) (stg : Nat → Word) (p0 : Nat)

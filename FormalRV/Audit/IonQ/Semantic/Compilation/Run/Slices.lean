@@ -44,11 +44,17 @@ open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
+/-- **A window written inside the register of a number**: the number with the window set. -/
+theorem seg_window {b n t m : Nat} (h : t + m ≤ n) (V v : Nat) (R : Word) :
+    seg (b + t) m v.testBit (seg b n V.testBit R) = seg b n (setRegN V t m v).testBit R :=
+  (seg_sub h).trans (seg_congr fun i _ ↦ (testBit_setRegN V t m v i).symm)
+
 /-! ## The complement after the constant -/
 
 /-- **The target after `iqComplC`**: `K` added into the `kap` low bits, the carries out of them
 dropped, then every bit complemented. -/
 def complCVal (n kap K T : Nat) : Nat := cmplN n (setRegN T 0 kap (K + T))
+
 
 /-- **The registers of `iqComplC` on the device**: the target `[tB, tB + n)`, the carries
 `[cB, cB + kap − 1)`, the pad `[zB, zB + kap)` and the records `[cb, cb + kap − 1)`, pairwise
@@ -413,6 +419,82 @@ theorem recsOff_triPad {w rr sA tW cB zB cb : Nat}
       b := fun j hj k hk ↦ by rw [wB_triPad]; omega
       c := fun j hj k hk ↦ by rw [wC_triPad]; omega }
 
+/-- A word that holds an addend on the slice wires and the pad, the window and clear carries is
+the padded adder's three registers over itself. -/
+theorem triPad_readsA {w rr sA tW cB zB : Nat} (A Y : Nat) (g : Word)
+    (hX : ∀ i < w, g (sA + i) = A.testBit i) (hZ : ∀ j < rr, g (zB + j) = A.testBit (w + j))
+    (hY : ∀ i < w + rr, g (tW + i) = Y.testBit i)
+    (hC : ∀ j < w + rr - 1, g (cB + j) = false) :
+    g = lab3 (wA (triPad w sA tW cB zB)) (wB (triPad w sA tW cB zB))
+      (wC (triPad w sA tW cB zB)) (w + rr) (w + rr - 1) g A.testBit Y.testBit (fun _ ↦ false) :=
+  lab3_of_reads
+    (fun i hi ↦ by
+      rw [wA_triPad]
+      by_cases hiw : i < w
+      · rw [if_pos hiw, hX i hiw]
+      · rw [if_neg hiw, hZ (i - w) (by omega), show w + (i - w) = i by omega])
+    (fun i hi ↦ by rw [wB_triPad]; exact hY i hi)
+    (fun j hj ↦ by rw [wC_triPad]; exact hC j hj)
+
+/-- The padded adder's output word: the window written over the records `o`; the slice, the
+pad and the carries are as they were. -/
+theorem triPad_convA {w rr sA tW cB zB cb : Nat}
+    (lay : SliceLay w (w + rr) (w + rr - 1) rr (w + rr - 1) sA tW cB zB cb dim) (A Y : Nat)
+    (g : Word) (o : Nat → Bool) (hX : ∀ i < w, g (sA + i) = A.testBit i)
+    (hZ : ∀ j < rr, g (zB + j) = A.testBit (w + j))
+    (hC : ∀ j < w + rr - 1, g (cB + j) = false) :
+    lab3 (wA (triPad w sA tW cB zB)) (wB (triPad w sA tW cB zB)) (wC (triPad w sA tW cB zB))
+        (w + rr) (w + rr - 1) (wr (fun k ↦ cb + k) o (w + rr - 1) g) A.testBit
+        (A + Y).testBit (fun _ ↦ false) =
+      seg cb (w + rr - 1) o (seg tW (w + rr) (A + Y).testBit g) := by
+  rw [lab3_segPad (fun i hi ↦ by rw [wA_triPad, if_pos hi])
+    (fun j _ ↦ by rw [wA_triPad, if_neg (by omega), Nat.add_sub_cancel_left])
+    (fun i _ ↦ wB_triPad _ _ _ _ _ i) (fun j _ ↦ wC_triPad _ _ _ _ _ j), wr_seg]
+  have h1 : seg sA w A.testBit (seg cb (w + rr - 1) o g) = seg cb (w + rr - 1) o g :=
+    seg_self fun i hi ↦ by
+      have sR := lay.sR
+      seg_read []
+      exact hX i hi
+  have h2 : seg zB rr (fun j ↦ A.testBit (w + j)) (seg cb (w + rr - 1) o g) =
+      seg cb (w + rr - 1) o g :=
+    seg_self fun j hj ↦ by
+      have zR := lay.zR
+      seg_read []
+      exact hZ j hj
+  have h3 : seg cB (w + rr - 1) (fun _ ↦ false) (seg tW (w + rr) (A + Y).testBit g) =
+      seg tW (w + rr) (A + Y).testBit g :=
+    seg_self fun j hj ↦ by
+      have tC := lay.tC
+      seg_read []
+      exact hC j hj
+  rw [h1, h2, seg_comm lay.tR, seg_comm lay.cR, h3]
+
+/-- **`gidneyAddNoCarry(w + rr, cb)` placed by `triPad` on the caller's wires**: the addend `A`
+on the slice wires and the pad is added into a window; `w + rr − 1` releases. -/
+theorem padAddA_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (w rr sA tW cB zB cb : Nat) (hargs : args.map (fun e ↦ e.eval env ae) = [w + rr, cb])
+    (hx : ∀ z, W (x.eval ((idxVar, z) :: env) ae) = triPad w sA tW cB zB z) (hn : 2 ≤ w + rr)
+    (lay : SliceLay w (w + rr) (w + rr - 1) rr (w + rr - 1) sA tW cB zB cb dim) (A Y : Nat)
+    (s : WState) (hs : s.pend = none) (hX : ∀ i < w, s.word (sA + i) = A.testBit i)
+    (hZ : ∀ j < rr, s.word (zB + j) = A.testBit (w + j))
+    (hY : ∀ i < w + rr, s.word (tW + i) = Y.testBit i)
+    (hC : ∀ j < w + rr - 1, s.word (cB + j) = false)
+    (hR : ∀ k < w + rr - 1, s.word (cb + k) = false) :
+    Rel tape (exec iqGadgets ae dim true tape (d + 4) (.call "gidneyAddNoCarry" args (.gen x))
+        env W s) s (w + rr - 1)
+      (seg tW (w + rr) (A + Y).testBit (seg cb (w + rr - 1) (relOut tape s.pos) s.word)) :=
+  (addNoCarry_run ae dim tape (rails_triPad dim lay) hn cb (recsOff_triPad dim lay) A Y
+    s.word d env W args x hargs (funext hx).symm s hs (triPad_readsA A Y s.word hX hZ hY hC)
+    (fun k hk ↦ hR k hk)).congr Iff.rfl (fun _ ↦ rfl)
+    (fun _ ↦ (triPad_convA dim lay A Y s.word _ hX hZ hC).trans (seg_comm lay.tR.symm)) rfl
+
+/-- The slice below `2^w` has the slice's bits, and no bit on the pad. -/
+theorem slice_bits (w X : Nat) :
+    (∀ i < w, (X % 2 ^ w).testBit i = X.testBit i) ∧
+      ∀ j, (X % 2 ^ w).testBit (w + j) = false :=
+  ⟨fun i hi ↦ by rw [Nat.testBit_mod_two_pow]; simp [hi],
+    fun j ↦ by rw [Nat.testBit_mod_two_pow]; simp⟩
+
 /-- A word that holds the slice, the window, clear carries and a clear pad is the padded
 adder's three registers over itself. -/
 theorem triPad_reads {w rr sA tW cB zB : Nat} (X Y : Nat) (g : Word)
@@ -421,16 +503,8 @@ theorem triPad_reads {w rr sA tW cB zB : Nat} (X Y : Nat) (g : Word)
     g = lab3 (wA (triPad w sA tW cB zB)) (wB (triPad w sA tW cB zB))
       (wC (triPad w sA tW cB zB)) (w + rr) (w + rr - 1) g (X % 2 ^ w).testBit Y.testBit
       (fun _ ↦ false) :=
-  lab3_of_reads
-    (fun i hi ↦ by
-      rw [wA_triPad, Nat.testBit_mod_two_pow]
-      by_cases hiw : i < w
-      · rw [if_pos hiw, hX i hiw]
-        simp [hiw]
-      · rw [if_neg hiw, hZ (i - w) (by omega)]
-        simp [hiw])
-    (fun i hi ↦ by rw [wB_triPad]; exact hY i hi)
-    (fun j hj ↦ by rw [wC_triPad]; exact hC j hj)
+  triPad_readsA (X % 2 ^ w) Y g (fun i hi ↦ (hX i hi).trans ((slice_bits w X).1 i hi).symm)
+    (fun j hj ↦ (hZ j hj).trans ((slice_bits w X).2 j).symm) hY hC
 
 /-- The padded adder's output word: the window written over the records `o`; the slice, the
 pad and the carries are as they were. -/
@@ -441,31 +515,10 @@ theorem triPad_conv {w rr sA tW cB zB cb : Nat}
     lab3 (wA (triPad w sA tW cB zB)) (wB (triPad w sA tW cB zB)) (wC (triPad w sA tW cB zB))
         (w + rr) (w + rr - 1) (wr (fun k ↦ cb + k) o (w + rr - 1) g) (X % 2 ^ w).testBit
         (X % 2 ^ w + Y).testBit (fun _ ↦ false) =
-      seg cb (w + rr - 1) o (seg tW (w + rr) (X % 2 ^ w + Y).testBit g) := by
-  rw [lab3_segPad (fun i hi ↦ by rw [wA_triPad, if_pos hi])
-    (fun j _ ↦ by rw [wA_triPad, if_neg (by omega), Nat.add_sub_cancel_left])
-    (fun i _ ↦ wB_triPad _ _ _ _ _ i) (fun j _ ↦ wC_triPad _ _ _ _ _ j), wr_seg]
-  have h1 : seg sA w (X % 2 ^ w).testBit (seg cb (w + rr - 1) o g) = seg cb (w + rr - 1) o g :=
-    seg_self fun i hi ↦ by
-      have sR := lay.sR
-      seg_read []
-      rw [hX i hi, Nat.testBit_mod_two_pow]
-      simp [hi]
-  have h2 : seg zB rr (fun j ↦ (X % 2 ^ w).testBit (w + j)) (seg cb (w + rr - 1) o g) =
-      seg cb (w + rr - 1) o g :=
-    seg_self fun j hj ↦ by
-      have zR := lay.zR
-      have hnot : ¬ (w + j < w) := by omega
-      seg_read []
-      rw [hZ j hj, Nat.testBit_mod_two_pow]
-      simp [hnot]
-  have h3 : seg cB (w + rr - 1) (fun _ ↦ false) (seg tW (w + rr) (X % 2 ^ w + Y).testBit g) =
-      seg tW (w + rr) (X % 2 ^ w + Y).testBit g :=
-    seg_self fun j hj ↦ by
-      have tC := lay.tC
-      seg_read []
-      exact hC j hj
-  rw [h1, h2, seg_comm lay.tR, seg_comm lay.cR, h3]
+      seg cb (w + rr - 1) o (seg tW (w + rr) (X % 2 ^ w + Y).testBit g) :=
+  triPad_convA dim lay (X % 2 ^ w) Y g o
+    (fun i hi ↦ (hX i hi).trans ((slice_bits w X).1 i hi).symm)
+    (fun j hj ↦ (hZ j hj).trans ((slice_bits w X).2 j).symm) hC
 
 /-- **`gidneyAddNoCarry(w + rr, cb)` placed by `triPad` on the caller's wires**: the slice,
 padded by clear wires, added into a window; `w + rr − 1` releases. -/
@@ -481,10 +534,9 @@ theorem padAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
         env W s) s (w + rr - 1)
       (seg tW (w + rr) (X % 2 ^ w + Y).testBit
         (seg cb (w + rr - 1) (relOut tape s.pos) s.word)) :=
-  (addNoCarry_run ae dim tape (rails_triPad dim lay) hn cb (recsOff_triPad dim lay) (X % 2 ^ w) Y
-    s.word d env W args x hargs (funext hx).symm s hs (triPad_reads X Y s.word hX hY hC hZ)
-    (fun k hk ↦ hR k hk)).congr Iff.rfl (fun _ ↦ rfl)
-    (fun _ ↦ (triPad_conv dim lay X Y s.word _ hX hC hZ).trans (seg_comm lay.tR.symm)) rfl
+  padAddA_run ae dim tape d env W args x w rr sA tW cB zB cb hargs hx hn lay (X % 2 ^ w) Y s hs
+    (fun i hi ↦ (hX i hi).trans ((slice_bits w X).1 i hi).symm)
+    (fun j hj ↦ (hZ j hj).trans ((slice_bits w X).2 j).symm) hY hC hR
 
 set_option maxHeartbeats 2000000 in
 /-- **`iqLocalAdd(w, rr, sA, tW, cB, zB, cb)` on words**, called on the caller's wires.  The
