@@ -106,9 +106,11 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    under a guard waits for the guard's records. Two cuts of one stage can still differ (by a few
    parts in ten thousand on the Alice & Bob stages), because four rules of the walk add
    dependencies by an amount that depends on the cut; each cut's row is an upper bound of the
-   stage's longest path, with one case that is not covered and that no audited stage has: a record
-   of a gadget that calls itself, used on both sides of that call, when the gadget is walked
-   through its calls ("Known limits", the entry of 2026-11-17). Decomposing a timed macro at the PPM
+   stage's longest path. A gadget that calls itself can be walked through its calls only if no
+   record of its frame is used on both sides of that call: a stage that has such a record is
+   refused, with the gadget, the record and the two runs of statements named, and the gadget is
+   then kept as one unit or the stage changed ("Known limits", the entry of 2026-11-17).
+   Decomposing a timed macro at the PPM
    and QEC layers keeps it timed at the prog layer, where its Toffolis need their service: the
    textbook program's `!ctl!cAddModN` is one unit there, and at the PPM and QEC layers its pieces are
    (the adders do not depend on the multiplier bit that controls the addition, so one unit serves
@@ -278,12 +280,18 @@ Records that order nothing are dropped before the walk:
 - a band write no band read overlaps;
 - a band read no band write overlaps.
 
-Three cases are refused, because nothing would order them. If a new paper's stage meets one, the
+Four cases are refused, because nothing would order them. If a new paper's stage meets one, the
 error names the unit:
 
 - a QEC decode of bits an earlier unit wrote;
 - a logical ancilla allocated in one unit and used in another;
-- a unit, cut out from under a guard, that writes a record the guard reads.
+- a unit, cut out from under a guard, that writes a record the guard reads;
+- a record of the frame of a gadget that is walked through its calls, used on both sides of a call
+  the gadget makes of itself, one of the two uses a write (for a band: written before the call and
+  read after it; for a guard: on a record written before the call, with the call under it or before
+  it). The call starts the frame afresh, so the later use would not wait for the earlier one. The
+  error names the gadget, the record and the two runs of statements with their text
+  (`Longest_path.check_frames`).
 
 ## Known limits (2026-10-21, Zhou2025 and Jacinto2026)
 
@@ -388,9 +396,10 @@ error names the unit:
   Bob audit are installed and `GE2021.qec` stands as installed (its row does not change); the
   others are measurements against the bounds installed before the fix.
 
-  **What still depends on the cut, upward only.** After the fix no cut drops a dependency, but for
-  the one case named below, which no stage of the audits has; four rules add some, by an amount
-  that depends on the cut, each pinned by a case in the tests:
+  **What still depends on the cut, upward only.** After the fix no cut drops a dependency (the one
+  plan that would, a record of a frame used on both sides of a gadget's call of itself, is
+  refused: below); four rules add some, by an amount that depends on the cut, each pinned by a
+  case in the tests:
   - *The blocks of a magic request* (`Source_events.qec_extract`): beyond the blocks of the events
     on its state's blocks, a request waits for the blocks of every event of its unit that reads,
     through any chain of records, what those events wrote. The reach ends with the unit, so a
@@ -415,18 +424,62 @@ error names the unit:
   cut. Before the fix the walked cuts of one step gave 11,438 and 11,439 µs where one unit gives
   11,685; they give 11,638 and 11,737 now.
 
-  **The case that is not covered: a record of a frame on both sides of a call of the gadget
-  itself.** In a gadget that calls itself and is walked through its calls, a record that the outer
-  call writes before the inner call and reads after it has lost its write when the inner call
-  started the frame afresh, and the read does not wait for it: a stage of a few statements (a
-  measurement into `m[0]`, the call, a frame under `m[0]`, a measurement of the framed qubit; the
-  inner call measures another qubit into another record) takes 21 ns as a unit and 11 walked
-  through its calls. It is so before the fix and after it (no source cell is in it).
-  No stage of the audits has such a record: the gadgets that call themselves are the lookups'
-  trees (`unaryQROMSegCoh`, `jcQROM`, `iqQrom1`, `iqQrom2`, in twelve PPM and QEC stages), and in
-  none of them is a record of the gadget, by its index as written, on both sides of a call of the
-  gadget. Until the walker keeps the outer call's frame over the inner call, a gadget that calls
-  itself is to be read for such a record before it is named in `decompose`.
+  **A record of a frame on both sides of a call of the gadget itself is refused.** In a gadget
+  that calls itself and is walked through its calls, a record that the outer call writes before
+  the inner call and reads after it would lose its write when the inner call starts the frame
+  afresh, and the read would not wait for it: a stage of a few statements (a measurement into
+  `m[0]`, the call, a frame under `m[0]`, a measurement of the framed qubit; the inner call
+  measures another qubit into another record) takes 21 ns as a unit and would take 11 walked
+  through its calls. `Longest_path.check_frames` refuses such a plan before the walk, in the
+  generation and in the check alike (both come through `Longest_path.run`; a planning run with
+  `FORMALRV_HRS_PLAN_ONLY=1` ends with it).
+
+  What is shown for a plan that is accepted: for every call of the plan whose own units use
+  records of a frame and which holds, at any depth, a call that starts that frame afresh, no two
+  uses of one record of the frame by the call's own units, at least one of them a write, lie on
+  the two sides of such a call (the plan is followed in the order of the walk, a loop's body three
+  times). A record is what it is to the walk: two runs of outcomes of one register that meet are
+  one record, written when any outcome of the run is; of a band only a write before the call and
+  a read after it count (a band's write waits for nothing); a guard on a record the call wrote is
+  a read of it by whatever is under the guard. That excludes the loss because nothing else of a
+  frame makes a unit wait: a read waits for the record's write mark, a write for its access mark,
+  a unit under a guard for the guard record's write mark. Every mark a unit waits for on account
+  of an earlier unit of its own call was then raised after the last fresh start of the frame
+  before the unit, and is there when the unit is walked. What the frame holds beside that after
+  an inner call, the inner call's records of the same names, only adds dependencies (the fourth
+  rule above), so the refusal does not fire for a record used on one side of the call only.
+
+  What is not told apart is refused. A call found again in the walk's memo does not start the
+  frame afresh, which is not known before the walk: every call inside counts as a fresh start. A
+  run of outcomes counts as written when one of its outcomes is: a stage that reads an outcome
+  nothing writes on both sides of the call, in one run with an outcome that is written, is
+  refused though the two reads order nothing.
+
+  The refusal names the gadget, the record, the two runs of statements with their text and the
+  two ways out: keep the gadget one unit (it is walked through its calls when `decompose` names
+  it or when it is larger than one unit), or change the stage so that no record of the gadget is
+  used on both sides of its call of itself. At the QEC layer a walked gadget's calls are shared
+  plans only under `walk shared-calls`; without it the gadget has one frame for the whole stage,
+  nothing is started afresh and nothing is refused.
+
+  The stages with a gadget that calls itself are the stages with a lookup's tree. The ten of them
+  that have a `.runtime` file are accepted, each planned under its file with the check at the end
+  of the planning:
+
+  | Stage | Gadget | Walked through its calls | The check |
+  |---|---|---|---|
+  | `GE2021.qppm` | `unaryQROMSegCoh` | yes (larger than one unit) | accepted, 2,046 calls |
+  | `Beverland2022.qppm` | `unaryQROMSegCoh` | yes (larger than one unit) | accepted, 2,046 calls |
+  | `Jacinto2026.qppm` | `jcQROM` | yes (larger than one unit) | accepted, 2,545,152 calls |
+  | `GE2021Fixed.qppm`, `Zhou2025.qppm` | `unaryQROMSegCoh` | no, one unit | no frame is started afresh |
+  | `Jacinto2026.qec` | `jcQROM` | yes; its calls are not shared plans | no frame is started afresh |
+  | `GE2021.qec`, `GE2021Fixed.qec`, `Beverland2022.qec`, `Zhou2025.qec` | `unaryQROMSegCoh` | no, one unit | no frame is started afresh |
+
+  The other stages of the repository with such a gadget have no `.runtime` file and are not
+  walked: `IonQ.qppm` (`iqQrom1`, `iqQrom2`), the two copies of GE2021's QEC stage under
+  `Audit/Resource/PaperInputs`, and four PPM and fourteen QEC stages of `FormalRV/Examples`. Read
+  by the index of each record as written, none uses a record on both sides of its gadget's call
+  of itself.
 
   The Alice & Bob stages with whole gadgets as units (their `timed` lines removed) against the rows
   as written: `AliceBob.qppm` 98,585,054,505,000 ns (the row as written is 0.34% above),

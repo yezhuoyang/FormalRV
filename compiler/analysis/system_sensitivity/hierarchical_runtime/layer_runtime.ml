@@ -383,6 +383,15 @@ let planned ?cache (lp:Longest_path.t) (plan_stage : unit -> planned) =
        | None -> ());
       p
 
+(* Walk a planned stage. A plan refused because a gadget calls itself between
+   two uses of a record of its frame (Longest_path.check_frames) is refused in
+   the layer's words: [record] names a record of a frame, and [statements]
+   gives the statements of a run of statements, where the stage was planned
+   here (a plan loaded from a file has the runs' labels only). *)
+let walk_planned ?record ?statements lp (pl : planned) =
+  try Longest_path.run lp pl.p_plan
+  with Longest_path.Frame_crossed c -> fail (Longest_path.crossing_text ?record ?statements c)
+
 let summary (lp : Longest_path.t) extra =
   `Assoc ([
     "unit_forms",`Int (Hashtbl.length lp.forms);
@@ -459,7 +468,7 @@ let prog ?cache ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runt
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
       @ cells_summary cells ~fixed ~still ~relocated}) in
-  let ticks,counts=Longest_path.run lp pl.p_plan in
+  let ticks,counts=walk_planned lp pl in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   {ticks;counts;local_ticks;plan=pl.p_plan;json=summary lp pl.p_extra}
@@ -576,7 +585,17 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
       @ cells_summary cells ~fixed ~still ~relocated:moved}) in
-  let ticks,counts=Longest_path.run lp pl.p_plan in
+  (* an outcome of a run's frame: register 0 as measured, register 1 as settled *)
+  let record : Longest_path.record_key -> string option = function
+    | K_run (_,reg,lo,hi) ->
+        Some (Printf.sprintf "%s %s"
+          (if hi=lo+1 then Printf.sprintf "m[%d]" lo else Printf.sprintf "m[%d] to m[%d]" lo (hi-1))
+          (if reg=1 then "as settled" else "as measured"))
+    | _ -> None in
+  let statements label = match List.find_opt (fun (g : Qppm_ast.gadget) -> g.gname=label) !extended.gadgets with
+    | Some g -> (try Ppmc.render_body 0 g.gbody with _ -> [])
+    | None -> [] in
+  let ticks,counts=walk_planned ~record ~statements lp pl in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   let census=Qppm_plan.census ?free_table_indices ~point ~arrays ~unknown_tables !extended in
@@ -660,6 +679,8 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
   List.iter (fun (g : Qec_ast.gadget) -> if calls g.gbody then Hashtbl.replace composite g.gname ()) file.gadgets;
   let composite_limit=1_000_000 and repeats=16 in
   let large=Hashtbl.create 16 in
+  (* the statements of each run of statements, for a refusal that names it *)
+  let run_bodies=Hashtbl.create 64 in
   let register key slots segment relocation placement =
     let base,on=match relocation with
     | Some (k,low) when Hashtbl.mem relocated (relocation_key key k) ->
@@ -677,7 +698,8 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
         | _ -> "program" in
       let fixed=List.mem unit !fixed_units in
       let label,x=movable ~unit ~fixed @@ fun () -> try match key,segment with
-        | _,Some ((name,_,_) as seg) ->
+        | _,Some ((name,_,body) as seg) ->
+            Hashtbl.replace run_bodies name body;
             name,Source_events.qec_extract ?wide_parity ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~cell_needs ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
@@ -737,7 +759,14 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
       "data_blocks",`Int (Hashtbl.length blocks);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
       @ cells_summary cells ~fixed ~still ~relocated}) in
-  let ticks,counts=Longest_path.run lp pl.p_plan in
+  let record : Longest_path.record_key -> string option = function
+    | K_band_read (_,reg,lo,hi) | K_band_write (_,reg,lo,hi) ->
+        Some (Printf.sprintf "%s[%d,%d)" (if reg=0 then "syndrome" else "c") lo hi)
+    | _ -> None in
+  let statements label = match Hashtbl.find_opt run_bodies label with
+    | Some body -> (try Qec_print.prog_lines "" 0 body with _ -> [])
+    | None -> [] in
+  let ticks,counts=walk_planned ~record ~statements lp pl in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> (match k with
     | 1 -> "syndrome_or_merge_rounds_events" | 2 -> "readout_events" | 3 -> "decode_events"

@@ -78,7 +78,7 @@ The values of the two services files that the paper does not state are those of 
 
 A walk cuts a stage into units and composes them by the records they read and write. Until 17 November 2026 a finer cut lost dependencies (a source cell stored in one unit and read in another was two records; a unit called under a guard did not wait for the guard's record), and the rows of this folder were below their stages' longest paths: by 6.8% for the program, 2.3% for the two `.qppm` stages and 1.0% for `AliceBob.qec`. The planner keeps those dependencies now ([design note](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits", the entry of that date), and the rows above are those of the planner after the change.
 
-Two cuts of one stage still differ, by less and in the other direction: rules of the walk that add dependencies add them by an amount that depends on the cut (the design note lists them), so each cut's row is an upper bound of the stage's longest path. The one case the walk does not cover, a record of a gadget that calls itself used on both sides of that call, does not occur here: no gadget of these stages calls itself.
+Two cuts of one stage still differ, by less and in the other direction: rules of the walk that add dependencies add them by an amount that depends on the cut (the design note lists them), so each cut's row is an upper bound of the stage's longest path. The one plan that would drop a dependency, a record of a gadget that calls itself used on both sides of that call, is refused by the walk, and does not occur here: no gadget of these stages calls itself.
 
 | Stage | The spec as installed (the `timed` macros are units) | The same spec without its `timed` lines (whole gadgets are units) |
 |---|---:|---:|
