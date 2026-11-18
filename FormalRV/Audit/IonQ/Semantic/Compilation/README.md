@@ -166,6 +166,8 @@ correction's phase.
 
 | [GcdCompare](Run/GcdCompare.lean) | The comparison of the binary GCD. `cmpAnd_run`: `iqCmpAnd(d, cb)` under any placement: the target register complemented, the forward sweep, a `CCX` from the flag wire `3·d` and the top carry onto the flag wire `3·d + 1`, the sweep undone by measurement and the target complemented back. A run of `d` releases with no sign: the registers and the carries are as they were, the second flag is XORed by the first flag and the carry out of `X + Yc`, the records hold the outcomes. |
 
+| [GcdStep](Run/GcdStep.lean) | A step of the recorded binary GCD. `triAdd_run`: the measured adder placed on three registers. `gcdStep_run`: `iqGcdStep(D, tr, uB, wB, zA, zM, cB, cb)`, `zM = zA + 1`, on the five registers `GLay` (`u`, `w`, the two flags, the carries, the records), the flags, the carries and the records clear: the first flag becomes `gsA`, the XOR of the registers' bits 1; `w` becomes `gsW`, `w + u` or (between two complements under the flag) `w − u`, then the chain of `CX` pairs (`shrVal`, a halving when the low bit is clear); the second flag becomes `gsM`, under the first the comparison of the registers' top `tr` bits; and the registers are swapped when `gsM` is set. A run of `D − 1 + tr` releases with no sign, the records in order. |
+
 The gadgets above these (the rest of the binary GCD, the lookups and the phase repair) are not
 described yet.
 

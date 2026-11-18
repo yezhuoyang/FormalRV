@@ -18,7 +18,8 @@ description that do not depend on the data are kept together here, and compose b
   three values, has the records from the next free wire clear, and its records are a change `Fc`
   of the first word's.  `Inv3.wrA`, `Inv3.wrT`, `Inv3.wrV`: a call that writes one register and
   the next record slot; `Inv3.final`: when the two other registers hold again what they held,
-  the word is the first one with the target written over the records.
+  the word is the first one with the target written over the records; `Inv3.normal`: the word
+  in any case, the three registers written over the changed records.
 -/
 
 set_option autoImplicit false
@@ -287,6 +288,30 @@ theorem Inv3.final (L : Lay3 aB aw tB tw vB vw cb tot)
           rw [show vB + (u - vB) = u by omega] at h1 h2
           rw [h1, h2]
         · exact h.off u (by omega) (by omega) (by omega) hro
+
+/-- **The word in normal form**: the three registers written over the changed records. -/
+theorem Inv3.normal (h : Inv3 aB aw tB tw vB vw cb tot sb g w A T V Fc) :
+    w = seg aB aw A.testBit (seg tB tw T.testBit (seg vB vw V.testBit (Fc g))) := by
+  funext u
+  by_cases ha : aB ≤ u ∧ u < aB + aw
+  · rw [seg_in ha.1 ha.2]
+    have h1 := h.a (u - aB) (by omega)
+    rwa [show aB + (u - aB) = u by omega] at h1
+  · rw [seg_out (by omega)]
+    by_cases ht : tB ≤ u ∧ u < tB + tw
+    · rw [seg_in ht.1 ht.2]
+      have h1 := h.t (u - tB) (by omega)
+      rwa [show tB + (u - tB) = u by omega] at h1
+    · rw [seg_out (by omega)]
+      by_cases hv : vB ≤ u ∧ u < vB + vw
+      · rw [seg_in hv.1 hv.2]
+        have h1 := h.v (u - vB) (by omega)
+        rwa [show vB + (u - vB) = u by omega] at h1
+      · rw [seg_out (by omega)]
+        by_cases hr : cb ≤ u ∧ u < cb + tot
+        · exact h.recs u hr.1 hr.2
+        · rw [h.recT.off g u (by omega)]
+          exact h.off u (by omega) (by omega) (by omega) (by omega)
 
 end Inv3
 
