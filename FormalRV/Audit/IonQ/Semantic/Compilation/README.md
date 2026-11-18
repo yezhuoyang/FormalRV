@@ -162,6 +162,8 @@ correction's phase.
 
 | [GcdLeaves](Run/GcdLeaves.lean) | The reversible leaves of the recorded GCD: they measure nothing and only change the word. `cswap_run`: `iqCswap(n, ctl, aB, bB)` swaps two registers when the control wire is set (`cswapW`, `cswapW_val`). `shrLoop_run`: the ascending chain of `CX` pairs on `m + 1` wires: wire `i < m` takes the XOR of the bottom wire and wire `i + 1`, the top wire takes the bottom wire (`shrW`), a shift down by one when the bottom wire is clear. `shlLoop_run`: the descending chain, its inverse (`shlS`). |
 
+| [GcdFlags](Run/GcdFlags.lean) | The six flag wires that three GCD steps leave. `compress6_run`, `decompress6_run`: `iqCompress6(b)` and `iqDecompress6(b)`, gate by gate: the six wires take `c6bits`, `d6bits` of what they held; `d6_c6`, `c6_d6`: each undoes the other (64 cases). `pairLoop_run`: a loop of pairs `CX (P k) (Q k)`, `CX (Q k) (P k)`: wire `Q k` takes the XOR of the two, wire `P k` what `Q k` held (`pairS`). `gcdStore_run`, `gcdFetch_run`: `iqGcdStore` and `iqGcdFetch`, that loop between the five flag wires and the wires `flagWire M j uB wB k`, the top wires of `w` and `u` in turn. |
+
 The gadgets above these (the rest of the binary GCD, the lookups and the phase repair) are not
 described yet.
 
