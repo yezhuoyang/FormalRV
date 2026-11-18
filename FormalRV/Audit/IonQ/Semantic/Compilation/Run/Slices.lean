@@ -1145,6 +1145,25 @@ theorem digitR_le (sg kap m : Nat) : digitR sg kap m ≤ 2 * (kap - 1) + m := by
   unfold digitR
   split_ifs <;> omega
 
+/-- The digits' records are a change of the records `[cb + lo, cb + lo + k·stride)` only. -/
+theorem digitsRec_recT (sg : Nat → Nat) (kap m cb lo stride p : Nat)
+    (hst : 2 * (kap - 1) + m ≤ stride) :
+    ∀ k, RecT (cb + lo) (k * stride) (digitsRec tape sg kap m cb lo stride p k)
+  | 0 => ⟨fun _ _ _ ↦ rfl, fun _ _ h u h1 h2 ↦ h u h1 h2⟩
+  | k + 1 => by
+      have hmul : (k + 1) * stride = k * stride + stride := Nat.succ_mul k stride
+      have hc := digitR_le (sg k) kap m
+      have h1 : RecT (cb + lo) ((k + 1) * stride)
+          (seg (cb + (lo + k * stride)) (digitR (sg k) kap m)
+            (relOut tape (digitsPos sg kap m p k))) :=
+        RecT.ofSeg _ (by omega) (by omega)
+      have h2 : RecT (cb + lo) ((k + 1) * stride) (digitsRec tape sg kap m cb lo stride p k) :=
+        (digitsRec_recT sg kap m cb lo stride p hst k).mono (Nat.le_refl _) (by omega)
+      show RecT (cb + lo) ((k + 1) * stride)
+        (fun R ↦ seg (cb + (lo + k * stride)) (digitR (sg k) kap m)
+          (relOut tape (digitsPos sg kap m p k)) (digitsRec tape sg kap m cb lo stride p k R))
+      exact RecT.comp h1 h2
+
 /-- The digits' records keep the slice register, the carries, the pad and the later slots. -/
 theorem digitsRec_inv {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
     (L : SliceLay sw n cw zw tot sA tB cB zB cb dim)

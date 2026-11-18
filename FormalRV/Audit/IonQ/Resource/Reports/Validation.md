@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-17, 4,704 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-17, 4,706 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-17, 4,704 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -161,6 +161,7 @@ The theorems, in the order they compose:
 | `addCMinus_run` | `iqAddCMinus`: the wrap digits with their signs flipped, the scratch registers computed, `G` subtracted from the target's low window, the scratch registers uncomputed: the target holds `cmVal`, `G` and `H` are clear again, and the sign is the wrap digits' |
 | `squareStep_run`, `squareUnstep_run`, `square_run`, `squareInv_run`, `sqInv_sq` | the squarer's triangle: a step subtracts its addend from a window of the square between two fans of `CX` gates, the squarer is the first subtraction, a sign extension and a step for each bit below the top, and a flip of the top bit, with `n(n + 3)/2 − 1` records in order; the inverse adds the addends back in reverse and undoes the squarer on every register |
 | `sqVal_zero`, `sqInvVal_sq` | from a clear register the squarer leaves the square of the argument's `n` low bits, and the inverse clears it |
+| `sqLow_run`, `sqHigh_run`, `sqCross_run`, `squareSub_run` | the square-subtract on the inputs on which every wrap addition's truncated comparison is its carry: each part computes a square, adds and subtracts it into the target and uncomputes it, with no sign left; the target holds `squareSubVal`, every other register is as it was, and the run's live tapes, releases, tape positions and records are the description `squareSubDesc`, which does not depend on the data |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |

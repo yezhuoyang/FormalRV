@@ -181,6 +181,45 @@ def cmRec (sg t : Nat → Nat) (n kap del gw hw rr cb p : Nat) (R : Word) : Word
             (cdigsRec tape (fun i ↦ 1 - sg i) t n kap del cb 0 (3 * kap + n + del - 3) p 5
               R)))))
 
+/-- The records of `iqAddCMinus` are a change of its `tot` records only. -/
+theorem cmRec_recT (sg t : Nat → Nat) (n kap del gw hw rr cb p tot : Nat) (hkap : 2 ≤ kap)
+    (hgw : 1 ≤ gw) (htot : tot = 5 * (3 * kap + n + del - 3) + 5 * (hw - 1) + 5 * (gw - 1) +
+      (2 * kap + gw + rr - 3) + 5 * (gw - 1) + 5 * (hw - 1)) :
+    RecT cb tot (cmRec tape sg t n kap del gw hw rr cb p) := by
+  have r1 : RecT cb tot
+      (cdigsRec tape (fun i ↦ 1 - sg i) t n kap del cb 0 (3 * kap + n + del - 3) p 5) :=
+    (cdigsRec_recT tape (fun i ↦ 1 - sg i) t n kap del cb 0 (3 * kap + n + del - 3) p hkap
+      (fun j ↦ by omega) 5).mono (Nat.le_refl _) (by omega)
+  have r2 : RecT cb tot (chainRec tape (fun i ↦ hsR (t i) hw) (cb + 5 * (3 * kap + n + del - 3))
+      0 (hw - 1) (p + cdigs5Len (fun i ↦ 1 - sg i) t n kap del) 5) :=
+    (chainRec_recT tape _ _ 0 _ _ (fun j ↦ hsR_le (t j) hw) 5).mono (by omega) (by omega)
+  have r3 : RecT cb tot (chainRec tape (fun i ↦ gw - t i - 1)
+      (cb + 5 * (3 * kap + n + del - 3) + 5 * (hw - 1)) 0 (gw - 1)
+      (p + cdigs5Len (fun i ↦ 1 - sg i) t n kap del + 2 * hs5R t hw) 5) :=
+    (chainRec_recT tape _ _ 0 _ _ (fun j ↦ by show gw - t j - 1 ≤ gw - 1; omega) 5).mono
+      (by omega) (by omega)
+  have r4 : RecT cb tot (seg (cb + 5 * (3 * kap + n + del - 3) + 5 * (hw - 1) + 5 * (gw - 1))
+      (2 * (kap - 1) + (gw + rr - 1))
+      (relOut tape
+        (p + cdigs5Len (fun i ↦ 1 - sg i) t n kap del + 2 * hs5R t hw + 2 * g5R t gw))) :=
+    RecT.ofSeg _ (by omega) (by omega)
+  have r5 : RecT cb tot (chainRec tape (fun i ↦ gw - t (4 - i) - 1)
+      (cb + 5 * (3 * kap + n + del - 3) + 5 * (hw - 1) + 5 * (gw - 1) + 2 * kap + gw + rr - 3)
+      0 (gw - 1)
+      (p + cdigs5Len (fun i ↦ 1 - sg i) t n kap del + 2 * hs5R t hw + 2 * g5R t gw +
+        2 * (2 * (kap - 1) + (gw + rr - 1))) 5) :=
+    (chainRec_recT tape _ _ 0 _ _ (fun j ↦ by show gw - t (4 - j) - 1 ≤ gw - 1; omega) 5).mono
+      (by omega) (by omega)
+  have r6 : RecT cb tot (chainRec tape (fun i ↦ hsR (t (4 - i)) hw)
+      (cb + 5 * (3 * kap + n + del - 3) + 5 * (hw - 1) + 2 * 5 * (gw - 1) + 2 * kap + gw + rr - 3)
+      0 (hw - 1)
+      (p + cdigs5Len (fun i ↦ 1 - sg i) t n kap del + 2 * hs5R t hw + 2 * g5R t gw +
+        2 * (2 * (kap - 1) + (gw + rr - 1)) + 2 * g5R (fun i ↦ t (4 - i)) gw) 5) :=
+    (chainRec_recT tape _ _ 0 _ _ (fun j ↦ hsR_le (t (4 - j)) hw) 5).mono (by omega) (by omega)
+  show RecT cb tot (fun R ↦ cmRec tape sg t n kap del gw hw rr cb p R)
+  unfold cmRec
+  exact RecT.comp r6 (RecT.comp r5 (RecT.comp r4 (RecT.comp r3 (RecT.comp r2 r1))))
+
 /-! ## The gadget -/
 
 set_option maxHeartbeats 8000000 in
