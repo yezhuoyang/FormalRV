@@ -164,6 +164,8 @@ correction's phase.
 
 | [GcdFlags](Run/GcdFlags.lean) | The six flag wires that three GCD steps leave. `compress6_run`, `decompress6_run`: `iqCompress6(b)` and `iqDecompress6(b)`, gate by gate: the six wires take `c6bits`, `d6bits` of what they held; `d6_c6`, `c6_d6`: each undoes the other (64 cases). `pairLoop_run`: a loop of pairs `CX (P k) (Q k)`, `CX (Q k) (P k)`: wire `Q k` takes the XOR of the two, wire `P k` what `Q k` held (`pairS`). `gcdStore_run`, `gcdFetch_run`: `iqGcdStore` and `iqGcdFetch`, that loop between the five flag wires and the wires `flagWire M j uB wB k`, the top wires of `w` and `u` in turn. |
 
+| [GcdCompare](Run/GcdCompare.lean) | The comparison of the binary GCD. `cmpAnd_run`: `iqCmpAnd(d, cb)` under any placement: the target register complemented, the forward sweep, a `CCX` from the flag wire `3·d` and the top carry onto the flag wire `3·d + 1`, the sweep undone by measurement and the target complemented back. A run of `d` releases with no sign: the registers and the carries are as they were, the second flag is XORed by the first flag and the carry out of `X + Yc`, the records hold the outcomes. |
+
 The gadgets above these (the rest of the binary GCD, the lookups and the phase repair) are not
 described yet.
 
