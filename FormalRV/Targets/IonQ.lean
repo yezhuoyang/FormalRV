@@ -9,7 +9,7 @@ import FormalRV.Audit.IonQ.Semantic.Success.PaperPoint
 import FormalRV.Audit.IonQ.Semantic.Success.ProgramOracle
 import FormalRV.Audit.IonQ.Semantic.Composition.Row
 import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
-import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModSub
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Slices
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -90,7 +90,7 @@ the register cleared by `X` measurements, the measured adder
 `(√2/2)^(n − 1)`), the measured comparison (`Run/Compare.mbuLT_run`) and the approximate
 modular addition (`Run/ModAdd.wrapAdd_run`: the target `wrapVal`, the sign
 `(−1)^(o ∧ (carry ⊕ comparison))`), complement and subtraction (`Run/ModSub.complAt_run`,
-`subAt_run`).  The arithmetic itself is checked by the finite regression
+`subAt_run`) and negation (`Run/ModNeg.negAt_run`, no sign for the paper's modulus).  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

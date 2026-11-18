@@ -13,6 +13,10 @@ the values `a i` on the wires `b + i`, `i < n`, as a conditional on the wire.
   segment reads its values below its width only; a write of one wire is a segment.
 * `seg_comm`, `seg_idem`: segments on disjoint wires commute, and a segment written over one on
   the same wires replaces it: a nest of segments is put in order by rewriting.
+* `seg_zero`, `seg_grow_down`, `seg_grow_up`, `upd_seg_out`: a loop that writes one wire a step
+  grows a segment.
+* `seg_sub`: a segment written inside a segment; `wr_add`, `lab3_segPad`: the adder's registers
+  when the addend is padded from a second register.
 * `wr_seg`, `lab3_seg`: `wr` at the wire map `i ↦ b + i` is a segment, and the adder's three
   registers on consecutive wires (`WireLabels.lab3`) are three segments.
 * `lab3_of_reads`: a word is three registers over itself, with the values it holds on them.
@@ -62,6 +66,40 @@ theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) 
   simp only [seg, update]
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- A segment of no wire. -/
+theorem seg_zero : seg b 0 a f = f := by
+  funext u
+  exact if_neg (by omega)
+
+/-- A segment of values of the wires grows downward by one write. -/
+theorem seg_grow_down {φ : Nat → Bool} (hb : 1 ≤ b) :
+    update (seg b n (fun j ↦ φ (b + j)) f) (b - 1) (φ (b - 1)) =
+      seg (b - 1) (n + 1) (fun j ↦ φ (b - 1 + j)) f := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
+/-- A segment grows upward by one write. -/
+theorem seg_grow_up : update (seg b n a f) (b + n) (a n) = seg b (n + 1) a f := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
+/-- A write off a segment goes to the word below it. -/
+theorem upd_seg_out {w : Nat} (h : w < b ∨ b + n ≤ w) (v : Bool) :
+    update (seg b n a f) w v = seg b n a (update f w v) := by
+  funext u
+  simp only [seg, update]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- A segment written inside a segment. -/
+theorem seg_sub {t m : Nat} {a' : Nat → Bool} (h : t + m ≤ n) :
+    seg (b + t) m a' (seg b n a f) =
+      seg b n (fun i ↦ if t ≤ i ∧ i < t + m then a' (i - t) else a i) f := by
+  funext u
+  simp only [seg]
+  split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
+
 /-- Segments on disjoint wires commute. -/
 theorem seg_comm {b' n' : Nat} {a' : Nat → Bool} (h : b + n ≤ b' ∨ b' + n' ≤ b) :
     seg b n a (seg b' n' a' f) = seg b' n' a' (seg b n a f) := by
@@ -95,6 +133,28 @@ theorem wr_seg (b : Nat) (a f : Nat → Bool) : ∀ n : Nat, wr (fun i ↦ b + i
       simp only [seg, update]
       split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
 
+/-- A register written in two parts. -/
+theorem wr_add {A : Nat → Nat} {a f : Nat → Bool} (n1 : Nat) :
+    ∀ n2 : Nat, wr A a (n1 + n2) f =
+      wr (fun j ↦ A (n1 + j)) (fun j ↦ a (n1 + j)) n2 (wr A a n1 f)
+  | 0 => rfl
+  | n2 + 1 => by
+      show update (wr A a (n1 + n2) f) (A (n1 + n2)) (a (n1 + n2)) =
+        update (wr (fun j ↦ A (n1 + j)) (fun j ↦ a (n1 + j)) n2 (wr A a n1 f)) (A (n1 + n2))
+          (a (n1 + n2))
+      rw [wr_add n1 n2]
+
+/-- **The adder's registers with a padded addend are four segments**: the addend's first `w`
+wires from `sa`, its other `rr` wires from `sz`. -/
+theorem lab3_segPad {A B C : Nat → Nat} {w rr m sa sz sb sc : Nat} {f a b c : Nat → Bool}
+    (hA : ∀ i < w, A i = sa + i) (hZ : ∀ j < rr, A (w + j) = sz + j)
+    (hB : ∀ i < w + rr, B i = sb + i) (hC : ∀ j < m, C j = sc + j) :
+    lab3 A B C (w + rr) m f a b c =
+      seg sc m c (seg sb (w + rr) b (seg sz rr (fun j ↦ a (w + j)) (seg sa w a f))) := by
+  unfold lab3
+  rw [wr_add (A := A) (a := a) w rr, wr_map_congr w hA, wr_map_congr rr hZ, wr_map_congr (w + rr) hB,
+    wr_map_congr m hC, wr_seg, wr_seg, wr_seg, wr_seg]
+
 /-- **The adder's three registers on consecutive wires are three segments.** -/
 theorem lab3_seg {A B C : Nat → Nat} {n m sa sb sc : Nat} {f a b c : Nat → Bool}
     (hA : ∀ i < n, A i = sa + i) (hB : ∀ i < n, B i = sb + i) (hC : ∀ j < m, C j = sc + j) :
@@ -110,6 +170,7 @@ theorem lab3_of_reads {A B C : Nat → Nat} {n m : Nat} {g a b c : Nat → Bool}
 
 #verify_clean wr_seg
 #verify_clean lab3_seg
+#verify_clean lab3_segPad
 #verify_clean lab3_of_reads
 
 end FormalRV.Audit.Shared.MeasAdder
