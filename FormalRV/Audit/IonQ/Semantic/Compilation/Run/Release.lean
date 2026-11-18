@@ -106,6 +106,11 @@ theorem Rel.srel {run : WRun} {s : WState} {r : Nat} {f : Word} (h : Rel tape ru
     SRel run s (relLive tape s.pos r) r false f (2 * r) :=
   WRun.Is.congr h Iff.rfl (fun _ ↦ by simp [sgn]) (fun _ ↦ rfl) rfl
 
+/-- The same run of releases, its word written otherwise. -/
+theorem Rel.word {run : WRun} {s : WState} {r : Nat} {f f' : Word} (h : Rel tape run s r f)
+    (hf : f = f') : Rel tape run s r f' :=
+  hf ▸ h
+
 /-- A run that does nothing is no release. -/
 theorem Rel.skip {s : WState} {f : Word} (hs : s.pend = none) (hf : f = s.word) :
     Rel tape (WRun.st s) s 0 f :=

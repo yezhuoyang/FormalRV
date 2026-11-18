@@ -175,6 +175,13 @@ theorem exec_seq3 (a b c r : Circ) :
         (exec gs ae dim pl tape (d + 1) r env W) := by
   simp only [exec_seq_fun, WRun.bind_assoc]
 
+/-- Five statements at the head of a sequence, taken together. -/
+theorem exec_seq5 (a b c e f r : Circ) :
+    exec gs ae dim pl tape (d + 1) (.seq a (.seq b (.seq c (.seq e (.seq f r))))) env W s =
+      (exec gs ae dim pl tape (d + 1) (.seq a (.seq b (.seq c (.seq e f)))) env W s).bind
+        (exec gs ae dim pl tape (d + 1) r env W) := by
+  simp only [exec_seq_fun, WRun.bind_assoc]
+
 theorem exec_cif (k : GExpr) (b : Circ) :
     exec gs ae dim pl tape (d + 1) (.cif k b) env W s =
       guardStep dim tape (k.eval env ae) (exec gs ae dim pl tape (d + 1) b env W) s := rfl

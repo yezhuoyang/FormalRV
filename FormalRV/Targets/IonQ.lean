@@ -11,6 +11,7 @@ import FormalRV.Audit.IonQ.Semantic.Composition.Row
 import FormalRV.Audit.IonQ.Semantic.Compilation.MeanSuccess
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ProductC
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.HsG
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ProductCMinus
 
 /-!
 # Build target `FormalRV.Targets.IonQ`

@@ -200,6 +200,61 @@ theorem cdigsRec_inv {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
       · exact ((ih.below L _ (by omega) (by omega) hk).below L _ (by omega) (by omega) hk).below
           L _ (by omega) (by omega) hk
 
+/-- A digit's records are a change of its slot only. -/
+theorem cdigRec_recT (sg n kap del d cb p : Nat) (hkap : 2 ≤ kap) :
+    RecT cb (3 * kap + (n - d) + del - 3) (cdigRec tape sg n kap del d cb p) := by
+  by_cases h0 : sg = 0
+  · have e : cdigRec tape sg n kap del d cb p =
+        seg cb (n - d + kap + del - 1) (wrapRec (n - d) kap (fun j ↦ tape (p + j))) := by
+      funext R
+      unfold cdigRec
+      rw [if_pos h0]
+    rw [e]
+    exact RecT.ofSeg _ (Nat.le_refl _) (by omega)
+  · have e : cdigRec tape sg n kap del d cb p = fun R ↦
+        seg (cb + 2 * kap + (n - d) + del - 2) (kap - 1)
+          (fun k ↦ tape (p + 2 * (kap - 1) + (2 * (n - d + kap + del) - 1) + 2 * k))
+          (seg (cb + kap - 1) (n - d + kap + del - 1)
+            (wrapRec (n - d) kap (fun j ↦ tape (p + 2 * (kap - 1) + j)))
+            (seg cb (kap - 1) (fun k ↦ tape (p + 2 * k)) R)) := by
+      funext R
+      unfold cdigRec
+      rw [if_neg h0]
+    rw [e]
+    have h1 : RecT cb (3 * kap + (n - d) + del - 3)
+        (seg (cb + 2 * kap + (n - d) + del - 2) (kap - 1)
+          (fun k ↦ tape (p + 2 * (kap - 1) + (2 * (n - d + kap + del) - 1) + 2 * k))) :=
+      RecT.ofSeg _ (by omega) (by omega)
+    have h2 : RecT cb (3 * kap + (n - d) + del - 3)
+        (seg (cb + kap - 1) (n - d + kap + del - 1)
+          (wrapRec (n - d) kap (fun j ↦ tape (p + 2 * (kap - 1) + j)))) :=
+      RecT.ofSeg _ (by omega) (by omega)
+    have h3 : RecT cb (3 * kap + (n - d) + del - 3)
+        (seg cb (kap - 1) (fun k ↦ tape (p + 2 * k))) :=
+      RecT.ofSeg _ (Nat.le_refl _) (by omega)
+    exact RecT.comp h1 (RecT.comp h2 h3)
+
+/-- The digits' records are a change of the records `[cb + lo, cb + lo + k·stride)` only. -/
+theorem cdigsRec_recT (sg t : Nat → Nat) (n kap del cb lo stride p : Nat) (hkap : 2 ≤ kap)
+    (hst : ∀ j, 3 * kap + (n - t j) + del - 3 ≤ stride) :
+    ∀ k, RecT (cb + lo) (k * stride) (cdigsRec tape sg t n kap del cb lo stride p k)
+  | 0 => ⟨fun _ _ _ ↦ rfl, fun _ _ h u h1 h2 ↦ h u h1 h2⟩
+  | k + 1 => by
+      have hmul : (k + 1) * stride = k * stride + stride := Nat.succ_mul k stride
+      have hs := hst k
+      have h1 : RecT (cb + lo) ((k + 1) * stride)
+          (cdigRec tape (sg k) n kap del (t k) (cb + (lo + k * stride))
+            (cdigsPos sg t n kap del p k)) :=
+        (cdigRec_recT tape (sg k) n kap del (t k) (cb + (lo + k * stride))
+          (cdigsPos sg t n kap del p k) hkap).mono (by omega) (by omega)
+      have h2 : RecT (cb + lo) ((k + 1) * stride)
+          (cdigsRec tape sg t n kap del cb lo stride p k) :=
+        (cdigsRec_recT sg t n kap del cb lo stride p hkap hst k).mono (Nat.le_refl _) (by omega)
+      show RecT (cb + lo) ((k + 1) * stride)
+        (fun R ↦ cdigRec tape (sg k) n kap del (t k) (cb + (lo + k * stride))
+          (cdigsPos sg t n kap del p k) (cdigsRec tape sg t n kap del cb lo stride p k R))
+      exact RecT.comp h1 h2
+
 set_option maxHeartbeats 1000000 in
 /-- **Digit `k` of a chain**, from the word the first `k` digits leave. -/
 theorem addCDigit_step (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -356,6 +411,7 @@ theorem addCDigits5_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3
 #verify_clean cdigRec_absorb
 #verify_clean addCDigit_run
 #verify_clean cdigsRec_inv
+#verify_clean cdigsRec_recT
 #verify_clean addCDigit_step
 #verify_clean addCDigits5_run
 
