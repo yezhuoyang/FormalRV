@@ -345,7 +345,7 @@ theorem transportRow_given {src : SpecBlock} {u : String} {E : Option SExpr} {l 
 `LocatedRowGiven`; with no `given` both are the readings of `gadget_row_located`
 (`sourceSemanticAt_none`, `locatedRowGiven_none`).  The extra inputs: the `given` clause reads no
 name of the noise specification (`hfg`), and the printed row's `given` is the transported one
-(`hrg`). -/
+(`hrg`).  Every Toffoli form but `.andOpen` (`hand`). -/
 theorem gadget_row_located_given_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
@@ -377,7 +377,8 @@ theorem gadget_row_located_given_with
     (hbud : ∀ f Gp, inst (printedLib L) ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue de F c Eopt)
     (row : SpecBlock) (hra : row.assumes = r'.assumes) (hre : row.ensures = r'.ensures)
-    (hro : row.outcomes = r'.outcomes) (hrg : row.given = r'.given) :
+    (hro : row.outcomes = r'.outcomes) (hrg : row.given = r'.given)
+    (hand : tof ≠ .andOpen := by decide) :
     (∃ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
       some (sites, r)) ∧
     ∀ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
@@ -387,7 +388,7 @@ theorem gadget_row_located_given_with
       LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) r'.bound N := by
   have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
-    hD hA hR hM n hadm
+    hD hA hR hM n hadm hand
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_specG hE hsrc f F' sites r hfit hsites hrec
   have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR

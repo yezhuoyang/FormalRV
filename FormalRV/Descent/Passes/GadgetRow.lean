@@ -190,7 +190,8 @@ source library compiled gadget by gadget.  At a parameter point where
 the call's footprint is computed, and at every fuel where it fits, for all rates `pL, pT, pI ≥ 0`,
 every idle bound `V`, any values of `N_L`, `N_T`, and every located realisation `N` with at most `V`
 idle locations, the printed row holds of `N` in the row's context with `pL`, `pT`, `pI`, `N_I = V`
-bound (`withLoc`). -/
+bound (`withLoc`).  Every Toffoli form but `.andOpen` (`hand`), whose runs are sound against
+`AndL` rather than the source's execution. -/
 theorem gadget_row_located_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
@@ -221,7 +222,7 @@ theorem gadget_row_located_with
     (hbud : ∀ f Gp, inst (printedLib L) ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue de F c Eopt)
     (row : SpecBlock) (hra : row.assumes = r'.assumes) (hre : row.ensures = r'.ensures)
-    (hro : row.outcomes = r'.outcomes) :
+    (hro : row.outcomes = r'.outcomes) (hand : tof ≠ .andOpen := by decide) :
     (∃ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
       some (sites, r)) ∧
     ∀ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
@@ -231,7 +232,7 @@ theorem gadget_row_located_with
       NoisyRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N := by
   have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
-    hD hA hR hM n hadm
+    hD hA hR hM n hadm hand
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_spec hE hsrc f F' sites r hfit hsites hrec
   have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR

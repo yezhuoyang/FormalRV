@@ -318,7 +318,8 @@ the call's footprint is computed, and at every fuel where it fits, every located
 with at most `V` idle locations meets the ARTIFACT'S PARSED ROW for the gadget,
 `ensures … within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)` and the
 relaxed outcomes, read in the source's `define`s followed by the count functions, with `pL`, `pT`,
-`pI`, `N_I = V` bound (`LocatedRowGiven`; `NoisyRow` when the row has no `given`). -/
+`pI`, `N_I = V` bound (`LocatedRowGiven`; `NoisyRow` when the row has no `given`).  Every Toffoli
+form but `.andOpen` (`hand`). -/
 theorem lib_row_located_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
@@ -343,7 +344,8 @@ theorem lib_row_located_with
     (Tg : QParamPPMAST) (hTg : compileKW ccz tof (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst art ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
     (hbud : d.E.isSome = true → ∀ f Gp, inst art ae f env (printed Tg) = some Gp →
-      budget (ctEps ae) Gp ≤ boundValue (srcDefs ++ cnt) F c d.E) :
+      budget (ctEps ae) Gp ≤ boundValue (srcDefs ++ cnt) F c d.E)
+    (hand : tof ≠ .andOpen := by decide) :
     (∃ f F' sites r, groundFit (ctPolicy ae) art f F' ae ab mb ma env (printed Tg) =
       some (sites, r)) ∧
     ∀ f F' sites r, groundFit (ctPolicy ae) art f F' ae ab mb ma env (printed Tg) =
@@ -444,7 +446,7 @@ theorem lib_row_located_with
   have H := gadget_row_located_given_with ccz tof hgs hlib hTg hsh hD hA hR hM _ hadm hsrc' hdata'
     (defEnvFresh_ofK hF.defsFresh) (stateFresh_ofK hfa) (stateFresh_ofK hfe)
     (outcomesFresh_ofK hfo) hfg' hTL hTT hrL hrT cp hc hwL hwT hfuel' hrow cL cT
-    (freshOff_of hfx) hfE' hbud' (blockOf d.art) rfl rfl rfl rfl
+    (freshOff_of hfx) hfE' hbud' (blockOf d.art) rfl rfl rfl rfl hand
   rw [hart] at H
   exact H
 

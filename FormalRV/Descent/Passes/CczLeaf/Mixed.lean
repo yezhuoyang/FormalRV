@@ -7,9 +7,10 @@ import FormalRV.Descent.Passes.CczLeaf.AccxSound
 `selectRun ccz tof d rs` lays the Toffoli window rule's template (`tof.tmpl`) where the head of
 the run is a Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` (S-CCX when `tof = .plain`,
 S-ACCX when `tof = .auto`; with `.plainOpen` and `.autoOpen` also the open window without its
-closing `Q(Z_t)`, given back as `Q(−Z_t)`), a `|CCZ>` template where it is the seven rotations
-of a Toffoli, both on declared-distinct wires, and the per-rotation template elsewhere.  Each choice is a
-capsule for its rotations, so the block is one for the run (`mixed_acc_with`, `mixed_sound_with`).
+closing `Q(Z_t)`, given back as `Q(−Z_t)`; `.andOpen` is `.autoOpen` inside a run), a `|CCZ>`
+template where it is the seven rotations of a Toffoli, both on declared-distinct wires, and the
+per-rotation template elsewhere.  Each choice is a capsule for its rotations, so the block is one
+for the run (`mixed_acc_with`, `mixed_sound_with`).
 -/
 
 set_option autoImplicit false
@@ -271,6 +272,7 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
             · rfl
             · rfl
             · exact absurd rfl hpl
+            · rfl
           obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof d hd fuel rest
             (n + 9) (mn + 18) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
           have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =

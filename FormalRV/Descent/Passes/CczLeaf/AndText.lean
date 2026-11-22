@@ -4,9 +4,10 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 /-!
 # The S-AND template at one parameter point: its text
 
-`andTelAt` is the text of rule S-AND (OCaml `Ppmc.and_tel`, docs/design/CCZ_SELECTION_PASS.md
-§8.17): the Toffoli of a machine without mixed products.  Twelve sites (the `|CCZ>` state
-`s, s+1, s+2`, three `|Y+>` at `s+3, s+4, s+5`, three per fix-up) and twenty-four records.
+`Allocation.andTelAt` is the text of rule S-AND (OCaml `Ppmc.and_tel`,
+docs/design/CCZ_SELECTION_PASS.md §8.17): the Toffoli of a machine without mixed products, the
+P6 text of the template `Tmpl.andTel`.  Twelve sites (the `|CCZ>` state `s, s+1, s+2`, three
+`|Y+>` at `s+3, s+4, s+5`, three per fix-up) and twenty-four records.
 
 `andFixture` is the parse of the `.qppm` file the OCaml compiler prints for the source
 `program one[q: 3, c: 0]: CCX(0, 1, 2)` under `prepare_mapped_qppm --and-open`; the file's text is
@@ -26,40 +27,6 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
-
-/-- The S-AND template (`Ppmc.and_tel`) at site `s` and record base `mb`: controls `a`, `b`,
-target `t`. -/
-def andTelAt (s mb a b t : GExpr) : QParamPPMAST :=
-  let site := fun i : Nat => GExpr.add s (.lit i)
-  let on := fun (i : Nat) (body : QParamPPMAST) => QParamPPMAST.cond (mAt mb i) body
-  let fa : PFactorS := ⟨a, .z, .q⟩
-  let fb : PFactorS := ⟨b, .z, .q⟩
-  let ft : PFactorS := ⟨t, .z, .q⟩
-  let xt : PFactorS := ⟨t, .x, .q⟩
-  let kFrames := fun (under : List Nat) (f : PFactorS) =>
-    under.foldr on (.frameP [f]) ::
-      [0, 1, 2, 9, 11].map (fun i => under.foldr on (on i (.frameP [f])))
-  QParamPPMAST.seqAll
-    ([ .prepMagic .cczState s
-     , .prepMagic .yState (site 3), .prepMagic .yState (site 4), .prepMagic .yState (site 5)
-     , .measP [⟨site 3, .z, .anc⟩, ⟨site 4, .z, .anc⟩, ⟨site 5, .z, .anc⟩] (mAt mb 0)
-     , .measP [⟨site 5, .x, .anc⟩] (mAt mb 1)
-     , .measP [⟨site 2, .z, .anc⟩, ⟨site 3, .z, .anc⟩] (mAt mb 2)
-     , .measP [⟨site 2, .x, .anc⟩] (mAt mb 3)
-     , .measP [⟨site 3, .x, .anc⟩] (mAt mb 4)
-     , .measP [fa, ⟨site 0, .z, .anc⟩] (mAt mb 5)
-     , .measP [fb, ⟨site 1, .z, .anc⟩] (mAt mb 6)
-     , .measP [⟨site 0, .x, .anc⟩] (mAt mb 7)
-     , .measP [⟨site 1, .x, .anc⟩] (mAt mb 8)
-     , .measP [xt] (mAt mb 9)
-     , .measP [ft, ⟨site 4, .z, .anc⟩] (mAt mb 10)
-     , .measP [⟨site 4, .x, .anc⟩] (mAt mb 11)
-     , on 5 (cnotQuartersAt (site 6) (.add mb (.lit 12)) b t)
-     , on 6 (cnotQuartersAt (site 9) (.add mb (.lit 18)) a t)
-     , .frameP [xt] ] ++
-     [0, 1, 3, 4, 10].map (fun i => on i (.frameP [xt])) ++ [on 5 (on 6 (.frameP [xt]))] ++
-     kFrames [] ft ++ [on 7 (.frameP [fa])] ++ kFrames [6] fa ++
-     [on 8 (.frameP [fb])] ++ kFrames [5] fb)
 
 /-! ## The text the OCaml compiler prints -/
 

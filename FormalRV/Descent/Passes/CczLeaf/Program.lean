@@ -153,7 +153,8 @@ theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
 /-- **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
 synthesised runs admitted by `SynthOK` and the policy certified (`SynthCert`): the artifact's
 channel is within `Σ eps` of its synthesis requests — the `Σ synthEps` of the cost model — of the
-source's, in the observable (trace-distance) sense, up to junk on fresh resources. -/
+source's, in the observable (trace-distance) sense, up to junk on fresh resources.  Every Toffoli
+form but `.andOpen`, whose endpoint is `ground_endpoint_synth_and`. -/
 theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (policy : Synthesis.Policy)
     (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
     (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
@@ -163,11 +164,13 @@ theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
     (hpol : ∀ q b, policy q = some b → CallFree b = true)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict c = some R →
-      AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R) :
+      AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R)
+    (hand : tof ≠ .andOpen := by decide) :
     Endpoint gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T :=
   ground_endpoint_calls_with ccz tof gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T
     (SynthOK D ae) (runSound_mono (fun c env off h ↦ by rcases h with h | h <;> exact h.1)
-      (runSound_mixed gs genvC ae dim D Bmax Rmax policy eps ccz tof hcert)) hgs hlibC hT hshift hpol hD hA hR hM n hadm
+      (runSound_mixed gs genvC ae dim D Bmax Rmax policy eps ccz tof hcert hand)) hgs hlibC hT
+    hshift hpol hD hA hR hM n hadm
 
 #verify_clean compileGadgetsW_raw
 #verify_clean libCompiledW_raw

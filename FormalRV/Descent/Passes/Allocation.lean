@@ -161,6 +161,41 @@ def accxTelAt (s mb a b t : GExpr) : QParamPPMAST :=
      , .cond (mAt mb 4) (.frameP [fb])
      , .cond (mAt mb 5) (.frameP [ft]) ])
 
+/-- The S-AND template (`Ppmc.and_tel`, docs/design/CCZ_SELECTION_PASS.md §8.17) at site `s` and
+record base `mb`: controls `a`, `b`, target `t`.  Twelve sites (the `|CCZ>` state `s, s+1, s+2`,
+three `|Y+>` at `s+3, s+4, s+5`, three per `CNOT` fix-up) and twenty-four records. -/
+def andTelAt (s mb a b t : GExpr) : QParamPPMAST :=
+  let site := fun i : Nat => GExpr.add s (.lit i)
+  let on := fun (i : Nat) (body : QParamPPMAST) => QParamPPMAST.cond (mAt mb i) body
+  let fa : PFactorS := ⟨a, .z, .q⟩
+  let fb : PFactorS := ⟨b, .z, .q⟩
+  let ft : PFactorS := ⟨t, .z, .q⟩
+  let xt : PFactorS := ⟨t, .x, .q⟩
+  let kFrames := fun (under : List Nat) (f : PFactorS) =>
+    under.foldr on (.frameP [f]) ::
+      [0, 1, 2, 9, 11].map (fun i => under.foldr on (on i (.frameP [f])))
+  QParamPPMAST.seqAll
+    ([ .prepMagic .cczState s
+     , .prepMagic .yState (site 3), .prepMagic .yState (site 4), .prepMagic .yState (site 5)
+     , .measP [⟨site 3, .z, .anc⟩, ⟨site 4, .z, .anc⟩, ⟨site 5, .z, .anc⟩] (mAt mb 0)
+     , .measP [⟨site 5, .x, .anc⟩] (mAt mb 1)
+     , .measP [⟨site 2, .z, .anc⟩, ⟨site 3, .z, .anc⟩] (mAt mb 2)
+     , .measP [⟨site 2, .x, .anc⟩] (mAt mb 3)
+     , .measP [⟨site 3, .x, .anc⟩] (mAt mb 4)
+     , .measP [fa, ⟨site 0, .z, .anc⟩] (mAt mb 5)
+     , .measP [fb, ⟨site 1, .z, .anc⟩] (mAt mb 6)
+     , .measP [⟨site 0, .x, .anc⟩] (mAt mb 7)
+     , .measP [⟨site 1, .x, .anc⟩] (mAt mb 8)
+     , .measP [xt] (mAt mb 9)
+     , .measP [ft, ⟨site 4, .z, .anc⟩] (mAt mb 10)
+     , .measP [⟨site 4, .x, .anc⟩] (mAt mb 11)
+     , on 5 (cnotQuartersAt (site 6) (.add mb (.lit 12)) b t)
+     , on 6 (cnotQuartersAt (site 9) (.add mb (.lit 18)) a t)
+     , .frameP [xt] ] ++
+     [0, 1, 3, 4, 10].map (fun i => on i (.frameP [xt])) ++ [on 5 (on 6 (.frameP [xt]))] ++
+     kFrames [] ft ++ [on 7 (.frameP [fa])] ++ kFrames [6] fa ++
+     [on 8 (.frameP [fb])] ++ kFrames [5] fb)
+
 /-- A template's text at ancilla site `a` and record base `mb`. -/
 def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .phase => .nop
@@ -171,6 +206,7 @@ def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .cczTel x y z => cczTelAt a mb x y z
   | .ccxTel x y z => ccxTelAt a mb x y z
   | .accxTel x y z => accxTelAt a mb x y z
+  | .andTel x y z => andTelAt a mb x y z
 
 /-! ## §2. The ground resource semantics -/
 
@@ -338,6 +374,11 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [accxTelAt, accxPairAt, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc,
           Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+  | andTel x y z =>
+      rw [Tmpl.inst]
+      cases ρ <;> refine ⟨?_, ?_⟩ <;>
+        simp [andTelAt, cnotQuartersAt, claims_seqAll, claims, mAt, quarterAt_claims,
+          Tmpl.demand, Tmpl.anc, Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
 
 /-! ## §5. Cursors and blocks -/
 

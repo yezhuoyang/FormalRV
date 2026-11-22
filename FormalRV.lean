@@ -156,6 +156,9 @@ import FormalRV.Descent.Passes.CczLeaf.Program
 import FormalRV.Descent.Passes.CczLeaf.LocW
 import FormalRV.Descent.Passes.CczLeaf.LocLevel
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
+import FormalRV.Descent.Passes.CczLeaf.AndRef
+import FormalRV.Descent.Passes.CczLeaf.AndRun
+import FormalRV.Descent.Passes.CczLeaf.AndEndpoint
 import FormalRV.Descent.Passes.CczLeaf.Counts
 import FormalRV.Descent.Passes.Semantics
 import FormalRV.Descent.Passes.ScopedLeaf

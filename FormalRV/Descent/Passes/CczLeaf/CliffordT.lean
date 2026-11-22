@@ -23,19 +23,20 @@ open FormalRV.QParamSpecPPM.DJTransport (measNorm)
 open FormalRV.Framework FormalRV.Framework.BaseCom
 
 /-- **The pass chain's endpoint under the Clifford+T policy, with or without `S-CCZ` and
-the Toffoli window rule.** -/
+the Toffoli window rule** (every form but `.andOpen`: `CliffordT.ground_endpoint_ct_and`). -/
 theorem CliffordT.ground_endpoint_ct_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv)
     (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hgs : GadgetsOK gs) (hlibC : LibCompiledW ccz tof gs genvC)
     (hT : compileKW ccz tof c = some T) (hshift : rawShiftFree c = true)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict c = some R →
-      AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R) :
+      AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R)
+    (hand : tof ≠ .andOpen := by decide) :
     Endpoint gs (CliffordT.ctPolicy ae) (CliffordT.ctEps ae) genvC ae dim D Bmax Rmax ab mb ma
       env c T :=
   ground_endpoint_synth_with ccz tof gs (CliffordT.ctPolicy ae) (CliffordT.ctEps ae) genvC ae dim D
     Bmax Rmax ab mb ma env c T (CliffordT.ct_cert_checked genvC ae dim D Bmax Rmax) hgs hlibC hT
-    hshift (CliffordT.ctPolicy_callFree ae) hD hA hR hM n hadm
+    hshift (CliffordT.ctPolicy_callFree ae) hD hA hR hM n hadm hand
 
 variable {ae : ArrEnv} {D : Nat}
 

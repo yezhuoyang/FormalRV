@@ -4,7 +4,7 @@ import FormalRV.Descent.Passes.CczLeaf.Mixed
 # Blocks of runs under the window rule
 
 `tirW ccz tof` is P5 ∘ P4 on one run with the optional rules `S-CCZ` and the Toffoli window rule
-`tof` (`S-CCX` or `S-ACCX`); without the options it is `tir`.
+`tof` (`S-CCX`, `S-ACCX`, or `S-AND` at the head of the run); without the options it is `tir`.
 Pending runs flush as the concatenation of their blocks (`pendL_sound_with`).
 -/
 
@@ -22,15 +22,21 @@ open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 /-- P5 ∘ P4 on one run, with the optional window rule. -/
-def tirW (ccz : Bool) (tof : TofForm) (r : Run) : Block := selectRun ccz tof (mergeRun r).dist (mergeRun r).rots
+def tirW (ccz : Bool) (tof : TofForm) (r : Run) : Block :=
+  selectRunSrc ccz tof (mergeRun r).dist (mergeRun r).rots (mergeRun r).src
 
 theorem tirW_false (r : Run) : tirW false .off r = tir r := selectRun_false _ _
 
 /-- The block of a run's source. -/
 def selC (ccz : Bool) (tof : TofForm) (c : Circ) : Block :=
-  selectRun ccz tof (RunCertificateProducer.distinct c) (merged c)
+  selectRunSrc ccz tof (RunCertificateProducer.distinct c) (merged c) c
 
 theorem selC_false (c : Circ) : selC false .off c = (merged c).map select := selectRun_false _ _
+
+/-- Away from `.andOpen`, the block of a run's source is `selectRun`'s. -/
+theorem selC_of_ne {ccz : Bool} {tof : TofForm} (h : tof ≠ .andOpen) (c : Circ) :
+    selC ccz tof c = selectRun ccz tof (RunCertificateProducer.distinct c) (merged c) :=
+  selectRunSrc_of_ne h _ _ _
 
 theorem tirW_faithful (ccz : Bool) (tof : TofForm) {r : Run} (h : r.Faithful) : tirW ccz tof r = selC ccz tof r.src := by
   simp only [tirW, selC, mergeRun, merged, h.1, h.2]
@@ -43,7 +49,7 @@ theorem blocksOf_false (ps : List Run) : blocksOf false .off ps = (rotsOf ps).ma
 
 theorem selectIRWith_merge (ccz : Bool) (tof : TofForm) (R : RotIR) :
     selectIRWith ccz tof (merge R) = Item.mapLeavesList (tirW ccz tof) R :=
-  (mapLeaves_comp mergeRun (fun r ↦ selectRun ccz tof r.dist r.rots)).2 R
+  (mapLeaves_comp mergeRun (fun r ↦ selectRunSrc ccz tof r.dist r.rots r.src)).2 R
 
 /-- Sites and records a block consumes. -/
 def Block.anc (ts : Block) : Nat := (ts.map Tmpl.anc).sum
@@ -89,11 +95,15 @@ theorem runSound_false (admS : Circ → VarEnv → Nat → Prop)
   exact pend1_sound gs genv ae dim D Bmax Rmax pol eps admS hsynth cfg hL env σ ⟨[], [], c⟩ n mn
     st bb am hst h
 
-/-- With a certified policy: every checked run, with or without the window rules. -/
-theorem runSound_mixed (ccz : Bool) (tof : TofForm) (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) :
+/-- With a certified policy: every checked run, with or without the window rules `S-CCZ`,
+`S-CCX` and `S-ACCX`.  (Under `.andOpen` a run's block can be the AND template, a capsule for
+"reset the target, then the Toffoli": `runSound_and`.) -/
+theorem runSound_mixed (ccz : Bool) (tof : TofForm)
+    (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (hand : tof ≠ .andOpen := by decide) :
     RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof (MixedOK D ae) :=
-  fun cfg env σ n mn c st bb am hL hst h ↦
-    mixed_sound_with hcert cfg hL env σ ccz tof n mn c st bb am hst h
+  fun cfg env σ n mn c st bb am hL hst h ↦ by
+    rw [selC_of_ne hand]
+    exact mixed_sound_with hcert cfg hL env σ ccz tof n mn c st bb am hst h
 
 /-- **Pending runs**, flushed at block offsets `n mn`. -/
 theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop)
