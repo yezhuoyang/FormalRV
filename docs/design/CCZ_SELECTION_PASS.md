@@ -628,6 +628,8 @@ takes a delayed-`CZ` state (two `|i>`) for every AND; the lowering of `CZ` under
 three `|Y+>` states when the record is 1.
 
 **Lean.** The template's channel is proved in `FormalRV/QParamPPM/CczTeleport/And` (`and_channel`,
-`and_channel_clean`, `and_observable`), its two fix-ups abstract blocks with a capsule; its text is
-`Descent/Passes/CczLeaf/AndText.lean` (`andTelAt`, `and_text_fixture`). The allocation of the text to the
-command and the rule in the pass chain are not written.
+`and_channel_clean`, `and_observable`). Its text is `Descent/Passes/CczLeaf/AndText.lean` (`andTelAt`,
+`and_text_fixture`); the text allocates to that command at a placement (`AndAlloc.lean`, `and_allocated`), and
+the allocated command is one observable capsule with error zero for the measured reset of the target followed
+by the Toffoli window (`AndSound.lean`, `rotsSound_and`; on a clean target, `OCapsule.reset_clean`). The form is
+not a case of `TofForm` yet: inside a run the chain's ideal is the product of the run's rotations.
