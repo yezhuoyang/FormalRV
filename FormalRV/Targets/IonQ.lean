@@ -25,6 +25,10 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDivStep
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdMulStep
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdGroup
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdRecord
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Parts
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDivSlot
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDiv
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdMul
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -105,7 +109,13 @@ the register cleared by `X` measurements, the measured adder
 `(√2/2)^(n − 1)`), the measured comparison (`Run/Compare.mbuLT_run`) and the approximate
 modular addition (`Run/ModAdd.wrapAdd_run`: the target `wrapVal`, the sign
 `(−1)^(o ∧ (carry ⊕ comparison))`), complement and subtraction (`Run/ModSub.complAt_run`,
-`subAt_run`) and negation (`Run/ModNeg.negAt_run`, no sign for the paper's modulus).  The arithmetic itself is checked by the finite regression
+`subAt_run`) and negation (`Run/ModNeg.negAt_run`, no sign for the paper's modulus); and, on
+the words on which no wrap addition leaves a sign, the square-subtract
+(`Run/SquareSub.squareSub_run`), the recorded GCD and its inverse
+(`Run/GcdRecord.gcdRecord_shaped`, `gcdUnrecord_shaped`) and the modular division and
+multiplication that replay it (`Run/GcdDiv.gcdDiv_runs`, `Run/GcdMul.gcdMul_runs`, composed as
+parts in consecutive record slots, `Run/Parts`).  The lookups, the phase repair and the point
+addition are not described yet.  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

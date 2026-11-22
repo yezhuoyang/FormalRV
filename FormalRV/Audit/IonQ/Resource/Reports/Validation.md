@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-21, 4,717 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-21, 4,721 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-21, 4,717 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), `GcdGroup`, `GcdRecord` (6 s, 4 GB), with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), `GcdGroup`, `GcdRecord` (6 s, 4 GB), `Parts`, `GcdDivSlot`, `GcdDiv`, `GcdMul` (6 s, 4 GB), with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -168,6 +168,7 @@ The theorems, in the order they compose:
 | `gcdDivAdd_shaped`, `gcdDivStep_shaped`, `gcdMulStep_shaped` | `iqGcdDivAdd`, `iqGcdDivStep` and `iqGcdMulStep` on the operand, the accumulator of `n + 1` wires, the carries, the two flags and a record slot of `n + 2·kap + del + tau − 2` wires are runs with the descriptions `divAddDesc`, `divStepDesc`, `mulStepDesc` and no sign, on the inputs on which the step's wrap addition has its truncated comparison equal to its carry (`wrapOk`) and, when the step swaps zero and the modulus, for a modulus whose top `tau` bits equal its low bit; the registers end at the closed forms `divAddVal`, `cswapA`, `cswapB`, `mulStepVal` |
 | `gcdGroup_shaped`, `gcdUngroup_shaped` | `iqGcdGroup` and `iqGcdUngroup` on the two registers, the six flags, the carries and three record slots of `n + 2 + tr` wires are runs with the descriptions `gcdGroupDesc`, `gcdUngroupDesc` and no sign: the word is `gcdGroupW` (three steps, the flags compressed, five of them stored in the registers) or `gcdUngroupW` (the flags fetched and decompressed, three inverse steps) of the word with the records written, with no hypothesis on the registers' contents |
 | `gcdRecord_shaped`, `gcdUnrecord_shaped` | `iqGcdRecord` and `iqGcdUnrecord` on the two registers, the six flags, the carries and `n + 1 + nG·3·(n + 2 + tr)` records are runs with the descriptions `gcdRecordDesc`, `gcdUnrecordDesc` and no sign: the word is `gcdRecordW` (the preparation, the `nG` groups, the two low wires flipped) or `gcdUnrecordW` (the two flips, the `nG` inverse groups from the last, the preparation undone) of the word with the records written, with no hypothesis on the registers' contents; the record supposes the six flags clear before each group, which the listing does not establish |
+| `gcdDiv_runs`, `gcdDiv_shaped`, `gcdMul_runs`, `gcdMul_shaped` | `iqGcdDiv` (for `nG ≥ 1`) and `iqGcdMul` (for `nG ≥ 2`) on the operand, the accumulator of `n + 1` wires, the two flag registers, the six flags, the carries and `3·nG − 1` record slots of `n + 2·kap + del + tau − 2` wires are the parts `gcdDivPart`, `gcdMulPart` (`Run/Parts`): from the carries and the records clear, on the words on which no step's wrap addition leaves a sign, a run of releases with the part's description that leaves the part's word, for a modulus whose top `tau` bits are equal; the numbers the registers end with modulo `2^n − K` are not derived |
 | `sqLow_run`, `sqHigh_run`, `sqCross_run`, `squareSub_run` | the square-subtract on the inputs on which every wrap addition's truncated comparison is its carry: each part computes a square, adds and subtracts it into the target and uncomputes it, with no sign left; the target holds `squareSubVal`, every other register is as it was, and the run's live tapes, releases, tape positions and records are the description `squareSubDesc`, which does not depend on the data |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
