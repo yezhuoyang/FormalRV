@@ -33,6 +33,7 @@ open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall I
 open FormalRV.Audit.Shared.Semiclassical (ExactWindow blkWord blkWord_bit)
 open GEWordContract (word)
 open FormalRV.Symbolic (tableOf)
+open FormalRV.Audit.Shared.MeasAdder (regVal regVal_eq_mod)
 
 /-- The Kraus operator `K` is the branch of the first lookup with the outcomes `o`. -/
 def FirstBranch (dim : Nat) (ae : ArrEnv) (v : String → Nat) (K : Square dim) (o : Nat → Bool) :
@@ -135,8 +136,8 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     congr 1
     show _ = f_to_vec dim (Nat.testBit (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z'))
     refine f_to_vec_congr dim _ _ fun w hw ↦ ?_
-    have hbv : bitsVal f (iqXw v) (v "w0") = a := by
-      rw [bitsVal_eq_mod (v "w0") (fun i hi ↦ by
+    have hbv : regVal (iqXw v) (v "w0") f = a := by
+      rw [regVal_eq_mod (D := v "w0") (fun i hi ↦ by
         rw [hfw, if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]),
         Nat.mod_eq_of_lt ha']
     have hfc : f (iqCtl v) = z.testBit (iqCtl v) := by

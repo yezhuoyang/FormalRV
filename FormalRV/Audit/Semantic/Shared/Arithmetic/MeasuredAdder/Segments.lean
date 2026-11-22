@@ -1,4 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.WireLabels
+import FormalRV.Arithmetic.Adder
 
 /-!
 # Registers on consecutive wires, in closed form
@@ -20,6 +21,9 @@ the values `a i` on the wires `b + i`, `i < n`, as a conditional on the wire.
 * `wr_seg`, `lab3_seg`: `wr` at the wire map `i ↦ b + i` is a segment, and the adder's three
   registers on consecutive wires (`WireLabels.lab3`) are three segments.
 * `lab3_of_reads`: a word is three registers over itself, with the values it holds on them.
+* `regVal b D g`: the number the register on `[b, b + D)` holds (`decodeReg` on consecutive
+  wires); `regVal_testBit`, `regVal_congr`, `regVal_zero`, `regVal_succ`, `regVal_lt`,
+  `regVal_eq_mod`, `regVal_low`.
 -/
 
 set_option autoImplicit false
@@ -115,6 +119,51 @@ theorem seg_idem {a' : Nat → Bool} : seg b n a (seg b n a' f) = seg b n a f :=
 
 end Seg
 
+/-! ## The number a register holds -/
+
+section RegVal
+
+open FormalRV.Arithmetic (decodeReg decodeReg_testBit decodeReg_ext decodeReg_succ_eq
+  decodeReg_lt_two_pow decodeReg_eq_mod_of_testBit)
+
+/-- The number the register on `[b, b + D)` holds in a word. -/
+def regVal (b D : Nat) (g : Nat → Bool) : Nat := decodeReg (fun i ↦ b + i) D g
+
+theorem regVal_testBit (b : Nat) {D i : Nat} (g : Nat → Bool) (hi : i < D) :
+    (regVal b D g).testBit i = g (b + i) :=
+  decodeReg_testBit _ D g i hi
+
+theorem regVal_congr {b D : Nat} {g g' : Nat → Bool} (h : ∀ i < D, g (b + i) = g' (b + i)) :
+    regVal b D g = regVal b D g' :=
+  decodeReg_ext _ D g g' h
+
+theorem regVal_zero (b : Nat) (g : Nat → Bool) : regVal b 0 g = 0 := rfl
+
+theorem regVal_succ (b D : Nat) (g : Nat → Bool) :
+    regVal b (D + 1) g = regVal b D g + (if g (b + D) = true then 2 ^ D else 0) :=
+  decodeReg_succ_eq _ D g
+
+theorem regVal_lt (b D : Nat) (g : Nat → Bool) : regVal b D g < 2 ^ D :=
+  decodeReg_lt_two_pow _ D g
+
+/-- The value of a register whose wires hold the low bits of a number. -/
+theorem regVal_eq_mod {b D a : Nat} {g : Nat → Bool} (h : ∀ i < D, g (b + i) = a.testBit i) :
+    regVal b D g = a % 2 ^ D :=
+  decodeReg_eq_mod_of_testBit _ D a g h
+
+/-- The value of a register: its low wire, then twice the value of the rest. -/
+theorem regVal_low (b : Nat) (g : Nat → Bool) :
+    ∀ D, regVal b (D + 1) g = (if g b = true then 1 else 0) + 2 * regVal (b + 1) D g
+  | 0 => by
+      rw [regVal_succ, regVal_zero, regVal_zero]
+      simp
+  | D + 1 => by
+      rw [regVal_succ, regVal_low b g D, regVal_succ (b + 1), pow_succ,
+        show b + (D + 1) = b + 1 + D by omega]
+      split_ifs <;> ring
+
+end RegVal
+
 /-- `wr` reads its wire map below the register's width only. -/
 theorem wr_map_congr {A A' : Nat → Nat} {a f : Nat → Bool} :
     ∀ (m : Nat), (∀ i < m, A i = A' i) → wr A a m f = wr A' a m f
@@ -172,5 +221,7 @@ theorem lab3_of_reads {A B C : Nat → Nat} {n m : Nat} {g a b c : Nat → Bool}
 #verify_clean lab3_seg
 #verify_clean lab3_segPad
 #verify_clean lab3_of_reads
+#verify_clean regVal_eq_mod
+#verify_clean regVal_low
 
 end FormalRV.Audit.Shared.MeasAdder

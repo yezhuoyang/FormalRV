@@ -38,7 +38,6 @@ open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
-open FormalRV.Audit.IonQ.Compilation.Exact (bitsVal bitsVal_lt testBit_bitsVal bitsVal_low)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
@@ -638,23 +637,23 @@ theorem pfPre_true {f : Word} {aTop ctl L s : Nat} : ∀ m,
 theorem pfLast_true {f : Word} {aTop ctl L s : Nat} (hL : 1 ≤ L) (hA : L ≤ aTop + 1)
     (hs : s < 2 ^ L) :
     pfLv f aTop ctl L s (L - 1) = true ↔
-      f ctl = true ∧ s = 2 ^ L - 1 - bitsVal f (aTop + 1 - L) L := by
+      f ctl = true ∧ s = 2 ^ L - 1 - regVal (aTop + 1 - L) L f := by
   unfold pfLv
   rw [show L - 1 + 1 = L by omega, pfPre_true L]
-  have hv := bitsVal_lt f (aTop + 1 - L) L
+  have hv := regVal_lt (aTop + 1 - L) L f
   have hc : 2 ^ L - 1 - s = cmplN L s := by unfold cmplN; rw [Nat.mod_eq_of_lt hs]
   refine and_congr Iff.rfl ⟨fun h ↦ ?_, fun h l hl ↦ ?_⟩
-  · suffices e : bitsVal f (aTop + 1 - L) L = 2 ^ L - 1 - s by omega
+  · suffices e : regVal (aTop + 1 - L) L f = 2 ^ L - 1 - s by omega
     apply Nat.eq_of_testBit_eq
     intro i
     by_cases hi : i < L
-    · rw [testBit_bitsVal f _ L i hi, hc, testBit_cmplN hi,
+    · rw [regVal_testBit _ f hi, hc, testBit_cmplN hi,
         show aTop + 1 - L + i = aTop - (L - 1 - i) by omega, h (L - 1 - i) (by omega),
         show L - 1 - (L - 1 - i) = i by omega]
     · have h2 : 2 ^ L ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
       rw [Nat.testBit_eq_false_of_lt (by omega), Nat.testBit_eq_false_of_lt (by omega)]
-  · have e : bitsVal f (aTop + 1 - L) L = cmplN L s := by rw [← hc]; omega
-    have := testBit_bitsVal f (aTop + 1 - L) L (L - 1 - l) (by omega)
+  · have e : regVal (aTop + 1 - L) L f = cmplN L s := by rw [← hc]; omega
+    have := regVal_testBit (aTop + 1 - L) (D := L) f (show L - 1 - l < L by omega)
     rw [e, testBit_cmplN (by omega), show aTop + 1 - L + (L - 1 - l) = aTop - l by omega] at this
     exact this.symm
 
@@ -680,28 +679,28 @@ theorem xorUpTo_false {B : Nat → Bool} : ∀ m, (∀ k < m, B k = false) → x
 
 /-- **The sign of the repair**: over the counter, only the value whose chain matches the address
 contributes, so the repair's sign is the control's AND with the five parities of the tables'
-entries at the address `bitsVal f a0 (L + 1)`, its low bit `a0` and its `L` bits above. -/
+entries at the address `regVal a0 (L + 1) f`, its low bit `a0` and its `L` bits above. -/
 theorem phaseFix_sign {L aTop ctl a0 cbC nb : Nat} {f : Word} (gx gy g3 : Nat → Nat)
     (hL : 1 ≤ L) (hA : aTop = a0 + L) :
     xorUpTo (pfSign L aTop ctl a0 cbC nb f (fun k ↦ gx (2 * (2 ^ L - 1 - k)))
         (fun k ↦ gy (2 * (2 ^ L - 1 - k))) (fun k ↦ g3 (2 * (2 ^ L - 1 - k)))
         (fun k ↦ gx (2 * (2 ^ L - 1 - k) + 1)) (fun k ↦ gy (2 * (2 ^ L - 1 - k) + 1))
         (fun k ↦ g3 (2 * (2 ^ L - 1 - k) + 1))) (2 ^ L) =
-      (f ctl && par5 f cbC nb (gx (bitsVal f a0 (L + 1))) (gy (bitsVal f a0 (L + 1)))
-        (g3 (bitsVal f a0 (L + 1)))) := by
-  have hv := bitsVal_lt f (a0 + 1) L
+      (f ctl && par5 f cbC nb (gx (regVal a0 (L + 1) f)) (gy (regVal a0 (L + 1) f))
+        (g3 (regVal a0 (L + 1) f))) := by
+  have hv := regVal_lt (a0 + 1) L f
   have hb : aTop + 1 - L = a0 + 1 := by omega
   have hlast : ∀ k < 2 ^ L, pfLv f aTop ctl L k (L - 1) = true ↔
-      f ctl = true ∧ k = 2 ^ L - 1 - bitsVal f (a0 + 1) L := fun k hk ↦ by
+      f ctl = true ∧ k = 2 ^ L - 1 - regVal (a0 + 1) L f := fun k hk ↦ by
     rw [pfLast_true hL (by omega) hk, hb]
   by_cases hc : f ctl = true
-  · rw [xorUpTo_single (k0 := 2 ^ L - 1 - bitsVal f (a0 + 1) L) (2 ^ L) (fun k hk hne ↦ ?_)]
-    · have hk0 : 2 ^ L - 1 - bitsVal f (a0 + 1) L < 2 ^ L := by
+  · rw [xorUpTo_single (k0 := 2 ^ L - 1 - regVal (a0 + 1) L f) (2 ^ L) (fun k hk hne ↦ ?_)]
+    · have hk0 : 2 ^ L - 1 - regVal (a0 + 1) L f < 2 ^ L := by
         have := Nat.one_le_two_pow (n := L)
         omega
       have hA0 := (hlast _ hk0).mpr ⟨hc, rfl⟩
-      rw [decide_eq_true hk0, Bool.true_and, pfSign, hA0, hc, bitsVal_low,
-        show 2 ^ L - 1 - (2 ^ L - 1 - bitsVal f (a0 + 1) L) = bitsVal f (a0 + 1) L by omega]
+      rw [decide_eq_true hk0, Bool.true_and, pfSign, hA0, hc, regVal_low,
+        show 2 ^ L - 1 - (2 ^ L - 1 - regVal (a0 + 1) L f) = regVal (a0 + 1) L f by omega]
       cases f a0
       · simp
       · simp [Nat.add_comm 1]

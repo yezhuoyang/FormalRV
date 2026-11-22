@@ -12,9 +12,10 @@ fetches and decompresses them and runs the three inverse steps, last step first.
 A step is described here as a change of the word, with no hypothesis on what the registers hold:
 the values it computes are read from the word.
 
-* `regVal`: the number a register holds in a word.  `gcdWr`: two flags and the two registers
-  written over a word.  `gcdStepW`, `gcdUnstepW`: the word a step and an inverse step leave, as
-  functions of the word (`gcdStep_word`, `gcdUnstep_word`); each is a change off the records.
+* `gcdWr`: two flags and the two registers written over a word (`MeasAdder.regVal`, the number
+  a register holds, is in `Segments`).  `gcdStepW`, `gcdUnstepW`: the word a step and an inverse
+  step leave, as functions of the word (`gcdStep_word`, `gcdUnstep_word`); each is a change off
+  the records.
 * `gcdD`, `gcdT`: the registers' width and the comparison's width at the step of index `i`.
   `gcdStepDesc`: a step in its slot of records; `gcdGroupDesc`, `gcdUngroupDesc`: three of them.
 * `GGLay`: the registers of a group, the six flags, the carries and the records.
@@ -39,17 +40,6 @@ local macro "ev" : tactic =>
   `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## A step as a change of the word -/
-
-/-- The number the register on `[b, b + D)` holds in a word. -/
-def regVal (b D : Nat) (g : Word) : Nat := decodeReg (fun i ↦ b + i) D g
-
-theorem regVal_testBit (b : Nat) {D i : Nat} (g : Word) (hi : i < D) :
-    (regVal b D g).testBit i = g (b + i) :=
-  decodeReg_testBit _ D g i hi
-
-theorem regVal_congr {b D : Nat} {g g' : Word} (h : ∀ i < D, g (b + i) = g' (b + i)) :
-    regVal b D g = regVal b D g' :=
-  decodeReg_ext _ D g g' h
 
 /-- Two flags and the two registers written over a word. -/
 def gcdWr (D uB wB zA Z Wn Un : Nat) (g : Word) : Word :=

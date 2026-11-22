@@ -46,6 +46,7 @@ open FormalRV.QParamSpec.Hoare (krausList Computes Word)
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission
 open FormalRV.Symbolic (tableOf)
+open FormalRV.Audit.Shared.MeasAdder (regVal_zero)
 
 variable {dim : Nat} (ae : ArrEnv)
 
@@ -252,7 +253,7 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
     have hpow : 1 ≤ 2 ^ 0 := Nat.one_le_two_pow
     refine (leaf_computes (by omega) (by omega) (by omega) hc1 hc2 h12 _ _ X hXk n le_rfl).relabel
       (fun _ _ ↦ trivial) fun _ ↦ Or.inr ⟨fun _ ↦ false, fun f _ ↦ ⟨by simp, fun w _ ↦ ?_⟩⟩
-    simp only [qromWord, lookWord, bitsVal]
+    simp only [qromWord, lookWord, regVal_zero]
     rw [if_neg (by simp)]
     rfl
   | succ e ih =>
