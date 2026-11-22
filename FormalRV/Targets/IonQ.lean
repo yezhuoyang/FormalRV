@@ -18,6 +18,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdLeaves
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdFlags
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdCompare
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdStep
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.HalveMod
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
