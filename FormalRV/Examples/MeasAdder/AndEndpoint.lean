@@ -18,7 +18,7 @@ records at `c[6, 8)`.  Every hypothesis is discharged by kernel evaluation:
   S-AND takes the Toffoli of `gidneyFirst` (`gidneyFirst_takes_and`);
 - the source library is well formed, and no source body uses a raw shift;
 - the body is admitted to call depth 5 on 8 data wires;
-- the artifact's footprint is 58 ancilla sites and 174 records;
+- the artifact's footprint is 60 ancilla sites and 180 records;
 - the instantiated artifact makes no synthesis request.
 
 `measAdder_and_endpoint`: the compiled artifact denotes, under `groundDenote`, a channel that no
@@ -85,7 +85,7 @@ theorem lib_compiles : compileGadgetsRawW false .andOpen maGadgets = some andLib
 
 theorem gidneyFirst_takes_and :
     ((maGadgets.find? (·.name == "gidneyFirst")).bind (fun d ↦ dict d.body)).map
-      (fun R ↦ firstTmpl (selectIRWith false .andOpen (merge R))) =
+      (fun R ↦ firstTmpl (selectIRWith false .andOpen (mergeW .andOpen R))) =
       some (some (.andTel (.lit 0) (.lit 1) (.lit 2))) := by
   qppm_kernel_rfl
 
@@ -108,10 +108,10 @@ theorem admitted :
       (synthOKB 8 ae) env 0 R) = some true := by
   qppm_kernel_rfl
 
-/-- 58 ancilla sites from 8, 174 records from 66, the parity workspace at 240. -/
+/-- 60 ancilla sites from 8, 180 records from 68, the parity workspace at 248. -/
 theorem fits :
-    groundFit (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 8 66 240 env
-      (printed andBody) = some (58, 174) := by
+    groundFit (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 8 68 248 env
+      (printed andBody) = some (60, 180) := by
   qppm_kernel_rfl
 
 theorem request_free :
@@ -137,9 +137,9 @@ theorem hlib : LibCompiledW false .andOpen maGadgets andLib :=
 
 /-- **The endpoint of the AND form for the measured adder.** -/
 theorem endpoint :
-    EndpointR (CliffordT.ctPolicy ae) (CliffordT.ctEps ae) andLib ae 241 8 58 174 8 66 240
-      (AndL maGadgets ae 241) env maProgC andBody :=
-  CliffordT.ground_endpoint_ct_and false maGadgets andLib ae 241 8 58 174 8 66 240 env maProgC
+    EndpointR (CliffordT.ctPolicy ae) (CliffordT.ctEps ae) andLib ae 249 8 60 180 8 68 248
+      (AndL maGadgets ae 249) env maProgC andBody :=
+  CliffordT.ground_endpoint_ct_and false maGadgets andLib ae 249 8 60 180 8 68 248 env maProgC
     andBody (gadgetsOK_of_b gadgets_ok) hlib body_compiles shift_free.1 le_rfl le_rfl le_rfl
     (by norm_num) 5 hadm
 
@@ -148,14 +148,14 @@ theorem endpoint :
 /-- **The measured adder compiled under `.andOpen` is an observable capsule, with error zero, for
 an AND refinement of its source at `n = 2`.** -/
 theorem measAdder_and_endpoint :
-    ∃ (actual Cs Ci : BaseCom 241),
-      groundDenote (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 241 8 66 240 env
+    ∃ (actual Cs Ci : BaseCom 249),
+      groundDenote (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 249 8 68 248 env
         (printed andBody) = some actual ∧
-      GAt maGadgets ae 241 env 0 maProgC Cs ∧ AndRef Cs Ci ∧
-      OCapsule 241 8 240 66 (66 + 174) actual (c_eval Ci) 0 := by
+      GAt maGadgets ae 249 env 0 maProgC Cs ∧ AndRef Cs Ci ∧
+      OCapsule 249 8 248 68 (68 + 180) actual (c_eval Ci) 0 := by
   obtain ⟨-, hall⟩ := endpoint
   obtain ⟨actual, Ci, ε, Gp, hden, hinst, hε, ⟨Cs, hsrc, href⟩, hcap⟩ :=
-    hall 100 100 58 174 fits le_rfl le_rfl
+    hall 100 100 60 180 fits le_rfl le_rfl
   have hfree := request_free
   rw [hinst, Option.map_some, Option.some.injEq, List.all_eq_true] at hfree
   rw [budget_free _ Gp hfree] at hε
@@ -166,23 +166,23 @@ theorem measAdder_and_endpoint :
 /-! ## The source's execution -/
 
 /-- The lowered program at `n = 2` (`maProg_lower`). -/
-noncomputable def maCs : BaseCom 241 :=
-  Com.useq (maFwdCom 241 0 0) (Com.useq (maCasCom 241 0 (0+2)) (maRevComAt 241 0 0 (3*(0+2))))
+noncomputable def maCs : BaseCom 249 :=
+  Com.useq (maFwdCom 249 0 0) (Com.useq (maCasCom 249 0 (0+2)) (maRevComAt 249 0 0 (3*(0+2))))
 
 /-- The source executes to its pinned lowering. -/
-theorem gat_eq {Cs : BaseCom 241} (h : GAt maGadgets ae 241 env 0 maProgC Cs) : Cs = maCs := by
+theorem gat_eq {Cs : BaseCom 249} (h : GAt maGadgets ae 249 env 0 maProgC Cs) : Cs = maCs := by
   obtain ⟨f, hf⟩ := h
   have h1 := hf (f + 24) (by omega) env
   rw [FormalRV.QParam.elab_ge_of_ground maGadgets ae 24 maProgC env ground24 (f + 24)
     (by omega)] at h1
-  exact Option.some.inj (h1.symm.trans (maProg_lower 241 0))
+  exact Option.some.inj (h1.symm.trans (maProg_lower 249 0))
 
 /-! ## The two Toffoli targets are clean -/
 
 /-- **The forward sweep finds both carries clean**: `gidneyFirst`'s Toffoli writes carry `2`, and
 `gidneyLast 1`'s writes carry `5`, which nothing before it touches. -/
-theorem maFwd_clean : CleanTriple [2, 5] (maFwdCom 241 0 0) [] := by
-  show CleanTriple [2, 5] (Com.useq (Com.useq Com.cskip (fpCell 241 0 0)) (glCell 241 0 1)) []
+theorem maFwd_clean : CleanTriple [2, 5] (maFwdCom 249 0 0) [] := by
+  show CleanTriple [2, 5] (Com.useq (Com.useq Com.cskip (fpCell 249 0 0)) (glCell 249 0 1)) []
   refine CleanTriple.useq (Z₁ := [5])
     (CleanTriple.useq (Z₁ := [2, 5]) (CleanTriple.skip (fun _ h ↦ h)) ?_) ?_
   · exact (CleanTriple.ccx (Z' := [5]) (by decide) (by decide)).useq
@@ -192,7 +192,7 @@ theorem maFwd_clean : CleanTriple [2, 5] (maFwdCom 241 0 0) [] := by
 
 /-- The cascade and the reverse sweep have no Toffoli. -/
 theorem maRest_noCcx :
-    NoCcx (Com.useq (maCasCom 241 0 (0+2)) (maRevComAt 241 0 0 (3*(0+2))) : BaseCom 241) := by
+    NoCcx (Com.useq (maCasCom 249 0 (0+2)) (maRevComAt 249 0 0 (3*(0+2))) : BaseCom 249) := by
   simp [NoCcx, maCasCom, maRevComAt, maLastRevComAt, maFirstRevComAt, relCom, fixCom,
     List.range_succ, X_ne_CCX, H_ne_CCX, CNOT_ne_CCX, controlled_Rz_ne_CCX]
 
@@ -214,14 +214,14 @@ def cc (c0 : Ctx) (av bv : Nat) : Ctx :=
 section Row
 
 variable (F : Nat) (c0 : Ctx) (hn : c0.lookupVar "n" = ((2 : Nat) : ℂ))
-  (hd : c0.lookupVar "dim" = ((241 : Nat) : ℂ)) (av bv : Nat)
+  (hd : c0.lookupVar "dim" = ((249 : Nat) : ℂ)) (av bv : Nat)
 
 include hn in
 theorem cc_n : (cc c0 av bv).lookupVar "n" = ((2 : Nat) : ℂ) := by
   simpa [cc, Ctx.withVar, Ctx.lookupVar] using hn
 
 include hd in
-theorem cc_dim : (cc c0 av bv).lookupVar "dim" = ((241 : Nat) : ℂ) := by
+theorem cc_dim : (cc c0 av bv).lookupVar "dim" = ((249 : Nat) : ℂ) := by
   simpa [cc, Ctx.withVar, Ctx.lookupVar] using hd
 
 theorem cc_a : (cc c0 av bv).lookupVar "a" = ((av : Nat) : ℂ) := by
@@ -249,17 +249,17 @@ theorem basis_ma : basisOf maDefs F (cc c0 av bv)
 
 include hn hd in
 /-- **The row's `assumes` pins a valid state**: it is the basis state `maG0 2 a b`. -/
-theorem pins (ρ : DensityMat 241) (hv : ValidState ρ)
-    (h : satisfiesWriter maDefs F (cc c0 av bv) 241 maAndAssumesW ρ) :
-    ρ = f_to_vec 241 (maG0 2 av bv) * (f_to_vec 241 (maG0 2 av bv))ᴴ := by
-  have hc : satCells 241 (writerCells maDefs F (cc c0 av bv) maAndAssumesW) ρ :=
-    (satisfiesWriter_iff_satCells maDefs F _ 241 maAndAssumesW rfl ρ).mp h
+theorem pins (ρ : DensityMat 249) (hv : ValidState ρ)
+    (h : satisfiesWriter maDefs F (cc c0 av bv) 249 maAndAssumesW ρ) :
+    ρ = f_to_vec 249 (maG0 2 av bv) * (f_to_vec 249 (maG0 2 av bv))ᴴ := by
+  have hc : satCells 249 (writerCells maDefs F (cc c0 av bv) maAndAssumesW) ρ :=
+    (satisfiesWriter_iff_satCells maDefs F _ 249 maAndAssumesW rfl ρ).mp h
   refine valid_satCells_cover _ _ ?_ hv hc
   have hW := cc_W F c0 hn av bv
   have hR : Band.wires maDefs F (cc c0 av bv)
       (Band.range Space.q (SExpr.mul (.lit 3) (.var "n")) (SExpr.var "dim")) =
-      strideWires 6 1 (241 - 6) :=
-    wires_range_q maDefs F _ _ _ 6 241 hW (valN_var _ _ _ _ _ (cc_dim c0 hd av bv))
+      strideWires 6 1 (249 - 6) :=
+    wires_range_q maDefs F _ _ _ 6 249 hW (valN_var _ _ _ _ _ (cc_dim c0 hd av bv))
   intro q hq
   simp only [maAndAssumesW, writerCells_tensor,
     cellsEq_ketE_stride maDefs F _ _ _ 0 3 2 av
@@ -270,7 +270,7 @@ theorem pins (ρ : DensityMat 241) (hv : ValidState ρ)
       (valN_toN (valN_var _ _ _ _ _ (cc_b c0 av bv))),
     cellsEq_ketConst_stride maDefs F _ false _ 2 3 2
       (maBand_wires F (cc c0 av bv) 2 2 (by omega) (by omega) hW),
-    cellsEq_ketConst_stride maDefs F _ false _ 6 1 (241 - 6) hR, List.mem_append, List.mem_map,
+    cellsEq_ketConst_stride maDefs F _ false _ 6 1 (249 - 6) hR, List.mem_append, List.mem_map,
     List.mem_range]
   by_cases h6 : q < 6
   · obtain ⟨i, hi, rfl | rfl | rfl⟩ : ∃ i, i < 2 ∧ (q = 3 * i ∨ q = 3 * i + 1 ∨ q = 3 * i + 2) :=
@@ -282,11 +282,11 @@ theorem pins (ρ : DensityMat 241) (hv : ValidState ρ)
 
 include hn hd in
 /-- **The source meets the row** at every binder instance `a, b < 4`. -/
-theorem source_semantic (hav : av < 4) (hbv : bv < 4) (Cs : BaseCom 241)
-    (hCs : GAt maGadgets ae 241 env 0 maProgC Cs) :
-    SemanticAt maAndRow maDefs F (cc c0 av bv) 241 Cs := by
+theorem source_semantic (hav : av < 4) (hbv : bv < 4) (Cs : BaseCom 249)
+    (hCs : GAt maGadgets ae 249 env 0 maProgC Cs) :
+    SemanticAt maAndRow maDefs F (cc c0 av bv) 249 Cs := by
   have e := gat_eq hCs
-  have htri := measAdder_meets_its_spec F c0 241 0 hn (by norm_num) maCs (maProg_lower 241 0)
+  have htri := measAdder_meets_its_spec F c0 249 0 hn (by norm_num) maCs (maProg_lower 249 0)
   rw [specTriple_eq_runPost, measAdder_binders] at htri
   have hp0 : toN (SExpr.evalF maDefs F c0 (SExpr.pow (.lit 2) (.var "n"))) = 4 :=
     valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
@@ -294,19 +294,19 @@ theorem source_semantic (hav : av < 4) (hbv : bv < 4) (Cs : BaseCom 241)
       (SExpr.pow (.lit 2) (.var "n"))) = 4 :=
     valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn)))
-  have hrun : runPost maDefs F (cc c0 av bv) 241 maMeasAdderReq.assumes maMeasAdderReq.ensures
+  have hrun : runPost maDefs F (cc c0 av bv) 249 maMeasAdderReq.assumes maMeasAdderReq.ensures
       maCs := htri av (by rw [hp0]; exact hav) bv (by rw [hp1]; exact hbv)
   rw [measAdder_assumes, measAdder_ensures] at hrun
-  have hpre : Ket.toVec maDefs F (cc c0 av bv) 241
+  have hpre : Ket.toVec maDefs F (cc c0 av bv) 249
       (.w (((Writer.ketE (.var "a") (maBand 0)).tensor (Writer.ketE (.var "b") (maBand 1))).tensor
-        (Writer.ketConst false (maBand 2)))) = f_to_vec 241 (maG0 2 av bv) := by
+        (Writer.ketConst false (maBand 2)))) = f_to_vec 249 (maG0 2 av bv) := by
     rw [toVec_of_isBasis _ _ _ _ _ rfl, basis_ma F c0 hn av bv]
-  have hens : satisfiesWriter maDefs F (cc c0 av bv) 241
+  have hens : satisfiesWriter maDefs F (cc c0 av bv) 249
       (((Writer.ketE (.var "a") (maBand 0)).tensor
         (Writer.ketE (SExpr.mod (SExpr.add (.var "a") (.var "b"))
           (SExpr.pow (.lit 2) (.var "n"))) (maBand 1))).tensor
         (Writer.ketConst false (maBand 2)))
-      (c_eval maCs (f_to_vec 241 (maG0 2 av bv) * (f_to_vec 241 (maG0 2 av bv))ᴴ)) := by
+      (c_eval maCs (f_to_vec 249 (maG0 2 av bv) * (f_to_vec 249 (maG0 2 av bv))ᴴ)) := by
     have h := hrun
     simp only [runPost, Assertion.toVec, Assertion.asWriter] at h
     rwa [hpre] at h
@@ -319,38 +319,38 @@ theorem source_semantic (hav : av < 4) (hbv : bv < 4) (Cs : BaseCom 241)
       5 env maProgC shift_free.1 hadm (Option.isSome_iff_exists.mp main_dict) hCs
   refine ⟨⟨_, rfl, rfl⟩, ⟨_, measAdder_ensures, rfl⟩, fun ρ hρ ↦ ?_⟩
   obtain ⟨hv, hA, -⟩ := hρ
-  have hsat : satisfiesWriter maDefs F (cc c0 av bv) 241 maAndAssumesW ρ := hA
+  have hsat : satisfiesWriter maDefs F (cc c0 av bv) 249 maAndAssumesW ρ := hA
   have hρ0 := pins F c0 hn hd av bv ρ hv hsat
   subst hρ0 e
   refine ⟨⟨c_eval_psd_preserving maCs _ hv.1, (htr _).trans hv.2⟩, ⟨?_, ?_⟩, ?_⟩
-  · show postHolds maDefs F (cc c0 av bv) 241 maMeasAdderReq.ensures maMeasAdderReq.ensures _
+  · show postHolds maDefs F (cc c0 av bv) 249 maMeasAdderReq.ensures maMeasAdderReq.ensures _
     rw [measAdder_ensures]
     exact hens
   · show (match maMeasAdderReq.ensures with
-      | some assertion => cregHolds maDefs F (cc c0 av bv) 241 _ assertion.creg
+      | some assertion => cregHolds maDefs F (cc c0 av bv) 249 _ assertion.creg
       | none => False)
     rw [measAdder_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · have ho : maMeasAdderReq.outcomes = .none := rfl
-    show outcomesHolds maDefs F (cc c0 av bv) 241 _ maMeasAdderReq.outcomes
+    show outcomesHolds maDefs F (cc c0 av bv) 249 _ maMeasAdderReq.outcomes
     rw [ho]
     trivial
 
 include hn hd in
 /-- **The clean-target premise**: on every valid input meeting the row's `assumes`, the Toffoli
 targets of the source's execution are clean. -/
-theorem source_clean (Cs : BaseCom 241) (hCs : GAt maGadgets ae 241 env 0 maProgC Cs) :
+theorem source_clean (Cs : BaseCom 249) (hCs : GAt maGadgets ae 249 env 0 maProgC Cs) :
     CcxClean (fun ρ ↦ ValidState ρ ∧
-      StateAssertionHolds maDefs F (cc c0 av bv) 241 maAndRow.assumes ρ) Cs := by
+      StateAssertionHolds maDefs F (cc c0 av bv) 249 maAndRow.assumes ρ) Cs := by
   rw [gat_eq hCs]
-  have hS : ∀ ρ : DensityMat 241, (ValidState ρ ∧
-      StateAssertionHolds maDefs F (cc c0 av bv) 241 maAndRow.assumes ρ) →
-      CleanOn 241 [2, 5] ρ := by
+  have hS : ∀ ρ : DensityMat 249, (ValidState ρ ∧
+      StateAssertionHolds maDefs F (cc c0 av bv) 249 maAndRow.assumes ρ) →
+      CleanOn 249 [2, 5] ρ := by
     rintro ρ ⟨hv, hA, -⟩
     rw [pins F c0 hn hd av bv ρ hv hA]
     intro w hw
     have hw' : w = 2 ∨ w = 5 := by simpa using hw
-    have h := FormalRV.QParamPPM.QuarterRotPin.suppAt_f_to_vec_outer 241 w (by omega)
+    have h := FormalRV.QParamPPM.QuarterRotPin.suppAt_f_to_vec_outer 249 w (by omega)
       (maG0 2 av bv)
     rcases hw' with rfl | rfl
     · rwa [maG0_carry 2 av bv 0] at h
@@ -363,12 +363,12 @@ binder instance `a, b < 4`, with error zero: on every valid input meeting the `a
 on the artifact's records, its output is a state that no observable on the 8 data wires tells
 apart from a valid state meeting the `ensures`. -/
 theorem measAdder_and_meets_spec (hav : av < 4) (hbv : bv < 4) :
-    ∃ actual : BaseCom 241,
-      groundDenote (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 241 8 66 240 env
+    ∃ actual : BaseCom 249,
+      groundDenote (CliffordT.ctPolicy ae) (printedLib andLib) 100 100 ae 249 8 68 248 env
         (printed andBody) = some actual ∧
-      ApproxSemanticAt maAndRow maDefs F (cc c0 av bv) 241 8 (pool 240 66 (66 + 174)) 0 actual := by
+      ApproxSemanticAt maAndRow maDefs F (cc c0 av bv) 249 8 (pool 248 68 (68 + 180)) 0 actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_spec_and endpoint
-    (source_semantic F c0 hn hd av bv hav hbv) (source_clean F c0 hn hd av bv) 100 100 58 174 fits
+    (source_semantic F c0 hn hd av bv hav hbv) (source_clean F c0 hn hd av bv) 100 100 60 180 fits
     le_rfl le_rfl
   have hfree := request_free
   rw [hinst, Option.map_some, Option.some.injEq, List.all_eq_true] at hfree

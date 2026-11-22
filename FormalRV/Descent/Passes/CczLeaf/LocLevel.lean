@@ -32,9 +32,10 @@ theorem pendL_W_with (ccz : Bool) (tof : TofForm) (env : VarEnv) (off : Nat) (σ
         rcases hok r (by simp) with h | h
         · exact h.1
         · exact h.1
-      have h := W.seqAll (W_selC (genv := genv) env off σ ccz tof r.src n mn hc)
-        (pendL_W_with ccz tof env off σ ps (n + Block.anc (selC ccz tof r.src))
-          (mn + Block.recs (selC ccz tof r.src)) (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)))
+      have h := W.seqAll (W_selC (genv := genv) env off σ ccz tof r.read r.src n mn hc)
+        (pendL_W_with ccz tof env off σ ps (n + Block.anc (selC ccz tof r.read r.src))
+          (mn + Block.recs (selC ccz tof r.read r.src))
+          (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)))
       rw [← blockList_appendB] at h
       simpa [blocksOf] using h
 
@@ -245,8 +246,9 @@ theorem compile_W_at_with (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz tof 
   obtain ⟨R, hR, ⟨T', σ'⟩, ha, rfl⟩ := hT
   have hD' := Dict_of_dict hR
   rw [selectIRWith_merge] at ha
-  exact level_W_with hcall ccz tof R origin [] T' σ' (by simp) (dict_faithful hD')
-    (by simpa [blocksOf] using ha) env off (by simp) (hadm R hR)
+  exact level_W_with hcall ccz tof (markReadsL R) origin [] T' σ' (by simp)
+    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD')) (by simpa [blocksOf] using ha)
+    env off (by simp) (admitL_markReadsL admC (SynthOK D ae) D ae R env off (hadm R hR))
 
 omit hcall
 

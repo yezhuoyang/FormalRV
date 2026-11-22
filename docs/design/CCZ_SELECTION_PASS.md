@@ -634,9 +634,23 @@ that command at a placement (`AndAlloc.lean`, `and_allocated`), and the allocate
 capsule with error zero for the measured reset of the target followed by the Toffoli window (`AndSound.lean`,
 `rotsSound_and`; on a clean target, `OCapsule.reset_clean`).
 
-The form is `TofForm.andOpen`. Lean takes `S-AND` and `S-AND-OPEN` only where the window is the head of its
-run's merged rotations and the run's first source gate is that Toffoli (`Rules.andHead`, `selectRunSrc`); the
-rest of such a run, and every other run, is selected as under `.autoOpen`. The chain is sound against the
+The form is `TofForm.andOpen`. Under it P4 applies `M-CxPCx` before the merge (`Rules.conjugateCx`,
+`mergeRunW`, `mergeW`), and P5 takes `S-AND` and `S-AND-OPEN` only where the window is the head of its run's
+merged rotations and the run's first source gate is that Toffoli (`Rules.andHead`, `selectRunSrc`), `S-ACCX`
+and `S-ACCX-OPEN` at every other window, and `S-HX` and `S-CXCX` (`Rules.matchH`, `matchCxPair`, in
+`selectRunR`). `S-HX` reads the wire the statement after the run measures, which `markReadsL` writes into the
+run (`Run.read`). The two Clifford rewrites are equalities of rotation products (`CczLeaf/CatIdeal.lean`): a
+rotation of any angle about a `Z` or an `X` on `c` or `t` between two equal `CNOT(c,t)` has the ideal of the
+rotation about the conjugated axis (`ideal_cxConj`, from `cnot_conj_padX` beside `cnot_conj_padZ`), so P4's
+output has the product of the run's source (`conjugateCxF_ideal`, `mergedW_ideal`); the six quarters of
+`CX(c,t) CX(c,u)` have the ideal of P4's five rotations of them, for either sign of the Pauli `Z_c`
+(`ideal_cxPair`). The `X`-coupled quarter is `Tmpl.quarterX` (text `Allocation.quarterXAt`). Its gadget is the
+quarter gadget conjugated by `H` on its ancilla: `QParamPPM/Quarter/GenericQuarterX.lean` proves it is the
+rotation `rotOf (−π/4) P`, or `rotOf (π/4) P` with the frame after it, followed by junk on its resource wires
+(`quarterXCommand_channel`, `quarterXCommand_frame_channel`, `qxJunk`), and `CczLeaf/QuarterXSound.lean` that
+the template scopes, allocates (`quarterX_allocated`) and is one observable capsule with error zero for its
+rotation (`rotsSound_quarterX`). The run lemma `Mixed.mixed_acc_withR` covers every choice of P5, for every
+read. The chain is sound against the
 lowering relation `AndL` (the source's execution with the measured reset of the target in front of those
 Toffolis; `CczLeaf/AndRef.lean`), with the run rule `runSound_and` and the endpoints
 `ground_endpoint_synth_and`, `CliffordT.ground_endpoint_ct_and` (`CczLeaf/AndRun.lean`,
@@ -645,8 +659,9 @@ Toffolis; `CczLeaf/AndRef.lean`), with the run rule `runSound_and` and the endpo
 specification (`endpoint_spec_and`, `CczLeaf/AndElim.lean`); the premise is established on a command by
 `CleanTriple` and on a source by the judgment `ZeroJ` (`CczLeaf/AndClean.lean`).
 `Examples/MeasAdder/AndEndpoint.lean` takes the measured adder at two bits through all of it: under `.andOpen`
-it meets the program row with every wire beyond the adder at `|0>` (`measAdder_and_meets_spec`). Not in Lean:
-`S-AND` at a window that is not the head of its run (OCaml takes it, Lean lays `S-ACCX` there); `S-HX`,
-`S-CXCX` and `M-CxPCx`. On the library of `MeasAdder.prog` Lean's text under `.andOpen` is OCaml's under
-`--and-open` for 9 of the 12 gadgets; `gidneyInterior`, `gidneyMeasInteriorRev` and `gidneyMeasFirstRev` differ
-by `S-CXCX` only.
+it meets the program row with every wire beyond the adder at `|0>` (`measAdder_and_meets_spec`). On
+`MeasAdder.prog` (12 gadgets) and `AliceBob.prog` (52 gadgets) Lean's text under `.andOpen` is OCaml's under
+`--and-open` for every gadget and for the program, checked by kernel reduction against the OCaml output; no
+`--and-open` artifact is installed. Not in Lean: `S-AND` at a window that is not the head of its run, or whose
+run's first source gate is not its Toffoli (OCaml lays `AndTel` there, Lean `S-ACCX`); neither program has
+such a window.

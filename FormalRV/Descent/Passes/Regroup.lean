@@ -56,7 +56,7 @@ def Faithful (R : RotIR) : Prop := ∀ r ∈ leavesL R, r.Faithful
 theorem fuse_leaves {A B : RotIR} {r : Run} (h : r ∈ leavesL (fuse A B)) :
     r ∈ leavesL A ∨ r ∈ leavesL B ∨
       ∃ r₁ ∈ leavesL A, ∃ r₂ ∈ leavesL B,
-        r = ⟨r₁.rots ++ r₂.rots, r₁.dist ++ r₂.dist, .seq r₁.src r₂.src⟩ := by
+        r = ⟨r₁.rots ++ r₂.rots, r₁.dist ++ r₂.dist, .seq r₁.src r₂.src, r₂.read⟩ := by
   unfold fuse at h
   split at h
   · rename_i _ r₁ ra r₂ rb hA
