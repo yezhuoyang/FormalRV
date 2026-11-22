@@ -1,6 +1,7 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Addition
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -43,8 +44,10 @@ At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.40
 `2.46` runs.
 
 `ionq_mean_success_runs`: the same for the model the runs define (`Exact/Model.iqMdl`), the
-callees' premise discharged (`Exact/ModelAdd.iq_contracts`); left are `hcurve`, `hp` for it and
-four facts of the point (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
+callees' premise discharged (`Exact/ModelAdd.iq_contracts`) and the curve discharged
+(`Exact/Curve.iq_curve`) for tables holding the multiples of a generator of order `ordR` on a curve
+over the prime field; left are `hp` for that model, `Λ` and four facts of the point (`2 ≤ kappa`,
+`2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
 -/
 
 set_option autoImplicit false
@@ -220,9 +223,12 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
 
 open scoped Classical in
 /-- **The mean success for the model the runs define**: `ionq_mean_success` with the callees'
-named premise discharged (`Exact/ModelAdd.iq_contracts` for `Exact/Model.iqMdl`), at a point that
-meets four facts the runs on words use.  The premises left of the arithmetic are `hcurve` and `hp`
-for that model: statements about the data the runs compute. -/
+named premise discharged (`Exact/ModelAdd.iq_contracts` for `Exact/Model.iqMdl`) and the curve
+discharged (`Exact/Curve.iq_curve`): a window is exact when its chain of steps meets its
+conditions and computes the reduced affine sum of the table's entry, and the tables hold the
+multiples of a generator of order `ordR` on a curve over the prime field.  Left: the masks'
+failure bound `hp` for that model, the fault budget `Λ`, and four facts of the point the runs on
+words use. -/
 theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
     (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
     (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
@@ -242,17 +248,14 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
     -- four facts of the paper's point the runs on words use
     (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
     (hth : v0 "tcD0" ≤ v0 "hwid")
-    (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v0) (iqNE v0 - iqNA v0),
-      iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e →
-      iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e' →
-      (iqData v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e =
-        iqData v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e' ↔
-        (e.1.val + v0 "dlog" * e.2.val) % v0 "ordR" =
-          (e'.1.val + v0 "dlog" * e'.2.val) % v0 "ordR"))
+    -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
+    -- the tables of each choice of the masks holding its multiples
+    [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
+    (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
+    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (p : ℝ)
     (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
-      ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e then 0
-        else 1) ≤ p)
+      ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 (v0 "dim")) e then 0 else 1) ≤ p)
     -- the command each run's source eventually lowers to, and the run's bound
     (Cs : Ω → BaseCom (v0 "dim"))
     (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
@@ -282,14 +285,22 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
       ∑ ω, w ω *
         (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re :=
   ionq_mean_success F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
-    (fun ω ↦ Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) (fun ω ↦ by
+    (fun ω ↦ Exact.iqMdl (aenv ω) v0 (v0 "dim")) (fun ω ↦ by
       have hreqω : SProp'.holds iqDefs (F + 6) (c ω) iqTop.requires := by
         have h := hreq ω
         rwa [row_clauses.1, row_defs] at h
       exact Exact.iq_contracts (aenv ω) (env ω) (withNum v0 (num ω)) (v0 "dim") (hargs ω)
         (Admission.iq_adm_of_requires (F + 6) (c ω) _ (hv ω) hreqω) hk2 hd2 ht2 hth
         (iq_req_of_requires (F + 6) (c ω) _ (hv ω) hreqω).layout.1)
-    hcurve w hw0 hw1 p hp Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
+    (fun ω ↦ by
+      have hreqω : SProp'.holds iqDefs (F + 6) (c ω) iqTop.requires := by
+        have h := hreq ω
+        rwa [row_clauses.1, row_defs] at h
+      have hn2 : v0 "nb" + 2 ≤ v0 "w0" + v0 "nWin" * v0 "wWin" :=
+        (iq_req_of_requires (F + 6) (c ω) _ (hv ω) hreqω).n2
+      exact Exact.iq_curve (aenv ω) v0 (v0 "dim") W ha₁ ha₂ ha₃ Gpt hord (htab ω)
+        (by simp only [iqNA, iqNE]; omega))
+    w hw0 hw1 p hp Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
 
 #verify_clean ionq_mean_success

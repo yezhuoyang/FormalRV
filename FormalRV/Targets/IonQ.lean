@@ -40,6 +40,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.AffineAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Live
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Model
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 
 /-!
 # Build target `FormalRV.Targets.IonQ`

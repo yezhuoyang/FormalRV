@@ -7,8 +7,9 @@ row carried to the stored `.qppm` by the certified compilation, the `.qppm`'s ow
 the approximation error and the located logical error as separate terms, and from them a success
 probability per run and a number of runs. Every link is stated and proved in Lean
 (`lake build FormalRV.Targets.IonQ`). The chain is conditional: four premises are named
-hypotheses of `MeanSuccess.ionq_mean_success`; `ionq_mean_success_runs` discharges the first, the
-callees' contracts, for the model the runs define, and three remain ([below](#the-premises)).
+hypotheses of `MeanSuccess.ionq_mean_success`; `ionq_mean_success_runs` discharges the first two,
+the callees' contracts and the curve, for the model the runs define, and two remain
+([below](#the-premises)).
 
 ```mermaid
 flowchart LR
@@ -78,9 +79,11 @@ extension.
 ## The premises
 
 `MeanSuccess.ionq_mean_success` names four hypotheses. `MeanSuccess.ionq_mean_success_runs`
-discharges the first for the model the runs define, at a point that also meets four facts the runs
-on words use (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`; the paper's point meets them).
-The other three are not proved.
+discharges the first two for the model the runs define, at a point that also meets four facts the
+runs on words use (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`; the paper's point meets
+them), for a curve with `a₁ = a₂ = a₃ = 0` over the prime field of `2^nb − cc`, a generator of order
+`ordR` and tables that hold its multiples (standard facts of secp256k1 and of the classical
+precomputation, stated as hypotheses). The other two are not proved.
 
 1. **The callees' contracts**
    ([Compilation/Exact/Contracts](Compilation/Exact/Contracts.lean) `IqContracts`), statements
@@ -99,28 +102,32 @@ The other three are not proved.
    lookup's step XORs the registers by the tables' entries; a point addition admits the data on
    which its chain of steps meets its parts' conditions (no wrap addition leaves a sign), holds
    each table's entry under the control where it clears, keeps the window wires and leaves its
-   ancillas and scratch clear, on every word with that data (`AddOk`), and its step is the
-   chain's data (`addNx`). `iq_add` reads the point addition's runs by
+   ancillas and scratch clear, on every word with that data (`AddOk`), and computes exactly: its
+   data is a point in reduced coordinates and its step the reduced affine sum with the table's
+   entry (`AddExact`); its step is the chain's data (`addNx`). `iq_add` reads the point addition's runs by
    [Run/AffineAdd](Compilation/Run/AffineAdd.lean) `affineAdd_run`: the clearings' signs and the
    phase repair's cancel, the coefficient is a count of releases, the tapes live on it are those
    whose tags agree with the outcomes (the all-false tape among them, [Run/Live](Compilation/Run/Live.lean)),
    and the records it leaves depend on the tape alone (`Run/Affine.steps_rec`, `steps_dat`).
-   What the runs compute, and on which data they compute it, is thereby the business of the next
-   two premises.
+   Whether the runs compute that, and on which data, is thereby the business of the failure
+   bound.
 
    What the readout argument uses of the two commands on every input, the failing ones included,
    is a theorem ([Compilation/Callees](Compilation/Callees.lean) `iq_windows_ok`): they exist,
    preserve trace, never touch the readout's records and read the exponent window wires as
    controls.
 2. **The curve** (`hcurve`). On the pairs of scalars with every window exact, the data after the
-   windows determines the group element `[a + d·b]G`: the tables are multiples of two points of a
-   group of order `ordR`, and the model's step is the group law. For the model the runs define
-   this is the paper's arithmetic as a classical computation: that the chain of a point
-   addition (the approximate modular operations, the recorded binary GCD's division and
-   multiplication, the square-subtract) computes the affine addition of the table's point.
+   windows determines the group element `[a + d·b]G`. **Discharged** for the model the runs
+   define ([Compilation/Exact/Curve](Compilation/Exact/Curve.lean) `iq_curve`): on exact windows
+   the data is the point the read bits stand for (`iq_traj`, the reduced affine sum being the sum
+   on the curve, Mathlib's `WeierstrassCurve.Affine.Point.add_of_X_ne`), and two points are equal
+   exactly when their scalars are congruent modulo the generator's order.
 3. **The failure bound** (`hp`). Every pair of scalars has an inexact window with probability at
    most `p` over the masks; for the model the runs define, a window is inexact when its chain's
-   conditions (`AddOk`) fail on the data it meets. The paper's `p_f = 0.03346` rests on a Monte Carlo estimate for the
+   conditions (`AddOk`) fail on the data it meets or its result is not the reduced affine sum
+   (`AddExact`). This carries the paper's arithmetic as a classical computation (the approximate
+   modular operations, the recorded binary GCD's division and multiplication, the square-subtract)
+   and its failure rate. The paper's `p_f = 0.03346` rests on a Monte Carlo estimate for the
    in-place multiplications.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the

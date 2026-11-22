@@ -236,7 +236,7 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
         if_neg (by simp only [iqXw, iqR0, iqRb, iqQ] at *; omega),
         if_neg (by simp only [iqR0, iqRb] at *; omega)]
       exact hzb w h
-  have hG' : AddOk aenv v dim m a (z % 2 ^ iqQ v) := hG
+  have hG' : AddOk aenv v dim m a (z % 2 ^ iqQ v) := hG.1
   obtain ⟨hP0, hN0, hH0, hWin0, hCl0⟩ := hG' st.word hT
   -- the steps at the run's tape have the data of the all-false tape
   have hsh := affDesc_shape aenv falseTape tape (v "nb") (v "gM") (v "w0") (v "wWin") (v "kappa")

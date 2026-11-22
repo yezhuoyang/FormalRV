@@ -116,7 +116,7 @@ builds (2026-11-21, 4,721 jobs, every theorem accepted by `#verify_clean`):
 - `Semantic/Compilation/Control`: `Contracts`, `Leaves` (9 s), `Arithmetic` (21 s), `Lookups` (7 s),
   `Affine` (25 s), `Top`;
 - `Semantic/Compilation/Exact`: `Contracts`, `LookupWords`, `Lookup` (6 s), `FirstWindow`, `Addition`,
-  `Model`, `ModelAdd` (84 s), with
+  `Model`, `ModelAdd` (84 s), `Curve`, with
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
@@ -180,7 +180,7 @@ The theorems, in the order they compose:
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
-| `iq_first`, `iq_add`, `iq_contracts`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; so the mean bound holds with `hcurve`, `hp` for that model left |
+| `iq_first`, `iq_add`, `iq_contracts`, `iq_curve`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; and, on exact windows, the data the point the read bits stand for on the curve (`iq_curve`: data equal exactly when `a + dlog·b` is congruent modulo the generator's order); so the mean bound holds with `hp` for that model and `Λ` left |
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
 
 The chain's premises, named hypotheses of `ionq_mean_success`: the two callees' contracts (`IqContracts`:
@@ -188,8 +188,9 @@ for an integer model, the model reads the words of the first lookup and the runs
 words by the reference interpreter of the source), the curve's group law on the exact pairs (`hcurve`), the
 masks' failure bound (`hp`) and the fault budget `Λ`. `ionq_mean_success_runs` discharges the first for the
 model the runs define, at a point that meets four further facts (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`,
-`tcD0 ≤ hwid`, all true at the paper's point); `hcurve`, `hp` for that model and `Λ` are proved nowhere
-([semantic guide](../../Semantic/README.md#the-premises)).
+`tcD0 ≤ hwid`, all true at the paper's point), and the second for a curve over the prime field of
+`2^nb − cc` whose generator has order `ordR` and whose multiples the tables hold; `hp` for that model
+and `Λ` are proved nowhere ([semantic guide](../../Semantic/README.md#the-premises)).
 
 One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the
 program's `q:` header through `SpecParse.normOps`, as the semantic lines are read. The header is printed with

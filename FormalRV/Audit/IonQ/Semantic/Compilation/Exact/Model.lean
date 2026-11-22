@@ -18,7 +18,9 @@ statement about the runs alone; what the model computes is then the business of 
   (`Run/AffineAdd.affDesc` at the window's arguments, `iqS`) meets its parts' conditions, holds
   the entries where it clears (`AffHold`), keeps the window wires, leaves the lookups' ancillas
   and every wire off the registers clear, on every word with that data whatever its records
-  (`AddOk`); its step `addNx` is the chain's data.
+  (`AddOk`), and computes exactly: the data is a point in reduced coordinates and the step its
+  reduced affine sum with the table's entry (`AddExact`, `ptData`, `affSum`, modulo `iqP`); its
+  step `addNx` is the chain's data.
 
 `iqMdl`: the model.  `iq_first`, `iq_init`, `iq_inj`: three of the four parts of
 `IqContracts` for it.
@@ -122,6 +124,33 @@ noncomputable def addNx (aenv : ArrEnv) (v : String → Nat) (m a d : Nat) : Nat
     if iqWin v w ∨ (iqAnc v ≤ w ∧ w < iqAnc v + (v "wWin" - 1)) then false
     else stepsT (iqS aenv falseTape v m) (iqW v d a) w)
 
+/-! ## What a point addition is to compute -/
+
+/-- The modulus `2^nb − cc`. -/
+def iqP (v : String → Nat) : Nat := 2 ^ v "nb" - v "cc"
+
+/-- The data of a clean word whose registers hold the point `(x, y)`, the flag set. -/
+def ptData (v : String → Nat) (x y : Nat) : Nat := 2 ^ iqCtl v + 2 ^ (v "nb" + 1) * x + y
+
+/-- **The affine sum** of the points `(x, y)` and `(tx, ty)` modulo `p`, reduced: the slope
+`(y − ty)/(x − tx)`, `x₃ = ℓ² − x − tx`, `y₃ = ℓ·(x − x₃) − y`. -/
+noncomputable def affSum (p x y tx ty : Nat) : Nat × Nat :=
+  let l : ZMod p := ((y : ZMod p) - ty) * ((x : ZMod p) - tx)⁻¹
+  let x₃ : ZMod p := l ^ 2 - x - tx
+  (x₃.val, (l * ((x : ZMod p) - x₃) - y).val)
+
+/-- **Window `m + 1` computes exactly**: its data is a point `(x, y)` in reduced coordinates whose
+`x` is not the table entry's, and its step is the reduced affine sum with the entry
+`(Tx[tOff + a], Ty[tOff + a])`. -/
+def AddExact (aenv : ArrEnv) (v : String → Nat) (m a d : Nat) : Prop :=
+  ∃ x y, x < iqP v ∧ y < iqP v ∧ d = ptData v x y ∧
+    (x : ZMod (iqP v)) ≠ (tableOf aenv "Tx" (2 ^ v "w0" + m * 2 ^ v "wWin" + a) : ZMod (iqP v)) ∧
+    addNx aenv v m a d = ptData v
+      (affSum (iqP v) x y (tableOf aenv "Tx" (2 ^ v "w0" + m * 2 ^ v "wWin" + a))
+        (tableOf aenv "Ty" (2 ^ v "w0" + m * 2 ^ v "wWin" + a))).1
+      (affSum (iqP v) x y (tableOf aenv "Tx" (2 ^ v "w0" + m * 2 ^ v "wWin" + a))
+        (tableOf aenv "Ty" (2 ^ v "w0" + m * 2 ^ v "wWin" + a))).2
+
 /-! ## The model -/
 
 /-- **The model the runs define.** -/
@@ -131,7 +160,7 @@ noncomputable def iqMdl (aenv : ArrEnv) (v : String → Nat) (dim : Nat) : IqMod
   Cl := iqCl v
   G k a d := match k with
     | 0 => True
-    | m + 1 => AddOk aenv v dim m a d
+    | m + 1 => AddOk aenv v dim m a d ∧ AddExact aenv v m a d
   nx k a d := match k with
     | 0 => firstNx aenv v a d
     | m + 1 => addNx aenv v m a d
