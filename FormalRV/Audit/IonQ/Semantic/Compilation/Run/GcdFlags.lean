@@ -15,6 +15,8 @@ None of the four measures: they only change the word.
   the XOR of the two, wire `P k` takes what `Q k` held.
 * `flagWire`, `gcdStore_run`, `gcdFetch_run`: the two gadgets, the loop with the flag wires
   first and with the register wires first.
+* `c6W`, `d6W`, `storeW`, `fetchW`: the four gadgets as changes of the word, each a change off
+  the records (`c6W_offRec`, …) when its wires are.
 -/
 
 set_option autoImplicit false
@@ -531,6 +533,27 @@ theorem pairS_off (P Q : Nat → Nat) (g : Word) :
         update_neq _ _ _ _ (h k (Nat.lt_succ_self k)).2]
       exact pairS_off P Q g k (fun i hi ↦ h i (by omega))
 
+/-- The loop reads the word on its own wires only. -/
+theorem pairS_agree (P Q : Nat → Nat) {g g' : Word} :
+    ∀ (k : Nat) {u : Nat}, (∀ i < k, g (P i) = g' (P i) ∧ g (Q i) = g' (Q i)) → g u = g' u →
+      pairS P Q g k u = pairS P Q g' k u
+  | 0, _, _, h => h
+  | k + 1, u, hk, h => by
+      rw [pairS, pairS, (hk k (Nat.lt_succ_self k)).1, (hk k (Nat.lt_succ_self k)).2]
+      unfold update
+      split_ifs
+      · rfl
+      · rfl
+      · exact pairS_agree P Q k (fun i hi ↦ hk i (by omega)) h
+
+/-- **The loop is a change off the records** when its wires are. -/
+theorem pairS_offRec {P Q : Nat → Nat} {k cb tot : Nat}
+    (hP : ∀ i < k, P i < cb ∨ cb + tot ≤ P i) (hQ : ∀ i < k, Q i < cb ∨ cb + tot ≤ Q i) :
+    OffRec cb tot (fun g ↦ pairS P Q g k) :=
+  ⟨fun R u h1 h2 ↦ pairS_off P Q R k (fun i hi ↦
+      ⟨by have := hP i hi; omega, by have := hQ i hi; omega⟩),
+    fun R R' h u hu ↦ pairS_agree P Q k (fun i hi ↦ ⟨h _ (hP i hi), h _ (hQ i hi)⟩) (h u hu)⟩
+
 set_option maxHeartbeats 2000000 in
 /-- **A loop of `CX` pairs between two families of wires**: for `k < m`, `CX (P k) (Q k)` then
 `CX (Q k) (P k)`. -/
@@ -591,6 +614,20 @@ theorem flagWire_eval (M j uB wB i : Nat) :
   unfold flagWire
   rcases Nat.mod_two_eq_zero_or_one (5 * j + i) with h | h <;> simp [h]
 
+/-- A flag's register wire is one of the top wires of `w` or of `u`. -/
+theorem flagWire_mem {M j uB wB i : Nat} (h : (5 * j + i) / 2 < M) :
+    (wB ≤ flagWire M j uB wB i ∧ flagWire M j uB wB i < wB + M) ∨
+      (uB ≤ flagWire M j uB wB i ∧ flagWire M j uB wB i < uB + M) := by
+  unfold flagWire
+  split_ifs <;> omega
+
+/-- Two flags of a group have two register wires. -/
+theorem flagWire_inj {M j uB wB i k : Nat} (hd : uB + M ≤ wB ∨ wB + M ≤ uB)
+    (hi : (5 * j + i) / 2 < M) (hk : (5 * j + k) / 2 < M)
+    (h : flagWire M j uB wB i = flagWire M j uB wB k) : i = k := by
+  unfold flagWire at h
+  split_ifs at h <;> omega
+
 /-- **`iqGcdStore(M, j, uB, wB, zB)` on words**, called on the caller's wires: each of the five
 flag wires from `zB` is exchanged with its register wire, which takes the XOR of the two. -/
 theorem gcdStore_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -648,6 +685,63 @@ theorem gcdFetch_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   · simp [nexpr_eval]
   · simp [nexpr_eval]
     exact flagWire_eval M j uB wB k
+
+/-! ## The four gadgets as changes of the word -/
+
+/-- The word after `iqCompress6(b)`. -/
+def c6W (b : Nat) (g : Word) : Word :=
+  seg b 6 (c6bits (g b) (g (b + 1)) (g (b + 2)) (g (b + 3)) (g (b + 4)) (g (b + 5))) g
+
+/-- The word after `iqDecompress6(b)`. -/
+def d6W (b : Nat) (g : Word) : Word :=
+  seg b 6 (d6bits (g b) (g (b + 1)) (g (b + 2)) (g (b + 3)) (g (b + 4)) (g (b + 5))) g
+
+/-- The word after `iqGcdStore(M, j, uB, wB, zB)`. -/
+def storeW (M j uB wB zB : Nat) (g : Word) : Word :=
+  pairS (fun k ↦ zB + k) (flagWire M j uB wB) g 5
+
+/-- The word after `iqGcdFetch(M, j, uB, wB, zB)`. -/
+def fetchW (M j uB wB zB : Nat) (g : Word) : Word :=
+  pairS (flagWire M j uB wB) (fun k ↦ zB + k) g 5
+
+theorem c6W_offRec {b cb tot : Nat} (h : b + 6 ≤ cb ∨ cb + tot ≤ b) : OffRec cb tot (c6W b) := by
+  refine ⟨fun R u h1 h2 ↦ seg_out (by omega), fun R R' hR u hu ↦ ?_⟩
+  unfold c6W
+  rw [hR b (by omega), hR (b + 1) (by omega), hR (b + 2) (by omega), hR (b + 3) (by omega),
+    hR (b + 4) (by omega), hR (b + 5) (by omega)]
+  unfold seg
+  split_ifs
+  · rfl
+  · exact hR u hu
+
+theorem d6W_offRec {b cb tot : Nat} (h : b + 6 ≤ cb ∨ cb + tot ≤ b) : OffRec cb tot (d6W b) := by
+  refine ⟨fun R u h1 h2 ↦ seg_out (by omega), fun R R' hR u hu ↦ ?_⟩
+  unfold d6W
+  rw [hR b (by omega), hR (b + 1) (by omega), hR (b + 2) (by omega), hR (b + 3) (by omega),
+    hR (b + 4) (by omega), hR (b + 5) (by omega)]
+  unfold seg
+  split_ifs
+  · rfl
+  · exact hR u hu
+
+/-- The flags' register wires are off the records when the two registers are. -/
+theorem flagWire_offRec {M j uB wB cb tot : Nat} (hjM : (5 * j + 4) / 2 < M)
+    (hu : uB + M ≤ cb ∨ cb + tot ≤ uB) (hw : wB + M ≤ cb ∨ cb + tot ≤ wB) {i : Nat}
+    (hi : i < 5) : flagWire M j uB wB i < cb ∨ cb + tot ≤ flagWire M j uB wB i := by
+  have h := flagWire_mem (M := M) (j := j) (uB := uB) (wB := wB) (i := i) (by omega)
+  omega
+
+theorem storeW_offRec {M j uB wB zB cb tot : Nat} (hjM : (5 * j + 4) / 2 < M)
+    (hu : uB + M ≤ cb ∨ cb + tot ≤ uB) (hw : wB + M ≤ cb ∨ cb + tot ≤ wB)
+    (hz : zB + 6 ≤ cb ∨ cb + tot ≤ zB) : OffRec cb tot (storeW M j uB wB zB) :=
+  pairS_offRec (fun i hi ↦ by show zB + i < cb ∨ cb + tot ≤ zB + i; omega)
+    (fun _ hi ↦ flagWire_offRec hjM hu hw hi)
+
+theorem fetchW_offRec {M j uB wB zB cb tot : Nat} (hjM : (5 * j + 4) / 2 < M)
+    (hu : uB + M ≤ cb ∨ cb + tot ≤ uB) (hw : wB + M ≤ cb ∨ cb + tot ≤ wB)
+    (hz : zB + 6 ≤ cb ∨ cb + tot ≤ zB) : OffRec cb tot (fetchW M j uB wB zB) :=
+  pairS_offRec (fun _ hi ↦ flagWire_offRec hjM hu hw hi)
+    (fun i hi ↦ by show zB + i < cb ∨ cb + tot ≤ zB + i; omega)
 
 #verify_clean compress6_run
 #verify_clean decompress6_run

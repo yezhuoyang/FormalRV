@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-21, 4,715 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-21, 4,716 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-21, 4,715 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), `GcdGroup`, with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -166,6 +166,7 @@ The theorems, in the order they compose:
 | `halveMod_run`, `doubleMod_run` | `iqHalveMod` and `iqDoubleMod` on a register of `n + 1` wires, a scratch of `2·kap` wires and `kap − 1` records are runs of `kap − 1` releases with no sign; the register ends at the closed forms `halveVal` and `doubleVal` of its number, the scratch clear |
 | `zeroPSwap_run` | `iqZeroPSwap` on a register of `n` wires, `tau` ladder wires and `tau` records is a run of `tau` releases with no sign when the top `tau` bits of `2^n − K` equal its low bit; the register ends at `zswapVal`, XORed with `2^n − K` when the control is set and its top `tau` bits equal its low bit, the ladder clear |
 | `gcdDivAdd_shaped`, `gcdDivStep_shaped`, `gcdMulStep_shaped` | `iqGcdDivAdd`, `iqGcdDivStep` and `iqGcdMulStep` on the operand, the accumulator of `n + 1` wires, the carries, the two flags and a record slot of `n + 2·kap + del + tau − 2` wires are runs with the descriptions `divAddDesc`, `divStepDesc`, `mulStepDesc` and no sign, on the inputs on which the step's wrap addition has its truncated comparison equal to its carry (`wrapOk`) and, when the step swaps zero and the modulus, for a modulus whose top `tau` bits equal its low bit; the registers end at the closed forms `divAddVal`, `cswapA`, `cswapB`, `mulStepVal` |
+| `gcdGroup_shaped`, `gcdUngroup_shaped` | `iqGcdGroup` and `iqGcdUngroup` on the two registers, the six flags, the carries and three record slots of `n + 2 + tr` wires are runs with the descriptions `gcdGroupDesc`, `gcdUngroupDesc` and no sign: the word is `gcdGroupW` (three steps, the flags compressed, five of them stored in the registers) or `gcdUngroupW` (the flags fetched and decompressed, three inverse steps) of the word with the records written, with no hypothesis on the registers' contents |
 | `sqLow_run`, `sqHigh_run`, `sqCross_run`, `squareSub_run` | the square-subtract on the inputs on which every wrap addition's truncated comparison is its carry: each part computes a square, adds and subtracts it into the target and uncomputes it, with no sign left; the target holds `squareSubVal`, every other register is as it was, and the run's live tapes, releases, tape positions and records are the description `squareSubDesc`, which does not depend on the data |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |

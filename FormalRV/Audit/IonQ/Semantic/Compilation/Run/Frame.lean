@@ -12,8 +12,12 @@ description that do not depend on the data are kept together here, and compose b
   has the description `D`, leaves no sign and ends in the word `f`.
 * `Desc.then`: one after the other, the second from the tape position and the record wire where
   the first ends; `Shaped.bind`.  `Desc.Fits`: the change of records stays in the description's
-  slot; `Desc.Fits.then`.  `relDesc`, `wrapDesc`: a run of releases, the wrap addition.
+  slot; `Desc.Fits.then`.  `relDesc`, `wrapDesc`: a run of releases, the wrap addition;
+  `slotDesc`: a run of releases in a slot of more records than it writes.
   `wrapOk`: the inputs on which the wrap addition leaves no sign (`sgn_wrapOk`).
+* `OffRec`: a change of the word that keeps the records and does not read them.  It passes a
+  change of the records only (`OffRec.comm`), so a composite's word is written as its change of
+  the data applied to its change of the records: `Shaped.bindOff`, `Shaped.afterOff`.
 * `Inv3`: a word between two calls of a gadget that writes up to three registers and consecutive
   record slots.  It agrees with the first word off the three registers and the records, holds
   three values, has the records from the next free wire clear, and its records are a change `Fc`
@@ -76,6 +80,13 @@ def relDesc (r : Nat) : Nat → Nat → Desc := fun p cb ↦
 theorem relDesc_fits (r : Nat) : Desc.Fits (relDesc tape r) := fun _ _ ↦
   RecT.ofSeg _ (Nat.le_refl _) (Nat.le_refl _)
 
+/-- `r` releases in a slot of `w` records: the first `r` take the outcomes. -/
+def slotDesc (r w : Nat) : Nat → Nat → Desc := fun p cb ↦
+  ⟨relLive tape p r, r, 2 * r, w, seg cb r (relOut tape p)⟩
+
+theorem slotDesc_fits {r w : Nat} (h : r ≤ w) : Desc.Fits (slotDesc tape r w) := fun _ cb ↦
+  RecT.ofSeg _ (Nat.le_refl _) (Nat.add_le_add_left h cb)
+
 /-- The wrap addition. -/
 def wrapDesc (w kap del : Nat) : Nat → Nat → Desc := fun p cb ↦
   ⟨wrapLive w kap del tape p, w + kap + del - 1, 2 * (w + kap + del) - 1, w + kap + del - 1,
@@ -111,6 +122,11 @@ theorem Rel.shaped {r cb : Nat} {f : Word} (h : Rel tape run s r f) :
     Shaped run s (relDesc tape r s.pos cb) f :=
   h
 
+/-- A run of releases is a shaped run in a slot of `w` records. -/
+theorem Rel.slot {r cb : Nat} (w : Nat) {f : Word} (h : Rel tape run s r f) :
+    Shaped run s (slotDesc tape r w s.pos cb) f :=
+  h
+
 /-- A described run whose coefficient is a power of `√2/2` is a shaped run. -/
 theorem Shaped.of_is {L : Prop} {c : ℂ} {f : Word} {n : Nat} (h : run.Is s L c f n) (D : Desc)
     (hL : L ↔ D.L) (hc : c = (Real.sqrt 2 / 2 : ℂ) ^ D.r) (hn : n = D.n) : Shaped run s D f :=
@@ -135,6 +151,68 @@ theorem Shaped.then_word {e : WState → WRun} {f f' : Word} {D : Desc} (h : Sha
   WRun.Is.then_word h he
 
 end Shaped
+
+/-! ## Changes off the records -/
+
+/-- **A change of the word off the records `[cb, cb + tot)`**: the records are kept, and off
+them the result does not read them. -/
+structure OffRec (cb tot : Nat) (X : Word → Word) : Prop where
+  keep : ∀ (R : Word) (u : Nat), cb ≤ u → u < cb + tot → X R u = R u
+  blind : ∀ (R R' : Word), (∀ v, v < cb ∨ cb + tot ≤ v → R v = R' v) →
+    ∀ u, u < cb ∨ cb + tot ≤ u → X R u = X R' u
+
+theorem OffRec.id (cb tot : Nat) : OffRec cb tot (fun R ↦ R) :=
+  ⟨fun _ _ _ _ ↦ rfl, fun _ _ h u hu ↦ h u hu⟩
+
+theorem OffRec.comp {cb tot : Nat} {X Y : Word → Word} (hX : OffRec cb tot X)
+    (hY : OffRec cb tot Y) : OffRec cb tot (fun R ↦ X (Y R)) :=
+  ⟨fun R u h1 h2 ↦ (hX.keep (Y R) u h1 h2).trans (hY.keep R u h1 h2), fun R R' h u hu ↦
+    hX.blind (Y R) (Y R') (fun v hv ↦ hY.blind R R' h v hv) u hu⟩
+
+/-- **A change of the records passes a change off them.** -/
+theorem OffRec.comm {cb tot : Nat} {X F : Word → Word} (hX : OffRec cb tot X)
+    (hF : RecT cb tot F) (R : Word) : F (X R) = X (F R) := by
+  funext u
+  by_cases hin : cb ≤ u ∧ u < cb + tot
+  · rw [hX.keep _ u hin.1 hin.2]
+    exact hF.on _ _ (fun v hv1 hv2 ↦ hX.keep R v hv1 hv2) u hin.1 hin.2
+  · rw [hF.off _ u (by omega)]
+    exact hX.blind _ _ (fun v hv ↦ (hF.off R v hv).symm) u (by omega)
+
+section ShapedOff
+
+variable {run : WRun} {s : WState}
+
+/-- **Shaped runs one after the other, their words changes off the records.**  The first ends in
+the change `X1` of its records' change; the second, from that word, in `X2` of its own.  The two
+together end in `X2` after `X1` of the two changes of the records. -/
+theorem Shaped.bindOff {A B : Nat → Nat → Desc} {cb c0 tot : Nat} {X1 X2 : Word → Word}
+    {e : WState → WRun} (h1 : Shaped run s (A s.pos cb) (X1 ((A s.pos cb).F s.word)))
+    (h2 : Shaped (e ⟨s.coef * (Real.sqrt 2 / 2 : ℂ) ^ (A s.pos cb).r,
+          X1 ((A s.pos cb).F s.word), none, s.pos + (A s.pos cb).n⟩)
+      ⟨s.coef * (Real.sqrt 2 / 2 : ℂ) ^ (A s.pos cb).r, X1 ((A s.pos cb).F s.word), none,
+        s.pos + (A s.pos cb).n⟩
+      (B (s.pos + (A s.pos cb).n) (cb + (A s.pos cb).k))
+      (X2 ((B (s.pos + (A s.pos cb).n) (cb + (A s.pos cb).k)).F (X1 ((A s.pos cb).F s.word)))))
+    (hX : OffRec c0 tot X1)
+    (hF : RecT c0 tot (B (s.pos + (A s.pos cb).n) (cb + (A s.pos cb).k)).F) :
+    Shaped (run.bind e) s (Desc.then A B s.pos cb)
+      (X2 (X1 ((Desc.then A B s.pos cb).F s.word))) :=
+  (Shaped.bind h1 h2).word (congrArg X2 (hX.comm hF _))
+
+/-- **A shaped run after a change off the records.** -/
+theorem Shaped.afterOff {e : WState → WRun} {X Y : Word → Word} {D : Desc} {c0 tot : Nat}
+    (hr : run = .st (s.setWord (Y s.word)))
+    (h : Shaped (e (s.setWord (Y s.word))) (s.setWord (Y s.word)) D (X (D.F (Y s.word))))
+    (hY : OffRec c0 tot Y) (hF : RecT c0 tot D.F) :
+    Shaped (run.bind e) s D (X (Y (D.F s.word))) :=
+  (Shaped.after_word hr h).word (congrArg X (hY.comm hF _))
+
+end ShapedOff
+
+#verify_clean OffRec.comm
+#verify_clean Shaped.bindOff
+#verify_clean Shaped.afterOff
 
 /-! ## Registers apart -/
 
