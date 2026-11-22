@@ -29,6 +29,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Parts
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDivSlot
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDiv
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdMul
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Lookup
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -114,8 +115,9 @@ the words on which no wrap addition leaves a sign, the square-subtract
 (`Run/SquareSub.squareSub_run`), the recorded GCD and its inverse
 (`Run/GcdRecord.gcdRecord_shaped`, `gcdUnrecord_shaped`) and the modular division and
 multiplication that replay it (`Run/GcdDiv.gcdDiv_runs`, `Run/GcdMul.gcdMul_runs`, composed as
-parts in consecutive record slots, `Run/Parts`).  The lookups, the phase repair and the point
-addition are not described yet.  The arithmetic itself is checked by the finite regression
+parts in consecutive record slots, `Run/Parts`); and the two lookups
+(`Run/Lookup.qrom2_run`, `qrom1_run`: `2^e − 1` releases, the table entry at the address added
+into the outputs).  The phase repair and the point addition are not described yet.  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

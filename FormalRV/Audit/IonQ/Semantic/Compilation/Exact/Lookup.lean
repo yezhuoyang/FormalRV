@@ -1,6 +1,6 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.Callees
 import FormalRV.Descent.Passes.Ground.GroundKraus
-import FormalRV.QParamSpec.Hoare.KrausWords
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.LookupWords
 
 /-!
 # The lookup on basis words
@@ -27,6 +27,9 @@ The proof is by induction on the depth, on the callee's regrouped IR:
   measurement that follows it (`krausList_regroup4`), the uncomputation is `Computes.mbu`, the
   two halves are the induction hypothesis, and `qrom_step_word` is the bookkeeping of the words:
   the ancilla holds the AND when it is measured, so the two signs cancel.
+
+The words (`lookWord`, `QromPre`, `look_step_word`) are in `Exact/LookupWords`, shared with the
+run of the lookups by the reference interpreter (`Run/Lookup`).
 -/
 
 set_option autoImplicit false
@@ -78,50 +81,21 @@ theorem ite_cx_inv {gs : GadgetEnv} {env : VarEnv} {p : GPred} {a t : GExpr} {A 
 
 /-! ## Words -/
 
-/-- The value of the `d` wires from `b` of a word. -/
-def bitsVal (f : Word) (b : Nat) : Nat → Nat
-  | 0 => 0
-  | d + 1 => bitsVal f b d + (if f (b + d) = true then 2 ^ d else 0)
-
-/-- Two registers of `n` wires XORed by the low bits of `tx` and `ty` when `c` is set. -/
-def xorWord (c : Bool) (o1 o2 n tx ty : Nat) (f : Word) : Word := fun w ↦
-  if o1 ≤ w ∧ w < o1 + n then xor (f w) (c && tx.testBit (w - o1))
-  else if o2 ≤ w ∧ w < o2 + n then xor (f w) (c && ty.testBit (w - o2))
-  else f w
-
-/-- **The lookup on words**: the two output registers XORed by the tables' entries at the address
-when the control is set, the lookup's records set to the outcomes `o`. -/
+/-- **The lookup on words**: `lookWord` on the tables `Tx` and `Ty` from `tOff + base`, the two
+output registers of one width. -/
 def qromWord (d n addrB o1 o2 ctl base tOff cb : Nat) (o : Nat → Bool) (f : Word) : Word :=
-  fun w ↦
-    if cb ≤ w ∧ w < cb + (2 ^ d - 1) then o (w - cb)
-    else xorWord (f ctl) o1 o2 n (tableOf ae "Tx" (tOff + base + bitsVal f addrB d))
-      (tableOf ae "Ty" (tOff + base + bitsVal f addrB d)) f w
-
-/-- The lookup's precondition: its ancillas and its records are clear. -/
-def QromPre (d ancB cb : Nat) (f : Word) : Prop :=
-  (∀ i < d, f (ancB + i) = false) ∧ ∀ j < 2 ^ d - 1, f (cb + j) = false
+  lookWord (fun a ↦ tableOf ae "Tx" (tOff + base + a)) (fun a ↦ tableOf ae "Ty" (tOff + base + a))
+    d n n addrB o1 o2 ctl cb o f
 
 /-- The lookup's word off its records and its outputs. -/
 theorem qromWord_frame {d n addrB o1 o2 ctl base tOff cb : Nat} (o : Nat → Bool) (f : Word)
     {w : Nat} (hr : ¬ (cb ≤ w ∧ w < cb + (2 ^ d - 1))) (h1 : ¬ (o1 ≤ w ∧ w < o1 + n))
     (h2 : ¬ (o2 ≤ w ∧ w < o2 + n)) :
-    qromWord ae d n addrB o1 o2 ctl base tOff cb o f w = f w := by
-  simp only [qromWord, xorWord]
-  rw [if_neg hr, if_neg h1, if_neg h2]
+    qromWord ae d n addrB o1 o2 ctl base tOff cb o f w = f w :=
+  lookWord_frame o f hr h1 h2
 
-/-- The value of a register depends on its wires only. -/
-theorem bitsVal_congr {f g : Word} {b : Nat} :
-    ∀ d, (∀ i < d, f (b + i) = g (b + i)) → bitsVal f b d = bitsVal g b d
-  | 0, _ => rfl
-  | d + 1, h => by
-      simp only [bitsVal]
-      rw [bitsVal_congr d (fun i hi ↦ h i (by omega)), h d (by omega)]
-
-/-- **One level of the lookup, on words.**  `g1`: the AND of the control and the top address
-wire in the ancilla; `g2`: the half of the table above; `g3`: the ancilla holds the control and
-the top wire clear; `g4`: the half below; `g5`: the ancilla holds the AND again.  Then the
-ancilla is cleared and its outcome `b` recorded: the word is the lookup's of one more address
-wire, the two halves' outcomes and `b` its records. -/
+/-- **One level of the lookup, on words** (`look_step_word` on the tables from `tOff + base`):
+the half above reads the tables from `tOff + (base + 2^e)`. -/
 theorem qrom_step_word {e n addrB ancB o1 o2 ctl base tOff cb Q : Nat}
     (ha : addrB + (e + 1) ≤ Q) (hn : ancB + (e + 1) ≤ Q) (hq1 : o1 + n ≤ Q) (hq2 : o2 + n ≤ Q)
     (hc : ctl < Q) (han : addrB + (e + 1) ≤ ancB ∨ ancB + (e + 1) ≤ addrB)
@@ -142,104 +116,19 @@ theorem qrom_step_word {e n addrB ancB o1 o2 ctl base tOff cb Q : Nat}
       ∀ w, update (update g5 (ancB + e) false) (cb + 2 ^ (e + 1) - 2) b w =
         qromWord ae (e + 1) n addrB o1 o2 ctl base tOff cb
           (fun j ↦ if j < 2 ^ e - 1 then oa j
-            else if j < 2 ^ (e + 1) - 2 then ob (j - (2 ^ e - 1)) else b) f w := by
-  have hpw : 2 ^ (e + 1) = 2 * 2 ^ e := by rw [pow_succ, Nat.mul_comm]
-  have hpe : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-  have a1 : g1 (ancB + e) = (f ctl && f (addrB + e)) := by
-    rw [hg1, update_eq, fanc, Bool.false_xor]
-  have n1 : ∀ w, w ≠ ancB + e → g1 w = f w := fun w hw ↦ by rw [hg1, update_neq _ _ _ _ hw]
-  have n2 : ∀ w, ¬ (cb ≤ w ∧ w < cb + (2 ^ e - 1)) → ¬ (o1 ≤ w ∧ w < o1 + n) →
-      ¬ (o2 ≤ w ∧ w < o2 + n) → g2 w = g1 w := fun w x y z ↦ by
-    rw [hg2]
-    exact qromWord_frame ae _ _ x y z
-  have n3 : ∀ w, w ≠ ancB + e → g3 w = g2 w := fun w hw ↦ by rw [hg3, update_neq _ _ _ _ hw]
-  have n4 : ∀ w, ¬ (cb + 2 ^ e - 1 ≤ w ∧ w < cb + 2 ^ e - 1 + (2 ^ e - 1)) →
-      ¬ (o1 ≤ w ∧ w < o1 + n) → ¬ (o2 ≤ w ∧ w < o2 + n) → g4 w = g3 w := fun w x y z ↦ by
-    rw [hg4]
-    exact qromWord_frame ae _ _ x y z
-  have n5 : ∀ w, w ≠ ancB + e → g5 w = g4 w := fun w hw ↦ by rw [hg5, update_neq _ _ _ _ hw]
-  -- a wire below the records, not the ancilla and off the outputs, is kept
-  have keep : ∀ w, w < Q → w ≠ ancB + e → ¬ (o1 ≤ w ∧ w < o1 + n) → ¬ (o2 ≤ w ∧ w < o2 + n) →
-      g1 w = f w ∧ g2 w = f w ∧ g3 w = f w ∧ g4 w = f w ∧ g5 w = f w := by
-    intro w hw hwa x y
-    have r1 := n1 w hwa
-    have r2 := (n2 w (by omega) x y).trans r1
-    have r3 := (n3 w hwa).trans r2
-    have r4 := (n4 w (by omega) x y).trans r3
-    exact ⟨r1, r2, r3, r4, (n5 w hwa).trans r4⟩
-  have kc := keep ctl hc (by omega) (by omega) (by omega)
-  have kt := keep (addrB + e) (by omega) (by omega) (by omega) (by omega)
-  have a2 : g2 (ancB + e) = (f ctl && f (addrB + e)) :=
-    (n2 _ (by omega) (by omega) (by omega)).trans a1
-  have a3 : g3 (ancB + e) = xor (f ctl && f (addrB + e)) (f ctl) := by
-    rw [hg3, update_eq, a2, kc.2.1]
-  have a4 : g4 (ancB + e) = xor (f ctl && f (addrB + e)) (f ctl) :=
-    (n4 _ (by omega) (by omega) (by omega)).trans a3
-  have a5 : g5 (ancB + e) = (f ctl && f (addrB + e)) := by
-    rw [hg5, update_eq, a4, kc.2.2.2.1]
-    cases f ctl <;> cases f (addrB + e) <;> rfl
-  have bv1 : bitsVal g1 addrB e = bitsVal f addrB e := bitsVal_congr e fun i hi ↦
-    (keep (addrB + i) (by omega) (by omega) (by omega) (by omega)).1
-  have bv3 : bitsVal g3 addrB e = bitsVal f addrB e := bitsVal_congr e fun i hi ↦
-    (keep (addrB + i) (by omega) (by omega) (by omega) (by omega)).2.2.1
-  have idx : tOff + (base + 2 ^ e) + bitsVal f addrB e =
-      tOff + base + (bitsVal f addrB e + 2 ^ e) := by omega
-  refine ⟨a5, kc.2.2.2.2, kt.2.2.2.2, fun w ↦ ?_⟩
-  by_cases hwr : w = cb + 2 ^ (e + 1) - 2
-  · subst hwr
-    rw [update_eq]
-    simp only [qromWord]
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)]
-  · rw [update_neq _ _ _ _ hwr]
-    by_cases hwa : w = ancB + e
-    · subst hwa
-      rw [update_eq, qromWord_frame ae _ _ (by omega) (by omega) (by omega)]
-      exact fanc.symm
-    · rw [update_neq _ _ _ _ hwa, n5 w hwa]
-      by_cases hb1 : cb ≤ w ∧ w < cb + (2 ^ e - 1)
-      · rw [n4 w (by omega) (by omega) (by omega), n3 w hwa, hg2]
-        simp only [qromWord]
-        rw [if_pos hb1, if_pos (by omega), if_pos (by omega)]
-      · by_cases hb2 : cb + 2 ^ e - 1 ≤ w ∧ w < cb + 2 ^ e - 1 + (2 ^ e - 1)
-        · rw [hg4]
-          simp only [qromWord]
-          rw [if_pos hb2, if_pos (by omega), if_neg (by omega), if_pos (by omega)]
-          congr 1
-          omega
-        · by_cases ho1 : o1 ≤ w ∧ w < o1 + n
-          · have e4 : g4 w = xor (g3 w) (g3 (ancB + e) &&
-                (tableOf ae "Tx" (tOff + base + bitsVal g3 addrB e)).testBit (w - o1)) := by
-              rw [hg4]
-              simp only [qromWord, xorWord]
-              rw [if_neg hb2, if_pos ho1]
-            have e2 : g2 w = xor (g1 w) (g1 (ancB + e) &&
-                (tableOf ae "Tx" (tOff + (base + 2 ^ e) + bitsVal g1 addrB e)).testBit
-                  (w - o1)) := by
-              rw [hg2]
-              simp only [qromWord, xorWord]
-              rw [if_neg hb1, if_pos ho1]
-            rw [e4, n3 w hwa, e2, n1 w hwa, a3, a1, bv3, bv1, idx]
-            simp only [qromWord, xorWord, bitsVal]
-            rw [if_neg (by omega), if_pos ho1]
-            cases f ctl <;> cases f (addrB + e) <;> simp
-          · by_cases ho2 : o2 ≤ w ∧ w < o2 + n
-            · have e4 : g4 w = xor (g3 w) (g3 (ancB + e) &&
-                  (tableOf ae "Ty" (tOff + base + bitsVal g3 addrB e)).testBit (w - o2)) := by
-                rw [hg4]
-                simp only [qromWord, xorWord]
-                rw [if_neg hb2, if_neg ho1, if_pos ho2]
-              have e2 : g2 w = xor (g1 w) (g1 (ancB + e) &&
-                  (tableOf ae "Ty" (tOff + (base + 2 ^ e) + bitsVal g1 addrB e)).testBit
-                    (w - o2)) := by
-                rw [hg2]
-                simp only [qromWord, xorWord]
-                rw [if_neg hb1, if_neg ho1, if_pos ho2]
-              rw [e4, n3 w hwa, e2, n1 w hwa, a3, a1, bv3, bv1, idx]
-              simp only [qromWord, xorWord, bitsVal]
-              rw [if_neg (by omega), if_neg ho1, if_pos ho2]
-              cases f ctl <;> cases f (addrB + e) <;> simp
-            · rw [n4 w hb2 ho1 ho2, n3 w hwa, n2 w hb1 ho1 ho2, n1 w hwa,
-                qromWord_frame ae _ _ (by omega) ho1 ho2]
+            else if j < 2 ^ (e + 1) - 2 then ob (j - (2 ^ e - 1)) else b) f w :=
+  look_step_word (tx := fun a ↦ tableOf ae "Tx" (tOff + base + a))
+    (ty := fun a ↦ tableOf ae "Ty" (tOff + base + a))
+    (txH := fun a ↦ tableOf ae "Tx" (tOff + (base + 2 ^ e) + a))
+    (tyH := fun a ↦ tableOf ae "Ty" (tOff + (base + 2 ^ e) + a))
+    (fun a ↦ by
+      show tableOf ae "Tx" (tOff + (base + 2 ^ e) + a) = tableOf ae "Tx" (tOff + base + (a + 2 ^ e))
+      rw [show tOff + (base + 2 ^ e) + a = tOff + base + (a + 2 ^ e) by omega])
+    (fun a ↦ by
+      show tableOf ae "Ty" (tOff + (base + 2 ^ e) + a) = tableOf ae "Ty" (tOff + base + (a + 2 ^ e))
+      rw [show tOff + (base + 2 ^ e) + a = tOff + base + (a + 2 ^ e) by omega])
+    ha hn hq1 hq2 hc han hca hcn hc1 hc2 hn1 hn2 hcb h1 h2 h12 f fanc oa ob b g1 g2 g3 g4 g5
+    hg1 hg2 hg3 hg4 hg5
 
 /-! ## The leaves: the table's entry written under the control -/
 
@@ -252,7 +141,7 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
       Com.useq (if tx.testBit k = true then Com.embedU (BaseUCom.CNOT ctl (o1 + k)) else Com.cskip)
         (if ty.testBit k = true then Com.embedU (BaseUCom.CNOT ctl (o2 + k)) else Com.cskip)) :
     ∀ m ≤ n, Computes ((List.range m).foldl (fun acc k ↦ Com.useq acc (X k)) Com.cskip)
-      (fun _ ↦ True) Unit (fun _ _ ↦ 1) (fun _ f ↦ xorWord (f ctl) o1 o2 m tx ty f) := by
+      (fun _ ↦ True) Unit (fun _ _ ↦ 1) (fun _ f ↦ xorWord (f ctl) o1 o2 m m tx ty f) := by
   unfold Off at hc1 hc2
   unfold Disj at h12
   intro m
@@ -271,16 +160,16 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
         (fun _ _ _ _ ↦ trivial)
       refine (Computes.useq (ih (by omega)) hXm (fun _ _ _ _ ↦ trivial)).relabel (fun _ h ↦ h)
         fun _ ↦ Or.inr ⟨(), fun f _ ↦ ⟨by simp, fun w _ ↦ ?_⟩⟩
-      have g_ctl : xorWord (f ctl) o1 o2 m tx ty f ctl = f ctl := by
+      have g_ctl : xorWord (f ctl) o1 o2 m m tx ty f ctl = f ctl := by
         simp only [xorWord]
         rw [if_neg (by omega), if_neg (by omega)]
-      have g_1 : xorWord (f ctl) o1 o2 m tx ty f (o1 + m) = f (o1 + m) := by
+      have g_1 : xorWord (f ctl) o1 o2 m m tx ty f (o1 + m) = f (o1 + m) := by
         simp only [xorWord]
         rw [if_neg (by omega), if_neg (by omega)]
-      have g_2 : xorWord (f ctl) o1 o2 m tx ty f (o2 + m) = f (o2 + m) := by
+      have g_2 : xorWord (f ctl) o1 o2 m m tx ty f (o2 + m) = f (o2 + m) := by
         simp only [xorWord]
         rw [if_neg (by omega), if_neg (by omega)]
-      show update (update (xorWord (f ctl) o1 o2 m tx ty f) (o1 + m) _) (o2 + m) _ w = _
+      show update (update (xorWord (f ctl) o1 o2 m m tx ty f) (o1 + m) _) (o2 + m) _ w = _
       rw [g_1, g_ctl, update_neq _ _ _ _ (by omega : o2 + m ≠ o1 + m),
         update_neq _ _ _ _ (by omega : ctl ≠ o1 + m), g_2, g_ctl]
       by_cases hw2 : w = o2 + m
@@ -363,7 +252,7 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
     have hpow : 1 ≤ 2 ^ 0 := Nat.one_le_two_pow
     refine (leaf_computes (by omega) (by omega) (by omega) hc1 hc2 h12 _ _ X hXk n le_rfl).relabel
       (fun _ _ ↦ trivial) fun _ ↦ Or.inr ⟨fun _ ↦ false, fun f _ ↦ ⟨by simp, fun w _ ↦ ?_⟩⟩
-    simp only [qromWord, bitsVal]
+    simp only [qromWord, lookWord, bitsVal]
     rw [if_neg (by simp)]
     rfl
   | succ e ih =>

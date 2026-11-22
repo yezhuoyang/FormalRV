@@ -154,8 +154,8 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     have hfc : f (iqCtl v) = z.testBit (iqCtl v) := by
       rw [hfw, if_neg (by omega), if_neg (by omega)]
     rw [blkWord_bit, hz'bits w hw]
-    simp only [qromWord, xorWord, firstBits, hbv, hfc, Nat.zero_add, Nat.zero_le, true_and,
-      Nat.sub_zero, Nat.zero_testBit]
+    simp only [qromWord, lookWord, xorWord, firstBits, hbv, hfc, Nat.zero_add, Nat.zero_le,
+      true_and, Nat.sub_zero, Nat.zero_testBit]
     rw [hfw w]
     by_cases hR : iqR0 v ≤ w ∧ w < iqR0 v + iqNE v
     · have hrec : ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) := by omega
