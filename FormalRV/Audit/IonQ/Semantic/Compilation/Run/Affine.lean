@@ -19,7 +19,8 @@ after the parts' slots, so it is no part: it is a step on the word tracked betwe
   and its program; `stepsL`, `stepsR`, `stepsN`, `stepsB`, `stepsT`, `stepsP`, `stepsW`: its
   description, the clearings' signs on the data, the data, the parts' conditions and the word;
   `ClearStep`, `StepsOk`: what each step runs as; `steps_run`: the run of the chain, then any
-  run, by induction on the steps.
+  run, by induction on the steps; `steps_trk`: the word after it, tracked, its far records
+  after the clearings clear; `steps_run_trk`: the two together.
 -/
 
 set_option autoImplicit false
@@ -308,6 +309,45 @@ theorem steps_run {cB cw cb tot hi : Nat} {rest : Circ} {L : Prop} {c : ℂ} {f 
       · simp only [stepsN]
         omega
 
+/-- **The word after a chain of steps** is tracked from the record wire after the parts, its data
+the chain's, and its far records after the clearings' are clear. -/
+theorem steps_trk {cB cw cb tot hi : Nat} (hcb : cb ≤ hi) :
+    ∀ (ss : List AStep) (p lo cx : Nat) (R T : Word),
+      StepsOk ae dim tape gs d E cB cw cb tot hi ss lo cx → Trk cB cw cb tot lo hi R T →
+      hi ≤ cx → (∀ u, cx ≤ u → u < cb + tot → R u = false) →
+      Trk cB cw cb tot (stepsLo ss lo) hi (stepsW tape ss p lo cx R) (stepsT ss T) ∧
+        ∀ u, stepsCx ss cx ≤ u → u < cb + tot → stepsW tape ss p lo cx R u = false
+  | [], _, _, _, _, _, _, hT, _, hfar => ⟨hT, hfar⟩
+  | .part _ A :: ss, p, lo, cx, R, T, ⟨hA, hw, hok⟩, hT, hx, hfar =>
+      steps_trk hcb ss (p + (A.G p lo).n) (lo + A.w) cx _ _ hok (hA.trkAfter p hT hw) hx
+        fun u h1 h2 ↦ (hA.keepFar p R (by have := hT.le; omega) h2 (Or.inr (by omega))).trans
+          (hfar u h1 h2)
+  | .clear _ base m :: ss, p, lo, cx, R, T, ⟨_, hreg, hcar, hx2, hok⟩, hT, hx, hfar =>
+      steps_trk hcb ss (p + 2 * m) lo (cx + m) _ _ hok (hT.clear _ hreg hcar (by omega) hx hx2)
+        (by omega) fun u h1 h2 ↦ by
+          rw [clearWord_off (fun u ↦ u) base cx _ R m u
+            (fun i hi' ↦ by show u ≠ base + i; have := hT.le; omega) (fun j hj ↦ by omega)]
+          exact hfar u (by omega) h2
+
+/-- **The run of a chain of steps, then `rest`, from the word it leaves**: `steps_run` with the
+run of `rest` needed only from a word tracked as `steps_trk` says. -/
+theorem steps_run_trk {cB cw cb tot hi : Nat} {rest : Circ} {L : Prop} {c : ℂ} {f : Word}
+    {n : Nat} (hcb : cb ≤ hi) (ss : List AStep) (p lo cx : Nat) (st : WState) (T : Word)
+    (hok : StepsOk ae dim tape gs d E cB cw cb tot hi ss lo cx) (hs : st.pend = none)
+    (hp : st.pos = p) (hT : Trk cB cw cb tot lo hi st.word T) (hx : hi ≤ cx)
+    (hfar : ∀ u, cx ≤ u → u < cb + tot → st.word u = false) (hP : stepsP ss T)
+    (hk : Trk cB cw cb tot (stepsLo ss lo) hi (stepsW tape ss p lo cx st.word) (stepsT ss T) →
+      (∀ u, stepsCx ss cx ≤ u → u < cb + tot → stepsW tape ss p lo cx st.word u = false) →
+      ∀ c0 : ℂ, (exec gs ae dim true tape (d + 1) rest E (fun w ↦ w)
+          ⟨c0, stepsW tape ss p lo cx st.word, none, p + stepsN ss p lo⟩).Is
+        ⟨c0, stepsW tape ss p lo cx st.word, none, p + stepsN ss p lo⟩ L c f n) :
+    (exec gs ae dim true tape (d + 1) (stepsCirc ss rest) E (fun w ↦ w) st).Is st
+      (stepsL tape ss p lo ∧ L)
+      ((Real.sqrt 2 / 2 : ℂ) ^ stepsR ss p lo * sgn (stepsB tape ss p lo T) * c) f
+      (stepsN ss p lo + n) :=
+  have h := steps_trk ae dim tape gs d E hcb ss p lo cx st.word T hok hT hx hfar
+  steps_run ae dim tape gs d E hcb ss p lo cx st T hok hs hp hT hx hfar hP (hk h.1 h.2)
+
 end Steps
 
 #verify_clean clearWord_reg
@@ -315,5 +355,7 @@ end Steps
 #verify_clean Trk.clear
 #verify_clean xClear_trk
 #verify_clean steps_run
+#verify_clean steps_trk
+#verify_clean steps_run_trk
 
 end FormalRV.Audit.IonQ.Compilation.Run
