@@ -92,10 +92,10 @@ The premises, none discharged: for an integer model, the model reads the words o
 lookup and the runs of each point addition `iqAffineAdd` on words by the reference interpreter
 of the authored source, each run zero or ending in a clean word with the model's data and a
 coefficient that depends on the tape of outcomes alone (`Compilation/Exact/Contracts.IqContracts`);
-the data after exact windows determines the group element (`hcurve`); every pair of scalars has an inexact window with
-probability at most `p` over the masks (`hp`; the paper's `p_f`); the fault budget `Λ` (the
-paper's own count, no validated listing).  The admission of the inlined program is proved, one
-contract a gadget and the program body from the row's `requires`
+the data after exact windows determines the group element (`hcurve`); every pair of scalars has
+an inexact window with probability at most `p` over the masks (`hp`; the paper's `p_f`); the
+fault budget `Λ` (the paper's own count, no validated listing).  The admission of the inlined
+program is proved, one contract a gadget and the program body from the row's `requires`
 (`Compilation/Admission/Top.main_admitCall_of_requires`); from the same contracts, and one
 control contract a gadget (`Compilation/Control`), the two callees lower, to commands that preserve
 trace, never touch the readout's records and read the exponent window wires as controls
