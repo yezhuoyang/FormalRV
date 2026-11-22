@@ -94,7 +94,7 @@ gadgets written on their registers ([semantic guide](../../Semantic/README.md), 
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.IonQ
 ```
 
-builds (2026-11-21, 4,711 jobs, every theorem accepted by `#verify_clean`):
+builds (2026-11-21, 4,712 jobs, every theorem accepted by `#verify_clean`):
 - the parsed source (`Semantic/Bindings/Source.lean`, about four minutes; Lake does not see a change of
   `IonQ.prog` or of `IonQ.qppm`, so after an edit of the source delete
   `.lake/build/lib/lean/FormalRV/Audit/IonQ/Semantic/Bindings/Source.*` and
@@ -119,7 +119,7 @@ builds (2026-11-21, 4,711 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -164,6 +164,7 @@ The theorems, in the order they compose:
 | `cswap_run`, `shrLoop_run`, `shlLoop_run`, `compress6_run`, `decompress6_run`, `gcdStore_run`, `gcdFetch_run`, `cmpAnd_run` | the leaves of the recorded GCD: the controlled swap, the two chains of `CX` pairs that shift a register by one, the reversible map of six flag wires and its inverse, the exchange of five flag wires with the registers' top wires, and the measured comparison that XORs a flag by another flag and the comparison's carry, with no sign |
 | `gcdStep_run`, `gcdUnstep_run` | a step of the recorded binary GCD, and the step in reverse, are runs of `D − 1 + tr` releases with no sign: the flags, the shifted sum or difference and the swap are closed forms of the two registers and the flags (`gsA`, `gsW`, `gsM`; `guA`, `guW`, `guM`, `guU`) |
 | `halveMod_run`, `doubleMod_run` | `iqHalveMod` and `iqDoubleMod` on a register of `n + 1` wires, a scratch of `2·kap` wires and `kap − 1` records are runs of `kap − 1` releases with no sign; the register ends at the closed forms `halveVal` and `doubleVal` of its number, the scratch clear |
+| `zeroPSwap_run` | `iqZeroPSwap` on a register of `n` wires, `tau` ladder wires and `tau` records is a run of `tau` releases with no sign when the top `tau` bits of `2^n − K` equal its low bit; the register ends at `zswapVal`, XORed with `2^n − K` when the control is set and its top `tau` bits equal its low bit, the ladder clear |
 | `sqLow_run`, `sqHigh_run`, `sqCross_run`, `squareSub_run` | the square-subtract on the inputs on which every wrap addition's truncated comparison is its carry: each part computes a square, adds and subtracts it into the target and uncomputes it, with no sign left; the target holds `squareSubVal`, every other register is as it was, and the run's live tapes, releases, tape positions and records are the description `squareSubDesc`, which does not depend on the data |
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
