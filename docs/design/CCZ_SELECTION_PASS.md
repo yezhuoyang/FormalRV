@@ -625,4 +625,9 @@ stage (`compiler/test/cat_cells.ml`). The premise of `S-AND` is the same and is 
 takes three `|Y+>` states per Hadamard and keeps none. The paper prepares Bell pairs so that its two CNOT
 corrections are chosen after the fact; the template applies them under their records. The paper's uncompute
 takes a delayed-`CZ` state (two `|i>`) for every AND; the lowering of `CZ` under the readout's record takes
-three `|Y+>` states when the record is 1. There is no Lean mirror of the template.
+three `|Y+>` states when the record is 1.
+
+**Lean.** The template's channel is proved in `FormalRV/QParamPPM/CczTeleport/And` (`and_channel`,
+`and_channel_clean`, `and_observable`), its two fix-ups abstract blocks with a capsule; its text is
+`Descent/Passes/CczLeaf/AndText.lean` (`andTelAt`, `and_text_fixture`). The allocation of the text to the
+command and the rule in the pass chain are not written.

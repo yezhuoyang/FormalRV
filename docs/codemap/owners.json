@@ -80,7 +80,7 @@
   "session": "claude-alicebob-0003dbd0 (owner's order 2026-11-21: a Lean proof of the Toffoli cell of Alice & Bob's chips, finding A19 of FormalRV/Audit/AliceBob)",
   "lane": "The AND cell (Pass_select.TofAndOpen, Ppmc.and_tel; docs/design/CCZ_SELECTION_PASS.md section 8.17) in the verified .prog -> .qppm pass chain, and the cat-form measurement-level stage of the audit proved from it",
   "rule": "in flight: ask in the owner's session before editing",
-  "paths": "FormalRV/Audit/AliceBob/**, FormalRV/Targets/AliceBob.lean, new Lean modules for the AND cell under FormalRV/Descent/Passes (a new Toffoli form and its template; existing cases of the other forms are not changed)",
+  "paths": "FormalRV/Audit/AliceBob/**, FormalRV/Targets/AliceBob.lean, FormalRV/QParamPPM/CczTeleport/And/** (the cell's channel), FormalRV/Descent/Passes/CczLeaf/AndText.lean, new Lean modules for the AND cell under FormalRV/Descent/Passes (a new Toffoli form and its template; existing cases of the other forms are not changed)",
   "since": "2026-11-21"
  }
 ]
