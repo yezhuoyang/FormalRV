@@ -35,7 +35,7 @@ against the paper's 6.92 hours a shot on 49,649: the qubits are within 2.7%, the
 paper's, and the difference in time is our schedule of the lookups and adders, not a finding against
 the paper. With more scheduling options and larger service capacities the same stages give 7.99 days.
 The paper's own arithmetic is replayed and reproduces, its integer part is proved in Lean, and the
-LDPC-cat block `[5045, 1434, 16]` is constructed with the paper's staircases and distance. Each stage of both chips has its runtime as a longest path under the paper's service times, and the expected attempts of every row are computed ([Runtime](Resource/Runtime/README.md)). Two things are not done: the option that gives the chip's stages the paper's Toffoli cell (`cat-cells`) has no Lean proof (finding A19), and the stored verdict of the paper point is not re-executed by the point tool, whose rerun gives the VM none of the variables the verdict was made with ([receipts](Resource/Reports/Validation.md)).
+LDPC-cat block `[5045, 1434, 16]` is constructed with the paper's staircases and distance. Each stage of both chips has its runtime as a longest path under the paper's service times, and the expected attempts of every row are computed ([Runtime](Resource/Runtime/README.md)). The stored verdict of the paper point is re-executed by the point tool and reproduced ([receipts](Resource/Reports/Validation.md)). One thing is not done: the option that gives the chip's stages the paper's Toffoli cell (`cat-cells`) has no Lean proof (finding A19).
 
 [Resource findings](Resource/README.md) · [Semantic bindings](Semantic/README.md) · [All paper audits](../README.md)
 

@@ -112,9 +112,17 @@ What the checks show, from weakest to strongest:
    listing, machine, inputs, mode or VM source. It does not show that a VM wrote the file.
 3. **The VM itself.** `point_folder verify DIR --rerun VM_EXE` first gives the executable a one-off
    listing holding a random number, which it must answer with that listing's md5 and the tree's source
-   hashes (a program that replays a stored file cannot); then it runs the VM on the folder (every
-   `FORMALRV_*` and `V44_*` variable removed) and requires its JSON to equal the stored one apart from
-   `cpu_seconds` and path strings. Only this level re-executes. `check_audit_layout.py` runs levels 1 and 2
+   hashes (a program that replays a stored file cannot); then it runs the VM on the folder and requires
+   its JSON to equal the stored one apart from `cpu_seconds`, path strings and the memory variables of
+   `provenance.environment`. The run is given the caller's environment without its `FORMALRV_*` and
+   `V44_*` variables, and with the variables the stored verdict records under
+   `provenance.environment.other`, each at its recorded value: a verdict made with a mode variable of
+   the VM (`FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`, a raised `FORMALRV_VM_STRUCTURE_LIMIT`) is run again
+   with it, and the fresh verdict must record the same ones. A variable recorded as `set` (its value
+   held a path) is not given. A recorded name that is not of the form of a VM variable, a value that
+   is not a plain word, a variable recorded twice or a test hook of the VM is refused before anything
+   runs. The tool prints the variables it gave (`vm_variables`, `vm_variables_not_given`). Only this
+   level re-executes. `check_audit_layout.py` runs levels 1 and 2
    and says so; `check_audit_layout.py --rerun VM_EXE` adds level 3 for every point.
 
 The tool is `ftq_vm/ocaml/points/machine_point.ml` (the checks and the install, a library), with the

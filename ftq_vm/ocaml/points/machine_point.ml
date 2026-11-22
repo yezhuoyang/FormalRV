@@ -61,10 +61,17 @@
         the fields consistently by hand passes it.
      3. `verify --rerun VM_EXE`: the VM is first given a one-off listing holding a random number and
         must answer with that listing's md5 and with the source hashes of the tree (a program that
-        replays a stored file fails here); then it is run on the folder (default mode, FORMALRV_*
-        and V44_* variables removed, `--json --require-specs --machine M --inputs I`) and its JSON
-        must equal the stored one apart from `cpu_seconds` and path strings.  Only this level
-        re-executes anything.  It is as strong as VM_EXE is the binary built from the tree's
+        replays a stored file fails here); then it is run on the folder (default mode,
+        `--json --require-specs --machine M --inputs I`) and its JSON must equal the stored one
+        apart from `cpu_seconds`, path strings and the memory variables of
+        `provenance.environment`.  The run is given the caller's environment without its
+        FORMALRV_* and V44_* variables, and with the variables the stored verdict records under
+        `provenance.environment.other`, each at its recorded value: a verdict made with a mode
+        variable of the VM is the verdict of a run with that variable, and the fresh verdict must
+        record the same ones.  A variable recorded as `set` (its value held a path) is not given;
+        a recorded name that is not a variable of the VM, a value that is not a plain word, or a
+        test hook of the VM is refused before anything runs.  Only this level re-executes
+        anything.  It is as strong as VM_EXE is the binary built from the tree's
         sources: the binary reports its own source hash, the tool cannot derive it; the tool prints
         the sha1 of the binary it ran.
 
@@ -985,12 +992,38 @@ let without_local_paths (raw : string) (source : string) : string =
     Buffer.contents out
   | _ -> raw
 
+(* The variables a verdict records under `provenance.environment.other` (the variables the VM
+   reads that are no memory setting), as the VM writes them: `NAME=VALUE`, or `NAME=set` for a value
+   that held a path. *)
+let recorded_variables (vm : (string * json) list) : string list =
+  match get vm "provenance" with
+  | Some (Obj block) ->
+    (match get (fields_of block) "environment" with
+     | Some (Obj environment) ->
+       (match get (fields_of environment) "other" with
+        | Some (Arr items) -> List.filter_map (function Str s -> Some s | _ -> None) items
+        | _ -> [])
+     | _ -> [])
+  | _ -> []
+
+(* A recorded variable as name and value: the text up to the first `=`, and the rest. *)
+let binding_of (recorded : string) : string * string =
+  match String.index_opt recorded '=' with
+  | Some at -> (String.sub recorded 0 at, String.sub recorded (at + 1) (String.length recorded - at - 1))
+  | None -> (recorded, "")
+
+(* Recorded as set to a path: the VM writes `set` for such a value, and no rerun can be given it. *)
+let held_a_path (recorded : string) : bool = snd (binding_of recorded) = "set"
+
 (* A verdict as two runs are compared: without the CPU time, without path strings (the top-level
-   `source`, and every text keyed `path`) and without `provenance.environment`, the variables the
-   run was given (a rerun is given none of the VM's own). *)
+   `source`, and every text keyed `path`), and with `provenance.environment` reduced to the
+   variables a rerun is given: those of `other` that carry a value.  The memory settings change no
+   verdict, and a variable recorded as `set` held a path. *)
 let comparable (vm : (string * json) list) : (string * json) list =
+  let given = strings (List.filter (fun v -> not (held_a_path v)) (recorded_variables vm)) in
   let vm = List.map (fun (k, v) -> match k, v with
-      | "provenance", Obj block -> k, Obj (List.filter (fun (k', _) -> k' <> "environment") (fields_of block))
+      | "provenance", Obj block ->
+        k, Obj (List.filter (fun (k', _) -> k' <> "environment") (fields_of block) @ [ "environment", Obj [ "other", given ] ])
       | _ -> k, v) vm in
   let rec without_paths = function
     | Obj fields ->
@@ -1387,14 +1420,42 @@ let index_verdicts (readme : string) : (string * string) list =
 
 (* ── running the VM again ──────────────────────────────────────────────────────────────────── *)
 
-(* The caller's environment without the variables the VM reads (mode switches, limits, traces). *)
-let vm_environment () : string array =
+(* The caller's environment without the variables the VM reads (mode switches, limits, traces),
+   and with `given`, the variables a stored verdict records (`replayed_variables`). *)
+let vm_environment ?(given : string list = []) () : string array =
   Array.of_list
     (List.filter
        (fun binding ->
           let variable = String.uppercase_ascii binding in
           not (String.starts_with ~prefix:"FORMALRV_" variable || String.starts_with ~prefix:"V44_" variable))
-       (Array.to_list (Unix.environment ())))
+       (Array.to_list (Unix.environment ()))
+     @ given)
+
+(* The variables of a stored verdict that a rerun gives the VM, and those it cannot give (recorded
+   as `set`: the value held a path); or why the record is refused.  A name is a variable of the VM
+   by its form (`FORMALRV_VM_` or `V44_`, then capitals, digits and `_`), so that nothing else of
+   the run's environment is set from a stored file; the VM names the ones it reads in the verdict
+   it prints, which is compared.  A value is a plain word.  A test hook of the VM
+   (`FORMALRV_VM_TEST_`) makes no verdict to keep. *)
+let replayed_variables (stored : (string * json) list) : (string list * string list, string) result =
+  let plain c = match c with 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' | '_' | '.' | ',' | ':' | '+' | '-' -> true | _ -> false in
+  let capital c = match c with 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
+  let rec split given kept = function
+    | [] -> Ok (List.rev given, List.rev kept)
+    | recorded :: rest ->
+      let variable, value = binding_of recorded in
+      if not ((String.starts_with ~prefix:"FORMALRV_VM_" variable || String.starts_with ~prefix:"V44_" variable)
+              && String.for_all capital variable) then
+        Error (Printf.sprintf "%s records the variable %s, which is not a variable of the VM: nothing is run" verdict_name variable)
+      else if String.starts_with ~prefix:"FORMALRV_VM_TEST_" variable then
+        Error (Printf.sprintf "%s was made under the test hook %s: nothing is run" verdict_name variable)
+      else if not (String.contains recorded '=') || not (String.for_all plain value) then
+        Error (Printf.sprintf "%s records %s with a value that is not a plain word: nothing is run" verdict_name variable)
+      else if value = "set" then split given (variable :: kept) rest
+      else if List.exists (fun g -> fst (binding_of g) = variable) given then
+        Error (Printf.sprintf "%s records the variable %s twice: nothing is run" verdict_name variable)
+      else split (recorded :: given) kept rest in
+  split [] [] (recorded_variables stored)
 
 let fresh_folder (prefix : string) : string =
   let rec pick k =
@@ -1438,9 +1499,10 @@ let rename (src : string) (dst : string) : unit = !rename_gate src dst
 
 type vm_run = { answer : (string * json) list option; exit_code : int; printed : string }
 
-(* Run the VM on a listing given by its name in `cwd`: default mode, the printed contracts required.
+(* Run the VM on a listing given by its name in `cwd`: default mode, the printed contracts required,
+   with the variables `given` and none other of the VM's.
    An executable that cannot be started has answered nothing (exit status 126, the system's words). *)
-let ask_vm (exe : string) ~(cwd : string) (listing : string) ~(machine : string) ~(inputs : string) (vm_args : string list) : vm_run =
+let ask_vm ?(given : string list = []) (exe : string) ~(cwd : string) (listing : string) ~(machine : string) ~(inputs : string) (vm_args : string list) : vm_run =
   let exe = resolve exe in
   let scratch = fresh_folder "point_folder_run_" in
   Fun.protect
@@ -1460,7 +1522,7 @@ let ask_vm (exe : string) ~(cwd : string) (listing : string) ~(machine : string)
                 Ok
                   (Unix.create_process_env exe
                      (Array.of_list ([ exe; listing; "--json"; "--require-specs"; "--machine"; machine; "--inputs"; inputs ] @ vm_args))
-                     (vm_environment ()) nothing out err)
+                     (vm_environment ~given ()) nothing out err)
               with Unix.Unix_error (e, f, a) -> Error (Printf.sprintf "%s %s: %s" f a (Unix.error_message e))) in
        match started with
        | Error message -> { answer = None; exit_code = 126; printed = message }
@@ -1514,21 +1576,27 @@ let rerun ?(paper = false) ?(vm_args : string list = []) ~(root : string) (folde
     else if List.mem (String.lowercase_ascii (Filename.extension vm_exe)) scripts || not (is_program vm_exe) then
       ([ Printf.sprintf "%s: a script is not the VM; give the binary built from %s" vm_exe (List.assoc "vm_source_sha1" vm_sources) ], [])
     else begin
+      let stored_verdict = read_object (folder // verdict_name) errors in
+      let refused, (given, not_given) = match replayed_variables stored_verdict with
+        | Ok lists -> (false, lists)
+        | Error why -> add errors why; (true, ([], [])) in
       let info =
         [ "vm_binary_sha1", Str (sha1 (read vm_exe))
-        ; "vm_arguments", strings ([ name stage; "--json"; "--require-specs"; "--machine"; name machine_path; "--inputs"; name inputs_path ] @ vm_args) ] in
-      add_all errors (challenge vm_exe root);
+        ; "vm_arguments", strings ([ name stage; "--json"; "--require-specs"; "--machine"; name machine_path; "--inputs"; name inputs_path ] @ vm_args)
+        ; "vm_variables", strings given
+        ; "vm_variables_not_given", strings not_given ] in
+      if not refused then add_all errors (challenge vm_exe root);
       if !errors <> [] then (found errors, info)
       else begin
         let stage = resolve stage in
-        let run = ask_vm vm_exe ~cwd:(parent stage) (name stage) ~machine:(resolve machine_path) ~inputs:(resolve inputs_path) vm_args in
+        let run = ask_vm ~given vm_exe ~cwd:(parent stage) (name stage) ~machine:(resolve machine_path) ~inputs:(resolve inputs_path) vm_args in
         let info = info @ [ "vm_exit", Num (string_of_int run.exit_code) ] in
         match run.answer with
         | None ->
           let shown = if String.length run.printed > 300 then String.sub run.printed 0 300 else run.printed in
           ([ Printf.sprintf "the VM printed no JSON object (exit %d): %s" run.exit_code shown ], info)
         | Some fresh ->
-          let stored = comparable (read_object (folder // verdict_name) errors) and fresh = comparable fresh in
+          let stored = comparable stored_verdict and fresh = comparable fresh in
           (* a field that one verdict lacks and the other holds as null is no named difference, and
              still the two are not equal *)
           let differ k = match get stored k, get fresh k with

@@ -69,7 +69,7 @@ The VM's diagnostic files (`FORMALRV_VM_DIAG`, `FORMALRV_VM_MEASURE`, `FORMALRV_
 - `memory` holds the memory bounds and the run's memory parameters, which change no verdict by construction: the cache knobs above, `TMPDIR`, `OCAMLRUNPARAM` and `CAMLRUNPARAM`.
 - `other` holds the rest.
 
-`point_folder verify --rerun` compares verdicts without this block, since a rerun is given none of the VM's own variables.
+`point_folder verify --rerun` gives the VM the variables of `other` that the stored verdict records, at their recorded values, and compares that list; it gives none of `memory` and compares verdicts without it.
 
 ## Claims
 

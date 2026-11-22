@@ -448,9 +448,15 @@ let level_tests () =
   case "a failure of the VM is no stored verdict" ~recorded:"VM_FAILURE" Sensitivity
     (fun w -> edit_json w.verdict (fun f -> set "code" (Str "SPILL_IO") (set "status" (Str "VM_FAILURE") f)))
     (fun _ -> [ "vm.json: status VM_FAILURE is neither RESOURCE_VALIDATED nor a refusal" ]);
-  expect "a rerun is compared without provenance.environment"
+  expect "a rerun is compared without the memory variables of provenance.environment"
     (P.comparable [ "status", Str "RESOURCE_VALIDATED"; "provenance", Obj [ "mode", Str "default"; "environment", Obj [ "memory", Arr [] ] ] ]
      = P.comparable [ "status", Str "RESOURCE_VALIDATED"; "provenance", Obj [ "mode", Str "default"; "environment", Obj [ "memory", Arr [ Str "TMPDIR=set" ] ] ] ]);
+  (let recording others = [ "provenance", Obj [ "mode", Str "default"; "environment", Obj [ "memory", Arr [ Str "OCAMLRUNPARAM=s=8M" ]; "other", P.strings others ] ] ] in
+   expect "and with the other variables that carry a value"
+     (P.comparable (recording [ "FORMALRV_VM_SUM_TERMS=5" ]) <> P.comparable (recording [ "FORMALRV_VM_SUM_TERMS=6" ])
+      && P.comparable (recording [ "FORMALRV_VM_SUM_TERMS=5" ]) <> P.comparable (recording [])
+      && P.comparable (recording [ "FORMALRV_VM_SUM_TERMS=5"; "FORMALRV_VM_MEASURE=set" ]) = P.comparable (recording [ "FORMALRV_VM_SUM_TERMS=5" ])
+      && P.comparable (recording []) = P.comparable [ "provenance", Obj [ "mode", Str "default" ] ]));
   (* the folder *)
   expect_lines "no such folder" ~want:[ (root // "nowhere") ^ ": no such folder" ] (P.check_point ~root (root // "nowhere"));
   (let w = world Sensitivity in
@@ -1274,6 +1280,42 @@ let rerun_tests () =
   expect_lines "a null field more fails level 3" ~want:[ "vm.json is not what the VM prints now (0 fields differ: )" ] (fst (P.rerun ~root w.folder vm));
   edit w.verdict (replace ~old:"\"reviewed_by\": null, " ~by:"");
   expect "the verdict without it passes level 3 again" (fst (P.rerun ~root w.folder vm) = []);
+  (* the variables a stored verdict records: given to the run, and compared *)
+  let as_made = read w.verdict in
+  let record others = edit_json w.verdict (set_in "provenance" "environment" (Obj [ "memory", Arr []; "other", P.strings others ])) in
+  record [ "FORMALRV_VM_STRUCTURE_LIMIT=4000000000" ];
+  expect "a recorded variable passes levels 1 and 2" ((P.verify ~root w.folder).P.code = 0);
+  let errors, info = P.rerun ~root w.folder vm in
+  expect "a verdict that records a variable of the VM is run again with it"
+    (errors = [] && P.get info "vm_variables" = Some (P.strings [ "FORMALRV_VM_STRUCTURE_LIMIT=4000000000" ])
+     && P.get info "vm_variables_not_given" = Some (P.strings []) && P.get info "vm_exit" = Some (Num "0"));
+  let said = printed (P.verify ~root ~vm_exe:vm w.folder) in
+  expect_lines "the variables the run was given are printed" ~want:[ "FORMALRV_VM_STRUCTURE_LIMIT=4000000000" ] (list_of said "vm_variables");
+  record [];
+  expect "a verdict that records none is run with none" (let errors, info = P.rerun ~root w.folder vm in errors = [] && P.get info "vm_variables" = Some (P.strings []));
+  record [ "FORMALRV_VM_NOT_READ_BY_THE_VM=1" ];
+  expect "a recorded variable the VM does not read fails level 3: the VM does not record it"
+    (match P.rerun ~root w.folder vm with
+     | [ error ], info -> contains error "vm.json is not what the VM prints now (1 fields differ: provenance: stored" && P.get info "vm_exit" = Some (Num "0")
+     | _ -> false);
+  record [ "FORMALRV_VM_MEASURE=set" ];
+  expect "a variable recorded as a path is not given, and the verdict is compared without it"
+    (let errors, info = P.rerun ~root w.folder vm in
+     errors = [] && P.get info "vm_variables" = Some (P.strings []) && P.get info "vm_variables_not_given" = Some (P.strings [ "FORMALRV_VM_MEASURE" ]));
+  List.iter
+    (fun (label, others, want) ->
+       record others;
+       let errors, info = P.rerun ~root w.folder vm in
+       expect_lines label ~want:[ want ] errors;
+       expect (label ^ ": nothing is run") (P.get info "vm_exit" = None))
+    [ "a recorded name that is no variable of the VM", [ "LD_PRELOAD=x" ], "vm.json records the variable LD_PRELOAD, which is not a variable of the VM: nothing is run"
+    ; "a recorded name in small letters", [ "FORMALRV_VM_diag=1" ], "vm.json records the variable FORMALRV_VM_diag, which is not a variable of the VM: nothing is run"
+    ; "a test hook of the VM", [ "FORMALRV_VM_TEST_CHILD_FAIL=io" ], "vm.json was made under the test hook FORMALRV_VM_TEST_CHILD_FAIL: nothing is run"
+    ; "a value that is not a plain word", [ "FORMALRV_VM_DIAG=a b" ], "vm.json records FORMALRV_VM_DIAG with a value that is not a plain word: nothing is run"
+    ; "a variable without a value", [ "FORMALRV_VM_DIAG" ], "vm.json records FORMALRV_VM_DIAG with a value that is not a plain word: nothing is run"
+    ; "a variable recorded twice", [ "FORMALRV_VM_SUM_TERMS=5"; "FORMALRV_VM_SUM_TERMS=6" ], "vm.json records the variable FORMALRV_VM_SUM_TERMS twice: nothing is run" ];
+  put w.verdict as_made;
+  expect "the verdict as the VM made it passes level 3" (fst (P.rerun ~root w.folder vm) = []);
   expect "path strings are left out of the comparison, a gadget named path is not"
     (P.comparable
        [ "cpu_seconds", Num "1"; "source", Str "s"; "machine_input", Obj [ "path", Str "x"; "md5", Str "m" ]

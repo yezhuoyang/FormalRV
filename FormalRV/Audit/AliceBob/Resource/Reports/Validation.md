@@ -33,7 +33,7 @@ The tools were built from a clean archive of `ac842f1e8` (`git archive HEAD comp
 | `program_sources.py join FormalRV/Audit/AliceBob/AliceBob.sysprog`, and the same on `AliceBob.qec` | The listing: 1,356,114 bytes, md5 `fe23439b845cf62bd65bab138135c6ae`, the md5 the stored verdict and the standard's README name. The encoded stage: 330,968 bytes, md5 `0eb64bb1a611a6a2e2d5a5cf225f0f4e`. |
 | `qec_sys_staged AliceBob.qec --machine Resource/Inputs/Standard/AliceBob.machine --maintenance background --point Resource/Inputs/Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside --report REPORT -o OUT.sysprog` | The installed listing byte for byte (md5 `fe23439b`); program contract 318,846 qubits and 2,025,009,740,062,490 ns; 379 s, 5.64 GB. The report names its inputs by md5 only: the encoded stage `0eb64bb1`, the machine `5db0555a` and the inputs `5d486b70`. |
 | The stored verdict, [`Inputs/Standard/vm.json`](../Inputs/Standard/vm.json) | **`RESOURCE_VALIDATED`**, runtime 2,025,009,740,062,490 ns (23.44 days), peak 50,971 qubits, `--require-specs`, on the listing at the audit root; its provenance names the listing, machine and inputs above and the VM sources of the tree (`resource_vm.ml` sha1 `0a2ebfcc`, `symsum.ml` sha1 `0ef7819a`). Not run again here. The System row of the hierarchy is this verdict ([`AliceBob.system.json`](HierarchicalRuntime/AliceBob.system.json)). |
-| `point_folder install-paper`, then `point_folder verify … --paper` | `INSTALLED`, verdict `RESOURCE_VALIDATED`; `PASS` at levels 1 and 2. See below. |
+| `point_folder install-paper`, then `point_folder verify … --paper` | `INSTALLED`, verdict `RESOURCE_VALIDATED`; `PASS` at levels 1 and 2, and at level 3 with `--rerun` (the VM run again prints the stored verdict). See below. |
 
 ## The paper point
 
@@ -56,9 +56,12 @@ point_folder install-paper FormalRV/Audit/AliceBob/Resource/Reports/PaperPoint -
 
 `INSTALLED`, verdict `RESOURCE_VALIDATED`; `point_folder verify … --paper` then gives `PASS` at
 levels 1 and 2 (the stored files agree with each other and the verdict names the tree's VM sources).
-Level 3 is not established: `verify --rerun` removes every `FORMALRV_*` variable, and the stored
-verdict is made with `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1` and `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`;
-the VM without them was stopped after 10 minutes, at a resident size of 15 GB, with no verdict.
+Level 3 holds as well: `point_folder verify … --paper --rerun resource_vm.exe` runs the VM again with
+the two variables the stored verdict records (`FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`,
+`FORMALRV_VM_STRUCTURE_LIMIT=4000000000`) and the VM prints the stored verdict (`PASS`, "the VM was
+run again and printed the stored verdict (level 3)", 8 s; VM binary sha1 `a9f5c1fb…`, built from
+`resource_vm.ml` `0a2ebfcc`). Without those variables the VM was stopped after 10 minutes, at a
+resident size of 15 GB, with no verdict.
 
 The point's `.gitattributes` lines (`-text` for the point folder, the listing's stage folder and the inputs)
 are in the repository's `.gitattributes`, as the other audits' are.
