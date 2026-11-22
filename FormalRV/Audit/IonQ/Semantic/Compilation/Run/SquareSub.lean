@@ -15,8 +15,8 @@ The wrap additions inside leave a sign when their truncated comparison is not th
 statements here are for the inputs on which every comparison is the carry (`wrapOk`): on them a
 part is a run with a description (`Frame.Desc`) and no sign.
 
-* `wrapOk`, `cdigs5Ok`: the inputs on which a wrap addition, and five wrap digits, leave no
-  sign.
+* `cdigOk`, `cdigs5Ok`: the inputs on which a wrap digit, and five wrap digits, leave no
+  sign (from `Frame.wrapOk`, the same for one wrap addition).
 * `addBPlusDesc`, `wrapSubDesc`, `addBMinusDesc`, `addCMinusDesc` and `addBPlus_shaped`,
   `wrapSub_shaped`, `addBMinus_shaped`, `addCMinus_shaped`: the parts' callees as shaped runs.
 * `SSLay`: the nine registers of the square-subtract, on the device and pairwise apart, and
@@ -45,14 +45,6 @@ open GEWordContract (setRegN testBit_setRegN)
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
 /-! ## Inputs without a sign -/
-
-/-- **The wrap addition leaves no sign**: the truncated comparison is the carry. -/
-def wrapOk (w kap del t K X T : Nat) : Prop := wrapCarry w t X T = wrapCmp w kap del t K X T
-
-theorem sgn_wrapOk {w kap del t K X T : Nat} (h : wrapOk w kap del t K X T) (b : Bool) :
-    sgn (b && xor (wrapCarry w t X T) (wrapCmp w kap del t K X T)) = 1 := by
-  rw [show wrapCarry w t X T = wrapCmp w kap del t K X T from h]
-  simp
 
 /-- A wrap digit leaves no sign. -/
 def cdigOk (sg n kap del K d X T : Nat) : Prop :=

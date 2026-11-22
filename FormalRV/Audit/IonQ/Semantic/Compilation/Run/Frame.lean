@@ -13,6 +13,7 @@ description that do not depend on the data are kept together here, and compose b
 * `Desc.then`: one after the other, the second from the tape position and the record wire where
   the first ends; `Shaped.bind`.  `Desc.Fits`: the change of records stays in the description's
   slot; `Desc.Fits.then`.  `relDesc`, `wrapDesc`: a run of releases, the wrap addition.
+  `wrapOk`: the inputs on which the wrap addition leaves no sign (`sgn_wrapOk`).
 * `Inv3`: a word between two calls of a gadget that writes up to three registers and consecutive
   record slots.  It agrees with the first word off the three registers and the records, holds
   three values, has the records from the next free wire clear, and its records are a change `Fc`
@@ -82,6 +83,14 @@ def wrapDesc (w kap del : Nat) : Nat → Nat → Desc := fun p cb ↦
 
 theorem wrapDesc_fits (w kap del : Nat) : Desc.Fits (wrapDesc tape w kap del) := fun _ _ ↦
   RecT.ofSeg _ (Nat.le_refl _) (Nat.le_refl _)
+
+/-- **The wrap addition leaves no sign**: the truncated comparison is the carry. -/
+def wrapOk (w kap del t K X T : Nat) : Prop := wrapCarry w t X T = wrapCmp w kap del t K X T
+
+theorem sgn_wrapOk {w kap del t K X T : Nat} (h : wrapOk w kap del t K X T) (b : Bool) :
+    sgn (b && xor (wrapCarry w t X T) (wrapCmp w kap del t K X T)) = 1 := by
+  rw [show wrapCarry w t X T = wrapCmp w kap del t K X T from h]
+  simp
 
 section Shaped
 
