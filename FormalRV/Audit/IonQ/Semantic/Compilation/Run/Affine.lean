@@ -1,0 +1,319 @@
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModParts
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdParts
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.PhaseFix
+
+/-!
+# The point addition on words: the clearings between its parts
+
+`iqAffineAdd` is a chain of parts (`Run/ModParts`, `Run/GcdParts`, the lookups) on shared
+carries and consecutive slots of records, cut by five `iqXClear` statements that clear the
+lookups' output registers.  A clearing leaves a sign and writes its records far, in the block
+after the parts' slots, so it is no part: it is a step on the word tracked between parts
+(`Parts.Trk`).
+
+* `clrX`: the data after a register is cleared; `clearWord_reg`, `clearWord_rec`,
+  `clearSign_congr`: the clearing's word and sign on its own wires;
+* `Trk.clear`: the tracked word after a clearing; `xClear_trk`: the clearing's run on a tracked
+  word, its sign read from the data;
+* `AStep`, `stepsCirc`: a chain of steps (a part on its slot, or a clearing into the far records)
+  and its program; `stepsL`, `stepsR`, `stepsN`, `stepsB`, `stepsT`, `stepsP`, `stepsW`: its
+  description, the clearings' signs on the data, the data, the parts' conditions and the word;
+  `ClearStep`, `StepsOk`: what each step runs as; `steps_run`: the run of the chain, then any
+  run, by induction on the steps.
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.Audit.IonQ.Compilation.Run
+
+open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Descent.Passes.GroundExec
+open FormalRV.QParamSpec.Hoare (Word)
+open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
+open FormalRV.Audit.Shared.MeasAdder
+
+variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
+
+/-! ## A register cleared -/
+
+/-- The data after the register of `n` wires from `base` is cleared. -/
+def clrX (base n : Nat) (R : Word) : Word := seg base n (fun _ ↦ false) R
+
+/-- A cleared wire of the register is clear. -/
+theorem clearWord_reg {base cb : Nat} (o : Nat → Bool) (f : Word) :
+    ∀ m i, i < m → base + m ≤ cb → clearWord (fun u ↦ u) base cb o f m (base + i) = false
+  | 0, i, h, _ => absurd h (Nat.not_lt_zero i)
+  | m + 1, i, h, hb => by
+      show update (update (clearWord (fun u ↦ u) base cb o f m) (base + m) false) (cb + m) (o m)
+        (base + i) = false
+      rw [update_neq _ _ _ _ (by omega)]
+      by_cases hi : i = m
+      · subst hi
+        rw [update_eq]
+      · rw [update_neq _ _ _ _ (by omega)]
+        exact clearWord_reg o f m i (by omega) (by omega)
+
+/-- The clearing's record `j` is its outcome `j`. -/
+theorem clearWord_rec {base cb : Nat} (o : Nat → Bool) (f : Word) :
+    ∀ m j, j < m → base + m ≤ cb → clearWord (fun u ↦ u) base cb o f m (cb + j) = o j
+  | 0, j, h, _ => absurd h (Nat.not_lt_zero j)
+  | m + 1, j, h, hb => by
+      show update (update (clearWord (fun u ↦ u) base cb o f m) (base + m) false) (cb + m) (o m)
+        (cb + j) = o j
+      by_cases hj : j = m
+      · subst hj
+        rw [update_eq]
+      · rw [update_neq _ _ _ _ (by omega), update_neq _ _ _ _ (by omega)]
+        exact clearWord_rec o f m j (by omega) (by omega)
+
+/-- The clearing's sign reads the register alone. -/
+theorem clearSign_congr {V : Nat → Nat} {base : Nat} {o : Nat → Bool} {f g : Word} :
+    ∀ n, (∀ m < n, f (V (base + m)) = g (V (base + m))) →
+      clearSign V base o f n = clearSign V base o g n
+  | 0, _ => rfl
+  | n + 1, h => by
+      rw [clearSign, clearSign, clearSign_congr n (fun m hm ↦ h m (by omega)),
+        h n (Nat.lt_succ_self n)]
+
+/-- **The tracked word after a clearing**: the register cleared in the data, its records
+written far from the parts' slots. -/
+theorem Trk.clear {cB cw cb tot lo hi : Nat} {R T : Word} (hT : Trk cB cw cb tot lo hi R T)
+    {base n cbX : Nat} (o : Nat → Bool) (hreg : base + n ≤ cb) (hcar : Disj base n cB cw)
+    (hX0 : cb ≤ cbX) (hX1 : hi ≤ cbX) (hX2 : cbX + n ≤ cb + tot) :
+    Trk cB cw cb tot lo hi (clearWord (fun u ↦ u) base cbX o R n) (clrX base n T) := by
+  have hle := hT.le
+  have hdis := hT.dis
+  unfold Disj at hcar hdis
+  refine ⟨hT.le, hT.hi_le, hT.dis, fun v hv ↦ ?_, fun i hi' ↦ ?_, fun u hu1 hu2 ↦ ?_⟩
+  · by_cases hin : base ≤ v ∧ v < base + n
+    · have := clearWord_reg (base := base) (cb := cbX) o R n (v - base) (by omega) (by omega)
+      rw [show base + (v - base) = v by omega] at this
+      rw [this, clrX, seg_in hin.1 hin.2]
+    · rw [clearWord_off (fun u ↦ u) base cbX o R n v (fun i hi' ↦ by show v ≠ base + i; omega)
+        (fun j hj ↦ by omega), clrX, seg_out (by omega)]
+      exact hT.eq v hv
+  · rw [clearWord_off (fun u ↦ u) base cbX o R n _ (fun k hk ↦ by show cB + i ≠ base + k; omega)
+      (fun j hj ↦ by omega)]
+    exact hT.car i hi'
+  · rw [clearWord_off (fun u ↦ u) base cbX o R n u (fun i hi' ↦ by show u ≠ base + i; omega)
+      (fun j hj ↦ by omega)]
+    exact hT.clr u hu1 hu2
+
+/-- **A clearing on a tracked word**: the register of `n` wires from `base`, below the records
+and apart from the carries, measured in the `X` basis into the far records from `cbX`.  Its
+sign is the outcomes' inner product with the register as the data holds it. -/
+theorem xClear_trk (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n base cbX : Nat) (hargs : args.map (fun e ↦ e.eval env ae) = [n, base, cbX])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u) {cB cw cb tot lo hi : Nat}
+    (hreg : base + n ≤ cb) (hX0 : cb ≤ cbX) (hX2 : cbX + n ≤ cb + tot) (hdim : cb + tot ≤ dim)
+    (t : WState) (ht : t.pend = none) (T : Word) (hT : Trk cB cw cb tot lo hi t.word T)
+    (hfar : ∀ j < n, t.word (cbX + j) = false) :
+    (exec iqGadgets ae dim true tape (d + 2) (.call "iqXClear" args (.gen x)) env W t).Is t
+      (∀ i < n, tape (t.pos + 2 * i + 1) = tape (t.pos + 2 * i))
+      ((Real.sqrt 2 / 2 : ℂ) ^ n *
+        sgn (clearSign (fun u ↦ u) base (fun i ↦ tape (t.pos + 2 * i)) T n))
+      (clearWord (fun u ↦ u) base cbX (fun i ↦ tape (t.pos + 2 * i)) t.word n) (2 * n) := by
+  have hle := hT.le
+  have hhl := hT.hi_le
+  refine (xClear_run ae dim tape d env W args x n base cbX hargs (fun u ↦ u)
+    (funext fun w ↦ (hW w).symm) (fun i hi' ↦ by show base + i < dim; omega) (by omega)
+    (fun i j hi' hj e ↦ by have : base + i = base + j := e; omega)
+    (fun i j hi' hj ↦ by show base + i ≠ cbX + j; omega) t ht hfar).congr Iff.rfl
+    (fun _ ↦ ?_) (fun _ ↦ rfl) rfl
+  rw [clearSign_congr n (fun m hm ↦ hT.eq _ (Or.inl (by show base + m < cb; omega)))]
+
+/-! ## A chain of parts and clearings -/
+
+/-- **A step of a chain**: a part on its slot of records, or the clearing of the register of
+`n` wires from `base` into the far records. -/
+inductive AStep
+  | part (c : Circ) (A : Part)
+  | clear (c : Circ) (base n : Nat)
+
+/-- The statement of a step. -/
+def AStep.circ : AStep → Circ
+  | .part c _ => c
+  | .clear c _ _ => c
+
+/-- The program of the steps, then `rest`. -/
+def stepsCirc : List AStep → Circ → Circ
+  | [], r => r
+  | s :: ss, r => .seq s.circ (stepsCirc ss r)
+
+/-- The tapes on which the steps are live, from the tape position `p` and the record wire
+`lo`. -/
+def stepsL : List AStep → Nat → Nat → Prop
+  | [], _, _ => True
+  | .part _ A :: ss, p, lo => (A.G p lo).L ∧ stepsL ss (p + (A.G p lo).n) (lo + A.w)
+  | .clear _ _ n :: ss, p, lo =>
+      (∀ i < n, tape (p + 2 * i + 1) = tape (p + 2 * i)) ∧ stepsL ss (p + 2 * n) lo
+
+/-- The releases of the steps. -/
+def stepsR : List AStep → Nat → Nat → Nat
+  | [], _, _ => 0
+  | .part _ A :: ss, p, lo => (A.G p lo).r + stepsR ss (p + (A.G p lo).n) (lo + A.w)
+  | .clear _ _ n :: ss, p, lo => n + stepsR ss (p + 2 * n) lo
+
+/-- The tape positions the steps read. -/
+def stepsN : List AStep → Nat → Nat → Nat
+  | [], _, _ => 0
+  | .part _ A :: ss, p, lo => (A.G p lo).n + stepsN ss (p + (A.G p lo).n) (lo + A.w)
+  | .clear _ _ n :: ss, p, lo => 2 * n + stepsN ss (p + 2 * n) lo
+
+/-- The data after the steps. -/
+def stepsT : List AStep → Word → Word
+  | [], T => T
+  | .part _ A :: ss, T => stepsT ss (A.X T)
+  | .clear _ base n :: ss, T => stepsT ss (clrX base n T)
+
+/-- The parts' conditions for no sign, on the data before each. -/
+def stepsP : List AStep → Word → Prop
+  | [], _ => True
+  | .part _ A :: ss, T => A.P T ∧ stepsP ss (A.X T)
+  | .clear _ base n :: ss, T => stepsP ss (clrX base n T)
+
+/-- The signs of the clearings: the outcomes' inner products with the cleared registers. -/
+def stepsB : List AStep → Nat → Nat → Word → Bool
+  | [], _, _, _ => false
+  | .part _ A :: ss, p, lo, T => stepsB ss (p + (A.G p lo).n) (lo + A.w) (A.X T)
+  | .clear _ base n :: ss, p, lo, T =>
+      xor (clearSign (fun u ↦ u) base (fun i ↦ tape (p + 2 * i)) T n)
+        (stepsB ss (p + 2 * n) lo (clrX base n T))
+
+/-- The word after the steps, the clearings' records from `cx`. -/
+def stepsW : List AStep → Nat → Nat → Nat → Word → Word
+  | [], _, _, _, R => R
+  | .part _ A :: ss, p, lo, cx, R =>
+      stepsW ss (p + (A.G p lo).n) (lo + A.w) cx (A.X ((A.G p lo).F R))
+  | .clear _ base n :: ss, p, lo, cx, R =>
+      stepsW ss (p + 2 * n) lo (cx + n)
+        (clearWord (fun u ↦ u) base cx (fun i ↦ tape (p + 2 * i)) R n)
+
+/-- The record wire after the steps. -/
+def stepsLo : List AStep → Nat → Nat
+  | [], lo => lo
+  | .part _ A :: ss, lo => stepsLo ss (lo + A.w)
+  | .clear _ _ _ :: ss, lo => stepsLo ss lo
+
+/-- The far record wire after the steps. -/
+def stepsCx : List AStep → Nat → Nat
+  | [], cx => cx
+  | .part _ _ :: ss, cx => stepsCx ss cx
+  | .clear _ _ n :: ss, cx => stepsCx ss (cx + n)
+
+section Steps
+
+variable (gs : GadgetEnv) (d : Nat) (E : VarEnv)
+
+/-- **A clearing on tracked words**, in a gadget with carries `[cB, cB + cw)` and records
+`[cb, cb + tot)`: its run from every tracked word whose far records from `cx` are clear. -/
+def ClearStep (e : WState → WRun) (cB cw cb tot hi base n cx : Nat) : Prop :=
+  ∀ (lo : Nat) (t : WState) (T : Word), t.pend = none → Trk cB cw cb tot lo hi t.word T →
+    (∀ j < n, t.word (cx + j) = false) →
+    (e t).Is t (∀ i < n, tape (t.pos + 2 * i + 1) = tape (t.pos + 2 * i))
+      ((Real.sqrt 2 / 2 : ℂ) ^ n *
+        sgn (clearSign (fun u ↦ u) base (fun i ↦ tape (t.pos + 2 * i)) T n))
+      (clearWord (fun u ↦ u) base cx (fun i ↦ tape (t.pos + 2 * i)) t.word n) (2 * n)
+
+/-- **Each step runs**: each part from its record wire, each clearing into its far records,
+apart from the carries and below the far block. -/
+def StepsOk (cB cw cb tot hi : Nat) : List AStep → Nat → Nat → Prop
+  | [], _, _ => True
+  | .part c A :: ss, lo, cx =>
+      Runs cB cw cb tot lo (exec gs ae dim true tape (d + 1) c E (fun w ↦ w)) A ∧
+        lo + A.w ≤ hi ∧ StepsOk cB cw cb tot hi ss (lo + A.w) cx
+  | .clear c base n :: ss, lo, cx =>
+      ClearStep tape (exec gs ae dim true tape (d + 1) c E (fun w ↦ w)) cB cw cb tot hi base n
+          cx ∧ base + n ≤ cb ∧ Disj base n cB cw ∧ cx + n ≤ cb + tot ∧
+        StepsOk cB cw cb tot hi ss lo (cx + n)
+
+set_option maxHeartbeats 1000000 in
+/-- **The run of a chain of steps**, then `rest`: from a tracked word whose far records are
+clear and whose data meets the parts' conditions, the steps' description with the clearings'
+signs, the word `stepsW`, then the run of `rest` from it. -/
+theorem steps_run {cB cw cb tot hi : Nat} {rest : Circ} {L : Prop} {c : ℂ} {f : Word} {n : Nat}
+    (hcb : cb ≤ hi) : ∀ (ss : List AStep) (p lo cx : Nat) (st : WState) (T : Word),
+      StepsOk ae dim tape gs d E cB cw cb tot hi ss lo cx → st.pend = none → st.pos = p →
+      Trk cB cw cb tot lo hi st.word T → hi ≤ cx →
+      (∀ u, cx ≤ u → u < cb + tot → st.word u = false) → stepsP ss T →
+      (∀ c0 : ℂ, (exec gs ae dim true tape (d + 1) rest E (fun w ↦ w)
+          ⟨c0, stepsW tape ss p lo cx st.word, none, p + stepsN ss p lo⟩).Is
+        ⟨c0, stepsW tape ss p lo cx st.word, none, p + stepsN ss p lo⟩ L c f n) →
+      (exec gs ae dim true tape (d + 1) (stepsCirc ss rest) E (fun w ↦ w) st).Is st
+        (stepsL tape ss p lo ∧ L)
+        ((Real.sqrt 2 / 2 : ℂ) ^ stepsR ss p lo * sgn (stepsB tape ss p lo T) * c) f
+        (stepsN ss p lo + n)
+  | [], p, lo, cx, st, T, _, hs, hp, _, _, _, _, hk => by
+      obtain ⟨c0, w, pe, pos⟩ := st
+      cases hs
+      simp only at hp
+      subst hp
+      have := hk c0
+      simp only [stepsW, stepsN, Nat.add_zero] at this
+      refine this.congr ⟨fun h ↦ ⟨trivial, h⟩, fun h ↦ h.2⟩ (fun _ ↦ ?_) (fun _ ↦ rfl) ?_
+      · simp [stepsR, stepsB]
+      · simp [stepsN]
+  | .part s A :: ss, p, lo, cx, st, T, ⟨hA, hw, hok⟩, hs, hp, hT, hx, hfar, ⟨hP, hPs⟩, hk => by
+      show (exec gs ae dim true tape (d + 1) (.seq s (stepsCirc ss rest)) E (fun w ↦ w) st).Is
+        _ _ _ _ _
+      rw [exec_seq]
+      subst hp
+      have ih := steps_run hcb ss (st.pos + (A.G st.pos lo).n) (lo + A.w) cx
+        ⟨st.coef * (Real.sqrt 2 / 2 : ℂ) ^ (A.G st.pos lo).r, A.X ((A.G st.pos lo).F st.word),
+          none, st.pos + (A.G st.pos lo).n⟩ (A.X T) hok rfl rfl (hA.trkAfter st.pos hT hw) hx
+        (fun u h1 h2 ↦ (hA.keepFar st.pos st.word (by have := hT.le; omega) h2
+          (Or.inr (by omega))).trans (hfar u h1 h2)) hPs
+        (fun c0 ↦ by
+          have := hk c0
+          simp only [stepsW, stepsN] at this
+          rw [Nat.add_assoc]
+          exact this)
+      refine (hA.bindAt st T hi hs hT hw hP ih).congr ?_ (fun _ ↦ ?_) (fun _ ↦ rfl) ?_
+      · simp only [stepsL]
+        exact and_assoc.symm
+      · simp only [stepsR, stepsB, pow_add]
+        ring
+      · simp only [stepsN]
+        omega
+  | .clear s base m :: ss, p, lo, cx, st, T, ⟨hC, hreg, hcar, hx2, hok⟩, hs, hp, hT, hx, hfar,
+      hP, hk => by
+      show (exec gs ae dim true tape (d + 1) (.seq s (stepsCirc ss rest)) E (fun w ↦ w) st).Is
+        _ _ _ _ _
+      rw [exec_seq]
+      subst hp
+      have hle := hT.le
+      have ih := steps_run hcb ss (st.pos + 2 * m) lo (cx + m)
+        ⟨st.coef * ((Real.sqrt 2 / 2 : ℂ) ^ m *
+            sgn (clearSign (fun u ↦ u) base (fun i ↦ tape (st.pos + 2 * i)) T m)),
+          clearWord (fun u ↦ u) base cx (fun i ↦ tape (st.pos + 2 * i)) st.word m, none,
+          st.pos + 2 * m⟩ (clrX base m T) hok rfl rfl
+        (hT.clear _ hreg hcar (by omega) hx hx2) (by omega)
+        (fun u h1 h2 ↦ by
+          show clearWord (fun u ↦ u) base cx _ st.word m u = false
+          rw [clearWord_off (fun u ↦ u) base cx _ st.word m u
+            (fun i hi' ↦ by show u ≠ base + i; omega) (fun j hj ↦ by omega)]
+          exact hfar u (by omega) h2) hP
+        (fun c0 ↦ by
+          have := hk c0
+          simp only [stepsW, stepsN] at this
+          rw [Nat.add_assoc]
+          exact this)
+      refine (WRun.Is.bind (hC lo st T hs hT fun j hj ↦ hfar _ (by omega) (by omega))
+        (fun _ ↦ ih)).congr ?_ (fun _ ↦ ?_) (fun _ ↦ rfl) ?_
+      · simp only [stepsL]
+        exact and_assoc.symm
+      · simp only [stepsR, stepsB, pow_add, ← sgn_mul]
+        ring
+      · simp only [stepsN]
+        omega
+
+end Steps
+
+#verify_clean clearWord_reg
+#verify_clean clearWord_rec
+#verify_clean Trk.clear
+#verify_clean xClear_trk
+#verify_clean steps_run
+
+end FormalRV.Audit.IonQ.Compilation.Run

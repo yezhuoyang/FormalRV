@@ -20,7 +20,9 @@ leave, and the composition lemmas carry it through.
   every word tracked by `Trk`.  `Runs.seq`, `Runs.after`, `Runs.thenW`, `Runs.loop`, and their
   forms for the interpreter (`Runs.execSeq`, `Runs.execAfter`, `Runs.execThenW`,
   `Runs.forRange`); `Runs.shaped`: the run from a word with the carries and the records clear;
-  `Runs.widen`: more carries, when the part keeps the added ones.
+  `Runs.widen`: more carries, when the part keeps the added ones; `Runs.trkAfter`,
+  `Runs.keepFar`, `Runs.bindAt`: a part followed by any run, the word after it tracked and the
+  records outside its slot kept; `Part.inSlot`, `Runs.inSlot`: a part in a wider slot.
 * `WordStep`: a program that only changes the word; `WordStep.seq`, `WordStep.execSeq`.
 -/
 
@@ -112,6 +114,9 @@ def Part.after (Y : Word → Word) (A : Part) : Part :=
 
 /-- A part, then a step that only changes the word. -/
 def Part.thenW (A : Part) (Y : Word → Word) : Part := ⟨A.G, fun R ↦ Y (A.X R), A.P, A.w⟩
+
+/-- A part in a slot of `w` records, wider than it uses. -/
+def Part.inSlot (A : Part) (w : Nat) : Part := ⟨Desc.inSlot A.G w, A.X, A.P, w⟩
 
 /-- The parts `S 0`, …, `S (m − 1)` one after the other. -/
 def Part.iter (S : Nat → Part) : Nat → Part
@@ -273,6 +278,47 @@ theorem Runs.shaped {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e
         rwa [show lo + (u - lo) = u by omega] at this }
     (Nat.le_refl _) hP
 
+/-- **The word after a part** is tracked from the record wire where the part ends. -/
+theorem Runs.trkAfter {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e A) (p : Nat)
+    {hi : Nat} {R T : Word} (hT : Trk cB cw cb tot lo hi R T) (hhi : lo + A.w ≤ hi) :
+    Trk cB cw cb tot (lo + A.w) hi (A.X ((A.G p lo).F R)) (A.X T) := by
+  have hF : RecT lo A.w (A.G p lo).F := by
+    have := h.fits p lo
+    rwa [h.wid] at this
+  exact (hT.recs hF hhi).step h.offR h.keepC
+
+/-- **A part keeps the records outside its slot.** -/
+theorem Runs.keepFar {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e A) (p : Nat)
+    (R : Word) {u : Nat} (h1 : cb ≤ u) (h2 : u < cb + tot) (hu : u < lo ∨ lo + A.w ≤ u) :
+    A.X ((A.G p lo).F R) u = R u := by
+  have hF : RecT lo A.w (A.G p lo).F := by
+    have := h.fits p lo
+    rwa [h.wid] at this
+  rw [h.offR.keep _ u h1 h2, hF.off R u hu]
+
+/-- **A part, then any run** from the state the part leaves. -/
+theorem Runs.bindAt {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e A) (t : WState)
+    (T : Word) (hi : Nat) (ht : t.pend = none) (hT : Trk cB cw cb tot lo hi t.word T)
+    (hhi : lo + A.w ≤ hi) (hP : A.P T) {k : WState → WRun} {L : Prop} {c : ℂ} {f : Word}
+    {n : Nat}
+    (hk : (k ⟨t.coef * (Real.sqrt 2 / 2 : ℂ) ^ (A.G t.pos lo).r, A.X ((A.G t.pos lo).F t.word),
+        none, t.pos + (A.G t.pos lo).n⟩).Is
+      ⟨t.coef * (Real.sqrt 2 / 2 : ℂ) ^ (A.G t.pos lo).r, A.X ((A.G t.pos lo).F t.word), none,
+        t.pos + (A.G t.pos lo).n⟩ L c f n) :
+    ((e t).bind k).Is t ((A.G t.pos lo).L ∧ L) ((Real.sqrt 2 / 2 : ℂ) ^ (A.G t.pos lo).r * c) f
+      ((A.G t.pos lo).n + n) :=
+  WRun.Is.bind (h.run t T hi ht hT hhi hP) (fun _ ↦ hk)
+
+/-- **A part in a wider slot.** -/
+theorem Runs.inSlot {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e A) {w : Nat}
+    (hw : A.w ≤ w) : Runs cB cw cb tot lo e (A.inSlot w) :=
+  { wid := fun _ _ ↦ rfl
+    fits := h.fits.inSlot fun p c ↦ by rw [h.wid]; exact hw
+    offR := h.offR
+    keepC := h.keepC
+    run := fun t T hi ht hT hhi hP ↦ h.run t T hi ht hT
+      (Nat.le_trans (Nat.add_le_add_left hw lo) hhi) hP }
+
 /-- **More carries**: a part that keeps the carries `[cB + cw, cB + cw')` runs on the words
 whose carries `[cB, cB + cw')` are clear. -/
 theorem Runs.widen {e : WState → WRun} {A : Part} {cw' : Nat} (h : Runs cB cw cb tot lo e A)
@@ -351,6 +397,10 @@ end Exec
 #verify_clean Trk.recs
 #verify_clean Runs.seq
 #verify_clean Runs.widen
+#verify_clean Runs.trkAfter
+#verify_clean Runs.keepFar
+#verify_clean Runs.bindAt
+#verify_clean Runs.inSlot
 #verify_clean Runs.after
 #verify_clean Runs.thenW
 #verify_clean Runs.loop

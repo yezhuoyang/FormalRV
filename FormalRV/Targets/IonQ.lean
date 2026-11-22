@@ -35,6 +35,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.PhaseFix
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.AddMask
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModParts
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdParts
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Affine
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
