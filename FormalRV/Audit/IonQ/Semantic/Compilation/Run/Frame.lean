@@ -18,6 +18,8 @@ description that do not depend on the data are kept together here, and compose b
 * `OffRec`: a change of the word that keeps the records and does not read them.  It passes a
   change of the records only (`OffRec.comm`), so a composite's word is written as its change of
   the data applied to its change of the records: `Shaped.bindOff`, `Shaped.afterOff`.
+* `Desc.iter`, `iterW`, `Shaped.loop`: a loop of shaped runs, the descriptions and the changes
+  of the word one after the other; `Shaped.forRange`: a `for` loop in slots of one width.
 * `Inv3`: a word between two calls of a gadget that writes up to three registers and consecutive
   record slots.  It agrees with the first word off the three registers and the records, holds
   three values, has the records from the next free wire clear, and its records are a change `Fc`
@@ -179,6 +181,26 @@ theorem OffRec.comm {cb tot : Nat} {X F : Word → Word} (hX : OffRec cb tot X)
   · rw [hF.off _ u (by omega)]
     exact hX.blind _ _ (fun v hv ↦ (hF.off R v hv).symm) u (by omega)
 
+/-- **A read through a change of the records**: off the records, a change off them gives what it
+gives on the word before. -/
+theorem OffRec.read {cb tot : Nat} {X F : Word → Word} (hX : OffRec cb tot X)
+    (hF : RecT cb tot F) (R : Word) {u : Nat} (hu : u < cb ∨ cb + tot ≤ u) :
+    X (F R) u = X R u :=
+  hX.blind _ _ (fun v hv ↦ hF.off R v hv) u hu
+
+/-- **A segment written off the records** from values that do not read them. -/
+theorem offRec_seg {b n cb tot : Nat} {a : Word → Nat → Bool} (hd : b + n ≤ cb ∨ cb + tot ≤ b)
+    (ha : ∀ R R' : Word, (∀ v, v < cb ∨ cb + tot ≤ v → R v = R' v) → ∀ k < n, a R k = a R' k) :
+    OffRec cb tot (fun R ↦ seg b n (a R) R) := by
+  refine ⟨fun R u h1 h2 ↦ seg_out (by omega), fun R R' h u hu ↦ ?_⟩
+  by_cases hin : b ≤ u ∧ u < b + n
+  · show seg b n (a R) R u = seg b n (a R') R' u
+    rw [seg_in hin.1 hin.2, seg_in hin.1 hin.2]
+    exact ha R R' h _ (by omega)
+  · show seg b n (a R) R u = seg b n (a R') R' u
+    rw [seg_out (by omega), seg_out (by omega)]
+    exact h u hu
+
 section ShapedOff
 
 variable {run : WRun} {s : WState}
@@ -210,9 +232,111 @@ theorem Shaped.afterOff {e : WState → WRun} {X Y : Word → Word} {D : Desc} {
 
 end ShapedOff
 
+/-! ## Loops of shaped runs -/
+
+/-- The description of no run. -/
+def Desc.unit : Nat → Nat → Desc := fun _ _ ↦ ⟨True, 0, 0, 0, fun R ↦ R⟩
+
+/-- The descriptions `G 0`, …, `G (m − 1)` one after the other. -/
+def Desc.iter (G : Nat → Nat → Nat → Desc) : Nat → Nat → Nat → Desc
+  | 0 => Desc.unit
+  | m + 1 => Desc.then (Desc.iter G m) (G m)
+
+theorem Desc.iter_fits {G : Nat → Nat → Nat → Desc} :
+    ∀ m, (∀ k < m, Desc.Fits (G k)) → Desc.Fits (Desc.iter G m)
+  | 0, _ => fun _ cb ↦ RecT.id cb 0
+  | m + 1, h => (Desc.iter_fits m fun k hk ↦ h k (by omega)).then (h m (Nat.lt_succ_self m))
+
+/-- Descriptions of one slot width use as many slots as there are. -/
+theorem Desc.iter_k {G : Nat → Nat → Nat → Desc} {w : Nat} (h : ∀ j p c, (G j p c).k = w) :
+    ∀ m p c, (Desc.iter G m p c).k = m * w
+  | 0, _, _ => (Nat.zero_mul w).symm
+  | m + 1, p, c => by
+      show (Desc.iter G m p c).k + (G m _ _).k = _
+      rw [Desc.iter_k h m p c, h, Nat.succ_mul]
+
+/-- The slot of index `k` among `m` slots of width `w` ends within them. -/
+theorem slot_le {k m : Nat} (h : k < m) (w : Nat) : k * w + w ≤ m * w := by
+  rw [← Nat.succ_mul]
+  exact Nat.mul_le_mul_right w h
+
+/-- The changes `X 0`, …, `X (m − 1)` of a word one after the other. -/
+def iterW (X : Nat → Word → Word) : Nat → Word → Word
+  | 0 => fun R ↦ R
+  | m + 1 => fun R ↦ X m (iterW X m R)
+
+theorem iterW_offRec {cb tot : Nat} {X : Nat → Word → Word} :
+    ∀ m, (∀ k < m, OffRec cb tot (X k)) → OffRec cb tot (iterW X m)
+  | 0, _ => OffRec.id cb tot
+  | m + 1, h => (h m (Nat.lt_succ_self m)).comp (iterW_offRec m fun k hk ↦ h k (by omega))
+
+/-- A wire that every change keeps is kept. -/
+theorem iterW_keep {X : Nat → Word → Word} {u : Nat} :
+    ∀ m, (∀ k < m, ∀ R, X k R u = R u) → ∀ R, iterW X m R u = R u
+  | 0, _, _ => rfl
+  | m + 1, h, R =>
+      (h m (Nat.lt_succ_self m) _).trans (iterW_keep m (fun k hk ↦ h k (by omega)) R)
+
+/-- **A loop of shaped runs, their words changes off the records.**  Step `k` has the
+description `G k` from where the steps before it end, and ends in the change `X k` of its
+records' change; the loop has the description `Desc.iter G m` and ends in `iterW X m` of its
+records' change. -/
+theorem Shaped.loop {e : Nat → WState → WRun} (G : Nat → Nat → Nat → Desc)
+    (X : Nat → Word → Word) {c0 tot cb : Nat} (s : WState) (hs : s.pend = none) :
+    ∀ m : Nat, (∀ k < m, OffRec c0 tot (X k)) →
+      (∀ k < m, RecT c0 tot (G k (s.pos + (Desc.iter G k s.pos cb).n)
+        (cb + (Desc.iter G k s.pos cb).k)).F) →
+      (∀ k < m, ∀ t : WState, t.pend = none →
+        t.word = iterW X k ((Desc.iter G k s.pos cb).F s.word) →
+        t.pos = s.pos + (Desc.iter G k s.pos cb).n →
+        Shaped (e k t) t (G k t.pos (cb + (Desc.iter G k s.pos cb).k))
+          (X k ((G k t.pos (cb + (Desc.iter G k s.pos cb).k)).F t.word))) →
+      Shaped (runList (List.range m) e s) s (Desc.iter G m s.pos cb)
+        (iterW X m ((Desc.iter G m s.pos cb).F s.word))
+  | 0, _, _, _ =>
+      (WRun.Is.st hs).congr Iff.rfl (fun _ ↦ (pow_zero _).symm) (fun _ ↦ rfl) rfl
+  | m + 1, hX, hF, h => by
+      rw [List.range_succ, runList_append]
+      refine Shaped.bindOff (A := Desc.iter G m) (B := G m) (X1 := iterW X m) (X2 := X m)
+        (Shaped.loop G X s hs m (fun k hk ↦ hX k (by omega)) (fun k hk ↦ hF k (by omega))
+          (fun k hk ↦ h k (by omega))) ?_ (iterW_offRec m fun k hk ↦ hX k (by omega))
+        (hF m (Nat.lt_succ_self m))
+      rw [runList_singleton]
+      exact h m (Nat.lt_succ_self m) _ rfl rfl rfl
+
+section ForRange
+
+variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (pl : Bool) (d : Nat) (env : VarEnv)
+  (W : Nat → Nat)
+
+/-- **A `for` loop of shaped runs** in slots of `w` records each, the loop variable from `l0`:
+step `k` runs in the slot from `cb + k * w`. -/
+theorem Shaped.forRange (v : String) (lo top : GExpr) (b : Circ) (m l0 : Nat)
+    (hlo : lo.eval env ae = l0) (htop : top.eval env ae = l0 + m)
+    (G : Nat → Nat → Nat → Desc) (X : Nat → Word → Word) (w : Nat)
+    (hw : ∀ j p c, (G j p c).k = w) {c0 tot cb : Nat} (s : WState) (hs : s.pend = none)
+    (hX : ∀ k < m, OffRec c0 tot (X k)) (hF : ∀ k < m, ∀ p, RecT c0 tot (G k p (cb + k * w)).F)
+    (h : ∀ k < m, ∀ t : WState, t.pend = none →
+      t.word = iterW X k ((Desc.iter G k s.pos cb).F s.word) →
+      t.pos = s.pos + (Desc.iter G k s.pos cb).n →
+      Shaped (exec gs ae dim pl tape (d + 1) b ((v, l0 + k) :: env) W t) t
+        (G k t.pos (cb + k * w)) (X k ((G k t.pos (cb + k * w)).F t.word))) :
+    Shaped (exec gs ae dim pl tape (d + 1) (.forRange v lo top b) env W s) s
+      (Desc.iter G m s.pos cb) (iterW X m ((Desc.iter G m s.pos cb).F s.word)) := by
+  rw [exec_forRange, hlo, htop, Nat.add_sub_cancel_left]
+  refine Shaped.loop G X s hs m hX (fun k hk ↦ ?_) (fun k hk t ht hword hpos ↦ ?_)
+  · rw [Desc.iter_k hw]
+    exact hF k hk _
+  · rw [Desc.iter_k hw]
+    exact h k hk t ht hword hpos
+
+end ForRange
+
 #verify_clean OffRec.comm
 #verify_clean Shaped.bindOff
 #verify_clean Shaped.afterOff
+#verify_clean Shaped.loop
+#verify_clean Shaped.forRange
 
 /-! ## Registers apart -/
 

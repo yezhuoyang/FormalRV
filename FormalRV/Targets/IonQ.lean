@@ -24,6 +24,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDivAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdDivStep
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdMulStep
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdGroup
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdRecord
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
