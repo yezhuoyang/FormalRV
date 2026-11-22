@@ -32,13 +32,15 @@ theorem libCompiledW_false (gs : GadgetEnv) (genvC : PPMGadgetEnv) :
 
 variable (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+variable {L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop} [Lowers gs ae dim L]
+include gs
 
 /-- **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
 theorem callSound_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
-    (hrun : RunSound gs genvC ae dim D Bmax Rmax pol eps ccz tof
+    (hrun : RunSoundR genvC ae dim D Bmax Rmax pol eps L ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
     (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs genvC) :
-    ∀ n, CallSound gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n)
+    ∀ n, CallSoundR genvC ae dim D Bmax Rmax pol eps L (AdmitCall gs admS D ae n)
   | 0 => fun _ _ _ _ _ _ _ _ _ _ h ↦ h.elim
   | n + 1 => by
       intro g as m cfg env st bb am hL hst hadm

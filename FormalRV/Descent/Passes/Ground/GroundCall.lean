@@ -74,13 +74,16 @@ theorem inst_placed (genv : PPMGadgetEnv) (ae : ArrEnv) (f : Nat) (env : VarEnv)
 
 variable (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+variable {L : VarEnv → Nat → Circ → BaseCom dim → Prop} [Lowers gs ae dim L]
+include gs
 
+set_option linter.unusedSectionVars false in
 /-- A fragment's claim depends on its target only through the target's instantiation. -/
 theorem Sound.target_congr {cfg : Placement} {env : VarEnv} {st : ACursor} {bb : Nat} {am : AMap}
     {src : Circ} {out out' : QParamPPMAST}
     (h : ∀ G, Inst genvC ae env out G → Inst genvC ae env out' G)
-    (hs : Sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am src out) :
-    Sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am src out' := by
+    (hs : SoundR genvC ae dim D Bmax Rmax pol eps L cfg env st bb am src out) :
+    SoundR genvC ae dim D Bmax Rmax pol eps L cfg env st bb am src out' := by
   obtain ⟨G, hG, rest⟩ := hs
   exact ⟨G, h G hG, rest⟩
 
@@ -90,9 +93,9 @@ theorem call_idM_sound (hgs : GadgetsOK gs) {g : String} {as : List GExpr} {d : 
     (hpg : genvC.find? (fun g' ↦ g'.name == g) = some pg) (hpar : pg.params = d.params)
     (har : d.params.length = as.length) (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax)
     (env : VarEnv) (st : ACursor) (bb : Nat) (am : AMap)
-    (hbody : Sound gs genvC ae dim D Bmax Rmax pol eps cfg
+    (hbody : SoundR genvC ae dim D Bmax Rmax pol eps L cfg
       (d.params.zip (as.map (fun e ↦ e.eval env ae)) ++ env) st bb am d.body pg.body) :
-    Sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am (.call g as .idM) (.call g as .idM) := by
+    SoundR genvC ae dim D Bmax Rmax pol eps L cfg env st bb am (.call g as .idM) (.call g as .idM) := by
   obtain ⟨G, hG, G', hv, outs, b', a', s', hs, hc, hb, hrr, ha, hgp⟩ := hbody
   have hdata : cfg.dataOff.eval (d.params.zip (as.map (fun e ↦ e.eval env ae)) ++ env) ae =
       cfg.dataOff.eval env ae := by rw [hL.closed.data, hL.closed.data env]
@@ -104,13 +107,13 @@ theorem call_idM_sound (hgs : GadgetsOK gs) {g : String} {as : List GExpr} {d : 
   · obtain ⟨P, S, ε, hε, gp⟩ := hgp hB hR
     rw [hdata] at gp
     exact ⟨P, S, ε, hε,
-      ⟨(GAt.call_iff gs ae dim hgs hd hr env _ S).mpr gp.source, gp.allocated, gp.region⟩⟩
+      ⟨Lowers.call hgs hd hr env _ S gp.source, gp.allocated, gp.region⟩⟩
 
 /-- **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
 theorem callSound (admS : Circ → VarEnv → Nat → Prop)
-    (hsynth : SynthSound gs genvC ae dim D Bmax Rmax pol eps admS)
+    (hsynth : SynthSoundR genvC ae dim D Bmax Rmax pol eps L admS)
     (hgs : GadgetsOK gs) (hlib : LibCompiled gs genvC) :
-    ∀ n, CallSound gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n)
+    ∀ n, CallSoundR genvC ae dim D Bmax Rmax pol eps L (AdmitCall gs admS D ae n)
   | 0 => fun _ _ _ _ _ _ _ _ _ _ h ↦ h.elim
   | n + 1 => by
       intro g as m cfg env st bb am hL hst hadm

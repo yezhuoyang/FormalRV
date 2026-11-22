@@ -183,6 +183,14 @@ noncomputable def leafCom (ae : ArrEnv) (env : VarEnv) (off : Nat) : Circ → Ba
       Com.embedU (BaseUCom.controlled_Rz (off + a.eval env ae) (off + t.eval env ae) (-Real.pi))
   | _ => Com.cskip
 
+/-- On a parity leaf a lowering relation is the source's execution. -/
+theorem Lowers.gat_of_leaf {gs : GadgetEnv} {ae : ArrEnv}
+    {L : VarEnv → Nat → Circ → BaseCom dim → Prop} [Lowers gs ae dim L] {env : VarEnv} {off : Nat}
+    {S : BaseCom dim} : ∀ (b : Circ), parLeaf b = true → L env off b S → GAt gs ae dim env off b S
+  | .X _, _, h => Lowers.leaf_X h
+  | .CX _ _, _, h => Lowers.leaf_CX h
+  | .ctrl _ (.Rz _ (.lit 0)), _, h => Lowers.leaf_cRz h
+
 /-- An admitted leaf executes to its channel. -/
 theorem GAt_leaf {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Nat} :
     ∀ (b : Circ), parLeaf b = true → GAt gs ae dim env off b (leafCom ae env off b)
