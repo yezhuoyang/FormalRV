@@ -22,8 +22,12 @@ the lookups' ancillas from `w0` wires on, the control; the records from `cb`.
 * `affSteps`: the steps, the statements given; `affDesc`: the same steps, for the description.
 * `affCx`, `affTab`: the clearings' first record and the tables the repair reads; `AffEnv`,
   `AffParams`: the constants read from the caller and the sizes it runs at;
-* `affSteps_cx`: the far record wire after the steps; `affineAdd_run`: the point addition on
-  words, by `steps_run_trk` and `phaseFix_run`.
+* `affSteps_cx`: the far record wire after the steps; `affEnt`, `affSteps_par`: the entries the
+  cleared registers hold, by far block, and the clearings' parities `par5`; `AffHold`: each cleared
+  register holds the control AND its entry at the address the data ends with;
+* `affineAdd_run`: the point addition on words, by `steps_run_trk` and `phaseFix_run`; under
+  `AffHold` the clearings' signs and the repair's are the same (`steps_sign`, `phaseFix_sign`) and
+  cancel: the coefficient is `(√2/2)^r` with `r` a function of the tape positions alone.
 -/
 
 set_option autoImplicit false
@@ -188,11 +192,60 @@ theorem affSteps_cx (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid 
   simp only [affSteps, stepsCx]
   omega
 
+/-- The entries the registers `iqAffineAdd` clears hold, by far block: `Tx`, `Ty`, `T3`, `Tx`,
+`Ty`. -/
+def affEnt (cx nb tx ty t3 u : Nat) : Nat :=
+  if u = cx then tx else if u = cx + nb then ty else if u = cx + nb + nb then t3
+  else if u = cx + nb + nb + nb then tx else ty
+
+/-- **The clearings' parities of `iqAffineAdd`** are the five parities `par5`. -/
+theorem affSteps_par (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq
+    vw zw wi tOff : Nat) (sg t : Nat → Nat)
+    (c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 : Circ)
+    (R : Word) (c : Bool) (cx tx ty t3 : Nat) (hn : 1 ≤ nb) :
+    stepsPar R c (affEnt cx nb tx ty t3) (affSteps ae tape nb gM w0 wWin kap del tau rho K gPad
+      gTr gG gFix gwid hwid bRec bRpl bSq vw zw wi tOff sg t c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12
+      c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23) cx = (c && par5 R cx nb tx ty t3) := by
+  have e1 : affEnt cx nb tx ty t3 (cx + nb) = ty := by
+    simp only [affEnt, if_neg (show cx + nb ≠ cx by omega), if_pos]
+  have e2 : affEnt cx nb tx ty t3 (cx + 2 * nb) = t3 := by
+    simp only [affEnt, if_neg (show cx + 2 * nb ≠ cx by omega),
+      if_neg (show cx + 2 * nb ≠ cx + nb by omega),
+      if_pos (show cx + 2 * nb = cx + nb + nb by omega)]
+  have e3 : affEnt cx nb tx ty t3 (cx + 3 * nb) = tx := by
+    simp only [affEnt, if_neg (show cx + 3 * nb ≠ cx by omega),
+      if_neg (show cx + 3 * nb ≠ cx + nb by omega),
+      if_neg (show cx + 3 * nb ≠ cx + nb + nb by omega),
+      if_pos (show cx + 3 * nb = cx + nb + nb + nb by omega)]
+  have e4 : affEnt cx nb tx ty t3 (cx + 4 * nb) = ty := by
+    simp only [affEnt, if_neg (show cx + 4 * nb ≠ cx by omega),
+      if_neg (show cx + 4 * nb ≠ cx + nb by omega),
+      if_neg (show cx + 4 * nb ≠ cx + nb + nb by omega),
+      if_neg (show cx + 4 * nb ≠ cx + nb + nb + nb by omega)]
+  simp only [affSteps, stepsPar, e1, par5, show cx + nb + nb = cx + 2 * nb by omega,
+    show cx + 2 * nb + nb = cx + 3 * nb by omega, show cx + 3 * nb + nb = cx + 4 * nb by omega]
+  rw [e2, e3, e4]
+  simp only [affEnt, if_pos]
+  cases c <;> simp
+
+/-- **The registers `iqAffineAdd` clears hold their entries**: before each clearing, the cleared
+register holds the control AND its table's entry at the address the data ends with. -/
+def AffHold (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq vw zw wi
+    tOff cb : Nat) (sg t : Nat → Nat) (T : Word) : Prop :=
+  let S := affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq
+    vw zw wi tOff sg t
+  let a := regVal (3 * nb + 9 + 2 * gM) wWin (stepsT S T)
+  stepsHold (stepsT S T (3 * nb + 9 + 2 * gM + 2 * w0))
+    (affEnt (affCx cb nb wWin kap del tau bRec bRpl bSq) nb (tableOf ae "Tx" (tOff + a))
+      (tableOf ae "Ty" (tOff + a)) (tableOf ae "T3" (tOff + a))) S
+    (affCx cb nb wWin kap del tau bRec bRpl bSq) T
+
 set_option maxHeartbeats 16000000 in
 /-- **`iqAffineAdd` on words**: from a word whose carries and records are clear, whose data meets
-the parts' conditions and leaves the lookups' ancillas clear, the chain of its steps with the
-clearings' signs, then the phase repair (`phaseFix_run`) from the word the chain leaves: its
-description, its count of releases, the XOR of the repair's signs, and its records. -/
+the parts' conditions, leaves the lookups' ancillas clear and holds the entries where it is
+cleared (`AffHold`), the chain of its steps, then the phase repair (`phaseFix_run`) from the word
+the chain leaves: their description, their releases with no sign (the repair's sign is the
+clearings'), and the records. -/
 theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     (wi tOff cb nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq bAff vw
       zw : Nat) (sg t : Nat → Nat)
@@ -208,7 +261,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     (hP : stepsP (affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec
       bRpl bSq vw zw wi tOff sg t) st.word)
     (hN : ∀ i < wWin - 1, stepsT (affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix
-      gwid hwid bRec bRpl bSq vw zw wi tOff sg t) st.word (3 * nb + 9 + 2 * gM + w0 + i) = false) :
+      gwid hwid bRec bRpl bSq vw zw wi tOff sg t) st.word (3 * nb + 9 + 2 * gM + w0 + i) = false)
+    (hH : AffHold ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq
+      vw zw wi tOff cb sg t st.word) :
     let S := affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl
       bSq vw zw wi tOff sg t
     let CX := affCx cb nb wWin kap del tau bRec bRpl bSq
@@ -225,12 +280,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
             (affTab ae "T3" tOff L 0) (affTab ae "Tx" tOff L 1) (affTab ae "Ty" tOff L 1)
             (affTab ae "T3" tOff L 1) k (P23 + relSum PCN k)) ∧
           relLive tape (P23 + relSum PCN (2 ^ L)) L))
-      ((Real.sqrt 2 / 2 : ℂ) ^ stepsR S st.pos cb * sgn (stepsB tape S st.pos cb st.word) *
-        ((Real.sqrt 2 / 2 : ℂ) ^ (relSum (fun k ↦ pfT k L) (2 ^ L) + L) *
-          sgn (xorUpTo (pfSign L (3 * nb + 9 + 2 * gM + wWin - 1) (3 * nb + 9 + 2 * gM + 2 * w0)
-            (3 * nb + 9 + 2 * gM) CX nb W23 (affTab ae "Tx" tOff L 0) (affTab ae "Ty" tOff L 0)
-            (affTab ae "T3" tOff L 0) (affTab ae "Tx" tOff L 1) (affTab ae "Ty" tOff L 1)
-            (affTab ae "T3" tOff L 1)) (2 ^ L))))
+      ((Real.sqrt 2 / 2 : ℂ) ^ stepsR S st.pos cb *
+        (Real.sqrt 2 / 2 : ℂ) ^ (relSum (fun k ↦ pfT k L) (2 ^ L) + L))
       (seg (CX + 5 * nb + 2 ^ L * L) L (relOut tape (P23 + relSum PCN (2 ^ L)))
         (seg (3 * nb + 9 + 2 * gM + w0) L (fun _ ↦ false)
           (pfRecs tape (CX + 5 * nb) L P23 PCN (2 ^ L) W23)))
@@ -348,6 +399,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     (stepsCirc (affSteps ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec
       bRpl bSq vw zw wi tOff sg t _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) (.seq _ _))
     _ (fun w ↦ w) st).Is st _ _ _ _
+  have key : ∀ (B : Bool) (x y : ℂ), x * y = x * sgn B * (y * sgn B) := fun B x y ↦ by
+    rw [show x * sgn B * (y * sgn B) = x * y * (sgn B * sgn B) by ring, sgn_sq, mul_one]
+  rw [key (stepsB tape S st.pos cb st.word) ((Real.sqrt 2 / 2 : ℂ) ^ stepsR S st.pos cb)]
   refine steps_run_trk ae dim tape iqGadgets dd _ (cB := nb + 7 + 2 * gM) (cw := nb + 2) (cb := cb)
     (tot := bAff) (hi := CX) (by rw [hCX]; omega) _ st.pos cb CX st st.word ?ok
     hst rfl ?trk (Nat.le_refl _) ?far hP ?cont
@@ -645,15 +699,34 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
   · intro u h1 h2
     have := hR (u - cb) (by omega)
     rwa [show cb + (u - cb) = u by omega] at this
-  · intro hT23 hfar23 c0
+  · intro hT23 hfar23 hO23 c0
     have hL : L = wWin - 1 := rfl
     have hPL' : 2 ^ L * L = PL := hPL.symm
+    have hsign : stepsB tape S st.pos cb st.word =
+        xorUpTo (pfSign L (3 * nb + 9 + 2 * gM + wWin - 1) (3 * nb + 9 + 2 * gM + 2 * w0)
+          (3 * nb + 9 + 2 * gM) CX nb W23 (affTab ae "Tx" tOff L 0) (affTab ae "Ty" tOff L 0)
+          (affTab ae "T3" tOff L 0) (affTab ae "Tx" tOff L 1) (affTab ae "Ty" tOff L 1)
+          (affTab ae "T3" tOff L 1)) (2 ^ L) := by
+      refine Eq.trans ?_ (phaseFix_sign (L := L) (aTop := 3 * nb + 9 + 2 * gM + wWin - 1)
+        (ctl := 3 * nb + 9 + 2 * gM + 2 * w0) (a0 := 3 * nb + 9 + 2 * gM) (cbC := CX) (nb := nb)
+        (f := W23) (fun i ↦ tableOf ae "Tx" (tOff + i)) (fun i ↦ tableOf ae "Ty" (tOff + i))
+        (fun i ↦ tableOf ae "T3" (tOff + i)) (by omega) (by omega)).symm
+      have hctl : W23 (3 * nb + 9 + 2 * gM + 2 * w0) =
+          stepsT S st.word (3 * nb + 9 + 2 * gM + 2 * w0) :=
+        hT23.eq _ (Or.inl (by clear * - hQ; omega))
+      have hadr : regVal (3 * nb + 9 + 2 * gM) (L + 1) W23 =
+          regVal (3 * nb + 9 + 2 * gM) wWin (stepsT S st.word) := by
+        rw [show L + 1 = wWin by omega]
+        exact regVal_congr fun i hi ↦ hT23.eq _ (Or.inl (by clear * - hQ hi ww; omega))
+      have hn1 : 1 ≤ nb := by omega
+      rw [steps_sign tape S st.pos cb CX st.word (R := W23) hH hO23,
+        affSteps_par ae tape (hn := hn1), hctl, hadr]
     rw [affSteps_cx] at hfar23
     have hw : stepsW tape S st.pos cb CX st.word =
         seg (3 * nb + 9 + 2 * gM + w0) L (fun _ ↦ false) (stepsW tape S st.pos cb CX st.word) :=
       (seg_self fun i hi ↦ (hT23.eq _ (Or.inl (by clear * - hQ hi hL ww; omega))).trans
         (hN i (by omega))).symm
-    rw [show dd + 1 = (dd - 4) + 5 by omega]
+    rw [hsign, show dd + 1 = (dd - 4) + 5 by omega]
     refine phaseFix_run ae dim tape (dd - 4) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (L := L) (aTop := 3 * nb + 9 + 2 * gM + wWin - 1) (ancB := 3 * nb + 9 + 2 * gM + w0)
       (ctl := 3 * nb + 9 + 2 * gM + 2 * w0) (a0 := 3 * nb + 9 + 2 * gM) (cbC := CX) (nb := nb)
@@ -732,6 +805,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rfl
 
 #verify_clean affSteps_cx
+#verify_clean affSteps_par
 #verify_clean affineAdd_run
 
 end FormalRV.Audit.IonQ.Compilation.Run
