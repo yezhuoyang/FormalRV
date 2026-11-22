@@ -640,9 +640,13 @@ rest of such a run, and every other run, is selected as under `.autoOpen`. The c
 lowering relation `AndL` (the source's execution with the measured reset of the target in front of those
 Toffolis; `CczLeaf/AndRef.lean`), with the run rule `runSound_and` and the endpoints
 `ground_endpoint_synth_and`, `CliffordT.ground_endpoint_ct_and` (`CczLeaf/AndRun.lean`,
-`CczLeaf/AndEndpoint.lean`); `Examples/MeasAdder/AndEndpoint.lean` instantiates the endpoint on the measured
-adder at two bits. Not in Lean: `S-AND` at a window that is not the head of its run (OCaml takes it, Lean lays
-`S-ACCX` there); `S-HX`, `S-CXCX` and `M-CxPCx`; that the AND refinement acts as the source on inputs whose AND
-targets are `|0>`. On the library of `MeasAdder.prog` Lean's text under `.andOpen` is OCaml's under
+`CczLeaf/AndEndpoint.lean`). Where every Toffoli the refinement resets finds its target at `|0>`
+(`CcxClean`), the refinement has the source's channel (`andRef_elim`), so the artifact meets the source's
+specification (`endpoint_spec_and`, `CczLeaf/AndElim.lean`); the premise is established on a command by
+`CleanTriple` and on a source by the judgment `ZeroJ` (`CczLeaf/AndClean.lean`).
+`Examples/MeasAdder/AndEndpoint.lean` takes the measured adder at two bits through all of it: under `.andOpen`
+it meets the program row with every wire beyond the adder at `|0>` (`measAdder_and_meets_spec`). Not in Lean:
+`S-AND` at a window that is not the head of its run (OCaml takes it, Lean lays `S-ACCX` there); `S-HX`,
+`S-CXCX` and `M-CxPCx`. On the library of `MeasAdder.prog` Lean's text under `.andOpen` is OCaml's under
 `--and-open` for 9 of the 12 gadgets; `gidneyInterior`, `gidneyMeasInteriorRev` and `gidneyMeasFirstRev` differ
 by `S-CXCX` only.

@@ -50,6 +50,30 @@ theorem AndRef.refl : ∀ C : BaseCom dim, AndRef C C
   | .embedU u => .leaf u
   | .meas n a b => .meas n (AndRef.refl a) (AndRef.refl b)
 
+theorem X_ne_CCX (q a b t : Nat) : (BaseUCom.X q : BaseUCom dim) ≠ BaseUCom.CCX a b t := by
+  simp [BaseUCom.X, BaseUCom.CCX]
+
+theorem H_ne_CCX (q a b t : Nat) : (BaseUCom.H q : BaseUCom dim) ≠ BaseUCom.CCX a b t := by
+  simp [BaseUCom.H, BaseUCom.CCX]
+
+theorem CNOT_ne_CCX (u v a b t : Nat) :
+    (BaseUCom.CNOT u v : BaseUCom dim) ≠ BaseUCom.CCX a b t := by
+  simp [BaseUCom.CNOT, BaseUCom.CCX]
+
+theorem Rz_ne_CCX (θ : ℝ) (q a b t : Nat) :
+    (BaseUCom.Rz θ q : BaseUCom dim) ≠ BaseUCom.CCX a b t := by
+  simp [BaseUCom.Rz, BaseUCom.CCX]
+
+theorem controlled_Rz_ne_CCX (u v : Nat) (θ : ℝ) (a b t : Nat) :
+    (BaseUCom.controlled_Rz u v θ : BaseUCom dim) ≠ BaseUCom.CCX a b t := by
+  simp [BaseUCom.controlled_Rz, BaseUCom.CCX, BaseUCom.Rz, BaseUCom.H]
+
+/-- A Toffoli determines its target. -/
+theorem CCX_target_inj {a b t a' b' t' : Nat}
+    (h : (BaseUCom.CCX a b t : BaseUCom dim) = BaseUCom.CCX a' b' t') : t = t' := by
+  simp only [BaseUCom.CCX, BaseUCom.H, UCom.seq.injEq, UCom.app1.injEq] at h
+  exact h.1.1.2
+
 /-- A unitary leaf that is not a Toffoli has itself as its only AND refinement. -/
 theorem AndRef.embedU_eq {u : BaseUCom dim} (hu : ∀ a b t, u ≠ BaseUCom.CCX a b t)
     {C : BaseCom dim} (h : AndRef (Com.embedU u) C) : C = Com.embedU u := by
@@ -168,18 +192,17 @@ theorem andL_trips {off : Nat} {b : Circ} {n : Nat} (envOf : Nat → VarEnv)
 theorem andRef_X {env : VarEnv} {off : Nat} {q : GExpr} {C C' : BaseCom dim}
     (h : GAt gs ae dim env off (.X q) C) (r : AndRef C C') : C' = C := by
   rw [GAt.X_inv h] at r ⊢
-  exact AndRef.embedU_eq (fun a b t he ↦ by simp [BaseUCom.X, BaseUCom.CCX] at he) r
+  exact AndRef.embedU_eq (X_ne_CCX _) r
 
 theorem andRef_CX {env : VarEnv} {off : Nat} {a t : GExpr} {C C' : BaseCom dim}
     (h : GAt gs ae dim env off (.CX a t) C) (r : AndRef C C') : C' = C := by
   rw [GAt.CX_inv h] at r ⊢
-  exact AndRef.embedU_eq (fun a b t he ↦ by simp [BaseUCom.CNOT, BaseUCom.CCX] at he) r
+  exact AndRef.embedU_eq (CNOT_ne_CCX _ _) r
 
 theorem andRef_cRz {env : VarEnv} {off : Nat} {a t : GExpr} {C C' : BaseCom dim}
     (h : GAt gs ae dim env off (.ctrl a (.Rz t (.lit 0))) C) (r : AndRef C C') : C' = C := by
   rw [GAt.cRz_inv h] at r ⊢
-  exact AndRef.embedU_eq (fun a b t he ↦ by
-    simp [BaseUCom.controlled_Rz, BaseUCom.CCX, BaseUCom.Rz, BaseUCom.H] at he) r
+  exact AndRef.embedU_eq (controlled_Rz_ne_CCX _ _ _) r
 
 /-- **The AND form's relation is a lowering relation.** -/
 instance lowersAnd (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) :

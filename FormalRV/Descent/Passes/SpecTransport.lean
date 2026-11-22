@@ -9,7 +9,9 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 A parsed source specification (`SemanticAt`: valid inputs meeting `assumes` run to states meeting
 `ensures` and `outcomes`) transports to any command that an observable capsule relates to the
 source: the command's output is within `ε`, for every observable on the data, of a state meeting
-the source's postcondition (`ApproxSemanticAt`).
+the source's postcondition (`ApproxSemanticAt`).  The capsule may be against another command that
+has the source's channel on the inputs the contract reads (`transport_on`); `transport` is the case
+of the source itself.
 
 Its outcome columns follow with the error `ε` itself.  A `Pr[…]` line reads records through a
 0/1 diagonal projector (`eventProj`), which is an observable on the data when its record window
@@ -263,18 +265,41 @@ def ApproxSemanticAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D
       ∃ σ : DensityMat dim, ValidState σ ∧ SemanticPost b de fuel c dim σ ∧
         DClose D ε (c_eval C ρ) σ
 
-/-- **Specification transport.**  A source contract and an observable capsule from the
-source to a command give the command the approximate contract, with the capsule's error. -/
-theorem transport {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo hi : Nat}
-    {Cs Cp : BaseCom dim} {ε : ℝ} (hs : SemanticAt b de fuel c dim Cs)
-    (hcap : OCapsule dim D M lo hi Cp (c_eval Cs) ε) :
+/-- **Specification transport through a capsule for another command.**  A source contract for
+`Cs`, a command `Ci` with `Cs`'s channel on every valid input that meets `assumes` and is clean on
+the pool, and an observable capsule from `Ci` to a command give the command the approximate
+contract, with the capsule's error. -/
+theorem transport_on {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo hi : Nat}
+    {Cs Ci Cp : BaseCom dim} {ε : ℝ} (hs : SemanticAt b de fuel c dim Cs)
+    (heq : ∀ ρ : DensityMat dim, ValidState ρ → StateAssertionHolds de fuel c dim b.assumes ρ →
+      FormalRV.QParamSpecPPM.Junk.CleanOn dim
+        (FormalRV.QParamSpecPPM.RegionComposition.pool M lo hi) ρ →
+      c_eval Ci ρ = c_eval Cs ρ)
+    (hcap : OCapsule dim D M lo hi Cp (c_eval Ci) ε) :
     ApproxSemanticAt b de fuel c dim D (FormalRV.QParamSpecPPM.RegionComposition.pool M lo hi)
       ε Cp := by
   refine ⟨hs.1, hs.2.1, fun ρ hv ha hcl ↦ ?_⟩
   obtain ⟨hv', hpost⟩ := hs.2.2 ρ ⟨hv, ha⟩
   refine ⟨c_eval Cs ρ, hv', hpost, fun O hO ↦ ?_⟩
   have h := hcap.lowering ρ hcl hv.1 O hO
-  rwa [hv.2, Complex.one_re, mul_one] at h
+  rwa [hv.2, Complex.one_re, mul_one, heq ρ hv ha hcl] at h
+
+/-- **Specification transport.**  A source contract and an observable capsule from the
+source to a command give the command the approximate contract, with the capsule's error. -/
+theorem transport {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo hi : Nat}
+    {Cs Cp : BaseCom dim} {ε : ℝ} (hs : SemanticAt b de fuel c dim Cs)
+    (hcap : OCapsule dim D M lo hi Cp (c_eval Cs) ε) :
+    ApproxSemanticAt b de fuel c dim D (FormalRV.QParamSpecPPM.RegionComposition.pool M lo hi)
+      ε Cp :=
+  transport_on hs (fun _ _ _ _ ↦ rfl) hcap
+
+/-- A larger error bound is still met. -/
+theorem ApproxSemanticAt.mono {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D : Nat}
+    {pool : List Nat} {ε ε' : ℝ} {C : BaseCom dim} (h : ApproxSemanticAt b de fuel c dim D pool ε C)
+    (hε : ε ≤ ε') : ApproxSemanticAt b de fuel c dim D pool ε' C := by
+  refine ⟨h.1, h.2.1, fun ρ hv ha hcl ↦ ?_⟩
+  obtain ⟨σ, hσ, hpost, hclose⟩ := h.2.2 ρ hv ha hcl
+  exact ⟨σ, hσ, hpost, fun O hO ↦ (hclose O hO).trans hε⟩
 
 /-- **The compiled program's outcomes**: each probability the source bounds is within `ε`
 of a value meeting the bound, when the outcome reads data records. -/
@@ -301,6 +326,7 @@ theorem semanticAt_of_gAt {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {p : Cir
   exact this ▸ hsem
 
 #verify_clean outcomes_transport
+#verify_clean transport_on
 #verify_clean transport
 #verify_clean ApproxSemanticAt.outcomes
 #verify_clean semanticAt_of_gAt
