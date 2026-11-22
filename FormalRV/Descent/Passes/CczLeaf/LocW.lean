@@ -1,13 +1,15 @@
 import FormalRV.Descent.Passes.CczLeaf.Level
 import FormalRV.Descent.Passes.CczLeaf.AccxText
+import FormalRV.Descent.Passes.CczLeaf.AndAlloc
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # The data condition under the window rule
 
 Every block P5 lays for a run whose rotations act on the data, with or without `S-CCZ` and
-the Toffoli window rule (`S-CCX` or `S-ACCX`), instantiates to instructions with the data
-condition (`W_selectRun`).  The templates: `ccz_DOK`, `ccx_DOK`, `accx_DOK`.
+the Toffoli window rule (`S-CCX`, `S-ACCX`, or `S-AND` at the head of the run), instantiates to
+instructions with the data condition (`W_selectRun`, `W_selC`).  The templates: `ccz_DOK`,
+`ccx_DOK`, `accx_DOK`, `and_DOK`.
 -/
 
 set_option autoImplicit false
@@ -99,6 +101,28 @@ theorem ccz_DOK {off : Nat} (s m : Nat → GExpr) (a b c : GExpr)
   · exact fr2 _ _ _ hb
   · exact fr2 _ _ _ ha
 
+/-- The three quarters of a ground `CNOT` have the data condition when its wires are on the data. -/
+theorem cnotList_DOK {off : Nat} (s m : Nat → GExpr) (u v : GExpr) (hu : off + u.eval [] ae < D)
+    (hv : off + v.eval [] ae < D) : ∀ x ∈ cnotList s m u v, DOK ae D off x := by
+  have hq : AxisOK ae D [] off [⟨u, .z, .q⟩, ⟨v, .x, .q⟩] := by
+    intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl
+    · exact ⟨rfl, hu⟩
+    · exact ⟨rfl, hv⟩
+  have h1 : ∀ (w : GExpr) (k : FormalRV.PPM.Prog.PKind), off + w.eval [] ae < D →
+      AxisOK ae D [] off [⟨w, k, .q⟩] := by
+    intro w k hw f hf
+    simp only [List.mem_singleton] at hf
+    subst hf
+    exact ⟨rfl, hw⟩
+  intro x hx
+  simp only [cnotList, List.mem_append] at hx
+  rcases hx with hx | hx | hx
+  · exact quarter_DOK _ _ _ _ hq x hx
+  · exact quarter_DOK _ _ _ _ (h1 u .z hu) x hx
+  · exact quarter_DOK _ _ _ _ (h1 v .x hv) x hx
+
 /-- The ground S-CCX template has the data condition when its operands are on the data. -/
 theorem ccx_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     (ha : off + a.eval [] ae < D) (hb : off + b.eval [] ae < D) (ht : off + t.eval [] ae < D) :
@@ -125,13 +149,8 @@ theorem ccx_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     · exact quarter_DOK _ _ _ _ (h1 v .z hv) x hx
     · exact quarter_DOK _ _ _ _ (hq u v .z .z hu hv) x hx
   have cn : ∀ (s' m' : Nat → GExpr) (u v : GExpr), off + u.eval [] ae < D →
-      off + v.eval [] ae < D → ∀ x ∈ cnotList s' m' u v, DOK ae D off x := by
-    intro s' m' u v hu hv x hx
-    simp only [cnotList, List.mem_append] at hx
-    rcases hx with hx | hx | hx
-    · exact quarter_DOK _ _ _ _ (hq u v .z .x hu hv) x hx
-    · exact quarter_DOK _ _ _ _ (h1 u .z hu) x hx
-    · exact quarter_DOK _ _ _ _ (h1 v .x hv) x hx
+      off + v.eval [] ae < D → ∀ x ∈ cnotList s' m' u v, DOK ae D off x :=
+    fun s' m' u v hu hv ↦ cnotList_DOK s' m' u v hu hv
   have meas2 : ∀ (u s0 k : GExpr) (kd : FormalRV.PPM.Prog.PKind), off + u.eval [] ae < D →
       DOK ae D off (.measP [⟨u, kd, .q⟩, ⟨s0, .z, .anc⟩] ⟨k, .m⟩) := by
     intro u s0 k kd hu
@@ -280,6 +299,68 @@ theorem accx_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     · exact fr _ _ _ hb
     · exact fr _ _ _ ht
 
+/-- A body under guards on template records keeps the data condition. -/
+theorem andOn_DOK {off : Nat} (m : Nat → GExpr) {body : QParamPPMAST} (h : DOK ae D off body)
+    (g : List Nat) : DOK ae D off (andOn m g body) := by
+  induction g with
+  | nil => exact h
+  | cons i g ih =>
+    simp only [andOn, List.foldr_cons, GOK] at ih ⊢
+    exact ⟨by simp, ih⟩
+
+/-- The ground S-AND template has the data condition when its operands are on the data: the
+preparations and every measured ancilla factor are ancilla sites, the data factors and the frames
+are on the operands, and every guard reads a record of the template. -/
+theorem and_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
+    (ha : off + a.eval [] ae < D) (hb : off + b.eval [] ae < D) (ht : off + t.eval [] ae < D) :
+    ∀ x ∈ andList s m a b t, DOK ae D off x := by
+  have hm : ∀ p ∈ andMeasList s m a b t, ∀ f ∈ p.1, FacOK ae D (fun _ ↦ True) off f := by
+    simp [andMeasList, FacOK, ha, hb, ht]
+  have fr : ∀ (u : GExpr) (kd : FormalRV.PPM.Prog.PKind), off + u.eval [] ae < D →
+      ∀ g, DOK ae D off (andOn m g (.frameP [⟨u, kd, .q⟩])) := fun u kd hu g ↦
+    andOn_DOK m (by simpa [GOK, FacOK] using hu) g
+  intro x hx
+  simp only [andList, List.mem_append] at hx
+  rcases hx with hx | hx | hx | hx | hx | hx | hx
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> simp [GOK]
+  · obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
+    simp only [GOK]
+    exact ⟨hm p hp, by simp⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl
+    · simp only [GOK]
+      exact ⟨by simp, GOK_seqAll _ (cnotList_DOK _ _ _ _ hb ht)⟩
+    · simp only [GOK]
+      exact ⟨by simp, GOK_seqAll _ (cnotList_DOK _ _ _ _ ha ht)⟩
+  · obtain ⟨g, -, rfl⟩ := List.mem_map.mp hx
+    exact fr _ _ ht g
+  · obtain ⟨g, -, rfl⟩ := List.mem_map.mp hx
+    exact fr _ _ ht g
+  · obtain ⟨g, -, rfl⟩ := List.mem_map.mp hx
+    exact fr _ _ ha g
+  · obtain ⟨g, -, rfl⟩ := List.mem_map.mp hx
+    exact fr _ _ hb g
+
+/-- The operands and the rest of a Toffoli window match act on the data when the run does. -/
+theorem matchCcx_axes {env : VarEnv} {off : Nat} {d : PauliAlgebra.DistinctWires} {opn : Bool}
+    {rs rest : List RotSym} {a b t : GExpr} (h : matchCcx d opn rs = some ((a, b, t), rest))
+    (hax : ∀ r ∈ rs, AxisOK ae D env off r.axis) :
+    off + (litE env ae a).eval [] ae < D ∧ off + (litE env ae b).eval [] ae < D ∧
+      off + (litE env ae t).eval [] ae < D ∧ ∀ x ∈ rest, AxisOK ae D env off x.axis := by
+  obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, -, hrx, -⟩ := matchCcx_spec h
+  have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
+      AxisOK ae D env off x.axis := fun x hx ↦ by
+    obtain ⟨y, hy, hxy⟩ := hrx x hx
+    exact hxy ▸ hax y hy
+  have op : ∀ u, (⟨false, .lit 3, [⟨u, .z, .q⟩]⟩ : RotSym) ∈
+      ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg → off + u.eval env ae < D := fun u hu ↦
+    (hax' _ (List.mem_append_left _ hu) ⟨u, .z, .q⟩ (by simp)).2
+  exact ⟨by simpa [litE, nexpr_eval] using op a (by simp [ccxWindow, cczRotsSym]),
+    by simpa [litE, nexpr_eval] using op b (by simp [ccxWindow, cczRotsSym]),
+    by simpa [litE, nexpr_eval] using op t (by simp [ccxWindow, cczRotsSym]),
+    fun x hx ↦ hax' x (List.mem_append_right _ hx)⟩
+
 /-- One rotation's own template has the claim. -/
 theorem W.select1 (env : VarEnv) (off : Nat) (σ : Cursor) (r : RotSym) (n mn : Nat)
     (hax : AxisOK ae D env off r.axis) :
@@ -318,36 +399,24 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof :
           cases hw : tof.window
           · simp [hw] at hmx
           · simpa [hw] using hmx
-        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, -, hrx, -⟩ := matchCcx_spec hmx'
-        have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
-            AxisOK ae D env off x.axis := fun x hx ↦ by
-          obtain ⟨y, hy, hxy⟩ := hrx x hx
-          exact hxy ▸ hax y hy
+        obtain ⟨oa, ob, ot, hrest⟩ := matchCcx_axes hmx' hax
         have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
             tof.tmpl a b t :: selectRunF ccz tof d fuel rest := by
           simp only [selectRunF, hmx]
         rw [e]
         simp only [blockList]
-        have op : ∀ u, (⟨false, .lit 3, [⟨u, .z, .q⟩]⟩ : RotSym) ∈
-            ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg → off + u.eval env ae < D := fun u hu ↦
-          (hax' _ (List.mem_append_left _ hu) ⟨u, .z, .q⟩ (by simp)).2
-        have oa : off + (litE env ae a).eval [] ae < D := by
-          simpa [litE, nexpr_eval] using op a (by simp [ccxWindow, cczRotsSym])
-        have ob : off + (litE env ae b).eval [] ae < D := by
-          simpa [litE, nexpr_eval] using op b (by simp [ccxWindow, cczRotsSym])
-        have ot : off + (litE env ae t).eval [] ae < D := by
-          simpa [litE, nexpr_eval] using op t (by simp [ccxWindow, cczRotsSym])
         have head : W genv ae D env off (Tmpl.inst (.add σ.anc (.lit n))
             (.add σ.recd (.lit mn)) (tof.tmpl a b t)) := by
           cases tof with
           | auto => exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
           | autoOpen =>
             exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
+          | andOpen =>
+            exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
           | plainOpen => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
           | off => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
           | plain => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
-        exact W.cons head (W_selectRun env off σ ccz tof d fuel rest _ _
-          (fun x hx ↦ hax' x (List.mem_append_right _ hx)))
+        exact W.cons head (W_selectRun env off σ ccz tof d fuel rest _ _ hrest)
       | none =>
       cases hmc : (if ccz then matchCcz d (r :: rs) else none) with
       | some v =>
@@ -389,10 +458,23 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof :
 /-- A checked run's block, with or without `S-CCZ` and the Toffoli window rule, has the claim. -/
 theorem W_selC (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm) (c : Circ)
     (n mn : Nat) (hc : check D env ae off c = true) :
-    W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selC ccz tof c))) :=
-  W_selectRun env off σ ccz tof _ _ (merged c) n mn (check_axes hc)
+    W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selC ccz tof c))) := by
+  by_cases hand : tof = .andOpen
+  · subst hand
+    simp only [selC, selectRunSrc]
+    split
+    · rename_i a b t rest hm
+      obtain ⟨oa, ob, ot, hrest⟩ := matchCcx_axes (andHead_spec hm).1 (check_axes hc)
+      simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
+      exact W.cons ⟨_, ⟨_, inst_and genv ae env 0 _ _ a b t⟩, and_DOK _ _ _ _ _ oa ob ot⟩
+        (W_selectRun env off σ ccz .autoOpen _ _ rest _ _ hrest)
+    · exact W_selectRun env off σ ccz .autoOpen _ _ (merged c) n mn (check_axes hc)
+  · rw [selC_of_ne hand]
+    exact W_selectRun env off σ ccz tof _ _ (merged c) n mn (check_axes hc)
 
 #verify_clean accx_DOK
+#verify_clean and_DOK
 #verify_clean W_selectRun
+#verify_clean W_selC
 
 end FormalRV.Descent.Passes

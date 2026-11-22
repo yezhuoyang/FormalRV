@@ -8,14 +8,13 @@ import FormalRV.Descent.Passes.CczLeaf.CcxSound
 a data wire followed by a data unitary, and that keeps later pool wires clean, is an observable
 capsule with error zero against that ideal.
 
-`RotsSoundI` is the claim `RotsSound` with any ideal map in place of the product of the run's
-rotations (`rotsSoundI_iff`).  `rotsSound_and`: from any scoper base and allocator state the
-S-AND template scopes (twelve sites) and allocates (36 records), and once the end state fits the
-layout its command is one capsule, with error zero, for the measured reset of the target followed
-by the Toffoli window `ccxWindow a b t … fneg`, for both signs `fneg` of the window's middle
-rotation, as the leaf of `S-ACCX` and `S-ACCX-OPEN` is stated.  `and_capsule_clean`: on an input whose
-target is `|0⟩` the reset is the identity, so the capsule's error bound is against the window
-itself.
+`rotsSound_and`, a claim `RotsSoundI` (`Ground/GroundMixed`): from any scoper base and allocator
+state the S-AND template scopes (twelve sites) and allocates (36 records), and once the end state
+fits the layout its command is one capsule, with error zero, for the measured reset of the target
+followed by the Toffoli window `ccxWindow a b t … fneg`, for both signs `fneg` of the window's
+middle rotation, as the leaf of `S-ACCX` and `S-ACCX-OPEN` is stated.  `OCapsule.reset_clean`: on
+an input whose target is `|0⟩` the reset is the identity, so the capsule's error bound is against
+the window itself.
 -/
 
 set_option autoImplicit false
@@ -99,32 +98,6 @@ theorem free_and (s m : Nat → GExpr) (a b t : GExpr) :
     ∀ x ∈ andList s m a b t, ReqFree x = true := by
   simp [andList, andMeasList, andXI, andKI, andOn, cnotList, NamedQuarterAllocation.instructions,
     ReqFree, QParamPPMAST.seqAll]
-
-/-- **The claim `RotsSound` against any ideal map `I`**: the ground instructions `G'` scope and
-allocate from any state; once the end state fits the layout, the target is one observable capsule
-for `I`, within the synthesis budget of `G`. -/
-def RotsSoundI (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
-    (eps : Synthesis.Request → ℝ) (cfg : Placement) (G G' : List QParamPPMAST)
-    (I : DensityMat dim → DensityMat dim) : Prop :=
-  ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
-    ∃ (outs : List QParamPPMAST) (bb' : Nat) (am' : AMap) (st' : ACursor),
-      (∃ F0, ∀ F, F0 ≤ F → scopeL genv F (.lit bb) am G' = some (outs, .lit bb', am')) ∧
-      ClosedE ae st'.base ∧ bb ≤ bb' ∧ st.base.eval [] ae ≤ st'.base.eval [] ae ∧
-      (∃ Cp0 : BaseCom dim, AllocatedAs cfg st st' ae dim [] (QParamPPMAST.seqAll outs) Cp0) ∧
-      (bb' ≤ Bmax → st'.base.eval [] ae ≤ Rmax →
-        ∃ (Cp : BaseCom dim) (ε : ℝ), ε ≤ budget eps G ∧
-          AllocatedAs cfg st st' ae dim [] (QParamPPMAST.seqAll outs) Cp ∧
-          OCapsule dim D (cfg.measAnc.eval [] ae) (cfg.mBase.eval [] ae + st.base.eval [] ae)
-            (cfg.mBase.eval [] ae + st'.base.eval [] ae) Cp I ε)
-
-/-- `RotsSound` is `RotsSoundI` at the product of the rotations. -/
-theorem rotsSoundI_iff {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
-    {eps : Synthesis.Request → ℝ} {cfg : Placement} {env : VarEnv} {G G' : List QParamPPMAST}
-    {rs : List RotSym} :
-    RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs ↔
-      RotsSoundI genv ae dim D Bmax Rmax eps cfg G G'
-        (idealRotations dim env ae (cfg.dataOff.eval [] ae) rs) :=
-  Iff.rfl
 
 variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}

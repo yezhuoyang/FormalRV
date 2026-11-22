@@ -4,6 +4,7 @@ import FormalRV.Examples.Shor.ArtifactIsTheCompilation
 import FormalRV.Examples.Shor.GroundEndpoint
 import FormalRV.Examples.Shor.SourceContract
 import FormalRV.Examples.DJ.GroundEndpoint
+import FormalRV.Examples.MeasAdder.AndEndpoint
 import FormalRV.Examples.CompilerExport.AllFixtures
 import FormalRV.Examples.FrameTraversal.Inputs
 import FormalRV.Examples.CompilerExport.InjectionBridgeControls

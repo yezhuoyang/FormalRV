@@ -132,13 +132,13 @@ end Unitary
 
 /-! ## Rotations, threaded -/
 
-/-- **The claim for a list of rotations** at a parameter point: their resolved ground
-instructions `G'` scope and allocate from any state; once the end state fits the layout, the
-target is one observable capsule for the product of the rotations, within the synthesis budget of
-their ground instructions `G`.  It is the body of `Sound`, with the rotations as the ideal. -/
-def RotsSound (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
-    (eps : Synthesis.Request → ℝ) (cfg : Placement) (env : VarEnv) (G G' : List QParamPPMAST)
-    (rs : List RotSym) : Prop :=
+/-- **The claim for ground instructions against an ideal map `I`** at a parameter point: the
+resolved instructions `G'` scope and allocate from any state; once the end state fits the layout,
+the target is one observable capsule for `I`, within the synthesis budget of the instructions `G`.
+-/
+def RotsSoundI (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
+    (eps : Synthesis.Request → ℝ) (cfg : Placement) (G G' : List QParamPPMAST)
+    (I : DensityMat dim → DensityMat dim) : Prop :=
   ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
     ∃ (outs : List QParamPPMAST) (bb' : Nat) (am' : AMap) (st' : ACursor),
       (∃ F0, ∀ F, F0 ≤ F → scopeL genv F (.lit bb) am G' = some (outs, .lit bb', am')) ∧
@@ -148,8 +148,18 @@ def RotsSound (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
         ∃ (Cp : BaseCom dim) (ε : ℝ), ε ≤ budget eps G ∧
           AllocatedAs cfg st st' ae dim [] (QParamPPMAST.seqAll outs) Cp ∧
           OCapsule dim D (cfg.measAnc.eval [] ae) (cfg.mBase.eval [] ae + st.base.eval [] ae)
-            (cfg.mBase.eval [] ae + st'.base.eval [] ae) Cp
-            (idealRotations dim env ae (cfg.dataOff.eval [] ae) rs) ε)
+            (cfg.mBase.eval [] ae + st'.base.eval [] ae) Cp I ε)
+
+/-- **The claim for a list of rotations** at a parameter point: their resolved ground
+instructions `G'` scope and allocate from any state; once the end state fits the layout, the
+target is one observable capsule for the product of the rotations, within the synthesis budget of
+their ground instructions `G`: `RotsSoundI` at that product.  It is the body of `Sound`, with the
+rotations as the ideal. -/
+def RotsSound (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
+    (eps : Synthesis.Request → ℝ) (cfg : Placement) (env : VarEnv) (G G' : List QParamPPMAST)
+    (rs : List RotSym) : Prop :=
+  RotsSoundI genv ae dim D Bmax Rmax eps cfg G G'
+    (idealRotations dim env ae (cfg.dataOff.eval [] ae) rs)
 
 variable {gs : GadgetEnv} {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {pol : Synthesis.Policy} {eps : Synthesis.Request → ℝ}
@@ -163,12 +173,20 @@ theorem RotsSound.nil (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
         (OCapsule.skip _ (by have := hL.data; have := hL.anc; omega)
           (by have := hL.recs; omega) hL.meas).ideal_congr (fun ρ ↦ by simp [c_eval])⟩⟩
 
-/-- **Sequence: the errors add**, the ideal is the product. -/
-theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List QParamPPMAST}
-    {rs1 rs2 : List RotSym}
-    (h1 : RotsSound genv ae dim D Bmax Rmax eps cfg env G1 G1' rs1)
-    (h2 : RotsSound genv ae dim D Bmax Rmax eps cfg env G2 G2' rs2) :
-    RotsSound genv ae dim D Bmax Rmax eps cfg env (G1 ++ G2) (G1' ++ G2') (rs1 ++ rs2) := by
+/-- `RotsSound` is `RotsSoundI` at the product of the rotations. -/
+theorem rotsSoundI_iff {cfg : Placement} {env : VarEnv} {G G' : List QParamPPMAST}
+    {rs : List RotSym} :
+    RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs ↔
+      RotsSoundI genv ae dim D Bmax Rmax eps cfg G G'
+        (idealRotations dim env ae (cfg.dataOff.eval [] ae) rs) :=
+  Iff.rfl
+
+/-- **Sequence: the errors add**, the ideal is the composite. -/
+theorem RotsSoundI.append {cfg : Placement} {G1 G1' G2 G2' : List QParamPPMAST}
+    {I1 I2 : DensityMat dim → DensityMat dim}
+    (h1 : RotsSoundI genv ae dim D Bmax Rmax eps cfg G1 G1' I1)
+    (h2 : RotsSoundI genv ae dim D Bmax Rmax eps cfg G2 G2' I2) :
+    RotsSoundI genv ae dim D Bmax Rmax eps cfg (G1 ++ G2) (G1' ++ G2') (I2 ∘ I1) := by
   intro st bb am hst
   obtain ⟨o1, b1, a1, s1, ⟨F1, hs1⟩, hc1, hb1, hr1, ⟨Q1, hq1⟩, hg1⟩ := h1 st bb am hst
   obtain ⟨o2, b2, a2, s2, ⟨F2, hs2⟩, hc2, hb2, hr2, ⟨Q2, hq2⟩, hg2⟩ := h2 s1 b1 a1 hc1
@@ -178,22 +196,35 @@ theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List 
       (hs2 F (le_of_max_le_right hF))
   · obtain ⟨P1, e1, he1, ha1, hcap1⟩ := hg1 (by omega) (by omega)
     obtain ⟨P2, e2, he2, ha2, hcap2⟩ := hg2 hB hR
-    refine ⟨Com.useq P1 P2, e1 + e2, by rw [budget_append]; linarith, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha1 ha2,
-      (hcap1.seq hcap2).ideal_congr (fun ρ ↦ ?_)⟩
-    rw [idealRotations_append]
-    rfl
+    exact ⟨Com.useq P1 P2, e1 + e2, by rw [budget_append]; linarith,
+      QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha1 ha2, hcap1.seq hcap2⟩
+
+/-- The claim sees the ideal only through its values. -/
+theorem RotsSoundI.congr {cfg : Placement} {G G' : List QParamPPMAST}
+    {I I' : DensityMat dim → DensityMat dim}
+    (h : RotsSoundI genv ae dim D Bmax Rmax eps cfg G G' I) (he : ∀ ρ, I' ρ = I ρ) :
+    RotsSoundI genv ae dim D Bmax Rmax eps cfg G G' I' := by
+  intro st bb am hst
+  obtain ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, hg⟩ := h st bb am hst
+  refine ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, fun hB hR ↦ ?_⟩
+  obtain ⟨Cp, ε, hε, ha, hcap⟩ := hg hB hR
+  exact ⟨Cp, ε, hε, ha, hcap.ideal_congr he⟩
+
+/-- **Sequence: the errors add**, the ideal is the product. -/
+theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List QParamPPMAST}
+    {rs1 rs2 : List RotSym}
+    (h1 : RotsSound genv ae dim D Bmax Rmax eps cfg env G1 G1' rs1)
+    (h2 : RotsSound genv ae dim D Bmax Rmax eps cfg env G2 G2' rs2) :
+    RotsSound genv ae dim D Bmax Rmax eps cfg env (G1 ++ G2) (G1' ++ G2') (rs1 ++ rs2) :=
+  RotsSoundI.congr (RotsSoundI.append h1 h2) (fun _ ↦ idealRotations_append _ _ _ _ _ _ _)
 
 /-- The claim sees the rotations only through their product. -/
 theorem RotsSound.congr {cfg : Placement} {env : VarEnv} {G G' : List QParamPPMAST}
     {rs rs' : List RotSym} (h : RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs)
     (he : ∀ ρ, idealRotations dim env ae (cfg.dataOff.eval [] ae) rs' ρ =
       idealRotations dim env ae (cfg.dataOff.eval [] ae) rs ρ) :
-    RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs' := by
-  intro st bb am hst
-  obtain ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, hg⟩ := h st bb am hst
-  refine ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, fun hB hR ↦ ?_⟩
-  obtain ⟨Cp, ε, hε, ha, hcap⟩ := hg hB hR
-  exact ⟨Cp, ε, hε, ha, hcap.ideal_congr he⟩
+    RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs' :=
+  RotsSoundI.congr h he
 
 /-- **A synthesis request**, by the certified policy. -/
 theorem rotsSound_synth (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)

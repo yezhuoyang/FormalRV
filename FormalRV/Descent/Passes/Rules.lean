@@ -85,8 +85,9 @@ end
 /-! ## §2. P3 — the dictionary  `c ⇒D R` -/
 
 /-- A straight-line run of rotations, the distinctness facts of its gate leaves, and the source
-gates it came from.  `src` is proof data: no later pass reads it, and it is what lets the channel
-theorem regroup the source by the runs P3 fused. -/
+gates it came from.  `src` lets the channel theorem regroup the source by the runs P3 fused; the
+only pass that reads it is P5 under the Toffoli form `.andOpen`, which looks at its first gate
+(`andHead`). -/
 structure Run where
   rots : List RotSym
   dist : PauliAlgebra.DistinctWires
@@ -348,18 +349,25 @@ inductive Tmpl where
   measured in `Z` or in `X` by its choice record, with no Clifford correction.  Demand: 9 sites,
   18 records.  Chosen only by the window rule `S-ACCX`. -/
   | accxTel (a b t : GExpr)
+  /-- The AND of `a` and `b` written to `t` through one `|CCZ⟩` (`Ppmc.and_tel`): the Toffoli
+  window after a measured reset of `t`.  Demand: 12 sites, 24 records.  Chosen only by `S-AND`
+  and `S-AND-OPEN` (`andHead`). -/
+  | andTel (a b t : GExpr)
 
 /-- **The Toffoli form** of the window rule on `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`
 (`docs/design/CCZ_SELECTION_PASS.md` §8.4, OCaml `Pass_select.tof_form`): no window rule (`off`),
 `S-CCX` through one plain `|CCZ⟩` (`plain`), or `S-ACCX` through one `|AutoCCZ⟩` (`auto`);
 `autoOpen` and `plainOpen` also take the open window, whose closing `Q(Z_t)` P4 merged into a later
-rotation (`S-ACCX-OPEN`, `S-CCX-OPEN`; §8.16). -/
+rotation (`S-ACCX-OPEN`, `S-CCX-OPEN`; §8.16).  `andOpen` takes `S-AND` or `S-AND-OPEN` where the
+window is the head of a run whose first source gate is that Toffoli (`andHead`, §8.17), and is
+`autoOpen` everywhere else. -/
 inductive TofForm where
   | off
   | plain
   | auto
   | autoOpen
   | plainOpen
+  | andOpen
   deriving DecidableEq, Repr
 
 /-- Whether the Toffoli window rule is on. -/
@@ -371,12 +379,15 @@ def TofForm.window : TofForm → Bool
 def TofForm.opens : TofForm → Bool
   | .autoOpen => true
   | .plainOpen => true
+  | .andOpen => true
   | _ => false
 
-/-- The template the Toffoli window rule lays on `(a, b, t)`. -/
+/-- The template the Toffoli window rule lays on `(a, b, t)` inside a run (`selectRunF`); under
+`andOpen` the head of a run is `andHead`'s. -/
 def TofForm.tmpl : TofForm → GExpr → GExpr → GExpr → Tmpl
   | .auto, a, b, t => .accxTel a b t
   | .autoOpen, a, b, t => .accxTel a b t
+  | .andOpen, a, b, t => .accxTel a b t
   | _, a, b, t => .ccxTel a b t
 
 /-- **The rules of P5**, decided by the VALUE of the depth. -/
@@ -437,6 +448,7 @@ def Tmpl.anc : Tmpl → Nat
   | .cczTel _ _ _ => 12
   | .ccxTel _ _ _ => 12
   | .accxTel _ _ _ => 9
+  | .andTel _ _ _ => 12
   | _ => 0
 
 /-- Outcome records one instance writes (the negative π/8 runs its second repair). -/
@@ -446,6 +458,7 @@ def Tmpl.recs : Tmpl → Nat
   | .cczTel _ _ _ => 24
   | .ccxTel _ _ _ => 24
   | .accxTel _ _ _ => 18
+  | .andTel _ _ _ => 24
   | _ => 0
 
 /-- The demand P5 assigns is the site count the existing compiler reserves. -/
@@ -552,6 +565,56 @@ theorem selectRun_false (d : PauliAlgebra.DistinctWires) (rs : List RotSym) :
     selectRun false .off d rs = rs.map select :=
   selectRunF_false d _ rs le_rfl
 
+/-! ## §4d. The window rules `S-AND` and `S-AND-OPEN` (OCaml `Pass_select.TofAndOpen`) -/
+
+/-- The first gate of a source: the leftmost leaf of its `seq` tree. -/
+def firstGate : Circ → Circ
+  | .seq a _ => firstGate a
+  | c => c
+
+/-- **Where `S-AND` and `S-AND-OPEN` fire**: the run's merged rotations start with a Toffoli
+window on `(a, b, t)`, closed or open, on wires the run declares distinct, and the run's first
+source gate is `CCX a b t`.  A window anywhere else in the run is not taken. -/
+def andHead (d : PauliAlgebra.DistinctWires) (rs : List RotSym) (src : Circ) :
+    Option ((GExpr × GExpr × GExpr) × List RotSym) :=
+  match matchCcx d true rs, firstGate src with
+  | some ((a, b, t), rest), .CCX a' b' t' =>
+      if a' == a && b' == b && t' == t then some ((a, b, t), rest) else none
+  | _, _ => none
+
+/-- What an `andHead` match is: a window match at the head of the run, and the run's first gate
+is its Toffoli. -/
+theorem andHead_spec {d : PauliAlgebra.DistinctWires} {rs rest : List RotSym} {src : Circ}
+    {a b t : GExpr} (h : andHead d rs src = some ((a, b, t), rest)) :
+    matchCcx d true rs = some ((a, b, t), rest) ∧ firstGate src = .CCX a b t := by
+  unfold andHead at h
+  split at h
+  · rename_i a₀ b₀ t₀ rest₀ a' b' t' hm hf
+    split_ifs at h with hc
+    simp only [Bool.and_eq_true, beq_iff_eq] at hc
+    obtain ⟨⟨rfl, rfl⟩, rfl⟩ := hc
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := h
+    exact ⟨hm, hf⟩
+  · exact absurd h (by simp)
+
+/-- **P5 on a run with its source gates.**  Under `.andOpen`: the AND template where `andHead`
+matches, then the rest of the run as under `.autoOpen`; the whole run as under `.autoOpen`
+otherwise.  Under every other form, `selectRun`. -/
+def selectRunSrc (ccz : Bool) (tof : TofForm) (d : PauliAlgebra.DistinctWires)
+    (rs : List RotSym) (src : Circ) : List Tmpl :=
+  match tof with
+  | .andOpen =>
+      match andHead d rs src with
+      | some ((a, b, t), rest) => .andTel a b t :: selectRun ccz .autoOpen d rest
+      | none => selectRun ccz .autoOpen d rs
+  | tof => selectRun ccz tof d rs
+
+theorem selectRunSrc_of_ne {ccz : Bool} {tof : TofForm} (h : tof ≠ .andOpen)
+    (d : PauliAlgebra.DistinctWires) (rs : List RotSym) (src : Circ) :
+    selectRunSrc ccz tof d rs src = selectRun ccz tof d rs := by
+  cases tof <;> first | rfl | exact absurd rfl h
+
 /-- A block: the templates of one run, in order. -/
 abbrev Block := List Tmpl
 
@@ -563,10 +626,10 @@ def selectIR (R : RotIR) : TmplIR := Item.mapLeavesList (fun r => r.rots.map sel
 
 /-- **P5** with the optional window rules. -/
 def selectIRWith (ccz : Bool) (tof : TofForm) (R : RotIR) : TmplIR :=
-  Item.mapLeavesList (fun r => selectRun ccz tof r.dist r.rots) R
+  Item.mapLeavesList (fun r => selectRunSrc ccz tof r.dist r.rots r.src) R
 
 theorem selectIRWith_false (R : RotIR) : selectIRWith false .off R = selectIR R := by
-  simp only [selectIRWith, selectIR, selectRun_false]
+  simp only [selectIRWith, selectIR, selectRunSrc, selectRun_false]
 
 /-- **P5 ∘ P4 ∘ P3.** -/
 def toTmplIR (c : Circ) : Option TmplIR := (dict c).map (selectIR ∘ merge)

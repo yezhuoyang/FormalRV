@@ -628,8 +628,21 @@ takes a delayed-`CZ` state (two `|i>`) for every AND; the lowering of `CZ` under
 three `|Y+>` states when the record is 1.
 
 **Lean.** The template's channel is proved in `FormalRV/QParamPPM/CczTeleport/And` (`and_channel`,
-`and_channel_clean`, `and_observable`). Its text is `Descent/Passes/CczLeaf/AndText.lean` (`andTelAt`,
-`and_text_fixture`); the text allocates to that command at a placement (`AndAlloc.lean`, `and_allocated`), and
-the allocated command is one observable capsule with error zero for the measured reset of the target followed
-by the Toffoli window (`AndSound.lean`, `rotsSound_and`; on a clean target, `OCapsule.reset_clean`). The form is
-not a case of `TofForm` yet: inside a run the chain's ideal is the product of the run's rotations.
+`and_channel_clean`, `and_observable`). Its text is `Allocation.andTelAt`, the text of `Tmpl.andTel`, checked
+against the OCaml output in `Descent/Passes/CczLeaf/AndText.lean` (`and_text_fixture`); the text allocates to
+that command at a placement (`AndAlloc.lean`, `and_allocated`), and the allocated command is one observable
+capsule with error zero for the measured reset of the target followed by the Toffoli window (`AndSound.lean`,
+`rotsSound_and`; on a clean target, `OCapsule.reset_clean`).
+
+The form is `TofForm.andOpen`. Lean takes `S-AND` and `S-AND-OPEN` only where the window is the head of its
+run's merged rotations and the run's first source gate is that Toffoli (`Rules.andHead`, `selectRunSrc`); the
+rest of such a run, and every other run, is selected as under `.autoOpen`. The chain is sound against the
+lowering relation `AndL` (the source's execution with the measured reset of the target in front of those
+Toffolis; `CczLeaf/AndRef.lean`), with the run rule `runSound_and` and the endpoints
+`ground_endpoint_synth_and`, `CliffordT.ground_endpoint_ct_and` (`CczLeaf/AndRun.lean`,
+`CczLeaf/AndEndpoint.lean`); `Examples/MeasAdder/AndEndpoint.lean` instantiates the endpoint on the measured
+adder at two bits. Not in Lean: `S-AND` at a window that is not the head of its run (OCaml takes it, Lean lays
+`S-ACCX` there); `S-HX`, `S-CXCX` and `M-CxPCx`; that the AND refinement acts as the source on inputs whose AND
+targets are `|0>`. On the library of `MeasAdder.prog` Lean's text under `.andOpen` is OCaml's under
+`--and-open` for 9 of the 12 gadgets; `gidneyInterior`, `gidneyMeasInteriorRev` and `gidneyMeasFirstRev` differ
+by `S-CXCX` only.
