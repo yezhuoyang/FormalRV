@@ -1,0 +1,27 @@
+gadget prepMaskedP(W, p, flag):
+  for 0 <= j < W:
+    if (p >> j) % 2 = 1:
+      prepare |Y+> -> anc[3·j]
+      measure Z q[flag] X q[3·j] Z anc[3·j] -> m[6·j]
+      measure X anc[3·j] -> m[6·j+1]
+      when m[6·j]:
+        frame Z q[flag] X q[3·j]
+      when m[6·j+1]:
+        frame Z q[flag] X q[3·j]
+      prepare |Y+> -> anc[3·j+1]
+      measure Z q[flag] Z anc[3·j+1] -> m[6·j+2]
+      measure X anc[3·j+1] -> m[6·j+3]
+      when m[6·j+2]:
+        frame Z q[flag]
+      when m[6·j+3]:
+        frame Z q[flag]
+      frame Z q[flag]
+      prepare |Y+> -> anc[3·j+2]
+      measure X q[3·j] Z anc[3·j+2] -> m[6·j+4]
+      measure X anc[3·j+2] -> m[6·j+5]
+      when m[6·j+4]:
+        frame X q[3·j]
+      when m[6·j+5]:
+        frame X q[3·j]
+      frame X q[3·j]
+

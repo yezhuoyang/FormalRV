@@ -1,0 +1,30 @@
+gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb):
+  powerProduct(a, addrBase, ppBase) @ id()
+  for 0 <= S < 2^(a):
+    for 0 <= jOut < W:
+      if (Tanf[S+tOff] >> jOut) % 2 = 1:
+        prepare |Y+> -> anc[3·(S·W)+3·jOut]
+        measure Z q[S+ppBase] X q[jOut·posStride+posBase] Z anc[3·(S·W)+3·jOut] -> m[6·(S·W)+6·jOut]
+        measure X anc[3·(S·W)+3·jOut] -> m[6·(S·W)+6·jOut+1]
+        when m[6·(S·W)+6·jOut]:
+          frame Z q[S+ppBase] X q[jOut·posStride+posBase]
+        when m[6·(S·W)+6·jOut+1]:
+          frame Z q[S+ppBase] X q[jOut·posStride+posBase]
+        prepare |Y+> -> anc[3·(S·W)+3·jOut+1]
+        measure Z q[S+ppBase] Z anc[3·(S·W)+3·jOut+1] -> m[6·(S·W)+6·jOut+2]
+        measure X anc[3·(S·W)+3·jOut+1] -> m[6·(S·W)+6·jOut+3]
+        when m[6·(S·W)+6·jOut+2]:
+          frame Z q[S+ppBase]
+        when m[6·(S·W)+6·jOut+3]:
+          frame Z q[S+ppBase]
+        frame Z q[S+ppBase]
+        prepare |Y+> -> anc[3·(S·W)+3·jOut+2]
+        measure X q[jOut·posStride+posBase] Z anc[3·(S·W)+3·jOut+2] -> m[6·(S·W)+6·jOut+4]
+        measure X anc[3·(S·W)+3·jOut+2] -> m[6·(S·W)+6·jOut+5]
+        when m[6·(S·W)+6·jOut+4]:
+          frame X q[jOut·posStride+posBase]
+        when m[6·(S·W)+6·jOut+5]:
+          frame X q[jOut·posStride+posBase]
+        frame X q[jOut·posStride+posBase]
+  powerProductRelease(a, addrBase, ppBase, cb) @ id()
+

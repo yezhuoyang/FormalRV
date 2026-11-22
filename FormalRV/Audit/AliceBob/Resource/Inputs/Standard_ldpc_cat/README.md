@@ -96,8 +96,9 @@ A factory is a service contract: its interior is not compiled, and its output er
 |---|---|
 | Source | [`AliceBobLdpc.prog/`](../../../AliceBobLdpc.prog), joined md5 `a2f0dc6c`: the header `code RepCat13 d=13` and `use AliceBob.prog`. Every gadget and the main program are those of [`AliceBob.prog/`](../../../AliceBob.prog); a program's header names the code of its ancilla blocks, and this chip's is distance 13 |
 | PPM stage | [`AliceBobLdpc.qppm/`](../../../AliceBobLdpc.qppm), joined md5 `cb21704e`: `prepare_mapped_qppm AliceBobLdpc.prog --accx-open`; the text of `AliceBob.qppm` but for its first line |
+| Cat-form PPM stage | [`AliceBobLdpcCat.qppm/`](../../../AliceBobLdpcCat.qppm), joined md5 `1caa71c4`: `prepare_mapped_qppm AliceBobLdpcCat.prog --and-open` (the header `code RepCat13 d=13` and `use AliceBob.prog`); the text of `AliceBobCat.qppm` but for its first line |
 | Codes | [`../RepetitionCat.codes`](../RepetitionCat.codes) followed by [`../LdpcCat.codes`](../LdpcCat.codes) without its first line (md5 of the joined file `27fceb7a`) |
-| Encoded stage | [`AliceBobLdpc.qec/`](../../../AliceBobLdpc.qec), joined md5 `f61ea7e3bb6c5916e945bc6c08f9cfb3`: `prepare_qec` with `--code RepCat13 --distance 13`, the codes, `--layout AliceBobLdpc.layout`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program --point rsa2048.inputs` and the options `cat-cells`, `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `cover-gates`, `cover-fanout`, `transversal-cx`, `dead-port-read`, `clone-by-value`, `literal-choices`, `shape-copies`, `site-bounds` (371 s, 5.1 GB with `OCAMLRUNPARAM=o=40`). 224 gadgets, 668 merges, 61 reset reads proved, 151 transversal CNOTs between two repetition blocks, 52 covering statements |
+| Encoded stage | [`AliceBobLdpc.qec/`](../../../AliceBobLdpc.qec), joined md5 `f61ea7e3bb6c5916e945bc6c08f9cfb3`: `prepare_qec AliceBobLdpcCat.qppm` with `--code RepCat13 --distance 13`, the codes, `--layout AliceBobLdpc.layout`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program --point rsa2048.inputs` and the options `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `cover-gates`, `cover-fanout`, `transversal-cx`, `dead-port-read`, `clone-by-value`, `literal-choices`, `shape-copies`, `site-bounds` (371 s, 5.1 GB with `OCAMLRUNPARAM=o=40`). 224 gadgets, 668 merges, 61 reset reads proved, 151 transversal CNOTs between two repetition blocks, 52 covering statements |
 | Execution inputs | [`../Instance/rsa2048.inputs`](../Instance/README.md), md5 `5d486b70` |
 | Compiler | `qec_sys_staged AliceBobLdpc.qec --machine AliceBobLdpc.machine --maintenance background --point rsa2048.inputs --opt pack-calls,late-items,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside,pack-loops,case-windows,min-arms,cover-overlap` (187 s, 4.9 GB with `OCAMLRUNPARAM=o=40`); [`compile.report.json`](compile.report.json). `cat-rotations-outside`: 3 rotation items left as written with the 1 Y ladder they call; the two items that call the Z ladder are rewritten with it. `cover-overlap`: `[sysc] cover-overlap: 52 covers in 36 units, no two that may face one qubit alive at once; 0 pairs alive together face different qubits` |
 | Listing | [`AliceBobLdpc.sysprog/`](AliceBobLdpc.sysprog), joined md5 `99d44ebf499400adf10f274c462412c0` |
@@ -264,7 +265,7 @@ states no rate for one access to the block.
 | The access and routing zones | an allowance of the machine's qubit count; no zone, no geometry, no routing code |
 | A fault distance | none is claimed for a merge, a cover or the block's rounds; no decoder of the block is specified, the machine gives it one decoder and the reaction time the paper states |
 | The phase gradient in a cat qubit's operations | its rotations hold `CZ` and, through the Y ladder of the block, `CY` gates, which a cat qubit does not have (finding A17); 146,800 executions of each |
-| A proof of the lowering | the option `cat-cells` has no Lean pass and assumes each Toffoli's target is `\|0⟩` (finding A19); a layout of two codes is lowered by the pass chain, whose Lean statement for such a layout is not written; the Lean reader of encoded stages reads none of the audits' installed encoded stages, this one included |
+| A proof of the lowering | the encoded stage is lowered from the cat-form stage `AliceBobLdpcCat.qppm`, whose Lean proof is in progress (finding A19: the cell and the form in the pass chain are proved; the form's three Clifford rules, the clean targets of this program and the cat stage's fault budget are not); a layout of two codes is lowered by the pass chain, whose Lean statement for such a layout is not written; the Lean reader of encoded stages reads none of the audits' installed encoded stages, this one included |
 | The paper's skew-tree lookup and narrower add-backs | the program's: 1,686 wires, 183 more Toffoli gates a prime ([guide](../../../README.md)) |
 
 ## Reproduce
@@ -275,10 +276,11 @@ From the repository root, with the compiler and the VM built and `nexpr_canon` p
 ```sh
 A=FormalRV/Audit/AliceBob; B=compiler/_build/default; P=$A/Resource/Inputs/Standard_ldpc_cat
 $B/analysis/system_sensitivity/prepare_mapped_qppm.exe $A/AliceBobLdpc.prog --accx-open -o ldpc.qppm
+$B/analysis/system_sensitivity/prepare_mapped_qppm.exe $A/AliceBobLdpcCat.prog --and-open -o ldpc.cat.qppm
 { cat $A/Resource/Inputs/RepetitionCat.codes; sed 1d $A/Resource/Inputs/LdpcCat.codes; } > ldpc.codes
-$B/bin/prepare_qec.exe ldpc.qppm --code RepCat13 --distance 13 --codes-from ldpc.codes \
+$B/bin/prepare_qec.exe ldpc.cat.qppm --code RepCat13 --distance 13 --codes-from ldpc.codes \
   --layout $P/AliceBobLdpc.layout $(cat $A/Resource/Inputs/Instance/spec.args) --requires --closed-program \
-  --point $A/Resource/Inputs/Instance/rsa2048.inputs --opt cat-cells --opt synth-rotations --opt grid-layers \
+  --point $A/Resource/Inputs/Instance/rsa2048.inputs --opt synth-rotations --opt grid-layers \
   --opt read-frames --opt reset-read --opt reset-read-linear --opt fuse-toffoli --opt fuse-ccz \
   --opt fuse-cx-pair --opt fuse-cx --opt cover-gates --opt cover-fanout --opt transversal-cx \
   --opt dead-port-read --opt clone-by-value --opt literal-choices --opt shape-copies --opt site-bounds \
@@ -294,7 +296,8 @@ OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTR
   --inputs $A/Resource/Inputs/Instance/rsa2048.inputs
 ```
 
-`ldpc.qppm`, `ldpc.qec` and `ldpc.sysprog` are the joined texts of `AliceBobLdpc.qppm/`, `AliceBobLdpc.qec/` and
-`AliceBobLdpc.sysprog/`. `OCAMLRUNPARAM=o=40` before the two compilers lowers their memory and leaves the
+`ldpc.qppm`, `ldpc.cat.qppm`, `ldpc.qec` and `ldpc.sysprog` are the joined texts of `AliceBobLdpc.qppm/`,
+`AliceBobLdpcCat.qppm/`, `AliceBobLdpc.qec/` and `AliceBobLdpc.sysprog/`; `prepare_qec ldpc.qppm --opt cat-cells`
+with the other options as above writes the same `ldpc.qec`. `OCAMLRUNPARAM=o=40` before the two compilers lowers their memory and leaves the
 output as it is. The staged compiler prints the `cover-overlap` line of the table above; without that option
 it writes the same listing.

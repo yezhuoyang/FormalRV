@@ -10,7 +10,7 @@
  "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qppm": "prepare_mapped_qppm AliceBob.prog --accx-open -o AliceBob.qppm (each Toffoli through one |AutoCCZ>, the form of the other audits' stages)",
-  "qec": "prepare_qec AliceBob.qppm --code RepCat15 --distance 15 --codes-from Resource/Inputs/RepetitionCat.codes with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --opt cat-cells,synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,transversal-gates,dead-port-read (cat-cells first: the Toffoli and Clifford templates selected again in a cat qubit's forms, each Toffoli the paper's cell, an AND into a clean qubit through one |CCZ> and three |Y+> states)",
+  "qec": "prepare_qec AliceBobCat.qppm (prepare_mapped_qppm AliceBobCat.prog --and-open: the same program with every Toffoli the paper's cell) --code RepCat15 --distance 15 --codes-from Resource/Inputs/RepetitionCat.codes with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --opt synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,transversal-gates,dead-port-read",
   "system": "qec_sys_staged AliceBob.qec --machine Resource/Inputs/Standard/AliceBob.machine --maintenance background --point Resource/Inputs/Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside",
   "vm": "resource_vm AliceBob.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/Standard/AliceBob.machine --inputs Resource/Inputs/Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
  },
@@ -86,7 +86,7 @@
   {
    "name": "toffoli_form",
    "source": "OURS",
-   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen), which the lowering option cat-cells selects from the measurement-level stage; the cell is correct on a target in |0>, a premise the compiler does not check and Lean does not prove, and cat-cells has no Lean pass (finding A19)."
+   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen) of the cat-form measurement-level stage it is lowered from (prepare_mapped_qppm --and-open); the cell is correct on a target in |0>, a premise the compiler does not check; what of the cat form is proved in Lean is in finding A19."
   }
  ]
 }

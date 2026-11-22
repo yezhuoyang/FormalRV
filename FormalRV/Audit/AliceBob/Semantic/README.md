@@ -86,10 +86,6 @@ with the reduced exponent, which the parked qubit does here, and `ell + 1 ≤ W4
 
 ## What is not proved
 
-- **The encoded stage's option `cat-cells`.** The `.qec` is lowered from the proved `.qppm` with an option that
-  selects the Toffoli and Clifford templates again in the forms a cat qubit's operations run; every Toffoli
-  becomes the paper's cell, an AND into a clean qubit (the form `TofAndOpen`). The option has no Lean pass, as
-  the other options of that stage have none; its cell is correct only on a target in `|0⟩`, and no layer of the
-  Lean chain carries a fact about the data state. `compiler/test/and_form.ml` runs the adder and the power
-  products of this program on state vectors against their lowering through `|AutoCCZ⟩`, on registers of two
-  and three qubits (finding A19).
+- **The cat-form stage.** The chips' encoded stages are lowered from `AliceBobCat.qppm` (and its LDPC twin), the same
+  program compiled with every Toffoli the paper's cell, an AND into a clean qubit (`TofAndOpen`). The statements
+  above are about `AliceBob.qppm`. For the cat form, in Lean: the cell is proved as a command (on every input its channel is the Toffoli after the row the target's `X` readout leaves; on a clean target the Toffoli; against data observables the measured reset of the target followed by the Toffoli: `and_channel`, `and_channel_clean`, `and_observable`, `FormalRV/QParamPPM/CczTeleport/And`), its allocated text is one capsule of the pass chain's kind with error zero (`rotsSound_and`), the form is in the verified pass chain (`TofForm.andOpen`; `runSound_and`, `ground_endpoint_ct_and`: the compiled artifact is a capsule against the source with a reset before each Toffoli), and that source is the source when every Toffoli's target is `|0⟩` (`andRef_elim`, `endpoint_spec_and`); the 2-bit measured adder compiled in this form meets its spec row (`measAdder_and_meets_spec`). Not proved yet: that Lean's compile under the form is the text of `AliceBobCat.qppm` (the form's three Clifford rules), that every Toffoli of this program has a clean target, and the fault budget of a run of the cat-form stage. (finding A19).

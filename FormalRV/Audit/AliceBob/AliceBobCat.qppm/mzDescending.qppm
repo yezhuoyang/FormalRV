@@ -1,0 +1,6 @@
+gadget mzDescending(W, base, stride, cb):
+  for 0 <= k < W:
+    measure Z q[base+k·stride] -> c[cb+k]
+    when c[cb+k]:
+      frame X q[base+k·stride]
+

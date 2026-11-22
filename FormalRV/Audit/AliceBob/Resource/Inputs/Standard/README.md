@@ -39,7 +39,8 @@ A factory is a service contract: its interior is not compiled, and its output er
 |---|---|
 | Source | [`AliceBob.prog/`](../../../AliceBob.prog), joined md5 `f1b76648` |
 | PPM stage | [`AliceBob.qppm/`](../../../AliceBob.qppm), joined md5 `4819be2f`: `prepare_mapped_qppm AliceBob.prog --accx-open`, the form of the other audits' stages, which Lean pins and proves |
-| Encoded stage | [`AliceBob.qec/`](../../../AliceBob.qec), joined md5 `0eb64bb1`: `prepare_qec` with `--code RepCat15 --distance 15 --codes-from ../RepetitionCat.codes`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program` and the options `cat-cells` (the Toffoli and Clifford templates selected again in a cat qubit's forms: every Toffoli the paper's cell, an AND into a clean qubit; no Lean pass, finding A19), `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `transversal-gates`, `dead-port-read` |
+| Cat-form PPM stage | [`AliceBobCat.qppm/`](../../../AliceBobCat.qppm), joined md5 `91b71000`: `prepare_mapped_qppm AliceBobCat.prog --and-open` ([`AliceBobCat.prog/`](../../../AliceBobCat.prog) is the header `code RepCat15 d=15` and `use AliceBob.prog`): the same program with every Toffoli the paper's cell, an AND into a clean qubit (`TofAndOpen`), and the Clifford rules of that form |
+| Encoded stage | [`AliceBob.qec/`](../../../AliceBob.qec), joined md5 `0eb64bb1`: `prepare_qec AliceBobCat.qppm` with `--code RepCat15 --distance 15 --codes-from ../RepetitionCat.codes`, the arguments of [`../Instance/spec.args`](../Instance/spec.args), `--requires --closed-program` and the options `synth-rotations`, `grid-layers`, `read-frames`, `reset-read`, `reset-read-linear`, `fuse-toffoli`, `fuse-ccz`, `fuse-cx-pair`, `fuse-cx`, `transversal-gates`, `dead-port-read` |
 | Execution inputs | [`../Instance/rsa2048.inputs`](../Instance/README.md), md5 `5d486b70` |
 | Compiler | `qec_sys_staged AliceBob.qec --machine AliceBob.machine --maintenance background --point rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside` (376 s alone, 5.2 GB) |
 | Listing | the audit root's [`AliceBob.sysprog/`](../../../AliceBob.sysprog), joined md5 `fe23439b845cf62bd65bab138135c6ae` |
@@ -110,9 +111,10 @@ From the repository root, with the compiler and the VM built and `nexpr_canon` p
 ```sh
 A=FormalRV/Audit/AliceBob; B=compiler/_build/default
 $B/analysis/system_sensitivity/prepare_mapped_qppm.exe $A/AliceBob.prog --accx-open -o ab.qppm
-$B/bin/prepare_qec.exe ab.qppm --code RepCat15 --distance 15 \
+$B/analysis/system_sensitivity/prepare_mapped_qppm.exe $A/AliceBobCat.prog --and-open -o ab.cat.qppm
+$B/bin/prepare_qec.exe ab.cat.qppm --code RepCat15 --distance 15 \
   --codes-from $A/Resource/Inputs/RepetitionCat.codes $(cat $A/Resource/Inputs/Instance/spec.args) \
-  --requires --closed-program --opt cat-cells --opt synth-rotations --opt grid-layers --opt read-frames \
+  --requires --closed-program --opt synth-rotations --opt grid-layers --opt read-frames \
   --opt reset-read --opt reset-read-linear --opt fuse-toffoli --opt fuse-ccz --opt fuse-cx-pair \
   --opt fuse-cx --opt transversal-gates --opt dead-port-read -o ab.qec
 $B/bin/qec_sys_staged.exe ab.qec --machine $A/Resource/Inputs/Standard/AliceBob.machine \
@@ -126,4 +128,4 @@ OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTR
   --inputs $A/Resource/Inputs/Instance/rsa2048.inputs
 ```
 
-`ab.qppm`, `ab.qec` and `ab.sysprog` are the joined texts of the three stage folders at the audit root.
+`ab.qppm`, `ab.cat.qppm`, `ab.qec` and `ab.sysprog` are the joined texts of `AliceBob.qppm/`, `AliceBobCat.qppm/`, `AliceBob.qec/` and `AliceBob.sysprog/`. `prepare_qec ab.qppm --opt cat-cells` with the other options as above writes the same `ab.qec`.

@@ -1,0 +1,35 @@
+spec gLoop3:
+  ∀ i < P . ∀ rec < 2^((W3a-2)*(W3b+ell+1)) . ∀α .
+  requires     2 ≤ W3a ∧ 2 ≤ ell ∧ 0 < w3 ∧ ell ≤ W3b*w3 ∧ 0 < W3b
+  ∧ modulus = pAt(i) ∧ pAt(i) ≤ 2^ell ∧ tOff = i*primeStride + offL3c
+  ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+  ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+  ∧ ppBase + 2^(2*w3) ≤ dim
+  ∧ ppBase + 2^(2*w3) ≤ cb
+  ∧ cb + 2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1 ≤ recTop
+  ∧ recBase + (W3a-2)*W3b ≤ recTop ∧ recTop ≤ dim
+  ∧ W3a*w3 ≤ D ∧ resBase + 3*(W3b*w3) ≤ helpBase ∧ 2 ≤ modulus
+  ∧ cb + 2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1 ≤ recBase
+  ∧ (∀ addr < 2^(2*w3) .
+  lookupVal(2*w3, ell+1, tOff, addr) = lookup3cVal(i, addr))
+  ∧ (∀ u < W3a-2 . ∀ k < W3b . ∀ addr < 2^(2*w3) .
+  lookupVal(2*w3, ell+1,
+  tOff + 2^(2*w3) + ((u+2)*W3b+k)*2^(2*w3), addr)
+  = (2^(ell+1) - ((modulus - lookup3aVal(w3, i, u+2, k, addr)) % modulus))
+  % 2^(ell+1))
+  ∧ top ≤ cb
+  assumes      {{ Σ z < 2^dim . (Σ dlog < 2^(W3a*w3) . α(z + 2^dim*dlog) * (
+  |z⟩_q[0, dim)
+  ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*(W3a*w3)+1 : 3)
+  ⊗ |0⟩_q[resBase, helpBase)
+  ⊗ |0⟩_q[helpBase, addrBase)
+  ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+  ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+  ⊗ |0⟩_q[cb, cb + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1))
+  ⊗ |0⟩_q[recBase, recBase+(W3a-2)*W3b) )) }}
+  ensures {{ Σ z < 2^dim . (Σ dlog < 2^(W3a*w3) . (α(z + 2^dim*dlog) * (-1)^(l3Phase(rec, w3, W3a, W3b, ell, i, dlog)) / sqrt(2^((W3a-2)*(W3b+ell+1)))) * ( |z⟩_q[0, cb) ⊗ |z >> (cb + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1))⟩_q[cb + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1), dim) ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*(W3a*w3)+1 : 3) ⊗ |0⟩_q[resBase, resBase+3*(ell+1) : 3) ⊗ |pyLoop3(w3, W3a, W3b, i, dlog)⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) ⊗ |0⟩_q[resBase+2, resBase+3*(ell+1)+2 : 3) ⊗ |0⟩_q[resBase+3*(ell+1), helpBase) ⊗ |0⟩_q[helpBase, addrBase) ⊗ |0⟩_q[addrBase, addrBase+2*w3) ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) ⊗ |rec⟩_q[map t < (W3a-2)*(W3b+ell+1) . l3RecPos(t, w3, W3a, W3b, ell, recBase, cb)] ⊗ |0⟩_q[cb + 2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1), cb + 2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) )) }} given c[map t < (W3a-2)*(W3b+ell+1) . l3RecPos(t, w3, W3a, W3b, ell, recBase, cb) - top] = rec  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gLoop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, recBase, cb) + pT * NT_gLoop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, recBase, cb) + pI * N_I)
+  outcomes     none
+  resource   { meas: 299·((W3b·ell)·(W3a-2))+6·(((W3b·ell)·(W3a-2))·2^(2·w3))+36·((W3b·w3)·(W3a-2))+26·(((W3b·w3)·(W3a-2))·(2^(2·w3-1)-1))+50·(W3b·(W3a-2))+6·((W3b·(W3a-2))·(2·w3-1))+24·(((W3b·(W3a-2))·(2·w3-1))·(2^(2·w3-1)-1))+6·((W3b·(W3a-2))·2^(2·w3))+ell+25·(ell·(W3a-2))+6·(ell·2^(2·w3))+36·w3+26·(w3·(2^(2·w3-1)-1))+25·(W3a-2)+6·(2·w3-1)+24·((2·w3-1)·(2^(2·w3-1)-1))+6·2^(2·w3)+7, frame: 439·((W3b·ell)·(W3a-2))+9·(((W3b·ell)·(W3a-2))·2^(2·w3))+48·((W3b·w3)·(W3a-2))+30·(((W3b·w3)·(W3a-2))·(2^(2·w3-1)-1))+64·(W3b·(W3a-2))+8·((W3b·(W3a-2))·(2·w3-1))+43·(((W3b·(W3a-2))·(2·w3-1))·(2^(2·w3-1)-1))+9·((W3b·(W3a-2))·2^(2·w3))+ell+31·(ell·(W3a-2))+8·(ell·2^(2·w3))+48·w3+30·(w3·(2^(2·w3-1)-1))+31·(W3a-2)+8·(2·w3-1)+43·((2·w3-1)·(2^(2·w3-1)-1))+8·2^(2·w3)+11, magicT: 4·((W3b·ell)·(W3a-2))+((W3b·(W3a-2))·(2·w3-1))·(2^(2·w3-1)-1)+(2·w3-1)·(2^(2·w3-1)-1), synthEps: 0 }
+

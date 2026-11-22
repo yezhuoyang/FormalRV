@@ -1,0 +1,4 @@
+gadget gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb):
+  for 0 <= u2 < W3a-2:
+    gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, 10·((W3b·ell)·u2)+10·(W3b·u2)+4·((W3b·u2)·(2^(w3)-(w3+1)))+4·((W3b·u2)·(2^(2·w3)-(2·w3+1)))+cb) @ id()
+
