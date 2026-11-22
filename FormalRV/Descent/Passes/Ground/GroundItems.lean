@@ -200,7 +200,7 @@ theorem pend_gp (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : A
         ScopedRunAllocation.preparationCount, List.sum_nil, Nat.mul_zero, Nat.add_zero, blockList,
         srcL]
       exact ⟨⟨1, rfl⟩, by first | rfl | trivial, hst, by first | rfl | trivial, _, _,
-        GP.skip st _ (by omega) (by omega) hM⟩
+        GPR.skip st _ (by omega) (by omega) hM⟩
   | r :: ps, n, mn, bb, st, am, hst, hok, hD, har, hrm, hM => by
       obtain ⟨hc, hb⟩ := hok r (by simp)
       have hp := ScopedCheckedRunIntervals.backend_checked r.src hb
@@ -361,7 +361,8 @@ allocates; once the stream's final state is known to fit, every trip is a ground
 stream is one: its target is the trips' targets in order, its source channel the trips' channels
 composed head first, its error at most the sum of the trips' bounds `E`. -/
 theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : ArrEnv)
-    (dim D M off : Nat) (body : Circ) (envOf : Nat → VarEnv) (Lk : Nat → List QParamPPMAST)
+    (dim D M off : Nat) {L : VarEnv → Nat → Circ → BaseCom dim → Prop} [Lowers gs ae dim L]
+    (body : Circ) (envOf : Nat → VarEnv) (Lk : Nat → List QParamPPMAST)
     (E : Nat → ℝ) (Bmax Rmax : Nat) (hD : D ≤ cfg.mBase.eval [] ae)
     (hRM : cfg.mBase.eval [] ae + Rmax ≤ M) (hM : M < dim) :
     ∀ (ks : List Nat), ks.Nodup →
@@ -371,7 +372,7 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
         ClosedE ae st'.base ∧ bb ≤ bb' ∧ st.base.eval [] ae ≤ st'.base.eval [] ae ∧
         (∃ Cp0 : BaseCom dim, AllocatedAs cfg st st' ae dim [] (QParamPPMAST.seqAll outs) Cp0) ∧
         (bb' ≤ Bmax → st'.base.eval [] ae ≤ Rmax → ∃ Cp Cs ε, ε ≤ E k ∧
-          GP gs cfg st st' ae dim (envOf k) off D M (cfg.mBase.eval [] ae + st.base.eval [] ae)
+          GPR cfg st st' ae dim L (envOf k) off D M (cfg.mBase.eval [] ae + st.base.eval [] ae)
             (cfg.mBase.eval [] ae + st'.base.eval [] ae) body outs Cp Cs ε)) →
     ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
       ∃ outs bb' am' st', (∃ F0, ∀ F, F0 ≤ F →
@@ -384,7 +385,7 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
             OCapsule dim D M (cfg.mBase.eval [] ae + st.base.eval [] ae)
               (cfg.mBase.eval [] ae + st'.base.eval [] ae) Cp
               (c_eval (ks.foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)) ε ∧
-            ∀ k ∈ ks, GAt gs ae dim (envOf k) off body (X k))
+            ∀ k ∈ ks, L (envOf k) off body (X k))
   | [], _, _, st, bb, am, hst =>
       ⟨[], bb, am, st, ⟨0, fun _ _ ↦ rfl⟩, hst, le_rfl, le_rfl,
         ⟨Com.cskip, AllocatedAs.nop cfg st ae dim []⟩, fun _ hR ↦

@@ -65,17 +65,24 @@ variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
 /-- **The run rule, as a hypothesis**: every admitted run, at any block offsets and from any
 state, is sound against its block. -/
-def RunSound (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
+def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop) (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
   ∀ (cfg : Placement) (env : VarEnv) (σ : Cursor) (n mn : Nat) (c : Circ) (st : ACursor)
     (bb : Nat) (am : AMap), GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
     adm c env (cfg.dataOff.eval env ae) →
-    Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am c
+    SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am c
       (QParamPPMAST.seqAll (blockList σ n mn (selC ccz tof c)))
+
+/-- The run rule for the source's own execution. -/
+abbrev RunSound (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
+  RunSoundR genv ae dim D Bmax Rmax pol eps (GAt gs ae dim) ccz tof adm
+
+variable {L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop} [Lowers gs ae dim L]
+include gs
 
 /-- Without the window rules: exact runs and admitted synthesised runs. -/
 theorem runSound_false (admS : Circ → VarEnv → Nat → Prop)
-    (hsynth : SynthSound gs genv ae dim D Bmax Rmax pol eps admS) :
-    RunSound gs genv ae dim D Bmax Rmax pol eps false .off
+    (hsynth : SynthSoundR genv ae dim D Bmax Rmax pol eps L admS) :
+    RunSoundR genv ae dim D Bmax Rmax pol eps L false .off
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off) := by
   intro cfg env σ n mn c st bb am hL hst h
   rw [selC_false]
@@ -90,11 +97,11 @@ theorem runSound_mixed (ccz : Bool) (tof : TofForm) (hcert : SynthCert genv ae d
 
 /-- **Pending runs**, flushed at block offsets `n mn`. -/
 theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop)
-    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof adm) (cfg : Placement)
+    (hrun : RunSoundR genv ae dim D Bmax Rmax pol eps L ccz tof adm) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) :
     ∀ (ps : List Run) (n mn : Nat) (st : ACursor) (bb : Nat) (am : AMap),
       ClosedE ae st.base → (∀ r ∈ ps, adm r.src env (cfg.dataOff.eval env ae)) →
-      Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL (ps.map .leaf))
+      SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf))
         (QParamPPMAST.seqAll (blockList σ n mn (blocksOf ccz tof ps)))
   | [], _, _, st, bb, am, hst, _ => by
       simpa [blocksOf, blockList, srcL, QParamPPMAST.seqAll] using

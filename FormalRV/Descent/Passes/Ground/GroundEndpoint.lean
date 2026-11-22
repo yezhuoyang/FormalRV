@@ -372,12 +372,15 @@ theorem groundFit_some {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : 
   simp only [Option.pure_def, Option.some.injEq, Prod.mk.injEq] at h
   exact ⟨Gp, G', outs, bx, am', circ, next, cm, hi, hv, hs, ha, h.1, h.2⟩
 
-/-- **The endpoint claim.**  The footprint check succeeds at some fuel; and at every fuel where
+/-- **The endpoint claim against a lowering relation `L`.**  The footprint check succeeds at some
+fuel; and at every fuel where
 it returns sites `b ≤ Bmax` and records `r ≤ Rmax`, the printed artifact denotes a channel,
-which is an observable capsule for the source body's channel, on the records `[mb, mb + r)`,
+which is an observable capsule for the channel of a command `L` compares the source body with,
+on the records `[mb, mb + r)`,
 within the synthesis budget of the instantiated artifact. -/
-def Endpoint (gs : GadgetEnv) (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
-    (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv)
+def EndpointR (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+    (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat)
+    (L : VarEnv → Nat → Circ → BaseCom dim → Prop) (env : VarEnv)
     (c : Circ) (T : QParamPPMAST) : Prop :=
   (∃ f F b r, groundFit policy (printedLib genvC) f F ae ab mb ma env (printed T) = some (b, r)) ∧
   ∀ f F b r, groundFit policy (printedLib genvC) f F ae ab mb ma env (printed T) = some (b, r) →
@@ -385,19 +388,27 @@ def Endpoint (gs : GadgetEnv) (policy : Synthesis.Policy) (eps : Synthesis.Reque
     ∃ (actual Cs : BaseCom dim) (ε : ℝ) (Gp : List QParamPPMAST),
       groundDenote policy (printedLib genvC) f F ae dim ab mb ma env (printed T) = some actual ∧
       inst (printedLib genvC) ae f env (printed T) = some Gp ∧ ε ≤ budget eps Gp ∧
-      GAt gs ae dim env 0 c Cs ∧
+      L env 0 c Cs ∧
       OCapsule dim D ma mb (mb + r) actual (c_eval Cs) ε
+
+/-- **The endpoint claim.**  `EndpointR` at the source's own execution: the printed artifact is an
+observable capsule for the source body's channel. -/
+abbrev Endpoint (gs : GadgetEnv) (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+    (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv)
+    (c : Circ) (T : QParamPPMAST) : Prop :=
+  EndpointR policy eps genvC ae dim D Bmax Rmax ab mb ma (GAt gs ae dim) env c T
 
 /-- **From a sound root program to its per-parameter meaning.**  A `Sound` claim for the
 compiled body, read at the printed artifact and the printed library.  Its allocation pins the
 records the footprint check reports; its scoping pins the sites. -/
-theorem endpoint_of_sound (gs : GadgetEnv) (policy : Synthesis.Policy)
+theorem endpointR_of_sound (policy : Synthesis.Policy)
     (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
-    (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
+    (dim D Bmax Rmax ab mb ma : Nat) {L : VarEnv → Nat → Circ → BaseCom dim → Prop}
+    (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hpol : ∀ q b, policy q = some b → CallFree b = true)
-    (hs : Sound gs genvC ae dim D Bmax Rmax policy eps (rootCfg ab mb ma) env
+    (hs : SoundR genvC ae dim D Bmax Rmax policy eps L (rootCfg ab mb ma) env
       FormalRV.Descent.Passes.rootCursor 0 [] c T) :
-    Endpoint gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T := by
+    EndpointR policy eps genvC ae dim D Bmax Rmax ab mb ma L env c T := by
   obtain ⟨G, hG, G', hv, outs, bb', am', st', ⟨F0, hsc⟩, _, _, _, ⟨Q, hQ⟩, hgp⟩ := hs
   obtain ⟨f0, hf0⟩ := inst_printed genvC ae env T G hG
   have hcf : ∀ x ∈ G', CallFree x = true := by
@@ -444,6 +455,16 @@ theorem endpoint_of_sound (gs : GadgetEnv) (policy : Synthesis.Policy)
     have hr := g.region
     simp only [rootCfg, nexpr_eval, FormalRV.Descent.Passes.rootCursor, Nat.add_zero] at hr
     exact hr.target_congr (fun ρ ↦ by rw [heq2])
+
+/-- The same for the source's own execution. -/
+theorem endpoint_of_sound (gs : GadgetEnv) (policy : Synthesis.Policy)
+    (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
+    (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
+    (hpol : ∀ q b, policy q = some b → CallFree b = true)
+    (hs : Sound gs genvC ae dim D Bmax Rmax policy eps (rootCfg ab mb ma) env
+      FormalRV.Descent.Passes.rootCursor 0 [] c T) :
+    Endpoint gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T :=
+  endpointR_of_sound policy eps genvC ae dim D Bmax Rmax ab mb ma env c T hpol hs
 
 /-- **The pass chain's endpoint.**  If P3–P6 compile a source body `c` to `T`, and the
 source's IR is admitted at the parameter point, then — once the program's preparations fit `Bmax`

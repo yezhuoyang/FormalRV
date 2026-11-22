@@ -24,10 +24,12 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 
 variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+variable {L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop} [Lowers gs ae dim L]
+include gs
 
 /-- One barrier item after pending runs, then the rest of the body. -/
 theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
-    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
+    (hrun : RunSoundR genv ae dim D Bmax Rmax pol eps L ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
     (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (σ : Cursor) (ps : List Run) (it : Item Run) (rest : List (Item Run)) (out : QParamPPMAST)
@@ -38,12 +40,12 @@ theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv �
       admS r.src env (cfg.dataOff.eval env ae))
     (hit : ∀ out₁ σ₁, allocI (blockAt σ (blocksOf ccz tof ps)).2 (it.mapLeaves (tirW ccz tof)) =
         some (out₁, σ₁) → ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
-        Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcI it) out₁)
+        SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcI it) out₁)
     (hrest : ∀ σ₁ out₂ σ₂, allocL σ₁ [] (Item.mapLeavesList (tirW ccz tof) rest) = some (out₂, σ₂) →
         ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
-        Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL rest) out₂)
+        SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL rest) out₂)
     (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) :
-    Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL (ps.map .leaf ++ it :: rest)) out := by
+    SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf ++ it :: rest)) out := by
   rw [allocL_barrier _ _ _ _ hnl] at halloc
   split at halloc
   · simp at halloc
@@ -61,9 +63,9 @@ theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv �
     simp [flat, flat_srcL, List.flatMap_append]
 
 variable (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop)
-variable (hcall : CallSound gs genv ae dim D Bmax Rmax pol eps admC)
+variable (hcall : CallSoundR genv ae dim D Bmax Rmax pol eps L admC)
 variable (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
-variable (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
+variable (hrun : RunSoundR genv ae dim D Bmax Rmax pol eps L ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
 include hcall hrun
 
@@ -78,7 +80,7 @@ theorem level_sound_with :
         (∀ r ∈ ps, RunOK D env ae (cfg.dataOff.eval env ae) r.src ∨
           admS r.src env (cfg.dataOff.eval env ae)) →
         AdmitL admC admS D ae env (cfg.dataOff.eval env ae) is →
-        Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL (ps.map .leaf ++ is)) out
+        SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf ++ is)) out
   | [], σ, ps, out, σ', _, _, halloc, cfg, env, st, bb, am, hL, hst, hps, _ => by
       simp only [Item.mapLeavesList_nil, allocL, Option.some.injEq] at halloc
       have hout : out = (blockAt σ (blocksOf ccz tof ps)).1 := by rw [halloc]
@@ -195,7 +197,7 @@ theorem item_sound_with :
       ∀ (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (am : AMap),
         GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
         AdmitI admC admS D ae env (cfg.dataOff.eval env ae) it →
-        Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcI it) out
+        SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcI it) out
   | .leaf _, _, _, _, _, halloc, _, _, _, _, _, _, _, _ => by
       simp [Item.mapLeaves, allocI] at halloc
   | .meas q k, σ, out, σ', _, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
@@ -298,21 +300,23 @@ omit hcall hrun
 def compileKW (ccz : Bool) (tof : TofForm) (c : Circ) : Option QParamPPMAST :=
   (dict c).bind fun R => (allocL origin [] (selectIRWith ccz tof (merge R))).map Prod.fst
 
+omit gs in
 theorem compileKW_false (c : Circ) : compileKW false .off c = compileK c := by
   simp only [compileKW, compileK, selectIRWith_false]
 
+omit gs in
 theorem compileKW_false_eq : compileKW false .off = compileK := funext compileKW_false
 
 /-- **The pass chain is sound, with or without `S-CCZ` and `S-CCX`**, from any scoper base and
 allocator state. -/
-theorem compile_sound_at_with (hcall : CallSound gs genv ae dim D Bmax Rmax pol eps admC)
-    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
+theorem compile_sound_at_with (hcall : CallSoundR genv ae dim D Bmax Rmax pol eps L admC)
+    (hrun : RunSoundR genv ae dim D Bmax Rmax pol eps L ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
     (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz tof c = some T)
     (hshift : rawShiftFree c = true) (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat)
     (am : AMap) (hst : ClosedE ae st.base) (hL : GLayout cfg ae dim D Bmax Rmax)
     (hadm : ∀ R, dict c = some R → AdmitL admC admS D ae env (cfg.dataOff.eval env ae) R) :
-    Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am c T := by
+    SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am c T := by
   simp only [compileKW, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hT
   obtain ⟨R, hR, ⟨T', σ'⟩, ha, rfl⟩ := hT
   have hD := Dict_of_dict hR
