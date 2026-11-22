@@ -34,18 +34,6 @@ open FormalRV.Audit.Shared.Semiclassical (ExactWindow blkWord blkWord_bit)
 open GEWordContract (word)
 open FormalRV.Symbolic (tableOf)
 
-/-- The value of a register whose wires hold the low bits of a number. -/
-theorem bitsVal_eq_mod {f : Word} {b a : Nat} :
-    ∀ d, (∀ i < d, f (b + i) = a.testBit i) → bitsVal f b d = a % 2 ^ d
-  | 0, _ => by simp [bitsVal, Nat.mod_one]
-  | d + 1, h => by
-      simp only [bitsVal]
-      rw [bitsVal_eq_mod d (fun i hi ↦ h i (by omega)), h d (by omega), Nat.mod_pow_succ,
-        Nat.testBit_eq_decide_div_mod_eq]
-      rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ d) with h0 | h1
-      · simp [h0]
-      · simp [h1]
-
 /-- The Kraus operator `K` is the branch of the first lookup with the outcomes `o`. -/
 def FirstBranch (dim : Nat) (ae : ArrEnv) (v : String → Nat) (K : Square dim) (o : Nat → Bool) :
     Prop :=
@@ -176,7 +164,6 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
             · simp only [hR, hX, hrec, ho1, ho2, if_true, if_false]
   · rw [(hcomp K hK).resolve_right hb f hP, if_neg hb, zero_smul]
 
-#verify_clean bitsVal_eq_mod
 #verify_clean first_exact
 
 end FormalRV.Audit.IonQ.Compilation.Exact

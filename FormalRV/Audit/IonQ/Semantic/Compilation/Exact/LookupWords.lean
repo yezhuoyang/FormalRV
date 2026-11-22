@@ -17,7 +17,8 @@ the reference interpreter (`Run/Lookup`) alike.
 * `look_step_word`: one level of the lookup on words, the half of the table above the top
   address wire and the half below, each under the AND held in the ancilla;
 * `xorWord_bit1`, `xorWord_bit2`, `lookWord_zero`: the lookup of no address wire, one `CX` under
-  a table bit after the other.
+  a table bit after the other;
+* `bitsVal_eq_mod`, `bitsVal_lt`, `testBit_bitsVal`, `bitsVal_low`: the bits of an address.
 -/
 
 set_option autoImplicit false
@@ -177,6 +178,51 @@ theorem bitsVal_congr {f g : Word} {b : Nat} :
       simp only [bitsVal]
       rw [bitsVal_congr d (fun i hi ↦ h i (by omega)), h d (by omega)]
 
+/-- The value of a register whose wires hold the low bits of a number. -/
+theorem bitsVal_eq_mod {f : Word} {b a : Nat} :
+    ∀ d, (∀ i < d, f (b + i) = a.testBit i) → bitsVal f b d = a % 2 ^ d
+  | 0, _ => by simp [bitsVal, Nat.mod_one]
+  | d + 1, h => by
+      simp only [bitsVal]
+      rw [bitsVal_eq_mod d (fun i hi ↦ h i (by omega)), h d (by omega), Nat.mod_pow_succ,
+        Nat.testBit_eq_decide_div_mod_eq]
+      rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ d) with h0 | h1
+      · simp [h0]
+      · simp [h1]
+
+/-- The value of `d` wires is below `2^d`. -/
+theorem bitsVal_lt (f : Word) (b : Nat) : ∀ d, bitsVal f b d < 2 ^ d
+  | 0 => by simp [bitsVal]
+  | d + 1 => by
+      simp only [bitsVal]
+      have := bitsVal_lt f b d
+      rw [pow_succ]
+      split_ifs <;> omega
+
+/-- Wire `b + i` of a register is bit `i` of its value. -/
+theorem testBit_bitsVal (f : Word) (b : Nat) :
+    ∀ d i, i < d → (bitsVal f b d).testBit i = f (b + i)
+  | 0, i, h => absurd h (Nat.not_lt_zero i)
+  | d + 1, i, h => by
+      have hlt := bitsVal_lt f b d
+      have e : bitsVal f b (d + 1) =
+          2 ^ d * (if f (b + d) = true then 1 else 0) + bitsVal f b d := by
+        simp only [bitsVal]
+        split_ifs <;> ring
+      rw [e, Nat.testBit_two_pow_mul_add _ hlt]
+      by_cases hi : i < d
+      · rw [if_pos hi, testBit_bitsVal f b d i hi]
+      · rw [if_neg hi, show i = d by omega, Nat.sub_self]
+        cases f (b + d) <;> simp
+
+/-- The value of a register: its low wire, then twice the value of the rest. -/
+theorem bitsVal_low (f : Word) (b : Nat) :
+    ∀ d, bitsVal f b (d + 1) = (if f b = true then 1 else 0) + 2 * bitsVal f (b + 1) d
+  | 0 => by simp [bitsVal]
+  | d + 1 => by
+      rw [bitsVal, bitsVal_low f b d, bitsVal, pow_succ, show b + (d + 1) = b + 1 + d by omega]
+      split_ifs <;> ring
+
 /-- **One level of a lookup, on words.**  `g1`: the AND of the control and the top address
 wire in the ancilla; `g2`: the half of the table above (`txH`, `tyH`); `g3`: the ancilla holds
 the control and the top wire clear; `g4`: the half below; `g5`: the ancilla holds the AND again.
@@ -305,6 +351,10 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
 #verify_clean lookWord_zero
 #verify_clean lookWord_congr
 #verify_clean bitsVal_congr
+#verify_clean bitsVal_eq_mod
+#verify_clean bitsVal_lt
+#verify_clean testBit_bitsVal
+#verify_clean bitsVal_low
 #verify_clean look_step_word
 
 end FormalRV.Audit.IonQ.Compilation.Exact

@@ -15,7 +15,8 @@ by `√2/2` a release.  So its description depends on one number, the count `r` 
 * `Rel tape run s r f`: the run is `r` releases and ends in the word `f`; `Rel.bind`: one after
   the other.
 * `SRel run s L r B f n`, `SRel.bind`: a run of `r` releases with a sign `(−1)^B`, as the wrap
-  addition's; the signs of runs one after the other multiply (`B` is their XOR).
+  addition's; the signs of runs one after the other multiply (`B` is their XOR); `xorUpTo`,
+  `SRel.loop`, `SRel.forRange`: a loop of them.
 * `seg_absorb`: a register written, records written under it, and the register written again.
 * `chainPos`, `relChain5`: five runs of releases one after the other, through stage words;
   `relSum`, `Rel.loop`: a loop of them; `Rel.after_word`, `Rel.then_word`: a step that only
@@ -179,6 +180,44 @@ theorem Rel.loop {e : Nat → WState → WRun} (cnt : Nat → Nat) (stg : Nat �
       show s.pos + 2 * relSum cnt m = _
       rw [chainPos_eq, hp]
 
+/-- The XOR of `B 0, …, B (m − 1)`. -/
+def xorUpTo (B : Nat → Bool) : Nat → Bool
+  | 0 => false
+  | m + 1 => xor (xorUpTo B m) (B m)
+
+/-- **A loop of signed runs**, through the stage words `stg`: step `k` starts at the position
+`p0 + relSum cn k`, is live on `Lv k` there, has `cr k` releases, the sign `B k` and `cn k` tape
+positions. -/
+theorem SRel.loop {e : Nat → WState → WRun} (Lv : Nat → Nat → Prop) (cr cn : Nat → Nat)
+    (B : Nat → Bool) (stg : Nat → Word) (p0 : Nat) :
+    ∀ m : Nat, (∀ k < m, ∀ s : WState, s.pend = none → s.word = stg k →
+        s.pos = p0 + relSum cn k →
+        SRel (e k s) s (Lv k s.pos) (cr k) (B k) (stg (k + 1)) (cn k)) →
+      ∀ s : WState, s.pend = none → s.word = stg 0 → s.pos = p0 →
+        SRel (runList (List.range m) e s) s (∀ k < m, Lv k (p0 + relSum cn k)) (relSum cr m)
+          (xorUpTo B m) (stg m) (relSum cn m)
+  | 0, _, s, hs, hw, _ =>
+      (WRun.Is.st hs).congr ⟨fun _ k hk ↦ absurd hk (Nat.not_lt_zero k), fun _ ↦ trivial⟩
+        (fun _ ↦ by simp [xorUpTo, relSum, sgn]) (fun _ ↦ hw) rfl
+  | m + 1, h, s, hs, hw, hp => by
+      rw [List.range_succ, runList_append]
+      refine (SRel.bind (L2 := Lv m (s.pos + relSum cn m))
+        (SRel.loop Lv cr cn B stg p0 m (fun k hk ↦ h k (by omega)) s hs hw hp)
+        (fun _ ↦ by
+          rw [runList_singleton]
+          exact h m (Nat.lt_succ_self m) _ rfl rfl
+            (by show s.pos + relSum cn m = _; rw [hp]))).congr ?_ (fun _ ↦ rfl) (fun _ ↦ rfl) rfl
+      constructor
+      · rintro ⟨h1, h2⟩ k hk
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | rfl
+        · exact h1 k hk
+        · rw [← hp]
+          exact h2
+      · intro h'
+        refine ⟨fun k hk ↦ h' k (by omega), ?_⟩
+        rw [hp]
+        exact h' m (Nat.lt_succ_self m)
+
 theorem relSum_mono (cnt : Nat → Nat) {a b : Nat} (h : a ≤ b) : relSum cnt a ≤ relSum cnt b := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le h
   induction c with
@@ -189,6 +228,20 @@ section Chain5
 
 variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (pl : Bool) (d : Nat) (env : VarEnv)
   (W : Nat → Nat)
+
+/-- **A `for` loop of signed runs**, the loop variable from `l0`, through the stage words
+`stg`. -/
+theorem SRel.forRange (v : String) (lo top : GExpr) (b : Circ) (m l0 : Nat)
+    (hlo : lo.eval env ae = l0) (htop : top.eval env ae = l0 + m) (Lv : Nat → Nat → Prop)
+    (cr cn : Nat → Nat) (B : Nat → Bool) (stg : Nat → Word) (p0 : Nat)
+    (h : ∀ k < m, ∀ s : WState, s.pend = none → s.word = stg k → s.pos = p0 + relSum cn k →
+      SRel (exec gs ae dim pl tape (d + 1) b ((v, l0 + k) :: env) W s) s (Lv k s.pos) (cr k)
+        (B k) (stg (k + 1)) (cn k))
+    (s : WState) (hs : s.pend = none) (hword : s.word = stg 0) (hpos : s.pos = p0) :
+    SRel (exec gs ae dim pl tape (d + 1) (.forRange v lo top b) env W s) s
+      (∀ k < m, Lv k (p0 + relSum cn k)) (relSum cr m) (xorUpTo B m) (stg m) (relSum cn m) := by
+  rw [exec_forRange, hlo, htop, Nat.add_sub_cancel_left]
+  exact SRel.loop Lv cr cn B stg p0 m h s hs hword hpos
 
 /-- **A `for` loop of runs of releases**, the loop variable from `l0`, through the stage words
 `stg`. -/
@@ -282,6 +335,8 @@ theorem RecT.comm {cb tot b n : Nat} {F : Word → Word} (hF : RecT cb tot F) (a
 #verify_clean relChain5
 #verify_clean RecT.comm
 #verify_clean SRel.bind
+#verify_clean SRel.loop
+#verify_clean SRel.forRange
 #verify_clean Rel.srel
 #verify_clean seg_relOut_append
 #verify_clean Rel.bind
