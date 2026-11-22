@@ -43,6 +43,9 @@ variable (tape : Nat → Bool)
 def Desc.inSlot (D : Nat → Nat → Desc) (w : Nat) : Nat → Nat → Desc := fun p cb ↦
   ⟨(D p cb).L, (D p cb).r, (D p cb).n, w, (D p cb).F⟩
 
+theorem Desc.Live.inSlot {D : Nat → Nat → Desc} (h : Desc.Live D) (w : Nat) :
+    Desc.Live (Desc.inSlot D w) := h
+
 theorem Desc.Fits.inSlot {D : Nat → Nat → Desc} {w : Nat} (hD : Desc.Fits D)
     (h : ∀ p cb, (D p cb).k ≤ w) : Desc.Fits (Desc.inSlot D w) := fun p cb ↦
   (hD p cb).mono (Nat.le_refl _) (Nat.add_le_add_left (h p cb) cb)
@@ -122,6 +125,24 @@ def Part.inSlot (A : Part) (w : Nat) : Part := ⟨Desc.inSlot A.G w, A.X, A.P, w
 def Part.iter (S : Nat → Part) : Nat → Part
   | 0 => Part.unit
   | m + 1 => (Part.iter S m).then (S m)
+
+/-- Loops of parts with the same changes and conditions have the same change and condition. -/
+theorem Part.iter_shape {S S' : Nat → Part} (h : ∀ k, (S k).X = (S' k).X ∧ (S k).P = (S' k).P) :
+    ∀ m, (Part.iter S m).X = (Part.iter S' m).X ∧ (Part.iter S m).P = (Part.iter S' m).P
+  | 0 => ⟨rfl, rfl⟩
+  | m + 1 => by
+      obtain ⟨h1, h2⟩ := Part.iter_shape h m
+      obtain ⟨h3, h4⟩ := h m
+      show (fun R ↦ (S m).X ((Part.iter S m).X R)) = (fun R ↦ (S' m).X ((Part.iter S' m).X R)) ∧
+        (fun T ↦ (Part.iter S m).P T ∧ (S m).P ((Part.iter S m).X T)) =
+          (fun T ↦ (Part.iter S' m).P T ∧ (S' m).P ((Part.iter S' m).X T))
+      rw [h1, h2, h3, h4]
+      exact ⟨rfl, rfl⟩
+
+theorem Part.iter_live {S : Nat → Part} (h : ∀ k, Desc.Live (S k).G) :
+    ∀ m, Desc.Live (Part.iter S m).G
+  | 0 => fun _ _ ↦ trivial
+  | m + 1 => (Part.iter_live h m).then (h m)
 
 /-- Parts of one slot width use as many slots as there are. -/
 theorem Part.iter_w {S : Nat → Part} {w : Nat} :
@@ -406,5 +427,8 @@ end Exec
 #verify_clean Runs.loop
 #verify_clean Runs.shaped
 #verify_clean Runs.forRange
+#verify_clean Desc.Live.inSlot
+#verify_clean Part.iter_live
+#verify_clean Part.iter_shape
 
 end FormalRV.Audit.IonQ.Compilation.Run

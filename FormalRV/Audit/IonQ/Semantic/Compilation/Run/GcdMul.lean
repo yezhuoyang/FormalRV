@@ -77,6 +77,35 @@ theorem mulGroups_w (n kap del tau nFix K M nG uB wB zB aB bB : Nat) :
   Part.iter_w (nG - 2) fun k _ ↦
     mulGroupPart_w tape n kap del tau nFix K M uB wB zB aB bB (nG - 1 - (1 + k))
 
+/-- The change and the condition of a group do not read the tape. -/
+theorem mulGroupPart_shape (tape' : Nat → Bool) (n kap del tau nFix K M uB wB zB aB bB j : Nat) :
+    (mulGroupPart tape n kap del tau nFix K M uB wB zB aB bB j).X =
+        (mulGroupPart tape' n kap del tau nFix K M uB wB zB aB bB j).X ∧
+      (mulGroupPart tape n kap del tau nFix K M uB wB zB aB bB j).P =
+        (mulGroupPart tape' n kap del tau nFix K M uB wB zB aB bB j).P := by
+  obtain ⟨h1, h2⟩ := Part.iter_shape
+    (S := fun t ↦ mulPart tape n kap del tau (nFix + 1 - (3 * j + 2 - t)) K aB bB (zB + 4 - 2 * t) (zB + 5 - 2 * t))
+    (S' := fun t ↦ mulPart tape' n kap del tau (nFix + 1 - (3 * j + 2 - t)) K aB bB (zB + 4 - 2 * t) (zB + 5 - 2 * t)) (fun _ ↦ ⟨rfl, rfl⟩) 3
+  unfold mulGroupPart
+  simp only [Part.after, Part.thenW]
+  rw [h1, h2]
+  exact ⟨rfl, rfl⟩
+
+/-- The change and the condition of the multiplication do not read the tape. -/
+theorem gcdMulPart_shape (tape' : Nat → Bool) (n kap del tau nFix K M nG uB wB zB aB bB : Nat) :
+    (gcdMulPart tape n kap del tau nFix K M nG uB wB zB aB bB).X =
+        (gcdMulPart tape' n kap del tau nFix K M nG uB wB zB aB bB).X ∧
+      (gcdMulPart tape n kap del tau nFix K M nG uB wB zB aB bB).P =
+        (gcdMulPart tape' n kap del tau nFix K M nG uB wB zB aB bB).P := by
+  obtain ⟨h1, h2⟩ := Part.iter_shape
+    (S := fun k ↦ mulGroupPart tape n kap del tau nFix K M uB wB zB aB bB (nG - 1 - (1 + k)))
+    (S' := fun k ↦ mulGroupPart tape' n kap del tau nFix K M uB wB zB aB bB (nG - 1 - (1 + k)))
+    (fun _ ↦ mulGroupPart_shape tape tape' _ _ _ _ _ _ _ _ _ _ _ _ _) (nG - 2)
+  unfold gcdMulPart
+  simp only [Part.after, Part.then, Part.thenW]
+  rw [h1, h2]
+  exact ⟨rfl, rfl⟩
+
 /-- The multiplication writes `3·nG − 1` slots of records. -/
 theorem gcdMulPart_w (n kap del tau nFix K M nG uB wB zB aB bB : Nat) (hG : 2 ≤ nG) :
     (gcdMulPart tape n kap del tau nFix K M nG uB wB zB aB bB).w =
@@ -323,5 +352,7 @@ theorem gcdMul_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
 #verify_clean gcdMulPart_w
 #verify_clean gcdMul_runs
 #verify_clean gcdMul_shaped
+#verify_clean mulGroupPart_shape
+#verify_clean gcdMulPart_shape
 
 end FormalRV.Audit.IonQ.Compilation.Run

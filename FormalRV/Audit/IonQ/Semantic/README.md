@@ -7,12 +7,13 @@ row carried to the stored `.qppm` by the certified compilation, the `.qppm`'s ow
 the approximation error and the located logical error as separate terms, and from them a success
 probability per run and a number of runs. Every link is stated and proved in Lean
 (`lake build FormalRV.Targets.IonQ`). The chain is conditional: four premises are named
-hypotheses, not theorems ([below](#the-premises)).
+hypotheses of `MeanSuccess.ionq_mean_success`; `ionq_mean_success_runs` discharges the first, the
+callees' contracts, for the model the runs define, and three remain ([below](#the-premises)).
 
 ```mermaid
 flowchart LR
   P["IonQ.prog, pinned"] --> L["Lower: flips and window loop"]
-  C["Contracts of the two callees (premise)"] --> L
+  C["Contracts of the two callees: discharged for the model the runs define"] --> L
   L --> R["Row: assumes, ensures, outcomes"]
   L --> M["Top: mean over the masks"]
   R --> E["EndToEnd: IonQ.qppm meets the row"]
@@ -76,60 +77,50 @@ extension.
 
 ## The premises
 
-None of these is proved. Each is a named hypothesis of `MeanSuccess.ionq_mean_success`.
+`MeanSuccess.ionq_mean_success` names four hypotheses. `MeanSuccess.ionq_mean_success_runs`
+discharges the first for the model the runs define, at a point that also meets four facts the runs
+on words use (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`; the paper's point meets them).
+The other three are not proved.
 
 1. **The callees' contracts**
-   ([Compilation/Exact/Contracts](Compilation/Exact/Contracts.lean) `IqContracts`). Both are
-   statements about basis words: no lowered command and no matrix is in them. Under each choice
-   of the masks, for an integer model of the arithmetic:
-   - **the first window**, the lookup `iqQrom2(w0, …)`: the model reads the words the lookup
-     leaves (`IqFirst`): from a clean word at the address `a`, the word with the two output
-     registers XORed by the tables' entries `Tx[a]`, `Ty[a]` and the lookup's records holding any
-     outcomes is clean, its data is the model's step, its rest a function of the outcomes. This
-     is a statement about words and the model; no command is in it. That the lowered lookup
-     computes these words, each Kraus operator with the coefficient `(√2/2)^(2^w0 − 1)` or zero,
-     is proved ([Compilation/Exact](Compilation/README.md#exactness) `qrom2_computes`,
-     `first_exact`);
-   - **the other windows**, the point additions `iqAffineAdd(m, …)`: the model reads the runs of
-     the point addition on words (`IqAdd`). The run is the reference interpreter of the source
-     ([GroundExec](../../../Descent/Passes/Ground/GroundExec.lean) `exec`) on a word, in the
-     authored library (the parse of `IonQ.prog`, a call placed by a map run through the map),
-     given a tape of bits: the outcomes of the measurements and the values the classical
-     controls read, in order. A flip, a `CNOT`, a Toffoli change the word; a phase multiplies the coefficient;
-     the measurement of a wire after its Hadamard leaves the wire in the outcome `o`, flips the
-     record by `o` and multiplies the coefficient by `(√2/2)·(−1)^(o ∧ wire)`; a classical
-     control whose tag is not the record's value makes the run zero. The premise: for every
-     tape, the run is zero on every admitted word, or on every admitted word it ends in a clean
-     word with the model's data, the exponent value kept, the rest a function of the tape and of
-     the rest before, and a coefficient that is a function of the tape alone; and some tape is of
-     the second kind. That every Kraus operator of the lowered point addition is a run of the
-     inlined source, on its own tape, is proved for every source of a checked library
-     (`exec_sound`, `exec_kraus`), and that a run of the authored source that is not refused is
-     the run of its map-inlined form is proved for every file map inlining accepts
-     ([MapInlineExec](../../../Descent/Passes/MapInline/MapInlineExec.lean) `mapInline_exec`),
-     so the window is exact (`Addition.add_exact`). What is left is the paper's
-     arithmetic as a classical computation with signs, described callees first in
-     [Compilation/Run](Compilation/README.md#runs) (the release of an AND, the register cleared
-     by `X` measurements, the measured adder, the measured comparison and the approximate
-     modular addition, complement, subtraction and negation, the squarer's slice additions and
-     subtractions and the product added and subtracted digit by digit are proved): the multiple
-     of the constant added back, the squarer's triangle and the square-subtract, the record of
-     the binary GCD and its replays, the lookups' phase repair and the affine addition have no
-     proved row. The
-     interpreter refuses a program outside its fragment (a wire out of range, two wires of a
-     gate equal, a Hadamard not followed by the measurement of its wire, a reversed or placed
-     call, a `prim`, a control of anything but a phase); a refused run meets no clause of the
-     premise, so the premise also says the point addition is in the fragment.
+   ([Compilation/Exact/Contracts](Compilation/Exact/Contracts.lean) `IqContracts`), statements
+   about basis words: under each choice of the masks, for an integer model, the model reads the
+   words of the first lookup (`IqFirst`) and the runs of the point additions on words by the
+   reference interpreter of the source (`IqAdd`): for every tape the run is zero on every admitted
+   word, or ends on every admitted word in a clean word with the model's data, the exponent value
+   kept, the rest a function of the tape and of the rest before, and a coefficient that is a
+   function of the tape alone. That the lowered windows are exact for every model that reads
+   these words and runs is proved (`first_exact`, `Addition.add_exact`).
+
+   **Discharged** for the model the runs define ([Compilation/Exact/Model](Compilation/Exact/Model.lean)
+   `iqMdl`, [ModelAdd](Compilation/Exact/ModelAdd.lean) `iq_contracts`): the data of a word is its
+   quantum wires and the rest its records; a word is clean when every quantum wire off the
+   registers `y`, `x` and the flag is clear, and every record from the window's on; the first
+   lookup's step XORs the registers by the tables' entries; a point addition admits the data on
+   which its chain of steps meets its parts' conditions (no wrap addition leaves a sign), holds
+   each table's entry under the control where it clears, keeps the window wires and leaves its
+   ancillas and scratch clear, on every word with that data (`AddOk`), and its step is the
+   chain's data (`addNx`). `iq_add` reads the point addition's runs by
+   [Run/AffineAdd](Compilation/Run/AffineAdd.lean) `affineAdd_run`: the clearings' signs and the
+   phase repair's cancel, the coefficient is a count of releases, the tapes live on it are those
+   whose tags agree with the outcomes (the all-false tape among them, [Run/Live](Compilation/Run/Live.lean)),
+   and the records it leaves depend on the tape alone (`Run/Affine.steps_rec`, `steps_dat`).
+   What the runs compute, and on which data they compute it, is thereby the business of the next
+   two premises.
 
    What the readout argument uses of the two commands on every input, the failing ones included,
-   was part of this premise and is a theorem ([Compilation/Callees](Compilation/Callees.lean)
-   `iq_windows_ok`): they exist, preserve trace, never touch the readout's records and read the
-   exponent window wires as controls.
+   is a theorem ([Compilation/Callees](Compilation/Callees.lean) `iq_windows_ok`): they exist,
+   preserve trace, never touch the readout's records and read the exponent window wires as
+   controls.
 2. **The curve** (`hcurve`). On the pairs of scalars with every window exact, the data after the
    windows determines the group element `[a + d·b]G`: the tables are multiples of two points of a
-   group of order `ordR`, and the model's step is the group law.
+   group of order `ordR`, and the model's step is the group law. For the model the runs define
+   this is the paper's arithmetic as a classical computation: that the chain of a point
+   addition (the approximate modular operations, the recorded binary GCD's division and
+   multiplication, the square-subtract) computes the affine addition of the table's point.
 3. **The failure bound** (`hp`). Every pair of scalars has an inexact window with probability at
-   most `p` over the masks. The paper's `p_f = 0.03346` rests on a Monte Carlo estimate for the
+   most `p` over the masks; for the model the runs define, a window is inexact when its chain's
+   conditions (`AddOk`) fail on the data it meets. The paper's `p_f = 0.03346` rests on a Monte Carlo estimate for the
    in-place multiplications.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the

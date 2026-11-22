@@ -320,14 +320,12 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
       (Computes.CNOT (P := fun f : Word ↦ f (cb + 2 ^ (e + 1) - 2) = false) (a := ctl)
         (t := ancB + e) (by omega) (by omega) (by omega)) S6
       (fun _ f hf _ ↦ by
-        beta_reduce
         rw [update_neq _ _ _ _ (by omega)]
         exact hf)
     have S4 := Computes.useq
       (I4.mono (P' := fun f : Word ↦ QromPre e ancB (cb + 2 ^ e - 1) f ∧
         f (cb + 2 ^ (e + 1) - 2) = false) (fun _ h ↦ h.1)) S5
       (fun o f hf _ ↦ by
-        beta_reduce
         rw [qromWord_frame ae _ _ (by omega) (by omega) (by omega)]
         exact hf.2)
     have S3 := Computes.useq
@@ -335,7 +333,6 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
         f (cb + 2 ^ (e + 1) - 2) = false) (a := ctl) (t := ancB + e) (by omega) (by omega)
         (by omega)) S4
       (fun _ f hf _ ↦ by
-        beta_reduce
         unfold QromPre at hf ⊢
         refine ⟨⟨fun i hi ↦ ?_, fun j hj ↦ ?_⟩, ?_⟩
         · rw [update_neq _ _ _ _ (by omega)]
@@ -348,7 +345,6 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
       (I2.mono (P' := fun f : Word ↦ QromPre e ancB cb f ∧ QromPre e ancB (cb + 2 ^ e - 1) f ∧
         f (cb + 2 ^ (e + 1) - 2) = false) (fun _ h ↦ h.1)) S3
       (fun o f hf _ ↦ by
-        beta_reduce
         unfold QromPre at hf ⊢
         refine ⟨⟨fun i hi ↦ ?_, fun j hj ↦ ?_⟩, ?_⟩
         · rw [qromWord_frame ae _ _ (by omega) (by omega) (by omega)]
@@ -361,7 +357,6 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
       (Computes.CCX (P := QromPre (e + 1) ancB cb) (a := ctl) (b := addrB + e) (t := ancB + e)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) S2
       (fun _ f hf _ ↦ by
-        beta_reduce
         unfold QromPre at hf ⊢
         refine ⟨⟨fun i hi ↦ ?_, fun j hj ↦ ?_⟩, ⟨fun i hi ↦ ?_, fun j hj ↦ ?_⟩, ?_⟩
         · rw [update_neq _ _ _ _ (by omega)]

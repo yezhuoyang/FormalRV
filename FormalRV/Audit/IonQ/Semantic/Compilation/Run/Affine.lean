@@ -25,6 +25,14 @@ after the parts' slots, so it is no part: it is a step on the word tracked betwe
   continuation needed only from that word;
 * `stepsHold`, `stepsPar`, `steps_sign`: when each cleared register holds a control AND an entry,
   the clearings' signs are the parities of their records against the entries.
+* `PartsOk`: the steps apart from their programs (`steps_parts`, from `StepsOk`); `steps_dat`: off
+  the records the word after the steps is their data, which depends on the data alone;
+  `steps_rec`: the records after the steps depend on the records alone; `steps_above`: the
+  records above the far block are kept.
+* `stepsLive`, `steps_live`: on a tape whose bits are all equal the steps are live when every
+  part's description is.
+* `AStep.shape`, `stepsT_shape`, `stepsP_shape`, `stepsHold_shape`: the steps' data, conditions
+  and held entries read each step only through its change, its condition and its register.
 -/
 
 set_option autoImplicit false
@@ -258,6 +266,167 @@ theorem steps_sign {R : Word} {c : Bool} {ent : Nat → Nat} :
         simp only [stepsO, if_neg (show ¬ u < cx + n by omega)]
       rw [clearSign_recPar (V := fun u ↦ u) n hm ho, steps_sign ss (p + 2 * n) lo (cx + n) _ hh hR']
 
+/-- Every part's description is live. -/
+def stepsLive : List AStep → Prop
+  | [] => True
+  | .part _ A :: ss => Desc.Live A.G ∧ stepsLive ss
+  | .clear _ _ _ :: ss => stepsLive ss
+
+/-- **On a tape whose bits are all equal the steps are live** when every part's description is. -/
+theorem steps_live (h : ∀ i j, tape i = tape j) :
+    ∀ (ss : List AStep) (p lo : Nat), stepsLive ss → stepsL tape ss p lo
+  | [], _, _, _ => trivial
+  | .part _ _ :: ss, p, lo, ⟨hA, hs⟩ => ⟨hA p lo, steps_live h ss _ _ hs⟩
+  | .clear _ _ _ :: ss, _, _, hs => ⟨fun _ _ ↦ h _ _, steps_live h ss _ _ hs⟩
+
+/-! ## What the data of the steps reads -/
+
+/-- What the data of a step reads of it: a part's change and condition, a clearing's register. -/
+def AStep.shape : AStep → (Word → Word) × (Word → Prop) × Option (Nat × Nat)
+  | .part _ A => (A.X, A.P, none)
+  | .clear _ base n => (clrX base n, fun _ ↦ True, some (base, n))
+
+/-- **Steps of one shape have one data.** -/
+theorem stepsT_shape : ∀ (ss ss' : List AStep), ss.map AStep.shape = ss'.map AStep.shape →
+    ∀ T, stepsT ss T = stepsT ss' T
+  | [], [], _, _ => rfl
+  | .part _ A :: ss, .part _ A' :: ss', h, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq] at h
+      show stepsT ss (A.X T) = stepsT ss' (A'.X T)
+      rw [h.1.1, stepsT_shape ss ss' h.2 _]
+  | .clear _ b n :: ss, .clear _ b' n' :: ss', h, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq, Option.some.injEq]
+        at h
+      show stepsT ss (clrX b n T) = stepsT ss' (clrX b' n' T)
+      rw [h.1.2.2.1, h.1.2.2.2, stepsT_shape ss ss' h.2 _]
+  | .part _ _ :: _, .clear _ _ _ :: _, h, _ => by simp [AStep.shape] at h
+  | .clear _ _ _ :: _, .part _ _ :: _, h, _ => by simp [AStep.shape] at h
+  | [], _ :: _, h, _ => by simp at h
+  | _ :: _, [], h, _ => by simp at h
+
+/-- **Steps of one shape have one condition.** -/
+theorem stepsP_shape : ∀ (ss ss' : List AStep), ss.map AStep.shape = ss'.map AStep.shape →
+    ∀ T, stepsP ss T ↔ stepsP ss' T
+  | [], [], _, _ => Iff.rfl
+  | .part _ A :: ss, .part _ A' :: ss', h, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq] at h
+      show A.P T ∧ stepsP ss (A.X T) ↔ A'.P T ∧ stepsP ss' (A'.X T)
+      rw [h.1.1, h.1.2.1, stepsP_shape ss ss' h.2 _]
+  | .clear _ b n :: ss, .clear _ b' n' :: ss', h, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq, Option.some.injEq]
+        at h
+      show stepsP ss (clrX b n T) ↔ stepsP ss' (clrX b' n' T)
+      rw [h.1.2.2.1, h.1.2.2.2, stepsP_shape ss ss' h.2 _]
+  | .part _ _ :: _, .clear _ _ _ :: _, h, _ => by simp [AStep.shape] at h
+  | .clear _ _ _ :: _, .part _ _ :: _, h, _ => by simp [AStep.shape] at h
+  | [], _ :: _, h, _ => by simp at h
+  | _ :: _, [], h, _ => by simp at h
+
+/-- **Steps of one shape hold the same entries.** -/
+theorem stepsHold_shape {c : Bool} {ent : Nat → Nat} : ∀ (ss ss' : List AStep),
+    ss.map AStep.shape = ss'.map AStep.shape →
+    ∀ cx T, stepsHold c ent ss cx T ↔ stepsHold c ent ss' cx T
+  | [], [], _, _, _ => Iff.rfl
+  | .part _ A :: ss, .part _ A' :: ss', h, cx, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq] at h
+      show stepsHold c ent ss cx (A.X T) ↔ stepsHold c ent ss' cx (A'.X T)
+      rw [h.1.1, stepsHold_shape ss ss' h.2 _ _]
+  | .clear _ b n :: ss, .clear _ b' n' :: ss', h, cx, T => by
+      simp only [List.map_cons, List.cons.injEq, AStep.shape, Prod.mk.injEq, Option.some.injEq]
+        at h
+      obtain ⟨⟨-, -, rfl, rfl⟩, h2⟩ := h
+      exact and_congr Iff.rfl (stepsHold_shape ss ss' h2 _ _)
+  | .part _ _ :: _, .clear _ _ _ :: _, h, _, _ => by simp [AStep.shape] at h
+  | .clear _ _ _ :: _, .part _ _ :: _, h, _, _ => by simp [AStep.shape] at h
+  | [], _ :: _, h, _, _ => by simp at h
+  | _ :: _, [], h, _, _ => by simp at h
+
+/-! ## The steps apart from their programs -/
+
+/-- **The steps apart from their programs**, in a gadget with records `[cb, cb + tot)`: each part
+writes only its slot of records, within them and before the far block, keeps the records and
+reads off them; each
+clearing's register lies below the records and its far block within them. -/
+def PartsOk (cb tot : Nat) : List AStep → Nat → Nat → Prop
+  | [], _, _ => True
+  | .part _ A :: ss, lo, cx =>
+      (∀ p, RecT lo A.w (A.G p lo).F) ∧ OffRec cb tot A.X ∧ lo + A.w ≤ cb + tot ∧ lo + A.w ≤ cx ∧
+        PartsOk cb tot ss (lo + A.w) cx
+  | .clear _ base n :: ss, lo, cx =>
+      base + n ≤ cb ∧ cb ≤ cx ∧ cx + n ≤ cb + tot ∧ PartsOk cb tot ss lo (cx + n)
+
+/-- Off the records, the word after a clearing is the data after it. -/
+theorem clearWord_clrX {base n cb tot cx : Nat} (o : Nat → Bool) {R T : Word}
+    (hreg : base + n ≤ cb) (hx : cb ≤ cx) (hx2 : cx + n ≤ cb + tot)
+    (h : ∀ v, v < cb ∨ cb + tot ≤ v → R v = T v) :
+    ∀ v, v < cb ∨ cb + tot ≤ v → clearWord (fun u ↦ u) base cx o R n v = clrX base n T v := by
+  intro v hv
+  by_cases hin : base ≤ v ∧ v < base + n
+  · have := clearWord_reg (base := base) (cb := cx) o R n (v - base) (by omega) (by omega)
+    rw [show base + (v - base) = v by omega] at this
+    rw [this, clrX, seg_in hin.1 hin.2]
+  · rw [clearWord_off (fun u ↦ u) base cx o R n v (fun i _ ↦ by show v ≠ base + i; omega)
+      (fun j _ ↦ by omega), clrX, seg_out (by omega)]
+    exact h v hv
+
+/-- **Off the records, the word after the steps is their data**: the data depends on the data
+alone. -/
+theorem steps_dat {cb tot : Nat} :
+    ∀ (ss : List AStep) (p lo cx : Nat) (R T : Word), PartsOk cb tot ss lo cx → cb ≤ lo →
+      (∀ v, v < cb ∨ cb + tot ≤ v → R v = T v) →
+      ∀ v, v < cb ∨ cb + tot ≤ v → stepsW tape ss p lo cx R v = stepsT ss T v
+  | [], _, _, _, _, _, _, _, h, v, hv => h v hv
+  | .part _ A :: ss, p, lo, cx, R, T, ⟨hF, hX, hw, _, hok⟩, hlo, h, v, hv =>
+      steps_dat ss (p + (A.G p lo).n) (lo + A.w) cx _ _ hok (by omega)
+        (fun u hu ↦ hX.blind _ _ (fun u' hu' ↦ ((hF p).off R u' (by omega)).trans (h u' hu')) u hu)
+        v hv
+  | .clear _ base n :: ss, p, lo, cx, R, T, ⟨hreg, hx, hx2, hok⟩, hlo, h, v, hv =>
+      steps_dat ss (p + 2 * n) lo (cx + n) _ _ hok hlo (clearWord_clrX _ hreg hx hx2 h) v hv
+
+/-- **The records after the steps depend on the records alone.** -/
+theorem steps_rec {cb tot : Nat} :
+    ∀ (ss : List AStep) (p lo cx : Nat) (R R' : Word), PartsOk cb tot ss lo cx → cb ≤ lo →
+      (∀ v, cb ≤ v → v < cb + tot → R v = R' v) →
+      ∀ v, cb ≤ v → v < cb + tot → stepsW tape ss p lo cx R v = stepsW tape ss p lo cx R' v
+  | [], _, _, _, _, _, _, _, h, v, h1, h2 => h v h1 h2
+  | .part _ A :: ss, p, lo, cx, R, R', ⟨hF, hX, hw, _, hok⟩, hlo, h, v, h1, h2 => by
+      refine steps_rec ss (p + (A.G p lo).n) (lo + A.w) cx _ _ hok (by omega)
+        (fun u hu1 hu2 ↦ ?_) v h1 h2
+      rw [hX.keep _ u hu1 hu2, hX.keep _ u hu1 hu2]
+      by_cases hs : lo ≤ u ∧ u < lo + A.w
+      · exact (hF p).on R R' (fun w hw1 hw2 ↦ h w (by omega) (by omega)) u hs.1 hs.2
+      · rw [(hF p).off R u (by omega), (hF p).off R' u (by omega)]
+        exact h u hu1 hu2
+  | .clear _ base n :: ss, p, lo, cx, R, R', ⟨hreg, hx, hx2, hok⟩, hlo, h, v, h1, h2 => by
+      refine steps_rec ss (p + 2 * n) lo (cx + n) _ _ hok hlo (fun u hu1 hu2 ↦ ?_) v h1 h2
+      by_cases hc : cx ≤ u ∧ u < cx + n
+      · rw [show u = cx + (u - cx) by omega, clearWord_rec _ R n (u - cx) (by omega) (by omega),
+          clearWord_rec _ R' n (u - cx) (by omega) (by omega)]
+      · rw [clearWord_off (fun u ↦ u) base cx _ R n u (fun i _ ↦ by show u ≠ base + i; omega)
+          (fun j _ ↦ by omega), clearWord_off (fun u ↦ u) base cx _ R' n u
+          (fun i _ ↦ by show u ≠ base + i; omega) (fun j _ ↦ by omega)]
+        exact h u hu1 hu2
+
+/-- **The steps keep the records above their far block.** -/
+theorem steps_above {cb tot : Nat} :
+    ∀ (ss : List AStep) (p lo cx : Nat) (R : Word), PartsOk cb tot ss lo cx → cb ≤ cx →
+      ∀ u, stepsCx ss cx ≤ u → u < cb + tot → stepsW tape ss p lo cx R u = R u
+  | [], _, _, _, _, _, _, _, _, _ => rfl
+  | .part _ A :: ss, p, lo, cx, R, ⟨hF, hX, _, hc, hok⟩, hcx, u, h1, h2 => by
+      have := stepsCx_le ss cx
+      have h1' : stepsCx ss cx ≤ u := h1
+      show stepsW tape ss (p + (A.G p lo).n) (lo + A.w) cx (A.X ((A.G p lo).F R)) u = R u
+      rw [steps_above ss (p + (A.G p lo).n) (lo + A.w) cx _ hok hcx u h1 h2,
+        hX.keep _ u (by omega) h2, (hF p).off R u (by omega)]
+  | .clear _ base n :: ss, p, lo, cx, R, ⟨hreg, hx, hx2, hok⟩, hcx, u, h1, h2 => by
+      have := stepsCx_le ss (cx + n)
+      have h1' : stepsCx ss (cx + n) ≤ u := h1
+      show stepsW tape ss (p + 2 * n) lo (cx + n)
+        (clearWord (fun u ↦ u) base cx (fun i ↦ tape (p + 2 * i)) R n) u = R u
+      rw [steps_above ss (p + 2 * n) lo (cx + n) _ hok (by omega) u h1 h2]
+      exact clearWord_off (fun u ↦ u) base cx _ R n u (fun i _ ↦ by show u ≠ base + i; omega)
+        (fun j _ ↦ by omega)
+
 section Steps
 
 variable (gs : GadgetEnv) (d : Nat) (E : VarEnv)
@@ -448,6 +617,18 @@ theorem steps_run_trk {cB cw cb tot hi : Nat} {rest : Circ} {L : Prop} {c : ℂ}
   steps_run ae dim tape gs d E hcb ss p lo cx st T hok hs hp hT hx hfar hP
     (hk h.1 h.2 (steps_far ae dim tape gs d E hcb ss p lo cx st.word T hok hT hx))
 
+
+/-- **The steps apart from their programs** (`PartsOk`), from what each step runs as. -/
+theorem steps_parts {cB cw cb tot hi : Nat} :
+    ∀ (ss : List AStep) (lo cx : Nat), StepsOk ae dim tape gs d E cB cw cb tot hi ss lo cx →
+      hi ≤ cb + tot → cb ≤ cx → hi ≤ cx → PartsOk cb tot ss lo cx
+  | [], _, _, _, _, _, _ => trivial
+  | .part _ A :: ss, lo, cx, ⟨hA, hw, hok⟩, hh, hx, hxi =>
+      ⟨fun p ↦ by have := hA.fits p lo; rwa [hA.wid] at this, hA.offR, by omega, by omega,
+        steps_parts ss (lo + A.w) cx hok hh hx hxi⟩
+  | .clear _ base n :: ss, lo, cx, ⟨_, hreg, _, hx2, hok⟩, hh, hx, hxi =>
+      ⟨hreg, hx, hx2, steps_parts ss lo (cx + n) hok hh (by omega) (by omega)⟩
+
 end Steps
 
 #verify_clean clearWord_reg
@@ -461,5 +642,14 @@ end Steps
 #verify_clean steps_keep
 #verify_clean steps_far
 #verify_clean steps_run_trk
+#verify_clean clearWord_clrX
+#verify_clean steps_dat
+#verify_clean steps_live
+#verify_clean stepsT_shape
+#verify_clean stepsP_shape
+#verify_clean stepsHold_shape
+#verify_clean steps_rec
+#verify_clean steps_above
+#verify_clean steps_parts
 
 end FormalRV.Audit.IonQ.Compilation.Run

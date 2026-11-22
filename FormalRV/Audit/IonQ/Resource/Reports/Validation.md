@@ -115,11 +115,12 @@ builds (2026-11-21, 4,721 jobs, every theorem accepted by `#verify_clean`):
   `FormalRV/QParamSpec/Hoare/Frame/ProjectorParity.lean`;
 - `Semantic/Compilation/Control`: `Contracts`, `Leaves` (9 s), `Arithmetic` (21 s), `Lookups` (7 s),
   `Affine` (25 s), `Top`;
-- `Semantic/Compilation/Exact`: `Contracts`, `LookupWords`, `Lookup` (6 s), `FirstWindow`, `Addition`, with
+- `Semantic/Compilation/Exact`: `Contracts`, `LookupWords`, `Lookup` (6 s), `FirstWindow`, `Addition`,
+  `Model`, `ModelAdd` (84 s), with
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;
-- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), `GcdGroup`, `GcdRecord` (6 s, 4 GB), `Parts`, `GcdDivSlot`, `GcdDiv`, `GcdMul` (6 s, 4 GB), `Lookup` (7 s, 4 GB), `PfChain` (8 s, 4 GB), `PhaseFix` (7 s, 4 GB), `AddMask`, `ModParts`, `GcdParts`, `Affine`, `AffineAdd` (43 s, 5 GB), with
+- `Semantic/Compilation/Run`: `Leaves`, `Adder`, `Compare`, `ModAdd` (20 s, 5 GB), `ModSub`, `ModNeg`, `Release`, `Slices`, `ProductB`, `ProductC`, `Accum`, `HsG`, `ProductCMinus`, `Square` (9 s), `SquareValue`, `Frame`, `SquareSub` (30 s, 6 GB), `GcdLeaves`, `GcdFlags`, `GcdCompare`, `GcdStep`, `HalveMod` (18 s, 4 GB), `ZeroPSwap` (16 s, 4 GB), `GcdDivAdd`, `GcdDivStep`, `GcdMulStep` (8 s, 5 GB), `GcdGroup`, `GcdRecord` (6 s, 4 GB), `Parts`, `GcdDivSlot`, `GcdDiv`, `GcdMul` (6 s, 4 GB), `Lookup` (7 s, 4 GB), `PfChain` (8 s, 4 GB), `PhaseFix` (7 s, 4 GB), `AddMask`, `ModParts`, `GcdParts`, `Affine`, `AffineAdd` (48 s, 5 GB), `Live`, with
   `FormalRV/Descent/Passes/Ground/GroundRun.lean` and
   `FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/{WireLabels,Segments}.lean`;
 - `Semantic/Compilation/Admission`: `Lit`, `Contracts`, `Leaves`, `Adders`, `SquareParts`, `Square`, `Gcd`
@@ -179,12 +180,15 @@ The theorems, in the order they compose:
 | `artifact_meets_printed_spec` | `IonQ.qppm` meets its own printed row, `E + 2·L` |
 | `success_probability_fault`, `expected_runs_printed` | the printed `success` and `shots` lines |
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
+| `iq_first`, `iq_add`, `iq_contracts`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; so the mean bound holds with `hcurve`, `hp` for that model left |
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
 
-The chain's premises, named hypotheses of `ionq_mean_success` and proved nowhere: the two callees' contracts
-(`IqContracts`: for an integer model, the model reads the words of the first lookup and the runs of the
-point additions on words by the reference interpreter of the source), the curve's group
-law on the exact pairs (`hcurve`), the masks' failure bound (`hp`) and the fault budget `Λ`
+The chain's premises, named hypotheses of `ionq_mean_success`: the two callees' contracts (`IqContracts`:
+for an integer model, the model reads the words of the first lookup and the runs of the point additions on
+words by the reference interpreter of the source), the curve's group law on the exact pairs (`hcurve`), the
+masks' failure bound (`hp`) and the fault budget `Λ`. `ionq_mean_success_runs` discharges the first for the
+model the runs define, at a point that meets four further facts (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`,
+`tcD0 ≤ hwid`, all true at the paper's point); `hcurve`, `hp` for that model and `Λ` are proved nowhere
 ([semantic guide](../../Semantic/README.md#the-premises)).
 
 One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the

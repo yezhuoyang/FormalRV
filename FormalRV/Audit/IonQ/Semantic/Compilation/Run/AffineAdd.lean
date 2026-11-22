@@ -19,7 +19,8 @@ The registers: `y` on `[0, nb + 1)`, `x` (`w`) on `[nb + 1, nb + 1 + gM)`, `u` o
 `M` on `nb` wires from `2·nb + 9 + 2·gM`, the address of `wWin` wires from `3·nb + 9 + 2·gM`,
 the lookups' ancillas from `w0` wires on, the control; the records from `cb`.
 
-* `affSteps`: the steps, the statements given; `affDesc`: the same steps, for the description.
+* `affSteps`: the steps, the statements given; `affDesc`: the same steps, for the description;
+  `affDesc_shape`: their data and conditions do not read the tape.
 * `affCx`, `affTab`: the clearings' first record and the tables the repair reads; `AffEnv`,
   `AffParams`: the constants read from the caller and the sizes it runs at;
 * `affSteps_cx`: the far record wire after the steps; `affEnt`, `affSteps_par`: the entries the
@@ -96,11 +97,33 @@ noncomputable abbrev affDesc (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix g
     wi tOff sg t .skip .skip .skip .skip .skip .skip .skip .skip .skip .skip .skip .skip .skip .skip
     .skip .skip .skip .skip .skip .skip .skip .skip .skip
 
+set_option maxHeartbeats 1000000 in
+/-- **The steps' shape does not depend on the tape**: neither their data nor their conditions
+read it. -/
+theorem affDesc_shape (tape' : Nat → Bool) (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid
+    hwid bRec bRpl bSq vw zw wi tOff : Nat) (sg t : Nat → Nat) :
+    (affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq vw zw
+      wi tOff sg t).map AStep.shape =
+    (affDesc ae tape' nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq vw
+      zw wi tOff sg t).map AStep.shape := by
+  have hd := gcdDivPart_shape tape tape' nb kap del tau gFix K gM gG (nb + 1 + gM) (nb + 1)
+    (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM) 0
+  have hm := gcdMulPart_shape tape tape' nb kap del tau gFix K gM gG (nb + 1 + gM) (nb + 1)
+    (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM) 0
+  simp only [affSteps, List.map, AStep.shape, Part.inSlot, hd.1, hd.2, hm.1, hm.2]
+  rfl
+
 /-- The first record of the clearings' block of `iqAffineAdd`. -/
 def affCx (cb nb wWin kap del tau bRec bRpl bSq : Nat) : Nat :=
   cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) +
     (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec +
     (2 ^ wWin - 1) + (nb + 3 * kap + del - 3) + (nb + 3 * kap + del - 3) + (kap + tau - 2)
+
+/-- The clearings' first record lies `affCx 0` records above the record base. -/
+theorem affCx_base (cb nb wWin kap del tau bRec bRpl bSq : Nat) :
+    affCx cb nb wWin kap del tau bRec bRpl bSq =
+      cb + affCx 0 nb wWin kap del tau bRec bRpl bSq := by
+  unfold affCx; omega
 
 /-- The table entries the repair reads at the counter `k`: `name[tOff + 2·(2^L − 1 − k) + b]`. -/
 noncomputable def affTab (name : String) (tOff L b : Nat) : Nat → Nat :=
@@ -247,17 +270,18 @@ cleared (`AffHold`), the chain of its steps, then the phase repair (`phaseFix_ru
 the chain leaves: their description, their releases with no sign (the repair's sign is the
 clearings'), and the records. -/
 theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
-    (wi tOff cb nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq bAff vw
-      zw : Nat) (sg t : Nat → Nat)
+    (wi tOff cb qb nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq bAff
+      vw zw : Nat) (sg t : Nat → Nat)
     (hargs : args.map (fun e ↦ e.eval env ae) = [wi, tOff, cb])
     (hE : AffEnv ae env nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq
       sg t)
     (hA : AffParams nb gM w0 wWin kap del tau rho K gPad gTr gG gwid hwid bRec bRpl bSq bAff vw
       zw t)
-    (hdd : wWin + 12 ≤ dd) (hQ : 3 * nb + 10 + 2 * gM + 2 * w0 ≤ cb) (hdim : cb + bAff ≤ dim)
+    (hdd : wWin + 12 ≤ dd) (hqQ : 3 * nb + 10 + 2 * gM + 2 * w0 ≤ qb) (hqb : qb ≤ cb)
+    (hdim : cb + bAff ≤ dim)
     (st : WState) (hst : st.pend = none)
     (hC : ∀ i < nb + 2, st.word (nb + 7 + 2 * gM + i) = false)
-    (hR : ∀ k < bAff, st.word (cb + k) = false)
+    (hR : ∀ u, cb ≤ u → u < dim → st.word u = false)
     (hP : stepsP (affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec
       bRpl bSq vw zw wi tOff sg t) st.word)
     (hN : ∀ i < wWin - 1, stepsT (affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix
@@ -285,8 +309,11 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       (seg (CX + 5 * nb + 2 ^ L * L) L (relOut tape (P23 + relSum PCN (2 ^ L)))
         (seg (3 * nb + 9 + 2 * gM + w0) L (fun _ ↦ false)
           (pfRecs tape (CX + 5 * nb) L P23 PCN (2 ^ L) W23)))
-      (stepsN S st.pos cb + (relSum PCN (2 ^ L) + 2 * L)) := by
+      (stepsN S st.pos cb + (relSum PCN (2 ^ L) + 2 * L)) ∧
+      PartsOk qb (dim - qb) S cb CX ∧
+      ∀ u, CX ≤ u → u < CX + 5 * nb → W23 u = stepsO tape S st.pos cb CX u := by
   intro S CX W23 P23 L PCN
+  have hQ : 3 * nb + 10 + 2 * gM + 2 * w0 ≤ cb := by omega
   have hCX : CX = cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec +
       (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) +
       bRec + bRpl + bRec + (2 ^ wWin - 1) + (nb + 3 * kap + del - 3) + (nb + 3 * kap + del - 3) +
@@ -316,62 +343,62 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
   have lay1 : LookLay (3 * nb + 10 + 2 * gM + 2 * w0) dim wWin nb nb (3 * nb + 9 + 2 * gM) (3 * nb +
       9 + 2 * gM + w0) (2 * nb + 9 + 2 * gM) (nb + 1 + gM) (3 * nb + 9 + 2 * gM + 2 * w0)
       (cb) := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have lay10 : LookLay (3 * nb + 10 + 2 * gM + 2 * w0) dim wWin nb 0 (3 * nb + 9 + 2 * gM) (3 * nb +
       9 + 2 * gM + w0) (2 * nb + 9 + 2 * gM) 0 (3 * nb + 9 + 2 * gM + 2 * w0)
       (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
           1)) := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have lay18 : LookLay (3 * nb + 10 + 2 * gM + 2 * w0) dim wWin nb nb (3 * nb + 9 + 2 * gM) (3 * nb
       + 9 + 2 * gM + w0) (2 * nb + 9 + 2 * gM) (nb + 1 + gM) (3 * nb + 9 + 2 * gM + 2 * w0)
       (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
           1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl +
           bRec) := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay2 : ModLay nb (nb + 3 * kap + del - 3) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM)
       (cb + (2 ^ wWin - 1)) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay4 : ModLay nb (nb + 3 * kap + del - 3) (nb + 1 + gM) 0 (nb + 7 + 2 * gM) (cb + (2 ^ wWin
       - 1) + (nb + 3 * kap + del - 3)) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay9 : ModLay nb (nb + kap + del - 1) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (cb +
       (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay11 : ModLay nb (nb + kap + del - 1) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (cb
       + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) +
       (2 ^ wWin - 1)) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay14 : ModLay nb (nb + kap + del - 1) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (cb
       + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) +
       (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay19 : ModLay nb (nb + 3 * kap + del - 3) (nb + 1 + gM) 0 (nb + 7 + 2 * gM) (cb + (2 ^ wWin
       - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin -
       1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec + (2 ^ wWin - 1))
       dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
   have mlay20 : ModLay nb (nb + 3 * kap + del - 3) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM)
       (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
       1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec +
       (2 ^ wWin - 1) + (nb + 3 * kap + del - 3)) dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
-  have gglay : GGLay gM (nb + 2) bAff (nb + 1 + gM) (nb + 1) (nb + 1 + 2 * gM) (nb + 7 + 2 * gM) cb
-      dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+  have gglay : GGLay gM (nb + 2) (dim - qb) (nb + 1 + gM) (nb + 1) (nb + 1 + 2 * gM)
+      (nb + 7 + 2 * gM) qb dim := by
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     constructor <;> omega
-  have gdlay : GDLay nb gM bAff (nb + 1 + gM) (nb + 1) (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM) 0 (nb
-      + 7 + 2 * gM) cb dim := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
+  have gdlay : GDLay nb gM (dim - qb) (nb + 1 + gM) (nb + 1) (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM)
+      0 (nb + 7 + 2 * gM) qb dim := by
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · constructor <;> omega
     all_goals omega
@@ -380,10 +407,12 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           ((nb + 1) + nb) (2 * nb + 9 + 2 * gM) (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3)
           + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb + kap + del - 1)) dim
           := by
-    clear * - hQ hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit vwEq zwk zwr zwg gwFit hwFit bSqW
+    clear * - hQ hqQ hqb hdim hAff hCX hA1' hB3' hC1' hD2' ww zwFit vwEq zwk zwr zwg gwFit hwFit
+        bSqW
     constructor <;> omega
-  have hX0 : cb ≤ CX := by clear * - hCX; omega
-  have hX5 : CX + 5 * nb ≤ cb + bAff := by clear * - hCX hAff; omega
+  have hX0' : cb ≤ CX := by clear * - hCX; omega
+  have hX0 : qb ≤ CX := by clear * - hX0' hqb; omega
+  have hX5 : CX + 5 * nb ≤ qb + (dim - qb) := by clear * - hCX hAff hdim hqb; omega
 
   obtain ⟨enb, egM, ew0, ewWin, ekap, edel, etau, erho, ecc, egPad, egTr, egG, egFix, egwid, ehwid,
     ebRec, ebRpl, ebSq, eE0, eE1, eE2, eE3, eE4, eD0, eD1, eD2, eD3, eD4⟩ := hE
@@ -398,26 +427,31 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
   show (exec iqGadgets ae dim true tape (dd + 1)
     (stepsCirc (affSteps ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec
       bRpl bSq vw zw wi tOff sg t _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) (.seq _ _))
-    _ (fun w ↦ w) st).Is st _ _ _ _
+    _ (fun w ↦ w) st).Is st _ _ _ _ ∧ _ ∧ _
   have key : ∀ (B : Bool) (x y : ℂ), x * y = x * sgn B * (y * sgn B) := fun B x y ↦ by
     rw [show x * sgn B * (y * sgn B) = x * y * (sgn B * sgn B) by ring, sgn_sq, mul_one]
   rw [key (stepsB tape S st.pos cb st.word) ((Real.sqrt 2 / 2 : ℂ) ^ stepsR S st.pos cb)]
-  refine steps_run_trk ae dim tape iqGadgets dd _ (cB := nb + 7 + 2 * gM) (cw := nb + 2) (cb := cb)
-    (tot := bAff) (hi := CX) (by rw [hCX]; omega) _ st.pos cb CX st st.word ?ok
-    hst rfl ?trk (Nat.le_refl _) ?far hP ?cont
+  refine ⟨steps_run_trk ae dim tape iqGadgets dd _ (cB := nb + 7 + 2 * gM) (cw := nb + 2)
+    (cb := qb) (tot := dim - qb) (hi := CX) hX0 _ st.pos cb CX st st.word ?ok
+    hst rfl ?trk (Nat.le_refl _) ?far hP ?cont,
+    steps_parts ae dim tape iqGadgets dd _ _ cb CX ?ok (by clear * - hX5; omega) hX0
+      (Nat.le_refl _),
+    fun u h1 h2 ↦ steps_far ae dim tape iqGadgets dd _ (cB := nb + 7 + 2 * gM) (cw := nb + 2)
+      (cb := qb) (tot := dim - qb) (hi := CX) hX0 _ st.pos cb CX st.word st.word ?ok ?trk
+      (Nat.le_refl _) u h1 (by rw [affSteps_cx]; exact h2)⟩
   · simp only [affSteps, StepsOk]
-    refine ⟨?r1, ?w1, ?r2, ?w2, ?c3, ?b3, ?d3, ?x3, ?r4, ?w4, ?c5, ?b5, ?d5, ?x5, ?r6, ?w6, ?r7,
+    refine ⟨?r1, ?w1, ?r2, ?w2, ?k3, ?b3, ?d3, ?x3, ?r4, ?w4, ?k5, ?b5, ?d5, ?x5, ?r6, ?w6, ?r7,
         ?w7,
-      ?r8, ?w8, ?r9, ?w9, ?r10, ?w10, ?r11, ?w11, ?c12, ?b12, ?d12, ?x12, ?r13, ?w13, ?r14, ?w14,
-      ?r15, ?w15, ?r16, ?w16, ?r17, ?w17, ?r18, ?w18, ?r19, ?w19, ?r20, ?w20, ?r21, ?w21, ?c22,
+      ?r8, ?w8, ?r9, ?w9, ?r10, ?w10, ?r11, ?w11, ?k12, ?b12, ?d12, ?x12, ?r13, ?w13, ?r14, ?w14,
+      ?r15, ?w15, ?r16, ?w16, ?r17, ?w17, ?r18, ?w18, ?r19, ?w19, ?r20, ?w20, ?r21, ?w21, ?k22,
           ?b22,
-      ?d22, ?x22, ?c23, ?b23, ?d23, ?x23, trivial⟩
+      ?d22, ?x22, ?k23, ?b23, ?d23, ?x23, trivial⟩
     case r1 =>
       rw [show dd + 1 = (dd - wWin - 1) + wWin + 2 by omega]
       refine (qrom2_runs ae dim tape (3 * nb + 10 + 2 * gM + 2 * w0) wWin (dd - wWin - 1) _ _ _ _ nb
           (3 * nb + 9 + 2 * gM) (3 * nb + 9 + 2 * gM + w0) (2 * nb + 9 + 2 * gM) (nb + 1 + gM) (3 *
           nb + 9 + 2 * gM + 2 * w0) 0
-        tOff (cb) (nb + 7 + 2 * gM) (nb + 2) cb bAff ?_ (fun u ↦ idxVar_eval ae u _) lay1 hQ
+        tOff (cb) (nb + 7 + 2 * gM) (nb + 2) qb (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) lay1 hqQ
         (Or.inr (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ew0, ewWin]
       · clear * - hQ
@@ -425,14 +459,14 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     case r2 =>
       rw [show dd + 1 = (dd - 6) + 7 by omega]
       refine (subAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1)) (2 * nb + 9
-          + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay2 (by omega) (Or.inl (by
+          + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay2 (by omega) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc]
       · clear * - hQ
         simp only [lookPart]
-    case c3 =>
+    case k3 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
       refine xClear_trk ae dim tape (dd - 1) _ _ _ _ nb (2 * nb + 9 + 2 * gM) _ ?_ (fun u ↦
@@ -443,14 +477,14 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     case r4 =>
       rw [show dd + 1 = (dd - 6) + 7 by omega]
       refine (subAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1) + (nb + 3 *
-          kap + del - 3)) (nb + 1 + gM) 0 (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay4 (by omega) (Or.inl (by
+          kap + del - 3)) (nb + 1 + gM) 0 (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay4 (by omega) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc]
       · clear * - hQ
         simp only [lookPart, subAtPart]
-    case c5 =>
+    case k5 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
       refine xClear_trk ae dim tape (dd - 1) _ _ _ _ nb (nb + 1 + gM) _ ?_ (fun u ↦ idxVar_eval ae u
@@ -462,7 +496,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rw [show dd + 1 = (dd - 7) + 8 by omega]
       refine ((gcdRecord_runs ae dim tape (dd - 7) _ _ _ _ nb gPad gTr gM gG K (nb + 1 + gM) (nb +
           1) (nb + 1 + 2 * gM) (nb + 7 + 2 * gM)
-        (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3)) (nb + 2) cb bAff ?_ (fun u ↦
+        (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3)) (nb + 2) qb (dim - qb) ?_ (fun u ↦
             idxVar_eval ae u _) tr2 trn hj (by omega) hjM (by omega)
         (by omega) gglay).inSlot bRecW).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, egPad, egTr, egG]
@@ -473,8 +507,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rw [show dd + 1 = (dd - 9) + 10 by omega]
       refine ((gcdDiv_runsW ae dim tape (dd - 9) _ _ _ _ nb kap del tau gFix K gM gG (nb + 1 + gM)
           (nb + 1) (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM) 0
-        (nb + 7 + 2 * gM) (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec) (nb + 2) bAff
-            cb ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln (by omega)
+        (nb + 7 + 2 * gM) (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec) (nb + 2) (dim
+            - qb)
+            qb ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln (by omega)
         (by omega) (by omega) hjM gdlay hPK (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inr (by omega)) (Or.inl (by omega))).inSlot
@@ -487,7 +522,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rw [show dd + 1 = (dd - 7) + 8 by omega]
       refine ((gcdUnrecord_runs ae dim tape (dd - 7) _ _ _ _ nb gPad gTr gM gG K (nb + 1 + gM) (nb +
           1) (nb + 1 + 2 * gM) (nb + 7 + 2 * gM)
-        (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl) (nb + 2) cb bAff ?_ (fun
+        (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl) (nb + 2) qb (dim - qb) ?_
+            (fun
             u ↦ idxVar_eval ae u _) tr2 trn (by omega) hj (by omega) hjM
         (by omega) (by omega) gglay).inSlot (by clear * - bRecW; simp only [unrecPart]; omega)).at
             ?_
@@ -498,8 +534,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
     case r9 =>
       rw [show dd + 1 = (dd - 8) + 9 by omega]
       refine (addMask_runs ae dim tape (dd - 8) _ _ _ _ 0 wi (cb + (2 ^ wWin - 1) + 2 * (nb + 3 *
-          kap + del - 3) + bRec + bRpl + bRec) nb gM kap del K (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) (by simp [nexpr_eval, enb]) (by simp [nexpr_eval, egM])
+          kap + del - 3) + bRec + bRpl + bRec) nb gM kap del K (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) (by simp [nexpr_eval, enb]) (by simp [nexpr_eval,
+            egM])
         (by simp [nexpr_eval, ekap]) (by simp [nexpr_eval, edel]) (by simp [nexpr_eval, ecc]) kap2
         kapn del2 deln rfl mlay9 (by omega) (Or.inl (by omega)) (Or.inl (by omega))
         (Or.inl (by omega))).at ?_
@@ -513,7 +550,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           (3 * nb + 9 + 2 * gM) (3 * nb + 9 + 2 * gM + w0) (2 * nb + 9 + 2 * gM) (3 * nb + 9 + 2 *
           gM + 2 * w0) 0 tOff
         (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
-            1)) (nb + 7 + 2 * gM) (nb + 2) cb bAff ?_ (fun u ↦ idxVar_eval ae u _) lay10 hQ
+            1)) (nb + 7 + 2 * gM) (nb + 2) qb (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) lay10 hqQ
         (Or.inr (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ew0, ewWin, ekap, edel, ebRec, ebRpl]
       · clear * - hQ
@@ -523,15 +560,15 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rw [show dd + 1 = (dd - 6) + 7 by omega]
       refine (modAddAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1) + 2 * (nb
           + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1)) (2 * nb
-          + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay11 (by omega) (Or.inl (by
+          + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay11 (by omega) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, ebRec, ebRpl]
       · clear * - hQ
         simp only [lookPart, subAtPart, recPart, unrecPart, maskPart, Part.inSlot]
         omega
-    case c12 =>
+    case k12 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
       refine xClear_trk ae dim tape (dd - 1) _ _ _ _ nb (2 * nb + 9 + 2 * gM) _ ?_ (fun u ↦
@@ -545,7 +582,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
         ((nb + 1 + gM) + nb + 2) (nb + 1 + gM) (nb + 1) (nb + 7 + 2 * gM) ((nb + 1 + gM) + nb + 4)
             ((nb + 1) + nb) (2 * nb + 9 + 2 * gM) (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del -
             3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb + kap + del - 1))
-            vw (nb + 2) zw cb bAff sg t ?_
+            vw (nb + 2) zw qb (dim - qb) sg t ?_
         (fun u ↦ idxVar_eval ae u _) (by simp [nexpr_eval, eE0]) (by simp [nexpr_eval, eE1])
         (by simp [nexpr_eval, eE2]) (by simp [nexpr_eval, eE3]) (by simp [nexpr_eval, eE4])
         (by simp [nexpr_eval, eD0]) (by simp [nexpr_eval, eD1]) (by simp [nexpr_eval, eD2])
@@ -562,8 +599,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rw [show dd + 1 = (dd - 8) + 9 by omega]
       refine (addMask_runs ae dim tape (dd - 8) _ _ _ _ 1 wi (cb + (2 ^ wWin - 1) + 2 * (nb + 3 *
           kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb + kap +
-          del - 1) + bSq) nb gM kap del K (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) (by simp [nexpr_eval, enb]) (by simp [nexpr_eval, egM])
+          del - 1) + bSq) nb gM kap del K (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) (by simp [nexpr_eval, enb]) (by simp [nexpr_eval,
+            egM])
         (by simp [nexpr_eval, ekap]) (by simp [nexpr_eval, edel]) (by simp [nexpr_eval, ecc]) kap2
         kapn del2 deln rfl mlay14 (by omega) (Or.inl (by omega)) (Or.inl (by omega))
         (Or.inl (by omega))).at ?_
@@ -577,8 +615,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       refine ((gcdRecord_runs ae dim tape (dd - 7) _ _ _ _ nb gPad gTr gM gG K (nb + 1 + gM) (nb +
           1) (nb + 1 + 2 * gM) (nb + 7 + 2 * gM)
         (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
-            1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1)) (nb + 2) cb
-            bAff ?_ (fun u ↦ idxVar_eval ae u _) tr2 trn hj (by omega) hjM (by omega)
+            1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1)) (nb + 2) qb
+            (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) tr2 trn hj (by omega) hjM (by omega)
         (by omega) gglay).inSlot bRecW).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, egPad, egTr, egG, ebRec, ebRpl, ebSq]
       · clear * - hQ
@@ -591,7 +629,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           (nb + 1) (nb + 1 + 2 * gM) (2 * nb + 9 + 2 * gM) 0
         (nb + 7 + 2 * gM) (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec +
             (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del -
-            1) + bRec) (nb + 2) bAff cb ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln (by
+            1) + bRec) (nb + 2) (dim - qb) qb ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln
+                (by
             omega)
         (by omega) gG2 hjM gdlay hPK (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))
         (Or.inl (by omega)) (Or.inr (by omega)) (Or.inl (by omega))).inSlot
@@ -607,7 +646,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           1) (nb + 1 + 2 * gM) (nb + 7 + 2 * gM)
         (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del -
             1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl)
-            (nb + 2) cb bAff ?_ (fun u ↦ idxVar_eval ae u _) tr2 trn (by omega) hj (by omega) hjM
+            (nb + 2) qb (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) tr2 trn (by omega) hj (by omega)
+                hjM
         (by omega) (by omega) gglay).inSlot (by clear * - bRecW; simp only [unrecPart]; omega)).at
             ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, egPad, egTr, egG, ebRec, ebRpl, ebSq]
@@ -622,7 +662,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           nb + 9 + 2 * gM + 2 * w0) 0
         tOff (cb + (2 ^ wWin - 1) + 2 * (nb + 3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap +
             del - 1) + (2 ^ wWin - 1) + (nb + kap + del - 1) + bSq + (nb + kap + del - 1) + bRec +
-            bRpl + bRec) (nb + 7 + 2 * gM) (nb + 2) cb bAff ?_ (fun u ↦ idxVar_eval ae u _) lay18 hQ
+            bRpl + bRec) (nb + 7 + 2 * gM) (nb + 2) qb (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _)
+                lay18 hqQ
         (Or.inr (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ew0, ewWin, ekap, edel, ebRec, ebRpl, ebSq]
       · clear * - hQ
@@ -634,8 +675,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       refine (subAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1) + 2 * (nb +
           3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb +
           kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec + (2 ^ wWin - 1)) (nb + 1
-          + gM) 0 (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay19 (by omega) (Or.inl (by
+          + gM) 0 (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay19 (by omega) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, ebRec, ebRpl, ebSq]
@@ -648,8 +689,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       refine (subAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1) + 2 * (nb +
           3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb +
           kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec + (2 ^ wWin - 1) + (nb +
-          3 * kap + del - 3)) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay20 (by omega) (Or.inl (by
+          3 * kap + del - 3)) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2 * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 kapn del2 deln mlay20 (by omega) (Or.inl (by
             omega))
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, ecc, ebRec, ebRpl, ebSq]
@@ -663,8 +704,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           3 * kap + del - 3) + bRec + bRpl + bRec + (nb + kap + del - 1) + (2 ^ wWin - 1) + (nb +
           kap + del - 1) + bSq + (nb + kap + del - 1) + bRec + bRpl + bRec + (2 ^ wWin - 1) + (nb +
           3 * kap + del - 3) + (nb + 3 * kap + del - 3)) (2 * nb + 9 + 2 * gM) (nb + 1) (nb + 7 + 2
-          * gM) (nb + 2) cb
-        bAff ?_ (fun u ↦ idxVar_eval ae u _) kap2 (by omega) tau3 taun (by omega) (by omega)
+          * gM) (nb + 2) qb
+        (dim - qb) ?_ (fun u ↦ idxVar_eval ae u _) kap2 (by omega) tau3 taun (by omega) (by omega)
         (by omega) (Or.inl (by omega)) (Or.inl (by omega)) (Or.inl (by omega)) hPK (by omega)
         (Or.inl (by omega)) (Or.inl (by omega))).at ?_
       · simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ecc, ebRec, ebRpl, ebSq]
@@ -672,7 +713,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
         simp only [lookPart, subAtPart, recPart, unrecPart, maskPart, addAtPart, sqSubPart,
             Part.inSlot]
         omega
-    case c22 =>
+    case k22 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
       refine xClear_trk ae dim tape (dd - 1) _ _ _ _ nb (2 * nb + 9 + 2 * gM) _ ?_ (fun u ↦
@@ -680,7 +721,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
       try omega
-    case c23 =>
+    case k23 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
       refine xClear_trk ae dim tape (dd - 1) _ _ _ _ nb (nb + 1 + gM) _ ?_ (fun u ↦ idxVar_eval ae u
@@ -692,13 +733,9 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       | (simp only [lookPart, subAtPart, recPart, unrecPart, maskPart, addAtPart, sqSubPart,
           negPart, Part.inSlot]; clear * - hCX hA1' hB3' hC1' hD2'; omega)
       | omega
-  · exact ⟨Nat.le_refl _, by clear * - hX5; omega, Or.inl (by clear * - hQ; omega),
-      fun _ _ ↦ rfl, hC, fun u hu1 hu2 ↦ by
-        have := hR (u - cb) (by clear * - hu1 hu2 hX5; omega)
-        rwa [show cb + (u - cb) = u by omega] at this⟩
-  · intro u h1 h2
-    have := hR (u - cb) (by omega)
-    rwa [show cb + (u - cb) = u by omega] at this
+  · exact ⟨hqb, by clear * - hX5; omega, Or.inl (by clear * - hqQ; omega), fun _ _ ↦ rfl, hC,
+      fun u hu1 hu2 ↦ hR u hu1 (by clear * - hu2 hX5 hdim hqb; omega)⟩
+  · exact fun u h1 h2 ↦ hR u (by clear * - h1 hX0'; omega) (by clear * - h2 hqb hdim; omega)
   · intro hT23 hfar23 hO23 c0
     have hL : L = wWin - 1 := rfl
     have hPL' : 2 ^ L * L = PL := hPL.symm
@@ -713,18 +750,18 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
         (fun i ↦ tableOf ae "T3" (tOff + i)) (by omega) (by omega)).symm
       have hctl : W23 (3 * nb + 9 + 2 * gM + 2 * w0) =
           stepsT S st.word (3 * nb + 9 + 2 * gM + 2 * w0) :=
-        hT23.eq _ (Or.inl (by clear * - hQ; omega))
+        hT23.eq _ (Or.inl (by clear * - hqQ; omega))
       have hadr : regVal (3 * nb + 9 + 2 * gM) (L + 1) W23 =
           regVal (3 * nb + 9 + 2 * gM) wWin (stepsT S st.word) := by
         rw [show L + 1 = wWin by omega]
-        exact regVal_congr fun i hi ↦ hT23.eq _ (Or.inl (by clear * - hQ hi ww; omega))
+        exact regVal_congr fun i hi ↦ hT23.eq _ (Or.inl (by clear * - hqQ hi ww; omega))
       have hn1 : 1 ≤ nb := by omega
       rw [steps_sign tape S st.pos cb CX st.word (R := W23) hH hO23,
         affSteps_par ae tape (hn := hn1), hctl, hadr]
     rw [affSteps_cx] at hfar23
     have hw : stepsW tape S st.pos cb CX st.word =
         seg (3 * nb + 9 + 2 * gM + w0) L (fun _ ↦ false) (stepsW tape S st.pos cb CX st.word) :=
-      (seg_self fun i hi ↦ (hT23.eq _ (Or.inl (by clear * - hQ hi hL ww; omega))).trans
+      (seg_self fun i hi ↦ (hT23.eq _ (Or.inl (by clear * - hqQ hi hL ww; omega))).trans
         (hN i (by omega))).symm
     rw [hsign, show dd + 1 = (dd - 4) + 5 by omega]
     refine phaseFix_run ae dim tape (dd - 4) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -739,7 +776,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       constructor <;> omega
     case pf_rec =>
       intro i hi
-      exact hfar23 _ (by omega) (by clear * - hi hAff hCX hA1' hB3' hC1' hD2' hPL'; omega)
+      exact hfar23 _ (by omega)
+        (by clear * - hi hAff hCX hA1' hB3' hC1' hD2' hPL' hdim hqb; omega)
     case pf_lo => simp [nexpr_eval]
     case pf_top => simp [nexpr_eval, ewWin, hL]
     case pf_args =>
@@ -804,6 +842,8 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       simp [nexpr_eval, enb, egM, ew0, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, hL]
       rfl
 
+#verify_clean affDesc_shape
+#verify_clean affCx_base
 #verify_clean affSteps_cx
 #verify_clean affSteps_par
 #verify_clean affineAdd_run

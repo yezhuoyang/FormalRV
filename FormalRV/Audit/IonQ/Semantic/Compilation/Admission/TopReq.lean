@@ -6,9 +6,9 @@ import Mathlib.Tactic.Ring
 # IonQ admission: what the top `requires` gives
 
 `IqAdm v`: the clauses of the `ionq` row's `requires` the admission reads, as facts about the
-values `v`: the sizes of the arithmetic, the fit of the GCD's registers and tape, the widths of
-the windows, and the four record budgets.  `iq_adm_of_requires` reads them off the parsed
-`requires`, clause by clause.
+values `v`: the sizes of the arithmetic and the modulus, the fit of the GCD's registers and tape,
+the widths of the windows, and the four record budgets.  `iq_adm_of_requires` reads them off the
+parsed `requires`, clause by clause.
 
 `sq_budget` and `aff_budget`: the budget clauses for `bSq` and `bAff` bound the records of the
 square-subtract and of one point addition as the gadgets lay them out (`Contracts.lenSqLow`,
@@ -61,6 +61,8 @@ structure IqAdm (v : String → Nat) : Prop where
   bAff : 3 * 2 ^ v "wWin" + 4 * (v "nb" + 3 * v "kappa" + v "delta") +
       3 * (v "nb" + v "kappa" + v "delta") + (v "kappa" + v "tauz") + 4 * v "bRec" +
       2 * v "bRpl" + v "bSq" + 5 * v "nb" + (2 ^ (v "wWin" - 1) + 1) * v "wWin" ≤ v "bAff"
+  cc1 : v "cc" % 2 = 1
+  cck : 2 * v "cc" ≤ 2 ^ v "kappa"
 
 /-- The value of one side of a numeric clause, leaf by leaf; a subtraction leaves its
 no-truncation side condition. -/
@@ -127,7 +129,9 @@ theorem iq_adm_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
       bRec := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h38
       bRpl := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h39
       bSq := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h40
-      bAff := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h41 }
+      bAff := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h41
+      cc1 := cc1
+      cck := cck }
 
 /-- **The square-subtract's records lie within the clause's bound**: the three parts' counts, as
 their headers write them, drop the subtracted constants of the bound's terms. -/

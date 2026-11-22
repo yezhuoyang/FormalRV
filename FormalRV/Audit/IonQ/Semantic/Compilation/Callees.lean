@@ -129,7 +129,7 @@ theorem calls_contracts_of (v : String → Nat) (env : VarEnv)
   have A' : IqAdm (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
       A.dFit, A.hw2, A.gw, A.gwFit, A.gG2, A.tr1, A.trFit, A.mKap, A.mRho, A.mGw, A.mG, A.shrink,
-      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff⟩
+      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff, A.cc1, A.cck⟩
   have h := calls_contracts D ae _ env hu A' hD
   exact h
 
@@ -192,7 +192,7 @@ theorem calls_control_of (v : String → Nat) (env : VarEnv)
   have A' : IqAdm (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
       A.dFit, A.hw2, A.gw, A.gwFit, A.gG2, A.tr1, A.trFit, A.mKap, A.mRho, A.mGw, A.mG, A.shrink,
-      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff⟩
+      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff, A.cc1, A.cck⟩
   have h := calls_control D ae _ env hu A' hD q hq1 hq2
   exact h
 

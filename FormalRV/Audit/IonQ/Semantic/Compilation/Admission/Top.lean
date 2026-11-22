@@ -183,7 +183,7 @@ theorem main_admitCall (v : String → Nat) (env : VarEnv)
   have A' : IqAdm (fun s ↦ if s = "dim" then (GExpr.var "dim").eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
       A.dFit, A.hw2, A.gw, A.gwFit, A.gG2, A.tr1, A.trFit, A.mKap, A.mRho, A.mGw, A.mG, A.shrink,
-      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff⟩
+      A.tape, A.w2, A.ww, A.bRec, A.bRpl, A.bSq, A.bAff, A.cc1, A.cck⟩
   exact admit_of_contractsP (libK (iqQ v) D ae (iqQ_le_D D v hD)) _ env 0 R
     (main_admitted D ae _ env hu A' hD R hR)
 

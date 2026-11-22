@@ -20,6 +20,8 @@ description that do not depend on the data are kept together here, and compose b
   the data applied to its change of the records: `Shaped.bindOff`, `Shaped.afterOff`.
 * `Desc.iter`, `iterW`, `Shaped.loop`: a loop of shaped runs, the descriptions and the changes
   of the word one after the other; `Shaped.forRange`: a `for` loop in slots of one width.
+* `Desc.Live`: every run of a description is live; `Desc.Live.then`, `Desc.Live.iter`,
+  `relDesc_live` (on a tape whose bits are all equal).
 * `Inv3`: a word between two calls of a gadget that writes up to three registers and consecutive
   record slots.  It agrees with the first word off the three registers and the records, holds
   three values, has the records from the next free wire clear, and its records are a change `Fc`
@@ -247,6 +249,21 @@ theorem Desc.iter_fits {G : Nat → Nat → Nat → Desc} :
   | 0, _ => fun _ cb ↦ RecT.id cb 0
   | m + 1, h => (Desc.iter_fits m fun k hk ↦ h k (by omega)).then (h m (Nat.lt_succ_self m))
 
+/-- **Every run of the description is live**, from every tape position and record wire. -/
+def Desc.Live (D : Nat → Nat → Desc) : Prop := ∀ p cb, (D p cb).L
+
+theorem Desc.Live.then {A B : Nat → Nat → Desc} (hA : Desc.Live A) (hB : Desc.Live B) :
+    Desc.Live (Desc.then A B) := fun p cb ↦ ⟨hA p cb, hB _ _⟩
+
+theorem Desc.Live.iter {G : Nat → Nat → Nat → Desc} (h : ∀ k, Desc.Live (G k)) :
+    ∀ m, Desc.Live (Desc.iter G m)
+  | 0 => fun _ _ ↦ trivial
+  | m + 1 => (Desc.Live.iter h m).then (h m)
+
+/-- On a tape whose bits are all equal, every run of releases is live. -/
+theorem relDesc_live (h : ∀ i j, tape i = tape j) (r : Nat) : Desc.Live (relDesc tape r) :=
+  fun _ _ _ _ ↦ h _ _
+
 /-- Descriptions of one slot width use as many slots as there are. -/
 theorem Desc.iter_k {G : Nat → Nat → Nat → Desc} {w : Nat} (h : ∀ j p c, (G j p c).k = w) :
     ∀ m p c, (Desc.iter G m p c).k = m * w
@@ -337,6 +354,9 @@ end ForRange
 #verify_clean Shaped.afterOff
 #verify_clean Shaped.loop
 #verify_clean Shaped.forRange
+#verify_clean Desc.Live.then
+#verify_clean Desc.Live.iter
+#verify_clean relDesc_live
 
 /-! ## Registers apart -/
 

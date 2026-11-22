@@ -63,6 +63,35 @@ def gcdDivPart (n kap del tau nFix K M nG uB wB zB aB bB : Nat) : Part :=
                 divGroupPart tape n kap del tau nFix K M uB wB zB aB bB (1 + k)) (nG - 1))
               (cxRegW bB aB n))))))))
 
+/-- The change and the condition of a group do not read the tape. -/
+theorem divGroupPart_shape (tape' : Nat → Bool) (n kap del tau nFix K M uB wB zB aB bB j : Nat) :
+    (divGroupPart tape n kap del tau nFix K M uB wB zB aB bB j).X =
+        (divGroupPart tape' n kap del tau nFix K M uB wB zB aB bB j).X ∧
+      (divGroupPart tape n kap del tau nFix K M uB wB zB aB bB j).P =
+        (divGroupPart tape' n kap del tau nFix K M uB wB zB aB bB j).P := by
+  obtain ⟨h1, h2⟩ := Part.iter_shape
+    (S := fun t ↦ divPart tape n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t) (zB + 2 * t + 1))
+    (S' := fun t ↦ divPart tape' n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t) (zB + 2 * t + 1)) (fun _ ↦ ⟨rfl, rfl⟩) 3
+  unfold divGroupPart
+  simp only [Part.after, Part.thenW]
+  rw [h1, h2]
+  exact ⟨rfl, rfl⟩
+
+/-- The change and the condition of the division do not read the tape. -/
+theorem gcdDivPart_shape (tape' : Nat → Bool) (n kap del tau nFix K M nG uB wB zB aB bB : Nat) :
+    (gcdDivPart tape n kap del tau nFix K M nG uB wB zB aB bB).X =
+        (gcdDivPart tape' n kap del tau nFix K M nG uB wB zB aB bB).X ∧
+      (gcdDivPart tape n kap del tau nFix K M nG uB wB zB aB bB).P =
+        (gcdDivPart tape' n kap del tau nFix K M nG uB wB zB aB bB).P := by
+  obtain ⟨h1, h2⟩ := Part.iter_shape
+    (S := fun k ↦ divGroupPart tape n kap del tau nFix K M uB wB zB aB bB (1 + k))
+    (S' := fun k ↦ divGroupPart tape' n kap del tau nFix K M uB wB zB aB bB (1 + k))
+    (fun _ ↦ divGroupPart_shape tape tape' _ _ _ _ _ _ _ _ _ _ _ _ _) (nG - 1)
+  unfold gcdDivPart
+  simp only [Part.after, Part.then, Part.thenW]
+  rw [h1, h2]
+  exact ⟨rfl, rfl⟩
+
 /-- The division writes `3·nG − 1` slots of records. -/
 theorem gcdDivPart_w (n kap del tau nFix K M nG uB wB zB aB bB : Nat) (hG : 1 ≤ nG) :
     (gcdDivPart tape n kap del tau nFix K M nG uB wB zB aB bB).w =
@@ -240,5 +269,7 @@ theorem gcdDiv_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
 #verify_clean gcdDivPart_w
 #verify_clean gcdDiv_runs
 #verify_clean gcdDiv_shaped
+#verify_clean divGroupPart_shape
+#verify_clean gcdDivPart_shape
 
 end FormalRV.Audit.IonQ.Compilation.Run

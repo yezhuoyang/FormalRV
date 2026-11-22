@@ -1,5 +1,6 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Addition
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -40,6 +41,10 @@ addition's command are the interpreter's runs (`Exact/Addition.add_exact`,
 
 At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.4066` and at most
 `2.46` runs.
+
+`ionq_mean_success_runs`: the same for the model the runs define (`Exact/Model.iqMdl`), the
+callees' premise discharged (`Exact/ModelAdd.iq_contracts`); left are `hcurve`, `hp` for it and
+four facts of the point (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
 -/
 
 set_option autoImplicit false
@@ -213,6 +218,81 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
   exact mean_success w hw0 hw1 Λ _ _ (v0 "pGoodDen") hD0 (fun ω ↦ iqGoodProb v0 (Cs ω)) _ num
     (fun ω ↦ (hnum ω).2) hrun hB
 
+open scoped Classical in
+/-- **The mean success for the model the runs define**: `ionq_mean_success` with the callees'
+named premise discharged (`Exact/ModelAdd.iq_contracts` for `Exact/Model.iqMdl`), at a point that
+meets four facts the runs on words use.  The premises left of the arithmetic are `hcurve` and `hp`
+for that model: statements about the data the runs compute. -/
+theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
+    (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
+    (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
+    (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
+    (hargs : ∀ ω name, name ≠ "dim" →
+      (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
+    (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
+      (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
+    (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
+      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+    (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
+    (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
+    (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)
+    (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
+    (hfuel : ∀ ω, ∃ f₀ G₀,
+      inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    -- four facts of the paper's point the runs on words use
+    (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
+    (hth : v0 "tcD0" ≤ v0 "hwid")
+    (hcurve : ∀ ω, ∀ e e' : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e →
+      iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e' →
+      (iqData v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e =
+        iqData v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e' ↔
+        (e.1.val + v0 "dlog" * e.2.val) % v0 "ordR" =
+          (e'.1.val + v0 "dlog" * e'.2.val) % v0 "ordR"))
+    (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (p : ℝ)
+    (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) e then 0
+        else 1) ≤ p)
+    -- the command each run's source eventually lowers to, and the run's bound
+    (Cs : Ω → BaseCom (v0 "dim"))
+    (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
+    (hnum : ∀ ω, (num ω : ℝ) ≤ (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) ∧
+      (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) < num ω + 1)
+    -- the machine, each run's footprint and realisation
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : iqR0 v0 + iqNE v0 ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v0 "dim")
+    (f F' sites r : Ω → Nat)
+    (hfit : ∀ ω, groundFit (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω) ab mb ma
+      (env ω) iqArtifact.prog = some (sites ω, r ω))
+    (hsites : ∀ ω, sites ω ≤ Bmax) (hrec : ∀ ω, r ω ≤ Rmax)
+    (N : Ω → Square (v0 "dim") → Square (v0 "dim")) (qs : Ω → List ℝ)
+    (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
+      (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
+    (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1) (Λ : ℝ)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
+    (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
+      iqRow.assumes (ρ ω))
+    (hcl : ∀ ω, FormalRV.QParamSpecPPM.Junk.CleanOn (v0 "dim") (pool ma mb (mb + r ω)) (ρ ω)) :
+    Real.exp (-Λ) *
+        ((max 0 (Real.sqrt (((v0 "ordR" : ℝ) - 1) / v0 "ordR" * (8 / Real.pi ^ 2) ^ 2) -
+            2 * p)) ^ 2 - 1 / (v0 "pGoodDen" : ℝ) -
+          ((v0 "w0" + v0 "nWin" * v0 "wWin" : ℕ) : ℝ) * (29 / 10 ^ 9 + 1 / 2 ^ 28)) ≤
+      ∑ ω, w ω *
+        (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re :=
+  ionq_mean_success F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
+    (fun ω ↦ Exact.iqMdl (aenv ω) (withNum v0 (num ω)) (v0 "dim")) (fun ω ↦ by
+      have hreqω : SProp'.holds iqDefs (F + 6) (c ω) iqTop.requires := by
+        have h := hreq ω
+        rwa [row_clauses.1, row_defs] at h
+      exact Exact.iq_contracts (aenv ω) (env ω) (withNum v0 (num ω)) (v0 "dim") (hargs ω)
+        (Admission.iq_adm_of_requires (F + 6) (c ω) _ (hv ω) hreqω) hk2 hd2 ht2 hth
+        (iq_req_of_requires (F + 6) (c ω) _ (hv ω) hreqω).layout.1)
+    hcurve w hw0 hw1 p hp Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
+    hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
+
 #verify_clean ionq_mean_success
+#verify_clean ionq_mean_success_runs
 
 end FormalRV.Audit.IonQ.Compilation

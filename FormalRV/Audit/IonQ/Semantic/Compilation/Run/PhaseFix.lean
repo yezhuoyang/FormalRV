@@ -410,6 +410,16 @@ def pfRecs (cbS L p0 : Nat) (cn : Nat → Nat) : Nat → Word → Word
   | m + 1, f => seg (cbS + m * L) (pfT m L) (relOut tape (p0 + relSum cn m))
       (pfRecs cbS L p0 cn m f)
 
+/-- The records of the steps change a word wire by wire. -/
+theorem pfRecs_point {cbS L p0 : Nat} {cn : Nat → Nat} {f f' : Word} {w : Nat} (h : f w = f' w) :
+    ∀ m, pfRecs tape cbS L p0 cn m f w = pfRecs tape cbS L p0 cn m f' w
+  | 0 => h
+  | m + 1 => by
+      simp only [pfRecs]
+      by_cases hin : cbS + m * L ≤ w ∧ w < cbS + m * L + pfT m L
+      · rw [seg_in hin.1 hin.2, seg_in hin.1 hin.2]
+      · rw [seg_out (by omega), seg_out (by omega), pfRecs_point h m]
+
 /-- Off the slots of the steps before `m` the records leave the word. -/
 theorem pfRecs_off {cbS L p0 : Nat} {cn : Nat → Nat} {f : Word} :
     ∀ m w, (w < cbS ∨ cbS + m * L ≤ w) → pfRecs tape cbS L p0 cn m f w = f w
@@ -455,6 +465,13 @@ def pfLive (L cbC nb : Nat) (f : Word) (TX TY T3 UX UY U3 : Nat → Nat) (k p : 
     live5 tape (p + 2 * pfT k L) f cbC nb (TX k) (TY k) (T3 k)
       (live5 tape (off5 (p + 2 * pfT k L) nb (TX k) (TY k) (T3 k)) f cbC nb (UX k) (UY k) (U3 k)
         True)
+
+/-- A step's tags are read against the clearings' records alone. -/
+theorem pfLive_congr {L cbC nb : Nat} {f f' : Word} (h : ∀ i < 5 * nb, f (cbC + i) = f' (cbC + i))
+    (TX TY T3 UX UY U3 : Nat → Nat) (k p : Nat) :
+    pfLive tape L cbC nb f TX TY T3 UX UY U3 k p ↔ pfLive tape L cbC nb f' TX TY T3 UX UY U3 k p := by
+  unfold pfLive
+  rw [live5_congr tape h, live5_congr tape h]
 
 /-- The tape positions a step of the repair at the counter `k` reads. -/
 def pfCn (L nb : Nat) (TX TY T3 UX UY U3 : Nat → Nat) (k : Nat) : Nat :=
@@ -743,6 +760,8 @@ theorem clearSign_recPar {V : Nat → Nat} {base cbX T : Nat} {c : Bool} {o : Na
 #verify_clean par5_congr
 #verify_clean pfRecs_off
 #verify_clean phaseFix_run
+#verify_clean pfRecs_point
+#verify_clean pfLive_congr
 #verify_clean pfPre_true
 #verify_clean pfLast_true
 #verify_clean xorUpTo_single

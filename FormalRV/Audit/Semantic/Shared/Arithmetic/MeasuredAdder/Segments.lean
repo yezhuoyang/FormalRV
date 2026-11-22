@@ -64,6 +64,13 @@ theorem seg_congr {a' : Nat → Bool} (h : ∀ i < n, a i = a' i) : seg b n a f 
   · exact h _ (by omega)
   · rfl
 
+/-- A segment changes a word wire by wire. -/
+theorem seg_point {f' : Nat → Bool} (h : f u = f' u) : seg b n a f u = seg b n a f' u := by
+  unfold seg
+  split_ifs
+  · rfl
+  · exact h
+
 /-- A write of one wire is a segment of one wire. -/
 theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) f = update f c v := by
   funext u
@@ -217,6 +224,7 @@ theorem lab3_of_reads {A B C : Nat → Nat} {n m : Nat} {g a b c : Nat → Bool}
     g = lab3 A B C n m g a b c :=
   ((lab3_congr ha hb hc).symm.trans (lab3_self g)).symm
 
+#verify_clean seg_point
 #verify_clean wr_seg
 #verify_clean lab3_seg
 #verify_clean lab3_segPad
