@@ -19,7 +19,8 @@ the reference interpreter (`Run/Lookup`) alike.
 * `look_step_word`: one level of the lookup on words, the half of the table above the top
   address wire and the half below, each under the AND held in the ancilla;
 * `xorWord_bit1`, `xorWord_bit2`, `lookWord_zero`: the lookup of no address wire, one `CX` under
-  a table bit after the other.
+  a table bit after the other; `lookWord_seg`: the lookup's word is its change of the outputs
+  over the word with its records written.
 -/
 
 set_option autoImplicit false
@@ -28,7 +29,7 @@ namespace FormalRV.Audit.IonQ.Compilation.Exact
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.Hoare (Word)
-open FormalRV.Audit.Shared.MeasAdder (regVal regVal_congr regVal_zero regVal_succ)
+open FormalRV.Audit.Shared.MeasAdder (regVal regVal_congr regVal_zero regVal_succ seg)
 
 /-- Two registers, of `n1` and `n2` wires, XORed by the low bits of `tx` and `ty` when `c` is
 set. -/
@@ -167,6 +168,17 @@ theorem lookWord_zero (tx ty : Nat → Nat) (n1 n2 addrB o1 o2 ctl cb : Nat) (o 
   simp only [lookWord, regVal_zero, Nat.pow_zero, Nat.sub_self, Nat.add_zero]
   rw [if_neg (by omega)]
 
+/-- **The lookup's word, its records apart**: the outputs XORed by the entries at the address
+under the control, over the word with the records written. -/
+theorem lookWord_seg {tx ty : Nat → Nat} {d n1 n2 addrB o1 o2 ctl cb : Nat} (o : Nat → Bool)
+    (f : Word) (h1 : o1 + n1 ≤ cb) (h2 : o2 + n2 ≤ cb) :
+    lookWord tx ty d n1 n2 addrB o1 o2 ctl cb o f =
+      xorWord (f ctl) o1 o2 n1 n2 (tx (regVal addrB d f)) (ty (regVal addrB d f))
+        (seg cb (2 ^ d - 1) o f) := by
+  funext w
+  simp only [lookWord, xorWord, seg]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
 /-- **One level of a lookup, on words.**  `g1`: the AND of the control and the top address
 wire in the ancilla; `g2`: the half of the table above (`txH`, `tyH`); `g3`: the ancilla holds
 the control and the top wire clear; `g4`: the half below; `g5`: the ancilla holds the AND again.
@@ -295,5 +307,6 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
 #verify_clean lookWord_zero
 #verify_clean lookWord_congr
 #verify_clean look_step_word
+#verify_clean lookWord_seg
 
 end FormalRV.Audit.IonQ.Compilation.Exact

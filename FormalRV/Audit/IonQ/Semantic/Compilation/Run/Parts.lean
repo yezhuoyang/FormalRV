@@ -19,7 +19,8 @@ leave, and the composition lemmas carry it through.
 * `Runs cB cw cb tot lo e A`: the program `e` is the part `A` from the record wire `lo`, on
   every word tracked by `Trk`.  `Runs.seq`, `Runs.after`, `Runs.thenW`, `Runs.loop`, and their
   forms for the interpreter (`Runs.execSeq`, `Runs.execAfter`, `Runs.execThenW`,
-  `Runs.forRange`); `Runs.shaped`: the run from a word with the carries and the records clear.
+  `Runs.forRange`); `Runs.shaped`: the run from a word with the carries and the records clear;
+  `Runs.widen`: more carries, when the part keeps the added ones.
 * `WordStep`: a program that only changes the word; `WordStep.seq`, `WordStep.execSeq`.
 -/
 
@@ -272,6 +273,26 @@ theorem Runs.shaped {e : WState → WRun} {A : Part} (h : Runs cB cw cb tot lo e
         rwa [show lo + (u - lo) = u by omega] at this }
     (Nat.le_refl _) hP
 
+/-- **More carries**: a part that keeps the carries `[cB + cw, cB + cw')` runs on the words
+whose carries `[cB, cB + cw')` are clear. -/
+theorem Runs.widen {e : WState → WRun} {A : Part} {cw' : Nat} (h : Runs cB cw cb tot lo e A)
+    (hw : cw ≤ cw') (hk : ∀ (R : Word) (u : Nat), cB + cw ≤ u → u < cB + cw' → A.X R u = R u) :
+    Runs cB cw' cb tot lo e A :=
+  { wid := h.wid
+    fits := h.fits
+    offR := h.offR
+    keepC := fun R u h1 h2 ↦ by
+      rcases Nat.lt_or_ge u (cB + cw) with hu | hu
+      · exact h.keepC R u h1 hu
+      · exact hk R u hu h2
+    run := fun t T hi ht hT hhi hP ↦ h.run t T hi ht
+      { le := hT.le
+        hi_le := hT.hi_le
+        dis := by have := hT.dis; unfold Disj at this ⊢; omega
+        eq := hT.eq
+        car := fun i hi' ↦ hT.car i (by omega)
+        clr := hT.clr } hhi hP }
+
 end Runs
 
 /-! ## Parts of a program -/
@@ -329,6 +350,7 @@ end Exec
 #verify_clean Trk.step
 #verify_clean Trk.recs
 #verify_clean Runs.seq
+#verify_clean Runs.widen
 #verify_clean Runs.after
 #verify_clean Runs.thenW
 #verify_clean Runs.loop

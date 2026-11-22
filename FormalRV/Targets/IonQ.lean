@@ -33,6 +33,8 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Lookup
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.PfChain
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.PhaseFix
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.AddMask
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModParts
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdParts
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -123,8 +125,9 @@ into the outputs); and the phase repair (`Run/PfChain.pfStep_run`, `pfFinish_run
 unary iteration's chain of ANDs; `Run/PhaseFix.phaseFix_run`: the repair, a signed run whose
 sign is, by `phaseFix_sign`, the control's AND with the five parities of the clearing records
 against the tables' entries at the address, the sign the clearings leave, `clearSign_recPar`);
-and the masks added to a coordinate (`Run/AddMask.addMask_run`).  The point addition is not
-described yet.  The arithmetic itself is checked by the finite regression
+and the masks added to a coordinate (`Run/AddMask.addMask_run`).  Each unsigned call of the
+point addition is a part in its slot of records (`Run/Lookup.qrom2_runs`, `qrom1_runs`;
+`Run/ModParts`; `Run/GcdParts`); the point addition itself is not described yet.  The arithmetic itself is checked by the finite regression
 `compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

@@ -33,6 +33,7 @@ open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Compilation.Exact
 open FormalRV.Symbolic (tableOf)
+open FormalRV.Audit.Shared.MeasAdder (seg seg_out regVal regVal_congr)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
@@ -524,11 +525,115 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       · ev
       · ev
 
+/-! ## The lookups as parts -/
+
+/-- **The change of the data by a lookup**: the outputs XORed by the tables' entries at the
+address under the control. -/
+def lookX (tx ty : Nat → Nat) (d n1 n2 addrB o1 o2 ctl : Nat) (R : Word) : Word :=
+  xorWord (R ctl) o1 o2 n1 n2 (tx (regVal addrB d R)) (ty (regVal addrB d R)) R
+
+/-- **A lookup as a part**: `2^d − 1` releases, the change `lookX`, on words with the ancillas
+clear. -/
+def lookPart (tx ty : Nat → Nat) (d n1 n2 addrB ancB o1 o2 ctl : Nat) : Part :=
+  ⟨relDesc tape (2 ^ d - 1), lookX tx ty d n1 n2 addrB o1 o2 ctl,
+    fun T ↦ ∀ i < d, T (ancB + i) = false, 2 ^ d - 1⟩
+
+/-- A lookup below the records changes the data only. -/
+theorem lookX_offRec {tx ty : Nat → Nat} {d n1 n2 addrB o1 o2 ctl cb0 rw : Nat}
+    (h1 : o1 + n1 ≤ cb0) (h2 : o2 + n2 ≤ cb0) (hc : ctl < cb0) (ha : addrB + d ≤ cb0) :
+    OffRec cb0 rw (lookX tx ty d n1 n2 addrB o1 o2 ctl) := by
+  refine ⟨fun R u hu1 _ ↦ xorWord_off R (by omega) (by omega), fun R R' h u hu ↦ ?_⟩
+  have ec : R ctl = R' ctl := h ctl (Or.inl hc)
+  have ea : regVal addrB d R = regVal addrB d R' := regVal_congr fun i hi ↦ h _ (by omega)
+  unfold lookX xorWord
+  rw [ec, ea, h u hu]
+
+set_option maxHeartbeats 1000000 in
+/-- **`iqQrom2` is the part `lookPart`** from its record wire, on registers below the records
+and apart from the carries. -/
+theorem qrom2_runs (Q e dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n addrB ancB o1 o2 ctl base tOff cb cB cw cb0 rw : Nat)
+    (hargs : args.map (fun y ↦ y.eval env ae) = [e, n, addrB, ancB, o1, o2, ctl, base, tOff, cb])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u)
+    (lay : LookLay Q dim e n n addrB ancB o1 o2 ctl cb) (hQ : Q ≤ cb0) (hc1 : Disj o1 n cB cw)
+    (hc2 : Disj o2 n cB cw) :
+    Runs cB cw cb0 rw cb
+      (exec iqGadgets ae dim true tape (dd + e + 2) (.call "iqQrom2" args (.gen x)) env W)
+      (lookPart tape (fun a ↦ tableOf ae "Tx" (tOff + base + a))
+        (fun a ↦ tableOf ae "Ty" (tOff + base + a)) e n n addrB ancB o1 o2 ctl) := by
+  have lq1 := lay.hq1
+  have lq2 := lay.hq2
+  have lc := lay.hc
+  have la := lay.ha
+  have ln := lay.hn
+  have lcb := lay.hcb
+  refine ⟨fun _ _ ↦ rfl, relDesc_fits tape _, ?_, ?_, ?_⟩
+  · exact (lookX_offRec (by omega) (by omega) (by omega) (by omega) :
+      OffRec cb0 rw (lookX (fun a ↦ tableOf ae "Tx" (tOff + base + a))
+        (fun a ↦ tableOf ae "Ty" (tOff + base + a)) e n n addrB o1 o2 ctl))
+  · intro R u h1 h2
+    exact xorWord_off R (by unfold Disj at hc1; omega) (by unfold Disj at hc2; omega)
+  · intro t T hi ht hT hhi hP
+    have hhi' : cb + (2 ^ e - 1) ≤ hi := hhi
+    have hP' : ∀ i < e, T (ancB + i) = false := hP
+    have pre : QromPre e ancB cb t.word := And.intro
+      (fun i hi' ↦ (hT.eq _ (Or.inl (by omega))).trans (hP' i hi'))
+      (fun j hj ↦ hT.clr _ (by omega) (by omega))
+    have h := Rel.shaped tape (cb := cb) (qrom2_run ae dim tape Q e dd env W args x n addrB ancB
+      o1 o2 ctl base tOff cb hargs hW lay t ht pre)
+    refine Shaped.word h ?_
+    show _ = lookX (fun a ↦ tableOf ae "Tx" (tOff + base + a))
+      (fun a ↦ tableOf ae "Ty" (tOff + base + a)) e n n addrB o1 o2 ctl
+      (seg cb (2 ^ e - 1) (relOut tape t.pos) t.word)
+    rw [lookWord_seg _ _ (by omega) (by omega)]
+    unfold lookX
+    rw [seg_out (by omega), regVal_congr (g' := t.word) fun i hi' ↦ seg_out (by omega)]
+
+set_option maxHeartbeats 1000000 in
+/-- **`iqQrom1` is the part `lookPart`** of one table from its record wire. -/
+theorem qrom1_runs (Q e dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
+    (n addrB ancB o1 ctl base tOff cb cB cw cb0 rw : Nat)
+    (hargs : args.map (fun y ↦ y.eval env ae) = [e, n, addrB, ancB, o1, ctl, base, tOff, cb])
+    (hW : ∀ u, W (x.eval ((idxVar, u) :: env) ae) = u)
+    (lay : LookLay Q dim e n 0 addrB ancB o1 0 ctl cb) (hQ : Q ≤ cb0) (hc1 : Disj o1 n cB cw) :
+    Runs cB cw cb0 rw cb
+      (exec iqGadgets ae dim true tape (dd + e + 2) (.call "iqQrom1" args (.gen x)) env W)
+      (lookPart tape (fun a ↦ tableOf ae "T3" (tOff + base + a)) (fun _ ↦ 0) e n 0 addrB ancB
+        o1 0 ctl) := by
+  have lq1 := lay.hq1
+  have lc := lay.hc
+  have la := lay.ha
+  have ln := lay.hn
+  have lcb := lay.hcb
+  refine ⟨fun _ _ ↦ rfl, relDesc_fits tape _, ?_, ?_, ?_⟩
+  · exact (lookX_offRec (by omega) (by omega) (by omega) (by omega) :
+      OffRec cb0 rw (lookX (fun a ↦ tableOf ae "T3" (tOff + base + a)) (fun _ ↦ 0) e n 0 addrB
+        o1 0 ctl))
+  · intro R u h1 h2
+    exact xorWord_off R (by unfold Disj at hc1; omega) (by omega)
+  · intro t T hi ht hT hhi hP
+    have hhi' : cb + (2 ^ e - 1) ≤ hi := hhi
+    have hP' : ∀ i < e, T (ancB + i) = false := hP
+    have pre : QromPre e ancB cb t.word := And.intro
+      (fun i hi' ↦ (hT.eq _ (Or.inl (by omega))).trans (hP' i hi'))
+      (fun j hj ↦ hT.clr _ (by omega) (by omega))
+    have h := Rel.shaped tape (cb := cb) (qrom1_run ae dim tape Q e dd env W args x n addrB ancB
+      o1 ctl base tOff cb hargs hW lay t ht pre)
+    refine Shaped.word h ?_
+    show _ = lookX (fun a ↦ tableOf ae "T3" (tOff + base + a)) (fun _ ↦ 0) e n 0 addrB o1 0 ctl
+      (seg cb (2 ^ e - 1) (relOut tape t.pos) t.word)
+    rw [lookWord_seg _ _ (by omega) (by omega)]
+    unfold lookX
+    rw [seg_out (by omega), regVal_congr (g' := t.word) fun i hi' ↦ seg_out (by omega)]
+
 #verify_clean lookRelease_run
 #verify_clean lookLevel_run
 #verify_clean lookLeaf2_run
 #verify_clean lookLeaf1_run
 #verify_clean qrom2_run
 #verify_clean qrom1_run
+#verify_clean lookX_offRec
+#verify_clean qrom2_runs
+#verify_clean qrom1_runs
 
 end FormalRV.Audit.IonQ.Compilation.Run
