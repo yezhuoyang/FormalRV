@@ -73,6 +73,7 @@ import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcx
 import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxCapsule
 import FormalRV.QParamPPM.CczTeleport.And.AndInvis
 import FormalRV.QParamPPM.CczTeleport.And.AndBlock
+import FormalRV.QParamPPM.CczTeleport.And.AndJunk
 import FormalRV.QParamPPM.CczTeleport.Auto.AutoInvis
 import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxFacts
 import FormalRV.QParamSpecPPM.Capsules.TFrameClosure
@@ -144,6 +145,9 @@ import FormalRV.Descent.Passes.CczLeaf.AccxAlloc
 import FormalRV.Descent.Passes.CczLeaf.AccxChannel
 import FormalRV.Descent.Passes.CczLeaf.AccxSound
 import FormalRV.Descent.Passes.CczLeaf.AndText
+import FormalRV.Descent.Passes.CczLeaf.AndAlloc
+import FormalRV.Descent.Passes.CczLeaf.AndChannel
+import FormalRV.Descent.Passes.CczLeaf.AndSound
 import FormalRV.Descent.Passes.CczLeaf.Mixed
 import FormalRV.Descent.Passes.CczLeaf.Blocks
 import FormalRV.Descent.Passes.CczLeaf.Level

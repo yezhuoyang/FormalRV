@@ -1,5 +1,6 @@
 import FormalRV.QParamPPM.CczTeleport.And.AndCapsule
 import FormalRV.QParamPPM.CczTeleport.Invis
+import FormalRV.QParamSpec.QParam.QParamMeaning
 
 /-!
 # The AND cell against data observables
@@ -9,7 +10,7 @@ and the blocks' wires, `andJunk s` has weight `1/2` for each readout `s` of the 
 (`trace_andJunk`), and `andJunkA` is invisible (`invis_andJunkA`).
 
 `and_observable`: on every input clean on the cell's pool, for every such observable, the cell is
-the measured reset of the target (`resetWire`: measure it, flip it when it reads `1`) followed by
+the measured reset of the target (`Meaning.resetAt`: measure it, flip it when it reads `1`) followed by
 `CCX`.  The readout of the target is correlated with the data when the target is entangled, so
 this is a statement about observables.  `and_clean_observable`: on a clean target the cell is
 `CCX`.
@@ -27,6 +28,7 @@ open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.Compile.Passes.Fusion
 open FormalRV.Descent.Passes (Invis invis_c_eval Invis.comp invis_id)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
+open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt)
 
 variable {dim : Nat}
 
@@ -331,14 +333,10 @@ end template
 
 /-! ## The measured reset of the target -/
 
-/-- Measure a wire and flip it when it reads `1`: the wire is discarded and left in `|0⟩`. -/
-noncomputable def resetWire (t : Nat) : BaseCom dim :=
-  Com.meas t (Com.embedU (BaseUCom.X t)) Com.cskip
-
 /-- **The two rows of a wire are its measured reset**: the `X` readout of the wire, forgotten,
 then the wire set to `|0⟩`, is the reset. -/
 theorem rows_reset (t : Nat) (ρ : DensityMat dim) :
-    (1 / 2 : ℂ) • ∑ s : Bool, conjBy (pad_u dim t (rowm s)) ρ = c_eval (resetWire t) ρ := by
+    (1 / 2 : ℂ) • ∑ s : Bool, conjBy (pad_u dim t (rowm s)) ρ = c_eval (resetAt dim t) ρ := by
   have hr : ∀ s, pad_u dim t (rowm s) =
       BaseUCom.proj t dim false + sgn s • (pad_u dim t σx * BaseUCom.proj t dim true) := by
     intro s
@@ -347,7 +345,7 @@ theorem rows_reset (t : Nat) (ρ : DensityMat dim) :
     ext i j
     fin_cases i <;> fin_cases j <;> cases s <;>
       simp [rowm, proj0, proj1, σx, sgn]
-  rw [resetWire, c_eval_meas_X, Fintype.sum_bool]
+  rw [resetAt, c_eval_meas_X, Fintype.sum_bool]
   simp only [conjBy, hr, sgn, if_true, Bool.false_eq_true, if_false, Matrix.conjTranspose_add,
     Matrix.conjTranspose_mul, Matrix.conjTranspose_neg, BaseUCom.proj_conjTranspose,
     pad_u_conjTranspose, σx_conjTranspose, Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc,
@@ -369,7 +367,7 @@ theorem and_observable {D : Nat} {J5 J6 : DensityMat dim → DensityMat dim}
     (ρ : DensityMat dim) (hρ : CleanOn dim (andPool rr M R ++ (WB5 ++ WB6)) ρ)
     (O : Square dim) (hO : ∀ w, D ≤ w → CommutesAt O w) :
     (O * c_eval (andCom W rr M R Fa Fb Ft Fx B5 B6) ρ).trace =
-      (O * conjBy (ccxP (W 0) (W 1) (W 2)) (c_eval (resetWire (W 2)) ρ)).trace := by
+      (O * conjBy (ccxP (W 0) (W 1) (W 2)) (c_eval (resetAt dim (W 2)) ρ)).trace := by
   rw [and_channel W rr M R Fa Fb Ft Fx B5 B6 hw hb hf ρ hρ, ← rows_reset, Matrix.mul_sum,
     Matrix.trace_sum, Fintype.sum_bool, Fintype.sum_bool,
     trace_andJunk W rr M R hw ha h5 h6 hO, trace_andJunk W rr M R hw ha h5 h6 hO,
@@ -390,8 +388,8 @@ theorem and_clean_observable {D : Nat} {J5 J6 : DensityMat dim → DensityMat di
     invis_andJunkA W rr M R hw ha h5 h6 O hO, sub_self]
 
 /-- A wire that is `|0⟩` is its own measured reset. -/
-theorem resetWire_clean {t : Nat} {ρ : DensityMat dim} (h : SuppAt dim t false ρ) :
-    c_eval (resetWire t) ρ = ρ :=
+theorem resetAt_clean {t : Nat} {ρ : DensityMat dim} (h : SuppAt dim t false ρ) :
+    c_eval (resetAt dim t) ρ = ρ :=
   cleanOne h
 
 end template
