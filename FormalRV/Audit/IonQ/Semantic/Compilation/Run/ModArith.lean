@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_iff carryAtB_congr_be
 open GEWordContract (setRegN)
 
 /-- A register written over the low `kap` bits of a number, the rest kept. -/
-private theorem setRegN_low (z kap v : Nat) :
+theorem setRegN_low (z kap v : Nat) :
     setRegN z 0 kap v = v % 2 ^ kap + 2 ^ kap * (z / 2 ^ kap) := by
   unfold setRegN
   simp [Nat.shiftRight_eq_div_pow, Nat.mod_one]

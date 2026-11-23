@@ -131,8 +131,11 @@ precomputation, stated as hypotheses). The other two are not proved.
    in-place multiplications. Toward it, [Run/ModArith](Compilation/Run/ModArith.lean) and
    [Run/SquareArith](Compilation/Run/SquareArith.lean) read the modular operations, the wrap
    digits and the square-subtract modulo `p` outside failure sets they name
-   (`squareSub_zmod`: the target loses `X²`); the GCD's division and multiplication and the
-   chain's composition are not read yet.
+   (`squareSub_zmod`: the target loses `X²`), and [Run/GcdArith](Compilation/Run/GcdArith.lean)
+   and [Run/GcdValue](Compilation/Run/GcdValue.lean) the recorded GCD: when its integer record
+   fits its widths, does not wrap and ends at `(1, 1)` and each replay step is exact, the division
+   leaves `y·x⁻¹` and the multiplication `x·y` (`gcdDiv_abW`, `divAB_result`, `gcdMul_abW`,
+   `mulAB_result`). The unrecord and the chain's composition are not read yet.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.
