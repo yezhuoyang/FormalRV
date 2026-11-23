@@ -49,6 +49,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddValue
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddAdmit
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.IntEvent
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -151,7 +152,8 @@ square-subtract (`Run/SquareArith.squareSub_zmod`), the recorded GCD's division 
 multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gcdMul_round`),
 and the model admits a window, the chain meeting its conditions and computing the reduced affine
 sum, when its integer run is exact and leaves no sign (`Exact/AddValue.iq_addExact`,
-`Exact/AddAdmit.iq_admit`); the failure rate of those integer predicates (`hp`) is not proved,
+`Exact/AddAdmit.iq_admit`), so `hp` is a bound on an event over integers (`Exact/IntEvent.IqIntEx`,
+`MeanSuccess.ionq_mean_at_point_int`); the failure rate of those integer predicates is not proved,
 and the finite regression `compiler/analysis/ionq_source` samples it.  Nothing of
 the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed

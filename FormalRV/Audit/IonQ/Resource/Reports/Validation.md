@@ -116,7 +116,7 @@ builds (2026-11-21, 4,721 jobs, every theorem accepted by `#verify_clean`):
 - `Semantic/Compilation/Control`: `Contracts`, `Leaves` (9 s), `Arithmetic` (21 s), `Lookups` (7 s),
   `Affine` (25 s), `Top`;
 - `Semantic/Compilation/Exact`: `Contracts`, `LookupWords`, `Lookup` (6 s), `FirstWindow`, `Addition`,
-  `Model`, `ModelAdd` (84 s), `Curve`, `AddValue`, `AddAdmit`, with
+  `Model`, `ModelAdd` (84 s), `Curve`, `AddValue`, `AddAdmit`, `IntEvent`, with
   `FormalRV/Descent/Passes/Ground/{GroundKraus,GroundExec}.lean`,
   `FormalRV/Descent/Passes/MapInline/MapInlineExec.lean` and
   `FormalRV/QParamSpec/Hoare/KrausWords.lean`;

@@ -142,7 +142,12 @@ precomputation, stated as hypotheses). The other two are not proved.
    [Exact/AddAdmit](Compilation/Exact/AddAdmit.lean) the chain's conditions `AddOk` from the run
    leaving no sign (`IqAddSign`); together `iq_admit`: the model admits window `m + 1` at every
    reduced point whose `x` is not the entry's when its integer run is exact and leaves no sign.
-   So `hp` is a bound on the failure of statements about integers.
+   So `hp` is a bound on the failure of statements about integers: on the windows' integer
+   trajectory ([Exact/IntEvent](Compilation/Exact/IntEvent.lean) `IqIntEx`, `iq_exact_of_intEx`),
+   and `MeanSuccess.ionq_mean_at_point_int` states the paper's `0.4066` with that bound in place of
+   `hp`. The bound itself, the paper's Monte Carlo estimate for the in-place multiplications and
+   the approximate arithmetic's failure rate, is not proved: it is the paper's own claim, and the
+   regression `compiler/analysis/ionq_source --failure-rate N` samples the same integer models.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.

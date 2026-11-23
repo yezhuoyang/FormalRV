@@ -2,6 +2,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Addition
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.IntEvent
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -50,6 +51,12 @@ over the prime field; left are `hp` for that model, `Λ` and four facts of the p
 `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
 `ionq_mean_at_point`: at the paper's point, with `p_f = 0.03346` and the budget `0.30731`, at least
 `0.4066`.
+
+`hp_of_int`: `hp` for that model follows from the same bound on the windows' integer event
+(`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
+not the entry's, the tables and masks as promised, and the integer run exact and leaving no
+sign), with the facts of the point the arithmetic uses (`Exact/AddValue.IqPoint`).
+`ionq_mean_at_point_int`: the paper's point with that bound over integers in place of `hp`.
 -/
 
 set_option autoImplicit false
@@ -69,7 +76,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqDefs iqTop)
 open FormalRV.Audit.IonQ.Driver
-open FormalRV.Audit.IonQ.Success (Pair)
+open FormalRV.Audit.IonQ.Success (Pair expWord)
 
 /-- The point's values with the row's bound numerator `pGoodNum` set to `n`. -/
 def withNum (v0 : String → Nat) (n : Nat) : String → Nat :=
@@ -384,8 +391,120 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
   norm_num
   linarith
 
+/-- The admission facts of a run's values are the point's: they never read the bound's
+numerator. -/
+theorem iqAdm_withNum {v0 : String → Nat} {n : Nat} (A : Admission.IqAdm (withNum v0 n)) :
+    Admission.IqAdm v0 := by
+  cases A; constructor <;> assumption
+
+open scoped Classical in
+/-- **The failure bound from integers**: when every pair of scalars has its windows' integer event
+fail with probability at most `p` over the masks, every pair has an inexact window of the model
+the runs define with probability at most `p` (`hp` of `ionq_mean_success_runs`). -/
+theorem hp_of_int {Ω : Type*} [Fintype Ω] (v0 : String → Nat) (aenv : Ω → ArrEnv) (dim : Nat)
+    [Fact (Exact.iqP v0).Prime] (A : Admission.IqAdm v0) (P : Exact.IqPoint v0)
+    (hNA : iqNA v0 ≤ iqNE v0) (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (p : ℝ)
+    (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if Exact.IqIntEx (aenv ω) v0 (v0 "nWin" + 1)
+        (expWord (iqNA v0) (iqNE v0 - iqNA v0) e) then 0 else 1) ≤ p) :
+    ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 dim) e then 0 else 1) ≤ p := by
+  intro e
+  refine le_trans (Finset.sum_le_sum fun ω _ ↦ ?_) (hp e)
+  by_cases h : Exact.IqIntEx (aenv ω) v0 (v0 "nWin" + 1)
+    (expWord (iqNA v0) (iqNE v0 - iqNA v0) e)
+  · rw [if_pos (Exact.iq_exact_of_intEx (aenv ω) v0 dim A P e hNA h), if_pos h]
+  · rw [if_neg h, mul_one]
+    split_ifs
+    · rw [mul_zero]; exact hw0 ω
+    · rw [mul_one]
+
+open scoped Classical in
+/-- **The paper's point, the failure bound over integers**: `ionq_mean_at_point` with `hp` replaced
+by a statement about integers alone: every pair of scalars has its windows' integer event
+(`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
+not the entry's, the tables and masks as promised, and the integer run exact and leaving no sign)
+fail with probability at most `p_f = 0.03346` over the masks.  With the facts of the point the
+arithmetic uses (`Exact/AddValue.IqPoint`) and the budget `0.30731`: at least `0.4066`. -/
+theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
+    (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
+    (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
+    (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
+    (hargs : ∀ ω name, name ≠ "dim" →
+      (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
+    (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
+      (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
+    (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
+      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+    (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
+    (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
+    (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)
+    (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
+    (hfuel : ∀ ω, ∃ f₀ G₀,
+      inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    -- four facts of the paper's point the runs on words use
+    (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
+    (hth : v0 "tcD0" ≤ v0 "hwid")
+    -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
+    -- the tables of each choice of the masks holding its multiples
+    [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
+    (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
+    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
+    (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
+    -- the facts of the point the chain's arithmetic uses, and the failure bound over integers
+    (P : Exact.IqPoint v0)
+    (hpInt : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if Exact.IqIntEx (aenv ω) v0 (v0 "nWin" + 1)
+        (expWord (iqNA v0) (iqNE v0 - iqNA v0) e) then 0 else 1) ≤ Resource.Logical.pFail)
+    -- the command each run's source eventually lowers to, and the run's bound
+    (Cs : Ω → BaseCom (v0 "dim"))
+    (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
+    (hnum : ∀ ω, (num ω : ℝ) ≤ (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) ∧
+      (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) < num ω + 1)
+    -- the machine, each run's footprint and realisation
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : iqR0 v0 + iqNE v0 ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v0 "dim")
+    (f F' sites r : Ω → Nat)
+    (hfit : ∀ ω, groundFit (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω) ab mb ma
+      (env ω) iqArtifact.prog = some (sites ω, r ω))
+    (hsites : ∀ ω, sites ω ≤ Bmax) (hrec : ∀ ω, r ω ≤ Rmax)
+    (N : Ω → Square (v0 "dim") → Square (v0 "dim")) (qs : Ω → List ℝ)
+    (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
+      (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
+    (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ 30731 / 100000)
+    (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
+    (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
+      iqRow.assumes (ρ ω))
+    (hcl : ∀ ω, FormalRV.QParamSpecPPM.Junk.CleanOn (v0 "dim") (pool ma mb (mb + r ω)) (ρ ω))
+    -- the paper's point
+    (hW0 : v0 "w0" = 18) (hnW : v0 "nWin" = 28) (hwW : v0 "wWin" = 16)
+    (hordR : v0 "ordR" = Resource.Logical.secpOrder) (hden : v0 "pGoodDen" = 10 ^ 6) :
+    (4066 : ℝ) / 10 ^ 4 ≤
+      ∑ ω, w ω *
+        (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
+  obtain ⟨ω0, -⟩ : (Finset.univ : Finset Ω).Nonempty := by
+    by_contra h0
+    rw [Finset.not_nonempty_iff_eq_empty] at h0
+    rw [h0, Finset.sum_empty] at hw1
+    exact zero_ne_one hw1
+  have hreq0 : SProp'.holds iqDefs (F + 6) (c ω0) iqTop.requires := by
+    have h := hreq ω0
+    rwa [row_clauses.1, row_defs] at h
+  have A0 := iqAdm_withNum (Admission.iq_adm_of_requires (F + 6) (c ω0) _ (hv ω0) hreq0)
+  have hn2 : v0 "nb" + 2 ≤ v0 "w0" + v0 "nWin" * v0 "wWin" :=
+    (iq_req_of_requires (F + 6) (c ω0) _ (hv ω0) hreq0).n2
+  exact ionq_mean_at_point F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
+    hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1
+    (hp_of_int v0 aenv (v0 "dim") A0 P (by simp only [iqNA, iqNE]; omega) w hw0 _ hpInt)
+    Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
+    hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
+
 #verify_clean ionq_mean_success
 #verify_clean ionq_mean_success_runs
 #verify_clean ionq_mean_at_point
+#verify_clean hp_of_int
+#verify_clean ionq_mean_at_point_int
 
 end FormalRV.Audit.IonQ.Compilation
