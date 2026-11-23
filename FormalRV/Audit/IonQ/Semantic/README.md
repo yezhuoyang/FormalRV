@@ -138,9 +138,11 @@ precomputation, stated as hypotheses). The other two are not proved.
    the accumulator ([Run/GcdRound](Compilation/Run/GcdRound.lean) `gcdDiv_round`,
    `gcdMul_round`). With them [Exact/AddValue](Compilation/Exact/AddValue.lean) proves the model's
    `AddExact` from statements about integers alone (`iq_addExact`: the chain's integer run exact
-   (`IqAddInt`), the tables and masks (`IqTabs`), facts of the point (`IqPoint`)), so the
-   arithmetic part of `hp` is a bound on the failure of integer predicates; the chain's conditions
-   for no sign (`AddOk`) are not yet read as integer predicates.
+   (`IqAddInt`), the tables and masks (`IqTabs`), facts of the point (`IqPoint`)), and
+   [Exact/AddAdmit](Compilation/Exact/AddAdmit.lean) the chain's conditions `AddOk` from the run
+   leaving no sign (`IqAddSign`); together `iq_admit`: the model admits window `m + 1` at every
+   reduced point whose `x` is not the entry's when its integer run is exact and leaves no sign.
+   So `hp` is a bound on the failure of statements about integers.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.

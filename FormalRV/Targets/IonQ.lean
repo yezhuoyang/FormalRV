@@ -43,10 +43,12 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.SquareArith
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdArith
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdValue
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdRound
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdSign
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Model
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddValue
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddAdmit
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -147,8 +149,9 @@ run whose signs cancel (`Run/AffineAdd.affineAdd_run`).  The arithmetic modulo `
 outside failure sets the modules name: the modular operations (`Run/ModArith`), the
 square-subtract (`Run/SquareArith.squareSub_zmod`), the recorded GCD's division and
 multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gcdMul_round`),
-and the chain computes the reduced affine sum when its integer run is exact
-(`Exact/AddValue.iq_addExact`); the failure rate of those integer predicates (`hp`) is not proved,
+and the model admits a window, the chain meeting its conditions and computing the reduced affine
+sum, when its integer run is exact and leaves no sign (`Exact/AddValue.iq_addExact`,
+`Exact/AddAdmit.iq_admit`); the failure rate of those integer predicates (`hp`) is not proved,
 and the finite regression `compiler/analysis/ionq_source` samples it.  Nothing of
 the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed

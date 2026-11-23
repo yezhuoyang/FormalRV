@@ -159,6 +159,33 @@ theorem Part.iter_P {S : Nat → Part} {T : Word} :
   | 0, _ => trivial
   | m + 1, h => ⟨Part.iter_P m fun k hk ↦ h k (by omega), h m (Nat.lt_succ_self m)⟩
 
+/-! ## The combinators' changes and conditions, unfolded -/
+
+theorem Part.after_X (Y : Word → Word) (A : Part) (R : Word) :
+    (Part.after Y A).X R = A.X (Y R) := rfl
+
+theorem Part.after_P (Y : Word → Word) (A : Part) (R : Word) :
+    (Part.after Y A).P R = A.P (Y R) := rfl
+
+theorem Part.then_X (A B : Part) (R : Word) : (Part.then A B).X R = B.X (A.X R) := rfl
+
+theorem Part.then_P (A B : Part) (R : Word) : (Part.then A B).P R = (A.P R ∧ B.P (A.X R)) := rfl
+
+theorem Part.thenW_X (A : Part) (Y : Word → Word) (R : Word) :
+    (Part.thenW A Y).X R = Y (A.X R) := rfl
+
+theorem Part.thenW_P (A : Part) (Y : Word → Word) (R : Word) : (Part.thenW A Y).P R = A.P R := rfl
+
+theorem Part.iter_X_zero (S : Nat → Part) (R : Word) : (Part.iter S 0).X R = R := rfl
+
+theorem Part.iter_X_succ (S : Nat → Part) (m : Nat) (R : Word) :
+    (Part.iter S (m + 1)).X R = (S m).X ((Part.iter S m).X R) := rfl
+
+theorem Part.iter_P_zero (S : Nat → Part) (R : Word) : (Part.iter S 0).P R = True := rfl
+
+theorem Part.iter_P_succ (S : Nat → Part) (m : Nat) (R : Word) :
+    (Part.iter S (m + 1)).P R = ((Part.iter S m).P R ∧ (S m).P ((Part.iter S m).X R)) := rfl
+
 /-! ## Programs that only change the word -/
 
 /-- **A program that only changes the word**, by `Y`. -/

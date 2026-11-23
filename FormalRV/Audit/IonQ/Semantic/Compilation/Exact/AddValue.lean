@@ -617,35 +617,29 @@ structure IqTabs (aenv : ArrEnv) (v : String → Nat) (m a : Nat) : Prop where
   t3x : (iqT3 aenv v m a : ZMod (iqP v)) = 3 * iqTx aenv v m a
   neg : (maskVal aenv 1 m : ZMod (iqP v)) = -maskVal aenv 0 m
 
-set_option maxHeartbeats 16000000 in
-/-- **Window `m + 1` computes exactly when its integer run is exact**: from a point `(x, y)` in
-reduced coordinates whose `x` is not the entry's, the model's step is the reduced affine sum with
-the entry. -/
-theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : Fact (iqP v).Prime]
-    (A : IqAdm v) (P : IqPoint v) (T : IqTabs aenv v m a) (ha : a < 2 ^ v "wWin")
-    (hx : x < iqP v) (hy : y < iqP v) (hne : (x : ZMod (iqP v)) ≠ iqTx aenv v m a)
-    (hok : IqAddInt aenv v m a x y) : AddExact aenv v m a (ptData v x y) := by
-  haveI : Fact (2 ^ v "nb" - v "cc").Prime := hP
-  have hnb := A.nb4; have hmK := A.mKap; have hkap := A.kapHalf; have hww := A.ww
-  have hw2 := A.w2; have hcc := A.cc1; have hck := A.cck
-  have hP0 : 0 < iqP v := hP.out.pos
-  have hcc2 : v "cc" < 2 ^ v "nb" := by unfold iqP at hP0; omega
-  have hkk : v "cc" ≤ 2 ^ v "kappa" := by omega
-  have hxn : x < 2 ^ v "nb" := by unfold iqP at hx; omega
-  have hyn : y < 2 ^ v "nb" := by unfold iqP at hy; omega
-  refine ⟨x, y, hx, hy, rfl, hne, ?_⟩
-  generalize hBd : iqW v (ptData v x y) a = B
+set_option maxHeartbeats 4000000 in
+/-- **A word with a window's start data**: its registers are `x` and `y` over itself, it is clear
+on the GCD's registers, its flag is set, its window holds the address, and its other quantum
+wires are the data's. -/
+theorem iqT_facts (v : String → Nat) {a x y : Nat} (A : IqAdm v) (hxn : x < 2 ^ v "nb")
+    (hyn : y < 2 ^ v "nb") (ha : a < 2 ^ v "wWin") {B : Word}
+    (hT : ∀ w < iqQ v, B w = iqW v (ptData v x y) a w) :
+    B = stW (v "nb") (v "gM") x y 0 0 B ∧ BaseClean (v "nb") (v "gM") B ∧
+      B (3 * v "nb" + 9 + 2 * v "gM" + 2 * v "w0") = true ∧
+      regVal (3 * v "nb" + 9 + 2 * v "gM") (v "wWin") B = a ∧
+      ∀ w, ¬ (iqXw v ≤ w ∧ w < iqXw v + v "w0") → w < iqQ v →
+        B w = (ptData v x y).testBit w := by
+  have hnb := A.nb4; have hmK := A.mKap; have hww := A.ww; have hw2 := A.w2
   have hctlQ : 2 * (v "nb" + 1) ≤ iqCtl v := by simp only [iqCtl, iqXw]; omega
   have hd : ∀ w, ¬ (iqXw v ≤ w ∧ w < iqXw v + v "w0") → w < iqQ v →
       B w = (ptData v x y).testBit w := fun w h1 h2 ↦ by
-    rw [← hBd]; unfold iqW; rw [if_neg h1, if_pos h2]
+    rw [hT w h2]; unfold iqW; rw [if_neg h1, if_pos h2]
   have hdb := ptData_testBit v (by omega : x < 2 ^ (v "nb" + 1))
     (by omega : y < 2 ^ (v "nb" + 1)) hctlQ
   have hb : ∀ {z D q : Nat}, z < 2 ^ D → D ≤ q → z.testBit q = false := fun hz hq ↦
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) hq))
-  -- the start word is the registers over itself
-  have hB0 : B = stW (v "nb") (v "gM") x y 0 0 B := by
-    unfold stW
+  refine ⟨?_, fun w hw ↦ ?_, ?_, ?_, hd⟩
+  · unfold stW
     symm
     rw [seg_self (b := v "nb" + 1 + v "gM") (n := v "nb") (a := (0 : Nat).testBit) (f := B)
         (fun i hi ↦ by
@@ -667,20 +661,43 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
         (fun i hi ↦ by
           rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
             if_pos (by omega), show v "nb" + 1 + i - (v "nb" + 1) = i by omega])]
-  have hBc : BaseClean (v "nb") (v "gM") B := fun w hw ↦ by
-    rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega)]
+  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega)]
     split_ifs with h
     · exact hb hxn (by omega)
     · exact decide_eq_false (by simp only [iqCtl, iqXw]; omega)
-  have hctl : B (3 * v "nb" + 9 + 2 * v "gM" + 2 * v "w0") = true := by
-    rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
+  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
       if_neg (by omega)]
     simp [iqCtl, iqXw]
-  have hreg : regVal (3 * v "nb" + 9 + 2 * v "gM") (v "wWin") B = a := by
-    rw [regVal_eq_mod (a := a) (fun i hi ↦ by
-      rw [← hBd]; unfold iqW
+  · rw [regVal_eq_mod (a := a) (fun i hi ↦ by
+      rw [hT _ (by simp only [iqQ]; omega)]; unfold iqW
       rw [if_pos (by simp only [iqXw]; omega)]
       congr 1; simp only [iqXw]; omega), Nat.mod_eq_of_lt ha]
+
+set_option maxHeartbeats 16000000 in
+/-- **Window `m + 1` computes exactly when its integer run is exact**: from a point `(x, y)` in
+reduced coordinates whose `x` is not the entry's, the model's step is the reduced affine sum with
+the entry. -/
+theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : Fact (iqP v).Prime]
+    (A : IqAdm v) (P : IqPoint v) (T : IqTabs aenv v m a) (ha : a < 2 ^ v "wWin")
+    (hx : x < iqP v) (hy : y < iqP v) (hne : (x : ZMod (iqP v)) ≠ iqTx aenv v m a)
+    (hok : IqAddInt aenv v m a x y) : AddExact aenv v m a (ptData v x y) := by
+  haveI : Fact (2 ^ v "nb" - v "cc").Prime := hP
+  have hnb := A.nb4; have hmK := A.mKap; have hkap := A.kapHalf; have hww := A.ww
+  have hw2 := A.w2; have hcc := A.cc1; have hck := A.cck
+  have hP0 : 0 < iqP v := hP.out.pos
+  have hcc2 : v "cc" < 2 ^ v "nb" := by unfold iqP at hP0; omega
+  have hkk : v "cc" ≤ 2 ^ v "kappa" := by omega
+  have hxn : x < 2 ^ v "nb" := by unfold iqP at hx; omega
+  have hyn : y < 2 ^ v "nb" := by unfold iqP at hy; omega
+  refine ⟨x, y, hx, hy, rfl, hne, ?_⟩
+  generalize hBd : iqW v (ptData v x y) a = B
+  have hctlQ : 2 * (v "nb" + 1) ≤ iqCtl v := by simp only [iqCtl, iqXw]; omega
+  have hdb := ptData_testBit v (by omega : x < 2 ^ (v "nb" + 1))
+    (by omega : y < 2 ^ (v "nb" + 1)) hctlQ
+  have hb : ∀ {z D q : Nat}, z < 2 ^ D → D ≤ q → z.testBit q = false := fun hz hq ↦
+    Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) hq))
+  obtain ⟨hB0, hBc, hctl, hreg, hd⟩ :=
+    iqT_facts v A hxn hyn ha (B := B) (fun w _ ↦ by rw [← hBd])
   have hw := aff_word aenv falseTape (nb := v "nb") (gM := v "gM") (w0 := v "w0")
     (wWin := v "wWin") (kap := v "kappa") (del := v "delta") (tau := v "tauz") (rho := v "rho")
     (K := v "cc") (gPad := v "gPad") (gTr := v "gTr") (gG := v "gG") (gFix := v "gFix")

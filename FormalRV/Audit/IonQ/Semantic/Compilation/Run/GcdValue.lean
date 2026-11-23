@@ -1223,11 +1223,6 @@ theorem divGroup_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j 
       (by omega) (by omega) (by omega) (by omega),
     c6W_abW _ az bz, storeW_abW R hM, hst]
 
-theorem Part.iter_X_zero (S : Nat → Part) (R : Word) : (Part.iter S 0).X R = R := rfl
-
-theorem Part.iter_X_succ (S : Nat → Part) (m : Nat) (R : Word) :
-    (Part.iter S (m + 1)).X R = (S m).X ((Part.iter S m).X R) := rfl
-
 /-- The swap of the operand and the accumulator's low wires on a word holding them. -/
 theorem cswapMW_abW {n zM aB bB A B : Nat} (g : Word) (d : aB + n ≤ bB ∨ bB + (n + 1) ≤ aB)
     (hza : zM < aB ∨ aB + n ≤ zM) (hzb : zM < bB ∨ bB + (n + 1) ≤ zM) (hA : A < 2 ^ n)
@@ -1254,6 +1249,35 @@ theorem cxRegW_abW {n aB bB A : Nat} (g : Word) (d : aB + n ≤ bB ∨ bB + (n +
   exact seg_congr fun k _ ↦ by simp
 
 set_option maxHeartbeats 8000000 in
+/-- The division's groups after the first, on words. -/
+theorem divIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
+    (tape : Nat → Bool) (L : RecLay n pad M nG uB wB zB) (R : RplLay n M uB wB zB aB bB)
+    {g : Word} (hz : ∀ i < 6, g (zB + i) = false)
+    (hf : ∀ j < nG, ∀ i < 5, g (flagWire M j uB wB i) = recFlag n pad tr u0 w0 j i)
+    (hb : ∀ k, 1 ≤ k → k ≤ 3 * nG →
+      (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y k).1 < 2 ^ n ∧
+      (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y k).2 < 2 ^ n) :
+    ∀ m, m + 1 ≤ nG →
+      (Part.iter (fun k ↦ divGroupPart tape n kap del tau nFix K M uB wB zB aB bB (1 + k)) m).X
+        (abW n aB bB (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y 3).1
+          (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y 3).2 g) =
+      abW n aB bB (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y
+          (3 * m + 3)).1
+        (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * m + 3)).2 g := by
+  intro m
+  induction m with
+  | zero => intro _; rw [Part.iter_X_zero]
+  | succ m ih =>
+    intro hm
+    rw [Part.iter_X_succ, ih (by omega)]
+    have e := divGroup_abW (tr := tr) (u0 := u0) (w0 := w0) (y := y) (kap := kap) (del := del)
+      (tau := tau) (nFix := nFix) (K := K) (aB := aB) (bB := bB) tape L R (j := 1 + m)
+      (by omega) (by omega) hz (hf (1 + m) (by omega))
+      (fun k h1 h2 ↦ hb k (by omega) (by omega))
+    rw [show 3 * (1 + m) = 3 * m + 3 by ring, show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
+    exact e
+
+set_option maxHeartbeats 8000000 in
 /-- **The division on words**: on a word holding `0` and `y` in the operand and the accumulator,
 whose flag wires are clear and whose stored wires hold the record's flags, `iqGcdDiv` leaves the
 accumulator at the division's last register and clears the operand, when the division's two
@@ -1275,25 +1299,7 @@ theorem gcdDiv_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Na
   have ab := R.ab; have az := R.az; have bz := R.bz
   obtain ⟨hd6, -, hst⟩ := flags_fetch (tr := tr) (u0 := u0) (w0 := w0) L hnG hz (hf 0 hnG)
   -- the groups after the first
-  have hiter : ∀ m, m + 1 ≤ nG →
-      (Part.iter (fun k ↦ divGroupPart tape n kap del tau nFix K M uB wB zB aB bB (1 + k)) m).X
-        (abW n aB bB (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y 3).1
-          (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y 3).2 g) =
-      abW n aB bB (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y
-          (3 * m + 3)).1
-        (divAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * m + 3)).2 g := by
-    intro m
-    induction m with
-    | zero => intro _; rw [Part.iter_X_zero]
-    | succ m ih =>
-      intro hm
-      rw [Part.iter_X_succ, ih (by omega)]
-      have e := divGroup_abW (tr := tr) (u0 := u0) (w0 := w0) (y := y) (kap := kap) (del := del)
-        (tau := tau) (nFix := nFix) (K := K) (aB := aB) (bB := bB) tape L R (j := 1 + m)
-        (by omega) (by omega) hz (hf (1 + m) (by omega))
-        (fun k h1 h2 ↦ hb k (by omega) (by omega))
-      rw [show 3 * (1 + m) = 3 * m + 3 by ring, show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
-      exact e
+  have hiter := divIter_X (del := del) tape L R hz hf hb
   have hgX : ∀ R, (gcdDivPart tape n kap del tau nFix K M nG uB wB zB aB bB).X R =
       cxRegW bB aB n ((Part.iter (fun k ↦ divGroupPart tape n kap del tau nFix K M uB wB zB aB bB
         (1 + k)) (nG - 1)).X (storeW M 0 uB wB zB (c6W zB (divStepW n kap tau (nFix - 1) K aB bB
@@ -1424,6 +1430,39 @@ theorem mulGroup_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j 
     show 3 * j + 2 - 2 = 3 * j by omega, show 3 * j + 2 - 1 = 3 * j + 1 by omega,
     show 3 * j + 2 - 0 = 3 * j + 2 by omega, e0, e1, e2, c6W_abW _ az bz, storeW_abW R hM, hst]
 
+set_option maxHeartbeats 8000000 in
+/-- The multiplication's groups between the last and the first, on words. -/
+theorem mulIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
+    (tape : Nat → Bool) (L : RecLay n pad M nG uB wB zB) (R : RplLay n M uB wB zB aB bB)
+    {g : Word} (hz : ∀ i < 6, g (zB + i) = false)
+    (hf : ∀ j < nG, ∀ i < 5, g (flagWire M j uB wB i) = recFlag n pad tr u0 w0 j i)
+    (hb : ∀ d, d + 1 ≤ 3 * nG →
+      (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG) d).1 < 2 ^ n ∧
+      (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG) d).2 < 2 ^ n) :
+    ∀ m, m + 2 ≤ nG →
+      (Part.iter (fun k ↦ mulGroupPart tape n kap del tau nFix K M uB wB zB aB bB
+        (nG - 1 - (1 + k))) m).X
+        (abW n aB bB (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y
+          (3 * nG) 3).1
+          (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG) 3).2 g) =
+      abW n aB bB (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG)
+          (3 * m + 3)).1
+        (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG)
+          (3 * m + 3)).2 g := by
+  intro m
+  induction m with
+  | zero => intro _; rw [Part.iter_X_zero]
+  | succ m ih =>
+    intro hm
+    rw [Part.iter_X_succ, ih (by omega)]
+    have e := mulGroup_abW (tr := tr) (u0 := u0) (w0 := w0) (y := y) (kap := kap) (del := del)
+      (tau := tau) (nFix := nFix) (K := K) (aB := aB) (bB := bB) tape L R
+      (j := nG - 1 - (1 + m)) (by omega) hz (hf _ (by omega))
+      (fun d h1 h2 ↦ hb d (by omega))
+    rw [show 3 * (nG - 1 - (nG - 1 - (1 + m))) = 3 * m + 3 by omega,
+      show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
+    exact e
+
 set_option maxHeartbeats 16000000 in
 /-- **The multiplication on words**: on a word holding `0` and `y` in the operand and the
 accumulator, whose flag wires are clear and whose stored wires hold the record's flags,
@@ -1470,29 +1509,7 @@ theorem gcdMul_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Na
       show 3 * (nG - 1) + 2 - 1 = 3 * nG - 2 by omega,
       show 3 * (nG - 1) + 2 - 0 = 3 * nG - 1 by omega]
   -- the groups between
-  have hiter : ∀ m, m + 2 ≤ nG →
-      (Part.iter (fun k ↦ mulGroupPart tape n kap del tau nFix K M uB wB zB aB bB
-        (nG - 1 - (1 + k))) m).X
-        (abW n aB bB (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y
-          (3 * nG) 3).1
-          (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG) 3).2 g) =
-      abW n aB bB (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG)
-          (3 * m + 3)).1
-        (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y (3 * nG)
-          (3 * m + 3)).2 g := by
-    intro m
-    induction m with
-    | zero => intro _; rw [Part.iter_X_zero]
-    | succ m ih =>
-      intro hm
-      rw [Part.iter_X_succ, ih (by omega)]
-      have e := mulGroup_abW (tr := tr) (u0 := u0) (w0 := w0) (y := y) (kap := kap) (del := del)
-        (tau := tau) (nFix := nFix) (K := K) (aB := aB) (bB := bB) tape L R
-        (j := nG - 1 - (1 + m)) (by omega) hz (hf _ (by omega))
-        (fun d h1 h2 ↦ hb d (by omega))
-      rw [show 3 * (nG - 1 - (nG - 1 - (1 + m))) = 3 * m + 3 by omega,
-        show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
-      exact e
+  have hiter := mulIter_X (del := del) tape L R hz hf hb
   have hgX : ∀ G, (gcdMulPart tape n kap del tau nFix K M nG uB wB zB aB bB).X G =
       storeW M 0 uB wB zB (c6W zB (cswapMW n (zB + 1) aB bB
         (mulStepW n kap tau nFix K aB bB (zB + 2) (zB + 3)
