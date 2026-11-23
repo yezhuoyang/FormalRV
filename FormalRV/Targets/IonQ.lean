@@ -42,6 +42,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModArith
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.SquareArith
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdArith
 import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdValue
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdRound
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Model
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
@@ -100,13 +101,16 @@ infrastructure, and conditional on named premises.
   `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`; at the paper's figures `0.4066`, so at most
   `2.46` runs (`StochasticSuccess.mean_at_point`, `runs_at_point`).
 
-The premises, none discharged: for an integer model, the model reads the words of the first
+The premises: for an integer model, the model reads the words of the first
 lookup and the runs of each point addition `iqAffineAdd` on words by the reference interpreter
 of the authored source, each run zero or ending in a clean word with the model's data and a
 coefficient that depends on the tape of outcomes alone (`Compilation/Exact/Contracts.IqContracts`);
 the data after exact windows determines the group element (`hcurve`); every pair of scalars has
 an inexact window with probability at most `p` over the masks (`hp`; the paper's `p_f`); the
-fault budget `Λ` (the paper's own count, no validated listing).  The admission of the inlined
+fault budget `Λ` (the paper's own count, no validated listing).  For the model the runs define
+(`Compilation/Exact/Model.iqMdl`) the first two are discharged (`Exact/ModelAdd.iq_contracts`,
+`Exact/Curve.iq_curve`; `MeanSuccess.ionq_mean_success_runs`, and at the paper's point
+`ionq_mean_at_point`), leaving `hp`, `Λ` and facts of the curve.  The admission of the inlined
 program is proved, one contract a gadget and the program body from the row's `requires`
 (`Compilation/Admission/Top.main_admitCall_of_requires`); from the same contracts, and one
 control contract a gadget (`Compilation/Control`), the two callees lower, to commands that preserve
@@ -137,8 +141,14 @@ sign is, by `phaseFix_sign`, the control's AND with the five parities of the cle
 against the tables' entries at the address, the sign the clearings leave, `clearSign_recPar`);
 and the masks added to a coordinate (`Run/AddMask.addMask_run`).  Each unsigned call of the
 point addition is a part in its slot of records (`Run/Lookup.qrom2_runs`, `qrom1_runs`;
-`Run/ModParts`; `Run/GcdParts`); the point addition itself is not described yet.  The arithmetic itself is checked by the finite regression
-`compiler/analysis/ionq_source` only.  Nothing of the paper's architecture is certified: its
+`Run/ModParts`; `Run/GcdParts`), and the point addition is its 23 steps and the phase repair, a
+run whose signs cancel (`Run/AffineAdd.affineAdd_run`).  The arithmetic modulo `p` is proved
+outside failure sets the modules name: the modular operations (`Run/ModArith`), the
+square-subtract (`Run/SquareArith.squareSub_zmod`), the recorded GCD's division and
+multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gcdMul_round`);
+the chain's composition into the reduced affine sum and the failure rate (`hp`) are not proved,
+and the finite regression `compiler/analysis/ionq_source` checks them on samples.  Nothing of
+the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
 premises.
