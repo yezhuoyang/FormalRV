@@ -265,7 +265,7 @@ states no rate for one access to the block.
 | The access and routing zones | an allowance of the machine's qubit count; no zone, no geometry, no routing code |
 | A fault distance | none is claimed for a merge, a cover or the block's rounds; no decoder of the block is specified, the machine gives it one decoder and the reaction time the paper states |
 | The phase gradient in a cat qubit's operations | its rotations hold `CZ` and, through the Y ladder of the block, `CY` gates, which a cat qubit does not have (finding A17); 146,800 executions of each |
-| A proof of the lowering | the encoded stage is lowered from the cat-form stage `AliceBobLdpcCat.qppm`, which Lean proves to be the pass chain's compilation of the source and to meet the program's row (finding A19); its fault budget is not proved; a layout of two codes is lowered by the pass chain, whose Lean statement for such a layout is not written; the Lean reader of encoded stages reads none of the audits' installed encoded stages, this one included |
+| A proof of the lowering | the encoded stage is lowered from the cat-form stage `AliceBobLdpcCat.qppm`, which Lean proves to be the pass chain's compilation of the source, to meet the program's row and to give the success bound a run of the fault budget section above (finding A19); a layout of two codes is lowered by the pass chain, whose Lean statement for such a layout is not written; the Lean reader of encoded stages reads none of the audits' installed encoded stages, this one included |
 | The paper's skew-tree lookup and narrower add-backs | the program's: 1,686 wires, 183 more Toffoli gates a prime ([guide](../../../README.md)) |
 
 ## Reproduce

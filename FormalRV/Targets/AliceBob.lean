@@ -21,6 +21,7 @@ import FormalRV.Audit.AliceBob.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.AliceBob.Semantic.Compilation.LdpcStage
 import FormalRV.Audit.AliceBob.Semantic.Compilation.CatStage
 import FormalRV.Audit.AliceBob.Semantic.Compilation.CatEndToEnd
+import FormalRV.Audit.AliceBob.Semantic.Validation.CatPointFault
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointTopE2E
 import FormalRV.Audit.AliceBob.Semantic.Validation.PointFault
 
@@ -103,10 +104,20 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   row's `assumes` admits, every Toffoli of every execution of the source finds its target at `0`
   (`source_ccx_clean`), and both cat-form stages meet the row's specification under the hypotheses of
   `artifact_meets_spec_e2e` (`Semantic.Compilation.CatEndToEnd`: `cat_artifact_meets_spec_e2e`,
-  `ldpc_cat_artifact_meets_spec_e2e`).
+  `ldpc_cat_artifact_meets_spec_e2e`);
+- the cat-form stages under located and independent stochastic faults: they meet their printed
+  specification (`Semantic.Compilation.CatPrintedSpec`: `cat_artifact_meets_printed_spec`) and their
+  printed `success` and `shots` lines (`Semantic.Compilation.CatPrintedSuccess`:
+  `cat_success_probability_fault`, `cat_success_probability_requests`, `cat_expected_runs_printed`);
+  with the cat stage's counts the budget of a run is at most 0.1851 on the repetition-cat chip
+  (`cat_budget`), 1.7059 on the LDPC-cat chip (`ldpc_cat_budget`) and 1.0804 by its listing's rounds
+  (`ldpc_cat_budget_rounds`), so at the paper's point a run gives the good pair with probability at
+  least 0.1038, 0.0227 and 0.0424 under Assumption 2 (`Semantic.Validation.CatPointFault`:
+  `cat_success_at_point`, `ldpc_cat_success_at_point`, `ldpc_cat_success_at_point_rounds`, and the
+  printed forms), at most 9.64, 44.06 and 23.59 expected runs.
 
-Not proved: the fault budget of a run of the cat-form stages
-(`FormalRV/Audit/AliceBob/Semantic/README.md`).
+Not proved: the locations the budgets count are stated inputs; no Lean module reads an encoded stage
+or a listing (`FormalRV/Audit/AliceBob/Semantic/README.md`).
 
 Build with `lake build FormalRV.Targets.AliceBob`.
 -/

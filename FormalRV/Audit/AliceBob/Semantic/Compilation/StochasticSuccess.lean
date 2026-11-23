@@ -20,6 +20,14 @@ evaluates the two lines at the two chips of the paper, first at the repetition-c
 * `ab_budget_paper_time`: with the paper's own shot length in place of the listing's time,
   `Λ ≤ 0.0081`.
 
+For the cat-form stages, from which both chips' encoded stages are lowered, the same budgets with
+the cat stage's printed `N_L` (`204,996,943,247` against `189,119,054,885`; the other locations
+are the listings', which are the same): `cat_budget` (`Λ ≤ 0.1851`, so `ab_value` and `ab_runs`
+apply), `ldpc_cat_budget` (`Λ ≤ 1.7059`) with `ldpc_cat_value` (`≥ 0.0227`, so `ldpc_runs`
+applies), and `ldpc_cat_budget_rounds` (`Λ ≤ 1.0804`) with `ldpc_cat_value_rounds` (`≥ 0.0424`, so
+`ldpc_runs_rounds` applies). `Validation/CatPointFault` evaluates the cat stage's printed lines
+with them.
+
 The two printed lines are proved for this artifact in `Compilation/PrintedSuccess`
 (`success_probability_printed`, `expected_runs_printed`). `Validation/PointFault` evaluates them
 at the paper's point with `ab_value` and `ab_runs` (`success_at_point`,
@@ -349,6 +357,89 @@ theorem ldpc_budget_paper_time :
   norm_num [ldpcRateBlock, ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ,
     abRateT]
 
+/-! ## The cat-form stage
+
+`AliceBobCat.qppm` and `AliceBobLdpcCat.qppm`, from which both chips' encoded stages are lowered,
+print the same `success` and `shots` lines (`Compilation/CatPrintedSuccess`); their locations
+differ from the standard stage's only in the logical measurements and `|Y+⟩` preparations: the
+printed `N_L` at the point is `204,996,943,247` (`export_hierarchy --state-counts` on the cat
+`.qppm`), against `189,119,054,885`. The Toffoli states (`824,213,094`), the `|T⟩` states
+(`2,071`) and the 25 synthesis requests are the same, and so are the listings, so the block-cycles,
+the rounds and the factory's `|Y+⟩` states are those above. -/
+
+/-- The rate caps of a run of the cat-form stage on the repetition-cat chip: `abCaps` with the cat
+stage's logical measurements and `|Y+⟩` preparations. -/
+noncomputable def catCaps : List ℝ :=
+  capsOf [(3414166421746218, abRateCycle), (204996943247, abRateL), (5576140721, abRateY),
+    (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- Every rate cap of a run of the cat-form stage lies in `[0, 1)`. -/
+theorem cat_caps_mem : ∀ c ∈ catCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [abRateCycle, abRateL, abRateY, abRateCCZ, abRateT])
+
+/-- **The budget of a run of the cat-form stage** at the standard listing is at most `0.1851`
+(`0.184955`), so `ab_value` and `ab_runs` apply to it: at least `0.1038` a run, at most `9.64`
+expected runs. -/
+theorem cat_budget : (catCaps.map (fun q ↦ q / (1 - q))).sum ≤ 1851 / 10000 := by
+  rw [catCaps, capsOf_budget]; norm_num [abRateCycle, abRateL, abRateY, abRateCCZ, abRateT]
+
+/-- The rate caps of a run of the cat-form stage on the LDPC-cat chip, a cycle of every block in
+each microsecond: `ldpcCaps` with the cat stage's logical measurements and `|Y+⟩`
+preparations. -/
+noncomputable def ldpcCatCaps : List ℝ :=
+  capsOf [(999704798732, ldpcRateBlock), (306909373210724, ldpcRateRepCycle),
+    (204996943247, ldpcRateL), (5576140721, abRateY), (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- Every rate cap of `ldpcCatCaps` lies in `[0, 1)`. -/
+theorem ldpc_cat_caps_mem : ∀ c ∈ ldpcCatCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by
+    norm_num [ldpcRateBlock, ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ,
+      abRateT])
+
+/-- **The budget of a run of the cat-form stage on the LDPC-cat chip**, a cycle of every block in
+each microsecond, is at most `1.7059` (`1.70580`). -/
+theorem ldpc_cat_budget : (ldpcCatCaps.map (fun q ↦ q / (1 - q))).sum ≤ 17059 / 10000 := by
+  rw [ldpcCatCaps, capsOf_budget]
+  norm_num [ldpcRateBlock, ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ,
+    abRateT]
+
+/-- `exp(0.7059) ≤ 2.0257`. -/
+theorem exp_7059_le : Real.exp (7059 / 10000) ≤ 20257 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+
+/-- **The bound of the cat-form stage on the LDPC-cat chip**: `exp(−1.7059) · s ≥ 0.0227` for a
+noiseless bound `s ≥ 1/8 − 10⁻⁷`, so `ldpc_runs` applies: at most `44.06` expected runs. -/
+theorem ldpc_cat_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
+    (227 : ℝ) / 10 ^ 4 ≤ Real.exp (-(17059 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_7059_le) (by norm_num)
+    (by norm_num) hs
+
+/-- The rate caps of a run of the cat-form stage on the LDPC-cat chip by the rounds its listing
+runs: `ldpcCapsRounds` with the cat stage's logical measurements and `|Y+⟩` preparations. -/
+noncomputable def ldpcCatCapsRounds : List ℝ :=
+  capsOf [(302940848101, ldpcRateBlock), (219220980864759, ldpcRateRepCycle),
+    (204996943247, ldpcRateL), (5576140721, abRateY), (824213094, abRateCCZ), (2071, abRateT)]
+
+/-- **The budget of a run of the cat-form stage by the listing's rounds** is at most `1.0804`
+(`1.08036`). -/
+theorem ldpc_cat_budget_rounds :
+    (ldpcCatCapsRounds.map (fun q ↦ q / (1 - q))).sum ≤ 10804 / 10000 := by
+  rw [ldpcCatCapsRounds, capsOf_budget]
+  norm_num [ldpcRateBlock, ldpcRateBlockCycle, ldpcRateRepCycle, ldpcRateL, abRateY, abRateCCZ,
+    abRateT]
+
+/-- `exp(0.0804) ≤ 1.0838`. -/
+theorem exp_804_le : Real.exp (804 / 10000) ≤ 10838 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+
+/-- **The bound of the cat-form stage by the listing's rounds**: `exp(−1.0804) · s ≥ 0.0424` for
+a noiseless bound `s ≥ 1/8 − 10⁻⁷`, so `ldpc_runs_rounds` applies: at most `23.59` expected
+runs. -/
+theorem ldpc_cat_value_rounds (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
+    (424 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10804 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_804_le) (by norm_num)
+    (by norm_num) hs
+
 #verify_clean rate_cycle_law
 #verify_clean rate_L_law
 #verify_clean ab_caps_mem
@@ -375,5 +466,14 @@ theorem ldpc_budget_paper_time :
 #verify_clean ldpc_runs_rounds
 #verify_clean ldpc_paper_rep_cycles
 #verify_clean ldpc_budget_paper_time
+#verify_clean cat_caps_mem
+#verify_clean cat_budget
+#verify_clean ldpc_cat_caps_mem
+#verify_clean ldpc_cat_budget
+#verify_clean exp_7059_le
+#verify_clean ldpc_cat_value
+#verify_clean ldpc_cat_budget_rounds
+#verify_clean exp_804_le
+#verify_clean ldpc_cat_value_rounds
 
 end FormalRV.Audit.AliceBob.Compilation
