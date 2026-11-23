@@ -46,6 +46,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.GcdRound
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Model
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
+import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddValue
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -145,9 +146,10 @@ point addition is a part in its slot of records (`Run/Lookup.qrom2_runs`, `qrom1
 run whose signs cancel (`Run/AffineAdd.affineAdd_run`).  The arithmetic modulo `p` is proved
 outside failure sets the modules name: the modular operations (`Run/ModArith`), the
 square-subtract (`Run/SquareArith.squareSub_zmod`), the recorded GCD's division and
-multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gcdMul_round`);
-the chain's composition into the reduced affine sum and the failure rate (`hp`) are not proved,
-and the finite regression `compiler/analysis/ionq_source` checks them on samples.  Nothing of
+multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gcdMul_round`),
+and the chain computes the reduced affine sum when its integer run is exact
+(`Exact/AddValue.iq_addExact`); the failure rate of those integer predicates (`hp`) is not proved,
+and the finite regression `compiler/analysis/ionq_source` samples it.  Nothing of
 the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their

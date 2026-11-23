@@ -136,7 +136,11 @@ precomputation, stated as hypotheses). The other two are not proved.
    fits its widths, does not wrap and ends at `(1, 1)` and each replay step is exact, the division
    leaves `y·x⁻¹` and the multiplication `x·y`, and with the inverse record the three only change
    the accumulator ([Run/GcdRound](Compilation/Run/GcdRound.lean) `gcdDiv_round`,
-   `gcdMul_round`). The chain's composition is not read yet.
+   `gcdMul_round`). With them [Exact/AddValue](Compilation/Exact/AddValue.lean) proves the model's
+   `AddExact` from statements about integers alone (`iq_addExact`: the chain's integer run exact
+   (`IqAddInt`), the tables and masks (`IqTabs`), facts of the point (`IqPoint`)), so the
+   arithmetic part of `hp` is a bound on the failure of integer predicates; the chain's conditions
+   for no sign (`AddOk`) are not yet read as integer predicates.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.
