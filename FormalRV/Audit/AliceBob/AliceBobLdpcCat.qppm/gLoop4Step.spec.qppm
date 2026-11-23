@@ -1,0 +1,33 @@
+spec gLoop4Step:
+  ∀ i < P . ∀α .
+  requires     ((∀ addr < 2^w4 .
+  lookupVal(w4, f+1, tOff, addr)
+  = (2^(f+1) - ((trunc - lookup4Val(w4, i, j, addr)) % trunc)) % 2^(f+1))
+  ∧ (∀ cube < 2 . ∀ b < f+1 . ∀ mL < 2^(w4 // 2) . ∀ mH < 2^(w4 - w4 // 2) .
+  bit(Tbar[(tOff + cube*2^w4)*4096 + b*2^(w4 // 2) + mL], mH)
+  = bit(Tanf[(tOff + cube*2^w4) + mL + 2^(w4 // 2)*mH], b))
+  ∧ (∀ addr < 2^w4 .
+  lookupVal(w4, f+1, tOff + 2^w4, addr)
+  = 2^(f+1) - (trunc -
+  (trunc - lookup4Val(w4, i, j, addr)) % trunc)))
+  ∧ 2 ≤ w4 ∧ 1 ≤ f ∧ 0 < trunc ∧ trunc ≤ 2^f ∧ ell + 1 ≤ W4*w4 ∧ j < W4
+  ∧ tOff = i*primeStride + offL4 + j*2*2^w4
+  ∧ Mtrunc(modN, shT) ≤ trunc
+  ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ addrBase
+  ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+  ∧ cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4 ≤ recTop
+  ∧ resBase + 3*(ell+1) + 1 ≤ top ∧ ppBase + 2^w4 ≤ top ∧ top ≤ cb
+  ∧ recTop ≤ dim
+  ∧ resBase + 3*(W4*w4) ≤ addrBase
+  assumes      {{ Σ z < 2^dim . Σ res < 2^(ell+1) . Σ acc < trunc .
+  α(z + 2^dim*(res + 2^(ell+1)*acc)) * (
+  |z⟩_q[0, dim) ⊗ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+  ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+  ⊗ |res⟩_q[resBase+1, resBase+3*(W4*w4)+1 : 3)
+  ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3)
+  ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)
+  ⊗ |0⟩_q[cb, cb + (2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4))) }}
+  ensures {{ Σ z < 2^dim . Σ res < 2^(ell+1) . Σ acc < trunc . α(z + 2^dim*(res + 2^(ell+1)*acc)) * ( |z⟩_q[0, cb) ⊗ |z >> (cb + (2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4))⟩_q[cb + (2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4), dim) ⊗ |(acc + lookup4Val(w4, i, j, (res >> j*w4) % 2^w4)) % trunc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) ⊗ |res⟩_q[resBase+1, resBase+3*(W4*w4)+1 : 3) ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3) ⊗ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4) ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb) + pT * NT_gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb) + pI * N_I)
+  outcomes     none
+  resource   { meas: 415·f+12·(f·2^(w4))+24·w4+26·(w4·(2^(w4-1)-1))+12·(w4-1)+48·((w4-1)·(2^(w4-1)-1))+6·(w4-(w4/2+1))+24·((w4-(w4/2+1))·(2^(w4-(w4/2+1))-1))+6·(w4-w4/2)+13·((w4-w4/2)·(2^(w4-(w4/2+1))-1))+6·(w4/2-1)+24·((w4/2-1)·(2^(w4/2-1)-1))+13·((2^(w4/2-1)-1)·(w4/2))+6·(w4/2)+12·2^(w4)+12·(2^(w4-w4/2)·2^(w4/2))+136, frame: 611·f+16·(f·2^(w4))+32·w4+30·(w4·(2^(w4-1)-1))+16·(w4-1)+86·((w4-1)·(2^(w4-1)-1))+8·(w4-(w4/2+1))+43·((w4-(w4/2+1))·(2^(w4-(w4/2+1))-1))+8·(w4-w4/2)+15·((w4-w4/2)·(2^(w4-(w4/2+1))-1))+8·(w4/2-1)+43·((w4/2-1)·(2^(w4/2-1)-1))+15·((2^(w4/2-1)-1)·(w4/2))+8·(w4/2)+16·2^(w4)+16·(2^(w4-w4/2)·2^(w4/2))+192, magicT: 6·f+2·((w4-1)·(2^(w4-1)-1))+(w4-(w4/2+1))·(2^(w4-(w4/2+1))-1)+(w4/2-1)·(2^(w4/2-1)-1)+1, synthEps: 0 }
+

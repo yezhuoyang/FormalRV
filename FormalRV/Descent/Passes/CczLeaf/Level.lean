@@ -296,13 +296,15 @@ end
 
 omit hcall hrun
 
-/-- **The pass chain with the optional window rule**, kernel-evaluable. -/
+/-- **The pass chain with the optional window rule**, kernel-evaluable: P4 by Toffoli form
+(`mergeW`), P5 with the window rules and each run's read (`selectIRWith`). -/
 def compileKW (ccz : Bool) (tof : TofForm) (c : Circ) : Option QParamPPMAST :=
-  (dict c).bind fun R => (allocL origin [] (selectIRWith ccz tof (merge R))).map Prod.fst
+  (dict c).bind fun R => (allocL origin [] (selectIRWith ccz tof (mergeW tof R))).map Prod.fst
 
 omit gs in
 theorem compileKW_false (c : Circ) : compileKW false .off c = compileK c := by
   simp only [compileKW, compileK, selectIRWith_false]
+  rfl
 
 omit gs in
 theorem compileKW_false_eq : compileKW false .off = compileK := funext compileKW_false
@@ -321,11 +323,12 @@ theorem compile_sound_at_with (hcall : CallSoundR genv ae dim D Bmax Rmax pol ep
   obtain ⟨R, hR, ⟨T', σ'⟩, ha, rfl⟩ := hT
   have hD := Dict_of_dict hR
   rw [selectIRWith_merge] at ha
-  have h := level_sound_with gs genv ae dim D Bmax Rmax pol eps admC hcall ccz tof admS hrun R origin
-    [] T' σ' (by simp)
-    (dict_faithful hD) (by simpa [blocksOf] using ha) cfg env st bb am hL hst (by simp) (hadm R hR)
+  have h := level_sound_with gs genv ae dim D Bmax Rmax pol eps admC hcall ccz tof admS hrun
+    (markReadsL R) origin [] T' σ' (by simp)
+    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD)) (by simpa [blocksOf] using ha)
+    cfg env st bb am hL hst (by simp) (admitL_markReadsL admC admS D ae R env _ (hadm R hR))
   exact Sound.source_congr gs genv ae dim D Bmax Rmax pol eps (dict_regroup hD hshift)
-    (by simpa using h)
+    (by simpa [srcL_markReadsL] using h)
 
 #verify_clean compile_sound_at_with
 

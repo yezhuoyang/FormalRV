@@ -10,7 +10,7 @@
  "vm_source_sha1": "0a2ebfccca6ce1ba6c003243cfd32fbfb0c2bd3b",
  "recipe": {
   "qppm": "prepare_mapped_qppm AliceBobLdpc.prog --accx-open -o AliceBobLdpc.qppm (each Toffoli through one |AutoCCZ>, the form of the other audits' stages)",
-  "qec": "prepare_qec AliceBobLdpc.qppm --code RepCat13 --distance 13 --codes-from (Resource/Inputs/RepetitionCat.codes followed by Resource/Inputs/LdpcCat.codes without its first line) --layout Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.layout with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --point Resource/Inputs/Instance/rsa2048.inputs --opt cat-cells,synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,cover-gates,cover-fanout,transversal-cx,dead-port-read,clone-by-value,literal-choices,shape-copies,site-bounds (the exponent and the discrete-logarithm register, 1,379 wires, on the block LdpcCat16w717 [[5045, 1434, 16]]; the other 307 wires on blocks of RepCat13)",
+  "qec": "prepare_qec AliceBobLdpcCat.qppm (prepare_mapped_qppm AliceBobLdpcCat.prog --and-open) --code RepCat13 --distance 13 --codes-from (Resource/Inputs/RepetitionCat.codes followed by Resource/Inputs/LdpcCat.codes without its first line) --layout Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.layout with the arguments of Resource/Inputs/Instance/spec.args, --requires --closed-program --point Resource/Inputs/Instance/rsa2048.inputs --opt synth-rotations,grid-layers,read-frames,reset-read,reset-read-linear,fuse-toffoli,fuse-ccz,fuse-cx-pair,fuse-cx,cover-gates,cover-fanout,transversal-cx,dead-port-read,clone-by-value,literal-choices,shape-copies,site-bounds (the exponent and the discrete-logarithm register, 1,379 wires, on the block LdpcCat16w717 [[5045, 1434, 16]]; the other 307 wires on blocks of RepCat13)",
   "system": "qec_sys_staged AliceBobLdpc.qec --machine Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.machine --maintenance background --point Resource/Inputs/Instance/rsa2048.inputs --opt pack-calls,late-items,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,derive-contracts,cat-gates,cat-rotations-outside,pack-loops,case-windows,min-arms,cover-overlap",
   "vm": "resource_vm AliceBobLdpc.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/Standard_ldpc_cat/AliceBobLdpc.machine --inputs Resource/Inputs/Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
  },
@@ -100,7 +100,7 @@
   {
    "name": "toffoli_form",
    "source": "OURS",
-   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen), which the lowering option cat-cells selects from the measurement-level stage; the cell is correct on a target in |0>, a premise the compiler does not check and Lean does not prove, and cat-cells has no Lean pass (finding A19)."
+   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen) of the cat-form measurement-level stage it is lowered from (prepare_mapped_qppm --and-open); the cell is correct on a target in |0>, which Lean proves for every Toffoli of the program (source_ccx_clean); the cat stage meets the program's row (cat_artifact_meets_spec_e2e); its fault budget gives the standard stage's bounds a run (cat_success_at_point, ldpc_cat_success_at_point; finding A19)."
   }
  ]
 }

@@ -47,6 +47,17 @@ def quarterAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
     , .cond (mAt mb 0) (.frameP r.axis)
     , .cond (mAt mb 1) (.frameP r.axis) ] ++ (if r.neg then [.frameP r.axis] else [])
 
+/-- The π/4 template with the `|Y+⟩` ancilla coupled in `X` and read in `Z`
+(`Ppmc.quarter_rot_x`, rule `S-HX`): the measurements of `quarterAt` on `H|Y+⟩`, which is `|Y−⟩` up to
+a phase, so the unconditional frame is on the positive rotation. -/
+def quarterXAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
+  QParamPPMAST.seqAll <|
+    [ .prepMagic .yState a
+    , .measP (r.axis ++ [⟨a, .x, .anc⟩]) (mAt mb 0)
+    , .measP [⟨a, .z, .anc⟩] (mAt mb 1)
+    , .cond (mAt mb 0) (.frameP r.axis)
+    , .cond (mAt mb 1) (.frameP r.axis) ] ++ (if r.neg then [] else [.frameP r.axis])
+
 /-- The π/8 template (`Ppmc.inject_t_rot`): a `|T⟩` at `a`, S repairs at `a+1` and `a+2`. -/
 def injectAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
   QParamPPMAST.seqAll <|
@@ -207,6 +218,7 @@ def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .ccxTel x y z => ccxTelAt a mb x y z
   | .accxTel x y z => accxTelAt a mb x y z
   | .andTel x y z => andTelAt a mb x y z
+  | .quarterX r => quarterXAt a mb r
 
 /-! ## §2. The ground resource semantics -/
 
@@ -374,6 +386,11 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [accxTelAt, accxPairAt, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc,
           Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+  | quarterX r =>
+      rw [Tmpl.inst]
+      cases ρ <;> cases hn : r.neg <;> refine ⟨?_, ?_⟩ <;>
+        simp [quarterXAt, hn, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc, Tmpl.recs, base,
+          FormalRV.Symbolic.NExpr.eval]
   | andTel x y z =>
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>

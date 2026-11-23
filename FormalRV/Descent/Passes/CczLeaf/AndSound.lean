@@ -1,5 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AndChannel
 import FormalRV.Descent.Passes.CczLeaf.CcxSound
+import FormalRV.QParamPPM.JunkForget
 
 /-!
 # The S-AND template at one parameter point: one capsule for "reset the target, then the window"
@@ -91,7 +92,7 @@ theorem OCapsule.reset_clean {dim D M lo hi : Nat} {Cp : BaseCom dim}
     (O : Square dim) (hO : DObs D O) :
     ‖(O * (c_eval Cp ρ - I ρ)).trace‖ ≤ ε * ρ.trace.re := by
   have h1 := h.lowering ρ hρ hp O hO
-  simp only [resetAt_clean hρt] at h1
+  simp only [JunkForget.resetAt_clean _ _ _ hρt] at h1
   exact h1
 
 theorem free_and (s m : Nat → GExpr) (a b t : GExpr) :

@@ -387,11 +387,6 @@ theorem and_clean_observable {D : Nat} {J5 J6 : DensityMat dim → DensityMat di
   rw [and_channel_clean W rr M R Fa Fb Ft Fx B5 B6 hw hb hf ρ hρ hρt, Matrix.mul_sub, trace_sub,
     invis_andJunkA W rr M R hw ha h5 h6 O hO, sub_self]
 
-/-- A wire that is `|0⟩` is its own measured reset. -/
-theorem resetAt_clean {t : Nat} {ρ : DensityMat dim} (h : SuppAt dim t false ρ) :
-    c_eval (resetAt dim t) ρ = ρ :=
-  cleanOne h
-
 end template
 
 #verify_clean invis_andJunkA

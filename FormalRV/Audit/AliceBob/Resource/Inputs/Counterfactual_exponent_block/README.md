@@ -43,7 +43,7 @@ name). `vm.json` is the VM's output run beside the machine file on the recipe's 
 
 | Item | Value |
 |---|---|
-| Stages | [`AliceBobLdpc.qppm/`](../../../AliceBobLdpc.qppm) (md5 `cb21704e`); the encoded stage by the `prepare_qec` command of [the chip's recipe](../Standard_ldpc_cat/README.md#reproduce) with this folder's layout (416 s, 4.8 GB with `OCAMLRUNPARAM=o=40`): 218 gadgets, 621 merges, 164 transversal CNOTs between two repetition blocks |
+| Stages | [`AliceBobLdpcCat.qppm/`](../../../AliceBobLdpcCat.qppm) (md5 `1caa71c4`); the encoded stage (md5 `a940a3fd`) by the `prepare_qec` command of [the chip's recipe](../Standard_ldpc_cat/README.md#reproduce) with this folder's layout (416 s, 4.8 GB with `OCAMLRUNPARAM=o=40`): 218 gadgets, 621 merges, 164 transversal CNOTs between two repetition blocks |
 | Compiler | `qec_sys_staged` with the chip's staged options, `cover-overlap` among them (325 s, 5.1 GB) |
 | Census | `gate_alphabet --cat`: `CNOT` (66,311 lines), `H` on ancilla qubits (43), X readouts (9,160), Z readouts (4,946); outside a cat qubit's operations `CZ` (9 lines) and `CY` (1) in the five rotation items: the gradient is on repetition blocks, where an item holds its gates itself |
 | Verdict | `RESOURCE_VALIDATED`: 675,159,958,262,470 ns (7.81 days a run), peak 22,571 qubits; 4,639 gates, 3 factories, 537 decoders, 26,850 bits/µs of classical data, 170,480 qubits/µs of routing, 17,740 qubits/µs of ancilla supply; 824,213,094 `\|CCZ⟩`, 5,576,140,721 `\|Y+⟩` and at most 9,175 `\|T⟩` states (20 cpu-s, 0.9 GB) |

@@ -1,0 +1,4 @@
+gadget gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb):
+  for 0 <= j < W4:
+    gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, 2·(j·2^(w4))+tOff, cb+j·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)) @ id()
+

@@ -108,6 +108,4 @@ these two layers.
 - The System row has no split between the machine's finite services (three factories, 1,712
   decoders, the routing bandwidth) and the order the compiler gives independent work; the
   counterfactual point changes both at once.
-- The `.qppm` row prices the Toffoli through `|AutoCCZ⟩` and the `.qec` row the cell that the
-  lowering option `cat-cells` selects in its place; no installed row is the measurement-level text
-  with the cell ([Runtime](../Runtime/README.md), "The stages").
+- The `.qppm` row prices the Toffoli through `|AutoCCZ⟩` and the `.qec` row the cell of the cat-form stage it is lowered from; no installed row is that stage's ([Runtime](../Runtime/README.md), "The stages").

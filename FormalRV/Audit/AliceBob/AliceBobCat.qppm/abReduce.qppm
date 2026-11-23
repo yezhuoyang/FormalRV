@@ -1,0 +1,4 @@
+gadget abReduce(D, cl, modulus, dlogBase, cb):
+  for 0 <= u < D-cl:
+    gLoop2Step(cl, cl, modulus, dlogBase+3·(D-(cl+u+1)), cb+u·(2·cl-1)) @ id()
+
