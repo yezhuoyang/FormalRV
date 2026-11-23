@@ -53,6 +53,17 @@ theorem testBit_add_top (u v n : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
   rw [testBit_add_eq_carry_xor u v n, Nat.testBit_lt_two_pow hu, Nat.testBit_lt_two_pow hv]
   simp
 
+/-- **THE CARRY OUT OF A `w`-BIT ADDITION IS ITS OVERFLOW.** -/
+theorem carryAtB_iff {u v w : Nat} (hu : u < 2 ^ w) (hv : v < 2 ^ w) :
+    carryAtB u v w = decide (2 ^ w ≤ u + v) := by
+  rw [← testBit_add_top u v w hu hv]
+  by_cases h : 2 ^ w ≤ u + v
+  · obtain ⟨r, hr⟩ : ∃ r, u + v = 2 ^ w + r := ⟨u + v - 2 ^ w, by omega⟩
+    have hr' : r < 2 ^ w := by omega
+    rw [hr, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hr']
+    simp
+  · rw [Nat.testBit_lt_two_pow (by omega), decide_eq_false h]
+
 /-- …and `u + v` really does fit in `n + 1` wires. -/
 theorem add_lt_two_pow_succ (u v n : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     u + v < 2 ^ (n + 1) := by
