@@ -22,6 +22,7 @@ masks are reduced with the third table three times the first and the two masks o
 * **`affOut_sum`**: the run is the reduced affine sum modulo `p = 2^nb − cc`.
 * `IqAddInt`, `IqPoint`, `IqTabs`, **`iq_addExact`**: the model's `AddExact` at every point in
   reduced coordinates whose `x` is not the entry's.
+* `IqSecp`, `iqPoint_secp`: the point's facts decided at secp256k1's values.
 -/
 
 set_option autoImplicit false
@@ -606,6 +607,48 @@ structure IqPoint (v : String → Nat) : Prop where
   sh : ∀ i, iqTc v i ≤ v "nb"
   top : topAll (v "nb") (v "tauz") (2 ^ v "nb" - v "cc") = true
 
+/-- **The paper's point**: the values of secp256k1's run the arithmetic's facts read. -/
+structure IqSecp (v : String → Nat) : Prop where
+  nb : v "nb" = 256
+  cc : v "cc" = 2 ^ 32 + 977
+  kappa : v "kappa" = 65
+  delta : v "delta" = 32
+  tauz : v "tauz" = 32
+  hwid : v "hwid" = 33
+  gPad : v "gPad" = 37
+  gTr : v "gTr" = 77
+  gG : v "gG" = 134
+  gM : v "gM" = 346
+  d0 : v "tcD0" = 32
+  d1 : v "tcD1" = 10
+  d2 : v "tcD2" = 6
+  d3 : v "tcD3" = 4
+  d4 : v "tcD4" = 0
+  e0 : v "tcE0" = 0
+  e1 : v "tcE1" = 0
+  e2 : v "tcE2" = 1
+  e3 : v "tcE3" = 0
+  e4 : v "tcE4" = 0
+
+theorem gcdD_secp_fl : ∀ j < 134, gcdD 256 37 (3 * j + 3) + (5 * j + 4) / 2 + 1 ≤ 346 := by
+  unfold gcdD; decide
+
+theorem gcdD_secp_wd : ∀ k ≤ 3 * 134, 2 ≤ gcdD 256 37 k := by
+  unfold gcdD; decide
+
+theorem topAll_secp : topAll 256 32 (2 ^ 256 - (2 ^ 32 + 977)) = true := by decide
+
+/-- **The facts of the point at secp256k1**, decided. -/
+theorem iqPoint_secp {v : String → Nat} (h : IqSecp v) : IqPoint v := by
+  refine ⟨?_, ?_, ?_, fun i ↦ ?_, ?_⟩
+  · rw [h.nb, h.gPad, h.gG, h.gM]; exact gcdD_secp_fl
+  · rw [h.nb, h.gPad, h.gG]; exact gcdD_secp_wd
+  · simp only [Finset.sum_range_succ, Finset.sum_range_zero, iqSg, iqTc, h.d0, h.d1, h.d2, h.d3,
+      h.d4, h.e0, h.e1, h.e2, h.e3, h.e4, h.cc, dSign]
+    norm_num
+  · rcases i with _ | _ | _ | _ | _ | i <;> simp [iqTc, h.d0, h.d1, h.d2, h.d3, h.d4, h.nb]
+  · rw [h.nb, h.tauz, h.cc]; exact topAll_secp
+
 /-- The tables and masks of window `m + 1` at the address `a` are reduced, the third table is three
 times the first, and the two masks are opposite. -/
 structure IqTabs (aenv : ArrEnv) (v : String → Nat) (m a : Nat) : Prop where
@@ -794,5 +837,6 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
 #verify_clean aff_word
 #verify_clean affOut_sum
 #verify_clean iq_addExact
+#verify_clean iqPoint_secp
 
 end FormalRV.Audit.IonQ.Compilation.Exact

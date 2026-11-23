@@ -56,7 +56,8 @@ over the prime field; left are `hp` for that model, `Λ` and four facts of the p
 (`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
 not the entry's, the tables and masks as promised, and the integer run exact and leaving no
 sign), with the facts of the point the arithmetic uses (`Exact/AddValue.IqPoint`).
-`ionq_mean_at_point_int`: the paper's point with that bound over integers in place of `hp`.
+`ionq_mean_at_point_int`: the paper's point with that bound over integers in place of `hp`, at
+secp256k1's values (`Exact/AddValue.IqSecp`; the point's facts decided, `iqPoint_secp`).
 -/
 
 set_option autoImplicit false
@@ -424,8 +425,9 @@ open scoped Classical in
 by a statement about integers alone: every pair of scalars has its windows' integer event
 (`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
 not the entry's, the tables and masks as promised, and the integer run exact and leaving no sign)
-fail with probability at most `p_f = 0.03346` over the masks.  With the facts of the point the
-arithmetic uses (`Exact/AddValue.IqPoint`) and the budget `0.30731`: at least `0.4066`. -/
+fail with probability at most `p_f = 0.03346` over the masks.  At secp256k1's values
+(`Exact/AddValue.IqSecp`, whose facts the arithmetic uses are decided) and with the budget
+`0.30731`: at least `0.4066`. -/
 theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
     (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
@@ -442,17 +444,15 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
     (hfuel : ∀ ω, ∃ f₀ G₀,
       inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
-    -- four facts of the paper's point the runs on words use
-    (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
-    (hth : v0 "tcD0" ≤ v0 "hwid")
+    -- the values of secp256k1's run the arithmetic reads
+    (hS : Exact.IqSecp v0)
     -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
     -- the tables of each choice of the masks holding its multiples
     [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
     (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
-    -- the facts of the point the chain's arithmetic uses, and the failure bound over integers
-    (P : Exact.IqPoint v0)
+    -- the failure bound over integers
     (hpInt : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       ∑ ω, w ω * (if Exact.IqIntEx (aenv ω) v0 (v0 "nWin" + 1)
         (expWord (iqNA v0) (iqNE v0 - iqNA v0) e) then 0 else 1) ≤ Resource.Logical.pFail)
@@ -496,8 +496,10 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
   have hn2 : v0 "nb" + 2 ≤ v0 "w0" + v0 "nWin" * v0 "wWin" :=
     (iq_req_of_requires (F + 6) (c ω0) _ (hv ω0) hreq0).n2
   exact ionq_mean_at_point F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
-    hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1
-    (hp_of_int v0 aenv (v0 "dim") A0 P (by simp only [iqNA, iqNE]; omega) w hw0 _ hpInt)
+    (by rw [hS.kappa]; norm_num) (by rw [hS.delta]; norm_num) (by rw [hS.gTr]; norm_num)
+    (by rw [hS.d0, hS.hwid]; norm_num) W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1
+    (hp_of_int v0 aenv (v0 "dim") A0 (Exact.iqPoint_secp hS) (by simp only [iqNA, iqNE]; omega)
+      w hw0 _ hpInt)
     Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
     hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
 

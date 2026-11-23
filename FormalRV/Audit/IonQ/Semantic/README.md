@@ -145,7 +145,8 @@ precomputation, stated as hypotheses). The other two are not proved.
    So `hp` is a bound on the failure of statements about integers: on the windows' integer
    trajectory ([Exact/IntEvent](Compilation/Exact/IntEvent.lean) `IqIntEx`, `iq_exact_of_intEx`),
    and `MeanSuccess.ionq_mean_at_point_int` states the paper's `0.4066` with that bound in place of
-   `hp`. The bound itself, the paper's Monte Carlo estimate for the in-place multiplications and
+   `hp`, at secp256k1's values (`Exact/AddValue.IqSecp`; the facts of the point the arithmetic
+   uses, `IqPoint` and the four earlier ones, are decided there). The bound itself, the paper's Monte Carlo estimate for the in-place multiplications and
    the approximate arithmetic's failure rate, is not proved: it is the paper's own claim, and the
    regression `compiler/analysis/ionq_source --failure-rate N` samples the same integer models.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
