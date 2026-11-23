@@ -251,31 +251,129 @@ theorem affSum_add {p : Nat} [Fact p.Prime] (W : WeierstrassCurve.Affine (ZMod p
 
 /-! ## The windows on the curve -/
 
-/-- **The tables hold multiples of the generator**: for each window `k` and address `a`, the
-entries `Tx`, `Ty` at `iqOff k + a` are the reduced coordinates of the point `c·G`, `c` the
-scalar the address stands for (`iqChunk`). -/
+/-- The masks of the first `k` windows, summed. -/
+def offSum (off : Nat → Nat) (k : Nat) : Nat := ∑ i ∈ Finset.range k, off i
+
+/-- **The tables hold the masked multiples of the generator** (the paper's randomized window
+setup, Algorithm 1): for each window `k` and address `a`, the entries `Tx`, `Ty` at `iqOff k + a`
+are the reduced coordinates of the point `(c + off k)·G`, `c` the scalar the address stands for
+(`iqChunk`) and `off k` the window's mask.  The first window is a lookup in place of the paper's
+first addition, so its mask holds the random start `a₀` too.  No entry is the point at infinity:
+the mask avoids `−c` for every address. -/
 def TablesOk (aenv : ArrEnv) (v : String → Nat) [Fact (iqP v).Prime]
-    (W : WeierstrassCurve.Affine (ZMod (iqP v))) (Gpt : W.Point) : Prop :=
+    (W : WeierstrassCurve.Affine (ZMod (iqP v))) (Gpt : W.Point) (off : Nat → Nat) : Prop :=
   ∀ k ≤ v "nWin", ∀ a < 2 ^ iqWid v k,
     tableOf aenv "Tx" (iqOff v k + a) < iqP v ∧ tableOf aenv "Ty" (iqOff v k + a) < iqP v ∧
     ∃ h : W.Nonsingular (tableOf aenv "Tx" (iqOff v k + a) : ZMod (iqP v))
         (tableOf aenv "Ty" (iqOff v k + a) : ZMod (iqP v)),
-      WeierstrassCurve.Affine.Point.some _ _ h = iqChunk v k a • Gpt
+      WeierstrassCurve.Affine.Point.some _ _ h = (iqChunk v k a + off k) • Gpt
+
+/-- The reduced `x` of a point, `0` at infinity. -/
+def ptX {p : Nat} {W : WeierstrassCurve.Affine (ZMod p)} : W.Point → Nat
+  | .zero => 0
+  | .some x _ _ => x.val
+
+/-- The reduced `y` of a point, `0` at infinity. -/
+def ptY {p : Nat} {W : WeierstrassCurve.Affine (ZMod p)} : W.Point → Nat
+  | .zero => 0
+  | .some _ y _ => y.val
+
+/-- The window a table index belongs to. -/
+def tabWin (v : String → Nat) (i : Nat) : Nat :=
+  if i < 2 ^ v "w0" then 0 else (i - 2 ^ v "w0") / 2 ^ v "wWin" + 1
+
+/-- The address within its window of a table index. -/
+def tabAddr (v : String → Nat) (i : Nat) : Nat :=
+  if i < 2 ^ v "w0" then i else (i - 2 ^ v "w0") % 2 ^ v "wWin"
+
+/-- The index `iqOff k + a` is window `k`'s address `a`. -/
+theorem tab_index (v : String → Nat) {k a : Nat} (ha : a < 2 ^ iqWid v k) :
+    tabWin v (iqOff v k + a) = k ∧ tabAddr v (iqOff v k + a) = a := by
+  rcases k with _ | m
+  · simp only [iqWid, if_pos] at ha
+    simp only [tabWin, tabAddr, iqOff, Nat.zero_add, if_pos ha, and_self]
+  · simp only [iqWid, Nat.add_one_ne_zero, if_false] at ha
+    have hge : ¬ (2 ^ v "w0" + m * 2 ^ v "wWin" + a < 2 ^ v "w0") := by omega
+    have e : 2 ^ v "w0" + m * 2 ^ v "wWin" + a - 2 ^ v "w0" = a + 2 ^ v "wWin" * m := by
+      rw [Nat.mul_comm]; omega
+    have hd : (a + 2 ^ v "wWin" * m) / 2 ^ v "wWin" = m := by
+      rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt ha, Nat.zero_add]
+    simp only [tabWin, tabAddr, iqOff, if_neg hge, e, hd, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt ha, and_self]
+
+/-- **The paper's masked tables** as arrays: entry `iqOff k + a` of `Tx` and `Ty` holds the
+reduced coordinates of `(c + off k)·G`. -/
+noncomputable def paperTabs (v : String → Nat) {p : Nat} [Fact p.Prime]
+    (W : WeierstrassCurve.Affine (ZMod p)) (Gpt : W.Point) (off : Nat → Nat) : ArrEnv :=
+  [("Tx", fun i ↦ ptX ((iqChunk v (tabWin v i) (tabAddr v i) + off (tabWin v i)) • Gpt)),
+    ("Ty", fun i ↦ ptY ((iqChunk v (tabWin v i) (tabAddr v i) + off (tabWin v i)) • Gpt))]
+
+/-- **The masked tables exist**: when no entry is the point at infinity, the paper's arrays hold
+the masked multiples (`TablesOk` is met). -/
+theorem tablesOk_paper (v : String → Nat) [Fact (iqP v).Prime]
+    (W : WeierstrassCurve.Affine (ZMod (iqP v))) (Gpt : W.Point) (off : Nat → Nat)
+    (hne : ∀ k ≤ v "nWin", ∀ a < 2 ^ iqWid v k, (iqChunk v k a + off k) • Gpt ≠ 0) :
+    TablesOk (paperTabs v W Gpt off) v W Gpt off := by
+  intro k hk a ha
+  have hx : tableOf (paperTabs v W Gpt off) "Tx" (iqOff v k + a) =
+      ptX ((iqChunk v k a + off k) • Gpt) := by
+    simp [paperTabs, tableOf, (tab_index v ha).1, (tab_index v ha).2]
+  have hy : tableOf (paperTabs v W Gpt off) "Ty" (iqOff v k + a) =
+      ptY ((iqChunk v k a + off k) • Gpt) := by
+    simp [paperTabs, tableOf, (tab_index v ha).1, (tab_index v ha).2]
+  have h0 := hne k hk a ha
+  rw [hx, hy]
+  generalize (iqChunk v k a + off k) • Gpt = P at h0 ⊢
+  rcases P with _ | ⟨x, y, h⟩
+  · exact absurd rfl h0
+  · refine ⟨ZMod.val_lt x, ZMod.val_lt y, ?_, ?_⟩
+    · simpa only [ptX, ptY, ZMod.natCast_zmod_val] using h
+    · simp only [ptX, ptY, ZMod.natCast_zmod_val]
+
+/-- **Masks exist**: when each window has fewer addresses than the generator's order, some mask per
+window keeps every entry off the point at infinity, and the paper's arrays meet `TablesOk`. -/
+theorem tablesOk_exists (v : String → Nat) [Fact (iqP v).Prime]
+    (W : WeierstrassCurve.Affine (ZMod (iqP v))) (Gpt : W.Point) {r : Nat}
+    (hord : addOrderOf Gpt = r) (hw0 : 2 ^ v "w0" < r) (hwW : 2 ^ v "wWin" < r) :
+    ∃ off, TablesOk (paperTabs v W Gpt off) v W Gpt off := by
+  have hex : ∀ k, ∃ o, ∀ a < 2 ^ iqWid v k, ¬ r ∣ iqChunk v k a + o := by
+    intro k
+    have hlt : ((Finset.range (2 ^ iqWid v k)).image
+        (fun a ↦ (r - iqChunk v k a % r) % r)).card < (Finset.range r).card := by
+      refine lt_of_le_of_lt Finset.card_image_le ?_
+      rw [Finset.card_range, Finset.card_range]
+      unfold iqWid; split_ifs <;> assumption
+    obtain ⟨o, ho, hno⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+    refine ⟨o, fun a ha hd ↦ hno (Finset.mem_image.mpr ⟨a, Finset.mem_range.mpr ha, ?_⟩)⟩
+    have hor : o < r := Finset.mem_range.mp ho
+    -- `o ≡ −c` modulo `r`, and both sides are below `r`
+    have hz : ((iqChunk v k a + o : ℕ) : ZMod r) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    have he : ((o : ℕ) : ZMod r) = (((r - iqChunk v k a % r) % r : ℕ) : ZMod r) := by
+      rw [ZMod.natCast_mod, Nat.cast_sub (Nat.mod_lt _ (by omega)).le, ZMod.natCast_self,
+        ZMod.natCast_mod, zero_sub, eq_neg_iff_add_eq_zero, add_comm, ← Nat.cast_add, hz]
+    have hv := congrArg ZMod.val he
+    rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hor, Nat.mod_mod] at hv
+    exact hv.symm
+  choose off hoff using hex
+  refine ⟨off, tablesOk_paper v W Gpt off fun k _ a ha h0 ↦ hoff k a ha ?_⟩
+  rw [← hord]
+  exact addOrderOf_dvd_of_nsmul_eq_zero h0
 
 set_option maxHeartbeats 1000000 in
 /-- **On exact windows the data is the point the read bits stand for**: after the first `k ≥ 1`
-windows on a word `E` read so far, the data is the point `c·G` in reduced coordinates, `c` the
-scalar of the read bits. -/
+windows on a word `E` read so far, the data is the point `(c + o)·G` in reduced coordinates, `c`
+the scalar of the read bits and `o` the masks of those windows. -/
 theorem iq_traj (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).Prime]
     (W : WeierstrassCurve.Affine (ZMod (iqP v))) (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0)
-    (ha₃ : W.a₃ = 0) (Gpt : W.Point) (htab : TablesOk aenv v W Gpt) :
+    (ha₃ : W.a₃ = 0) (Gpt : W.Point) (off : Nat → Nat) (htab : TablesOk aenv v W Gpt off) :
     ∀ k, 1 ≤ k → k ≤ v "nWin" + 1 → ∀ E, E < 2 ^ blkPos (iqWid v) k →
       trExact (iqWid v) (iqMdl aenv v dim).G (iqMdl aenv v dim).nx
         ((iqMdl aenv v dim).dat (2 ^ iqCtl v)) k E →
       ∃ (x y : ZMod (iqP v)) (h : W.Nonsingular x y),
         trData (iqWid v) (iqMdl aenv v dim).nx ((iqMdl aenv v dim).dat (2 ^ iqCtl v)) k E =
           ptData v x.val y.val ∧
-        WeierstrassCurve.Affine.Point.some x y h = iqVal v (blkPos (iqWid v) k) E • Gpt := by
+        WeierstrassCurve.Affine.Point.some x y h =
+          (iqVal v (blkPos (iqWid v) k) E + offSum off k) • Gpt := by
   have hp : iqP v ≤ 2 ^ v "nb" := Nat.sub_le _ _
   have h2 : 2 ^ v "nb" < 2 ^ (v "nb" + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
   have hc : 2 * (v "nb" + 1) ≤ iqCtl v := by simp only [iqCtl, iqXw]; omega
@@ -297,7 +395,8 @@ theorem iq_traj (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).P
         rw [pow_zero, Nat.div_one, ZMod.val_cast_of_lt htx, ZMod.val_cast_of_lt hty]
         exact firstNx_pt aenv v E (by omega) (by omega)
       · rw [hTG, iqVal_succ, show iqVal v (blkPos (iqWid v) 0) E = 0 from rfl, Nat.zero_add,
-          show blkPos (iqWid v) 0 = 0 from rfl, pow_zero, Nat.div_one]
+          show blkPos (iqWid v) 0 = 0 from rfl, pow_zero, Nat.div_one,
+          show offSum off (0 + 1) = off 0 by simp [offSum]]
     · -- a point addition
       obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
       have hpos : blkPos (iqWid v) (m + 1 + 1) = blkPos (iqWid v) (m + 1) + v "wWin" := rfl
@@ -322,16 +421,22 @@ theorem iq_traj (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).P
         rw [hd, hstep, ← hxy.1, ← hxy.2,
           ZMod.val_cast_of_lt (by unfold affSum; exact ZMod.val_lt _),
           ZMod.val_cast_of_lt (by unfold affSum; exact ZMod.val_lt _)]
-      · rw [← hsum, hPG, hTG, ← add_nsmul, iqVal_mod v (Nat.le_refl _), iqVal_succ v (m + 1) E]
+      · rw [← hsum, hPG, hTG, ← add_nsmul, iqVal_mod v (Nat.le_refl _), iqVal_succ v (m + 1) E,
+          show offSum off (m + 1 + 1) = offSum off (m + 1) + off (m + 1) from
+            Finset.sum_range_succ _ _]
+        rw [← ha]
+        congr 1
+        omega
 
 /-- **The curve** (`hcurve` of `MeanSuccess`) for the model the runs define: on the pairs of
 scalars with every window exact, the data after the windows is the same exactly when the scalars
 `a + dlog·b` are congruent modulo the generator's order, for a curve `W` with `a₁ = a₂ = a₃ = 0`
-over the prime field of `iqP` whose tables hold the multiples of the generator `G`. -/
+over the prime field of `iqP` whose tables hold the masked multiples of the generator `G`: the
+masks shift every pair's point by the same multiple. -/
 theorem iq_curve (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).Prime]
     (W : WeierstrassCurve.Affine (ZMod (iqP v))) (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0)
-    (ha₃ : W.a₃ = 0) (Gpt : W.Point) (hord : addOrderOf Gpt = v "ordR")
-    (htab : TablesOk aenv v W Gpt) (hNA : iqNA v ≤ iqNE v) :
+    (ha₃ : W.a₃ = 0) (Gpt : W.Point) (hord : addOrderOf Gpt = v "ordR") (off : Nat → Nat)
+    (htab : TablesOk aenv v W Gpt off) (hNA : iqNA v ≤ iqNE v) :
     ∀ e e' : Pair (iqNA v) (iqNE v - iqNA v),
       iqExact v (iqMdl aenv v dim) e → iqExact v (iqMdl aenv v dim) e' →
       (iqData v (iqMdl aenv v dim) e = iqData v (iqMdl aenv v dim) e' ↔
@@ -344,12 +449,13 @@ theorem iq_curve (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).
   have key : ∀ e : Pair (iqNA v) (iqNE v - iqNA v), iqExact v (iqMdl aenv v dim) e →
       ∃ (x y : ZMod (iqP v)) (h : W.Nonsingular x y),
         iqData v (iqMdl aenv v dim) e = ptData v x.val y.val ∧
-        WeierstrassCurve.Affine.Point.some x y h = (e.1.val + v "dlog" * e.2.val) • Gpt := by
+        WeierstrassCurve.Affine.Point.some x y h =
+          (e.1.val + v "dlog" * e.2.val + offSum off (v "nWin" + 1)) • Gpt := by
     intro e hex
     have hE : expWord (iqNA v) (iqNE v - iqNA v) e < 2 ^ blkPos (iqWid v) (v "nWin" + 1) := by
       rw [hlast]
       exact lt_of_lt_of_eq (FormalRV.Audit.IonQ.Success.expWord_lt _ _ e) (by congr 1; omega)
-    obtain ⟨x, y, h, hd, hG⟩ := iq_traj aenv v dim W ha₁ ha₂ ha₃ Gpt htab (v "nWin" + 1)
+    obtain ⟨x, y, h, hd, hG⟩ := iq_traj aenv v dim W ha₁ ha₂ ha₃ Gpt off htab (v "nWin" + 1)
       (by omega) le_rfl _ hE hex
     refine ⟨x, y, h, hd, hG.trans ?_⟩
     rw [hlast, iqVal_expWord v hNA]
@@ -367,10 +473,11 @@ theorem iq_curve (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).
       simp only [WeierstrassCurve.Affine.Point.some.injEq]
       exact ⟨ZMod.val_injective _ hx, ZMod.val_injective _ hy⟩
     rw [hG, hG', nsmul_eq_nsmul_iff_modEq, hord] at hpt
-    exact hpt
+    exact Nat.ModEq.add_right_cancel' _ hpt
   · intro hmod
-    have hpt : (e.1.val + v "dlog" * e.2.val) • Gpt = (e'.1.val + v "dlog" * e'.2.val) • Gpt := by
-      rw [nsmul_eq_nsmul_iff_modEq, hord]; exact hmod
+    have hpt : (e.1.val + v "dlog" * e.2.val + offSum off (v "nWin" + 1)) • Gpt =
+        (e'.1.val + v "dlog" * e'.2.val + offSum off (v "nWin" + 1)) • Gpt := by
+      rw [nsmul_eq_nsmul_iff_modEq, hord]; exact Nat.ModEq.add_right _ hmod
     rw [← hG, ← hG'] at hpt
     simp only [WeierstrassCurve.Affine.Point.some.injEq] at hpt
     rw [hpt.1, hpt.2]
@@ -382,6 +489,9 @@ theorem iq_curve (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).
 #verify_clean ptData_inj
 #verify_clean firstNx_pt
 #verify_clean affSum_add
+#verify_clean tab_index
+#verify_clean tablesOk_paper
+#verify_clean tablesOk_exists
 #verify_clean iq_traj
 #verify_clean iq_curve
 

@@ -82,8 +82,10 @@ extension.
 discharges the first two for the model the runs define, at a point that also meets four facts the
 runs on words use (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`; the paper's point meets
 them), for a curve with `a₁ = a₂ = a₃ = 0` over the prime field of `2^nb − cc`, a generator of order
-`ordR` and tables that hold its multiples (standard facts of secp256k1 and of the classical
-precomputation, stated as hypotheses). The other two are not proved.
+`ordR` and tables that hold its masked multiples `(c + μ_k)·G`, the paper's randomized window
+setup with the random start folded into the first window's mask (standard facts of secp256k1 and
+of the classical precomputation, stated as hypotheses; `Exact/Curve.tablesOk_exists`: such masks
+exist whenever a window has fewer addresses than the order). The other two are not proved.
 
 1. **The callees' contracts**
    ([Compilation/Exact/Contracts](Compilation/Exact/Contracts.lean) `IqContracts`), statements
@@ -119,9 +121,10 @@ precomputation, stated as hypotheses). The other two are not proved.
 2. **The curve** (`hcurve`). On the pairs of scalars with every window exact, the data after the
    windows determines the group element `[a + d·b]G`. **Discharged** for the model the runs
    define ([Compilation/Exact/Curve](Compilation/Exact/Curve.lean) `iq_curve`): on exact windows
-   the data is the point the read bits stand for (`iq_traj`, the reduced affine sum being the sum
-   on the curve, Mathlib's `WeierstrassCurve.Affine.Point.add_of_X_ne`), and two points are equal
-   exactly when their scalars are congruent modulo the generator's order.
+   the data is the point the read bits stand for, shifted by the windows' masks (`iq_traj`, the
+   reduced affine sum being the sum on the curve, Mathlib's
+   `WeierstrassCurve.Affine.Point.add_of_X_ne`), and two points shifted by the same masks are
+   equal exactly when their scalars are congruent modulo the generator's order.
 3. **The failure bound** (`hp`). Every pair of scalars has an inexact window with probability at
    most `p` over the masks; for the model the runs define, a window is inexact when its chain's
    conditions (`AddOk`) fail on the data it meets or its result is not the reduced affine sum

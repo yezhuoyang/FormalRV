@@ -191,7 +191,7 @@ words by the reference interpreter of the source), the curve's group law on the 
 masks' failure bound (`hp`) and the fault budget `Λ`. `ionq_mean_success_runs` discharges the first for the
 model the runs define, at a point that meets four further facts (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`,
 `tcD0 ≤ hwid`, all true at the paper's point), and the second for a curve over the prime field of
-`2^nb − cc` whose generator has order `ordR` and whose multiples the tables hold; `hp` for that model
+`2^nb − cc` whose generator has order `ordR` and whose masked multiples the tables hold; `hp` for that model
 and `Λ` are proved nowhere ([semantic guide](../../Semantic/README.md#the-premises)).
 
 One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the

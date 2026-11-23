@@ -46,9 +46,9 @@ At the paper's point (`StochasticSuccess.mean_at_point`, `runs_at_point`): `0.40
 
 `ionq_mean_success_runs`: the same for the model the runs define (`Exact/Model.iqMdl`), the
 callees' premise discharged (`Exact/ModelAdd.iq_contracts`) and the curve discharged
-(`Exact/Curve.iq_curve`) for tables holding the multiples of a generator of order `ordR` on a curve
-over the prime field; left are `hp` for that model, `Λ` and four facts of the point (`2 ≤ kappa`,
-`2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
+(`Exact/Curve.iq_curve`) for tables holding the masked multiples of a generator of order `ordR` on
+a curve over the prime field; left are `hp` for that model, `Λ` and four facts of the point
+(`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
 `ionq_mean_at_point`: at the paper's point, with `p_f = 0.03346` and the budget `0.30731`, at least
 `0.4066`.
 
@@ -236,7 +236,7 @@ open scoped Classical in
 named premise discharged (`Exact/ModelAdd.iq_contracts` for `Exact/Model.iqMdl`) and the curve
 discharged (`Exact/Curve.iq_curve`): a window is exact when its chain of steps meets its
 conditions and computes the reduced affine sum of the table's entry, and the tables hold the
-multiples of a generator of order `ordR` on a curve over the prime field.  Left: the masks'
+masked multiples of a generator of order `ordR` on a curve over the prime field.  Left: the masks'
 failure bound `hp` for that model, the fault budget `Λ`, and four facts of the point the runs on
 words use. -/
 theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
@@ -259,10 +259,11 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
     (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
     (hth : v0 "tcD0" ≤ v0 "hwid")
     -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
-    -- the tables of each choice of the masks holding its multiples
+    -- the tables of each choice of the masks holding its masked multiples (masks `off ω`)
     [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
-    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
+    (hord : addOrderOf Gpt = v0 "ordR") (off : Ω → Nat → Nat)
+    (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt (off ω))
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (p : ℝ)
     (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 (v0 "dim")) e then 0 else 1) ≤ p)
@@ -308,7 +309,7 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
         rwa [row_clauses.1, row_defs] at h
       have hn2 : v0 "nb" + 2 ≤ v0 "w0" + v0 "nWin" * v0 "wWin" :=
         (iq_req_of_requires (F + 6) (c ω) _ (hv ω) hreqω).n2
-      exact Exact.iq_curve (aenv ω) v0 (v0 "dim") W ha₁ ha₂ ha₃ Gpt hord (htab ω)
+      exact Exact.iq_curve (aenv ω) v0 (v0 "dim") W ha₁ ha₂ ha₃ Gpt hord (off ω) (htab ω)
         (by simp only [iqNA, iqNE]; omega))
     w hw0 hw1 p hp Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
@@ -339,10 +340,11 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
     (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
     (hth : v0 "tcD0" ≤ v0 "hwid")
     -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
-    -- the tables of each choice of the masks holding its multiples
+    -- the tables of each choice of the masks holding its masked multiples (masks `off ω`)
     [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
-    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
+    (hord : addOrderOf Gpt = v0 "ordR") (off : Ω → Nat → Nat)
+    (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt (off ω))
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
     (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 (v0 "dim")) e then 0 else 1) ≤
@@ -376,7 +378,7 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
       ∑ ω, w ω *
         (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
   have h := ionq_mean_success_runs F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT
-    hfuel hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1 Resource.Logical.pFail hp Cs hCs
+    hfuel hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord off htab w hw0 hw1 Resource.Logical.pFail hp Cs hCs
     hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
     (30731 / 100000) hΛ ρ hvρ ha hcl
   refine le_trans (iq_value _ ?_) h
@@ -447,10 +449,11 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     -- the values of secp256k1's run the arithmetic reads
     (hS : Exact.IqSecp v0)
     -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
-    -- the tables of each choice of the masks holding its multiples
+    -- the tables of each choice of the masks holding its masked multiples (masks `off ω`)
     [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
-    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
+    (hord : addOrderOf Gpt = v0 "ordR") (off : Ω → Nat → Nat)
+    (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt (off ω))
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
     -- the failure bound over integers
     (hpInt : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
@@ -497,7 +500,7 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (iq_req_of_requires (F + 6) (c ω0) _ (hv ω0) hreq0).n2
   exact ionq_mean_at_point F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
     (by rw [hS.kappa]; norm_num) (by rw [hS.delta]; norm_num) (by rw [hS.gTr]; norm_num)
-    (by rw [hS.d0, hS.hwid]; norm_num) W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1
+    (by rw [hS.d0, hS.hwid]; norm_num) W ha₁ ha₂ ha₃ Gpt hord off htab w hw0 hw1
     (hp_of_int v0 aenv (v0 "dim") A0 (Exact.iqPoint_secp hS) (by simp only [iqNA, iqNE]; omega)
       w hw0 _ hpInt)
     Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
