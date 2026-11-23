@@ -1,4 +1,4 @@
-import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModNeg
+import FormalRV.Audit.IonQ.Semantic.Compilation.Run.Slices
 import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 
 /-!
@@ -19,6 +19,16 @@ reduced operands each is the reduced residue, outside a failure set it names.
 * `NegOk`, `negVal_mod`: the negation modulo `p`, when its complement is exact and its value is
   `0` or has a top `tau` bit unlike its low bit.
 
+* `wrapS`, `wrapC`, `wrapVal_gen`, `WrapExact`, `wrapVal_zmod`: the wrap addition into the top
+  `w` bits of a target of `t + w` bits adds `2^t·X` modulo `2^(t + w) − K` unless adding `K`
+  after the carry overflows the low `kap` bits;
+* `complCVal_eq`, `WrapSubExact`, `wrapSubVal_pos`, `wrapSubVal_zmod`: the wrap subtraction
+  subtracts `2^t·X` modulo `2^(t + w) − K` when its complements and addition are exact;
+* `localAddVal_eq`, `LocalSubExact`, `localSubVal_eq`: the addition into a window, and the
+  subtraction from it, are exact when the window does not carry out or borrow;
+* `dSign`, `DigitExact`, `digitVal_int`, `DigitsExact`, `digitsVal_int`: the five digits of the
+  constant add the signed digit sum times the slice, when each is exact.
+
 These failure sets are the approximate arithmetic's, which the paper's failure rate bounds.
 -/
 
@@ -26,7 +36,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_iff)
+open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_iff carryAtB_congr_below)
 open GEWordContract (setRegN)
 
 /-- A register written over the low `kap` bits of a number, the rest kept. -/
@@ -139,10 +149,231 @@ theorem negVal_mod {n kap tau K T : Nat} (hK1 : 1 ≤ K) (hK : K - 1 ≤ 2 ^ kap
     · exact absurd h2 h0
     · rw [h2, if_neg Bool.false_ne_true, Nat.xor_zero, Nat.mod_eq_of_lt (by omega)]
 
+/-! ## Into the top bits of a register, and digits -/
+
+/-- The target after the wrap addition's `w`-bit sum, before `K` is added. -/
+def wrapS (w t X T : Nat) : Nat := T % 2 ^ t + 2 ^ t * ((X % 2 ^ w + T / 2 ^ t) % 2 ^ w)
+
+/-- The wrap addition carries out. -/
+def wrapC (w t X T : Nat) : Prop := 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
+
+instance (w t X T : Nat) : Decidable (wrapC w t X T) := Nat.decLe _ _
+
+/-- **The wrap addition into the top `w` bits of a target of `t + w` bits**: the addend's low `w`
+bits added at `2^t`, `2^(t + w)` folded into `K` after a carry, when adding `K` does not overflow
+the low `kap` bits. -/
+theorem wrapVal_gen {w kap t K X T : Nat} (hT : T < 2 ^ (t + w))
+    (hov : wrapS w t X T % 2 ^ kap + (if wrapC w t X T then K else 0) < 2 ^ kap) :
+    wrapVal w kap t K X T + (if wrapC w t X T then 2 ^ (t + w) else 0) =
+      T + 2 ^ t * (X % 2 ^ w) + (if wrapC w t X T then K else 0) := by
+  unfold wrapS wrapC at *
+  have hTh : T / 2 ^ t < 2 ^ w := Nat.div_lt_of_lt_mul (by rw [← pow_add]; exact hT)
+  have hx : X % 2 ^ w < 2 ^ w := Nat.mod_lt _ (by positivity)
+  have hcar : carryAtB X (T >>> t) w = decide (2 ^ w ≤ X % 2 ^ w + T / 2 ^ t) := by
+    rw [Nat.shiftRight_eq_div_pow, ← carryAtB_iff hx hTh]
+    refine carryAtB_congr_below _ _ _ _ w (fun i hi ↦ ?_) (fun _ _ ↦ rfl) w le_rfl
+    rw [Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
+  have hS : setRegN T t w (X + (T >>> t)) =
+      T % 2 ^ t + 2 ^ t * ((X % 2 ^ w + T / 2 ^ t) % 2 ^ w) := by
+    unfold setRegN
+    rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow,
+      Nat.div_eq_of_lt (show T < 2 ^ (t + w) from hT), Nat.mul_zero, Nat.add_zero, Nat.add_mod X,
+      Nat.mod_eq_of_lt hTh]
+  unfold wrapVal wrapCarry
+  rw [hS, hcar, setRegN_low]
+  have hTd := Nat.mod_add_div T (2 ^ t)
+  generalize hSdef : T % 2 ^ t + 2 ^ t * ((X % 2 ^ w + T / 2 ^ t) % 2 ^ w) = S at hov ⊢
+  have hdiv := Nat.mod_add_div S (2 ^ kap)
+  have hA : (X % 2 ^ w + T / 2 ^ t) % 2 ^ w +
+      (if 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t then 2 ^ w else 0) = X % 2 ^ w + T / 2 ^ t := by
+    by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
+    · rw [if_pos hc, Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]
+      omega
+    · rw [if_neg hc, Nat.mod_eq_of_lt (by omega), Nat.add_zero]
+  have hsum := congrArg (fun z ↦ 2 ^ t * z) hA
+  simp only [Nat.mul_add] at hsum
+  rw [Nat.add_mod]
+  by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
+  · simp only [hc, decide_true, if_true] at hov hsum ⊢
+    have hK : K % 2 ^ kap = K := Nat.mod_eq_of_lt (by omega)
+    rw [hK, Nat.add_comm K, Nat.mod_eq_of_lt (by omega), pow_add]
+    omega
+  · simp only [hc, decide_false, if_false, Bool.false_eq_true, Nat.mul_zero,
+      Nat.add_zero] at hov hsum ⊢
+    rw [Nat.zero_mod, Nat.zero_add, Nat.mod_mod]
+    omega
+
+/-- The written target's low bits are the target's when `kap ≤ t`. -/
+theorem wrapS_low {w kap t X T : Nat} (hkt : kap ≤ t) :
+    wrapS w t X T % 2 ^ kap = T % 2 ^ kap := by
+  unfold wrapS
+  obtain ⟨d, rfl⟩ : ∃ d, t = kap + d := ⟨t - kap, by omega⟩
+  rw [pow_add, Nat.mul_assoc, Nat.add_mul_mod_self_left, Nat.mod_mul_right_mod]
+
+/-- **`2^n` is `K` modulo `2^n − K`.** -/
+theorem two_pow_zmod {n K : Nat} (hK : K ≤ 2 ^ n) :
+    ((2 ^ n : ℕ) : ZMod (2 ^ n - K)) = (K : ZMod (2 ^ n - K)) := by
+  rw [congrArg (Nat.cast : ℕ → ZMod (2 ^ n - K)) (show 2 ^ n = (2 ^ n - K) + K by omega),
+    Nat.cast_add, ZMod.natCast_self, zero_add]
+
+/-- When the wrap addition is exact: the target fits, and adding `K` after a carry does not
+overflow the low `kap` bits. -/
+def WrapExact (w kap t K X T : Nat) : Prop :=
+  T < 2 ^ (t + w) ∧ wrapS w t X T % 2 ^ kap + (if wrapC w t X T then K else 0) < 2 ^ kap
+
+/-- **The wrap addition adds at `2^t` modulo `2^m − K`**, `m = t + w`, when exact. -/
+theorem wrapVal_zmod {w kap t K X T m : Nat} (hm : t + w = m) (hK : K ≤ 2 ^ m)
+    (hw : WrapExact w kap t K X T) :
+    ((wrapVal w kap t K X T : ℕ) : ZMod (2 ^ m - K)) = T + 2 ^ t * (X % 2 ^ w : ℕ) := by
+  subst hm
+  have h := congrArg (fun z : ℕ ↦ (z : ZMod (2 ^ (t + w) - K)))
+    (wrapVal_gen (kap := kap) (K := K) hw.1 hw.2)
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow] at h
+  split_ifs at h
+  · rw [two_pow_zmod hK] at h
+    push_cast at h ⊢
+    linear_combination h
+  · push_cast at h ⊢
+    linear_combination h
+
+/-- **The complement after `K` is added into the low bits**: `2^n − 1 − T − K`, when the low
+`kap` bits do not overflow and the sum fits. -/
+theorem complCVal_eq {n kap K T : Nat} (hT : T + K < 2 ^ n) (hov : T % 2 ^ kap + K < 2 ^ kap) :
+    complCVal n kap K T = 2 ^ n - 1 - T - K := by
+  unfold complCVal cmplN
+  rw [setRegN_low]
+  have h1 := Nat.mod_add_div T (2 ^ kap)
+  have hK : (K + T) % 2 ^ kap = T % 2 ^ kap + K := by
+    rw [Nat.add_mod, Nat.mod_eq_of_lt (show K < 2 ^ kap by omega), Nat.add_comm,
+      Nat.mod_eq_of_lt hov]
+  rw [hK, show T % 2 ^ kap + K + 2 ^ kap * (T / 2 ^ kap) = T + K by omega,
+    Nat.mod_eq_of_lt hT]
+  omega
+
+/-- When the wrap subtraction is exact: both complements and the wrap addition. -/
+def WrapSubExact (w kap t K X T : Nat) : Prop :=
+  T + K < 2 ^ (t + w) ∧ T % 2 ^ kap + K < 2 ^ kap ∧
+    wrapS w t X (2 ^ (t + w) - 1 - T - K) % 2 ^ kap +
+      (if wrapC w t X (2 ^ (t + w) - 1 - T - K) then K else 0) < 2 ^ kap ∧
+    wrapVal w kap t K X (2 ^ (t + w) - 1 - T - K) + K < 2 ^ (t + w) ∧
+    wrapVal w kap t K X (2 ^ (t + w) - 1 - T - K) % 2 ^ kap + K < 2 ^ kap
+
+/-- **The wrap subtraction subtracts at `2^t` modulo `2^(t + w) − K`**: with `c` the carry of its
+wrap addition, `wrapSubVal + 2^t·x = T + c·(2^(t + w) − K)`. -/
+theorem wrapSubVal_pos {w kap t K X T : Nat} (hK : K ≤ 2 ^ (t + w))
+    (h : WrapSubExact w kap t K X T) :
+    wrapSubVal w kap t K X T + 2 ^ t * (X % 2 ^ w) = T +
+      (if wrapC w t X (2 ^ (t + w) - 1 - T - K) then 2 ^ (t + w) - K else 0) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  unfold wrapSubVal
+  rw [complCVal_eq h1 h2]
+  have hw := wrapVal_gen (X := X) (show 2 ^ (t + w) - 1 - T - K < 2 ^ (t + w) by omega) h3
+  rw [complCVal_eq h4 h5]
+  split_ifs at hw ⊢ with hc
+  · omega
+  · omega
+
+/-- **The addition into a window is exact addition at `2^t`** when it does not carry out of the
+window. -/
+theorem localAddVal_eq {w rr t X T : Nat}
+    (h : T / 2 ^ t % 2 ^ (w + rr) + X % 2 ^ w < 2 ^ (w + rr)) :
+    localAddVal w rr t X T = T + 2 ^ t * (X % 2 ^ w) := by
+  unfold localAddVal setRegN
+  rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
+  have h1 : (X % 2 ^ w + T / 2 ^ t) % 2 ^ (w + rr) = X % 2 ^ w + T / 2 ^ t % 2 ^ (w + rr) := by
+    rw [Nat.add_mod, Nat.mod_eq_of_lt (show X % 2 ^ w < 2 ^ (w + rr) from lt_of_lt_of_le
+      (Nat.mod_lt _ (by positivity)) (Nat.pow_le_pow_right (by norm_num) (by omega))),
+      Nat.mod_eq_of_lt (by omega)]
+  rw [h1]
+  have hT1 := Nat.mod_add_div T (2 ^ t)
+  have hT2 := Nat.mod_add_div (T / 2 ^ t) (2 ^ (w + rr))
+  rw [Nat.div_div_eq_div_mul, ← pow_add] at hT2
+  have e := congrArg (fun z ↦ 2 ^ t * z) hT2
+  simp only [Nat.mul_add, ← Nat.mul_assoc, ← pow_add] at e
+  rw [Nat.mul_add]
+  omega
+
+/-- When the subtraction from a window is exact: both complements and the window's addition. -/
+def LocalSubExact (n kap K w rr t X T : Nat) : Prop :=
+  T + K < 2 ^ n ∧ T % 2 ^ kap + K < 2 ^ kap ∧
+    (2 ^ n - 1 - T - K) / 2 ^ t % 2 ^ (w + rr) + X % 2 ^ w < 2 ^ (w + rr) ∧
+    2 ^ t * (X % 2 ^ w) ≤ T ∧
+    (2 ^ n - 1 - T - K + 2 ^ t * (X % 2 ^ w)) % 2 ^ kap + K < 2 ^ kap
+
+/-- **The subtraction from a window is exact subtraction at `2^t`**, when exact. -/
+theorem localSubVal_eq {n kap K w rr t X T : Nat} (h : LocalSubExact n kap K w rr t X T) :
+    localSubVal n kap K w rr t X T = T - 2 ^ t * (X % 2 ^ w) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  unfold localSubVal
+  rw [complCVal_eq h1 h2]
+  have hl := localAddVal_eq (rr := rr) (t := t) (X := X) h3
+  unfold localAddVal at hl
+  rw [hl, complCVal_eq (by omega) h5]
+  omega
+
+/-! ## Digits -/
+
+/-- The sign of a digit: `+1` for `sg = 0`, `−1` otherwise. -/
+def dSign (sg : Nat) : ℤ := if sg = 0 then 1 else -1
+
+/-- The flipped digit has the opposite sign. -/
+theorem dSign_flip (s : Nat) : dSign (1 - s) = -dSign s := by
+  unfold dSign; split_ifs <;> omega
+
+/-- When a digit is exact: its window addition does not carry out, or its subtraction is exact. -/
+def DigitExact (sg n kap K w rr t X T : Nat) : Prop :=
+  if sg = 0 then T / 2 ^ t % 2 ^ (w + rr) + X % 2 ^ w < 2 ^ (w + rr)
+  else LocalSubExact n kap K w rr t X T
+
+/-- **A digit adds or subtracts at `2^t`**, when exact. -/
+theorem digitVal_int {sg n kap K w rr t X T : Nat} (h : DigitExact sg n kap K w rr t X T) :
+    (digitVal sg n kap K w rr t X T : ℤ) = T + dSign sg * (2 ^ t * (X % 2 ^ w) : ℕ) := by
+  unfold digitVal dSign
+  unfold DigitExact at h
+  split_ifs at h ⊢ with hs
+  · rw [localAddVal_eq h]; push_cast; ring
+  · rw [localSubVal_eq h, Nat.cast_sub h.2.2.2.1]; ring
+
+/-- When the first `k` digits are exact, each on the target the digits before it leave. -/
+def DigitsExact (sg t : Nat → Nat) (n kap K w rr X : Nat) : Nat → Nat → Prop
+  | 0, _ => True
+  | k + 1, T => DigitsExact sg t n kap K w rr X k T ∧
+      DigitExact (sg k) n kap K w rr (t k) X (digitsVal sg t n kap K w rr X k T)
+
+/-- **The digits add the signed digit sum times the slice**, when exact. -/
+theorem digitsVal_int {sg t : Nat → Nat} {n kap K w rr X : Nat} :
+    ∀ k T, DigitsExact sg t n kap K w rr X k T →
+      (digitsVal sg t n kap K w rr X k T : ℤ) =
+        T + (∑ j ∈ Finset.range k, dSign (sg j) * 2 ^ t j) * (X % 2 ^ w : ℕ)
+  | 0, T, _ => by simp [digitsVal]
+  | k + 1, T, ⟨h1, h2⟩ => by
+      show (digitVal (sg k) n kap K w rr (t k) X (digitsVal sg t n kap K w rr X k T) : ℤ) = _
+      rw [digitVal_int h2, digitsVal_int k T h1, Finset.sum_range_succ]
+      push_cast
+      ring
+
+/-- **The wrap subtraction subtracts at `2^t` modulo `2^m − K`**, `m = t + w`, when exact. -/
+theorem wrapSubVal_zmod {w kap t K X T m : Nat} (hm : t + w = m) (hK : K ≤ 2 ^ m)
+    (h : WrapSubExact w kap t K X T) :
+    ((wrapSubVal w kap t K X T : ℕ) : ZMod (2 ^ m - K)) = T - 2 ^ t * (X % 2 ^ w : ℕ) := by
+  subst hm
+  have e := congrArg (fun z : ℕ ↦ (z : ZMod (2 ^ (t + w) - K))) (wrapSubVal_pos hK h)
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow] at e
+  split_ifs at e
+  · rw [ZMod.natCast_self, add_zero] at e
+    push_cast at e ⊢
+    linear_combination e
+  · push_cast at e ⊢
+    linear_combination e
+
 #verify_clean wrapVal_eq
 #verify_clean wrapVal_mod
 #verify_clean complVal_eq
 #verify_clean subVal_mod
 #verify_clean negVal_mod
+#verify_clean wrapVal_zmod
+#verify_clean wrapSubVal_zmod
+#verify_clean localSubVal_eq
+#verify_clean digitsVal_int
 
 end FormalRV.Audit.IonQ.Compilation.Run
