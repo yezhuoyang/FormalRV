@@ -73,7 +73,7 @@ extension.
 | rounding of the rows' bounds | `1/pGoodDen` | each row carries its run's probability rounded down to a multiple of `1/pGoodDen` |
 | `E` | `≤ 2·10⁻⁵` | 466 exponent bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`StochasticSuccess.printed_budget_at_point`) |
 | `Λ` | `≤ 0.30731` | the paper's own count of logical operations at its own rates (`Resource/Logical/SuccessModel`); not the locations of a validated listing |
-| mean success | `≥ 0.4066` | `StochasticSuccess.mean_at_point` |
+| mean success | `≥ 0.4066` | `StochasticSuccess.mean_at_point`; for the artifact, the callees' contracts and the curve discharged: `MeanSuccess.ionq_mean_at_point` |
 | runs | `≤ 2.46` | `StochasticSuccess.runs_at_point` |
 
 ## The premises

@@ -48,6 +48,8 @@ callees' premise discharged (`Exact/ModelAdd.iq_contracts`) and the curve discha
 (`Exact/Curve.iq_curve`) for tables holding the multiples of a generator of order `ordR` on a curve
 over the prime field; left are `hp` for that model, `Λ` and four facts of the point (`2 ≤ kappa`,
 `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
+`ionq_mean_at_point`: at the paper's point, with `p_f = 0.03346` and the budget `0.30731`, at least
+`0.4066`.
 -/
 
 set_option autoImplicit false
@@ -303,7 +305,87 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
     w hw0 hw1 p hp Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
 
+open scoped Classical in
+/-- **The paper's point**: `ionq_mean_success_runs` at `w0 = 18`, `nWin = 28`, `wWin = 16`, the
+order of secp256k1, bounds rounded to millionths, the paper's failure rate `p_f = 0.03346` and
+fault budget `0.30731`: the mean over the masks of the probability that the artifact's records
+hold a good pair is at least `0.4066` (so at most `2.46` runs, `StochasticSuccess.runs_at_point`).
+-/
+theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
+    (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
+    (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
+    (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
+    (hargs : ∀ ω name, name ≠ "dim" →
+      (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
+    (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
+      (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
+    (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
+      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+    (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
+    (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
+    (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)
+    (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
+    (hfuel : ∀ ω, ∃ f₀ G₀,
+      inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    -- four facts of the paper's point the runs on words use
+    (hk2 : 2 ≤ v0 "kappa") (hd2 : 2 ≤ v0 "delta") (ht2 : 2 ≤ v0 "gTr")
+    (hth : v0 "tcD0" ≤ v0 "hwid")
+    -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
+    -- the tables of each choice of the masks holding its multiples
+    [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
+    (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
+    (hord : addOrderOf Gpt = v0 "ordR") (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt)
+    (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
+    (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
+      ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 (v0 "dim")) e then 0 else 1) ≤
+        Resource.Logical.pFail)
+    -- the command each run's source eventually lowers to, and the run's bound
+    (Cs : Ω → BaseCom (v0 "dim"))
+    (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
+    (hnum : ∀ ω, (num ω : ℝ) ≤ (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) ∧
+      (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) < num ω + 1)
+    -- the machine, each run's footprint and realisation
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : iqR0 v0 + iqNE v0 ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v0 "dim")
+    (f F' sites r : Ω → Nat)
+    (hfit : ∀ ω, groundFit (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω) ab mb ma
+      (env ω) iqArtifact.prog = some (sites ω, r ω))
+    (hsites : ∀ ω, sites ω ≤ Bmax) (hrec : ∀ ω, r ω ≤ Rmax)
+    (N : Ω → Square (v0 "dim") → Square (v0 "dim")) (qs : Ω → List ℝ)
+    (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
+      (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
+    (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ 30731 / 100000)
+    (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
+    (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
+      iqRow.assumes (ρ ω))
+    (hcl : ∀ ω, FormalRV.QParamSpecPPM.Junk.CleanOn (v0 "dim") (pool ma mb (mb + r ω)) (ρ ω))
+    -- the paper's point
+    (hW0 : v0 "w0" = 18) (hnW : v0 "nWin" = 28) (hwW : v0 "wWin" = 16)
+    (hordR : v0 "ordR" = Resource.Logical.secpOrder) (hden : v0 "pGoodDen" = 10 ^ 6) :
+    (4066 : ℝ) / 10 ^ 4 ≤
+      ∑ ω, w ω *
+        (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
+  have h := ionq_mean_success_runs F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT
+    hfuel hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord htab w hw0 hw1 Resource.Logical.pFail hp Cs hCs
+    hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
+    (30731 / 100000) hΛ ρ hvρ ha hcl
+  refine le_trans (iq_value _ ?_) h
+  rw [hW0, hnW, hwW, hordR, hden]
+  have hb := Resource.Logical.oracle_bound.1
+  have hs := Resource.Logical.sqrt_mosca
+  unfold Resource.Logical.moscaBound at hb hs
+  have hpos : 0 ≤ Real.sqrt (((Resource.Logical.secpOrder : ℝ) - 1) /
+      Resource.Logical.secpOrder * (8 / Real.pi ^ 2) ^ 2) - 2 * Resource.Logical.pFail := by
+    unfold Resource.Logical.pFail; linarith [hs.1]
+  rw [max_eq_right hpos]
+  push_cast
+  norm_num
+  linarith
+
 #verify_clean ionq_mean_success
 #verify_clean ionq_mean_success_runs
+#verify_clean ionq_mean_at_point
 
 end FormalRV.Audit.IonQ.Compilation

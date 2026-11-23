@@ -183,6 +183,7 @@ The theorems, in the order they compose:
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
 | `iq_first`, `iq_add`, `iq_contracts`, `iq_curve`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; and, on exact windows, the data the point the read bits stand for on the curve (`iq_curve`: data equal exactly when `a + dlog·b` is congruent modulo the generator's order); so the mean bound holds with `hp` for that model and `Λ` left |
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
+| `ionq_mean_at_point` | the artifact's mean success at the paper's point, at least `0.4066`, with the callees' contracts and the curve discharged: left are the failure rate `0.03346` of the model the runs define, the budget `0.30731`, the curve's facts and four facts of the point |
 
 The chain's premises, named hypotheses of `ionq_mean_success`: the two callees' contracts (`IqContracts`:
 for an integer model, the model reads the words of the first lookup and the runs of the point additions on
