@@ -657,11 +657,15 @@ Toffolis; `CczLeaf/AndRef.lean`), with the run rule `runSound_and` and the endpo
 `CczLeaf/AndEndpoint.lean`). Where every Toffoli the refinement resets finds its target at `|0>`
 (`CcxClean`), the refinement has the source's channel (`andRef_elim`), so the artifact meets the source's
 specification (`endpoint_spec_and`, `CczLeaf/AndElim.lean`); the premise is established on a command by
-`CleanTriple` and on a source by the judgment `ZeroJ` (`CczLeaf/AndClean.lean`).
+`CleanTriple` and on a source by the judgment `CleanJ` (`CczLeaf/AndClean.lean`: known bits and known
+agreements of two wires, sound for every execution of a judged source). For `AliceBob.prog` its contracts are
+`Audit/AliceBob/Semantic/Clean`, and the cat-form stage meets the program row with the premise proved
+(`cat_artifact_meets_spec_e2e`, `Audit/AliceBob/Semantic/Compilation/CatEndToEnd.lean`).
 `Examples/MeasAdder/AndEndpoint.lean` takes the measured adder at two bits through all of it: under `.andOpen`
 it meets the program row with every wire beyond the adder at `|0>` (`measAdder_and_meets_spec`). On
 `MeasAdder.prog` (12 gadgets) and `AliceBob.prog` (52 gadgets) Lean's text under `.andOpen` is OCaml's under
-`--and-open` for every gadget and for the program, checked by kernel reduction against the OCaml output; no
-`--and-open` artifact is installed. Not in Lean: `S-AND` at a window that is not the head of its run, or whose
+`--and-open` for every gadget and for the program, checked by kernel reduction against the OCaml output; the
+installed `--and-open` artifacts are the cat-form stages `AliceBobCat.qppm` and `AliceBobLdpcCat.qppm`, whose
+bodies are Lean's compilation under `.andOpen` (`Audit/AliceBob/Semantic/Compilation/CatStage.lean`). Not in Lean: `S-AND` at a window that is not the head of its run, or whose
 run's first source gate is not its Toffoli (OCaml lays `AndTel` there, Lean `S-ACCX`); neither program has
 such a window.

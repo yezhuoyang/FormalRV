@@ -100,7 +100,7 @@
   {
    "name": "toffoli_form",
    "source": "OURS",
-   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen) of the cat-form measurement-level stage it is lowered from (prepare_mapped_qppm --and-open); the cell is correct on a target in |0>, a premise the compiler does not check; what of the cat form is proved in Lean is in finding A19."
+   "text": "The encoded stage takes every Toffoli as the AND cell (TofAndOpen) of the cat-form measurement-level stage it is lowered from (prepare_mapped_qppm --and-open); the cell is correct on a target in |0>, which Lean proves for every Toffoli of the program (source_ccx_clean); the cat stage meets the program's row (cat_artifact_meets_spec_e2e); its fault budget is not proved (finding A19)."
   }
  ]
 }
