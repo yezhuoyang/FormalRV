@@ -329,6 +329,10 @@ theorem zswapVal_eq {n tau K : Nat} {z : Bool} {T : Nat} (h : ZswapExact n tau K
 theorem xorAll_lt (z : Bool) {n V : Nat} (hV : V < 2 ^ n) : xorAll z n V < 2 ^ n := by
   unfold xorAll cmplN; cases z <;> simp <;> omega
 
+/-- The register complemented: `2^n − 1 − V`. -/
+theorem xorAll_true_val {n V : Nat} (hV : V < 2 ^ n) : xorAll true n V = 2 ^ n - 1 - V := by
+  unfold xorAll cmplN; rw [if_pos rfl, Nat.mod_eq_of_lt hV]
+
 theorem xorLow_lt (z : Bool) {n V : Nat} (hV : V < 2 ^ n) : xorLow z n V = xorAll z n V := by
   unfold xorLow
   rw [setRegN_low, Nat.mod_eq_of_lt (xorAll_lt z hV), Nat.div_eq_of_lt hV, Nat.mul_zero,
@@ -349,13 +353,16 @@ theorem xorAll_zmod {n K : Nat} (z : Bool) {V : Nat} (hK : K ≤ 2 ^ n) (hK1 : 1
   · simp only [if_true]
     rw [Nat.mod_eq_of_lt hV, cpl_zmod hK hK1 hV]
 
-/-- When a step of the division is exact: the operand reduced, the register complemented under
-the flag reduced, its wrap addition exact, the sum complemented back reduced, and its halving
-exact. -/
+/-- When a step of the division is exact: the operand reduced, the wrap addition of the register
+complemented under the flag not overflowing its low bits, the sum complemented back reduced, and
+its halving exact.  The sum itself need not be reduced: under the flag a sum in `[2^n − K, 2^n)`
+complements to its residue. -/
 def DivAddExact (n kap K : Nat) (z : Bool) (A B : Nat) : Prop :=
-  A < 2 ^ n - K ∧ B < 2 ^ n ∧ xorAll z n B < 2 ^ n - K ∧ AddOk n kap K A (xorAll z n B) ∧
-    xorAll z n ((A + xorAll z n B) % (2 ^ n - K)) < 2 ^ n - K ∧
-    HalveExact kap K (xorAll z n ((A + xorAll z n B) % (2 ^ n - K)))
+  A < 2 ^ n - K ∧ B < 2 ^ n ∧
+    (A + xorAll z n B) % 2 ^ n % 2 ^ kap + (if 2 ^ n ≤ A + xorAll z n B then K else 0) <
+      2 ^ kap ∧
+    xorAll z n (wrapVal n kap 0 K A (xorAll z n B)) < 2 ^ n - K ∧
+    HalveExact kap K (xorAll z n (wrapVal n kap 0 K A (xorAll z n B)))
 
 /-- **A step of the division halves the register plus or minus the operand** modulo `2^n − K`,
 when exact: `2·D = B ± A`, `D` reduced. -/
@@ -363,19 +370,15 @@ theorem divAddVal_zmod {n kap K : Nat} {z : Bool} {A B : Nat} (hn : 1 ≤ n) (hk
     (hKo : K % 2 = 1) (hK : K ≤ 2 ^ n) (h : DivAddExact n kap K z A B) :
     (divAddVal n kap K z A B : ZMod (2 ^ n - K)) * 2 = B + (if z then -(A : ZMod (2 ^ n - K))
       else A) ∧ divAddVal n kap K z A B < 2 ^ n - K := by
-  obtain ⟨hA, hB, hV, hok, hV2, hh⟩ := h
+  obtain ⟨hA, hB, hkc, hR, hh⟩ := h
   have hK1 : 1 ≤ K := by omega
+  have hV := xorAll_lt z hB
+  obtain ⟨eS, hS⟩ := wrapVal_zmod0 hk hK (by omega : A < 2 ^ n) hV hkc
   unfold divAddVal
-  rw [xorLow_lt z hB, addLow_lt (xorAll_lt z hB), wrapVal_mod hA hV hok,
-    Nat.mod_eq_of_lt (show (A + xorAll z n B) % (2 ^ n - K) < 2 ^ n by
-      have := Nat.mod_lt (A + xorAll z n B) (show 0 < 2 ^ n - K by omega); omega),
-    xorLow_lt z (show (A + xorAll z n B) % (2 ^ n - K) < 2 ^ n by
-      have := Nat.mod_lt (A + xorAll z n B) (show 0 < 2 ^ n - K by omega); omega)]
-  obtain ⟨e, hlt⟩ := halveVal_zmod hn hk hKo hV2 hh
+  rw [xorLow_lt z hB, addLow_lt hV, Nat.mod_eq_of_lt hS, xorLow_lt z hS]
+  obtain ⟨e, hlt⟩ := halveVal_zmod hn hk hKo hR hh
   refine ⟨?_, hlt⟩
-  rw [e, xorAll_zmod z hK hK1 (show (A + xorAll z n B) % (2 ^ n - K) < 2 ^ n by
-      have := Nat.mod_lt (A + xorAll z n B) (show 0 < 2 ^ n - K by omega); omega),
-    ZMod.natCast_mod, Nat.cast_add, xorAll_zmod z hK hK1 hB]
+  rw [e, xorAll_zmod z hK hK1 hS, eS, xorAll_zmod z hK hK1 hB]
   cases z
   · simp only [Bool.false_eq_true, if_false]; ring
   · simp only [if_true]; ring
@@ -414,19 +417,17 @@ theorem divStep_zmod {n kap tau fix K : Nat} {z : Bool} {A B : Nat} (hn : 1 ≤ 
   · rw [if_neg hf, zswapVal_zmod (h.1 hf)]
 
 /-- When a step of the multiplication is exact: the accumulator and the operand reduced, the
-doubling exact, the double complemented unless the flag is set reduced, the wrap addition exact,
-the sum complemented back reduced, and the swap of zero and the modulus, when the step asks for
-it, exact and reduced. -/
+doubling exact, the wrap addition of the double complemented unless the flag is set not
+overflowing its low bits, the swap of zero and the modulus, when the step asks for it, exact, and
+the step's value reduced.  The sum itself need not be reduced: without the flag a sum in
+`[2^n − K, 2^n)` complements to its residue, and with it the swap sends a sum `2^n − K` to `0`. -/
 def MulStepExact (n kap tau fix K : Nat) (z : Bool) (A B : Nat) : Prop :=
   A < 2 ^ n - K ∧ B < 2 ^ n - K ∧ DoubleExact n kap K B ∧
-    xorAll (!z) n (doubleVal n kap K B) < 2 ^ n - K ∧
-    AddOk n kap K A (xorAll (!z) n (doubleVal n kap K B)) ∧
-    xorAll (!z) n ((A + xorAll (!z) n (doubleVal n kap K B)) % (2 ^ n - K)) < 2 ^ n - K ∧
-    (fix ≠ 0 →
-      ZswapExact n tau K z
-        (xorAll (!z) n ((A + xorAll (!z) n (doubleVal n kap K B)) % (2 ^ n - K))) ∧
-      zswapVal n tau K z
-        (xorAll (!z) n ((A + xorAll (!z) n (doubleVal n kap K B)) % (2 ^ n - K))) < 2 ^ n - K)
+    (A + xorAll (!z) n (doubleVal n kap K B)) % 2 ^ n % 2 ^ kap +
+      (if 2 ^ n ≤ A + xorAll (!z) n (doubleVal n kap K B) then K else 0) < 2 ^ kap ∧
+    (fix ≠ 0 → ZswapExact n tau K z
+      (xorAll (!z) n (wrapVal n kap 0 K A (xorAll (!z) n (doubleVal n kap K B))))) ∧
+    mulStepVal n kap tau fix K z A B < 2 ^ n - K
 
 /-- **A step of the multiplication doubles the accumulator and adds or subtracts the operand**
 modulo `2^n − K`, when exact: `2·B ± A`, reduced. -/
@@ -435,29 +436,25 @@ theorem mulStepVal_zmod {n kap tau fix K : Nat} {z : Bool} {A B : Nat} (hn : 1 �
     (mulStepVal n kap tau fix K z A B : ZMod (2 ^ n - K)) =
       2 * B + (if z then (A : ZMod (2 ^ n - K)) else -A) ∧
     mulStepVal n kap tau fix K z A B < 2 ^ n - K := by
-  obtain ⟨hA, hB, hD, hV, hok, hV2, hz⟩ := h
+  obtain ⟨hA, hB, hD, hkc, hz, hlt⟩ := h
   have hK1 : 1 ≤ K := by omega
   obtain ⟨eD, hDl⟩ := doubleVal_zmod hn hk hKo hB hD
-  have hS : (A + xorAll (!z) n (doubleVal n kap K B)) % (2 ^ n - K) < 2 ^ n := by
-    have := Nat.mod_lt (A + xorAll (!z) n (doubleVal n kap K B)) (show 0 < 2 ^ n - K by omega)
-    omega
+  have hD2 : doubleVal n kap K B < 2 ^ n := by omega
+  have hV := xorAll_lt (!z) hD2
+  obtain ⟨eS, hS⟩ := wrapVal_zmod0 hk hK (by omega : A < 2 ^ n) hV hkc
+  refine ⟨?_, hlt⟩
   unfold mulStepVal
-  rw [xorLow_lt (!z) (show doubleVal n kap K B < 2 ^ n by omega),
-    addLow_lt (xorAll_lt (!z) (show doubleVal n kap K B < 2 ^ n by omega)),
-    wrapVal_mod hA hV hok, Nat.mod_eq_of_lt hS, xorLow_lt (!z) hS,
+  rw [xorLow_lt (!z) hD2, addLow_lt hV, Nat.mod_eq_of_lt hS, xorLow_lt (!z) hS,
     fixLow_lt hK1 (xorAll_lt (!z) hS)]
-  have hval : (xorAll (!z) n ((A + xorAll (!z) n (doubleVal n kap K B)) % (2 ^ n - K)) :
+  have hval : (xorAll (!z) n (wrapVal n kap 0 K A (xorAll (!z) n (doubleVal n kap K B))) :
       ZMod (2 ^ n - K)) = 2 * B + (if z then (A : ZMod (2 ^ n - K)) else -A) := by
-    rw [xorAll_zmod (!z) hK hK1 hS, ZMod.natCast_mod, Nat.cast_add,
-      xorAll_zmod (!z) hK hK1 (show doubleVal n kap K B < 2 ^ n by omega), eD]
+    rw [xorAll_zmod (!z) hK hK1 hS, eS, xorAll_zmod (!z) hK hK1 hD2, eD]
     cases z
     · simp only [Bool.not_false, if_true, Bool.false_eq_true, if_false]; ring
     · simp only [Bool.not_true, Bool.false_eq_true, if_false, if_true]; ring
   by_cases hf : fix = 0
-  · rw [if_pos hf]; exact ⟨hval, hV2⟩
-  · rw [if_neg hf]
-    obtain ⟨hz1, hz2⟩ := hz hf
-    exact ⟨by rw [zswapVal_zmod hz1, hval], hz2⟩
+  · rw [if_pos hf]; exact hval
+  · rw [if_neg hf, zswapVal_zmod (hz hf), hval]
 
 #verify_clean halveVal_zmod
 #verify_clean doubleVal_zmod

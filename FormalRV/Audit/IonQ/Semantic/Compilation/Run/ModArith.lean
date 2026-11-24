@@ -12,6 +12,7 @@ reduced operands each is the reduced residue, outside a failure set it names.
   `BasisCarryTree.carryAtB_iff`);
 * `wrapVal_eq`, `AddOk`, `wrapVal_mod`: the wrap addition is addition modulo `p` unless the sum
   lies in `[p, 2^n)` or adding `K` after the carry overflows the low `kap` bits;
+  `wrapVal_zmod0`: congruent to the sum, not reduced, unless the low bits overflow;
 * `CompOk`, `complVal_eq`: the complement is `2^n − 1 − T − K` unless subtracting `K` from its low
   `kap` bits borrows;
 * `SubOk`, `subVal_mod`: the subtraction `T − X` modulo `p`, when its complements and addition
@@ -215,6 +216,35 @@ theorem two_pow_zmod {n K : Nat} (hK : K ≤ 2 ^ n) :
     ((2 ^ n : ℕ) : ZMod (2 ^ n - K)) = (K : ZMod (2 ^ n - K)) := by
   rw [congrArg (Nat.cast : ℕ → ZMod (2 ^ n - K)) (show 2 ^ n = (2 ^ n - K) + K by omega),
     Nat.cast_add, ZMod.natCast_self, zero_add]
+
+/-- **The wrap addition adds modulo `2^n − K`** on any operands below `2^n`, its value below
+`2^n`, when adding `K` after a carry does not overflow the low `kap` bits; the sum need not be
+reduced. -/
+theorem wrapVal_zmod0 {n kap K X T : Nat} (hk : kap ≤ n) (hK : K ≤ 2 ^ n) (hX : X < 2 ^ n)
+    (hT : T < 2 ^ n)
+    (h : (X + T) % 2 ^ n % 2 ^ kap + (if 2 ^ n ≤ X + T then K else 0) < 2 ^ kap) :
+    (wrapVal n kap 0 K X T : ZMod (2 ^ n - K)) = X + T ∧ wrapVal n kap 0 K X T < 2 ^ n := by
+  rw [wrapVal_eq hX hT h]
+  have hpow : 2 ^ n = 2 ^ kap * 2 ^ (n - kap) := by rw [← pow_add, Nat.add_sub_cancel' hk]
+  have key : ∀ S, S < 2 ^ n → S % 2 ^ kap + K < 2 ^ kap → S + K < 2 ^ n := by
+    intro S hS hS2
+    have h1 := Nat.mod_add_div S (2 ^ kap)
+    have hq : S / 2 ^ kap + 1 ≤ 2 ^ (n - kap) := by
+      rw [Nat.add_one_le_iff, Nat.div_lt_iff_lt_mul (by positivity), Nat.mul_comm, ← hpow]
+      exact hS
+    have hq2 := Nat.mul_le_mul_left (2 ^ kap) hq
+    rw [Nat.mul_add, Nat.mul_one, ← hpow] at hq2
+    omega
+  split_ifs at h ⊢ with hc
+  · have e : (X + T) % 2 ^ n = X + T - 2 ^ n := by
+      rw [Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]
+    have hb := key _ (Nat.mod_lt _ (by positivity)) h
+    rw [e] at hb ⊢
+    refine ⟨?_, hb⟩
+    rw [Nat.cast_add, Nat.cast_sub hc, two_pow_zmod hK]
+    push_cast; ring
+  · rw [Nat.add_zero, Nat.mod_eq_of_lt (by omega : X + T < 2 ^ n)]
+    exact ⟨by push_cast; ring, by omega⟩
 
 /-- When the wrap addition is exact: the target fits, and adding `K` after a carry does not
 overflow the low `kap` bits. -/
