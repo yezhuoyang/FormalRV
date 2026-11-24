@@ -3,6 +3,7 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Addition
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.ModelAdd
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.IntEvent
+import FormalRV.Audit.IonQ.Semantic.Failure.Secp
 
 /-!
 # The mean success of `IonQ.qppm` over the masks
@@ -58,6 +59,10 @@ not the entry's, the tables and masks as promised, and the integer run exact and
 sign), with the facts of the point the arithmetic uses (`Exact/AddValue.IqPoint`).
 `ionq_mean_at_point_int`: the paper's point with that bound over integers in place of `hp`, at
 secp256k1's values (`Exact/AddValue.IqSecp`; the point's facts decided, `iqPoint_secp`).
+`ionq_mean_at_point_masks`: over the paper's masks (`Failure/Sample.Omega`, uniformly weighted),
+the arrays the paper's (`Failure/Masks.MaskedArrays`), `hp` proved (`Failure/Sample.hp_masks`,
+`Failure/Secp.pf_secp`); left are the recorded GCD's division and multiplication failing on at most
+the paper's fraction `0.000149304` of their input pairs (`Failure/WindowCount.QD`, `QM`).
 -/
 
 set_option autoImplicit false
@@ -511,5 +516,109 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
 #verify_clean ionq_mean_at_point
 #verify_clean hp_of_int
 #verify_clean ionq_mean_at_point_int
+
+
+open scoped Classical in
+/-- **The paper's point over the paper's masks**: `ionq_mean_at_point_int` with the samples the
+paper's randomized window setup (`Failure/Sample.Omega`: the first window's mask, each point
+addition's table mask and mask `R`), uniformly weighted, the arrays the paper's
+(`Failure/Masks.MaskedArrays`), and the failure bound proved (`Failure/Sample.hp_masks`,
+`Failure/Secp.pf_secp`) from the two premises the paper leaves to a Monte Carlo estimate: the
+recorded division and the recorded multiplication each fail on at most a fraction `0.000149304` of
+their input pairs `(u, v)`, `u ≠ 0` (`Failure/WindowCount.QD`, `QM`, statements about integers).
+At secp256k1's values and with the budget `0.30731`: at least `0.4066`. -/
+theorem ionq_mean_at_point_masks
+    (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
+    (num : Failure.Omega v0 (v0 "ordR") → Nat)
+    (aenv : Failure.Omega v0 (v0 "ordR") → ArrEnv) (env : Failure.Omega v0 (v0 "ordR") → VarEnv)
+    (c : Failure.Omega v0 (v0 "ordR") → Ctx)
+    (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
+    (hargs : ∀ ω name, name ≠ "dim" →
+      (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
+    (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
+      (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
+    (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
+      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+    (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
+    (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
+    (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)
+    (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
+    (hfuel : ∀ ω, ∃ f₀ G₀,
+      inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    -- the values of secp256k1's run the arithmetic reads
+    (hS : Exact.IqSecp v0)
+    -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`
+    (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
+    (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
+    (hord : addOrderOf Gpt = v0 "ordR")
+    -- the paper's arrays for each sample of the masks
+    (hmask : ∀ ω, Failure.MaskedArrays (aenv ω) v0 W Gpt (Failure.offOf ω) (Failure.ROf ω))
+    -- the two premises left: the recorded GCD's division and multiplication fail on at most a
+    -- fraction `0.000149304` of their input pairs (the paper's Monte Carlo estimate)
+    (hQD : (Failure.QD (Failure.winPar v0) : ℝ) ≤
+      149304 / 10 ^ 9 * ((Exact.iqP v0 : ℝ) * (Exact.iqP v0 - 1)))
+    (hQM : (Failure.QM (Failure.winPar v0) : ℝ) ≤
+      149304 / 10 ^ 9 * ((Exact.iqP v0 : ℝ) * (Exact.iqP v0 - 1)))
+    -- the command each run's source eventually lowers to, and the run's bound
+    (Cs : Failure.Omega v0 (v0 "ordR") → BaseCom (v0 "dim"))
+    (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
+    (hnum : ∀ ω, (num ω : ℝ) ≤ (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) ∧
+      (v0 "pGoodDen" : ℝ) * iqGoodProb v0 (Cs ω) < num ω + 1)
+    -- the machine, each run's footprint and realisation
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : iqR0 v0 + iqNE v0 ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v0 "dim")
+    (f F' sites r : Failure.Omega v0 (v0 "ordR") → Nat)
+    (hfit : ∀ ω, groundFit (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω) ab mb ma
+      (env ω) iqArtifact.prog = some (sites ω, r ω))
+    (hsites : ∀ ω, sites ω ≤ Bmax) (hrec : ∀ ω, r ω ≤ Rmax)
+    (N : Failure.Omega v0 (v0 "ordR") → Square (v0 "dim") → Square (v0 "dim"))
+    (qs : Failure.Omega v0 (v0 "ordR") → List ℝ)
+    (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
+      (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
+    (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ 30731 / 100000)
+    (ρ : Failure.Omega v0 (v0 "ordR") → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
+    (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
+      iqRow.assumes (ρ ω))
+    (hcl : ∀ ω, FormalRV.QParamSpecPPM.Junk.CleanOn (v0 "dim") (pool ma mb (mb + r ω)) (ρ ω))
+    -- the paper's point
+    (hW0 : v0 "w0" = 18) (hnW : v0 "nWin" = 28) (hwW : v0 "wWin" = 16)
+    (hordR : v0 "ordR" = Resource.Logical.secpOrder) (hden : v0 "pGoodDen" = 10 ^ 6) :
+    (4066 : ℝ) / 10 ^ 4 ≤
+      ∑ ω, (1 / (Fintype.card (Failure.Omega v0 (v0 "ordR")) : ℝ)) *
+        (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
+  -- the masks: at least `r − 2^18` first-window masks, `r − 2^16` per table, all of them some
+  have hr18 : 0 < v0 "ordR" - 2 ^ 18 := by rw [hordR]; unfold Resource.Logical.secpOrder; norm_num
+  have hr16 : 0 < v0 "ordR" - 2 ^ 16 := by rw [hordR]; unfold Resource.Logical.secpOrder; norm_num
+  have hS0 : v0 "ordR" - 2 ^ 18 ≤ Fintype.card (Failure.S0 v0 (v0 "ordR")) := by
+    have := Failure.card_S0_ge (v := v0) (r := v0 "ordR"); rwa [hW0] at this
+  have hMT : ∀ m : Fin (v0 "nWin"), v0 "ordR" - 2 ^ 16 ≤
+      Fintype.card (Failure.MT v0 (v0 "ordR") m) := fun m ↦ by
+    have := Failure.card_MT_ge (v := v0) (r := v0 "ordR") m; rwa [hwW] at this
+  have hcard : 0 < Fintype.card (Failure.Omega v0 (v0 "ordR")) := by
+    rw [Fintype.card_prod, Fintype.card_pi]
+    refine Nat.mul_pos (by omega) (Finset.prod_pos fun m _ ↦ ?_)
+    rw [Fintype.card_prod, Fintype.card_fin]
+    exact Nat.mul_pos (by have := hMT m; omega) (Fact.out : (Exact.iqP v0).Prime).pos
+  have hcardR : (0 : ℝ) < Fintype.card (Failure.Omega v0 (v0 "ordR")) := by exact_mod_cast hcard
+  refine ionq_mean_at_point_int F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
+    hS W ha₁ ha₂ ha₃ Gpt hord Failure.offOf (fun ω ↦ (hmask ω).tab) _
+    (fun _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _))
+    (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; field_simp) (fun e ↦ ?_)
+    Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
+    hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
+  -- the failure bound over the masks
+  have hNE : iqNA v0 ≤ iqNE v0 := by
+    simp only [iqNA, iqNE]; rw [hS.nb, hW0, hnW, hwW]; norm_num
+  have hE : expWord (iqNA v0) (iqNE v0 - iqNA v0) e <
+      2 ^ FormalRV.Audit.Shared.Semiclassical.blkPos (iqWid v0) (v0 "nWin" + 1) := by
+    rw [FormalRV.Audit.IonQ.Driver.iqPos_last v0]
+    exact lt_of_lt_of_eq (FormalRV.Audit.IonQ.Success.expWord_lt _ _ e)
+      (by congr 1; omega)
+  exact (Failure.hp_masks (Failure.winFacts_secp hS ha₁ ha₂ ha₃) hord hmask _ _ hS0 hMT hr18 hr16
+    _ hE).trans (Failure.pf_secp hS hnW hordR hQD hQM)
+
+#verify_clean ionq_mean_at_point_masks
 
 end FormalRV.Audit.IonQ.Compilation

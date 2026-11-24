@@ -115,7 +115,13 @@ Noted while reading, not yet checked by a listing or a proof:
 - The bound `p_f ≤ 0.03346` on the failure probability of the approximate arithmetic rests on a Monte Carlo
   estimate for the in-place multiplications (stated with confidence `1 − 2^−128`). With the main text's
   rounding `p_f ≤ 0.0335` the printed `0.553` does not follow (`0.5528…`); it follows from the appendix's
-  `0.03346` (`SuccessModel.oracle_bound`, `oracle_bound_rounded`).
+  `0.03346` (`SuccessModel.oracle_bound`, `oracle_bound_rounded`). The rest of the bound is proved here,
+  for the predicates the runs on words use (`Semantic/Failure`): over the paper's masks, every other
+  operation and the exceptional points contribute at most `7.6·10⁻⁷` (the paper's appendix counts the same
+  operations), so the total is `0.03344486 ≤ 0.03346` exactly when the recorded division and multiplication
+  each fail on at most the paper's fraction `0.000149304` of their input pairs. That fraction is the premise
+  the audit cannot discharge: the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`) are an
+  average-case design, and no known argument bounds how often it exceeds them on uniform inputs.
 
 ## Parameters
 

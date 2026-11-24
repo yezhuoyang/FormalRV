@@ -7,7 +7,9 @@ integers (`IqIntEx`). This folder bounds it the way the paper does (arXiv:2609.0
 `(A, T)` over the curve, the per-window mask `R` spreads the square-subtract's target, and each
 approximate operation fails on few inputs. The recorded GCD's division and multiplication are the
 exception: their failing pairs (`QD`, `QM`) are not bounded here; the paper bounds them by a Monte
-Carlo estimate.
+Carlo estimate (`0.000149304` of the pairs each), and with that fraction as the premise the bound
+is `0.03344486 ≤ 0.03346` at the paper's point (`Secp.pf_secp`;
+`Compilation/MeanSuccess.ionq_mean_at_point_masks` carries it to the paper's `0.4066`).
 
 | Module | Contents |
 |---|---|
@@ -18,3 +20,6 @@ Carlo estimate.
 | [Fiber](Fiber.lean) | At most two points per `x`, three per `y`, four pairs per difference of coordinates (a quartic). |
 | [Window](Window.lean) | `B = A + T` in coordinates, injective in `A`; the integer run's values from the conditions before them; counting triples; `WinOk` (a window's condition on integers) and its fourteen sites (`sites_of_not_winOk`). |
 | [WindowCount](WindowCount.lean) | Each site's count; `card_not_winOk`: a window fails on at most `|T|·p·winA + |A|·|T|·winR + p·4·(QD + QM)` triples `(A, T, r)`. |
+| [Masks](Masks.lean) | `MaskedArrays`: the paper's arrays; `winInt_of`: a good window on integers is the model's; `iqPt_traj`: on the integer event the trajectory is the masked point, affine; `first_bad_window`. |
+| [Sample](Sample.lean) | The paper's masks (`S0`, `MT`, `Omega`); `card_bad_le`: a window's bad samples sent injectively to the other masks and a failing triple; `hp_masks`: the failure bound over the masks, uniformly weighted. |
+| [Secp](Secp.lean) | `winFacts_secp`, `winA_secp`, `winR_secp`; `pf_secp`: at most `0.03346` at the paper's point, given the two GCD fractions. |

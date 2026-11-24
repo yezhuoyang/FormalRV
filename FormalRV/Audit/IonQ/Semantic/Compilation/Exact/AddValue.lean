@@ -615,6 +615,8 @@ structure IqSecp (v : String → Nat) : Prop where
   delta : v "delta" = 32
   tauz : v "tauz" = 32
   hwid : v "hwid" = 33
+  gwid : v "gwid" = 65
+  rho : v "rho" = 32
   gPad : v "gPad" = 37
   gTr : v "gTr" = 77
   gG : v "gG" = 134

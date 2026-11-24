@@ -184,6 +184,8 @@ The theorems, in the order they compose:
 | `iq_first`, `iq_add`, `iq_contracts`, `iq_curve`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; and, on exact windows, the data the point the read bits stand for on the curve (`iq_curve`: data equal exactly when `a + dlog·b` is congruent modulo the generator's order); so the mean bound holds with `hp` for that model and `Λ` left |
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
 | `ionq_mean_at_point` | the artifact's mean success at the paper's point, at least `0.4066`, with the callees' contracts and the curve discharged: left are the failure rate `0.03346` of the model the runs define, the budget `0.30731`, the curve's facts and four facts of the point |
+| `Failure/WindowCount.card_not_winOk`, `Failure/Sample.hp_masks`, `Failure/Secp.pf_secp` | a point addition's window fails on few triples (accumulator point, table point, mask); over the paper's masks the windows' integer event fails with probability at most `nWin·(winA/S + winR/p + 4·(QD + QM)/(S·M))`, at most `0.03346` at the paper's point when the recorded division and multiplication each fail on at most `0.000149304` of their input pairs |
+| `ionq_mean_at_point_masks` | the artifact's mean success over the paper's masks, at least `0.4066`: left are the two GCD failure fractions (the paper's Monte Carlo estimate), the budget `0.30731` and the curve's facts |
 
 The chain's premises, named hypotheses of `ionq_mean_success`: the two callees' contracts (`IqContracts`:
 for an integer model, the model reads the words of the first lookup and the runs of the point additions on
@@ -191,8 +193,11 @@ words by the reference interpreter of the source), the curve's group law on the 
 masks' failure bound (`hp`) and the fault budget `Λ`. `ionq_mean_success_runs` discharges the first for the
 model the runs define, at a point that meets four further facts (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`,
 `tcD0 ≤ hwid`, all true at the paper's point), and the second for a curve over the prime field of
-`2^nb − cc` whose generator has order `ordR` and whose masked multiples the tables hold; `hp` for that model
-and `Λ` are proved nowhere ([semantic guide](../../Semantic/README.md#the-premises)).
+`2^nb − cc` whose generator has order `ordR` and whose masked multiples the tables hold. `hp` for that model
+is proved over the paper's masks (`Failure/Sample.hp_masks`, `Failure/Secp.pf_secp`,
+`ionq_mean_at_point_masks`), except the recorded GCD's two failure fractions (`Failure/WindowCount.QD`, `QM`,
+the paper's Monte Carlo estimate `0.000149304`); `Λ` is proved nowhere
+([semantic guide](../../Semantic/README.md#the-premises)).
 
 One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the
 program's `q:` header through `SpecParse.normOps`, as the semantic lines are read. The header is printed with

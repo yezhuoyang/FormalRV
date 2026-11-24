@@ -57,6 +57,9 @@ import FormalRV.Audit.IonQ.Semantic.Failure.SquareRun
 import FormalRV.Audit.IonQ.Semantic.Failure.Fiber
 import FormalRV.Audit.IonQ.Semantic.Failure.Window
 import FormalRV.Audit.IonQ.Semantic.Failure.WindowCount
+import FormalRV.Audit.IonQ.Semantic.Failure.Masks
+import FormalRV.Audit.IonQ.Semantic.Failure.Sample
+import FormalRV.Audit.IonQ.Semantic.Failure.Secp
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
@@ -160,8 +163,11 @@ multiplication (`Run/GcdArith`, `Run/GcdValue`, `Run/GcdRound.gcdDiv_round`, `gc
 and the model admits a window, the chain meeting its conditions and computing the reduced affine
 sum, when its integer run is exact and leaves no sign (`Exact/AddValue.iq_addExact`,
 `Exact/AddAdmit.iq_admit`), so `hp` is a bound on an event over integers (`Exact/IntEvent.IqIntEx`,
-`MeanSuccess.ionq_mean_at_point_int`); the failure rate of those integer predicates is not proved,
-and the finite regression `compiler/analysis/ionq_source` samples it.  Nothing of
+`MeanSuccess.ionq_mean_at_point_int`).  That bound is proved over the paper's masks
+(`Failure/Sample.hp_masks`, `Failure/Secp.pf_secp`, `MeanSuccess.ionq_mean_at_point_masks`):
+every approximate operation's failing inputs counted, the points spread by the masks, leaving the
+recorded GCD's division and multiplication failing on at most the paper's fraction `0.000149304`
+of their input pairs (`Failure/WindowCount.QD`, `QM`), the paper's Monte Carlo estimate.  Nothing of
 the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
