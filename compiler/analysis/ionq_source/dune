@@ -1,7 +1,7 @@
 (library
  (name ionq_source)
  (wrapped false)
- (modules ionq_interp)
+ (modules ionq_interp ionq_gcd_pred)
  (modes byte native)
  (libraries zarith formalrv_compile))
 

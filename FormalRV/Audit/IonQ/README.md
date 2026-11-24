@@ -57,6 +57,7 @@ measurements on the paper's memory blocks reach a VM verdict.
 | Toffoli count | 1,207,292 for a point addition without its lookups, against the paper's "approximately 1.196 × 10⁶" (+0.9 %); 40,488,735 for the whole program against the paper's compiled 40,420,330 (+0.2 %) | the regression's counters; [how the count splits](Resource/README.md) |
 | Logical qubits | 1,506 wires, against the paper's 1,457 (+3.4 %) | the program's declared width at the paper's parameters |
 | Failure rate of the in-place multiplication | In 10⁶ uniform inputs each, the modelled division fails 17 times and the multiplication 10 times, every time because the record does not end within its 402 steps and registers; the paper's simulation of its own circuit counts 21 for each | `ionq_source_cases.exe --failure-rate 1000000` (integer models, the ones the circuit is checked against) |
+| The Lean failure predicates, sampled | In 10⁶ uniform inputs the binary GCD's record (`RecExact ∧ RecGen`, the premise of `ionq_mean_at_point_rec`) fails 17 times, a Clopper–Pearson bound `0.000140` at `1 − 2^−129`, below the paper's `0.000149304`; the division and multiplication replays never fail (proved: at most `2^−30` per step). On structured inputs the record fails often: 1,989 of `u = 1 … 2000`, all 2,000 of `p − u`, 219 of 256 powers of two | `ionq_source_cases.exe --gcd-fraction 1000000`, `--gcd-structured` (OCaml transcription of the Lean predicates, checked against Lean's evaluation of the definitions) |
 | Logical measurements | `prepare_mapped_qppm --ccx-open` compiles the program to the stage [IonQ.qppm](IonQ.qppm/sources) (1.9 MB, 80 gadgets with the measured adder's nine cells), each Toffoli through one plain `CCZ` state as in the paper | [Validation](Resource/Reports/Validation.md) |
 | Lean reader | The parsed program and its top specification are bound | `Semantic/Bindings/Source.lean` |
 | Top `requires` | Every conjunct holds at the paper's parameters (secp256k1, windows of 16 bits after a first lookup of 18, 28 point additions: 1,506 logical qubits) | the regression's last part (OCaml, big integers) |
@@ -119,9 +120,16 @@ Noted while reading, not yet checked by a listing or a proof:
   for the predicates the runs on words use (`Semantic/Failure`): over the paper's masks, every other
   operation and the exceptional points contribute at most `7.6·10⁻⁷` (the paper's appendix counts the same
   operations), so the total is `0.03344486 ≤ 0.03346` exactly when the recorded division and multiplication
-  each fail on at most the paper's fraction `0.000149304` of their input pairs. That fraction is the premise
-  the audit cannot discharge: the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`) are an
-  average-case design, and no known argument bounds how often it exceeds them on uniform inputs.
+  each fail on at most the paper's fraction `0.000149304` of their input pairs. The GCD's replays are proved
+  as well (`Semantic/Failure/GcdCount`): on a record that is exact, a step of either replay fails on at most
+  `2^−30` of its inputs, so with the paper's fraction as the premise on the binary GCD's records alone the
+  bound is `0.03352851 ≤ 0.03353` and the mean success `0.4065` instead of `0.4066`
+  (`MeanSuccess.ionq_mean_at_point_rec`). The records' fraction is the premise the audit cannot discharge:
+  the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`) are an average-case design, and no
+  known argument bounds how often it exceeds them on uniform inputs. Its failures are real and not rare
+  among structured inputs (of `u = 1 … 2000` all but the eleven powers of two, and all `p − u`); sampled
+  with the Lean predicates, the records fail on 17 of `10^6` inputs (a Clopper–Pearson bound `0.000140` at
+  `1 − 2^−129`, below the paper's `0.000149304`) and the replays on none.
 
 ## Parameters
 
@@ -173,6 +181,8 @@ compiler/_build/default/analysis/ionq_codes/ionq_code_cases.exe                 
 compiler/_build/default/test/cat_measure.exe                                              # the cat-state measurement
 compiler/_build/default/test/cat_measure_pass.exe                                         # its lowering pass
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --failure-rate 1000000  # modelled failure rate
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-fraction 1000000  # the Lean predicates, sampled (about 46 min)
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-structured        # records on structured inputs
 compiler/_build/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/IonQ/IonQ.prog --ccx-open -o OUT.qppm
 lake build FormalRV.Targets.IonQ
 ```

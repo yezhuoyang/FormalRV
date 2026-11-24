@@ -467,6 +467,73 @@ let failure_rate f g ~mul runs =
   Printf.printf "%s: %d runs, record %d, value %d, phase %d\n%!"
     (if mul then "multiplication" else "division") runs !record_fail !value_fail !phase_fail
 
+(* ── The Lean predicates of the recorded GCD (Failure/Window.DivOk, MulOk). ── *)
+
+let gpar f g : Ionq_gcd_pred.par =
+  { Ionq_gcd_pred.nb = f.n; kap = f.kap; del = f.del; tau = f.tau; k = f.c; pad = g.pad; tr = g.tr
+  ; ng = g.ng; nfix = g.nfix }
+
+(* One-sided Clopper-Pearson upper bound: the largest q with P(Bin(runs, q) <= fails) >= alpha,
+   by bisection on the binomial distribution function in logarithms. *)
+let cp_upper ~runs ~fails ~log_alpha =
+  let n = float_of_int runs in
+  let log_cdf q =
+    let lq = log q and l1q = log1p (-. q) in
+    let terms = Array.make (fails + 1) 0.0 in
+    let lc = ref 0.0 in
+    for i = 0 to fails do
+      if i > 0 then lc := !lc +. log ((n -. float_of_int i +. 1.0) /. float_of_int i);
+      terms.(i) <- !lc +. float_of_int i *. lq +. (n -. float_of_int i) *. l1q
+    done;
+    let m = Array.fold_left max neg_infinity terms in
+    m +. log (Array.fold_left (fun acc t -> acc +. exp (t -. m)) 0.0 terms) in
+  let lo = ref (float_of_int fails /. n) and hi = ref 1.0 in
+  for _ = 1 to 200 do
+    let mid = (!lo +. !hi) /. 2.0 in
+    if log_cdf mid > log_alpha then lo := mid else hi := mid
+  done;
+  !hi
+
+(* `runs` uniform pairs (u, v), u nonzero, at secp256k1: how often the Lean predicates fail, with
+   the Clopper-Pearson bound at confidence 1 - 2^-129, the paper's: the record of u
+   (`RecExact ∧ RecGen`, the premise `Failure/GcdCount.RB` of the failure bound), and the recorded
+   division and multiplication of v (`DivOk`, `MulOk`: record, replay, replay's signs). *)
+let gcd_fraction runs =
+  let f = secp and g = gcd_secp in
+  let p = prime f and gp = gpar f g in
+  let rec_fail = ref 0 in
+  let df = Array.make 3 0 and mf = Array.make 3 0 in
+  let tally a (r, e, sg) = if not r then a.(0) <- a.(0) + 1
+    else if not e then a.(1) <- a.(1) + 1 else if not sg then a.(2) <- a.(2) + 1 in
+  for _ = 1 to runs do
+    let u = Z.succ (random_below (Z.pred p)) and v = random_below p in
+    let (r, _, _) = Ionq_gcd_pred.record gp u in
+    if not (r && Ionq_gcd_pred.rec_gen gp u) then incr rec_fail;
+    tally df (Ionq_gcd_pred.div_ok gp u v);
+    tally mf (Ionq_gcd_pred.mul_ok gp u v)
+  done;
+  let bound fails = cp_upper ~runs ~fails ~log_alpha:(-. 129.0 *. log 2.0) in
+  Printf.printf "record (Lean RecExact and RecGen): %d inputs u, %d fail; \
+                 Clopper-Pearson bound at 1 - 2^-129: %.6f\n%!" runs !rec_fail (bound !rec_fail);
+  List.iter (fun (name, lean, a) ->
+    let fails = a.(0) + a.(1) + a.(2) in
+    Printf.printf "%s (Lean %s): %d pairs, %d fail (record %d, replay %d, signs %d); \
+                   Clopper-Pearson bound at 1 - 2^-129: %.6f\n%!"
+      name lean runs fails a.(0) a.(1) a.(2) (bound fails))
+    [ ("division", "DivOk", df); ("multiplication", "MulOk", mf) ]
+
+(* Structured inputs at secp256k1: the record of u (`RecExact ∧ RecGen`) on u = 1 … 2000, on
+   p − u for the same u, and on the powers of two.  Small registers fall below the truncated
+   comparison's window, which then reads them equal, and a subtraction wraps. *)
+let gcd_structured () =
+  let gp = gpar secp gcd_secp and p = prime secp in
+  let bad x = let (r, _, _) = Ionq_gcd_pred.record gp x in not (r && Ionq_gcd_pred.rec_gen gp x) in
+  let count f n = let c = ref 0 in for s = 1 to n do if bad (f s) then incr c done; !c in
+  Printf.printf "record (Lean RecExact and RecGen) on structured inputs: u = 1..2000: %d fail; \
+                 p - u: %d fail; u = 2^k, k < 256: %d fail\n%!"
+    (count Z.of_int 2000) (count (fun s -> Z.sub p (Z.of_int s)) 2000)
+    (count (fun k -> Z.shift_left Z.one (k - 1)) 256)
+
 let regression () =
   (* 1. Small field 2^10 - 3: sampled pairs of 10-bit values, canonical or not, and every value
      for the negation. *)
@@ -647,10 +714,37 @@ let top_requires f g =
   Printf.printf "ionq source: the top requires holds at the paper's parameters: %d clauses, %d logical qubits, %d wires and records\n"
     (List.length clauses) (3 * n + 10 + 2 * g.m + 2 * w0) dim
 
+(* The Lean predicates are sufficient: on the fields 2^10 - 3 and 2^20 - 3 every sampled pair on
+   which DivOk or MulOk holds is computed exactly by the integer models of the replays. *)
+let gcd_predicates () =
+  List.iter (fun (f, g, runs) ->
+    let p = prime f and gp = gpar f g in
+    let held = ref 0 in
+    for _ = 1 to runs do
+      let u = Z.succ (random_below (Z.pred p)) and v = random_below p in
+      List.iter (fun mul ->
+        let (r, e, sg) = if mul then Ionq_gcd_pred.mul_ok gp u v else Ionq_gcd_pred.div_ok gp u v in
+        if r && e && sg then begin
+          incr held;
+          let (pairs, good) = model_record f g u in
+          require "a record meeting the Lean predicate is good" good;
+          let (res, a_left, ok) = if mul then model_mul f g pairs v else model_div f g pairs v in
+          let want = if mul then Z.rem (Z.mul v u) p else Z.rem (Z.mul v (Z.invert u p)) p in
+          require (Printf.sprintf "%s meeting the Lean predicate is exact (u=%s v=%s)"
+                     (if mul then "multiplication" else "division") (Z.to_string u) (Z.to_string v))
+            (Z.sign a_left = 0 && Z.equal res want && ok)
+        end) [ false; true ]
+    done;
+    require "the Lean predicates hold on some sampled pairs" (!held > 0))
+    [ (small, gcd_small, 400); (mid, gcd_mid, 400) ];
+  Printf.printf "ionq source: the Lean GCD predicates are sufficient on the sampled small pairs\n%!"
+
 let () =
   match Array.to_list Sys.argv with
+  | [ _; "--gcd-fraction"; runs ] -> gcd_fraction (int_of_string runs)
+  | [ _; "--gcd-structured" ] -> gcd_structured ()
   | [ _; "--failure-rate"; runs ] ->
       let runs = int_of_string runs in
       failure_rate secp gcd_secp ~mul:false runs;
       failure_rate secp gcd_secp ~mul:true runs
-  | _ -> regression (); top_requires secp gcd_secp
+  | _ -> regression (); gcd_predicates (); top_requires secp gcd_secp

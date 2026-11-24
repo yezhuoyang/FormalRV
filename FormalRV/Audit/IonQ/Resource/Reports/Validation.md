@@ -73,6 +73,32 @@ result or its cleared register is wrong. `phase`: a truncated phase comparison d
 paper reports 21 failures in 10⁶ samples for each operation of its circuit (Appendix, "Approximate in-place
 multiplication and division"); the two circuits differ in the choices listed in the paper guide.
 
+## The Lean failure predicates of the recorded GCD, sampled
+
+```sh
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-fraction 1000000
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-structured
+```
+
+```text
+record (Lean RecExact and RecGen): 1000000 inputs u, 17 fail; Clopper-Pearson bound at 1 - 2^-129: 0.000140
+division (Lean DivOk): 1000000 pairs, 17 fail (record 17, replay 0, signs 0); Clopper-Pearson bound at 1 - 2^-129: 0.000140
+multiplication (Lean MulOk): 1000000 pairs, 17 fail (record 17, replay 0, signs 0); Clopper-Pearson bound at 1 - 2^-129: 0.000140
+record (Lean RecExact and RecGen) on structured inputs: u = 1..2000: 1989 fail; p - u: 2000 fail; u = 2^k, k < 256: 219 fail
+```
+
+`analysis/ionq_source/ionq_gcd_pred.ml` transcribes the Lean predicates definition by definition, with the
+Lean names beside each: the record of `u` (`Run/GcdRound.RecExact`, `Failure/GcdCount.RecGen`; their failures
+are `Failure/GcdCount.RB`, the premise of `ionq_mean_at_point_rec`) and the division and multiplication of
+`v` by it (`Failure/Window.DivOk`, `MulOk`; their failing pairs are `QD`, `QM`, the premises of
+`ionq_mean_at_point_masks`). A one-off comparison with Lean's evaluation of the same definitions (fields of
+10 bits: the record, the replays' registers, every step predicate and the whole predicates) found no
+difference. The replays never fail in the sample, as `Failure/GcdCount.card_QD_le` and `card_QM_le` bound
+them by `401·2^226` of the `p` inputs per record; the records fail on a fraction whose Clopper–Pearson bound at
+the paper's confidence lies below the paper's `0.000149304`. A sample is evidence, not a proof: `RB` is a
+property of the binary GCD of `p` and `u` over `2^256` inputs, and the structured inputs show that its
+failures exist.
+
 ## Logical measurements
 
 ```sh
@@ -183,9 +209,11 @@ The theorems, in the order they compose:
 | `ionq_mean_success` | the mean over the masks of the artifact's success under stochastic faults |
 | `iq_first`, `iq_add`, `iq_contracts`, `iq_curve`, `ionq_mean_success_runs` | the callees' contracts hold for the model the runs define (data: the quantum wires; rest: the records; a point addition admits the data on which its chain meets its conditions, its step the chain's data): the first lookup's words, and the point additions' runs, zero off the tapes whose tags agree with the outcomes (the all-false tape among them), with a coefficient of releases alone, a clean word with the model's data and the records a function of the tape; and, on exact windows, the data the point the read bits stand for on the curve (`iq_curve`: data equal exactly when `a + dlog·b` is congruent modulo the generator's order); so the mean bound holds with `hp` for that model and `Λ` left |
 | `mean_at_point`, `runs_at_point` | `0.4066` and at most `2.46` runs at the paper's figures |
-| `ionq_mean_at_point` | the artifact's mean success at the paper's point, at least `0.4066`, with the callees' contracts and the curve discharged: left are the failure rate `0.03346` of the model the runs define, the budget `0.30731`, the curve's facts and four facts of the point |
+| `ionq_mean_at_point` | the artifact's mean success at the paper's point, at least `0.4066` at a failure rate `0.03346` (`0.4065` at `0.03353`), with the callees' contracts and the curve discharged: left are the failure rate of the model the runs define, the budget `0.30731`, the curve's facts and four facts of the point |
 | `Failure/WindowCount.card_not_winOk`, `Failure/Sample.hp_masks`, `Failure/Secp.pf_secp` | a point addition's window fails on few triples (accumulator point, table point, mask); over the paper's masks the windows' integer event fails with probability at most `nWin·(winA/S + winR/p + 4·(QD + QM)/(S·M))`, at most `0.03346` at the paper's point when the recorded division and multiplication each fail on at most `0.000149304` of their input pairs |
 | `ionq_mean_at_point_masks` | the artifact's mean success over the paper's masks, at least `0.4066`: left are the two GCD failure fractions (the paper's Monte Carlo estimate), the budget `0.30731` and the curve's facts |
+| `Failure/GcdBad.divStep_ok`, `mulStep_ok`, `Failure/GcdCount.card_QD_le`, `card_QM_le`, `Failure/Secp.pf_rec_secp` | the GCD's replays: a step on reduced registers is exact outside residues in windows, at most `2^-30` of the field per step; the failing pairs are at most the records' failures times `p` plus `(p − 1)·(1 + 401·2^226)`; the failure bound is at most `0.03353` when the records (`RB`) fail on at most `0.000149304` of the inputs |
+| `ionq_mean_at_point_rec` | the artifact's mean success over the paper's masks with the replays proved, at least `0.4065`: left are the records' failure fraction (`RB`, the paper's Monte Carlo estimate), the budget `0.30731` and the curve's facts |
 
 The chain's premises, named hypotheses of `ionq_mean_success`: the two callees' contracts (`IqContracts`:
 for an integer model, the model reads the words of the first lookup and the runs of the point additions on
@@ -196,7 +224,8 @@ model the runs define, at a point that meets four further facts (`2 ≤ kappa`, 
 `2^nb − cc` whose generator has order `ordR` and whose masked multiples the tables hold. `hp` for that model
 is proved over the paper's masks (`Failure/Sample.hp_masks`, `Failure/Secp.pf_secp`,
 `ionq_mean_at_point_masks`), except the recorded GCD's two failure fractions (`Failure/WindowCount.QD`, `QM`,
-the paper's Monte Carlo estimate `0.000149304`); `Λ` is proved nowhere
+the paper's Monte Carlo estimate `0.000149304`), and with the GCD's replays proved too, except the fraction of
+the binary GCD's records that fail (`Failure/GcdCount.RB`; `ionq_mean_at_point_rec`); `Λ` is proved nowhere
 ([semantic guide](../../Semantic/README.md#the-premises)).
 
 One shared reader was corrected for this row: `QParamSpecPPM/Surface/TraceNormSurface.rowOf` reads the

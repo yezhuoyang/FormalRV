@@ -5,11 +5,21 @@ that some point addition's window is inexact; `Compilation/Exact/IntEvent` state
 integers (`IqIntEx`). This folder bounds it the way the paper does (arXiv:2609.05625v1, appendix
 "Failure case analysis"): the random start and the table masks spread each window's pair of points
 `(A, T)` over the curve, the per-window mask `R` spreads the square-subtract's target, and each
-approximate operation fails on few inputs. The recorded GCD's division and multiplication are the
-exception: their failing pairs (`QD`, `QM`) are not bounded here; the paper bounds them by a Monte
-Carlo estimate (`0.000149304` of the pairs each), and with that fraction as the premise the bound
-is `0.03344486 ≤ 0.03346` at the paper's point (`Secp.pf_secp`;
-`Compilation/MeanSuccess.ionq_mean_at_point_masks` carries it to the paper's `0.4066`).
+approximate operation fails on few inputs.
+
+The recorded GCD's division and multiplication are counted too. On a record of `u` that is exact
+and generic (`GcdCount.RecGen`), the replay of `v` is `v/u` (or `v`) times the record up to its
+first failing step, whose registers then lie in a window of the field: it fails on at most
+`1 + (nS − 1)·betaD` inputs `v`, `betaD = 2^226 = 2^-30·2^256` at the paper's point
+(`GcdCount.card_QD_le`, `card_QM_le`). What is not bounded is the record itself: the inputs `u`
+whose binary GCD with `p` overruns its shrinking registers, wraps, does not reach `(1, 1)` within
+`3·gG` steps, or has a register zero modulo `p` where a step cannot represent it (`GcdCount.RB`, a
+statement about the GCD of `p` and `u` alone). The paper bounds the whole GCD's failures by a
+Monte Carlo estimate, `0.000149304` of the pairs. With that fraction as the premise on the whole
+GCD (`QD`, `QM`) the bound is `0.03344486 ≤ 0.03346` (`Secp.pf_secp`;
+`Compilation/MeanSuccess.ionq_mean_at_point_masks`: the paper's `0.4066`); with it as the premise on
+the records alone (`RB`) and the replays proved, `0.03352851 ≤ 0.03353` (`Secp.pf_rec_secp`;
+`Compilation/MeanSuccess.ionq_mean_at_point_rec`: `0.4065`).
 
 | Module | Contents |
 |---|---|
@@ -22,4 +32,6 @@ is `0.03344486 ≤ 0.03346` at the paper's point (`Secp.pf_secp`;
 | [WindowCount](WindowCount.lean) | Each site's count; `card_not_winOk`: a window fails on at most `|T|·p·winA + |A|·|T|·winR + p·4·(QD + QM)` triples `(A, T, r)`. |
 | [Masks](Masks.lean) | `MaskedArrays`: the paper's arrays; `winInt_of`: a good window on integers is the model's; `iqPt_traj`: on the integer event the trajectory is the masked point, affine; `first_bad_window`. |
 | [Sample](Sample.lean) | The paper's masks (`S0`, `MT`, `Omega`); `card_bad_le`: a window's bad samples sent injectively to the other masks and a failing triple; `hp_masks`: the failure bound over the masks, uniformly weighted. |
-| [Secp](Secp.lean) | `winFacts_secp`, `winA_secp`, `winR_secp`; `pf_secp`: at most `0.03346` at the paper's point, given the two GCD fractions. |
+| [GcdBad](GcdBad.lean) | A step of the division and of the multiplication on reduced registers is exact and leaves no sign outside `DivBad`, `MulBad` (`divStep_ok`, `mulStep_ok`): each disjunct places one residue (`B`, `A ± B`, `A ± 2·B`, `2·B`) in a window (`Bad9`, `Bad3`, `OddLow`, `TopBad`, within `2^(n − del)` of the top), or asks both registers zero. |
+| [GcdCount](GcdCount.lean) | `card_divBad`, `card_mulBad`: a step fails on at most `betaD`, `betaM` nonzero multipliers of the record's registers; `divAB_state`, `mulAB_state`, `div_first_bad`, `mul_first_bad`: up to its first failing step a replay is the record times `v/u` or `v`; `RecGen`, `RB`; `card_QD_le`, `card_QM_le`: `QD ≤ RB·p + (p − 1)·(1 + (nS − 1)·betaD)`, `QM` likewise. |
+| [Secp](Secp.lean) | `winFacts_secp`, `winA_secp`, `winR_secp`; `pf_secp`: at most `0.03346` at the paper's point, given the two GCD fractions; `gcdFacts_secp`, `betaD_secp`, `betaM_secp`; `pf_rec_secp`: at most `0.03353`, given the records' fraction alone. |

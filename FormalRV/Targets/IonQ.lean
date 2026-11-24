@@ -59,6 +59,8 @@ import FormalRV.Audit.IonQ.Semantic.Failure.Window
 import FormalRV.Audit.IonQ.Semantic.Failure.WindowCount
 import FormalRV.Audit.IonQ.Semantic.Failure.Masks
 import FormalRV.Audit.IonQ.Semantic.Failure.Sample
+import FormalRV.Audit.IonQ.Semantic.Failure.GcdBad
+import FormalRV.Audit.IonQ.Semantic.Failure.GcdCount
 import FormalRV.Audit.IonQ.Semantic.Failure.Secp
 
 /-!
@@ -167,8 +169,11 @@ sum, when its integer run is exact and leaves no sign (`Exact/AddValue.iq_addExa
 (`Failure/Sample.hp_masks`, `Failure/Secp.pf_secp`, `MeanSuccess.ionq_mean_at_point_masks`):
 every approximate operation's failing inputs counted, the points spread by the masks, leaving the
 recorded GCD's division and multiplication failing on at most the paper's fraction `0.000149304`
-of their input pairs (`Failure/WindowCount.QD`, `QM`), the paper's Monte Carlo estimate.  Nothing of
-the paper's architecture is certified: its
+of their input pairs (`Failure/WindowCount.QD`, `QM`), the paper's Monte Carlo estimate.  The
+GCD's replays are proved too (`Failure/GcdBad`, `Failure/GcdCount.card_QD_le`, `card_QM_le`):
+with only the binary GCD's record of `u` left to that fraction (`Failure/GcdCount.RB`), the bound
+is `0.03353` and the mean `0.4065` (`Failure/Secp.pf_rec_secp`,
+`MeanSuccess.ionq_mean_at_point_rec`).  Nothing of the paper's architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
 premises.

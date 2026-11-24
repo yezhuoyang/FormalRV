@@ -184,7 +184,7 @@ noncomputable def QM (P : WinPar) [Fact (2 ^ P.nb - P.K).Prime] : Nat :=
 def Bad9 (P : WinPar) (c : Nat) : Prop :=
   c < P.K ∨ (P.K ≤ c ∧ 2 ^ P.kap ≤ (c - P.K) % 2 ^ P.kap + P.K)
 
-theorem card_bad9 (F : WinFacts P W) :
+theorem card_bad9 (hk : P.kap ≤ P.nb) :
     ((range (2 ^ P.nb - P.K)).filter (Bad9 P)).card ≤ betaA P := by
   have h1 : ((range (2 ^ P.nb - P.K)).filter (fun c ↦ c < P.K)).card ≤ P.K :=
     (card_le_card (t := range P.K) fun c hc ↦ by
@@ -192,7 +192,7 @@ theorem card_bad9 (F : WinFacts P W) :
   have h2 : ((range (2 ^ P.nb - P.K)).filter (fun c ↦ P.K ≤ c ∧
       2 ^ P.kap ≤ (c - P.K) % 2 ^ P.kap + P.K)).card ≤ P.K * 2 ^ (P.nb - P.kap) := by
     refine (card_le_of_inj_window (f := fun c ↦ c - P.K) (M := P.nb) (m := P.kap)
-      (B := Ico (2 ^ P.kap - P.K) (2 ^ P.kap)) F.sq.kn (fun c hc ↦ ?_)
+      (B := Ico (2 ^ P.kap - P.K) (2 ^ P.kap)) hk (fun c hc ↦ ?_)
       (fun a ha b hb h ↦ ?_)).trans ?_
     · simp only [mem_filter, mem_range, mem_Ico] at hc ⊢
       have hm := Nat.mod_lt (c - P.K) (show 0 < 2 ^ P.kap by positivity)
@@ -504,7 +504,7 @@ theorem card_E9 :
   refine (card_filter_mono (Q := fun a : ZMod (2 ^ P.nb - P.K) × ZMod (2 ^ P.nb - P.K) ↦
       a.1 ≠ b.1 ∧ (fun x ↦ Bad9 P (b.1 - x).val) (addC a b).1) fun a _ h ↦ ?_).trans
     ((card_B_x F hPA (hPT hb) (fun x ↦ Bad9 P (b.1 - x).val)).trans
-      (Nat.mul_le_mul_left 2 ((card_neg_add b.1 (Bad9 P)).trans (card_bad9 F))))
+      (Nat.mul_le_mul_left 2 ((card_neg_add b.1 (Bad9 P)).trans (card_bad9 F.sq.kn))))
   unfold E9 at h
   simp only at h ⊢
   obtain ⟨⟨c1, c2, hne, c5, c6, c7, c8⟩, h9⟩ := h

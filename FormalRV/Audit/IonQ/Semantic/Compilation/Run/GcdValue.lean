@@ -848,34 +848,42 @@ def MulExact (n kap tau nFix K : Nat) (fa fm : Nat → Bool) (y nS : Nat) : Prop
     (if fm (nS - 1 - d) = true then (mulAB n kap tau nFix K fa fm y nS d).1
       else (mulAB n kap tau nFix K fa fm y nS d).2)
 
-/-- **The multiplication follows the record backwards times `y`** modulo `2^n − K`: after it
-undoes the last `d` steps, its registers are `y` times the record's before step `nS − d`. -/
-theorem mulAB_zmod {n kap tau nFix K pad tr u0 w0 y nS : Nat} (hn : 1 ≤ n) (hk : kap ≤ n)
+/-- **The multiplication follows the record backwards times `y`** modulo `2^n − K`, as long as
+its steps are exact: when the first `D` steps are, after it undoes the last `d ≤ D` steps its
+registers are `y` times the record's before step `nS − d`. -/
+theorem mulAB_zmod_le {n kap tau nFix K pad tr u0 w0 y nS D : Nat} (hn : 1 ≤ n) (hk : kap ≤ n)
     (hKo : K % 2 = 1) (hK : K ≤ 2 ^ n) (hu0 : u0 % 2 = 1) (hw0 : w0 % 2 = 1)
     (hy : y < 2 ^ n - K) (hfit : ∀ k ≤ nS, RecFits n pad tr u0 w0 k)
     (hnw : RecNoWrap n pad tr u0 w0 nS) (hend : recUW n pad tr u0 w0 nS = (1, 1))
-    (h : MulExact n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS) :
-    ∀ d, d < nS → ABRel (2 ^ n - K) (y : ZMod (2 ^ n - K))
+    (h : ∀ d, d < D → d + 1 < nS → MulStepExact n kap tau (nFix + 1 - (nS - 1 - d)) K
+      (recA n pad tr u0 w0 (nS - 1 - d))
+      (cswapA (recM n pad tr u0 w0 (nS - 1 - d))
+        (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d).1
+        (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d).2)
+      (if recM n pad tr u0 w0 (nS - 1 - d) = true then
+        (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d).1
+        else (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d).2)) :
+    ∀ d, d ≤ D → d < nS → ABRel (2 ^ n - K) (y : ZMod (2 ^ n - K))
       (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d)
       (recUW n pad tr u0 w0 (nS - d)) := by
   have hp : (2 ^ n - K) % 2 = 1 := by
     have : 2 ^ n % 2 = 0 := by
       rw [show n = (n - 1) + 1 by omega, pow_succ, Nat.mul_mod_left]
     omega
-  intro d hd
+  intro d hdD hd
   induction d with
   | zero =>
     rw [Nat.sub_zero, hend]
     exact ⟨by simp [mulAB], by simp [mulAB], hy, hy⟩
   | succ d ih =>
-    obtain ⟨i1, i2, i3, i4⟩ := ih (by omega)
+    obtain ⟨i1, i2, i3, i4⟩ := ih (by omega) (by omega)
     have hk1 : nS - d = (nS - 1 - d) + 1 := by omega
     rw [hk1] at i1 i2
     have hodd := recUW_odd (n := n) (pad := pad) (tr := tr) hu0 hw0 (nS - 1 - d)
       (fun i hi ↦ hfit i (by omega)) (fun i hi ↦ hnw i (by omega))
     have hr := recStep_zmod (N := 2 ^ n - K) (hfit (nS - 1 - d) (by omega)).1
       (hfit (nS - 1 - d) (by omega)).2 hodd.1 hodd.2 (hnw (nS - 1 - d) (by omega))
-    obtain ⟨hM, hMl⟩ := mulStepVal_zmod hn hk hKo hK (h d (by omega))
+    obtain ⟨hM, hMl⟩ := mulStepVal_zmod hn hk hKo hK (h d (by omega) (by omega))
     rw [show nS - (d + 1) = nS - 1 - d by omega, mulAB]
     generalize hs : mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d =
       s at i1 i2 i3 i4 hM hMl ⊢
@@ -896,6 +904,19 @@ theorem mulAB_zmod {n kap tau nFix K pad tr u0 w0 y nS : Nat} (hn : 1 ≤ n) (hk
       rw [hM, i1, i2]
       apply two_mul_cancel hp
       split_ifs at hr ⊢ <;> linear_combination (2 * (y : ZMod (2 ^ n - K))) * hr
+
+/-- **The multiplication follows the record backwards times `y`** modulo `2^n − K`: after it
+undoes the last `d` steps, its registers are `y` times the record's before step `nS − d`. -/
+theorem mulAB_zmod {n kap tau nFix K pad tr u0 w0 y nS : Nat} (hn : 1 ≤ n) (hk : kap ≤ n)
+    (hKo : K % 2 = 1) (hK : K ≤ 2 ^ n) (hu0 : u0 % 2 = 1) (hw0 : w0 % 2 = 1)
+    (hy : y < 2 ^ n - K) (hfit : ∀ k ≤ nS, RecFits n pad tr u0 w0 k)
+    (hnw : RecNoWrap n pad tr u0 w0 nS) (hend : recUW n pad tr u0 w0 nS = (1, 1))
+    (h : MulExact n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS) :
+    ∀ d, d < nS → ABRel (2 ^ n - K) (y : ZMod (2 ^ n - K))
+      (mulAB n kap tau nFix K (recA n pad tr u0 w0) (recM n pad tr u0 w0) y nS d)
+      (recUW n pad tr u0 w0 (nS - d)) := fun d hd ↦
+  mulAB_zmod_le (D := d) hn hk hKo hK hu0 hw0 hy hfit hnw hend (fun d' _ hd' ↦ h d' hd') d
+    le_rfl hd
 
 /-! ## The replays on words -/
 

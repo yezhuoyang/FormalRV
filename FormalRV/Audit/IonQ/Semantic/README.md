@@ -74,7 +74,7 @@ extension.
 | rounding of the rows' bounds | `1/pGoodDen` | each row carries its run's probability rounded down to a multiple of `1/pGoodDen` |
 | `E` | `≤ 2·10⁻⁵` | 466 exponent bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`StochasticSuccess.printed_budget_at_point`) |
 | `Λ` | `≤ 0.30731` | the paper's own count of logical operations at its own rates (`Resource/Logical/SuccessModel`); not the locations of a validated listing |
-| mean success | `≥ 0.4066` | `StochasticSuccess.mean_at_point`; for the artifact, the callees' contracts and the curve discharged: `MeanSuccess.ionq_mean_at_point` |
+| mean success | `≥ 0.4066` at the paper's `p_f`; `≥ 0.4065` at the proved `0.03353` | `StochasticSuccess.mean_at_point`; for the artifact, the callees' contracts and the curve discharged: `MeanSuccess.ionq_mean_at_point` (at any `p_f`), `ionq_mean_at_point_masks`, `ionq_mean_at_point_rec` |
 | runs | `≤ 2.46` | `StochasticSuccess.runs_at_point` |
 
 ## The premises
@@ -158,11 +158,25 @@ exist whenever a window has fewer addresses than the order). The other two are n
    point). `MeanSuccess.ionq_mean_at_point_masks` states the paper's `0.4066` with `hp` proved; its
    only arithmetic premises are that the recorded GCD's division and multiplication each fail on at
    most a fraction `0.000149304` of their input pairs `(u, v)`, `u ≠ 0` (`Failure/WindowCount.QD`,
-   `QM`: counts of pairs of integers). The paper supports that fraction by a Monte Carlo estimate
+   `QM`: counts of pairs of integers). The GCD's replays are proved as well: on a record of `u` that
+   is exact and generic, each step of a replay of `v` fails only when a residue of `v` times the
+   record lies in a window, at most `2^-30` of the field per step ([Failure/GcdBad](Failure/GcdBad.lean),
+   [Failure/GcdCount](Failure/GcdCount.lean) `card_QD_le`, `card_QM_le`). Left is the record of `u`
+   alone (`Failure/GcdCount.RB`): the inputs whose binary GCD with `p` overruns its shrinking
+   registers, wraps or does not reach `(1, 1)` in `402` steps, or keeps a register zero modulo `p`
+   where a step cannot represent it. With the paper's fraction as the premise on the records alone
+   the bound is `0.03352851 ≤ 0.03353` and the mean `0.4065` (`Failure/Secp.pf_rec_secp`,
+   `MeanSuccess.ionq_mean_at_point_rec`). The paper supports the fraction by a Monte Carlo estimate
    only (21 failures in `10^6` samples, a Clopper–Pearson bound); it is not proved, and no known
-   argument bounds the truncated binary GCD's register sizes on uniform inputs. The two GCDs
-   account for `0.03344410` of the bound; every other operation and the exceptional points for
-   `7.6·10⁻⁷`.
+   argument bounds how often the truncated binary GCD overruns its registers on uniform inputs: the
+   widths `n + pad + 2 − i/1.413` follow the average rate, the failures are its large deviations,
+   and a property of `2^256` inputs cannot be enumerated. The failing inputs exist and are not
+   rare among structured ones: of `u = 1 … 2000` all but the eleven powers of two fail, and all of
+   `p − u`, since once both registers fall `77` bits below the width the truncated comparison
+   reads them equal and a subtraction wraps (`u = 1000` at step `254`;
+   `compiler/analysis/ionq_source`, `--gcd-structured`). The two GCDs
+   account for `0.03344410` of the paper's bound; every other operation and the exceptional points
+   for `7.6·10⁻⁷`.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.
