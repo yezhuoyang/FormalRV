@@ -22,7 +22,8 @@ masks are reduced with the third table three times the first and the two masks o
 * **`affOut_sum`**: the run is the reduced affine sum modulo `p = 2^nb − cc`.
 * `IqAddInt`, `IqPoint`, `IqTabs`, **`iq_addExact`**: the model's `AddExact` at every point in
   reduced coordinates whose `x` is not the entry's.
-* `IqSecp`, `iqPoint_secp`: the point's facts decided at secp256k1's values.
+* `IqField`, `IqSecp`, `iqField_dig`, `iqPoint_field`, `iqPoint_secp`: secp256k1's field, the paper's
+  point on it, and the point's facts decided at their values.
 -/
 
 set_option autoImplicit false
@@ -607,8 +608,9 @@ structure IqPoint (v : String → Nat) : Prop where
   sh : ∀ i, iqTc v i ≤ v "nb"
   top : topAll (v "nb") (v "tauz") (2 ^ v "nb" - v "cc") = true
 
-/-- **The paper's point**: the values of secp256k1's run the arithmetic's facts read. -/
-structure IqSecp (v : String → Nat) : Prop where
+/-- **secp256k1's field and the paper's approximations**: the values the arithmetic's facts read,
+the binary GCD's apart. -/
+structure IqField (v : String → Nat) : Prop where
   nb : v "nb" = 256
   cc : v "cc" = 2 ^ 32 + 977
   kappa : v "kappa" = 65
@@ -617,10 +619,6 @@ structure IqSecp (v : String → Nat) : Prop where
   hwid : v "hwid" = 33
   gwid : v "gwid" = 65
   rho : v "rho" = 32
-  gPad : v "gPad" = 37
-  gTr : v "gTr" = 77
-  gG : v "gG" = 134
-  gM : v "gM" = 346
   d0 : v "tcD0" = 32
   d1 : v "tcD1" = 10
   d2 : v "tcD2" = 6
@@ -632,6 +630,13 @@ structure IqSecp (v : String → Nat) : Prop where
   e3 : v "tcE3" = 0
   e4 : v "tcE4" = 0
 
+/-- **The paper's point**: secp256k1's field with the paper's binary GCD. -/
+structure IqSecp (v : String → Nat) : Prop extends IqField v where
+  gPad : v "gPad" = 37
+  gTr : v "gTr" = 77
+  gG : v "gG" = 134
+  gM : v "gM" = 346
+
 theorem gcdD_secp_fl : ∀ j < 134, gcdD 256 37 (3 * j + 3) + (5 * j + 4) / 2 + 1 ≤ 346 := by
   unfold gcdD; decide
 
@@ -640,16 +645,26 @@ theorem gcdD_secp_wd : ∀ k ≤ 3 * 134, 2 ≤ gcdD 256 37 k := by
 
 theorem topAll_secp : topAll 256 32 (2 ^ 256 - (2 ^ 32 + 977)) = true := by decide
 
-/-- **The facts of the point at secp256k1**, decided. -/
-theorem iqPoint_secp {v : String → Nat} (h : IqSecp v) : IqPoint v := by
-  refine ⟨?_, ?_, ?_, fun i ↦ ?_, ?_⟩
-  · rw [h.nb, h.gPad, h.gG, h.gM]; exact gcdD_secp_fl
-  · rw [h.nb, h.gPad, h.gG]; exact gcdD_secp_wd
-  · simp only [Finset.sum_range_succ, Finset.sum_range_zero, iqSg, iqTc, h.d0, h.d1, h.d2, h.d3,
-      h.d4, h.e0, h.e1, h.e2, h.e3, h.e4, h.cc, dSign]
-    norm_num
+/-- The square-subtract's signed digits spell secp256k1's constant. -/
+theorem iqField_dig {v : String → Nat} (h : IqField v) :
+    (∑ j ∈ Finset.range 5, dSign (iqSg v j) * 2 ^ iqTc v j : ℤ) = v "cc" := by
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, iqSg, iqTc, h.d0, h.d1, h.d2, h.d3,
+    h.d4, h.e0, h.e1, h.e2, h.e3, h.e4, h.cc, dSign]
+  norm_num
+
+/-- **The facts of a point on secp256k1's field** whose record's stored flags stay above its widths
+and whose widths are at least two. -/
+theorem iqPoint_field {v : String → Nat} (h : IqField v)
+    (fl : ∀ j < v "gG", gcdD (v "nb") (v "gPad") (3 * j + 3) + (5 * j + 4) / 2 + 1 ≤ v "gM")
+    (wd : ∀ k ≤ 3 * v "gG", 2 ≤ gcdD (v "nb") (v "gPad") k) : IqPoint v := by
+  refine ⟨fl, wd, iqField_dig h, fun i ↦ ?_, ?_⟩
   · rcases i with _ | _ | _ | _ | _ | i <;> simp [iqTc, h.d0, h.d1, h.d2, h.d3, h.d4, h.nb]
   · rw [h.nb, h.tauz, h.cc]; exact topAll_secp
+
+/-- **The facts of the point at secp256k1**, decided. -/
+theorem iqPoint_secp {v : String → Nat} (h : IqSecp v) : IqPoint v :=
+  iqPoint_field h.toIqField (by rw [h.nb, h.gPad, h.gG, h.gM]; exact gcdD_secp_fl)
+    (by rw [h.nb, h.gPad, h.gG]; exact gcdD_secp_wd)
 
 /-- The tables and masks of window `m + 1` at the address `a` are reduced, the third table is three
 times the first, and the two masks are opposite. -/

@@ -16,6 +16,7 @@ import FormalRV.Targets.CainXuFixedSmallerCode
 import FormalRV.Targets.CainXuFixedFixCode
 import FormalRV.Targets.AliceBob
 import FormalRV.Targets.IonQ
+import FormalRV.Targets.IonQFixed
 
 /-!
 # Build target `FormalRV.Targets.All`

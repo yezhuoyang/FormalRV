@@ -233,6 +233,11 @@ let check_square_sub f seed x y =
    last multiplication steps that swap 0 and p. *)
 type gcd = { ng : int; pad : int; tr : int; m : int; nfix : int }
 let gcd_secp = { ng = 134; pad = 37; tr = 77; m = 346; nfix = 37 }
+(* The point of IonQFixed, a record exact on every input: comparisons on the whole register
+   (tr = n + 2); registers no narrower than min(n + 2, 2n + 2 - k) at step k, the record's worst
+   case (u·(w - u) halves at each step); 2n + 1 steps, past the last change of the worst case; the
+   zero/p swap on the first n steps, past the swap that leaves w = p. *)
+let gcd_fixed = { ng = 171; pad = 181; tr = 258; m = 504; nfix = 256 }
 let gcd_small = { ng = 8; pad = 8; tr = 12; m = 28; nfix = 12 }
 let gcd_mid = { ng = 13; pad = 11; tr = 22; m = 46; nfix = 20 }
 
@@ -498,8 +503,8 @@ let cp_upper ~runs ~fails ~log_alpha =
    the Clopper-Pearson bound at confidence 1 - 2^-129, the paper's: the record of u
    (`RecExact ∧ RecGen`, the premise `Failure/GcdCount.RB` of the failure bound), and the recorded
    division and multiplication of v (`DivOk`, `MulOk`: record, replay, replay's signs). *)
-let gcd_fraction runs =
-  let f = secp and g = gcd_secp in
+let gcd_fraction ?(g = gcd_secp) runs =
+  let f = secp in
   let p = prime f and gp = gpar f g in
   let rec_fail = ref 0 in
   let df = Array.make 3 0 and mf = Array.make 3 0 in
@@ -525,14 +530,49 @@ let gcd_fraction runs =
 (* Structured inputs at secp256k1: the record of u (`RecExact ∧ RecGen`) on u = 1 … 2000, on
    p − u for the same u, and on the powers of two.  Small registers fall below the truncated
    comparison's window, which then reads them equal, and a subtraction wraps. *)
-let gcd_structured () =
-  let gp = gpar secp gcd_secp and p = prime secp in
+let gcd_structured ?(g = gcd_secp) () =
+  let gp = gpar secp g and p = prime secp in
   let bad x = let (r, _, _) = Ionq_gcd_pred.record gp x in not (r && Ionq_gcd_pred.rec_gen gp x) in
   let count f n = let c = ref 0 in for s = 1 to n do if bad (f s) then incr c done; !c in
   Printf.printf "record (Lean RecExact and RecGen) on structured inputs: u = 1..2000: %d fail; \
                  p - u: %d fail; u = 2^k, k < 256: %d fail\n%!"
     (count Z.of_int 2000) (count (fun s -> Z.sub p (Z.of_int s)) 2000)
     (count (fun k -> Z.shift_left Z.one (k - 1)) 256)
+
+(* At secp256k1 with the record's parameters `g`: the in-place division and multiplication on
+   random inputs, exact with a clean phase, and the whole point addition with a window of three
+   bits: the result is the sum of the accumulator and the table point on the curve, every other
+   wire returns to zero and no phase is left. Prints the Toffolis and the wires. *)
+let secp_gcd_cases label g =
+  let f = secp in
+  let p = prime f in
+  let tof_rec = ref 0 and tof_div = ref 0 and tof_mul = ref 0 in
+  for seed = 1 to 3 do
+    let x = Z.succ (random_below (Z.pred p)) and y = random_below p in
+    let (s, good, r, a_left, ok, t_rec, t_rep) = check_inplace f g seed ~mul:false x y in
+    if not (good && ok && sign s = 1 && Z.sign a_left = 0 && Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p)) then
+      Printf.printf "secp division: record %b phase %b sign %d left %b value %b carried %b\n" good ok (sign s)
+        (Z.sign a_left = 0) (Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p)) !carried;
+    require "secp division exact" (good && ok && sign s = 1 && Z.sign a_left = 0
+                                   && Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p));
+    tof_rec := t_rec; tof_div := t_rep;
+    let (s, good, r, a_left, ok, _, t_rep) = check_inplace f g seed ~mul:true x y in
+    require "secp multiplication exact" (good && ok && sign s = 1 && Z.sign a_left = 0
+                                         && Z.equal r (Z.rem (Z.mul y x) p));
+    tof_mul := t_rep
+  done;
+  Printf.printf "ionq source%s: Toffolis record %d, division replay %d, multiplication replay %d\n"
+    label !tof_rec !tof_div !tof_mul;
+  let w = 3 in
+  let tof_point = ref 0 and wires = ref 0 in
+  for seed = 1 to 3 do
+    let a0 = Z.succ (random_below (z 1_000_000_007)) and mu = Z.add (two 200) (random_below (two 190)) in
+    let s = check_affine_add f g ~w ~seed ~a0 ~mu ~j:(seed * 3 mod 8) in
+    tof_point := s.toffoli - (3 * ((1 lsl w) - 1) + ((1 lsl (w - 1)) - 1));
+    wires := s.max_wire + 1
+  done;
+  Printf.printf "ionq source%s: point addition without lookups %d Toffolis; %d wires at a window of %d bits\n"
+    label !tof_point !wires w
 
 let regression () =
   (* 1. Small field 2^10 - 3: sampled pairs of 10-bit values, canonical or not, and every value
@@ -617,46 +657,18 @@ let regression () =
     require "secp square-subtract exact" (ok && sign s = 1 && Z.equal r (Z.erem (Z.sub y (Z.mul x x)) p));
     tof_sq := s.toffoli
   done;
-  let tof_rec = ref 0 and tof_div = ref 0 and tof_mul = ref 0 in
-  for seed = 1 to 3 do
-    let x = Z.succ (random_below (Z.pred p)) and y = random_below p in
-    let (s, good, r, a_left, ok, t_rec, t_rep) = check_inplace f gcd_secp seed ~mul:false x y in
-    if not (good && ok && sign s = 1 && Z.sign a_left = 0 && Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p)) then
-      Printf.printf "secp division: record %b phase %b sign %d left %b value %b carried %b\n" good ok (sign s)
-        (Z.sign a_left = 0) (Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p)) !carried;
-    require "secp division exact" (good && ok && sign s = 1 && Z.sign a_left = 0
-                                   && Z.equal r (Z.rem (Z.mul y (Z.invert x p)) p));
-    tof_rec := t_rec; tof_div := t_rep;
-    let (s, good, r, a_left, ok, _, t_rep) = check_inplace f gcd_secp seed ~mul:true x y in
-    require "secp multiplication exact" (good && ok && sign s = 1 && Z.sign a_left = 0
-                                         && Z.equal r (Z.rem (Z.mul y x) p));
-    tof_mul := t_rep
-  done;
-  Printf.printf "ionq source: Toffolis record %d, division replay %d, multiplication replay %d\n"
-    !tof_rec !tof_div !tof_mul;
-  (* 6. The whole point addition on secp256k1 with a window of three bits: the result is the sum
-     of the accumulator and the table point on the curve, every other wire returns to zero and no
-     phase is left. *)
-  let w = 3 in
-  let tof_point = ref 0 and wires = ref 0 in
-  for seed = 1 to 3 do
-    let a0 = Z.succ (random_below (z 1_000_000_007)) and mu = Z.add (two 200) (random_below (two 190)) in
-    let s = check_affine_add f gcd_secp ~w ~seed ~a0 ~mu ~j:(seed * 3 mod 8) in
-    tof_point := s.toffoli - (3 * ((1 lsl w) - 1) + ((1 lsl (w - 1)) - 1));
-    wires := s.max_wire + 1
-  done;
-  Printf.printf "ionq source: point addition without lookups %d Toffolis; %d wires at a window of %d bits\n"
-    !tof_point !wires w;
+  secp_gcd_cases "" gcd_secp;
   require "secp negation of zero" (Z.sign (lane_y f (check_neg f 7 Z.zero)) = 0);
   require "Toffolis of the modular operations" (!tof_add = 352 && !tof_sub = 480 && !tof_neg = 95);
   Printf.printf "ionq source: %d cases; Toffolis add %d, subtract %d, negate %d, square-subtract %d\n"
     !cases !tof_add !tof_sub !tof_neg !tof_sq
 
-(* 7. The top specification's `requires`, every conjunct, at the paper's parameters: secp256k1's
+(* 7. The top specification's `requires`, every conjunct, at the paper's parameters (or at the
+   record's parameters `g` of another point, named by `point`): secp256k1's
    field and group order, windows of 16 bits after a first lookup of 18, 28 point additions, the
    record budgets at the least values the clause admits, and the outcome clause's bound at the
    paper's mean over the masks, 553/1000. A clause that the reader cannot read is a failure. *)
-let top_requires f g =
+let top_requires ?(point = "the paper's point") f g =
   let open Formalrv_compile in
   let text = Artifact_io.read_file (find_source (Sys.getcwd ())) in
   let after marker t =
@@ -710,8 +722,8 @@ let top_requires f g =
         let rec all i = i >= b || (clause ((v, z i) :: env) rest c && all (i + 1)) in
         all 0 in
   List.iter (fun (c : Requires.clause) ->
-      require ("the top requires at the paper's point: " ^ Requires.clause_text c) (clause env0 c.Requires.qvars c)) clauses;
-  Printf.printf "ionq source: the top requires holds at the paper's parameters: %d clauses, %d logical qubits, %d wires and records\n"
+      require ("the top requires at " ^ point ^ ": " ^ Requires.clause_text c) (clause env0 c.Requires.qvars c)) clauses;
+  Printf.printf "ionq source: the top requires holds at %s: %d clauses, %d logical qubits, %d wires and records\n" point
     (List.length clauses) (3 * n + 10 + 2 * g.m + 2 * w0) dim
 
 (* The Lean predicates are sufficient: on the fields 2^10 - 3 and 2^20 - 3 every sampled pair on
@@ -743,6 +755,11 @@ let () =
   match Array.to_list Sys.argv with
   | [ _; "--gcd-fraction"; runs ] -> gcd_fraction (int_of_string runs)
   | [ _; "--gcd-structured" ] -> gcd_structured ()
+  | [ _; "--fixed" ] ->
+      secp_gcd_cases " (fixed point)" gcd_fixed;
+      gcd_structured ~g:gcd_fixed ();
+      top_requires ~point:"the fixed point" secp gcd_fixed
+  | [ _; "--fixed-fraction"; runs ] -> gcd_fraction ~g:gcd_fixed (int_of_string runs)
   | [ _; "--failure-rate"; runs ] ->
       let runs = int_of_string runs in
       failure_rate secp gcd_secp ~mul:false runs;

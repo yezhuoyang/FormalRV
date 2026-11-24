@@ -149,8 +149,8 @@ exist whenever a window has fewer addresses than the order). The other two are n
    So `hp` is a bound on the failure of statements about integers: on the windows' integer
    trajectory ([Exact/IntEvent](Compilation/Exact/IntEvent.lean) `IqIntEx`, `iq_exact_of_intEx`),
    and `MeanSuccess.ionq_mean_at_point_int` states the paper's `0.4066` with that bound in place of
-   `hp`, at secp256k1's values (`Exact/AddValue.IqSecp`; the facts of the point the arithmetic
-   uses, `IqPoint` and the four earlier ones, are decided there). [Failure/](Failure/README.md)
+   `hp`, on secp256k1's field (`Exact/AddValue.IqField`) at a point whose facts the arithmetic
+   uses hold (`IqPoint` and the four earlier ones, decided at the paper's point `IqSecp`). [Failure/](Failure/README.md)
    proves that bound over the paper's masks the way the paper's appendix does: every approximate
    operation's failing inputs are counted, the random start and the table masks spread each
    window's pair of points over the curve, and the mask `R` spreads the square-subtract's target
@@ -176,7 +176,12 @@ exist whenever a window has fewer addresses than the order). The other two are n
    reads them equal and a subtraction wraps (`u = 1000` at step `254`;
    `compiler/analysis/ionq_source`, `--gcd-structured`). The two GCDs
    account for `0.03344410` of the paper's bound; every other operation and the exceptional points
-   for `7.6·10⁻⁷`.
+   for `7.6·10⁻⁷`. The premise is the paper's, not the circuit family's: at a point of the same
+   circuit that compares whole registers, keeps them as wide as the record's worst case, runs `2n`
+   steps and swaps zero and `p` in the replays' first `n` steps, `RB = 0` is proved
+   ([Failure/GcdWorst](Failure/GcdWorst.lean) `rb_worst`), and the bound is `1.08·10⁻⁴` with
+   nothing assumed of the GCD ([IonQFixed](../../IonQFixed/README.md)); that point costs `73 %`
+   more Toffolis a point addition and `21 %` more logical qubits.
 4. **The fault budget** `Λ`. The realisation's locations have `Σ q/(1 − q) ≤ Λ`. The other audits
    take the locations of a listing validated by the resource VM; this program has no listing on the
    paper's architecture, so `Λ ≤ 0.30731` is the paper's own accounting.

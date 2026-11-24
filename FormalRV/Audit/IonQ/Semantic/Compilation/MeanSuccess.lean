@@ -50,15 +50,17 @@ callees' premise discharged (`Exact/ModelAdd.iq_contracts`) and the curve discha
 (`Exact/Curve.iq_curve`) for tables holding the masked multiples of a generator of order `ordR` on
 a curve over the prime field; left are `hp` for that model, `Λ` and four facts of the point
 (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr`, `tcD0 ≤ hwid`).
-`ionq_mean_at_point`: at the paper's point, with `p_f = 0.03346` and the budget `0.30731`, at least
-`0.4066`.
+`ionq_mean_at_point`: at the paper's windows and order, a failure rate `p_f` and a budget `Λ`, at
+least any `val` with `val·e ≤ s₀ ≤ (0.810569 − 2·p_f)² − …` for `e ≥ exp Λ`; at the paper's
+`p_f = 0.03346` and budget `0.30731`, `0.4066`.
 
 `hp_of_int`: `hp` for that model follows from the same bound on the windows' integer event
 (`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
 not the entry's, the tables and masks as promised, and the integer run exact and leaving no
 sign), with the facts of the point the arithmetic uses (`Exact/AddValue.IqPoint`).
-`ionq_mean_at_point_int`: the paper's point with that bound over integers in place of `hp`, at
-secp256k1's values (`Exact/AddValue.IqSecp`; the point's facts decided, `iqPoint_secp`).
+`ionq_mean_at_point_int`: that bound over integers in place of `hp`, on secp256k1's field
+(`Exact/AddValue.IqField`) at a point whose facts hold (`IqPoint`; at the paper's point decided,
+`iqPoint_secp`).
 `ionq_mean_at_point_masks`: over the paper's masks (`Failure/Sample.Omega`, uniformly weighted),
 the arrays the paper's (`Failure/Masks.MaskedArrays`), `hp` proved (`Failure/Sample.hp_masks`,
 `Failure/Secp.pf_secp`); left are the recorded GCD's division and multiplication failing on at most
@@ -320,10 +322,11 @@ theorem ionq_mean_success_runs {Ω : Type*} [Fintype Ω]
     hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
 
 open scoped Classical in
-/-- **The paper's point**: `ionq_mean_success_runs` at `w0 = 18`, `nWin = 28`, `wWin = 16`, the
-order of secp256k1, bounds rounded to millionths, a failure rate `p_f` and the fault budget
-`0.30731`: the mean over the masks of the probability that the artifact's records hold a good pair
-is at least any `val` with `val·1.35977 ≤ s₀ ≤ (0.810569 − 2·p_f)² − 10⁻⁶ − 466·(29·10⁻⁹ + 2⁻²⁸)`.
+/-- **The paper's windows**: `ionq_mean_success_runs` at `w0 = 18`, `nWin = 28`, `wWin = 16`, the
+order of secp256k1, bounds rounded to millionths, a failure rate `p_f` and a fault budget `Λ`: the
+mean over the masks of the probability that the artifact's records hold a good pair is at least any
+`val` with `val·e ≤ s₀ ≤ (0.810569 − 2·p_f)² − 10⁻⁶ − 466·(29·10⁻⁹ + 2⁻²⁸)`, `exp Λ ≤ e`; with the
+paper's budget `0.30731`, `e = 1.35977`.
 At the paper's `p_f = 0.03346`, `0.4066` (`ionq_mean_at_point_masks`; so at most `2.46` runs,
 `StochasticSuccess.runs_at_point`); at the proved `0.03353`, `0.4065` (`ionq_mean_at_point_rec`).
 -/
@@ -354,8 +357,8 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
     (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt (off ω))
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
     -- the failure rate and the value it gives
-    (pf val s0 : ℝ) (hpf : 2 * pf ≤ 810569 / 10 ^ 6) (hval0 : 0 ≤ val)
-    (hval : val * (135977 / 100000) ≤ s0)
+    (pf val s0 Λ eΛ : ℝ) (hexp : Real.exp Λ ≤ eΛ) (hpf : 2 * pf ≤ 810569 / 10 ^ 6)
+    (hval0 : 0 ≤ val) (hval : val * eΛ ≤ s0)
     (hs0 : s0 ≤ (810569 / 10 ^ 6 - 2 * pf) ^ 2 - 1 / 10 ^ 6 - 466 * (29 / 10 ^ 9 + 1 / 2 ^ 28))
     (hp : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
       ∑ ω, w ω * (if iqExact v0 (Exact.iqMdl (aenv ω) v0 (v0 "dim")) e then 0 else 1) ≤ pf)
@@ -376,7 +379,7 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
     (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
       (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
     (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1)
-    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ 30731 / 100000)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ Λ)
     (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
     (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
       iqRow.assumes (ρ ω))
@@ -390,8 +393,8 @@ theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
   have h := ionq_mean_success_runs F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT
     hfuel hk2 hd2 ht2 hth W ha₁ ha₂ ha₃ Gpt hord off htab w hw0 hw1 pf hp Cs hCs
     hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
-    (30731 / 100000) hΛ ρ hvρ ha hcl
-  refine le_trans (le_exp_neg_mul_of_exp_le exp_30731_le hval0 hval ?_) h
+    Λ hΛ ρ hvρ ha hcl
+  refine le_trans (le_exp_neg_mul_of_exp_le hexp hval0 hval ?_) h
   rw [hW0, hnW, hwW, hordR, hden]
   have hs := Resource.Logical.sqrt_mosca
   unfold Resource.Logical.moscaBound at hs
@@ -433,13 +436,14 @@ theorem hp_of_int {Ω : Type*} [Fintype Ω] (v0 : String → Nat) (aenv : Ω →
     · rw [mul_one]
 
 open scoped Classical in
-/-- **The paper's point, the failure bound over integers**: `ionq_mean_at_point` with `hp` replaced
-by a statement about integers alone: every pair of scalars has its windows' integer event
+/-- **The paper's windows, the failure bound over integers**: `ionq_mean_at_point` with `hp`
+replaced by a statement about integers alone: every pair of scalars has its windows' integer event
 (`Exact/IntEvent.IqIntEx`: on the integer trajectory each point addition's point reduced with `x`
 not the entry's, the tables and masks as promised, and the integer run exact and leaving no sign)
-fail with probability at most `p_f` over the masks.  At secp256k1's values
-(`Exact/AddValue.IqSecp`, whose facts the arithmetic uses are decided) and with the budget
-`0.30731`: at least `val` as in `ionq_mean_at_point`. -/
+fail with probability at most `p_f` over the masks.  On secp256k1's field
+(`Exact/AddValue.IqField`) at a point whose facts the arithmetic uses hold (`IqPoint`, decided at
+the paper's point by `iqPoint_secp`) and whose comparisons are at least two bits wide, with a
+budget `Λ`: at least `val` as in `ionq_mean_at_point`. -/
 theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
     (aenv : Ω → ArrEnv) (env : Ω → VarEnv) (c : Ω → Ctx)
@@ -456,8 +460,8 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (hwT : ∀ ω d, (ctDepthT d : ℝ) ≤ ((c ω).lookupArr "tSynth" d).re)
     (hfuel : ∀ ω, ∃ f₀ G₀,
       inst iqArtifact.gadgets (aenv ω) f₀ (env ω) iqArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
-    -- the values of secp256k1's run the arithmetic reads
-    (hS : Exact.IqSecp v0)
+    -- secp256k1's field, the facts of the point the arithmetic reads
+    (hS : Exact.IqField v0) (hP : Exact.IqPoint v0) (ht2 : 2 ≤ v0 "gTr")
     -- the curve: a prime field, a curve with `a₁ = a₂ = a₃ = 0`, a generator of order `ordR`, and
     -- the tables of each choice of the masks holding its masked multiples (masks `off ω`)
     [Fact (Exact.iqP v0).Prime] (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
@@ -466,8 +470,8 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (htab : ∀ ω, Exact.TablesOk (aenv ω) v0 W Gpt (off ω))
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
     -- the failure rate and the value it gives
-    (pf val s0 : ℝ) (hpf : 2 * pf ≤ 810569 / 10 ^ 6) (hval0 : 0 ≤ val)
-    (hval : val * (135977 / 100000) ≤ s0)
+    (pf val s0 Λ eΛ : ℝ) (hexp : Real.exp Λ ≤ eΛ) (hpf : 2 * pf ≤ 810569 / 10 ^ 6)
+    (hval0 : 0 ≤ val) (hval : val * eΛ ≤ s0)
     (hs0 : s0 ≤ (810569 / 10 ^ 6 - 2 * pf) ^ 2 - 1 / 10 ^ 6 - 466 * (29 / 10 ^ 9 + 1 / 2 ^ 28))
     -- the failure bound over integers
     (hpInt : ∀ e : Pair (iqNA v0) (iqNE v0 - iqNA v0),
@@ -490,7 +494,7 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
     (hN : ∀ ω, FaultGround (ctPolicy (aenv ω)) iqArtifact.gadgets (f ω) (F' ω) (aenv ω)
       (v0 "dim") ab mb ma (env ω) iqArtifact.prog (N ω) (qs ω))
     (hlt : ∀ ω, ∀ q ∈ qs ω, q < 1)
-    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ 30731 / 100000)
+    (hΛ : ∀ ω, ((qs ω).map (fun q ↦ q / (1 - q))).sum ≤ Λ)
     (ρ : Ω → DensityMat (v0 "dim")) (hvρ : ∀ ω, ValidState (ρ ω))
     (ha : ∀ ω, StateAssertionHolds iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim")
       iqRow.assumes (ρ ω))
@@ -513,10 +517,10 @@ theorem ionq_mean_at_point_int {Ω : Type*} [Fintype Ω]
   have hn2 : v0 "nb" + 2 ≤ v0 "w0" + v0 "nWin" * v0 "wWin" :=
     (iq_req_of_requires (F + 6) (c ω0) _ (hv ω0) hreq0).n2
   exact ionq_mean_at_point F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
-    (by rw [hS.kappa]; norm_num) (by rw [hS.delta]; norm_num) (by rw [hS.gTr]; norm_num)
+    (by rw [hS.kappa]; norm_num) (by rw [hS.delta]; norm_num) ht2
     (by rw [hS.d0, hS.hwid]; norm_num) W ha₁ ha₂ ha₃ Gpt hord off htab w hw0 hw1
-    pf val s0 hpf hval0 hval hs0
-    (hp_of_int v0 aenv (v0 "dim") A0 (Exact.iqPoint_secp hS) (by simp only [iqNA, iqNE]; omega)
+    pf val s0 Λ eΛ hexp hpf hval0 hval hs0
+    (hp_of_int v0 aenv (v0 "dim") A0 hP (by simp only [iqNA, iqNE]; omega)
       w hw0 _ hpInt)
     Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
     hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
@@ -550,9 +554,9 @@ theorem omega_counts (v0 : String → Nat) [Fact (Exact.iqP v0).Prime] (hW0 : v0
   exact Nat.mul_pos (by have := hMT m; omega) (Fact.out : (Exact.iqP v0).Prime).pos
 
 open scoped Classical in
-/-- **The failure bound over the paper's masks at the paper's point**, uniformly weighted
-(`Failure/Sample.hp_masks` at secp256k1's values), before the GCD's counts are bounded. -/
-theorem hp_masks_point (v0 : String → Nat) [Fact (Exact.iqP v0).Prime] (hS : Exact.IqSecp v0)
+/-- **The failure bound over the paper's masks at the paper's windows**, uniformly weighted
+(`Failure/Sample.hp_masks` on secp256k1's field), before the GCD's counts are bounded. -/
+theorem hp_masks_point (v0 : String → Nat) [Fact (Exact.iqP v0).Prime] (hS : Exact.IqField v0)
     (W : WeierstrassCurve.Affine (ZMod (Exact.iqP v0)))
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
     (hord : addOrderOf Gpt = v0 "ordR") (aenv : Failure.Omega v0 (v0 "ordR") → ArrEnv)
@@ -650,14 +654,15 @@ theorem ionq_mean_at_point_masks
   obtain ⟨-, -, -, -, hcard⟩ := omega_counts v0 hW0 hwW hordR
   have hcardR : (0 : ℝ) < Fintype.card (Failure.Omega v0 (v0 "ordR")) := by exact_mod_cast hcard
   exact ionq_mean_at_point_int F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
-    hS W ha₁ ha₂ ha₃ Gpt hord Failure.offOf (fun ω ↦ (hmask ω).tab) _
+    hS.toIqField (Exact.iqPoint_secp hS) (by rw [hS.gTr]; norm_num)
+    W ha₁ ha₂ ha₃ Gpt hord Failure.offOf (fun ω ↦ (hmask ω).tab) _
     (fun _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _))
     (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; field_simp)
-    Resource.Logical.pFail (4066 / 10 ^ 4) (55297 / 100000)
-    (by unfold Resource.Logical.pFail; norm_num) (by norm_num) (by norm_num)
+    Resource.Logical.pFail (4066 / 10 ^ 4) (55297 / 100000) (30731 / 100000) (135977 / 100000)
+    exp_30731_le (by unfold Resource.Logical.pFail; norm_num) (by norm_num) (by norm_num)
     (by unfold Resource.Logical.pFail; norm_num)
-    (fun e ↦ (hp_masks_point v0 hS W ha₁ ha₂ ha₃ Gpt hord aenv hmask hW0 hnW hwW hordR e).trans
-      (Failure.pf_secp hS hnW hordR hQD hQM))
+    (fun e ↦ (hp_masks_point v0 hS.toIqField W ha₁ ha₂ ha₃ Gpt hord aenv hmask hW0 hnW hwW hordR
+      e).trans (Failure.pf_secp hS hnW hordR hQD hQM))
     Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
     hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
 
@@ -730,13 +735,14 @@ theorem ionq_mean_at_point_rec
   obtain ⟨-, -, -, -, hcard⟩ := omega_counts v0 hW0 hwW hordR
   have hcardR : (0 : ℝ) < Fintype.card (Failure.Omega v0 (v0 "ordR")) := by exact_mod_cast hcard
   exact ionq_mean_at_point_int F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
-    hS W ha₁ ha₂ ha₃ Gpt hord Failure.offOf (fun ω ↦ (hmask ω).tab) _
+    hS.toIqField (Exact.iqPoint_secp hS) (by rw [hS.gTr]; norm_num)
+    W ha₁ ha₂ ha₃ Gpt hord Failure.offOf (fun ω ↦ (hmask ω).tab) _
     (fun _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _))
     (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; field_simp)
-    (3353 / 100000) (4065 / 10 ^ 4) (55275 / 100000) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
-    (fun e ↦ (hp_masks_point v0 hS W ha₁ ha₂ ha₃ Gpt hord aenv hmask hW0 hnW hwW hordR e).trans
-      (Failure.pf_rec_secp hS hnW hordR hRB))
+    (3353 / 100000) (4065 / 10 ^ 4) (55275 / 100000) (30731 / 100000) (135977 / 100000)
+    exp_30731_le (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun e ↦ (hp_masks_point v0 hS.toIqField W ha₁ ha₂ ha₃ Gpt hord aenv hmask hW0 hnW hwW hordR
+      e).trans (Failure.pf_rec_secp hS hnW hordR hRB))
     Cs hCs hnum D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt
     hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
 

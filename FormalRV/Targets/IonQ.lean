@@ -61,6 +61,7 @@ import FormalRV.Audit.IonQ.Semantic.Failure.Masks
 import FormalRV.Audit.IonQ.Semantic.Failure.Sample
 import FormalRV.Audit.IonQ.Semantic.Failure.GcdBad
 import FormalRV.Audit.IonQ.Semantic.Failure.GcdCount
+import FormalRV.Audit.IonQ.Semantic.Failure.GcdWorst
 import FormalRV.Audit.IonQ.Semantic.Failure.Secp
 
 /-!
@@ -173,7 +174,11 @@ of their input pairs (`Failure/WindowCount.QD`, `QM`), the paper's Monte Carlo e
 GCD's replays are proved too (`Failure/GcdBad`, `Failure/GcdCount.card_QD_le`, `card_QM_le`):
 with only the binary GCD's record of `u` left to that fraction (`Failure/GcdCount.RB`), the bound
 is `0.03353` and the mean `0.4065` (`Failure/Secp.pf_rec_secp`,
-`MeanSuccess.ionq_mean_at_point_rec`).  Nothing of the paper's architecture is certified: its
+`MeanSuccess.ionq_mean_at_point_rec`).  The record's fraction is not zero at the paper's point;
+it is at a point that compares whole registers, keeps them as wide as the record's worst case,
+runs `2n` steps and swaps zero and `p` in the replays' first `n` steps
+(`Failure/GcdWorst.rb_worst`; the point of `FormalRV.Targets.IonQFixed`).  Nothing of the paper's
+architecture is certified: its
 codes, cat-state measurements, Clifford frames, frame clearing and factory have no installed
 `.qec` or `.sysprog` stage.  `Semantic/README.md` lists the links of the chain and their
 premises.

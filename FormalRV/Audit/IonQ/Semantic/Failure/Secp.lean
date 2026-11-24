@@ -5,7 +5,7 @@ import FormalRV.Audit.IonQ.Resource.Logical.SuccessModel
 /-!
 # The failure bound at secp256k1
 
-* `winFacts_secp`: the window's facts at secp256k1's values (`Exact/AddValue.IqSecp`), on a curve
+* `winFacts_secp`: the window's facts at secp256k1's values (`Exact/AddValue.IqField`), on a curve
   with `a₁ = a₂ = a₃ = 0`;
 * `winA_secp`, `winR_secp`: the counts per accumulator point and per mask, evaluated;
 * `pf_secp`: **with twenty-eight point additions, windows of `18` and `16` bits and secp256k1's
@@ -16,6 +16,7 @@ import FormalRV.Audit.IonQ.Resource.Logical.SuccessModel
   exceptional points.
 * `gcdFacts_secp`, `betaD_secp`, `betaM_secp`: the replays' facts and per-step counts, `2^-30` of
   the field each;
+* `pf_of_rb`: the bound with the replays' failing pairs bounded by the records' fraction `ρ`;
 * `pf_rec_secp`: **the bound is at most `0.03353`** when only the records of the binary GCD fail
   (or are not generic, `GcdCount.RecGen`) on at most the paper's fraction `0.000149304` of the
   inputs `u ≠ 0`: the replays' failures are proved (`GcdCount.card_QD_le`, `card_QM_le`).
@@ -32,11 +33,11 @@ open FormalRV.Audit.IonQ.Compilation.Run
 
 variable {v : String → Nat}
 
-theorem iqTc_le (hS : IqSecp v) : ∀ j, iqTc v j ≤ 32 := by
+theorem iqTc_le (hS : IqField v) : ∀ j, iqTc v j ≤ 32 := by
   intro j
   rcases j with _ | _ | _ | _ | _ | j <;> simp [iqTc, hS.d0, hS.d1, hS.d2, hS.d3, hS.d4]
 
-theorem p_secp (hS : IqSecp v) : iqP v = 2 ^ 256 - (2 ^ 32 + 977) := by
+theorem p_secp (hS : IqField v) : iqP v = 2 ^ 256 - (2 ^ 32 + 977) := by
   unfold iqP; rw [hS.nb, hS.cc]
 
 theorem two_ne_zero_of {p : Nat} (hp : 3 < p) : (2 : ZMod p) ≠ 0 := by
@@ -50,14 +51,14 @@ theorem three_ne_zero_of {p : Nat} (hp : 3 < p) : (3 : ZMod p) ≠ 0 := by
   exact absurd (Nat.le_of_dvd (by norm_num) this) (by omega)
 
 /-- **The window's facts at secp256k1's values**, on a curve with `a₁ = a₂ = a₃ = 0`. -/
-theorem winFacts_secp (hS : IqSecp v) [Fact (iqP v).Prime]
+theorem winFacts_secp (hS : IqField v) [Fact (iqP v).Prime]
     {W : WeierstrassCurve.Affine (ZMod (iqP v))} (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0)
     (ha₃ : W.a₃ = 0) : WinFacts (winPar v) W := by
   have hp3 : 3 < 2 ^ (winPar v).nb - (winPar v).K := by
     show 3 < iqP v; rw [p_secp hS]; norm_num
   have ht := iqTc_le hS
   refine ⟨ha₁, ha₂, ha₃, two_ne_zero_of hp3, three_ne_zero_of hp3, ?_, ?_, ?_,
-    (iqPoint_secp hS).dig, ?_, ?_⟩
+    iqField_dig hS, ?_, ?_⟩
   · show 1 ≤ v "cc"; rw [hS.cc]; norm_num
   · show v "cc" ≤ 2 ^ v "kappa"; rw [hS.cc, hS.kappa]; norm_num
   · show SqParams (iqTc v) (v "nb") (v "kappa") (v "delta") (v "cc") (v "gwid") (v "rho")
@@ -85,13 +86,13 @@ theorem winFacts_secp (hS : IqSecp v) [Fact (iqP v).Prime]
       (by simp [iqTc, hS.d4]) (sq_lt_pow (Nat.mod_lt _ (by positivity)))
 
 /-- `winA` at secp256k1's values. -/
-theorem winA_secp (hS : IqSecp v) :
+theorem winA_secp (hS : IqField v) :
     winA (winPar v) = 889678344266076734526005623656438552862949604571758113535155868020176 := by
   simp only [winA, betaS, betaA, betaN, winPar, hS.nb, hS.cc, hS.kappa, hS.delta, hS.tauz]
   norm_num
 
 /-- `winR` at secp256k1's values. -/
-theorem winR_secp (hS : IqSecp v) :
+theorem winR_secp (hS : IqField v) :
     winR (winPar v) =
       2264635765349789561663513518012299635541123672773458858067343823640744 := by
   simp only [winR, betaA, sqBad, winPar, hS.nb, hS.cc, hS.kappa, hS.delta, hS.rho]
@@ -110,7 +111,7 @@ theorem pf_secp (hS : IqSecp v) (hnW : v "nWin" = 28) {r : Nat}
         4 * ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) /
           (((r - 2 ^ 18 : ℕ) : ℝ) * ((r - 2 ^ 16 : ℕ) : ℝ))) ≤
       Resource.Logical.pFail := by
-  have hp := p_secp hS
+  have hp := p_secp hS.toIqField
   have hS' : ((r - 2 ^ 18 : ℕ) : ℝ) =
       115792089237316195423570985008687907852837564279074904382605163141518161232193 := by
     rw [hr]; unfold Resource.Logical.secpOrder; norm_num
@@ -124,7 +125,7 @@ theorem pf_secp (hS : IqSecp v) (hnW : v "nWin" = 28) {r : Nat}
       2 * (149304 / 10 ^ 9 * ((iqP v : ℝ) * (iqP v - 1))) := by
     push_cast; linarith
   rw [hpr] at hq
-  rw [hnW, winA_secp hS, winR_secp hS, hS', hM', hpr]
+  rw [hnW, winA_secp hS.toIqField, winR_secp hS.toIqField, hS', hM', hpr]
   unfold Resource.Logical.pFail
   have hpos : (0 : ℝ) < 115792089237316195423570985008687907852837564279074904382605163141518161232193 *
       115792089237316195423570985008687907852837564279074904382605163141518161428801 := by
@@ -146,7 +147,7 @@ theorem pf_secp (hS : IqSecp v) (hnW : v "nWin" = 28) {r : Nat}
 #verify_clean pf_secp
 
 /-- **The replays' facts at secp256k1's values.** -/
-theorem gcdFacts_secp (hS : IqSecp v) : GcdFacts (winPar v) := by
+theorem gcdFacts_secp (hS : IqField v) : GcdFacts (winPar v) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [winPar, hS.nb, hS.cc, hS.kappa, hS.delta, hS.tauz]
   · norm_num
@@ -158,18 +159,57 @@ theorem gcdFacts_secp (hS : IqSecp v) : GcdFacts (winPar v) := by
   · exact topAll_secp
 
 /-- `betaD` at secp256k1's values: `2^226`, a fraction `2^-30` of the field. -/
-theorem betaD_secp (hS : IqSecp v) :
+theorem betaD_secp (hS : IqField v) :
     betaD (winPar v) =
       107839792801330954651455166615644789168438666222163559165776160096256 := by
   simp only [betaD, betaA, winPar, hS.nb, hS.cc, hS.kappa, hS.delta, hS.tauz]
   norm_num
 
 /-- `betaM` at secp256k1's values. -/
-theorem betaM_secp (hS : IqSecp v) :
+theorem betaM_secp (hS : IqField v) :
     betaM (winPar v) =
       107839792801330954651455166615644789168438666222163559165789045001075 := by
   simp only [betaM, betaA, winPar, hS.nb, hS.cc, hS.kappa, hS.delta, hS.tauz]
   norm_num
+
+/-- **The failure bound from the records' fraction**: on secp256k1's field, when the binary GCD's
+record of `u` is inexact or not generic for at most a fraction `ρ` of the inputs `u ≠ 0`, the
+bound of `Sample.hp_masks` is at most its value with the replays' failing pairs replaced by
+`GcdCount.card_QD_le` and `card_QM_le`: `2ρ(p − 1)p + (p − 1)(2 + (3·gG − 1)(βD + βM))`. -/
+theorem pf_of_rb (hS : IqField v) {r : Nat} [Fact (iqP v).Prime] (ρ : ℝ)
+    (hRB : (RB (winPar v) : ℝ) ≤ ρ * ((iqP v : ℝ) - 1)) :
+    (v "nWin" : ℝ) * ((winA (winPar v) : ℝ) / (r - 2 ^ 18 : ℕ) +
+        (winR (winPar v) : ℝ) / iqP v +
+        4 * ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) /
+          (((r - 2 ^ 18 : ℕ) : ℝ) * ((r - 2 ^ 16 : ℕ) : ℝ))) ≤
+      (v "nWin" : ℝ) * ((winA (winPar v) : ℝ) / (r - 2 ^ 18 : ℕ) +
+        (winR (winPar v) : ℝ) / iqP v +
+        4 * (2 * (ρ * ((iqP v : ℝ) - 1)) * iqP v + ((iqP v : ℝ) - 1) *
+          (2 + ((3 * (winPar v).gG - 1 : ℕ) : ℝ) *
+            ((betaD (winPar v) : ℝ) + betaM (winPar v)))) /
+          (((r - 2 ^ 18 : ℕ) : ℝ) * ((r - 2 ^ 16 : ℕ) : ℝ))) := by
+  have F := gcdFacts_secp hS
+  have hD := card_QD_le F
+  have hM := card_QM_le F
+  have hP : 2 ^ (winPar v).nb - (winPar v).K = iqP v := rfl
+  rw [hP] at hD hM
+  have hp1 : 1 ≤ iqP v := (Fact.out : (iqP v).Prime).one_lt.le
+  generalize 3 * (winPar v).gG - 1 = n1 at hD hM ⊢
+  have hq : ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) ≤
+      2 * (ρ * ((iqP v : ℝ) - 1)) * iqP v + ((iqP v : ℝ) - 1) *
+        (2 + (n1 : ℝ) * ((betaD (winPar v) : ℝ) + betaM (winPar v))) := by
+    have h := (Nat.cast_le (α := ℝ)).mpr (Nat.add_le_add hD hM)
+    push_cast [Nat.cast_sub hp1] at h
+    have hpos : (0 : ℝ) ≤ iqP v := Nat.cast_nonneg _
+    have h2 : (RB (winPar v) : ℝ) * iqP v ≤ ρ * ((iqP v : ℝ) - 1) * iqP v :=
+      mul_le_mul_of_nonneg_right hRB hpos
+    push_cast
+    linarith
+  have hden : (0 : ℝ) ≤ ((r - 2 ^ 18 : ℕ) : ℝ) * ((r - 2 ^ 16 : ℕ) : ℝ) :=
+    mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  have h4 := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hq (by norm_num : (0 : ℝ) ≤ 4))
+    hden
+  exact mul_le_mul_of_nonneg_left (add_le_add (le_refl _) h4) (Nat.cast_nonneg _)
 
 /-- **The failure bound at the paper's point from the records alone**: with twenty-eight point
 additions, windows of `18` and `16` bits and secp256k1's order, when the binary GCD's record of
@@ -183,27 +223,7 @@ theorem pf_rec_secp (hS : IqSecp v) (hnW : v "nWin" = 28) {r : Nat}
         (winR (winPar v) : ℝ) / iqP v +
         4 * ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) /
           (((r - 2 ^ 18 : ℕ) : ℝ) * ((r - 2 ^ 16 : ℕ) : ℝ))) ≤ 3353 / 100000 := by
-  have F := gcdFacts_secp hS
-  have hD := card_QD_le F
-  have hM := card_QM_le F
-  have hp := p_secp hS
-  have hG : (winPar v).gG = 134 := hS.gG
-  rw [hG, betaD_secp hS] at hD
-  rw [hG, betaM_secp hS] at hM
-  have hP : 2 ^ (winPar v).nb - (winPar v).K = iqP v := rfl
-  rw [hP, hp] at hD hM
-  have hq : ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) ≤
-      2 * (RB (winPar v) : ℝ) *
-        115792089237316195423570985008687907853269984665640564039457584007908834671663 +
-      115792089237316195423570985008687907853269984665640564039457584007908834671662 *
-        (2 + 401 * (107839792801330954651455166615644789168438666222163559165776160096256 +
-          107839792801330954651455166615644789168438666222163559165789045001075)) := by
-    have h := Nat.add_le_add hD hM
-    have h' : ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) ≤ ((_ : ℕ) : ℝ) := Nat.cast_le.mpr h
-    refine h'.trans (le_of_eq ?_)
-    push_cast
-    norm_num
-    ring
+  refine (pf_of_rb hS.toIqField _ hRB).trans ?_
   have hS' : ((r - 2 ^ 18 : ℕ) : ℝ) =
       115792089237316195423570985008687907852837564279074904382605163141518161232193 := by
     rw [hr]; unfold Resource.Logical.secpOrder; norm_num
@@ -212,25 +232,11 @@ theorem pf_rec_secp (hS : IqSecp v) (hnW : v "nWin" = 28) {r : Nat}
     rw [hr]; unfold Resource.Logical.secpOrder; norm_num
   have hpr : (iqP v : ℝ) =
       115792089237316195423570985008687907853269984665640564039457584007908834671663 := by
-    rw [hp]; norm_num
-  rw [hpr] at hRB
-  have hq2 : ((QD (winPar v) + QM (winPar v) : ℕ) : ℝ) ≤
-      2 * (149304 / 10 ^ 9 *
-        (115792089237316195423570985008687907853269984665640564039457584007908834671663 - 1)) *
-        115792089237316195423570985008687907853269984665640564039457584007908834671663 +
-      115792089237316195423570985008687907853269984665640564039457584007908834671662 *
-        (2 + 401 * (107839792801330954651455166615644789168438666222163559165776160096256 +
-          107839792801330954651455166615644789168438666222163559165789045001075)) := by
-    nlinarith
-  rw [hnW, winA_secp hS, winR_secp hS, hS', hM', hpr]
-  have hpos : (0 : ℝ) <
-      115792089237316195423570985008687907852837564279074904382605163141518161232193 *
-      115792089237316195423570985008687907852837564279074904382605163141518161428801 := by
-    norm_num
-  have h4 := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hq2 (by norm_num : (0 : ℝ) ≤ 4))
-    hpos.le
-  push_cast at h4 ⊢
-  nlinarith [h4]
+    rw [p_secp hS.toIqField]; norm_num
+  have hG : (winPar v).gG = 134 := hS.gG
+  rw [hnW, winA_secp hS.toIqField, winR_secp hS.toIqField, hS', hM', hpr, hG,
+    betaD_secp hS.toIqField, betaM_secp hS.toIqField]
+  norm_num
 #verify_clean pf_rec_secp
 
 end FormalRV.Audit.IonQ.Failure

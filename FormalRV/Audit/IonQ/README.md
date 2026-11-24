@@ -96,6 +96,16 @@ measurements on the paper's memory blocks reach a VM verdict.
 3. **One table entry is off by one unit in its last digit**: the 28-window subtotal is printed as 607.616 h;
    its layers at the printed layer time give 607.617 h, as do the ten rows above it
    (`PaperModel.subtotal_hours_entry`). The total is unaffected.
+4. **The failure rate rests on a binary GCD whose failures nothing bounds.** The paper bounds the failures
+   of its in-place multiplications by a Monte Carlo estimate. Here everything else in `p_f` is proved, the
+   GCD's replays included, and one premise is left: how many inputs `u` the binary GCD's record fails on
+   (`Semantic/Failure/GcdCount.RB`). At the paper's point the record's registers shrink at the average
+   rate and its comparisons read the top 77 bits. Its failures are large deviations, no argument bounds
+   them, and they are real: 1,989 of `u = 1 … 2000` fail. The same circuit at another of its parameter
+   points removes the premise. It compares whole registers, keeps them as wide as the record's worst case
+   and runs `2n + 1` steps. There `RB = 0` is proved (`Semantic/Failure/GcdWorst.rb_worst`), and so is
+   `p_f ≤ 1.08·10⁻⁴`. The price is 2,084,340 Toffolis a point addition (+73 %), 65.0 M for the program
+   (+61 %) and 1,822 logical qubits (+21 %): [IonQFixed](../IonQFixed/README.md).
 
 Noted while reading, not yet checked by a listing or a proof:
 - The runtime charges every measurement layer the mean duration of three Viterbi measurements run together,
@@ -124,12 +134,13 @@ Noted while reading, not yet checked by a listing or a proof:
   as well (`Semantic/Failure/GcdCount`): on a record that is exact, a step of either replay fails on at most
   `2^−30` of its inputs, so with the paper's fraction as the premise on the binary GCD's records alone the
   bound is `0.03352851 ≤ 0.03353` and the mean success `0.4065` instead of `0.4066`
-  (`MeanSuccess.ionq_mean_at_point_rec`). The records' fraction is the premise the audit cannot discharge:
-  the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`) are an average-case design, and no
-  known argument bounds how often it exceeds them on uniform inputs. Its failures are real and not rare
-  among structured inputs (of `u = 1 … 2000` all but the eleven powers of two, and all `p − u`); sampled
-  with the Lean predicates, the records fail on 17 of `10^6` inputs (a Clopper–Pearson bound `0.000140` at
-  `1 − 2^−129`, below the paper's `0.000149304`) and the replays on none.
+  (`MeanSuccess.ionq_mean_at_point_rec`). The records' fraction is the premise the audit cannot discharge
+  at the paper's point (finding 4): the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`)
+  are an average-case design, and no known argument bounds how often it exceeds them on uniform inputs.
+  Its failures are real and not rare among structured inputs (of `u = 1 … 2000` all but the eleven powers
+  of two, and all `p − u`); sampled with the Lean predicates, the records fail on 17 of `10^6` inputs (a
+  Clopper–Pearson bound `0.000140` at `1 − 2^−129`, below the paper's `0.000149304`) and the replays on
+  none.
 
 ## Parameters
 
@@ -183,6 +194,7 @@ compiler/_build/default/test/cat_measure_pass.exe                               
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --failure-rate 1000000  # modelled failure rate
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-fraction 1000000  # the Lean predicates, sampled (about 46 min)
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-structured        # records on structured inputs
+compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --fixed                 # the IonQFixed point, about 70 s
 compiler/_build/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/IonQ/IonQ.prog --ccx-open -o OUT.qppm
 lake build FormalRV.Targets.IonQ
 ```
