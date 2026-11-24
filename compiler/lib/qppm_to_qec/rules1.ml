@@ -3260,7 +3260,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
       if family.code.name=code.name && family.code<>code then
         refuse "layout: code %s conflicts with the selected ancilla code" code.name) fs;
     if plans<>None then refuse "multi-code layout has no native-plan proof exporter yet") layout;
-  let fam=match layout with Some(f::_)->f.Code_layout.name | _->fam in
+  let fam=match layout with Some(_::_ as fs)->Code_layout.data_family fs | _->fam in
   if String.equal fam "LogicalAncilla" then
     refuse "data family `LogicalAncilla` aliases the reserved magic-state family; choose a distinct data family";
   let call_signatures = try
@@ -3475,17 +3475,18 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
   ; unresolved =
       List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) unresolved_slots []) } in
   let result = match layout with None -> result | Some fs ->
-    let extra=List.tl fs |> List.map(fun f->Var f.Code_layout.name) in
+    let blocks=Code_layout.block_families fs in
+    let extra=List.tl blocks |> List.map(fun b->Var b.Code_layout.bname) in
     let rec calls = function
       | Call(name,args) -> Call(name,args @ extra)
       | Seq(a,b) -> Seq(calls a,calls b)
       | ForRange(v,lo,hi,b) -> ForRange(v,lo,hi,calls b)
       | Guard(g,b) -> Guard(g,calls b)
       | p -> p in
-    let first=List.hd fs in
+    let first=List.hd blocks in
     let formals xs = List.map(function
-      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Code_layout.blocks first,name)
-      | x -> x) xs @ Code_layout.formals(List.tl fs) in
+      | FFam(_,_,name) when name=fam -> FFam(first.bcode.name,first.bblocks,name)
+      | x -> x) xs @ List.map (fun (b:Code_layout.block_family) -> FFam(b.bcode.name,b.bblocks,b.bname)) (List.tl blocks) in
     let file={result.file with body=calls result.file.body;
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
     (* Match the conservative bound recovered from the printed QEC. This keeps

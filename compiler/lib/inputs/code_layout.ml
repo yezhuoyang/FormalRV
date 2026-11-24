@@ -4,10 +4,19 @@
    or an expression over the program's declared parameters in the system resource grammar
    (`Resource_expr`: + - * / % ^ and parentheses), e.g. `Cold Yoked d=12 wires=[expBase, top)`
    (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2).  An all-integer layout takes exactly the
-   path it took before symbolic endpoints existed. *)
+   path it took before symbolic endpoints existed.
+
+   Two attributes may follow the range (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, "Lanes"):
+   `per=N`, the family's wires a block (the code's k unless given), on logical qubits 0 .. N - 1;
+   and `lane=L slot=S`, the family shares the blocks of the lane L with the other families of L,
+   its wires on logical qubits S .. S + N - 1 of each.  Wire LO + j·N + r of such a family is
+   logical qubit S + r of block j of L.  A block's logical qubits that no family of its lane (or
+   no wire of a family with fewer wires than k) holds are its holes (`holes`). *)
 open Gexpr
 
-type family = { name : string; code : Code.block; lo : idx; hi : idx }
+type family = { name : string; code : Code.block; lo : idx; hi : idx
+              ; per : int                        (* wires a block: the code's k unless `per=N` *)
+              ; lane : (string * int) option }   (* `lane=L slot=S`: the blocks of L, from qubit S *)
 type t = family list
 exception Invalid of string
 let bad fmt = Printf.ksprintf (fun s -> raise (Invalid s)) fmt
@@ -17,12 +26,48 @@ let literal_range f = match literal_of f.lo, literal_of f.hi with
   | Some a, Some b -> Some (a, b) | _ -> None
 let is_literal fs = List.for_all (fun f -> literal_range f <> None) fs
 
-(** Blocks of family [f]: ⌈(HI − LO) / k⌉, written `(HI − LO + k − 1) / k` when symbolic. *)
+(** The `.qec` family whose blocks hold [f]'s wires: its lane, else [f] itself. *)
+let block_name f = match f.lane with Some (l, _) -> l | None -> f.name
+
+(** [f]'s first logical qubit in a block. *)
+let slot f = match f.lane with Some (_, s) -> s | None -> 0
+
+(** Blocks of family [f]: ⌈(HI − LO) / N⌉ for its N wires a block, written `(HI − LO + N − 1) / N`
+    when symbolic. *)
 let blocks f = match literal_range f with
-  | Some (lo, hi) -> Lit (checked_add (hi-lo) (f.code.Code.k-1) / f.code.Code.k)
-  | None -> fold (Div (Add (Sub (f.hi, f.lo), Lit (f.code.Code.k-1)), Lit f.code.Code.k))
-let formals fs = List.map (fun f -> Qec_ast.FFam(f.code.name,blocks f,f.name)) fs
-let block_count fs = List.fold_left (fun n f -> fold (Add (n, blocks f))) (Lit 0) fs
+  | Some (lo, hi) -> Lit (checked_add (hi-lo) (f.per-1) / f.per)
+  | None -> fold (Div (Add (Sub (f.hi, f.lo), Lit (f.per-1)), Lit f.per))
+
+(** The `.qec` families of a layout, in the order their first wires appear: a family alone, or a
+    lane with the most blocks any of its families needs. *)
+type block_family = { bname : string; bcode : Code.block; bblocks : idx }
+
+let block_families fs =
+  List.fold_left (fun acc f ->
+    let b = block_name f in
+    if not (List.exists (fun x -> x.bname = b) acc) then acc @ [ { bname = b; bcode = f.code; bblocks = blocks f } ]
+    else List.map (fun x ->
+        if x.bname <> b then x else
+        let m = match fold x.bblocks, fold (blocks f) with
+          | Lit a, Lit c -> Lit (max a c)
+          | a, c -> if a = c then a else fold (IfLt (a, c, c, a)) in
+        { x with bblocks = m }) acc) [] fs
+
+let formals fs = List.map (fun b -> Qec_ast.FFam(b.bcode.name,b.bblocks,b.bname)) (block_families fs)
+let block_count fs = List.fold_left (fun n b -> fold (Add (n, b.bblocks))) (Lit 0) (block_families fs)
+
+(** The first `.qec` family, the program's data family. *)
+let data_family fs = (List.hd (block_families fs)).bname
+
+(** The logical qubits of a block of [name] that hold no wire, ascending. *)
+let holes fs name =
+  let members = List.filter (fun f -> block_name f = name) fs in
+  match members with
+  | [] -> []
+  | f :: _ ->
+      let used q = List.exists (fun g -> q >= slot g && q < slot g + g.per) members in
+      List.filter (fun q -> not (used q)) (List.init f.code.Code.k Fun.id)
+
 let codes fs = List.sort_uniq (fun a b -> compare a.Code.name b.Code.name)
   (List.map (fun f -> f.code) fs)
 
@@ -251,9 +296,25 @@ let validate fs =
     if f.code.d<=0 || f.code.k<=0 || f.code.name="operand_codes" then bad "layout: invalid or reserved code";
     let wf=Code.check_wf f.code in
     if not wf.wf_ok then bad "layout: invalid code %s: %s" f.code.name (String.concat "; " wf.wf_notes);
+    if f.per<1 || slot f<0 || slot f+f.per>f.code.k then
+      bad "layout: family %s holds %d wires a block from qubit %d, beyond the %d logical qubits of %s"
+        f.name f.per (slot f) f.code.k f.code.name;
     f.hi) (Lit 0) fs);
   if List.length fs<>List.length(List.sort_uniq compare (List.map (fun f->f.name) fs)) then
     bad "layout: duplicate family name";
+  (* a lane: a name of its own, one code, its families' qubits apart *)
+  List.iter (fun f -> match f.lane with
+    | None -> ()
+    | Some (l, _) ->
+        if List.exists (fun g -> g.name = l) fs || not (valid_name l) || l = "LogicalAncilla"
+           || Qppm_parse.starts_with "rv_" l then
+          bad "layout: lane `%s` of family %s is a family's name or reserved" l f.name;
+        List.iter (fun g -> match g.lane with
+          | Some (l', _) when l' = l && g.name <> f.name ->
+              if g.code <> f.code then bad "layout: lane %s holds families of two codes" l;
+              if slot f < slot g + g.per && slot g < slot f + f.per then
+                bad "layout: families %s and %s of lane %s share logical qubits" f.name g.name l
+          | _ -> ()) fs) fs;
   List.iter (fun f -> List.iter (fun other ->
     if f.code.name=other.code.name && f.code<>other.code then bad "layout: inconsistent code %s" f.code.name) fs) fs
 
@@ -295,8 +356,26 @@ let split_attribute words =
     | [] -> List.rev acc, [] in
   before [] words
 
+(* The words `per=N`, `lane=L` and `slot=S` of a layout line, apart from the others. *)
+let lane_attributes words =
+  let take prefix = List.find_map (fun w ->
+      if Qppm_parse.starts_with prefix w then Some (Qppm_parse.drop (String.length prefix) w) else None) words in
+  let rest = List.filter (fun w -> not (List.exists (fun p -> Qppm_parse.starts_with p w)
+                                         [ "per="; "lane="; "slot=" ])) words in
+  let int what s = match int_of_string_opt s with
+    | Some n -> n | None -> bad "layout: invalid %s=%s" what s in
+  let per = Option.map (int "per") (take "per=") in
+  let lane = match take "lane=", take "slot=" with
+    | Some l, Some sl -> Some (l, int "slot" sl)
+    | Some l, None -> Some (l, 0)
+    | None, Some _ -> bad "layout: slot= without lane="
+    | None, None -> None in
+  rest, per, lane
+
 let parse ~declared text =
-  let family line = match fst (split_attribute (Machine_decl.words (String.trim line))) with
+  let family line =
+    let words, per, lane = lane_attributes (fst (split_attribute (Machine_decl.words (String.trim line)))) in
+    match words with
     | name::code::distance::(_::_ as range) ->
         let range = String.concat " " range in
         let value prefix s =
@@ -318,8 +397,8 @@ let parse ~declared text =
         if d<=0 || code.d<>d || code.k<=0 || literal_bad then bad "layout: invalid code or wire range";
         let wf=Code.check_wf code in
         if not wf.wf_ok then bad "layout: invalid code %s: %s" code.name (String.concat "; " wf.wf_notes);
-        {name;code;lo;hi}
-    | _ -> bad "layout: expected FAMILY CODE d=D wires=[LO,HI)" in
+        {name;code;lo;hi;per=Option.value per ~default:code.k;lane}
+    | _ -> bad "layout: expected FAMILY CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S]" in
   let fs=String.split_on_char '\n' text |> List.map String.trim |> List.filter ((<>) "")
     |> List.map family in
   validate fs;
@@ -408,10 +487,12 @@ let family_of fs term = List.find_opt (fun f -> inside f term) fs
 
 let pp_term term = Printf.sprintf "[%s, %s]" (pp term.tlo) (pp (plain term))
 
-(** The operand map of family [f]: wire w ↦ (f, (w − LO) / k, (w − LO) mod k). *)
+(** The operand map of family [f]: wire w ↦ (its blocks, (w − LO) / N, S + (w − LO) mod N), N its
+    wires a block and S its slot (k and 0 without attributes). *)
 let place f wire =
   let local=fold(Sub(wire,f.lo)) in
-  f.name,fold(Div(local,Lit f.code.k)),fold(Mod(local,Lit f.code.k))
+  let r=fold(Mod(local,Lit f.per)) in
+  block_name f,fold(Div(local,Lit f.per)),(if slot f = 0 then r else fold(Add(Lit (slot f),r)))
 
 (* -- Path-sensitive family membership ------------------------------------------------------
    `term_of` bounds a wire binder by binder, each binder's extreme taken on its own, so it loses
@@ -538,7 +619,7 @@ let resolve ?(allow_default=false) fs ~binders wire =
 
 let code_for fs ~ancilla family =
   if family="LogicalAncilla" then ancilla else
-  match List.find_opt (fun f->f.name=family) fs with
+  match List.find_opt (fun f->block_name f=family) fs with
   | Some f -> f.code | None -> bad "layout: unknown family %s" family
 
 (** The `stream-to=T` attributes of a layout text: (cold family, T as written), in line order.

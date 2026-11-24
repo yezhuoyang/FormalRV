@@ -339,7 +339,7 @@ let () =
     let body=P.bind_symbolic_call file (Call(call.callee,call.arguments,call.map)) in
     let c=Pinnacle.code 16 in
     let code=P.packed_code ~blocks:1 c in
-    let binding={P.layout={Code_layout.name="Processing";code;lo=Lit 0;hi=Var "pnTop"};
+    let binding={P.layout={Code_layout.name="Processing";code;lo=Lit 0;hi=Var "pnTop";per=code.Code.k;lane=None};
       physical_base=Var "physicalBase";family=c} in
     let requires=List.concat_map Requires.parse ["1 <= pnTop";"1 <= f";"pnAcc + f <= pnTop"] in
     let lower ?(families=[binding]) ?(requires=requires) body=

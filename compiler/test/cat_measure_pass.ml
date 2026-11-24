@@ -6,7 +6,14 @@
       frame update, and one arm a residue of the wire; no merge is left.
    2. The output declares the rows its statements use, and no other row of the catalog.
    3. Admission accepts the output and the staged compiler lowers it.
-   4. A product on three blocks and a product without a declared representative are refused by name. *)
+   4. A product on three blocks and a product without a declared representative are refused by name.
+   5. Lanes and relays (layout attributes `per=` and `lane= slot=`, on the [[6,4,2]] iceberg code): two
+      families of one lane share its blocks; a product on three blocks is relayed through a hole of
+      the other data block, an X factor through a hole in |0>, a Z factor through a hole prepared in
+      |+>.  Interpreted at the logical level (each statement an ideal measurement of its product, its
+      outcome its first bit, the stitch parity 0, the frame updates applied), on random states and on
+      every branch of outcomes, the relay leaves the state the product's measurement leaves, with its
+      probability, and the hole back in its resting state. *)
 open Formalrv_compile
 
 let fails = ref 0
@@ -45,17 +52,19 @@ let source body = String.concat "\n" ([
 
 let layout_text = "Mem SixTwoTwo d=2 wires=[0, 6)\n"
 
-let lower body =
-  let (codes, declarations) = Qec_text_input.parse_catalog catalog_text in
+let lower_with ?(catalog = catalog_text) ?(layout_text = layout_text) ?(source = source) body =
+  let (codes, declarations) = Qec_text_input.parse_catalog catalog in
   let code = List.hd codes in
   let src = { (Qppm_parse.parse_file (source body)) with Qppm_ast.codes_decl = codes } in
   let layout = Code_layout.parse ~declared:codes layout_text in
   let chain ~quiet:_ =
     let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout code src in
     { r with Rules1.file = { r.Rules1.file with Qec_ast.fsurgery = declarations } } in
-  match Cat_measure_pass.lowerer ~catalog:(codes, declarations) chain ~quiet:true with
+  match Cat_measure_pass.lowerer ~holes:(Code_layout.holes layout) ~catalog:(codes, declarations) chain ~quiet:true with
   | (r, log) -> Ok (r, log)
   | exception Failure m -> Error m
+
+let lower body = lower_with body
 
 let machine_text = String.concat "" [
   "machine { qubits: 1000000 total, factories: 1 total, max_parallel_gates: 64 total, ";
@@ -67,6 +76,185 @@ let spec_text = String.concat "" [
   "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n";
   "spec sweep:\n  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, \
    decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us }\n" ]
+
+(* ---- 5. lanes and relays ---- *)
+
+(* The [[6,4,2]] iceberg code: checks X^6 and Z^6, logical qubit l on X[0] X[l+1] and Z[l+1] Z[5]. *)
+let iceberg_text = String.concat "\n" ([
+  "codes:";
+  "  Iceberg [[6,4,2]]:";
+  "    stab    X[0]X[1]X[2]X[3]X[4]X[5]";
+  "    stab    Z[0]Z[1]Z[2]Z[3]Z[4]Z[5]" ]
+  @ List.init 4 (fun l -> Printf.sprintf "    logX[%d] X[0]X[%d]" l (l + 1))
+  @ List.init 4 (fun l -> Printf.sprintf "    logZ[%d] Z[%d]Z[5]" l (l + 1))
+  @ [ "  cat Ice on Iceberg weight=4 verify=2:" ]
+  (* every product of at most two logical qubits of one letter each, on its representative *)
+  @ (let rows = ref [] and n = ref 0 in
+     let rep kind l = match kind with `X -> [ (0, 'X'); (l + 1, 'X') ] | `Z -> [ (l + 1, 'Z'); (5, 'Z') ] in
+     let name = function `X -> "X" | `Z -> "Z" in
+     let product factors =
+       let tbl = Hashtbl.create 8 in
+       List.iter (fun (kind, l) -> List.iter (fun (q, c) ->
+           let x, z = Option.value ~default:(false, false) (Hashtbl.find_opt tbl q) in
+           Hashtbl.replace tbl q (if c = 'X' then (not x, z) else (x, not z))) (rep kind l)) factors;
+       let qs = List.sort compare (Hashtbl.fold (fun q v acc -> (q, v) :: acc) tbl []) in
+       let ys = List.length (List.filter (fun (_, v) -> v = (true, true)) qs) in
+       (* X then Z on one qubit is -iY; two letters on two logical qubits commute, so the sign is that
+          of the Y's: (-i)^ys, real for an even count *)
+       let sign = if ys mod 4 = 2 then "- " else "" in
+       sign ^ String.concat "" (List.filter_map (fun (q, v) -> match v with
+           | (true, false) -> Some (Printf.sprintf "X[%d]" q) | (false, true) -> Some (Printf.sprintf "Z[%d]" q)
+           | (true, true) -> Some (Printf.sprintf "Y[%d]" q) | (false, false) -> None) qs) in
+     let add factors =
+       let lhs = String.concat "" (List.map (fun (k, l) -> Printf.sprintf "%s[%d]" (name k) l) factors) in
+       rows := !rows @ [ Printf.sprintf "    gives[%d] %s = %s" !n lhs (product factors) ]; incr n in
+     List.iter (fun k -> List.iter (fun l -> add [ (k, l) ]) [ 0; 1; 2; 3 ]) [ `X; `Z ];
+     List.iter (fun (a, b) -> List.iter (fun (ka, kb) -> add [ (ka, a); (kb, b) ])
+                   [ (`X, `X); (`Z, `Z); (`X, `Z); (`Z, `X) ])
+       [ (0, 1); (0, 2); (0, 3); (1, 2); (1, 3); (2, 3) ];
+     !rows)
+  @ [ "" ])
+
+(* A logical state of [n] qubits, dense: the measurements of the products and the frame updates. *)
+let pauli_apply n (state : Complex.t array) (factors : (int * Qppm_ast.pkind) list) =
+  Array.init (1 lsl n) (fun y ->
+      (* (P psi)(y) = phase * psi(x), x = y with the X and Y letters flipped *)
+      let x = List.fold_left (fun x (q, k) -> if k = Qppm_ast.Z then x else x lxor (1 lsl q)) y factors in
+      let phase = List.fold_left (fun ph (q, k) ->
+          let b = (x lsr q) land 1 in
+          match k with
+          | Qppm_ast.X -> ph
+          | Qppm_ast.Z -> if b = 1 then Complex.neg ph else ph
+          (* Y|0> = i|1>, Y|1> = -i|0> *)
+          | Qppm_ast.Y -> Complex.mul ph (if b = 0 then Complex.i else Complex.neg Complex.i)) Complex.one factors in
+      Complex.mul phase state.(x))
+let project n state factors outcome =
+  let p = pauli_apply n state factors in
+  let s = if outcome = 0 then 0.5 else -0.5 in
+  Array.mapi (fun i a -> Complex.add (Complex.mul { Complex.re = 0.5; im = 0. } a) (Complex.mul { Complex.re = s; im = 0. } p.(i))) state
+let norm2 v = Array.fold_left (fun acc a -> acc +. Complex.norm2 a) 0. v
+
+(* The statements of a lowered program body, in order (literal products, no loops). *)
+let rec flatten = function
+  | Qec_ast.Stmt s -> [ s ]
+  | Qec_ast.Seq (a, b) -> flatten a @ flatten b
+  | _ -> []
+
+(* Every branch of the statements' outcomes at the logical level: (records, state). *)
+let interpret n (qubit : Qec_ast.lfactor -> int) (stmts : Qec_ast.stmt list) (state : Complex.t array) =
+  let lit e = match Gexpr.fold e with Gexpr.Lit v -> v | _ -> failwith "a symbolic index" in
+  let parity records (sels : Qec_ast.csel list) = List.fold_left (fun acc -> function
+      | Qec_ast.SelBits (_, b, _) ->
+          let acc = ref acc in
+          for i = lit b.Qec_ast.lo to lit b.Qec_ast.hi - 1 do acc := !acc lxor (Option.value ~default:0 (List.assoc_opt i records)) done;
+          !acc
+      | _ -> failwith "a selector the control does not read") 0 sels in
+  let rec go records state = function
+    | [] -> [ (records, state) ]
+    | Qec_ast.CatMeasure c :: rest ->
+        let factors = List.map (fun (f : Qec_ast.lfactor) -> (qubit f, f.Qec_ast.lkind)) (List.concat c.cmproducts) in
+        let lo = lit c.cmout.Qec_ast.lo and hi = lit c.cmout.Qec_ast.hi in
+        List.concat_map (fun m ->
+            let s = project n state factors m in
+            if norm2 s < 1e-14 then []
+            else
+              (* the outcome its first bit, the stitch's parity 0 *)
+              let records = (lo, m) :: List.init (hi - lo - 1) (fun i -> (lo + 1 + i, 0)) @ records in
+              go records s rest) [ 0; 1 ]
+    | Qec_ast.CondFrame (sels, target) :: rest ->
+        let state = if parity records sels = 1
+          then pauli_apply n state (List.map (fun (f : Qec_ast.lfactor) -> (qubit f, f.Qec_ast.lkind)) target) else state in
+        go records state rest
+    | _ :: rest -> go records state rest in
+  go [] state stmts
+
+let random_state n seed =
+  let st = Random.State.make [| seed |] in
+  let v = Array.init (1 lsl n) (fun _ -> { Complex.re = Random.State.float st 2. -. 1.; im = Random.State.float st 2. -. 1. }) in
+  let r = sqrt (norm2 v) in
+  Array.map (fun a -> Complex.div a { Complex.re = r; im = 0. }) v
+
+(* A relay of [product] (literal wires, one wire a block at logical 0, every other logical qubit a
+   hole starting in |0>) on [layout_text]: it is relayed (the statements' names in [expect]), and at
+   the logical level, on random states of the wires, each branch is the product's measurement of the
+   state with the branch probabilities summing to the product's, the holes back at rest: in |0>, but
+   one Z factor's hole in |+> (logical 2). *)
+let relay_case what ~layout_text ~(blocks : int) product expect =
+  let source body = String.concat "\n" ([ Printf.sprintf "program[q: %d, c: 2]:" blocks ] @ body @ [ "" ]) in
+  match lower_with ~catalog:iceberg_text ~layout_text ~source [ "  measure " ^ product ^ " -> c[0]" ] with
+  | Error m -> check (what ^ " (" ^ m ^ ")") false
+  | Ok (r, log) ->
+      let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      check (what ^ ": relayed") (List.exists (fun l -> has l "statements of relays") log && List.for_all (has text) expect);
+      (* logical qubit l of block b is qubit 4b + l *)
+      let qubit (f : Qec_ast.lfactor) =
+        match Gexpr.fold f.Qec_ast.patch, Gexpr.fold f.Qec_ast.logical with
+        | Gexpr.Lit b, Gexpr.Lit l -> 4 * b + l
+        | _ -> failwith "a symbolic factor" in
+      let n = 4 * blocks in
+      let rec letters = function
+        | k :: w :: rest -> (Scanf.sscanf w "q[%d]" (fun w -> 4 * w), (match k with "X" -> Qppm_ast.X | "Y" -> Qppm_ast.Y | _ -> Qppm_ast.Z)) :: letters rest
+        | _ -> [] in
+      let direct = letters (String.split_on_char ' ' product) in
+      let stmts = flatten r.Rules1.file.Qec_ast.body in
+      let zero q v = Array.for_all Fun.id (Array.mapi (fun x a -> (x lsr q) land 1 = 0 || Complex.norm a < 1e-9) v) in
+      let plus q v = let w = pauli_apply n v [ (q, Qppm_ast.X) ] in
+        Array.for_all Fun.id (Array.mapi (fun x a -> Complex.norm (Complex.sub a w.(x)) < 1e-9) v) in
+      let ok = ref true in
+      for seed = 1 to 6 do
+        let data = random_state blocks seed in
+        let state = Array.init (1 lsl n) (fun x ->
+            if List.exists (fun b -> List.exists (fun l -> (x lsr (4 * b + l)) land 1 = 1) [ 1; 2; 3 ]) (List.init blocks Fun.id)
+            then Complex.zero
+            else data.(List.fold_left (fun acc b -> acc lor (((x lsr (4 * b)) land 1) lsl b)) 0 (List.init blocks Fun.id))) in
+        let branches = interpret n qubit stmts state in
+        List.iter (fun m ->
+            let want = project n state direct m in
+            let mine = List.filter (fun (records, _) -> List.assoc_opt 0 records = Some m) branches in
+            let total = List.fold_left (fun acc (_, s) -> acc +. norm2 s) 0. mine in
+            if abs_float (total -. norm2 want) > 1e-9 then ok := false;
+            List.iter (fun (_, s) ->
+                (* the holes at rest: every logical 1 and 3 in |0>, logical 2 in |0> on all blocks but at
+                   most one, where it is in |+> *)
+                let holes1 = List.for_all (fun b -> zero (4 * b + 1) s && zero (4 * b + 3) s) (List.init blocks Fun.id) in
+                let twos = List.filter (fun b -> not (zero (4 * b + 2) s)) (List.init blocks Fun.id) in
+                let holes2 = match twos with [] -> true | [ b ] -> plus (4 * b + 2) s | _ -> false in
+                (* with the holes taken back to |0>, the product's projection up to a phase and the weight *)
+                let s = match twos with
+                  | [ b ] -> let q = 4 * b + 2 in
+                      Array.init (1 lsl n) (fun x -> if (x lsr q) land 1 = 1 then Complex.zero
+                                              else Complex.mul { Complex.re = sqrt 2.; im = 0. } s.(x))
+                  | _ -> s in
+                let inner = ref Complex.zero in
+                Array.iteri (fun i a -> inner := Complex.add !inner (Complex.mul (Complex.conj want.(i)) a)) s;
+                let w2 = norm2 want and s2 = norm2 s in
+                if not (holes1 && holes2) || (w2 > 1e-12 && abs_float (Complex.norm !inner -. sqrt (w2 *. s2)) > 1e-7)
+                then ok := false) mine) [ 0; 1 ]
+      done;
+      check (what ^ ": on every branch the product's measurement, with its probability") !ok
+
+let lanes_and_relays () =
+  (* two families in one lane: their wires j share block j *)
+  (match lower_with ~catalog:iceberg_text
+           ~layout_text:"A Iceberg d=2 wires=[0, 3) per=2 lane=L slot=0\nB Iceberg d=2 wires=[3, 6) per=2 lane=L slot=2\n"
+           ~source:(fun body -> String.concat "\n" ([ "program[q: 6, c: 2]:" ] @ body @ [ "" ]))
+           [ "  measure Z q[1] X q[4] -> c[0]" ] with
+   | Error m -> check ("a lane holds its families' wires on its blocks (" ^ m ^ ")") false
+   | Ok (r, _) ->
+       let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+       check "a lane holds its families' wires on its blocks"
+         (has text "= catmeasure Z[L[0][1]] X[L[0][3]] on L[0] with ancilla" && has text "(Iceberg[2] L"));
+  (match (try Ok (Code_layout.parse ~declared:(fst (Qec_text_input.parse_catalog iceberg_text))
+                    "A Iceberg d=2 wires=[0, 3) per=2 lane=L slot=0\nB Iceberg d=2 wires=[3, 6) per=3 lane=L slot=1\n")
+          with Code_layout.Invalid m -> Error m) with
+   | Error m -> check "families of one lane on the same logical qubits are refused" (has m "share logical qubits")
+   | Ok _ -> check "families of one lane on the same logical qubits are refused" false);
+  (* one wire a block, three blocks: logical 0 the wire, 1 the X factors' hole, 2 the Z factors' *)
+  let layout_text = "Mem Iceberg d=2 wires=[0, 3) per=1\n" in
+  relay_case "an X factor relayed through a hole in |0>" ~layout_text ~blocks:3
+    "Z q[0] X q[1] Z q[2]" [ "Copy = catmeasure"; "Out = catmeasure" ];
+  relay_case "a Z factor relayed through a hole prepared in |+>" ~layout_text ~blocks:3
+    "Z q[0] Z q[1] Z q[2]" [ "Prep = catmeasure"; "Copy = catmeasure"; "Out = catmeasure" ]
 
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
@@ -106,4 +294,5 @@ let () =
   (match lower [ "  measure Y q[0] Y q[1] -> c[0]" ] with
    | Error m -> check "a product without a declared representative is refused" (has m "gives no representative of `Y[0] Y[1]`")
    | Ok _ -> check "a product without a declared representative is refused" false);
+  lanes_and_relays ();
   if !fails > 0 then (Printf.printf "%d FAILED\n" !fails; exit 1) else print_endline "cat measure pass: all checks hold"

@@ -435,7 +435,9 @@ let () = try
      the catalogs' `cat` declarations; the rows the output uses are declared in it *)
   let lower=if not (Cat_measure_pass.enabled ()) then lower else begin
     if lowering <> Qec_lowering.Chain then failwith "--opt cat-measure is lowered by the pass chain; an option selects R1";
-    let cats=Cat_measure_pass.lowerer ~catalog:(input.Qppm_ast.codes_decl,code_surgery) lower in
+    (* a product on three blocks is relayed through a hole of a block of the layout (`per=`, `lane=`) *)
+    let holes fam = match layout with Some fs -> Code_layout.holes fs fam | None -> [] in
+    let cats=Cat_measure_pass.lowerer ~holes ~catalog:(input.Qppm_ast.codes_decl,code_surgery) lower in
     fun ~quiet -> let lowered,log=cats ~quiet in if not quiet then List.iter (Printf.eprintf "%s\n%!") log; lowered end in
   let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
     (* `lp-windows` names the data code's labels through its declared symmetry (the canonical labels are its

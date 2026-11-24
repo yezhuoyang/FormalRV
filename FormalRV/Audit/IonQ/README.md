@@ -170,12 +170,15 @@ The paper does not fix these; each is a place where another reading would change
 
 - The layout of logical qubits in blocks and the integrated routing between components: these are schedules
   of the encoded stage, which does not exist yet.
-- The paper's program on the device. The lowering to cat-state measurements exists and refuses the
-  program's products on three blocks; the paper's layout plans, which keep its products within a block, are
-  published for the adder only. Also missing: the magic port on the factory's code, the Clifford frames and
-  their clearing by logical CliNR, the `CCZ` factory as more than a contract, the paper's syndrome cycle,
-  loss and leakage: see the [design note](../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md) for what is
-  done and what is not.
+- The paper's program on the device. The lowering to cat-state measurements exists, with the paper's
+  lanes (registers interleaved in blocks, since 2026-11-24) and a relay of a product on three blocks
+  through a hole of a block (the paper's use of a block's 22nd qubit), both tested on small blocks and not
+  yet run on the program. What stops a listing is the blocks' Clifford frames: in the paper a CNOT inside
+  a block costs nothing, here every one of the program's about `1.5·10^9` Clifford gates is measured,
+  which would make a run years long. Also missing: the magic port on the factory's code, the frames'
+  clearing by logical CliNR, the `CCZ` factory as more than a contract, the paper's syndrome cycle, loss
+  and leakage: see the [design note](../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md) for what is done
+  and what is not.
 - The meaning of the program as a theorem. The top specification states conditions on the parameters; the
   postcondition (the accumulator holds the sum on the curve) and the failure probability are checked on
   samples, not proved. The links of the semantic chain that exist and those that do not are in the

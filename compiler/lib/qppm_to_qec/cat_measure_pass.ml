@@ -12,16 +12,26 @@
    with the cat declaration that a `--codes-from` catalog gives for each block's code. The outcome
    is the statement's first bit.
 
-   A data factor whose logical qubit is `e mod k` on block `e / k` (a wire of a family of blocks of
-   k logical qubits) is written out as k arms, one a residue of e, each a loop of zero or one trip:
+   A data factor whose logical qubit is `s + e mod n` on block `e / n` (a wire of a family of n wires
+   a block from its slot s, `Code_layout.place`) is written out as n arms, one a residue of e, each a
+   loop of zero or one trip:
    in an arm every factor names a literal logical qubit, so its row is in the declaration, and two
    wires `e` and `e + c` are known to share a block or not. The output declares, for each catalog
    declaration, the rows its statements use.
 
-   Refused, by name: a product on more than two blocks, a factor under a record selector, a logical
-   qubit that is neither a literal nor `e mod k` of its block `e / k`, data factors that are not one
-   wire plus numbers, a product without a declared representative, a code without a cat declaration
-   in the catalogs.
+   Relays (owner decision D1 B, 2026-11-24): a product on two data blocks and a third is measured
+   through a hole of one data block (`Code_layout.holes`, given as [holes]): the single factor P (X or
+   Z) of the other data block is copied into the hole by a two-block measurement `P P_h`, the product
+   is measured with `P_h` in P's place, and the hole is measured in the other letter, with the frame
+   updates that make the copy exact and restore P and the hole. An X factor uses the block's first
+   hole, at rest in |0>; a Z factor the second, prepared in |+> by its own measurement first. The
+   outcome is the product's statement's first record (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md,
+   "Lanes and relays").
+
+   Refused, by name: a product on more than three blocks, or on three without a factor to relay, a
+   factor under a record selector, a logical qubit that is neither a literal nor `s + e mod n` of its
+   block `e / n`, data factors that are not one wire plus numbers, a product without a declared
+   representative, a code without a cat declaration in the catalogs.
 
    Cycles: the measurement protocol's rounds (the code's, the larger of two blocks'). Stitch:
    FORMALRV_CAT_STITCH Bell pairs (default 4, the Walking Cat architecture's, arXiv:2604.19481).
@@ -48,48 +58,73 @@ let band lo width = Local_plan.band lo (Lit width)
 type placed = { factor : lfactor; block : string * idx; at : int }
 
 (* How a product's logical qubits depend on the point: not at all, or through the residue of one
-   wire [base] modulo [k]. *)
+   wire [base] modulo the wires a block [n] of its family. *)
 type shape = Fixed of placed list | Residues of idx * int * (int -> placed list)
 
 let floor_div a k = if a >= 0 then a / k else - ((- a + k - 1) / k)
 
 let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shape =
   let literal (f : lfactor) = match fold_ f.logical with Lit j -> Some j | _ -> None in
+  (* a data wire's place (`Code_layout.place`): logical qubit `s + e mod n` of block `e / n`, n the
+     family's wires a block and s its slot in its lane *)
   let wire (f : lfactor) =
-    match fold_ f.logical, fold_ f.patch with
-    | Mod (e, Lit k), Div (e', Lit k') when k = k' && k = k_of f.lfam && fold_ e = fold_ e' -> fold_ e
-    | _ -> refuse "%s: the logical qubit `%s` of block %s[%s] is neither a number nor `e mod k` on block `e / k`"
+    let m, s = match fold_ f.logical with
+      | Add (Lit s, m) | Add (m, Lit s) -> (m, s)
+      | m -> (m, 0) in
+    match m, fold_ f.patch with
+    | Mod (e, Lit n), Div (e', Lit n') when n = n' && s + n <= k_of f.lfam && fold_ e = fold_ e' -> (fold_ e, n, s)
+    | _ -> refuse "%s: the logical qubit `%s` of block %s[%s] is neither a number nor `s + e mod n` on block `e / n`"
              where (pp (fold_ f.logical)) f.lfam (pp (fold_ f.patch)) in
   List.iter (fun (f : lfactor) -> if f.lsel <> None then refuse "%s: a factor under a record selector" where) target;
   match List.find_opt (fun f -> literal f = None) target with
   | None ->
       Fixed (List.map (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) }) target)
   | Some first ->
-      let base = wire first and k = k_of first.lfam in
-      (* the other wires, as the base plus a number *)
+      let base, n, _ = wire first in
+      (* the other wires, as the base plus a number, each with its slot *)
       let offsets = List.map (fun (f : lfactor) ->
           match literal f with
           | Some j -> (f, `At j)
           | None ->
               if f.lfam <> first.lfam then
                 refuse "%s: data factors of two families (%s, %s) with logical qubits that depend on the point" where first.lfam f.lfam;
-              (match fold_ (Sub (wire f, base)), fold_ (Sub (base, wire f)) with
-               | Lit c, Lit 0 -> (f, `Off c)
-               | Lit 0, Lit c -> (f, `Off (- c))
-               | _ -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp (wire f)))) target in
-      Residues (base, k, fun j ->
+              let e, n', s = wire f in
+              if n' <> n then refuse "%s: data factors of %d and %d wires a block in one product" where n n';
+              (match fold_ (Sub (e, base)), fold_ (Sub (base, e)) with
+               | Lit c, Lit 0 -> (f, `Off (c, s))
+               | Lit 0, Lit c -> (f, `Off (- c, s))
+               | _ -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e))) target in
+      Residues (base, n, fun j ->
           List.map (fun ((f : lfactor), o) ->
               match o with
               | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
-              | `Off c ->
-                  let q = floor_div (j + c) k in
-                  let at = j + c - q * k in
-                  let patch = fold_ (if q >= 0 then Add (Div (base, Lit k), Lit q) else Sub (Div (base, Lit k), Lit (- q))) in
+              | `Off (c, s) ->
+                  let q = floor_div (j + c) n in
+                  let at = s + j + c - q * n in
+                  let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
                   { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }) offsets)
+
+(* One statement of an arm: its placed factors, their blocks, the declarations of the blocks' codes,
+   whether stitched, and the room it declares. *)
+type stmt_plan = { placed : placed list; blocks : (string * idx) list; cats : string list; two : bool; room : int }
+
+(* An arm: one statement, or a relay of factor [src] through the hole [hole] of the other data block
+   (the module header): the hole's preparation for a Z factor, the copy, the product with the hole
+   in the factor's place, and the hole's readout in the conjugate letter [conj]. *)
+type arm =
+  | Direct of stmt_plan
+  | Relay of { prep : stmt_plan option; copy : stmt_plan; main : stmt_plan; mbu : stmt_plan
+             ; src : lfactor; hole : lfactor; letter : Qppm_ast.pkind; conj : Qppm_ast.pkind }
+
+(* What a statement the pass wrote is: a product's own, an arm of one, or a relay's. *)
+type role = Site | Arm | Relayed
+
+let blocks_of placed = List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed
 
 (** The lowering under the provider. [catalog]: the codes and declarations of the `--codes-from`
     files. Returns the lowered file, with the rows it uses declared, and a log. *)
-let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list)) (lower : quiet:bool -> Rules1.result) =
+let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
+    (lower : quiet:bool -> Rules1.result) =
   let cats = List.filter_map (function SCat d -> Some d | _ -> None) declarations in
   let index = Hashtbl.create 4 in
   let row (d : cat_decl) (product : (Qppm_ast.pkind * int) list) : cat_row option =
@@ -115,13 +150,11 @@ let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
         | None -> refuse "%s: no cat declaration on the code `%s` in the --codes-from catalogs" where code.Code.name in
       incr next;
       let id = !next in
-      (* one arm: the statement of its placed factors, from the bands at [start] *)
-      let plan (placed : placed list) =
-        let blocks = List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed in
-        if List.length blocks > 2 then
-          refuse "%s: the product `%s` is on %d blocks; a cat-state measurement is on one block or two" where
-            (String.concat " " (List.map (fun x -> Printf.sprintf "%s[%s[%s][%d]]" (Qppm_ast.pkind_pretty x.factor.lkind)
-                                               (fst x.block) (pp (snd x.block)) x.at) placed)) (List.length blocks);
+      let pretty placed = String.concat " " (List.map (fun x ->
+          Printf.sprintf "%s[%s[%s][%d]]" (Qppm_ast.pkind_pretty x.factor.lkind) (fst x.block) (pp (snd x.block)) x.at) placed) in
+      (* one statement on its placed factors: its blocks, sides and room *)
+      let plan (placed : placed list) : stmt_plan =
+        let blocks = blocks_of placed in
         let sides = List.map (fun ((fam, _) as b) ->
             let d = cat_of fam in
             let product = List.filter_map (fun x -> if x.block = b then Some (x.factor.lkind, x.at) else None) placed in
@@ -129,17 +162,55 @@ let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
              | Some _ -> ()
              | None -> refuse "%s: the cat `%s` gives no representative of `%s`" where d.cname
                          (Cat_measure_certificate.product_pretty product));
-            (b, d, product)) blocks in
+            (b, d)) blocks in
         let two = List.length blocks = 2 in
-        let room = List.fold_left (fun n (_, (d : cat_decl), _) -> n + 2 * d.cweight) 0 sides + (if two then 2 * stitch else 0) in
-        (blocks, sides, two, room) in
+        let room = List.fold_left (fun n (_, (d : cat_decl)) -> n + 2 * d.cweight) 0 sides + (if two then 2 * stitch else 0) in
+        { placed; blocks; cats = List.map (fun (_, (d : cat_decl)) -> d.cname) sides; two; room } in
+      (* one arm: a statement, or a relay through a hole when the product is on three blocks *)
+      let arm_of (placed : placed list) : arm =
+        let blocks = blocks_of placed in
+        if List.length blocks <= 2 then Direct (plan placed) else
+        let data (fam, _) = fam <> "LogicalAncilla" in
+        let candidates = if List.length blocks > 3 then [] else
+          List.concat_map (fun src ->
+              match List.filter (fun x -> x.block = src) placed with
+              | [ x ] when data src && (x.factor.lkind = Qppm_ast.X || x.factor.lkind = Qppm_ast.Z) ->
+                  List.filter_map (fun dst ->
+                      if dst = src || not (data dst) then None else
+                      match x.factor.lkind, holes (fst dst) with
+                      | Qppm_ast.X, h :: _ | Qppm_ast.Z, _ :: h :: _ -> Some (x, dst, h)
+                      | _ -> None) blocks
+              | _ -> []) blocks in
+        (* an X factor first: its hole rests in |0>; a Z factor's hole is prepared in |+> *)
+        match List.stable_sort (fun (a, _, _) (b, _, _) ->
+                  compare (a.factor.lkind <> Qppm_ast.X) (b.factor.lkind <> Qppm_ast.X)) candidates with
+        | [] ->
+            refuse "%s: the product `%s` is on %d blocks; a cat-state measurement is on one block or two, and no \
+                    single-qubit X or Z factor of a data block can be relayed through a hole of another"
+              where (pretty placed) (List.length blocks)
+        | (x, ((dfam, dpatch) as dst), h) :: _ ->
+            let letter = x.factor.lkind in
+            let conj = if letter = Qppm_ast.X then Qppm_ast.Z else Qppm_ast.X in
+            let on_hole kind = { factor = { x.factor with lfam = dfam; patch = dpatch; logical = Lit h; lkind = kind; lsel = None }
+                               ; block = dst; at = h } in
+            let hole = on_hole letter in
+            Relay { prep = (if letter = Qppm_ast.Z then Some (plan [ on_hole Qppm_ast.X ]) else None)
+                  ; copy = plan [ x; hole ]
+                  ; main = plan (List.map (fun y -> if y == x then hole else y) placed)
+                  ; mbu = plan [ on_hole conj ]
+                  ; src = { x.factor with lsel = None }; hole = hole.factor; letter; conj } in
       let shape = shape_of ~where ~k_of:(fun fam -> (code_of fam).Code.k) p.Local_plan.target in
       let arms = match shape with
-        | Fixed placed -> [ (None, placed) ]
-        | Residues (base, k, at) -> List.init k (fun j -> (Some (base, k, j), at j)) in
-      let plans = List.map (fun (guard, placed) -> (guard, placed, plan placed)) arms in
-      let widest = List.fold_left (fun n (_, _, (_, _, _, room)) -> max n room) 0 plans in
-      let bits = if List.exists (fun (_, _, (_, _, two, _)) -> two) plans then 2 else 1 in
+        | Fixed placed -> [ (None, arm_of placed) ]
+        | Residues (base, n, at) -> List.init n (fun j -> (Some (base, n, j), arm_of (at j))) in
+      (* the records of an arm: the outcome's statement first, then a relay's copy, preparation and
+         readout of the hole *)
+      let stmt_bits (sp : stmt_plan) = if sp.two then 2 else 1 in
+      let statements = function
+        | Direct sp -> [ sp ]
+        | Relay r -> [ r.main; r.copy; r.mbu ] @ Option.to_list r.prep in
+      let widest = List.fold_left (fun n (_, a) -> List.fold_left (fun n sp -> max n sp.room) n (statements a)) 0 arms in
+      let bits = List.fold_left (fun n (_, a) -> max n (List.fold_left (fun n sp -> n + stmt_bits sp) 0 (statements a))) 0 arms in
       let resources : Resource_frame.t =
         { syndrome = Lit 0; physical = Lit widest; logical = Lit 0; records = Lit bits; source = Lit 0 } in
       let outcome (start : Resource_frame.t) = band start.records 1 in
@@ -148,31 +219,51 @@ let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
         | Some dst -> SelSrc (dst.Qppm_ast.creg, fold_ (of_gexpr dst.Qppm_ast.cidx))
         | None -> SelBits (CRec, outcome start, depth) in
       let body ~(start : Resource_frame.t) ~depth =
-        let arm (guard, placed, (blocks, sides, two, room)) =
+        let bit off = SelBits (CRec, band (fold_ (Add (start.records, Lit off))) 1, depth) in
+        (* one statement with its records at [off], its decode and the frame update of its stitch *)
+        let emit name role (sp : stmt_plan) off =
+          Hashtbl.replace made name role;
+          let out = band (fold_ (Add (start.records, Lit off))) (stmt_bits sp) in
+          let factors = List.map (fun x -> { x.factor with lsel = None }) sp.placed in
+          let statement = CatMeasure
+              { cmcats = sp.cats; cmname = name; cmproducts = [ factors ]
+              ; cmblocks = sp.blocks; cmstitch = (if sp.two then stitch else 0)
+              ; cmanc = band start.physical sp.room; cmrounds = p.Local_plan.rounds; cmout = out
+              ; cmcommuting = true; cmdisjoint = true } in
+          let flip = if not sp.two then [] else
+              let first = List.hd sp.blocks in
+              [ Stmt (CondFrame ([ bit (off + 1) ],
+                                 List.filter_map (fun x -> if x.block = first then Some { x.factor with lsel = None } else None) sp.placed)) ] in
+          [ Stmt statement; Stmt (Decode (p.Local_plan.rounds, Some (CRec, out))) ] @ flip in
+        let frame off kind (f : lfactor) = Stmt (CondFrame ([ bit off ], [ { f with lkind = kind } ])) in
+        let one (guard, a) =
           let name = Printf.sprintf "%sCat%d%s" block_name id
               (match guard with Some (_, _, j) -> Printf.sprintf "Arm%d" j | None -> "") in
-          Hashtbl.replace made name (guard <> None);
-          let out = band start.records (if two then 2 else 1) in
-          let factors = List.map (fun x -> { x.factor with lsel = None }) placed in
-          let statement = CatMeasure
-              { cmcats = List.map (fun (_, (d : cat_decl), _) -> d.cname) sides; cmname = name; cmproducts = [ factors ]
-              ; cmblocks = blocks; cmstitch = (if two then stitch else 0)
-              ; cmanc = band start.physical room; cmrounds = p.Local_plan.rounds; cmout = out
-              ; cmcommuting = true; cmdisjoint = true } in
-          let flip = if not two then [] else
-              let first = List.hd blocks in
-              [ Stmt (CondFrame ([ SelBits (CRec, band (fold_ (Add (start.records, Lit 1))) 1, depth) ],
-                                 List.filter_map (fun x -> if x.block = first then Some { x.factor with lsel = None } else None) placed)) ] in
+          let role = if guard <> None then Arm else Site in
           let keep = match store with
             | Some dst -> [ Stmt (StoreSrc (dst.Qppm_ast.creg, fold_ (of_gexpr dst.Qppm_ast.cidx), SelBits (CRec, outcome start, depth))) ]
             | None -> [] in
-          let body = seq_all ([ Stmt statement; Stmt (Decode (p.Local_plan.rounds, Some (CRec, out))) ] @ flip @ keep) in
+          let stmts = match a with
+            | Direct sp -> emit name role sp 0
+            | Relay r ->
+                (* the hole takes the factor (module header, "Relays"): copied into it, read in its place,
+                   then measured out with the frame updates that restore the factor and the hole *)
+                let c0 = stmt_bits r.main in
+                let m0 = c0 + stmt_bits r.copy in
+                let p0 = m0 + stmt_bits r.mbu in
+                (match r.prep with
+                 | Some sp -> emit (name ^ "Prep") Relayed sp p0 @ [ frame p0 r.letter r.hole ]
+                 | None -> [])
+                @ emit (name ^ "Copy") Relayed r.copy c0 @ [ frame c0 r.conj r.hole ]
+                @ emit name role r.main 0
+                @ emit (name ^ "Out") Relayed r.mbu m0 @ [ frame m0 r.letter r.src; frame m0 r.letter r.hole ] in
+          let body = seq_all (stmts @ keep) in
           match guard with
           | None -> body
-          | Some (base, k, j) ->
+          | Some (base, n, j) ->
               (* source names cannot begin with rv_: the binder captures nothing *)
-              ForRange (Printf.sprintf "rv_catChoice%d_%d" id j, Lit 0, fold_ (idx_equal (Mod (base, Lit k)) (Lit j)), body) in
-        seq_all (List.map arm plans) in
+              ForRange (Printf.sprintf "rv_catChoice%d_%d" id j, Lit 0, fold_ (idx_equal (Mod (base, Lit n)) (Lit j)), body) in
+        seq_all (List.map one arms) in
       { Local_plan.resources; body; binding } in
     let source p block_name (dst : Qppm_ast.csite) ~source_store =
       Some (provide p block_name (if source_store then Some dst else None)) in
@@ -180,12 +271,13 @@ let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
     let lowered = Local_plan.with_measurement_provider ~internal source (fun () -> lower ~quiet) in
     (* what it wrote, what is left of the statements it replaces, and the rows the statements name *)
     let used : (string * (Qppm_ast.pkind * int) list, unit) Hashtbl.t = Hashtbl.create 256 in
-    let sites = ref 0 and arms = ref 0 and merges = ref 0 in
+    let sites = ref 0 and arms = ref 0 and relayed = ref 0 and merges = ref 0 in
     let rec count = function
       | Stmt (CatMeasure c) ->
           (match Hashtbl.find_opt made c.cmname with
-           | Some true -> incr arms
-           | Some false -> incr sites
+           | Some Arm -> incr arms
+           | Some Site -> incr sites
+           | Some Relayed -> incr relayed
            | None -> ());
           List.iter2 (fun cat (fam, patch) ->
               List.iter (fun (t : ltarget) ->
@@ -208,5 +300,5 @@ let lowerer ~catalog:((_ : Code.block list), (declarations : surgery_decl list))
              | rows -> Some (SCat { d with crows = List.mapi (fun i r -> { r with cgindex = i }) rows }))
         | other -> Some other) lowered.Rules1.file.fsurgery in
     ( { lowered with Rules1.file = { lowered.Rules1.file with fsurgery = declared } }
-    , [ Printf.sprintf "cat-measure: %d cat-state measurements of literal products, %d residue arms, %d declared rows; %d merges or surgeries left as they are"
-          !sites !arms (Hashtbl.length used) !merges ] )
+    , [ Printf.sprintf "cat-measure: %d cat-state measurements of literal products, %d residue arms, %d statements of relays, %d declared rows; %d merges or surgeries left as they are"
+          !sites !arms !relayed (Hashtbl.length used) !merges ] )

@@ -3,7 +3,7 @@
 [Documentation guide](../README.md) · [IonQ audit](../../FormalRV/Audit/IonQ/README.md) · [Transversal gates](TRANSVERSAL_GATES.md) · [Premise layer](PREMISE_LAYER.md) · [Clifford frames](CLIFFORD_FRAME_PBC.md)
 
 Status: approved by the owner on 2026-11-16 (the four decisions at the end); implementation in progress,
-state in "State" below.
+state in "State" below. Decisions of 2026-11-24 and the lanes and relays: below "State".
 
 The first user is the IonQ audit (`FormalRV/Audit/IonQ`, arXiv:2609.05625, built on the Walking Cat
 architecture, arXiv:2604.19481). Its logical program is authored and compiles to `.qppm` with the present
@@ -189,7 +189,8 @@ What changed while implementing:
   fixed-round measurement of decision C; no error target has been derived for it.
 
 Not done:
-1. **Products on more than two blocks.** The lowering refuses them by name. The paper's program has them
+1. **Products on more than two blocks.** Done for three blocks with a single X or Z factor on a data block
+   ("Lanes and relays"); the text below is the state before 2026-11-24. The lowering refuses them by name. The paper's program has them
    as it is written: its registers are contiguous, so the two targets of a carry's CNOT pair, or the two
    data wires of a quarter rotation with its ancilla, lie on three blocks. The paper avoids such products
    by its layout plans (an adder lane interleaves the two registers and the carries, seven triples a block,
@@ -216,3 +217,54 @@ Not done:
    paper's is 27 operation cycles (5.4 ms), about 12 of gates and seven transports. Decision E fixed the
    route constant from seven routes a cycle; the generic round has one.
 8. The machine input, the factory contract and the premises of decision C; a listing of the paper's program.
+
+## Owner decisions (2026-11-24)
+
+Asked in plain terms after "Not done" 1, 7 and the cycles of decision C:
+
+- **D1 B: the paper's lanes.** A layout family may hold fewer wires a block than the code's `k` (`per=N`), and
+  families may share blocks (`lane=L slot=S`): the program's registers interleaved bit by bit, the rest of a
+  block its holes. A product on three blocks is relayed through a hole (below, "Lanes and relays"), the
+  paper's use of the 22nd qubit of a block. This is a change of the layout input format.
+- **D2 A: the compiler's syndrome round.** The listing's round stays the generic one (18 gate layers and one
+  route for Q102); the paper's 27 operation cycles are reported, not checked.
+- **D3 A: nine cycles.** A measurement runs the code's nine cycles; the paper's mean of 5.46 cycles under its
+  stopping rule enters only as a stated premise for its average runtime.
+- **D4 A: the paper's rates.** The logical error rates of the codes, the cat-state measurements and the
+  factory are the paper's figures, as premises of the fault budget.
+
+## Lanes and relays (implemented 2026-11-24)
+
+**Layout.** `NAME CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S]` (`compiler/lib/inputs/code_layout.ml`).
+Wire `LO + j·N + r` of a family in lane `L` is logical qubit `S + r` of block `j` of `L`; the `.qec` declares
+the lane, with as many blocks as its widest family needs (`Code_layout.block_families`). A block's logical
+qubits that no family holds are its holes (`Code_layout.holes`). The lowering places a wire by
+`Code_layout.place`; `cat-measure` writes a symbolic wire's logical qubit as one arm a residue modulo `N`.
+Without attributes a family is what it was.
+
+**Relays.** A product on two data blocks and a third block (a magic port) is measured through a hole of one
+data block (`Cat_measure_pass`, `arm_of`). A data block's single factor `P` (X or Z) is copied into a hole `h`
+of the other data block. The product is then measured with `h` in its place, and `h` is measured out:
+
+| Factor | Hole | Statements |
+|---|---|---|
+| `X_a` | the block's first hole, at rest in `\|0>` | `X_a X_h` (copy), frame `Z_h` under its outcome; the product with `X_h`; `Z_h` (readout), frames `X_a`, `X_h` under its outcome |
+| `Z_a` | the second hole, prepared each time | `X_h`, frame `Z_h` (to `\|+>`); `Z_a Z_h`, frame `X_h`; the product with `Z_h`; `X_h`, frames `Z_a`, `Z_h` |
+
+An X factor is moved when there is one, since its hole needs no preparation. A relay is three or four
+measurements where the paper has one copy and one readout; its outcome is the product's statement's first
+record. A product on four blocks or more, or whose single factors are all `Y`, is refused by name.
+`compiler/test/cat_measure_pass.ml` (part 5) checks both relays on `[[6,4,2]]` blocks at the logical level:
+on random states and on every branch of outcomes the statements leave the state the product's measurement
+leaves, with its probability, and the hole back at rest. A mutant without the copy's frame fails it.
+
+**What the lanes leave open: the blocks' Clifford frames.** In the paper a CNOT inside a block is never
+executed; the block's frame absorbs it and later measurements on the block are conjugated ("Clifford
+frames", above). The program's stage executes every Clifford: a CNOT of the `.qppm` is three quarter rotations
+through `|Y+>` states. The authored program has about 10.9 M Clifford gates a point addition without its
+lookups (nine a Toffoli) and about 42 M in its three lookups of `2^16` entries: about `1.5·10^9` in the
+program, against the paper's 75 M measurement layers for 40 M Toffolis. Measured one by one, they make a
+listing years long and its fault budget vacuous. Decision B (2026-11-16) took compile-time frames first; the
+existing frame passes (`clifford-frames`, `frame-families`, `frame-contracts`) absorb unconditional quarter
+rotations at `.qppm`, before the layout, so they do not keep a conjugated measurement on its block. A frame
+per block, with the lookups' controls relayed into the target blocks as the paper does, is not built.
