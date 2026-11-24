@@ -50,6 +50,13 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.Curve
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddValue
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.AddAdmit
 import FormalRV.Audit.IonQ.Semantic.Compilation.Exact.IntEvent
+import FormalRV.Audit.IonQ.Semantic.Failure.Count
+import FormalRV.Audit.IonQ.Semantic.Failure.Ops
+import FormalRV.Audit.IonQ.Semantic.Failure.SquareOps
+import FormalRV.Audit.IonQ.Semantic.Failure.SquareRun
+import FormalRV.Audit.IonQ.Semantic.Failure.Fiber
+import FormalRV.Audit.IonQ.Semantic.Failure.Window
+import FormalRV.Audit.IonQ.Semantic.Failure.WindowCount
 
 /-!
 # Build target `FormalRV.Targets.IonQ`
