@@ -268,3 +268,33 @@ listing years long and its fault budget vacuous. Decision B (2026-11-16) took co
 existing frame passes (`clifford-frames`, `frame-families`, `frame-contracts`) absorb unconditional quarter
 rotations at `.qppm`, before the layout, so they do not keep a conjugated measurement on its block. A frame
 per block, with the lookups' controls relayed into the target blocks as the paper does, is not built.
+
+## Run-time block frames (owner approval 2026-11-24, implemented)
+
+Compile-time frames do not carry the paper's: the compiler's frame passes (`clifford-frames`, `frame-families`,
+`frame-contracts`, `frame-entries`) on the program at the paper's point, laid out in lanes, absorbed 2,060
+quarter rotations and emitted 2,029 of them again at loop and call boundaries. In an adder a trip's CNOT
+changes what the next trip measures, and the compiled program keeps its loops. The paper's controller tracks
+each block's frame while the program runs. The owner approved two `.qec` statements for it, with no change of
+the VM:
+
+| Statement | Meaning | At the system stage |
+|---|---|---|
+| `frame clifford on F[b] [-]P` | the quarter rotation `exp(-i pi/4 P)` (`exp(+i pi/4 P)` with `-`) on logical qubits of the one block `F[b]`, composed into the block's run-time frame, not executed | the premise `clifford_frame` (`docs/design/PREMISE_LAYER.md`): one operation holding the block for the declared latency, so the block's later operations wait for it; refused without `--opt premise=clifford_frame` and its `spec premise.clifford_frame` |
+| `catmeasure ... via frame` | the products measured as the blocks' frames conjugate them; the representative is chosen at run time | our cycle, each part's cat as wide as its declaration's weight (30 for Q102, the bound the paper states and samples); the coupling is drawn on the catalog's representative of the product as written |
+
+The lowering is the option `block-frames` (with a layout and `cat-measure`; `Lower_fuse.match_block_frame`):
+ppmc's quarter rotation (its `|Y+>` port, `M(P Z_y)`, `M(X_y)`, the frames, a negative one's frame `P`) whose
+data factors are all on one block becomes a `frame clifford`; under a record guard (a fix-up) the frame is
+under that guard. A quarter with factors on two blocks stays measured, through a relay when the port makes it
+three blocks. Every `catmeasure` is then `via frame`. A verdict on such a listing is conditional on the
+premise, listed in it with its source line: the audited figure is the one compiled without `block-frames`.
+
+`compiler/test/cat_measure_pass.ml`, part 6, on `[[6,4,2]]` blocks: a CX inside a block becomes three frames,
+one across two blocks keeps its two-block quarter (relayed) and turns its two single quarters into frames; the
+printer and the reader agree, admission (A-F1) accepts the output and refuses a frame across two blocks; the
+staged compiler lowers the frames to the premise and refuses them without it. At the logical level (each
+statement an ideal measurement, the frames applied, a `frame clifford` as its rotation) both lowerings, with
+and without `block-frames`, are the source on random states and paths of outcomes. A mutant with the frame's
+sign reversed fails it.
+

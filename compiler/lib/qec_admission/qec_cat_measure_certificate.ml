@@ -22,6 +22,9 @@
      A-T4  `stitch=K` is written exactly when a product is on both blocks;
      A-T5  the bit of a product on both blocks is read, later in the statement's sequence, by a frame
            update of the product's part on the first block (the stitches' known flip).
+   A run-time Clifford frame (`frame clifford on F[b] [-]P`, owner decision 2026-11-24):
+     A-F1  P has a factor, every factor on one block of a data family (not a logical ancilla), none
+           under a record selector, no logical qubit named twice.
    What depends on the point (a symbolic logical qubit, the code of the block's family in a file of
    several codes) is decided by the staged compiler's expansion, which runs the same checks on every
    case (`Sysc_expand`). Algebra: `Cat_measure_certificate`.
@@ -149,6 +152,18 @@ let check_statement ~(unit_name : string) (codes : Code.block list) (decls : cat
       List.mapi (fun i t ->
           let at = Gexpr.fold (Gexpr.Add (c.cmout.lo, Gexpr.Lit (products + i))) in
           ({ lo = at; hi = Gexpr.fold (Gexpr.Add (at, Gexpr.Lit 1)) }, List.filter (on_block first) t)) two
+  | CliffordFrame { cfaxis; _ } ->
+      (match cfaxis with
+       | [] -> invalid "%s: a Clifford frame on no factor" unit_name
+       | f :: _ ->
+           let where = Printf.sprintf "%s: frame clifford on %s[%s]" unit_name f.lfam (Gexpr.pp (Gexpr.fold f.patch)) in
+           if f.lfam = "LogicalAncilla" then invalid "%s is on a logical ancilla" where;
+           List.iter (fun (g : lfactor) ->
+               if not (on_block (f.lfam, f.patch) g) then invalid "%s has a factor on another block" where;
+               if g.lsel <> None then invalid "%s has a factor under a record selector" where) cfaxis;
+           let qs = List.map (fun (g : lfactor) -> Gexpr.fold g.logical) cfaxis in
+           if List.length (List.sort_uniq compare qs) <> List.length qs then invalid "%s names a logical qubit twice" where);
+      []
   | _ -> []
 
 (* A-T5 on one sequence of statements. *)

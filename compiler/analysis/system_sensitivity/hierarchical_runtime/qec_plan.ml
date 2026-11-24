@@ -46,7 +46,7 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | Magic (_,c,b) -> c::(match b with Some b -> band b | None -> []),[]
   | PrepState (_,(PFresh b | PFreshOf (_,b))) -> band b,[]
   | PrepState (_,PLogical f) -> factor f,[]
-  | Frame t -> target t,[]
+  | Frame t | CliffordFrame { cfaxis = t; _ } -> target t,[]
   | CondFrame (sels,t) -> List.concat_map sel sels @ target t,[]
   | MeasLogical (f,b) -> factor f @ band b,[]
   | ParityRec (v,n,m,sels,b) -> [n;m] @ List.concat_map sel sels @ band b,[v]
@@ -95,7 +95,7 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | Decode (r,_) -> [r]
   | Magic (_,c,_) -> [c]
   | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
-  | Frame t | CondFrame (_,t) -> target t
+  | Frame t | CondFrame (_,t) | CliffordFrame { cfaxis = t; _ } -> target t
   | ParityRec (_,n,_,_,_) -> [n]
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
@@ -133,7 +133,7 @@ let stmt_cell_exprs (s : Qec_ast.stmt) =
   | Extract (_,Some s) -> (match s.eparents with Some t -> target t | None -> [])
   | Split (Some s) -> target s.yields
   | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
-  | Frame t -> target t
+  | Frame t | CliffordFrame { cfaxis = t; _ } -> target t
   | CondFrame (sels,t) -> List.concat_map sel_cells sels @ target t
   | ParityRec (_,_,_,sels,_) -> List.concat_map sel_cells sels
   | StoreSrc (_,i,s) -> i :: sel_cells s
@@ -194,7 +194,7 @@ let stmt_block_exprs (s : Qec_ast.stmt) =
   | Extract (_,Some s) -> (match s.eparents with Some t -> target t | None -> [])
   | Split (Some s) -> target s.yields
   | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
-  | Frame t | CondFrame (_,t) -> target t
+  | Frame t | CondFrame (_,t) | CliffordFrame { cfaxis = t; _ } -> target t
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
   | Transversal { tblocks; _ } -> target tblocks

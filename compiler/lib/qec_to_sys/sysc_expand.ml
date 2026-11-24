@@ -5221,7 +5221,14 @@ let () =
 let cat_decls () : Qec_ast.cat_decl list =
   List.filter_map (function Qec_ast.SCat d -> Some d | _ -> None) !file_surgery
 
-let expand_cat_measure (e : env) ~(cats : string list) ~(wname : string) ~(products : Qec_ast.ltarget list)
+(* `frame clifford` (Qec_ast.CliffordFrame), set below with the premise layer: the premise `clifford_frame` *)
+let expand_clifford_frame : (env -> Qec_ast.ltarget -> prog) ref =
+  ref (fun _ _ -> refuse "a run-time Clifford frame (`frame clifford`) lowers to the premise clifford_frame")
+
+(* [via]: `catmeasure ... via frame`, each part's cat as wide as its declaration's weight, the bound of
+   the representative the block's run-time frame selects (its sites are the catalog's representative of
+   the product as written, so the coupling's qubits are those of the frame-free product). *)
+let expand_cat_measure (e : env) ?(via = false) ~(cats : string list) ~(wname : string) ~(products : Qec_ast.ltarget list)
     ~(blocks : (string * idx) list) ~(stitch : int) ~(anc : Qec_ast.band) ~(rounds : idx) ~(out : Qec_ast.band) : prog =
   let where = Printf.sprintf "%s: catmeasure `%s`" e.unit_name wname in
   if products = [] then refuse "%s measures no product" where;
@@ -5302,9 +5309,10 @@ let expand_cat_measure (e : env) ~(cats : string list) ~(wname : string) ~(produ
   require_width "catmeasure ancilla band" anc (Lit room);
   require_width "catmeasure outcome band" out (Lit (count + List.length two));
   let pre = release_held e in
-  (* the cat of a part is as wide as its widest representative *)
-  let part (_, anchor, _, cs) : Sysc_cat_measure.part =
-    { Sysc_cat_measure.w = List.fold_left (fun m (_, (r : Qec_ast.cat_row)) -> max m (List.length r.Qec_ast.cgphysical)) 1 cs
+  (* the cat of a part is as wide as its widest representative, or its declared weight `via frame` *)
+  let part (_, anchor, (d : Qec_ast.cat_decl), cs) : Sysc_cat_measure.part =
+    { Sysc_cat_measure.w = List.fold_left (fun m (_, (r : Qec_ast.cat_row)) -> max m (List.length r.Qec_ast.cgphysical))
+          (if via then d.Qec_ast.cweight else 1) cs
     ; alternatives = List.map (fun (present, (r : Qec_ast.cat_row)) ->
           { Sysc_cat_measure.present; negative = r.Qec_ast.cgnegative
           ; sites = List.map (fun (l, q) -> (block_qubit e anchor q, Surgery_algebra.code_pauli l)) r.Qec_ast.cgphysical }) cs } in
@@ -5487,9 +5495,10 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       seq pre (expand_measure e f b)
   | Qec_ast.Transversal { tgate; tblocks } -> expand_transversal e tgate tblocks
   | Qec_ast.TransversalFan { ugate; ucover; ufan } -> expand_cover_fan e ugate ucover ufan
-  | Qec_ast.CatMeasure { cmcats; cmname; cmproducts; cmblocks; cmstitch; cmanc; cmrounds; cmout; _ } ->
-      expand_cat_measure e ~cats:cmcats ~wname:cmname ~products:cmproducts ~blocks:cmblocks ~stitch:cmstitch
+  | Qec_ast.CatMeasure { cmcats; cmname; cmproducts; cmblocks; cmstitch; cmanc; cmrounds; cmout; cmvia; _ } ->
+      expand_cat_measure e ~via:cmvia ~cats:cmcats ~wname:cmname ~products:cmproducts ~blocks:cmblocks ~stitch:cmstitch
         ~anc:cmanc ~rounds:cmrounds ~out:cmout
+  | Qec_ast.CliffordFrame { cfaxis; _ } -> !expand_clifford_frame e cfaxis
   | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
       let fv = fresh e "rv_parity" in
       let bands = List.map (band_rename e v fv) (sel_bands e sels) in
@@ -5716,7 +5725,8 @@ let rec merged_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
    - `one_round_prep`: a |0> or |+> preparation of a fresh block, or of an existing one (a reset), whose
      re-encoding becomes one SE round (Zhou2025 F18, resting on correlated decoding).
    The outcome decode of a measurement stays ours; the premise writes the records the construction wrote. *)
-let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep"; "pipelined_round"; "expected_fixup" ]
+let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep"; "pipelined_round"; "expected_fixup";
+                      "clifford_frame" ]
 (* `pipelined_round`'s round: one SE round, over the whole block (no member range, no phase) *)
 let one_plain_round (rounds : idx) (st : Qec_ast.extract_site) =
   lit_eq rounds (Lit 1) && st.Qec_ast.erange = None && st.Qec_ast.ephase = None
@@ -5737,6 +5747,21 @@ let premise_noted (k : string) = Hashtbl.replace premise_counts k (1 + Option.va
 (* The qubits of the blocks the factors name, each block whole, in order: the caller passes one factor a block. *)
 let premise_blocks (e : env) (fs : Qec_ast.lfactor list) : qubit list =
   List.concat_map (fun (f : Qec_ast.lfactor) -> List.init (factor_code e f).Code.n (fun i -> block_qubit e f i)) fs
+(* `clifford_frame` (IonQ: docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, "Run-time block frames"): a quarter rotation
+   inside a block, composed into the block's run-time Clifford frame by the controller and not executed.  The
+   premise holds the block for its declared latency, so the block's later operations, the `via frame`
+   measurements that read the frame among them, wait for it.  It replaces nothing of ours: without the
+   premise the statement is refused, and the program is lowered without block frames. *)
+let () = expand_clifford_frame := (fun e axis ->
+  match axis with
+  | [] -> refuse "a run-time Clifford frame with no factor"
+  | f :: _ ->
+      if not (premise_on "clifford_frame") then
+        refuse "a run-time Clifford frame (`frame clifford`) lowers only to the premise clifford_frame (`--opt premise=clifford_frame`, declared `spec premise.clifford_frame` in the machine file)";
+      if not (premise_code_ok "clifford_frame" [ factor_code e f ]) then
+        refuse "a run-time Clifford frame on a block of a code the premise clifford_frame does not cover";
+      premise_noted "clifford_frame";
+      Op (Premise ("clifford_frame", premise_blocks e [ f ], [])))
 (* The blocks a merge's factors name, decided as the merge's own lowering decides them (Qec_ast.distinct_block_slots:
    a factor's block counts on its first occurrence, `first` 1 or 0 or an index expression of the call's values):
    the factors surely first, and at most one whose block may or may not be an earlier factor's, with the 0/1

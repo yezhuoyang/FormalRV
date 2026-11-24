@@ -1168,6 +1168,10 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     | Frame t ->
         emit "frame" [] (factor_reads env t @ reads) []
           ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
+    (* a run-time Clifford frame (`frame clifford`): a classical update of its block's frame, as a frame *)
+    | CliffordFrame { cfaxis = t; _ } ->
+        emit "frame" [] (factor_reads env t @ reads) []
+          ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
     | CondFrame (sels,t) ->
         emit "frame" [] (selectors env sels @ factor_reads env t @ reads) []
           ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)

@@ -53,6 +53,8 @@ let effect_of (s : stmt) : effect_ = match s with
   (* a member of the family is not a factor of this unit's frame: every frame stays where it is *)
   | TransversalFan _ -> Unknown
   | CatMeasure c -> Paulis (List.concat c.cmproducts)
+  (* a run-time Clifford frame changes what a Pauli on its block is: no frame moves past it *)
+  | CliffordFrame c -> Any c.cfaxis
   | StoreSrc _ -> Unknown
 
 (* the record bands a statement writes, by register *)

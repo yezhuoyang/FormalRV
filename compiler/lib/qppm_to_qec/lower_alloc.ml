@@ -638,6 +638,8 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
              ; rrounds = Lit (Code.rounds st.code) })
       , drops_zero )
   | L.Frame ops -> (Stmt (Frame (List.map (operand st) ops)), drops_zero)  (* A-Frame *)
+  | L.BlockFrame (neg, ops) ->                                               (* A-BlockFrame *)
+      (Stmt (CliffordFrame { cfneg = neg; cfaxis = List.map (operand st) ops }), drops_zero)
   | L.Readout { label; operand = op; dst; slot; store = keep; width = _; reset = true }
     when (let f = operand st op in
           f.lkind = Qppm_ast.X && not (is_lanc f.lfam) && (code_of st f.lfam).Code.k > 1

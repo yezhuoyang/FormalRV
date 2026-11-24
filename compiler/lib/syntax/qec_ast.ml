@@ -523,7 +523,21 @@ type stmt =
      measured together on a block have disjoint supports. *)
   | CatMeasure of { cmcats : string list; cmname : string; cmproducts : ltarget list
                   ; cmblocks : (string * idx) list; cmstitch : int
-                  ; cmanc : band; cmrounds : idx; cmout : band; cmcommuting : bool; cmdisjoint : bool }
+                  ; cmanc : band; cmrounds : idx; cmout : band; cmcommuting : bool; cmdisjoint : bool
+                  ; cmvia : bool }
+  (** `catmeasure ... via frame` (owner decision 2026-11-24, docs/design/CAT_STATE_BLOCKS_PROPOSAL.md,
+      "Run-time block frames"): the products are measured through the blocks' run-time Clifford frames
+      (`frame clifford`), each part as its block's frame conjugates it.  Its representative is chosen at
+      run time and is not in the text: the statement is charged at its cats' declared weight, the bound a
+      representative of every conjugated product is assumed to meet (a premise), and a classical read of
+      the frames precedes it.  Without `via frame`, the representatives of the catalog, as before.
+
+      `frame clifford on F[b] [-]P`: the quarter rotation exp(-i pi/4 P) on the product P of logical qubits
+      of the one block F[b] (exp(+i pi/4 P) with `-`), the rotation the source's `|Y+>` gadget on P applies
+      (M(P Z_y), M(X_y), the frames P; a negative one's frame P besides), not executed: it is composed into
+      the block's run-time frame, a classical update, and later measurements on the block are made
+      `via frame`.  Every factor of P is on F[b]. *)
+  | CliffordFrame of { cfneg : bool; cfaxis : ltarget }
   | Release                                             (* SYSCALL *)
   (* A DECODE NAMES ITS REGISTER AS WELL AS ITS RANGE.  A logical
      measurement's decode reads `c`; a seam's reads `syndrome`.  Hardcoding one
@@ -943,6 +957,7 @@ let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
   | SplitSurgery (ps,pfam,w,b) -> SplitSurgery (List.map t ps,
       Option.map (fun (v,lo,hi,p) -> v,lo,hi,t p) pfam,w,b)
   | CatMeasure c -> CatMeasure {c with cmproducts=List.map t c.cmproducts}
+  | CliffordFrame c -> CliffordFrame {c with cfaxis=t c.cfaxis}
   | x -> x
 
 let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
@@ -1118,6 +1133,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
           | [depth] -> fam,(if depth>above then Add(base,patch) else patch)
           | _ -> invalid_arg "shift_lanc: a catmeasure block has no unambiguous product binding depth" in
         CatMeasure {c with cmproducts=List.map t c.cmproducts;cmblocks=List.map block c.cmblocks}
+    | CliffordFrame c -> CliffordFrame {c with cfaxis=t c.cfaxis}
     | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
     | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
     | Split (Some s) -> Split (Some { s with yields = t s.yields })
@@ -1444,7 +1460,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
             ((match m with Some m -> m.mout.hi | None -> Lit 0), Lit 0)
         | CondMerge (_, a, b) -> seepatch a; seepatch b; (Lit 0, Lit 0)
         | Split (Some st) -> seepatch st.yields; (Lit 0, Lit 0)
-        | Frame t | CondFrame (_, t) -> seepatch t; (Lit 0, Lit 0)
+        | Frame t | CondFrame (_, t) | CliffordFrame { cfaxis = t; _ } -> seepatch t; (Lit 0, Lit 0)
         | PpmRot r -> seepatch r.raxis;
             (r.rbits.hi, fold (Sub (r.ranc.hi, r.ranc.lo)))
         | _ -> (Lit 0, Lit 0))

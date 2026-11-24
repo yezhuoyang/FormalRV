@@ -9,6 +9,9 @@
    spine is visited again.  Otherwise the node's children are visited.  A window never crosses
    into a sibling that follows a left-nested subtree, exactly as R1's walk.
 
+   `block-frames` (owner decision 2026-11-24): first of all, a quarter rotation whose data factors are on one
+   block is the leaf `BlockFrame`, laid out as the `.qec` statement `frame clifford` (match_block_frame).
+
    The fused leaf's source meaning is the seventeen leaves' (on the data, both are `CX`, or
    `CZ`: `FusionAlgebra.injections_cx`, `surgery_cx`).  Its layout binds none of the pattern's
    record slots and ports, as R1's. *)
@@ -643,6 +646,44 @@ let match_row ~(family_ok : string -> bool) ~(one_logical : bool) (v : string) (
           | None -> None)
       | _ -> None
 
+let enabled_block_frames () = !(Optional_passes.block_frames.cell)
+
+(** `block-frames`: ppmc's quarter rotation at this node, when its data factors are all on one block of a data
+    family: the `|Y+>` port [a], M(P Z_a) -> r0, M(X_a) -> r1, `frame P` under r0 and under r1, and for a
+    negative quarter one more `frame P`.  Returns the leaf and the rest of the spine. *)
+let match_block_frame (p : prog) : (leaf * prog) option =
+  if not (enabled_block_frames ()) then None else
+  let quarter items =
+    match items with
+    | Leaf (Prepare { species = Qppm_ast.YPlus; slot = a })
+      :: Leaf (Measure { operands; dst = r0; _ }) :: Leaf (Measure { operands = [ xa ]; dst = r1; _ })
+      :: Leaf (CondFrame (s0, p0)) :: Leaf (CondFrame (s1, p1)) :: tail -> (
+        match List.rev operands with
+        | za :: rev_axis when port Qppm_ast.Z a za && port Qppm_ast.X a xa ->
+            let axis = List.rev rev_axis in
+            let factors = List.filter_map (function Data (f, None) -> Some f | _ -> None) axis in
+            let same_axis q = List.length q = List.length axis
+              && List.for_all2 (fun x y -> match data x, data y with Some f, Some g -> same f g | _ -> false) q axis in
+            let neg = match tail with [] -> Some false | [ Leaf (Frame p2) ] when same_axis p2 -> Some true | _ -> None in
+            (match factors, neg with
+             | f :: rest, Some neg
+               when List.length factors = List.length axis
+                    && not (String.equal f.Qec_ast.lfam "LogicalAncilla")
+                    && List.for_all (fun (g : Qec_ast.lfactor) ->
+                           String.equal g.Qec_ast.lfam f.Qec_ast.lfam && key g.Qec_ast.patch = key f.Qec_ast.patch) rest
+                    && reads [ r0; r1 ] [ s0; s1 ] && same_axis p0 && same_axis p1 ->
+                 Some (BlockFrame { neg; axis; ports = [ a ]; records = [ r0; r1 ] })
+             | _ -> None)
+        | _ -> None)
+    | _ -> None in
+  match spine_take 6 p with
+  | Some (items, rest) when (match quarter items with Some (BlockFrame { neg = true; _ }) -> true | _ -> false) ->
+      Option.map (fun l -> (l, rest)) (quarter items)
+  | _ -> (
+      match spine_take 5 p with
+      | Some (items, rest) -> Option.map (fun l -> (l, rest)) (quarter items)
+      | None -> None)
+
 (** R1's `fusable_cx`, then `fusable_h`: which fused gate, if any, starts at this node. *)
 let rec fusable (p : prog) : (leaf * prog) option =
   match fusable_fused p with
@@ -689,7 +730,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
     a fusion reaching from it into the rest is R1's alone). *)
 (** Fusions made since [reset_counts], by kind, for the driver's report. *)
 let counts : (string * int ref) list =
-  [ ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
+  [ ("block-frame", ref 0); ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
     ("h", ref 0); ("fan-out", ref 0); ("record-fan-out", ref 0); ("reset-read", ref 0) ]
 
 (** The applications of `reset-read` since [reset_counts], for the check of its side condition
@@ -757,6 +798,11 @@ let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
           Leaf (Refused { message = "reset read needs a positive uniform X logical row"; after = [] }) in
       Seq (read, apply (if body' = Skip then rest else Seq (When (rc, body'), rest)))
   | _ ->
+  match match_block_frame p with
+  | Some (frame, rest) ->
+      count "block-frame";
+      Seq (Leaf frame, apply rest)
+  | None ->
   match fusable p with
   | Some (fused, rest) ->
       count (kind_of fused);

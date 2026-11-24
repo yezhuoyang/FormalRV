@@ -48,6 +48,12 @@ type leaf =
   | Fused of
       { gate : gate; ctrl : operand; targ : operand; ports : idx list
       ; records : Qppm_ast.csite list }
+  (* ppmc's quarter rotation (`|Y+>` port, M(P Z_port), M(X_port), the two frames P, a negative one's third)
+     whose data factors are all on one block (`block-frames`, Lower_fuse): composed into the block's run-time
+     Clifford frame, laid out as `frame clifford` (Qec_ast.CliffordFrame).  [ports] and [records] are the
+     quarter's, which the layout binds none of. *)
+  | BlockFrame of
+      { neg : bool; axis : operand list; ports : idx list; records : Qppm_ast.csite list }
   (* ppmc's `CX(c,t) CX(c,u)` with its two `Z_c` quarters merged into one `Z_c` frame, fused
      (`fuse-cx-pair`, Lower_fuse): one CNOT from [ctrl] onto the product `X_t X_u`.  Its
      layout is R1's `lower_fused ~more:[u]`; [ports] and [records] are the four quarters'. *)

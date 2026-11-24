@@ -52,6 +52,7 @@ type leaf =
       { neg : bool; axis : operand list; commuting : bool; exp : idx; magic : idx
       ; anc_lo : idx; anc_hi : idx; c_lo : idx; c_hi : idx }
   | Frame of operand list
+  | BlockFrame of bool * operand list           (* `block-frames`: a quarter into its block's frame *)
   | CondFrame of read * operand list
   | CondFrameNot of read * operand list        (* the frame when the read is 0 *)
   | Readout of

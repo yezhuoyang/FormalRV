@@ -20,6 +20,11 @@ let fails = ref 0
 let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
 let has s sub = let n = String.length sub in
   let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in go 0
+let replace_once old next t =
+  let n = String.length old in
+  let rec go i = if i + n > String.length t then t
+    else if String.sub t i n = old then String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
+    else go (i + 1) in go 0
 let count s sub = let n = String.length sub in
   let rec go i acc = if i + n > String.length s then acc else go (i + 1) (if String.sub s i n = sub then acc + 1 else acc) in go 0 0
 
@@ -256,6 +261,158 @@ let lanes_and_relays () =
   relay_case "a Z factor relayed through a hole prepared in |+>" ~layout_text ~blocks:3
     "Z q[0] Z q[1] Z q[2]" [ "Prep = catmeasure"; "Copy = catmeasure"; "Out = catmeasure" ]
 
+(* ---- 6. run-time block frames ---- *)
+
+(* ppmc's quarter rotation on [axis] (the `|Y+>` gadget), with port anc[anc] and records m[m], m[m + 1] *)
+let quarter axis anc m neg =
+  let ax = String.concat " " axis in
+  [ Printf.sprintf "  prepare |Y+> -> anc[%d]" anc; Printf.sprintf "  measure %s Z anc[%d] -> m[%d]" ax anc m;
+    Printf.sprintf "  measure X anc[%d] -> m[%d]" anc (m + 1); Printf.sprintf "  when m[%d]:" m;
+    Printf.sprintf "    frame %s" ax; Printf.sprintf "  when m[%d]:" (m + 1); Printf.sprintf "    frame %s" ax ]
+  @ (if neg then [ Printf.sprintf "  frame %s" ax ] else [])
+
+(* ppmc's CX(c, t): the quarters on Z_c X_t, -Z_c, -X_t *)
+let cx c t anc m =
+  quarter [ Printf.sprintf "Z q[%d]" c; Printf.sprintf "X q[%d]" t ] anc m false
+  @ quarter [ Printf.sprintf "Z q[%d]" c ] (anc + 1) (m + 2) true
+  @ quarter [ Printf.sprintf "X q[%d]" t ] (anc + 2) (m + 4) true
+
+let block_frames () =
+  let layout_text = "Mem Iceberg d=2 wires=[0, 4) per=2\n" in
+  let source body = String.concat "\n" ([ "program[q: 4, c: 2]:" ] @ body @ [ "" ]) in
+  let body = cx 0 1 0 0 @ cx 1 2 3 6 @ [ "  measure Z q[0] -> c[0]" ] in
+  let lowered frames =
+    Optional_passes.block_frames.cell := frames;
+    Fun.protect ~finally:(fun () -> Optional_passes.block_frames.cell := false) (fun () ->
+        lower_with ~catalog:iceberg_text ~layout_text ~source body) in
+  match lowered false, lowered true with
+  | Error m, _ | _, Error m -> check ("block frames: both lowerings (" ^ m ^ ")") false
+  | Ok (plain, _), Ok (framed, log) ->
+      let text r = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      (match Sys.getenv_opt "CAT_MEASURE_DUMP" with
+       | Some d ->
+           Out_channel.with_open_bin (Filename.concat d "block_frames_plain.qec") (fun oc -> output_string oc (text plain));
+           Out_channel.with_open_bin (Filename.concat d "block_frames.qec") (fun oc -> output_string oc (text framed))
+       | None -> ());
+      check "block frames: an in-block CX is three Clifford frames, the cross-block CX's single quarters too"
+        (count (text framed) "frame clifford on" = 5
+         && has (text framed) "frame clifford on Mem[0] Z[Mem[0][0]] X[Mem[0][1]]"
+         && List.exists (fun l -> has l "statements of relays") log);
+      check "block frames: the printer and the reader agree"
+        (text framed = Qec_print.render (Qec_text_input.parse (text framed)));
+      check "block frames: the output is admitted" (Qec_cat_measure_certificate.validate (Qec_text_input.parse (text framed)) = Ok ());
+      (match Qec_cat_measure_certificate.validate (Qec_text_input.parse
+               (replace_once "frame clifford on Mem[0] Z[Mem[0][0]] X[Mem[0][1]]" "frame clifford on Mem[0] Z[Mem[0][0]] X[Mem[1][1]]" (text framed))) with
+       | Error m -> check "block frames: a Clifford frame across two blocks is refused" (has m "another block")
+       | Ok () -> check "block frames: a Clifford frame across two blocks is refused" false
+       | exception _ -> check "block frames: a Clifford frame across two blocks is refused" true);
+      (* the staged compiler: the premise clifford_frame, declared, or a refusal *)
+      let staged premise =
+        (* the |Y+> port of the quarter across two blocks comes from a factory *)
+        let machine = machine_text
+          ^ "spec factory:\n  resource { output_qubits: 6 total, workspace_qubits: 100 total, latency: 1000 ns, gates: 10 total, decoders: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us }\n"
+          ^ (if premise then
+            "spec premise.clifford_frame:\n  resource { latency: 1000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }\n  source \"test: a block's Clifford frame tracked at run time\"\n" else "") in
+        Fun.protect ~finally:(fun () -> Sysc_expand.premises := []) (fun () ->
+            match Sysc.compile ~maintain:true ~keep_ir:false ~opts:(if premise then [ "premise=clifford_frame" ] else [])
+                    ~machine:(Sysc_machine.of_text machine)
+                    ~spec_text:"spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"
+                    (Qec_text_input.parse (text framed)) with
+            | out -> Ok out
+            | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)) in
+      (match staged true with
+       | Ok out -> check "block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame"
+                     (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+       | Error m -> check ("block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame (" ^ m ^ ")") false);
+      (match staged false with
+       | Error m -> check "block frames: without the premise the staged compiler refuses a Clifford frame" (has m "premise clifford_frame")
+       | Ok _ -> check "block frames: without the premise the staged compiler refuses a Clifford frame" false);
+      check "block frames: every cat-state measurement is made via frame, none without"
+        (count (text framed) "= catmeasure" = count (text framed) " via frame" && not (has (text plain) " via frame"));
+      (* The logical level, on random states of the four wires and on random paths of outcomes (each drawn by
+         its probability): the source is CX(0,1), CX(1,2), then M(Z_0).  The last measurement of a lowering is
+         the source's: its outcome's probability is the source's, and after it the wires hold the source's
+         state for that outcome, the holes and the ports factored out.  Data block b's logical l is qubit
+         4b + l (wire w at block w / 2, logical w mod 2), port block p is qubit 8 + p. *)
+      let n = 14 in
+      let wire_qubit w = 4 * (w / 2) + w mod 2 in
+      let qubit (f : Qec_ast.lfactor) =
+        match Gexpr.fold f.Qec_ast.patch, Gexpr.fold f.Qec_ast.logical with
+        | Gexpr.Lit b, Gexpr.Lit 0 when f.Qec_ast.lfam = "LogicalAncilla" -> 8 + b
+        | Gexpr.Lit b, Gexpr.Lit l when f.Qec_ast.lfam <> "LogicalAncilla" -> 4 * b + l
+        | _ -> failwith "a factor the control does not place" in
+      let factors t = List.map (fun (f : Qec_ast.lfactor) -> (qubit f, f.Qec_ast.lkind)) t in
+      let lit e = match Gexpr.fold e with Gexpr.Lit v -> v | _ -> failwith "a symbolic index" in
+      let rng = Random.State.make [| 2609 |] in
+      let normalize v = let r = sqrt (norm2 v) in Array.map (fun a -> Complex.div a { Complex.re = r; im = 0. }) v in
+      let rec flat = function
+        | Qec_ast.Seq (a, b) -> flat a @ flat b
+        | Qec_ast.Skip -> []
+        | Qec_ast.Stmt st -> [ st ]
+        | _ -> failwith "a structure the control does not read" in
+      (* the source on the four wires: amplitudes indexed by wire bits *)
+      let cx c t v = Array.init 16 (fun x -> if (x lsr c) land 1 = 1 then v.(x lxor (1 lsl t)) else v.(x)) in
+      let ok = ref true in
+      let run (r : Rules1.result) seed =
+        let stmts = flat r.Rules1.file.Qec_ast.body in
+        let last = List.length (List.filter (function Qec_ast.CatMeasure _ -> true | _ -> false) stmts) in
+        let data = random_state 4 seed in
+        let source = cx 1 2 (cx 0 1 data) in
+        let src_proj m = Array.init 16 (fun x -> if x land 1 = m then source.(x) else Complex.zero) in
+        let state = ref (Array.init (1 lsl n) (fun x ->
+            if List.exists (fun q -> (x lsr q) land 1 = 1) [ 2; 3; 6; 7; 8; 9; 10; 11; 12; 13 ] then Complex.zero
+            else data.(List.fold_left (fun acc w -> acc lor (((x lsr wire_qubit w) land 1) lsl w)) 0 [ 0; 1; 2; 3 ]))) in
+        let records = ref [] and seen = ref 0 and final = ref (-1) in
+        let parity sels = List.fold_left (fun acc -> function
+            | Qec_ast.SelBits (_, b, _) ->
+                let acc = ref acc in
+                for i = lit b.Qec_ast.lo to lit b.Qec_ast.hi - 1 do acc := !acc lxor (Option.value ~default:0 (List.assoc_opt i !records)) done; !acc
+            | _ -> failwith "a selector the control does not read") 0 sels in
+        List.iter (function
+            | Qec_ast.CatMeasure c ->
+                incr seen;
+                let fs = factors (List.concat c.cmproducts) in
+                let p0 = norm2 (project n !state fs 0) in
+                if !seen = last && abs_float (p0 -. norm2 (src_proj 0) /. norm2 source) > 1e-9 then ok := false;
+                let m = if Random.State.float rng 1. < p0 then 0 else 1 in
+                if !seen = last then final := m;
+                state := normalize (project n !state fs m);
+                let lo = lit c.cmout.Qec_ast.lo and hi = lit c.cmout.Qec_ast.hi in
+                records := (lo, m) :: List.init (hi - lo - 1) (fun i -> (lo + 1 + i, 0)) @ !records
+            | Qec_ast.CondFrame (sels, t) -> if parity sels = 1 then state := pauli_apply n !state (factors t)
+            | Qec_ast.Frame t -> state := pauli_apply n !state (factors t)
+            | Qec_ast.CliffordFrame { cfneg; cfaxis } ->
+                (* exp(-i pi/4 P), exp(+i pi/4 P) when negative: (1 - i s P)/sqrt 2 *)
+                let pv = pauli_apply n !state (factors cfaxis)
+                and c = { Complex.re = 0.; im = (if cfneg then 1. else -1.) /. sqrt 2. } in
+                state := Array.mapi (fun x a -> Complex.add (Complex.mul { Complex.re = 1. /. sqrt 2.; im = 0. } a) (Complex.mul c pv.(x))) !state
+            | Qec_ast.PrepState (Qec_ast.PSYPlus, Qec_ast.PFresh b) ->
+                (* a fresh port in |0>: H, then S *)
+                let q = 8 + lit b.Qec_ast.lo and r = { Complex.re = 1. /. sqrt 2.; im = 0. } in
+                let v = !state in
+                state := Array.init (1 lsl n) (fun x ->
+                    let a0 = v.(x land lnot (1 lsl q)) and a1 = v.(x lor (1 lsl q)) in
+                    if (x lsr q) land 1 = 0 then Complex.mul r (Complex.add a0 a1)
+                    else Complex.mul Complex.i (Complex.mul r (Complex.sub a0 a1)))
+            | Qec_ast.Alloc _ | Qec_ast.Decode _ | Qec_ast.StoreSrc _ -> ()
+            | _ -> failwith "a statement the control does not read") stmts;
+        (* the wires hold the source's state for the final outcome, the other qubits a product *)
+        let want = normalize (src_proj !final) in
+        let fidelity = ref 0. in
+        for rest = 0 to (1 lsl n) - 1 do
+          if List.for_all (fun w -> (rest lsr wire_qubit w) land 1 = 0) [ 0; 1; 2; 3 ] then begin
+            let a = ref Complex.zero in
+            for d = 0 to 15 do
+              let x = List.fold_left (fun acc w -> acc lor (((d lsr w) land 1) lsl wire_qubit w)) rest [ 0; 1; 2; 3 ] in
+              a := Complex.add !a (Complex.mul (Complex.conj want.(d)) !state.(x))
+            done;
+            fidelity := !fidelity +. Complex.norm2 !a
+          end
+        done;
+        if !final < 0 || abs_float (!fidelity -. 1.) > 1e-9 then ok := false in
+      for seed = 1 to 24 do run plain seed; run framed seed done;
+      check "block frames: at the logical level both lowerings are the source, on every path drawn" !ok
+
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
    | Error m -> check ("the program is lowered (" ^ m ^ ")") false
@@ -295,4 +452,5 @@ let () =
    | Error m -> check "a product without a declared representative is refused" (has m "gives no representative of `Y[0] Y[1]`")
    | Ok _ -> check "a product without a declared representative is refused" false);
   lanes_and_relays ();
+  block_frames ();
   if !fails > 0 then (Printf.printf "%d FAILED\n" !fails; exit 1) else print_endline "cat measure pass: all checks hold"

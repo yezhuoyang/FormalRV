@@ -209,7 +209,13 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (String.concat ", " (List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") x.cmblocks))
           (if x.cmstitch = 0 then "" else Printf.sprintf " stitch=%d" x.cmstitch)
           (fmt_band x.cmanc) (pp (fold_pr x.cmrounds)) (fmt_band x.cmout)
-          (if x.cmcommuting then "proved" else "required") (if x.cmdisjoint then "proved" else "required") ]
+          (if x.cmcommuting then "proved" else "required") (if x.cmdisjoint then "proved" else "required")
+        ^ (if x.cmvia then " via frame" else "") ]
+  | CliffordFrame { cfneg; cfaxis } ->
+      let block = match cfaxis with
+        | f :: _ -> Printf.sprintf "%s[%s]" f.lfam (pp (fold_pr f.patch))
+        | [] -> "?" in
+      [ Printf.sprintf "frame clifford on %s %s%s" block (if cfneg then "-" else "") (fmt_target fam cfaxis) ]
   | ExtractSurgery (n, r, a, s) ->
       [ Printf.sprintf "extract surgery %s rounds=%s using ancilla%s -> syndrome%s" n (pp (fold_pr r)) (fmt_band a) (fmt_band s) ]
   | SplitSurgery (ps, pf, n, b) ->

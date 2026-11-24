@@ -62,6 +62,8 @@ let reset_read_linear = make "reset-read-linear" "FORMALRV_RESET_READ_LINEAR" "V
   "with reset-read: records told apart by a nonzero constant difference of their indices (`m[6i]`, `m[6i+1]`), as the CX fusions tell theirs apart"
 let reset_read_transported = make "reset-read-transported" "FORMALRV_RESET_READ_TRANSPORTED" "VQEC"
   "with reset-read: also its Clifford-transported orientation (`measure X q`, a guarded Z flip, then the H sequence) and a guard written as a conditional frame, as the PSSPC stages print them"
+let block_frames = make "block-frames" "FORMALRV_BLOCK_FRAMES" "VQEC"
+  "with a layout and cat-measure: a quarter rotation whose factors are all on one block (ppmc's |Y+> gadget, its two measurements and its frames) is not executed but composed into the block's run-time Clifford frame (`frame clifford`, the premise clifford_frame at the system stage), and every cat-state measurement is made `via frame`, at its cats' declared weight (IonQ, docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, \"Run-time block frames\")"
 let fuse_cx_pair = make "fuse-cx-pair" "FORMALRV_FUSE_CX_PAIR" "VQEC"
   "CX(c,t) CX(c,u) with a merged Z_c frame becomes one CNOT with target X_t X_u"
 let fuse_cx = make "fuse-cx" "FORMALRV_FUSE_CX" "VQEC"
@@ -226,7 +228,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
 let all = [ cat_cells; root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; pair_levels; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; clone_by_value; literal_choices; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
-            fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
+            fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; block_frames; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
             transversal_cx; cover_gates; cover_fanout; dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families; commuting_groups; port_lanes; trip_bodies; data_first; source_stores; magic_chunks; literal_base; cat_measure; joint_windows; masked_fixups; shared_ports; trip_outcomes;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 

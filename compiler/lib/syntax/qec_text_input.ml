@@ -420,6 +420,10 @@ let leaf families templates active t =
     let rounds,rest=pair " -> " rest in
     let out,rest=pair " commuting=" rest in
     let comm,disj=pair " disjoint=" rest in
+    let disj,via=match split " via " disj with
+      | [d;"frame"] -> d,true
+      | [_;_] -> bad "a cat-state measurement is made `via frame` or as it is"
+      | _ -> disj,false in
     let blk,stitch=match split " stitch=" blk with
       | [b;k] -> (match int_of_string_opt (String.trim k) with
           | Some k when k>0 -> b,k | _ -> bad "`stitch=K` takes a positive number of Bell pairs")
@@ -429,7 +433,7 @@ let leaf families templates active t =
     Stmt(CatMeasure{cmcats=cats;cmname=wname;cmproducts=List.map (target families) (split_list " & " prods);
       cmblocks=List.map block (split_list ", " blk);cmstitch=stitch;
       cmanc=band "ancilla" anc;cmrounds=expr rounds;cmout=band "c" out;
-      cmcommuting=commuting comm;cmdisjoint=commuting disj})
+      cmcommuting=commuting comm;cmdisjoint=commuting disj;cmvia=via})
   end else if prefix "extract surgery " t then begin
     let name,rest=pair " rounds=" (drop 16 t) in
     let rounds,rest=pair " using " rest in
@@ -682,6 +686,19 @@ let leaf families templates active t =
           end in
         Stmt(Transversal{tgate=gate;tblocks})
     | [] -> bad "a transversal gate names its gate and its blocks"
+  end
+  else if prefix "frame clifford on " t then begin
+    (* `frame clifford on F[b] [-]P`: every factor of P on F[b] *)
+    let blk,rest=match P.split_top ' ' (drop 18 t) |> List.map trim |> List.filter ((<>) "") with
+      | b :: rest -> b,String.concat " " rest | [] -> bad "`frame clifford on` names a block" in
+    let f,(i,tail)=named_group blk in
+    if tail<>"" then bad "the block of a Clifford frame is FAMILY[index]";
+    let neg,axis=if prefix "-" rest then true,drop 1 rest else false,rest in
+    let axis=target families axis in
+    if axis=[] then bad "a Clifford frame has a Pauli product";
+    List.iter (fun (x:lfactor) -> if x.lfam<>f || fold x.patch<>fold (expr i) then
+      bad "every factor of a Clifford frame is on its block %s" blk) axis;
+    Stmt(CliffordFrame{cfneg=neg;cfaxis=axis})
   end
   else if prefix "frame on " t then conditional_frame families (drop 9 t)
   else if prefix "frame " t then Stmt(Frame (target families (drop 6 t)))

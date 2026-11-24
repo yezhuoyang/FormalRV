@@ -4,7 +4,7 @@ open Qec_ast
 
 let factors = function
   | MergeOp(t,Some {mfan=Some fn;_}) -> t @ [fn.ffactor]
-  | MergeOp(t,_) | Frame t | CondFrame(_,t) -> t
+  | MergeOp(t,_) | Frame t | CondFrame(_,t) | CliffordFrame { cfaxis = t; _ } -> t
   | CondMerge(_,a,b) -> a @ b
   | MergeBatch (ts, _) -> List.concat ts
   | Extract(_,Some s) -> Option.value s.eparents ~default:[]

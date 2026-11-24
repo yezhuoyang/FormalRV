@@ -482,6 +482,9 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
                        ; exp = r.exp; magic = r.magic; anc_lo = r.anc_lo; anc_hi = r.anc_hi
                        ; c_lo = r.c_lo; c_hi = r.c_hi })
   | V.Frame ops -> L.Leaf (L.Frame (operands st ops))                         (* R-Frame *)
+  | V.BlockFrame { neg; axis; _ } ->                                         (* R-BlockFrame *)
+      (* as R-Fused: none of the quarter's record slots and ports is bound *)
+      L.Leaf (L.BlockFrame (neg, operands st axis))
   | V.Readout { operand = op; dst; width; reset } ->                         (* R-Readout *)
       let resolved = match operands st [ op ] with [ o ] -> o | _ -> assert false in
       let l = label st in

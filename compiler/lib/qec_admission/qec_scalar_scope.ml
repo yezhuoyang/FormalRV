@@ -25,7 +25,7 @@ let statement = function
   | Release -> []
   | Decode(r,b) -> r :: optional (fun (_,b) -> band b) b
   | Magic(_,n,b) -> n :: optional band b
-  | Frame t -> target t
+  | Frame t | CliffordFrame { cfaxis = t; _ } -> target t
   | CondFrame(s,t) -> selectors s @ target t
   | MeasLogical(f,b) -> factor f @ band b
   | ParityRec(_,n,_,_,b) -> n :: band b

@@ -63,6 +63,33 @@ type shape = Fixed of placed list | Residues of idx * int * (int -> placed list)
 
 let floor_div a k = if a >= 0 then a / k else - ((- a + k - 1) / k)
 
+(* An index as an affine form: its constant and the coefficients of its names, subtraction read as
+   exact; [None] for anything else. *)
+let rec affine (e : idx) : (int * (string * int) list) option =
+  let merge sign (c, xs) (d, ys) =
+    let add acc (v, k) = match List.assoc_opt v acc with
+      | Some k' -> List.filter (fun (_, k) -> k <> 0) ((v, k' + sign * k) :: List.remove_assoc v acc)
+      | None -> if k = 0 then acc else (v, sign * k) :: acc in
+    (c + sign * d, List.fold_left add xs ys) in
+  match e with
+  | Lit n -> Some (n, [])
+  | Var v -> Some (0, [ (v, 1) ])
+  | Add (a, b) -> Option.bind (affine a) (fun x -> Option.map (merge 1 x) (affine b))
+  | Sub (a, b) -> Option.bind (affine a) (fun x -> Option.map (merge (-1) x) (affine b))
+  | Mul (Lit k, a) | Mul (a, Lit k) -> Option.map (fun (c, xs) -> (k * c, List.map (fun (v, x) -> (v, k * x)) xs)) (affine a)
+  | _ -> None
+
+(* [a - b] as a number: by folding, else by the two affine forms, which is exact when neither
+   expression's subtractions truncate (the layout placed both wires in their families' ranges at every
+   trip, Code_layout.resolve). *)
+let difference (a : idx) (b : idx) : int option =
+  match fold_ (Sub (a, b)), fold_ (Sub (b, a)) with
+  | Lit c, Lit 0 -> Some c
+  | Lit 0, Lit c -> Some (- c)
+  | _ -> match affine (fold_ a), affine (fold_ b) with
+    | Some (c, xs), Some (d, ys) when List.sort compare xs = List.sort compare ys -> Some (c - d)
+    | _ -> None
+
 let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shape =
   let literal (f : lfactor) = match fold_ f.logical with Lit j -> Some j | _ -> None in
   (* a data wire's place (`Code_layout.place`): logical qubit `s + e mod n` of block `e / n`, n the
@@ -90,10 +117,9 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                 refuse "%s: data factors of two families (%s, %s) with logical qubits that depend on the point" where first.lfam f.lfam;
               let e, n', s = wire f in
               if n' <> n then refuse "%s: data factors of %d and %d wires a block in one product" where n n';
-              (match fold_ (Sub (e, base)), fold_ (Sub (base, e)) with
-               | Lit c, Lit 0 -> (f, `Off (c, s))
-               | Lit 0, Lit c -> (f, `Off (- c, s))
-               | _ -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e))) target in
+              (match difference e base with
+               | Some c -> (f, `Off (c, s))
+               | None -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e))) target in
       Residues (base, n, fun j ->
           List.map (fun ((f : lfactor), o) ->
               match o with
@@ -229,7 +255,7 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.b
               { cmcats = sp.cats; cmname = name; cmproducts = [ factors ]
               ; cmblocks = sp.blocks; cmstitch = (if sp.two then stitch else 0)
               ; cmanc = band start.physical sp.room; cmrounds = p.Local_plan.rounds; cmout = out
-              ; cmcommuting = true; cmdisjoint = true } in
+              ; cmcommuting = true; cmdisjoint = true; cmvia = !(Optional_passes.block_frames.cell) } in
           let flip = if not sp.two then [] else
               let first = List.hd sp.blocks in
               [ Stmt (CondFrame ([ bit (off + 1) ],
