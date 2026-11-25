@@ -11,6 +11,9 @@
    one register to another at a trip (an adder's operand and its zero padding, `triPad`) is then one
    wire in each loop, which the layout places in one family.  The two loops are split again while a
    threshold of the binder is left; loops inside the body first.  A descending loop is not split.
+   A condition of a callee on its formals alone (`if si + 1 < 128 then si + 129 else 861` of the
+   square's step), with a call's actuals for them, splits the caller's loop the same way, and the
+   calls of each loop go to a copy of the callee with the condition taken (`NAME__ifK_t`/`_f`).
 
    Before the residue copies (`Split_residues`), [unroll_residues] unrolls, in order, a loop of at most
    [max_trips] literal trips whose body takes a remainder of an expression of its binder: the
@@ -18,7 +21,11 @@
    of the formal j alone, which the copies make a number.
 
    With a layout, [split_at_boundaries] splits a loop of literal bounds where a wire `k·v + c` of
-   numbers meets a literal boundary of the layout's families, the same rewrite at that trip.
+   numbers meets a literal boundary of the layout's families, the same rewrite at that trip; and,
+   for a short loop, where any wire, a callee's too, changes family between two trips.  A call
+   reaching such a callee's wire goes, in each part, to a copy of the callee for that part
+   (`NAME__partK`, down the calls to the wire), so a copy's call sites lie in one family and its
+   formals have the part's bounds as facts (`Site_facts`).  Every copy's spec is its source's.
 
    Both [unroll_residues] and [apply] first make numbers of the remainders and quotients of multiples
    (`simplify`: `(3·i + 1) mod 3` is 1, `(3·i + 1)/3` is i), exact over the naturals.
@@ -30,6 +37,19 @@ open Qppm_ast
 let enabled () = !(Optional_passes.split_conditions.cell)
 
 let mentions = Split_residues.mentions
+
+let substitute_all (env : (string * expr) list) (e : expr) : expr =
+  let rec go e = match e with
+    | Var w -> (match List.assoc_opt w env with Some x -> x | None -> e)
+    | Lit _ -> e
+    | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+    | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
+    | Arr (m, a) -> Arr (m, go a) | TableMax (m, a) -> TableMax (m, go a)
+    | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
+    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
+    | Sum _ -> e in
+  go e
+
 
 (* the binders a body introduces *)
 let rec binders (p : ast) : string list = match p with
@@ -130,6 +150,77 @@ let upper_of a b = match number a, number b with
   | Some m, Some n -> Lit (max m n)
   | _ -> if below a b then b else if below b a then a else IfLt (a, b, b, a)
 
+(* ── Conditions on a callee's formals, decided by the caller's loop ──────────────────────────── *)
+
+(* a copy's spec is its source's (`Code_layout.clone_origin`), as for every other pass's copies *)
+let register copy source =
+  Code_layout.pre_clone_origin := (copy, Code_layout.origin_of_pre source) :: !Code_layout.pre_clone_origin;
+  Code_layout.clone_origin := (copy, Code_layout.origin_of_pre source) :: !Code_layout.clone_origin
+
+(* the gadgets of the file being split, and the copies made: (callee, its condition, taken) *)
+let gadgets_now : gadget list ref = ref []
+let copies : (string * (expr * expr) * bool, gadget) Hashtbl.t = Hashtbl.create 16
+let numbers : (string * (expr * expr), int) Hashtbl.t = Hashtbl.create 16
+
+let gadget_named name = List.find_opt (fun (g : gadget) -> g.gname = name) !gadgets_now
+
+(* the conditions of a gadget that name only its formals, not a binder of its body *)
+let formal_conditions (g : gadget) : (expr * expr) list =
+  let local = binders g.gbody in
+  List.sort_uniq compare (List.filter (fun (x, y) ->
+      not (List.exists (fun w -> mentions w x || mentions w y) local)) (conditions g.gbody))
+
+(* the condition at a call: the callee's, with the call's actuals for its formals *)
+let at_call (g : gadget) args (x, y) =
+  let env = List.combine g.gparams args in
+  (substitute_all env x, substitute_all env y)
+
+(* the conditions a body's calls carry from their callees: (at the caller, callee, at the callee) *)
+let rec call_conditions (p : ast) : ((expr * expr) * string * (expr * expr)) list = match p with
+  | App (a, b) | Ite (_, a, b) -> call_conditions a @ call_conditions b
+  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b)
+  | Cond (_, b) | CondNot (_, b) -> call_conditions b
+  | Call (name, args, MapId) -> (match gadget_named name with
+      | Some g when List.length g.gparams = List.length args ->
+          List.map (fun c -> (at_call g args c, name, c)) (formal_conditions g)
+      | _ -> [])
+  | _ -> []
+
+(* the copy of [name] with its condition [c] taken as [taken] *)
+let copy_of name c taken : string =
+  match Hashtbl.find_opt copies (name, c, taken) with
+  | Some g -> g.gname
+  | None ->
+      let g = Option.get (gadget_named name) in
+      (* numbered by the conditions of [name] met so far; both arms of one condition share it *)
+      let k = match Hashtbl.find_opt numbers (name, c) with
+        | Some k -> k
+        | None ->
+            let k = Hashtbl.fold (fun (n, _) _ m -> if n = name then m + 1 else m) numbers 0 in
+            Hashtbl.replace numbers (name, c) k; k in
+      let cname = Printf.sprintf "%s__if%d_%s" name k (if taken then "t" else "f") in
+      Hashtbl.replace copies (name, c, taken) { g with gname = cname; gbody = resolve c taken g.gbody };
+      register cname name;
+      cname
+
+(* the calls of [name] whose condition at the call is [at] go to its copy with [c] taken as [taken] *)
+let rec retarget name at c taken (p : ast) : ast =
+  let go = retarget name at c taken in
+  match p with
+  | App (a, b) -> App (go a, go b)
+  | Ite (q, a, b) -> Ite (q, go a, go b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, go b)
+  | Cond (s, b) -> Cond (s, go b)
+  | CondNot (s, b) -> CondNot (s, go b)
+  | Embed (off, b) -> Embed (off, go b)
+  | Call (n, args, MapId) when n = name -> (match gadget_named name with
+      | Some g when List.length g.gparams = List.length args && at_call g args c = at ->
+          Call (copy_of name c taken, args, MapId)
+      | _ -> p)
+  | p -> p
+
 let splits = ref 0
 
 let rec split_loop v lo hi body : ast =
@@ -140,16 +231,23 @@ let rec split_loop v lo hi body : ast =
   let found = conditions_at [ (v, start) ] body in
   let floor_of cond = List.fold_left (fun m (c, floors) ->
       if c = cond then min m (Option.value ~default:0 (List.assoc_opt v floors)) else m) max_int found in
-  match List.find_map (fun ((x, y) as cond) ->
+  let own = List.map (fun c -> (c, None)) (List.sort_uniq compare (List.map fst found)) in
+  (* a callee's condition on its formals, with the call's actuals: the caller's loop decides it *)
+  let through = List.map (fun (at, name, c) -> (at, Some (name, c))) (call_conditions body) in
+  match List.find_map (fun (((_, y) as cond), via) ->
       if not (free y) then None else
-      match threshold ~floor:(floor_of cond) v cond with
-      | Some t when free t -> Some (cond, t)
-      | _ -> None) (List.sort_uniq compare (List.map fst found)) with
+      let floor = match via with None -> floor_of cond | Some _ -> start in
+      match threshold ~floor v cond with
+      | Some t when free t -> Some (cond, via, t)
+      | _ -> None) (own @ through) with
   | None -> ForRange (v, lo, hi, body)
-  | Some (cond, t) ->
+  | Some (cond, via, t) ->
       incr splits;
-      App (split_loop v lo (lower_of hi t) (resolve cond true body),
-           split_loop v (upper_of lo t) hi (resolve cond false body))
+      let arm taken = match via with
+        | None -> resolve cond taken body
+        | Some (name, c) -> retarget name cond c taken body in
+      App (split_loop v lo (lower_of hi t) (arm true),
+           split_loop v (upper_of lo t) hi (arm false))
 
 let rec walk (p : ast) : ast = match p with
   | App (a, b) -> App (walk a, walk b)
@@ -164,39 +262,60 @@ let rec walk (p : ast) : ast = match p with
 
 (* ── Remainders and quotients of multiples ───────────────────────────────────────────────────── *)
 
-(* e as Σ kᵢ·xᵢ + c, every kᵢ and c a number, over names with the literal lower bounds [floors]
-   (the loops around it): a subtraction `a - c` of a number is read as exact where the floors show
-   a ≥ c, so `3·(i - 1) + 2` in a loop from 1 is 3·i - 1 *)
-let rec terms (floors : (string * int) list) (e : expr) : ((string * int) list * int) option =
+(* e as Σ kᵢ·xᵢ + c, every kᵢ and c an integer, over names with literal bounds: [floors] the least
+   values and [ceilings] the largest (the loops around it, the arms of `if v != 0`).  A subtraction
+   `a - b` is read as exact where the bounds show a - b ≥ 0, so `3·(i - 1) + 2` in a loop from 1 is
+   3·i - 1 and `129 - (q + 1)` for q < 128 is 128 - q. *)
+let rec terms floors ceilings (e : expr) : ((string * int) list * int) option =
+  let terms = terms floors ceilings in
   match e with
   | Lit n -> Some ([], n)
   | Var v -> Some ([ (v, 1) ], 0)
-  | Add (a, b) -> (match terms floors a, terms floors b with
+  | Add (a, b) -> (match terms a, terms b with
       | Some (xs, c), Some (ys, d) -> Some (xs @ ys, c + d) | _ -> None)
   | Mul (Lit m, a) | Mul (a, Lit m) ->
-      Option.map (fun (xs, c) -> (List.map (fun (v, k) -> (v, m * k)) xs, m * c)) (terms floors a)
-  | Sub (a, Lit c) -> (match terms floors a with
-      | Some (xs, d) ->
-          let least = d + List.fold_left (fun acc (v, k) ->
-              acc + k * Option.value ~default:0 (List.assoc_opt v floors)) 0 xs in
-          if least >= c then Some (xs, d - c) else None
+      Option.map (fun (xs, c) -> (List.map (fun (v, k) -> (v, m * k)) xs, m * c)) (terms a)
+  | Sub (a, b) -> (match terms a, terms b with
+      | Some (xs, c), Some (ys, d) ->
+          let form = (merge (xs @ List.map (fun (v, k) -> (v, - k)) ys), c - d) in
+          (match least floors ceilings form with Some m when m >= 0 -> Some form | _ -> None)
       | _ -> None)
   | _ -> None
 
+(* like names collected, coefficients summed *)
+and merge (xs : (string * int) list) : (string * int) list =
+  List.fold_left (fun acc (v, k) -> match List.assoc_opt v acc with
+      | Some k' -> (v, k + k') :: List.remove_assoc v acc
+      | None -> acc @ [ (v, k) ]) [] xs
+
+(* the least value of Σ kᵢ·xᵢ + c over the bounds, when every name it needs is bounded *)
+and least floors ceilings ((xs, c) : (string * int) list * int) : int option =
+  List.fold_left (fun acc (v, k) -> match acc with
+      | None -> None
+      | Some m ->
+          if k >= 0 then Some (m + k * Option.value ~default:0 (List.assoc_opt v floors))
+          else Option.map (fun h -> m + k * h) (List.assoc_opt v ceilings)) (Some c) xs
+
+(* Σ kᵢ·xᵢ + c, a natural, as an expression: the positive part less the negative part *)
 let rebuild (xs : (string * int) list) (c : int) : expr =
   let term (v, k) = if k = 1 then Var v else Mul (Lit k, Var v) in
-  match List.filter (fun (_, k) -> k <> 0) xs with
-  | [] -> Lit (max 0 c)
-  | x :: rest -> let s = List.fold_left (fun acc y -> Add (acc, term y)) (term x) rest in
-      if c = 0 then s else if c > 0 then Add (s, Lit c) else Sub (s, Lit (- c))
+  let sum ts n = match List.map term ts with
+    | [] -> Lit n
+    | x :: rest -> let s = List.fold_left (fun acc y -> Add (acc, y)) x rest in
+        if n = 0 then s else Add (s, Lit n) in
+  let xs = List.filter (fun (_, k) -> k <> 0) (merge xs) in
+  let pos = List.filter (fun (_, k) -> k > 0) xs
+  and neg = List.map (fun (v, k) -> (v, - k)) (List.filter (fun (_, k) -> k < 0) xs) in
+  if neg = [] && c >= 0 then sum pos c
+  else Sub (sum pos (max 0 c), sum neg (max 0 (- c)))
 
 let floor_div a k = if a >= 0 then a / k else - ((- a + k - 1) / k)
 
-(* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + ⌊c / k⌋` over the naturals, m a sum of
-   names with numbers and k·m + c a natural: the choice of a lane's register by `(3·i + 1) mod 3`
-   is the number 1 *)
-let rec simplify ?(floors = []) (e : expr) : expr =
-  let simplify = simplify ~floors in
+(* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + ⌊c / k⌋` over the integers, m a sum of names
+   with integer coefficients and k·m + c a natural: the choice of a lane's register by
+   `(3·i + 1) mod 3` is the number 1 *)
+let rec simplify ?(floors = []) ?(ceilings = []) (e : expr) : expr =
+  let simplify = simplify ~floors ~ceilings in
   let e = match e with
     | Add (a, b) -> Add (simplify a, simplify b) | Sub (a, b) -> Sub (simplify a, simplify b)
     | Mul (a, b) -> Mul (simplify a, simplify b) | Div (a, b) -> Div (simplify a, simplify b)
@@ -206,35 +325,36 @@ let rec simplify ?(floors = []) (e : expr) : expr =
     | RecBand (a, b, c) -> RecBand (simplify a, simplify b, simplify c)
     | Var _ | Lit _ | Sum _ -> e in
   match e with
-  | Mod (a, Lit k) when k > 0 -> (match terms floors a with
+  | Mod (a, Lit k) when k > 0 -> (match terms floors ceilings a with
       | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c - k * floor_div c k)
       | _ -> e)
-  | Div (a, Lit k) when k > 0 -> (match terms floors a with
+  | Div (a, Lit k) when k > 0 -> (match terms floors ceilings a with
       | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs ->
           rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (floor_div c k)
       | _ -> e)
   | _ -> e
 
-(* a body's expressions simplified, each with the literal lower bounds of the loops around it and of
-   the arms of `if v != 0` *)
-let rec simplify_body (floors : (string * int) list) (p : ast) : ast =
-  let e = simplify ~floors in
-  let inside v lo = match number lo with
-    | Some n -> (v, n) :: List.remove_assoc v floors
-    | None -> List.remove_assoc v floors in
+(* a body's expressions simplified, each with the literal bounds of the loops around it and of the
+   arms of `if v != 0` *)
+let rec simplify_body ?(ceilings = []) (floors : (string * int) list) (p : ast) : ast =
+  let e = simplify ~floors ~ceilings in
+  let inside v lo hi =
+    (match number lo with Some n -> (v, n) :: List.remove_assoc v floors | None -> List.remove_assoc v floors),
+    (match number hi with Some n -> (v, n - 1) :: List.remove_assoc v ceilings | None -> List.remove_assoc v ceilings) in
+  let body (fl, ce) b = simplify_body ~ceilings:ce fl b in
   let pred = function
     | PIsZero x -> PIsZero (e x) | PNonzero x -> PNonzero (e x) | PTestBit (x, y) -> PTestBit (e x, e y) in
   match p with
-  | App (a, b) -> App (simplify_body floors a, simplify_body floors b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, e lo, e hi, simplify_body (inside v lo) b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, e lo, e hi, simplify_body (inside v lo) b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, e hi, simplify_body (inside v (Lit 0)) b)
+  | App (a, b) -> App (simplify_body ~ceilings floors a, simplify_body ~ceilings floors b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, e lo, e hi, body (inside v lo hi) b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, e lo, e hi, body (inside v lo hi) b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, e hi, body (inside v (Lit 0) hi) b)
   | Ite (c, a, b) ->
       let then_floors, else_floors = arm_floors floors c in
-      Ite (pred c, simplify_body then_floors a, simplify_body else_floors b)
-  | Cond (c, b) -> Cond ({ c with cidx = e c.cidx }, simplify_body floors b)
-  | CondNot (c, b) -> CondNot ({ c with cidx = e c.cidx }, simplify_body floors b)
-  | Embed (off, b) -> Embed (e off, simplify_body floors b)
+      Ite (pred c, simplify_body ~ceilings then_floors a, simplify_body ~ceilings else_floors b)
+  | Cond (c, b) -> Cond ({ c with cidx = e c.cidx }, simplify_body ~ceilings floors b)
+  | CondNot (c, b) -> CondNot ({ c with cidx = e c.cidx }, simplify_body ~ceilings floors b)
+  | Embed (off, b) -> Embed (e off, simplify_body ~ceilings floors b)
   | leaf -> map_exprs e leaf
 
 let simplify_all (f : qppm_file) : qppm_file =
@@ -254,7 +374,25 @@ let each_unit (step : ast -> ast) (what : string) (f : qppm_file) : qppm_file * 
   ({ f with gadgets; prog_body }, List.rev !log)
 
 (** Every gadget body and the program body; the log names the gadgets split and the loops made. *)
-let apply (f : qppm_file) : qppm_file * string list = each_unit walk "split at a threshold" (simplify_all f)
+let apply (f : qppm_file) : qppm_file * string list =
+  let f = simplify_all f in
+  gadgets_now := f.gadgets;
+  Hashtbl.reset copies;
+  Hashtbl.reset numbers;
+  let f, log = each_unit walk "split at a threshold" f in
+  (* the callees' copies, split in turn (their calls may make more copies), at most four rounds *)
+  let rec more (f : qppm_file) log seen rounds =
+    let fresh = Hashtbl.fold (fun _ g acc -> if List.mem g.gname seen then acc else g :: acc) copies [] in
+    if fresh = [] || rounds = 0 then (f, log) else begin
+      let fresh = List.sort (fun (a : gadget) b -> compare a.gname b.gname) fresh in
+      gadgets_now := f.gadgets @ fresh;
+      let split, l = each_unit walk "split at a threshold" { f with gadgets = fresh; prog_body = None } in
+      let f = { f with gadgets = f.gadgets @ split.gadgets } in
+      gadgets_now := f.gadgets;
+      more f (log @ l @ List.map (fun (g : gadget) -> g.gname ^ ": a copy with a condition of its formals decided by its caller's loop") fresh)
+        (seen @ List.map (fun (g : gadget) -> g.gname) fresh) (rounds - 1)
+    end in
+  more f log [] 4
 
 (* ── Short loops with a remainder of their binder, unrolled ─────────────────────────────── *)
 
@@ -311,13 +449,15 @@ let unroll_residues (f : qppm_file) : qppm_file * string list =
 
 (* ── Loops split where a wire meets a family boundary ─────────────────────────────────────── *)
 
-(* the wires of a body's statements *)
-let rec wires (p : ast) : expr list = match p with
+(* the data wires of a body's statements (an ancilla's index is in no family of the layout) *)
+let rec wires (p : ast) : expr list =
+  let data fs = List.filter_map (fun f -> if f.reg = Q then Some f.qubit else None) fs in
+  match p with
   | App (a, b) | Ite (_, a, b) -> wires a @ wires b
   | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b)
   | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> wires b
-  | MeasP (fs, _) | FrameP fs | FrameC fs -> List.map (fun f -> f.qubit) fs
-  | PpmRot r -> List.map (fun f -> f.qubit) r.paxis
+  | MeasP (fs, _) | FrameP fs | FrameC fs -> data fs
+  | PpmRot r -> data r.paxis
   | _ -> []
 
 (* A loop of literal bounds whose wire k·v + c (k, c numbers) passes a boundary B of the layout's
@@ -327,18 +467,6 @@ let rec wires (p : ast) : expr list = match p with
    a callee's through a call (`reached_wires`: the GCD's flag store, `603 − ((b + 5·j)/2 + 1)` of
    the caller's j), changes family between two trips, each trip evaluated.  The same rewrite as the
    thresholds: the trips in order, each unchanged. *)
-let substitute_all (env : (string * expr) list) (e : expr) : expr =
-  let rec go e = match e with
-    | Var w -> (match List.assoc_opt w env with Some x -> x | None -> e)
-    | Lit _ -> e
-    | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
-    | Arr (m, a) -> Arr (m, go a) | TableMax (m, a) -> TableMax (m, go a)
-    | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
-    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
-    | Sum _ -> e in
-  go e
-
 (* the wires of a body and, through a call, those of its callee (to [depth] calls) that name only the
    callee's formals, with the call's actuals for them *)
 let rec reached_wires (gadgets : gadget list) (depth : int) (p : ast) : expr list = match p with
@@ -359,6 +487,41 @@ let rec reached_wires (gadgets : gadget list) (depth : int) (p : ast) : expr lis
 (* at most this many trips are evaluated one by one *)
 let max_evaluated = 1024
 
+(* the copies made for the parts of a cut loop, and their count *)
+let part_copies : gadget list ref = ref []
+let parts = ref 0
+
+(* In one part of a cut loop, a call that reaches a wire of [changing] (to [depth] calls; [env] takes
+   the unit's formals to the loop's terms) goes to a copy of its callee for this part, the callee's
+   own such calls to copies likewise: each copy's sites are then the part's, and its formals' bounds
+   those of the part (Site_facts).  Other calls are left as they are (the GCD step beside the flag
+   store it is grouped with). *)
+let rec part_calls (gadgets : gadget list) depth env changing (p : ast) : ast =
+  let go = part_calls gadgets depth env changing in
+  match p with
+  | App (a, b) -> App (go a, go b)
+  | Ite (c, a, b) -> Ite (c, go a, go b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, go b)
+  | Cond (c, b) -> Cond (c, go b)
+  | CondNot (c, b) -> CondNot (c, go b)
+  | Call (name, args, MapId) when depth > 0 ->
+      (match List.find_opt (fun (g : gadget) -> g.gname = name) gadgets with
+       | Some g when List.length g.gparams = List.length args
+                     && List.exists (fun w -> List.mem (substitute_all env w) changing)
+                          (reached_wires gadgets depth p) ->
+           incr parts;
+           let cname = Printf.sprintf "%s__part%d" name !parts in
+           let env' = List.combine g.gparams (List.map (substitute_all env) args) in
+           (* the body first: its own copies join [part_copies] before this one *)
+           let gbody = part_calls gadgets (depth - 1) env' changing g.gbody in
+           part_copies := { g with gname = cname; gbody } :: !part_copies;
+           register cname name;
+           Call (cname, args, MapId)
+       | _ -> p)
+  | p -> p
+
 let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : ast =
   let at_boundaries = at_boundaries gadgets in
   match p with
@@ -378,21 +541,39 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
            (* any other wire, a callee's included, evaluated at each trip: a cut where its family
               (the number of boundaries at or below it) changes *)
            let family n = List.length (List.filter (fun bd -> bd <= n) bounds) in
-           let evaluated_points = if h - a > max_evaluated then [] else
-             List.concat_map (fun w ->
-                 if not (mentions v w) then [] else
+           let evaluated = if h - a > max_evaluated then [] else
+             List.map (fun w ->
+                 if not (mentions v w) then (w, []) else
                  let at = Array.init (h - a) (fun i ->
                      Option.map family (number (substitute_all [ (v, Lit (a + i)) ] w))) in
-                 if Array.exists Option.is_none at then [] else
-                 List.filter_map (fun i -> if at.(i) <> at.(i - 1) then Some (a + i) else None)
-                   (List.init (h - a - 1) (fun i -> i + 1)))
+                 if Array.exists Option.is_none at then (w, []) else
+                 (w, List.filter_map (fun i -> if at.(i) <> at.(i - 1) then Some (a + i) else None)
+                       (List.init (h - a - 1) (fun i -> i + 1))))
                (reached_wires gadgets 2 b) in
+           let evaluated_points = List.concat_map snd evaluated in
+           let changing = List.filter_map (fun (w, ps) -> if ps = [] then None else Some w) evaluated in
            let points = List.sort_uniq compare (linear_points @ evaluated_points) in
+           if points <> [] && Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" then begin
+             Printf.eprintf "split trace: loop %s in [%d, %d) cut at %s\n%!" v a h
+               (String.concat " " (List.map string_of_int points));
+             List.iter (fun (w, ps) -> if ps <> [] then
+                 let rec show = function
+                   | IfLt (x, y, t, e) -> Printf.sprintf "(if %s < %s then %s else %s)" (show x) (show y) (show t) (show e)
+                   | Add (x, y) -> "(" ^ show x ^ " + " ^ show y ^ ")" | Sub (x, y) -> "(" ^ show x ^ " - " ^ show y ^ ")"
+                   | Mul (x, y) -> show x ^ "*" ^ show y | Div (x, y) -> show x ^ "/" ^ show y
+                   | Mod (x, y) -> show x ^ "%" ^ show y
+                   | e -> (try pp e with Refused _ -> "?") in
+                 Printf.eprintf "split trace:   %s changes family at %s\n%!" (show w)
+                   (String.concat " " (List.map string_of_int ps))) evaluated
+           end;
            if points = [] then ForRange (v, lo, hi, b) else begin
              splits := !splits + List.length points;
              let cuts = (a :: points) @ [ h ] in
+             (* a callee's wire that changes family: each part calls its own copy *)
              let rec loops = function
-               | x :: (y :: _ as rest) -> ForRange (v, Lit x, Lit y, b) :: loops rest
+               | x :: (y :: _ as rest) ->
+                   ForRange (v, Lit x, Lit y, if changing = [] then b else part_calls gadgets 2 [] changing b)
+                   :: loops rest
                | _ -> [] in
              match loops cuts with
              | first :: rest -> List.fold_left (fun acc l -> App (acc, l)) first rest
@@ -408,4 +589,19 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
 
 (** Every unit, at the literal boundaries [bounds] of the layout's families. *)
 let split_at_boundaries (bounds : int list) (f : qppm_file) : qppm_file * string list =
-  each_unit (at_boundaries f.gadgets bounds) "split at a family boundary" f
+  part_copies := [];
+  parts := 0;
+  let f, log = each_unit (at_boundaries f.gadgets bounds) "split at a family boundary" f in
+  (* the parts' copies, split in turn (a loop of theirs may be cut and make more), at most four rounds *)
+  let rec more (f : qppm_file) log rounds =
+    let fresh = List.rev !part_copies in
+    part_copies := [];
+    if fresh = [] then (f, log) else begin
+      let split, l = if rounds = 0 then ({ f with gadgets = fresh }, []) else
+        each_unit (at_boundaries (f.gadgets @ fresh) bounds) "split at a family boundary"
+          { f with gadgets = fresh; prog_body = None } in
+      more { f with gadgets = f.gadgets @ split.gadgets }
+        (log @ l @ List.map (fun (g : gadget) -> g.gname ^ ": a copy for one part of its caller's cut loop") fresh)
+        (max 0 (rounds - 1))
+    end in
+  more f log 4

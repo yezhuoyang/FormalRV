@@ -9,6 +9,8 @@
      F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
                                                            in a wire or its bounded endpoint)
      endpoint + 1 <= F.hi                                 (declared globals and at least one formal)
+     q <= p                                               (q subtracted in a wire from a sum naming p)
+     m <= p                                               (m the least literal bound over the sites)
 
    SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
@@ -207,7 +209,52 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 if bounds = [] || List.mem None bounds then None
                 else Some (p, Lit (List.fold_left (fun m b -> max m (Option.get b)) 0 bounds + 1), []))
                 (List.filter (fun p -> List.exists (names_in p) wires) g.gparams) in
-          if singles = [] && upper_endpoints = [] && scalars = [] then () else begin
+          (* A literal lower bound of a formal a wire or a call of the gadget names: the least over the
+             sites, when every site has one above 0 (a copy called from one part of a loop cut at a family
+             boundary, `Split_conditions.part_calls`: the GCD flag store's j >= 36).  At a site, the
+             actual's interval over the site's loops, the smaller arm's of a conditional, or for a formal
+             of the caller its proved lower bound.  Proved at EVERY site below. *)
+          let lowers = if not wide then [] else
+            let names_in v e = try List.mem v (Qppm_scope.expr [] e) with Refused _ | Match_failure _ -> false in
+            let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
+            let rec lower_bound facts binders e =
+              match e with
+              | Add (Mul (g, a), Mul (Sub (Lit 1, g'), b)) when g = g' ->
+                  (match lower_bound facts binders a, lower_bound facts binders b with
+                   | Some p, Some q -> Some (min p q)
+                   | _ -> None)
+              | Var q when not (List.exists (fun (v, _, _) -> v = q) binders) ->
+                  List.fold_left (fun m fact -> match fact with
+                      | Lit k, Var q' when q' = q -> Some (max k (Option.value ~default:k m))
+                      | _ -> m) None facts
+              | _ ->
+                  let ranges = List.map (fun (v, lo, hi) -> (v, (lo, hi))) binders in
+                  (try Option.map fst (Code_layout.interval ranges e) with Refused _ -> None) in
+            List.filter_map (fun p ->
+                let bounds = List.map (fun (ctx, actuals, binders) ->
+                    if List.length actuals <> List.length g.gparams then None
+                    else lower_bound (Code_layout.facts_of_unit ctx) binders
+                        (List.assoc p (List.combine g.gparams actuals))) ss in
+                if bounds = [] || List.mem None bounds then None else
+                match List.fold_left (fun m b -> min m (Option.get b)) max_int bounds with
+                | m when m > 0 -> Some (p, m)
+                | _ -> None)
+              (List.filter (fun p -> List.exists (names_in p) (wires @ actuals_here)) g.gparams) in
+          (* A formal subtracted in a wire from a sum naming another (`D + uB - tr`, the GCD step's low
+             end): `tr <= D`, without which the wire's low end is not known.  Proposed for each such
+             pair, proved at EVERY site below like the others. *)
+          let relations = if not wide then [] else
+            let rec subs = function
+              | Sub (x, Var q) -> (x, q) :: subs x
+              | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> subs a @ subs b
+              | IfLt (a, b, x, y) -> subs a @ subs b @ subs x @ subs y
+              | Arr (_, x) | TableMax (_, x) -> subs x
+              | _ -> [] in
+            List.sort_uniq compare (List.concat_map (fun w -> List.concat_map (fun (x, q) ->
+                if not (List.mem q g.gparams) then [] else
+                List.filter_map (fun p -> if p <> q && additive p x then Some (q, p) else None) g.gparams)
+              (subs w)) wires) in
+          if singles = [] && upper_endpoints = [] && scalars = [] && relations = [] && lowers = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in
               List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ List.map fst endpoints)) in
@@ -219,7 +266,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 @ List.map (fun (p, q) -> `Hi2 (f, p, q)) pairs
                 @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs
                 @ List.map (fun (e, globals) -> `HiEndpoint (f, e, globals)) upper_endpoints) fs
-              @ List.map (fun (p, h, globals) -> `HiScalar (p, h, globals)) scalars in
+              @ List.map (fun (p, h, globals) -> `HiScalar (p, h, globals)) scalars
+              @ List.map (fun (q, p) -> `Rel (q, p)) relations
+              @ List.map (fun (p, m) -> `LoScalar (p, m)) lowers in
             let value p actuals = List.assoc p (List.combine g.gparams actuals) in
             let conclusion = function
                 | `Lo (f, p) -> (f.Code_layout.lo, Var p)
@@ -228,7 +277,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
                 | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
                 | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi)
-                | `HiScalar (p, h, _) -> (Add (Var p, Lit 1), h) in
+                | `HiScalar (p, h, _) -> (Add (Var p, Lit 1), h)
+                | `Rel (q, p) -> (Var q, Var p)
+                | `LoScalar (p, m) -> (Lit m, Var p) in
             (* One proof per site, shared by its candidate queries. A literal
                empty trip supplies v+1<=0; proving 1<=0 with the existing
                arithmetic establishes vacuity without erasing the source loop
@@ -294,6 +345,14 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   | `HiScalar (p, h, _) ->
                       (try Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
                         (fun ~hyps w -> prove ~hyps w h)
+                       with Refused _ | Match_failure _ -> false)
+                  | `LoScalar (p, m) ->
+                      (try Code_layout.by_trip_facts ~binders (value p actuals)
+                        (fun ~hyps w -> prove ~hyps (Lit m) w)
+                       with Refused _ | Match_failure _ -> false)
+                  | `Rel (q, p) ->
+                      (try Code_layout.by_trip_facts_rn ~binders (fun ~hyps ~rn ->
+                         prove ~hyps (rn (value q actuals)) (rn (value p actuals)))
                        with Refused _ | Match_failure _ -> false)) in
                 (* Diagnostics observe the existing failed decision; they add no
                    facts and do not turn a refused bound into an assumption. *)
@@ -331,6 +390,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else
               Some (conclusion cand)) (List.rev !others) @ strongest in
+            if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
+              List.iter (fun (lo, hi) -> Printf.eprintf "site-facts kept: %s %s <= %s\n%!" g.gname (pp lo) (pp hi)) kept;
             if kept <> [] then Hashtbl.replace table g.gname kept
           end);
       Hashtbl.replace decided g.gname ();

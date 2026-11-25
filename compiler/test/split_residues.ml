@@ -85,6 +85,31 @@ let () =
     check (Printf.sprintf "the first program, closed after its copies: same trace at n = %d" n)
       (Qppm_oracle.execute source [ ("n", n) ] 0 = Qppm_oracle.execute closed_first [ ("n", n) ] 0)
   done;
+  (* a descending index (the GCD's groups read back from the last, `nG - (j + 1)`): in the loop unrolled by 2
+     the difference never truncates, so its residue is decided; the tail trip is a literal *)
+  let descending = parse (String.concat "\n" [
+      "gadget leaf(b):"; "  frame X data[b]";
+      "gadget choose(m):"; "  leaf(m mod 2)";
+      "program[q: 4, c: 1]:"; "  for 1 <= j < 8:"; "    choose(9 - (j + 1))"; "" ]) in
+  let dsplit, dlog = Split_residues.apply descending in
+  check "descending index: the loop is unrolled by 2" (List.exists (fun l -> contains l "unrolled by 2 in order") dlog);
+  check "descending index: same trace" (Qppm_oracle.execute descending [] 0 = Qppm_oracle.execute dsplit [] 0);
+  check "descending index: every call goes to a copy (a residue or, in the tail, a literal)"
+    (let cs = Split_residues.calls (Option.get dsplit.prog_body) in
+     cs <> [] && List.for_all (fun (name, _) -> name <> "choose") cs
+     && List.exists (fun (name, _) -> contains name "m_v") cs && List.exists (fun (name, _) -> contains name "m_r") cs);
+  (* a formal chosen on by two moduli (the GCD's group index: j mod 2 for the flag store, j mod 3 beside it):
+     the loop is unrolled by their least common multiple, so each copy decides both *)
+  let two_moduli = parse (String.concat "\n" [
+      "gadget leaf(b):"; "  frame X data[b]";
+      "gadget choose(m):"; "  leaf(m mod 2)"; "  leaf(2 + m mod 3)";
+      "program[q: 8, c: 1]:"; "  for 0 <= j < 13:"; "    choose(j)"; "" ]) in
+  let msplit, mlog = Split_residues.apply two_moduli in
+  check "two moduli: the loop is unrolled by 6" (List.exists (fun l -> contains l "unrolled by 6 in order") mlog);
+  check "two moduli: same trace" (Qppm_oracle.execute two_moduli [] 0 = Qppm_oracle.execute msplit [] 0);
+  check "two moduli: every copy's choices are literals"
+    (List.for_all (fun g -> not (contains g.gname "choose__") || not (body_has_mod g.gbody)) msplit.gadgets
+     && List.exists (fun g -> contains g.gname "choose__") msplit.gadgets);
   (* a program without a choice by residue on a formal comes back unchanged *)
   let plain = parse "params n\ngadget leaf(b):\n  frame X data[b]\nprogram[q: n + 2, c: 1]:\n  for 0 <= m < n:\n    leaf(m)\n" in
   let same, log2 = Split_residues.apply plain in

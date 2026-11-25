@@ -68,12 +68,33 @@ type facts = (string * fact) list                  (* sorted by name, one fact p
 
 let max_modulus = 8
 
+(* the least common multiple of the moduli (>= 2) of [ks], when at most [max_common]; else the largest *)
+let max_common = 24
+let common_modulus (ks : int list) : int =
+  let rec gcd a b = if b = 0 then a else gcd b (a mod b) in
+  let ms = List.filter (fun k -> k >= 2) ks in
+  let l = List.fold_left (fun l k -> if l > max_common then l else l / gcd l k * k) 1 ms in
+  if ms = [] then List.fold_left max 0 ks else if l <= max_common then l else List.fold_left max 0 ms
+
 (* fold, or the expression as it is when folding overflows (`2^bits` at a specialised point) *)
 let fold e = try Gexpr.fold e with Gexpr.Refused _ -> e
 
 (* ── expressions ─────────────────────────────────────────────────────────── *)
 
-(* residue of [e] modulo k under facts on variables; None when not decided *)
+(* the literal ranges [lo, hi] of the loops around the body being rewritten *)
+let loop_ranges : (string * (int * int)) list ref = ref []
+
+(* [b <= a] at every trip of [loop_ranges]: then `a - b` does not truncate *)
+let untruncated a b =
+  let ranges = List.map (fun (v, (lo, hi)) -> (v, (Lit lo, Lit (hi + 1)))) !loop_ranges in
+  match (try Code_layout.interval ranges a with Gexpr.Refused _ -> None),
+        (try Code_layout.interval ranges b with Gexpr.Refused _ -> None) with
+  | Some (alo, _), Some (_, bhi) -> bhi <= alo
+  | _ -> false
+
+(* residue of [e] modulo k under facts on variables; None when not decided.  A difference that does not
+   truncate over the loops around it is the difference of the residues (the GCD's descending group
+   `134 - (2u + s + 2)` of a loop unrolled by 2) *)
 let rec residue_closed k e = residue [] k e
 and residue (facts : (string * fact) list) k (e : expr) : int option =
   let ctx = new_poly_ctx () in
@@ -87,6 +108,10 @@ and residue (facts : (string * fact) list) k (e : expr) : int option =
             | Some (Res (k', r)) when k' mod k = 0 -> Some (r mod k)
             | Some (Eq e) -> residue_closed k e
             | _ -> None)
+        | Sub (a, b) when untruncated a b ->
+            (match residue facts k a, residue facts k b with
+             | Some ra, Some rb -> Some (((ra - rb) mod k + k) mod k)
+             | _ -> None)
         | _ -> None in
       Mono.fold (fun mono c acc -> match acc with
           | None -> None
@@ -312,6 +337,13 @@ let apply (file : qppm_file) : qppm_file * string list =
     let current_formals = ref [] and bound = ref [] in
     let closed_here a = closed a && not (List.exists (fun x -> mentions x a) (!current_formals @ !bound)) in
     let under v f = let saved = !bound in bound := v :: saved; Fun.protect ~finally:(fun () -> bound := saved) f in
+    (* [f] with [v] in [lo, hi) among the loop ranges, when both are numbers *)
+    let within v lo hi f = match fold lo, fold hi with
+      | Lit a, Lit h when h > a ->
+          let saved = !loop_ranges in
+          loop_ranges := (v, (a, h - 1)) :: List.remove_assoc v saved;
+          Fun.protect ~finally:(fun () -> loop_ranges := saved) f
+      | _ -> f () in
     let call_facts (env : facts) callee args : facts =
       let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
       match Hashtbl.find_opt by_name callee with
@@ -326,8 +358,13 @@ let apply (file : qppm_file) : qppm_file * string list =
                    | _, Lit n -> [ (y, Val n) ]
                    | _ when List.mem 0 ks && closed_here a -> [ (y, Eq a) ]
                    | _ ->
-                       (* the largest modulus among those decided *)
-                       (match List.filter_map (fun k -> if k < 2 then None else Option.map (fun r -> (k, r)) (residue env k a)) (List.rev ks) with
+                       (* the residue modulo every modulus at once (their least common multiple) when it is
+                          decided, else the largest modulus among those decided *)
+                       let l = common_modulus ks in
+                       (match (if l >= 2 then Option.map (fun r -> (l, r)) (residue env l a) else None) with
+                        | Some (l, r) -> [ (y, Res (l, r)) ]
+                        | None ->
+                       match List.filter_map (fun k -> if k < 2 then None else Option.map (fun r -> (k, r)) (residue env k a)) (List.rev ks) with
                         | (k, r) :: _ -> [ (y, Res (k, r)) ]
                         | [] -> []))
               | _ -> []) c.gparams)) in
@@ -398,7 +435,12 @@ let apply (file : qppm_file) : qppm_file * string list =
           let env' = List.remove_assoc v env in
           let lo = (sfold env lo) and hi = (sfold env hi) in
           let ks = reaches v x in
-          let k = List.fold_left max 0 ks in
+          (* unrolled by the least common multiple of the moduli, so that each copy's trip decides every
+             residue its calls choose by (the GCD's groups: j mod 2 for the flag store, j mod 3 beside it) *)
+          let k = common_modulus ks in
+          if Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" && k <> List.fold_left max 0 ks then
+            Printf.eprintf "split trace: loop over %s reaches moduli %s: by %d\n%!" v
+              (String.concat " " (List.map string_of_int ks)) k;
           let trips = match lo, hi with Lit a, Lit b -> Some (b - a) | _ -> None in
           if (List.mem 0 ks || List.mem window_k ks) && (match trips with Some t -> t >= 0 && t <= max_unroll | None -> false) then begin
             (* a short literal loop reaching an address: unrolled completely, in order *)
@@ -410,15 +452,20 @@ let apply (file : qppm_file) : qppm_file * string list =
             say "loop over %s unrolled completely (%d trips; its variable reaches an address)" v (Option.get trips);
             seq_all (List.init (Option.get trips) (fun t -> body env' (subst_body v (Lit (a + t)) x)))
           end
-          else if k < 2 || residue env' k lo = None then ForRange (v, lo, hi, under v (fun () -> body env' x))
+          else if k < 2 || residue env' k lo = None then ForRange (v, lo, hi, under v (fun () -> within v lo hi (fun () -> body env' x)))
           else begin
             incr fresh;
             let j = Printf.sprintf "%s__u%d" v !fresh and t = Printf.sprintf "%s__t%d" v !fresh in
             let span = fold (Sub (hi, lo)) in
-            let copies = List.init k (fun s ->
-                body env' (subst_body v (fold (Add (lo, Add (Mul (Lit k, Var j), Lit s)))) x)) in
-            let tail = ForRange (t, Lit 0, fold (Mod (span, Lit k)),
-                                 body env' (subst_body v (fold (Add (lo, Add (Mul (Lit k, Div (span, Lit k)), Var t)))) x)) in
+            let copies = within j (Lit 0) (fold (Div (span, Lit k))) (fun () -> List.init k (fun s ->
+                body env' (subst_body v (fold (Add (lo, Add (Mul (Lit k, Var j), Lit s)))) x))) in
+            (* the tail of fewer than k trips: unrolled when its trips are numbers, so each trip's residue is
+               one too (the GCD's last group, j = 133 of 1 <= j < 134) *)
+            let tail = match lo, span with
+              | Lit a, Lit n -> seq_all (List.init (n mod k) (fun s ->
+                  body env' (subst_body v (Lit (a + k * (n / k) + s)) x)))
+              | _ -> ForRange (t, Lit 0, fold (Mod (span, Lit k)),
+                               body env' (subst_body v (fold (Add (lo, Add (Mul (Lit k, Div (span, Lit k)), Var t)))) x)) in
             say "loop over %s unrolled by %d in order (its variable reaches a residue choice)" v k;
             App (ForRange (j, Lit 0, fold (Div (span, Lit k)), seq_all copies), tail)
           end

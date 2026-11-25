@@ -1188,6 +1188,37 @@ Processor steane d=3 wires=[2,3)
          (List.concat_map Qec_operand_families.factors (statements g.gbody))) widened.Rules1.file.gadgets) = [ "Cold" ]);
   refused_with "min(3, m) admits w = 3, whose wire 9 is past Cold" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (width_src "3")));
+  (* ── 2026-11-25: a formal subtracted from a sum naming another has the order as a fact ── *)
+  let tail_src d t = { (Qppm_parse.parse_file ("params m\ncode surface d=3\n" ^
+      "gadget tail(D, tr):\n  for 0 <= i < tr:\n    measure Z data[D + 4 - tr + i] -> c[0]\n" ^
+      "program[q: 8, c: 1]:\n  tail((if " ^ d ^ " < m then " ^ d ^ " else m), (if " ^ t ^ " < m then " ^ t ^ " else m)) @ id()\n"))
+    with Qppm_ast.codes_decl = yoked } in
+  Site_facts.compute clone_layout (tail_src "3" "2");
+  check "min(2, m) <= min(3, m) at the only call gives tr <= D"
+    (List.mem (Var "tr", Var "D") (Site_facts.facts_of "tail"));
+  let tailed = Lower_passes.compile ~layout:clone_layout surface (tail_src "3" "2") in
+  check "with it the wires D + 4 - tr + i are placed in Cold"
+    (tailed.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
+       if g.gname <> "tail" then [] else List.map (fun (f : lfactor) -> f.lfam)
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) tailed.Rules1.file.gadgets) = [ "Cold" ]);
+  Site_facts.compute clone_layout (tail_src "2" "3");
+  check "min(3, m) <= min(2, m) fails at m = 3: no order fact"
+    (not (List.mem (Var "tr", Var "D") (Site_facts.facts_of "tail")));
+  refused_with "tr = 3 > D = 2 puts the wire 3 in Hot" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (tail_src "2" "3")));
+  (* ── 2026-11-25: a formal's least literal bound over its sites, and a quotient bounded by it ── *)
+  let low_src = { (Qppm_parse.parse_file ("code surface d=3\n" ^
+      "gadget low(j):\n  measure Z data[13 - (3·j)/2] -> c[0]\n" ^
+      "program[q: 8, c: 1]:\n  for 4 <= j < 7:\n    low(j) @ id()\n"))
+    with Qppm_ast.codes_decl = yoked } in
+  Site_facts.compute clone_layout low_src;
+  check "the loop 4 <= j < 7 around the only call gives 4 <= j"
+    (List.mem (Lit 4, Var "j") (Site_facts.facts_of "low"));
+  let lowed = Lower_passes.compile ~layout:clone_layout surface low_src in
+  check "with it and j + 1 <= 7, 3j/2 lies in [6, 9] and the wire 13 - 3j/2 in Cold"
+    (lowed.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
+       if g.gname <> "low" then [] else List.map (fun (f : lfactor) -> f.lfam)
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) lowed.Rules1.file.gadgets) = [ "Cold" ]);
   let global_span = "gadget globalSpan(count):\n  for 0 <= i < count:\n    measure Z data[n+i] -> c[0]\n" in
   let global_src extra body = site_src (global_span ^ extra ^
     "program[q: top, c: 1]:\n" ^ body) in

@@ -190,19 +190,41 @@ let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
   (* Call-site inference can reuse literal interval bounds on subexpressions,
      including a complete sum of extracted bits. Keep the original expression
      in the goal so correlated selector arms still share their conditions.
-     No binder bounds are invented; this interval query is unconditional. *)
+     No binder bounds are invented; this interval query is unconditional,
+     except that an expression holding a quotient or remainder (which the
+     linear search cannot bound through) is bounded from the literal bounds the
+     hypotheses give its variables (`38 <= j`, `j + 1 <= 133`: 5*j/2 in
+     [95, 330], 603 - (5*j/2 + 1) in [272, 507]), sound under them. *)
   let bounded = if not finite then [] else
+    let ranges = lazy (
+      let upper = List.filter_map (function
+          | Var v, Lit h -> Some (v, h + 1)
+          | Add (Var v, Lit k), Lit h when h >= k -> Some (v, h - k + 1)
+          | _ -> None) hyps in
+      List.filter_map (fun (v, hi) ->
+          let hi = List.fold_left (fun m (w, h) -> if w = v then min m h else m) hi upper in
+          let lo = List.fold_left (fun m fact -> match fact with
+              | Lit k, Var w when w = v -> max m k | _ -> m) 0 hyps in
+          if lo < hi then Some (v, (Lit lo, Lit hi)) else None)
+        (List.sort_uniq compare upper)) in
+    let rec quotient = function
+      | Div (_, Lit _) | Mod (_, Lit _) -> true
+      | Add (a, b) | Sub (a, b) | Mul (a, b) -> quotient a || quotient b
+      | _ -> false in
     let seen=IndexNodes.create 32 and bounds=ref [] in
     let rec visit e = if not(IndexNodes.mem seen e) then begin
       IndexNodes.add seen e ();
+      let add (lo,hi) = bounds := (e,Lit hi) :: (if lo>0 then (Lit lo,e):: !bounds else !bounds) in
       match e with
       | Lit _ | Var _ -> ()
       | _ ->
           match (try interval [] e with Refused _ -> None) with
-          | Some(lo,hi) ->
-              bounds := (e,Lit hi) ::
-                (if lo>0 then (Lit lo,e):: !bounds else !bounds)
-          | None -> List.iter visit (Sys_expression_sharing.children e)
+          | Some range -> add range
+          | None ->
+              if quotient e && Lazy.force ranges <> [] then
+                (match (try interval (Lazy.force ranges) e with Refused _ -> None) with
+                 | Some range -> add range | None -> ());
+              List.iter visit (Sys_expression_sharing.children e)
     end in
     visit a; visit b; List.rev !bounds in
   (geometry <> hyps && Nat_inequality.le ~hyps:(bounded @ geometry) ~monus a b)
@@ -574,9 +596,12 @@ let by_trip_facts_rn ~binders (decide : hyps:(idx * idx) list -> rn:(idx -> idx)
 let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) =
   by_trip_facts_rn ~binders (fun ~hyps ~rn -> decide ~hyps (rn wire))
 
-(** [wire + 1 <= count] under the trip facts of [binders]. *)
+(** [wire + 1 <= count] under the trip facts of [binders]; failing that, with the finite prover's
+    interval bounds of the wire's quotients (a part copy's `603 - (5*j/2 + 1)` under `38 <= j`). *)
 let below_by_facts ~binders wire count =
-  by_trip_facts ~binders wire (fun ~hyps w -> prove_le ~hyps ~monus:true (Add (w, Lit 1)) count)
+  by_trip_facts ~binders wire (fun ~hyps w ->
+    prove_le ~hyps ~monus:true (Add (w, Lit 1)) count
+    || prove_le ~hyps ~monus:true ~finite:true (Add (w, Lit 1)) count)
 
 (** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
 let outside_by_facts ~binders wire ~lo ~hi =

@@ -14,7 +14,7 @@ let fails = ref 0
 let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
 
 (* the statements a body runs at a point: (kind, wires, record), in order *)
-let trace (point : (string * int) list) (p : ast) : (string * int list * int) list =
+let trace ?(gadgets : gadget list = []) (point : (string * int) list) (p : ast) : (string * int list * int) list =
   let out = ref [] in
   let value env e = Gexpr.idx_eval (fun v -> match List.assoc_opt v env with
       | Some n -> n | None -> failwith ("trace: unbound " ^ v)) (Gexpr.of_gexpr e) in
@@ -32,6 +32,9 @@ let trace (point : (string * int) list) (p : ast) : (string * int list * int) li
         run env (if holds then a else b)
     | MeasP (fs, dst) -> out := ("measure", List.map (fun f -> value env f.qubit) fs, value env dst.cidx) :: !out
     | FrameP fs -> out := ("frame", List.map (fun f -> value env f.qubit) fs, -1) :: !out
+    | Call (name, args, MapId) ->
+        let g = List.find (fun (g : gadget) -> g.gname = name) gadgets in
+        run (List.combine g.gparams (List.map (value env) args)) g.gbody
     | _ -> () in
   run point p;
   List.rev !out
@@ -129,6 +132,13 @@ let () =
   check "(3(j - 1) + 2) mod 3 is 2 where j >= 1, and is left where j may be 0"
     (Split_conditions.simplify ~floors:[ ("j", 1) ] shifted = Lit 2
      && Split_conditions.simplify shifted = shifted);
+  let descending = Mod (Add (Mul (Lit 3, Sub (Lit 129, Add (Var "q", Lit 1))), Lit 2), Lit 3) in
+  check "(3(129 - (q + 1)) + 2) mod 3 is 2 where q < 128, and is left without the ceiling"
+    (Split_conditions.simplify ~ceilings:[ ("q", 127) ] descending = Lit 2
+     && Split_conditions.simplify descending = descending);
+  let down = program "program[q: 16, c: 8]:\n  for 0 <= q < 4:\n    measure Z q[(3·(5 - (q + 1)) + 2)/3 + (3·(5 - (q + 1)) + 2) mod 3] -> c[q]\n" in
+  check "a descending lane index made a number runs the same statements"
+    (trace [] (Option.get down.prog_body) = trace [] (Option.get (fst (Split_conditions.apply down)).prog_body));
   let from_one = program "program[q: 16, c: 8]:\n  for 1 <= j < 4:\n    measure Z q[(3·(j-1)+2) mod 3 + 3·((3·(j-1)+2)/3)] -> c[j]\n" in
   check "a loop from 1 with a lane choice of j - 1 runs the same statements"
     (trace [] (Option.get from_one.prog_body) = trace [] (Option.get (fst (Split_conditions.apply from_one)).prog_body));
@@ -151,6 +161,47 @@ let () =
   check "a callee's wire 7 - j leaves [4, 8) at j = 4: the caller's loop is cut there"
     (match (fst (Split_conditions.split_at_boundaries [ 0; 4; 8 ] through)).prog_body with
      | Some (App (ForRange (_, Lit 0, Lit 4, _), ForRange (_, Lit 4, Lit 6, _))) -> true | _ -> false);
+  (* ... and each part calls its own copy of the callee, whose call sites are then the part's *)
+  let parted, plog = Split_conditions.split_at_boundaries [ 0; 4; 8 ] through in
+  check "each part of the cut loop calls its own copy of st, the same statements"
+    (match parted.prog_body with
+     | Some (App (ForRange (_, Lit 0, Lit 4, Call (a, _, _)), ForRange (_, Lit 4, Lit 6, Call (b, _, _)))) ->
+         a <> b && a <> "st" && b <> "st"
+         && List.length (List.filter (fun l -> l = a ^ ": a copy for one part of its caller's cut loop"
+                                               || l = b ^ ": a copy for one part of its caller's cut loop") plog) = 2
+         && trace ~gadgets:through.gadgets [] (Option.get through.prog_body)
+            = trace ~gadgets:parted.gadgets [] (Option.get parted.prog_body)
+     | _ -> false);
+  let beside = program "gadget fixed(j):\n  measure Z q[0] -> m[j]\nprogram[q: 8, c: 8]:\n  for 0 <= j < 6:\n    frame X q[2 + j]\n    fixed(j)\n" in
+  check "a callee whose wires do not change family keeps one gadget in both parts"
+    (match (fst (Split_conditions.split_at_boundaries [ 0; 4; 8 ] beside)).prog_body with
+     | Some (App (ForRange (_, Lit 0, Lit 2, App (_, Call ("fixed", _, _))),
+                  ForRange (_, Lit 2, Lit 6, App (_, Call ("fixed", _, _))))) -> true
+     | _ -> false);
+  let ancilla = program "program[q: 8, c: 8]:\n  for 0 <= k < 6:\n    measure Z q[0] Z anc[2 + k] -> c[k]\n" in
+  check "an ancilla's index crosses no family boundary"
+    (snd (Split_conditions.split_at_boundaries [ 0; 4; 8 ] ancilla) = []);
+  (* a callee's condition on its formals: the caller's loop splits, each half calls a copy *)
+  let formal = program (String.concat "\n" [
+      "gadget st(s):"; "  measure Z q[if s + 1 < 3 then s else 6] -> m[0]";
+      "program[q: 8, c: 8]:"; "  for 0 <= s < 4:"; "    st(s)"; "" ]) in
+  let fs, flog = Split_conditions.apply formal in
+  let rec calls = function
+    | App (a, b) -> calls a @ calls b
+    | ForRange (_, lo, hi, Call (n, _, _)) -> [ (lo, hi, n) ]
+    | _ -> [] in
+  let copy n = List.find (fun (g : gadget) -> g.gname = n) fs.gadgets in
+  check "a callee's condition s + 1 < 3 splits the caller's loop at s = 2, a copy each half"
+    (match calls (Option.get fs.prog_body) with
+     | [ (Gexpr.Lit 0, Gexpr.Lit 2, t); (Gexpr.Lit 2, Gexpr.Lit 4, e) ] ->
+         t <> e && t <> "st" && e <> "st"
+         && List.for_all (fun n -> match (copy n).gbody with
+             | MeasP ([ { qubit = Gexpr.IfLt _; _ } ], _) -> false | _ -> true) [ t; e ]
+     | _ -> false);
+  check "the split program and its copies run the same statements"
+    (trace ~gadgets:formal.gadgets [] (Option.get formal.prog_body)
+     = trace ~gadgets:fs.gadgets [] (Option.get fs.prog_body)
+     && List.mem "program: 1 loops split at a threshold" flog);
   (* 3: what is left alone *)
   let right = program "params n\nprogram[q: 8, c: 8]:\n  for 0 <= j < 4:\n    measure Z q[if n < j then 1 else 2] -> c[j]\n" in
   check "a condition with the binder on its right is not split" (snd (Split_conditions.apply right) = []);
