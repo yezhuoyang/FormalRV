@@ -422,6 +422,25 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   ; obligations = !Code_layout.obligations; carried = !Code_layout.carried
   ; unreadable = !Code_layout.unreadable; site_facts = !Code_layout.site_facts }
 
+(* The gadgets a call chain from the program body [pb] reaches. *)
+let reached_gadgets (f : Qppm_ast.qppm_file) (pb : Qppm_ast.ast) : (string, unit) Hashtbl.t =
+  let reached = Hashtbl.create 16 in
+  let rec calls p = match p with
+    | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> calls a; calls b
+    | Qppm_ast.ForRange (_, _, _, b) | Qppm_ast.ForRangeH (_, _, _, b) | Qppm_ast.ForRangeDown (_, _, b)
+    | Qppm_ast.Cond (_, b) | Qppm_ast.CondNot (_, b) | Qppm_ast.Embed (_, b) -> calls b
+    | Qppm_ast.Call (g, _, _) -> visit g
+    | _ -> ()
+  and visit g =
+    if not (Hashtbl.mem reached g) then begin
+      Hashtbl.replace reached g ();
+      match List.find_opt (fun (h : Qppm_ast.gadget) -> h.gname = g) f.gadgets with
+      | Some h -> calls h.gbody
+      | None -> ()
+    end in
+  calls pb;
+  reached
+
 let rec compile_prepared (p : prepared_selection) : R.result =
   let code = p.code and fam = p.fam and layout = p.layout in
   let f = Qppm_admission.source p.analysis in
@@ -482,6 +501,9 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     in
     Compile_profile.stage "qec settle refusals" (fun () -> settle refusals (List.length f.gadgets + 1))
   in
+  (let reached = Option.map (reached_gadgets f) f.prog_body in
+   List.iter (fun (name, why) -> Compile_profile.note (Printf.sprintf "REFUSED %s%s: %s" name
+       (match reached with Some r when not (Hashtbl.mem r name) -> " (unreachable)" | _ -> "") why)) refusals);
   let zero : Resource_frame.t =
     { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
   let body, dr, finish = Compile_profile.stage "qec lower program body" (fun () ->
@@ -502,21 +524,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
      layout, or when the gadget is reachable, nothing changes. *)
   match layout, f.prog_body with
   | Some _, Some pb ->
-      let reached = Hashtbl.create 16 in
-      let rec calls p = match p with
-        | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> calls a; calls b
-        | Qppm_ast.ForRange (_, _, _, b) | Qppm_ast.ForRangeH (_, _, _, b) | Qppm_ast.ForRangeDown (_, _, b)
-        | Qppm_ast.Cond (_, b) | Qppm_ast.Embed (_, b) -> calls b
-        | Qppm_ast.Call (g, _, _) -> visit g
-        | _ -> ()
-      and visit g =
-        if not (Hashtbl.mem reached g) then begin
-          Hashtbl.replace reached g ();
-          match List.find_opt (fun (h : Qppm_ast.gadget) -> h.gname = g) f.gadgets with
-          | Some h -> calls h.gbody
-          | None -> ()
-        end in
-      calls pb;
+      let reached = reached_gadgets f pb in
       let dead = List.filter (fun (n, _) -> not (Hashtbl.mem reached n)) result.R.refusals in
       if dead = [] then result else begin
         List.iter (fun (n, why) ->

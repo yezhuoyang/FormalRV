@@ -9,6 +9,9 @@ let stage name run =
     result
   end
 
+(* A line of local diagnostics on stderr, under the same switch. *)
+let note text = if Sys.getenv_opt "FORMALRV_PROFILE" = Some "1" then prerr_endline text
+
 (* Trusted local diagnostic data, not a compiler input or a certificate. Keep
    sharing so a renderer/checker can be profiled without repeating lowering. *)
 let snapshot variable value =

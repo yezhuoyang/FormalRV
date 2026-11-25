@@ -315,6 +315,7 @@ let rec pp_prec (p : int) (e : idx) : string =
   | TableMax (nm, e) -> "tablemax(" ^ nm ^ ", " ^ pp_prec 0 e ^ ")"
   | Pow (a, b) -> paren (p > 2) (pp_prec 3 a ^ "^" ^ pp_prec 3 b)
   | Sum (w, n, b) -> "(\xce\xa3 " ^ w ^ " < " ^ pp_prec 0 n ^ " . " ^ pp_prec 0 b ^ ")"
+  | IfLt _ | RecBand _ -> no_index_image e
 
 let pp (e : idx) : string = pp_prec 0 e
 
@@ -448,7 +449,12 @@ module BoundedIndexMemo = struct
         if same key expression then Some value else look(k+1) in
       look 0
   let mem table expression = Option.is_some(find_opt table expression)
+  (* At most [buckets] hash values.  A compile whose queries keep naming fresh variables (the
+     layout's trip facts rename each binder `rv_pfN` per query) folds expressions that never
+     recur; the memo is emptied when full instead of keeping each one (IonQ: 18 GB in one unit). *)
+  let buckets = 1 lsl 20
   let add table expression value =
+    if Hashtbl.length table >= buckets then Hashtbl.reset table;
     let key=index_node_hash expression in
     match Hashtbl.find_opt table key with
     | None->Hashtbl.replace table key {entries=Array.make capacity (expression,value);next=1 mod capacity;count=1}

@@ -1054,6 +1054,14 @@ Processor steane d=3 wires=[2,3)
     (List.mem "Cold" (path_factors (min_loop "8+3*j+i")));
   refused_with "the same correlated wires one higher leave Cold" "crosses a family boundary"
     (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "9+3*j+i"))));
+  (* ── 2026-11-24: an arm of `if` runs only where its condition holds (Lower_select.narrow) ── *)
+  let arm cond wire = "  for 0 <= i < 4:\n    if " ^ cond ^ ":\n      measure Z data[" ^ wire ^ "] -> c[0]\n" in
+  check "under `i != 0` the wire 20 - i stays in Cold (20 at i = 0 is Hot2's)"
+    (List.mem "Cold" (path_factors (arm "i != 0" "20-i")));
+  check "under `3 - (i+1) != 0` the wire 17 + i stays in Cold (20 at i = 3 is Hot2's)"
+    (List.mem "Cold" (path_factors (arm "3-(i+1) != 0" "17+i")));
+  refused_with "`i != 0` bounds i from below only: 17 + i still reaches Hot2" "crosses a family boundary"
+    (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (arm "i != 0" "17+i"))));
   (* ── 2026-10-04: a bound the program's requires states, not the naturals *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     check "a program fact still decides a wire (control)" ((compile_facts "  g()\n").Rules1.refusals = []));
@@ -1165,6 +1173,21 @@ Processor steane d=3 wires=[2,3)
   refused_with "endpoint candidates must hold at every incompatible reachable site" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface
       (cascade_src "  cascade(2, 0, 4) @ id()\n  cascade(2, 4, 0) @ id()\n")));
+  (* ── 2026-11-24: a scaled formal whose actual is a minimum has its literal bound as a fact ── *)
+  let width_src bound = { (Qppm_parse.parse_file ("params m\ncode surface d=3\n" ^
+      "gadget width(w):\n  for 0 <= i < w:\n    measure Z data[4 + 2·w - (i+1)] -> c[0]\n" ^
+      "program[q: 8, c: 1]:\n  width((if " ^ bound ^ " < m then " ^ bound ^ " else m)) @ id()\n"))
+    with Qppm_ast.codes_decl = yoked } in
+  Site_facts.compute clone_layout (width_src "2");
+  check "the minimum min(2, m) at the only call gives w + 1 <= 3"
+    (List.mem (Add (Var "w", Lit 1), Lit 3) (Site_facts.facts_of "width"));
+  let widened = Lower_passes.compile ~layout:clone_layout surface (width_src "2") in
+  check "with it the wires 4 + 2w - (i+1) are placed in Cold"
+    (widened.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
+       if g.gname <> "width" then [] else List.map (fun (f : lfactor) -> f.lfam)
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) widened.Rules1.file.gadgets) = [ "Cold" ]);
+  refused_with "min(3, m) admits w = 3, whose wire 9 is past Cold" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (width_src "3")));
   let global_span = "gadget globalSpan(count):\n  for 0 <= i < count:\n    measure Z data[n+i] -> c[0]\n" in
   let global_src extra body = site_src (global_span ^ extra ^
     "program[q: top, c: 1]:\n" ^ body) in

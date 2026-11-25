@@ -124,7 +124,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              pass: `k + 1 <= W3b`.  Proposed, for an actual that is a sum or difference
              of names and literals over a caller binder (`k`, `W3a-1-x`), from that binder's globals-only
              upper bound and from the actual's leading minuend; or from the caller's previous-round bound on
-             a formal it passes on.  Like every candidate, proved at EVERY site below. *)
+             a formal it passes on; or from a literal upper bound of the actual (`upper_bound`: the GCD
+             step's register width `min(n + 2, …) <= n + 2`).  Like every candidate, proved at EVERY site
+             below. *)
           let scalars = if not wide then [] else
             let names e = try Some (List.sort_uniq compare (Qppm_scope.expr [] e))
               with Refused _ | Match_failure _ -> None in
@@ -135,10 +137,26 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
               | Add (x, y) | Sub (x, y) -> unit_affine x && unit_affine y
               | _ -> false in
             let rec minuend = function Sub (x, _) -> minuend x | e -> e in
+            (* a literal upper bound of an actual at its site: its interval over the site's loops, and of
+               a conditional `g·a + (1 − g)·b` (`if x < y then a else b`, g = 1 − (1 − (y − x)) its 0/1
+               guard) the larger of its arms' bounds, or for a minimum (a = x, b = y) the smaller *)
+            let rec upper_bound binders e =
+              match e with
+              | Add (Mul (g, a), Mul (Sub (Lit 1, g'), b)) when g = g' ->
+                  let minimum = match g with
+                    | Sub (Lit 1, Sub (Lit 1, Sub (y, x))) -> x = a && y = b
+                    | _ -> false in
+                  (match upper_bound binders a, upper_bound binders b with
+                   | Some p, Some q -> Some (if minimum then min p q else max p q)
+                   | (Some p, None | None, Some p) when minimum -> Some p
+                   | _ -> None)
+              | _ ->
+                  let ranges = List.map (fun (v, lo, hi) -> (v, (lo, hi))) binders in
+                  (try Option.map snd (Code_layout.interval ranges e) with Refused _ -> None) in
             let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
+            let in_wire_product p = List.exists (fun e -> names_in p e && not (additive p e)) wires in
             let scaled = List.filter (fun p -> not (List.mem p singles) &&
-                (List.exists (names_in p) actuals_here ||
-                 List.exists (fun e -> names_in p e && not (additive p e)) wires)) g.gparams in
+                (List.exists (names_in p) actuals_here || in_wire_product p)) g.gparams in
             let global h = match names h with
               | Some ns -> if List.for_all (fun name -> List.mem name file.params && not (List.mem name g.gparams)) ns
                   then Some ns else None
@@ -157,7 +175,16 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       (Option.value ~default:[] (Hashtbl.find_opt previous caller))
                   | _ -> [] in
                 List.filter_map (fun h -> Option.map (fun ns -> (p, h, ns)) (global h))
-                  (from_binders @ from_caller)) scaled) ss) in
+                  (from_binders @ from_caller)) scaled) ss)
+            (* a literal bound, for a formal under a product or quotient of a wire, a base or not (the
+               GCD step's width D is both): one candidate, the largest bound, when every site has one *)
+            @ List.filter_map (fun p ->
+                let bounds = List.map (fun (_, actuals, binders) ->
+                    if List.length actuals <> List.length g.gparams then None
+                    else upper_bound binders (List.assoc p (List.combine g.gparams actuals))) ss in
+                if bounds = [] || List.mem None bounds then None
+                else Some (p, Lit (List.fold_left (fun m b -> max m (Option.get b)) 0 bounds + 1), []))
+                (List.filter in_wire_product g.gparams) in
           if singles = [] && upper_endpoints = [] && scalars = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in

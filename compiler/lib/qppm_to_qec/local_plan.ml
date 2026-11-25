@@ -77,6 +77,8 @@ let with_measurement_provider ?(internal = fun _ _ -> None) provider run =
 
 let uses_source_bindings () = !source_bindings
 
+let loops_around : (string * idx * idx) list ref = ref []
+
 type measurement =
   { protocol : measurement_protocol; finish : Resource_frame.t; merged : merged_blk
   ; syndrome : band; parent : band; destination : Qppm_ast.csite

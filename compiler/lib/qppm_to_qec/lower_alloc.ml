@@ -465,6 +465,12 @@ let cover_fan (st : state) (data : Code.block) (chain : Code.block) (first : lfa
 
 (* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
 
+(* A loop's body is lowered with the loop's binder and range in `Local_plan.loops_around`. *)
+let inside_loop loop run =
+  let outer = !Local_plan.loops_around in
+  Local_plan.loops_around := loop :: outer;
+  Fun.protect ~finally:(fun () -> Local_plan.loops_around := outer) run
+
 let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   match p with
   | L.Skip | L.Dead -> (Skip, drops_zero, n)
@@ -476,7 +482,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   | L.For { label; v; lo = lo'; hi = hi'; body } ->                          (* A-For *)
       let sub = { st with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
                 ; c_next = Lit 0; depth = st.depth + 1 } in
-      let pb, db, n1 = lower sub n body in
+      let pb, db, n1 = inside_loop (v, lo', hi') (fun () -> lower sub n body) in
       let bound = R.slot_width ~v ~lo:lo' ~hi:hi' in
       let sw = bound "syndrome" sub.syn_next
       and aw = bound "physical-ancilla" sub.anc_next
@@ -495,7 +501,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   | L.ForDown { label; v; hi = hi'; body } ->                                (* A-ForDown *)
       let sub = { st with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
                 ; c_next = Lit 0; depth = st.depth + 1 } in
-      let pb, db, n1 = lower sub (n + 1) body in
+      let pb, db, n1 = inside_loop (v, Lit 0, hi') (fun () -> lower sub (n + 1) body) in
       let k = Printf.sprintf "rv_d%d" n in
       let bound = R.slot_width ~v ~lo:(Lit 0) ~hi:hi' in
       let sw = bound "syndrome" sub.syn_next

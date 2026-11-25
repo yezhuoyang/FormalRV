@@ -13,7 +13,12 @@
       |+>.  Interpreted at the logical level (each statement an ideal measurement of its product, its
       outcome its first bit, the stitch parity 0, the frame updates applied), on random states and on
       every branch of outcomes, the relay leaves the state the product's measurement leaves, with its
-      probability, and the hole back in its resting state. *)
+      probability, and the hole back in its resting state.
+   6. Run-time block frames (`block-frames`): an in-block quarter rotation is a `frame clifford`, a
+      measurement under it a cat-state measurement via the frame; both lowerings are the source at
+      the logical level.
+   7. Trip arms: a product whose two wires move apart with a loop index is placed at each trip; a
+      wire written with an exact quotient is the other wire plus a number. *)
 open Formalrv_compile
 
 let fails = ref 0
@@ -413,6 +418,44 @@ let block_frames () =
       for seed = 1 to 24 do run plain seed; run framed seed done;
       check "block frames: at the logical level both lowerings are the source, on every path drawn" !ok
 
+(* ---- 7. trip arms ---- *)
+
+(* Two wires that move apart with the loop index are not one wire plus numbers: the product is
+   placed at each of the loop's trips, one arm a trip, on two blocks or on one. *)
+let trip_arms () =
+  match lower [ "  for 0 <= k < 3:"; "    measure Z q[k] Z q[5 - k] -> c[k]" ] with
+  | Error m -> check ("trip arms: the loop is lowered (" ^ m ^ ")") false
+  | Ok (r, _) ->
+      let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      check "trip arms: one arm a trip, each on the blocks of its trip"
+        (count text "rv_catChoice" = 3
+         && has text "Arm0 = catmeasure Z[Mem[0][0]] Z[Mem[2][1]] on Mem[0], Mem[2] stitch=4 with ancilla"
+         && has text "Arm1 = catmeasure Z[Mem[0][1]] Z[Mem[2][0]] on Mem[0], Mem[2] stitch=4 with ancilla"
+         && has text "Arm2 = catmeasure Z[Mem[1][0]] Z[Mem[1][1]] on Mem[1] with ancilla");
+      check "trip arms: the output is admitted"
+        (Qec_cat_measure_certificate.validate (Qec_text_input.parse text) = Ok ());
+      (match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
+               (Qec_text_input.parse text) with
+       | out -> check "trip arms: the staged compiler lowers the output"
+                  (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+       | exception e -> check ("trip arms: the staged compiler lowers the output (" ^ (match e with Failure m -> m | e -> Printexc.to_string e) ^ ")") false)
+
+(* A wire written with an exact quotient, `(6·k + 3)/3 = 2·k + 1`, is the other wire plus one: the
+   product has its arms by residues though the loop's bound is the gadget's argument. *)
+let quotient_wires () =
+  let source body = String.concat "\n" ([
+    "gadget pairs(n, base):";
+    "  for 0 <= k < n:";
+    "    measure Z q[base + 2·k] Z q[base + (6·k + 3)/3] -> c[k]";
+    "program[q: 6, c: 8]:" ] @ body @ [ "" ]) in
+  match lower_with ~source [ "  pairs(2, 1)" ] with
+  | Error m -> check ("quotient wires: the gadget is lowered (" ^ m ^ ")") false
+  | Ok (r, _) ->
+      let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      check "quotient wires: one arm a residue, on one block or on two"
+        (count text "rv_catChoice" = 2 && count text "Arm0 = catmeasure" = 1 && count text "Arm1 = catmeasure" = 1
+         && has text "stitch=4")
+
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
    | Error m -> check ("the program is lowered (" ^ m ^ ")") false
@@ -453,4 +496,6 @@ let () =
    | Ok _ -> check "a product without a declared representative is refused" false);
   lanes_and_relays ();
   block_frames ();
+  trip_arms ();
+  quotient_wires ();
   if !fails > 0 then (Printf.printf "%d FAILED\n" !fails; exit 1) else print_endline "cat measure pass: all checks hold"

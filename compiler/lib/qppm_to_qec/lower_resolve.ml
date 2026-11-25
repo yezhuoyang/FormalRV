@@ -227,9 +227,14 @@ let lift_ports ?entry (st : state) (sub : state) lo hi =
 (** R1 [anc_lookup]: the block the slot's latest preparation defines. *)
 let port_lookup (st : state) (e : idx) : (L.pdef, exn) result =
   let e = norm (fold e) in
+  (* or a common term plus two different numbers, the terms equal as natural arithmetic with
+     commutative sums and products (`37*i` and `i*37 + 2` are two ports of one preparation) *)
+  let split = function Add (a, Lit k) -> (a, k) | Lit k -> (Lit 0, k) | a -> (a, 0) in
   let disjoint x y =
     let positive = function Lit n -> n > 0 | _ -> false in
-    positive (fold (Sub (x, y))) || positive (fold (Sub (y, x))) in
+    positive (fold (Sub (x, y))) || positive (fold (Sub (y, x)))
+    || (let (a, k), (b, l) = split x, split y in
+        k <> l && (try Index_equivalence.equal a b with Refused _ -> false)) in
   let refuse fmt = Printf.ksprintf (fun s -> Error (R.Refuse1 s)) fmt in
   let rec lookup = function
     | [] ->

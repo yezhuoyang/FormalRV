@@ -846,6 +846,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name split_conditions)
+ (modules split_conditions)
+ (libraries formalrv_compile))
+
+(test
  (name descending_record_read)
  (modules descending_record_read)
  (libraries formalrv_compile))

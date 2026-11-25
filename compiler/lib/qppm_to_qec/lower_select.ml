@@ -110,6 +110,29 @@ let placement_name = function
 let frame_c = "FrameC has no signed angle in the OCaml source representation; it cannot be \
                compiled as a Pauli frame"
 
+(** The binders inside an arm of `if`: an arm runs only where its condition holds, so a condition
+    that bounds a loop binder with literal bounds narrows its range there, for the layout's
+    resolution of the arm's wires.  `v ≠ 0` gives `v ≥ 1`, `v = 0` gives `v < 1`, and
+    `a − (v + c) ≠ 0` with `a` a number gives `v < a − c`; any other condition changes nothing. *)
+let narrow (binders : (string * idx * idx) list) (pred : gpred) (holds : bool) =
+  let set v f = List.map (fun ((w, lo, hi) as b) ->
+      if w <> v then b else match fold lo, fold hi with
+        | Lit a, Lit h -> let a', h' = f a h in if a' < h' then (w, Lit a', Lit h') else b
+        | _ -> b) binders in
+  let nonzero e = match (try Some (fold (of_gexpr e)) with Refused _ -> None) with
+    | Some (Var v) -> set v (fun a h -> (max a 1, h))
+    | Some (Sub (Lit m, Add (Var v, Lit c))) | Some (Sub (Lit m, Add (Lit c, Var v))) ->
+        set v (fun a h -> (a, min h (m - c)))
+    | Some (Sub (Lit m, Var v)) -> set v (fun a h -> (a, min h m))
+    | _ -> binders in
+  let zero e = match (try Some (fold (of_gexpr e)) with Refused _ -> None) with
+    | Some (Var v) -> set v (fun a h -> (a, min h 1))
+    | _ -> binders in
+  match pred, holds with
+  | PNonzero e, true | PIsZero e, false -> nonzero e
+  | PIsZero e, true | PNonzero e, false -> zero e
+  | PTestBit _, _ -> binders
+
 let rec select (s : env) (p : ast) : V.prog =
   match p with
   | Nop -> V.Skip
@@ -129,7 +152,8 @@ let rec select (s : env) (p : ast) : V.prog =
       | Error m -> V.Stop m
       | Ok (Lit 0 as g) -> V.If (g, V.Dead, select s y)
       | Ok (Lit 1 as g) -> V.If (g, select s x, V.Dead)
-      | Ok g -> V.If (g, select s x, select s y))
+      | Ok g -> V.If (g, select { s with binders = narrow s.binders pred true } x,
+                      select { s with binders = narrow s.binders pred false } y))
   | Cond (site, FrameP pl) -> V.Leaf (V.CondFrame (site, operands s pl))   (* S-CondFrame *)
   | Cond (site, body) -> V.When (site, select s body)
   | CondNot (site, FrameP pl) -> V.Leaf (V.CondFrameNot (site, operands s pl))   (* S-CondFrameNot *)

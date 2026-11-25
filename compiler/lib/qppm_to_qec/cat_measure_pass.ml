@@ -16,8 +16,12 @@
    a block from its slot s, `Code_layout.place`) is written out as n arms, one a residue of e, each a
    loop of zero or one trip:
    in an arm every factor names a literal logical qubit, so its row is in the declaration, and two
-   wires `e` and `e + c` are known to share a block or not. The output declares, for each catalog
-   declaration, the rows its statements use.
+   wires `e` and `e + c` are known to share a block or not. A product whose wires are not one wire
+   plus numbers (two wires that move apart with a loop index, a wire chosen by a condition) is
+   written out trip by trip instead: one arm for each assignment of the binders of the loops around
+   it that its factors name (`Local_plan.loops_around`), when their bounds are numbers and they have
+   at most [trip_arms] trips together. The output declares, for each catalog declaration, the rows
+   its statements use.
 
    Relays (owner decision D1 B, 2026-11-24): a product on two data blocks and a third is measured
    through a hole of one data block (`Code_layout.holes`, given as [holes]): the single factor P (X or
@@ -30,8 +34,8 @@
 
    Refused, by name: a product on more than three blocks, or on three without a factor to relay, a
    factor under a record selector, a logical qubit that is neither a literal nor `s + e mod n` of its
-   block `e / n`, data factors that are not one wire plus numbers, a product without a declared
-   representative, a code without a cat declaration in the catalogs.
+   block `e / n`, data factors that are not one wire plus numbers and not placed trip by trip, a
+   product without a declared representative, a code without a cat declaration in the catalogs.
 
    Cycles: the measurement protocol's rounds (the code's, the larger of two blocks'). Stitch:
    FORMALRV_CAT_STITCH Bell pairs (default 4, the Walking Cat architecture's, arXiv:2604.19481).
@@ -57,14 +61,48 @@ let band lo width = Local_plan.band lo (Lit width)
 (* A factor as an arm sees it: its block and its literal logical qubit. *)
 type placed = { factor : lfactor; block : string * idx; at : int }
 
-(* How a product's logical qubits depend on the point: not at all, or through the residue of one
-   wire [base] modulo the wires a block [n] of its family. *)
+(* How a product's logical qubits depend on the point: not at all, through the residue of one
+   wire [base] modulo the wires a block [n] of its family, or through the trips of the loops around
+   it (a placement for each assignment of the binders its factors name). *)
 type shape = Fixed of placed list | Residues of idx * int * (int -> placed list)
+  | Trips of ((string * int) list * placed list) list
+
+(* At most this many arms for a product placed trip by trip. *)
+let trip_arms = 64
+
+(* The product placed at each trip of the loops around it (`Local_plan.loops_around`) whose binders
+   its factors name, when those loops have literal bounds, at most [trip_arms] trips together, and
+   every factor's block and logical qubit is a number at each; [None] otherwise. *)
+let by_trips (target : ltarget) : ((string * int) list * placed list) list option =
+  try
+    let named = List.filter (fun (v, _, _) ->
+        List.exists (fun (f : lfactor) -> mentions v f.patch || mentions v f.logical) target)
+        !Local_plan.loops_around in
+    let ranges = List.map (fun (v, lo, hi) -> match fold_ lo, fold_ hi with
+        | Lit a, Lit b when a < b -> Some (v, a, b) | _ -> None) named in
+    if named = [] || List.mem None ranges then None else
+    let ranges = List.filter_map Fun.id ranges in
+    if List.fold_left (fun n (_, a, b) -> n * (b - a)) 1 ranges > trip_arms then None else
+    let rec assignments = function
+      | [] -> [ [] ]
+      | (v, a, b) :: rest ->
+          List.concat_map (fun env -> List.init (b - a) (fun i -> (v, a + i) :: env)) (assignments rest) in
+    let place env (f : lfactor) =
+      let sub e = fold_ (subst_idx (List.map (fun (v, k) -> (v, Lit k)) env) e) in
+      match sub f.patch, sub f.logical with
+      | (Lit _ as patch), Lit at -> Some { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }
+      | _ -> None in
+    let cases = List.map (fun env -> (env, List.map (place env) target)) (assignments ranges) in
+    if List.exists (fun (_, ps) -> List.mem None ps) cases then None
+    else Some (List.map (fun (env, ps) -> (env, List.filter_map Fun.id ps)) cases)
+  with Refused _ -> None
 
 let floor_div a k = if a >= 0 then a / k else - ((- a + k - 1) / k)
 
 (* An index as an affine form: its constant and the coefficients of its names, subtraction read as
-   exact; [None] for anything else. *)
+   exact, a product with a constant form, and a quotient or remainder by k of a form whose
+   coefficients k divides (`(k·m + c) / k = m + ⌊c / k⌋`, `(k·m + c) mod k = c mod k`, for an
+   integer m); [None] for anything else. *)
 let rec affine (e : idx) : (int * (string * int) list) option =
   let merge sign (c, xs) (d, ys) =
     let add acc (v, k) = match List.assoc_opt v acc with
@@ -76,7 +114,15 @@ let rec affine (e : idx) : (int * (string * int) list) option =
   | Var v -> Some (0, [ (v, 1) ])
   | Add (a, b) -> Option.bind (affine a) (fun x -> Option.map (merge 1 x) (affine b))
   | Sub (a, b) -> Option.bind (affine a) (fun x -> Option.map (merge (-1) x) (affine b))
-  | Mul (Lit k, a) | Mul (a, Lit k) -> Option.map (fun (c, xs) -> (k * c, List.map (fun (v, x) -> (v, k * x)) xs)) (affine a)
+  | Mul (a, b) -> (match affine a, affine b with
+      | Some (k, []), Some (c, xs) | Some (c, xs), Some (k, []) -> Some (k * c, List.map (fun (v, x) -> (v, k * x)) xs)
+      | _ -> None)
+  | Div (a, Lit k) | Mod (a, Lit k) when k > 0 ->
+      Option.bind (affine a) (fun (c, xs) ->
+          if List.exists (fun (_, x) -> x mod k <> 0) xs then None
+          else match e with
+            | Div _ -> Some (floor_div c k, List.map (fun (v, x) -> (v, x / k)) xs)
+            | _ -> Some (c - k * floor_div c k, []))
   | _ -> None
 
 (* [a - b] as a number: by folding, else by the two affine forms, which is exact when neither
@@ -103,32 +149,36 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
     | _ -> refuse "%s: the logical qubit `%s` of block %s[%s] is neither a number nor `s + e mod n` on block `e / n`"
              where (pp (fold_ f.logical)) f.lfam (pp (fold_ f.patch)) in
   List.iter (fun (f : lfactor) -> if f.lsel <> None then refuse "%s: a factor under a record selector" where) target;
+  let by_residues (first : lfactor) =
+    let base, n, _ = wire first in
+    (* the other wires, as the base plus a number, each with its slot *)
+    let offsets = List.map (fun (f : lfactor) ->
+        match literal f with
+        | Some j -> (f, `At j)
+        | None ->
+            if f.lfam <> first.lfam then
+              refuse "%s: data factors of two families (%s, %s) with logical qubits that depend on the point" where first.lfam f.lfam;
+            let e, n', s = wire f in
+            if n' <> n then refuse "%s: data factors of %d and %d wires a block in one product" where n n';
+            (match difference e base with
+             | Some c -> (f, `Off (c, s))
+             | None -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e))) target in
+    Residues (base, n, fun j ->
+        List.map (fun ((f : lfactor), o) ->
+            match o with
+            | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
+            | `Off (c, s) ->
+                let q = floor_div (j + c) n in
+                let at = s + j + c - q * n in
+                let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
+                { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }) offsets) in
   match List.find_opt (fun f -> literal f = None) target with
   | None ->
       Fixed (List.map (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) }) target)
   | Some first ->
-      let base, n, _ = wire first in
-      (* the other wires, as the base plus a number, each with its slot *)
-      let offsets = List.map (fun (f : lfactor) ->
-          match literal f with
-          | Some j -> (f, `At j)
-          | None ->
-              if f.lfam <> first.lfam then
-                refuse "%s: data factors of two families (%s, %s) with logical qubits that depend on the point" where first.lfam f.lfam;
-              let e, n', s = wire f in
-              if n' <> n then refuse "%s: data factors of %d and %d wires a block in one product" where n n';
-              (match difference e base with
-               | Some c -> (f, `Off (c, s))
-               | None -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e))) target in
-      Residues (base, n, fun j ->
-          List.map (fun ((f : lfactor), o) ->
-              match o with
-              | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
-              | `Off (c, s) ->
-                  let q = floor_div (j + c) n in
-                  let at = s + j + c - q * n in
-                  let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
-                  { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }) offsets)
+      (* by residues of one wire where the others are that wire plus numbers; else trip by trip *)
+      (try by_residues first with Failure _ as refusal ->
+         match by_trips target with Some cases -> Trips cases | None -> raise refusal)
 
 (* One statement of an arm: its placed factors, their blocks, the declarations of the blocks' codes,
    whether stitched, and the room it declares. *)
@@ -226,9 +276,13 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.b
                   ; mbu = plan [ on_hole conj ]
                   ; src = { x.factor with lsel = None }; hole = hole.factor; letter; conj } in
       let shape = shape_of ~where ~k_of:(fun fam -> (code_of fam).Code.k) p.Local_plan.target in
+      (* an arm's guard: its number and the equations that select it, each a loop of zero or one trip *)
       let arms = match shape with
         | Fixed placed -> [ (None, arm_of placed) ]
-        | Residues (base, n, at) -> List.init n (fun j -> (Some (base, n, j), arm_of (at j))) in
+        | Residues (base, n, at) -> List.init n (fun j -> (Some (j, [ (Mod (base, Lit n), j) ]), arm_of (at j)))
+        | Trips cases ->
+            List.mapi (fun j (env, placed) ->
+                (Some (j, List.map (fun (v, k) -> (Var v, k)) env), arm_of placed)) cases in
       (* the records of an arm: the outcome's statement first, then a relay's copy, preparation and
          readout of the hole *)
       let stmt_bits (sp : stmt_plan) = if sp.two then 2 else 1 in
@@ -264,7 +318,7 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.b
         let frame off kind (f : lfactor) = Stmt (CondFrame ([ bit off ], [ { f with lkind = kind } ])) in
         let one (guard, a) =
           let name = Printf.sprintf "%sCat%d%s" block_name id
-              (match guard with Some (_, _, j) -> Printf.sprintf "Arm%d" j | None -> "") in
+              (match guard with Some (j, _) -> Printf.sprintf "Arm%d" j | None -> "") in
           let role = if guard <> None then Arm else Site in
           let keep = match store with
             | Some dst -> [ Stmt (StoreSrc (dst.Qppm_ast.creg, fold_ (of_gexpr dst.Qppm_ast.cidx), SelBits (CRec, outcome start, depth))) ]
@@ -286,9 +340,13 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.b
           let body = seq_all (stmts @ keep) in
           match guard with
           | None -> body
-          | Some (base, n, j) ->
-              (* source names cannot begin with rv_: the binder captures nothing *)
-              ForRange (Printf.sprintf "rv_catChoice%d_%d" id j, Lit 0, fold_ (idx_equal (Mod (base, Lit n)) (Lit j)), body) in
+          | Some (j, equations) ->
+              (* source names cannot begin with rv_: the binders capture nothing *)
+              List.fold_right (fun (i, (e, k)) body ->
+                  let binder = if i = 0 then Printf.sprintf "rv_catChoice%d_%d" id j
+                    else Printf.sprintf "rv_catChoice%d_%d_%d" id j i in
+                  ForRange (binder, Lit 0, fold_ (idx_equal e (Lit k)), body))
+                (List.mapi (fun i x -> (i, x)) equations) body in
         seq_all (List.map one arms) in
       { Local_plan.resources; body; binding } in
     let source p block_name (dst : Qppm_ast.csite) ~source_store =

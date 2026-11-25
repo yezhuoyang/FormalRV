@@ -39,6 +39,15 @@ let () =
   reject "possibly aliasing newer preparation"
     "params i, j\ncode surface d=1\nprogram[q: 1, c: 1]:\n  prepare |T> -> ancilla[i]\n  prepare |Y+> -> ancilla[j]\n  measure Z ancilla[i] -> c[0]\n"
     "program body: source ancilla anc[i] may alias a newer preparation";
+  (* the pass chain's lookup (Lower_resolve.port_lookup): `37·i` and `i·37 + 2` are two ports of one
+     preparation, while two unrelated indices may still alias *)
+  let chain text =
+    let r = Qec_lowering.compile_with Qec_lowering.Chain (Code.of_name "surface" 1) (Qppm_parse.parse_file text) in
+    if r.Rules1.refusals <> [] then failwith ("pass chain refused: " ^ String.concat "; " (List.map snd r.Rules1.refusals)) in
+  chain "code surface d=1\ngadget g(n):\n  for 0 <= i < n:\n    prepare |CCZ> -> anc[37·i]\n    measure Z q[i] Z anc[37·i] -> m[3·i]\n    measure X anc[37·i+1] -> m[3·i+1]\n    measure X anc[i·37+2] -> m[3·i+2]\nprogram[q: 2, c: 8]:\n  g(2)\n";
+  (match chain "params i, j\ncode surface d=1\nprogram[q: 1, c: 1]:\n  prepare |T> -> ancilla[i]\n  prepare |Y+> -> ancilla[j]\n  measure Z ancilla[i] -> c[0]\n" with
+   | () -> failwith "unsafe prepared-port lookup accepted by the pass chain"
+   | exception Rules1.Refuse1 reason when String.starts_with ~prefix:"program body: source ancilla anc[i] may alias" reason -> ());
   reject "guarded overwrite needs outcome-dependent selection"
     "params i\ncode surface d=1\nprogram[q: 1, c: 2]:\n  prepare |T> -> ancilla[i]\n  measure Z data[0] -> c[0]\n  when c[0]:\n    prepare |Y+> -> ancilla[i]\n  measure Z ancilla[i] -> c[1]\n"
     "program body: source ancilla anc[i]: runtime-guarded preparation";

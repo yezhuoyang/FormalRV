@@ -668,6 +668,55 @@ let regression () =
    field and group order, windows of 16 bits after a first lookup of 18, 28 point additions, the
    record budgets at the least values the clause admits, and the outcome clause's bound at the
    paper's mean over the masks, 553/1000. A clause that the reader cannot read is a failure. *)
+(* The program's scalars at a point: windows of 16 bits after a first lookup of 18 and 28 point
+   additions, the record budgets at the least values the top `requires` admits, the group order and
+   the outcome clause's bound. *)
+let point_env f g =
+  let n = f.n and w = 16 and w0 = 18 and windows = 28 in
+  let b_rec = n + 1 + 3 * g.ng * (n + 2 + g.tr) and b_rpl = 3 * g.ng * (n + 2 * f.kap + f.del + f.tau - 2) in
+  let b_sq = 3 * n * n in
+  let b_aff = 3 * (1 lsl w) + 7 * (n + 3 * f.kap + f.del) + 4 * b_rec + 2 * b_rpl + b_sq + 5 * n + ((1 lsl (w - 1)) + 1) * w in
+  let dim = 3 * n + 10 + 2 * g.m + 2 * w0 + (1 lsl w0) + windows * b_aff + w0 + windows * w in
+  [ ("nb", z n); ("cc", f.c); ("kappa", z f.kap); ("delta", z f.del); ("rho", z f.rho); ("tauz", z f.tau)
+  ; ("gwid", z f.gw); ("hwid", z f.hw); ("gPad", z g.pad); ("gTr", z g.tr); ("gM", z g.m); ("gG", z g.ng)
+  ; ("gFix", z g.nfix); ("wWin", z w); ("w0", z w0); ("nWin", z windows); ("bSq", z b_sq); ("bRec", z b_rec)
+  ; ("bRpl", z b_rpl); ("bAff", z b_aff); ("dim", z dim)
+  ; ("ordR", Z.of_string "0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141")
+  ; ("dlog", z 1); ("pGoodNum", z 553); ("pGoodDen", z 1000) ]
+  @ List.concat (List.mapi (fun i (d, e) -> [ (Printf.sprintf "tcD%d" i, z d); (Printf.sprintf "tcE%d" i, z e) ]) f.tc)
+
+(* The declared parameters of IonQ.qppm a compile of the stages is specialised at, in the order
+   of the instance files (`dim` and `ordR` are read by the top `requires` only). *)
+let point_parameters =
+  [ "nb"; "cc"; "kappa"; "delta"; "rho"; "tauz"; "tcD0"; "tcD1"; "tcD2"; "tcD3"; "tcD4"; "tcE0"; "tcE1"; "tcE2"
+  ; "tcE3"; "tcE4"; "gwid"; "hwid"; "gPad"; "gTr"; "gM"; "gG"; "gFix"; "wWin"; "w0"; "nWin"; "bSq"; "bRec"
+  ; "bRpl"; "bAff"; "dlog"; "pGoodNum"; "pGoodDen" ]
+
+(* `--point-inputs [TABLES]`: the point as `NAME=VALUE` lines, then the rotation tables `tSynth`,
+   `synthAnc` and `synthBits` of TABLES (an instance file of another audit, Gidney2025's), each
+   padded with zeros to the readout's largest depth, `nb + 1`: the certified tables are zero beyond
+   depth 32. `--spec-args`: the same scalars as `--specialize NAME=VALUE` arguments. *)
+let point_inputs ?tables f g =
+  let env = point_env f g in
+  List.iter (fun p -> Printf.printf "%s=%s\n" p (Z.to_string (List.assoc p env))) point_parameters;
+  Option.iter (fun path ->
+      let lines = String.split_on_char '\n' (Formalrv_compile.Artifact_io.read_file path) in
+      List.iter (fun name ->
+          let prefix = name ^ "=[" in
+          match List.find_opt (String.starts_with ~prefix) lines with
+          | None -> failwith ("ionq source: no table `" ^ name ^ "` in " ^ path)
+          | Some line ->
+              let body = String.sub line (String.length prefix) (String.length line - String.length prefix - 1) in
+              let given = String.split_on_char ',' body in
+              let size = max (List.length given) (f.n + 2) in
+              let all = given @ List.init (size - List.length given) (fun _ -> "0") in
+              Printf.printf "%s=[%s]\n" name (String.concat "," all)) [ "tSynth"; "synthAnc"; "synthBits" ]) tables
+
+let spec_args f g =
+  let env = point_env f g in
+  print_endline (String.concat " " (List.map (fun p ->
+      Printf.sprintf "--specialize %s=%s" p (Z.to_string (List.assoc p env))) point_parameters))
+
 let top_requires ?(point = "the paper's point") f g =
   let open Formalrv_compile in
   let text = Artifact_io.read_file (find_source (Sys.getcwd ())) in
@@ -684,20 +733,8 @@ let top_requires ?(point = "the paper's point") f g =
   let clause_text = before "\n  assumes" (after "requires" (after "spec ionq:" text)) in
   let clauses = Requires.parse_with ~on_drop:(fun c -> failwith ("ionq source: the top requires has a conjunct the reader drops: " ^ c))
       [] clause_text in
-  let n = f.n and w = 16 and w0 = 18 and windows = 28 in
-  let b_rec = n + 1 + 3 * g.ng * (n + 2 + g.tr) and b_rpl = 3 * g.ng * (n + 2 * f.kap + f.del + f.tau - 2) in
-  let b_sq = 3 * n * n in
-  require "the square-subtract's records fit the budget the clause asks for" (sq_records f <= b_sq);
-  let b_aff = 3 * (1 lsl w) + 7 * (n + 3 * f.kap + f.del) + 4 * b_rec + 2 * b_rpl + b_sq + 5 * n + ((1 lsl (w - 1)) + 1) * w in
-  let dim = 3 * n + 10 + 2 * g.m + 2 * w0 + (1 lsl w0) + windows * b_aff + w0 + windows * w in
-  let env0 =
-    [ ("nb", z n); ("cc", f.c); ("kappa", z f.kap); ("delta", z f.del); ("rho", z f.rho); ("tauz", z f.tau)
-    ; ("gwid", z f.gw); ("hwid", z f.hw); ("gPad", z g.pad); ("gTr", z g.tr); ("gM", z g.m); ("gG", z g.ng)
-    ; ("gFix", z g.nfix); ("wWin", z w); ("w0", z w0); ("nWin", z windows); ("bSq", z b_sq); ("bRec", z b_rec)
-    ; ("bRpl", z b_rpl); ("bAff", z b_aff); ("dim", z dim)
-    ; ("ordR", Z.of_string "0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141")
-    ; ("dlog", z 1); ("pGoodNum", z 553); ("pGoodDen", z 1000) ]
-    @ List.concat (List.mapi (fun i (d, e) -> [ (Printf.sprintf "tcD%d" i, z d); (Printf.sprintf "tcE%d" i, z e) ]) f.tc) in
+  require "the square-subtract's records fit the budget the clause asks for" (sq_records f <= 3 * f.n * f.n);
+  let env0 = point_env f g in
   let rec value env (e : Gexpr.expr) : Z.t =
     match e with
     | Gexpr.Lit k -> z k
@@ -724,7 +761,7 @@ let top_requires ?(point = "the paper's point") f g =
   List.iter (fun (c : Requires.clause) ->
       require ("the top requires at " ^ point ^ ": " ^ Requires.clause_text c) (clause env0 c.Requires.qvars c)) clauses;
   Printf.printf "ionq source: the top requires holds at %s: %d clauses, %d logical qubits, %d wires and records\n" point
-    (List.length clauses) (3 * n + 10 + 2 * g.m + 2 * w0) dim
+    (List.length clauses) (3 * f.n + 10 + 2 * g.m + 2 * 18) (Z.to_int (List.assoc "dim" env0))
 
 (* The Lean predicates are sufficient: on the fields 2^10 - 3 and 2^20 - 3 every sampled pair on
    which DivOk or MulOk holds is computed exactly by the integer models of the replays. *)
@@ -760,6 +797,9 @@ let () =
       gcd_structured ~g:gcd_fixed ();
       top_requires ~point:"the fixed point" secp gcd_fixed
   | [ _; "--fixed-fraction"; runs ] -> gcd_fraction ~g:gcd_fixed (int_of_string runs)
+  | [ _; "--point-inputs" ] -> point_inputs secp gcd_secp
+  | [ _; "--point-inputs"; tables ] -> point_inputs ~tables secp gcd_secp
+  | [ _; "--spec-args" ] -> spec_args secp gcd_secp
   | [ _; "--failure-rate"; runs ] ->
       let runs = int_of_string runs in
       failure_rate secp gcd_secp ~mul:false runs;

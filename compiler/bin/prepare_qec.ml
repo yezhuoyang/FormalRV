@@ -313,6 +313,12 @@ let () = try
     if !Split_residues.orbits=None then failwith ("--opt window-copies: no `symmetry` of " ^ code_name ^ " in the --codes-from files")
   end;
   if !(Optional_passes.clone_fan_widths.cell) then Gexpr.keep_wide_powers := true;
+  (* --opt split-conditions, before the copies: a short loop taking a remainder of its binder unrolled,
+     so the copies see a residue of the formals alone (Split_conditions.unroll_residues) *)
+  let input=if not (Split_conditions.enabled ()) then input else (
+    let input,log=Split_conditions.unroll_residues input in
+    List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
+    input) in
   let before_copies=input in
   let input=if not (Split_residues.enabled ()) then input else (
     let input,log=Split_residues.apply input in
@@ -327,10 +333,25 @@ let () = try
         (List.length dropped) (String.concat ", " dropped);
     input
   end in
+  (* --opt split-conditions, after the copies (their thresholds are numbers): a loop split where a
+     conditional of its binder changes arm (Split_conditions) *)
+  let input=if not (Split_conditions.enabled ()) then input else (
+    let input,log=Split_conditions.apply input in
+    List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
+    input) in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
   let layout=Option.map (Code_layout.specialize report.specialized) layout in
+  (* --opt split-conditions with a layout: a loop split where a wire meets a family's literal boundary *)
+  let input=match layout with
+    | Some fs when Split_conditions.enabled () ->
+        let bounds=List.sort_uniq compare (List.concat_map (fun f ->
+          match Code_layout.literal_range f with Some (a,b) -> [a;b] | None -> []) fs) in
+        let input,log=Split_conditions.split_at_boundaries bounds input in
+        List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
+        input
+    | _ -> input in
   (* The layout analysis decides a symbolic wire's family under the `requires` of the unit it is in
      plus, in a gadget, the program's global-only conjuncts (Code_layout.requires_hook);
      `--specialize` binds them like the layout. *)

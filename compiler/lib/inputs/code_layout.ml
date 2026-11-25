@@ -506,6 +506,12 @@ let place f wire =
    and an empty loop has no trip to bound, so this is the same statement `inside` makes.
    It is tried only after `term_of` has failed. *)
 let pf = ref 0
+(* The facts of a trip of binder v' in [lo, hi): `lo <= v'` and `v' + 1 <= hi`, and for a presence
+   bound `1 - (1 - e)` (a loop of one trip where e > 0, `of_gpred (PNonzero e)`) also `1 <= e`: a trip
+   runs only where the bound is 1. *)
+let trip_facts lo v' hi =
+  [ lo, Var v'; Add (Var v', Lit 1), hi ]
+  @ (match hi with Sub (Lit 1, Sub (Lit 1, e)) -> [ Lit 1, e ] | _ -> [])
 let inside_by_facts ?(finite=false) fs ~binders wire =
   let env = ref [] and bound = ref [] in
   List.iter (fun (v, lo, hi) ->
@@ -513,7 +519,7 @@ let inside_by_facts ?(finite=false) fs ~binders wire =
     incr pf;
     let v' = Printf.sprintf "rv_pf%d" !pf in
     env := (v, Var v') :: !env;
-    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+    bound := !bound @ trip_facts lo v' hi) (List.rev binders);
   let w = fold (subst_idx !env wire) in
   let hyps = !bound @ !facts in
   List.find_opt (fun f ->
@@ -529,7 +535,7 @@ let inside_term_by_facts fs ~binders (t : term) =
     incr pf;
     let v' = Printf.sprintf "rv_pf%d" !pf in
     env := (v, Var v') :: !env;
-    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+    bound := !bound @ trip_facts lo v' hi) (List.rev binders);
   let sub e = fold (subst_idx !env e) in
   let tlo = sub t.tlo and thi = sub t.thi and eqs = List.map (fun (v, h) -> v, sub h) t.eqs in
   let hyps = !bound @ !facts in
@@ -561,7 +567,7 @@ let by_trip_facts_rn ~binders (decide : hyps:(idx * idx) list -> rn:(idx -> idx)
     incr pf;
     let v' = Printf.sprintf "rv_pf%d" !pf in
     env := (v, Var v') :: !env;
-    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+    bound := !bound @ trip_facts lo v' hi) (List.rev binders);
   let rn e = fold (subst_cond !env e) in
   try decide ~hyps:(!bound @ !facts) ~rn with Refused _ -> false
 

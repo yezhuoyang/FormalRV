@@ -33,6 +33,10 @@ val with_measurement_provider :
   (unit -> 'a) -> 'a
 val uses_source_bindings : unit -> bool
 
+(** The loops around the measurement being placed, innermost first (binder, lower bound, upper
+    bound), as native allocation enters them: a provider may read the trips its target ranges over. *)
+val loops_around : (string * Gexpr.idx * Gexpr.idx) list ref
+
 type measurement
 
 (** Placement consumes the manifest; it cannot choose another code or target.

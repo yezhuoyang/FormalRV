@@ -296,7 +296,8 @@ let apply (file : qppm_file) : qppm_file * string list =
     let fact_name (x, f) = match f with
       | Val v -> Printf.sprintf "%s_v%d" x v
       | Res (k, r) -> Printf.sprintf "%s_r%dm%d" x r k
-      | Eq e -> Printf.sprintf "%s_e%x" x (Hashtbl.hash (Gexpr.pp e) land 0xffffff) in
+      (* a conditional (`min` of the source) is named through its index image *)
+      | Eq e -> Printf.sprintf "%s_e%x" x (Hashtbl.hash (Gexpr.pp (Gexpr.of_gexpr e)) land 0xffffff) in
     let params = file.params in
     let rec closed = function
       | Var v -> List.mem v params
