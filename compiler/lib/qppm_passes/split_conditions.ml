@@ -39,38 +39,71 @@ let rec binders (p : ast) : string list = match p with
   | ParityC (v, _, _, _, _) -> [ v ]
   | _ -> []
 
-(* the conditions `x < y` of the conditionals in a body's expressions (not inside a bounded sum) *)
+(* the conditions `x < y` of the conditionals in an expression (not inside a bounded sum) *)
+let rec conditions_of (e : expr) : (expr * expr) list = match e with
+  | IfLt (x, y, a, b) -> (x, y) :: List.concat_map conditions_of [ x; y; a; b ]
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> conditions_of a @ conditions_of b
+  | Arr (_, x) | TableMax (_, x) -> conditions_of x
+  | RecBand (a, b, c) -> conditions_of a @ conditions_of b @ conditions_of c
+  | Var _ | Lit _ | Sum _ -> []
+
+(* the conditions of a body's expressions *)
 let conditions (p : ast) : (expr * expr) list =
   let found = ref [] in
-  let rec scan e = match e with
-    | IfLt (x, y, a, b) -> found := (x, y) :: !found; scan x; scan y; scan a; scan b
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> scan a; scan b
-    | Arr (_, x) | TableMax (_, x) -> scan x
-    | RecBand (a, b, c) -> scan a; scan b; scan c
-    | Var _ | Lit _ | Sum _ -> () in
-  ignore (map_exprs (fun e -> scan e; e) p);
-  List.rev !found
+  ignore (map_exprs (fun e -> found := !found @ conditions_of e; e) p);
+  !found
 
-(* x as k·v + c, k ≥ 0 *)
-let rec linear v (e : expr) : (int * expr) option =
-  if not (mentions v e) then Some (0, e) else match e with
-  | Var _ -> Some (1, Lit 0)
-  | Add (a, b) -> (match linear v a, linear v b with
-      | Some (k, c), Some (k', c') -> Some (k + k', Add (c, c'))
+(* the floors in the two arms of `if c`: `v != 0` (and `v = 0` in its else arm) gives v ≥ 1 *)
+let arm_floors floors (c : gpred) =
+  let at_least_one v = (v, max 1 (Option.value ~default:0 (List.assoc_opt v floors))) :: List.remove_assoc v floors in
+  match c with
+  | PNonzero (Var v) -> (at_least_one v, floors)
+  | PIsZero (Var v) -> (floors, at_least_one v)
+  | _ -> (floors, floors)
+
+(* each condition of a body with the floors where it is read: the literal lower bounds of the loops
+   around it and of the arms of `if v != 0` *)
+let rec conditions_at (floors : (string * int) list) (p : ast) : ((expr * expr) * (string * int) list) list =
+  let inside v lo = match (try Some (fold (of_gexpr lo)) with Refused _ -> None) with
+    | Some (Lit n) -> (v, n) :: List.remove_assoc v floors
+    | _ -> List.remove_assoc v floors in
+  match p with
+  | App (a, b) -> conditions_at floors a @ conditions_at floors b
+  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) -> (match p with
+      | ForRange (_, lo, _, _) | ForRangeH (_, lo, _, _) -> conditions_at (inside v lo) b
+      | _ -> [])
+  | ForRangeDown (v, _, b) -> conditions_at (inside v (Lit 0)) b
+  | Ite (c, a, b) -> let ft, fe = arm_floors floors c in conditions_at ft a @ conditions_at fe b
+  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> conditions_at floors b
+  | leaf -> List.map (fun c -> (c, floors)) (conditions leaf)
+
+
+(* x as k·v + s + n, k ≥ 0: s an expression without v, n an integer; a subtraction `a − c` of a
+   number is read as exact where a ≥ c at v's least value [floor] *)
+let rec linear ?(floor = 0) v (e : expr) : (int * expr * int) option =
+  if not (mentions v e) then Some (0, e, 0) else match e with
+  | Var _ -> Some (1, Lit 0, 0)
+  | Add (a, b) -> (match linear ~floor v a, linear ~floor v b with
+      | Some (k, s, n), Some (k', s', n') -> Some (k + k', Add (s, s'), n + n')
       | _ -> None)
   | Mul (Lit m, a) | Mul (a, Lit m) ->
-      Option.map (fun (k, c) -> (m * k, Mul (Lit m, c))) (linear v a)
+      Option.map (fun (k, s, n) -> (m * k, Mul (Lit m, s), m * n)) (linear ~floor v a)
+  | Sub (a, Lit c) -> (match linear ~floor v a with
+      | Some (k, s, n) when k * floor + n >= c -> Some (k, s, n - c)
+      | _ -> None)
   | _ -> None
 
-(* the threshold of `x < y` in v: x = k·v + c, or (k·v + c)/m with `/m < y` read as `< m·y` *)
-let rec threshold v (x, y) : expr option =
+(* the threshold of `x < y` in v: x = k·v + s + n, or (k·v + s + n)/m with `/m < y` read as `< m·y`;
+   t = ⌈(y − s − n)/k⌉ *)
+let rec threshold ?(floor = 0) v (x, y) : expr option =
   match x with
-  | Div (a, Lit m) when m > 0 && not (mentions v y) -> threshold v (a, Mul (Lit m, y))
+  | Div (a, Lit m) when m > 0 && not (mentions v y) -> threshold ~floor v (a, Mul (Lit m, y))
   | _ ->
       if mentions v y then None else
-      match linear v x with
-      | Some (k, c) when k >= 1 ->
-          Some (if k = 1 then Sub (y, c) else Div (Add (Sub (y, c), Lit (k - 1)), Lit k))
+      match linear ~floor v x with
+      | Some (k, s, n) when k >= 1 ->
+          let room = if n >= 0 then Sub (y, Add (s, Lit n)) else Sub (Add (y, Lit (- n)), s) in
+          Some (if k = 1 then room else Div (Add (room, Lit (k - 1)), Lit k))
       | _ -> None
 
 (* the body with every conditional on (x, y) taken as its arm [taken] *)
@@ -102,11 +135,16 @@ let splits = ref 0
 let rec split_loop v lo hi body : ast =
   let inner = binders body in
   let free e = not (List.exists (fun w -> mentions w e) inner) in
+  (* a condition's floor of v: the least over the places it is read *)
+  let start = Option.value ~default:0 (number lo) in
+  let found = conditions_at [ (v, start) ] body in
+  let floor_of cond = List.fold_left (fun m (c, floors) ->
+      if c = cond then min m (Option.value ~default:0 (List.assoc_opt v floors)) else m) max_int found in
   match List.find_map (fun ((x, y) as cond) ->
       if not (free y) then None else
-      match threshold v cond with
+      match threshold ~floor:(floor_of cond) v cond with
       | Some t when free t -> Some (cond, t)
-      | _ -> None) (conditions body) with
+      | _ -> None) (List.sort_uniq compare (List.map fst found)) with
   | None -> ForRange (v, lo, hi, body)
   | Some (cond, t) ->
       incr splits;
@@ -126,26 +164,39 @@ let rec walk (p : ast) : ast = match p with
 
 (* ── Remainders and quotients of multiples ───────────────────────────────────────────────────── *)
 
-(* e as Σ kᵢ·xᵢ + c, every kᵢ and c a number, no subtraction *)
-let rec terms (e : expr) : ((string * int) list * int) option = match e with
+(* e as Σ kᵢ·xᵢ + c, every kᵢ and c a number, over names with the literal lower bounds [floors]
+   (the loops around it): a subtraction `a - c` of a number is read as exact where the floors show
+   a ≥ c, so `3·(i - 1) + 2` in a loop from 1 is 3·i - 1 *)
+let rec terms (floors : (string * int) list) (e : expr) : ((string * int) list * int) option =
+  match e with
   | Lit n -> Some ([], n)
   | Var v -> Some ([ (v, 1) ], 0)
-  | Add (a, b) -> (match terms a, terms b with
+  | Add (a, b) -> (match terms floors a, terms floors b with
       | Some (xs, c), Some (ys, d) -> Some (xs @ ys, c + d) | _ -> None)
   | Mul (Lit m, a) | Mul (a, Lit m) ->
-      Option.map (fun (xs, c) -> (List.map (fun (v, k) -> (v, m * k)) xs, m * c)) (terms a)
+      Option.map (fun (xs, c) -> (List.map (fun (v, k) -> (v, m * k)) xs, m * c)) (terms floors a)
+  | Sub (a, Lit c) -> (match terms floors a with
+      | Some (xs, d) ->
+          let least = d + List.fold_left (fun acc (v, k) ->
+              acc + k * Option.value ~default:0 (List.assoc_opt v floors)) 0 xs in
+          if least >= c then Some (xs, d - c) else None
+      | _ -> None)
   | _ -> None
 
 let rebuild (xs : (string * int) list) (c : int) : expr =
   let term (v, k) = if k = 1 then Var v else Mul (Lit k, Var v) in
   match List.filter (fun (_, k) -> k <> 0) xs with
-  | [] -> Lit c
+  | [] -> Lit (max 0 c)
   | x :: rest -> let s = List.fold_left (fun acc y -> Add (acc, term y)) (term x) rest in
-      if c = 0 then s else Add (s, Lit c)
+      if c = 0 then s else if c > 0 then Add (s, Lit c) else Sub (s, Lit (- c))
 
-(* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + c / k` over the naturals, m a sum of names
-   with numbers: the choice of a lane's register by `(3·i + 1) mod 3` is the number 1 *)
-let rec simplify (e : expr) : expr =
+let floor_div a k = if a >= 0 then a / k else - ((- a + k - 1) / k)
+
+(* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + ⌊c / k⌋` over the naturals, m a sum of
+   names with numbers and k·m + c a natural: the choice of a lane's register by `(3·i + 1) mod 3`
+   is the number 1 *)
+let rec simplify ?(floors = []) (e : expr) : expr =
+  let simplify = simplify ~floors in
   let e = match e with
     | Add (a, b) -> Add (simplify a, simplify b) | Sub (a, b) -> Sub (simplify a, simplify b)
     | Mul (a, b) -> Mul (simplify a, simplify b) | Div (a, b) -> Div (simplify a, simplify b)
@@ -155,18 +206,40 @@ let rec simplify (e : expr) : expr =
     | RecBand (a, b, c) -> RecBand (simplify a, simplify b, simplify c)
     | Var _ | Lit _ | Sum _ -> e in
   match e with
-  | Mod (a, Lit k) when k > 0 -> (match terms a with
-      | Some (xs, c) when c >= 0 && List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c mod k)
+  | Mod (a, Lit k) when k > 0 -> (match terms floors a with
+      | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c - k * floor_div c k)
       | _ -> e)
-  | Div (a, Lit k) when k > 0 -> (match terms a with
-      | Some (xs, c) when c >= 0 && List.for_all (fun (_, m) -> m mod k = 0) xs ->
-          rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (c / k)
+  | Div (a, Lit k) when k > 0 -> (match terms floors a with
+      | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs ->
+          rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (floor_div c k)
       | _ -> e)
   | _ -> e
 
+(* a body's expressions simplified, each with the literal lower bounds of the loops around it and of
+   the arms of `if v != 0` *)
+let rec simplify_body (floors : (string * int) list) (p : ast) : ast =
+  let e = simplify ~floors in
+  let inside v lo = match number lo with
+    | Some n -> (v, n) :: List.remove_assoc v floors
+    | None -> List.remove_assoc v floors in
+  let pred = function
+    | PIsZero x -> PIsZero (e x) | PNonzero x -> PNonzero (e x) | PTestBit (x, y) -> PTestBit (e x, e y) in
+  match p with
+  | App (a, b) -> App (simplify_body floors a, simplify_body floors b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, e lo, e hi, simplify_body (inside v lo) b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, e lo, e hi, simplify_body (inside v lo) b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, e hi, simplify_body (inside v (Lit 0)) b)
+  | Ite (c, a, b) ->
+      let then_floors, else_floors = arm_floors floors c in
+      Ite (pred c, simplify_body then_floors a, simplify_body else_floors b)
+  | Cond (c, b) -> Cond ({ c with cidx = e c.cidx }, simplify_body floors b)
+  | CondNot (c, b) -> CondNot ({ c with cidx = e c.cidx }, simplify_body floors b)
+  | Embed (off, b) -> Embed (e off, simplify_body floors b)
+  | leaf -> map_exprs e leaf
+
 let simplify_all (f : qppm_file) : qppm_file =
-  { f with gadgets = List.map (fun g -> { g with gbody = map_exprs simplify g.gbody }) f.gadgets
-  ; prog_body = Option.map (map_exprs simplify) f.prog_body }
+  { f with gadgets = List.map (fun g -> { g with gbody = simplify_body [] g.gbody }) f.gadgets
+  ; prog_body = Option.map (simplify_body []) f.prog_body }
 
 (* each unit of [f] through [step]; the log names the units where [step] counted *)
 let each_unit (step : ast -> ast) (what : string) (f : qppm_file) : qppm_file * string list =
@@ -296,9 +369,9 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
       (match number lo, number hi with
        | Some a, Some h when h - a >= 2 ->
            let linear_points = List.concat_map (fun w ->
-               match linear v w with
-               | Some (k, c) when k >= 1 -> (match number c with
-                   | Some c0 -> List.filter_map (fun bd ->
+               match linear ~floor:a v w with
+               | Some (k, s, n) when k >= 1 -> (match number s with
+                   | Some s0 -> let c0 = s0 + n in List.filter_map (fun bd ->
                        if k * a + c0 < bd && bd <= k * (h - 1) + c0 then Some ((bd - c0 + k - 1) / k) else None) bounds
                    | None -> [])
                | _ -> []) (wires b) in

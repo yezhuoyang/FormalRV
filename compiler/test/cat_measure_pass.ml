@@ -456,6 +456,20 @@ let quotient_wires () =
         (count text "rv_catChoice" = 2 && count text "Arm0 = catmeasure" = 1 && count text "Arm1 = catmeasure" = 1
          && has text "stitch=4")
 
+(* Two wires of a gadget's two formals are independent: one arm for each pair of their residues. *)
+let two_classes () =
+  let source body = String.concat "\n" ([
+    "gadget two(a, b):";
+    "  measure Z q[a] Z q[b] -> c[0]";
+    "program[q: 6, c: 8]:" ] @ body @ [ "" ]) in
+  match lower_with ~source [ "  two(0, 3)"; "  two(1, 4)" ] with
+  | Error m -> check ("two classes: the gadget is lowered (" ^ m ^ ")") false
+  | Ok (r, _) ->
+      let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      check "two classes: one arm for each pair of residues, each selected by both"
+        (count text "Arm0 = catmeasure" = 1 && count text "Arm3 = catmeasure" = 1
+         && count text "Arm4 = catmeasure" = 0 && count text "rv_catChoice" = 8)
+
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
    | Error m -> check ("the program is lowered (" ^ m ^ ")") false
@@ -498,4 +512,5 @@ let () =
   block_frames ();
   trip_arms ();
   quotient_wires ();
+  two_classes ();
   if !fails > 0 then (Printf.printf "%d FAILED\n" !fails; exit 1) else print_endline "cat measure pass: all checks hold"

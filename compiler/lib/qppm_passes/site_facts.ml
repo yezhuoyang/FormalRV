@@ -198,15 +198,15 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   | _ -> [] in
                 List.filter_map (fun h -> Option.map (fun ns -> (p, h, ns)) (global h))
                   (from_binders @ from_caller)) scaled) ss)
-            (* a literal bound, for a formal under a product or quotient of a wire, a base or not (the
-               GCD step's width D is both): one candidate, the largest bound, when every site has one *)
+            (* a literal bound, for a formal a wire names (the GCD step's width D): one candidate, the
+               largest bound, when every site has one *)
             @ List.filter_map (fun p ->
                 let bounds = List.map (fun (_, actuals, binders) ->
                     if List.length actuals <> List.length g.gparams then None
                     else upper_bound binders (List.assoc p (List.combine g.gparams actuals))) ss in
                 if bounds = [] || List.mem None bounds then None
                 else Some (p, Lit (List.fold_left (fun m b -> max m (Option.get b)) 0 bounds + 1), []))
-                (List.filter in_wire_product g.gparams) in
+                (List.filter (fun p -> List.exists (names_in p) wires) g.gparams) in
           if singles = [] && upper_endpoints = [] && scalars = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in

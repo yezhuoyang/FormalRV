@@ -62,10 +62,12 @@ let band lo width = Local_plan.band lo (Lit width)
 type placed = { factor : lfactor; block : string * idx; at : int }
 
 (* How a product's logical qubits depend on the point: not at all, through the residue of one
-   wire [base] modulo the wires a block [n] of its family, or through the trips of the loops around
-   it (a placement for each assignment of the binders its factors name). *)
+   wire [base] modulo the wires a block [n] of its family, through the trips of the loops around
+   it (a placement for each assignment of the binders its factors name), or through the residues
+   of several independent wires together (a placement for each, with the equations that select it). *)
 type shape = Fixed of placed list | Residues of idx * int * (int -> placed list)
   | Trips of ((string * int) list * placed list) list
+  | Cases of ((idx * int) list * placed list) list
 
 (* At most this many arms for a product placed trip by trip. *)
 let trip_arms = 64
@@ -172,13 +174,48 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                 let at = s + j + c - q * n in
                 let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
                 { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }) offsets) in
+  (* by the residues of independent wires together: the factors whose wires differ by a number are a
+     class, placed by the residue of its first wire; at most [trip_arms] combinations *)
+  let by_classes () =
+    try
+      let classes = List.fold_left (fun classes (f : lfactor) ->
+          if literal f <> None then classes else
+          let e, n, s = wire f in
+          match List.find_index (fun (base, n', fam, _) ->
+              n' = n && fam = f.lfam && difference e base <> None) classes with
+          | Some i -> List.mapi (fun k ((base, n', fam, ms) as c) ->
+              if k = i then (base, n', fam, ms @ [ (f, Option.get (difference e base), s) ]) else c) classes
+          | None -> classes @ [ (e, n, f.lfam, [ (f, 0, s) ]) ]) [] target in
+      if List.length classes < 2 || List.fold_left (fun m (_, n, _, _) -> m * n) 1 classes > trip_arms then None
+      else
+        let rec assignments = function
+          | [] -> [ [] ]
+          | (_, n, _, _) :: rest -> List.concat_map (fun js -> List.init n (fun j -> j :: js)) (assignments rest) in
+        Some (List.map (fun js ->
+            let chosen = List.combine classes js in
+            let place (f : lfactor) = match literal f with
+              | Some at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
+              | None ->
+                  let (base, n, _, members), j =
+                    List.find (fun ((_, _, _, ms), _) -> List.exists (fun (g, _, _) -> g == f) ms) chosen in
+                  let _, c, s = List.find (fun (g, _, _) -> g == f) members in
+                  let q = floor_div (j + c) n in
+                  let at = s + j + c - q * n in
+                  let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
+                  { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at } in
+            (List.map (fun ((base, n, _, _), j) -> (Mod (base, Lit n), j)) chosen, List.map place target))
+          (assignments classes))
+    with Failure _ -> None in
   match List.find_opt (fun f -> literal f = None) target with
   | None ->
       Fixed (List.map (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) }) target)
   | Some first ->
-      (* by residues of one wire where the others are that wire plus numbers; else trip by trip *)
+      (* by residues of one wire where the others are that wire plus numbers; else trip by trip; else
+         by the residues of the independent wires together *)
       (try by_residues first with Failure _ as refusal ->
-         match by_trips target with Some cases -> Trips cases | None -> raise refusal)
+         match by_trips target with
+         | Some cases -> Trips cases
+         | None -> (match by_classes () with Some cases -> Cases cases | None -> raise refusal))
 
 (* One statement of an arm: its placed factors, their blocks, the declarations of the blocks' codes,
    whether stitched, and the room it declares. *)
@@ -282,7 +319,8 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list)) ~catalog:((_ : Code.b
         | Residues (base, n, at) -> List.init n (fun j -> (Some (j, [ (Mod (base, Lit n), j) ]), arm_of (at j)))
         | Trips cases ->
             List.mapi (fun j (env, placed) ->
-                (Some (j, List.map (fun (v, k) -> (Var v, k)) env), arm_of placed)) cases in
+                (Some (j, List.map (fun (v, k) -> (Var v, k)) env), arm_of placed)) cases
+        | Cases cases -> List.mapi (fun j (equations, placed) -> (Some (j, equations), arm_of placed)) cases in
       (* the records of an arm: the outcome's statement first, then a relay's copy, preparation and
          readout of the hole *)
       let stmt_bits (sp : stmt_plan) = if sp.two then 2 else 1 in

@@ -25,7 +25,11 @@ let trace (point : (string * int) list) (p : ast) : (string * int list * int) li
     | ForRangeDown (v, hi, b) -> for i = value env hi - 1 downto 0 do run ((v, i) :: env) b done
     | Cond (s, b) -> out := ("when", [], value env s.cidx) :: !out; run env b
     | CondNot (s, b) -> out := ("unless", [], value env s.cidx) :: !out; run env b
-    | Ite (_, _, _) -> failwith "trace: no if here"
+    | Ite (c, a, b) ->
+        let holds = match c with
+          | Gexpr.PNonzero e -> value env e <> 0 | Gexpr.PIsZero e -> value env e = 0
+          | Gexpr.PTestBit (e, k) -> (value env e lsr value env k) land 1 = 1 in
+        run env (if holds then a else b)
     | MeasP (fs, dst) -> out := ("measure", List.map (fun f -> value env f.qubit) fs, value env dst.cidx) :: !out
     | FrameP fs -> out := ("frame", List.map (fun f -> value env f.qubit) fs, -1) :: !out
     | _ -> () in
@@ -67,6 +71,19 @@ let () =
     | MeasP (fs, _) | FrameP fs -> List.map (fun f -> f.qubit) fs
     | _ -> [] in
   check "no wire is conditional any more" (List.for_all (function Gexpr.IfLt _ -> false | _ -> true) (wires b'));
+  let shifted_threshold = program
+      "program[q: 16, c: 8]:\n  for 1 <= j < 5:\n    measure Z q[if 3·(j - 1) + 2 < 7 then j else 8 + j] -> c[j]\n" in
+  let st, slog = Split_conditions.apply shifted_threshold in
+  check "a threshold of 3(j - 1) + 2 in a loop from 1 splits it (j < 3), the same statements"
+    (slog = [ "program: 1 loops split at a threshold" ]
+     && trace [] (Option.get shifted_threshold.prog_body) = trace [] (Option.get st.prog_body));
+  let in_arm = program (String.concat "\n" [
+      "program[q: 16, c: 8]:"; "  for 0 <= i < 5:"; "    if i != 0:";
+      "      measure Z q[(if 3·(i - 1) + 2 < 7 then i else 8 + i) + (3·(i - 1) + 2) mod 3] -> c[i]"; "" ]) in
+  let ia, ilog = Split_conditions.apply in_arm in
+  check "under `if i != 0` in a loop from 0, i - 1 is exact: the threshold splits, the same statements"
+    (ilog = [ "program: 1 loops split at a threshold" ]
+     && trace [] (Option.get in_arm.prog_body) = trace [] (Option.get ia.prog_body));
   (* 1: residues *)
   let g = program store in
   let unrolled, ulog = Split_conditions.unroll_residues g in
@@ -108,6 +125,13 @@ let () =
     (Split_conditions.simplify (Mod (Add (Var "i", Lit 1), Lit 3)) = Mod (Add (Var "i", Lit 1), Lit 3)
      && Split_conditions.simplify (Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3))
         = Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3));
+  let shifted = Mod (Add (Mul (Lit 3, Sub (Var "j", Lit 1)), Lit 2), Lit 3) in
+  check "(3(j - 1) + 2) mod 3 is 2 where j >= 1, and is left where j may be 0"
+    (Split_conditions.simplify ~floors:[ ("j", 1) ] shifted = Lit 2
+     && Split_conditions.simplify shifted = shifted);
+  let from_one = program "program[q: 16, c: 8]:\n  for 1 <= j < 4:\n    measure Z q[(3·(j-1)+2) mod 3 + 3·((3·(j-1)+2)/3)] -> c[j]\n" in
+  check "a loop from 1 with a lane choice of j - 1 runs the same statements"
+    (trace [] (Option.get from_one.prog_body) = trace [] (Option.get (fst (Split_conditions.apply from_one)).prog_body));
   let lane = program "program[q: 8, c: 8]:\n  for 0 <= i < 3:\n    measure Z q[(3·i+1) mod 3 + 2·((3·i+2)/3)] -> c[i]\n" in
   check "a lane's register choice made a number runs the same statements"
     (trace [] (Option.get lane.prog_body) = trace [] (Option.get (fst (Split_conditions.apply lane)).prog_body));
