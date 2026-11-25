@@ -98,6 +98,19 @@ let () =
        check "after the split it is lowered, one loop in A and one in B"
          (r.Rules1.refusals = [] && fams = [ "A"; "B" ])
    | exception e -> check ("after the split it is lowered (" ^ Printexc.to_string e ^ ")") false);
+  (* 1: remainders and quotients of multiples *)
+  let open Gexpr in
+  let three_i_plus k = Add (Mul (Lit 3, Var "i"), Lit k) in
+  check "(3i + 1) mod 3 is 1 and (3i + 1)/3 is i"
+    (Split_conditions.simplify (Mod (three_i_plus 1, Lit 3)) = Lit 1
+     && Split_conditions.simplify (Div (three_i_plus 1, Lit 3)) = Var "i");
+  check "a remainder of a sum that is not a multiple, or of a difference, is left"
+    (Split_conditions.simplify (Mod (Add (Var "i", Lit 1), Lit 3)) = Mod (Add (Var "i", Lit 1), Lit 3)
+     && Split_conditions.simplify (Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3))
+        = Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3));
+  let lane = program "program[q: 8, c: 8]:\n  for 0 <= i < 3:\n    measure Z q[(3·i+1) mod 3 + 2·((3·i+2)/3)] -> c[i]\n" in
+  check "a lane's register choice made a number runs the same statements"
+    (trace [] (Option.get lane.prog_body) = trace [] (Option.get (fst (Split_conditions.apply lane)).prog_body));
   (* 1 and 2: family boundaries *)
   let across = program "program[q: 8, c: 8]:\n  for 0 <= k < 6:\n    frame X q[2 + k]\n" in
   let cut, clog = Split_conditions.split_at_boundaries [ 0; 4; 8 ] across in
@@ -109,6 +122,11 @@ let () =
     (trace [] (Option.get across.prog_body) = trace [] (Option.get cut.prog_body));
   check "a loop within one family is not split"
     (snd (Split_conditions.split_at_boundaries [ 0; 8 ] across) = []);
+  (* a callee's descending wire of the caller's binder: evaluated at each trip *)
+  let through = program "gadget st(j):\n  measure Z q[7 - j] -> m[0]\nprogram[q: 8, c: 8]:\n  for 0 <= j < 6:\n    st(j)\n" in
+  check "a callee's wire 7 - j leaves [4, 8) at j = 4: the caller's loop is cut there"
+    (match (fst (Split_conditions.split_at_boundaries [ 0; 4; 8 ] through)).prog_body with
+     | Some (App (ForRange (_, Lit 0, Lit 4, _), ForRange (_, Lit 4, Lit 6, _))) -> true | _ -> false);
   (* 3: what is left alone *)
   let right = program "params n\nprogram[q: 8, c: 8]:\n  for 0 <= j < 4:\n    measure Z q[if n < j then 1 else 2] -> c[j]\n" in
   check "a condition with the binder on its right is not split" (snd (Split_conditions.apply right) = []);

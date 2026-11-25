@@ -669,7 +669,7 @@ let () =
     (match Lower_select.operand env {wire with kind=Qppm_ast.Z; sel=selector} with
      | Lower_ir.Data(f,s) -> f.lfam="Memory" && f.lkind=Qppm_ast.Z && s=selector
      | _ -> false);
-  check "repeated membership shares one entry" (Hashtbl.length env.resolution_cache=1);
+  check "repeated membership shares one entry" (Lower_select.Resolutions.length env.resolution_cache=1);
   check "memo includes embedded absolute offset"
     (data "Processor" (Lower_select.operand {env with wire_off=Lit 1} wire));
   let renamed = List.map (fun (f:Code_layout.family) ->
@@ -683,11 +683,11 @@ let () =
   let under facts e = Code_layout.with_facts facts (fun () -> Lower_select.operand e symbolic) in
   check "memo accepts membership justified by current facts"
     (data "Memory" (under [Var "memo_index",Lit 0] env));
-  let successes = Hashtbl.length env.resolution_cache in
+  let successes = Lower_select.Resolutions.length env.resolution_cache in
   check "memo does not retain a success after its facts leave scope"
     (unmapped (Lower_select.operand env symbolic));
   check "membership refusals do not enter the memo"
-    (Hashtbl.length env.resolution_cache=successes);
+    (Lower_select.Resolutions.length env.resolution_cache=successes);
   check "memo uses changed facts for the same symbolic wire"
     (data "Processor" (under [Lit 2,Var "memo_index";Var "memo_index",Lit 2] env));
   let in_loop binders = Lower_select.operand {env with binders} symbolic in
@@ -700,7 +700,7 @@ let () =
     (data "Memory" (in_loop ["memo_index",Lit 0,Lit 1;"memo_index",Lit 2,Lit 3]) &&
      data "Processor" (in_loop ["memo_index",Lit 2,Lit 3;"memo_index",Lit 0,Lit 1]));
   check "new units do not inherit resolution entries"
-    (Hashtbl.length (make_env ()).resolution_cache=0);
+    (Lower_select.Resolutions.length (make_env ()).resolution_cache=0);
   let raw = factor(Add(Lit 0,Lit 1)) in
   check "distinct raw spelling and changed offset retain their exact mapping"
     (data "Memory" (Lower_select.operand env raw) &&

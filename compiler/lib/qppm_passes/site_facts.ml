@@ -21,6 +21,10 @@ module D = Data_footprint
 
 let table : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16
 
+(* the site proofs of a [compute]: (gadget, conclusion, actuals, loops, caller, caller's facts) *)
+let proofs : (string * (idx * idx) * idx list * (string * idx * idx) list * string option * (idx * idx) list, bool) Hashtbl.t =
+  Hashtbl.create 4096
+
 let facts_of (g : string) = Option.value ~default:[] (Hashtbl.find_opt table g)
 
 (* [p] occurs in [e] only through additions, and as the minuend of a subtraction (a wire base):
@@ -53,7 +57,12 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
     else Nat_inequality.le ~hyps ~monus:true a b in
   let previous = Hashtbl.copy table in
   Hashtbl.reset table;
-  Code_layout.site_facts := (fun g -> Option.value ~default:[] (Hashtbl.find_opt previous g));
+  (* A gadget decided in this round reads its facts of this round; another, the last round's.  The
+     gadgets are decided callers first (below), so a fact reaches a chain of callees in one round. *)
+  let decided = Hashtbl.create 64 in
+  Code_layout.site_facts := (fun g ->
+    if Hashtbl.mem decided g then Option.value ~default:[] (Hashtbl.find_opt table g)
+    else Option.value ~default:[] (Hashtbl.find_opt previous g));
   match file.prog_body with
   | None -> ()
   | Some _ ->
@@ -68,6 +77,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
       | D.Site (h, actuals, _, binders) when Hashtbl.mem tb.D.gadgets h ->
           Hashtbl.replace sites h ((ctx, actuals, binders) :: Option.value ~default:[] (Hashtbl.find_opt sites h))
       | _ -> ()) evs) contexts;
+    (* callers first: the reverse postorder of the calls from the program body, then the rest *)
+    let calls = Hashtbl.create 64 in
+    List.iter (fun (ctx, evs) -> List.iter (function
+      | D.Site (h, _, _, _) when Hashtbl.mem tb.D.gadgets h -> Hashtbl.add calls ctx h
+      | _ -> ()) evs) contexts;
+    let seen = Hashtbl.create 64 and order = ref [] in
+    let rec visit ctx = List.iter (fun h ->
+        if not (Hashtbl.mem seen h) then begin
+          Hashtbl.replace seen h (); visit (Some h); order := h :: !order end)
+        (List.rev (Hashtbl.find_all calls ctx)) in
+    visit None;
+    let ordered = List.filter_map (fun h -> List.find_opt (fun (x : gadget) -> x.gname = h) file.gadgets) !order
+      @ List.filter (fun (x : gadget) -> not (Hashtbl.mem seen x.gname)) file.gadgets in
     List.iter (fun (g : gadget) ->
       let t0 = Sys.time () in
       (match Hashtbl.find_opt sites g.gname with
@@ -213,7 +235,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                or changing its record/port effects. Previous-round facts are
                the only inferred premises visible here. *)
             let ss = List.map (fun (ctx,actuals,binders) ->
-              ctx,actuals,binders,lazy (
+              let facts = Code_layout.facts_of_unit ctx in
+              ctx,actuals,binders,facts,lazy (
                 (* Keep ordinary sites on their existing proof path. Literal
                    empty ranges are only an applicability test; the renamed
                    trip facts must still certify the contradiction below. *)
@@ -222,12 +245,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   | Lit lo,Lit hi -> lo>=0 && hi>=0 && hi<=lo
                   | _ -> false
                   with Refused _ -> false) binders &&
-                Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
+                Code_layout.with_facts facts (fun () ->
                   Code_layout.by_trip_facts ~binders (Lit 1)
                     (fun ~hyps one -> Code_layout.prove_le ~hyps
                       ~monus:true ~finite:true one (Lit 0))))) ss in
             let holds cand =
-              List.for_all (fun (ctx, actuals, binders, impossible) ->
+              List.for_all (fun (ctx, actuals, binders, facts, impossible) ->
+                (* a site's proof of a candidate reads only its conclusion, the site and the caller's
+                   facts: decided once while those are the same, over the rounds of [compute] *)
+                let key = (g.gname, conclusion cand, actuals, binders, ctx, facts) in
+                match Hashtbl.find_opt proofs key with
+                | Some proved -> proved
+                | None ->
+                let proved = (
                 (* A vacuous trip does not excuse malformed arity or a caller
                    local capturing an ambient read in an endpoint candidate. *)
                 let scope_ok = match cand with
@@ -239,7 +269,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   | _ -> true in
                 let proved = if List.length actuals <> List.length g.gparams || not scope_ok then false else
                 Lazy.force impossible ||
-                Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
+                Code_layout.with_facts facts (fun () ->
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (value p actuals)
@@ -274,15 +304,39 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                     (String.concat "; " (List.map pp actuals))
                     (String.concat "; " (List.map(fun(v,l,h)->v ^ " in [" ^ pp l ^ "," ^ pp h ^ ")") binders))
                 end;
+                proved) in
+                Hashtbl.replace proofs key proved;
                 proved) ss in
+            (* The candidates bounding one expression by numbers are tried strongest first (upper bounds
+               ascending, lower bounds descending), and the first that holds ends the group: a weaker
+               bound of the same expression follows from it (`p <= f.hi` for each of a layout's
+               families).  The others are tried as they come. *)
+            let number e = match (try fold e with Refused _ -> e) with Lit n -> Some n | _ -> None in
+            let bounded cand =
+              let lo, hi = conclusion cand in
+              match number hi, number lo with
+              | Some n, _ -> Some (`Upper (try fold lo with Refused _ -> lo), n)
+              | None, Some n -> Some (`Lower (try fold hi with Refused _ -> hi), - n)
+              | None, None -> None in
+            let groups = ref [] and others = ref [] in
+            List.iter (fun cand -> match bounded cand with
+              | Some (key, n) ->
+                  groups := (match List.assoc_opt key !groups with
+                    | Some cs -> (key, (cand, n) :: cs) :: List.remove_assoc key !groups
+                    | None -> (key, [ (cand, n) ]) :: !groups)
+              | None -> others := cand :: !others) candidates;
+            let strongest = List.filter_map (fun (_, cs) ->
+                List.find_map (fun (cand, _) -> if holds cand then Some (conclusion cand) else None)
+                  (List.stable_sort (fun (_, a) (_, b) -> compare a b) (List.rev cs))) (List.rev !groups) in
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else
-              Some (conclusion cand)) candidates in
+              Some (conclusion cand)) (List.rev !others) @ strongest in
             if kept <> [] then Hashtbl.replace table g.gname kept
           end);
+      Hashtbl.replace decided g.gname ();
       if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "1" then
         Printf.eprintf "site-facts: %s %.2f s, %d facts
-%!" g.gname (Sys.time () -. t0) (List.length (facts_of g.gname))) file.gadgets;
+%!" g.gname (Sys.time () -. t0) (List.length (facts_of g.gname))) ordered;
     Code_layout.site_facts := facts_of
   with _ -> Hashtbl.reset table; Code_layout.site_facts := (fun _ -> [])
 
@@ -290,6 +344,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
     sites, hence valid wherever the caller runs). *)
 let compute (fs : Code_layout.t) (file : qppm_file) : unit =
   Hashtbl.reset table;
+  Hashtbl.reset proofs;
   let snapshot () = List.sort compare (Hashtbl.fold (fun g facts acc -> (g, facts) :: acc) table []) in
   let before = ref [] in
   for _ = 1 to 3 do before := snapshot (); round fs file done;

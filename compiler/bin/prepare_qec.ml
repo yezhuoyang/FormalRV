@@ -333,8 +333,15 @@ let () = try
         (List.length dropped) (String.concat ", " dropped);
     input
   end in
-  (* --opt split-conditions, after the copies (their thresholds are numbers): a loop split where a
-     conditional of its binder changes arm (Split_conditions) *)
+  (* --opt split-conditions, after the copies: a copy's formal that every call passes as one number
+     becomes that number (Qppm_specialize's propagation, again), then a loop split where a conditional
+     of its binder changes arm (Split_conditions) *)
+  let input,report=if not (Split_conditions.enabled ()) then input,report else (
+    let input,more=Qppm_specialize.apply ~calls_only:true input in
+    if more.specialized_calls<>[] then Printf.eprintf
+      "Split conditions: constants propagated through %d gadget interfaces after the copies\n%!"
+      (List.length more.specialized_calls);
+    input,{report with Qppm_specialize.specialized_calls=report.specialized_calls @ more.specialized_calls}) in
   let input=if not (Split_conditions.enabled ()) then input else (
     let input,log=Split_conditions.apply input in
     List.iter (Printf.eprintf "Split conditions: %s\n%!") log;

@@ -43,7 +43,7 @@ let selection_env ?(placements = fun _ -> Data_footprint.Global)
   (* L4's data base (`Mode.base`): `lit 0`, a syntactic zero, except `rv_database` when placed *)
   ; zero_off = (match c.layout, placement with
       | Some _, Data_footprint.Placed _ when gadget -> false | _ -> true)
-  ; placement; placements; resolution_cache = Hashtbl.create 32 }
+  ; placement; placements; resolution_cache = Lower_select.Resolutions.create 32 }
 
 let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
     (g : Qppm_ast.gadget) : V.gadget =

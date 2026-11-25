@@ -20,6 +20,9 @@
    With a layout, [split_at_boundaries] splits a loop of literal bounds where a wire `k·v + c` of
    numbers meets a literal boundary of the layout's families, the same rewrite at that trip.
 
+   Both [unroll_residues] and [apply] first make numbers of the remainders and quotients of multiples
+   (`simplify`: `(3·i + 1) mod 3` is 1, `(3·i + 1)/3` is i), exact over the naturals.
+
    Not proved in Lean.  Entry points: [unroll_residues], [apply], [split_at_boundaries]. *)
 open Gexpr
 open Qppm_ast
@@ -121,6 +124,50 @@ let rec walk (p : ast) : ast = match p with
   | Embed (off, b) -> Embed (off, walk b)
   | p -> p
 
+(* ── Remainders and quotients of multiples ───────────────────────────────────────────────────── *)
+
+(* e as Σ kᵢ·xᵢ + c, every kᵢ and c a number, no subtraction *)
+let rec terms (e : expr) : ((string * int) list * int) option = match e with
+  | Lit n -> Some ([], n)
+  | Var v -> Some ([ (v, 1) ], 0)
+  | Add (a, b) -> (match terms a, terms b with
+      | Some (xs, c), Some (ys, d) -> Some (xs @ ys, c + d) | _ -> None)
+  | Mul (Lit m, a) | Mul (a, Lit m) ->
+      Option.map (fun (xs, c) -> (List.map (fun (v, k) -> (v, m * k)) xs, m * c)) (terms a)
+  | _ -> None
+
+let rebuild (xs : (string * int) list) (c : int) : expr =
+  let term (v, k) = if k = 1 then Var v else Mul (Lit k, Var v) in
+  match List.filter (fun (_, k) -> k <> 0) xs with
+  | [] -> Lit c
+  | x :: rest -> let s = List.fold_left (fun acc y -> Add (acc, term y)) (term x) rest in
+      if c = 0 then s else Add (s, Lit c)
+
+(* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + c / k` over the naturals, m a sum of names
+   with numbers: the choice of a lane's register by `(3·i + 1) mod 3` is the number 1 *)
+let rec simplify (e : expr) : expr =
+  let e = match e with
+    | Add (a, b) -> Add (simplify a, simplify b) | Sub (a, b) -> Sub (simplify a, simplify b)
+    | Mul (a, b) -> Mul (simplify a, simplify b) | Div (a, b) -> Div (simplify a, simplify b)
+    | Mod (a, b) -> Mod (simplify a, simplify b) | Pow (a, b) -> Pow (simplify a, simplify b)
+    | Arr (n, a) -> Arr (n, simplify a) | TableMax (n, a) -> TableMax (n, simplify a)
+    | IfLt (a, b, c, d) -> IfLt (simplify a, simplify b, simplify c, simplify d)
+    | RecBand (a, b, c) -> RecBand (simplify a, simplify b, simplify c)
+    | Var _ | Lit _ | Sum _ -> e in
+  match e with
+  | Mod (a, Lit k) when k > 0 -> (match terms a with
+      | Some (xs, c) when c >= 0 && List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c mod k)
+      | _ -> e)
+  | Div (a, Lit k) when k > 0 -> (match terms a with
+      | Some (xs, c) when c >= 0 && List.for_all (fun (_, m) -> m mod k = 0) xs ->
+          rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (c / k)
+      | _ -> e)
+  | _ -> e
+
+let simplify_all (f : qppm_file) : qppm_file =
+  { f with gadgets = List.map (fun g -> { g with gbody = map_exprs simplify g.gbody }) f.gadgets
+  ; prog_body = Option.map (map_exprs simplify) f.prog_body }
+
 (* each unit of [f] through [step]; the log names the units where [step] counted *)
 let each_unit (step : ast -> ast) (what : string) (f : qppm_file) : qppm_file * string list =
   let log = ref [] in
@@ -134,7 +181,7 @@ let each_unit (step : ast -> ast) (what : string) (f : qppm_file) : qppm_file * 
   ({ f with gadgets; prog_body }, List.rev !log)
 
 (** Every gadget body and the program body; the log names the gadgets split and the loops made. *)
-let apply (f : qppm_file) : qppm_file * string list = each_unit walk "split at a threshold" f
+let apply (f : qppm_file) : qppm_file * string list = each_unit walk "split at a threshold" (simplify_all f)
 
 (* ── Short loops with a remainder of their binder, unrolled ─────────────────────────────── *)
 
@@ -187,7 +234,7 @@ let rec unroll (p : ast) : ast = match p with
 
 (** Before the residue copies: every unit's short loops with a remainder of their binder, unrolled. *)
 let unroll_residues (f : qppm_file) : qppm_file * string list =
-  each_unit unroll "unrolled (a remainder of the binder)" f
+  each_unit unroll "unrolled (a remainder of the binder)" (simplify_all f)
 
 (* ── Loops split where a wire meets a family boundary ─────────────────────────────────────── *)
 
@@ -203,21 +250,71 @@ let rec wires (p : ast) : expr list = match p with
 (* A loop of literal bounds whose wire k·v + c (k, c numbers) passes a boundary B of the layout's
    families between two trips is split at the first trip at or past B, ⌈(B − c)/k⌉: a range of a
    register that two families hold (a constant written across a lane's two families) is one wire a
-   family in each part.  The same rewrite as the thresholds: the trips in order, each unchanged. *)
-let rec at_boundaries (bounds : int list) (p : ast) : ast = match p with
+   family in each part.  A loop of at most [max_evaluated] trips is also split where any other wire,
+   a callee's through a call (`reached_wires`: the GCD's flag store, `603 − ((b + 5·j)/2 + 1)` of
+   the caller's j), changes family between two trips, each trip evaluated.  The same rewrite as the
+   thresholds: the trips in order, each unchanged. *)
+let substitute_all (env : (string * expr) list) (e : expr) : expr =
+  let rec go e = match e with
+    | Var w -> (match List.assoc_opt w env with Some x -> x | None -> e)
+    | Lit _ -> e
+    | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+    | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
+    | Arr (m, a) -> Arr (m, go a) | TableMax (m, a) -> TableMax (m, go a)
+    | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
+    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
+    | Sum _ -> e in
+  go e
+
+(* the wires of a body and, through a call, those of its callee (to [depth] calls) that name only the
+   callee's formals, with the call's actuals for them *)
+let rec reached_wires (gadgets : gadget list) (depth : int) (p : ast) : expr list = match p with
+  | App (a, b) | Ite (_, a, b) -> reached_wires gadgets depth a @ reached_wires gadgets depth b
+  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b)
+  | Cond (_, b) | CondNot (_, b) -> reached_wires gadgets depth b
+  | Call (name, args, MapId) when depth > 0 ->
+      (match List.find_opt (fun (g : gadget) -> g.gname = name) gadgets with
+       | Some g when List.length g.gparams = List.length args ->
+           let local = binders g.gbody in
+           List.filter_map (fun w ->
+               if List.exists (fun x -> mentions x w) local then None
+               else Some (substitute_all (List.combine g.gparams args) w))
+             (reached_wires gadgets (depth - 1) g.gbody)
+       | _ -> [])
+  | p -> wires p
+
+(* at most this many trips are evaluated one by one *)
+let max_evaluated = 1024
+
+let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : ast =
+  let at_boundaries = at_boundaries gadgets in
+  match p with
   | App (a, b) -> App (at_boundaries bounds a, at_boundaries bounds b)
   | Ite (c, a, b) -> Ite (c, at_boundaries bounds a, at_boundaries bounds b)
   | ForRange (v, lo, hi, b) ->
       let b = at_boundaries bounds b in
       (match number lo, number hi with
        | Some a, Some h when h - a >= 2 ->
-           let points = List.sort_uniq compare (List.concat_map (fun w ->
+           let linear_points = List.concat_map (fun w ->
                match linear v w with
                | Some (k, c) when k >= 1 -> (match number c with
                    | Some c0 -> List.filter_map (fun bd ->
                        if k * a + c0 < bd && bd <= k * (h - 1) + c0 then Some ((bd - c0 + k - 1) / k) else None) bounds
                    | None -> [])
-               | _ -> []) (wires b)) in
+               | _ -> []) (wires b) in
+           (* any other wire, a callee's included, evaluated at each trip: a cut where its family
+              (the number of boundaries at or below it) changes *)
+           let family n = List.length (List.filter (fun bd -> bd <= n) bounds) in
+           let evaluated_points = if h - a > max_evaluated then [] else
+             List.concat_map (fun w ->
+                 if not (mentions v w) then [] else
+                 let at = Array.init (h - a) (fun i ->
+                     Option.map family (number (substitute_all [ (v, Lit (a + i)) ] w))) in
+                 if Array.exists Option.is_none at then [] else
+                 List.filter_map (fun i -> if at.(i) <> at.(i - 1) then Some (a + i) else None)
+                   (List.init (h - a - 1) (fun i -> i + 1)))
+               (reached_wires gadgets 2 b) in
+           let points = List.sort_uniq compare (linear_points @ evaluated_points) in
            if points = [] then ForRange (v, lo, hi, b) else begin
              splits := !splits + List.length points;
              let cuts = (a :: points) @ [ h ] in
@@ -238,4 +335,4 @@ let rec at_boundaries (bounds : int list) (p : ast) : ast = match p with
 
 (** Every unit, at the literal boundaries [bounds] of the layout's families. *)
 let split_at_boundaries (bounds : int list) (f : qppm_file) : qppm_file * string list =
-  each_unit (at_boundaries bounds) "split at a family boundary" f
+  each_unit (at_boundaries f.gadgets bounds) "split at a family boundary" f

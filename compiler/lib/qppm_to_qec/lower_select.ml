@@ -24,6 +24,17 @@ open Gexpr
 open Qppm_ast
 module V = Lower_ir
 
+(* The key of an operand's resolution: its raw wire, the folded offset and the binders, compared by
+   value, with the facts, the layout and the placement it was resolved under, compared by identity
+   (each is one value for a whole unit; comparing a layout by value at each hit, its codes' check
+   matrices included, cost more than resolving). *)
+module Resolutions = Hashtbl.Make (struct
+  type t = gexpr * idx * (string * idx * idx) list * (idx * idx) list * Code_layout.t * Data_footprint.placement
+  let equal (q, o, b, f, l, p) (q', o', b', f', l', p') =
+    f == f' && l == l' && p == p' && q = q' && o = o' && b = b'
+  let hash (q, o, b, _, _, _) = Hashtbl.hash (q, o, b)
+end)
+
 type env =
   { code : Code.block
   ; data : Rules1.band_map                    (* data family, k logical qubits per block *)
@@ -33,9 +44,7 @@ type env =
   ; binders : (string * idx * idx) list       (* enclosing loop binders and ranges *)
   ; placement : Data_footprint.placement      (* this unit's placement under a layout *)
   ; placements : string -> Data_footprint.placement  (* each gadget's (Data_footprint) *)
-  ; resolution_cache :
-      ((gexpr * idx * (string * idx * idx) list * (idx * idx) list * Code_layout.t *
-        Data_footprint.placement), (string * idx * idx)) Hashtbl.t }
+  ; resolution_cache : (string * idx * idx) Resolutions.t }
 
 let message = function
   | Rules1.Refuse1 m | Gexpr.Refused m -> Some m
@@ -51,7 +60,7 @@ let attempt f = match f () with
 let operand (s : env) (f : pfactor) : V.operand =
   (* Query the same unit-local memo before reconstructing and folding the
      index. Exact raw syntax and offset retain admission/overflow distinctions;
-     the complete context prevents reuse under other facts, bounds or layouts. *)
+     the complete context (`Resolutions`) prevents reuse under other facts, bounds or layouts. *)
   let key = match f.reg, s.layout, s.placement with
     | Q, Some layout, (Data_footprint.Global | Data_footprint.Free | Data_footprint.Refused _) ->
         Some (f.qubit, s.wire_off, s.binders, !Code_layout.facts, layout, s.placement)
@@ -59,7 +68,7 @@ let operand (s : env) (f : pfactor) : V.operand =
   let data (family, blk, log) =
     V.Data ({ lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0
             ; lsel = None }, f.sel) in
-  match Option.bind key (Hashtbl.find_opt s.resolution_cache) with
+  match Option.bind key (Resolutions.find_opt s.resolution_cache) with
   | Some resolved -> data resolved
   | None ->
   match attempt (fun () -> of_gexpr f.qubit) with
@@ -85,7 +94,7 @@ let operand (s : env) (f : pfactor) : V.operand =
       | Ok resolved ->
           (* Strict successes alone are reusable. The other operand paths,
              default-family mode and every refusal remain uncached. *)
-          Option.iter (fun key -> Hashtbl.add s.resolution_cache key resolved) key;
+          Option.iter (fun key -> Resolutions.add s.resolution_cache key resolved) key;
           data resolved
 
 let operands s = List.map (operand s)
