@@ -87,7 +87,15 @@ let source_range (binders : (string * idx * idx) list) (e : L.export) =
 let target_range (binders : (string * idx * idx) list) (read : idx) =
   List.fold_left close (Some (read, read)) binders
 
-let after a b = Nat_inequality.le (Add (b, Lit 1)) a
+(* [a] as a symbolic base plus a number: comparisons of two such with one base are numbers *)
+let based (a : idx) : idx * int = match fold a with
+  | Lit n -> (Lit 0, n)
+  | Add (b, Lit n) | Add (Lit n, b) -> (b, n)
+  | b -> (b, 0)
+
+let after a b =
+  let (ba, na) = based a and (bb, nb) = based b in
+  if ba = bb then nb + 1 <= na else Nat_inequality.le (Add (b, Lit 1)) a
 
 (* the decision of [may_alias] from the two ranges *)
 let ranges_alias source target = match source, target with
@@ -197,14 +205,17 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
      program body of IonQ's whole program), then every pair from them, as [may_alias] decides it *)
   let keyed = List.map (fun (e : L.export) ->
       let as_writer = { e with ebnd = Some (v, lo, hi) } in
-      (e, norm (fold e.esrc),
+      let key = norm (fold e.esrc) in
+      (e, (Hashtbl.hash key, key),
        lazy (if e.eopaque then None else source_range range_binders as_writer),
        lazy (target_range range_binders e.esrc))) fresh in
+  (* two keys differ when their hashes do, else when they are not equal *)
+  let differ (h, k) (h', k') = h <> h' || k <> k' in
   let rec order_safe = function
     | [] -> []
     | (e, key, source, _) :: older ->
         let cross_trip_alias = multiple_trips && List.exists (fun ((earlier : L.export), key', _, target) ->
-          e.L.esrc_reg = earlier.esrc_reg && key <> key' &&
+          e.L.esrc_reg = earlier.esrc_reg && differ key key' &&
           (e.eopaque || ranges_alias (Lazy.force source) (Lazy.force target))) older in
         let e = if cross_trip_alias then
           { e with eunsupported_escape = Some
