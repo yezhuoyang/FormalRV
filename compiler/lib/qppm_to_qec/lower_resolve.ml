@@ -66,28 +66,40 @@ let bind (st : state) (s : Qppm_ast.csite) (d : L.def) : L.slot =
         :: st.exports;
       Ok esrc
 
+(* the extremes of an index range over a loop *)
+let close bounds (v, lo, hi) = match bounds with
+  | None -> None
+  | Some (l, h) ->
+      (match Gexpr.extremes ~v ~lo ~hi l, Gexpr.extremes ~v ~lo ~hi h with
+       | Some (l', _), Some (_, h') -> Some (l', h')
+       | _ -> None)
+
+(* an export's slot as a writer: over its loop, then the loops it left, innermost first, then the
+   reader's *)
+let source_range (binders : (string * idx * idx) list) (e : L.export) =
+  let source = match e.ebnd with
+    | None -> Some (e.esrc, e.esrc)
+    | Some b -> close (Some (e.esrc, e.esrc)) b in
+  let source = List.fold_left close source (List.rev e.eouter) in
+  List.fold_left close source binders
+
+(* a read's slot over the reader's loops *)
+let target_range (binders : (string * idx * idx) list) (read : idx) =
+  List.fold_left close (Some (read, read)) binders
+
+let after a b = Nat_inequality.le (Add (b, Lit 1)) a
+
+(* the decision of [may_alias] from the two ranges *)
+let ranges_alias source target = match source, target with
+  | Some (sl, sh), Some (tl, th) -> not (after sl th || after tl sh)
+  | _ -> true
+
 (** R1 [export_may_alias]: an uncertain newest writer blocks an older binding unless range
     separation is proven. *)
 let may_alias (binders : (string * idx * idx) list) (read : idx) (e : L.export) : bool =
   if e.eopaque then true else
-  let close bounds (v, lo, hi) = match bounds with
-    | None -> None
-    | Some (l, h) ->
-        (match Gexpr.extremes ~v ~lo ~hi l, Gexpr.extremes ~v ~lo ~hi h with
-         | Some (l', _), Some (_, h') -> Some (l', h')
-         | _ -> None) in
-  let source = match e.ebnd with
-    | None -> Some (e.esrc, e.esrc)
-    | Some b -> close (Some (e.esrc, e.esrc)) b in
-  (* then the loops it left, innermost first, then the reader's *)
-  let source = List.fold_left close source (List.rev e.eouter) in
-  let source = List.fold_left close source binders in
-  let target = List.fold_left close (Some (read, read)) binders in
-  let after a b = Nat_inequality.le (Add (b, Lit 1)) a in
   let separated = e.ebnd = None && (after e.esrc read || after read e.esrc) in
-  if separated then false else match source, target with
-  | Some (sl, sh), Some (tl, th) -> not (after sl th || after tl sh)
-  | _ -> true
+  if separated then false else ranges_alias (source_range binders e) (target_range binders read)
 
 (** R1 [export_selector]: the definition an export gives a read, if it names that slot. *)
 let selector (binders : (string * idx * idx) list) (reg : Qppm_ast.creg) (read : idx)
@@ -181,19 +193,25 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
     List.for_all fixed_footprint fresh in
   let range_binders = (v, lo, hi) :: st.binders in
   let multiple_trips = match fold (Sub (hi, lo)) with Lit n -> n > 1 | _ -> true in
+  (* each export's normal form and ranges once (a loop of many exports compares every pair: the
+     program body of IonQ's whole program), then every pair from them, as [may_alias] decides it *)
+  let keyed = List.map (fun (e : L.export) ->
+      let as_writer = { e with ebnd = Some (v, lo, hi) } in
+      (e, norm (fold e.esrc),
+       lazy (if e.eopaque then None else source_range range_binders as_writer),
+       lazy (target_range range_binders e.esrc))) fresh in
   let rec order_safe = function
     | [] -> []
-    | (e : L.export) :: older ->
-        let cross_trip_alias = multiple_trips && List.exists (fun (earlier : L.export) ->
-          e.esrc_reg = earlier.esrc_reg &&
-          norm (fold e.esrc) <> norm (fold earlier.esrc) &&
-          may_alias range_binders earlier.esrc { e with ebnd = Some (v, lo, hi) }) older in
+    | (e, key, source, _) :: older ->
+        let cross_trip_alias = multiple_trips && List.exists (fun ((earlier : L.export), key', _, target) ->
+          e.L.esrc_reg = earlier.esrc_reg && key <> key' &&
+          (e.eopaque || ranges_alias (Lazy.force source) (Lazy.force target))) older in
         let e = if cross_trip_alias then
           { e with eunsupported_escape = Some
               "overlapping loop exports require iteration-before-body last-writer selection" }
           else e in
         e :: order_safe older in
-  let fresh = if final_iteration then fresh else order_safe fresh in
+  let fresh = if final_iteration then fresh else order_safe keyed in
   st.exports <-
     List.map (fun (e : L.export) ->
         if final_iteration then { e with edef = L.Lift (l, true, e.edef) }
