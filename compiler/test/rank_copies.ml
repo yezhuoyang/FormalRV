@@ -114,7 +114,7 @@ let () =
   let saved = !cell in
   let export ?(maybe = false) n : Lower_ssa.export =
     { esrc = Gexpr.Lit n; esrc_reg = Qppm_ast.M; emaybe_written = maybe; eopaque = false
-    ; eunsupported_escape = None; ebnd = None; edef = Lower_ssa.Leaf n } in
+    ; eunsupported_escape = None; ebnd = None; edef = Lower_ssa.Leaf n; eouter = [] } in
   let newest_first = [ export ~maybe:true 2; export 2; export ~maybe:true 2; export 3 ] in
   cell := false;
   let kept_off = List.length (Lower_resolve.compact_exports newest_first) in

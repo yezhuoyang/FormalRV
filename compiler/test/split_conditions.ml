@@ -212,9 +212,21 @@ let () =
   (* the threshold of 3·i + 1 < 3·t is t itself, a bound the prover reads (not (3·t ∸ 1 + 2)/3) *)
   let thirds = program "params t\nprogram[q: 8, c: 8]:\n  for 0 <= i < t:\n    measure Z q[if 3·i + 1 < 3·t then i else 7] -> c[i]\n" in
   let th, _ = Split_conditions.apply thirds in
-  check "3·i + 1 < 3·t splits at t, the same statements at t <= 6"
-    ((match th.prog_body with Some (App (ForRange (_, Lit 0, Var "t", _), _)) -> true | _ -> false)
+  check "3·i + 1 < 3·t splits at t, the empty part [t, t) left out, the same statements at t <= 6"
+    ((match th.prog_body with Some (ForRange (_, Lit 0, Var "t", _)) -> true | _ -> false)
      && List.for_all (fun t -> trace [ ("t", t) ] (Option.get thirds.prog_body) = trace [ ("t", t) ] (Option.get th.prog_body))
+          [ 0; 1; 2; 3; 4; 5; 6 ]);
+  let thirds_up = program "params t\nprogram[q: 8, c: 8]:\n  for 0 <= i < t:\n    measure Z q[if 3·i + 2 < 3·t + 3 then i else 7] -> c[i]\n" in
+  let tu, _ = Split_conditions.apply thirds_up in
+  check "3·i + 2 < 3·t + 3 splits at t + 1: the loop's own end t, the same statements at t <= 6"
+    ((match tu.prog_body with Some (ForRange (_, Lit 0, Var "t", _)) -> true | _ -> false)
+     && List.for_all (fun t -> trace [ ("t", t) ] (Option.get thirds_up.prog_body) = trace [ ("t", t) ] (Option.get tu.prog_body))
+          [ 0; 1; 2; 3; 4; 5; 6 ]);
+  let thirds_arm = program "params t\nprogram[q: 8, c: 8]:\n  for 0 <= i < t + 1:\n    if i != 0:\n      measure Z q[if 3·(i - 1) + 2 < 3·t then i else 7] -> c[i]\n" in
+  let ta, _ = Split_conditions.apply thirds_arm in
+  check "3·(i - 1) + 2 < 3·t under i != 0 splits at t + 1, the same statements at t <= 6"
+    ((match ta.prog_body with Some (ForRange (_, Lit 0, Add (Var "t", Lit 1), _)) -> true | _ -> false)
+     && List.for_all (fun t -> trace [ ("t", t) ] (Option.get thirds_arm.prog_body) = trace [ ("t", t) ] (Option.get ta.prog_body))
           [ 0; 1; 2; 3; 4; 5; 6 ]);
   (* the binder on the right, inside a difference: 0 < 8 - (s + 1) is s + 1 < 8 *)
   let right_diff = program (String.concat "\n" [

@@ -90,7 +90,10 @@ and prog =
     names and definitions (R1's [lcmap], [lamap]). *)
 type export =
   { esrc : idx; esrc_reg : Qppm_ast.creg; emaybe_written : bool; eopaque : bool
-  ; eunsupported_escape : string option; ebnd : (string * idx * idx) option; edef : def }
+  ; eunsupported_escape : string option; ebnd : (string * idx * idx) option; edef : def
+  ; eouter : (string * idx * idx) list
+    (* the loops the export left after [ebnd]'s, outermost first: the ranges its slot is read over
+       when an alias is decided (`Lower_resolve.may_alias`) *) }
 
 type port_export =
   | PreparedPort of idx * pdef

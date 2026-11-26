@@ -74,6 +74,36 @@ let rec admit ?(allow_default=true) (file:qec_file) =
       | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) declared;
     List.iter (fun(_,_,name)->ignore(find fs name)) declarations) file.gadgets;
   let by_facts_memo=Hashtbl.create 4096 and discharge_memo=Hashtbl.create 4096 in
+  (* An arm of a trip whose residue is j (`for r < [e mod n = j]` around the statement, the cat
+     measurement's relay): there e/n is (e - j)/n and e mod n is j, exactly, and the prover's floor rule
+     bounds (e - j)/n + 1 from e's range (the GCD step's relay at x mod 4 = 3, whose next block x/4 + 1
+     is in range only because x = 256 is not in the arm: (x - 3)/4 + 1 is, for every x <= 258) *)
+  let arm_substitute binders patch =
+    let residue hi =
+      let parts = match fold hi with
+        | Sub (Lit 1, Add (Sub (Mod (x, Lit n), Lit j), Sub (Lit j', Mod (x', Lit n')))) -> Some (x, n, j, x', n', j')
+        | Sub (Lit 1, Add (Sub (Lit j, Mod (x, Lit n)), Sub (Mod (x', Lit n'), Lit j'))) -> Some (x, n, j, x', n', j')
+        | _ -> None in
+      match parts with
+      | Some (x, n, j, x', n', j') when j = j' && n = n' && n > 0 && j < n && fold x = fold x' -> Some (fold x, n, j)
+      | _ -> None in
+    List.find_map (fun (r, (lo_r, hi_r)) ->
+        match fold lo_r, residue hi_r with
+        | Lit 0, Some (e, n, j) when not (Gexpr.mentions r patch) ->
+            let rec arm x = match x with
+              | Div (a, Lit n') when n' = n && fold a = e -> Div (Sub (a, Lit j), Lit n)
+              | Mod (a, Lit n') when n' = n && fold a = e -> Lit j
+              | Add (a, b) -> Add (arm a, arm b) | Sub (a, b) -> Sub (arm a, arm b)
+              | Mul (a, b) -> Mul (arm a, arm b) | Div (a, b) -> Div (arm a, arm b)
+              | Mod (a, b) -> Mod (arm a, arm b)
+              | _ -> x in
+            let patch' = arm (fold patch) in
+            if patch' = fold patch then None
+            else Some (List.filter (fun (v, _) -> v <> r) binders, patch')
+        | _ -> None) binders in
+  (* where a refused index is: its unit and the ranges of the loops around it *)
+  let context home binders = Printf.sprintf " (in %s%s)" (match home with Some g -> "gadget " ^ g | None -> "the program")
+      (String.concat "" (List.map (fun (v, (lo, hi)) -> Printf.sprintf ", %s in [%s, %s)" v (pp lo) (pp hi)) binders)) in
   let inspect home body =
     let rec walk binders = function
       | Skip | Call _ -> ()
@@ -113,10 +143,15 @@ let rec admit ?(allow_default=true) (file:qec_file) =
             match Code_layout.interval binders f.patch,fold family.count with
             | Some(a,b),Lit n when a>=0 && b<n -> ()
             | _,count when memo by_facts_memo (home,binders,f.patch,count) (fun () ->
-                (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders) f.patch count with _ -> false)) -> ()
+                (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders) f.patch count with _ -> false)
+                || (match arm_substitute binders f.patch with
+                    | Some (binders', patch') ->
+                        (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders') patch' count
+                         with _ -> false)
+                    | None -> false)) -> ()
             | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
                 incr Code_layout.defaulted_wires
-            | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
+            | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s%s" (pp f.patch) f.lfam (context home binders)
             | _,count ->
                 let symbolic=List.map(fun(v,(lo,hi))->v,lo,hi) binders in
                 let proved=memo discharge_memo (home,binders,f.patch,count) (fun () ->
@@ -126,7 +161,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
                 if not proved then
                   (match count with
                    | Lit _ when not (List.exists (fun v -> Gexpr.mentions v f.patch) [data_base_formal]) ->
-                       bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
+                       bad "QEC layout: block index %s is not within family %s%s" (pp f.patch) f.lfam (context home binders)
                    | _ when Gexpr.mentions data_base_formal f.patch ->
                        (* a placed gadget: Data_footprint proved it at every call site *)
                        Code_layout.oblige

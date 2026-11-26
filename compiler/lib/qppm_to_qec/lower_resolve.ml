@@ -62,7 +62,7 @@ let bind (st : state) (s : Qppm_ast.csite) (d : L.def) : L.slot =
       st.slots <- (key, d) :: st.slots;
       st.exports <-
         { L.esrc; esrc_reg = s.creg; emaybe_written = false
-        ; eopaque = false; eunsupported_escape = None; ebnd = None; edef = d }
+        ; eopaque = false; eunsupported_escape = None; ebnd = None; edef = d; eouter = [] }
         :: st.exports;
       Ok esrc
 
@@ -79,6 +79,8 @@ let may_alias (binders : (string * idx * idx) list) (read : idx) (e : L.export) 
   let source = match e.ebnd with
     | None -> Some (e.esrc, e.esrc)
     | Some b -> close (Some (e.esrc, e.esrc)) b in
+  (* then the loops it left, innermost first, then the reader's *)
+  let source = List.fold_left close source (List.rev e.eouter) in
   let source = List.fold_left close source binders in
   let target = List.fold_left close (Some (read, read)) binders in
   let after a b = Nat_inequality.le (Add (b, Lit 1)) a in
@@ -204,7 +206,8 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
              | _, _, Some _ -> Some "nested loop output has no single-trip export"
              | _, _, None -> if R.export_step v e.esrc = None then
                  Some "constant or non-affine source slot" else None)
-        ; ebnd = (match e.ebnd with Some _ -> e.ebnd | None -> Some (v, lo, hi)) })
+        ; ebnd = (match e.ebnd with Some _ -> e.ebnd | None -> Some (v, lo, hi))
+        ; eouter = (match e.ebnd with Some _ -> (v, lo, hi) :: e.eouter | None -> e.eouter) })
       fresh
     @ st.exports
 
@@ -320,11 +323,19 @@ let instantiate_export (cenv : (string * idx) list) (k : int) (e : L.export) : L
         { e with esrc = fold (subst_idx rho e.esrc); edef = L.Rename (rho, e.edef)
         ; ebnd = Some (fresh, lo, hi) }
     | None -> e in
+  (* the loops it left, renamed like [ebnd]'s so that none is a binder of the caller *)
+  let e = if e.eouter = [] then e else
+    let rho = List.map (fun (b, _, _) -> (b, Var (fresh_binder ()))) e.eouter in
+    let ren w = fold (subst_idx rho w) in
+    { e with esrc = ren e.esrc; edef = L.Rename (rho, e.edef)
+    ; ebnd = Option.map (fun (v, lo, hi) -> (v, ren lo, ren hi)) e.ebnd
+    ; eouter = List.map (fun (b, lo, hi) -> ((match List.assoc b rho with Var n -> n | _ -> b), ren lo, ren hi)) e.eouter } in
   let inst (w : idx) : idx = fold (subst_idx cenv w) in
   { L.esrc = inst e.esrc; esrc_reg = e.esrc_reg; emaybe_written = e.emaybe_written
   ; eopaque = e.eopaque; eunsupported_escape = e.eunsupported_escape
   ; ebnd = (match e.ebnd with Some (v, lo, hi) -> Some (v, inst lo, inst hi) | None -> None)
-  ; edef = L.Via (k, e.edef) }
+  ; edef = L.Via (k, e.edef)
+  ; eouter = List.map (fun (b, lo, hi) -> (b, inst lo, inst hi)) e.eouter }
 
 let call (st : state) ~(find : string -> callee option) ~(declared : string list) name args data_base
     : L.prog =
@@ -571,7 +582,7 @@ let recursive_callee (contract : Recursive_contract.t) (effects : Qppm_effects.f
       { L.esrc = Lit 0; esrc_reg = reg; emaybe_written = true; eopaque = true
       ; eunsupported_escape = Some
           "recursive call source record writes require a fixed-point record-binding analysis"
-      ; ebnd = None; edef = L.Leaf (-1) })
+      ; ebnd = None; edef = L.Leaf (-1); eouter = [] })
       [ Qppm_ast.C, effects.c; Qppm_ast.M, effects.m ]
   ; ports = if effects.ports then [ L.UncertainPort (None,
       "recursive call source ancilla writes require a fixed-point port-binding analysis") ]

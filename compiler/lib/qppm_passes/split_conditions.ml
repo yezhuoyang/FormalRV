@@ -136,11 +136,23 @@ let rec threshold ?(floor = 0) v (x, y) : expr option =
           let room = if n >= 0 then Sub (y, Add (s, Lit n)) else Sub (Add (y, Lit (- n)), s) in
           (* ⌈(k·Y ∸ c)/k⌉ is Y ∸ ⌊c/k⌋ over the naturals: the step's `3·i + 1 < 3·tr` is i < tr, a
              bound the prover reads, not (3·tr ∸ 1 + 2)/3 *)
-          let c = match (try Some (fold (of_gexpr (Add (s, Lit n)))) with Refused _ -> None) with
-            | Some (Lit c) -> Some c | _ -> None in
-          (match y, c with
-           | (Mul (Lit m, yy) | Mul (yy, Lit m)), Some c when m = k && c >= 0 && k > 1 ->
-               Some (if c / k = 0 then yy else Sub (yy, Lit (c / k)))
+          (* c = s + n, n possibly negative (a form under `if v != 0`): s folded alone *)
+          let c = match (try Some (fold (of_gexpr s)) with Refused _ -> None) with
+            | Some (Lit s0) -> Some (s0 + n) | _ -> None in
+          (* and ⌈(k·Y + d ∸ c)/k⌉ is Y + ⌈(d − c)/k⌉ when d >= c *)
+          let times = function Mul (Lit m, yy) -> Some (m, yy) | Mul (yy, Lit m) -> Some (m, yy) | _ -> None in
+          let offset = match y with
+            | Add (a, Lit d) when d >= 0 && times a <> None -> Some (a, d)
+            | Add (Lit d, a) when d >= 0 && times a <> None -> Some (a, d)
+            | a -> Some (a, 0) in
+          let multiple = match offset with
+            | Some (a, d) -> (match times a with Some (m, yy) when m = k -> Some (yy, d) | _ -> None)
+            | None -> None in
+          (match multiple, c with
+           | Some (yy, d), Some c when k > 1 ->
+               let e = d - c in
+               Some (if e >= 0 then (if (e + k - 1) / k = 0 then yy else Add (yy, Lit ((e + k - 1) / k)))
+                     else if (- e) / k = 0 then yy else Sub (yy, Lit ((- e) / k)))
            | _ -> Some (if k = 1 then room else Div (Add (room, Lit (k - 1)), Lit k)))
       | _ -> None
 
@@ -283,6 +295,16 @@ let guessed v lo hi (x, y) : (expr * bool) option =
       else if (if below then holds low && fails high else fails low && holds high) then Some (Lit t, below)
       else None
 
+(* the two parts of a loop cut at t, a part the prover shows empty (its end at or below its start) left out *)
+let parts v lo hi t (low : ast) (high : ast) split : ast =
+  let hi_low = lower_of hi t and lo_high = upper_of lo t in
+  let empty a b = below b a in
+  match empty lo hi_low, empty lo_high hi with
+  | true, true -> ForRange (v, lo, hi_low, low)
+  | true, false -> split v lo_high hi high
+  | false, true -> split v lo hi_low low
+  | false, false -> App (split v lo hi_low low, split v lo_high hi high)
+
 let rec split_loop v lo hi body : ast =
   let inner = binders body in
   let free e = not (List.exists (fun w -> mentions w e) inner) in
@@ -315,15 +337,13 @@ let rec split_loop v lo hi body : ast =
            let start = Option.value ~default:0 (number lo) in
            (match number t with
             | Some n when n <= start -> split_loop v lo hi (arm (not below))
-            | _ -> App (split_loop v lo (lower_of hi t) (arm below),
-                        split_loop v (upper_of lo t) hi (arm (not below)))))
+            | _ -> parts v lo hi t (arm below) (arm (not below)) split_loop))
   | Some (cond, via, t) ->
       incr splits;
       let arm taken = match via with
         | None -> resolve cond taken body
         | Some (name, c) -> retarget name cond c taken body in
-      App (split_loop v lo (lower_of hi t) (arm true),
-           split_loop v (upper_of lo t) hi (arm false))
+      parts v lo hi t (arm true) (arm false) split_loop
 
 let rec walk (p : ast) : ast = match p with
   | App (a, b) -> App (walk a, walk b)
@@ -423,7 +443,8 @@ and multiples k (a : expr) : ((expr * int) list * int) option =
     | Add (x, y) -> (match go x, go y with
         | Some (xs, c), Some (ys, d) -> Some (xs @ ys, c + d) | _ -> None)
     | Lit n when n >= 0 -> Some ([], n)
-    | Mul (Lit m, x) | Mul (x, Lit m) when m > 0 && m mod k = 0 -> Some ([ (x, m / k) ], 0)
+    | Mul (Lit m, x) when m > 0 && m mod k = 0 -> Some ([ (x, m / k) ], 0)
+    | Mul (x, Lit m) when m > 0 && m mod k = 0 -> Some ([ (x, m / k) ], 0)
     | _ -> None in
   match go a with Some ((_ :: _, _) as r) -> Some r | _ -> None
 

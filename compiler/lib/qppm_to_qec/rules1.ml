@@ -3521,7 +3521,12 @@ let with_source_register (run : unit -> 'a) : 'a =
     match run () with
     | result -> if widen () then go () else result
     | exception e -> if widen () then go () else raise e in
-  store_regs := [];
+  (* FORMALRV_KEEP_RECORDS=C[,M]: the registers a program is known to need kept, from the start: the
+     artifact the retries would reach, without the first attempt (IonQ's GCD record, read by its
+     division and multiplication, needs C; its first attempt takes hours) *)
+  store_regs := List.filter_map (fun r -> match String.trim r with
+      | "C" | "c" -> Some Qppm_ast.C | "M" | "m" -> Some Qppm_ast.M | _ -> None)
+      (String.split_on_char ',' (Option.value ~default:"" (Sys.getenv_opt "FORMALRV_KEEP_RECORDS")));
   Fun.protect ~finally:(fun () -> store_regs := []; store_wanted := []) go
 
 (* Public source compilation always crosses the admission/analysis boundary. *)

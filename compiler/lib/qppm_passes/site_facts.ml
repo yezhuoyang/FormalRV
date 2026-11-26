@@ -57,6 +57,23 @@ let additive p e =
    did before the option. *)
 let wide () = !(Optional_passes.site_bounds.cell)
 
+(* The ranges a site's interval reads: its loops', and for a caller's formal with literal bounds
+   among the caller's facts (`38 <= j`, `j + 1 <= 133`), those: the GCD step's tr is
+   min(77, 295 - (3000·j + 1000·t)/1413) at a group copy's site, at least 12 *)
+let site_ranges facts binders =
+  let loops = List.map (fun (v, lo, hi) -> (v, (lo, hi))) binders in
+  let uppers = List.filter_map (function
+      | Var v, Lit h -> Some (v, h + 1)
+      | Add (Var v, Lit k), Lit h when h >= k -> Some (v, h - k + 1)
+      | _ -> None) facts in
+  let from_facts = List.filter_map (fun v ->
+      if List.mem_assoc v loops then None else
+      let hi = List.fold_left (fun m (w, h) -> if w = v then min m h else m) max_int uppers in
+      let lo = List.fold_left (fun m fact -> match fact with
+          | Lit k, Var w when w = v -> max m k | _ -> m) 0 facts in
+      if lo < hi then Some (v, (Lit lo, Lit hi)) else None) (List.sort_uniq compare (List.map fst uppers)) in
+  loops @ from_facts
+
 let round (fs : Code_layout.t) (file : qppm_file) : unit =
   let wide = wide () in
   let prove ~hyps a b =
@@ -172,19 +189,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             (* a literal upper bound of an actual at its site: its interval over the site's loops, and of
                a conditional `g·a + (1 − g)·b` (`if x < y then a else b`, g = 1 − (1 − (y − x)) its 0/1
                guard) the larger of its arms' bounds, or for a minimum (a = x, b = y) the smaller *)
-            let rec upper_bound binders e =
+            let rec upper_bound facts binders e =
               match e with
               | Add (Mul (g, a), Mul (Sub (Lit 1, g'), b)) when g = g' ->
                   let minimum = match g with
                     | Sub (Lit 1, Sub (Lit 1, Sub (y, x))) -> x = a && y = b
                     | _ -> false in
-                  (match upper_bound binders a, upper_bound binders b with
+                  (match upper_bound facts binders a, upper_bound facts binders b with
                    | Some p, Some q -> Some (if minimum then min p q else max p q)
                    | (Some p, None | None, Some p) when minimum -> Some p
                    | _ -> None)
               | _ ->
-                  let ranges = List.map (fun (v, lo, hi) -> (v, (lo, hi))) binders in
-                  (try Option.map snd (Code_layout.interval ranges e) with Refused _ -> None) in
+                  (try Option.map snd (Code_layout.interval (site_ranges facts binders) e)
+                   with Refused _ -> None) in
             let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
             let in_wire_product p = List.exists (fun e -> names_in p e && not (additive p e)) wires in
             let scaled = List.filter (fun p -> not (List.mem p singles) &&
@@ -211,9 +228,10 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             (* a literal bound, for a formal a wire names (the GCD step's width D): one candidate, the
                largest bound, when every site has one *)
             @ List.filter_map (fun p ->
-                let bounds = List.map (fun (_, actuals, binders) ->
+                let bounds = List.map (fun (ctx, actuals, binders) ->
                     if List.length actuals <> List.length g.gparams then None
-                    else upper_bound binders (List.assoc p (List.combine g.gparams actuals))) ss in
+                    else upper_bound (Code_layout.facts_of_unit ctx) binders
+                        (List.assoc p (List.combine g.gparams actuals))) ss in
                 if bounds = [] || List.mem None bounds then None
                 else Some (p, Lit (List.fold_left (fun m b -> max m (Option.get b)) 0 bounds + 1), []))
                 (List.filter (fun p -> List.exists (names_in p) wires) g.gparams) in
@@ -237,8 +255,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       | Lit k, Var q' when q' = q -> Some (max k (Option.value ~default:k m))
                       | _ -> m) None facts
               | _ ->
-                  let ranges = List.map (fun (v, lo, hi) -> (v, (lo, hi))) binders in
-                  (try Option.map fst (Code_layout.interval ranges e) with Refused _ -> None) in
+                  (try Option.map fst (Code_layout.interval (site_ranges facts binders) e)
+                   with Refused _ -> None) in
             List.filter_map (fun p ->
                 let bounds = List.map (fun (ctx, actuals, binders) ->
                     if List.length actuals <> List.length g.gparams then None

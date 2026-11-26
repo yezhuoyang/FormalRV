@@ -5235,11 +5235,24 @@ let expand_cat_measure (e : env) ?(via = false) ~(cats : string list) ~(wname : 
   (match blocks with
    | [ _ ] -> ()
    | [ (fa, pa); (fb, pb) ] ->
-       (* two blocks of one family are different when their indices differ by a nonzero number *)
-       if String.equal fa fb && (match fold (Sub (pa, pb)), fold (Sub (pb, pa)) with
-                                 | Lit 0, Lit 0 -> true
-                                 | Lit _, _ | _, Lit _ -> false
-                                 | _ -> true) then
+       (* two blocks of one family are different when their indices differ by a nonzero number: their
+          difference folds to one, or one is the other plus a number, or the other less a number c
+          no larger than the other's least value over the statement's loops (a lane's relay,
+          `(q + 128)/4 - 24` beside `(q + 128)/4`, which is at least 32) *)
+       let least x =
+         let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
+         try Option.map fst (Code_layout.interval ib (fold x)) with _ -> None in
+       let apart x y = match fold y with
+         | Sub (x', Lit c) when c > 0 && fold x' = fold x ->
+             (match least x with Some l -> l >= c | None -> false)
+         | Add (x', Lit c) when c > 0 && fold x' = fold x -> true
+         | Add (Lit c, x') when c > 0 && fold x' = fold x -> true
+         | _ -> false in
+       if String.equal fa fb && not (apart pa pb || apart pb pa)
+          && (match fold (Sub (pa, pb)), fold (Sub (pb, pa)) with
+              | Lit 0, Lit 0 -> true
+              | Lit _, _ | _, Lit _ -> false
+              | _ -> true) then
          refuse "%s: its two blocks are not shown to be different" where
    | _ -> refuse "%s measures on one block or on two" where);
   if List.length cats <> List.length blocks then

@@ -1219,6 +1219,29 @@ Processor steane d=3 wires=[2,3)
     (lowed.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
        if g.gname <> "low" then [] else List.map (fun (f : lfactor) -> f.lfam)
          (List.concat_map Qec_operand_families.factors (statements g.gbody))) lowed.Rules1.file.gadgets) = [ "Cold" ]);
+  (* ── 2026-11-26: a guard the facts decide, and a callee's bound from its caller's proved range ── *)
+  let guarded = of_gexpr (IfLt (Lit 0, Mul (Lit 3, Var "t"), Add (Lit 4, Var "t"), Lit 0)) in
+  check "the guard 0 < 3t under 1 <= t <= 3 is decided: the wire 4 + t is placed in Cold"
+    (Code_layout.with_facts [ (Lit 1, Var "t"); (Add (Var "t", Lit 1), Lit 4) ] (fun () ->
+       match Code_layout.resolve clone_layout ~binders:[] guarded with
+       | (fam, _, _) -> fam = "Cold" | exception Code_layout.Invalid _ -> false));
+  check "without 1 <= t it is not (t = 0 is in Hot)"
+    (Code_layout.with_facts [ (Add (Var "t", Lit 1), Lit 4) ] (fun () ->
+       match Code_layout.resolve clone_layout ~binders:[] guarded with
+       | _ -> false | exception Code_layout.Invalid _ -> true));
+  let ranged_src = { (Qppm_parse.parse_file ("code surface d=3\n" ^
+      "gadget inner(t):\n  measure Z data[if 0 < 3·t then 4 + t else 0] -> c[0]\n" ^
+      "gadget outer(j):\n  inner(j + 1) @ id()\n" ^
+      "program[q: 8, c: 1]:\n  for 0 <= j < 3:\n    outer(j) @ id()\n"))
+    with Qppm_ast.codes_decl = yoked } in
+  Site_facts.compute clone_layout ranged_src;
+  check "j + 1 at outer's site, j in outer's proved range [0, 3): 1 <= t for inner"
+    (List.mem (Lit 1, Var "t") (Site_facts.facts_of "inner"));
+  let ranged = Lower_passes.compile ~layout:clone_layout surface ranged_src in
+  check "with it inner's guarded wire is placed in Cold"
+    (ranged.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
+       if g.gname <> "inner" then [] else List.map (fun (f : lfactor) -> f.lfam)
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) ranged.Rules1.file.gadgets) = [ "Cold" ]);
   let global_span = "gadget globalSpan(count):\n  for 0 <= i < count:\n    measure Z data[n+i] -> c[0]\n" in
   let global_src extra body = site_src (global_span ^ extra ^
     "program[q: top, c: 1]:\n" ^ body) in

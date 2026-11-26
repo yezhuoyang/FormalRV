@@ -536,6 +536,49 @@ let pf = ref 0
 let trip_facts lo v' hi =
   [ lo, Var v'; Add (Var v', Lit 1), hi ]
   @ (match hi with Sub (Lit 1, Sub (Lit 1, e)) -> [ Lit 1, e ] | _ -> [])
+(* [e] with each 0/1 guard `1 - x` the hypotheses decide replaced by its value: 0 where they give
+   `1 <= x`, 1 where they give `x <= 0` (the GCD step's `if 0 < 3·tr` under `17 <= tr`), so the
+   linear search reads the arm the guard selects *)
+let decide_guards ~hyps (e : idx) : idx =
+  let memo = IndexNodes.create 16 in
+  (* `m·x ∸ c` that does not truncate under the hypotheses: (m, x, c) *)
+  let exact_multiple a =
+    let split = match a with
+      | Sub (Mul (Lit m, x), Lit c) | Sub (Mul (x, Lit m), Lit c) -> Some (m, x, c)
+      | _ -> None in
+    match split with
+    | Some (m, x, c) when m > 0 && c >= 0
+        && (try prove_le ~hyps ~monus:true (Lit c) (Mul (Lit m, x)) with Refused _ -> false) -> split
+    | _ -> None in
+  let rec go e = match IndexNodes.find_opt memo e with
+    | Some r -> r
+    | None ->
+        let r = match e with
+          | Sub (Lit 1, x) ->
+              let x' = go x in
+              if (try prove_le ~hyps ~monus:true (Lit 1) x' with Refused _ -> false) then Lit 0
+              else if (try prove_le ~hyps ~monus:true x' (Lit 0) with Refused _ -> false) then Lit 1
+              else if x' == x then e else Sub (Lit 1, x')
+          (* (m·x ∸ c) mod k and (k·x ∸ c)/k, k dividing m, where the hypotheses give c <= m·x: the
+             step's last slot `3·tr - 1` under `17 <= tr` is 2 mod 3 and has quotient tr - 1 *)
+          | Mod (a, Lit k) when k > 0 ->
+              let a' = go a in
+              (match exact_multiple a' with
+               | Some (m, _, c) when m mod k = 0 -> Lit ((k - c mod k) mod k)
+               | _ -> if a' == a then e else Mod (a', Lit k))
+          | Div (a, Lit k) when k > 0 ->
+              let a' = go a in
+              (match exact_multiple a' with
+               | Some (m, x, c) when m = k -> Sub (x, Lit ((c + k - 1) / k))
+               | _ -> if a' == a then e else Div (a', Lit k))
+          | Add (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then e else Add (a', b')
+          | Sub (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then e else Sub (a', b')
+          | Mul (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then e else Mul (a', b')
+          | _ -> e in
+        IndexNodes.add memo e r; r in
+  let r = go e in
+  if r == e then e else (try fold r with Refused _ -> r)
+
 let inside_by_facts ?(finite=false) fs ~binders wire =
   let env = ref [] and bound = ref [] in
   List.iter (fun (v, lo, hi) ->
@@ -546,6 +589,7 @@ let inside_by_facts ?(finite=false) fs ~binders wire =
     bound := !bound @ trip_facts lo v' hi) (List.rev binders);
   let w = fold (subst_idx !env wire) in
   let hyps = !bound @ !facts in
+  let w = if finite then decide_guards ~hyps w else w in
   List.find_opt (fun f ->
     try prove_le ~hyps ~monus:true ~finite ~quotients:finite f.lo w
         && prove_le ~hyps ~monus:true ~finite ~quotients:finite (Add (w, Lit 1)) f.hi
@@ -600,11 +644,14 @@ let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) 
   by_trip_facts_rn ~binders (fun ~hyps ~rn -> decide ~hyps (rn wire))
 
 (** [wire + 1 <= count] under the trip facts of [binders]; failing that, with the finite prover's
-    interval bounds of the wire's quotients (a part copy's `603 - (5*j/2 + 1)` under `38 <= j`). *)
+    interval bounds of the wire's quotients (a part copy's `603 - (5*j/2 + 1)` under `38 <= j`), and
+    with the guards the hypotheses decide (`decide_guards`). *)
 let below_by_facts ~binders wire count =
   by_trip_facts ~binders wire (fun ~hyps w ->
     prove_le ~hyps ~monus:true (Add (w, Lit 1)) count
-    || prove_le ~hyps ~monus:true ~finite:true ~quotients:true (Add (w, Lit 1)) count)
+    || prove_le ~hyps ~monus:true ~finite:true ~quotients:true (Add (w, Lit 1)) count
+    || (let w' = decide_guards ~hyps w in
+        w' != w && prove_le ~hyps ~monus:true ~finite:true ~quotients:true (Add (w', Lit 1)) count))
 
 (** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
 let outside_by_facts ~binders wire ~lo ~hi =
@@ -653,6 +700,9 @@ let resolve ?(allow_default=false) fs ~binders wire =
            if Sys.getenv_opt "FORMALRV_LAYOUT_TRACE" = Some "1" then begin
              Printf.eprintf "layout trace: %s under %d facts; binders %s\n%!" (pp wire) (List.length !facts)
                (String.concat ", " (List.map (fun (v, lo, hi) -> Printf.sprintf "%s in [%s, %s)" v (pp lo) (pp hi)) binders));
+             Printf.eprintf "layout trace:   from %s\n%!"
+               (String.concat " < " (List.filteri (fun i _ -> i < 8)
+                  (String.split_on_char '\n' (Printexc.raw_backtrace_to_string (Printexc.get_callstack 12)))));
              List.iter (fun (a, b) -> if List.length (free_vars [] a @ free_vars [] b) <= 3 then
                  Printf.eprintf "layout trace:   fact %s <= %s\n%!" (pp a) (pp b)) !facts
            end;
