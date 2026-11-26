@@ -209,6 +209,13 @@ let () =
     (trace ~gadgets:formal.gadgets [] (Option.get formal.prog_body)
      = trace ~gadgets:fs.gadgets [] (Option.get fs.prog_body)
      && List.mem "program: 1 loops split at a threshold" flog);
+  (* the threshold of 3·i + 1 < 3·t is t itself, a bound the prover reads (not (3·t ∸ 1 + 2)/3) *)
+  let thirds = program "params t\nprogram[q: 8, c: 8]:\n  for 0 <= i < t:\n    measure Z q[if 3·i + 1 < 3·t then i else 7] -> c[i]\n" in
+  let th, _ = Split_conditions.apply thirds in
+  check "3·i + 1 < 3·t splits at t, the same statements at t <= 6"
+    ((match th.prog_body with Some (App (ForRange (_, Lit 0, Var "t", _), _)) -> true | _ -> false)
+     && List.for_all (fun t -> trace [ ("t", t) ] (Option.get thirds.prog_body) = trace [ ("t", t) ] (Option.get th.prog_body))
+          [ 0; 1; 2; 3; 4; 5; 6 ]);
   (* the binder on the right, inside a difference: 0 < 8 - (s + 1) is s + 1 < 8 *)
   let right_diff = program (String.concat "\n" [
       "gadget st(s):"; "  measure Z q[if 0 < 8 - (s + 1) then s else 7] -> m[0]";
@@ -218,6 +225,15 @@ let () =
     (List.mem "program: 1 loops split at a threshold" rdlog
      && trace ~gadgets:right_diff.gadgets [] (Option.get right_diff.prog_body)
         = trace ~gadgets:rd.gadgets [] (Option.get rd.prog_body));
+  (* ... and called at a descending index of the caller's binder (the square's inverse, si = n - (k + 2)) *)
+  let through_desc = program (String.concat "\n" [
+      "gadget st(s):"; "  measure Z q[if 0 < 8 - (s + 1) then s else 7] -> m[0]";
+      "program[q: 8, c: 8]:"; "  for 0 <= k < 8:"; "    st(8 - (k + 1))"; "" ]) in
+  let td, tdlog = Split_conditions.apply through_desc in
+  check "a callee's condition at a descending actual is split where the prover confirms it, the same statements"
+    (List.mem "program: 1 loops split at a threshold" tdlog
+     && trace ~gadgets:through_desc.gadgets [] (Option.get through_desc.prog_body)
+        = trace ~gadgets:td.gadgets [] (Option.get td.prog_body));
   (* a descending index of the binder, settled by the prover: n - (k + s + 1) + 1 < n - (s + 1) is 1 < k *)
   let descending_cond = program (String.concat "\n" [
       "params n, s"; "program[q: 8, c: 8]:"; "  for 0 <= k < n - (s + 1):";

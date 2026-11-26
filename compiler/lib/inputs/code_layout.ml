@@ -649,7 +649,14 @@ let resolve ?(allow_default=false) fs ~binders wire =
        | Some name -> (match List.find_opt (fun f -> f.name = name) fs with
            | Some f -> incr defaulted_wires; place f wire
            | None -> bad "layout: unknown default family %s" name)
-       | None -> bad "layout: cannot establish a single code family for wire %s; use a fixed range or bounded loop" (pp wire))
+       | None ->
+           if Sys.getenv_opt "FORMALRV_LAYOUT_TRACE" = Some "1" then begin
+             Printf.eprintf "layout trace: %s under %d facts; binders %s\n%!" (pp wire) (List.length !facts)
+               (String.concat ", " (List.map (fun (v, lo, hi) -> Printf.sprintf "%s in [%s, %s)" v (pp lo) (pp hi)) binders));
+             List.iter (fun (a, b) -> if List.length (free_vars [] a @ free_vars [] b) <= 3 then
+                 Printf.eprintf "layout trace:   fact %s <= %s\n%!" (pp a) (pp b)) !facts
+           end;
+           bad "layout: cannot establish a single code family for wire %s; use a fixed range or bounded loop" (pp wire))
 
 let code_for fs ~ancilla family =
   if family="LogicalAncilla" then ancilla else

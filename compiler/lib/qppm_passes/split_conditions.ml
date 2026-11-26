@@ -134,7 +134,14 @@ let rec threshold ?(floor = 0) v (x, y) : expr option =
       match linear ~floor v x with
       | Some (k, s, n) when k >= 1 ->
           let room = if n >= 0 then Sub (y, Add (s, Lit n)) else Sub (Add (y, Lit (- n)), s) in
-          Some (if k = 1 then room else Div (Add (room, Lit (k - 1)), Lit k))
+          (* ⌈(k·Y ∸ c)/k⌉ is Y ∸ ⌊c/k⌋ over the naturals: the step's `3·i + 1 < 3·tr` is i < tr, a
+             bound the prover reads, not (3·tr ∸ 1 + 2)/3 *)
+          let c = match (try Some (fold (of_gexpr (Add (s, Lit n)))) with Refused _ -> None) with
+            | Some (Lit c) -> Some c | _ -> None in
+          (match y, c with
+           | (Mul (Lit m, yy) | Mul (yy, Lit m)), Some c when m = k && c >= 0 && k > 1 ->
+               Some (if c / k = 0 then yy else Sub (yy, Lit (c / k)))
+           | _ -> Some (if k = 1 then room else Div (Add (room, Lit (k - 1)), Lit k)))
       | _ -> None
 
 (* the body with every conditional on (x, y) taken as its arm [taken] *)
@@ -294,18 +301,22 @@ let rec split_loop v lo hi body : ast =
       | Some t when free t -> Some (cond, via, t)
       | _ -> None) (own @ through) with
   | None ->
-      (* the loop's own conditions that only the prover settles *)
-      (match List.find_map (fun (((_, y) as cond), _) ->
+      (* the conditions, the loop's own and its callees' at the calls, that only the prover settles
+         (the square's inverse calls its step at si = n - (k + 2)) *)
+      (match List.find_map (fun (((_, y) as cond), via) ->
            if not (free y) then None else
-           Option.map (fun r -> (cond, r)) (guessed v lo hi cond)) own with
+           Option.map (fun r -> (cond, via, r)) (guessed v lo hi cond)) (own @ through) with
        | None -> ForRange (v, lo, hi, body)
-       | Some (cond, (t, below)) ->
+       | Some (cond, via, (t, below)) ->
            incr splits;
+           let arm taken = match via with
+             | None -> resolve cond taken body
+             | Some (name, c) -> retarget name cond c taken body in
            let start = Option.value ~default:0 (number lo) in
            (match number t with
-            | Some n when n <= start -> split_loop v lo hi (resolve cond (not below) body)
-            | _ -> App (split_loop v lo (lower_of hi t) (resolve cond below body),
-                        split_loop v (upper_of lo t) hi (resolve cond (not below) body))))
+            | Some n when n <= start -> split_loop v lo hi (arm (not below))
+            | _ -> App (split_loop v lo (lower_of hi t) (arm below),
+                        split_loop v (upper_of lo t) hi (arm (not below)))))
   | Some (cond, via, t) ->
       incr splits;
       let arm taken = match via with
