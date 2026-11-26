@@ -6663,8 +6663,9 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
     let args (g : Qec_ast.gadget) = List.map (fun fm ->
       if List.mem fm wires || fm = db then Var fm
       else if fm = Qec_ast.anc_base_formal || fm = Qec_ast.lanc_base_formal then Lit 0
-      else if fm = Qec_ast.syn_base_formal then Var (base_var "wsyn")
-      else if fm = Qec_ast.rec_base_formal then Var (base_var "wrec")
+      (* an item of no syndrome (or record) extent, as under cat measurements, has no group: base 0 *)
+      else if fm = Qec_ast.syn_base_formal then (if s > 0 then Var (base_var "wsyn") else Lit 0)
+      else if fm = Qec_ast.rec_base_formal then (if r > 0 then Var (base_var "wrec") else Lit 0)
       else refuse "synthesized rotation item `%s`: unexpected formal `%s`" g.Qec_ast.gname fm)
       (Qec_call_arguments.scalar_names g.Qec_ast.gformals) in
     let pos = Add (Arr (t_start, Var "e"), Var "rv_word") in

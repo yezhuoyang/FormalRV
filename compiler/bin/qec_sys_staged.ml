@@ -98,7 +98,9 @@ let () =
       |> List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       |> String.concat "
 " in
-    if List.mem "seam-layer" opts then Gexpr.keep_wide_powers := true;
+    (* `wide-powers`: a power beyond the native integers stays a power (IonQ's GCD constant 2^256 - K,
+       read bit by bit; the VM evaluates it exactly), as under `seam-layer` *)
+    if List.mem "seam-layer" opts || List.mem "wide-powers" opts then Gexpr.keep_wide_powers := true;
     let input = Qec_text_input.parse text in
     let machine_text = Artifact_io.read_file machine_path in
     let machine = Sysc_machine.of_text machine_text in
