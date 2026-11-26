@@ -16,7 +16,12 @@
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
    through those sites.  The facts steer the compiler's untrusted decisions (family membership), as
    the `requires` facts do; the verified side re-checks membership.  A gadget with no reachable call
-   site gets none. *)
+   site gets none.
+
+   COST.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
+   alone and memoized by the gadget's source, so copies of one source share it; of the candidates
+   bounding one expression by a family's limits the weakest is tried first, and when it fails the
+   group is done.  FORMALRV_SITE_FACTS_LOG=1 prints each gadget's time, =2 its phases. *)
 open Gexpr
 open Qppm_ast
 module D = Data_footprint
@@ -113,6 +118,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              One unbounded callee (a recursive lookup) makes the whole footprint
              unknown; its bounded part (`Data_footprint.bounded_part`) still
              proposes. *)
+          let mark what = if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "2" then
+              Printf.eprintf "site-facts time: %s %s %.2f s\n%!" g.gname what (Sys.time () -. t0) in
           let transitive = if not wide || accesses <> [] then [] else
             let bounded = D.bounded_part tb g.gname in
             (if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
@@ -126,6 +133,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 with Refused _ -> None) bounded in
           let wires = List.map fst accesses @
             List.concat_map (fun (lo,hi) -> [lo;hi]) transitive in
+          mark (Printf.sprintf "transitive (%d terms)" (List.length transitive));
           let endpoints = List.filter_map (fun (w, binders) ->
             if not wide || binders=[] then None else
             try Option.map (fun term -> Code_layout.plain term,
@@ -214,6 +222,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              boundary, `Split_conditions.part_calls`: the GCD flag store's j >= 36).  At a site, the
              actual's interval over the site's loops, the smaller arm's of a conditional, or for a formal
              of the caller its proved lower bound.  Proved at EVERY site below. *)
+          mark (Printf.sprintf "scalars (%d)" (List.length scalars));
           let lowers = if not wide then [] else
             let names_in v e = try List.mem v (Qppm_scope.expr [] e) with Refused _ | Match_failure _ -> false in
             let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
@@ -258,6 +267,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in
               List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ List.map fst endpoints)) in
+            mark (Printf.sprintf "lowers %d, relations %d" (List.length lowers) (List.length relations));
             let candidates =
               List.concat_map (fun (f : Code_layout.family) ->
                 (if fold f.lo = Lit 0 then [] else List.map (fun p -> `Lo (f, p)) singles)
@@ -300,26 +310,40 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   Code_layout.by_trip_facts ~binders (Lit 1)
                     (fun ~hyps one -> Code_layout.prove_le ~hyps
                       ~monus:true ~finite:true one (Lit 0))))) ss in
+            let tried = ref 0 and held = ref 0 in
             let holds cand =
-              List.for_all (fun (ctx, actuals, binders, facts, impossible) ->
-                (* a site's proof of a candidate reads only its conclusion, the site and the caller's
-                   facts: decided once while those are the same, over the rounds of [compute] *)
-                let key = (g.gname, conclusion cand, actuals, binders, ctx, facts) in
-                match Hashtbl.find_opt proofs key with
-                | Some proved -> proved
-                | None ->
-                let proved = (
+              List.for_all (fun (ctx, actuals, all_binders, facts, impossible) ->
                 (* A vacuous trip does not excuse malformed arity or a caller
                    local capturing an ambient read in an endpoint candidate. *)
                 let scope_ok = match cand with
                   | `HiEndpoint (_,_,globals) | `HiScalar (_,_,globals) ->
                       let caller_formals=Option.fold ~none:[] ~some:(fun name ->
                         (Hashtbl.find tb.D.gadgets name).gparams) ctx in
-                      let locals=caller_formals @ List.map(fun(v,_,_)->v)binders in
+                      let locals=caller_formals @ List.map(fun(v,_,_)->v)all_binders in
                       not(List.exists (fun name -> List.mem name locals) globals)
                   | _ -> true in
-                let proved = if List.length actuals <> List.length g.gparams || not scope_ok then false else
+                if List.length actuals <> List.length g.gparams || not scope_ok then false else
                 Lazy.force impossible ||
+                (* the candidate reads the actuals of the formals it names and the trip facts of the
+                   loops those name (with the loops their bounds name), and is proved under those
+                   alone: so its proof is the same at every site, and every copy of the gadget's
+                   source, that agree on them (the GCD group's parts on the bases they share), and
+                   rests on no other loop's trip facts *)
+                let lo_c, hi_c = conclusion cand in
+                let named = List.filter (fun p -> mentions p lo_c || mentions p hi_c) g.gparams in
+                let read = List.map (fun p -> value p actuals) named in
+                let rec close bs =
+                  let more = List.filter (fun ((v, _, _) as b) -> not (List.mem b bs) &&
+                      (List.exists (mentions v) read
+                       || List.exists (fun (_, l, h) -> mentions v l || mentions v h) bs)) all_binders in
+                  if more = [] then bs else close (bs @ more) in
+                let binders = List.filter (fun b -> List.mem b (close [])) all_binders in
+                let key = (Code_layout.origin_of g.gname, conclusion cand, read, binders, ctx, facts) in
+                match Hashtbl.find_opt proofs key with
+                | Some proved -> proved
+                | None ->
+                let proved = (
+                let proved =
                 Code_layout.with_facts facts (fun () ->
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
@@ -365,6 +389,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 end;
                 proved) in
                 Hashtbl.replace proofs key proved;
+                incr tried; if proved then incr held;
                 proved) ss in
             (* The candidates bounding one expression by numbers are tried strongest first (upper bounds
                ascending, lower bounds descending), and the first that holds ends the group: a weaker
@@ -384,12 +409,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                     | Some cs -> (key, (cand, n) :: cs) :: List.remove_assoc key !groups
                     | None -> (key, [ (cand, n) ]) :: !groups)
               | None -> others := cand :: !others) candidates;
+            mark (Printf.sprintf "%d candidates, %d sites" (List.length candidates) (List.length ss));
+            (* The weakest of a group is tried first: when it fails every stronger one fails too (`e + 1
+               <= 603` fails, so does `e + 1 <= 515`), one proof for a group of a layout's families *)
             let strongest = List.filter_map (fun (_, cs) ->
-                List.find_map (fun (cand, _) -> if holds cand then Some (conclusion cand) else None)
-                  (List.stable_sort (fun (_, a) (_, b) -> compare a b) (List.rev cs))) (List.rev !groups) in
+                let sorted = List.stable_sort (fun (_, a) (_, b) -> compare a b) (List.rev cs) in
+                let weakest = fst (List.nth sorted (List.length sorted - 1)) in
+                if not (holds weakest) then None else
+                List.find_map (fun (cand, _) -> if holds cand then Some (conclusion cand) else None) sorted)
+                (List.rev !groups) in
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else
               Some (conclusion cand)) (List.rev !others) @ strongest in
+            mark (Printf.sprintf "%d site proofs, %d held, %d facts kept" !tried !held (List.length kept));
             if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
               List.iter (fun (lo, hi) -> Printf.eprintf "site-facts kept: %s %s <= %s\n%!" g.gname (pp lo) (pp hi)) kept;
             if kept <> [] then Hashtbl.replace table g.gname kept

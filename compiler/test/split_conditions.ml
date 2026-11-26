@@ -129,13 +129,20 @@ let () =
      && Split_conditions.simplify (Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3))
         = Mod (Sub (Mul (Lit 3, Var "i"), Lit 1), Lit 3));
   let shifted = Mod (Add (Mul (Lit 3, Sub (Var "j", Lit 1)), Lit 2), Lit 3) in
-  check "(3(j - 1) + 2) mod 3 is 2 where j >= 1, and is left where j may be 0"
+  check "(3(j - 1) + 2) mod 3 is 2, where j >= 1 and (a multiple of 3 plus 2) where j may be 0"
     (Split_conditions.simplify ~floors:[ ("j", 1) ] shifted = Lit 2
-     && Split_conditions.simplify shifted = shifted);
+     && Split_conditions.simplify shifted = Lit 2);
   let descending = Mod (Add (Mul (Lit 3, Sub (Lit 129, Add (Var "q", Lit 1))), Lit 2), Lit 3) in
-  check "(3(129 - (q + 1)) + 2) mod 3 is 2 where q < 128, and is left without the ceiling"
+  check "(3(129 - (q + 1)) + 2) mod 3 is 2 where q < 128, and without the ceiling"
     (Split_conditions.simplify ~ceilings:[ ("q", 127) ] descending = Lit 2
-     && Split_conditions.simplify descending = descending);
+     && Split_conditions.simplify descending = Lit 2);
+  check "a quotient over a difference that may truncate keeps the difference: (3(j - 1) + 2)/3 is j - 1"
+    (Split_conditions.simplify (Div (Add (Mul (Lit 3, Sub (Var "j", Lit 1)), Lit 2), Lit 3)) = Sub (Var "j", Lit 1));
+  let reverse = Mod (Add (Mul (Lit 3, Sub (Lit 160, Add (Var "k", Lit 3))), Lit 2), Lit 3) in
+  check "(3(160 - (k + 3)) + 2) mod 3 is 2 and its quotient by 3 is 160 - (k + 3), truncated or not"
+    (Split_conditions.simplify reverse = Lit 2
+     && Split_conditions.simplify (Div (Add (Mul (Lit 3, Sub (Lit 160, Add (Var "k", Lit 3))), Lit 2), Lit 3))
+        = Sub (Lit 160, Add (Var "k", Lit 3)));
   let down = program "program[q: 16, c: 8]:\n  for 0 <= q < 4:\n    measure Z q[(3·(5 - (q + 1)) + 2)/3 + (3·(5 - (q + 1)) + 2) mod 3] -> c[q]\n" in
   check "a descending lane index made a number runs the same statements"
     (trace [] (Option.get down.prog_body) = trace [] (Option.get (fst (Split_conditions.apply down)).prog_body));
@@ -202,6 +209,25 @@ let () =
     (trace ~gadgets:formal.gadgets [] (Option.get formal.prog_body)
      = trace ~gadgets:fs.gadgets [] (Option.get fs.prog_body)
      && List.mem "program: 1 loops split at a threshold" flog);
+  (* the binder on the right, inside a difference: 0 < 8 - (s + 1) is s + 1 < 8 *)
+  let right_diff = program (String.concat "\n" [
+      "gadget st(s):"; "  measure Z q[if 0 < 8 - (s + 1) then s else 7] -> m[0]";
+      "program[q: 8, c: 8]:"; "  for 0 <= s < 9:"; "    st(s)"; "" ]) in
+  let rd, rdlog = Split_conditions.apply right_diff in
+  check "a callee's 0 < 8 - (s + 1) splits the caller's loop at s = 7, the same statements"
+    (List.mem "program: 1 loops split at a threshold" rdlog
+     && trace ~gadgets:right_diff.gadgets [] (Option.get right_diff.prog_body)
+        = trace ~gadgets:rd.gadgets [] (Option.get rd.prog_body));
+  (* a descending index of the binder, settled by the prover: n - (k + s + 1) + 1 < n - (s + 1) is 1 < k *)
+  let descending_cond = program (String.concat "\n" [
+      "params n, s"; "program[q: 8, c: 8]:"; "  for 0 <= k < n - (s + 1):";
+      "    measure Z q[if n - (k + s + 1) + 1 < n - (s + 1) then 1 else 5] -> c[k]"; "" ]) in
+  let dc, dclog = Split_conditions.apply descending_cond in
+  check "a condition the prover settles at k = 2 splits the loop there, the same statements at n <= 7, s <= 4"
+    (dclog = [ "program: 1 loops split at a threshold" ]
+     && List.for_all (fun (n, s) -> trace [ ("n", n); ("s", s) ] (Option.get descending_cond.prog_body)
+                                   = trace [ ("n", n); ("s", s) ] (Option.get dc.prog_body))
+          (List.concat_map (fun n -> List.map (fun s -> (n, s)) [ 0; 1; 2; 3; 4 ]) [ 0; 1; 2; 3; 4; 5; 6; 7 ]));
   (* 3: what is left alone *)
   let right = program "params n\nprogram[q: 8, c: 8]:\n  for 0 <= j < 4:\n    measure Z q[if n < j then 1 else 2] -> c[j]\n" in
   check "a condition with the binder on its right is not split" (snd (Split_conditions.apply right) = []);

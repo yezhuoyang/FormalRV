@@ -180,7 +180,7 @@ let rec interval binders expression =
    unrelated conditional or nonlinear hypotheses. Try its affine geometry
    alone first, then the complete context. Dropping hypotheses cannot invent
    a placement; finite call-site queries also reuse unconditional intervals. *)
-let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
+let prove_le ?(monus=false) ?(finite=false) ?(quotients=false) ~hyps a b =
   let rec affine = function
     | Lit _ | Var _ -> true
     | Add(a,b) -> affine a && affine b
@@ -191,7 +191,9 @@ let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
      including a complete sum of extracted bits. Keep the original expression
      in the goal so correlated selector arms still share their conditions.
      No binder bounds are invented; this interval query is unconditional,
-     except that an expression holding a quotient or remainder (which the
+     except that, with [quotients] (a wire's family and block index, not the
+     site-fact candidates, whose many trip facts would make every proof slow),
+     an expression holding a quotient or remainder (which the
      linear search cannot bound through) is bounded from the literal bounds the
      hypotheses give its variables (`38 <= j`, `j + 1 <= 133`: 5*j/2 in
      [95, 330], 603 - (5*j/2 + 1) in [272, 507]), sound under them. *)
@@ -221,7 +223,7 @@ let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
           match (try interval [] e with Refused _ -> None) with
           | Some range -> add range
           | None ->
-              if quotient e && Lazy.force ranges <> [] then
+              if quotients && quotient e && Lazy.force ranges <> [] then
                 (match (try interval (Lazy.force ranges) e with Refused _ -> None) with
                  | Some range -> add range | None -> ());
               List.iter visit (Sys_expression_sharing.children e)
@@ -545,7 +547,8 @@ let inside_by_facts ?(finite=false) fs ~binders wire =
   let w = fold (subst_idx !env wire) in
   let hyps = !bound @ !facts in
   List.find_opt (fun f ->
-    try prove_le ~hyps ~monus:true ~finite f.lo w && prove_le ~hyps ~monus:true ~finite (Add (w, Lit 1)) f.hi
+    try prove_le ~hyps ~monus:true ~finite ~quotients:finite f.lo w
+        && prove_le ~hyps ~monus:true ~finite ~quotients:finite (Add (w, Lit 1)) f.hi
     with Refused _ -> false) fs
 
 (** The same decision for a term whose binders are not eliminated yet: [term] speaks of the loop
@@ -601,7 +604,7 @@ let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) 
 let below_by_facts ~binders wire count =
   by_trip_facts ~binders wire (fun ~hyps w ->
     prove_le ~hyps ~monus:true (Add (w, Lit 1)) count
-    || prove_le ~hyps ~monus:true ~finite:true (Add (w, Lit 1)) count)
+    || prove_le ~hyps ~monus:true ~finite:true ~quotients:true (Add (w, Lit 1)) count)
 
 (** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
 let outside_by_facts ~binders wire ~lo ~hi =

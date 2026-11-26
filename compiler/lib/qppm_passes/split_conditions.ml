@@ -14,6 +14,10 @@
    A condition of a callee on its formals alone (`if si + 1 < 128 then si + 129 else 861` of the
    square's step), with a call's actuals for them, splits the caller's loop the same way, and the
    calls of each loop go to a copy of the callee with the condition taken (`NAME__ifK_t`/`_f`).
+   A condition `x < a ∸ b` with the binder in b is read as `x + b < a` (equal over the naturals).
+   A condition no such form reads (a descending index, `n - (k + si + 1) + 1 < n - (si + 1)`) is
+   split where the linear form of y − x, each difference taken as exact, changes sign, and only
+   when the natural-number prover confirms both parts under the loop's trip facts.
 
    Before the residue copies (`Split_residues`), [unroll_residues] unrolls, in order, a loop of at most
    [max_trips] literal trips whose body takes a remainder of an expression of its binder: the
@@ -28,7 +32,9 @@
    formals have the part's bounds as facts (`Site_facts`).  Every copy's spec is its source's.
 
    Both [unroll_residues] and [apply] first make numbers of the remainders and quotients of multiples
-   (`simplify`: `(3·i + 1) mod 3` is 1, `(3·i + 1)/3` is i), exact over the naturals.
+   (`simplify`: `(3·i + 1) mod 3` is 1, `(3·i + 1)/3` is i), exact over the naturals; a multiple of
+   any term, a difference that may truncate too, is dropped from a remainder and divided out of a
+   quotient (`(3·(160 − (k + 3)) + 2) mod 3` is 2).
 
    Not proved in Lean.  Entry points: [unroll_residues], [apply], [split_at_boundaries]. *)
 open Gexpr
@@ -118,8 +124,13 @@ let rec linear ?(floor = 0) v (e : expr) : (int * expr * int) option =
 let rec threshold ?(floor = 0) v (x, y) : expr option =
   match x with
   | Div (a, Lit m) when m > 0 && not (mentions v y) -> threshold ~floor v (a, Mul (Lit m, y))
+  | _ when mentions v y ->
+      (* x < a ∸ b is x + b < a over the naturals (both fail when b >= a): the step's
+         `0 < n - (si + 1)` of its caller's binder *)
+      (match y with
+       | Sub (a, b) when mentions v b && not (mentions v a) -> threshold ~floor v (Add (x, b), a)
+       | _ -> None)
   | _ ->
-      if mentions v y then None else
       match linear ~floor v x with
       | Some (k, s, n) when k >= 1 ->
           let room = if n >= 0 then Sub (y, Add (s, Lit n)) else Sub (Add (y, Lit (- n)), s) in
@@ -162,7 +173,11 @@ let gadgets_now : gadget list ref = ref []
 let copies : (string * (expr * expr) * bool, gadget) Hashtbl.t = Hashtbl.create 16
 let numbers : (string * (expr * expr), int) Hashtbl.t = Hashtbl.create 16
 
-let gadget_named name = List.find_opt (fun (g : gadget) -> g.gname = name) !gadgets_now
+(* a gadget of the file, or a copy made so far (whose own conditions split the caller's loop again) *)
+let gadget_named name = match List.find_opt (fun (g : gadget) -> g.gname = name) !gadgets_now with
+  | Some g -> Some g
+  | None -> Hashtbl.fold (fun _ (g : gadget) found ->
+      if found = None && g.gname = name then Some g else found) copies None
 
 (* the conditions of a gadget that name only its formals, not a binder of its body *)
 let formal_conditions (g : gadget) : (expr * expr) list =
@@ -223,6 +238,44 @@ let rec retarget name at c taken (p : ast) : ast =
 
 let splits = ref 0
 
+(* A condition x < y of the binder v that [threshold] does not read (a descending index of the
+   step's `n - (k + si + 1) + 1 < n - (si + 1)`): its difference y − x as a linear form, each
+   difference taken as exact, is c·v + d with no other name, so it changes at one trip t; the
+   prover then confirms each part (x + 1 <= y where it holds, y <= x where it fails) under the
+   loop's trip facts, so no difference is assumed exact.  Some (t, it holds below t). *)
+let guessed v lo hi (x, y) : (expr * bool) option =
+  let rec form e = match e with
+    | Lit n -> Some ([], n)
+    | Var w -> Some ([ (w, 1) ], 0)
+    | Add (a, b) | Sub (a, b) -> (match form a, form b with
+        | Some (xs, c), Some (ys, d) ->
+            let sign = match e with Sub _ -> -1 | _ -> 1 in
+            Some (xs @ List.map (fun (w, k) -> (w, sign * k)) ys, c + sign * d)
+        | _ -> None)
+    | Mul (Lit k, a) | Mul (a, Lit k) ->
+        Option.map (fun (xs, c) -> (List.map (fun (w, m) -> (w, k * m)) xs, k * c)) (form a)
+    | _ -> None in
+  match form (Sub (y, x)) with
+  | None -> None
+  | Some (cs, d) ->
+      let names = List.sort_uniq compare (List.map fst cs) in
+      let coeff w = List.fold_left (fun s (w', k) -> if w' = w then s + k else s) 0 cs in
+      if List.exists (fun w -> w <> v && coeff w <> 0) names || coeff v = 0 then None else
+      let c = coeff v in
+      let fdiv a k = if a >= 0 then a / k else - ((- a + k - 1) / k) in
+      (* 0 < c·v + d: v >= ⌈(1 − d)/c⌉ when c > 0, v <= ⌊(d − 1)/(−c)⌋ when c < 0 *)
+      let t, below = if c > 0 then (- (fdiv (d - 1) c), false) else (fdiv (d - 1) (- c) + 1, true) in
+      let g e = of_gexpr e in
+      let trips plo phi = [ (g plo, g (Var v)); (g (Add (Var v, Lit 1)), g phi);
+                            (g lo, g (Var v)); (g (Add (Var v, Lit 1)), g hi) ] in
+      let prove hyps a b = try Nat_inequality.le ~hyps ~monus:true (g a) (g b) with Refused _ -> false in
+      let holds hyps = prove hyps (Add (x, Lit 1)) y and fails hyps = prove hyps y x in
+      let low = trips lo (Lit t) and high = trips (Lit t) hi in
+      let start = Option.value ~default:0 (number lo) in
+      if t <= start then (if (if below then fails high else holds high) then Some (Lit t, below) else None)
+      else if (if below then holds low && fails high else fails low && holds high) then Some (Lit t, below)
+      else None
+
 let rec split_loop v lo hi body : ast =
   let inner = binders body in
   let free e = not (List.exists (fun w -> mentions w e) inner) in
@@ -240,7 +293,19 @@ let rec split_loop v lo hi body : ast =
       match threshold ~floor v cond with
       | Some t when free t -> Some (cond, via, t)
       | _ -> None) (own @ through) with
-  | None -> ForRange (v, lo, hi, body)
+  | None ->
+      (* the loop's own conditions that only the prover settles *)
+      (match List.find_map (fun (((_, y) as cond), _) ->
+           if not (free y) then None else
+           Option.map (fun r -> (cond, r)) (guessed v lo hi cond)) own with
+       | None -> ForRange (v, lo, hi, body)
+       | Some (cond, (t, below)) ->
+           incr splits;
+           let start = Option.value ~default:0 (number lo) in
+           (match number t with
+            | Some n when n <= start -> split_loop v lo hi (resolve cond (not below) body)
+            | _ -> App (split_loop v lo (lower_of hi t) (resolve cond below body),
+                        split_loop v (upper_of lo t) hi (resolve cond (not below) body))))
   | Some (cond, via, t) ->
       incr splits;
       let arm taken = match via with
@@ -327,12 +392,29 @@ let rec simplify ?(floors = []) ?(ceilings = []) (e : expr) : expr =
   match e with
   | Mod (a, Lit k) when k > 0 -> (match terms floors ceilings a with
       | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c - k * floor_div c k)
-      | _ -> e)
+      | _ -> (match multiples k a with Some (_, c) -> Lit (c mod k) | None -> e))
   | Div (a, Lit k) when k > 0 -> (match terms floors ceilings a with
       | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs ->
           rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (floor_div c k)
-      | _ -> e)
+      | _ -> (match multiples k a with
+          | Some (xs, c) ->
+              let scaled = List.map (fun (x, q) -> if q = 1 then x else Mul (Lit q, x)) xs in
+              List.fold_left (fun acc t -> Add (acc, t)) (List.hd scaled) (List.tl scaled
+                @ (if c / k = 0 then [] else [ Lit (c / k) ]))
+          | None -> e))
   | _ -> e
+
+(* [a] as a sum of multiples of k of any terms and numbers: (terms with their quotient by k, the
+   numbers' sum).  Then a mod k is that sum's and a / k the quotients' sum plus its quotient, for
+   every value of the terms, a truncated difference too: `(3·(160 - (k + 3)) + 2) mod 3` is 2. *)
+and multiples k (a : expr) : ((expr * int) list * int) option =
+  let rec go = function
+    | Add (x, y) -> (match go x, go y with
+        | Some (xs, c), Some (ys, d) -> Some (xs @ ys, c + d) | _ -> None)
+    | Lit n when n >= 0 -> Some ([], n)
+    | Mul (Lit m, x) | Mul (x, Lit m) when m > 0 && m mod k = 0 -> Some ([ (x, m / k) ], 0)
+    | _ -> None in
+  match go a with Some ((_ :: _, _) as r) -> Some r | _ -> None
 
 (* a body's expressions simplified, each with the literal bounds of the loops around it and of the
    arms of `if v != 0` *)
