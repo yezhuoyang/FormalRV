@@ -138,6 +138,9 @@ let difference (a : idx) (b : idx) : int option =
     | Some (c, xs), Some (d, ys) when List.sort compare xs = List.sort compare ys -> Some (c - d)
     | _ -> None
 
+(* the blocks of placed factors, in the order of their first factors *)
+let blocks_of placed = List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed
+
 let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shape =
   let literal (f : lfactor) = match fold_ f.logical with Lit j -> Some j | _ -> None in
   (* a data wire's place (`Code_layout.place`): logical qubit `s + e mod n` of block `e / n`, n the
@@ -191,7 +194,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
         let rec assignments = function
           | [] -> [ [] ]
           | (_, n, _, _) :: rest -> List.concat_map (fun js -> List.init n (fun j -> j :: js)) (assignments rest) in
-        Some (List.map (fun js ->
+        Some (List.concat_map (fun js ->
             let chosen = List.combine classes js in
             let place (f : lfactor) = match literal f with
               | Some at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
@@ -203,7 +206,32 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                   let at = s + j + c - q * n in
                   let patch = fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (- q))) in
                   { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at } in
-            (List.map (fun ((base, n, _, _), j) -> (Mod (base, Lit n), j)) chosen, List.map place target))
+            let equations = List.map (fun ((base, n, _, _), j) -> (Mod (base, Lit n), j)) chosen in
+            let placed = List.map place target in
+            (* two blocks of one family over independent wires may be one block at some trips (the
+               square step's operands at si and 2·si, apart only for si >= 4): unless the facts
+               order them, the case is split, one arm where they are one block (the factors of the
+               second on the first's, one statement) and one where they differ *)
+            let rec ambiguous = function
+              | [] -> None
+              | (fa, pa) :: rest ->
+                  let before x y = try Code_layout.prove_le ~hyps:!Code_layout.facts ~monus:true ~finite:true
+                        ~quotients:true (Add (x, Lit 1)) y with Refused _ -> false in
+                  (match List.find_opt (fun (fb, pb) -> fa = fb && pa <> pb
+                      && not (before pa pb || before pb pa)) rest with
+                   | Some (_, pb) -> Some (fa, pa, pb)
+                   | None -> ambiguous rest) in
+            match ambiguous (blocks_of placed) with
+            | None -> [ (equations, placed) ]
+            | Some (fam, pa, pb) ->
+                let same = idx_equal pa pb in
+                let one = List.map (fun x -> if x.block = (fam, pb)
+                    then { x with factor = { x.factor with patch = pa }; block = (fam, pa) } else x) placed in
+                (* one block with two factors on one qubit is two equal wires, which a product's distinct
+                   factors exclude: that assignment has no such trip *)
+                let collides = List.exists (fun x -> List.exists (fun y -> x != y && x.block = y.block && x.at = y.at) one) one in
+                (if collides then [] else [ (equations @ [ (same, 1) ], one) ])
+                @ [ (equations @ [ (same, 0) ], placed) ])
           (assignments classes))
     with Failure _ -> None in
   match List.find_opt (fun f -> literal f = None) target with
@@ -232,7 +260,6 @@ type arm =
 (* What a statement the pass wrote is: a product's own, an arm of one, or a relay's. *)
 type role = Site | Arm | Relayed
 
-let blocks_of placed = List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed
 
 (** The lowering under the provider. [catalog]: the codes and declarations of the `--codes-from`
     files. Returns the lowered file, with the rows it uses declared, and a log. *)

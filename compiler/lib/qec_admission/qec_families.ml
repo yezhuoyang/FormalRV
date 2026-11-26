@@ -99,8 +99,21 @@ let rec admit ?(allow_default=true) (file:qec_file) =
               | _ -> x in
             let patch' = arm (fold patch) in
             if patch' = fold patch then None
-            else Some (List.filter (fun (v, _) -> v <> r) binders, patch')
+            else
+              (* and e >= j there: a loop over [j, e + 1), empty where e < j (no trip of the arm), so
+                 that its trip facts give the prover j <= e *)
+              Some ((r ^ "__arm", (Lit j, Add (e, Lit 1))) :: List.filter (fun (v, _) -> v <> r) binders, patch')
         | _ -> None) binders in
+  (* the loops an index reads, and those their bounds read: a loop it does not read only restricts its
+     trips, so the index is bounded over a superset of them without it (a cat-measure arm's guard of
+     quotients, whose trip facts can exhaust the bounded search) *)
+  let read_by patch binders =
+    let rec close keep =
+      let more = List.filter (fun ((v, _) as b) -> not (List.mem b keep) &&
+          (Gexpr.mentions v patch || List.exists (fun (_, (l, h)) -> Gexpr.mentions v l || Gexpr.mentions v h) keep)) binders in
+      if more = [] then keep else close (keep @ more) in
+    let keep = close [] in
+    List.filter (fun b -> List.mem b keep) binders in
   (* where a refused index is: its unit and the ranges of the loops around it *)
   let context home binders = Printf.sprintf " (in %s%s)" (match home with Some g -> "gadget " ^ g | None -> "the program")
       (String.concat "" (List.map (fun (v, (lo, hi)) -> Printf.sprintf ", %s in [%s, %s)" v (pp lo) (pp hi)) binders)) in
@@ -148,7 +161,13 @@ let rec admit ?(allow_default=true) (file:qec_file) =
                     | Some (binders', patch') ->
                         (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders') patch' count
                          with _ -> false)
-                    | None -> false)) -> ()
+                        || (let b'' = read_by patch' binders' in
+                            b'' <> binders' && (try Code_layout.below_by_facts
+                              ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) b'') patch' count with _ -> false))
+                    | None ->
+                        let b'' = read_by f.patch binders in
+                        b'' <> binders && (try Code_layout.below_by_facts
+                          ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) b'') f.patch count with _ -> false))) -> ()
             | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
                 incr Code_layout.defaulted_wires
             | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s%s" (pp f.patch) f.lfam (context home binders)

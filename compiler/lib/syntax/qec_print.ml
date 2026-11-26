@@ -23,7 +23,9 @@ open Gexpr
 let render_normalizer : (idx -> idx) option ref = ref None
 let fold_pr (e : idx) : idx =
   let normalize = Option.value ~default:norm !render_normalizer in
-  normalize (fold e)
+  (* an expression whose value leaves the native integers (IonQ's GCD constant `2^256 - K`) is
+     printed as it is written *)
+  try normalize (fold e) with Gexpr.Refused _ -> e
 open Qec_ast
 
 let buf = Buffer.create 65536

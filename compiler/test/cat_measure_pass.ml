@@ -466,9 +466,13 @@ let two_classes () =
   | Error m -> check ("two classes: the gadget is lowered (" ^ m ^ ")") false
   | Ok (r, _) ->
       let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
-      check "two classes: one arm for each pair of residues, each selected by both"
-        (count text "Arm0 = catmeasure" = 1 && count text "Arm3 = catmeasure" = 1
-         && count text "Arm4 = catmeasure" = 0 && count text "rv_catChoice" = 8)
+      (* a and b are independent: their blocks may be one, so each pair of residues has an arm where
+         they differ and, unless the two factors would be one qubit there, one where they are one
+         block: 2 + 2 + 1 + 1 arms, each selected by both residues and the blocks' equality *)
+      check "two classes: one arm for each pair of residues and each case of the blocks, each selected by all three"
+        (List.for_all (fun i -> count text (Printf.sprintf "Arm%d = catmeasure" i) = 1) [ 0; 1; 2; 3; 4; 5 ]
+         && count text "Arm6 = catmeasure" = 0 && count text "rv_catChoice" = 18
+         && count text "Six LogicDataMerged0Cat1Arm1 = catmeasure" = 1 && count text "Six LogicDataMerged0Cat1Arm3 = catmeasure" = 1)
 
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with

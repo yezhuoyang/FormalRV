@@ -5236,19 +5236,52 @@ let expand_cat_measure (e : env) ?(via = false) ~(cats : string list) ~(wname : 
    | [ _ ] -> ()
    | [ (fa, pa); (fb, pb) ] ->
        (* two blocks of one family are different when their indices differ by a nonzero number: their
-          difference folds to one, or one is the other plus a number, or the other less a number c
-          no larger than the other's least value over the statement's loops (a lane's relay,
-          `(q + 128)/4 - 24` beside `(q + 128)/4`, which is at least 32) *)
+          difference folds to one, or one is the other plus a number, or the other less a number
+          while the other is not 0 over the statement's loops (x - c is x only at x = 0: a lane's
+          relay, `(q + 65)/4 - 17` beside `(q + 65)/4`, which is at least 16) *)
        let least x =
          let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
          try Option.map fst (Code_layout.interval ib (fold x)) with _ -> None in
        let apart x y = match fold y with
          | Sub (x', Lit c) when c > 0 && fold x' = fold x ->
-             (match least x with Some l -> l >= c | None -> false)
+             (match least x with Some l -> l >= 1 | None -> false)
          | Add (x', Lit c) when c > 0 && fold x' = fold x -> true
          | Add (Lit c, x') when c > 0 && fold x' = fold x -> true
          | _ -> false in
-       if String.equal fa fb && not (apart pa pb || apart pb pa)
+       (* or the prover orders them under the unit's carried `requires` and the loops around the
+          statement (`I[1]` beside `I[(16 - q)/20]`, which is 0 at every q), a value the `requires`
+          pin first put in (a copy of the square's step runs at si = 126 alone); or they are
+          (x + c1)/n and (x + c2)/n with c1 and c2 at least n apart *)
+       let pairs = match Hashtbl.find_opt unit_requires e.unit_name with
+         | Some r -> (try Sysc_lin.ge_pairs r with _ -> []) | None -> [] in
+       let pinned = List.filter_map (fun (x, y) -> match fold x, fold y with
+           | Var v, Lit k when List.exists (fun (x', y') -> fold x' = Lit k && fold y' = Var v) pairs -> Some (v, Lit k)
+           | _ -> None) pairs in
+       let pin x = if pinned = [] then fold x else fold (subst_idx pinned x) in
+       (* or the statement is in the arm the cat-measure pass made for their being different: a loop
+          of one trip where `[pa = pb]` is 0 (Cat_measure_pass, `by_classes`) *)
+       let guarded = let arm x y = fold (Qec_ast.idx_equal (Qec_ast.idx_equal x y) (Lit 0)) in
+         let candidates = [ arm pa pb; arm pb pa ] in
+         List.exists (fun (_, lo, hi) -> fold lo = Lit 0 && List.mem (fold hi) candidates) e.loops in
+       let pa, pb = pin pa, pin pb in
+       let hyps = List.map (fun (x, y) -> (y, x)) pairs
+         @ List.concat_map (fun (v, lo, hi) -> [ (lo, Var v); (Add (Var v, Lit 1), hi) ]) e.loops in
+       let below x y = try Nat_inequality.le ~hyps ~monus:true (Add (x, Lit 1)) y with _ -> false in
+       let shifted x = match fold x with
+         | Div (a, Lit n) when n > 0 -> (match fold a with
+             | Add (b, Lit c) | Add (Lit c, b) -> Some (b, c, n)
+             | b -> Some (b, 0, n))
+         | _ -> None in
+       (* A/n and B/n differ where A + n <= B: B/n >= A/n + 1 (the square step's
+          (q + si + 1)/4 and (2·si + q + 1)/4 under 126 <= si) *)
+       let spaced = match shifted pa, shifted pb with
+         | Some (b, c, n), Some (b', c', n') when b = b' && n = n' && abs (c - c') >= n -> true
+         | _ -> (match fold pa, fold pb with
+             | Div (a, Lit n), Div (b, Lit n') when n = n' && n > 0 ->
+                 let le x y = try Nat_inequality.le ~hyps ~monus:true x y with _ -> false in
+                 le (Add (a, Lit n)) b || le (Add (b, Lit n)) a
+             | _ -> false) in
+       if String.equal fa fb && not (guarded || apart pa pb || apart pb pa || spaced || below pa pb || below pb pa)
           && (match fold (Sub (pa, pb)), fold (Sub (pb, pa)) with
               | Lit 0, Lit 0 -> true
               | Lit _, _ | _, Lit _ -> false
