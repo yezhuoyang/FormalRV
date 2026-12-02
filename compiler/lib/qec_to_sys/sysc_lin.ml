@@ -27,7 +27,17 @@ let rec commute (e : idx) : idx =
   | Arr (t, a) -> Arr (t, commute a)
   | TableMax (t, a) -> TableMax (t, commute a)
   | e -> e
-let atom_name (e : idx) : string = "(" ^ pp (commute e) ^ ")"
+(* Atom names and signatures shared: equal ones are one string (a weak set, the main domain's).  An
+   atom's name prints its expression and a signature joins names, so they can be kilobytes; each
+   computed again after a memo is emptied was a new copy, and the prover's memos keyed by them
+   (`geq_by`, `separated`, `farkas`, `along`) held a copy for each key (IonQ's P6). *)
+module Sigs = Weak.Make (struct type t = string let equal = String.equal let hash = Hashtbl.hash end)
+let sigs = Sigs.create 4096
+let intern (s : string) : string = if Domain.is_main_domain () then Sigs.merge sigs s else s
+(* the prover's memos keyed by linear forms (`geq_by`, `separated`, `farkas`, `along`): a key holds a
+   form's terms, hundreds of bytes to kilobytes, and 1,000,000 of each held gigabytes (IonQ's P6) *)
+let prover_memo_cap = 250_000
+let atom_name (e : idx) : string = intern ("(" ^ pp (commute e) ^ ")")
 
 let rec terms (e : idx) : ((string * int) list * int) =
   match e with
@@ -514,7 +524,7 @@ let by_constant ((t, c) as f : form) (decide : unit -> bool) : bool =
     | Some a -> a
     | None ->
         let a = { yes = None; no = None } in
-        if Hashtbl.length along_memo > 1_000_000 then Hashtbl.reset along_memo;
+        if Hashtbl.length along_memo > prover_memo_cap then Hashtbl.reset along_memo;
         Hashtbl.replace along_memo key a; a in
   match a.yes, a.no with
   | Some (c0, gs, k, lams), _ when c >= c0 && leaf_holds gs f k lams -> incr leaves_checked; true
@@ -546,7 +556,7 @@ let provable_ge_uncached ?(extra = []) (f : form) : bool =
     | Some x -> x
     | None ->
         let x = by_constant f decide in
-        if Hashtbl.length farkas_memo > 1_000_000 then Hashtbl.reset farkas_memo;
+        if Hashtbl.length farkas_memo > prover_memo_cap then Hashtbl.reset farkas_memo;
         Hashtbl.replace farkas_memo key x; x))
   || (!fact_atoms && not !in_lemmas && product_rule fs f)
 
@@ -805,7 +815,7 @@ let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb 
   | Some x -> x
   | None ->
       let x = geq_by ~extra sa ca sb cb in
-      if Hashtbl.length geq_memo > 1_000_000 then Hashtbl.reset geq_memo;
+      if Hashtbl.length geq_memo > prover_memo_cap then Hashtbl.reset geq_memo;
       Hashtbl.replace geq_memo key x; x
 (* ---- `frame-order` (staged option; the check is C4c, Sysc_check.record_frames and frame_cursors) ----
    A unit's records are in two frames: the `.qec` frame (a record the `.qec` names, at the frame's
@@ -855,7 +865,7 @@ let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (b
   | None ->
       let x = apart [] || List.exists (fun e ->
         apart [ fadd e ([], -1) ] && apart [ fadd (fneg e) ([], -1) ]) !facts_ne in
-      if Hashtbl.length separated_memo > 1_000_000 then Hashtbl.reset separated_memo;
+      if Hashtbl.length separated_memo > prover_memo_cap then Hashtbl.reset separated_memo;
       Hashtbl.replace separated_memo key x; x
 
 (* `rising sa sb`: does `provable_ge (sb - sa + c)` only stay true as the constant c grows, so that
@@ -947,14 +957,18 @@ end)
    cursor, met at every step of an allocation) share a hash, and IonQ's P5 spent most of its time
    walking those chains.  A miss computes the same result again; at most 2^18 hash values are kept. *)
 module PhysMemo = struct
-  type 'a t = 'a Gexpr.BoundedIndexMemo.t
-  let create () : 'a t = Gexpr.BoundedIndexMemo.create 4096
-  let find_opt (m : 'a t) (e : idx) : 'a option = Gexpr.BoundedIndexMemo.find_opt m e
+  (* the entries added since the table was emptied: at most 500,000 (a hash keeps up to 32, so a
+     bound on hashes alone let a table hold millions: IonQ's facts memo reached 833 MB) *)
+  type 'a t = { table : 'a Gexpr.BoundedIndexMemo.t; mutable added : int }
+  let cap = 500_000
+  let create () : 'a t = { table = Gexpr.BoundedIndexMemo.create 4096; added = 0 }
+  let find_opt (m : 'a t) (e : idx) : 'a option = Gexpr.BoundedIndexMemo.find_opt m.table e
+  let reset (m : 'a t) : unit = Hashtbl.reset m.table; m.added <- 0
   let replace (m : 'a t) (e : idx) (v : 'a) : unit =
-    if Hashtbl.length m >= 1 lsl 18 then Hashtbl.reset m;
-    Gexpr.BoundedIndexMemo.add m e v
-  let reset (m : 'a t) : unit = Hashtbl.reset m
-  let length (m : 'a t) : int = Hashtbl.length m
+    if m.added >= cap then reset m;
+    m.added <- m.added + 1;
+    Gexpr.BoundedIndexMemo.add m.table e v
+  let length (m : 'a t) : int = m.added
 end
 
 let exact_memo : ((string * int) list * int) PhysMemo.t = PhysMemo.create ()
@@ -1167,7 +1181,7 @@ let rec split_impl (e : idx) : string * int =
         let s, c = split_impl x in (s, c + k)
     | f ->
         let t, c = exact f in
-        (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c) in
+        (intern (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t)), c) in
   if not memo_on || !in_lemmas then compute ()
   else begin
     let key = (!facts_gen, e) in
@@ -1488,7 +1502,8 @@ let reset () =
   Phys.reset node_ids;
   Hashtbl.reset opaque_ids;
   PhysMemo.reset simp_memo;
-  Shape.reset shapes
+  Shape.reset shapes;
+  Sigs.clear sigs
 
 (* SYSC_P5_STATS=1: the sizes of this module's memos and the heap, for a long pass's memory *)
 let memo_stats () =
@@ -1507,7 +1522,8 @@ let memo_stats () =
 let memo_sizes () =
   let mb x = Obj.reachable_words (Obj.repr x) * 8 / 1048576 in
   let key_bytes t = Hashtbl.fold (fun k _ n -> n + String.length k) t 0 in
-  Printf.sprintf "MB: poly %d exact %d fact %d simp %d atom_expr %d (keys %d) monus_parts %d (keys %d) node_ids %d opaque %d split %d sig %d"
+  Printf.sprintf "MB: poly %d exact %d fact %d simp %d atom_expr %d (keys %d) monus_parts %d (keys %d) node_ids %d opaque %d split %d sig %d geq %d farkas %d along %d separated %d tf %d ge %d"
     (mb poly_memo) (mb exact_memo) (mb fact_memo) (mb simp_memo)
     (mb atom_expr) (key_bytes atom_expr / 1048576) (mb monus_parts) (key_bytes monus_parts / 1048576)
     (mb node_ids) (mb opaque_ids) (mb split_memo) (mb sig_terms_memo)
+    (mb geq_memo) (mb farkas_memo) (mb along_memo) (mb separated_memo) (mb tf_memo) (mb ge_memo)

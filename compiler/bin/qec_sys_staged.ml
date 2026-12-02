@@ -49,6 +49,7 @@ let () =
   Compile_profile.gc_defaults ();
   try
     (match Compile_profile.heap_budget () with Ok () -> () | Error m -> raise (Sysc_ir.Refused m));
+    Compile_profile.memprof_live ();
     let args = Array.to_list Sys.argv in
     let get flag = let rec go = function
         | f :: v :: _ when f = flag -> Some v

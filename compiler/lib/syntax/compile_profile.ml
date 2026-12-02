@@ -57,6 +57,8 @@ let gc_defaults () =
    Anything else (`8.5G`, `8500MB`, 0) is an error, returned to the caller: a budget that was
    asked for and is not in force would be learnt of ten minutes later, at the memory it was
    meant to prevent. *)
+(* the heap budget's check, when the live profile below runs the one Memprof session *)
+let budget_sample : (Gc.Memprof.allocation -> unit) option ref = ref None
 let heap_collections = ref 0
 let heap_seconds = ref 0.0
 let words_per_mb = 1048576 / (Sys.word_size / 8)
@@ -100,6 +102,65 @@ let heap_budget () : (unit, string) result =
           end
         end;
         None in
-      ignore (Gc.Memprof.start ~sampling_rate:1e-6 ~callstack_size:0
-                { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = sample; alloc_major = sample });
-      Ok ()
+      if Sys.getenv_opt "SYSC_MEMPROF" <> None then begin budget_sample := Some (fun a -> ignore (sample a)); Ok () end
+      else begin
+        ignore (Gc.Memprof.start ~sampling_rate:1e-6 ~callstack_size:0
+                  { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = sample; alloc_major = sample });
+        Ok ()
+      end
+
+(* SYSC_MEMPROF=FILE[:RATE] (diagnostics only, as the VM's FORMALRV_VM_MEMPROF with
+   FORMALRV_VM_MEMPROF_LIVE): what holds the memory.  The words sampled (RATE a word, default 1e-5)
+   and still reachable, by the stack that allocated them, written to FILE every ten minutes and at
+   exit, so a compile stopped for its memory leaves the last picture.  The heap budget, when set,
+   is checked at the same samples (one Memprof session runs at a time).  It changes no output.
+   Call after `heap_budget`. *)
+let memprof_live () : unit =
+  match Sys.getenv_opt "SYSC_MEMPROF" with
+  | None -> ()
+  | Some spec ->
+      let path, rate = match String.rindex_opt spec ':' with
+        | Some i when i > 1 && Option.is_some (float_of_string_opt (String.sub spec (i + 1) (String.length spec - i - 1))) ->
+            String.sub spec 0 i, float_of_string (String.sub spec (i + 1) (String.length spec - i - 1))
+        | _ -> spec, 1e-5 in
+      let live : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
+      let last = ref (Unix.gettimeofday ()) in
+      let dump () =
+        let total = Hashtbl.fold (fun _ r n -> n + max 0 !r) live 0 in
+        let incl = Hashtbl.create 1024 in
+        Hashtbl.iter (fun key r -> if !r > 0 then
+          List.iter (fun f -> Hashtbl.replace incl f (!r + Option.value ~default:0 (Hashtbl.find_opt incl f)))
+            (List.sort_uniq compare (String.split_on_char ';' key))) live;
+        let top t n = Hashtbl.fold (fun k v acc -> (v, k) :: acc) t [] |> List.sort compare |> List.rev
+          |> List.filteri (fun i _ -> i < n) in
+        let mb n = float n *. 8. /. rate /. 1048576. in
+        (try
+           let o = open_out (path ^ ".tmp") in
+           Printf.fprintf o "live samples %d, estimated %.0f MB, heap %d MB, at %.0f s\n" total (mb total) (heap_mb ())
+             (Unix.gettimeofday ());
+           List.iter (fun (v, k) -> Printf.fprintf o "liveincl %.0f MB %s\n" (mb v) k) (top incl 60);
+           List.iter (fun (v, k) -> Printf.fprintf o "livestack %.0f MB %s\n" (mb !v) k)
+             (top (let t = Hashtbl.create 64 in Hashtbl.iter (fun k r -> if !r > 0 then Hashtbl.replace t k r) live; t) 60
+              |> List.map (fun (r, k) -> (r, k)));
+           close_out o; Sys.rename (path ^ ".tmp") path
+         with _ -> ()) in
+      let record (a : Gc.Memprof.allocation) =
+        (match !budget_sample with Some f -> f a | None -> ());
+        if not (Domain.is_main_domain ()) then None else begin
+          let names = match Printexc.backtrace_slots a.Gc.Memprof.callstack with
+            | None -> [] | Some s -> List.filter_map Printexc.Slot.name (Array.to_list s) in
+          (* the innermost frames, innermost last *)
+          let names = List.filteri (fun i _ -> i < 14) names in
+          let key = String.concat ";" (List.rev names) in
+          let cell = match Hashtbl.find_opt live key with
+            | Some r -> r | None -> let r = ref 0 in Hashtbl.add live key r; r in
+          cell := !cell + a.Gc.Memprof.n_samples;
+          let now = Unix.gettimeofday () in
+          if now -. !last > 600. then begin last := now; dump () end;
+          Some (cell, a.Gc.Memprof.n_samples)
+        end in
+      let freed (cell, n) = cell := !cell - n in
+      ignore (Gc.Memprof.start ~sampling_rate:rate ~callstack_size:32
+                { Gc.Memprof.alloc_minor = record; alloc_major = record; promote = (fun t -> Some t);
+                  dealloc_minor = freed; dealloc_major = freed });
+      at_exit (fun () -> Gc.full_major (); dump ())

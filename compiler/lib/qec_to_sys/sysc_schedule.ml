@@ -1049,6 +1049,7 @@ let prof_open : string list ref = ref []
 (* `occurs`'s memos, one a variable, and `clean`'s (below; here for the live report) *)
 let occurs_memo : (string, bool Sysc_ir.PhysNode.t) Hashtbl.t = Hashtbl.create 8
 let occurs_entries = ref 0
+let prof_last_sizes = ref 0.
 let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
 let prof_last_live = ref 0.
 let current_unit_name : string ref = ref ""
@@ -1075,6 +1076,13 @@ let prof (cat : string) (f : unit -> 'a) : 'a =
             (Hashtbl.length occurs_memo) (Hashtbl.fold (fun _ m n -> n + Sysc_ir.PhysNode.length m) occurs_memo 0)
             (Hashtbl.length clean_memo) (Sysc_lin.memo_stats ());
           Printf.eprintf "[live memos] vars %d hashes\n%!" (Hashtbl.length Sysc_ir.vars_memo);
+          (* every five minutes, what each memo reaches (a walk of the memos: seconds) *)
+          if now -. !prof_last_sizes > 300. then begin
+            prof_last_sizes := now;
+            Printf.eprintf "[live sizes] %s; clean %d MB; occurs %d MB\n%!" (Sysc_lin.memo_sizes ())
+              (Obj.reachable_words (Obj.repr clean_memo) * 8 / 1048576)
+              (Obj.reachable_words (Obj.repr occurs_memo) * 8 / 1048576)
+          end;
           Printf.eprintf "[live] %s: %s | open: %s
 %!" !current_unit_name
             (String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s %.0f" k v) l))
@@ -5495,6 +5503,7 @@ let reset () =
   current_unit_name := "";
   prof_open := [];
   prof_last_live := 0.;
+  prof_last_sizes := 0.;
   unit_contract := None;
   unit_derived := false;
   PhysProg.reset summary_memo;

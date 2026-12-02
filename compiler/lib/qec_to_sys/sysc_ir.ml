@@ -279,6 +279,7 @@ end)
 (* by identity with bounded chains (Gexpr.BoundedIndexMemo): `PhysNode` hashes by `Hashtbl.hash`, and
    the similar clocks of a large unit's P6 kept one growing chain (IonQ) *)
 let vars_memo : string list Gexpr.BoundedIndexMemo.t = Gexpr.BoundedIndexMemo.create 4096
+let vars_added = ref 0   (* entries since it was emptied: at most 500,000 *)
 
 let union_vars a b = List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) a b
 
@@ -325,7 +326,8 @@ let rec expr_vars (e : idx) : string list =
             | RecBand (a, b, c) -> union (union (expr_vars a) (expr_vars b)) (expr_vars c)
             | Sum (v, a, b) -> union (expr_vars a) (List.filter (fun x -> x <> v) (expr_vars b))
             | Lit _ | Var _ -> [] in
-          if Hashtbl.length vars_memo >= 1 lsl 18 then Hashtbl.reset vars_memo;
+          if !vars_added >= 500_000 then begin Hashtbl.reset vars_memo; vars_added := 0 end;
+          incr vars_added;
           Gexpr.BoundedIndexMemo.add vars_memo e vs; vs
 
 (* Replace every presence `1 - (1 - e)` whose `e` mentions `v`, in a monotone position
@@ -393,4 +395,5 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Hashtbl.reset vars_memo;
+  vars_added := 0;
   closed_spans := false
