@@ -1094,12 +1094,21 @@ let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) 
   let both f a b =
     match (go a, go b) with Some a', Some b' -> Some (f a' b') | _ -> None
   in
+  (* a sum, product or difference whose operands bound to themselves bounds to itself: the same
+     pair as `both` builds, the node kept instead of two copies (IonQ's P6 held 1.5 GB of bounds,
+     each a copy of its expression) *)
+  let kept f a b =
+    match (go a, go b) with
+    | Some ((la, ha) as a'), Some ((lb, hb) as b') ->
+        if la == a && ha == a && lb == b && hb == b then Some (x, x) else Some (f a' b')
+    | _ -> None
+  in
   match x with
   | Lit _ -> Some (x, x)
   | Var u -> if String.equal u v then Some (lo, fold (Sub (hi, Lit 1))) else Some (x, x)
-  | Add (a, b) -> both (fun (la, ha) (lb, hb) -> (Add (la, lb), Add (ha, hb))) a b
-  | Mul (a, b) -> both (fun (la, ha) (lb, hb) -> (Mul (la, lb), Mul (ha, hb))) a b
-  | Sub (a, b) -> both (fun (la, ha) (lb, hb) -> (Sub (la, hb), Sub (ha, lb))) a b
+  | Add (a, b) -> kept (fun (la, ha) (lb, hb) -> (Add (la, lb), Add (ha, hb))) a b
+  | Mul (a, b) -> kept (fun (la, ha) (lb, hb) -> (Mul (la, lb), Mul (ha, hb))) a b
+  | Sub (a, b) -> kept (fun (la, ha) (lb, hb) -> (Sub (la, hb), Sub (ha, lb))) a b
   | Div (a, b) when !tight_division && not (contains b) ->
       (* A divisor that does not mention the binder has one value over the whole
          range, and natural division is monotone in its dividend for every
@@ -1160,7 +1169,7 @@ let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) 
 let bound_over ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : idx option =
   if not (mentions v x) then Some x
   else if mentions v lo || mentions v hi then None
-  else Option.map (fun (_, h) -> fold h) (extremes ~preserve_invariants ~v ~lo ~hi x)
+  else Option.map (fun (_, h) -> fold_shared h) (extremes ~preserve_invariants ~v ~lo ~hi x)
 
 (* ── Scratch (FORMALRV_CASE_BOUND=1): a case-split bound of a per-trip width. ──
 
