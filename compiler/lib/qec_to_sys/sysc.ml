@@ -1727,7 +1727,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
            they are dropped between units (each unit folds under its own physical
            cache).  Sysc_lin's atom table is not a cache: it is kept. *)
         Hashtbl.reset Sysc_syscall.key_memo;
-        Sysc_ir.PhysNode.reset Sysc_ir.vars_memo;
+        Hashtbl.reset Sysc_ir.vars_memo;
         Sysc_lin.PhysMemo.reset Sysc_lin.exact_memo;
         Sysc_lin.PhysMemo.reset Sysc_lin.poly_memo;
         Sysc_lin.PhysMemo.reset Sysc_lin.simp_memo;

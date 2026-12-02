@@ -1046,6 +1046,10 @@ let prof_times : (string, float ref) Hashtbl.t = Hashtbl.create 16
 let prof_live = match Sys.getenv_opt "SYSC_PROFILE_LIVE" with
   | Some s -> (match float_of_string_opt s with Some x when x > 0. -> Some x | _ -> None) | None -> None
 let prof_open : string list ref = ref []
+(* `occurs`'s memos, one a variable, and `clean`'s (below; here for the live report) *)
+let occurs_memo : (string, bool Sysc_ir.PhysNode.t) Hashtbl.t = Hashtbl.create 8
+let occurs_entries = ref 0
+let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
 let prof_last_live = ref 0.
 let current_unit_name : string ref = ref ""
 let prof (cat : string) (f : unit -> 'a) : 'a =
@@ -1066,6 +1070,11 @@ let prof (cat : string) (f : unit -> 'a) : 'a =
           let rec squash = function
             | a :: (b :: _ as r) when a = b -> (match squash r with (x, n) :: r' -> (x, n + 1) :: r' | [] -> [])
             | a :: r -> (a, 1) :: squash r | [] -> [] in
+          (* the sizes of the scheduler's and Sysc_lin's memos, and the heap *)
+          Printf.eprintf "[live memos] %s: occurs %d variables %d entries; clean %d; %s\n%!" !current_unit_name
+            (Hashtbl.length occurs_memo) (Hashtbl.fold (fun _ m n -> n + Sysc_ir.PhysNode.length m) occurs_memo 0)
+            (Hashtbl.length clean_memo) (Sysc_lin.memo_stats ());
+          Printf.eprintf "[live memos] vars %d hashes\n%!" (Hashtbl.length Sysc_ir.vars_memo);
           Printf.eprintf "[live] %s: %s | open: %s
 %!" !current_unit_name
             (String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s %.0f" k v) l))
@@ -1105,7 +1114,6 @@ let prof_count (cat : string) =
    walked directly; an index of more than `occurs_budget` nodes is walked with a memo per variable that reads
    each shared node once (physical identity).  A memo for every index cost 14 of the 15 s emission still took:
    similar indices hash alike, and chains of thousands of entries were scanned. *)
-let occurs_memo : (string, bool Sysc_ir.PhysNode.t) Hashtbl.t = Hashtbl.create 8
 let occurs_budget = 256
 let occurs (v : string) (e : idx) : bool =
   let budget = ref occurs_budget in
@@ -1125,10 +1133,12 @@ let occurs (v : string) (e : idx) : bool =
   match small e with
   | r -> r
   | exception Exit ->
+  (* at most 2,000,000 entries over all the variables' memos (each could hold as many before) *)
+  if !occurs_entries > 2_000_000 then begin Hashtbl.reset occurs_memo; occurs_entries := 0 end;
   let memo = match Hashtbl.find_opt occurs_memo v with
-    | Some m -> if Sysc_ir.PhysNode.length m > 2_000_000 then Sysc_ir.PhysNode.reset m; m
+    | Some m -> m
     | None ->
-        if Hashtbl.length occurs_memo >= 64 then Hashtbl.reset occurs_memo;
+        if Hashtbl.length occurs_memo >= 64 then begin Hashtbl.reset occurs_memo; occurs_entries := 0 end;
         let m = Sysc_ir.PhysNode.create 1024 in Hashtbl.replace occurs_memo v m; m in
   let rec go (x : idx) = match x with
     | Lit _ -> false
@@ -1144,10 +1154,10 @@ let occurs (v : string) (e : idx) : bool =
               | RecBand (a, b, c) -> go a || go b || go c
               | Sum (w, n, b) -> go n || (not (String.equal w v) && go b)
               | Lit _ | Var _ -> false in
+            incr occurs_entries;
             Sysc_ir.PhysNode.replace memo x r; r in
   go e
 
-let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
 let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let clean (e : idx) : idx = prof "clean" (fun () ->
   prof_count "clean calls";
@@ -2783,11 +2793,29 @@ let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : acce
    pair, the same answer, with `may_overlap` asked only where that answer needs it. *)
 type centry = { c_item : int; c_w : bool; c_m : bool; c_sp : Sysc_lin.span }
 
+(* A matrix of booleans, a bit an entry.  `bool array array` takes a word an entry, 8 n^2 bytes for
+   a loop body of n items (IonQ's bodies of thousands of items: gigabytes for one loop). *)
+module Bitmat = struct
+  type t = { cols : int; bits : Bytes.t }
+  let create (rows : int) (cols : int) : t = { cols; bits = Bytes.make ((rows * cols + 7) / 8) '\000' }
+  let get (m : t) (i : int) (j : int) : bool =
+    let k = i * m.cols + j in Char.code (Bytes.get m.bits (k lsr 3)) land (1 lsl (k land 7)) <> 0
+  let set (m : t) (i : int) (j : int) : unit =
+    let k = i * m.cols + j in let b = k lsr 3 in
+    Bytes.set m.bits b (Char.unsafe_chr (Char.code (Bytes.get m.bits b) lor (1 lsl (k land 7))))
+  (* the bits past the last entry are never set *)
+  let any (m : t) : bool = Bytes.exists (fun c -> c <> '\000') m.bits
+  let count (m : t) : int =
+    let n = ref 0 in
+    Bytes.iter (fun c -> let x = ref (Char.code c) in while !x <> 0 do incr n; x := !x land (!x - 1) done) m.bits;
+    !n
+end
+
 let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false)
     ~(skip_a : int -> bool) ~(skip_b : int -> bool)
-    (a : access list array) (b : access list array) : bool array array =
+    (a : access list array) (b : access list array) : Bitmat.t =
   let na = Array.length a and nb = Array.length b in
-  let res = Array.init na (fun _ -> Array.make nb false) in
+  let res = Bitmat.create na nb in
   (* per space: the entries of each side, zero lengths dropped (they overlap nothing) *)
   let spaces : (string, centry list ref * centry list ref) Hashtbl.t = Hashtbl.create 8 in
   let side sp = match Hashtbl.find_opt spaces sp with
@@ -2813,11 +2841,11 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
       (* a negative length (never seen in practice): every pair it takes part in, directly *)
       let negx = List.filter (fun e -> kind e = `Neg) xs and negy = List.filter (fun e -> kind e = `Neg) ys in
       List.iter (fun x -> List.iter (fun y ->
-        if not res.(x.c_item).(y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
-          res.(x.c_item).(y.c_item) <- true) ys) negx;
+        if not (Bitmat.get res x.c_item y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
+          Bitmat.set res x.c_item y.c_item) ys) negx;
       List.iter (fun y -> List.iter (fun x ->
-        if kind x <> `Neg && not res.(x.c_item).(y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
-          res.(x.c_item).(y.c_item) <- true) xs) negy;
+        if kind x <> `Neg && not (Bitmat.get res x.c_item y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
+          Bitmat.set res x.c_item y.c_item) xs) negy;
       let xs = List.filter (fun e -> kind e <> `Neg) xs and ys = List.filter (fun e -> kind e <> `Neg) ys in
       (* symbolic lengths: every eligible pair with a nonzero span *)
       let items_of side_l n =
@@ -2830,8 +2858,8 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
         let ax, sx = items_of xs na and ay, sy = items_of ys nb in
         for ca = 0 to 3 do for cb = 0 to 3 do if cls_ok ca cb then begin
           for i = 0 to na - 1 do
-            if sx.(ca).(i) then (for j = 0 to nb - 1 do if ay.(cb).(j) then res.(i).(j) <- true done)
-            else if ax.(ca).(i) then (for j = 0 to nb - 1 do if sy.(cb).(j) then res.(i).(j) <- true done)
+            if sx.(ca).(i) then (for j = 0 to nb - 1 do if ay.(cb).(j) then Bitmat.set res i j done)
+            else if ax.(ca).(i) then (for j = 0 to nb - 1 do if sy.(cb).(j) then Bitmat.set res i j done)
           done
         end done done
       end;
@@ -2864,13 +2892,12 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
                 else (open_y.(c).(e.c_item) <- open_y.(c).(e.c_item) - 1; live_y.(c) <- live_y.(c) - 1)
               end else begin
                 if side = 0 then begin
-                  let row = res.(e.c_item) in
                   for cb = 0 to 3 do if live_y.(cb) > 0 && cls_ok c cb then
-                    Array.iteri (fun j k -> if k > 0 then row.(j) <- true) open_y.(cb) done;
+                    Array.iteri (fun j k -> if k > 0 then Bitmat.set res e.c_item j) open_y.(cb) done;
                   open_x.(c).(e.c_item) <- open_x.(c).(e.c_item) + 1; live_x.(c) <- live_x.(c) + 1
                 end else begin
                   for ca = 0 to 3 do if live_x.(ca) > 0 && cls_ok ca c then
-                    Array.iteri (fun i k -> if k > 0 then res.(i).(e.c_item) <- true) open_x.(ca) done;
+                    Array.iteri (fun i k -> if k > 0 then Bitmat.set res i e.c_item) open_x.(ca) done;
                   open_y.(c).(e.c_item) <- open_y.(c).(e.c_item) + 1; live_y.(c) <- live_y.(c) + 1
                 end
               end) ev) sx;
@@ -2920,9 +2947,9 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
                  | _ ->
                      if not (settled lo n lo' n') then begin
                        let open_pair = List.exists (fun x -> List.exists (fun y ->
-                           not res.(x.c_item).(y.c_item) && eligible x y) yes) xes in
+                           not (Bitmat.get res x.c_item y.c_item) && eligible x y) yes) xes in
                        if open_pair && Sysc_lin.may_overlap { Sysc_lin.sig_ = s; lo; len = Some n } { Sysc_lin.sig_ = s'; lo = lo'; len = Some n' } then
-                         List.iter (fun x -> List.iter (fun y -> if eligible x y then res.(x.c_item).(y.c_item) <- true) yes) xes
+                         List.iter (fun x -> List.iter (fun y -> if eligible x y then Bitmat.set res x.c_item y.c_item) yes) xes
                      end;
                      walk rest) in
           walk yk) xk
@@ -3269,7 +3296,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let from =
       let read, _ = selector_reads (Array.map (fun x -> if book0 x then None else Some x.p_item) arr) in
       Array.mapi (fun j y -> if read.(j) >= 0 then min y.p_t arr.(read.(j)).p_t else y.p_t) arr in
-    let suspect : bool array array Lazy.t = lazy (prof "pipeline all_free" @@ fun () ->
+    let suspect : Bitmat.t Lazy.t = lazy (prof "pipeline all_free" @@ fun () ->
       with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1))) ]
         (exists_at (Add (Var "rv_pipedist", Lit 1))) @@ fun () ->
       (let base_acc = prof "pipeline all_free base" base_accs in
@@ -3286,8 +3313,10 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
       | Some r -> r
       | None when !frames_only_loop || Sysc_expand.trips_independent v -> 0
       (* no pair that can meet at any distance overlaps in time: nothing to read (F56) *)
-      | None when not (Array.exists Fun.id (Array.mapi (fun i x -> Array.exists Fun.id (Array.mapi (fun j _ ->
-                         (Lazy.force suspect).(i).(j) && x.p_end - from.(j) > 0) arr)) arr)) ->
+      | None when (let sus = Lazy.force suspect and n = Array.length arr in
+                   let rec row i = i < n && (col i 0 || row (i + 1))
+                   and col i j = j < n && ((Bitmat.get sus i j && arr.(i).p_end - from.(j) > 0) || col i (j + 1)) in
+                   not (row 0)) ->
           Hashtbl.replace memo d 0; 0
       | None -> prof "pipeline need" @@ fun () ->
           with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
@@ -3313,11 +3342,8 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
              windowed access ends no later and starts no earlier; a guard starts at its read,
              `from`), so that the first pairs that conflict settle m and the rest are skipped
              by the test below: the same m *)
-          let pairs = List.concat (List.init (Array.length arr) (fun i ->
-            List.init (Array.length arr) (fun j -> (arr.(i).p_end - from.(j), i, j)))) in
-          let pairs = List.stable_sort (fun (a, _, _) (b, _, _) -> compare b a) pairs in
-          List.iter (fun (_, i, j) -> let x = arr.(i) and y = arr.(j) in
-            if not (book x) && not (book y) && x.p_end - from.(j) > !m && (Lazy.force suspect).(i).(j) then begin
+          let visit (i : int) (j : int) = let x = arr.(i) and y = arr.(j) in
+            if not (book x) && not (book y) && x.p_end - from.(j) > !m && Bitmat.get (Lazy.force suspect) i j then begin
               let wx = win x and wy = win y in
               if wx = None && wy = None then begin
                 if conflict ~member_a:(member i) ~member_b:(member j) (Lazy.force base_acc.(i)) (Lazy.force sh.(j))
@@ -3368,14 +3394,51 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                     end) (Lazy.force sh.(j))) (Lazy.force base_acc.(i))
                 with Capped -> ())
               end
-            end) pairs;
+            end in
+          (* The pairs in decreasing order of x's end less y's start, read off the items sorted by
+             end and by start through a heap of one entry per item (the list of every pair, sorted,
+             was 56 n^2 bytes and its sorted copy as many again: IonQ's loop bodies of thousands of
+             items).  A pair's need is at most its value, so m is the most of the needs in any
+             order, and once the largest value left is at most m no pair can raise it. *)
+          let n = Array.length arr in
+          let by_end = Array.init n Fun.id and by_from = Array.init n Fun.id in
+          Array.stable_sort (fun a b -> compare arr.(b).p_end arr.(a).p_end) by_end;
+          Array.stable_sort (fun a b -> compare from.(a) from.(b)) by_from;
+          let hv = Array.make (max n 1) 0 and hr = Array.make (max n 1) 0 and hk = Array.make (max n 1) 0 in
+          let size = ref 0 in
+          let swap a b =
+            let t = hv.(a) in hv.(a) <- hv.(b); hv.(b) <- t;
+            let t = hr.(a) in hr.(a) <- hr.(b); hr.(b) <- t;
+            let t = hk.(a) in hk.(a) <- hk.(b); hk.(b) <- t in
+          let push v r k =
+            let c = ref !size in
+            hv.(!c) <- v; hr.(!c) <- r; hk.(!c) <- k; incr size;
+            while !c > 0 && hv.((!c - 1) / 2) < hv.(!c) do swap !c ((!c - 1) / 2); c := (!c - 1) / 2 done in
+          let pop () =
+            decr size; swap 0 !size;
+            let c = ref 0 and go_on = ref true in
+            while !go_on do
+              let l = 2 * !c + 1 and r = 2 * !c + 2 in
+              let big = ref !c in
+              if l < !size && hv.(l) > hv.(!big) then big := l;
+              if r < !size && hv.(r) > hv.(!big) then big := r;
+              if !big = !c then go_on := false else (swap !c !big; c := !big)
+            done in
+          let value r k = arr.(by_end.(r)).p_end - from.(by_from.(k)) in
+          for r = 0 to n - 1 do push (value r 0) r 0 done;
+          while !size > 0 && hv.(0) > !m do
+            let r = hr.(0) and k = hk.(0) in
+            pop ();
+            visit by_end.(r) by_from.(k);
+            if k + 1 < n then push (value r (k + 1)) r (k + 1)
+          done;
           Hashtbl.replace memo d !m; !m in
     let ceil_div a b = (a + b - 1) / b in
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  When
        no pair conflicts there, no distance does, and only the services bound the period. *)
     let all_free =
       !frames_only_loop || Sysc_expand.trips_independent v ||
-      not (Array.exists (Array.exists Fun.id) (Lazy.force suspect)) in
+      not (Bitmat.any (Lazy.force suspect)) in
     (* otherwise at most 64 distances are examined: a period is never below span/64 *)
     let reach = if n <= 4 then 4096 else 64 in
     (* at most 512 trips superposed when no distance conflicts (the superposition is checked
@@ -3399,7 +3462,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     (let dt = Unix.gettimeofday () -. t_loop in
      if dt > 10.0 && Sys.getenv_opt "SYSC_PROFILE" = Some "1" then begin
        let sus = if Lazy.is_val suspect then
-           Array.fold_left (fun a r -> Array.fold_left (fun a b -> if b then a + 1 else a) a r) 0 (Lazy.force suspect) else -1 in
+           Bitmat.count (Lazy.force suspect) else -1 in
        Printf.eprintf "[sysc]     pipeline %s: %d items, span %d, pitch %d, %d distances examined, %d suspect pairs, %.1f s
 %!"
          v n span p (Hashtbl.length memo) sus dt
@@ -5404,6 +5467,7 @@ let reset () =
   c6_checked := 0;
   Hashtbl.reset prof_times;
   Hashtbl.reset occurs_memo;
+  occurs_entries := 0;
   Hashtbl.reset clean_memo;
   exact_ranks := [];
   min_arms := false;

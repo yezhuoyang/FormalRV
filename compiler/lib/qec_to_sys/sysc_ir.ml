@@ -276,7 +276,9 @@ module PhysNode = Hashtbl.Make (struct
   let hash = Hashtbl.hash
 end)
 
-let vars_memo : string list PhysNode.t = PhysNode.create 4096
+(* by identity with bounded chains (Gexpr.BoundedIndexMemo): `PhysNode` hashes by `Hashtbl.hash`, and
+   the similar clocks of a large unit's P6 kept one growing chain (IonQ) *)
+let vars_memo : string list Gexpr.BoundedIndexMemo.t = Gexpr.BoundedIndexMemo.create 4096
 
 let union_vars a b = List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) a b
 
@@ -311,7 +313,7 @@ let rec expr_vars (e : idx) : string list =
       match small_vars e with
       | vs -> vs
       | exception Too_large ->
-      match PhysNode.find_opt vars_memo e with
+      match Gexpr.BoundedIndexMemo.find_opt vars_memo e with
       | Some vs -> vs
       | None ->
           let union = union_vars in
@@ -323,8 +325,8 @@ let rec expr_vars (e : idx) : string list =
             | RecBand (a, b, c) -> union (union (expr_vars a) (expr_vars b)) (expr_vars c)
             | Sum (v, a, b) -> union (expr_vars a) (List.filter (fun x -> x <> v) (expr_vars b))
             | Lit _ | Var _ -> [] in
-          if PhysNode.length vars_memo > 2_000_000 then PhysNode.reset vars_memo;
-          PhysNode.replace vars_memo e vs; vs
+          if Hashtbl.length vars_memo >= 1 lsl 18 then Hashtbl.reset vars_memo;
+          Gexpr.BoundedIndexMemo.add vars_memo e vs; vs
 
 (* Replace every presence `1 - (1 - e)` whose `e` mentions `v`, in a monotone position
    (under sums and products only), by 1: an upper bound of a width or span, which is a
@@ -390,5 +392,5 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
-  PhysNode.reset vars_memo;
+  Hashtbl.reset vars_memo;
   closed_spans := false
