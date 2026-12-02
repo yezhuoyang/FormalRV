@@ -1,0 +1,8 @@
+machine { qubits: 400000 total, decoders: 2000 total, factories: 4 total, classical_data_bandwidth: 10000000 bits/us, qubit_routing_bandwidth: 10000000 qubits/us, ancilla_bandwidth: 10000000 qubits/us, max_parallel_gates: 1000000 total, decoder_bandwidth: 1 bits/us, gate1q_ns: 200000 ns, gate2q_ns: 200000 ns, measure_ns: 200000 ns, reset_ns: 200000 ns, route_latency_ns: 421400 ns, decoder_latency_ns: 846200 ns, magic_state_latency_ns: 111150000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total }
+spec factory:
+  resource { output_qubits: 102 total, workspace_qubits: 319 total, latency: 2400000 ns, gates: 160 total, decoders: 1 total, classical_data_bandwidth: 160 bits/us, qubit_routing_bandwidth: 102 qubits/us }
+spec factory_ccz:
+  resource { output_qubits: 306 total, workspace_qubits: 319 total, latency: 111150000 ns, gates: 160 total, decoders: 1 total, classical_data_bandwidth: 160 bits/us, qubit_routing_bandwidth: 306 qubits/us }
+spec premise.clifford_frame:
+  resource { latency: 40 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2609.05625 Sec. idle-frame-clearing: a Clifford gate within a block is tracked in the block's Clifford frame; clearing by logical CliNR runs while the block is idle, without extending the critical path"

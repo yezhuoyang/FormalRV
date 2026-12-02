@@ -21,5 +21,7 @@ paper's number of verification rounds of a cat state. The lowering to cat-state 
 (`prepare_qec --opt cat-measure`) takes its representatives from this declaration and writes into a `.qec`
 only the rows that its statements use. The catalog has no cat declaration of Q66 or C6 yet.
 
-No machine input exists yet: the route constant, the factory contract and the premises of the
-[design note](../../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md) are not written.
+| Folder | Content |
+|---|---|
+| [`Instance/`](Instance/README.md) | the secp256k1 point: `secp256k1.inputs` (the `--point` of the stages) and `spec.args` (the `--specialize` arguments) |
+| [`Standard/`](Standard/README.md) | the layout of the paper's lanes (`IonQ.layout`), the machine with the factory contracts and the Clifford-frame premise (`IonQ.machine`), and the recipe of the run: encoded listing, system listing, VM. The system stage needs more than 24 GB of memory; no verdict exists yet |

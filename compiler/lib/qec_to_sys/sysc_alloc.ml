@@ -34,7 +34,12 @@ type widths = { w_anc : idx; w_is : idx; w_ic : idx }
    The structural widths and the placement use the same `reserve`, so every band
    still lies inside what its caller reserved, and bands stay disjoint. *)
 let t_simp = ref 0.0 and t_norm = ref 0.0 and t_bound = ref 0.0 and t_fold = ref 0.0
-let tick r f x = let t0 = Unix.gettimeofday () in let y = f x in r := !r +. (Unix.gettimeofday () -. t0); y
+let p5_stats = Sys.getenv_opt "SYSC_P5_STATS" = Some "1"
+let p5_last = ref 0.0
+let tick r f x = let t0 = Unix.gettimeofday () in let y = f x in r := !r +. (Unix.gettimeofday () -. t0);
+  if p5_stats && t0 -. !p5_last > 60.0 then begin
+    p5_last := t0; Printf.eprintf "[p5 stats] %s\n%!" (Sysc_lin.memo_stats ()) end;
+  y
 let exact (e : idx) : idx =
   let e = tick t_fold fold e in
   let e = tick t_simp Sysc_lin.simplify_exact e in
@@ -353,5 +358,6 @@ let reset () =
   t_norm := 0.0;
   t_bound := 0.0;
   t_fold := 0.0;
+  p5_last := 0.0;
   exact_ranks := [];
   Hashtbl.reset recursions

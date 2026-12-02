@@ -1449,3 +1449,15 @@ let reset () =
   Phys.reset node_ids;
   Hashtbl.reset opaque_ids;
   Phys.reset simp_memo
+
+(* SYSC_P5_STATS=1: the sizes of this module's memos and the heap, for a long pass's memory *)
+let memo_stats () =
+  let st = Gc.quick_stat () in
+  Printf.sprintf "heap %d MB; poly %d exact %d fact %d simp %d split %d atom_expr %d monus_parts %d node_ids %d div %d prod %d monus_atoms %d tf %d ge %d geq %d farkas %d along %d separated %d gen_parent %d cert %d sig %d"
+    (st.Gc.heap_words * 8 / 1048576)
+    (Phys.length poly_memo) (Phys.length exact_memo) (Phys.length fact_memo) (Phys.length simp_memo)
+    (Hashtbl.length split_memo) (Hashtbl.length atom_expr) (Hashtbl.length monus_parts) (Phys.length node_ids)
+    (Hashtbl.length div_atoms) (Hashtbl.length prod_atoms) (Hashtbl.length monus_atoms)
+    (Hashtbl.length tf_memo) (Hashtbl.length ge_memo) (Hashtbl.length geq_memo) (Hashtbl.length farkas_memo)
+    (Hashtbl.length along_memo) (Hashtbl.length separated_memo) (Hashtbl.length gen_parent)
+    (Hashtbl.length cert_seen) (Hashtbl.length sig_terms_memo)

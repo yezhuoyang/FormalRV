@@ -1,0 +1,9 @@
+X Q102 d=9 wires=[0, 257) per=4 lane=L slot=0
+Ylo Q102 d=9 wires=[257, 515) per=4 lane=L slot=4
+Yhi Q102 d=9 wires=[515, 603) per=10 lane=H slot=0
+Ulo Q102 d=9 wires=[603, 861) per=4 lane=L slot=8
+Uhi Q102 d=9 wires=[861, 949) per=10 lane=H slot=10
+F Q102 d=9 wires=[949, 955) per=6
+C Q102 d=9 wires=[955, 1213) per=4 lane=L slot=12
+T Q102 d=9 wires=[1213, 1469) per=4 lane=L slot=16
+I Q102 d=9 wires=[1469, 1506) per=20
