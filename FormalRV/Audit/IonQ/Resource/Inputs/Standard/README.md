@@ -83,7 +83,7 @@ every gadget the lowering refuses.
 **2. The system listing:**
 
 ```sh
-OCAMLRUNPARAM=b,o=40 SYSC_PROFILE=1 SYSC_P5_STATS=1 SYSC_P6_CACHE=$OUT/p6cache \
+OCAMLRUNPARAM=b,o=40 SYSC_C5=off SYSC_PROFILE=1 SYSC_P5_STATS=1 SYSC_P6_CACHE=$OUT/p6cache \
 compiler/_build/default/bin/qec_sys_staged.exe $OUT/IonQ.qec \
   --machine $I/Standard/IonQ.machine --maintenance background --point $I/Instance/secp256k1.inputs \
   --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,normal-keys,wide-powers,premise=clifford_frame \
@@ -94,16 +94,22 @@ The option list is the other audits' standard list with three changes: `frame-or
 C4c does not prove the order of 12 frames of the GCD's records), `normal-keys` is added (the schedule's keys
 `160 ∸ (2+q)` and `158 ∸ q` are one key only in normal form), and `wide-powers` keeps `2^256 − K` as written
 where a 64-bit fold would overflow. `premise=clifford_frame` charges each `frame clifford` statement (8,770
-of them) to the premise of the machine. `SYSC_PROFILE=1` prints each phase's time; `SYSC_P5_STATS=1` prints
-the sizes of the compiler's caches and the heap every 60 s in allocation (P5); `SYSC_P6_CACHE` lets a rerun of
-the same command resume the schedule (P6).
+of them) to the premise of the machine. `SYSC_C5=off` skips the allocation check C5 (owner, 2 December 2026, to
+be taken up again): C5 only reports, it refuses nothing, and on IonQ its prover ran for hours on one unit;
+the report then says the check was skipped. `SYSC_PROFILE=1` prints each phase's time; `SYSC_P5_STATS=1`
+prints a line for every unit of P5 and K5 and the sizes of the compiler's caches; `SYSC_P6_CACHE` lets a rerun
+of the same command resume the schedule (P6). On a computer of 24 GB, `FORMALRV_HEAP_BUDGET_MB=12000` keeps the
+heap near the live data (it forces full collections; it changes no output). `SYSC_MEMPROF=FILE` writes every
+ten minutes what holds the memory, by the code that allocated it.
 
-What this run did on a 24 GB computer (26 November 2026): admission (P1), expansion (P2) of every gadget, the
-checks C2, the syscalls (P4) and the checks C4 and K4 pass, with a heap of 13.4 GB after C4; the run was
-killed in allocation (P5) at a footprint of 19.4 GB, 7,091 s after it started, and a second run in P5 at a
-cap of 22 GB. The P5 statistics showed the expression caches of `Sysc_lin` growing and the heap rising about
-1.3 GB in 30 minutes. A computer with 64 GB or more should be used; watch the
-process's memory footprint (`top -o mem` on macOS, not RSS).
+The staged compiler of 2 December 2026 (`docs/design/QEC_TO_SYS_PASSES.md`, "Shared folds and bounded identity
+memos") on a 24 GB computer, with `SYSC_C5=off` and the heap budget of 12,000 MB: P1 to K4 in about 30 minutes
+(`peel-first` 25 of them), allocation (P5) in 206 s with a heap of 9.7 GB, K5 in about 210 s, the instance boxes
+(C1, `derive-contracts`) in about 40 minutes, then the schedule (P6). P6 of the first large unit (`iqPfStep`,
+140,858 operations) needs more than this computer has: the run was stopped at a footprint of 18.4 GB, 13 to 14 GB
+of it live. Before these changes the compile was stopped in P5, at 19.4 GB after two hours and at 22 GB after
+eleven. A computer with 64 GB or more should be used; watch the process's memory footprint (`top -o mem` on
+macOS, not RSS).
 
 **3. The VM:**
 
