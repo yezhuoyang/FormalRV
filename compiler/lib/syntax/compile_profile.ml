@@ -90,6 +90,10 @@ let heap_budget () : (unit, string) result =
           if at_most >= !next then begin
             let t0 = Unix.gettimeofday () in
             Gc.full_major ();
+            (* a heap still above the budget after the collection is compacted: the collector does not
+               move blocks, and half-filled pools keep their pages (IonQ's P6: a heap of 13 GB after a
+               full collection held 8.4 GB of live data, and the footprint reached 18 GB) *)
+            if (Gc.quick_stat ()).Gc.heap_words / words_per_mb > budget then Gc.compact ();
             let s = Gc.quick_stat () in
             let left = s.Gc.heap_words / words_per_mb in
             cycles := s.Gc.major_collections; base_heap := left; base_words := s.Gc.major_words;

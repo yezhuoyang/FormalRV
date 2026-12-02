@@ -1176,7 +1176,8 @@ let clean (e : idx) : idx = prof "clean" (fun () ->
     | Some r -> prof_count "clean memo hits"; r
     | None ->
         let r = raw () in
-        if Hashtbl.length clean_memo > 200_000 then Hashtbl.reset clean_memo;
+        (* 50,000 entries: a clock's normal form is kilobytes, and 200,000 held a gigabyte (IonQ's P6) *)
+        if Hashtbl.length clean_memo > 50_000 then Hashtbl.reset clean_memo;
         Hashtbl.replace clean_memo key r; r
   end)
 
