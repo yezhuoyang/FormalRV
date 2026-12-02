@@ -1269,7 +1269,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some _ when (ck_read b.uname ".k5" : bool option) = Some true -> incr ck_restored
     | Some a ->
         let accepted = ref false in
+        let t0 = Unix.gettimeofday () in
         keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
+        if Sysc_alloc.p5_stats then
+          Printf.eprintf "[k5 unit] %s: %.1f s, heap %d MB\n%!" b.uname (Unix.gettimeofday () -. t0)
+            ((Gc.quick_stat ()).Gc.heap_words * 8 / 1048576);
         if !accepted then ck_write b.uname ".k5" true
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
   (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
@@ -1724,9 +1728,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
            cache).  Sysc_lin's atom table is not a cache: it is kept. *)
         Hashtbl.reset Sysc_syscall.key_memo;
         Sysc_ir.PhysNode.reset Sysc_ir.vars_memo;
-        Sysc_lin.Phys.reset Sysc_lin.exact_memo;
-        Sysc_lin.Phys.reset Sysc_lin.poly_memo;
-        Sysc_lin.Phys.reset Sysc_lin.simp_memo;
+        Sysc_lin.PhysMemo.reset Sysc_lin.exact_memo;
+        Sysc_lin.PhysMemo.reset Sysc_lin.poly_memo;
+        Sysc_lin.PhysMemo.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
           if derive then Sysc_schedule.box_env := contract_env u.uname;
           (* a unit's checkpoint is its `.p6` record and the listing tables scheduling it

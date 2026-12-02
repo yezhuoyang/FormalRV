@@ -250,6 +250,37 @@ and eval_memo (memo : itv PhysNode.t) (env : env) (e : idx) : itv =
           let r = node (eval_memo memo env) eval env e in
           PhysNode.replace memo e r; r
 
+(* [eval] with a memo kept by the caller for one environment: a unit's walk keeps one per
+   environment, and the frame cursors P5 gives consecutive calls share their terms (IonQ's C1
+   evaluated each call's cursors with a fresh memo, every node of every base hashed again).  The
+   memo is by identity with bounded chains; an interval is a function of the environment and the
+   expression, so the answers are [eval]'s. *)
+type shared = itv Gexpr.BoundedIndexMemo.t
+let shared () : shared = Gexpr.BoundedIndexMemo.create 64
+let eval_in (memo : shared) (env : env) (e : idx) : itv =
+  let budget = ref eval_budget in
+  let rec direct (e : idx) : itv = match e with
+    | Lit n -> point n
+    | Var v -> (match List.assoc_opt v env with Some i -> i | None -> top)
+    | _ ->
+        decr budget;
+        if !budget < 0 then raise_notrace Too_large;
+        node direct eval env e in
+  match direct e with
+  | r -> r
+  | exception Too_large ->
+      let rec go (e : idx) : itv = match e with
+        | Lit n -> point n
+        | Var v -> (match List.assoc_opt v env with Some i -> i | None -> top)
+        | _ ->
+            match Gexpr.BoundedIndexMemo.find_opt memo e with
+            | Some r -> r
+            | None ->
+                let r = node go eval env e in
+                if Hashtbl.length memo >= 1 lsl 18 then Hashtbl.reset memo;
+                Gexpr.BoundedIndexMemo.add memo e r; r in
+      go e
+
 (* the upper end, when there is one *)
 let upper (env : env) (e : idx) : int option = snd (eval env e)
 
@@ -368,13 +399,13 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
     | _ -> false in
   (* the trips walked one by one, per walk of a unit *)
   let fuel = ref 0 in
-  let rec walk (self : string) ~(widen : bool) (env : env) (p : prog) : bool =
+  let rec walk (self : string) ~(widen : bool) ?(memo = shared ()) (env : env) (p : prog) : bool =
     match p with
     | Skip | Op _ | Def _ | IDef _ -> false
-    | Seq _ -> List.fold_left (fun g q -> walk self ~widen env q || g) false (items p)
-    | Guard (_, body) | GuardNot (_, body) -> walk self ~widen env body
+    | Seq _ -> List.fold_left (fun g q -> walk self ~widen ~memo env q || g) false (items p)
+    | Guard (_, body) | GuardNot (_, body) -> walk self ~widen ~memo env body
     | For (v, lo, hi, body) ->
-        let (llo, hlo) = eval env lo and (lhi, hhi) = eval env hi in
+        let (llo, hlo) = eval_in memo env lo and (lhi, hhi) = eval_in memo env hi in
         (match hhi with
          | Some h when h <= llo -> false          (* no trip at any instance *)
          | Some h when hlo = Some llo && lhi = h && h - llo <= trip_limit && h - llo <= !fuel
@@ -389,9 +420,9 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
          | _ -> walk self ~widen ((v, (llo, Option.map (fun h -> h - 1) hhi)) :: env) body)
     | Cases (sel, arms) ->
         let takes = selects env sel in
-        List.fold_left (fun g (j, body) -> if takes j then walk self ~widen env body || g else g) false arms
+        List.fold_left (fun g (j, body) -> if takes j then walk self ~widen ~memo env body || g else g) false arms
     | Call (name, args) ->
-        let grew = join ~widen:(widen && name = self) name (List.map (eval env) args) in
+        let grew = join ~widen:(widen && name = self) name (List.map (eval_in memo env) args) in
         grew && name = self in
   (* callers first: when a unit is walked every instance of it is known (its own calls of
      itself excepted: such a unit is walked over its hull until that is stable) *)

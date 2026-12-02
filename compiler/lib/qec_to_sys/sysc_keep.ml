@@ -105,10 +105,12 @@ let ck_plain (e : idx) : string =
   (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
      up as it is: folding a freshly built `base + k` (~400 ns) was most of a key's cost, and K6 keys
      every operand of every operation (35 million keys in the CainXu2026 fan ladders) *)
+  (* `fold_shared`: the same expression, built on the operand's own nodes (K5 keys every placed
+     address `base + k`; `fold` copied its base each time, IonQ's K5 doubled the footprint) *)
   let f = match e with
     | Var _ | Lit _ -> e
     | Add (Var _, Lit k) when k <> 0 -> e
-    | _ -> fold e in
+    | _ -> fold_shared e in
   let r = match Hashtbl.find_opt ck_memo f with
     | Some k -> k
     | None ->
@@ -150,7 +152,7 @@ let with_nest_keys f = nest_keys := true; Fun.protect ~finally:(fun () -> nest_k
 let exact_memo : (idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
 let exact_fact_memo : (int * idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
 let exact_of (e : idx) : (string * int) list * int =
-  let f = fold e in
+  let f = fold_shared e in
   (* under a unit's facts a subtraction can be exact: Sysc_lin keeps those forms per fact
      context, so they never reach this context-free memo *)
   (* under Sysc_lin's product rules (`with_fact_atoms`) products multiply out: never memoized *)
@@ -220,11 +222,27 @@ let rec k4 (where : string) (vpc : prog) (vsc : prog) : unit =
    differ from it by the same amount on both sides. *)
 type bases = (string, idx * idx) Hashtbl.t
 
+(* An address P5 built as `base + d` on the same base node as the group's first one is compared by
+   its offset: x + d1 + e0 = x + d0 + elem wherever d1 + e0 = d0 + elem (sums cancel).  A base near
+   the normal form's 256 terms otherwise tipped the sum into an opaque atom, a fresh one at every
+   operand, and each pair went to the prover (IonQ's K5: 6 GB in three minutes).  The whole
+   expressions are compared when the shapes differ. *)
+let offsets (addr : idx) (a0 : idx) : (idx * idx) option =
+  let parts e = match e with Add (x, d) -> Some (x, d) | _ -> None in
+  match parts addr, parts a0 with
+  | Some (x1, d1), Some (x0, d0) when x1 == x0 -> Some (d1, d0)
+  | Some (x1, d1), _ when x1 == a0 -> Some (d1, Lit 0)
+  | _, Some (x0, d0) when x0 == addr -> Some (Lit 0, d0)
+  | _ -> None
+
 let at_base (t : bases) (where : string) (g : string) (addr : idx) (elem : idx) : unit =
   match Hashtbl.find_opt t g with
   | None -> Hashtbl.replace t g (addr, elem)
   | Some (a0, e0) ->
-      if not (same (Add (addr, e0)) (Add (a0, elem))) then
+      let by_offset = match offsets addr a0 with
+        | Some (d1, d0) -> same (Add (d1, e0)) (Add (d0, elem))
+        | None -> false in
+      if not (by_offset || same (Add (addr, e0)) (Add (a0, elem))) then
         changed "%s: group `%s` is not laid out at one base: element %s at %s, element %s at %s" where g
           (pp (fold e0)) (pp (fold a0)) (pp (fold elem)) (pp (fold addr))
 

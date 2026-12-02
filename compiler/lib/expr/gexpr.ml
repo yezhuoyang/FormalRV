@@ -551,37 +551,14 @@ let rec never_zero (e : idx) : bool = match e with
   | Add (a, b) -> never_zero a || never_zero b
   | _ -> false
 
-let rec fold (e : idx) : idx =
-  match !physical_fold_memo with
-  | Some memo -> (match e with
-    | Lit _ | Var _ -> e
-    | _ -> match BoundedIndexMemo.find_opt memo e with
-      | Some result -> result
-      | None ->
-          let result = fold_uncached e in
-          BoundedIndexMemo.add memo e result;
-          BoundedIndexMemo.add memo result result;
-          result)
-  | None -> if not !fold_cache_enabled then fold_uncached e else
+(* The rules of `fold` at one node, its children folded by [f] (`fold` itself, or
+   `fold_shared`, which keeps what is already folded). *)
+let fold_node (f : idx -> idx) (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
-  | _ -> match FoldMemo.find_opt !active_fold_memo e with
-    | Some result -> result
-    | None ->
-        let result = fold_uncached e in
-        (* Bound collision chains for independently allocated but syntactically identical
-           source terms. Normalized outputs are themselves fixed points of these rules. *)
-        if FoldMemo.length !active_fold_memo > 8192 then FoldMemo.clear !active_fold_memo;
-        FoldMemo.replace !active_fold_memo e result;
-        FoldMemo.replace !active_fold_memo result result;
-        result
-
-and fold_uncached (e : idx) : idx =
-  match e with
-  | Lit _ | Var _ -> e
-  | Add (a, b) -> add_normalized (fold a) (fold b)
+  | Add (a, b) -> add_normalized (f a) (f b)
   | Sub (a, b) -> (
-      match (fold a, fold b) with
+      match (f a, f b) with
       | Lit x, Lit y -> Lit (max 0 (x - y))
       | a', Lit 0 -> a'
       (* A TRAILING LITERAL SURVIVES A SUBTRACTION: `(x + a) - b` is `x + (a - b)` when
@@ -623,8 +600,8 @@ and fold_uncached (e : idx) : idx =
       (* `(x + a) - (x + b)` is `a - b` — the shape a band width takes when both
          ends are offsets from one base.  It printed as
          `#ab + 47 - (#ab + 42)`. *)
-      | Add (x, a), Add (y, b) when equal_shared x y -> fold (Sub (a, b))
-      | Add (a, x), Add (b, y) when equal_shared x y -> fold (Sub (a, b))
+      | Add (x, a), Add (y, b) when equal_shared x y -> f (Sub (a, b))
+      | Add (a, x), Add (b, y) when equal_shared x y -> f (Sub (a, b))
       (* THE GUARD CLAMP IS IDEMPOTENT, AND NOTHING COLLAPSED IT.
 
          `1 - (1 - x)` is `min x 1` under TRUNCATED subtraction (see the `Sub` comment at the
@@ -649,13 +626,13 @@ and fold_uncached (e : idx) : idx =
       | a', b' when equal_shared a' b' -> Lit 0
       | a', b' -> Sub (a', b'))
   | Mul (a, b) -> (
-      match (fold a, fold b) with
+      match (f a, f b) with
       | Lit x, Lit y -> Lit (checked_mul x y)
       | Lit 0, _ | _, Lit 0 -> Lit 0
       | Lit 1, y | y, Lit 1 -> y
       | a', b' -> Mul (a', b'))
   | Pow (a, b) -> (
-      match (fold a, fold b) with
+      match (f a, f b) with
       | Lit x, Lit y when !keep_wide_powers && x >= 2 && y >= 62 -> Pow (Lit x, Lit y)
       | Lit x, Lit y ->
           Lit (checked_pow x y)
@@ -663,7 +640,7 @@ and fold_uncached (e : idx) : idx =
       | _, Lit 0 -> Lit 1
       | a', b' -> Pow (a', b'))
   | Div (a, b) -> (
-      match (fold a, fold b) with
+      match (f a, f b) with
       | Lit x, Lit y when y <> 0 -> Lit (x / y)
       (* `0 / y` is 0 for a y that is never 0 (a nonzero literal, a power of one, a product of
          such, a sum with one): a rotation word 0's digit `0 / 32^k % 32` otherwise kept whole
@@ -699,15 +676,76 @@ and fold_uncached (e : idx) : idx =
            | _ -> Div (Lit x, b'))
       | a', b' -> Div (a', b'))
   | Mod (a, b) -> (
-      match (fold a, fold b) with
+      match (f a, f b) with
       | Lit x, Lit y when y <> 0 -> Lit (x mod y)
       | Lit 0, b' when never_zero b' -> Lit 0
       | _, Lit 1 -> Lit 0
       | a', b' -> Mod (a', b'))
-  | Arr (nm, e) -> Arr (nm, fold e)
-  | TableMax (nm, e) -> (match fold e with Lit 0 -> Lit 0 | b -> TableMax (nm, b))
-  | Sum (w, n, b) -> (match fold n with Lit 0 -> Lit 0 | n' -> Sum (w, n', fold b))
+  | Arr (nm, e) -> Arr (nm, f e)
+  | TableMax (nm, e) -> (match f e with Lit 0 -> Lit 0 | b -> TableMax (nm, b))
+  | Sum (w, n, b) -> (match f n with Lit 0 -> Lit 0 | n' -> Sum (w, n', f b))
   | IfLt _ | RecBand _ -> no_index_image e
+
+let rec fold (e : idx) : idx =
+  match !physical_fold_memo with
+  | Some memo -> (match e with
+    | Lit _ | Var _ -> e
+    | _ -> match BoundedIndexMemo.find_opt memo e with
+      | Some result -> result
+      | None ->
+          let result = fold_uncached e in
+          BoundedIndexMemo.add memo e result;
+          BoundedIndexMemo.add memo result result;
+          result)
+  | None -> if not !fold_cache_enabled then fold_uncached e else
+  match e with
+  | Lit _ | Var _ -> e
+  | _ -> match FoldMemo.find_opt !active_fold_memo e with
+    | Some result -> result
+    | None ->
+        let result = fold_uncached e in
+        (* Bound collision chains for independently allocated but syntactically identical
+           source terms. Normalized outputs are themselves fixed points of these rules. *)
+        if FoldMemo.length !active_fold_memo > 8192 then FoldMemo.clear !active_fold_memo;
+        FoldMemo.replace !active_fold_memo e result;
+        FoldMemo.replace !active_fold_memo result result;
+        result
+
+and fold_uncached (e : idx) : idx = fold_node fold e
+
+(* `fold`, sharing what is already folded.  `fold` builds every node again; this returns a node
+   whose children fold to themselves and on which no rule fires as it is.  The result is the same
+   expression as `fold`'s (the same rules, node by node), and an address `base + e` keeps its base
+   shared with every other address that reads it (IonQ's P5: each placed address otherwise held its
+   own copy of a cursor of up to 128 terms).  A bounded memo of the nodes that fold to themselves, by
+   identity, filled under one `wide-powers` setting and used by the main domain only. *)
+let same_node (r : idx) (e : idx) : bool = match r, e with
+  | Add (x, y), Add (a, b) | Sub (x, y), Sub (a, b) | Mul (x, y), Mul (a, b)
+  | Pow (x, y), Pow (a, b) | Div (x, y), Div (a, b) | Mod (x, y), Mod (a, b) -> x == a && y == b
+  | Arr (n, x), Arr (m, a) | TableMax (n, x), TableMax (m, a) -> String.equal n m && x == a
+  | Sum (w, n, b), Sum (w', n', b') -> String.equal w w' && n == n' && b == b'
+  | _ -> false
+let shared_fold_memo : idx BoundedIndexMemo.t = BoundedIndexMemo.create 4096
+let shared_fold_wide = ref false
+let rec fold_shared (e : idx) : idx =
+  match e with
+  | Lit _ | Var _ -> e
+  | _ when not (Domain.is_main_domain ()) ->
+      let r = fold_node fold_shared e in if same_node r e then e else r
+  | _ ->
+      if !shared_fold_wide <> !keep_wide_powers then begin
+        BoundedIndexMemo.clear shared_fold_memo; shared_fold_wide := !keep_wide_powers end;
+      match BoundedIndexMemo.find_opt shared_fold_memo e with
+      | Some r -> r
+      | None ->
+          let r = fold_node fold_shared e in
+          if same_node r e then begin
+            (* only a node that folds to itself is kept: it is part of the expressions in use, and
+               a temporary node that folds to another is not held by the memo *)
+            if Hashtbl.length shared_fold_memo >= 1 lsl 16 then BoundedIndexMemo.clear shared_fold_memo;
+            BoundedIndexMemo.add shared_fold_memo e e;
+            e
+          end else r
 
 (* A local owner may retain folded clocks across several address-analysis scopes.
    This uses the same folder, overflow checks and entry bound; it does not retain

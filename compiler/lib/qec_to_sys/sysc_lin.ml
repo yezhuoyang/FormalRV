@@ -941,7 +941,23 @@ module Phys = Hashtbl.Make (struct
   let hash = Hashtbl.hash
 end)
 
-let exact_memo : ((string * int) list * int) Phys.t = Phys.create 4096
+(* A memo by identity with bounded chains (Gexpr.BoundedIndexMemo): per hash value the 32 most recent
+   nodes, the hash reading each child with its own budget.  `Phys` keeps every node of one hash in one
+   chain, and its hash reads the first ten values of a node only: similar expressions (the atoms of a
+   cursor, met at every step of an allocation) share a hash, and IonQ's P5 spent most of its time
+   walking those chains.  A miss computes the same result again; at most 2^18 hash values are kept. *)
+module PhysMemo = struct
+  type 'a t = 'a Gexpr.BoundedIndexMemo.t
+  let create () : 'a t = Gexpr.BoundedIndexMemo.create 4096
+  let find_opt (m : 'a t) (e : idx) : 'a option = Gexpr.BoundedIndexMemo.find_opt m e
+  let replace (m : 'a t) (e : idx) (v : 'a) : unit =
+    if Hashtbl.length m >= 1 lsl 18 then Hashtbl.reset m;
+    Gexpr.BoundedIndexMemo.add m e v
+  let reset (m : 'a t) : unit = Hashtbl.reset m
+  let length (m : 'a t) : int = Hashtbl.length m
+end
+
+let exact_memo : ((string * int) list * int) PhysMemo.t = PhysMemo.create ()
 
 (* Under facts, `a - b` is also exact when the facts prove a >= b (the subtraction never
    truncates there); such a result holds only under the facts, so it is not memoized. *)
@@ -949,7 +965,7 @@ let fact_uses = ref 0
 
 (* Under facts, results are memoized per fact context (stamped with its generation): a result
    derived without facts must not stand in where the facts can make a subtraction exact. *)
-let fact_memo : (int * ((string * int) list * int)) Phys.t = Phys.create 4096
+let fact_memo : (int * ((string * int) list * int)) PhysMemo.t = PhysMemo.create ()
 
 (* `exact-quotients` (off unless named; set by Sysc.compile_shared, read here and by Sysc_prove):
    a quotient by a literal g of a form whose terms all have coefficients that are multiples of g
@@ -964,26 +980,24 @@ let rec exact (e : idx) : ((string * int) list * int) =
   | Lit n -> [], n
   | Var v -> [ (v, 1) ], 0
   | _ when has_facts () ->
-      (match Phys.find_opt fact_memo e with
+      (match PhysMemo.find_opt fact_memo e with
        | Some (g, r) when g = !facts_gen -> r
        | _ ->
            let r = exact_uncached e in
            (* inside `lemmas` a subtraction is judged without the lemmas: not kept, so a
               node's form in a context never depends on where it was first met *)
            if not !in_lemmas then begin
-             if Phys.length fact_memo > 1_000_000 then Phys.reset fact_memo;
-             Phys.replace fact_memo e (!facts_gen, r)
+             PhysMemo.replace fact_memo e (!facts_gen, r)
            end;
            r)
   | _ when !fact_atoms -> exact_uncached e   (* products multiply out: not kept in the memo *)
   | _ ->
-      match Phys.find_opt exact_memo e with
+      match PhysMemo.find_opt exact_memo e with
       | Some r -> r
       | None ->
           let before = !fact_uses in
           let r = exact_uncached e in
-          if Phys.length exact_memo > 1_000_000 then Phys.reset exact_memo;
-          if !fact_uses = before then Phys.replace exact_memo e r;
+          if !fact_uses = before then PhysMemo.replace exact_memo e r;
           r
 
 and exact_uncached (e : idx) : ((string * int) list * int) =
@@ -1202,7 +1216,7 @@ let pkey (p : poly) : string =
 let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
 (* a truncated subtraction's atom key -> the normal forms of its two sides *)
 let monus_parts : (string, poly * poly) Hashtbl.t = Hashtbl.create 1024
-let poly_memo : poly Phys.t = Phys.create 4096
+let poly_memo : poly PhysMemo.t = PhysMemo.create ()
 
 let atom (k : string) (e : idx) : poly =
   if not (Hashtbl.mem atom_expr k) then Hashtbl.replace atom_expr k e;
@@ -1232,12 +1246,11 @@ let rec poly (e : idx) : poly =
   | Lit n -> pconst n
   | Var v -> patom v
   | _ ->
-      match Phys.find_opt poly_memo e with
+      match PhysMemo.find_opt poly_memo e with
       | Some p -> p
       | None ->
           let p = poly_uncached e in
-          if Phys.length poly_memo > 1_000_000 then Phys.reset poly_memo;
-          Phys.replace poly_memo e p; p
+          PhysMemo.replace poly_memo e p; p
 
 and poly_uncached (e : idx) : poly =
   match e with
@@ -1332,59 +1345,85 @@ let canon_key (e : idx) : string = pkey (poly e)
    otherwise `e`.  A clock built by adding spans is kept this way, so repeated
    spans collapse into coefficients instead of a growing chain of sums. *)
 (* simplify_exact's memo (below); normalize's outputs are recorded in it as fixed points *)
-let simp_memo : idx Phys.t = Phys.create 4096
+let simp_memo : idx PhysMemo.t = PhysMemo.create ()
 
-let normalize ?(limit = 48) (e : idx) : idx =
+(* The nodes `normalize ~share:true` builds, one node per shape: a node is the one already built with
+   the same constructor and the same children (the same node, or the same literal or variable).  P5
+   keeps a cursor at every group it places, each a sum of up to 128 terms; built again at each step,
+   every base held its own copy of every term (IonQ: about 0.8 GB a unit of 340,000 operations).  The
+   expression is the same; only its nodes are shared.  Emptied at 2^20 nodes. *)
+module Shape = Hashtbl.Make (struct
+  type t = idx
+  let leaf a b = a == b || (match a, b with Lit x, Lit y -> x = y | Var x, Var y -> String.equal x y | _ -> false)
+  let equal a b = match a, b with
+    | Add (x, y), Add (u, v) | Mul (x, y), Mul (u, v) -> leaf x u && leaf y v
+    | _ -> false
+  let hash = Gexpr.index_node_hash
+end)
+let shapes : idx Shape.t = Shape.create 4096
+let shape (e : idx) : idx =
+  match Shape.find_opt shapes e with
+  | Some x -> x
+  | None -> if Shape.length shapes >= 1 lsl 20 then Shape.reset shapes; Shape.replace shapes e e; e
+
+(* `~fold:Gexpr.fold_shared` (P5) gives the same expression and keeps its atoms shared; `~share:true`
+   builds its sums and products as shared shapes *)
+let normalize ?(limit = 48) ?(fold = Gexpr.fold) ?(share = false) (e : idx) : idx =
   let p = poly (fold e) in
   if Mono.cardinal p > limit then e
   else
+    let mk x = if share then shape x else x in
     let atom_of k = match Hashtbl.find_opt atom_expr k with Some x -> x | None -> Var k in
     let term m c =
       match m with
       | [] -> Lit c
       | a :: rest ->
-          let prod = List.fold_left (fun acc k -> Mul (acc, atom_of k)) (atom_of a) rest in
-          if c = 1 then prod else Mul (Lit c, prod) in
+          let prod = List.fold_left (fun acc k -> mk (Mul (acc, atom_of k))) (atom_of a) rest in
+          if c = 1 then prod else mk (Mul (Lit c, prod)) in
     let const = match Mono.find_opt [] p with Some c -> c | None -> 0 in
     let sum = Mono.fold (fun m c acc -> if m = [] then acc else
-      match acc with None -> Some (term m c) | Some s -> Some (Add (s, term m c))) p None in
+      match acc with None -> Some (term m c) | Some s -> Some (mk (Add (s, term m c)))) p None in
     let r = match sum with
       | None -> Lit const
-      | Some s -> fold (if const = 0 then s else Add (s, Lit const)) in
+      | Some s -> fold (if const = 0 then s else mk (Add (s, Lit const))) in
     r
 
 (* a >= b at every natural valuation: every atom is a natural, so a polynomial
    difference with nonnegative coefficients is nonnegative. *)
-let geq (a : idx) (b : idx) : bool =
+let geq ?(fold = Gexpr.fold) (a : idx) (b : idx) : bool =
   let d = padd (poly (fold a)) (pscale (-1) (poly (fold b))) in
   Mono.for_all (fun _ c -> c >= 0) d
 
 (* An exactly equal index with every truncated subtraction `a - b` that provably
    truncates (b >= a at every valuation) replaced by 0.  A presence `1 - (1 - x)`
    with x provably >= 1 so becomes 1.  Shared nodes are rewritten once. *)
-let rec simplify_exact (e : idx) : idx =
+let rec simplify_exact ?(fold = Gexpr.fold) (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
   | _ ->
-      match Phys.find_opt simp_memo e with
+      match PhysMemo.find_opt simp_memo e with
       | Some r -> r
       | None ->
-          let s = simplify_exact in
+          let s = simplify_exact ~fold in
+          (* a node whose children are kept is kept, not built again: the same expression, and a
+             later call on it, or `poly` on it, finds it in the memos (IonQ's P5 simplified every
+             cursor's atoms again at each step, each time into a new copy).  The children are
+             simplified in the order a constructor evaluated them, right to left *)
+          let two mk a b = let b' = s b in let a' = s a in if a' == a && b' == b then e else mk a' b' in
           let r = match e with
-            | Add (a, b) -> Add (s a, s b)
-            | Mul (a, b) -> Mul (s a, s b)
-            | Sub (a, b) ->
-                let a = s a and b = s b in
-                if geq b a then Lit 0 else Sub (a, b)
-            | Div (a, b) -> Div (s a, s b)
-            | Mod (a, b) -> Mod (s a, s b)
-            | Pow (a, b) -> Pow (s a, s b)
-            | Arr (t, a) -> Arr (t, s a)
-            | TableMax (t, a) -> TableMax (t, s a)
+            | Add (a, b) -> two (fun x y -> Add (x, y)) a b
+            | Mul (a, b) -> two (fun x y -> Mul (x, y)) a b
+            | Sub (a0, b0) ->
+                let a = s a0 and b = s b0 in
+                if geq ~fold b a then Lit 0 else if a == a0 && b == b0 then e else Sub (a, b)
+            | Div (a, b) -> two (fun x y -> Div (x, y)) a b
+            | Mod (a, b) -> two (fun x y -> Mod (x, y)) a b
+            | Pow (a, b) -> two (fun x y -> Pow (x, y)) a b
+            | Arr (t, a) -> let a' = s a in if a' == a then e else Arr (t, a')
+            | TableMax (t, a) -> let a' = s a in if a' == a then e else TableMax (t, a')
             | e -> e in
           let r = fold r in
-          if Phys.length simp_memo > 1_000_000 then Phys.reset simp_memo;
-          Phys.replace simp_memo e r; r
+          PhysMemo.replace simp_memo e r; r
 
 let equal (a : idx) (b : idx) : bool =
   canon_key a = canon_key b || equal a b
@@ -1436,28 +1475,39 @@ let reset () =
   quantified := [];
   Hashtbl.reset separated_memo;
   Hashtbl.reset geq_memo;
-  Phys.reset exact_memo;
+  PhysMemo.reset exact_memo;
   fact_uses := 0;
-  Phys.reset fact_memo;
+  PhysMemo.reset fact_memo;
   Hashtbl.reset split_memo;
   Hashtbl.reset context_gens;
   Hashtbl.reset gen_parent;
   Hashtbl.reset tf_memo;
   Hashtbl.reset atom_expr;
   Hashtbl.reset monus_parts;
-  Phys.reset poly_memo;
+  PhysMemo.reset poly_memo;
   Phys.reset node_ids;
   Hashtbl.reset opaque_ids;
-  Phys.reset simp_memo
+  PhysMemo.reset simp_memo;
+  Shape.reset shapes
 
 (* SYSC_P5_STATS=1: the sizes of this module's memos and the heap, for a long pass's memory *)
 let memo_stats () =
   let st = Gc.quick_stat () in
   Printf.sprintf "heap %d MB; poly %d exact %d fact %d simp %d split %d atom_expr %d monus_parts %d node_ids %d div %d prod %d monus_atoms %d tf %d ge %d geq %d farkas %d along %d separated %d gen_parent %d cert %d sig %d"
     (st.Gc.heap_words * 8 / 1048576)
-    (Phys.length poly_memo) (Phys.length exact_memo) (Phys.length fact_memo) (Phys.length simp_memo)
+    (PhysMemo.length poly_memo) (PhysMemo.length exact_memo) (PhysMemo.length fact_memo) (PhysMemo.length simp_memo)
     (Hashtbl.length split_memo) (Hashtbl.length atom_expr) (Hashtbl.length monus_parts) (Phys.length node_ids)
     (Hashtbl.length div_atoms) (Hashtbl.length prod_atoms) (Hashtbl.length monus_atoms)
     (Hashtbl.length tf_memo) (Hashtbl.length ge_memo) (Hashtbl.length geq_memo) (Hashtbl.length farkas_memo)
     (Hashtbl.length along_memo) (Hashtbl.length separated_memo) (Hashtbl.length gen_parent)
     (Hashtbl.length cert_seen) (Hashtbl.length sig_terms_memo)
+
+(* SYSC_P5_STATS=2: the memory each large memo reaches (a value shared with the program is counted in
+   each table that reaches it), and the bytes of the string keys of the atom tables *)
+let memo_sizes () =
+  let mb x = Obj.reachable_words (Obj.repr x) * 8 / 1048576 in
+  let key_bytes t = Hashtbl.fold (fun k _ n -> n + String.length k) t 0 in
+  Printf.sprintf "MB: poly %d exact %d fact %d simp %d atom_expr %d (keys %d) monus_parts %d (keys %d) node_ids %d opaque %d split %d sig %d"
+    (mb poly_memo) (mb exact_memo) (mb fact_memo) (mb simp_memo)
+    (mb atom_expr) (key_bytes atom_expr / 1048576) (mb monus_parts) (key_bytes monus_parts / 1048576)
+    (mb node_ids) (mb opaque_ids) (mb split_memo) (mb sig_terms_memo)

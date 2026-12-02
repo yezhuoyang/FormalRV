@@ -48,7 +48,17 @@ let nonneg (p : poly) = Mono.for_all (fun _ c -> c >= 0) p
 let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
 let monus_atoms : (string, poly * poly) Hashtbl.t = Hashtbl.create 256
 
-module Phys = Hashtbl.Make (struct type t = idx let equal = ( == ) let hash = Hashtbl.hash end)
+(* A context's memo of normal forms, by identity with bounded chains (Gexpr.BoundedIndexMemo, as
+   Sysc_lin.PhysMemo): a table hashed by `Hashtbl.hash`, which reads the first ten values of a node,
+   kept similar expressions in one growing chain (IonQ's C5).  A miss computes the same form again. *)
+module Phys = struct
+  type 'a t = 'a Gexpr.BoundedIndexMemo.t
+  let create (n : int) : 'a t = Gexpr.BoundedIndexMemo.create n
+  let find_opt (m : 'a t) (e : idx) : 'a option = Gexpr.BoundedIndexMemo.find_opt m e
+  let replace (m : 'a t) (e : idx) (v : 'a) : unit =
+    if Hashtbl.length m >= 1 lsl 18 then Hashtbl.reset m;
+    Gexpr.BoundedIndexMemo.add m e v
+end
 
 let form_of (p : poly) : Sysc_lin.form =
   Mono.fold (fun m c (t, k) -> if m = [] then (t, k + c) else ((String.concat "*" m, c) :: t, k)) p ([], 0)

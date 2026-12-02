@@ -1026,6 +1026,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name fold_shared)
+ (modules fold_shared)
+ (libraries formalrv_compile))
+
+(test
  (name qppm_specialize)
  (modules qppm_specialize qppm_oracle)
  (libraries formalrv_compile))

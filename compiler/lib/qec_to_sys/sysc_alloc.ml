@@ -34,16 +34,21 @@ type widths = { w_anc : idx; w_is : idx; w_ic : idx }
    The structural widths and the placement use the same `reserve`, so every band
    still lies inside what its caller reserved, and bands stay disjoint. *)
 let t_simp = ref 0.0 and t_norm = ref 0.0 and t_bound = ref 0.0 and t_fold = ref 0.0
-let p5_stats = Sys.getenv_opt "SYSC_P5_STATS" = Some "1"
+let p5_level = match Sys.getenv_opt "SYSC_P5_STATS" with Some s -> (try int_of_string s with _ -> 0) | None -> 0
+let p5_stats = p5_level >= 1
 let p5_last = ref 0.0
+let p5_sizes_last = ref 0.0
 let tick r f x = let t0 = Unix.gettimeofday () in let y = f x in r := !r +. (Unix.gettimeofday () -. t0);
   if p5_stats && t0 -. !p5_last > 60.0 then begin
     p5_last := t0; Printf.eprintf "[p5 stats] %s\n%!" (Sysc_lin.memo_stats ()) end;
   y
+(* `fold_shared` is `fold` keeping what is already folded: a cursor, a base and every address built on
+   them share one copy instead of each holding its own (IonQ: the program's addresses held a copy of
+   their group's base each) *)
 let exact (e : idx) : idx =
-  let e = tick t_fold fold e in
-  let e = tick t_simp Sysc_lin.simplify_exact e in
-  tick t_norm (Sysc_lin.normalize ~limit:128) e
+  let e = tick t_fold fold_shared e in
+  let e = tick t_simp (Sysc_lin.simplify_exact ~fold:fold_shared) e in
+  tick t_norm (Sysc_lin.normalize ~limit:128 ~fold:fold_shared ~share:true) e
 (* While a self-recursive unit is laid out, the presences of its rank (its step and
    base-case guards) stay exact: the recurrence W(r) >= A + k W(r-1) bounds the layout only
    if the guard not taken reserves nothing (a guard charged at its bound put the base case
@@ -190,18 +195,18 @@ let subst_bases (pl : place) (e : idx) : idx =
   let env = List.filter_map (fun v ->
     if Sysc_expand.is_base_var v then Some (v, base_of pl (Sysc_expand.group_of_base_var v)) else None)
     (expr_vars e) in
-  if env = [] then e else fold (subst_idx env e)
+  if env = [] then e else fold_shared (subst_idx env e)
 
 let qubit (pl : place) : qubit -> qubit = function
-  | QG (g, e) -> QA (fold (Add (base_of pl g, e)))
+  | QG (g, e) -> QA (fold_shared (Add (base_of pl g, e)))
   | q -> q
 
 let band (pl : place) : band -> band = function
-  | BQ (Syn, lo, len) -> BA (Syn, fold (Add (pl.qsyn, lo)), len)
-  | BQ (Rec, lo, len) -> BA (Rec, fold (Add (pl.qrec, lo)), len)
+  | BQ (Syn, lo, len) -> BA (Syn, fold_shared (Add (pl.qsyn, lo)), len)
+  | BQ (Rec, lo, len) -> BA (Rec, fold_shared (Add (pl.qrec, lo)), len)
   | BI (g, lo, len) ->
       let k = match Hashtbl.find_opt pl.kinds g with Some k -> k | None -> refuse "record group `%s` undefined" g in
-      BA (k, fold (Add (base_of pl g, lo)), len)
+      BA (k, fold_shared (Add (base_of pl g, lo)), len)
   | b -> b
 
 (* Copy on write: an operation, or a list of operands, whose every operand maps to itself is returned as it was,
@@ -314,6 +319,9 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
   List.iter (fun u ->
     Hashtbl.replace t.framed u.uname (not u.uprogram && not (Sysc_expand.is_local_helper u.uname));
     Hashtbl.replace t.formals_of u.uname u.uformals) units;
+  (* the encoded blocks P2 recorded, (unit, group), looked up once per request or release *)
+  let ports = Hashtbl.create 1024 in
+  List.iter (fun k -> Hashtbl.replace ports k ()) !Sysc_expand.port_groups;
   let placed = List.map (fun u ->
     let helper = Sysc_expand.is_local_helper u.uname in
     let pl = { t; kinds = Hashtbl.create 16; bases = Hashtbl.create 16
@@ -323,7 +331,7 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
              (* a copy of a loop body (`peel-first`, `presence-split`) holds renamed groups: an
                 encoded block of the copy is one too (S11: it was printed without `patch`, so the
                 VM did not charge it and the round-block check did not see a held block) *)
-             ; patch = (fun g -> maintain && List.mem (u.uname, Sysc_ir.group_origin g) !Sysc_expand.port_groups) } in
+             ; patch = (fun g -> maintain && Hashtbl.mem ports (u.uname, Sysc_ir.group_origin g)) } in
     let origin =
       if u.uprogram then { w_anc = Lit 0; w_is = qec_syn; w_ic = qec_rec }
       else if helper then zero
@@ -334,7 +342,24 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
          Hashtbl.replace t.widths_of u.uname (solve_recursion t u r)
      | None -> ());
     exact_ranks := (match Hashtbl.find_opt recursions u.uname with Some r -> [ r.rank ] | None -> []);
+    let t0 = Unix.gettimeofday () in
     let body, finish = Fun.protect ~finally:(fun () -> exact_ranks := []) (fun () -> place pl origin u.ubody) in
+    if p5_stats then begin
+      let t1 = Unix.gettimeofday () in
+      let ops = fold_prog (fun n -> function Op _ -> n + 1 | _ -> n) 0 u.ubody in
+      Printf.eprintf "[p5 unit] %s: %d ops, %.1f s, heap %d MB; so far fold %.0f s, simplify %.0f s, normalize %.0f s, bound %.0f s\n%!"
+        u.uname ops (t1 -. t0) ((Gc.quick_stat ()).Gc.heap_words * 8 / 1048576) !t_fold !t_simp !t_norm !t_bound;
+      if p5_level >= 3 && ops >= 50_000 then begin
+        (* what the placed body reaches against P4's body, and the groups' bases alone *)
+        let mb x = Obj.reachable_words (Obj.repr x) * 8 / 1048576 in
+        let defs = Hashtbl.length pl.bases in
+        let bases = Hashtbl.fold (fun _ (b, _) acc -> b :: acc) pl.bases [] in
+        Printf.eprintf "[p5 reach] %s: placed %d MB, P4 body %d MB, %d groups whose bases reach %d MB\n%!"
+          u.uname (mb body) (mb u.ubody) defs (mb bases)
+      end;
+      if p5_level >= 2 && t1 -. !p5_sizes_last > 600.0 then begin
+        p5_sizes_last := t1; Printf.eprintf "[p5 sizes] %s\n%!" (Sysc_lin.memo_sizes ()) end
+    end;
     let rel = { w_anc = fold (Sub (finish.w_anc, origin.w_anc)); w_is = fold (Sub (finish.w_is, origin.w_is));
                 w_ic = fold (Sub (finish.w_ic, origin.w_ic)) } in
     (* The relative width is also computed structurally; the two must agree. *)
@@ -359,5 +384,6 @@ let reset () =
   t_bound := 0.0;
   t_fold := 0.0;
   p5_last := 0.0;
+  p5_sizes_last := 0.0;
   exact_ranks := [];
   Hashtbl.reset recursions
