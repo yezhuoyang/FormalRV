@@ -1,0 +1,135 @@
+% Page parts of the layer panels (layers.tex) and the animation (pipeline.tex): the header, the
+% "Checked by" rows and one diagram per layer of the measure-and-reset example.
+
+\newsavebox{\boxA}\newsavebox{\boxB}
+% \codebox{box}{width}{file}: a listing set once and placed by \usebox.
+\newcommand{\codebox}[3]{\begin{lrbox}{#1}\begin{minipage}{#2}\lstinputlisting{#3}\end{minipage}\end{lrbox}}
+
+% Header of a 19 cm page: \layerhead{colour}{tag}{title}{source}
+\newcommand{\layerhead}[4]{%
+ \path (0,0) -- (19,0);
+ \node[lang=#1,minimum height=.9cm,anchor=north west,font=\ttfamily\bfseries\fsHead,text=#1] (tag) at (.45,-.4) {#2};
+ \node[anchor=north west,font=\bfseries\fsHead,text=frvInk,inner sep=0pt] (ttl) at ($(tag.north east)+(.3,-.04)$) {#3};
+ \node[anchor=north west,font=\ttfamily\fsTiny,text=frvMuted,inner sep=0pt] at ($(ttl.south west)+(0,-.14)$) {#4};}
+
+% \below{a}{b}{gap}{name}: a coordinate at x = 0.45 cm, gap below the lower of nodes a and b.
+\newcommand{\below}[4]{\path let \p1=(#1.south), \p2=(#2.south) in coordinate (#4) at (.45cm,{min(\y1,\y2)-#3});}
+
+\newcommand{\assertlabel}[1]{%
+ \node[anchor=south west,font=\fsTiny\bfseries,text=#1] at (spec.north west) {assertions};}
+
+% \checkedby{position}{items}; \checkitem{colour}{tool}{name}{what it establishes}{file}
+\newcommand{\checkedby}[2]{%
+ \coordinate (chk) at #1;
+ \node[anchor=north west,font=\bfseries\fsSmall,text=frvInk,inner sep=0pt] at ($(chk)+(0,-.1)$) {Checked by};
+ \coordinate (chk) at ($(chk)+(2.3,0)$);
+ #2}
+\newcommand{\checkitem}[5]{%
+ \node[anchor=north west,badge=#1,minimum width=5.7cm,align=left,text width=5.3cm] (ci) at (chk)
+  {\textbf{#2}\enspace\texttt{#3}};
+ \node[anchor=north west,font=\fsSmall,text=frvInk,text width=9.9cm,inner sep=0pt]
+  (cd) at ($(ci.north east)+(.3,-.06)$) {#4\\[-1pt]{\fsTiny\ttfamily\color{frvMuted}#5}};
+ \path let \p1=(ci.south), \p2=(cd.south) in coordinate (chk) at ($(chk |- 0,{min(\y1,\y2)})+(0,-.3)$);}
+
+% White page with a rounded border, fitted below the lowest content.
+\newcommand{\layerframe}{%
+ \path let \p1=(current bounding box.south) in coordinate (fbr) at (18.98,\y1-10);
+ \begin{scope}[on background layer]
+  \filldraw[fill=white,draw=frvGrid,line width=.8pt,rounded corners=6pt] (.02,-.02) rectangle (fbr);
+ \end{scope}}
+
+%------------------------------------------------------------------ circuits
+% Source: measure into a record, then X when the record is 1.
+\newcommand{\progcircuit}{%
+ \node[anchor=east,font=\ttfamily\fsSmall] at (-.1,0) {q[q0]};
+ \node[anchor=east,font=\ttfamily\fsSmall] at (-.1,-1.2) {c[cb]};
+ \draw[qwire] (0,0) -- (5.9,0);
+ \draw[cwire] (0,-1.2) -- (5.9,-1.2);
+ \meterbox{m}{1.5,0}
+ \draw[cwire] (m.south) -- (1.5,-1.2);
+ \fill (1.5,-1.2) circle (2.2pt);
+ \node[gatebox,text=frvGate] (x) at (4.1,0) {$X$};
+ \draw[cwire] (4.1,-1.2) -- (x.south);
+ \fill (4.1,-1.2) circle (2.2pt);
+ \node[anchor=south,font=\ttfamily\fsTiny,text=frvBlue] at (1.5,.42) {measure};
+ \node[anchor=south,font=\ttfamily\fsTiny,text=frvBlue] at (4.1,.42) {when c[cb]};
+ \node[anchor=north,font=\fsSmall,align=center,text=frvInk] (ann) at (2.95,-1.65)
+  {$\cos\theta\,|0\rangle+\omega\sin\theta\,|1\rangle\;\longmapsto\;|0\rangle$\\[3pt]
+   $\Pr[\texttt{c[cb]}=0]=\cos^2\theta$\\[1pt]$\Pr[\texttt{c[cb]}=1]=\sin^2\theta$};}
+
+% Measurement layer: a Z measurement, and an X kept in the Pauli frame (no gate is applied).
+\newcommand{\qppmcircuit}{%
+ \node[anchor=east,font=\ttfamily\fsSmall] at (-.1,0) {q[q0]};
+ \node[anchor=east,font=\ttfamily\fsSmall] at (-.1,-1.2) {c[cb]};
+ \draw[qwire] (0,0) -- (5.9,0);
+ \draw[cwire] (0,-1.2) -- (5.9,-1.2);
+ \node[gatebox,minimum width=.9cm,text=frvPurple] (m) at (1.5,0) {$M_Z$};
+ \draw[cwire] (m.south) -- (1.5,-1.2);
+ \fill (1.5,-1.2) circle (2.2pt);
+ \node[gatebox,dashed,text=frvGate,minimum width=.9cm] (x) at (4.1,0) {$X$};
+ \draw[cwire] (4.1,-1.2) -- (x.south);
+ \fill (4.1,-1.2) circle (2.2pt);
+ \node[anchor=south,font=\ttfamily\fsTiny,text=frvBlue] at (1.5,.42) {measure Z};
+ \node[anchor=south,font=\ttfamily\fsTiny,text=frvBlue] at (4.1,.42) {frame X};
+ \node[anchor=north,font=\fsSmall,align=center,text=frvInk] (ann) at (2.95,-1.65)
+  {the X is a Pauli-frame update:\\ recorded, not applied as a gate\\[3pt]
+   $\|\mathrm{Tr}_{\mathrm{anc}}(\tilde\rho-\rho)\|_1\le 2L$\\[1pt]
+   {\fsTiny $L=p_L N_L+p_T N_T+p_I N_I$}};}
+
+% Code layer: Surface [[9,1,3]], its logical Z on the top row, and the surgery ancilla.
+\newcommand{\qeccircuit}{%
+ \begin{scope}[scale=.56]
+  \surfacecode
+  \node[circle,draw=frvOrange,fill=frvOrangeLight,minimum size=.5cm,inner sep=0pt,font=\fsTiny,line width=.8pt] (anc) at (2,2.3) {$a$};
+  \draw[frvGate,line width=2.2pt,dashed,opacity=.85] (d0) -- (d1) -- (d2);
+  \foreach \q in {0,1,2}{\draw[frvOrange,line width=1pt] (anc) -- (d\q);}
+  \node[anchor=east,font=\fsSmall,text=frvGate] at (-.25,.55) {$\bar Z$};
+  \node[anchor=west,font=\fsSmall,text=frvOrange] at (2.45,2.3) {$|{+}\rangle$};
+  \node[anchor=north,font=\fsTiny,text=frvMuted] (ann) at (2,-5.0) {\texttt{Surface [[9,1,3]]}: 9 data qubits, 1 logical};
+ \end{scope}
+ \begin{scope}[shift={(3.55,1.2)},every node/.style={anchor=west,font=\fsSmall,text=frvInk,inner sep=1pt}]
+  \foreach \i/\t [count=\k] in {
+   1/{prepare $a$ in $|{+}\rangle$},
+   2/{merge: measure $\bar Z X_a$ and $X_a$},
+   3/{extract 3 rounds of all checks},
+   4/{decode syndrome and records},
+   5/{split: read $Z_a$, giving $\bar Z$'s outcome},
+   6/{if it is 1: frame $\bar X=X_0X_3X_6$}}{
+   \node[circle,fill=frvGate,text=white,font=\fsTiny\bfseries,minimum size=.38cm,inner sep=0pt,anchor=center] at (0,{-(\k-1)*.6}) {\i};
+   \node at (.3,{-(\k-1)*.6}) {\t};}
+ \end{scope}
+ \begin{scope}[shift={(3.85,-2.6)}]
+  \fill[frvBlue!13,draw=frvBlue!70] (0,0) rectangle (.36,.24); \node[anchor=west,font=\fsTiny] at (.42,.12) {X check};
+  \fill[frvGate!15,draw=frvGate!70] (1.9,0) rectangle (2.26,.24); \node[anchor=west,font=\fsTiny] at (2.32,.12) {Z check};
+  \draw[frvGate,line width=2pt,dashed] (3.8,.12) -- (4.3,.12); \node[anchor=west,font=\fsTiny] at (4.36,.12) {logical $\bar Z$};
+ \end{scope}}
+
+% System layer: the listing's operations against time (0 to 36.875 us), drawn to scale over
+% 14 cm, with a 4 cm label column on the left.
+\newcommand{\tlx}[1]{({(#1)*14/36.875})}
+\newcommand{\tlbar}[5]{% row, start us, end us, colour, label
+ \fill[#4!22,draw=#4,line width=.5pt,rounded corners=1.5pt] ({#2*14/36.875},{-(#1)*.62}) rectangle ({#3*14/36.875},{-(#1)*.62-.42});
+ \node[font=\fsTiny,text=frvInk,anchor=center] at ({(#2+#3)/2*14/36.875},{-(#1)*.62-.21}) {#5};}
+\newcommand{\systimeline}{%
+ \node[anchor=south west,font=\fsTiny\bfseries,text=frvOrange,inner sep=0pt] at (-4.15,.15) {the same listing against time, to scale};
+ \foreach \r/\name in {0/{seam ancilla[0]},1/{merge checks ancilla[1:6]},2/{surfaceRound (8 ancillas)},3/{decoders}}{
+  \node[anchor=west,font=\ttfamily\fsTiny,text=frvMuted] at (-4.15,{-\r*.62-.21}) {\name};}
+ \tlbar{0}{0}{27.4}{frvOrange}{prepared in $|{+}\rangle$, held through the merge, measured in $Z$ at 26.85\,$\mu$s}
+ \tlbar{1}{.525}{2.375}{frvGate}{1}
+ \tlbar{1}{2.375}{4.225}{frvGate}{2}
+ \tlbar{1}{4.225}{6.075}{frvGate}{3}
+ \tlbar{2}{6.075}{13.0}{frvBlue}{surface round}
+ \tlbar{2}{13.0}{19.925}{frvBlue}{surface round}
+ \tlbar{2}{19.925}{26.85}{frvBlue}{surface round}
+ \tlbar{3}{26.85}{36.85}{frvPurple}{2 jobs}
+ \node[anchor=east,font=\fsTiny,text=frvInk] at ({26.85*14/36.875-.08},-2.07) {decode \texttt{c[0:5]} and \texttt{syndrome[0:23]}, 10\,$\mu$s each};
+ \draw[frvGreen,line width=1.4pt] ({36.85*14/36.875},-2.0) -- ({36.85*14/36.875},-2.62);
+ \node[anchor=east,font=\fsTiny,text=frvGreen] at ({36.85*14/36.875-.08},-2.62) {\texttt{pauli\_frame\_update} at 36.85\,$\mu$s};
+ \draw[frvMuted,line width=.5pt] (0,-2.95) -- (14,-2.95);
+ \foreach \us in {0,5,10,15,20,25,30,35}{
+  \draw[frvMuted] ({\us*14/36.875},-2.95) -- ({\us*14/36.875},-3.05);
+  \node[anchor=north,font=\fsTiny,text=frvMuted] at ({\us*14/36.875},-3.05) {\us};}
+ \node[anchor=west,font=\fsTiny,text=frvMuted] at (-4.15,-3.25) {time ($\mu$s)};
+ \node[anchor=north west,font=\fsSmall,text=frvInk,align=left,inner sep=0pt] at (-4.15,-3.6)
+  {runtime $36{,}875$ ns; \ peak $18 = 9$ data $+\,1$ seam ancilla $+\,8$ check ancillas of a surface round};
+ \coordinate (tlbottom) at (-4.15,-4.0);}

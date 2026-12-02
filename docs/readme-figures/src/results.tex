@@ -1,0 +1,78 @@
+% The audited gaps: each paper's claimed time against FormalRV's System-level expected-time
+% bound, on a logarithmic time axis. Values: the paper of record (ResourceVC, Table I and the
+% abstract), listed in ../README.md. Rendered to results.svg by ../build.sh.
+\documentclass[dvisvgm,tikz,border=0pt]{standalone}
+\input{frvkit}
+
+% x position (cm) of log10(days) v: the axis spans -1.6 .. 10.6 over 10.9 cm from x0 = 6.6 cm
+\newcommand{\X}[1]{{6.6+((#1)+1.6)*10.9/12.2}}
+% \row{index}{label}{sub}{log claim}{claim text}{log bound}{bound text}
+\newcommand{\row}[7]{%
+ \pgfmathsetmacro{\yy}{-1.55-(#1)*.86}
+ \node[anchor=east,font=\fsSmall\bfseries,text=frvInk] at (6.25,\yy+.08) {#2};
+ \node[anchor=east,font=\fsTiny,text=frvMuted] at (6.25,\yy-.27) {#3};
+ \draw[frvGrid,line width=.5pt] (6.6,\yy) -- (17.5,\yy);
+ \draw[frvBlue!45,line width=3pt] (\X{#4},\yy) -- (\X{#6},\yy);
+ \fill[frvGray] (\X{#4},\yy) circle (.13);
+ \fill[frvBlue] (\X{#6},\yy) circle (.15);
+ \node[anchor=south,font=\fsTiny,text=frvMuted] at (\X{#4},\yy+.12) {#5};
+ \node[anchor=west,font=\fsSmall\bfseries,text=frvBlue] (bl#1) at ($(\X{#6},\yy)+(.2,0)$) {#7};}
+% the same row with the bound's label on the left of its dot
+\newcommand{\rowL}[7]{%
+ \pgfmathsetmacro{\yy}{-1.55-(#1)*.86}
+ \node[anchor=east,font=\fsSmall\bfseries,text=frvInk] at (6.25,\yy+.08) {#2};
+ \node[anchor=east,font=\fsTiny,text=frvMuted] at (6.25,\yy-.27) {#3};
+ \draw[frvGrid,line width=.5pt] (6.6,\yy) -- (17.5,\yy);
+ \draw[frvBlue!45,line width=3pt] (\X{#4},\yy) -- (\X{#6},\yy);
+ \fill[frvGray] (\X{#4},\yy) circle (.13);
+ \fill[frvBlue] (\X{#6},\yy) circle (.15);
+ \node[anchor=south,font=\fsTiny,text=frvMuted] at (\X{#4},\yy+.12) {#5};
+ \node[anchor=south east,font=\fsSmall\bfseries,text=frvBlue] (bl#1) at ($(\X{#6},\yy)+(-.15,.1)$) {#7};}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \path (0,0) -- (19,0);
+ \node[anchor=north west,font=\bfseries\fsHead,text=frvInk] at (.45,-.35) {Claimed time against FormalRV's verified bound};
+ % axis grid
+ \foreach \v/\t in {-1.380/1 hour,0/1 day,1.477/1 month,2.563/1 year,4.563/100 years,6.563/$10^4$ yr,8.563/$10^6$ yr,10.563/$10^8$ yr}{
+  \draw[frvGrid,dashed,line width=.4pt] (\X{\v},-1.1) -- (\X{\v},-9.4);
+  \node[anchor=north,font=\fsTiny,text=frvMuted] at (\X{\v},-9.45) {\t};}
+ \row{0}{Gidney--Eker\aa{} 2021}{superconducting, 20 M qubits}{-0.477}{8 h}{6.3815}{6,591 yr}
+ \row{1}{Gidney 2025}{superconducting, $<$1 M qubits}{0.6955}{4.96 d}{2.2688}{185.7 d}
+ \row{2}{Jacinto et al.\ 2026}{distributed surface codes}{1.3091}{20 d 9 h}{2.0120}{102.8 d}
+ \row{3}{Alice \& Bob 2026}{cat qubits, LDPC-cat chip}{0.4969}{3.14 d}{3.6630}{12.6 yr}
+ \row{4}{Pinnacle 2026}{qLDPC blocks}{0.3528}{54.08 h}{3.1968}{4.3 yr}
+ \row{5}{Zhou et al.\ 2025}{neutral atoms, transversal}{0.7482}{5.6 d}{7.5424}{95,457 yr}
+ \rowL{6}{Beverland et al.\ 2022}{measurement compilation}{-0.1318}{17 h 43 min}{10.0097}{$2.8\times10^{7}$ yr}
+ % Cain-Xu: off the axis
+ \pgfmathsetmacro{\yy}{-1.55-7*.86}
+ \node[anchor=east,font=\fsSmall\bfseries,text=frvInk] at (6.25,\yy+.08) {Cain--Xu 2026 (Oratomic)};
+ \node[anchor=east,font=\fsTiny,text=frvMuted] at (6.25,\yy-.27) {neutral atoms, high-rate codes};
+ \draw[frvGrid,line width=.5pt] (6.6,\yy) -- (17.5,\yy);
+ \draw[frvBlue!45,line width=3pt,-{Triangle[length=3.2mm,width=4mm]}] (\X{1.9868},\yy) -- (17.55,\yy);
+ \fill[frvGray] (\X{1.9868},\yy) circle (.13);
+ \node[anchor=south,font=\fsTiny,text=frvMuted] at (\X{1.9868},\yy+.12) {97 d};
+ \node[anchor=south east,font=\fsSmall\bfseries,text=frvBlue] at (17.5,\yy+.12) {$1.5\times10^{25{,}160}$ yr (serial reconstruction)};
+ % IonQ: no System bound
+ \pgfmathsetmacro{\yy}{-1.55-8*.86}
+ \node[anchor=east,font=\fsSmall\bfseries,text=frvInk] at (6.25,\yy+.08) {IonQ 2026 (ECDLP-256)};
+ \node[anchor=east,font=\fsTiny,text=frvMuted] at (6.25,\yy-.27) {trapped ions};
+ \draw[frvGrid,line width=.5pt] (6.6,\yy) -- (17.5,\yy);
+ \fill[frvGray] (\X{1.4099},\yy) circle (.13);
+ \node[anchor=south,font=\fsTiny,text=frvMuted] at (\X{1.4099},\yy+.12) {25.7 d};
+ \node[anchor=west,font=\fsTiny,text=frvMuted] at ($(\X{1.4099},\yy)+(.25,0)$) {no System schedule yet: no bound (logical program: $\le 2.46$ runs)};
+ % redesigns: a diamond at the redesign's bound, its value after the original bound
+ \newcommand{\redesign}[3]{%
+  \pgfmathsetmacro{\yy}{-1.55-(#1)*.86}
+  \fill[frvGreen] (\X{#2},\yy) +(0,.17) -- +(.17,0) -- +(0,-.17) -- +(-.17,0) -- cycle;
+  \node[anchor=west,font=\fsSmall\bfseries,text=frvGreen] at (bl#1.east) {$\leftarrow$ redesign: #3};}
+ \redesign{0}{0.7135}{5.17 d}
+ \redesign{1}{1.6228}{41.96 d}
+ % legend
+ \node[anchor=north west,font=\fsTiny,text=frvMuted,align=left] at (.45,-10.05) {
+  \tikz\fill[frvGray] (0,0) circle (.11);\ claimed by the paper (per run where the paper states a run)\qquad
+  \tikz\fill[frvBlue] (0,0) circle (.12);\ FormalRV: conditional expected-time upper bound of the VM-validated schedule\\[2pt]
+  \tikz\fill[frvGreen] (0,0) -- (.13,.13) -- (.26,0) -- (.13,-.13) -- cycle;\ FormalRV redesign of the same program: GE2021 at distance 31 on 31.5 M qubits; Gidney 2025 at $s=1$ on 3.6 M qubits};
+ \pageframe
+\end{tikzpicture}
+\end{document}

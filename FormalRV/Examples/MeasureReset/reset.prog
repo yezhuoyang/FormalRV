@@ -1,0 +1,14 @@
+code surface d=3
+
+program reset[q: 1, c: 1]:
+  measure 0 ↦ c[0]
+  when c[0]:
+    X(0)
+
+spec reset:
+  ∀ b < 2 .
+  requires 1 ≤ dim
+  assumes {{ |b⟩_q[0] }}
+  ensures {{ |0⟩_q[0] ∧ c[0] = b }}
+  outcomes Pr[c[0] = b] = 1
+  resource { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1, depth: 2, toffdepth: 0, ops: 2, qubits: 1 }

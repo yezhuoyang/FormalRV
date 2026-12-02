@@ -1,272 +1,182 @@
-# FTQ-VM: independently audit the printed schedule
+# FTQ-VM: does this printed schedule fit this machine?
 
-FTQ-VM answers: **can this physical schedule fit this declared machine?** It
-reads `.sysprog` directly and recomputes storage, service demand and completion.
-It does not trust the compiler's resource totals or simulate quantum amplitudes.
+[FormalRV](../README.md) · [Compiler](../compiler/README.md) · [MeasureReset example](../FormalRV/Examples/MeasureReset/README.md) · [Machine fields](../MachineSpectable.md) · [Design documents](../docs/README.md)
 
-```mermaid
-flowchart LR
-  P["Program + machine + contracts"] --> R["Independent parser"]
-  R --> L["Allocation / ownership ledger"]
-  R --> S["Time and service reservations"]
-  L --> V["Admit or report a violated constraint"]
-  S --> V
+The resource VM reads a `.sysprog` listing (its machine block, contracts and timed physical
+operations) and recomputes storage, service demand and completion time on its own. It does not
+trust the compiler's totals, links no compiler or Lean code, and does not simulate quantum
+amplitudes. It has two implementations:
+
+- The OCaml VM, [`ocaml/resource_vm.ml`](ocaml/resource_vm.ml) with
+  [`ocaml/symsum.ml`](ocaml/symsum.ml), is the evaluator of record: paper verdicts and machine
+  points take its output only. It summarises loops and calls symbolically with exact big
+  integers, so paper-scale listings run without expanding every trip. Reference:
+  [SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md).
+- The Python VM, [`sysprog.py`](sysprog.py), is a test oracle for small concrete listings. A
+  `PASS` from it is a comparison, not an admission. It is retired once the rules only it checks
+  are ported to OCaml ([evaluator inventory](../docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md));
+  no Python check is added or extended.
+
+Verdicts are stored in machine point folders (machine input, parameter point, listing, compile
+report, `vm.json`), installed and verified by the OCaml tool `point_folder` in
+[`ocaml/points`](ocaml/points) ([layout and check levels](../docs/design/PROGRAM_STAGE_FOLDERS.md#machine-points)).
+Every stored verdict records the SHA-1 of `resource_vm.ml` and `symsum.ml` (`vm_source_sha1`,
+`vm_symsum_sha1`): editing either file, even a comment, invalidates every stored machine point
+until the VM is run on all of them again.
+
+## Build and run
+
+Requirements: OCaml 4.14 or later with Dune 3 and Zarith. From the repository root:
+
+```sh
+eval $(opam env)
+(cd ftq_vm/ocaml && dune build)
+ftq_vm/ocaml/_build/default/resource_vm.exe FormalRV/Examples/SystemAudit/factory.sysprog
 ```
 
-## Run a real, small audit
+After ten `location` lines (a count of operations and qubit-time), it prints:
 
-From the repository root, Python's standard library is enough for the detailed Python VM
-(a test oracle; [which result admits](#choose-the-evidence-you-need)):
-
-```powershell
-python3 -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
-python3 -m unittest ftq_vm.test_sysprog
+```
+RESOURCE_VALIDATED: 4 qubits; 6000 ns
+5 dynamic instructions summarized in 5 nodes; 0 gadget summaries
+Resource admission checked; quantum semantics, classical causality and lower bounds are outside this mode.
 ```
 
-The factory example has **4 peak physical qubits** and finishes at **6,000 ns**:
-one resident data qubit, one prepared output and two factory workspace qubits.
-The workspace is explicitly released; a completed factory job does not free it.
+The [factory example](../FormalRV/Examples/SystemAudit/README.md) holds one resident data qubit,
+one prepared output and two factory workspace qubits; the workspace stays charged until its
+explicit release. `--json` prints the full verdict. `python3 -m ftq_vm run-symbolic PATH --json`
+builds and runs the same OCaml VM and adds SHA-256 provenance of its inputs;
+`python3 -m ftq_vm run-sysprog PATH --json` runs the Python oracle.
 
-For large programs with retained loops and calls:
+For a listing compiled from source, see [`MeasureReset`](../FormalRV/Examples/MeasureReset/README.md)
+and the [compiler guide](../compiler/README.md#compile-a-small-example): a one-qubit reset,
+`RESOURCE_VALIDATED` at 18 qubits, 36,875 ns, 2 decoders and 219 dynamic instructions.
 
-```powershell
-python3 -m ftq_vm run-symbolic FormalRV/Examples/SystemAudit/factory.sysprog --json
-```
+## Verdicts and exit codes
 
-The launcher builds the independent OCaml engine with Dune and Zarith. See
-[setup and symbolic limits](SYMBOLIC_OCAML.md). No compiler or Lean library is
-linked into this engine. Python records hashes of the program, executable and
-external inputs. A stage folder is read through the shared stage reader.
-
-## Choose the evidence you need
-
-**Which result admits.** The OCaml VM (`run-symbolic`, `ocaml/resource_vm.ml`) is the evaluator of
-record: paper verdicts and point folders take its output only. The Python VM (`run-sysprog`,
-`sysprog.py`) and the analyses built on it (`guard_paths` and the other Python audits) are test
-oracles: a `PASS` from them is a comparison result, not an admission, and they are to be retired
-once the rules only they check are ported to the OCaml VM (owner decisions of 2026-10-10 and
-2026-10-11; [evaluator inventory](../docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md)).
-
-| Path | How it works | What a pass establishes |
+| Status | Exit | Meaning |
 |---|---|---|
-| `run-sysprog` (Python VM, oracle) | Separate Python parser and bounded operation expansion | Detailed physical resource/protocol checks for supported concrete programs: lifetime, routing, records, decode readiness, services and call reservations |
-| `run-symbolic` (OCaml VM, evaluator of record) | OCaml interval arithmetic and compositional loop/call summaries | `RESOURCE_VALIDATED`: resource upper admission of the printed schedule under its declared model |
-| `python3 -m ftq_vm.guard_paths FILE.sysprog` (Python, oracle) | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
+| `RESOURCE_VALIDATED` | 0 | The printed schedule fits the machine and every checked contract (the default mode) |
+| `RESOURCE_BOUND` | 0 | `--bounds-only`: conditional envelopes without allocation admission; `full_resource_validation: false` |
+| `ERROR` | 2 | A refusal with a `code`, `message` and `line`, for example `CAPACITY_NOT_ADMITTED`, `PROGRAM_BUDGET`, `RECORD_NOT_READY`, `UNIT` |
+| `INCONCLUSIVE` | 3 | A work limit ended the run (`STRUCTURE_LIMIT`, `TIME_LIMIT`, ...); no verdict either way |
+| `VM_FAILURE` | 4 | The VM itself failed (I/O, an unhandled exception); never a verdict |
 
-The native engine does **not** establish route-before-gate causality, classical
-record SSA, the full protocol interface, quantum correctness, fault tolerance or
-schedule-independent lower bounds. Its record timing checks are narrower than
-complete classical causality. The detailed Python executor rejects retained
-runtime guards; use the dedicated bounded path auditor for those small cases.
-A `RESOURCE_BOUND` result from `--bounds-only` is conditional and reports
-`full_resource_validation: false`.
+`CAPACITY_NOT_ADMITTED` means a conservative reservation does not fit: a real overload or a loose
+envelope, not proof that every schedule fails. Main options (`resource_vm.exe --help` lists all):
 
-## Watching a long run
+| Option | Effect |
+|---|---|
+| `--json` | Structured verdict |
+| `--inputs FILE` | Parameter values: `n=3`, tables `T=[2,7,3]` |
+| `--machine FILE` | Require the listing's machine block and factory contracts to equal this file |
+| `--require-specs` | Judge on the printed contracts: every called gadget has a complete constant contract, each checked against its body |
+| `--provenance` | Add md5 of the listing, machine and inputs and the VM source hashes (always on with `--require-specs`) |
+| `--statement K`, `--root "G(args)"` | Walk one piece of the listing; the verdict is then not the listing's |
 
-A paper listing can take hours. `FORMALRV_VM_PROGRESS_EVERY=S` writes one line to stderr every S
-CPU seconds, and a last line at exit:
+A verdict of record, as stored in a machine point, is the default mode with
+`--json --require-specs --machine M --inputs P`.
 
-```text
-PROGRESS statements 21976/36198 (60.7%) frames ~68.2% cpu=17s  program > @36437 1/1 > zhRecycled > @36331 4/5 > for m 0/1 > ...
-PROGRESS done statements 33006/36198 cpu=50s
-```
+## What a verdict establishes
 
-- **statements**: the listing's statements the walk has reached at least once, of all of them.
-  It only grows. It ends below 100%, because alternatives that are never walked are not reached.
-- **frames**: an estimate over the walk's frontier, mixed-radix from the outermost frame: a body's
-  node (`@line k/n`), a loop's trips before the region being walked (`for v k/n`), and a gadget's
-  walk (its name). It assumes the nodes of a body, and the trips of a loop, cost alike, and it
-  restarts a frame when a region is walked again after a split. It shows position, not a
-  forecast.
-- The frontier lists the outermost 8 frames and the innermost 6.
+`RESOURCE_VALIDATED` establishes resource upper admission of the printed schedule under its
+declared machine: register bounds, allocation and release identities, exclusive qubit use, the
+six service capacities, gadget and program upper budgets, and the timing and order of record
+reads (`RECORD_NOT_READY`, `RECORD_UNDECODED`, `RECORD_REWRITTEN`).
 
-The line is diagnostics only: nothing the walk computes reads it. `vm_equiv`'s `progress`
-configuration (the line at every tick) gives the same verdicts as the VM without it, and
-`ocaml/test/progress_lines.ml` checks the verdict byte for byte with and without the line. The older
-switches stay: `FORMALRV_VM_PROGRESS=1` (a counter line every 5,000,000 nodes) and
-`FORMALRV_VM_DIAG=FILE` with `FORMALRV_VM_DIAG_EVERY=S` (the walk stack and counters, rewritten to
-FILE).
+It does not establish quantum correctness, fault tolerance or a logical error rate, complete
+classical causality, or a lower bound or optimality. Two-qubit gates without a route, reads before
+decode and similar protocol rules of the Python VM are counted in `protocol_findings` and do not
+refuse. Factory internals and maintenance contracts are authored assumptions. A missing paper
+routine can be missing from a valid schedule, and changing a machine capacity is a new assumption,
+not a repair of the paper's estimate. The VM checks the printed schedule; it does not retime it.
 
 ## The resource model
 
-Time is an integer number of **nanoseconds**. An operation reserves resources
-on a half-open interval $`[s,s+D)`$, so a service ending at $`t`$ is available to the
-next operation at $`t`$. Explicit allocation/release actions at the same time keep
-source order: allocating before releasing can raise the memory peak.
+Time is an integer number of nanoseconds. An operation reserves resources on a half-open interval
+`[s, s+D)`, so a service ending at `t` is free for an operation starting at `t`. Allocation and
+release at the same time keep source order. For `N` items transferred or prepared in `D` ns the
+reserved rate is `ceil(1000·N/D)` items/µs.
 
-For $`N`$ items transferred or prepared in $`D`$ ns, the reserved rate is
+The six service axes are gate slots, factory slots, decoder slots, classical bits/µs, routed
+qubits/µs and prepared ancillas/µs. Overlapping reservations add, and at every time each sum must
+stay within its capacity. Physical qubits use a separate live-allocation ledger; an ancilla
+register's width is its address space, not a count of simultaneous qubits, and a released
+identity is never allocated again.
 
-```math
-r(N,D)=\left\lceil\frac{1000N}{D}\right\rceil\quad\text{items/µs}.
-```
+A call must fit its declared span, qubit budget and service envelope; borrowed inputs are reserved
+over their use windows. A loop is summarised, not expanded: a trip of width `D` repeated `N` times
+with period `P` has at most `min(N, ceil(D/P))` copies in flight. Unsupported shapes and exhausted
+limits refuse.
 
-The six service axes are gate slots, factory slots, decoder slots, classical
-bits/µs, routed qubits/µs and prepared ancillas/µs. Overlapping reservations add.
-Physical qubits use a separate live-allocation ledger. An ancilla register's
-width is its address space, **not** the simultaneous number of physical qubits.
-Releasing storage permits capacity reuse; it does not permit reusing a retired
-allocation identity.
-
-Let $`A(t)`$ contain the reservations that have started but not yet finished
-at time $`t`$. For every time and service capacity $`C_j`$, the checker requires
-
-```math
-\sum_{i\in A(t)} r_{ij}\le C_j.
-```
-
-For finite intervals it suffices to inspect event boundaries, processing service
-ends before starts. The Lean service layer proves the corresponding sweep rule.
-The independent executable implements its own checks; its report is not a Lean
-proof or a premise supplied to one.
-
-## Instruction and system-call reference
-
-The following are **body fragments**, not standalone programs. They need the
-machine, register declarations, contracts and earlier preparation/readout shown
-in the linked complete examples. `ancilla[0:2]` is inclusive: three qubits.
-Fences use Python highlighting for readability; these are SysProg instructions.
-
-Let $`G_1,G_2,M,A,R,D,F,U`$ denote the declared 1-qubit, 2-qubit, measurement,
-reset/preparation, routing, decoder, magic and frame-update latencies.
-All named quantum operands must be live and available; physical storage remains
-charged until release. Explicit record reads/writes add classical traffic.
+## Instruction reference
 
 | Instruction | Duration | Reservation or state change |
 |---|---|---|
-| `H`, `S`, `Sdg`, `X`, `Z` | $`G_1`$ | One gate slot; exclusive named qubit |
-| `CNOT`, `CZ`, `CY` | $`G_2`$ | One gate slot; two exclusive named qubits; detailed VM requires a completed route |
-| `measure basis=X` / `basis=Z` | $`M`$ | Exclusive qubit; output record and its classical traffic; no gate-slot charge in this model |
-| `request_ancilla count=N` | $`A`$ | Allocate N explicit identities; preparation rate $`r(N,A)`$; ready at completion |
-| `release_ancilla count=N` | 0 | Release exactly those live allocations; retire their identities |
-| `route` | $`R`$ | Exclusive operands and routing rate $`r(N,R)`$ |
-| `decode_syndrome rounds=k` | $`D`$ normally | One decoder; input classical traffic; marks records decoded at completion |
-| `request_magic state=... with ...` | $`F`$ | One factory slot, explicit workspace, preparation bandwidth and factory-declared internal services |
-| `pauli_frame_update` | $`U`$ | Exclusive named operands; record traffic for the conditional form |
-| `parity bits=N` | $`U`$ | N input bits plus one output bit of classical traffic; creates a ready parity record |
+| `H`, `S`, `Sdg`, `X`, `Z` | `gate1q_ns` | One gate slot; the qubit exclusively |
+| `CNOT`, `CZ`, `CY` | `gate2q_ns` | One gate slot; both qubits exclusively |
+| `measure basis=X`, `measure basis=Z` | `measure_ns` | The qubit exclusively; the output record and its classical traffic |
+| `request_ancilla count=N` | `reset_ns` | Allocates N identities at the rate `ceil(1000·N/reset_ns)`; ready at completion |
+| `release_ancilla count=N` | 0 | Releases exactly those live allocations |
+| `route` | `route_latency_ns` | Its operands exclusively and routing bandwidth |
+| `decode_syndrome rounds=k` | `decoder_latency_ns` (plus `input_ns` when given) | One decoder and its input traffic; the records are decoded at completion |
+| `request_magic state=... with ...` | its factory contract's `latency` (else `magic_state_latency_ns`) | One factory slot, the workspace, and the contract's internal services; the contract is `factory_autoccz` for AutoCCZ, `factory_ccz` or `factory_y` (when declared) for CCZ or Y, else `factory` |
+| `pauli_frame_update` | `pauli_frame_update_ns` | Its operands; record traffic for the conditional form |
+| `parity bits=N` | `pauli_frame_update_ns` | N input bits and one output bit of classical traffic |
 
-`rounds=k` records the positive round count; it does not simply multiply the
-fixed decoder latency. The sized and streamed forms below have separate rules.
-Opaque `idle_extract` and `ppm_rotate` are refused: expand them into an explicit
-physical implementation instead of assigning them zero cost.
+`idle_extract` and `ppm_rotate` are refused (`IMPLEMENTATION_REQUIRED`): an operation without a
+physical implementation gets no zero cost. Streamed decodes, maintained patches (`spec
+maintenance`), factory supply and frame tables have their own rules in
+[SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md) and
+[VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md](../docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md).
 
-### Prepare, use, release
+A worked fragment, two resident data qubits on a machine with `route_latency_ns: 1000 ns`,
+`gate2q_ns: 200 ns`, `measure_ns: 300 ns`, `decoder_latency_ns: 2000 ns` and
+`pauli_frame_update_ns: 50 ns`:
 
-From [prepare_release.sysprog](../FormalRV/Examples/SystemAudit/prepare_release.sysprog):
-
-```python
-@0 ns     request_ancilla count=3 ancilla[0:2]
-@1000 ns  H ancilla[0]
-@1100 ns  release_ancilla count=3 ancilla[0:2]
+```
+@0 ns     route  data[0:1]
+@1000 ns  CNOT  data[0], data[1]
+@1200 ns  measure  basis=Z  data[1]  -> c[0]
+@1500 ns  c[0] -> decode_syndrome  rounds=1
+@3500 ns  c[0] -> pauli_frame_update  X data[0]
 ```
 
-With `reset_ns=1000`, this needs 3 qubits and 3 qubits/µs during preparation.
-Moving H to 999 ns violates readiness. Releasing all three at 1100 ns returns
-the storage; their virtual names cannot be allocated again.
+The route reserves 2 qubits/µs. The decoded record is usable at 3500 ns. The frame update reads
+one bit in 50 ns, which reserves 20 bits/µs: with `classical_data_bandwidth: 32 bits/us` the
+listing is `RESOURCE_VALIDATED` (2 qubits, 3,550 ns); with 10 bits/µs it is refused,
+`CAPACITY_NOT_ADMITTED`. More complete examples: [SystemAudit](../FormalRV/Examples/SystemAudit/README.md),
+[record scheduling](../FormalRV/Examples/RecordScheduling/README.md),
+[streaming maintenance](../FormalRV/Examples/StreamingMaintenance/README.md).
 
-### Route, gate, measure, decode, correct
+## Long runs
 
-Illustrative body fragment with two resident data qubits; latencies are
-$`R=1000,G_2=200,M=300,D=2000,U=50`$ ns:
+A paper listing can take hours. `FORMALRV_VM_PROGRESS_EVERY=S` writes one `PROGRESS` line to
+stderr every S CPU seconds (the statements reached and the walk's current frames, outermost
+first) and a last line at exit. It is diagnostics only: `ocaml/test/progress_lines.ml` checks
+that the verdict is byte for byte the same with and without it. `FORMALRV_VM_TIME_LIMIT` and the
+VM's structure limits end a run as `INCONCLUSIVE`.
 
-```python
-@0 ns     route data[0:1]
-@1000 ns  CNOT data[0], data[1]
-@1200 ns  measure basis=Z data[1] -> c[0]
-@1500 ns  c[0] -> decode_syndrome rounds=1
-@3500 ns  c[0] -> pauli_frame_update X data[0]
+## Code layout
+
+| Path | Holds |
+|---|---|
+| `ocaml/resource_vm.ml`, `ocaml/symsum.ml`, `ocaml/vm_progress.ml` | The OCaml VM |
+| `ocaml/test/` | Its tests: `vm_verdicts` (fixture listings with `expected.tsv`, and `cases/*.cases`), `vm_equiv` (two builds give the same verdicts), and the loop, cache and progress gates |
+| `ocaml/points/` | `point_folder`, the machine point tool |
+| `__main__.py`, `symbolic.py` | `python3 -m ftq_vm`: the launcher of both VMs |
+| `sysprog.py`, `guard_paths.py` and the other analyses | The Python oracle ([TEXT_SYSPROG.md](TEXT_SYSPROG.md)) |
+| `differential/` | Differential campaigns of the OCaml VM against written-out forms and an independent sweep |
+| `test_*.py`, `*_cases.py` | Python tests and fixture generators |
+
+## Tests
+
+```sh
+dune runtest --root ftq_vm/ocaml          # the OCaml VM's tests
+python3 -m unittest ftq_vm.test_sysprog   # one Python test module; CI runs all with pytest
 ```
 
-Routing reserves 2 qubits/µs. The measurement writes at 1500 ns; the decoded
-result is usable at 3500 ns. The frame update reads one bit over 50 ns, reserving
-20 bits/µs. A machine with only 10 bits/µs must reject that last operation.
-The model charges conservative interval reservations, not average throughput.
-
-### Compute a parity
-
-With both records already decoded:
-
-```python
-@3500 ns  c[0:1] -> parity bits=2 ⊕ v < 2 . (c[v] ∧ 1) -> c[2]
-```
-
-At a 50 ns frame latency, two inputs plus one output reserve 60 bits/µs.
-The native engine understands supported parity families and selected masks;
-unsupported or too-large forms cannot be assumed to have precise read sets.
-See the [record scheduling examples](../FormalRV/Examples/RecordScheduling/README.md).
-
-### Produce a magic state
-
-From the complete factory example above:
-
-```python
-@0 ns     request_ancilla count=1 ancilla[0]
-@1000 ns  ancilla[0] request_magic state=|T> with ancilla[1:2]
-@6000 ns  release_ancilla count=2 ancilla[1:2]
-@6000 ns  release_ancilla count=1 ancilla[0]
-```
-
-The output is prepared first. The magic request acquires workspace and occupies
-one factory slot over production, adding the factory's gate, decoder and
-bandwidth reservations. The factory implementation and its error guarantees
-are authored assumptions, not derived from a `request_magic` opcode.
-
-Both engines support T and CCZ requests. The native engine also accepts
-`|AutoCCZ>` with a mandatory `spec factory_autoccz`; CCZ selects
-`spec factory_ccz` when present, otherwise `spec factory`. An accepted request
-does not prove magic-state consumption provenance or distillation fidelity.
-
-### Larger decoder inputs and ongoing maintenance
-
-```python
-@5000 ns  c[0:7] -> decode_syndrome rounds=4 input_ns=1000 ns
-```
-
-With decoder latency 2000 ns, this completes at 8000 ns. It reserves one decoder
-and $`r(8,1000)=8`$ bits/µs throughout the 3000 ns job. Transfer time cannot be
-hidden inside an undersized compute interval.
-
-The native extension `decode_syndrome ... streamed window_ns=W ns` reserves
-its decoder service from the beginning of the arrival window through completion;
-it does not charge that record transfer again at decode. Optional decoder
-throughput can require multiple decoders. `request_ancilla ... patch` and its
-matching release charge whole maintained blocks under `spec maintenance`,
-including helper qubits and services while live. Resident data is maintained
-for the run when that contract is present. These are explicit model contracts,
-not automatically inferred syndrome circuits. See
-[streaming maintenance](../FormalRV/Examples/StreamingMaintenance/README.md) and
-[native format details](SYMBOLIC_OCAML.md).
-
-## Calls and loops: why summaries matter
-
-A call must fit its declared span, qubit budget and service envelope. Borrowed
-inputs are counted once; private storage and returned outputs remain explicit.
-The detailed Python path locks the full call footprint for its span. The native
-path can use proved-by-analysis first/last-use windows for borrowed intervals,
-falling back to the full call when a window cannot be resolved. These are
-different admission policies, not interchangeable certificates.
-
-Supported loops are summarized without expanding every trip. The native engine
-checks affine address regions, lifetime boundaries, overlaps and repeated
-record timing, with exact big integers for large scalar values. Unsupported
-shapes and exhausted limits refuse. A parameter witness checks that instance;
-a bounded-table result covers only its explicitly reported table domain.
-
-## Reproducibility and trust boundary
-
-Keep the program, machine, contracts, parameter inputs, compiler receipt and
-VM result together. A successful run applies to those exact inputs. Changing
-a machine capacity is a new assumption, not a repair to the paper's estimate.
-The VM checks the supplied workload; a missing paper routine can still be
-missing from an otherwise valid schedule.
-
-Useful focused checks:
-
-```powershell
-python3 -m unittest ftq_vm.test_sysprog
-dune runtest --root ftq_vm/ocaml
-```
-
-The literal engine, native engine, negative controls and Lean certificates give
-different evidence. Agreement is valuable but does not prove the executables
-bug-free. A scheduled upper bound is also not a lower bound excluding a better
-schedule; that requires a separate unavoidable-work or dependency argument.
+A new VM test is OCaml: a listing in `ocaml/test/fixtures` with a row of `ocaml/test/expected.tsv`,
+or a case in `ocaml/test/cases`. A change that is not meant to move a verdict is gated by
+`vm_equiv BASE CAND` on the corpus. Agreement between the engines is evidence, not a proof that
+either is free of bugs.
