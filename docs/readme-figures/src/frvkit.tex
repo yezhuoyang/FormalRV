@@ -1,0 +1,114 @@
+% Shared notation of the README figures: the manuscript's colours and its exact-syntax
+% keyword classes (ResourceVC figures/formalrv_syntax_style.tex), circuit primitives and the
+% Surface [[9,1,3]] drawing. Input by every figure source in this folder.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default,semibold]{sourcesanspro}
+\usepackage[scaled=0.96,varqu,varl]{zi4}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds,decorations.pathreplacing,shapes.misc}
+
+\definecolor{frvInk}{HTML}{18202B}
+\definecolor{frvMuted}{HTML}{596579}
+\definecolor{frvBlue}{HTML}{1D4E89}
+\definecolor{frvBlueLight}{HTML}{E8F1FB}
+\definecolor{frvGreen}{HTML}{1F7A4D}
+\definecolor{frvGreenLight}{HTML}{EAF7EF}
+\definecolor{frvOrange}{HTML}{D66B1F}
+\definecolor{frvOrangeLight}{HTML}{FFF0E3}
+\definecolor{frvRed}{HTML}{B3261E}
+\definecolor{frvRedLight}{HTML}{FDEDEC}
+\definecolor{frvPurple}{HTML}{6750A4}
+\definecolor{frvPurpleLight}{HTML}{F1ECFA}
+\definecolor{frvGate}{HTML}{006D77}
+\definecolor{frvGateLight}{HTML}{E3F2F3}
+\definecolor{frvGap}{HTML}{6750A4}
+\definecolor{frvGray}{HTML}{8A94A6}
+\definecolor{frvGrid}{HTML}{D7DDE8}
+\definecolor{frvPaper}{HTML}{FBFCFE}
+
+% Keyword classes of the manuscript: structure and assertion words (blue, bold), gates and
+% system calls (teal, bold), registers (purple).
+\lstdefinelanguage{FRV}{
+ sensitive=true,alsoletter={_},
+ morekeywords=[1]{gadget,program,spec,for,when,if,else,ctrl,every,spans,call,code,surface,codes,
+  stab,logX,logZ,merge,extract,decode,split,frame,prepare,measure,alloc,with,checks,using,rounds,
+  on,machine,maintenance,explicit,basis,count,total,requires,assumes,ensures,outcomes,resource,
+  within,none,Pr,canonical_product,commuting,proved,merged1,Surface},
+ morekeywords=[2]{H,S,CX,CZ,CCX,X,Z,CNOT,request_ancilla,release_ancilla,route,decode_syndrome,
+  pauli_frame_update,parity,surfaceRound},
+ morekeywords=[3]{q,c,m,anc,ancilla,data,syndrome,LogicData,LogicalAncilla,LogicDataMerged0},
+ keywordstyle=[1]\color{frvBlue}\bfseries,
+ keywordstyle=[2]\color{frvGate}\bfseries,
+ keywordstyle=[3]\color{frvGap},
+ comment=[l]{\#},commentstyle=\color{frvGray},
+}
+\lstset{language=FRV,basicstyle=\ttfamily\fontsize{9.6}{12.4}\selectfont\color{frvInk},
+ columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=false,
+ aboveskip=0pt,belowskip=0pt,
+ literate={Φ}{{$\Phi$}}1 {≥}{{$\geq$}}1 {∨}{{$\lor$}}1 {∃}{{$\exists$}}1 {→}{{$\to$}}1
+  {↦}{{$\mapsto$}}1 {⊗}{{$\otimes$}}1 {ω}{{$\omega$}}1 {θ}{{$\theta$}}1 {−}{{$-$}}1
+  {¬}{{$\neg$}}1 {≤}{{$\leq$}}1 {·}{{$\cdot$}}1 {⊕}{{$\oplus$}}1 {∧}{{$\land$}}1
+  {∀}{{$\forall$}}1 {Σ}{{$\Sigma$}}1 {≠}{{$\ne$}}1 {⟩}{{$\rangle$}}1 {…}{{$\dots$}}1}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+
+% A white page with a rounded border, from the top to 0.3 cm below the lowest content.
+\newcommand{\pageframe}[1][19]{%
+ \path let \p1=(current bounding box.south) in coordinate (pfbr) at (#1cm-.02cm,\y1-8.5pt);
+ \begin{scope}[on background layer]
+  \filldraw[fill=white,draw=frvGrid,line width=.8pt,rounded corners=6pt] (.02,-.02) rectangle (pfbr);
+ \end{scope}}
+
+\newcommand{\fsTiny}{\fontsize{8}{9.6}\selectfont}
+\newcommand{\fsSmall}{\fontsize{9.4}{11.4}\selectfont}
+\newcommand{\fsBody}{\fontsize{10.5}{13}\selectfont}
+\newcommand{\fsHead}{\fontsize{13}{15.5}\selectfont}
+\newcommand{\fsTitle}{\fontsize{20}{24}\selectfont}
+
+\tikzset{
+ frvArrow/.style={-{Stealth[length=2.6mm,width=2.1mm]},line width=.9pt,draw=frvInk},
+ frvSoft/.style={-{Stealth[length=2.2mm,width=1.8mm]},line width=.7pt,draw=frvMuted},
+ card/.style={draw=frvGrid,fill=white,rounded corners=5pt,line width=.8pt},
+ codecard/.style={draw=frvGrid,fill=white,rounded corners=3pt,line width=.6pt,inner sep=7pt},
+ speccard/.style={draw=frvBlue!35,fill=frvBlueLight,rounded corners=3pt,line width=.6pt,inner sep=7pt},
+ lang/.style={draw=#1,fill=#1!7,rounded corners=4pt,line width=1pt,align=center,
+  minimum height=1.25cm,inner sep=4pt,text=frvInk},
+ badge/.style={draw=#1,fill=#1!9,rounded corners=7pt,line width=.7pt,inner xsep=6pt,inner ysep=3pt,
+  text=#1,font=\fsSmall},
+ qwire/.style={draw=frvInk,line width=.7pt},
+ cwire/.style={draw=frvInk,double,double distance=1.1pt,line width=.45pt},
+ gatebox/.style={draw=frvInk,fill=white,line width=.7pt,minimum size=.62cm,inner sep=2pt,font=\fsBody},
+ data/.style={circle,draw=frvInk,fill=white,minimum size=.5cm,inner sep=0pt,font=\fsTiny,line width=.6pt},
+ xface/.style={draw=frvBlue!70,fill=frvBlue!13,line width=.5pt},
+ zface/.style={draw=frvGate!70,fill=frvGate!15,line width=.5pt},
+}
+
+% A program card: a listing in a white card, its specification in a tinted card below it.
+\newcommand{\codecard}[3][]{\node[codecard,anchor=north west,#1] (#2) {\begin{minipage}{#3}\vspace{0pt}}
+\newcommand{\codecardend}{\end{minipage}};}
+
+% Measurement box with a meter; #1 node name, #2 position.
+\newcommand{\meterbox}[2]{%
+ \node[gatebox,minimum width=.8cm,minimum height=.62cm] (#1) at (#2) {};
+ \draw[line width=.6pt] ($(#1.south west)+(.14,.14)$) arc[start angle=160,end angle=20,radius=.29];
+ \draw[-{Stealth[length=1.5mm]},line width=.6pt] ($(#1.south)+(0,.1)$) -- ($(#1.north east)+(-.1,-.08)$);}
+
+% The Surface [[9,1,3]] block of the examples: data qubit 3r+c at (2c,-2r), the eight checks
+% of the code declaration, logical Z = Z0 Z1 Z2 (top row) and logical X = X0 X3 X6 (left column).
+\newcommand{\surfacecode}{%
+ \draw[xface] (2,0)--(3,.8)--(4,0)--cycle;
+ \draw[xface] (0,0) rectangle (2,-2);
+ \draw[xface] (2,-2) rectangle (4,-4);
+ \draw[xface] (0,-4)--(1,-4.8)--(2,-4)--cycle;
+ \draw[zface] (0,0)--(-.8,-1)--(0,-2)--cycle;
+ \draw[zface] (2,0) rectangle (4,-2);
+ \draw[zface] (0,-2) rectangle (2,-4);
+ \draw[zface] (4,-2)--(4.8,-3)--(4,-4)--cycle;
+ \foreach \r in {0,1,2}{\foreach \c in {0,1,2}{
+  \pgfmathtruncatemacro{\q}{3*\r+\c}
+  \node[data] (d\q) at ({2*\c},{-2*\r}) {$\q$};}}
+}

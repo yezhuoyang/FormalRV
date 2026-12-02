@@ -1,0 +1,28 @@
+spec program:
+  resource { qubits: 18 total, runtime: 36875 ns }
+
+program[data: 9, ancilla: 55, c: 7, syndrome: 48]:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  for 0 <= rv_plus2 < 1 every 25 ns:
+    @250 ns  H  ancilla[rv_plus2]
+  @275 ns  request_ancilla  count=6  ancilla[1:6]
+  for 0 <= rv_s4 < 3 every 1850 ns:
+    @525 ns  H  ancilla[2*rv_s4 + 1]
+    @550 ns  route  ancilla[2*rv_s4 + 1], data[0:2], ancilla[0], ancilla[2*rv_s4 + 2]
+    @1550 ns  CZ  ancilla[2*rv_s4 + 1], data[0]
+    @1600 ns  CZ  ancilla[2*rv_s4 + 1], data[1]
+    @1650 ns  CZ  ancilla[2*rv_s4 + 1], data[2]
+    @1700 ns  CNOT  ancilla[2*rv_s4 + 1], ancilla[0]
+    @1750 ns  measure  basis=X  ancilla[2*rv_s4 + 1]  -> c[2*rv_s4]
+    @1750 ns  H  ancilla[2*rv_s4 + 2]
+    @1775 ns  CNOT  ancilla[2*rv_s4 + 2], ancilla[0]
+    @1825 ns  measure  basis=X  ancilla[2*rv_s4 + 2]  -> c[2*rv_s4 + 1]
+  @6075 ns  release_ancilla  count=6  ancilla[1:6]
+  for 0 <= rv_r10 < 3 every 6925 ns:
+    @6075 ns  call surfaceRound(0, 8*rv_r10 + 7, 8*rv_r10)
+  …
+  @26875 ns  syndrome[0:23] -> decode_syndrome  rounds=3
+  @26850 ns  c[0:5] -> decode_syndrome  rounds=3
+  @26850 ns  measure  basis=Z  ancilla[0]  -> c[6]
+  @27400 ns  release_ancilla  count=1  ancilla[0]
+  @36850 ns  c[4:5] -> pauli_frame_update  X data[0], X data[3], X data[6]

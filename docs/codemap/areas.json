@@ -1239,7 +1239,7 @@
     "name": "Root-level docs and strays",
     "paths": "compiler/{FORMALIZATION_REFACTOR.md,README.md,RECURSION_CORRECTNESS_TARGET.md,RESOURCE_PROTOCOL_AUDIT.md,dune-project,ma_tmp.qec,ma_tmp.sysprog}",
     "status": "legacy",
-    "purpose": "README is a 397-line append-only log mixing current usage with September history; three design/audit notes dated 09-17 referenced only from two FormalRV/Compile/COMPLETION_HISTORY files; ma_tmp.* are ignored probe outputs.",
+    "purpose": "README is the compiler guide (stages, the MeasureReset example, options, contracts, tests); three design/audit notes dated 09-17 referenced only from two FormalRV/Compile/COMPLETION_HISTORY files; ma_tmp.* are ignored probe outputs.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -1368,7 +1368,7 @@
     "name": "Root entry points",
     "paths": "README.md, AGENTS.md, MachineSpectable.md",
     "status": "active",
-    "purpose": "README: public pitch plus layout table (stale, 2026-09-19, pre-QParam architecture). AGENTS.md: 10 lines of binding rules for program artifacts, audit layout, stage folders and root hygiene (current, 2026-10-01). MachineSpectable.md: 1,247-line reverse-chronological log of .sysprog instruction and machine-spec changes (current, 2026-10-02) that serves as the de facto .sysprog/.machine reference.",
+    "purpose": "README: the front page: what FormalRV does, the audited results (System-level bounds of record), the design, one gadget through the four layers (figures in docs/readme-figures), quick start, and a map linking the README of every component. AGENTS.md: 10 lines of binding rules for program artifacts, audit layout, stage folders and root hygiene (current, 2026-10-01). MachineSpectable.md: 1,247-line reverse-chronological log of .sysprog instruction and machine-spec changes (current, 2026-10-02) that serves as the de facto .sysprog/.machine reference.",
     "add_here": "",
     "entry_points": "AGENTS.md is the only rule file every agent reads. MachineSpectable.md is the only .sysprog reference, but it is a changelog, not a table.",
     "level": "component",
@@ -1488,7 +1488,7 @@
     "name": "Example READMEs and corpus manifest",
     "paths": "FormalRV/Examples/README.md, FormalRV/Examples/CORPUS_MANIFEST.tsv, FormalRV/Examples/SYSTEM_SPECIFICATIONS.md, FormalRV/Examples/*/README.md (about 120)",
     "status": "active",
-    "purpose": "Per-example description plus the fixed QPPM corpus (51 sources). Mostly Sept 2026, links resolve (49/49). The top README still prescribes NN_ prefixes and single-file stages.",
+    "purpose": "Per-example description plus the fixed QPPM corpus (51 sources). Mostly Sept 2026, links resolve (49/49). The top README is a concise guide: walkthroughs (MeasureReset first), the feature map, and what the regression folders are.",
     "add_here": "",
     "entry_points": "CORPUS_MANIFEST.tsv is machine-readable and already acts as a registry. The knowledge base should ingest it, not duplicate it.",
     "level": "component",
@@ -1498,7 +1498,7 @@
     "name": "Foundational-layer READMEs (June/July vintage)",
     "paths": "FormalRV/Arithmetic/**/README.md, FormalRV/Core/**/README.md, FormalRV/PPM/**/README.md, FormalRV/QEC/**/README.md, FormalRV/QFT/**/README.md, FormalRV/QPE/**/README.md, FormalRV/PauliRotation/**/README.md, FormalRV/Shor/**/README.md, FormalRV/System/**/README.md, FormalRV/Framework/**/README.md, FormalRV/Qualtran/**/README.md, FormalRV/Resource/**/README.md, FormalRV/Codegen/**/README.md, FormalRV/NumberTheory/**/README.md, FormalRV/Verifier/**/README.md, FormalRV/Contract/**/README.md",
     "status": "legacy",
-    "purpose": "Folder guides for the pre-QParam library. High link rot: Shor 39/80 broken, PPM 19/35, QEC 19/32, Codegen 5/6, QFT 5/13, QPE 5/13, NumberTheory 4/7, PauliRotation 9/43. Contract/README.md (2026-09-19) and Verifier/README.md are clean.",
+    "purpose": "Folder guides of the library. The top-level README of each listed folder was rewritten on 2026-12-01 (layout of every subfolder, entry points, check commands, links verified); the READMEs of their subfolders are older and may still have broken links.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -1518,7 +1518,7 @@
     "name": "Docs outside docs/",
     "paths": "notes/**, compiler/{FORMALIZATION_REFACTOR,README,RECURSION_CORRECTNESS_TARGET,RESOURCE_PROTOCOL_AUDIT}.md, ftq_vm/{README.md,SYMBOLIC_OCAML.md,TEXT_SYSPROG.md,claims.yaml,latexNotes,report,site,writeup}",
     "status": "unknown",
-    "purpose": "compiler/README.md (2026-09-28, 396 lines) is the only doc covering the .qppm/.sysprog toolchain; it does not mention sysc_* or qec_sys_staged. ftq_vm/README.md (2026-09-19, 547 lines). claims.yaml (updated 2026-07-24) is a paper-claim ledger tied to the missing HEADLINES.lean but still checked by scripts/checks/check_claims.py in CI. notes/ holds June-era research notes. site/ is generated HTML API docs. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results: Lean, compiler, VMs, program stages, their inputs and the scripts that run them); kept locally and gitignored.",
+    "purpose": "compiler/README.md is the compiler guide (qec_sys_staged is the current .qec -> .sysprog compiler); ftq_vm/README.md is the VM guide (evaluator of record, statuses, resource model, trust boundary). claims.yaml (updated 2026-07-24) is a paper-claim ledger tied to the missing HEADLINES.lean but still checked by scripts/checks/check_claims.py in CI. notes/ holds June-era research notes. site/ is generated HTML API docs. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results: Lean, compiler, VMs, program stages, their inputs and the scripts that run them); kept locally and gitignored.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -2289,4 +2289,25 @@
     "add_here": "Extend the performance guide and add dated data receipts for reproducible matched runs; use the existing OCaml compiler and VM, and the shared stage readers. Disposable harnesses and outputs belong in compiler/_scratch.",
     "entry_points": "docs/design/VM_COMPILER_PERFORMANCE.md; docs/design/VM_COMPILER_BENCHMARK_2026_10_13.json",
     "level": "component"
-  }]
+  },
+  {
+    "name": "README figures",
+    "paths": "docs/readme-figures/**",
+    "status": "active",
+    "level": "component",
+    "purpose": "The root README's figures, drawn in LaTeX in the paper's notation: the pipeline animation (pipeline.gif), the design diagram, the results chart and one panel per layer of the measure-and-reset example. Sources in src/ (frvkit.tex: colours, listing language, circuit primitives; frvlayers.tex: shared page parts), program excerpts in src/code/, rendered SVG/GIF committed.",
+    "add_here": "A new README figure: a src/<name>.tex that inputs frvkit, a line in build.sh, a row in the folder's README. Audit values in results.tex and pipeline.tex follow the values of record (FormalRV/Audit/README.md).",
+    "entry_points": "docs/readme-figures/build.sh; docs/readme-figures/README.md",
+    "inventory": "docs-knowledge"
+  },
+  {
+    "name": "MeasureReset example",
+    "paths": "FormalRV/Examples/MeasureReset/",
+    "status": "active",
+    "level": "component",
+    "purpose": "The shortest complete path through every layer: one qubit measured and reset (the Primer's mz at q0 = 0), compiled to .qppm, .qec (lattice surgery on Surface [[9,1,3]]) and .sysprog on reset.machine, validated by the OCaml VM at 18 qubits and 36,875 ns. Only the source, the machine and the point are stored; the README gives the commands and names the Lean theorems of each layer.",
+    "add_here": "",
+    "entry_points": "FormalRV/Examples/MeasureReset/README.md",
+    "inventory": "examples"
+  }
+]

@@ -1,0 +1,5 @@
+gadget mz(q0, cb):
+  measure Z q[q0] -> c[cb]
+  when c[cb]:
+    frame X q[q0]
+

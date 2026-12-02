@@ -1,0 +1,55 @@
+% The design of FormalRV: four languages, the compiler between them, Lean beneath them, the
+% explicit machine and the independent resource VM. Rendered to design.svg by ../build.sh.
+\documentclass[dvisvgm,tikz,border=0pt]{standalone}
+\input{frvkit}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \path (0,0) -- (19,0);
+ % explicit machine (top right)
+ \node[draw=frvOrange,fill=frvOrangeLight,rounded corners=4pt,anchor=north west,align=center,font=\fsSmall,text width=4.35cm,inner sep=4pt] (mach) at (14.15,-.3)
+  {\textbf{\color{frvOrange}Explicit machine}\\[-1pt]{\fsTiny qubits, latencies, decoders,\\[-2pt] factories and bandwidths}};
+ % the paper
+ \node[draw=frvMuted,fill=frvGray!12,rounded corners=4pt,align=center,font=\fsSmall,text width=3.15cm,inner sep=5pt,anchor=west] (paper) at (.4,-2.55)
+  {\textbf{Published estimate}\\[1pt]{\fsTiny algorithm, optimizations and machine assumptions}};
+ % the four languages and the VM
+ \newcommand{\langbox}[7]{\node[lang=#3,minimum width=2.75cm,minimum height=1.8cm,anchor=west,align=center] (L#1) at (#2,-2.55)
+   {{\ttfamily\bfseries\fsHead\color{#3}#4}\\[1pt]{\fsTiny\color{frvMuted}#5}\\[2pt]{\fsSmall #6}\\{\fsSmall #7}};}
+ \langbox{1}{4.25}{frvBlue}{.prog}{QParam}{algorithm and}{specification}
+ \langbox{2}{7.55}{frvPurple}{.qppm}{QParamPPM}{Pauli-product}{measurements}
+ \langbox{3}{10.85}{frvGate}{.qec}{QParamQEC}{codes and}{lattice surgery}
+ \langbox{4}{14.15}{frvOrange}{.sysprog}{QParamSys}{timed system}{calls}
+ \node[lang=frvGreen,minimum width=1.6cm,minimum height=1.8cm,anchor=west,align=center,font=\fsSmall] (vm) at (17.2,-2.55)
+  {\textbf{\color{frvGreen}VM}\\[3pt]{\fsTiny resource}\\[-2pt]{\fsTiny check}};
+ \draw[frvArrow] (paper.east) -- (L1.west);
+ \foreach \a/\b in {1/2,2/3,3/4}{\draw[frvArrow] (L\a.east) -- (L\b.west);}
+ \draw[frvArrow] (L4.east) -- (vm.west);
+ \draw[frvSoft,draw=frvOrange] (mach.south -| L4.north) -- (L4.north);
+ \draw[frvSoft,draw=frvOrange] (mach.south -| vm.north) -- (vm.north);
+ % compiler and Lean bands under the languages
+ \node[draw=frvGate,fill=frvGateLight,rounded corners=4pt,anchor=north west,minimum width=12.65cm,minimum height=.62cm,font=\fsSmall,text=frvGate,align=center] (comp) at (4.25,-3.75)
+  {\textbf{OCaml compiler} (\texttt{compiler/}) lowers each layer to the next and prints it};
+ \node[draw=frvBlue,fill=frvBlueLight,rounded corners=4pt,anchor=north west,minimum width=12.65cm,minimum height=.62cm,font=\fsSmall,text=frvBlue,align=center] (lean) at (4.25,-4.55)
+  {\textbf{Lean 4 + Mathlib}: a semantics and a Hoare logic per language; sound passes};
+ \newcommand{\leannote}[3]{\node[anchor=north,font=\fsTiny,text=frvBlue,align=center,yshift=-3pt] at (L#1.south |- lean.south) {#2\\#3};}
+ \leannote{1}{exact states and}{outcome laws}
+ \leannote{2}{approximation and}{located noise}
+ \leannote{3}{surgery measures}{a logical product}
+ \leannote{4}{resource rows of}{a parsed listing}
+ \node[anchor=north west,font=\fsTiny,text=frvMuted,align=left,text width=3.4cm] at (.45,-3.8)
+  {Each arrow is a compiler stage; each layer has its own specification language, so a claim is checked where it is made.};
+ % the result
+ \node[draw=frvInk,fill=white,rounded corners=4pt,anchor=north west,align=left,font=\fsSmall,text width=17.55cm,inner sep=6pt] (res) at (.45,-6.15)
+  {\textbf{Result of an audit.}\enspace The VM's runtime per run $\tau$ and Lean's success bound per run $e^{-\Lambda}b$
+   give a conditional expected-time upper bound\quad $B=\tau\,e^{\Lambda}/b$,\quad which is compared with the paper's claim.
+   {\color{frvMuted}$\Lambda$: the fault exposure of the scheduled run;\ $b$: the success bound before logical faults.}};
+ \draw[frvSoft,draw=frvGreen] (vm.south) -- (vm.south |- res.north);
+ % legend
+ \node[anchor=north west,font=\fsTiny,text=frvMuted] at ($(res.south west)+(0,-.25)$) {
+  \tikz\fill[frvBlue] (0,0) rectangle (.25,.18);\ proved in Lean\qquad
+  \tikz\fill[frvGate] (0,0) rectangle (.25,.18);\ generated and checked in OCaml\qquad
+  \tikz\fill[frvGreen] (0,0) rectangle (.25,.18);\ independent resource VM (OCaml)\qquad
+  \tikz\fill[frvOrange] (0,0) rectangle (.25,.18);\ explicit inputs and assumptions};
+ \pageframe
+\end{tikzpicture}
+\end{document}

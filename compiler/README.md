@@ -1,256 +1,181 @@
-# Compiler: a paper circuit becomes a resource-checkable schedule
+# Compiler: from a paper's circuit to a timed physical schedule
 
-The compiler makes hidden costs explicit. A logical measurement becomes encoded
-blocks, preparation, physical gates, readout, decoding and timed service requests.
-The resulting schedule can be checked by the [independent VM](../ftq_vm/README.md).
+[FormalRV](../README.md) · [Resource VM](../ftq_vm/README.md) · [MeasureReset example](../FormalRV/Examples/MeasureReset/README.md) · [Lean soundness of the lowering](../FormalRV/Compile/README.md) · [Design documents](../docs/README.md)
 
-```mermaid
-flowchart LR
-  A[".prog · circuits + specifications"] --> B[".qppm · Pauli measurements"]
-  B --> C[".qec · codes + extraction"]
-  C --> D[".sysprog · timed physical operations"]
-  D --> E["Independent resource audit"]
+The OCaml compiler lowers a logical program through four text languages. Each stage makes more of
+the hidden cost explicit: a logical measurement becomes encoded blocks, syndrome extraction,
+physical gates, routes, ancilla requests, decoder jobs and timing. The last stage, `.sysprog`, is
+judged by the independent [resource VM](../ftq_vm/README.md); the compiler's own totals are not
+trusted.
+
+| Stage | Executable | Extra inputs | What becomes explicit | Design |
+|---|---|---|---|---|
+| `.prog` → `.qppm` | `prepare_qppm` | none | Pauli-product measurements and rotations, magic states, Pauli frames | [PROG_TO_QPPM_PASSES.md](../docs/design/PROG_TO_QPPM_PASSES.md) |
+| `.qppm` → `.qec` | `prepare_qec` | code, distance, optional layout | code blocks, merges and splits, extraction rounds, decodes, corrections | [QPPM_TO_QEC_PASSES.md](../docs/design/QPPM_TO_QEC_PASSES.md) |
+| `.qec` → `.sysprog` | `qec_sys_staged` | machine, parameter point | physical operations with start times, system calls, gadget contracts | [QEC_TO_SYS_PASSES.md](../docs/design/QEC_TO_SYS_PASSES.md) |
+
+Gadgets and loops are kept where the passes support them, so a paper-scale program stays a
+readable listing. An unsupported case is refused; it is not dropped or silently approximated.
+
+## Build
+
+Requirements: OCaml 4.14 or later with Dune 3 and Zarith (opam), and the repository's Lean
+toolchain for the verified expression normaliser `nexpr_canon`, which `qec_sys_staged` always
+starts. Run the compiler from inside the repository, where it finds that normaliser.
+
+```sh
+eval $(opam env)
+lake build nexpr_canon
+(cd compiler && dune build)
 ```
-
-Each stage preserves named gadgets and loops where supported. This keeps a
-billion repetitions readable; it does not make every analysis constant time.
-Unsupported cases fail or retain their original schedule, rather than dropping work.
 
 ## Compile a small example
 
-Prerequisites: OCaml 4.14, Dune 3+, Zarith, and the repository's Lean/Lake toolchain for Lean
-certificates and the optional expression-normalization service (`lake build nexpr_canon`).
-Use your active opam switch.
+[`FormalRV/Examples/MeasureReset`](../FormalRV/Examples/MeasureReset/README.md) holds a one-qubit
+reset: measure, then flip the qubit if the outcome is 1.
 
-From `compiler/`, with OCaml and Dune on `PATH`, compile the one-X
-[Pauli program](../FormalRV/Examples/Pauli/Pauli.prog) through all three stages.
-The small system contract below asks the VM to check at most nine qubits and
-100 ns; the compiler must emit a schedule that fits it.
+```
+code surface d=3
 
-```powershell
-dune build bin/prepare_qppm.exe bin/prepare_qec.exe bin/qec_sys.exe
-New-Item -ItemType Directory -Force _scratch/readme-layers | Out-Null
-@'
-spec program:
-  resource { qubits_min: 0 total, qubits: 9 total, runtime_min: 0 ns, runtime: 100 ns }
-'@ | Set-Content _scratch/readme-layers/Pauli.sysspec -Encoding ascii
-dune exec bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pauli/Pauli.prog -o _scratch/readme-layers/Pauli.qppm
-dune exec bin/prepare_qec.exe -- _scratch/readme-layers/Pauli.qppm --code surface --distance 3 --specialize n=1 -o _scratch/readme-layers/Pauli.qec
-dune exec bin/qec_sys.exe -- _scratch/readme-layers/Pauli.qec --machine examples/multicode/measurement.machine --system-spec _scratch/readme-layers/Pauli.sysspec -o _scratch/readme-layers/Pauli.sysprog
+program reset[q: 1, c: 1]:
+  measure 0 ↦ c[0]
+  when c[0]:
+    X(0)
 ```
 
-Then, from the repository root:
+From the repository root, compile it through the three stages and judge the listing:
 
-```powershell
-python3 -m ftq_vm run-sysprog compiler/_scratch/readme-layers/Pauli.sysprog --json
-python3 -m ftq_vm run-symbolic compiler/_scratch/readme-layers/Pauli.sysprog --json
+```sh
+mkdir -p compiler/_scratch/reset
+compiler/_build/default/bin/prepare_qppm.exe --source FormalRV/Examples/MeasureReset/reset.prog -o compiler/_scratch/reset/reset.qppm
+compiler/_build/default/bin/prepare_qec.exe compiler/_scratch/reset/reset.qppm --code surface --distance 3 -o compiler/_scratch/reset/reset.qec
+compiler/_build/default/bin/qec_sys_staged.exe compiler/_scratch/reset/reset.qec --machine FormalRV/Examples/MeasureReset/reset.machine --opt derive-contracts,region-qubits --maintenance explicit --point FormalRV/Examples/MeasureReset/empty.inputs -o compiler/_scratch/reset/reset.sysprog
+ftq_vm/ocaml/_build/default/resource_vm.exe compiler/_scratch/reset/reset.sysprog --json --validate-resources
 ```
 
-Both engines report **9 peak physical qubits and 100 ns** for this newly generated
-listing. The first is the Python VM, a test oracle that is to be retired once its rules are
-ported; the second is the OCaml VM, the evaluator of record. The test machine assigns 100 ns to a frame update. All nine encoded
-qubits are resident, although the logical X has support on only three:
+What each stage adds in this example:
 
-```python
-@0 ns  pauli_frame_update X data[0], X data[3], X data[6]
-```
+- `.qppm`: `measure Z q[0] -> c[1+0]` and a guarded `frame X q[0]`; the X gate becomes a Pauli
+  frame update.
+- `.qec`: the [[9,1,3]] surface code's checks and logicals; the logical Z measurement becomes a
+  merge with a helper qubit, three rounds of the merged checks, two decodes and a split.
+- `.sysprog`: 219 dynamic instructions (routes, CNOT and CZ gates, measurements, ancilla
+  requests and releases, two decoder jobs, calls of the round helper `surfaceRound`) ending with
+  `pauli_frame_update X data[0], X data[3], X data[6]` at 36,850 ns.
 
-This records a pending Pauli correction; it reserves no physical gate service
-in this model. The example assumes an existing encoded block and includes no
-state preparation or syndrome rounds. It demonstrates the full compilation path,
-not a complete fault-tolerant workload. The checked-in historical `Pauli.sysprog`
-uses different machine inputs; run the newly generated listing above.
+The compiler derives the contract `spec program: resource { qubits: 18 total, runtime: 36875 ns }`.
+The VM recomputes the schedule on its own and answers `RESOURCE_VALIDATED`: at most 18 physical
+qubits (the block's 9 data qubits and the helpers), 36,875 ns, 2 decoders reserved at once. The
+example demonstrates the whole path on one encoded qubit; it is not a fault-tolerance argument.
 
-For examples with measurement, decoding, code transfer and streaming, follow
-the [multicode walkthrough](examples/multicode/README.md).
+The staged compiler's main options:
 
-Program stages under `FormalRV/` may be folders. Always use the shared
-[stage readers](../docs/design/PROGRAM_STAGE_FOLDERS.md); do not concatenate a
-suffix glob or edit generated member files by hand.
+- `--opt derive-contracts`: every printed contract is derived from the schedule at the point
+  given by `--point FILE` (`name=value` lines; empty here because the program has no parameters).
+  The machine file must be in canonical form (`--canonical-machine` prints it). Without this option
+  the contracts come from a system specification, `--system-spec FILE`.
+- `--opt region-qubits` (with `derive-contracts`): qubit counts per summarised region, the
+  figure the VM measures for a loop of calls.
+- `--maintenance background|explicit|none`: idle blocks kept alive by the VM's maintenance service
+  (the default), by explicit stabilizer rounds during each extraction, or not at all.
+- `--report FILE` (with `derive-contracts`) writes the derived contracts and the inputs' md5 as
+  JSON, the compile report a machine point keeps; `--dump DIR` writes each intermediate program.
+
+The staged compiler runs its own checks on every pass (templates against the declared code,
+system-call placement, allocation, capacities and spans, operation preservation, listing checks)
+and refuses a compile that fails one. These are compile-time checks, not the VM's verdict.
+
+## Optional passes
+
+Optimizations are separate passes, off unless named. A pass is meant to change cost only; an
+approximate one (`synth-rotations`, `case-rotations`) says so and keeps its error explicit.
+
+- `prepare_qec --opt NAME` (repeatable, one name each) selects `.qppm`/`.qec` rewrites. Running
+  `prepare_qec.exe` with no arguments prints the list; the registry is
+  [`lib/qppm_to_qec/optional_passes.ml`](lib/qppm_to_qec/optional_passes.ml). Older
+  `FORMALRV_*` environment aliases still select passes and are reported as deprecated.
+- `qec_sys_staged --opt a,b` (comma-separated) selects scheduling and system-level options,
+  listed in `Sysc.optimizations` ([`lib/qec_to_sys/sysc.ml`](lib/qec_to_sys/sysc.ml)) and
+  described in section 4.6a of the design document. An unknown name is refused.
+
+Examples: `fuse-hcxh` turns H·CX·H into one surgery CZ; `fuse-ccz` and `autoccz` replace seven
+π/8 injections by one CCZ or AutoCCZ state; `stream-z` runs a cold operand's Z-only work on a
+hot correlated copy. Fewer injections do not by themselves prove a faster program: the factory
+contract, decoder response and extra storage still count, and the VM judges the result.
+
+`prepare_qec` lowers with the verified pass chain and prints which lowering ran. A few passes
+exist only in the older rule table R1 (`ccz-twist`, `autoccz`, `batch`, `parallel-toffoli`,
+`uniform-fixups`, `pipeline-carry` and the `transversal-*` passes; `r1_only` in
+[`lib/qppm_to_qec/qec_lowering.ml`](lib/qppm_to_qec/qec_lowering.ml)); selecting one makes it
+lower with R1. Some passes run in the chain without a Lean pass yet (`reset-read`,
+`record-fanout`, a multi-family layout), and the run says "not verified end to end". See
+[pass coverage](../FormalRV/Compile/Passes/README.md).
+
+## Machine inputs and contracts
+
+A machine file declares capacities and latencies, each with its unit: `qubits: 9739 total`,
+`gate2q_ns: 50 ns`, `classical_data_bandwidth: 128 bits/us`. A missing unit, a missing field or
+an unknown field (such as `cycle_ns`) is refused; the QEC cycle time follows from the operations.
+Factories are contracts (`spec factory`, `spec factory_ccz`, `spec factory_autoccz`,
+`spec factory_y`) with output size, workspace, latency and services; their internals are
+assumptions, not derived.
+
+- A machine may declare a paper's premise: a construction the paper relies on but does not
+  demonstrate, priced at the paper's claim (`qec_sys_staged --opt premise=NAME`;
+  [premise layer](../docs/design/PREMISE_LAYER.md)). A verdict that uses one is conditional on
+  it; `bin/premise_attribution.exe` tabulates each premise's share of the gap.
+- `bin/distance_budget.exe pick` reads a VM verdict and an error model and prints the smallest
+  code distance whose logical failure fits the budget; `scale` rewrites a machine for another
+  distance by the distance rule (`FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`).
+- `--specialize NAME=NAT` on `prepare_qec` fixes a parameter (the output covers that slice
+  only); `--layout FILE` places logical ranges on several code families.
 
 ## Source layout
 
 | Folder | Holds |
 |---|---|
-| `lib/syntax`, `lib/expr`, `lib/inputs` | The four languages' readers and printers, symbolic expressions, machine and contract inputs |
-| `lib/prog_to_qppm` | `.prog` → `.qppm` (`progc`, `ppmc` and the selection and allocation passes) |
-| `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites (grid layers, streamed Z, split residues, Pauli frames) |
-| `lib/qppm_to_qec` | `.qppm` → `.qec`: the pass chain (`lower_*`), R1 and the surgery generators |
+| `lib/syntax`, `lib/expr`, `lib/inputs` | Readers and printers of the four languages, symbolic expressions, machine and contract inputs |
+| `lib/prog_to_qppm` | `.prog` → `.qppm` |
+| `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites |
+| `lib/qppm_to_qec` | `.qppm` → `.qec`: the verified pass chain (`lower_*`), R1 and the surgery generators |
 | `lib/qec_admission` | `.qec` admission: surgery certificates and their algebra |
-| `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc*`) and its listing checks |
-| `lib/legacy_r2` | The earlier `.qec` → `.sysprog` lowering R2, still behind `qec_sys` |
+| `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc_*`, passes P0–P7) |
+| `lib/legacy_r2` | The earlier lowering R2 behind `bin/qec_sys`, kept for the tests that still call it; no new work goes here |
+| `lib/sys_to_stim` | Noisy Stim circuits from `.sysprog` gadgets ([STIM_LER_EXPORT.md](../docs/design/STIM_LER_EXPORT.md)) |
 | `lib/export`, `lib/parallel` | Lean exports of compiled artifacts; the worker pool |
-| `bin/` | The executables (`main`, `prepare_qppm`, `prepare_qec`, `qec_sys`, `qec_sys_staged`, ...) |
-| `test/` | The tests `dune test` runs; `dune build @test/slow` adds the fused CX/CZ channel test |
-| `tools/` | Hand-run fixture generators, the R1 equivalence oracle and the staged-listing replay and mutants |
-| `analysis/` | Paper models and sensitivity exports (`system_sensitivity`, `residue_instance`) |
-| `examples/` | Small `.qppm` inputs and the multicode walkthrough |
+| `bin/` | Executables: the three stages above, `qec_sys`, `main` (the R1 driver), `check_qec_requires`, `distance_budget`, `service_check`, `factory_rate`, `premise_attribution`, `sys_stim`, `gate_alphabet`, the code tools `lp_canonical`, `lp_surgery`, `merged_code`, `window_trace`, and the Lean exporters `export_*` |
+| `test/` | The tests `dune test` runs |
+| `tools/` | Hand-run fixture generators, the R1 equivalence oracle, staged-listing replay and mutants |
+| `analysis/` | Paper models and exports (`system_sensitivity`, `residue_instance`, `ionq_source`, `ionq_codes`) |
+| `examples/` | Small `.qppm` inputs and the [multicode walkthrough](examples/multicode/README.md) |
 
-## Compilation stages
+A program stage under `FormalRV/` may be a folder `NAME.<ext>/` of member files. The tools read
+and write both forms through the shared reader ([PROGRAM_STAGE_FOLDERS.md](../docs/design/PROGRAM_STAGE_FOLDERS.md));
+do not join member files yourself or edit generated members by hand. Scratch output goes under
+`compiler/_scratch/` (ignored by git) and is deleted when the work is done.
 
-| Stage | Small example | Newly explicit obligation |
-|---|---|---|
-| Circuit → PPM | CNOT becomes Pauli-rotation/measurement gadgets | Same quantum channel, with the stated approximation error if applicable |
-| PPM → QEC | Measure `Z data[a] Z data[b]` using encoded blocks and fresh helpers | Correct logical product, fresh storage, decoded outcome and corrections |
-| QEC → system | Extraction becomes preparation, gates, measurement, routing and decode | Physical identities, timing, bandwidth, capacity and call boundaries |
+## What a compile establishes
 
-For a Pauli product $`P`$, an ideal measurement has branch operators
-$`M_b=(I+(-1)^bP)/2`$. A local lowering proof relates the implemented branch
-channel, after decoding and discarding helpers, to $`\rho\mapsto M_b\rho M_b^\dagger`$.
-Composition then connects local rules to the source program. This is stronger
-than checking that two circuits have the same gate count.
+A compile produces an artifact; it proves nothing by itself.
 
-The [Lean compiler proofs](../FormalRV/Compile/README.md) distinguish three
-things: a proved transformation rule, validation of a particular emitted file,
-and a complete theorem connecting the selected source and target. An OCaml run,
-round trip, or matching snapshot alone establishes none of the latter two.
+- Resources: only the VM's verdict on the listing admits a schedule.
+- Meaning: the [Lean compiler proofs](../FormalRV/Compile/README.md) distinguish a proved
+  transformation rule, validation of one emitted file, and a complete theorem from source to
+  target. An OCaml run, a round trip or a matching snapshot establishes neither of the last two.
+  The staged compiler's Lean rulebook is [`FormalRV/Compile/SysPasses`](../FormalRV/Compile/SysPasses);
+  many optional passes have no Lean statement, and the design documents say which.
+- Paper results: see the [paper audits](../FormalRV/Audit/README.md).
 
-## Optimizations readers can recognize
-
-**Fuse a gate pattern.** On distinct control and target wires,
-
-```math
-H_t\,\mathrm{CX}_{c,t}\,H_t=\mathrm{CZ}_{c,t}
-```
-
-`fuse-hcxh` recognizes the
-lowered pattern and emits a surgery CZ. The proof must preserve the channel;
-the resource benefit is checked on the resulting physical schedule.
-
-**Use one CCZ resource.** `fuse-ccz` replaces a seven-injection decomposition by
-CCZ-state teleportation and explicit corrections. `autoccz` can move those
-corrections into record-selected readout bases. The factory contract, decoder
-response and extra storage still count: fewer injections do not by themselves
-prove a faster program.
-
-**Work on a hot copy of a cold logical.** `stream-z` recognizes eligible runs
-that read the cold operand only as Z. It creates the correlated encoding
-$`\alpha|0\rangle+\beta|1\rangle\mapsto\alpha|00\rangle+\beta|11\rangle`$,
-uses the hot branch, and erases it with measurement and corrections. This is
-not cloning; arbitrary operations on the two branches need not preserve the
-subspace. [The example](examples/multicode/README.md#correlated-streaming-with-existing-ppm)
-shows the circuit and its scope. It does not implement an entire paper's
-cold-storage architecture or noise analysis.
-
-### Optional pass reference
-
-Select passes explicitly with repeatable `--opt NAME` on `prepare_qec`.
-They default off unless a deprecated `FORMALRV_*` environment alias selects them.
-The [registry](lib/qppm_to_qec/optional_passes.ml) is authoritative.
-
-| Pass | Rewrite |
-|---|---|
-| `synth-rotations` | Replace supported rotations by certified Clifford+T words; approximation obligations remain explicit |
-| `grid-layers` | Reorder eligible diagonal loop grids into parallel layers |
-| `stream-z` | Move eligible Z-only cold-operand work to a hot correlated branch |
-| `fuse-toffoli`, `fuse-ccz` | Recognize Toffoli/CCZ patterns and use a CCZ state |
-| `ccz-twist`, `autoccz` | Absorb corrections into record-selected readouts / AutoCCZ injection |
-| `batch` | Combine three commuting twisted readouts into a merge batch |
-| `parallel-toffoli` | Expose independent fused Toffolis to scheduling |
-| `fuse-hcxh`, `fuse-cx`, `fuse-cz`, `fuse-h` | Recognize Clifford patterns for surgery implementations |
-| `fuse-cx-pair`, `fuse-fanout` | Combine CNOTs sharing a control |
-| `reset-read` | Fuse Hadamard, readout and correction into X read/reset |
-| `dead-port-read`, `port-read-any-k` | Use transversal readout for eligible terminal ports |
-| `pipeline-carry` | Teleport a carried block between loop iterations; on a box lowered by transversal gates, by transversal CX and destructive reads, frames conjugated past the gates |
-| `transversal-autoccz` | With `transversal-gates`, couple a written-out AutoCCZ consumption by transversal gates and Z readouts |
-| `toggle-fold` | Fold a CNOT right before an X readout of its target into a Z frame on its control |
-| `read-frames` | Read an X readout with a lone frame or no correction destructively, with a reset |
-| `pauli-autoccz` | Turn seven π/8 helpers on three commuting Pauli axes into one AutoCCZ consumption |
-| `carry-fold` | Fold a Gidney adder's carry CNOTs into the next CCZ products; use with `merge-batches` |
-| `merge-batches` | Make a run of surgeries on commuting products, two sharing a block, one `mergebatch` |
-| `transversal-s` | Lower a Z quarter rotation on a k = 1 code that declares S or Sdg to that gate and one round |
-| `record-fanout` | Make a row of record-guarded CZs or CNOTs from one control one product (`mask=record`) |
-| `gradient-readout` | Replace a readout's guarded rotations with one addition onto a phase gradient made once |
-| `case-rotations` | Make a readout's guarded rotations one rotation per bit, an arm of a case over the last m outcomes; drop the deeper ones (approximate transform) |
-| `ancilla-rotations` | Run a synthesised Z rotation's word on a fresh ancilla and teleport it by one Z⊗Z coupling, correcting at twice the angle down to a Pauli frame |
-| `zone-to-use` | With `--point`: an address zone every window shares (`zoneBase` is its first parameter) takes one window's zone, the registers above it move down, and its reservation `M*zoneStride(...)` is restated as `zoneStride(...)` (CainXu2026 F22) |
-| `compact-layout` | With `--point`: place registers at their smallest, reusing wires between non-overlapping top-level statements |
-| `rank-copies`, `shape-copies` | With `--point`: one gadget per recursion level, or per value of a formal that reaches a loop bound; a shape copy's `requires` states its values |
-| `root-inline` | Replace the program body's calls with their gadgets' bodies (`FORMALRV_ROOT_INLINE_DEPTH` levels), so each phase is a statement of the program frame (the VM's idle cadence sees idle blocks only there) |
-| `clone-fan-widths` | One gadget copy per word width its calls pass, so a family merge has a literal size |
-| `merge-grids`, `pending-release`, `half-lookup` | Merge phase grids, leave a release's corrections to the next phaseup, run a lookup over two half products |
-| `parallel-copies` | Start the CNOT trips of a nest on separate wires together |
-| `semiclassical-readout`, `recycle-exponent`, `drop-read-copies` | Read the inverse Fourier readout bit by bit, reuse exponent wires, drop a readout's coherent copy |
-| `prefetch-requests` | Move a gadget's first top-level magic request to its callers |
-| `boundary-contacts` | With `merge-batches`: commuting products that touch a shared block with different Paulis join one batch, their contacts ordered only on the qubits they share |
-| `factory-ancillas` | Take a fix-up's \|+⟩ ancilla from a block of the magic state its teleport has read in X, with a frame Z on that outcome |
-| `interleave-carry` | Run Draper's carry tree and its inverse as two interleaved sweeps, about 4 log n layers per addition |
-| `clifford-frames` | Keep a body's unconditional quarters as a compile-time Clifford frame (`Pbc_frame`), flushed at its boundaries |
-| `frame-families` | With or without `clifford-frames`: a loop whose trips leave commuting Cliffords on wires affine in its index carries them as one frame family; a join whose arms leave different frames carries them selected on its index predicate or record; a read the frame cannot decide becomes a classical choice; a loop over a literal range with piecewise-affine wires is split by piece |
-| `frame-contracts`, `frame-entries` | With `clifford-frames` or `frame-families`: gadgets export the frame they leave and callers carry it; a gadget called under a frame (a family too) gets a conjugated copy, at most 4 a gadget, so the frame crosses calls, T and CCZ helpers included (`Pbc_frame.across`, shared with `prepare_beverland_psspc`) |
-| `record-frames` | Keep a body's record-guarded quarters as a run-time Clifford frame; later measurements are measured conjugated |
-| `defer-frames` | Move a loop's frame updates to a loop of their own after it, when every later operation on their blocks commutes with them; not with `frame-layers` |
-| `carry-ahead` | Run each trip's trailing CNOTs of a ripple chain after the next trip's body; not with `pipeline-carry` |
-| `defer-fixups` | With `--point`: an in-place CZ fix-up of a measured uncomputation joins a later phaseup grid with a cell on its two wires, when nothing in between has an X factor on them |
-
-The production dispatcher selects the pass chain where supported and reports
-R1 fallback for options implemented only there. Currently `ccz-twist`, `autoccz`,
-`batch`, `parallel-toffoli`, `reset-read`, `fuse-fanout` and `pipeline-carry` use
-that fallback. A selectable pass is not automatically a covered Lean theorem.
-See [pass coverage](../FormalRV/Compile/Passes/README.md).
-
-## Machine inputs and contracts
-
-`bin/distance_budget.exe pick` reads a VM verdict and a paper's error model and
-prints the smallest odd code distance whose logical failure on that run stays
-within the budget; `scale` writes the machine at that distance by the distance
-rule (`FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`). Recompiling at the
-picked distance until it repeats is the fixed point. `bin/service_check.exe
-factory` with `requests=N` prices a factory's rejections over a run the VM
-checked under the supply rule: the reserve of finished states each slot keeps,
-and its run time and qubits.
-
-A machine file may declare a paper's premise, a construction the paper relies
-on and does not demonstrate, priced at the paper's claim with its source line
-(`spec premise.NAME`; [premise layer](../docs/design/PREMISE_LAYER.md)).
-`qec_sys_staged --opt premise=NAME` lowers that construction to one `premise`
-operation (`bridged_measure`, `in_block_measure`, `one_round_prep`); a verdict
-that uses one lists it and is conditional on it, and the audited figure is the
-one without. `bin/premise_attribution.exe` turns the verdicts with and without
-into the table of each premise's share of the gap.
-
-Every quantity has a unit: `qubits: 100 total`, `gate2q_ns: 200 ns`,
-`classical_data_bandwidth: 64 bits/us`. Time is normalized to nanoseconds.
-Missing units and incomplete machine inputs are errors. QEC cycle duration is
-derived from operations and services, not supplied as an independent `cycle_ns`.
-
-A system contract names the whole program and its gadgets. Factories also need
-explicit output size, workspace, latency and service reservations. The direct
-`qec_sys` entry point requires program lower and upper qubit/runtime fields;
-emission does not establish those lower claims. The VM's symbolic mode checks
-upper admission, **not** the declared lower bounds.
-
-Calls keep physical ownership and private-memory reservations. Record-dependent
-corrections wait for measurements and decoding. When a latest writer cannot be
-resolved statically, the source record register preserves the mutable source
-cell rather than guessing which result to use.
-
-`--specialize n=3` fixes a declared scalar and propagates constant actuals through
-closed-file gadget calls; the output applies to that slice only. `--layout FILE`
-assigns logical ranges to code families. `--compact-expressions` on `qec_sys`
-shares scalar expressions without adding physical operations; its executable
-checks are separate from the existing Lean compiler certificates.
-
-The separate staged system compiler, `qec_sys_staged`, exposes pass dumps,
-optimization choices and derived-contract modes. Follow its
-[design and command modes](../docs/design/QEC_TO_SYS_PASSES.md); its flags and
-proof coverage differ from `qec_sys`.
-
-## Reproduce the checks
+## Tests
 
 From `compiler/`:
 
-```powershell
-dune runtest
-dune exec test/surgery_semantics.exe
+```sh
+dune test                                    # the suite CI runs
+dune build @test/runtest-surgery_semantics   # one test by name
+dune build @test/slow                        # the fused CX/CZ channel test, about 4.5 min
 ```
 
-The circuit oracle compares small generated channels with independent ideal
-calculations and checks deliberate corruptions. These tests complement proofs;
-they do not prove arbitrary-size fault tolerance. `progc --check` compares current
-emission with saved artifacts (normalizing line endings); it is a regeneration
-check, not independent agreement with the Lean compiler.
-
-For resources, inspect the VM's machine assumptions, status and input hashes.
-For semantics, inspect the applicable Lean endpoint and all of its premises.
-For paper results, continue to the [paper audits](../FormalRV/Audit/README.md).
+The circuit tests compare small generated channels with independent ideal calculations and
+check deliberate corruptions. They complement the proofs; they do not prove fault tolerance at
+arbitrary size.

@@ -1,22 +1,56 @@
-# Inverse quantum Fourier transform
+# QFT: the inverse quantum Fourier transform
 
-The inverse QFT converts phase information into computational-basis outcomes. This folder connects the concrete circuit with the ideal Fourier transform and its resource counts.
+[FormalRV](../../README.md) · [Core](../Core/README.md) · [QPE](../QPE/README.md) · [Shor](../Shor/README.md)
 
-## A small example
+This folder proves that the inverse-QFT circuit used by phase estimation and Shor's algorithm equals the
+ideal inverse Fourier matrix at every width, and compiles its phase ladder to Clifford+T with a stated
+truncation error. The circuit is a `BaseUCom` from [Core](../Core/README.md) (`QFTinv`, defined in
+[QPE/QPE.lean](../QPE/QPE.lean)); the consumers are [QPE](../QPE/README.md) (`QPECorrectness`),
+[Shor/PostQFT](../Shor/PostQFT/PostQFTCompletion.lean), the [Descent](../Descent/README.md) passes
+(`AQFTCompile`, `ControlledRzCommute`) and the QParam example [ExH_QFT.lean](../QParam/ExH_QFT.lean).
+Most modules are in namespace `FormalRV.SQIRPort`.
 
-For $`N=2^n`$, $`F_N^{-1}|x\rangle=N^{-1/2}\sum_{y=0}^{N-1}e^{-2\pi ixy/N}|y\rangle`$. In particular, a uniform positive superposition maps to $`|0\rangle`$.
+## Example
 
-Exact circuit correctness, truncation/synthesis error and physical implementation cost are separate claims. See [QPE](../QPE/README.md) for the caller.
+On three qubits `IQFT 3` is a bit-reversal swap followed, for each target $`t = 2, 1, 0`$, by the
+controlled phases $`R_z(-\pi/2^{j-t})`$ from every control $`j > t`$ and then `H t`
+([diagrams/iqft_3qubit.qasm](diagrams/iqft_3qubit.qasm)):
 
-## Source map
+![Three-qubit inverse QFT](diagrams/iqft_3qubit.png)
 
-These links point to the current source files; theorem hypotheses and proof
-status are stated there.
+`iqft_correct` ([IQFTCorrectness.lean](IQFTCorrectness.lean)) states, for every $`n \ge 1`$,
 
-- [IQFTDef.lean](IQFTDef.lean)
-- [IQFTCorrectness.lean](IQFTCorrectness.lean)
-- [IQFTRecursiveArbitrary.lean](IQFTRecursiveArbitrary.lean)
-- [IQFTCircuitCorrectness.lean](IQFTCircuitCorrectness.lean)
-- [AQFTCompile.lean](AQFTCompile.lean)
-- [IQFTDefinitions.lean](IQFTDefinitions.lean)
-- [ControlledRzCommute.lean](ControlledRzCommute.lean)
+```math
+\mathrm{uc\_eval}(\mathrm{IQFT}\ n) = F^{-1}_{2^n},\qquad
+\bigl(F^{-1}_{2^n}\bigr)_{y,x} = \frac{1}{\sqrt{2^n}}\, e^{-2\pi i\, x y / 2^n}.
+```
+
+Exact circuit correctness, the error of dropping small rotations and the cost of the circuit are
+separate statements: the first is here, the second in `AQFTCompile` with
+[Core/ApproxQFT.lean](../Core/ApproxQFT.lean), the third in the resource layers.
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| [IQFTDef.lean](IQFTDef.lean) | `IQFT n`, an alias of the framework's inverse-QFT layer |
+| [IQFTDefinitions.lean](IQFTDefinitions.lean) | the ideal matrix `IQFT_matrix`, the circuit pieces (`inverse_qft_phase_ladder`, `bit_reversal_swaps`, `real_QFTinv_layer`), `real_QPE`, and the basis-action helpers of the proofs |
+| [IQFTCircuitCorrectness.lean](IQFTCircuitCorrectness.lean), [IQFTCircuitCorrectness/](IQFTCircuitCorrectness/) | one- and two-qubit correctness, the countdown decomposition of the layer and its action on basis states |
+| [IQFTRecursiveArbitrary.lean](IQFTRecursiveArbitrary.lean) | correctness at every width by column equality (`uc_eval_real_QFTinv_layer_eq_IQFT_matrix`, `uc_eval_QFTinv_eq_IQFT_matrix`) |
+| [IQFTCorrectness.lean](IQFTCorrectness.lean) | the stated result `iqft_correct`, `iqft_wellTyped`, `iqft_correct_verified` |
+| [ControlledRzCommute.lean](ControlledRzCommute.lean) | controlled phases are diagonal and commute (`controlled_Rz_comm`); folds of the phase ladder |
+| [AQFTCompile.lean](AQFTCompile.lean) | `compileLadder`: drops ladder rotations past a cutoff; Clifford+T for cutoff at most 2 (`compileLadder_isCliffordT`) |
+| [diagrams/](diagrams/) | the three-qubit inverse QFT as OpenQASM, its rendering and its input/output note |
+
+## Entry points
+
+- `iqft_correct` ([IQFTCorrectness.lean](IQFTCorrectness.lean)).
+- `uc_eval_QFTinv_eq_IQFT_matrix` ([IQFTRecursiveArbitrary.lean](IQFTRecursiveArbitrary.lean)): the same equality for `QFTinv m`, the form QPE and Shor use.
+- `compileLadder_isCliffordT` ([AQFTCompile.lean](AQFTCompile.lean)) and `aqft_ladder_error_budget` ([Core/ApproxQFT.lean](../Core/ApproxQFT.lean)).
+- `controlled_Rz_comm` ([ControlledRzCommute.lean](ControlledRzCommute.lean)).
+
+## Check
+
+```
+lake build FormalRV.QFT.IQFTCorrectness FormalRV.QFT.AQFTCompile FormalRV.QFT.ControlledRzCommute
+```

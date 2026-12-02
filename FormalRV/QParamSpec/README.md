@@ -1,46 +1,70 @@
-# QParamSpec: what a source program promises
+# QParamSpec: what a `.prog` program promises
 
-[Documentation guide](../../docs/README.md) · [Conventions](../../docs/reference/CONVENTIONS.md)
+[FormalRV](../../README.md) · [Language: QParam](../QParam/README.md) · [Next layer: QParamSpecPPM](../QParamSpecPPM/README.md) · [Spec grammar](QParam/GRAMMAR.md) · [Hoare rules](Hoare/README.md)
 
-This layer reads `.prog` programs and their `spec` blocks and gives the assertions one state meaning.
-[Parser](Parser.lean) turns `.prog` text into `Circ`, [FromProg](FromProg.lean) makes the parse of a
-file a Lean constant (`prog_def`), and [Core/ProgramSource](Core/ProgramSource.lean) reads a program
-stage given as a file or as a source folder. The spec language ([QParam/](QParam/)) parses `requires`,
-`assumes`, `ensures`, `outcomes` and `resource` and gives each its meaning; the Hoare rules and the
-basis proof path prove rows against that meaning. A proof must establish the parsed assertion for the
-actual source command. The `.prog` → `.qppm` pass chain (`FormalRV/Descent`), the PPM layer, the
-examples and the paper audits consume it.
+This folder reads `.prog` programs and their `spec` blocks and gives each clause one meaning on the
+density semantics. [Parser](Parser.lean) turns `.prog` text into `Circ`, [FromProg](FromProg.lean)
+makes the parse of a file a Lean constant (`prog_def`), and [Core/ProgramSource](Core/ProgramSource.lean)
+reads a program stage given as one file or as a source folder. The spec language ([QParam/](QParam/))
+parses `requires`, `assumes`, `ensures`, `outcomes` and `resource` and states the obligation
+`specTriple` on the lowered command; the Hoare rules ([Hoare/](Hoare/README.md)) and the basis proof
+path ([Basis/](Basis/README.md)) prove rows against it. A proof establishes the parsed clause for the
+actual source command. The `.prog` → `.qppm` passes ([Descent](../Descent/README.md)), the `.qppm`
+specifications ([QParamSpecPPM](../QParamSpecPPM/README.md)), the examples and the paper audits consume it.
 
-The sequence rule is $`\frac{\{P\}C\{R\}\quad\{R\}D\{Q\}}{\{P\}C;D\{Q\}}`$. For two X gates,
-$`|v\rangle\mapsto|1\oplus v\rangle\mapsto|v\rangle`$. Resource composition is checked separately.
-Start with the [Hoare rules](Hoare/README.md). A basis-value argument must retain phase information
-before it can justify a coherent or entangled caller.
+## Example
 
-| Folder | Subject | Main modules |
-|---|---|---|
-| [Basis/](Basis/README.md) | Basis-writer rows on the one proof path `Circ → elabAt → toBaseCom → c_eval`, and shared basis facts about arithmetic, cosets, phase tables, probabilities and readouts. | [Rail](Basis/Rail.lean), [BasisAct](Basis/BasisAct.lean), [MeasBasis](Basis/MeasBasis.lean) |
-| [Congr/](Congr/) | One proof for two artifacts that state the same obligation: different definition tables, different spellings of a parameter, different block fields. | [DefEnvCongr](Congr/DefEnvCongr.lean), [DefEnvHoldsCongr](Congr/DefEnvHoldsCongr.lean), [RenameCongr](Congr/RenameCongr.lean), [BlockFieldCongr](Congr/BlockFieldCongr.lean) |
-| [Core/](Core/) | Program stages as files or source folders (`program_str`), path to source text, the proposition layer `SProp` with its interpreter, the structural traversal of an elaborated `Circ`, and the wire-expression normaliser `normE`. | [ProgramSource](Core/ProgramSource.lean), [SourceLoad](Core/SourceLoad.lean), [SpecAst](Core/SpecAst.lean), [Ledger](Core/Ledger.lean) |
-| [Cost/](Cost/) | Cost rules: a loop whose cell is a gadget call priced from the callee's cost lemma, `Circ.costN?` independent of its environment on a ground circuit, and a gadget that calls itself twice. | [CostCallLoop](Cost/CostCallLoop.lean), [CostEnvCongr](Cost/CostEnvCongr.lean), [CostSelfRec](Cost/CostSelfRec.lean) |
-| [Hoare/](Hoare/README.md) | Hoare rules on the density semantics tied to parsed specifications: basis and coherent rows, frames, measurements, readouts and record-conditioned rows. | [Parsed](Hoare/Parsed.lean), [SourceRows](Hoare/SourceRows.lean), [KrausForm](Hoare/KrausForm.lean) |
-| [QParam/](QParam/) | The spec language in layers (grammar: [GRAMMAR.md](QParam/GRAMMAR.md)): numeric tower and logic, state assertions, parser, the obligation as a Lean constant (`qparmspec_def`), its meaning on the canonical path, the structural rules of the resource judgment and the context congruence. | [QParamExpr](QParam/QParamExpr.lean), [QParamParser](QParam/QParamParser.lean), [QParamMeaning](QParam/QParamMeaning.lean), [QParamCompose](QParam/QParamCompose.lean) |
-| [Triple/](Triple/) | Composition rules for `specTriple`: consequence, sequence through a basis-writer middle, the call and frame rule (also for a measuring callee) and the loop rule. | [SpecTripleConseq](Triple/SpecTripleConseq.lean), [SpecTripleSeqBasisWriter](Triple/SpecTripleSeqBasisWriter.lean), [SpecTripleCallFrame](Triple/SpecTripleCallFrame.lean), [SpecTripleLoop](Triple/SpecTripleLoop.lean) |
+The spec of the Primer's `mz` gadget, from [primer.prog/mz.spec.prog](../Examples/Primer/primer.prog/mz.spec.prog):
 
-Files here: [Parser](Parser.lean) (an index of its parts in [Parser/](Parser/)) and [Show](Show.lean) (`.prog` text to `Circ` and back),
-[FromProg](FromProg.lean) (`prog_def`), [Programs](Programs.lean) and [ProgramsQ](ProgramsQ.lean) (the
-parametric programs and their gadget blocks, each the parse of its file),
-[GadgetLibrary](GadgetLibrary.lean) (the gadget environment they resolve against),
-[Oracles](Oracles.lean) (every oracle as a parametric circuit), [Hoare](Hoare.lean) (`Triple P C Q` and
-its rules), [ProgramSatisfiesItsSpec](ProgramSatisfiesItsSpec.lean) (program ⊨ spec, every column),
-[OutcomesBornBound](OutcomesBornBound.lean) (a parsed `outcomes` row as a Born bound),
-[Placement](Placement.lean) (the `@map` of a call in the semantics), [GateLocality](GateLocality.lean)
-and [CallFrameTwoWindow](CallFrameTwoWindow.lean) (locality and the call rule with read and write
-windows), [GenvCongr](GenvCongr.lean) (a row between sources declaring the same gadgets),
-[LoweringDomain](LoweringDomain.lean) (the canonical path's domain and the cost walk's totality),
-[ExprLemmas](ExprLemmas.lean) (`Ctx` and `BasisFn` lemmas), [IndexedBandChecks](IndexedBandChecks.lean)
-(`mapped_wires`, `mapped_length`), [Norm](Norm.lean) (`GadgetSpec`, the Lean-stated obligation record
-the parsed `spec` lines replace), [ParserCheck](ParserCheck.lean),
-[ParserRecordReadCheck](ParserRecordReadCheck.lean) and [PathResolveCheck](PathResolveCheck.lean)
-(acceptance checks of the reader).
+```
+spec mz:
+  requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 2 ≤ dim  ∧  q0 + 1 ≤ cb
+  assumes    {{ (cos(theta) * |0⟩_q[q0])
+                + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
+  ensures    {{ |0⟩_q[q0] }}
+  outcomes   Pr[ c[cb] = 0 ] = (cos(theta))^2  ∧  Pr[ c[cb] = 1 ] = (sin(theta))^2
+  resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1,
+               depth: 2, width: 1, ops: 2, qubits: 1 }
+```
 
-Check: `lake build FormalRV.QParamSpec` (the layer's aggregator); `lake build FormalRV.Targets.All` builds every module in the subfolders.
+`qparmspec_def mzReq from "FormalRV/Examples/Primer/primer.prog" for "mz"` makes the parsed block a
+constant, and `mz_correct` ([Examples/Primer/Proof/LadderAndReleaseRows.lean](../Examples/Primer/Proof/LadderAndReleaseRows.lean))
+proves `specTriple mzReq de fuel c dim C` for the lowered body `C`, under `CB + 1 ≤ dim` and
+`Q + 1 ≤ CB`, which the `requires` implies. Because `ensures` is a writer, `specTriple` asks that the
+projector onto $`|0\rangle`$ at `q0` fix the output state $`\mathcal E_C(\rho_{\mathrm{assumes}})`$;
+`theta` and the phase are never evaluated. Sequential composition is the rule
+$`\frac{\{P\}C\{R\}\quad\{R\}D\{Q\}}{\{P\}C;D\{Q\}}`$ (`SpecTriple.seqBasisWriter` when `R` is a basis
+writer); resource composition is the separate judgment `SpecCost`.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| [Basis/](Basis/README.md) | Basis-writer rows on the path `Circ → elabAt → toBaseCom → c_eval` ([Rail](Basis/Rail.lean), [BasisAct](Basis/BasisAct.lean), [MeasBasis](Basis/MeasBasis.lean)), and shared basis facts about arithmetic, cosets, phase tables, probabilities and readouts. |
+| [Hoare/](Hoare/README.md) | Hoare rules on the density semantics tied to parsed specifications: basis and coherent rows, frames, measurements, readouts and record-conditioned rows ([Parsed](Hoare/Parsed.lean), [SourceRows](Hoare/SourceRows.lean), [KrausForm](Hoare/KrausForm.lean)). |
+| [QParam/](QParam/) | The spec language in layers ([GRAMMAR.md](QParam/GRAMMAR.md)): expressions `SExpr` and logic `SProp'` ([QParamExpr](QParam/QParamExpr.lean)), assertions and blocks ([QParamAst](QParam/QParamAst.lean)), the parser ([QParamParser](QParam/QParamParser.lean)), `qparmspec_def` ([QParamFromProg](QParam/QParamFromProg.lean)), the meaning `specTriple` ([QParamMeaning](QParam/QParamMeaning.lean)), the resource judgment `SpecCost` ([QParamCompose](QParam/QParamCompose.lean)), depth keys, context congruence and evaluator steps. |
+| [Triple/](Triple/) | Composition rules for `specTriple`: consequence, sequence through a basis-writer middle, loops, and the call and frame rule, also for a measuring callee. |
+| [Congr/](Congr/) | One proof for two artifacts that state the same obligation: different `define` tables, a renamed parameter, different unread block fields. |
+| [Cost/](Cost/) | Cost rules: a loop whose cell is a gadget call priced from the callee's cost lemma, the cost of a ground circuit independent of its environment, a gadget that calls itself twice. |
+| [Core/](Core/) | Program stages as files or source folders (`ProgramSource.readText`, `program_str`), path resolution and `use` expansion ([SourceLoad](Core/SourceLoad.lean)), the older proposition layer `SProp` that `Parser.lean` still builds ([SpecAst](Core/SpecAst.lean)), the traversal `Ledger`, the wire-expression normaliser `normE`. |
+| [Parser.lean](Parser.lean), [Parser/](Parser/), [Show.lean](Show.lean) | The `.prog` reader (declarations, expressions, statements and spec blocks, the file reader `parseFile` with its declaration checks) and the printer back to text. |
+| [FromProg.lean](FromProg.lean) | The commands `prog_def`, `prog_env` and `spec_def`. |
+| [Hoare.lean](Hoare.lean) | `Triple P C Q` on `BaseCom` and its rules. |
+| [ProgramSatisfiesItsSpec.lean](ProgramSatisfiesItsSpec.lean), [OutcomesBornBound.lean](OutcomesBornBound.lean) | `specSat`, a program against every column of its block; a parsed `outcomes` row as a Born bound. |
+| [Placement.lean](Placement.lean), [GateLocality.lean](GateLocality.lean), [CallFrameTwoWindow.lean](CallFrameTwoWindow.lean), [GenvCongr.lean](GenvCongr.lean) | The placement map of a call in the semantics; locality and the call rule with read and write windows; a row between sources declaring the same gadgets. |
+| [LoweringDomain.lean](LoweringDomain.lean), [ExprLemmas.lean](ExprLemmas.lean), [IndexedBandChecks.lean](IndexedBandChecks.lean), [Norm.lean](Norm.lean) | The domain of `Circ.toBaseCom` and totality of the cost walk; `Ctx` and `BasisFn` lemmas; mapped bands; `GadgetSpec`, the Lean-stated obligation record. |
+| [Programs.lean](Programs.lean), [ProgramsQ.lean](ProgramsQ.lean), [GadgetLibrary.lean](GadgetLibrary.lean), [Oracles.lean](Oracles.lean) | The five exercise programs as parses of their files, their gadget blocks against the library, the gadget environment `fullEnv`, every oracle as a `Circ`. |
+| [ParserCheck.lean](ParserCheck.lean), [ParserRecordReadCheck.lean](ParserRecordReadCheck.lean), [PathResolveCheck.lean](PathResolveCheck.lean) | Build-time acceptance checks of the reader. |
+
+## Entry points
+
+- `specTriple`, `satisfiesWriter` ([QParam/QParamMeaning.lean](QParam/QParamMeaning.lean)); `SpecCost` ([QParam/QParamCompose.lean](QParam/QParamCompose.lean)); `specSat` ([ProgramSatisfiesItsSpec.lean](ProgramSatisfiesItsSpec.lean)).
+- `qparmspec_def`, `qparmspec_defs` ([QParam/QParamFromProg.lean](QParam/QParamFromProg.lean)); `prog_def`, `spec_def` ([FromProg.lean](FromProg.lean)).
+- `parseFile`, `parseChecked` ([Parser/FileAndChecks.lean](Parser/FileAndChecks.lean)); `FormalRV.ProgramSource.readText` ([Core/ProgramSource.lean](Core/ProgramSource.lean)), the only reader of program stage folders.
+- `SpecTriple.seqBasisWriter`, `SpecTriple.loopChain`, `SpecTriple.weakenPost` ([Triple/](Triple/)); `Triple` ([Hoare.lean](Hoare.lean)).
+
+## Check
+
+- `lake build FormalRV.QParamSpec` builds the aggregator [FormalRV/QParamSpec.lean](../QParamSpec.lean).
+- `lake build FormalRV.Examples.Primer.Proof.LadderAndReleaseRows` checks the example above.
+- The default target `lake build FormalRV` builds most modules here; part of `Hoare/` and `Basis/`, `ProgramSatisfiesItsSpec`, `OutcomesBornBound`, `IndexedBandChecks` and `ParserRecordReadCheck` are outside it and are built by `lake build FormalRV.Targets.All`.

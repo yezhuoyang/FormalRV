@@ -1,0 +1,70 @@
+% The four layers of one gadget, the Primer's measure-and-reset `mz`: each page shows the
+% layer's text, a circuit of it and what checks it. Rendered to layer-1-prog.svg ...
+% layer-4-sysprog.svg by ../build.sh. Code excerpts are in code/ (see ../README.md).
+\documentclass[dvisvgm,tikz,border=0pt,multi=tikzpicture]{standalone}
+\input{frvkit}
+\input{frvlayers}
+
+\begin{document}
+
+%======================================================================== .prog
+\codebox{\boxA}{9.2cm}{code/mz-prog.txt}
+\codebox{\boxB}{17.2cm}{code/mz-spec-prog.txt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \layerhead{frvBlue}{.prog}{QParam: the algorithm and its specification}{FormalRV/Examples/Primer/primer.prog/mz.prog}
+ \node[codecard,anchor=north west] (code) at (.45,-1.7) {\usebox{\boxA}};
+ \begin{scope}[shift={(12.4,-2.45)}]\progcircuit\end{scope}
+ \below{code}{ann}{.75cm}{spectop}\node[speccard,anchor=north west] (spec) at (spectop) {\usebox{\boxB}};
+ \assertlabel{frvBlue}
+ \checkedby{($(spec.south west)+(0,-.55)$)}{
+  \checkitem{frvGreen}{Lean}{mz\_correct}{the parsed gadget ends in $|0\rangle$ (its \texttt{ensures}), for every $\theta$ and phase}{Primer/Proof/LadderAndReleaseRows.lean}
+  \checkitem{frvGreen}{Lean}{mz\_specCostOK}{its cost meets the \texttt{resource} row: 1 Clifford, 1 measurement}{Primer/Resource.lean}
+  \checkitem{frvRed}{Open}{outcomes}{not proved for this row: the specification reader reads the record from the wrong wire (documented in the proof file)}{Primer/Proof/LadderAndReleaseRows.lean}}
+ \layerframe
+\end{tikzpicture}
+
+%======================================================================== .qppm
+\codebox{\boxA}{9.2cm}{code/mz-qppm.txt}
+\codebox{\boxB}{17.2cm}{code/mz-spec-qppm.txt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \layerhead{frvPurple}{.qppm}{QParamPPM: logical measurements and Pauli frames}{FormalRV/Examples/Primer/primer.qppm/mz.qppm}
+ \node[codecard,anchor=north west] (code) at (.45,-1.7) {\usebox{\boxA}};
+ \begin{scope}[shift={(12.4,-2.45)}]\qppmcircuit\end{scope}
+ \below{code}{ann}{.75cm}{spectop}\node[speccard,anchor=north west] (spec) at (spectop) {\usebox{\boxB}};
+ \assertlabel{frvBlue}
+ \node[anchor=south east,font=\fsTiny,text=frvMuted,align=right] at (spec.north east) {line breaks added; three outcome bounds elided};
+ \checkedby{($(spec.south west)+(0,-.55)$)}{
+  \checkitem{frvGreen}{Lean}{artifact\_is\_compilation}{the stored body is the verified compiler's output on the source}{Primer/MzCompilerCertificate.lean}
+  \checkitem{frvGreen}{Lean}{mz\_transport}{the printed row is the source row with the logical-error term $L$ added}{Primer/SpecTargets.lean}
+  \checkitem{frvGreen}{Lean}{mz\_ppmSpecSat\_at\_cb\_succ}{the measurement program meets its \texttt{ensures}: it ends in $|0\rangle$}{Primer/MzPPMSpecSat.lean}}
+ \layerframe
+\end{tikzpicture}
+
+%======================================================================== .qec
+\codebox{\boxA}{6.0cm}{code/reset-qec-code.txt}
+\codebox{\boxB}{17.2cm}{code/reset-qec-prog.txt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \layerhead{frvGate}{.qec}{QParamQEC: codes and lattice surgery}{compiled from FormalRV/Examples/MeasureReset/reset.prog}
+ \node[codecard,anchor=north west] (code) at (.45,-1.7) {\usebox{\boxA}};
+ \begin{scope}[shift={(8.55,-2.95)}]\qeccircuit\end{scope}
+ \below{code}{ann}{.75cm}{spectop}\node[codecard,anchor=north west] (spec) at (spectop) {\usebox{\boxB}};
+ \node[anchor=south west,font=\fsTiny\bfseries,text=frvGate] at (spec.north west) {program: one merge measures $\bar Z$ through an ancilla prepared in $|{+}\rangle$};
+ \checkedby{($(spec.south west)+(0,-.55)$)}{
+  \checkitem{frvGreen}{Lean}{surgeryBlock\_measures}{the surgery block is the projective measurement of $\bar Z$ (ideal, in the codespace)}{Compile/Passes/SurgeryTemplate.lean}
+  \checkitem{frvGate}{OCaml}{commuting=proved}{the compiler's surgery certificate: every merged check commutes; the merged distance stays unclaimed}{compiler/lib/qec\_admission}}
+ \layerframe
+\end{tikzpicture}
+
+%======================================================================== .sysprog
+\codebox{\boxA}{15.4cm}{code/reset-sysprog.txt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \layerhead{frvOrange}{.sysprog}{QParamSys: timed system calls on an explicit machine}{compiled from FormalRV/Examples/MeasureReset/reset.prog}
+ \node[codecard,anchor=north west] (code) at (.45,-2.2) {\usebox{\boxA}};
+ \node[anchor=south west,font=\fsTiny\bfseries,text=frvOrange] at (code.north west) {listing (gadget \texttt{surfaceRound}, machine and a zero-trip maintenance loop elided)};
+ \begin{scope}[shift={($(code.south west)+(4.15,-1.2)$)}]\systimeline\end{scope}
+ \checkedby{($(tlbottom)+(0,-.35)$)}{
+  \checkitem{frvGreen}{VM}{RESOURCE\_VALIDATED}{at most 18 physical qubits and 36{,}875 ns; 2 of 5 decoders; resources only, not quantum meaning}{ftq\_vm/ocaml/resource\_vm.ml}}
+ \layerframe
+\end{tikzpicture}
+
+\end{document}
