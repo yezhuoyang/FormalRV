@@ -77,7 +77,7 @@
   "since": "2026-11-15"
  },
  {
-  "session": "claude-hrs-rerun-477ed2ef (owner's order 2026-12-02: rerun every layer row computed before the planner fix of 17 November 2026, install it, update ResourceVC; keep the System listings and state that their product measurements are not fault tolerant; GidneyEkera2021's lattice-surgery variant on the standard machine)",
+  "session": "claude-hrs-rerun-477ed2ef (owner's order 2026-12-02: rerun every layer row computed before the planner fix of 17 November 2026, install it, update ResourceVC; keep the System listings and state that their product measurements are not fault tolerant; revised the same day: no lattice-surgery rerun)",
   "lane": "Layer runtime reports, pinned bounds, Lean bounds and gaps, runtime READMEs and expected-attempts tables of the ten audits with rows from before the fix",
   "rule": "in flight: ask in the owner's session before editing these files",
   "paths": "FormalRV/Audit/{Beverland2022,CainXu2026,Gidney2025,Gidney2025Fixed,GidneyEkera2021,GidneyEkera2021Fixed,Jacinto2026,Pinnacle,Textbook,Zhou2025}/Resource/{Runtime/*.runtime,Runtime/HierarchicalRuntime.lean,Runtime/README.md,Reports/HierarchicalRuntime/*.{prog,qppm,qec,expected_attempts}.json}, the layer figures of those audits' README.md, docs/readme-figures",

@@ -227,13 +227,24 @@ let decide ~arrays ~unknown env p =
    whose record identifiers are integers: cell k of the table has the index
    z + sum of c * (placement j) ([Moved]); an event names it by an identifier
    from [moved_base] on. *)
+(* A set of needs: [cell_needs] lists each need once, newest first, and a
+   membership test on that list made a unit with many moved cells quadratic
+   (Pinnacle's program row: 13 hours in [List.mem] against 4 minutes). *)
+module Form_set = Hashtbl.Make (struct
+  type t = form
+  let equal = ( = )
+  let hash f = Hashtbl.hash_param 256 1024 f
+end)
+let add_needs seen (needs : form list ref) added =
+  List.iter (fun n -> if not (Form_set.mem seen n) then (Form_set.add seen n (); needs:=n :: !needs)) added
 type cell_table = { cell_index : (form, int) Hashtbl.t; cell_forms : (int, form) Hashtbl.t;
-  mutable cell_needs : form list }
-let cell_table () = { cell_index=Hashtbl.create 16; cell_forms=Hashtbl.create 16; cell_needs=[] }
+  mutable cell_needs : form list; cell_seen : unit Form_set.t }
+let cell_table () = { cell_index=Hashtbl.create 16; cell_forms=Hashtbl.create 16; cell_needs=[];
+  cell_seen=Form_set.create 16 }
 let moved_cell (t : cell_table option) what (v : value) = match v.rel,t with
   | Fixed,_ -> None
   | Moved (c,z,needs),Some t ->
-      List.iter (fun n -> if not (List.mem n t.cell_needs) then t.cell_needs<-n::t.cell_needs) needs;
+      let r=ref t.cell_needs in add_needs t.cell_seen r needs; t.cell_needs<- !r;
       Some (match Hashtbl.find_opt t.cell_index (c,z) with
         | Some k -> k
         | None -> let k=Hashtbl.length t.cell_index in
@@ -934,6 +945,9 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w;
         (match data_names with Some t -> Hashtbl.replace t w (fam,block) | None -> ()); w in
   let records=ref None in
+  (* The needs already in [cell_needs] (earlier extractions of the unit), as a set. *)
+  let needs_seen=lazy (let s=Form_set.create 16 in
+    Option.iter (fun t -> List.iter (fun n -> Form_set.replace s n ()) !t) cell_needs; s) in
   let source_cell ?(index=Gexpr.Lit 0) reg (v:value) =
     (match !records with
     | None -> records:=Some v.origin
@@ -943,7 +957,7 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
       | Fixed -> `Source (reg=Qppm_ast.C,v.origin,v.base)
       | Moved (cs,z,needs) ->
           (match cell_needs with
-           | Some t -> List.iter (fun n -> if not (List.mem n !t) then t:=n :: !t) needs
+           | Some t -> add_needs (Lazy.force needs_seen) t needs
            | None -> if needs<>[] then refuse "a source cell's index may truncate at another record placement");
           `Cell (reg=Qppm_ast.C,cs,z)
       | Unmovable -> refuse "a source cell's index (%s) does not move with its record placement" (Gexpr.pp index)) in
