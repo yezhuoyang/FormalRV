@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 135.703,
-    "certificate_md5": "1abe6a55fe22319f28305a77e6d9a1f4",
+    "cpu_seconds": 1401.3319720000002,
+    "certificate_md5": "8b9d5763f3989bff73165bafa5392330",
     "runtime": {
       "exact_ns": "220026266710400",
       "seconds": 220026.2667104,
@@ -10,7 +10,7 @@
     },
     "engine": {
       "unit_forms": 36,
-      "unit_instances": 11248,
+      "unit_instances": 31513,
       "unit_applications_computed": 2593363,
       "memo_hits": 2593291,
       "certificates_checked": 0,
@@ -56,7 +56,14 @@
         "mulAccConstLow__accBase_e2d32bf_low_ea68795_qecParam5_ecde9b7_qecParam6_e21d47c_srcBase_e63db1"
       ],
       "data_blocks": 8459,
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 3072,
+        "relocated_loops": 7,
+        "cells_of_relocated_loops": 18738,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -75,19 +82,19 @@
     },
     "engine": {
       "unit_forms": 36,
-      "unit_instances": 11248,
+      "unit_instances": 31513,
       "unit_applications_computed": 2593363,
       "memo_hits": 2593291,
       "certificates_checked": 72,
       "certificates": 72,
       "longest_unit_alone_ticks": 1061387,
-      "walk_cpu_seconds": 162.454
+      "walk_cpu_seconds": 218.12694999999985
     }
   },
-  "cpu_seconds": 333.86,
+  "cpu_seconds": 1643.3681960000001,
   "certificate": {
-    "file": "D:/formalrv_work/b22qec-20261029/qec.cert",
-    "md5": "1abe6a55fe22319f28305a77e6d9a1f4",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Beverland2022.qec.cert",
+    "md5": "8b9d5763f3989bff73165bafa5392330",
     "unit_schedules": 72,
     "checked": 72
   },
@@ -106,27 +113,27 @@
     "label": "Beverland2022.qec",
     "tick": {
       "exact_ns": "400",
-      "seconds": 4e-007,
-      "hours": 1.1111111111111111e-010,
-      "days": 4.6296296296296294e-012
+      "seconds": 4e-07,
+      "hours": 1.1111111111111111e-10,
+      "days": 4.6296296296296294e-12
     },
     "services": [
       {
         "name": "syndrome_round",
         "duration": {
           "exact_ns": "400",
-          "seconds": 4e-007,
-          "hours": 1.1111111111111111e-010,
-          "days": 4.6296296296296294e-012
+          "seconds": 4e-07,
+          "hours": 1.1111111111111111e-10,
+          "days": 4.6296296296296294e-12
         }
       },
       {
         "name": "readout_round",
         "duration": {
           "exact_ns": "400",
-          "seconds": 4e-007,
-          "hours": 1.1111111111111111e-010,
-          "days": 4.6296296296296294e-012
+          "seconds": 4e-07,
+          "hours": 1.1111111111111111e-10,
+          "days": 4.6296296296296294e-12
         }
       },
       {
@@ -142,9 +149,9 @@
         "name": "magic_state_production",
         "duration": {
           "exact_ns": "72800",
-          "seconds": 7.279999999999999e-005,
-          "hours": 2.0222222222222222e-008,
-          "days": 8.425925925925926e-010
+          "seconds": 7.279999999999999e-05,
+          "hours": 2.0222222222222222e-08,
+          "days": 8.425925925925926e-10
         }
       }
     ],
@@ -223,18 +230,16 @@
     },
     {
       "path": "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime",
-      "joined_bytes_md5": "df89f6b92c881b5e62e44c4f3fcda937"
+      "joined_bytes_md5": "5bf89d9847f6ec2711dd2cf52ed5f798"
     },
     {
-      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime\\Beverland2022.qec.services",
+      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.services",
       "joined_bytes_md5": "63caad30690dd2d2c176145c3e63120e"
     }
   ],
-  "producing_executable_md5": "47cd79702782ae165ac2f244b17dad86",
-  "uncommitted_sources": [
-    "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime"
-  ],
-  "source_revision": "7cb898e583720c7418217c69ded01fad31d83f53",
+  "producing_executable_md5": "dce09ee37eb87f01bf4d0bc47a143181",
+  "uncommitted_sources": [],
+  "source_revision": "41e82881b96a11c9ecfc482d38f6599e537f699b",
   "label": "Beverland2022.qec",
   "layer": "qec",
   "paper": "beverland",
@@ -270,9 +275,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "5d79275587583b6ef91831a2e3f78476",
+    "check_report_md5": "32dbf43c843859995f9ff4e0a1f7e918",
     "spec_md5": "5bf89d9847f6ec2711dd2cf52ed5f798",
-    "source_revision": "7cb898e583720c7418217c69ded01fad31d83f53",
+    "source_revision": "41e82881b96a11c9ecfc482d38f6599e537f699b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

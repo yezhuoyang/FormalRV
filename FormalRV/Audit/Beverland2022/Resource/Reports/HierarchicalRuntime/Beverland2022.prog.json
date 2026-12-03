@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 81.78100000000001,
-    "certificate_md5": "a6f021c6b5a32c6cb950b8f115bf502f",
+    "cpu_seconds": 152.151085,
+    "certificate_md5": "7a983880cfd105fd447ce86411c191ab",
     "runtime": {
       "exact_ns": "42142042534800",
       "seconds": 42142.0425348,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 637,
-      "unit_instances": 6267,
-      "unit_applications_computed": 20814,
-      "memo_hits": 535531,
+      "unit_instances": 7110,
+      "unit_applications_computed": 27498,
+      "memo_hits": 542211,
       "certificates_checked": 0,
       "certificates": 646,
       "longest_unit_alone_ticks": 12552,
@@ -22,7 +22,14 @@
         "geShiftUp", "hadamards", "relocAdder", "unaryQROMSegCoh"
       ],
       "decomposed": [],
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 3072,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 6246,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -34,19 +41,19 @@
     },
     "engine": {
       "unit_forms": 637,
-      "unit_instances": 6267,
-      "unit_applications_computed": 20814,
-      "memo_hits": 535531,
+      "unit_instances": 7110,
+      "unit_applications_computed": 27498,
+      "memo_hits": 542211,
       "certificates_checked": 646,
       "certificates": 646,
       "longest_unit_alone_ticks": 12552,
-      "walk_cpu_seconds": 52.07799999999999
+      "walk_cpu_seconds": 112.099985
     }
   },
-  "cpu_seconds": 135.031,
+  "cpu_seconds": 265.19556500000004,
   "certificate": {
-    "file": "D:/formalrv_work/b22-install-20261027/out/prog.cert",
-    "md5": "a6f021c6b5a32c6cb950b8f115bf502f",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Beverland2022.prog.cert",
+    "md5": "7a983880cfd105fd447ce86411c191ab",
     "unit_schedules": 646,
     "checked": 646
   },
@@ -65,18 +72,18 @@
     "label": "Beverland2022.prog",
     "tick": {
       "exact_ns": "5200",
-      "seconds": 5.2e-006,
-      "hours": 1.4444444444444445e-009,
-      "days": 6.018518518518518e-011
+      "seconds": 5.2e-06,
+      "hours": 1.4444444444444445e-09,
+      "days": 6.018518518518518e-11
     },
     "services": [
       {
         "name": "psspc_toffoli",
         "duration": {
           "exact_ns": "15600",
-          "seconds": 1.56e-005,
-          "hours": 4.333333333333333e-009,
-          "days": 1.8055555555555556e-010
+          "seconds": 1.56e-05,
+          "hours": 4.333333333333333e-09,
+          "days": 1.8055555555555556e-10
         }
       }
     ],
@@ -147,7 +154,7 @@
   "artifacts": [
     {
       "path": "FormalRV/Audit/Beverland2022/Beverland2022.prog",
-      "joined_bytes_md5": "44b91cfae42c1123b1dc449242ea5fb2"
+      "joined_bytes_md5": "d156f52933717fca11ce22de2ff237e7"
     },
     {
       "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs",
@@ -158,13 +165,13 @@
       "joined_bytes_md5": "948816c7bcb26eddb4eb70a06519b6c3"
     },
     {
-      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime\\Beverland2022.prog.services",
+      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.services",
       "joined_bytes_md5": "83737d88542f4feab16abf135234c8d0"
     }
   ],
-  "producing_executable_md5": "f6681a9fbd178086556bba815bbe4bd4",
+  "producing_executable_md5": "e315c619d039bf76f3cab8a718f88a04",
   "uncommitted_sources": [],
-  "source_revision": "78abbda727532abe34725bb17261ffb4106fcc28",
+  "source_revision": "1b7b43412a37fd3d7b9a9fc6c919e6e8e12c9572",
   "label": "Beverland2022.prog",
   "layer": "prog",
   "paper": "beverland",
@@ -200,9 +207,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "2eea524943e8b6f384a7baa05973a0cc",
+    "check_report_md5": "6049f6fe716f74c6a5e26be2c6709d5b",
     "spec_md5": "948816c7bcb26eddb4eb70a06519b6c3",
-    "source_revision": "78abbda727532abe34725bb17261ffb4106fcc28",
+    "source_revision": "41e82881b96a11c9ecfc482d38f6599e537f699b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

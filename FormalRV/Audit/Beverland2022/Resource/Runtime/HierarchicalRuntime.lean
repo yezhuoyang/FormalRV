@@ -60,7 +60,7 @@ program's and the single-tile QEC program's longest paths at the assumed point, 
 checker of record (`Resource/Reports/HierarchicalRuntime/Beverland2022.<stage>.json`; the QEC
 stage walked with `walk marks` and `walk loop-runs`); 2,728,213,246 Toffolis covered, four T
 states each at the PPM and QEC layers. -/
-theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 ∧
+theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11423221888624000 ∧
     qecBound = 220026266710400 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
@@ -73,12 +73,12 @@ def systemNs : ℚ := 34865563735372224
 def paperNs : ℚ := 63780000000000
 
 /-- The table's gaps, exactly: the program row against the paper (11.706 h against 17.717 h), the
-PPM row against the program row (×271.005), the QEC row against the PPM row (×0.0193, 61.118 h),
+PPM row against the program row (×271.065), the QEC row against the PPM row (×0.0193, 61.118 h),
 the System row against the QEC row (×158.46). -/
 theorem gaps :
     progBound / paperNs = 35118368779 / 53150000000 ∧
-      qppmBound / progBound = 2196291246325 / 8104238949 ∧
-      qecBound / qppmBound = 32356803928 / 1679516835425 ∧
+      qppmBound / progBound = 2196773440120 / 8104238949 ∧
+      qecBound / qppmBound = 68758208347 / 3569756840195 ∧
       systemNs / qecBound = 544774433365191 / 3437910417350 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
