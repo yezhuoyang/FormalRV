@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 497.278341,
-    "certificate_md5": "a50db52218471b886a772581c490e240",
+    "cpu_seconds": 408.192525,
+    "certificate_md5": "cf1e31a5a8aebf33f71a102ea4163688",
     "runtime": {
       "exact_ns": "94178989472000",
       "seconds": 94178.989472,
@@ -10,7 +10,7 @@
     },
     "engine": {
       "unit_forms": 55,
-      "unit_instances": 8678,
+      "unit_instances": 10124,
       "unit_applications_computed": 3576657,
       "memo_hits": 3576527,
       "certificates_checked": 0,
@@ -24,7 +24,14 @@
       ],
       "decomposed": [ "gIdealIQFT" ],
       "data_blocks": 9492,
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 5155,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 6246,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -40,19 +47,19 @@
     },
     "engine": {
       "unit_forms": 55,
-      "unit_instances": 8678,
+      "unit_instances": 10124,
       "unit_applications_computed": 3576657,
       "memo_hits": 3576527,
       "certificates_checked": 130,
       "certificates": 129,
       "longest_unit_alone_ticks": 420906,
-      "walk_cpu_seconds": 214.16878400000007
+      "walk_cpu_seconds": 204.5566050000001
     }
   },
-  "cpu_seconds": 718.8304300000001,
+  "cpu_seconds": 618.6418620000001,
   "certificate": {
-    "file": "compiler/_scratch/ge2021fixed-20261023/hrs/GE2021.qec.cert",
-    "md5": "a50db52218471b886a772581c490e240",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/GE2021.qec.cert",
+    "md5": "cf1e31a5a8aebf33f71a102ea4163688",
     "unit_schedules": 129,
     "checked": 130
   },
@@ -199,9 +206,9 @@
       "joined_bytes_md5": "67878767bc019351ae4544dbdd4177ea"
     }
   ],
-  "producing_executable_md5": "090e7bf1fb24e5a0b8d94a423c68821d",
+  "producing_executable_md5": "db055b904d0001e4f640abd3cba5c83d",
   "uncommitted_sources": [],
-  "source_revision": "a3902a195df457678dfd2f3c65fa772f356b9bf0",
+  "source_revision": "42b7740e8cbd70252a4400c9566d9d8f56d86a51",
   "label": "GE2021.qec",
   "layer": "qec",
   "paper": "ge2021",
@@ -219,10 +226,10 @@
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "836101567935498000",
-      "seconds": 836101567.935498,
-      "hours": 232250.43553763835,
-      "days": 9677.101480734931
+      "exact_ns": "1024563196009008000",
+      "seconds": 1024563196.009008,
+      "hours": 284600.88778028,
+      "days": 11858.370324178335
     }
   },
   "written_specification": {
@@ -237,9 +244,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "9bb6ff2439d6f63afd57ae22736f8da0",
+    "check_report_md5": "71be2df189018c61f00f708f96673402",
     "spec_md5": "3f5bd12c428f1d090505eefde957913f",
-    "source_revision": "a3902a195df457678dfd2f3c65fa772f356b9bf0",
+    "source_revision": "42b7740e8cbd70252a4400c9566d9d8f56d86a51",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

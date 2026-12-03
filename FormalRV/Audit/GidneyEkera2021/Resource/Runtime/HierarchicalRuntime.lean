@@ -51,7 +51,7 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/GE2021.<stage>.json`). -/
 theorem bounds :
-    progBound = 17936222975500 ∧ qppmBound = 57564323388377000 ∧ qecBound = 94178989472000 := by
+    progBound = 17936222975500 ∧ qppmBound = 57601240479443000 ∧ qecBound = 94178989472000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The reproduced paper calculation: `anc/estimate_costs.py` at the title point, 5.0461576 h. -/
@@ -65,8 +65,8 @@ def systemNs : ℚ := 1224263449561664
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 35872445951 / 36332334720 ∧
-      qppmBound / progBound = 115128646776754 / 35872445951 ∧
-      qecBound / qppmBound = 94178989472 / 57564323388377 ∧
+      qppmBound / progBound = 115202480958886 / 35872445951 ∧
+      qecBound / qppmBound = 94178989472 / 57601240479443 ∧
       systemNs / qecBound = 19129116399401 / 1471546710500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 

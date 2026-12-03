@@ -16,7 +16,7 @@ GE2021's title machine at `d = 27` ([Inputs](../Inputs/README.md)).
 | Stage | Bound (ns) | Hours | Report | GE2021 |
 |---|---:|---:|---|---:|
 | `.prog` | 14,531,601,027,040 | 4.037 | [`GE2021Fixed.prog.json`](../Reports/HierarchicalRuntime/GE2021Fixed.prog.json) | 4.982 h |
-| `.qppm` | 11,504,525,410,698,712 | 3,195.702 | [`GE2021Fixed.qppm.json`](../Reports/HierarchicalRuntime/GE2021Fixed.qppm.json) | 15,990.1 h |
+| `.qppm` | 11,504,525,410,698,712 | 3,195.702 | [`GE2021Fixed.qppm.json`](../Reports/HierarchicalRuntime/GE2021Fixed.qppm.json) | 16,000.3 h |
 | `.qec` | 21,174,789,606,920 | 5.882 | [`GE2021Fixed.qec.json`](../Reports/HierarchicalRuntime/GE2021Fixed.qec.json) | 26.161 h |
 | System `D_sys` | 421,284,068,022,944 | 117.023 | [`GE2021Fixed.system.json`](../Reports/HierarchicalRuntime/GE2021Fixed.system.json) (VM, `--require-specs`) | 341.635 h |
 
@@ -27,7 +27,7 @@ lookup 63 lookup Toffolis instead of 1,023, over 1,414,000 lookup-additions inst
 estimator's choice of 5/5 windows and 1,024-bit runways minimises a skewed space-time volume,
 `megaqubits^1.2 × hours / (1 − error)` (`rank_estimate`), not the time.
 
-**PPM, 3,195.70 h, ×792.** As in GE2021 (×3,209), the PPM program writes every table bit with its
+**PPM, 3,195.70 h, ×792.** As in GE2021 (×3,211), the PPM program writes every table bit with its
 own joint measurement on the lookup's control, and every table bit is reserved as taken. The row is
 about 4,100 joint measurements per table entry in both programs: 9.05·10⁷ entries (1,414,000 lookups
 of 64) at 31 µs here, 5.19·10⁸ (506,616 of 1,024) at 27 µs in GE2021, a factor 4.99 where the rows

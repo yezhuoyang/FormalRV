@@ -9,4 +9,4 @@ timed gRunwayAdd
 timed relocAdder
 timed unaryQROMSegCoh
 timed ge2021Unlookup
-bound 57564323388377000 ns
+bound 57601240479443000 ns

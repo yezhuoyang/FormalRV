@@ -55,7 +55,7 @@ FORMALRV_HRS_PLAN_CACHE=0 OCAMLRUNPARAM=o=40 compiler/_build/default/analysis/sy
 | `.prog` | 15,822,177,361,920,000 | 183.13 | ×882 | `Textbook.prog.json` |
 | `.qppm` | 639,149,412,380,453,000 | 7,397.56 | ×11.1 | `Textbook.qppm.json` |
 | `.qec` | 271,180,352,386,650,000 | 3,138.66 | ×2,879 | `Textbook.qec.json` |
-| System `D_sys` | 337,028,142,051,340,311 | 3,900.79 | ×274 | `Textbook.system.json` (VM, `--require-specs`) |
+| System `D_sys` | 337,028,142,051,340,311 | 3,900.79 | ×275 | `Textbook.system.json` (VM, `--require-specs`) |
 
 Each report records the revision and executable that made it: the `.prog` report `8689fa57`
 (executable md5 `090e7bf1`, 1.36 GB footprint, 4.6 min), the `.qppm` report `52d26334` (`095a686d`,
@@ -70,7 +70,7 @@ Each report records the revision and executable that made it: the `.prog` report
   ripple-carry chain through the accumulator, and the 2·4,096·2,049 additions act on that one
   accumulator in turn. GE2021's windowed lookups cut the additions by its window sizes and its carry
   runways shorten each addition's chain, so its program row is 4.98 hours.
-- **PPM, 7,397.56 days, ×40.4 the program row (GE2021: ×3,209).** The `.qppm` keeps each Toffoli's
+- **PPM, 7,397.56 days, ×40.4 the program row (GE2021: ×3,211).** The `.qppm` keeps each Toffoli's
   seven-T Cuccaro body: its T gates are teleported from 135-µs states through 27-µs joint
   measurements and 10-µs reactions. Averaged over the 1.58·10¹² Toffolis the PPM path is 404 µs per
   Toffoli, where the program path is 10.0 µs, its one 10-µs reaction each. GE2021's PPM row is
@@ -81,7 +81,7 @@ Each report records the revision and executable that made it: the `.prog` report
   Toffoli on the accumulator's chain waits for its state's 135-µs production and its surgery,
   171 µs a Toffoli on average. GE2021's QEC row overlaps its work (its blocks are busy 312 at a time
   on average; 26.16 h for 2.71·10⁹ Toffolis); here the additions are one chain.
-- **System, 3,900.79 days, ×274 GE2021's.** The VM-validated listing on `register_tiles.machine`
+- **System, 3,900.79 days, ×275 GE2021's.** The VM-validated listing on `register_tiles.machine`
   (30,064,832 qubits, 10 factories, 18,535 decoders; `Resource/README.md`): ×1.243 the QEC row, 213 µs a
   Toffoli, where the QEC row assumes every state ready 135 µs after its request and no limit on
   factories, decoders or routing.

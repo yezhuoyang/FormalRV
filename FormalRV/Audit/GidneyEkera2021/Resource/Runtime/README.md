@@ -20,7 +20,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
 | `.prog` | 17,936,222,975,500 | 4.982 | `GE2021.prog.json` |
-| `.qppm` | 57,564,323,388,377,000 | 15,990.1 | `GE2021.qppm.json` |
+| `.qppm` | 57,601,240,479,443,000 | 16,000.3 | `GE2021.qppm.json` |
 | `.qec` | 94,178,989,472,000 | 26.161 | `GE2021.qec.json` |
 | System `D_sys` | 1,224,263,449,561,664 | 340.073 | `GE2021.system.json` (VM, `--require-specs`; the machine of the seven-audit standard) |
 
@@ -28,10 +28,12 @@ The PPM program writes every table bit of a lookup with its own joint measuremen
 
 Units are composed by per-record marks (commit `2da6c34c`): a unit waits only for the earlier accesses of the records it touches. The earlier figures, 16,094.8 h and 26.478 h, ordered every unit's first record write after every earlier record access. The PPM figure is now within 1.6 h of the program's dependencies without any cross-unit record wait (16,039.7 h, a diagnostic run that is not a bound).
 
+**The planner of 17 November 2026.** The three layer rows were regenerated on 3 December 2026 with `--hrs both` and `--hrs pin` by `export_hierarchy` (program row: built from 66e31ef6f, a clean archive; PPM row: the same build, run at d31e3b730; QEC row: from 42b7740e8, the same planner with a unit's cell needs in a hash set and its refusal text built lazily, certificates byte-identical) after the planner fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of the stage into units could drop a dependency). The PPM row rose by 0.064% (from 15,990.1 h); the program and QEC rows are unchanged. The System row, a VM verdict, does not use the planner and is unchanged.
+
 ## Why each row is what it is
 
 - **Program, 4.982 h, 1.3% below the paper's 5.046 h.** The reaction-limited additions and the lookup cadence fit the program's dependencies.
-- **PPM, ×3,209.** Table-controlled writes and fanouts, free in the program, become joint measurements on the lookup's control qubit, with every table bit reserved. These are the program's own dependencies: on the stage before `S-ACCX-OPEN`, without any wait between units on a classical record (a diagnostic run, not a bound), the longest path was 16,039.7 h, 0.01% below its bound of 16,041.3 h.
+- **PPM, ×3,211.** Table-controlled writes and fanouts, free in the program, become joint measurements on the lookup's control qubit, with every table bit reserved. These are the program's own dependencies: on the stage before `S-ACCX-OPEN`, without any wait between units on a classical record (a diagnostic run, not a bound), the longest path was 16,039.7 h, 0.01% below its bound of 16,041.3 h.
 
 **Every Toffoli takes one CCZ-type state (2026-10-20).** The `.qppm` is compiled with `S-ACCX-OPEN` ([`docs/design/CCZ_SELECTION_PASS.md`](../../../../../docs/design/CCZ_SELECTION_PASS.md) §8.16, owner decision): each Cuccaro `UMA`, whose CX on the carry merged away the Toffoli window's closing quarter, takes one `|AutoCCZ>` state where it was a seven-T body. The `.qppm` row falls from 16,041.3 h; the `.qec` row (the lowering had fused those bodies) and the System listing's deadline, recompiled and judged again by the VM, are unchanged.
 - **QEC, ×0.0016.** The lowering fuses the fanouts into merges that reach many targets at once. Its 9,492 data blocks are busy 312 at a time on average (`--hrs busy`: their busy times add up to 312 times the longest path).
@@ -55,7 +57,7 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + synthesis (approximation) error | 0.3233 | 0.7163 | 1.4 | ×1.00 | 7.0 h |
 | + the `.qppm`'s logical measurements and states | 0.5874 | 0.5501 | 1.82 | ×1.30 | 9.2 h |
 | + idle over the full program's longest path | 0.5809 | 0.5536 | 1.81 | ×0.99 | 9.0 h |
-| + idle over the PPM program's longest path | 1,447 | 10^-629 | 4.27·10^628 | ×10^628 | 7.79·10^628 yr |
+| + idle over the PPM program's longest path | 1,448 | 10^-629 | 7.60·10^628 | ×10^628 | 1.39·10^629 yr |
 | + idle over the QEC program's longest path | 1.305 | 0.2685 | 3.72 | ×10^-628 | 4.1 d |
 | + idle over the System deadline (VM) | 12.03 | 5.89·10^-6 | 1.70·10^5 | ×4.6·10^4 | 6,591 yr |
 
@@ -76,7 +78,7 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   an error of our compilation that the row exposed.
 - **Idle, each layer.** Every row charges the program's 9,493 blocks for that row's runtime, one round
   per µs at 10⁻¹⁵, instead of the estimator's cells for 5.05 hours. The program's longest path is
-  4.98 hours (Λ 0.170 against the estimator's 0.177). The PPM program's 15,990 hours give 546, and its
+  4.98 hours (Λ 0.170 against the estimator's 0.177). The PPM program's 16,000 hours give 547, and its
   fresh qubits' lifetimes 901: 10⁶²⁸ attempts, because the PPM program measures each table-controlled
   write on the shared control qubit in turn. The QEC lowering fuses them: 26.2 hours, 3.7 attempts.
   The System deadline, 14.17 days, gives 11.62: 1.70·10⁵ attempts, each hour of the 9,493 blocks

@@ -70,7 +70,7 @@ checker of record (`Resource/Reports/HierarchicalRuntime/Textbook.qppm.json`): 7
 theorem qppm_bound : qppmBound = 639149412380453000 ∧
     qppmBound / (86400 * 10 ^ 9) = 639149412380453 / 86400000000 ∧
     qppmBound / progBound = 639149412380453 / 15822177361920 ∧
-    qppmBound / GE.qppmBound = 49165339413881 / 4428024876029 := by
+    qppmBound / GE.qppmBound = 639149412380453 / 57601240479443 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [qppmBound, progBound, GE.qppmBound]
 
 /-- The written QEC bound, exactly (ns): the longest path of the complete stage, checked by the
@@ -88,11 +88,11 @@ theorem qec_bound : qecBound = 271180352386650000 ∧
 theorem system_days : systemNs / (86400 * 10 ^ 9) = 112342714017113437 / 28800000000000 := by
   norm_num [systemNs]
 
-/-- Against GE2021, row by row, exactly: the program row ×882.1 and the System deadline ×274.0;
-and the System deadline ×21.30 the program row (GE2021: ×68.57). -/
+/-- Against GE2021, row by row, exactly: the program row ×882.1 and the System deadline ×275.3;
+and the System deadline ×21.30 the program row (GE2021: ×68.26). -/
 theorem against_ge2021 :
     progBound / GE.progBound = 31644354723840 / 35872445951 ∧
-      systemNs / GE.systemNs = 337028142051340311 / 1229886185045626 ∧
+      systemNs / GE.systemNs = 337028142051340311 / 1224263449561664 ∧
       systemNs / progBound = 112342714017113437 / 5274059120640000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, GE.progBound, systemNs, GE.systemNs]
 
