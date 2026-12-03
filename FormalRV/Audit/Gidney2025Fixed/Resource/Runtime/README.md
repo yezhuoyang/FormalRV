@@ -18,19 +18,22 @@ Gidney2025's machine at `d = 25` ([Inputs](../Inputs/README.md#the-machine)).
 
 | Stage | Bound (ns) | Hours | Report | Gidney2025 |
 |---|---:|---:|---|---:|
-| `.prog` | 60,519,016,971,000 | 16.81 | [`Gidney2025Fixed.prog.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json) | 3.62 h |
-| `.qppm` | 646,727,248,271,642 | 179.65 | [`Gidney2025Fixed.qppm.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json) | 39.75 h |
-| `.qec` | 737,579,721,344,906 | 204.88 | [`Gidney2025Fixed.qec.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json) | 44.34 h |
+| `.prog` | 63,952,387,947,000 | 17.76 | [`Gidney2025Fixed.prog.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json) | 3.99 h |
+| `.qppm` | 656,370,563,526,246 | 182.33 | [`Gidney2025Fixed.qppm.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json) | 40.72 h |
+| `.qec` | 761,003,615,162,258 | 211.39 | [`Gidney2025Fixed.qec.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json) | 46.84 h |
 | System `D_sys` | 2,826,285,906,761,919 | 785.08 | [`Gidney2025Fixed.system.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.system.json) (VM, `--require-specs`) | 162.84 h |
 
-**Program, 16.81 h, ×4.65 Gidney2025's.** The same program at `s = 1`: 506 windows of the exponent
-instead of 214 and 50,064 primes instead of 20,980, each Toffoli 27 µs instead of 25. **PPM, ×10.69**
-over the program (Gidney2025: ×10.98): the PPM program's lookups, fanouts and measurement-based
-uncomputation in joint measurements. **QEC, ×1.14** (Gidney2025: ×1.12): the lowering fuses the
-fanouts into merges. **System, ×3.83** (Gidney2025: ×3.67): the finite machine, its 12 factories,
-decoders and classical bandwidth ([Resource findings](../README.md)). The three walks took 1, 79 and
-18 cpu-s, at most 2.6 GB. Against the 10 µs reaction and 150 µs factories, the scaled times add
-1.2% to the PPM row, 5.2% to the QEC row and 2.3% to the System row; the program row prices a
+**Program, 17.76 h, ×4.45 Gidney2025's.** The same program at `s = 1`: 506 windows of the exponent
+instead of 214 and 50,064 primes instead of 20,980, each Toffoli 27 µs instead of 25. **PPM, ×10.26**
+over the program (Gidney2025: ×10.21): the PPM program's lookups, fanouts and measurement-based
+uncomputation in joint measurements. **QEC, ×1.16** (Gidney2025: ×1.15): the lowering fuses the
+fanouts into merges. **System, ×3.71** (Gidney2025: ×3.46): the finite machine, its 12 factories,
+decoders and classical bandwidth ([Resource findings](../README.md)). The three walks took 10, 271 and
+81 cpu-s, at most 3 GB, with the planner of 17 November 2026 (regenerated on 2 December 2026 by
+`export_hierarchy` of 66e31ef6f; before the planner fix the rows were 16.81 h, 179.65 h and 204.88 h, so
+the fix added 5.67%, 1.49% and 3.18%; the System row is a VM verdict and does not use the planner).
+Against the 10 µs reaction and 150 µs factories, the scaled times added (with the planner before the
+fix) 1.2% to the PPM row, 5.2% to the QEC row and 2.3% to the System row; the program row prices a
 Toffoli as one lattice-surgery period, which the reaction fits in.
 
 ## Success probability, row by row
@@ -44,9 +47,9 @@ program's 424 hot and 16 cold blocks for each row's runtime in 1 µs rounds.
 
 | Row | Runtime | Λ | Success | Expected runs | Expected time |
 |---|---:|---:|---:|---:|---:|
-| Program (longest path) | 16.81 h | 0.0083 | 0.8797 | 1.1368 | 19.11 h |
-| PPM (longest path) | 179.65 h | 0.4551 | 0.5627 | 1.7772 | 319.27 h |
-| QEC (longest path) | 204.88 h | 0.0378 | 0.8541 | 1.1709 | 239.89 h |
+| Program (longest path) | 17.76 h | 0.0084 | 0.8796 | 1.1369 | 20.20 h |
+| PPM (longest path) | 182.33 h | 0.4281 | 0.5781 | 1.7297 | 315.37 h |
+| QEC (longest path) | 211.39 h | 0.0388 | 0.8532 | 1.1721 | 247.76 h |
 | **System (VM)** | **785.08 h = 32.71 d** | **0.1290** | **0.7797** | **1.2826** | **1,006.94 h = 41.96 d** |
 
 The PPM row also charges its fresh PPM qubits for their lifetimes. The System row is the Lean

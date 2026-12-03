@@ -56,26 +56,26 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the point,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.<stage>.json`). -/
 theorem bounds :
-    progBound = 60519016971000 ∧ qppmBound = 646727248271642 ∧ qecBound = 737579721344906 := by
+    progBound = 63952387947000 ∧ qppmBound = 656370563526246 ∧ qecBound = 761003615162258 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The System row: the listing's written program deadline, validated by the VM in strict mode
 (`Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.system.json`). -/
 def systemNs : ℚ := 2826285906761919
 
-/-- The full program's longest path: 16.811 h; the PPM program's: 179.65 h; the QEC program's:
-204.88 h; the System row: 32.71 d. -/
-theorem hours : progBound / (3600 * 10 ^ 9) = 6724335219 / 400000000 ∧
-    qppmBound / (3600 * 10 ^ 9) = 323363624135821 / 1800000000000 ∧
-    qecBound / (3600 * 10 ^ 9) = 368789860672453 / 1800000000000 ∧
+/-- The full program's longest path: 17.765 h; the PPM program's: 182.33 h; the QEC program's:
+211.39 h (the planner of 17 November 2026); the System row: 32.71 d. -/
+theorem hours : progBound / (3600 * 10 ^ 9) = 7105820883 / 400000000 ∧
+    qppmBound / (3600 * 10 ^ 9) = 109395093921041 / 600000000000 ∧
+    qecBound / (3600 * 10 ^ 9) = 380501807581129 / 1800000000000 ∧
     systemNs / (86400 * 10 ^ 9) = 104677255805997 / 3200000000000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, systemNs]
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    qppmBound / progBound = 323363624135821 / 30259508485500 ∧
-      qecBound / qppmBound = 368789860672453 / 323363624135821 ∧
-      systemNs / qecBound = 2826285906761919 / 737579721344906 := by
+    qppmBound / progBound = 109395093921041 / 10658731324500 ∧
+      qecBound / qppmBound = 380501807581129 / 328185281763123 ∧
+      systemNs / qecBound = 2826285906761919 / 761003615162258 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, systemNs]
 
 #verify_clean prog_assumptions
