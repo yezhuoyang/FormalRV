@@ -1,7 +1,7 @@
 {
   "schema": "expected-attempts-v2",
-  "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
-  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
+  "producing_executable_md5": "e315c619d039bf76f3cab8a718f88a04",
+  "source_revision": "66e31ef6f3c11b0a84722a1e90851bf793ff4882",
   "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
   "papers": {
     "gidney2025fixed": {
@@ -20,7 +20,8 @@
         "N_L": "800418067999",
         "N_T": "3186569300",
         "CCZ_type": "3186566451",
-        "T_plain": "0"
+        "T_plain": "0",
+        "synthesized_rotation_requests": "32"
       },
       "source_toffoli_census": "3186566451",
       "toffoli_construction": "one CCZ-type state per Toffoli",
@@ -57,6 +58,7 @@
           "change": "less the synthesis (approximation) error",
           "lambda_terms": [],
           "status": "ESTABLISHED",
+          "synthesis_error": "1/15625000",
           "lambda": { "exact": "0", "value": 0.0 },
           "noiseless_bound": "6929687/7812500",
           "success_lower_bound": 0.886999936,
@@ -92,24 +94,24 @@
         "program": {
           "status": "ESTABLISHED",
           "runtime": {
-            "exact_ns": "60519016971000",
-            "seconds": 60519.016971,
-            "hours": 16.8108380475,
-            "days": 0.7004515853125
+            "exact_ns": "63952387947000",
+            "seconds": 63952.387947,
+            "hours": 17.7645522075,
+            "days": 0.7401896753125
           },
           "event": "one recovery: Recoverable(1005, 1023, d, 2^1030, 2^1006) on the two measured frequency words (s = 1)",
           "locations": [
             {
               "kind": "block-rounds Surface",
-              "count": "25660063195704",
+              "count": "27115812489528",
               "rate": "1/10000000000000000",
-              "budget": 0.0025660063195704
+              "budget": 0.0027115812489528004
             },
             {
               "kind": "block-rounds YokedSurface2D_d13_w16_ws",
-              "count": "968304271536",
+              "count": "1023238207152",
               "rate": "97/1250000000000000000",
-              "budget": 7.51404114711936e-05
+              "budget": 7.94032848749952e-05
             },
             {
               "kind": "logical measurements and |Y+>",
@@ -131,44 +133,44 @@
             }
           ],
           "lambda": {
-            "exact": "38308188072277561784128788180121734977220504272496768303029717/4630092175879611676446754688793356151315462623572990308730970097",
-            "value": 0.008273741994132089
+            "exact": "39001950910608946160099301085084245392422023467962488272974037/4630092175879611676446754688793356151315462623572990308730970097",
+            "value": 0.008423579796918291
           },
           "noiseless_bound": "6929687/7812500",
-          "success_lower_bound": 0.8796914035287031,
-          "expected_attempts_upper_bound": 1.1367622736663145,
-          "log10_expected_attempts_upper_bound": 0.05566965199680873,
+          "success_lower_bound": 0.8795596023763126,
+          "expected_attempts_upper_bound": 1.136932616389262,
+          "log10_expected_attempts_upper_bound": 0.0557347257277393,
           "attempt": {
-            "exact_ns": "60519016971000",
-            "seconds": 60519.016971,
-            "hours": 16.8108380475,
-            "days": 0.7004515853125
+            "exact_ns": "63952387947000",
+            "seconds": 63952.387947,
+            "hours": 17.7645522075,
+            "days": 0.7401896753125
           },
-          "expected_time_upper_bound_hours": 19.109926481112286,
-          "log10_expected_time_upper_bound_hours": 1.2812590162591642,
+          "expected_time_upper_bound_hours": 20.197098820256613,
+          "log10_expected_time_upper_bound_hours": 1.3052889903950322,
           "rates": "FormalRV/Audit/Gidney2025Fixed/Semantic/Validation/PointSuccess.lean (point_success_fault)"
         },
         "ppm": {
           "status": "ESTABLISHED",
           "runtime": {
-            "exact_ns": "646727248271642",
-            "seconds": 646727.248271642,
-            "hours": 179.6464578532339,
-            "days": 7.485269077218079
+            "exact_ns": "656370563526246",
+            "seconds": 656370.563526246,
+            "hours": 182.32515653506834,
+            "days": 7.596881522294514
           },
           "event": "one recovery: Recoverable(1005, 1023, d, 2^1030, 2^1006) on the two measured frequency words (s = 1)",
           "locations": [
             {
               "kind": "block-rounds Surface",
-              "count": "4486934900017664",
+              "count": "4215975204539571",
               "rate": "1/10000000000000000",
-              "budget": 0.44869349000176645
+              "budget": 0.42159752045395715
             },
             {
               "kind": "block-rounds YokedSurface2D_d13_w16_ws",
-              "count": "10347635972347",
+              "count": "10501929016420",
               "rate": "97/1250000000000000000",
-              "budget": 0.0008029765514541272
+              "budget": 0.000814949691674192
             },
             {
               "kind": "logical measurements and |Y+>",
@@ -190,44 +192,44 @@
             }
           ],
           "lambda": {
-            "exact": "2107289508131129997515916072621881467555088095350974756038450930/4630092175879611676446754688793356151315462623572990308730970097",
-            "value": 0.4551290618163111
+            "exact": "1981888108272799556975822295068732967391167498031738235673950870/4630092175879611676446754688793356151315462623572990308730970097",
+            "value": 0.42804506540872184
           },
           "noiseless_bound": "6929687/7812500",
-          "success_lower_bound": 0.5626826814300454,
-          "expected_attempts_upper_bound": 1.7772006016935202,
-          "log10_expected_attempts_upper_bound": 0.24973645160469382,
+          "success_lower_bound": 0.5781306289303884,
+          "expected_attempts_upper_bound": 1.7297128883313466,
+          "log10_expected_attempts_upper_bound": 0.23797402141699034,
           "attempt": {
-            "exact_ns": "646727248271642",
-            "seconds": 646727.248271642,
-            "hours": 179.6464578532339,
-            "days": 7.485269077218079
+            "exact_ns": "656370563526246",
+            "seconds": 656370.563526246,
+            "hours": 182.32515653506834,
+            "days": 7.596881522294514
           },
-          "expected_time_upper_bound_hours": 319.2677929888769,
-          "log10_expected_time_upper_bound_hours": 2.504155110106339,
+          "expected_time_upper_bound_hours": 315.37017312573795,
+          "log10_expected_time_upper_bound_hours": 2.49882061651525,
           "rates": "FormalRV/Audit/Gidney2025Fixed/Semantic/Validation/PointSuccess.lean (point_success_fault)"
         },
         "qec": {
           "status": "ESTABLISHED",
           "runtime": {
-            "exact_ns": "737579721344906",
-            "seconds": 737579.721344906,
-            "hours": 204.88325592914055,
-            "days": 8.536802330380857
+            "exact_ns": "761003615162258",
+            "seconds": 761003.615162258,
+            "hours": 211.38989310062723,
+            "days": 8.807912212526135
           },
           "event": "one recovery: Recoverable(1005, 1023, d, 2^1030, 2^1006) on the two measured frequency words (s = 1)",
           "locations": [
             {
               "kind": "block-rounds Surface",
-              "count": "312733801850241",
+              "count": "322665532828798",
               "rate": "1/10000000000000000",
-              "budget": 0.031273380185024104
+              "budget": 0.032266553282879806
             },
             {
               "kind": "block-rounds YokedSurface2D_d13_w16_ws",
-              "count": "11801275541519",
+              "count": "12176057842597",
               "rate": "97/1250000000000000000",
-              "budget": 0.0009157789820218744
+              "budget": 0.0009448620885855272
             },
             {
               "kind": "logical measurements and |Y+>",
@@ -249,21 +251,21 @@
             }
           ],
           "lambda": {
-            "exact": "175118209265014923940248473564212569376333086364294131055951277/4630092175879611676446754688793356151315462623572990308730970097",
-            "value": 0.037821754430136474
+            "exact": "59950449906280452907372645008532469680340331890834934823958894/1543364058626537225482251562931118717105154207857663436243656699",
+            "value": 0.03884401063455582
           },
           "noiseless_bound": "6929687/7812500",
-          "success_lower_bound": 0.854078539105912,
-          "expected_attempts_upper_bound": 1.1708525085372654,
-          "log10_expected_attempts_upper_bound": 0.0685021907489741,
+          "success_lower_bound": 0.8532058981275699,
+          "expected_attempts_upper_bound": 1.1720500317620657,
+          "log10_expected_attempts_upper_bound": 0.06894615097764478,
           "attempt": {
-            "exact_ns": "737579721344906",
-            "seconds": 737579.721344906,
-            "hours": 204.88325592914055,
-            "days": 8.536802330380857
+            "exact_ns": "761003615162258",
+            "seconds": 761003.615162258,
+            "hours": 211.38989310062723,
+            "days": 8.807912212526135
           },
-          "expected_time_upper_bound_hours": 239.88807416191676,
-          "log10_expected_time_upper_bound_hours": 2.380008657911922,
+          "expected_time_upper_bound_hours": 247.7595309227698,
+          "log10_expected_time_upper_bound_hours": 2.39403037011009,
           "rates": "FormalRV/Audit/Gidney2025Fixed/Semantic/Validation/PointSuccess.lean (point_success_fault)"
         },
         "system": {
@@ -330,15 +332,15 @@
       "reports": {
         "prog": {
           "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json",
-          "md5": "9cb7794d33be76600bb08cbf21f974df"
+          "md5": "46c64d9ad5e98fc63b4931d4f115490c"
         },
         "qppm": {
           "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json",
-          "md5": "549e29e7fdb22259672e03b51930b608"
+          "md5": "86cc8d7406aa851c2433be2bb80f2204"
         },
         "qec": {
           "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json",
-          "md5": "d47049fc4c30954fb2d51b06d1b4a5c1"
+          "md5": "c1c53c1f75f28d3cd37942634a1ad35b"
         }
       }
     }

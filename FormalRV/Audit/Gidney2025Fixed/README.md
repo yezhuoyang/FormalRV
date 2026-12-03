@@ -35,8 +35,8 @@ and the decode, the paper's 10 µs at `d = 25` scaled with the syndrome volume o
 | **Expected time to factor** | 188 days | **≤ 41.96 days** |
 
 The compiled stages above the System row, each a checked longest path at the point
-([layer runtimes](Resource/Runtime/README.md)): the program 16.81 h, its PPM program 179.65 h, its QEC
-program 204.88 h, then the System row's 32.71 days on the finite machine.
+([layer runtimes](Resource/Runtime/README.md)): the program 17.76 h, its PPM program 182.33 h, its QEC
+program 211.39 h, then the System row's 32.71 days on the finite machine.
 
 Both columns use the same evidence: a strict VM verdict for the time of a run, and a Lean theorem
 for the success of a run under independent stochastic logical faults at stated rates, charging

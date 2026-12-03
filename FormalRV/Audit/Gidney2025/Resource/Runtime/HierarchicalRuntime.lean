@@ -46,10 +46,10 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`).
-The QEC bound is 44.341 h (the instance of 2026-11-02, 20,980 primes); the QEC planner does not bind the data base to its relocation base, so
+The QEC bound is 46.837 h (the instance of 2026-11-02, 20,980 primes; the planner of 17 November 2026); the QEC planner does not bind the data base to its relocation base, so
 the gadgets' `Hot2` and `Cold` blocks are the blocks the program names directly. -/
 theorem bounds :
-    progBound = 13027321700000 ∧ qppmBound = 143089270790000 ∧ qecBound = 159627796987000 := by
+    progBound = 14359549500000 ∧ qppmBound = 146579474063000 ∧ qecBound = 168614597037000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's estimate per shot: 12.07 h (`Library/2505.15917/source/main.tex:1215`), the attempt
@@ -69,10 +69,10 @@ def systemNs : ℚ := 583201379307414
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    progBound / paperNs = 130273217 / 434520000 ∧
-      qppmBound / progBound = 14308927079 / 1302732170 ∧
-      qecBound / qppmBound = 159627796987 / 143089270790 ∧
-      systemNs / qecBound = 291600689653707 / 79813898493500 := by
+    progBound / paperNs = 3191011 / 9656000 ∧
+      qppmBound / progBound = 146579474063 / 14359549500 ∧
+      qecBound / qppmBound = 168614597037 / 146579474063 ∧
+      systemNs / qecBound = 97200229884569 / 28102432839500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime

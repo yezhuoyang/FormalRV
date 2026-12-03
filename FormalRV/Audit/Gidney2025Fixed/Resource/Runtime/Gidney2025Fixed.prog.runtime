@@ -13,4 +13,4 @@ timed powerProduct lattice_surgery_toffoli
 reserve Pmod
 reserve Pm1
 specialize FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/spec.args
-bound 60519016971000 ns
+bound 63952387947000 ns

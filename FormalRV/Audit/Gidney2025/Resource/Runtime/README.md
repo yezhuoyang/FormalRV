@@ -19,10 +19,12 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
-| `.prog` | 13,027,321,700,000 | 3.619 | `Gidney2025.prog.json` |
-| `.qppm` | 143,089,270,790,000 | 39.747 | `Gidney2025.qppm.json` |
-| `.qec` (cold storage) | 159,627,796,987,000 | 44.341 | `Gidney2025.qec.json` |
+| `.prog` | 14,359,549,500,000 | 3.989 | `Gidney2025.prog.json` |
+| `.qppm` | 146,579,474,063,000 | 40.717 | `Gidney2025.qppm.json` |
+| `.qec` (cold storage) | 168,614,597,037,000 | 46.837 | `Gidney2025.qec.json` |
 | System `D_sys` (strict VM) | 583,201,379,307,414 | 162.000 | `Gidney2025.system.json` (the machine of the seven-audit standard) |
+
+**The planner of 17 November 2026.** The three layer rows were regenerated on 2 December 2026 with `--hrs both` and `--hrs pin` by `export_hierarchy` of 66e31ef6f (a clean archive), after the planner fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of the stage into units could drop a dependency). They rose by 10.23% (`.prog`, from 3.619 h), 2.44% (`.qppm`, from 39.747 h) and 5.63% (`.qec`, from 44.341 h); the System row, a VM verdict, does not use the planner and is unchanged.
 
 **The instance of 2026-11-02 (feature G25 F02).** The rows are at the residue system of 20,980 primes ([`../Inputs/Instance/`](../Inputs/Instance/README.md)), installed with the owner's approval; at the 2026-10-10 instance's 21,696 primes they were 3.742 h, 41.054 h, 45.854 h and 168.399 h (7.017 d). The four reports were regenerated with `--hrs both` and `--hrs pin` at the closure snapshot BASE7 (15fb22e81), the System listing recompiled by the recipe of record and validated by the VM in strict mode (`../Inputs/Strict_q1054k_shares/`); only the listing's three contract lines change. On the machine of the seven-audit standard ([`../Inputs/Standard/`](../Inputs/Standard/README.md): the standard's 9,450 ns decoder and 1,537 decoders) the System row is 6.750 days.
 
@@ -36,10 +38,10 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
 
 ## Why each row is what it is
 
-- **Program, 3.619 h, against the paper's 12.07 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
-- **PPM, ×10.98.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
-- **QEC, ×1.12.** The lowering fuses those fanouts into merges that reach many targets at once. Its 371 data blocks are busy 3.9 at a time on average (`--hrs busy`). Until 2026-10-23 this row was 30.599 h (×0.75): the QEC planner bound the data base `rv_database` to its relocation base, so the `Hot2` and `Cold` blocks the gadgets name through it (389 and 14 references) were not the same wires as the blocks the program names directly (232 and 29), and the dependencies between the two were left out (the same blocks under two names also gave the count of 607). With the data base keyed by its value (`compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml`, b74939be) the row was 45.854 h at the 2026-10-10 instance; it is 44.341 h at the 2026-11-02 instance.
-- **System, ×3.67.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline was 11.10 days at the point before.
+- **Program, 3.989 h, against the paper's 12.07 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
+- **PPM, ×10.21.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
+- **QEC, ×1.15.** The lowering fuses those fanouts into merges that reach many targets at once. Its 371 data blocks were busy 3.9 at a time on average with the planner before 17 November 2026 (`--hrs busy`). Until 2026-10-23 this row was 30.599 h (×0.75): the QEC planner bound the data base `rv_database` to its relocation base, so the `Hot2` and `Cold` blocks the gadgets name through it (389 and 14 references) were not the same wires as the blocks the program names directly (232 and 29), and the dependencies between the two were left out (the same blocks under two names also gave the count of 607). With the data base keyed by its value (`compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml`, b74939be) the row was 45.854 h at the 2026-10-10 instance; it was 44.341 h at the 2026-11-02 instance and is 46.837 h with the planner of 17 November 2026.
+- **System, ×3.46.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline was 11.10 days at the point before.
 
 ## Success probability, row by row
 
@@ -59,10 +61,10 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + proved source success | 0.06912 | 0.8634 | 1.16 | ×1.06 | 5.24 d |
 | + synthesis (approximation) error | 0.06912 | 0.8634 | 1.16 | ×1.00 | 5.24 d |
 | + the `.qppm`'s logical measurements and states | 0.07474 | 0.8586 | 1.17 | ×1.01 | 5.27 d |
-| + idle over the full program's longest path | 0.02872 | 0.8990 | 1.11 | ×0.95 | 1.51 d |
-| + idle over the PPM program's longest path | 1.119 | 0.3022 | 3.31 | ×2.98 | 49.3 d |
-| + idle over the QEC program's longest path | 0.2886 | 0.6932 | 1.44 | ×0.44 | 24.0 d |
-| + idle over the System deadline (VM) | 1.040 | 0.3271 | 3.06 | ×2.12 | 186 d |
+| + idle over the full program's longest path | 0.03108 | 0.8969 | 1.12 | ×0.96 | 1.67 d |
+| + idle over the PPM program's longest path | 1.018 | 0.3342 | 2.99 | ×2.68 | 45.7 d |
+| + idle over the QEC program's longest path | 0.3046 | 0.6823 | 1.47 | ×0.49 | 25.7 d |
+| + idle over the System deadline (VM) | 1.040 | 0.3271 | 3.06 | ×2.09 | 186 d |
 
 - **Paper's estimate, recomputed exactly.** `(1 − 10⁻¹⁵)^(6.912·10¹³)` = 0.93322 (1,600 logical qubits
   for 12 hours), printed as 93.3%, times the per-sample factor 9/9.2 (`E(shots)` = 9.2 for nine
@@ -84,9 +86,10 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   `|T>` states at 10⁻⁷ (Λ 8.40), and the row was ×4,471.
 - **Idle, each layer.** Every row charges the 415 hot blocks at 10⁻¹⁵ and the 7 cold blocks at
   194·10⁻¹⁵ per 1-µs round for that row's runtime, instead of 1,600 logical qubits for 12 hours. The
-  program's longest path (3.62 hours, Λ 0.029 against the paper's 0.069) lowers the bound and shortens
-  the attempt; the PPM program (39.7 hours, with its fresh qubits, Λ 1.12) raises it ×2.98, the QEC
-  program (44.3 hours) lowers it again, and the System deadline (6.75 days, Λ 1.040, of which 0.792 the
+  program's longest path (3.99 hours, Λ 0.031 against the paper's 0.069) lowers the bound and shortens
+  the attempt; the PPM program (40.7 hours, with its fresh qubits, Λ 1.02) raises it ×2.68, the QEC
+  program (46.8 hours) lowers it again (the three rows with the planner of 17 November 2026; before it
+  they were 1.51, 49.3 and 24.0 days), and the System deadline (6.75 days, Λ 1.040, of which 0.792 the
   cold blocks) gives 3.06 shots per useful sample: 186 days for nine samples (27.5 runs), against the
   paper's 4.96 days. Of that ×37.4: ×1.06 is the per-sample success the paper's linear count claims and
   the deviation bound does not give, ×13.42 the attempt (6.75 days against 12.07 hours), and
