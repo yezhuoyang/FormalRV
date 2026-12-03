@@ -98,18 +98,22 @@ of them) to the premise of the machine. `SYSC_C5=off` skips the allocation check
 be taken up again): C5 only reports, it refuses nothing, and on IonQ its prover ran for hours on one unit;
 the report then says the check was skipped. `SYSC_PROFILE=1` prints each phase's time; `SYSC_P5_STATS=1`
 prints a line for every unit of P5 and K5 and the sizes of the compiler's caches; `SYSC_P6_CACHE` lets a rerun
-of the same command resume the schedule (P6). On a computer of 24 GB, `FORMALRV_HEAP_BUDGET_MB=12000` keeps the
-heap near the live data (it forces full collections; it changes no output). `SYSC_MEMPROF=FILE` writes every
+of the same command resume the schedule (P6). On a computer of 24 GB, `FORMALRV_HEAP_BUDGET_MB=11000` keeps the
+heap near the live data (it forces full collections, and compacts when they leave the heap above the budget; it
+changes no output). `SYSC_MEMPROF=FILE` writes every
 ten minutes what holds the memory, by the code that allocated it.
 
-The staged compiler of 2 December 2026 (`docs/design/QEC_TO_SYS_PASSES.md`, "Shared folds and bounded identity
-memos") on a 24 GB computer, with `SYSC_C5=off` and the heap budget of 12,000 MB: P1 to K4 in about 30 minutes
-(`peel-first` 25 of them), allocation (P5) in 206 s with a heap of 9.7 GB, K5 in about 210 s, the instance boxes
-(C1, `derive-contracts`) in about 40 minutes, then the schedule (P6). P6 of the first large unit (`iqPfStep`,
-140,858 operations) needs more than this computer has: the run was stopped at a footprint of 18.4 GB, 13 to 14 GB
-of it live. Before these changes the compile was stopped in P5, at 19.4 GB after two hours and at 22 GB after
-eleven. A computer with 64 GB or more should be used; watch the process's memory footprint (`top -o mem` on
-macOS, not RSS).
+The staged compiler of 3 December 2026 (`docs/design/QEC_TO_SYS_PASSES.md`, "Shared folds and bounded identity
+memos") on a 24 GB computer, with `SYSC_C5=off` and a heap budget of 11,000 MB: P1 to K4 in about 30 minutes
+(`peel-first` 25 of them), allocation (P5) in 228 s with a heap of 9.4 GB, K5 in 243 s, the instance boxes (C1,
+`derive-contracts`) in 2,381 s, then the schedule (P6). P6 went through 50 of the 335 units within an 18 GB
+footprint, the largest kind among them: `iqPfStep` (140,858 operations) in 1,472 s, `iqHsDigit__d_v4` (348,412)
+in 3,472 s, `iqHsDigit__d_v6` and `__d_v10` in about 5,100 s each, the first two `iqLocalAdd` copies in 3,115 and
+4,144 s. The run was stopped there (owner, 3 December 2026), after 23,170 s of P6. Live data stays near 11.6 GB
+between units, just above that budget, so the budget's full collections and compactions took 20,418 s of the
+run: on this computer P6 would take about a day more. A computer of 64 GB or more needs no budget. Before these
+changes the compile was stopped in P5, at 19.4 GB after two hours and at 22 GB after eleven. Watch the process's
+memory footprint (`top -o mem` on macOS, not RSS).
 
 **3. The VM:**
 
