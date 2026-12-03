@@ -249,8 +249,8 @@ let moved_cell (t : cell_table option) what (v : value) = match v.rel,t with
         | Some k -> k
         | None -> let k=Hashtbl.length t.cell_index in
             Hashtbl.add t.cell_index (c,z) k; Hashtbl.add t.cell_forms k (c,z); k)
-  | Moved _,None -> refuse "%s moves with a record placement, and this extraction places none" what
-  | Unmovable,_ -> refuse "%s does not move with its record placement" what
+  | Moved _,None -> refuse "%s moves with a record placement, and this extraction places none" (what ())
+  | Unmovable,_ -> refuse "%s does not move with its record placement" (what ())
 (* Program records: a moved cell is [prog_moved_base + k]. *)
 let prog_moved_base = 1 lsl 60
 (* PPM records: a moved cell has the base [ppm_moved_base + k] in its identifier. *)
@@ -314,7 +314,7 @@ let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.pro
     | Some origin when origin <> v.origin ->
         refuse "macro mixes origin-relative and absolute records"
     | Some _ -> ());
-    match moved_cell cells (Printf.sprintf "a record index (%s)" (Gexpr.pp e)) v with
+    match moved_cell cells (fun () -> Printf.sprintf "a record index (%s)" (Gexpr.pp e)) v with
     | Some k -> prog_moved_base+k
     | None -> v.base in
   let nonunitary what = if options.unitary_only then
@@ -546,7 +546,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
           | None -> records:=Some v.origin
           | Some o when o<>v.origin -> refuse "PPM macro mixes origin-relative and absolute records"
           | Some _ -> ());
-          (match moved_cell cells (Printf.sprintf "a source record's index (%s)" (Gexpr.pp s.cidx)) v with
+          (match moved_cell cells (fun () -> Printf.sprintf "a source record's index (%s)" (Gexpr.pp s.cidx)) v with
            | Some k -> source_record ~settled false (ppm_moved_base+k)
            | None -> source_record ~settled v.origin (min v.base ((1 lsl 55)-1))))
       | M -> outcome_record ~settled frame (outcome_index env s.cidx) in
@@ -605,7 +605,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
           let env=(binder,Known (const i))::env in
           match src.creg with
           | C -> let v=value env src.cidx in
-              (match moved_cell cells (Printf.sprintf "a source record's index (%s)" (Gexpr.pp src.cidx)) v with
+              (match moved_cell cells (fun () -> Printf.sprintf "a source record's index (%s)" (Gexpr.pp src.cidx)) v with
                | Some k -> source_record ~settled:true false (ppm_moved_base+k)
                | None -> source_record ~settled:true v.origin v.base)
           | M -> outcome_record ~settled:true frame (outcome_index env src.cidx)) in
