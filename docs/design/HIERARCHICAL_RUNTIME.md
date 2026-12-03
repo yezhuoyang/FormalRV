@@ -295,6 +295,17 @@ error names the unit:
 
 ## Known limits (2026-10-21, Zhou2025 and Jacinto2026)
 
+- **Open since 2026-12-03: a parity over a million records at the corrected planner.** Pinnacle's
+  tail phase-up decides each table phase from a parity of P·D = 958,720 accumulator records whose
+  indices move with the unit's placement. The corrected planner names each of them as a cell of its
+  own (`Source_events.Moved`, with a need for each truncating difference) and copies them at every
+  placement (`Layer_runtime.place`), so the program row's planning passed 16 GB after 67 minutes
+  (4 minutes before the fix; the prog layer has no `wide-parities`) and the PPM row's, with
+  `wide-parities`, after 16 minutes. Pinnacle's three layer rows are therefore not established after
+  the fix (owner, 2026-12-03; `FormalRV/Audit/Pinnacle/Resource/Runtime/README.md`). Two costs of
+  such units were removed on the way, with byte-identical certificates: the needs were deduplicated
+  by `List.mem` on the growing list (13 hours on that unit), and every record index was printed for
+  a refusal that did not happen.
 - **Fixed on 2026-11-17: a finer cut lost dependencies.** A row could be below the stage's longest
   path, by an amount that depended on how the stage was cut into units. Two causes, at all three
   layers, each reproduced on a stage of a few statements (`runtime_cases`):

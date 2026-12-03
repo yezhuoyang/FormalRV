@@ -5,7 +5,7 @@ Each stage has two written files:
 - `<stage>.services`: the layer's assumptions, a tick and the exact duration of every primitive in ns, each with the paper line it comes from (`OURS` when the paper states none). No caps, factories or batches: those are System assumptions.
 - `<stage>.runtime`: the stage, its input file, the written bound in ns, and how the stage is planned: its paper, its source program (for the Toffoli census), the timed macros run as one unit (at the prog layer, with the service their Toffolis take). How to set these up: [docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md).
 
-The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's p = 10⁻⁴ architecture with the d = 16 GB code `[[254,14,16]]`, s = 2, f = 29, ℓ = 20, w1 = 7, w3 = 3, w4 = 5, ρ = 1. The paper prints no runtime or shot count at this point. Its "paper" figures below are its own formulas evaluated here. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bounds and their exact gaps. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Pinnacle.success`](Pinnacle.success).
+The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's p = 10⁻⁴ architecture with the d = 16 GB code `[[254,14,16]]`, s = 2, f = 29, ℓ = 20, w1 = 7, w3 = 3, w4 = 5, ρ = 1. The paper prints no runtime or shot count at this point. Its "paper" figures below are its own formulas evaluated here. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the written bounds and their exact gaps (the layer bounds are not established after the planner fix, below). Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Pinnacle.success`](Pinnacle.success).
 
 ## Toffolis, as the paper counts them
 
@@ -20,10 +20,12 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | Row | Runtime | Status |
 |---|---:|---|
 | Paper's formula per shot: t = t_l 𝒯 | 54.079 h | 𝒯 = (2/(3·0.98) + 1/3)·10,670,673,360 logical cycles of 18 µs (main.tex:897-910) |
-| `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
-| `.qppm` | 675.408 h (2,431,468,182,230,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row |
-| `.qec` | 689.901 h (2,483,644,981,004,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qec.json`): ×1.021 the PPM row |
+| `.prog` | not established (47.203 h, 169,930,008,879,429 ns, before the planner fix) | checked before the planner fix of 17 November 2026 (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered); not computed again (below) |
+| `.qppm` | not established (675.408 h, 2,431,468,182,230,000 ns, before the planner fix) | checked before the planner fix with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row; not computed again (below) |
+| `.qec` | not established (689.901 h, 2,483,644,981,004,000 ns, before the planner fix) | checked before the planner fix with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qec.json`): ×1.021 the PPM row; not computed again (below) |
 | System `D_sys` | 3.69 years (116,377,453,281,404,243 ns) | VM-validated in strict mode on the machine of the seven-audit standard (`Pinnacle.system.json`): ×46.86 the QEC row |
+
+**The planner of 17 November 2026: the layer rows are not established.** The program, PPM and QEC rows below were checked by the planner before its fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of a stage into units could drop a dependency), so each may be below its stage's longest path. They were not computed again (owner, 2026-12-03): the corrected planner names each of the tail phase-up's P·D = 958,720 parity records as a cell of its own and copies them at every placement of the unit, and on the 24 GB machine of 3 December 2026 the program row's planning passed 16 GB after 67 minutes (it took 4 minutes before the fix; the program layer has no `wide-parities`) and the PPM row's after 16 minutes. The values are kept here, marked, for reference only; the paper leaves the three rows blank. The System row, a VM verdict, does not use the planner and stands. The explanations and the success rows below describe the rows as computed before the fix.
 
 ### Why the program row is what it is
 

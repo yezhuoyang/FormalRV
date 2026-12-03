@@ -12,9 +12,12 @@ certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
 exact arithmetic of the rows that are established.
 
-The program, PPM, QEC and System rows are established. The PPM and QEC stages are walked with `walk
-marks`, `walk wide-parities` and `walk free-table-indices` (their `.runtime`), which only add
-dependencies or leave a count unchanged. The System row is the listing's written program deadline,
+The System row is established. The program, PPM and QEC bounds were checked by the planner before
+its fix of 17 November 2026 (a cut of a stage into units could drop a dependency) and are not
+established: the corrected planner exceeds the 24 GB machine on these stages (owner, 2026-12-03;
+`README.md`), so the theorems below pin the written files and their arithmetic only. The PPM and QEC
+stages are walked with `walk marks`, `walk wide-parities` and `walk free-table-indices` (their
+`.runtime`), which only add dependencies or leave a count unchanged. The System row is the listing's written program deadline,
 validated by the VM in strict mode.
 -/
 
@@ -54,9 +57,9 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
-/-- The written bounds of the established rows, exactly (ns): the full program's longest path at
-the assumed point, the ceiling of 1,189,510,062,156,000/7 ns, the PPM program's and the QEC
-program's, each checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
+/-- The written bounds, exactly (ns), checked before the planner fix of 17 November 2026 and not
+established since: the full program's longest path at the assumed point, the ceiling of
+1,189,510,062,156,000/7 ns, the PPM program's and the QEC program's, each checked then by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
 1,866,410,344 Toffolis covered, four T states each at the PPM and QEC layers. -/
 theorem bounds :
     progBound = 169930008879429 ∧ qppmBound = 2431468182230000 ∧ qecBound = 2483644981004000 := by
