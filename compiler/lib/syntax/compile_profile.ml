@@ -129,6 +129,9 @@ let memprof_live () : unit =
         | _ -> spec, 1e-5 in
       let live : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
       let last = ref (Unix.gettimeofday ()) in
+      (* SYSC_MEMPROF_EVERY: seconds between pictures (default 600) *)
+      let every = match Option.bind (Sys.getenv_opt "SYSC_MEMPROF_EVERY") float_of_string_opt with
+        | Some v -> v | None -> 600. in
       let dump () =
         let total = Hashtbl.fold (fun _ r n -> n + max 0 !r) live 0 in
         let incl = Hashtbl.create 1024 in
@@ -160,7 +163,7 @@ let memprof_live () : unit =
             | Some r -> r | None -> let r = ref 0 in Hashtbl.add live key r; r in
           cell := !cell + a.Gc.Memprof.n_samples;
           let now = Unix.gettimeofday () in
-          if now -. !last > 600. then begin last := now; dump () end;
+          if now -. !last > every then begin last := now; dump () end;
           Some (cell, a.Gc.Memprof.n_samples)
         end in
       let freed (cell, n) = cell := !cell - n in
