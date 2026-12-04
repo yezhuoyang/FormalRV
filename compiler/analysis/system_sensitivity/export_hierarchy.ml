@@ -618,6 +618,8 @@ let expected_attempts ?system_runtime root stem =
       if Sys.file_exists (Filename.concat root path) then Some (layer,receipt root path) else None) ["prog";"qppm";"qec"])]
 
 let () =
+  (* SYSC_MEMPROF=FILE[:RATE]: what holds the memory (diagnostics only; Compile_profile.memprof_live) *)
+  Compile_profile.memprof_live ();
   if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="busy" then begin
     (* Each program wire's busy time in a cached plan: the durations of the
        events on it, through every loop and call, in ticks. A wire's events run
