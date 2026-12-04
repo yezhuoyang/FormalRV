@@ -1020,6 +1020,96 @@ let () =
         @ program ["all() @ id()"]);
       walk ["t"] (t @ program ["t(0) @ id()";"measure (2) ↦ c[5]";"when c[5]:";"  t(3) @ id()"])] in
 
+  (* ---- `walk wide-parities` at the program layer: a parity guard over more than
+     [wide_parity] records reads every program record (Program_all) instead of each. A
+     Toffoli of a timed macro takes 10. Wide against the records read one by one (the exact
+     longest path) where the parity reads every record stored, looped against written out. ---- *)
+  let () =
+    let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
+    let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in
+    let run ?wide_parity ?(decompose=[]) macros lines =
+      let lp=Longest_path.create `Generate in
+      let r=Layer_runtime.prog ~lp ?wide_parity ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines) in
+      lp,r in
+    let walk ?wide_parity ?decompose macros lines = (snd (run ?wide_parity ?decompose macros lines)).ticks in
+    let wide ?decompose macros lines = walk ~wide_parity:2 ?decompose macros lines in
+    let same name expected results =
+      check (Printf.sprintf "prog wide: %s: %d in every walk (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
+        (List.for_all ((=) expected) results) in
+    let program lines = "program p[q: 9, c: 1000]:" :: List.map (fun l -> "  "^l) lines in
+    let gadget head body = head :: List.map (fun l -> "  "^l) body @ [""] in
+    let tof k a = List.init k (fun _ -> Printf.sprintf "CCX(%d, %d, %d)" a (a+1) (a+2)) in
+    (* s: a store after a Toffoli on 0..2; p n: a parity over n cells guarding a Toffoli
+       on 6..8 (a parity guard holds no call at this layer) *)
+    let parity n = Printf.sprintf "when ⊕ k < %d . (c[k*3 + 7] ∧ 1 != 0):" n in
+    let g_s = gadget "gadget s[q: 9, c: 1000](cb):" (tof 1 0 @ ["measure (2) ↦ c[cb]"]) in
+    let g_p n = gadget "gadget p[q: 9, c: 1000]():" (parity n :: List.map (fun l -> "  "^l) (tof 1 6)) in
+    let par = ["p() @ id()"] in
+    let looped ?(g=[]) n head tail = g @ g_s @ program (head @ [Printf.sprintf "for 0 <= i < %d:" n;"  s(i*3 + 7) @ id()"] @ tail) in
+    let unrolled ?(g=[]) n head tail = g @ g_s @ program (head @ List.init n (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) @ tail) in
+    let four ?g ?(m=["p";"s"]) name n head tail =
+      let exact=walk m (unrolled ?g n head tail) in
+      same name exact [wide m (unrolled ?g n head tail);wide m (looped ?g n head tail);walk m (looped ?g n head tail)];
+      exact in
+    (* T2/T9b: n trips, each store on the chain of the last, then a parity over every cell *)
+    List.iter (fun n ->
+      let e=four ~g:(g_p n) (Printf.sprintf "T2 %d stores then a parity over all of them" n) n [] par in
+      check (Printf.sprintf "prog wide: T2 the parity waits for the last store: %d" e) (e=10*n+10)) [4;40;200];
+    (* T5: a guarded parity before the loop, delayed by a guard on a cell stored late (50):
+       every store of the loop waits for the parity's read (write after read) *)
+    let late = ["h() @ id()";"when c[2]:";"  p() @ id()"] in
+    let g_h = gadget "gadget h[q: 9, c: 1000]():" (tof 5 3 @ ["measure (5) ↦ c[2]"]) in
+    List.iter (fun n ->
+      let e=four ~g:(g_h @ g_p 4) ~m:["h";"p";"s"] (Printf.sprintf "T5 a guarded parity before a %d-trip loop" n) n late [] in
+      check (Printf.sprintf "prog wide: T5 the stores wait for the parity's read at 50: %d" e) (e=50+10*n)) [4;24];
+    (* T3: a store and a parity in one unit, every trip; the parity of trip i reads its
+       own unit's store (at 10i), so the last body ends at 10n+10 *)
+    let g_s3 = gadget "gadget s[q: 9, c: 1000](cb):" (tof 1 0 @ ["measure (2) ↦ c[cb]";parity 4] @ List.map (fun l -> "  "^l) (tof 1 6)) in
+    let t3 f n = g_s3 @ program (f n) in
+    let lp3 n = [Printf.sprintf "for 0 <= i < %d:" n;"  s(i*3 + 7) @ id()"] and up3 n = List.init n (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) in
+    List.iter (fun n ->
+      let exact=walk ["s"] (t3 up3 n) in
+      same (Printf.sprintf "T3 %d trips, a store and a parity in each" n) exact [wide ["s"] (t3 up3 n);wide ["s"] (t3 lp3 n);walk ["s"] (t3 lp3 n)];
+      check (Printf.sprintf "prog wide: T3 the last parity waits for its own unit's store: %d" exact) (exact=10*n+10)) [4;16;40];
+    refuses "prog wide: a store after a wide parity in one unit"
+      (fun () -> wide ["r"] (gadget "gadget r[q: 9, c: 1000]():" ([parity 4] @ List.map (fun l -> "  "^l) (tof 1 6) @ ["measure (2) ↦ c[7]"]) @ program ["r() @ id()"]));
+    (* T11: the unit memo. p (a parity unit) is applied twice at the same relative wires,
+       before and after a late store on a chain of its own (200) *)
+    let g_w = gadget "gadget w[q: 9]():" (tof 5 6) in
+    let g_s20 = gadget "gadget s[q: 9, c: 1000](cb):" (tof 20 0 @ ["measure (2) ↦ c[cb]"]) in
+    let gs = g_w @ g_p 4 @ g_s20 in
+    let t11 = gs @ program ["w() @ id()";"p() @ id()";"s(7) @ id()";"p() @ id()"] in
+    let e=walk ["p";"s";"w"] t11 in
+    check (Printf.sprintf "prog wide: T11 the second parity waits for the store: 210 (got %d)" e) (e=210);
+    same "T11 a parity unit applied before and after a store" e [wide ["p";"s";"w"] t11];
+    (* T13: the shared-call memo: mid (walked) calls p; visited before and after the store *)
+    let gm = gs @ gadget "gadget mid[q: 9, c: 1000]():" ["p() @ id()"] in
+    let t13 = gm @ program ["w() @ id()";"mid() @ id()";"mid() @ id()";"s(7) @ id()";"mid() @ id()"] in
+    let e=walk ~decompose:["mid"] ["p";"s";"w"] t13 in
+    check (Printf.sprintf "prog wide: T13 the last parity waits for the store: 210 (got %d)" e) (e=210);
+    same "T13 a walked call of a parity visited before and after a store" e
+      [wide ~decompose:["mid"] ["p";"s";"w"] t13;walk ["p";"s";"w"] t13;wide ["p";"s";"w"] t13];
+    (* T13b: visits past the longest unit, long after the last parity read; the store comes
+       late (1010) on a chain of its own *)
+    let gm2 = gm @ gadget "gadget u[q: 9]():" (tof 20 0) @ gadget "gadget s1[q: 9, c: 1000](cb):" (tof 1 0 @ ["measure (2) ↦ c[cb]"]) in
+    let ws = List.init 6 (fun _ -> "w() @ id()") and us = List.init 5 (fun _ -> "u() @ id()") in
+    let t13b = gm2 @ program (us @ ws @ ["mid() @ id()"] @ ws @ ["mid() @ id()"] @ ws @ ["s1(7) @ id()";"mid() @ id()"]) in
+    let m=["p";"s1";"u";"w"] in
+    let e=walk ~decompose:["mid"] m t13b in
+    check (Printf.sprintf "prog wide: T13b the last parity waits for the late store: 1020 (got %d)" e) (e=1020);
+    same "T13b a walked call visited past the longest unit, before and after a store" e
+      [wide ~decompose:["mid"] m t13b;walk m t13b;wide m t13b];
+    (* Stages with no wide parity: the ticks and every certificate *)
+    let digest ?wide_parity ?decompose macros lines =
+      let lp,r=run ?wide_parity ?decompose macros lines in
+      let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.certificates []) in
+      Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) in
+    List.iteri (fun i (decompose,macros,lines) ->
+      Printf.printf "PROGD %d %s\n%!" i (try digest ~decompose macros lines with e -> Printexc.to_string e))
+      [[],["p";"s"],unrolled ~g:(g_p 40) 40 [] par;[],["p";"s"],looped ~g:(g_p 40) 40 [] par;[],["h";"p";"s"],looped ~g:(g_h @ g_p 4) 24 late [];
+       [],["s"],t3 lp3 16;[],["p";"s";"w"],t11;["mid"],["p";"s";"w"],t13;["mid"],m,t13b] in
+
   (* A known over-approximation, pinned: the lagging-wire rule. A unit whose wires are
      ready more than its own length apart starts its early wire at the late one less that
      length, so the early wire leaves the unit later than its events need (here at 91 and

@@ -237,7 +237,8 @@ let hrs mode spec_path root report_path cert_path =
         let macros=List.map (fun (m,service) -> match service with
           | Some s -> m,s
           | None -> refuse ("the prog stage prices the Toffolis of each timed macro: `timed "^m^" <service>`")) spec.timed in
-        let r=Layer_runtime.prog ?cache ~decompose:spec.decompose ~split:spec.split ~lp ~services ~macros ~point ~arrays ~unknown_tables
+        let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
+        let r=Layer_runtime.prog ?cache ?wide_parity ~decompose:spec.decompose ~split:spec.split ~lp ~services ~macros ~point ~arrays ~unknown_tables
           (as_compiled (Prog.parse_file program_text)) in
         let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
           (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in

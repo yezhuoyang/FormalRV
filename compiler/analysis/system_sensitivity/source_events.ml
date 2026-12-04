@@ -253,6 +253,8 @@ let moved_cell (t : cell_table option) what (v : value) = match v.rel,t with
   | Unmovable,_ -> refuse "%s does not move with its record placement" (what ())
 (* Program records: a moved cell is [prog_moved_base + k]. *)
 let prog_moved_base = 1 lsl 60
+(* The record a wide parity reads (`walk wide-parities`): every program record. *)
+let prog_all_records = max_int - 4
 (* PPM records: a moved cell has the base [ppm_moved_base + k] in its identifier. *)
 let ppm_moved_base = 1 lsl 54
 
@@ -290,7 +292,11 @@ type extraction = {
 (* [cells]: the table of the unit's moved source cells. [probe]: a guard with
    an empty body is one zero-time event on no wire that reads the guard's
    records (the records a unit cut out from under that guard waits for). *)
-let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
+(* [wide_parity]: a parity guard over more than this many records reads
+   prog_all_records instead of each, under the rule of ppm_extract: a record
+   written before it in the unit is read by it as well, and a record written
+   after it in the unit is refused. *)
+let extract ?(globals=[]) ?cells ?(probe=false) ?(wide_parity=max_int) options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
   let declarations=Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) ->
     if Hashtbl.mem declarations g.dname then refuse "duplicate source gadget: %s" g.dname;
@@ -303,6 +309,8 @@ let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.pro
   let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0
   and guarded=ref 0 and records=ref None in
   let invocations=Hashtbl.create 16 in
+  let wide_read=ref false and written=Hashtbl.create 64 and written_list=ref [] in
+  let wide_cache=ref ([||],-1,[||]) in
   (* A record index beyond the machine integers only names a record: every such
      record is merged into one, which adds dependencies and removes none. *)
   let record env e =
@@ -326,6 +334,18 @@ let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.pro
     if List.length (List.sort_uniq compare quantum) <> List.length quantum then
       refuse "gate aliases its operands";
     if Array.length reads > 0 then incr guarded;
+    if !wide_read && Array.length writes > 0 then
+      refuse "a program record written after a wide parity in one unit";
+    (* the events of one guard body share their reads array, and so its extension *)
+    let reads=if wide_parity = max_int then reads else begin
+      let last,count,extended= !wide_cache in
+      if last == reads && count = Hashtbl.length written then (wide_read:=true; extended)
+      else if Array.mem prog_all_records reads then begin
+        let extended=Array.append reads (Array.of_list (List.rev !written_list)) in
+        wide_cache:=(reads,Hashtbl.length written,extended); wide_read:=true; extended
+      end else reads end in
+    if wide_parity < max_int then Array.iter (fun r -> if not (Hashtbl.mem written r) then begin
+      Hashtbl.add written r (); written_list:=r :: !written_list end) writes;
     events:={ gate; quantum=Array.of_list quantum; reads; writes;
       service=options.classify ~stack gate } :: !events in
   let rec run fuel env mapping controls reads stack p =
@@ -394,7 +414,8 @@ let extract ?(globals=[]) ?cells ?(probe=false) options ~arrays (file : Prog.pro
     | CCifPar (binder,n,site,_,b) ->
         nonunitary "a parity guard";
         (* Every addressed record is read, whatever the classical mask selects. *)
-        let sites=Array.init (plain env "parity count" n) (fun i ->
+        let n=plain env "parity count" n in
+        let sites=if n > wide_parity then [|prog_all_records|] else Array.init n (fun i ->
           record ((binder,Known (const i))::env) site) in
         run fuel env mapping controls (Array.append reads sites) stack b
     | CCall (raw,args,placement) ->
