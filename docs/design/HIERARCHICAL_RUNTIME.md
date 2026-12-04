@@ -84,10 +84,12 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    - `marks`: a unit's record marks join its wires as the reference of the lagging-wire rule.
      Use it for a frame-limited stage, whose Pauli-frame records run ahead of its wires (a
      Toffoli helper that corrects after its last measurement); without it no unit recurs.
-   - `wide-parities`: a parity over more than 65,536 program records (source cells at the QEC
-     layer) reads every program record at once: the latest write of any of them, and every
-     later program-record write waits for it. A unit that writes a program record after such a
-     read is refused.
+   - `wide-parities` (all three layers; at the prog layer since 2026-12-04): a parity over more
+     than 65,536 program records (source cells at the QEC layer) reads every program record at
+     once (`Program_all`): the latest write of any of them, and every later program-record write
+     waits for it. The cells of a relocated loop's frame count as program records here
+     (`Longest_path.program_cell`), and the parity also reads the records its own unit wrote
+     before it. A unit that writes a program record after such a read is refused.
    - `free-table-indices` (read by the count walks: a PPM stage's census, checked against the
      walk's scheduled states, and `--expected-attempts`'): an index into an unavailable
      table keys nothing, since the table's value is unavailable at every index; a loop whose body
@@ -295,37 +297,34 @@ error names the unit:
 
 ## Known limits (2026-10-21, Zhou2025 and Jacinto2026)
 
-- **Open since 2026-12-03: a parity over a million records at the corrected planner.** Pinnacle's
+- **Fixed on 2026-12-04: a parity over a million records at the corrected planner.** Pinnacle's
   tail phase-up decides each table phase from a parity of P·D = 958,720 accumulator records whose
-  indices move with the unit's placement. The corrected planner names each of them as a cell of its
-  own (`Source_events.Moved`, with a need for each truncating difference) and copies them at every
-  placement (`Layer_runtime.place`), so the program row's planning passed a 17 GB footprint after
-  57 minutes (4 minutes before the fix; the prog layer has no `wide-parities`) and the PPM row's, with
-  `wide-parities`, after 18 minutes; the QEC row planned for 3 hours at 10-13 GB without finishing
-  and was stopped (the figures of 2026-12-03, "16 GB after 67 and 16 minutes", counted compressed
-  pages twice; these are the physical footprint, `top` MEM). Pinnacle's three layer rows are therefore not established after
-  the fix (owner, 2026-12-03; `FormalRV/Audit/Pinnacle/Resource/Runtime/README.md`). Two costs of
-  such units were removed on the way, with byte-identical certificates: the needs were deduplicated
-  by `List.mem` on the growing list (13 hours on that unit), and every record index was printed for
-  a refusal that did not happen.
-- **Open since 2026-12-04: cells named at their own indices, CainXu2026's QEC stage.** The coherent
-  lookup segments (`decodedQROMSegCoh`) have source cells that become one cell at a record placement,
-  so the corrected planner extracts them at their own indices and names a record for each cell at
-  each placement (`Layer_runtime.cell_record`, `Longest_path.intern_key`). On the 24 GB machine the
-  QEC row's planning passed a 17 GB footprint after 10 minutes, most of it in those record tables
-  (a heap profile; 4.7 minutes for the whole plan before the fix). The QEC row is not established
-  after the fix (owner, 2026-12-04; `FormalRV/Audit/CainXu2026/Resource/Runtime/README.md`); the
-  program and PPM rows were computed again and are unchanged.
-- **Open since 2026-12-04: a walk that keeps every shared call's contents, Jacinto2026's PPM
-  stage.** With the corrected planner the stage plans to 101,410 unit instances (18,976 before), so
-  its plan has many more shared calls. The walk computes the wires and records of each shared call
-  it meets a second time and keeps them (`Longest_path.shared_contents`, `plan_contents`) for its
-  memo key; none of these calls was reused in the first 880,000 unit applications. On the 24 GB
-  machine the heap grew about 6 KB per unit applied and the run passed a 17 GB footprint 16 minutes
-  in (a heap profile: the contents arrays and their hash tables). The old walk fit in 10.5 GB by
-  reusing shared calls; a bounded contents cache would fix the memory, but without that reuse the
-  walk would also apply the plan's 2.06·10⁹ units one by one. The PPM row is not established
-  (owner, 2026-12-04; `FormalRV/Audit/Jacinto2026/Resource/Runtime/README.md`).
+  indices move with the prime loop. With `wide-parities` such a parity used to stop every relocated
+  loop from being relocated, so the prime loop was planned trip by trip and each prime's cells were
+  named apart (more than 17 GB on the 24 GB machine). Now the parity reads `Program_all`, whose
+  marks join those of the frame cells of relocated loops, the loops stay relocated, and the PPM
+  and QEC rows plan in 1.1 and 13 GB (`runtime_cases`: each wide case equals the calls written out
+  and the cells read one by one). An adversarial review of the change found five cases where a
+  wide parity ended below the exact longest path, three of them already in the planner before it
+  (a store before a wide parity in one unit; the unit and shared-call memo keys, which left out
+  `Program_all`'s write mark); all are fixed and are cases of `runtime_cases`. Stages that name no
+  wide parity give byte-identical certificates. The program row needs `wide-parities` too, which
+  the prog layer now has: named one by one, its parities would name up to 6·10¹⁰ records.
+- **Open since 2026-12-04: a lookup's masks overlap its outputs, CainXu2026's QEC stage.** The
+  coherent lookup segments (`decodedQROMSegCoh`) read 2^d·W = 2,097,152 mask cells a placement at
+  `c[rv_srcbase + l·W + ..]` (window 0: cells [0, 2²¹)) and write their outputs at `c[cb + i]`,
+  `cb = ctrlWire + 1 = 57,865`, inside window 0's masks: a cut of the real call at reduced inputs
+  names one program cell twice in one unit. The corrected planner then extracts the unit at its own
+  indices at every one of its 506,616 placements and stops relocating the loops around it, up to
+  10¹² records; before the fix these cells were bound to one base and the overlap was not seen.
+  The overlap is a question about the stage's layout, before any runtime; the QEC row is not
+  established (`FormalRV/Audit/CainXu2026/Resource/Runtime/README.md`).
+- **Jacinto2026's PPM walk (2026-12-04).** With the corrected planner the stage plans to 101,410
+  unit instances (18,976 before) and its shared calls are rarely found again. The walk kept the
+  wires and records of every shared call and loop body it met (`Longest_path.shared_contents`,
+  `plan_contents`); they are now a cache bounded by `FORMALRV_HRS_CONTENTS_INTS` words (default
+  2·10⁸), computed afresh past it, the same. The plan itself holds about 7 GB of heap after
+  planning (a heap profile, `SYSC_MEMPROF=FILE[:RATE]`, `SYSC_MEMPROF_EVERY` seconds).
 - **Fixed on 2026-11-17: a finer cut lost dependencies.** A row could be below the stage's longest
   path, by an amount that depended on how the stage was cut into units. Two causes, at all three
   layers, each reproduced on a stage of a few statements (`runtime_cases`):
@@ -382,8 +381,9 @@ error names the unit:
     whose plan runs twice at the same trips of the loops around it (in a loop walked once that
     does not move it, in a call found again, or met again on the same placements) runs on the
     same cells and fails as well. A loop that fails is planned again as any other loop, every
-    cell named by its own index. A descending or parallel loop is not relocated. With
-    `walk wide-parities` no loop is relocated (a wide parity reads every cell).
+    cell named by its own index. A descending or parallel loop is not relocated. A wide parity
+    (`walk wide-parities`) names no cell, so it does not stop a loop from being relocated: it
+    reads `Program_all`, whose marks join those of the loops' frame cells.
   - **Everything cut out from under a guard waits for the guard's records.** The guard is a unit of
     its own (an empty frame under the guard), charged in the plan as the first part of an envelope;
     every unit under it starts no earlier than the latest write of the guard's records (its wires,

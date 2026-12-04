@@ -1,29 +1,39 @@
 {
   "generation": {
-    "cpu_seconds": 578.7650000000001,
-    "certificate_md5": "68fc271cbd4cd917e1151ec4f1b1f25c",
+    "cpu_seconds": 1406.422,
+    "certificate_md5": "584ba8d57ee81a2fbd47284f8d678497",
     "runtime": {
-      "exact_ns": "2431468182230000",
-      "seconds": 2431468.18223,
-      "hours": 675.4078283972223,
-      "days": 28.14199284988426
+      "exact_ns": "2431697345630000",
+      "seconds": 2431697.34563,
+      "hours": 675.4714848972222,
+      "days": 28.144645204050928
     },
     "engine": {
-      "unit_forms": 334,
-      "unit_instances": 154241,
-      "unit_applications_computed": 490676,
-      "memo_hits": 490152,
+      "unit_forms": 338,
+      "unit_instances": 730397,
+      "unit_applications_computed": 619889,
+      "memo_hits": 619360,
       "certificates_checked": 0,
-      "certificates": 525,
+      "certificates": 529,
       "longest_unit_alone_ticks": 179928,
       "unit_gadgets": [
-        "accYSwapG", "addConstNoCarry", "conditionalAddPNC", "cxCascade",
-        "gidneyAddNoCarry", "jonesFourT", "mxDescending", "mzDescending",
-        "pnPhase", "pnVentApply", "powerProduct", "powerProductRelease",
-        "prepConst", "prepMaskedP"
+        "accYSwapG", "cxCascade", "gidneyAddNoCarry", "jonesFourT",
+        "mxDescending", "mzDescending", "pnPhase", "pnVentApply",
+        "powerProduct", "powerProductRelease", "prepConst", "prepMaskedP"
       ],
       "decomposed": [],
       "unresolved_branches": 148,
+      "source_cells": {
+        "cells_named_by_their_index": 238308,
+        "relocated_loops": 8,
+        "cells_of_relocated_loops": 136940,
+        "loops_walked_trip_by_trip": [
+          "pnResidueForward:mapLocal60", "pnReverseHalfB:mapLocal150",
+          "pnLoop1:mapLocal32", "pnResidueForward:mapLocal59",
+          "pnReverseRounds:mapLocal152"
+        ],
+        "units_extracted_at_their_own_cells": []
+      },
       "census": {
         "M": "216776272502",
         "M1": "222782671419",
@@ -34,7 +44,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 59570970464635,
+    "longest_path_ticks": 59576584967935,
     "coverage": {
       "joint_pauli_product_measurement": "216776272502",
       "ideal": "562341653529",
@@ -45,22 +55,22 @@
       "single_qubit_measurement": "222782671419"
     },
     "engine": {
-      "unit_forms": 334,
-      "unit_instances": 154241,
-      "unit_applications_computed": 490676,
-      "memo_hits": 490152,
-      "certificates_checked": 525,
-      "certificates": 525,
+      "unit_forms": 338,
+      "unit_instances": 730397,
+      "unit_applications_computed": 619889,
+      "memo_hits": 619360,
+      "certificates_checked": 529,
+      "certificates": 529,
       "longest_unit_alone_ticks": 179928,
-      "walk_cpu_seconds": 5.139999999999986
+      "walk_cpu_seconds": 3.9529999999999745
     }
   },
-  "cpu_seconds": 584.484,
+  "cpu_seconds": 1410.5,
   "certificate": {
-    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Pinnacle.qppm.cert",
-    "md5": "68fc271cbd4cd917e1151ec4f1b1f25c",
-    "unit_schedules": 525,
-    "checked": 525
+    "file": "D:/formalrv_work/hrs-j26-20261204/pn.qppm.cert",
+    "md5": "584ba8d57ee81a2fbd47284f8d678497",
+    "unit_schedules": 529,
+    "checked": 529
   },
   "mode": "check",
   "theorems": [
@@ -257,16 +267,16 @@
     },
     {
       "path": "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qppm.runtime",
-      "joined_bytes_md5": "3dd02f30dd8dfa76c579c96eede3789a"
+      "joined_bytes_md5": "171157332c64cfcae49e55295fc4dddf"
     },
     {
       "path": "FormalRV/Audit/Pinnacle/Resource/Runtime\\Pinnacle.qppm.services",
       "joined_bytes_md5": "22eddc95c568358e192d6afd35d090d1"
     }
   ],
-  "producing_executable_md5": "398a4fc915b531a221fbb5d705f3ddfb",
+  "producing_executable_md5": "27ba47e798a3762a9d2d3a56bd0c7f64",
   "uncommitted_sources": [],
-  "source_revision": "unknown",
+  "source_revision": "e6a83c7434c0c2aac8d8a93575149b0412e9903f",
   "label": "Pinnacle.qppm",
   "layer": "qppm",
   "paper": "pinnacle",
@@ -276,35 +286,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "2431468182230000",
-      "seconds": 2431468.18223,
-      "hours": 675.4078283972223,
-      "days": 28.14199284988426
+      "exact_ns": "2431697345630000",
+      "seconds": 2431697.34563,
+      "hours": 675.4714848972222,
+      "days": 28.144645204050928
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "616067077764372000",
-      "seconds": 616067077.764372,
-      "hours": 171129.74382343667,
-      "days": 7130.405992643195
+      "exact_ns": "615452519607324000",
+      "seconds": 615452519.607324,
+      "hours": 170959.03322425668,
+      "days": 7123.293051010695
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "2431468182230000",
-      "seconds": 2431468.18223,
-      "hours": 675.4078283972223,
-      "days": 28.14199284988426
+      "exact_ns": "2431697345630000",
+      "seconds": 2431697.34563,
+      "hours": 675.4714848972222,
+      "days": 28.144645204050928
     },
     "walk": [ "marks", "wide-parities", "free-table-indices" ],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "df6ea52b8e9c19d5f7faca3f842800f0",
-    "spec_md5": "171157332c64cfcae49e55295fc4dddf",
-    "source_revision": "unknown",
+    "check_report_md5": "30b1f8a0b13db3442b8be0943af3e985",
+    "spec_md5": "cd506f1fbe6db792c47d8882caeb8e4e",
+    "source_revision": "e6a83c7434c0c2aac8d8a93575149b0412e9903f",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

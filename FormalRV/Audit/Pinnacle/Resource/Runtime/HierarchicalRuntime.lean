@@ -12,10 +12,11 @@ certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
 exact arithmetic of the rows that are established.
 
-The System row is established. The program, PPM and QEC bounds were checked by the planner before
-its fix of 17 November 2026 (a cut of a stage into units could drop a dependency) and are not
-established: the corrected planner exceeds the 24 GB machine on these stages (owner, 2026-12-03;
-`README.md`), so the theorems below pin the written files and their arithmetic only. The PPM and QEC
+The PPM, QEC and System rows are established. The PPM and QEC bounds were computed again on
+4 December 2026 with the planner fixed on 17 November 2026 (a cut of a stage into units could drop a
+dependency) and the wide-parity planning of 4 December (`README.md`). The program bound was checked
+before the planner fix and is not established; for it the theorems below pin the written file and
+its arithmetic only. The PPM and QEC
 stages are walked with `walk marks`, `walk wide-parities` and `walk free-table-indices` (their
 `.runtime`), which only add dependencies or leave a count unchanged. The System row is the listing's written program deadline,
 validated by the VM in strict mode.
@@ -57,12 +58,13 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
-/-- The written bounds, exactly (ns), checked before the planner fix of 17 November 2026 and not
-established since: the full program's longest path at the assumed point, the ceiling of
-1,189,510,062,156,000/7 ns, the PPM program's and the QEC program's, each checked then by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
+/-- The written bounds, exactly (ns): the full program's longest path at the assumed point, the
+ceiling of 1,189,510,062,156,000/7 ns, checked before the planner fix of 17 November 2026 and not
+established since; the PPM program's and the QEC program's, checked after it by the checker of
+record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
 1,866,410,344 Toffolis covered, four T states each at the PPM and QEC layers. -/
 theorem bounds :
-    progBound = 169930008879429 ∧ qppmBound = 2431468182230000 ∧ qecBound = 2483644981004000 := by
+    progBound = 169930008879429 ∧ qppmBound = 2431697345630000 ∧ qecBound = 2530939017844000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The System row: the listing's written program deadline on the machine of the seven-audit standard
@@ -75,14 +77,14 @@ t = 18 us × (2/(3·0.98) + 1/3) × 10,670,673,360 logical cycles (`Pinnacle.suc
 def paperNs : ℚ := 9539581983840000 / 49
 
 /-- The table's gaps, each the ratio to the preceding row, exactly: the program row against the
-paper's formula (47.20 h against 54.08 h), the PPM row against the program row (675.41 h, ×14.31),
-the QEC row against the PPM row (689.90 h, ×1.021), the System row against the QEC row (3.69 years,
-×46.86). -/
+paper's formula (47.20 h against 54.08 h; the program row is not established), the PPM row against
+the program row (675.47 h, ×14.31), the QEC row against the PPM row (703.04 h, ×1.041), the System
+row against the QEC row (3.69 years, ×45.98). -/
 theorem gaps :
     progBound / paperNs = 2775523478364007 / 3179860661280000 ∧
-      qppmBound / progBound = 2431468182230000 / 169930008879429 ∧
-      qecBound / qppmBound = 1241822490502 / 1215734091115 ∧
-      systemNs / qecBound = 116377453281404243 / 2483644981004000 := by
+      qppmBound / progBound = 2431697345630000 / 169930008879429 ∧
+      qecBound / qppmBound = 1265469508922 / 1215848672815 ∧
+      systemNs / qecBound = 116377453281404243 / 2530939017844000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Pinnacle.HierarchicalRuntime

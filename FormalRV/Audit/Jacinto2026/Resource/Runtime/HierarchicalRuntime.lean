@@ -12,11 +12,10 @@ on a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
 
-The program row was computed again after the planner fix of 17 November 2026 (a cut of a stage into
-units could drop a dependency) and is unchanged. The PPM bound was checked before that fix and is
-not established: the corrected planner exceeds the 24 GB machine on this stage (owner, 2026-12-04;
-`README.md`). The QEC bound was checked before that fix and has not yet been computed again. For
-these two rows the theorems below pin the written files and their arithmetic only.
+The program and QEC rows were computed again after the planner fix of 17 November 2026 (a cut of a
+stage into units could drop a dependency): the program row is unchanged, the QEC row 17.04 ms
+longer. The PPM bound was checked before that fix and is not established (`README.md`); for it the
+theorems below pin the written file and its arithmetic only.
 -/
 
 set_option autoImplicit false
@@ -60,19 +59,19 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the monolithic
 point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`),
-the PPM and QEC bounds before the planner fix of 17 November 2026. The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
+the PPM bound before the planner fix of 17 November 2026. The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
 the lagging-wire rule; raising a wire only delays, so the bound is still the checked upper bound.
 The QEC stage is walked with `walk loop-runs`: a loop whose body makes no call joins its run of
 statements as one unit, which changes the units, not the dependencies. -/
 theorem bounds : progBound = 1745982675800000 ∧ qppmBound = 149849264450541000 ∧
-    qecBound = 590480569252400 := by
+    qecBound = 590480586293200 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The full program's longest path in days: 20.208 d; the PPM program's: 1,734.37 d; the QEC
 program's: 6.834 d. -/
 theorem days : progBound / (86400 * 10 ^ 9) = 8729913379 / 432000000 ∧
     qppmBound / (86400 * 10 ^ 9) = 49949754816847 / 28800000000 ∧
-    qecBound / (86400 * 10 ^ 9) = 1476201423131 / 216000000000 := by
+    qecBound / (86400 * 10 ^ 9) = 1476201465733 / 216000000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The author model's attempt: the authors' cost algebra at `c_pad = 28` (`jacinto_model.ml`),
@@ -91,9 +90,9 @@ against the program row (×0.338 and ×2.231). -/
 theorem gaps :
     progBound / paperNs = 1091239172375 / 1099800373354 ∧
       qppmBound / progBound = 149849264450541 / 1745982675800 ∧
-      qecBound / qppmBound = 2952402846262 / 749246322252705 ∧
-      systemNs / qecBound = 973971626568437 / 147620142313100 ∧
-      qecBound / progBound = 1476201423131 / 4364956689500 ∧
+      qecBound / qppmBound = 2952402931466 / 749246322252705 ∧
+      systemNs / qecBound = 973971626568437 / 147620146573300 ∧
+      qecBound / progBound = 1476201465733 / 4364956689500 ∧
       systemNs / progBound = 973971626568437 / 436495668950000 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 

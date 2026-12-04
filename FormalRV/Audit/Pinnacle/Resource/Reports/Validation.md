@@ -1820,19 +1820,20 @@ milestone.
   - Program: 47.203 h, pinned, against the paper's per-shot formula at our point, 54.079 h. The
     factors are 5.08 against 6.08 logical cycles per Toffoli (×0.836), a census 4.9% above the
     paper's τ/4 (×1.049, not yet itemized), and overlap (×0.995).
-  - PPM: 675.408 h, pinned, ×14.31 the program row. Each Clifford quarter rotation is measured
+  - PPM: 675.471 h after the planner fix of 17 November 2026 (computed again 4 December; 675.408 h
+    before it), ×14.31 the program row of before the fix. Each Clifford quarter rotation is measured
     here (a `|Y+>` preparation, a joint and a single measurement; 116 joint and 119 single
     measurements per Toffoli), so the path holds 72.4 logical cycles per Toffoli against the
     program row's 5.08. The walk uses three opt-in options (`walk marks`, `wide-parities`,
-    `free-table-indices`); with them it takes 5 CPU-seconds after about 570 of planning.
-  - QEC (22 October): 689.901 h, pinned, ×1.021 the PPM row. The QEC has the PPM's measurements
+    `free-table-indices`); with them the run of 4 December took 1,411 CPU-seconds.
+  - QEC: 703.039 h after the planner fix (computed again 4 December; 689.901 h before it), ×1.041
+    the PPM row. The QEC has the PPM's measurements
     as merges and extracts and the same 7,465,644,225 magic requests, at the same prices except the
     T state (18 µs against 18/0.98). Its wires are the 169 `[[254,14,16]]` blocks, not 2,193 qubits,
-    so the merges on one block are ordered: the busiest block is busy 54.3% of the path. Planning
-    takes 13,150 CPU-seconds for 943,360 unit instances (native GB surgery, b108ac19; full unit
-    keys, 6f9ecc90); the walk takes 23.
+    so the merges on one block are ordered: the busiest block is busy 54.3% of the path. The run of
+    4 December took 17,038 CPU-seconds for 3,079,184 unit instances (native GB surgery, b108ac19).
   - System (14 November, on the machine of the seven-audit standard): 3.69 years (116,377,453,281,404,243 ns,
-    1,346.96 days), ×46.86 the QEC row, RESOURCE_VALIDATED by the strict VM (peak 83,596 qubits of 84,000).
+    1,346.96 days), ×45.98 the QEC row, RESOURCE_VALIDATED by the strict VM (peak 83,596 qubits of 84,000).
     99.996% of it is the 29,960 primes one after another, 1.079 h each; 77% of a prime is `pnLoop1`'s window
     lookups, whose table bits take a fixed 1.29 ms slot each. Rounds are 5.0 µs (surgery 7.2 µs) against the
     paper's 1 µs code cycle: maintenance holds 127 gates of a block at once, so a round's 254 checks run in 14

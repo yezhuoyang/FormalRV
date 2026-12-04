@@ -1,20 +1,20 @@
 {
   "generation": {
-    "cpu_seconds": 13177.780999999999,
-    "certificate_md5": "4a4d4271e1e0bccc342a4f15118af8f3",
+    "cpu_seconds": 17008.516,
+    "certificate_md5": "e29f713cf731e023bc8106535614dee7",
     "runtime": {
-      "exact_ns": "2483644981004000",
-      "seconds": 2483644.981004,
-      "hours": 689.9013836122223,
-      "days": 28.745890983842596
+      "exact_ns": "2530939017844000",
+      "seconds": 2530939.017844,
+      "hours": 703.0386160677778,
+      "days": 29.29327566949074
     },
     "engine": {
-      "unit_forms": 565,
-      "unit_instances": 943360,
+      "unit_forms": 564,
+      "unit_instances": 3079184,
       "unit_applications_computed": 4867466,
-      "memo_hits": 4866718,
+      "memo_hits": 4866728,
       "certificates_checked": 0,
-      "certificates": 454,
+      "certificates": 444,
       "longest_unit_alone_ticks": 3754036,
       "unit_gadgets": [
         "cxCascade__cBase_e552c69_tBase_e7f9684", "cxCascade__tBase_e4d7e13",
@@ -34,12 +34,25 @@
         "qecEntryContract0", "pnTailPhase", "pnLoop1", "pnAllPrimes",
         "pnPrimeStep", "pnResidueReverse", "pnReverseRounds"
       ],
-      "data_blocks": 169,
-      "unresolved_branches": 1237784
+      "data_blocks": 158,
+      "unresolved_branches": 2473072,
+      "source_cells": {
+        "cells_named_by_their_index": 119154,
+        "relocated_loops": 4,
+        "cells_of_relocated_loops": 62568,
+        "loops_walked_trip_by_trip": [
+          "pnLoop1:qecSpecial15", "pnLoop1:qecSpecial16",
+          "pnPrimeStep:qecSpecial111", "pnPrimeStep:qecSpecial116",
+          "pnPrimeStep:qecSpecial123", "pnPrimeStep:qecSpecial128",
+          "qecEntryContract0:qecSpecial139",
+          "qecEntryContract0:qecSpecial145"
+        ],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
-    "longest_path_ticks": 2483644981004,
+    "longest_path_ticks": 2530939017844,
     "coverage": {
       "toffolis_in_source_census": "1866410344",
       "four_t_toffolis": {
@@ -52,22 +65,22 @@
       "decode_events": "879117890691"
     },
     "engine": {
-      "unit_forms": 565,
-      "unit_instances": 943360,
+      "unit_forms": 564,
+      "unit_instances": 3079184,
       "unit_applications_computed": 4867466,
-      "memo_hits": 4866718,
-      "certificates_checked": 748,
-      "certificates": 454,
+      "memo_hits": 4866728,
+      "certificates_checked": 738,
+      "certificates": 444,
       "longest_unit_alone_ticks": 3754036,
-      "walk_cpu_seconds": 22.89100000000144
+      "walk_cpu_seconds": 24.42199999999866
     }
   },
-  "cpu_seconds": 13213.625,
+  "cpu_seconds": 17037.625,
   "certificate": {
-    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Pinnacle.qec.cert",
-    "md5": "4a4d4271e1e0bccc342a4f15118af8f3",
-    "unit_schedules": 454,
-    "checked": 748
+    "file": "D:/formalrv_work/hrs-j26-20261204/pn.qec.cert",
+    "md5": "e29f713cf731e023bc8106535614dee7",
+    "unit_schedules": 444,
+    "checked": 738
   },
   "mode": "check",
   "theorems": [
@@ -217,16 +230,16 @@
     },
     {
       "path": "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qec.runtime",
-      "joined_bytes_md5": "9fb7e158b58429e97ba2e41130a9a364"
+      "joined_bytes_md5": "9cd4a56aefce91a843b4545793be9ff3"
     },
     {
       "path": "FormalRV/Audit/Pinnacle/Resource/Runtime\\Pinnacle.qec.services",
       "joined_bytes_md5": "a5c16c61fa9fc0e6be6be9915288293b"
     }
   ],
-  "producing_executable_md5": "7d1ed76909947b4702bec908974a8e2a",
+  "producing_executable_md5": "27ba47e798a3762a9d2d3a56bd0c7f64",
   "uncommitted_sources": [],
-  "source_revision": "unknown",
+  "source_revision": "e6a83c7434c0c2aac8d8a93575149b0412e9903f",
   "label": "Pinnacle.qec",
   "layer": "qec",
   "paper": "pinnacle",
@@ -236,35 +249,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "2483644981004000",
-      "seconds": 2483644.981004,
-      "hours": 689.9013836122223,
-      "days": 28.745890983842596
+      "exact_ns": "2530939017844000",
+      "seconds": 2530939.017844,
+      "hours": 703.0386160677778,
+      "days": 29.29327566949074
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "138696909853898794000",
-      "seconds": 138696909853.8988,
-      "hours": 38526919.40386078,
-      "days": 1605288.308494199
+      "exact_ns": "130317171309230404000",
+      "seconds": 130317171309.23041,
+      "hours": 36199214.252564,
+      "days": 1508300.5938568332
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "2483644981004000",
-      "seconds": 2483644.981004,
-      "hours": 689.9013836122223,
-      "days": 28.745890983842596
+      "exact_ns": "2530939017844000",
+      "seconds": 2530939.017844,
+      "hours": 703.0386160677778,
+      "days": 29.29327566949074
     },
     "walk": [ "marks", "wide-parities", "free-table-indices" ],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "674e57d1f4a20eb4a44218e1e8a9dfce",
-    "spec_md5": "9cd4a56aefce91a843b4545793be9ff3",
-    "source_revision": "unknown",
+    "check_report_md5": "b27697e37a92ce2fa675350e1560474b",
+    "spec_md5": "fea684c2f853abc94e0f2fb149010e34",
+    "source_revision": "12f0136f0ec8445b7eb9139f0b73355307118793",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
