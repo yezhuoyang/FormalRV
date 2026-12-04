@@ -498,6 +498,30 @@ let () =
       (stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"]);
     r2_sound ~timed:["p";"s";"w"] "T13 shared-call memo: Program_all's write mark not in the key (w; mid; mid; s(7); mid)"
       (stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"]);
+    (* The fix, as exact equalities: Program_all keys a unit and a shared call by the later
+       of its marks, so the parity after the store is not taken from before it. *)
+    let t11=stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"] in
+    same "T11: a wide parity unit applied before and after a store" (walk t11) [r2_wide t11];
+    let t13=stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"] in
+    same "T13: a shared call of a wide parity visited before and after a store" (walk ~timed:["p";"s";"w"] t13)
+      [r2_wide ~timed:["p";"s";"w"] t13];
+    (* The shared call's own key (`walk shared-calls`): its visits start past the longest
+       unit, so its memo is consulted, each long after the last parity read, so Program_all's
+       access mark is below the floor; the store comes after the block is free, on a chain
+       of its own. *)
+    let gm2 = gm @ gadget "u" [] ["extract Aux[0][0] rounds=2000 using ancilla[0,1) -> syndrome[0,2000)"]
+      @ gadget "s1" ["cb"] ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)"] in
+    let ws = List.init 6 (fun _ -> call "w") in
+    let t13b=stage ~gadgets:gm2 (List.init 5 (fun _ -> call "u") @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws
+      @ [calls "s1" 7;call "mid"]) in
+    let timed=["p";"s1";"u";"w"] in
+    let shared ?wide_parity file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ?wide_parity
+      ~decompose:["mid"] ~shared_calls:true ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let exact=shared t13b in
+    check (Printf.sprintf "T13b: the last parity waits for the late store (%d)" exact)
+      (exact > shared (stage ~gadgets:gm2 (List.init 5 (fun _ -> call "u") @ [calls "s1" 7] @ ws @ ws @ ws)));
+    same "T13b: a shared call visited past the longest unit, before and after a store" exact
+      [shared ~wide_parity:2 t13b;walk ~timed t13b;r2_wide ~timed t13b];
     (* Claim (3): stages that name no Program_all: the ticks and every certificate *)
     let r2_digest ?(timed=[]) file =
       let lp=Longest_path.create `Generate in

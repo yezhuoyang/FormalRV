@@ -739,6 +739,13 @@ let apply ?(floor=min_int) lp (st : state) iid =
     | _ -> ws.(i)<-0; xs.(i)<-0 in
   for i=0 to nn-1 do read ow oa i records.(i) done;
   for i=0 to ng-1 do read gw ga i runs.(i) done;
+  (* The marks that key the unit. A program cell's write raises Program_all's
+     write mark alone (its access mark is the wide parities'), so Program_all
+     keys the unit by the later of its two marks; every other record's write
+     mark is at most its access mark. Only the key reads [kx]. *)
+  let pai=if lp.program_all < 0 then -1 else begin
+      let k=ref (-1) in Array.iteri (fun i id -> if id=lp.program_all then k:=i) records; !k end in
+  let kx i = if i=pai then imax oa.(i) ow.(i) else oa.(i) in
   let frontier=st.frontier in
   let nf=Array.length frontier in
   let ready_at i = let w=wires.(i) in let t=if w < nf then frontier.(w) else 0 in if t < floor then floor else t in
@@ -790,7 +797,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
   let floored=floor > local in
   let local=if floored then floor else local in
   let marked=ref 0 in
-  for i=0 to nn-1 do if oa.(i) > local then incr marked done;
+  for i=0 to nn-1 do if kx i > local then incr marked done;
   for i=0 to ng-1 do if ga.(i) > local then incr marked done;
   let klen=nw+3 * !marked+(if floored then 1 else 0) in
   (* The key, as [rel] would hold it: wires relative to base, then (named
@@ -800,7 +807,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
     let h=ref inst.form in
     let mix v = h:=(!h * 1000003) lxor v in
     for i=0 to nw-1 do mix (entry_at i-base) done;
-    for i=0 to nn-1 do let x=oa.(i) in if x > local then begin mix i; mix (imax ow.(i) local-base); mix (x-base) end done;
+    for i=0 to nn-1 do let x=kx i in if x > local then begin mix i; mix (imax ow.(i) local-base); mix (x-base) end done;
     for i=0 to ng-1 do let x=ga.(i) in if x > local then begin mix (nn+i); mix (imax gw.(i) local-base); mix (x-base) end done;
     if floored then mix (local-base);
     !h land max_int in
@@ -811,7 +818,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
       let j=ref nw in
       let r=ref 0 in
       while !ok && !r < nn do
-        let x=oa.(!r) in
+        let x=kx !r in
         if x > local then begin
           let jj= !j in
           if k.(jj) <> !r || k.(jj+1) <> imax ow.(!r) local-base || k.(jj+2) <> x-base then ok:=false;
@@ -869,7 +876,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
         for i=0 to nw-1 do r.(i)<-entry.(i)-base done;
         let j=ref nw in
         for i=0 to nn-1 do
-          if oa.(i) > local then begin let jj= !j in r.(jj)<-i; r.(jj+1)<-ow'.(i)-base; r.(jj+2)<-oa.(i)-base; j:=jj+3 end
+          if kx i > local then begin let jj= !j in r.(jj)<-i; r.(jj+1)<-ow'.(i)-base; r.(jj+2)<-kx i-base; j:=jj+3 end
         done;
         for i=0 to ng-1 do
           if ga.(i) > local then begin let jj= !j in r.(jj)<-nn+i; r.(jj+1)<-gw'.(i)-base; r.(jj+2)<-ga.(i)-base; j:=jj+3 end
@@ -1426,6 +1433,8 @@ let walk lp (plan:Layer_walk.execution_plan) =
       let id=recs.(i) in
       (if lp.record_kind.(id)=k_marks then (mw.(i)<-wmark_of lp st id; mx.(i)<-amark_of lp st id)
        else let w,x=marks_of lp st id in mw.(i)<-w; mx.(i)<-x);
+      (* Program_all keys by the later of its marks, as in a unit's key ([apply]) *)
+      if id=lp.program_all then mx.(i)<-imax mx.(i) mw.(i);
       if mx.(i) > floor then incr marked
     done;
     (* A guard written above the floor can bind a fresh wire of a unit inside
