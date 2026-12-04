@@ -662,6 +662,52 @@ let () =
       (walk (rv_unr ~tr:trip2 40 [] (rv_par 40 200))) [rv_wide (rv_unr ~tr:trip2 40 [] (rv_par 40 200));rv_wide (rv_loop ~tr:trip2 40 [] (rv_par 40 200))];
     same "T10: the same with the trip a shared call" (rv_wide_t ~timed:["t"] (rv_mid_unr 40 (rv_par 4 200)))
       [rv_wide_t ~timed:["t"] (rv_mid_loop 40 (rv_par 4 200));rv_wide_t ~timed:["t"] (rv_mid_same 40 (rv_par 4 200))];
+    (* ---- REVIEW round 4 (hrs-review-20261204): `walk marks` with `walk wide-parities` ---- *)
+    let r4_qec ?(timed=[]) ?(decompose=[]) ?(shared_calls=false) ~marks ~wide file =
+      let lp=Longest_path.create `Generate in
+      lp.marks_key <- marks;
+      (Layer_runtime.qec ~lp ~services ~timed ~decompose ~shared_calls ?wide_parity:(if wide then Some 2 else None)
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let r4 ?(timed=[]) ?decompose ?shared_calls name exact_file looped_file =
+      let t f = try string_of_int (f ()) with e -> "EXN "^Printexc.to_string e in
+      let exact=try r4_qec ~timed ?decompose ?shared_calls ~marks:false ~wide:false exact_file with _ -> -1 in
+      let mw=try r4_qec ~timed ?decompose ?shared_calls ~marks:true ~wide:true looped_file with _ -> -1 in
+      Printf.printf "REVIEW4 %s: exact=%d marks+wide=%d marks+wide(written)=%s marks(narrow)=%s%s\n%!" name exact mw
+        (t (fun () -> r4_qec ~timed ?decompose ?shared_calls ~marks:true ~wide:true exact_file))
+        (t (fun () -> r4_qec ~timed ?decompose ?shared_calls ~marks:true ~wide:false looped_file))
+        (if mw < exact then "  <-- BELOW" else "") in
+    r4 "T5 guarded parity before a relocated loop" (rv_unr 4 late_guarded []) (rv_loop 4 late_guarded []);
+    r4 "T5c 24 trips" (rv_unr 24 late_guarded []) (rv_loop 24 late_guarded []);
+    List.iter (fun n -> r4 (Printf.sprintf "T9b %d wire-bound trips then a parity" n)
+      (rv_unr ~tr:trip2 n [] (rv_par n 200)) (rv_loop ~tr:trip2 n [] (rv_par n 200))) [4;40];
+    List.iter (fun n -> r4 (Printf.sprintf "T2 %d trips (record-bound) then a parity" n)
+      (rv_unr n [] (rv_par n 200)) (rv_loop n [] (rv_par n 200))) [4;40;200];
+    List.iter (fun n -> r4 (Printf.sprintf "T3 %d trips, parity in every trip" n)
+      (rv_unr ~tr:(trip @ rv_par 4 60) n [] []) (rv_loop ~tr:(trip @ rv_par 4 60) n [] [])) [4;40];
+    r4 "T11 w; p; s(7); p" (stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"]) (stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"]);
+    r4 ~timed:["p";"s";"w"] "T13 w; mid; mid; s(7); mid" (stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"])
+      (stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"]);
+    List.iter (fun n -> r4 (Printf.sprintf "T12 %d trips of s; p" n) (r2_unr n) (r2_loop n)) [4;12];
+    List.iter (fun n -> r4 (Printf.sprintf "T16 s(7); %d trips of p" n) (stage ~gadgets:gs (calls "s" 7 :: List.init n (fun _ -> call "p")))
+      (stage ~gadgets:gs [calls "s" 7;Printf.sprintf "for 0 <= i < %d:" n;"  "^call "p"])) [3;20];
+    List.iter (fun n -> r4 ~timed:["t"] (Printf.sprintf "T10 %d trips through a walked gadget" n)
+      (rv_mid_unr n (rv_par n 200)) (rv_mid_loop n (rv_par n 200))) [4;40];
+    (* A shared call whose key leaves Program_all out: its visits come long after every
+       parity read and every store (both marks below the floor), then a late store and a
+       last visit; walked as shared calls (`walk shared-calls`) and through the unit memo. *)
+    let gm4 = gm @ gadget "u" [] ["extract Aux[0][0] rounds=2000 using ancilla[0,1) -> syndrome[0,2000)"]
+      @ gadget "s1" ["cb"] ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)"] in
+    let ws = List.init 12 (fun _ -> call "w") in
+    let f4 = stage ~gadgets:gm4 ([calls "s1" 7] @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws @ [call "mid"]
+      @ List.init 3 (fun _ -> call "u") @ [calls "s1" 10;call "mid"]) in
+    r4 ~timed:["p";"s1";"u";"w"] ~decompose:["mid"] ~shared_calls:true "T17 shared call, Program_all below the floor, then a store" f4 f4;
+    r4 ~timed:["p";"s1";"u";"w"] "T17b the same through the unit memo" f4 f4;
+    let f5 = stage ~gadgets:gm4 ([calls "s1" 7] @ List.init 10 (fun _ -> call "u") @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws @ [call "mid"]
+      @ [calls "s1" 10;call "mid"]) in
+    r4 ~timed:["p";"s1";"u";"w"] ~decompose:["mid"] ~shared_calls:true "T18 shared call, Program_all below the floor, store binds the last visit" f5 f5;
+    r4 ~timed:["p";"s1";"u";"w"] "T18b the same through the unit memo" f5 f5;
+    r4 ~timed:["p";"s1";"u";"w"] "T18c control: without the late store" (stage ~gadgets:gm4 ([calls "s1" 7] @ List.init 10 (fun _ -> call "u") @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws @ [call "mid"; call "mid"]))
+      (stage ~gadgets:gm4 ([calls "s1" 7] @ List.init 10 (fun _ -> call "u") @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws @ [call "mid"; call "mid"]));
     same "T3: a store and a wide parity in one unit" (walk (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []))
       [rv_wide (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []);rv_wide (rv_loop ~tr:(trip @ rv_par 4 60) 4 [] [])];
     (* Relocated loops nest: a loop inside a loop, each trip of the two on its own cell.
@@ -862,6 +908,28 @@ let () =
        ["t2";"w";"p"],gm @ program ["mid(7) @ id()";"mid(40) @ id()";"p() @ id()"];
        ["t2";"p"],gq @ program ["for 0 <= i < 30:";"  q(3·i+7) @ id()"];
        [],lookups;[],varying;[],nest];
+    (* Round 4 at the PPM layer: `walk marks`, `wide-parities`, `free-table-indices` together *)
+    let r4_ppm ?(timed=[]) ~pin lines =
+      let lp=Longest_path.create `Generate in
+      lp.marks_key <- pin;
+      (Layer_runtime.qppm ~lp ~services ~timed ?wide_parity:(if pin then Some 2 else None) ~free_table_indices:pin
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
+    let r4p ?(timed=[]) name exact_lines lines =
+      let exact=r4_ppm ~timed ~pin:false exact_lines in
+      let got=try r4_ppm ~timed ~pin:true lines with e -> Printf.printf "EXN %s\n" (Printexc.to_string e); -1 in
+      Printf.printf "REVIEW4P %s: exact=%d pinnacle-walk=%d%s\n%!" name exact got (if got < exact then "  <-- BELOW" else "") in
+    let wr n f = List.init n f in
+    r4p "P11" (pr ["w() @ id()";"p() @ id()";"s(7) @ id()";"p() @ id()"]) (pr ["w() @ id()";"p() @ id()";"s(7) @ id()";"p() @ id()"]);
+    r4p "P5" (pr (head @ wr 4 (fun i -> Printf.sprintf "t(%d) @ id()" (3*i+7)))) (pr (head @ ["for 0 <= i < 4:";"  t(3·i+7) @ id()"]));
+    List.iter (fun n -> r4p (Printf.sprintf "P9 %d" n) (pr (wr n (fun i -> Printf.sprintf "t2(%d) @ id()" (3*i+7)) @ tail n))
+      (pr (["for 0 <= i < " ^ string_of_int n ^ ":";"  t2(3·i+7) @ id()"] @ tail n))) [4;40];
+    List.iter (fun n -> r4p (Printf.sprintf "P12 %d" n) (pr ("w() @ id()" :: List.concat (wr n (fun i -> [Printf.sprintf "s(%d) @ id()" (3*i+7);"p() @ id()"]))))
+      (pr ["w() @ id()";"for 0 <= i < " ^ string_of_int n ^ ":";"  s(3·i+7) @ id()";"  p() @ id()"])) [4;12];
+    r4p ~timed:["t2";"w";"p"] "P16" (gm @ program (wr 4 (fun i -> Printf.sprintf "t2(%d) @ id()" (7+3*i)) @ wr 4 (fun i -> Printf.sprintf "t2(%d) @ id()" (40+3*i)) @ ["p() @ id()"]))
+      (gm @ program ["mid(7) @ id()";"mid(40) @ id()";"p() @ id()"]);
+    List.iter (fun n -> r4p ~timed:["t2";"p"] (Printf.sprintf "P17 %d" n) (gq @ program (wr n (fun i -> Printf.sprintf "q(%d) @ id()" (3*i+7))))
+      (gq @ program ["for 0 <= i < " ^ string_of_int n ^ ":";"  q(3·i+7) @ id()"])) [4;30];
+    r4p "P-tree lookups" lookups lookups; r4p "P-varying" varying varying; r4p "P-nest" nest nest;
     same "PPM: the tree walked through its calls, in the nest and written out"
       (walk ~decompose:["tree"] written) [walk ~decompose:["tree"] lookups];
     (* A known over-approximation, pinned: a gadget that calls itself and is walked through
