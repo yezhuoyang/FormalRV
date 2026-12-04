@@ -299,9 +299,11 @@ error names the unit:
   tail phase-up decides each table phase from a parity of P·D = 958,720 accumulator records whose
   indices move with the unit's placement. The corrected planner names each of them as a cell of its
   own (`Source_events.Moved`, with a need for each truncating difference) and copies them at every
-  placement (`Layer_runtime.place`), so the program row's planning passed 16 GB after 67 minutes
-  (4 minutes before the fix; the prog layer has no `wide-parities`) and the PPM row's, with
-  `wide-parities`, after 16 minutes. Pinnacle's three layer rows are therefore not established after
+  placement (`Layer_runtime.place`), so the program row's planning passed a 17 GB footprint after
+  57 minutes (4 minutes before the fix; the prog layer has no `wide-parities`) and the PPM row's, with
+  `wide-parities`, after 18 minutes; the QEC row planned for 3 hours at 10-13 GB without finishing
+  and was stopped (the figures of 2026-12-03, "16 GB after 67 and 16 minutes", counted compressed
+  pages twice; these are the physical footprint, `top` MEM). Pinnacle's three layer rows are therefore not established after
   the fix (owner, 2026-12-03; `FormalRV/Audit/Pinnacle/Resource/Runtime/README.md`). Two costs of
   such units were removed on the way, with byte-identical certificates: the needs were deduplicated
   by `List.mem` on the growing list (13 hours on that unit), and every record index was printed for
@@ -314,6 +316,16 @@ error names the unit:
   (a heap profile; 4.7 minutes for the whole plan before the fix). The QEC row is not established
   after the fix (owner, 2026-12-04; `FormalRV/Audit/CainXu2026/Resource/Runtime/README.md`); the
   program and PPM rows were computed again and are unchanged.
+- **Open since 2026-12-04: a walk that keeps every shared call's contents, Jacinto2026's PPM
+  stage.** With the corrected planner the stage plans to 101,410 unit instances (18,976 before), so
+  its plan has many more shared calls. The walk computes the wires and records of each shared call
+  it meets a second time and keeps them (`Longest_path.shared_contents`, `plan_contents`) for its
+  memo key; none of these calls was reused in the first 880,000 unit applications. On the 24 GB
+  machine the heap grew about 6 KB per unit applied and the run passed a 17 GB footprint 16 minutes
+  in (a heap profile: the contents arrays and their hash tables). The old walk fit in 10.5 GB by
+  reusing shared calls; a bounded contents cache would fix the memory, but without that reuse the
+  walk would also apply the plan's 2.06·10⁹ units one by one. The PPM row is not established
+  (owner, 2026-12-04; `FormalRV/Audit/Jacinto2026/Resource/Runtime/README.md`).
 - **Fixed on 2026-11-17: a finer cut lost dependencies.** A row could be below the stage's longest
   path, by an amount that depended on how the stage was cut into units. Two causes, at all three
   layers, each reproduced on a stage of a few statements (`runtime_cases`):

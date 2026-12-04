@@ -11,6 +11,12 @@ is at most the bound. Whether the complete stage satisfies it is checked by the 
 on a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
+
+The program row was computed again after the planner fix of 17 November 2026 (a cut of a stage into
+units could drop a dependency) and is unchanged. The PPM bound was checked before that fix and is
+not established: the corrected planner exceeds the 24 GB machine on this stage (owner, 2026-12-04;
+`README.md`). The QEC bound was checked before that fix and has not yet been computed again. For
+these two rows the theorems below pin the written files and their arithmetic only.
 -/
 
 set_option autoImplicit false
@@ -53,8 +59,8 @@ theorem qec_assumptions :
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the monolithic
-point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`).
-The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
+point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`),
+the PPM and QEC bounds before the planner fix of 17 November 2026. The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
 the lagging-wire rule; raising a wire only delays, so the bound is still the checked upper bound.
 The QEC stage is walked with `walk loop-runs`: a loop whose body makes no call joins its run of
 statements as one unit, which changes the units, not the dependencies. -/
