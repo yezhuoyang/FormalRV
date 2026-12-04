@@ -1171,7 +1171,16 @@ let () =
       let d=try let lp,r=r5_run ~decompose macros lines in
         let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.Longest_path.certificates []) in
         Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) with e -> Printexc.to_string e in
-      Printf.printf "REVIEW5D %d %s: %s\n%!" i name d) cases in
+      Printf.printf "REVIEW5D %d %s: %s\n%!" i name d) cases;
+    (* X2 as a check: without the option the record of the sentinel's index is a record
+       as any other (y reads it at 30 and ends at 40, z5 ends at 50, as at 8abf1c6ba);
+       with it, that index is refused *)
+    let _,decompose,macros,lines=List.find (fun (n,_,_,_) -> String.length n >= 3 && String.sub n 0 3 = "X2 ") cases in
+    let e=(snd (r5_run ~decompose macros lines)).ticks in
+    check (Printf.sprintf "prog: the record of the sentinel's index, without wide parities, is a record as any other: 50 (got %d)" e) (e=50);
+    refuses "prog wide: a record of the sentinel's index" (fun () ->
+      (Layer_runtime.prog ~lp:(Longest_path.create `Generate) ~wide_parity:2 ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines)).ticks) in
   (* A known over-approximation, pinned: the lagging-wire rule. A unit whose wires are
      ready more than its own length apart starts its early wire at the late one less that
      length, so the early wire leaves the unit later than its events need (here at 91 and

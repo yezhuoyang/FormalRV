@@ -253,7 +253,9 @@ let moved_cell (t : cell_table option) what (v : value) = match v.rel,t with
   | Unmovable,_ -> refuse "%s does not move with its record placement" (what ())
 (* Program records: a moved cell is [prog_moved_base + k]. *)
 let prog_moved_base = 1 lsl 60
-(* The record a wide parity reads (`walk wide-parities`): every program record. *)
+(* The record a wide parity reads (`walk wide-parities`): every program record.
+   Only an extraction with [wide_parity] emits it, and there a program record of
+   that index is refused. *)
 let prog_all_records = max_int - 4
 (* PPM records: a moved cell has the base [ppm_moved_base + k] in its identifier. *)
 let ppm_moved_base = 1 lsl 54
@@ -324,7 +326,11 @@ let extract ?(globals=[]) ?cells ?(probe=false) ?(wide_parity=max_int) options ~
     | Some _ -> ());
     match moved_cell cells (fun () -> Printf.sprintf "a record index (%s)" (Gexpr.pp e)) v with
     | Some k -> prog_moved_base+k
-    | None -> v.base in
+    | None ->
+        (* under `walk wide-parities` the sentinel's index names no record of the program *)
+        if wide_parity < max_int && v.base = prog_all_records then
+          refuse "a record index is the wide-parity sentinel's (%d)" prog_all_records;
+        v.base in
   let nonunitary what = if options.unitary_only then
     refuse "unitary X/H/CX/CCX source required; found %s" what in
   let emit stack gate quantum reads writes =

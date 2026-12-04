@@ -441,8 +441,10 @@ let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(
       let x=movable ~unit ~fixed @@ fun () ->
         try Source_events.extract ~globals ~cells:table ~probe:call.probe ?wide_parity options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: event limit exceeded" -> raise (Prog_plan.Unit_too_large call.label) in
-      (* every record of a program is a source cell; a wide parity's names none *)
-      let cell_of r = if r=Source_events.prog_all_records then None else Some (0,match Hashtbl.find_opt table.cell_forms (r-Source_events.prog_moved_base) with
+      (* every record of a program is a source cell; a wide parity's names none,
+         and only an extraction with [wide_parity] emits it *)
+      let wide r = wide_parity <> None && r=Source_events.prog_all_records in
+      let cell_of r = if wide r then None else Some (0,match Hashtbl.find_opt table.cell_forms (r-Source_events.prog_moved_base) with
         | Some form when r >= Source_events.prog_moved_base -> form
         | _ -> [],r) in
       traced (call.gadget^"("^String.concat "," (List.map (function
@@ -451,7 +453,7 @@ let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(
         (Array.length x.events);
       let iid=register_placed cells lp ~label:call.label ~unit ~fixed ~needs:table.cell_needs
         ~durations:(durations contract x.events) ~is_local:(fun _ -> false) ~record_id:(fun r ->
-          if r=Source_events.prog_all_records then Longest_path.Program_all else Longest_path.Program r)
+          if wide r then Longest_path.Program_all else Longest_path.Program r)
         ~cell_of placement x.events in
       Hashtbl.add registered k iid; iid in
     id_charge (place cells lp ~base:iid (Longest_path.translate lp iid call.shift) placement) in
