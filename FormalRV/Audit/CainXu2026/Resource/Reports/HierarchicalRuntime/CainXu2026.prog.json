@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 105.625,
-    "certificate_md5": "eb8ad3feeab624ab39c74255864d0785",
+    "cpu_seconds": 200.422209,
+    "certificate_md5": "c9cb5a5e1968e7aa8206d08900c17f56",
     "runtime": {
       "exact_ns": "1884588680000000",
       "seconds": 1884588.68,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 32,
-      "unit_instances": 5641,
-      "unit_applications_computed": 2039269,
-      "memo_hits": 2545833,
+      "unit_instances": 7096,
+      "unit_applications_computed": 2039305,
+      "memo_hits": 2545865,
       "certificates_checked": 0,
       "certificates": 48,
       "longest_unit_alone_ticks": 4172,
@@ -23,30 +23,38 @@
         "qclaPieceAddC", "relocAdder"
       ],
       "decomposed": [],
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 7202,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 6246,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
     "longest_path_ticks": 47114717,
     "coverage": {
       "toffolis_scheduled": "11078678128",
-      "toffolis_in_source_census": "11078678128"
+      "toffolis_in_source_census": "11078678128",
+      "toffolis_by_service": { "toffoli_teleportation": "11078678128" }
     },
     "engine": {
       "unit_forms": 32,
-      "unit_instances": 5641,
-      "unit_applications_computed": 2039269,
-      "memo_hits": 2545833,
+      "unit_instances": 7096,
+      "unit_applications_computed": 2039305,
+      "memo_hits": 2545865,
       "certificates_checked": 48,
       "certificates": 48,
       "longest_unit_alone_ticks": 4172,
-      "walk_cpu_seconds": 65.688
+      "walk_cpu_seconds": 119.83523200000002
     }
   },
-  "cpu_seconds": 173.86,
+  "cpu_seconds": 322.554741,
   "certificate": {
-    "file": "D:/formalrv_work/cx-install-20261023/hier/prog.cert",
-    "md5": "eb8ad3feeab624ab39c74255864d0785",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/CainXu2026.prog.cert",
+    "md5": "c9cb5a5e1968e7aa8206d08900c17f56",
     "unit_schedules": 48,
     "checked": 48
   },
@@ -66,8 +74,8 @@
     "tick": {
       "exact_ns": "40000000",
       "seconds": 0.04,
-      "hours": 1.1111111111111112e-005,
-      "days": 4.6296296296296297e-007
+      "hours": 1.1111111111111112e-05,
+      "days": 4.6296296296296297e-07
     },
     "services": [
       {
@@ -75,8 +83,8 @@
         "duration": {
           "exact_ns": "40000000",
           "seconds": 0.04,
-          "hours": 1.1111111111111112e-005,
-          "days": 4.6296296296296297e-007
+          "hours": 1.1111111111111112e-05,
+          "days": 4.6296296296296297e-07
         }
       }
     ],
@@ -154,13 +162,13 @@
       "joined_bytes_md5": "41c475ffb51efdcebe734f50601ddac5"
     },
     {
-      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.prog.services",
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.prog.services",
       "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
     }
   ],
-  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "producing_executable_md5": "dce09ee37eb87f01bf4d0bc47a143181",
   "uncommitted_sources": [],
-  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+  "source_revision": "41e82881b96a11c9ecfc482d38f6599e537f699b",
   "label": "CainXu2026.prog",
   "layer": "prog",
   "paper": "cainxu",
@@ -196,9 +204,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "6aa051d8b73cc051fbc3ae5c80c6cc14",
+    "check_report_md5": "6fa436757a49dd30e5d701d6045b45f9",
     "spec_md5": "41c475ffb51efdcebe734f50601ddac5",
-    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+    "source_revision": "60cae884f29aeee696bc06eb023383334e17f916",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

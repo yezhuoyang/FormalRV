@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 167.203,
-    "certificate_md5": "2cc655e00e262153a8e5b8c9880d9982",
+    "cpu_seconds": 1094.3336480000003,
+    "certificate_md5": "9dbd9b4a7b316995b9a0751a8cf0ce04",
     "runtime": {
       "exact_ns": "48217729910000000",
       "seconds": 48217729.91,
@@ -10,11 +10,11 @@
     },
     "engine": {
       "unit_forms": 77,
-      "unit_instances": 10751,
-      "unit_applications_computed": 2048598,
-      "memo_hits": 2554051,
+      "unit_instances": 14276,
+      "unit_applications_computed": 2052822,
+      "memo_hits": 2558272,
       "certificates_checked": 0,
-      "certificates": 1159,
+      "certificates": 1158,
       "longest_unit_alone_ticks": 1508907,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
@@ -24,6 +24,13 @@
       ],
       "decomposed": [ "cxIQFT", "decodedQROMSegCoh", "decQROMWrite" ],
       "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 14404,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 12492,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      },
       "census": {
         "M": "3350441617805",
         "M1": "3352023786775",
@@ -46,21 +53,21 @@
     },
     "engine": {
       "unit_forms": 77,
-      "unit_instances": 10751,
-      "unit_applications_computed": 2048598,
-      "memo_hits": 2554051,
-      "certificates_checked": 1160,
-      "certificates": 1159,
+      "unit_instances": 14276,
+      "unit_applications_computed": 2052822,
+      "memo_hits": 2558272,
+      "certificates_checked": 1159,
+      "certificates": 1158,
       "longest_unit_alone_ticks": 1508907,
-      "walk_cpu_seconds": 168.79700000000003
+      "walk_cpu_seconds": 394.3138990000002
     }
   },
-  "cpu_seconds": 345.156,
+  "cpu_seconds": 1496.917377,
   "certificate": {
-    "file": "D:/formalrv_work/cx-install-20261023/hier/qppm.cert",
-    "md5": "2cc655e00e262153a8e5b8c9880d9982",
-    "unit_schedules": 1159,
-    "checked": 1160
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/CainXu2026.qppm.cert",
+    "md5": "9dbd9b4a7b316995b9a0751a8cf0ce04",
+    "unit_schedules": 1158,
+    "checked": 1159
   },
   "mode": "check",
   "theorems": [
@@ -78,8 +85,8 @@
     "tick": {
       "exact_ns": "1000000/3",
       "seconds": 0.0003333333333333333,
-      "hours": 9.259259259259259e-008,
-      "days": 3.858024691358025e-009
+      "hours": 9.259259259259259e-08,
+      "days": 3.858024691358025e-09
     },
     "services": [
       {
@@ -87,8 +94,8 @@
         "duration": {
           "exact_ns": "40000000/3",
           "seconds": 0.013333333333333334,
-          "hours": 3.7037037037037037e-006,
-          "days": 1.54320987654321e-007
+          "hours": 3.7037037037037037e-06,
+          "days": 1.54320987654321e-07
         }
       },
       {
@@ -96,8 +103,8 @@
         "duration": {
           "exact_ns": "1000000",
           "seconds": 0.001,
-          "hours": 2.7777777777777776e-007,
-          "days": 1.1574074074074074e-008
+          "hours": 2.7777777777777776e-07,
+          "days": 1.1574074074074074e-08
         }
       },
       {
@@ -105,8 +112,8 @@
         "duration": {
           "exact_ns": "1000000",
           "seconds": 0.001,
-          "hours": 2.7777777777777776e-007,
-          "days": 1.1574074074074074e-008
+          "hours": 2.7777777777777776e-07,
+          "days": 1.1574074074074074e-08
         }
       },
       {
@@ -114,8 +121,8 @@
         "duration": {
           "exact_ns": "240000000",
           "seconds": 0.24,
-          "hours": 6.666666666666667e-005,
-          "days": 2.777777777777778e-006
+          "hours": 6.666666666666667e-05,
+          "days": 2.777777777777778e-06
         }
       },
       {
@@ -123,8 +130,8 @@
         "duration": {
           "exact_ns": "240000000",
           "seconds": 0.24,
-          "hours": 6.666666666666667e-005,
-          "days": 2.777777777777778e-006
+          "hours": 6.666666666666667e-05,
+          "days": 2.777777777777778e-06
         }
       },
       {
@@ -141,8 +148,8 @@
         "duration": {
           "exact_ns": "46000000/3",
           "seconds": 0.015333333333333332,
-          "hours": 4.2592592592592596e-006,
-          "days": 1.7746913580246914e-007
+          "hours": 4.2592592592592596e-06,
+          "days": 1.7746913580246914e-07
         }
       }
     ],
@@ -242,16 +249,16 @@
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qppm.runtime",
-      "joined_bytes_md5": "5b3f8237c5c790dc21dd0fe664169c08"
+      "joined_bytes_md5": "71de94d69e63085457e74c499ad92be3"
     },
     {
-      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qppm.services",
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qppm.services",
       "joined_bytes_md5": "a9e3b52148f9788ceee69e6e593a3fe2"
     }
   ],
-  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "producing_executable_md5": "dce09ee37eb87f01bf4d0bc47a143181",
   "uncommitted_sources": [],
-  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+  "source_revision": "41e82881b96a11c9ecfc482d38f6599e537f699b",
   "label": "CainXu2026.qppm",
   "layer": "qppm",
   "paper": "cainxu",
@@ -269,10 +276,10 @@
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "308191477299919071000000",
-      "seconds": 308191477299919.06,
-      "hours": 85608743694.42197,
-      "days": 3567030987.267582
+      "exact_ns": "308191431960929599000000",
+      "seconds": 308191431960929.6,
+      "hours": 85608731100.25822,
+      "days": 3567030462.5107594
     }
   },
   "written_specification": {
@@ -287,9 +294,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "c08289467bca18f9e2d7ffd5d2da15ef",
+    "check_report_md5": "1d03d3eaba0dbca9252372dbc0422bfa",
     "spec_md5": "71de94d69e63085457e74c499ad92be3",
-    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+    "source_revision": "60cae884f29aeee696bc06eb023383334e17f916",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

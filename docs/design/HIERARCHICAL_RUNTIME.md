@@ -306,6 +306,14 @@ error names the unit:
   such units were removed on the way, with byte-identical certificates: the needs were deduplicated
   by `List.mem` on the growing list (13 hours on that unit), and every record index was printed for
   a refusal that did not happen.
+- **Open since 2026-12-04: cells named at their own indices, CainXu2026's QEC stage.** The coherent
+  lookup segments (`decodedQROMSegCoh`) have source cells that become one cell at a record placement,
+  so the corrected planner extracts them at their own indices and names a record for each cell at
+  each placement (`Layer_runtime.cell_record`, `Longest_path.intern_key`). On the 24 GB machine the
+  QEC row's planning passed a 17 GB footprint after 10 minutes, most of it in those record tables
+  (a heap profile; 4.7 minutes for the whole plan before the fix). The QEC row is not established
+  after the fix (owner, 2026-12-04; `FormalRV/Audit/CainXu2026/Resource/Runtime/README.md`); the
+  program and PPM rows were computed again and are unchanged.
 - **Fixed on 2026-11-17: a finer cut lost dependencies.** A row could be below the stage's longest
   path, by an amount that depended on how the stage was cut into units. Two causes, at all three
   layers, each reproduced on a stage of a few statements (`runtime_cases`):
