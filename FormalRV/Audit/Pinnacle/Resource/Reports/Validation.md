@@ -1817,7 +1817,8 @@ milestone.
   root `.qec` is now installed: 54,312,225 bytes, the 20 October banked QEC with the merged header's
   parameter order.
 - **Runtime rows** ([Runtime](../Runtime/README.md)):
-  - Program: 47.203 h, pinned, against the paper's per-shot formula at our point, 54.079 h. The
+  - Program: 47.203 h, pinned (checked again after the planner fix with `walk wide-parities`,
+    unchanged), against the paper's per-shot formula at our point, 54.079 h. The
     factors are 5.08 against 6.08 logical cycles per Toffoli (×0.836), a census 4.9% above the
     paper's τ/4 (×1.049, not yet itemized), and overlap (×0.995).
   - PPM: 675.471 h after the planner fix of 17 November 2026 (computed again 4 December; 675.408 h

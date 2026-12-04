@@ -20,4 +20,5 @@ timed accYSwapG jones_toffoli
 timed cxCascade jones_toffoli
 timed mxDescending jones_toffoli
 timed mzDescending jones_toffoli
+walk wide-parities
 bound 169930008879429 ns

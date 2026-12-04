@@ -309,7 +309,8 @@ error names the unit:
   (a store before a wide parity in one unit; the unit and shared-call memo keys, which left out
   `Program_all`'s write mark); all are fixed and are cases of `runtime_cases`. Stages that name no
   wide parity give byte-identical certificates. The program row needs `wide-parities` too, which
-  the prog layer now has: named one by one, its parities would name up to 6·10¹⁰ records.
+  the prog layer now has: named one by one, its parities would name up to 6·10¹⁰ records. With
+  it the program row plans in 14 CPU-s (7,867 instances) and equals its value of before the fix.
 - **Open since 2026-12-04: a lookup's masks overlap its outputs, CainXu2026's QEC stage.** The
   coherent lookup segments (`decodedQROMSegCoh`) read 2^d·W = 2,097,152 mask cells a placement at
   `c[rv_srcbase + l·W + ..]` (window 0: cells [0, 2²¹)) and write their outputs at `c[cb + i]`,
