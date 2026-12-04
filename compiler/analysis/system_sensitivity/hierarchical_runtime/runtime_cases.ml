@@ -562,6 +562,16 @@ let () =
       (walk (rv_unr ~tr:trip2 40 [] (rv_par 40 200))) (rv_wide (rv_loop ~tr:trip2 40 [] (rv_par 40 200)));
     rv_sound "T3 a store and a wide parity in one unit (both commits)"
       (walk (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] [])) (rv_wide (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []));
+    (* The fixes, as exact equalities: looped as written out, wide as read one by one
+       where the parity reads every cell stored. *)
+    same "T5: a guarded wide parity before a relocated loop" (walk (rv_unr 4 late_guarded []))
+      [rv_wide (rv_unr 4 late_guarded []);rv_wide (rv_loop 4 late_guarded [])];
+    same "T9b: a wide parity over every cell after a relocated loop whose cycles are skipped"
+      (walk (rv_unr ~tr:trip2 40 [] (rv_par 40 200))) [rv_wide (rv_unr ~tr:trip2 40 [] (rv_par 40 200));rv_wide (rv_loop ~tr:trip2 40 [] (rv_par 40 200))];
+    same "T10: the same with the trip a shared call" (rv_wide_t ~timed:["t"] (rv_mid_unr 40 (rv_par 4 200)))
+      [rv_wide_t ~timed:["t"] (rv_mid_loop 40 (rv_par 4 200));rv_wide_t ~timed:["t"] (rv_mid_same 40 (rv_par 4 200))];
+    same "T3: a store and a wide parity in one unit" (walk (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []))
+      [rv_wide (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []);rv_wide (rv_loop ~tr:(trip @ rv_par 4 60) 4 [] [])];
     (* Relocated loops nest: a loop inside a loop, each trip of the two on its own cell.
        The nest against the six calls written out and against one run of their statements
        (each copy on bands of its own); then with a statement after the nest that reads the
@@ -669,6 +679,17 @@ let () =
       walk (program (cell :: "when c[5]:" :: List.map (fun l -> "  "^l) g));
       walk (("gadget g():" :: List.map (fun l -> "  "^l) g) @ program [cell;"when c[5]:";"  g() @ id()"]);
       walk ~decompose:["g"] (("gadget g():" :: List.map (fun l -> "  "^l) g) @ program [cell;"when c[5]:";"  g() @ id()"])];
+    (* A wide parity (`walk wide-parities`) after a write of a program record in its own
+       unit reads that record too, as when the records are read one by one: what is under
+       the parity's outcome waits for the measurement. *)
+    let wide lines = (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2 ~point:[]
+      ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "
+" (lines @ [""])))).ticks in
+    let stored = program ["measure Z q[0] -> c[5]";"parity m[0] <- ⊕ k < 4 . (c[k + 5] ∧ 1 != 0)";
+      "when m[0]:";"  frame X q[1]";"measure Z q[1] -> m[1]"] in
+    let one_by_one=walk stored in
+    same "PPM: a wide parity after a program record written in its unit" one_by_one [wide stored];
+    check (Printf.sprintf "PPM: the parity waits for the measurement (%d)" one_by_one) (one_by_one > walk (program ["when m[0]:";"  frame X q[1]";"measure Z q[1] -> m[1]"]));
     (* A loop of calls on records that move with its trips: planned once, and equal to the
        same calls written out. *)
     let t = ["gadget t(cb):";"  measure Z q[0] -> c[cb]";"  when c[cb]:";"    frame X q[1]";"  measure Z q[1] -> c[cb+1]"] in

@@ -729,7 +729,11 @@ let apply ?(floor=min_int) lp (st : state) iid =
           ws.(i)<-st.wmark.(id);
           let x=st.amark.(id) in
           xs.(i)<-(if pa=min_int then x else if program_cell lp id then imax x pa else x)
-        end else (ws.(i)<-0; xs.(i)<-0)
+        end else begin
+          (* a cell of a frame not yet entered has no marks of its own, but a
+             program cell's write still waits for Program_all's accesses ([amark_of]) *)
+          ws.(i)<-0; xs.(i)<-(if pa<>min_int && program_cell lp id then imax 0 pa else 0)
+        end
     | 1 -> let key,lo,hi=range_of lp id in let w,_=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-w
     | 3 -> let key,lo,hi=range_of lp id in let w,x=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-x
     | _ -> ws.(i)<-0; xs.(i)<-0 in
@@ -1030,6 +1034,12 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
     | Plan_shared _ -> ()
     | Plan_parallel _ | Plan_parallel_repeat _ -> fail "parallel plans are composed by their dependencies, not declared" in
   go p;
+  (* A body that touches a program cell moves Program_all's marks (its writes
+     raise them, its writes wait for them): Program_all is one of its records,
+     so a skipped cycle shifts it and a memoized result restores it. *)
+  if lp.program_all >= 0 && lp.record_kind.(lp.program_all)<>k_dropped
+     && Hashtbl.fold (fun id () b -> b || program_cell lp id) recs false then
+    Hashtbl.replace recs lp.program_all ();
   let sorted t = let a=Array.of_seq (Hashtbl.to_seq_keys t) in Array.sort Int.compare a; a in
   sorted wires,sorted recs
 and shared_contents lp shared id b =

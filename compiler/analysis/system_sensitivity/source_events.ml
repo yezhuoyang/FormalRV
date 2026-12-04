@@ -493,7 +493,9 @@ let record_frame r = match r land 7 with
 (* [wide_parity]: a parity over more than this many program records reads
    every program record at once (all_program_records) instead of each; a
    program record written after it in the same unit is refused, since nothing
-   in the unit would order the two. *)
+   in the unit would order the two. One written before it in the unit is read
+   by it as well: across units all_program_records stands for every program
+   record, but inside a unit only the records an event names order it. *)
 let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(rotations=false) ?sink ?(on_exit=fun _ -> ())
     ?(wide_parity=max_int) ?cells
     ~unknown_tables ~arrays ~classify (file : Qppm_ast.qppm_file) ~gadget ~arguments =
@@ -511,6 +513,8 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
   let frames=ref 0 and records=ref None in
   let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0 and guarded=ref 0 in
   let wide_read=ref false in
+  (* the program records written so far in the unit, for a wide parity after them *)
+  let written=Hashtbl.create 64 and written_list=ref [] in
   let invocations=Hashtbl.create 16 in
   let emit active stack gate quantum reads writes =
     incr count;
@@ -520,7 +524,11 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     if reads <> [] then incr guarded;
     if !wide_read && List.exists (fun r -> r land 7=0 || r land 7=1) writes then
       refuse "a program record written after a wide parity in one unit";
-    if List.mem all_program_records reads then wide_read:=true;
+    let reads=if List.mem all_program_records reads then begin
+        wide_read:=true; reads @ List.rev !written_list
+      end else reads in
+    List.iter (fun r -> if (r land 7=0 || r land 7=1) && not (Hashtbl.mem written r) then begin
+      Hashtbl.add written r (); written_list:=r :: !written_list end) writes;
     let e={gate;quantum=Array.of_list quantum;reads=Array.of_list reads;
       writes=Array.of_list writes;service=classify gate} in
     match sink with
@@ -897,7 +905,10 @@ type qec_record_name =
    (an entry contract's declared sizes do). *)
 (* [wide_parity]: a parity over more than this many source cells reads every
    source cell at once (Qec_all_sources); a source cell written after it in the
-   same unit is refused, since nothing in the unit would order the two. *)
+   same unit is refused, since nothing in the unit would order the two. One
+   written before it in the unit is read by it as well: across units
+   Qec_all_sources stands for every source cell, but inside a unit only the
+   records an event names order it. *)
 let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?cell_needs ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
@@ -927,6 +938,8 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
          | `All_sources -> name i Qec_all_sources);
         i in
   let source_ids=Hashtbl.create 64 and wide_read=ref false in
+  (* the source cells written so far in the unit, for a wide parity after them *)
+  let sources_written=Hashtbl.create 64 and sources_written_list=ref [] in
   (* A run of statements composed with other units names its bands. *)
   let crossing=record_names<>None && segment<>None in
   let band_name reg lo hi read =
@@ -1008,6 +1021,11 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     if reads <> [] then incr guarded;
     if !wide_read && List.exists (Hashtbl.mem source_ids) writes then
       refuse "a source cell written after a wide parity in one unit";
+    let reads=match Hashtbl.find_opt interned `All_sources with
+      | Some a when List.mem a reads -> reads @ List.rev !sources_written_list
+      | _ -> reads in
+    List.iter (fun w -> if Hashtbl.mem source_ids w && not (Hashtbl.mem sources_written w) then begin
+      Hashtbl.add sources_written w (); sources_written_list:=w :: !sources_written_list end) writes;
     let owners=List.sort_uniq compare (Option.to_list starts
       @ List.filter_map (Hashtbl.find_opt template_wires) quantum
       @ List.filter_map (Hashtbl.find_opt template_records) reads) in
