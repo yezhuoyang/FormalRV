@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 1585.573477,
-    "certificate_md5": "08a56209de38aa9975c3c8d12a1a0a36",
+    "cpu_seconds": 1640.138618,
+    "certificate_md5": "7a95332b9457a96ed6be1d2087f0d80c",
     "runtime": {
       "exact_ns": "580605470433000000",
       "seconds": 580605470.433,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 105,
-      "unit_instances": 6675,
-      "unit_applications_computed": 25285,
-      "memo_hits": 1127947,
+      "unit_instances": 7768,
+      "unit_applications_computed": 2510589,
+      "memo_hits": 3608163,
       "certificates_checked": 0,
       "certificates": 213,
       "longest_unit_alone_ticks": 1053223000,
@@ -23,6 +23,13 @@
       ],
       "decomposed": [],
       "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 6058,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 8760,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      },
       "census": {
         "M": "928586026042",
         "M1": "1013819053263",
@@ -45,19 +52,19 @@
     },
     "engine": {
       "unit_forms": 105,
-      "unit_instances": 6675,
-      "unit_applications_computed": 25285,
-      "memo_hits": 1127947,
+      "unit_instances": 7768,
+      "unit_applications_computed": 2510589,
+      "memo_hits": 3608163,
       "certificates_checked": 214,
       "certificates": 213,
       "longest_unit_alone_ticks": 1053223000,
-      "walk_cpu_seconds": 1439.3852480000003
+      "walk_cpu_seconds": 1318.2548969999998
     }
   },
-  "cpu_seconds": 3082.2218330000005,
+  "cpu_seconds": 2983.819031,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/zh.qppm.cert",
-    "md5": "08a56209de38aa9975c3c8d12a1a0a36",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Zhou2025.qppm.cert",
+    "md5": "7a95332b9457a96ed6be1d2087f0d80c",
     "unit_schedules": 213,
     "checked": 214
   },
@@ -246,22 +253,16 @@
     },
     {
       "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.qppm.runtime",
-      "joined_bytes_md5": "8825ffd5534564fe2c8576966f742ad2"
+      "joined_bytes_md5": "f6905f6c1898b5a6fc92c091b65422af"
     },
     {
       "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.qppm.services",
       "joined_bytes_md5": "2a8b2b5d49fdb5ff29b2cbb1fab808c3"
     }
   ],
-  "producing_executable_md5": "53f8822a585b46e1e4c6851965de64a2",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/export_hierarchy.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/runtime_cases.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/runtime_spec.ml"
-  ],
-  "source_revision": "7277b81b38f24c21df07c1dbeaa7ea1944b13a23",
+  "producing_executable_md5": "dce09ee37eb87f01bf4d0bc47a143181",
+  "uncommitted_sources": [],
+  "source_revision": "832dd7d47cef791cbd2c392df3c62e348ccc128b",
   "label": "Zhou2025.qppm",
   "layer": "qppm",
   "paper": "zhou2025",
@@ -297,9 +298,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "c4df6142be8378011376c6844bab90fd",
+    "check_report_md5": "a1a2a49a7dcdd17fb7d5e75884faee4d",
     "spec_md5": "f6905f6c1898b5a6fc92c091b65422af",
-    "source_revision": "7277b81b38f24c21df07c1dbeaa7ea1944b13a23",
+    "source_revision": "fa051afe11b706701f9d9a7cacecae28a91a0d6f",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

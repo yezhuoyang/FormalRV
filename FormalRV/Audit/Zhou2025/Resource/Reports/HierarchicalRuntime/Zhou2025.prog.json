@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 270.20734400000003,
-    "certificate_md5": "89fe14f2b76dc0040aa671f3232d99a2",
+    "cpu_seconds": 267.576842,
+    "certificate_md5": "04e8c496ee2beda94d20b1438ec8e7b2",
     "runtime": {
       "exact_ns": "470445788000000",
       "seconds": 470445.788,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 1100,
-      "unit_instances": 7809,
-      "unit_applications_computed": 25267,
-      "memo_hits": 1127056,
+      "unit_instances": 8902,
+      "unit_applications_computed": 33791,
+      "memo_hits": 1135576,
       "certificates_checked": 0,
       "certificates": 1113,
       "longest_unit_alone_ticks": 8364000,
@@ -22,30 +22,38 @@
         "geShiftUp", "hadamards", "relocAdder", "unaryQROMSegCoh"
       ],
       "decomposed": [],
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 3029,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 4380,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
     "longest_path_ticks": 940891576000,
     "coverage": {
       "toffolis_scheduled": "6902206416",
-      "toffolis_in_source_census": "6902206416"
+      "toffolis_in_source_census": "6902206416",
+      "toffolis_by_service": { "reaction_limited_toffoli": "6902206416" }
     },
     "engine": {
       "unit_forms": 1100,
-      "unit_instances": 7809,
-      "unit_applications_computed": 25267,
-      "memo_hits": 1127056,
+      "unit_instances": 8902,
+      "unit_applications_computed": 33791,
+      "memo_hits": 1135576,
       "certificates_checked": 1113,
       "certificates": 1113,
       "longest_unit_alone_ticks": 8364000,
-      "walk_cpu_seconds": 258.574075
+      "walk_cpu_seconds": 226.26451200000002
     }
   },
-  "cpu_seconds": 529.137893,
+  "cpu_seconds": 494.272218,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/zh.prog.cert",
-    "md5": "89fe14f2b76dc0040aa671f3232d99a2",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Zhou2025.prog.cert",
+    "md5": "04e8c496ee2beda94d20b1438ec8e7b2",
     "unit_schedules": 1113,
     "checked": 1113
   },
@@ -160,19 +168,16 @@
     },
     {
       "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.prog.runtime",
-      "joined_bytes_md5": "54183cb40eba54235c9d742b9f641c19"
+      "joined_bytes_md5": "57bd82bd9b87eb5af5253b5841c0c126"
     },
     {
       "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.prog.services",
       "joined_bytes_md5": "e702468fb504399299f7392224ba18a0"
     }
   ],
-  "producing_executable_md5": "fe584271fca8e606f83bb3f9ae852d6a",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/shot_count.ml",
-    "compiler/analysis/system_sensitivity/source_events.ml"
-  ],
-  "source_revision": "9d5089c028192051835714f2ee3a47230720c8e6",
+  "producing_executable_md5": "e315c619d039bf76f3cab8a718f88a04",
+  "uncommitted_sources": [],
+  "source_revision": "1b7b43412a37fd3d7b9a9fc6c919e6e8e12c9572",
   "label": "Zhou2025.prog",
   "layer": "prog",
   "paper": "zhou2025",
@@ -203,13 +208,14 @@
       "hours": 130.67938555555557,
       "days": 5.444974398148148
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "be2a289b252295291a878204e4975c3c",
+    "check_report_md5": "703e37bcd4a57b8356e945b6214fa563",
     "spec_md5": "57bd82bd9b87eb5af5253b5841c0c126",
-    "source_revision": "9d5089c028192051835714f2ee3a47230720c8e6",
+    "source_revision": "fa051afe11b706701f9d9a7cacecae28a91a0d6f",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
