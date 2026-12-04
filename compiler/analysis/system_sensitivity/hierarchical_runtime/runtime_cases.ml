@@ -482,6 +482,86 @@ let () =
       (List.init 4 (fun i -> Printf.sprintf "t(%d, %s)" (i*3+7) rest)) in
     same "a wide parity in every trip of a loop on cells that move with its trips" (wide_walk unrolled_wide) [wide_walk looped_wide];
     check "a loop with a wide parity in every trip: one form, the placement of its first trip" (wide_units looped_wide=(1,1));
+    (* ---- REVIEW (hrs-review-20261204): try to break the relocated-loop / Program_all join ---- *)
+    let rv_wide file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let rv_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
+    let rv_report name pairs =
+      Printf.printf "REVIEW %s: %s\n%!" name (String.concat "  " (List.map (fun (k,f) -> k^"="^rv_try f) pairs)) in
+    let rv_par n at = [Printf.sprintf "parity c[%d,%d) <- ⊕ k < %d . (source c[k*3 + 7] ∧ 1)" at (at+1) n;
+      Printf.sprintf "when c[%d,%d):" at (at+1);
+      "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
+    let rv_loop ?(tr=trip) n head tail = stage ~gadgets:(gadget "t" ["cb"] tr)
+      (head @ [Printf.sprintf "for 0 <= i < %d:" n;("  t(i*3 + 7, "^rest^")")] @ tail) in
+    let rv_unr ?(tr=trip) n head tail = stage ~gadgets:(gadget "t" ["cb"] tr)
+      (head @ List.init n (fun i -> Printf.sprintf "t(%d, %s)" (i*3+7) rest) @ tail) in
+    let rv_cmp name ?tr n head tail =
+      rv_report name ["wide_unrolled",(fun () -> rv_wide (rv_unr ?tr n head tail));
+        "narrow_unrolled",(fun () -> walk (rv_unr ?tr n head tail));
+        "wide_looped",(fun () -> rv_wide (rv_loop ?tr n head tail));
+        "narrow_looped",(fun () -> walk (rv_loop ?tr n head tail))] in
+    (* T1: a wide parity BEFORE the loop that reads a cell stored late: each trip's store
+       must wait for the parity's read (write after read). *)
+    let late = ["extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"decode rounds=300 syndrome[200,500)";
+      "measure X[Data[1][0]] -> c[40,43)";"decode rounds=1 c[40,43)";"source c[2] <- c[40,43)";
+      "parity c[60,61) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)"] in
+    rv_cmp "T1 parity before a 4-trip loop" 4 late [];
+    rv_cmp "T1b parity before a 24-trip loop" 24 late [];
+    (* T5: a wide parity before the loop, delayed by a guard on a cell stored late; the
+       parity really reads the cells the loop's trips store after it (write after read). *)
+    let late_guarded = ["extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"decode rounds=300 syndrome[200,500)";
+      "measure X[Data[1][0]] -> c[40,43)";"decode rounds=1 c[40,43)";"source c[2] <- c[40,43)";
+      "when source c[2]:";"  parity c[60,61) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)"] in
+    rv_report "T5 head alone" ["narrow",(fun () -> walk (stage late_guarded));"wide",(fun () -> rv_wide (stage late_guarded))];
+    rv_cmp "T5 guarded parity before a 4-trip loop" 4 late_guarded [];
+    rv_cmp "T5b guarded parity before a 1-trip loop" 1 late_guarded [];
+    rv_cmp "T5c guarded parity before a 24-trip loop" 24 late_guarded [];
+    (* T2: many trips (recurrence skipping) then a wide parity after the loop *)
+    List.iter (fun n -> rv_cmp (Printf.sprintf "T2 %d-trip loop then parity" n) n [] (rv_par 4 200)) [4;8;16;24;40];
+    (* T3: wide parity in every trip, many trips *)
+    List.iter (fun n -> rv_cmp ~tr:(trip @ rv_par 4 60) (Printf.sprintf "T3 %d-trip loop, parity in every trip" n) n [] []) [4;16;40];
+    (* T4: the loop's trips all store the same (unmoving) cell, then a wide parity *)
+    let rv_fixed n tail = stage ~gadgets:(gadget "t" ["cb"] trip) ([Printf.sprintf "for 0 <= i < %d:" n;("  t(5, "^rest^")")] @ tail) in
+    let rv_fixed_unr n tail = stage ~gadgets:(gadget "t" ["cb"] trip) (List.init n (fun _ -> "t(5, "^rest^")") @ tail) in
+    List.iter (fun n -> rv_report (Printf.sprintf "T4 %d trips on one cell then parity" n)
+      ["wide_unrolled",(fun () -> rv_wide (rv_fixed_unr n (rv_par 4 200)));"wide_looped",(fun () -> rv_wide (rv_fixed n (rv_par 4 200)))]) [4;24;40];
+    (* T6: many trips, so that the recurrence skips cycles, then a wide parity after the loop *)
+    List.iter (fun n -> rv_cmp (Printf.sprintf "T6 %d-trip loop then parity" n) n [] (rv_par 4 200)) [100;200];
+    List.iter (fun n -> rv_report (Printf.sprintf "T6b %d trips on one cell then parity" n)
+      ["wide_unrolled",(fun () -> rv_wide (rv_fixed_unr n (rv_par 4 200)));"wide_looped",(fun () -> rv_wide (rv_fixed n (rv_par 4 200)))]) [100;200];
+    List.iter (fun n -> rv_cmp (Printf.sprintf "T8 %d-trip loop then parity" n) n [] (rv_par 4 200)) [600;1000];
+    List.iter (fun n -> rv_report (Printf.sprintf "T8b %d trips on one cell then parity" n)
+      ["wide_unrolled",(fun () -> rv_wide (rv_fixed_unr n (rv_par 4 200)));"wide_looped",(fun () -> rv_wide (rv_fixed n (rv_par 4 200)))]) [600;1000];
+    (* T9: a wire-bound trip (the store follows the trip's long extraction on one block), so
+       that the loop's recurrence skips cycles; then a wide parity after the loop. *)
+    let trip2 = ["extract Data[0][0] rounds=500 using ancilla[0,5) -> syndrome[0,5)";
+      "measure X[Data[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)"] in
+    List.iter (fun n -> rv_cmp ~tr:trip2 (Printf.sprintf "T9 %d-trip wire-bound loop then parity" n) n [] (rv_par 4 200)) [1;4;12;40];
+    (* T9b: the parity reads every trip's cell (k < n), so the truth needs the last store *)
+    List.iter (fun n -> rv_cmp ~tr:trip2 (Printf.sprintf "T9b %d-trip wire-bound loop then a parity over all its cells" n) n [] (rv_par n 200)) [4;12;40];
+    (* T10: the same with the trip inside a gadget walked through its calls (a shared call). *)
+    let rv_wide_t ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let mids = gadget "t" ["cb"] trip2 @ gadget "mid" ["b"] [("t(b, "^rest^")")] in
+    let rv_mid_loop n tail = stage ~gadgets:mids ([Printf.sprintf "for 0 <= i < %d:" n;("  mid(i*3 + 7, "^rest^")")] @ tail) in
+    let rv_mid_unr n tail = stage ~gadgets:mids (List.init n (fun i -> Printf.sprintf "mid(%d, %s)" (i*3+7) rest) @ tail) in
+    let rv_mid_same n tail = stage ~gadgets:mids (List.init n (fun _ -> "mid(7, "^rest^")") @ tail) in
+    List.iter (fun n -> rv_report (Printf.sprintf "T10 %d trips through a walked gadget then parity" n)
+      ["wide_unrolled",(fun () -> rv_wide_t ~timed:["t"] (rv_mid_unr n (rv_par 4 200)));
+       "narrow_unrolled",(fun () -> walk ~timed:["t"] (rv_mid_unr n (rv_par 4 200)));
+       "wide_looped",(fun () -> rv_wide_t ~timed:["t"] (rv_mid_loop n (rv_par 4 200)));
+       "narrow_looped",(fun () -> walk ~timed:["t"] (rv_mid_loop n (rv_par 4 200)));
+       "wide_same_unr",(fun () -> rv_wide_t ~timed:["t"] (rv_mid_same n (rv_par 4 200)));
+       "narrow_same_unr",(fun () -> walk ~timed:["t"] (rv_mid_same n (rv_par 4 200)))]) [1;4;12;40];
+    (* The breaks as checks: a wide parity only adds reads, so it never ends below the
+       cells read one by one (the exact longest path), looped or written out. *)
+    let rv_sound name truth got = check (Printf.sprintf "REVIEW %s: %d below the exact %d" name got truth) (got >= truth) in
+    rv_sound "T5 a guarded wide parity before a relocated loop (write after read)"
+      (walk (rv_unr 4 late_guarded [])) (rv_wide (rv_loop 4 late_guarded []));
+    rv_sound "T9b a wide parity after a relocated loop whose cycles are skipped"
+      (walk (rv_unr ~tr:trip2 40 [] (rv_par 40 200))) (rv_wide (rv_loop ~tr:trip2 40 [] (rv_par 40 200)));
+    rv_sound "T3 a store and a wide parity in one unit (both commits)"
+      (walk (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] [])) (rv_wide (rv_unr ~tr:(trip @ rv_par 4 60) 4 [] []));
     (* Relocated loops nest: a loop inside a loop, each trip of the two on its own cell.
        The nest against the six calls written out and against one run of their statements
        (each copy on bands of its own); then with a statement after the nest that reads the
