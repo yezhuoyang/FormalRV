@@ -164,6 +164,10 @@ let register_placed cells lp ~label ~unit ~fixed ~needs ~durations ~is_local ~re
 (* The instance [j] (the extracted instance [base], or a copy of it on other
    wires) on the placement [p]. *)
 let place cells lp ~base j (p : Layer_walk.placement) =
+  match Hashtbl.find cells.forms base with
+  (* no cells, at its own placement: the instance itself, as the table would give *)
+  | _,[],[],registered_at when p=registered_at -> j
+  | _ ->
   let key=(Hashtbl.hash_param 256 1024 (j,p),(j,p)) in
   match Hashtbl.find_opt cells.placed key with
   | Some i -> i
@@ -740,7 +744,13 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
       let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
       let iid=register_placed cells lp ~label ~unit ~fixed ~needs:!cell_needs ~durations
         ~is_local:(fun w -> w land 1=1) ~record_id ~cell_of placement events in
-      Hashtbl.add registered k iid; iid in
+      (* A run with a relocation key is found again by that key, which its
+         slots decide, and both tables are emptied together when a plan
+         restarts: keyed by its slots as well it only takes memory (the
+         textbook transform's 2.1 million rotation runs, a third of the
+         planner's heap at Textbook's QEC row). *)
+      if relocation=None then Hashtbl.add registered k iid;
+      iid in
     Option.iter (fun (k,low) -> Hashtbl.replace relocated (relocation_key key k) (iid,low)) relocation;
     iid,iid in
     id_charge (place cells lp ~base on placement) in
