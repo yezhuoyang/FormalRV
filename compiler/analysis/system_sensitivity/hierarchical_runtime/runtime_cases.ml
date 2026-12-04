@@ -452,6 +452,36 @@ let () =
     (* the plan made first, on the first trip's placement, leaves its instance behind *)
     check "a loop whose cell is read after it: one form, a placement a trip"
       (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
+    (* A wide parity (`walk wide-parities`) reads every source cell at once, the cells
+       of a relocated loop's frame included: after the loop, and inside it. The rounds
+       under its outcome wait for the parity, which waits for the latest store. The loop
+       stays relocated. *)
+    let wide_walk file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let wide_units file =
+      let lp=Longest_path.create `Generate in
+      ignore (Layer_runtime.qec ~lp ~services ~timed:[] ~wide_parity:2 ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file);
+      let forms=Hashtbl.fold (fun id (f:Longest_path.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
+      let cells=Hashtbl.create 8 in
+      Hashtbl.iter (fun _ (i:Longest_path.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
+      List.length forms,Hashtbl.length cells in
+    let parity at = [Printf.sprintf "parity c[%d,%d) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)" at (at+1);
+      Printf.sprintf "when c[%d,%d):" at (at+1);
+      "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
+    let tail = parity 60 in
+    let t=wide_walk (unrolled tail) in
+    check (Printf.sprintf "a wide parity waits for the loop's last store: the rounds under its outcome end last (%d)" t)
+      (t > wide_walk (unrolled []));
+    same "a wide parity after a loop on cells that move with its trips, and the cells read one by one" t
+      [wide_walk (looped tail);walk (unrolled tail);walk (looped tail)];
+    check "a loop read by a wide parity after it: one form, the placement of its first trip" (wide_units (looped tail)=(1,1));
+    let trip_wide = trip @ parity 60 in
+    let looped_wide = stage ~gadgets:(gadget "t" ["cb"] trip_wide)
+      ["for 0 <= i < 4:";("  t(i*3 + 7, "^rest^")")] in
+    let unrolled_wide = stage ~gadgets:(gadget "t" ["cb"] trip_wide)
+      (List.init 4 (fun i -> Printf.sprintf "t(%d, %s)" (i*3+7) rest)) in
+    same "a wide parity in every trip of a loop on cells that move with its trips" (wide_walk unrolled_wide) [wide_walk looped_wide];
+    check "a loop with a wide parity in every trip: one form, the placement of its first trip" (wide_units looped_wide=(1,1));
     (* Relocated loops nest: a loop inside a loop, each trip of the two on its own cell.
        The nest against the six calls written out and against one run of their statements
        (each copy on bands of its own); then with a statement after the nest that reads the

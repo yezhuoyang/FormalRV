@@ -361,11 +361,21 @@ let live lp st id =
   id < Array.length st.wmark && (let s=lp.record_scope.(id) in s < 0 || st.epoch_of.(id)=epoch st s)
 let wmark_of lp st id = if live lp st id then st.wmark.(id) else 0
 let own_amark lp st id = if live lp st id then st.amark.(id) else 0
-(* A program record's write also waits for every access of Program_all. *)
+(* A program cell: a record of the program, or a cell of a relocated loop's
+   frame (Layer_runtime.cell_record), which stands for the program cell of its
+   trip. Program_all reads every program cell, so its marks join those of both:
+   a relocated loop then needs no walking trip by trip to be exact under a wide
+   parity (`walk wide-parities`). *)
+let program_cell lp id = match lp.record_key.(id) with
+  | K_program _ -> true
+  | K_frame (s,_) -> Hashtbl.mem lp.loops s
+  | _ -> false
+
+(* A program cell's write also waits for every access of Program_all. *)
 let amark_of lp st id =
   let a=own_amark lp st id in
   if lp.program_all < 0 then a else
-  match lp.record_key.(id) with K_program _ -> imax a (own_amark lp st lp.program_all) | _ -> a
+  if program_cell lp id then imax a (own_amark lp st lp.program_all) else a
 
 (* Raise a record's marks to at least [w] (write) and [a] (access). *)
 let raise_marks lp st id w a =
@@ -440,9 +450,8 @@ let record_finish lp st id w a =
   match lp.record_kind.(id) with
   | 0 ->
       raise_marks lp st id w a;
-      (* a program record's write is a write of Program_all *)
-      if lp.program_all >= 0 && w<>min_int then
-        (match lp.record_key.(id) with K_program _ -> raise_marks lp st lp.program_all w 0 | _ -> ())
+      (* a program cell's write is a write of Program_all *)
+      if lp.program_all >= 0 && w<>min_int && program_cell lp id then raise_marks lp st lp.program_all w 0
   | 2 -> if w<>min_int then range_raise lp st id w w
   | 3 -> range_raise lp st id w a
   | _ -> ()
@@ -719,7 +728,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
     | 0 -> if live lp st id then begin
           ws.(i)<-st.wmark.(id);
           let x=st.amark.(id) in
-          xs.(i)<-(if pa=min_int then x else match lp.record_key.(id) with K_program _ -> imax x pa | _ -> x)
+          xs.(i)<-(if pa=min_int then x else if program_cell lp id then imax x pa else x)
         end else (ws.(i)<-0; xs.(i)<-0)
     | 1 -> let key,lo,hi=range_of lp id in let w,_=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-w
     | 3 -> let key,lo,hi=range_of lp id in let w,x=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-x
@@ -832,7 +841,7 @@ let apply ?(floor=min_int) lp (st : state) iid =
         let id=records.(i) and w=up wf.(i) in
         if lp.record_kind.(id)=k_marks then begin
           raise_marks lp st id w (x+d);
-          if lp.program_all >= 0 && w > !pw then (match lp.record_key.(id) with K_program _ -> pw:=w | _ -> ())
+          if lp.program_all >= 0 && w > !pw && program_cell lp id then pw:=w
         end else record_finish lp st id w (x+d)
       end
     done;
@@ -929,11 +938,9 @@ let drop_inert lp =
           Array.iter (fun (e:Source_events.event) -> Array.iter (fun x -> w.(x)<-true) e.writes) f.events;
           Hashtbl.add form_writes i.form w; w in
     Array.iteri (fun k id -> if w.(f.named.(k)) then written.(id)<-true) i.records) lp.instances;
-  (* Program_all is written by every program record's write *)
+  (* Program_all is written by every program cell's write *)
   if lp.program_all >= 0 then
-    Hashtbl.iter (fun key id -> match key with
-      | K_program _ when written.(id) -> written.(lp.program_all)<-true
-      | _ -> ()) lp.record_index;
+    Hashtbl.iter (fun _ id -> if written.(id) && program_cell lp id then written.(lp.program_all)<-true) lp.record_index;
   let unwritten=ref 0 in
   Hashtbl.iter (fun _ id ->
     let k=lp.record_kind.(id) in

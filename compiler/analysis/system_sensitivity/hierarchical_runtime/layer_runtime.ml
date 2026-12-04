@@ -211,16 +211,17 @@ type cell_class = { c_loop : int; c_trips : int; c_stride : int; mutable c_point
    (4) no cell named by its index, and inside a class no cell of the loop
        itself, is a cell of a class (of the loops inside): found exactly, by
        taking the cell to its trip's range and looking inside it.
-   [wide]: a unit reads every source cell at once (`walk wide-parities`), so
-   no cell is a loop's own. [repeated]: loops whose plan runs again on the
-   same cells (Layer_walk). The loops to plan again as any other. *)
-let verify_cells cells ~wide ~repeated =
+   A unit that reads every source cell at once (`walk wide-parities`) names no
+   cell: it reads Program_all, whose marks join those of every program cell,
+   the cells of relocated loops' frames included (Longest_path.program_cell),
+   so it orders no loop. [repeated]: loops whose plan runs again on the same
+   cells (Layer_walk). The loops to plan again as any other. *)
+let verify_cells cells ~repeated =
   let bad=Hashtbl.create 8 in
   let blame loop = Hashtbl.replace bad loop () in
   List.iter blame repeated;
   let push t k v = Hashtbl.replace t k (v::Option.value ~default:[] (Hashtbl.find_opt t k)) in
-  if wide then Hashtbl.iter (fun (_,_,path) () -> List.iter (fun (loop,_,_) -> blame loop) path) cells.moved
-  else begin
+  begin
     let classes=Hashtbl.create 64 and roots=Hashtbl.create 4 in
     Hashtbl.iter (fun (kind,index,path) () ->
       match List.find_opt (fun (_,_,s) -> s=0) path with
@@ -314,23 +315,23 @@ let verify_cells cells ~wide ~repeated =
    placeable: [attempt ~fixed ~still] plans with the units of [fixed]
    extracted at their own cells and the loops of [still] (gadget, binder)
    walked trip by trip, and returns the plan's relocated loops. *)
-let rec plan_cells ?(fixed=[]) ?(still=[]) cells ~wide attempt =
+let rec plan_cells ?(fixed=[]) ?(still=[]) cells attempt =
   reset_cells cells;
   match attempt ~fixed ~still with
   | exception Cells_fixed unit ->
       if List.mem unit fixed then fail ("the source cells of "^unit^" cannot be told apart");
       Printf.eprintf "the source cells of %s are extracted at their own indices\n%!" unit;
-      plan_cells ~fixed:(unit::fixed) ~still cells ~wide attempt
+      plan_cells ~fixed:(unit::fixed) ~still cells attempt
   | (r,(relocated : (int * (string * string)) list),repeated) ->
       (* a loop that was tried and then walked trip by trip left cells that are in no plan *)
       match List.sort_uniq compare (List.filter_map (fun l -> List.assoc_opt l relocated)
-          (verify_cells cells ~wide:(wide ()) ~repeated)) with
+          (verify_cells cells ~repeated)) with
       | [] -> r,fixed,still,List.length relocated
       | keys ->
           if List.for_all (fun k -> List.mem k still) keys then fail "a relocated loop of the plan is not found";
           List.iter (fun (g,v) -> Printf.eprintf
             "loop %s of %s is planned as any other loop: its source cells are not its own at every trip\n%!" v g) keys;
-          plan_cells ~fixed ~still:(keys @ still) cells ~wide attempt
+          plan_cells ~fixed ~still:(keys @ still) cells attempt
 
 (* The unit whose cells a refusal names: a gadget, or the gadget that owns a run. *)
 let unit_of label = match String.rindex_opt label '#' with Some i -> String.sub label 0 i | None -> label
@@ -457,7 +458,7 @@ let prog ?cache ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runt
     (* A run found too large has every loop level walked; a written split, its depth. *)
     let written=split in
     let seen=ref (decompose,split) in
-    let (plan,decomposed),fixed,still,relocated=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+    let (plan,decomposed),fixed,still,relocated=plan_cells cells (fun ~fixed ~still ->
       fixed_units:=fixed;
       let (plan : Prog_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:1 (fun ~decompose ~split ->
         let split=List.map (fun (g,d) -> g,if List.mem_assoc g written then d else max_int) split in
@@ -576,7 +577,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
     id_charge (place cells lp ~base on placement) in
   let pl=planned ?cache lp (fun () ->
     let seen=ref (decompose,split) in
-    let (plan,decomposed),fixed,still,moved=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+    let (plan,decomposed),fixed,still,moved=plan_cells cells (fun ~fixed ~still ->
       fixed_units:=fixed;
       let (plan : Qppm_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:16 (fun ~decompose ~split ->
         keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
@@ -756,7 +757,7 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
     id_charge (place cells lp ~base on placement) in
   let seen=ref (decompose,[]) in
   let pl=planned ?cache lp (fun () ->
-    let (plan,decomposed),fixed,still,relocated=plan_cells cells ~wide:(fun () -> lp.program_all >= 0) (fun ~fixed ~still ->
+    let (plan,decomposed),fixed,still,relocated=plan_cells cells (fun ~fixed ~still ->
       fixed_units:=fixed;
       let (plan : Qec_plan.plan),decomposed=with_decomposition ~seen ~decompose:(fst !seen) ~max_split:0 (fun ~decompose ~split:_ ->
         keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
