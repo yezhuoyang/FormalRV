@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 230.27374500000002,
-    "certificate_md5": "0e892a25873fbbcb2295e58e23ab95da",
+    "cpu_seconds": 227.972141,
+    "certificate_md5": "51cf26dd17c68ce1a086a1d6ed76716f",
     "runtime": {
       "exact_ns": "14531601027040",
       "seconds": 14531.60102704,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 46,
-      "unit_instances": 6780,
-      "unit_applications_computed": 5669359,
-      "memo_hits": 7087322,
+      "unit_instances": 9194,
+      "unit_applications_computed": 5669371,
+      "memo_hits": 7087330,
       "certificates_checked": 0,
       "certificates": 59,
       "longest_unit_alone_ticks": 63329024,
@@ -23,30 +23,41 @@
         "readout", "relocAdder", "unaryQROMSegCoh"
       ],
       "decomposed": [],
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 5437,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 4238,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
     "longest_path_ticks": 14531601027040,
     "coverage": {
       "toffolis_scheduled": "6908051520",
-      "toffolis_in_source_census": "6908051520"
+      "toffolis_in_source_census": "6908051520",
+      "toffolis_by_service": {
+        "double_access_lookup_toffoli": "100394000",
+        "reaction_limited_carry_toffoli": "6807657520"
+      }
     },
     "engine": {
       "unit_forms": 46,
-      "unit_instances": 6780,
-      "unit_applications_computed": 5669359,
-      "memo_hits": 7087322,
+      "unit_instances": 9194,
+      "unit_applications_computed": 5669371,
+      "memo_hits": 7087330,
       "certificates_checked": 59,
       "certificates": 59,
       "longest_unit_alone_ticks": 63329024,
-      "walk_cpu_seconds": 186.78434700000003
+      "walk_cpu_seconds": 173.58203400000002
     }
   },
-  "cpu_seconds": 417.776103,
+  "cpu_seconds": 401.99541700000003,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/fr/hrs/GE2021Fixed.prog.cert",
-    "md5": "0e892a25873fbbcb2295e58e23ab95da",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/GE2021Fixed.prog.cert",
+    "md5": "51cf26dd17c68ce1a086a1d6ed76716f",
     "unit_schedules": 59,
     "checked": 59
   },
@@ -165,19 +176,16 @@
     },
     {
       "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime",
-      "joined_bytes_md5": "02920b185b87a26ae000aff7ec9ae935"
+      "joined_bytes_md5": "150371708510d1564558cfdc4130a338"
     },
     {
       "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services",
       "joined_bytes_md5": "6f9e5f47ff7c39bf55c5fd91cf41f0a0"
     }
   ],
-  "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
-  "uncommitted_sources": [
-    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime",
-    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services"
-  ],
-  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
+  "producing_executable_md5": "e315c619d039bf76f3cab8a718f88a04",
+  "uncommitted_sources": [],
+  "source_revision": "d31e3b730229ecf799ea49a0991d4546709b7100",
   "label": "GE2021Fixed.prog",
   "layer": "prog",
   "paper": "ge2021fixed",
@@ -213,9 +221,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "3da89b27741de325502d417baf183b71",
+    "check_report_md5": "52a695f429e9d9b48d405fb86ae63f8e",
     "spec_md5": "150371708510d1564558cfdc4130a338",
-    "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
+    "source_revision": "e0daa2384e1f20d4d94059108563baa3509a5e01",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

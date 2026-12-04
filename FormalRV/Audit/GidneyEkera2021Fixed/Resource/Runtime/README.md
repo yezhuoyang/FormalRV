@@ -20,6 +20,8 @@ GE2021's title machine at `d = 27` ([Inputs](../Inputs/README.md)).
 | `.qec` | 21,174,789,606,920 | 5.882 | [`GE2021Fixed.qec.json`](../Reports/HierarchicalRuntime/GE2021Fixed.qec.json) | 26.161 h |
 | System `D_sys` | 421,284,068,022,944 | 117.023 | [`GE2021Fixed.system.json`](../Reports/HierarchicalRuntime/GE2021Fixed.system.json) (VM, `--require-specs`) | 341.635 h |
 
+**The planner of 17 November 2026.** The three layer rows were regenerated on 3 December 2026 with `--hrs both` and `--hrs pin` by `export_hierarchy` (program row: built from 66e31ef6f, a clean archive; PPM and QEC rows: from 41e82881b and 42b7740e8, the same planner with a unit's cell needs in a hash set and its refusal text built lazily, certificates byte-identical) after the planner fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of the stage into units could drop a dependency). All three are unchanged, and so is `GE2021Fixed.expected_attempts.json` (regenerated for the reports' new digests). The GE2021 column is GE2021's rows after the same rerun (its PPM row rose by 0.064%).
+
 **Program, 4.04 h** (2.80 h at GE2021's 10 µs reaction): every carry Toffoli is one reaction. In
 GE2021's own reaction-limited model the GidneyEkera2021Fixed point is still faster than GE2021's 4.98 h:
 eight runway pieces of 300 bits make an addition 599 reaction times instead of 2,123, and a 64-entry

@@ -1,7 +1,7 @@
 {
   "schema": "expected-attempts-v2",
-  "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
-  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
+  "producing_executable_md5": "db055b904d0001e4f640abd3cba5c83d",
+  "source_revision": "e0daa2384e1f20d4d94059108563baa3509a5e01",
   "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
   "papers": {
     "ge2021fixed": {
@@ -20,7 +20,8 @@
         "N_L": "1930183217726",
         "N_T": "6933658065",
         "CCZ_type": "6908051520",
-        "T_plain": "0"
+        "T_plain": "0",
+        "synthesized_rotation_requests": "7661484"
       },
       "source_toffoli_census": "6908051520",
       "toffoli_construction": "one CCZ-type state per Toffoli",
@@ -57,6 +58,7 @@
           "change": "less the synthesis (approximation) error",
           "lambda_terms": [],
           "status": "ESTABLISHED",
+          "synthesis_error": "3/10000",
           "lambda": { "exact": "0", "value": 0.0 },
           "noiseless_bound": "2479/2500",
           "success_lower_bound": 0.9916,
@@ -306,15 +308,15 @@
       "reports": {
         "prog": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.prog.json",
-          "md5": "3b9f2ed91ef19f3b5b00f6b191f04a93"
+          "md5": "5f04b6e489ea0d60444745a7466e1b01"
         },
         "qppm": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.qppm.json",
-          "md5": "00aaa584ff37a02725b1d02176cc6135"
+          "md5": "6c067a5796331ad2795dc80d6b3b22c2"
         },
         "qec": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.qec.json",
-          "md5": "0d99682862f99024075cd03f9c2fe14a"
+          "md5": "8af7e71b779eabc9258d9db78df55e00"
         }
       }
     }
