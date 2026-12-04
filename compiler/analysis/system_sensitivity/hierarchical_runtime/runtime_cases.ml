@@ -452,6 +452,65 @@ let () =
     (* the plan made first, on the first trip's placement, leaves its instance behind *)
     check "a loop whose cell is read after it: one form, a placement a trip"
       (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
+    (* ---- REVIEW round 2 (hrs-review-20261204) ---- *)
+    let r2_wide ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
+      ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
+    let r2_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
+    let r2_cmp ?(timed=[]) name file =
+      Printf.printf "REVIEW2 %s: narrow=%s wide=%s\n%!" name (r2_try (fun () -> walk ~timed file)) (r2_try (fun () -> r2_wide ~timed file)) in
+    let g_w = gadget "w" [] ["extract Data[1][0] rounds=500 using ancilla[5,6) -> syndrome[200,700)"] in
+    let g_p = gadget "p" [] ["parity c[60,61) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)";"when c[60,61):";
+      "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
+    let g_s = gadget "s" ["cb"] ["extract Aux[0][0] rounds=2000 using ancilla[0,1) -> syndrome[0,2000)";
+      "measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)"] in
+    let call g = g^"("^rest^")" and calls g cb = Printf.sprintf "%s(%d, %s)" g cb rest in
+    (* T11: the unit memo. The parity unit p is applied twice at the same relative wires;
+       between the two a late store raises Program_all's write mark but not its access
+       mark, which alone decides whether a record keys the unit. *)
+    let gs = g_w @ g_p @ g_s in
+    r2_cmp "T11 w; p; s(7); p" (stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"]);
+    r2_cmp "T11b w; s(7); p (control)" (stage ~gadgets:gs [call "w";calls "s" 7;call "p"]);
+    (* T12: a store in one unit and a wide parity in a later unit of the same trip, relocated *)
+    let r2_loop n = stage ~gadgets:gs [call "w";Printf.sprintf "for 0 <= i < %d:" n;("  s(i*3 + 7, "^rest^")");("  "^call "p")] in
+    let r2_unr n = stage ~gadgets:gs (call "w" :: List.concat (List.init n (fun i -> [calls "s" (i*3+7);call "p"]))) in
+    List.iter (fun n -> r2_cmp (Printf.sprintf "T12 %d trips of s; p, written out" n) (r2_unr n);
+      r2_cmp (Printf.sprintf "T12 %d trips of s; p, looped" n) (r2_loop n)) [1;4;12];
+    (* T13: the shared-call memo: mid (walked) calls p; visited before and after a late store *)
+    let gm = gs @ gadget "mid" [] [call "p"] in
+    r2_cmp ~timed:["p";"s";"w"] "T13 w; mid; mid; s(7); mid" (stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"]);
+    (* T14: nested relocated loops, then a wide parity *)
+    let g_t = gadget "t" ["cb"] ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)";
+      "frame on source c[cb] X[Data[0][0]]";"extract Data[0][0] rounds=1 using ancilla[0,5) -> syndrome[0,5)";"decode rounds=1 syndrome[0,5)"] in
+    let par_all = ["parity c[60,61) <- ⊕ k < 40 . (source c[k] ∧ 1)";"when c[60,61):";
+      "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
+    r2_cmp "T14 nest then parity, looped" (stage ~gadgets:g_t (["for 0 <= i < 3:";"  for 0 <= j < 4:";("    t(i*13 + j*3 + 1, "^rest^")")] @ par_all));
+    r2_cmp "T14 nest then parity, written out" (stage ~gadgets:g_t (List.concat (List.init 3 (fun i -> List.init 4 (fun j -> calls "t" (i*13+j*3+1)))) @ par_all));
+    (* T15: a guard around a wide parity inside every trip *)
+    let g_t2 = gadget "t" ["cb"] ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";"source c[cb] <- c[0,3)";
+      "when source c[cb]:";"  parity c[60,61) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)";"when c[60,61):";
+      "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
+    r2_cmp "T15 guarded parity in every trip, looped" (stage ~gadgets:g_t2 ["for 0 <= i < 4:";("  t(i*3 + 7, "^rest^")")]);
+    r2_cmp "T15 guarded parity in every trip, written out" (stage ~gadgets:g_t2 (List.init 4 (fun i -> calls "t" (i*3+7))));
+    let r2_sound ?(timed=[]) name file =
+      let n=walk ~timed file and w=r2_wide ~timed file in
+      check (Printf.sprintf "REVIEW2 %s: wide %d below the exact %d" name w n) (w >= n) in
+    r2_sound "T11 unit memo: Program_all's write mark not in the key (w; p; s(7); p)"
+      (stage ~gadgets:gs [call "w";call "p";calls "s" 7;call "p"]);
+    r2_sound ~timed:["p";"s";"w"] "T13 shared-call memo: Program_all's write mark not in the key (w; mid; mid; s(7); mid)"
+      (stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"]);
+    (* Claim (3): stages that name no Program_all: the ticks and every certificate *)
+    let r2_digest ?(timed=[]) file =
+      let lp=Longest_path.create `Generate in
+      let r=Layer_runtime.qec ~lp ~services ~timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file in
+      let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.certificates []) in
+      Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) in
+    List.iteri (fun i (timed,file) -> Printf.printf "REVIEW3 %d %s\n%!" i (r2_try (fun () -> 0) |> fun _ -> try r2_digest ~timed file with e -> Printexc.to_string e))
+      [[],looped [];[],looped (reader "10");[],unrolled [];[],r2_loop 12;[],r2_unr 12;
+       ["p";"s";"w"],stage ~gadgets:gm [call "w";call "mid";call "mid";calls "s" 7;call "mid"];
+       [],stage ~gadgets:g_t (["for 0 <= i < 3:";"  for 0 <= j < 4:";("    t(i*13 + j*3 + 1, "^rest^")")] @ par_all);
+       [],stage ~gadgets:g_t2 ["for 0 <= i < 40:";("  t(i*3 + 7, "^rest^")")];
+       [],stage ~gadgets:(gadget "t" ["cb"] trip) ["for 0 <= i < 200:";("  t(i*3 + 7, "^rest^")")];
+       ["t"],stage ~gadgets:(gadget "t" ["cb"] trip @ gadget "mid" ["b"] ["t(b, "^rest^")"]) ["for 0 <= i < 40:";("  mid(i*3 + 7, "^rest^")")]];
     (* A wide parity (`walk wide-parities`) reads every source cell at once, the cells
        of a relocated loop's frame included: after the loop, and inside it. The rounds
        under its outcome wait for the parity, which waits for the latest store. The loop
