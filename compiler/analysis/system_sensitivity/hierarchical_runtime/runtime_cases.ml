@@ -1110,6 +1110,68 @@ let () =
       [[],["p";"s"],unrolled ~g:(g_p 40) 40 [] par;[],["p";"s"],looped ~g:(g_p 40) 40 [] par;[],["h";"p";"s"],looped ~g:(g_h @ g_p 4) 24 late [];
        [],["s"],t3 lp3 16;[],["p";"s";"w"],t11;["mid"],["p";"s";"w"],t13;["mid"],m,t13b] in
 
+  (* ---- REVIEW round 5 (hrs-review-20261204): the prog layer ---- *)
+  let () =
+    let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
+    let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in
+    let r5_run ?(decompose=[]) macros lines =
+      let lp=Longest_path.create `Generate in
+      let r=Layer_runtime.prog ~lp ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines) in
+      lp,r in
+    let program ?(c="1000") lines = Printf.sprintf "program p[q: 9, c: %s]:" c :: List.map (fun l -> "  "^l) lines in
+    let gadget head body = head :: List.map (fun l -> "  "^l) body @ [""] in
+    let tof k a = List.init k (fun _ -> Printf.sprintf "CCX(%d, %d, %d)" a (a+1) (a+2)) in
+    let parity n = Printf.sprintf "when ⊕ k < %d . (c[k*3 + 7] ∧ 1 != 0):" n in
+    let ind l = List.map (fun x -> "  "^x) l in
+    let g_s = gadget "gadget s[q: 9, c: 1000](cb):" (tof 1 0 @ ["measure (2) ↦ c[cb]"]) in
+    let g_s20 = gadget "gadget s[q: 9, c: 1000](cb):" (tof 20 0 @ ["measure (2) ↦ c[cb]"]) in
+    let g_w = gadget "gadget w[q: 9]():" (tof 5 6) in
+    let g_pm n = gadget "gadget pm[q: 9, c: 1000]():" (parity n :: ind ["measure (6) ↦ c[500]"]) in
+    let g_r = gadget "gadget r[q: 9, c: 1000]():" ["when c[500]:";"  CCX(3, 4, 5)"] in
+    let g_pn n = gadget "gadget pn[q: 9, c: 1000]():" (parity n :: ind ("when c[2]:" :: ind (tof 1 6))) in
+    let g_np n = gadget "gadget np[q: 9, c: 1000]():" ("when c[2]:" :: ind (parity n :: ind (tof 1 6))) in
+    let g_h = gadget "gadget h[q: 9, c: 1000]():" (tof 5 3 @ ["measure (5) ↦ c[2]"]) in
+    let g_p n = gadget "gadget p[q: 9, c: 1000]():" (parity n :: ind (tof 1 6)) in
+    let big = "4611686018427387899" in
+    let g_x = gadget "gadget x[q: 9, c: 4611686018427387900]():" (tof 3 0 @ ["measure (2) ↦ c["^big^"]"]) in
+    let g_y = gadget "gadget y[q: 9, c: 4611686018427387900]():" ["when c["^big^"]:";"  CCX(6, 7, 8)"] in
+    let g_z = gadget "gadget z[q: 9, c: 4611686018427387900]():" (tof 1 3 @ ["measure (5) ↦ c[9]"]) in
+    let cases = [
+      (* 0..2: a measurement under a parity guard, read later *)
+      "A pm then r",[],["pm";"r";"s"],g_s @ g_pm 4 @ g_r @ program (List.init 4 (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) @ ["pm() @ id()";"r() @ id()"]);
+      "A pm then r, looped",[],["pm";"r";"s"],g_s @ g_pm 4 @ g_r @ program ["for 0 <= i < 4:";"  s(i*3 + 7) @ id()";"pm() @ id()";"r() @ id()"];
+      (* nested guards *)
+      "N parity { record }",[],["h";"pn";"s"],g_s @ g_h @ g_pn 4 @ program ("h() @ id()" :: List.init 4 (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) @ ["pn() @ id()"]);
+      "N record { parity }",[],["h";"np";"s"],g_s @ g_h @ g_np 4 @ program ("h() @ id()" :: List.init 4 (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) @ ["np() @ id()"]);
+      "N record { parity }, looped",[],["h";"np";"s"],g_s @ g_h @ g_np 4 @ program ["h() @ id()";"for 0 <= i < 4:";"  s(i*3 + 7) @ id()";"np() @ id()"];
+      (* a store and a parity in two units of one trip of a relocated loop *)
+      "T12 4",[],["p";"s";"w"],g_w @ g_p 4 @ g_s20 @ program ("w() @ id()" :: List.concat (List.init 4 (fun i -> [Printf.sprintf "s(%d) @ id()" (i*3+7);"p() @ id()"])));
+      "T12 4 looped",[],["p";"s";"w"],g_w @ g_p 4 @ g_s20 @ program ["w() @ id()";"for 0 <= i < 4:";"  s(i*3 + 7) @ id()";"  p() @ id()"];
+      "T12 30",[],["p";"s";"w"],g_w @ g_p 30 @ g_s20 @ program ("w() @ id()" :: List.concat (List.init 30 (fun i -> [Printf.sprintf "s(%d) @ id()" (i*3+7);"p() @ id()"])));
+      "T12 30 looped",[],["p";"s";"w"],g_w @ g_p 30 @ g_s20 @ program ["w() @ id()";"for 0 <= i < 30:";"  s(i*3 + 7) @ id()";"  p() @ id()"];
+      (* the record whose index is the sentinel's (max_int - 4), and a parity after it *)
+      "X sentinel-index record",[],["x";"y";"z"],g_x @ g_y @ g_z @ program ~c:"4611686018427387900" ["x() @ id()";"z() @ id()";"y() @ id()"];
+      "X2 sentinel-index record read after a later store of another record",[],["x";"y";"z5"],g_x @ g_y
+        @ gadget "gadget z5[q: 9, c: 4611686018427387900]():" (tof 5 3 @ ["measure (5) ↦ c[9]"]) @ program ~c:"4611686018427387900" ["x() @ id()";"z5() @ id()";"y() @ id()"];
+      "X3 an index one below the sentinel",[],["x";"y";"z5"],
+        gadget "gadget x[q: 9, c: 4611686018427387900]():" (tof 3 0 @ ["measure (2) ↦ c[4611686018427387898]"])
+        @ gadget "gadget y[q: 9, c: 4611686018427387900]():" ["when c[4611686018427387898]:";"  CCX(6, 7, 8)"]
+        @ gadget "gadget z5[q: 9, c: 4611686018427387900]():" (tof 5 3 @ ["measure (5) ↦ c[9]"]) @ program ~c:"4611686018427387900" ["x() @ id()";"z5() @ id()";"y() @ id()"];
+      (* a parity guard around a call of a separate unit that stores *)
+      "B parity guard around a storing unit",[],["s";"h"],g_s @ g_h @ program (List.init 4 (fun i -> Printf.sprintf "s(%d) @ id()" (i*3+7)) @ [parity 4;"  h() @ id()"]);
+    ] in
+    List.iter (fun (name,decompose,macros,lines) ->
+      let t f = try string_of_int (f ()) with e -> "EXN "^Printexc.to_string e in
+      let w f = t (fun () -> let lp=Longest_path.create `Generate in
+        (Layer_runtime.prog ~lp ~wide_parity:2 ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
+          ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (f ())).ticks) in
+      Printf.printf "REVIEW5 %s: exact=%s wide=%s\n%!" name (t (fun () -> (snd (r5_run ~decompose macros lines)).ticks)) (w (fun () -> parse lines))) cases;
+    List.iteri (fun i (name,decompose,macros,lines) ->
+      let d=try let lp,r=r5_run ~decompose macros lines in
+        let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.Longest_path.certificates []) in
+        Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) with e -> Printexc.to_string e in
+      Printf.printf "REVIEW5D %d %s: %s\n%!" i name d) cases in
   (* A known over-approximation, pinned: the lagging-wire rule. A unit whose wires are
      ready more than its own length apart starts its early wire at the late one less that
      length, so the early wire leaves the unit later than its events need (here at 91 and
