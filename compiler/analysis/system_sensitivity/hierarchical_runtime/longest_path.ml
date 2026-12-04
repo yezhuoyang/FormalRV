@@ -992,7 +992,10 @@ let compact lp =
    and each shared call read once (only shared calls are shared nodes). A
    shared call contributes the records that outlive it: a record of the frame
    of a gadget called inside dies with that call. [shared] holds, per shared
-   call, its wires and the records that outlive it. *)
+   call, its wires and the records that outlive it, and [ints] counts the
+   entries' words, so that the walk can drop the table (a cache) past a budget. *)
+type contents_cache = { calls : (int, int array * int array) Hashtbl.t; mutable ints : int }
+let new_contents_cache () = { calls=Hashtbl.create 256; ints=0 }
 let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
   let wires=Hashtbl.create 64 and recs=Hashtbl.create 64 in
   let seen_inst=Hashtbl.create 64 and seen_shared=Hashtbl.create 16 in
@@ -1023,7 +1026,7 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
   let sorted t = let a=Array.of_seq (Hashtbl.to_seq_keys t) in Array.sort Int.compare a; a in
   sorted wires,sorted recs
 and shared_contents lp shared id b =
-  match Hashtbl.find_opt shared id with
+  match Hashtbl.find_opt shared.calls id with
   | Some s -> s
   | None ->
       let w,r=plan_contents lp shared b in
@@ -1031,7 +1034,8 @@ and shared_contents lp shared id b =
       let outlive=List.filter (fun x -> let s=lp.record_scope.(x) in s < 0 || Hashtbl.mem lp.loops s) (Array.to_list r) in
       if List.exists (fun x -> lp.record_kind.(x)<>k_marks) outlive then fail "a range outside a gadget's frame";
       let s=(w,Array.of_list outlive) in
-      Hashtbl.add shared id s; s
+      Hashtbl.add shared.calls id s;
+      shared.ints<-shared.ints+Array.length w+Array.length (snd s); s
 
 (* The frames a call opens: those of the records its body's own units touch
    (a record of a gadget's frame is touched only by units of its calls). *)
@@ -1284,7 +1288,7 @@ let checker_of lp = { lp with mode=`Check; memo=Unit_memo.create 4096; certifica
 let walk lp (plan:Layer_walk.execution_plan) =
   let st={frontier=Array.make 4096 0;wmark=Array.make 4096 0;amark=Array.make 4096 0;epoch_of=Array.make 4096 0;
     epochs=Array.make 16 0;ranges=Hashtbl.create 64;makespan=0;counts=Hashtbl.create 16} in
-  let shared=Hashtbl.create 256 and nodes=Node_key.create 256 in
+  let shared=new_contents_cache () and nodes=Node_key.create 256 in
   (* The records of the guards around what is being walked, innermost first,
      and the latest write of any of them: the floor of every unit under them. *)
   let guards=ref [] in
@@ -1302,12 +1306,26 @@ let walk lp (plan:Layer_walk.execution_plan) =
     | Plan_charges cs | Plan_seq (Plan_charges cs,_) ->
         List.filter_map (fun (tag,n) -> if tag=Layer_walk.trip_tag then Some (Z.to_int n) else None) cs
     | _ -> [] in
-  (* The wires and records of a shared call or a loop body, once per node. *)
-  let contents (p:Layer_walk.execution_plan) = match p with
-    | Plan_shared (id,b) -> shared_contents lp shared id b
-    | _ -> (match Node_key.find_opt nodes p with
-        | Some c -> c
-        | None -> let c=plan_contents lp shared p in Node_key.add nodes p c; c) in
+  (* The wires and records of a shared call or a loop body, once per node.
+     These tables are a cache: past [contents_budget] words in all
+     (FORMALRV_HRS_CONTENTS_INTS) both start again, and a node's contents are
+     computed afresh, the same. A stage whose shared calls are many and found
+     again rarely kept every call's contents otherwise (Jacinto2026's PPM
+     stage after the planner fix of 17 November 2026: about 6 KB per unit
+     applied, 17 GB after 16 minutes). *)
+  let contents_budget=match Sys.getenv_opt "FORMALRV_HRS_CONTENTS_INTS" with
+    | Some v -> int_of_string v | None -> 200_000_000 in
+  let contents (p:Layer_walk.execution_plan) =
+    let c=match p with
+      | Plan_shared (id,b) -> shared_contents lp shared id b
+      | _ -> (match Node_key.find_opt nodes p with
+          | Some c -> c
+          | None -> let (w,r) as c=plan_contents lp shared p in Node_key.add nodes p c;
+              shared.ints<-shared.ints+Array.length w+Array.length r; c) in
+    if shared.ints > contents_budget then begin
+      Hashtbl.reset shared.calls; Node_key.reset nodes; shared.ints<-0
+    end;
+    c in
   let scoped=Hashtbl.length lp.scopes > 0 in
   let inst_scopes=Hashtbl.create 1024 and call_scopes=Hashtbl.create 1024 in
   let opens id b = if not scoped then [] else match Hashtbl.find_opt call_scopes id with
