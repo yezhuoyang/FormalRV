@@ -491,6 +491,15 @@ let () =
       "  extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"  decode rounds=300 syndrome[200,500)"] in
     r2_cmp "T15 guarded parity in every trip, looped" (stage ~gadgets:g_t2 ["for 0 <= i < 4:";("  t(i*3 + 7, "^rest^")")]);
     r2_cmp "T15 guarded parity in every trip, written out" (stage ~gadgets:g_t2 (List.init 4 (fun i -> calls "t" (i*3+7))));
+    (* T16: the loop recurrence alone: a late store on its own chain, then a loop whose
+       body is a wide parity unit (no store in the body), many trips *)
+    List.iter (fun n ->
+      r2_cmp (Printf.sprintf "T16 s(7); %d trips of p, looped" n) (stage ~gadgets:gs [calls "s" 7;Printf.sprintf "for 0 <= i < %d:" n;"  "^call "p"]);
+      r2_cmp (Printf.sprintf "T16 s(7); %d trips of p, written out" n) (stage ~gadgets:gs (calls "s" 7 :: List.init n (fun _ -> call "p")));
+      r2_cmp (Printf.sprintf "T16b w; %d trips of p; s(7) in the middle, looped" n)
+        (stage ~gadgets:gs ([call "w";Printf.sprintf "for 0 <= i < %d:" n;"  "^call "p";calls "s" 7;Printf.sprintf "for 0 <= i < %d:" n;"  "^call "p"]));
+      r2_cmp (Printf.sprintf "T16b w; %d trips of p; s(7) in the middle, written out" n)
+        (stage ~gadgets:gs (call "w" :: List.init n (fun _ -> call "p") @ [calls "s" 7] @ List.init n (fun _ -> call "p")))) [3;20];
     let r2_sound ?(timed=[]) name file =
       let n=walk ~timed file and w=r2_wide ~timed file in
       check (Printf.sprintf "REVIEW2 %s: wide %d below the exact %d" name w n) (w >= n) in
@@ -798,6 +807,61 @@ let () =
     and written = tree @ v @ program (List.concat (List.init 2 (fun i ->
       Printf.sprintf "v(%d) @ id()" i :: List.init 2 (fun j -> Printf.sprintf "tree(2, %d) @ id()" (7+3*j+6*i))))) in
     same "PPM: a tree of calls in a nest whose outer trips differ" (walk written) [walk lookups];
+    (* ---- REVIEW round 3 (hrs-review-20261204): the PPM layer ---- *)
+    let r3_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
+    let r3_wide ?(timed=[]) ?(decompose=[]) lines = (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed ~decompose
+      ~wide_parity:2 ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
+    let r3_cmp ?(timed=[]) ?(decompose=[]) name lines =
+      Printf.printf "REVIEW3P %s: narrow=%s wide=%s\n%!" name (r3_try (fun () -> walk ~timed ~decompose lines))
+        (r3_try (fun () -> r3_wide ~timed ~decompose lines)) in
+    let gw = ["gadget w():";"  for 0 <= g < 30:";"    measure Z q[1] Z q[0] -> m[g+10]"] in
+    let gp = ["gadget p():";"  parity m[0] <- ⊕ k < 4 . (c[3·k + 7] ∧ 1 != 0)";"  when m[0]:";"    frame X q[1]";
+      "  for 0 <= g < 20:";"    measure Z q[1] Z q[0] -> m[g+10]"] in
+    let gs = ["gadget s(cb):";"  for 0 <= g < 200:";"    measure Z q[2] Z q[3] -> m[g+40]";"  measure Z q[2] -> c[cb]"] in
+    let gt = ["gadget t(cb):";"  measure Z q[2] Z q[3] -> m[50]";"  when m[50]:";"    frame X q[3]";"  measure Z q[2] -> c[cb]"] in
+    let gt2 = ["gadget t2(cb):";"  for 0 <= g < 30:";"    measure Z q[2] Z q[3] -> m[g+40]";"  measure Z q[2] -> c[cb]"] in
+    let all = gw @ gp @ gs @ gt @ gt2 in
+    let pr = function l -> all @ program l in
+    (* P11: the unit memo (T11 at the PPM layer) *)
+    r3_cmp "P11 w; p; s(7); p" (pr ["w() @ id()";"p() @ id()";"s(7) @ id()";"p() @ id()"]);
+    (* P5: a guarded wide parity before a relocated loop that stores the cells it reads *)
+    let head = ["s(2) @ id()";"when c[2]:";"  parity m[0] <- ⊕ k < 4 . (c[3·k + 7] ∧ 1 != 0)"] in
+    r3_cmp "P5 looped" (pr (head @ ["for 0 <= i < 4:";"  t(3·i+7) @ id()"]));
+    r3_cmp "P5 written out" (pr (head @ List.init 4 (fun i -> Printf.sprintf "t(%d) @ id()" (3*i+7))));
+    (* P9: a wire-bound relocated loop (skipped cycles), then a wide parity over its cells *)
+    let tail n = [Printf.sprintf "parity m[0] <- ⊕ k < %d . (c[3·k + 7] ∧ 1 != 0)" n;"when m[0]:";"  frame X q[1]";
+      "for 0 <= g < 100:";"  measure Z q[1] Z q[0] -> m[g+10]"] in
+    List.iter (fun n ->
+      r3_cmp (Printf.sprintf "P9 %d looped" n) (pr (["for 0 <= i < " ^ string_of_int n ^ ":";"  t2(3·i+7) @ id()"] @ tail n));
+      r3_cmp (Printf.sprintf "P9 %d written out" n) (pr (List.init n (fun i -> Printf.sprintf "t2(%d) @ id()" (3*i+7)) @ tail n))) [4;40];
+    (* P12: a store and a wide parity in two units of one trip *)
+    List.iter (fun n ->
+      r3_cmp (Printf.sprintf "P12 %d looped" n) (pr ["w() @ id()";"for 0 <= i < " ^ string_of_int n ^ ":";"  s(3·i+7) @ id()";"  p() @ id()"]);
+      r3_cmp (Printf.sprintf "P12 %d written out" n) (pr ("w() @ id()" :: List.concat (List.init n (fun i -> [Printf.sprintf "s(%d) @ id()" (3*i+7);"p() @ id()"]))))) [4;12];
+    (* P16: a relocated loop inside a gadget walked through its calls, called twice, then a parity *)
+    let gm = all @ ["gadget mid(b):";"  for 0 <= i < 4:";"    t2(b+3·i) @ id()"] in
+    r3_cmp ~timed:["t2";"w";"p"] "P16 walked mid, looped" (gm @ program ["mid(7) @ id()";"mid(40) @ id()";"p() @ id()"]);
+    r3_cmp ~timed:["t2";"w";"p"] "P16 written out" (gm @ program (List.init 4 (fun i -> Printf.sprintf "t2(%d) @ id()" (7+3*i))
+      @ List.init 4 (fun i -> Printf.sprintf "t2(%d) @ id()" (40+3*i)) @ ["p() @ id()"]));
+    (* P17: a wide parity in the trip of a loop over a walked gadget, many trips *)
+    let gq = all @ ["gadget q(b):";"  t2(b) @ id()";"  p() @ id()"] in
+    List.iter (fun n ->
+      r3_cmp ~timed:["t2";"p"] (Printf.sprintf "P17 %d looped" n) (gq @ program ["for 0 <= i < " ^ string_of_int n ^ ":";"  q(3·i+7) @ id()"]);
+      r3_cmp ~timed:["t2";"p"] (Printf.sprintf "P17 %d written out" n) (gq @ program (List.init n (fun i -> Printf.sprintf "q(%d) @ id()" (3*i+7))))) [4;30];
+    (* Claim (3) at the PPM layer: no Program_all, the ticks and every certificate *)
+    let r3_digest ?(timed=[]) lines =
+      let lp=Longest_path.create `Generate in
+      let r=Layer_runtime.qppm ~lp ~services ~timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[]
+        (Qppm_parse.parse_file (String.concat "\n" (lines @ [""]))) in
+      let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.certificates []) in
+      Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) in
+    List.iteri (fun i (timed,lines) -> Printf.printf "REVIEW3D %d %s\n%!" i (try r3_digest ~timed lines with e -> Printexc.to_string e))
+      [[],pr ["w() @ id()";"p() @ id()";"s(7) @ id()";"p() @ id()"];
+       [],pr (["for 0 <= i < 40:";"  t2(3·i+7) @ id()"] @ tail 40);
+       [],pr ["w() @ id()";"for 0 <= i < 12:";"  s(3·i+7) @ id()";"  p() @ id()"];
+       ["t2";"w";"p"],gm @ program ["mid(7) @ id()";"mid(40) @ id()";"p() @ id()"];
+       ["t2";"p"],gq @ program ["for 0 <= i < 30:";"  q(3·i+7) @ id()"];
+       [],lookups;[],varying;[],nest];
     same "PPM: the tree walked through its calls, in the nest and written out"
       (walk ~decompose:["tree"] written) [walk ~decompose:["tree"] lookups];
     (* A known over-approximation, pinned: a gadget that calls itself and is walked through
