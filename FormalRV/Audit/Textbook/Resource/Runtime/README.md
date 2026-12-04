@@ -57,11 +57,17 @@ FORMALRV_HRS_PLAN_CACHE=0 OCAMLRUNPARAM=o=40 compiler/_build/default/analysis/sy
 | `.qec` | 271,180,352,386,650,000 | 3,138.66 | ×2,879 | `Textbook.qec.json` |
 | System `D_sys` | 337,028,142,051,340,311 | 3,900.79 | ×275 | `Textbook.system.json` (VM, `--require-specs`) |
 
-Each report records the revision and executable that made it: the `.prog` report `8689fa57`
-(executable md5 `090e7bf1`, 1.36 GB footprint, 4.6 min), the `.qppm` report `52d26334` (`095a686d`,
-11.4 GB, 19 min) and the `.qec` report `41a8629b` (`ba2444a2`, 9.7 GB, 29 min; its stage uses
-`walk shared-calls`). Every run is `--hrs both` with `FORMALRV_HRS_PLAN_CACHE=0` and
-`OCAMLRUNPARAM=o=40`.
+**The planner of 17 November 2026.** The three reports were regenerated on 3 December 2026 with
+`--hrs both` and `--hrs pin` after the planner fix of 17 November 2026
+([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known
+limits": a cut of the stage into units could drop a dependency), by `export_hierarchy` built from a
+clean archive of 66e31ef6f: the program row as archived (318 CPU-s), the PPM row with
+`source_events.ml` of 42b7740e8, which keeps a unit's cell needs in a hash set and builds its
+refusal text lazily (1,248 CPU-s), and the QEC row with that file and `layer_runtime.ml` of
+fa051afe1, which keeps one memo entry, not two, for a rotation run that moves (12,606 CPU-s, a 15 GB
+footprint); certificates byte-identical across these builds. All three rows are unchanged. Each
+report records the binary's MD5 and the revision it was run at. Every run is `--hrs both` with
+`FORMALRV_HRS_PLAN_CACHE=0` and `OCAMLRUNPARAM=o=40`.
 
 ## Why each row is what it is
 

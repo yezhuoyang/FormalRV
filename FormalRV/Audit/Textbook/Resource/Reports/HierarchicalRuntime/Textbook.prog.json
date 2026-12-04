@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 268.435124,
+    "cpu_seconds": 311.38034899999997,
     "certificate_md5": "b8cc4402d2a14a4a688cde76b783fdad",
     "runtime": {
       "exact_ns": "15822177361920000",
@@ -21,14 +21,22 @@
         "measurePhase", "nparH", "swapW"
       ],
       "decomposed": [ "qftInv" ],
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 4096,
+        "relocated_loops": 0,
+        "cells_of_relocated_loops": 0,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
     "longest_path_ticks": 31644354723840,
     "coverage": {
       "toffolis_scheduled": "1582217736192",
-      "toffolis_in_source_census": "1582217736192"
+      "toffolis_in_source_census": "1582217736192",
+      "toffolis_by_service": { "reaction_limited_toffoli": "1582217736192" }
     },
     "engine": {
       "unit_forms": 4110,
@@ -38,12 +46,12 @@
       "certificates_checked": 4119,
       "certificates": 4119,
       "longest_unit_alone_ticks": 1885140,
-      "walk_cpu_seconds": 5.654928999999981
+      "walk_cpu_seconds": 5.286991999999998
     }
   },
-  "cpu_seconds": 275.00407599999994,
+  "cpu_seconds": 317.6374789999999,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/tb.prog.cert",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Textbook.prog.cert",
     "md5": "b8cc4402d2a14a4a688cde76b783fdad",
     "unit_schedules": 4119,
     "checked": 4119
@@ -122,9 +130,9 @@
       "joined_bytes_md5": "32dc76ccfbf6394037d53e120e8e1ba2"
     }
   ],
-  "producing_executable_md5": "090e7bf1fb24e5a0b8d94a423c68821d",
+  "producing_executable_md5": "e315c619d039bf76f3cab8a718f88a04",
   "uncommitted_sources": [],
-  "source_revision": "8689fa5785d48815f095357f3ef292947fd6edca",
+  "source_revision": "1b7b43412a37fd3d7b9a9fc6c919e6e8e12c9572",
   "label": "Textbook.prog",
   "layer": "prog",
   "paper": "textbook",
@@ -160,9 +168,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "ab8502372549cd75d75e230806d9e381",
+    "check_report_md5": "0d0750e40d48b6f33c88e6a5a7e4c7ad",
     "spec_md5": "553c33369f0a2e6511d371fc90410abc",
-    "source_revision": "8689fa5785d48815f095357f3ef292947fd6edca",
+    "source_revision": "b666993383c74fad8c2febc54d58c0a27a34b5ae",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

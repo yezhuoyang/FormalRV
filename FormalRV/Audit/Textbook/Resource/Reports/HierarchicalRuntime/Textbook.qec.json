@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 1647.261913,
+    "cpu_seconds": 12545.565199,
     "certificate_md5": "9a6f25ff75eb0398fabb660b7ff40129",
     "runtime": {
       "exact_ns": "271180352386650000",
@@ -26,7 +26,14 @@
         "!ctl!ctrlCompare", "!ctl!condAdd", "!ctl!cAddModN", "qftInv"
       ],
       "data_blocks": 12297,
-      "unresolved_branches": 2049
+      "unresolved_branches": 2049,
+      "source_cells": {
+        "cells_named_by_their_index": 0,
+        "relocated_loops": 0,
+        "cells_of_relocated_loops": 0,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -48,12 +55,12 @@
       "certificates_checked": 48,
       "certificates": 48,
       "longest_unit_alone_ticks": 8409140,
-      "walk_cpu_seconds": 79.44116600000029
+      "walk_cpu_seconds": 57.5410759999977
     }
   },
-  "cpu_seconds": 1731.278884,
+  "cpu_seconds": 12606.000116,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/tb.qec.cert",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Textbook.qec.cert",
     "md5": "9a6f25ff75eb0398fabb660b7ff40129",
     "unit_schedules": 48,
     "checked": 48
@@ -162,16 +169,16 @@
     },
     {
       "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.qec.runtime",
-      "joined_bytes_md5": "10623ab7fce8c9a6e3357b588246e5f8"
+      "joined_bytes_md5": "192ec7399b566036a235e0f39fde9d2f"
     },
     {
       "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.qec.services",
       "joined_bytes_md5": "c31ab7b74271a20ae45d3fd835d46bbd"
     }
   ],
-  "producing_executable_md5": "ba2444a2d36c52e5068eb14216080a78",
+  "producing_executable_md5": "9b072c760be2d20766d81928ec0054af",
   "uncommitted_sources": [],
-  "source_revision": "41a8629b14d239ae6fcf36f1086e2ae73ba8eaf5",
+  "source_revision": "fa051afe11b706701f9d9a7cacecae28a91a0d6f",
   "label": "Textbook.qec",
   "layer": "qec",
   "paper": "textbook",
@@ -207,9 +214,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "4108499028feb42f2c41397b6f4fc522",
+    "check_report_md5": "49fe8338d116536bbfca4d48ea972345",
     "spec_md5": "192ec7399b566036a235e0f39fde9d2f",
-    "source_revision": "41a8629b14d239ae6fcf36f1086e2ae73ba8eaf5",
+    "source_revision": "b666993383c74fad8c2febc54d58c0a27a34b5ae",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
