@@ -233,7 +233,7 @@ reason (`assumed_source`) and use the paper's own algorithm success as `source_s
 |---|---:|---:|
 | GE2021 prog / PPM / QEC | 11 min / 38 min / about 50 min | 3.5 / 4.1 / 9.6 GB |
 | Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
-| CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 1.5 h | 7.4 / 11.8 / 13.9 GB |
+| CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 34 min | 7.4 / 11.8 / below 5 GB |
 | Zhou2025 prog / PPM / QEC | 9 min / 58 min / 1.4 h | 3.0 / 12.0 / 6.0 GB |
 | Jacinto2026 prog / PPM / QEC | 1.0 h / 11.3 h / 11.9 h (checked beside) | 3.4 / 10.5 / 5.9 GB |
 
@@ -339,7 +339,8 @@ error names the unit:
   selection cell before, after and between entries and on the loop pattern of the stage (looped,
   unrolled, timed), and catches the removal of the wide read, of the ordering of a later store and
   of the chaining of wide events. Stages that do not name the option give byte-identical
-  certificates.
+  certificates. The full QEC row with the option plans in 1,974 CPU-s below 5 GB and equals its
+  value of before the fix, 3,795,181,144,287,000,000 ns.
 - **Jacinto2026's PPM walk (2026-12-04).** With the corrected planner the stage plans to 101,410
   unit instances (18,976 before) and its shared calls are rarely found again. The walk kept the
   wires and records of every shared call and loop body it met (`Longest_path.shared_contents`,

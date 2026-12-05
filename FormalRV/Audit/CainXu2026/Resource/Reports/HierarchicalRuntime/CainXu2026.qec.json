@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 847.7030000000001,
-    "certificate_md5": "56ec0cd9e9611295c360390e6a041402",
+    "cpu_seconds": 1101.078,
+    "certificate_md5": "aae77f99466cde5a39bc6e7ed61c7174",
     "runtime": {
       "exact_ns": "3795181144287000000",
       "seconds": 3795181144.287,
@@ -10,11 +10,11 @@
     },
     "engine": {
       "unit_forms": 86,
-      "unit_instances": 25202,
+      "unit_instances": 34845,
       "unit_applications_computed": 2080691871,
-      "memo_hits": 2080691744,
+      "memo_hits": 2080690265,
       "certificates_checked": 0,
-      "certificates": 126,
+      "certificates": 1605,
       "longest_unit_alone_ticks": 6648723,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
@@ -24,7 +24,14 @@
       ],
       "decomposed": [ "cxIQFT" ],
       "data_blocks": 17,
-      "unresolved_branches": 0
+      "unresolved_branches": 0,
+      "source_cells": {
+        "cells_named_by_their_index": 7202,
+        "relocated_loops": 3,
+        "cells_of_relocated_loops": 6246,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      }
     }
   },
   "detail": {
@@ -39,21 +46,21 @@
     },
     "engine": {
       "unit_forms": 86,
-      "unit_instances": 25202,
+      "unit_instances": 34845,
       "unit_applications_computed": 2080691871,
-      "memo_hits": 2080691744,
-      "certificates_checked": 127,
-      "certificates": 126,
+      "memo_hits": 2080690265,
+      "certificates_checked": 1606,
+      "certificates": 1605,
       "longest_unit_alone_ticks": 6648723,
-      "walk_cpu_seconds": 572.4839999999999
+      "walk_cpu_seconds": 863.9840000000002
     }
   },
-  "cpu_seconds": 1429.281,
+  "cpu_seconds": 1974.39,
   "certificate": {
-    "file": "D:/formalrv_work/cx-install-20261023/hier/qec.cert",
-    "md5": "56ec0cd9e9611295c360390e6a041402",
-    "unit_schedules": 126,
-    "checked": 127
+    "file": "D:/formalrv_work/hrs-j26-20261204/cx.qec.cert",
+    "md5": "aae77f99466cde5a39bc6e7ed61c7174",
+    "unit_schedules": 1605,
+    "checked": 1606
   },
   "mode": "check",
   "theorems": [
@@ -188,16 +195,16 @@
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qec.runtime",
-      "joined_bytes_md5": "7376b45f9b12ba7ddc6604b276887cfd"
+      "joined_bytes_md5": "126ad64b279c27ca86a410d449f8e7c5"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qec.services",
       "joined_bytes_md5": "c64966be6a8f5d6e25c2fc32ebd650bb"
     }
   ],
-  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "producing_executable_md5": "21815d4d174915eff277e75d1c1ef439",
   "uncommitted_sources": [],
-  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+  "source_revision": "a4ae657c3b8fd314f5329b8e410d45baec421a94",
   "label": "CainXu2026.qec",
   "layer": "qec",
   "paper": "cainxu",
@@ -228,14 +235,14 @@
       "hours": 1054216.9845241667,
       "days": 43925.70768850695
     },
-    "walk": [],
+    "walk": [ "wide-inputs" ],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "db7376e2eb8832e1e60e22d226545647",
-    "spec_md5": "f416f7d299db5e98128da1534cbe7fad",
-    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+    "check_report_md5": "815803f782476618231a8875a0dc76b5",
+    "spec_md5": "126ad64b279c27ca86a410d449f8e7c5",
+    "source_revision": "a4ae657c3b8fd314f5329b8e410d45baec421a94",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
