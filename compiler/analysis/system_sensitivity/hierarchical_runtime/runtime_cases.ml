@@ -295,7 +295,7 @@ let () =
      of declared chain codes laid over their logical X rows. A round takes 1 ns, a readout 1 ns
      and a decode 100 ns. *)
   let () =
-    let stage ?(gadgets=[]) body = Qec_text_input.parse (String.concat "\n" ([
+    let stage ?(templates=[]) ?(gadgets=[]) body = Qec_text_input.parse (String.concat "\n" ([
       "codes:";
       "  RepCat3 [[3,1,3]]:";
       "    stab    Z[0]Z[1]";"    stab    Z[1]Z[2]";
@@ -312,7 +312,7 @@ let () =
       "  Chain8Zd2 [[8,1,2]]:";
       "    stab    Z[0]Z[1]";"    stab    Z[1]Z[2]";"    stab    Z[2]Z[3]";"    stab    Z[3]Z[4]";
       "    stab    Z[4]Z[5]";"    stab    Z[5]Z[6]";"    stab    Z[6]Z[7]";
-      "    logX[0] X[0]X[1]X[2]X[3]X[4]X[5]X[6]X[7]";"    logZ[0] Z[0]";
+      "    logX[0] X[0]X[1]X[2]X[3]X[4]X[5]X[6]X[7]";"    logZ[0] Z[0]"] @ templates @ [
       ""] @ gadgets @ [
       "program[LogicData: 13, c: 64, ancilla: 64] (CatLDPC11[2] Data, RepCat3[1] Aux, RepCat3[4] LogicalAncilla):"]
       @ List.map (fun l -> "  "^l) body @ [""])) in
@@ -452,6 +452,63 @@ let () =
     (* the plan made first, on the first trip's placement, leaves its instance behind *)
     check "a loop whose cell is read after it: one form, a placement a trip"
       (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
+    (* ---- `walk wide-inputs`: a family selected by host-input source cells (`mask=input`)
+       reads every source cell at once. [lookup a cb]: an entry merge whose members are
+       selected by the cells c[cb], c[cb+1] (table T unavailable: both members taken), on
+       logical ancilla a. *)
+    let wi_stage ?gadgets body = stage ~templates:["  merged1 = canonical_product base=CatLDPC11 factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"] ?gadgets body in
+    let wi_walk ?(timed=[]) ?(wide=false) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed
+      ~wide_inputs:wide ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] file).ticks in
+    let lookup ?(d=0) a cb = [
+      Printf.sprintf "alloc LogicalAncilla@CatLDPC11[%d,%d)" a (a+1);Printf.sprintf "prepare |+> -> LogicalAncilla@CatLDPC11[%d,%d)" a (a+1);
+      Printf.sprintf "merged1 M%d = merge X[LogicalAncilla@CatLDPC11[%d][0]] * PROD j from 0 to 2 if T[j]%%2 . X[Data[%d][j]] mask=input source c[%s] with ancilla[0,1) checks ancilla[1,3) -> c[%d,%d) commuting=proved" a a d cb (20+4*a) (24+4*a);
+      Printf.sprintf "extract M%d[0][0] over Data[%d,%d) rounds=2 using ancilla[3,5) -> syndrome[%d,%d)" a d (d+1) (8*a) (8*a+4);
+      Printf.sprintf "decode rounds=2 syndrome[%d,%d)" (8*a) (8*a+4);
+      Printf.sprintf "decode rounds=2 c[%d,%d)" (20+4*a) (24+4*a);
+      Printf.sprintf "X[LogicalAncilla@CatLDPC11[%d][0]] = split M%d" a a] in
+    let slow_store cell = ["extract Aux[0][0] rounds=2000 using ancilla[5,6) -> syndrome[40,2040)";
+      "measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";Printf.sprintf "source c[%s] <- c[0,3)" cell] in
+    let wi_cmp name ?(timed=[]) file =
+      let n=wi_walk ~timed file and w=wi_walk ~timed ~wide:true file in
+      check (Printf.sprintf "wide-inputs %s: wide %d below the exact %d" name w n) (w >= n); n,w in
+    (* a store of one of the cells the entry reads, before it: the same in both *)
+    let n,w=wi_cmp "a store of a selection cell before the entry" (wi_stage (slow_store "51" @ lookup 0 "50")) in
+    check (Printf.sprintf "wide-inputs: the entry waits for the store of its cell (%d = %d)" n w) (n=w && n > 2000);
+    (* a store of another cell: only the wide read waits for it *)
+    let n,w=wi_cmp "a store of another cell before the entry" (wi_stage (slow_store "60" @ lookup 0 "50")) in
+    check (Printf.sprintf "wide-inputs: the wide entry waits for any store (%d < %d)" n w) (n < w);
+    (* a store after the entry in one unit: ordered after the entry, not refused *)
+    let g = gadget "u" [] (lookup 0 "50" @ slow_store "51") in
+    ignore (wi_cmp ~timed:["u"] "a store of a selection cell after the entry, in one unit" (wi_stage ~gadgets:g [("u("^rest^")")]));
+    (* a quick store of a selection cell after a late entry, in one unit, read by a later
+       statement: the store waits for the entry, so the reader follows both *)
+    let late = ["extract Data[0][0] rounds=300 using ancilla[5,6) -> syndrome[100,700)";"decode rounds=300 syndrome[100,700)"] in
+    let quick cell = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)";Printf.sprintf "source c[%s] <- c[0,3)" cell] in
+    let reads1 cell = [Printf.sprintf "when source c[%s]:" cell;
+      "  extract Data[1][0] rounds=500 using ancilla[0,5) -> syndrome[100,600)"] in
+    let g3 = gadget "u" [] (late @ lookup 0 "50" @ quick "51") in
+    let n,w=wi_cmp ~timed:["u"] "a quick store after a late entry, in one unit, read later" (wi_stage ~gadgets:g3 (("u("^rest^")") :: reads1 "51")) in
+    check (Printf.sprintf "wide-inputs: the in-unit store waits for the entry (%d, %d > 800)" n w) (n > 800 && w >= n);
+    let g4 = gadget "u" [] (late @ lookup 0 "50" @ lookup 1 "52" @ quick "53") in
+    ignore (wi_cmp ~timed:["u"] "two late entries then a quick store, read later" (wi_stage ~gadgets:g4 (("u("^rest^")") :: reads1 "53")));
+    (* a late entry that reads the stored cell, then a quick entry on another block, then the
+       store: the store must wait for the first entry too (the wide events chain) *)
+    let g5 = gadget "u" [] (late @ lookup 0 "53" @ lookup ~d:1 1 "50" @ quick "53") in
+    let n,w=wi_cmp ~timed:["u"] "a late entry, a quick entry, then a store of the first one's cell" (wi_stage ~gadgets:g5 (("u("^rest^")") :: reads1 "53")) in
+    check (Printf.sprintf "wide-inputs: the store waits for the earlier entry (%d, %d > 800)" n w) (n > 800 && w >= n);
+    let g2 = gadget "u" [] (lookup 0 "50" @ lookup 1 "52" @ slow_store "53") in
+    ignore (wi_cmp ~timed:["u"] "two entries then a store, in one unit" (wi_stage ~gadgets:g2 [("u("^rest^")")]));
+    (* the CX26 pattern: a loop whose trips read their own input band and store a cell that
+       lies in a later trip's band; exact and wide in every cut, wide never below *)
+    let wi_trip = lookup 0 "ib" @ slow_store "cb" in
+    let wi_looped = wi_stage ~gadgets:(gadget "t" ["ib";"cb"] wi_trip)
+      ["for 0 <= i < 4:";("  t(i*2 + 50, i + 52, "^rest^")")] in
+    let wi_unrolled = wi_stage ~gadgets:(gadget "t" ["ib";"cb"] wi_trip)
+      (List.init 4 (fun i -> Printf.sprintf "t(%d, %d, %s)" (i*2+50) (i+52) rest)) in
+    let n,_=wi_cmp "overlapping bands, looped" wi_looped in
+    let n',_=wi_cmp "overlapping bands, unrolled" wi_unrolled in
+    check "wide-inputs: exact looped and unrolled agree" (n=n');
+    check "wide-inputs: the timed unit, exact and wide" (let a,b=wi_cmp ~timed:["t"] "overlapping bands, t timed" wi_looped in a=n && b >= a);
     (* ---- REVIEW round 2 (hrs-review-20261204) ---- *)
     let r2_wide ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in

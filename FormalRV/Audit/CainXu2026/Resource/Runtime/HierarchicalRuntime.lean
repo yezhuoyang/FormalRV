@@ -12,10 +12,10 @@ a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
 
-The program and PPM rows are established. The QEC bound was checked by the planner before its fix
-of 17 November 2026 (a cut of a stage into units could drop a dependency) and is not established:
-the corrected planner exceeds the 24 GB machine on this stage (owner, 2026-12-04; `README.md`), so
-the theorems below pin its written file and arithmetic only.
+All three rows are established. The QEC bound was checked again on 4 December 2026 after the
+planner fix of 17 November 2026 (a cut of a stage into units could drop a dependency), with
+`walk wide-inputs` (its `.runtime`), which only adds dependencies; the row is unchanged
+(`README.md`).
 -/
 
 set_option autoImplicit false
@@ -51,7 +51,7 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the paper
 point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/CainXu2026.<stage>.json`),
-the QEC bound before the planner fix of 17 November 2026 and not established since.
+the QEC bound with `walk wide-inputs`.
 The PPM and QEC stages are planned one table-write row and one lookup call at a time, and composed
 by per-record marks (`depsOK_append_frontier`): a unit waits only for the earlier accesses of the
 records it touches. -/
@@ -65,8 +65,7 @@ theorem bounds :
 theorem prog_days : progBound / (86400 * 10 ^ 9) = 47114717 / 2160000 := by
   norm_num [progBound]
 
-/-- The table's gaps, each the ratio to the preceding row, exactly; the second is to the QEC bound
-checked before the planner fix, which is not established. -/
+/-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     qppmBound / progBound = 4821772991 / 188458868 ∧
       qecBound / qppmBound = 3795181144287 / 48217729910 := by

@@ -79,8 +79,9 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    bound <ns> ns
    ```
 
-   Three walk options exist (2026-10-21, Beverland2022 and Pinnacle). A spec without them walks as
-   before. The first two only add dependencies, so the result is still a checked upper bound:
+   Four walk options exist (2026-10-21, Beverland2022 and Pinnacle; `wide-inputs` 2026-12-04). A
+   spec without them walks as before. All but `free-table-indices` only add dependencies, so the
+   result is still a checked upper bound:
    - `marks`: a unit's record marks join its wires as the reference of the lagging-wire rule.
      Use it for a frame-limited stage, whose Pauli-frame records run ahead of its wires (a
      Toffoli helper that corrects after its last measurement); without it no unit recurs.
@@ -90,6 +91,12 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
      waits for it. The cells of a relocated loop's frame count as program records here
      (`Longest_path.program_cell`), and the parity also reads the records its own unit wrote
      before it. A unit that writes a program record after such a read is refused.
+   - `wide-inputs` (QEC stages): a merge whose family selects its members by host-input source
+     cells (`mask=input`) reads every source cell at once (`Qec_all_sources`, as a wide parity)
+     instead of the cells it names. A source cell written after such a merge or a wide parity in
+     the same unit is then not refused but ordered after it: the write reads a record the latest
+     wide event of the unit wrote, and each wide event reads the one before it. Both only add
+     dependencies.
    - `free-table-indices` (read by the count walks: a PPM stage's census, checked against the
      walk's scheduled states, and `--expected-attempts`'): an index into an unavailable
      table keys nothing, since the table's value is unavailable at every index; a loop whose body
@@ -226,7 +233,7 @@ reason (`assumed_source`) and use the paper's own algorithm success as `source_s
 |---|---:|---:|
 | GE2021 prog / PPM / QEC | 11 min / 38 min / about 50 min | 3.5 / 4.1 / 9.6 GB |
 | Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
-| CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 1.5 h | 7.4 / 11.8 / 13.9 GB |
+| CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 34 min | 7.4 / 11.8 / below 5 GB |
 | Zhou2025 prog / PPM / QEC | 9 min / 58 min / 1.4 h | 3.0 / 12.0 / 6.0 GB |
 | Jacinto2026 prog / PPM / QEC | 1.0 h / 11.3 h / 11.9 h (checked beside) | 3.4 / 10.5 / 5.9 GB |
 
@@ -311,15 +318,29 @@ error names the unit:
   wide parity give byte-identical certificates. The program row needs `wide-parities` too, which
   the prog layer now has: named one by one, its parities would name up to 6·10¹⁰ records. With
   it the program row plans in 14 CPU-s (7,867 instances) and equals its value of before the fix.
-- **Open since 2026-12-04: a lookup's masks overlap its outputs, CainXu2026's QEC stage.** The
-  coherent lookup segments (`decodedQROMSegCoh`) read 2^d·W = 2,097,152 mask cells a placement at
-  `c[rv_srcbase + l·W + ..]` (window 0: cells [0, 2²¹)) and write their outputs at `c[cb + i]`,
-  `cb = ctrlWire + 1 = 57,865`, inside window 0's masks: a cut of the real call at reduced inputs
-  names one program cell twice in one unit. The corrected planner then extracts the unit at its own
-  indices at every one of its 506,616 placements and stops relocating the loops around it, up to
-  10¹² records; before the fix these cells were bound to one base and the overlap was not seen.
-  The overlap is a question about the stage's layout, before any runtime; the QEC row is not
-  established (`FormalRV/Audit/CainXu2026/Resource/Runtime/README.md`).
+- **A lookup's masks overlap its outputs, CainXu2026's QEC stage (2026-12-04, `wide-inputs`).**
+  The coherent lookup segments (`decodedQROMSegCoh`) read 2^d·W = 2,097,152 mask cells a placement
+  at `c[rv_srcbase + l·W + ..]` (window 0: cells [0, 2²¹)) and write their outputs at `c[cb + i]`,
+  `cb = ctrlWire + 1 = 57,865`, inside window 0's masks. The overlap is in the stage: the masks are
+  host-input cells of the source register C, the same cells `source c[i] <-` writes, and
+  `rv_srcbase` advances per window and multiplication, so the mask bands cover [0, about 10¹²).
+  Named one by one, the cells collide in one unit, and the corrected planner extracts the unit at
+  its own indices at every one of its 506,616 placements and stops relocating the loops around it,
+  up to 10¹² records. With `walk wide-inputs` the masks are read as every source cell at once, so
+  no unit names a mask cell and the loops stay relocated. On a cut of the real stage
+  (numMults = 1, numWinMul = 2) the wide walk equals the exact one, 8,770,101,861,000,000 ns, in
+  278 instead of 534 CPU-s and 1.9 instead of 5.7 GB. The certificate is checked over the stage's
+  dependencies with the added ones, whose longest path is at least the stage's, so the row is still
+  an upper bound. It is not always at or above the walk without the option: a wire that the added
+  dependencies delay into the top cluster of a unit's entries lowers the lagging-wire floor
+  (`Longest_path.gap_floor_of`) of the wires below it, and an adversarial review (2026-12-04) built
+  a stage whose wide walk is 5,798 ticks against 5,900 without the option, both above its longest
+  path; `wide-parities` behaves the same. `runtime_cases` compares the two walks on stores of a
+  selection cell before, after and between entries and on the loop pattern of the stage (looped,
+  unrolled, timed), and catches the removal of the wide read, of the ordering of a later store and
+  of the chaining of wide events. Stages that do not name the option give byte-identical
+  certificates. The full QEC row with the option plans in 1,974 CPU-s below 5 GB and equals its
+  value of before the fix, 3,795,181,144,287,000,000 ns.
 - **Jacinto2026's PPM walk (2026-12-04).** With the corrected planner the stage plans to 101,410
   unit instances (18,976 before) and its shared calls are rarely found again. The walk kept the
   wires and records of every shared call and loop body it met (`Longest_path.shared_contents`,

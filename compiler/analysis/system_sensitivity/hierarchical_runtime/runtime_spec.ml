@@ -35,6 +35,11 @@
                                    more than 65,536 program records reads every program record
                                    at once (the latest write of any; every later program
                                    record write waits for it), which only adds dependencies.
+                                   `wide-inputs` (QEC stages): a merge whose family selects
+                                   its members by host-input source cells (`mask=input`)
+                                   reads every source cell at once in the same way, so a
+                                   stage whose input bands overlap the source cells it
+                                   stores still plans its loops relocated.
                                    `free-table-indices` (read by the count walks: a PPM
                                    stage's census and --expected-attempts'): an index into
                                    an unavailable table keys nothing, since the table's
@@ -290,7 +295,7 @@ let parse_spec text =
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
   let walk = each "walk" in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs"; "shared-calls" ]) then
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "wide-inputs"; "free-table-indices"; "loop-runs"; "shared-calls" ]) then
     fail "unknown walk option %s" o) walk;
   if duplicate walk then fail "a walk option is given twice";
   let decompose = each "decompose" in

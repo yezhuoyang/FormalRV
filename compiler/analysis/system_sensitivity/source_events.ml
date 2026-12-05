@@ -935,8 +935,15 @@ type qec_record_name =
    same unit is refused, since nothing in the unit would order the two. One
    written before it in the unit is read by it as well: across units
    Qec_all_sources stands for every source cell, but inside a unit only the
-   records an event names order it. *)
-let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?cell_needs ?segment ?call_values
+   records an event names order it.
+   [wide_inputs] (`walk wide-inputs`): a merge whose family selects its members
+   by host-input source cells (`mask=input`) reads every source cell at once
+   (Qec_all_sources) instead of the cells, which only adds dependencies. A
+   source cell written after such a merge, or after a wide parity, in the same
+   unit is then not refused: it reads a record the latest wide event wrote, and
+   each wide event reads the one before it, so the write follows every wide
+   event of the unit. *)
+let qec_extract ?(wide_parity=max_int) ?(wide_inputs=false) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?cell_needs ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -965,6 +972,8 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
          | `All_sources -> name i Qec_all_sources);
         i in
   let source_ids=Hashtbl.create 64 and wide_read=ref false in
+  (* under [wide_inputs]: a record the latest wide event of the unit wrote *)
+  let wide_marker=ref None in
   (* the source cells written so far in the unit, for a wide parity after them *)
   let sources_written=Hashtbl.create 64 and sources_written_list=ref [] in
   (* A run of statements composed with other units names its bands. *)
@@ -1046,11 +1055,20 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
     if List.length (List.sort_uniq compare quantum) <> List.length quantum then
       refuse "QEC %s aliases its operands" gate;
     if reads <> [] then incr guarded;
-    if !wide_read && List.exists (Hashtbl.mem source_ids) writes then
-      refuse "a source cell written after a wide parity in one unit";
-    let reads=match Hashtbl.find_opt interned `All_sources with
-      | Some a when List.mem a reads -> reads @ List.rev !sources_written_list
-      | _ -> reads in
+    let reads=
+      if !wide_read && List.exists (Hashtbl.mem source_ids) writes then
+        match !wide_marker with
+        | Some m when wide_inputs -> m :: reads
+        | _ -> refuse "a source cell written after a wide parity in one unit"
+      else reads in
+    let wide=match Hashtbl.find_opt interned `All_sources with
+      | Some a -> List.mem a reads | None -> false in
+    let reads=if wide then reads @ List.rev !sources_written_list else reads in
+    let reads=match !wide_marker with Some m when wide && wide_inputs -> m :: reads | _ -> reads in
+    if wide && wide_inputs then begin
+      wide_read:=true;
+      match writes with w::_ -> wide_marker:=Some w | [] -> wide_marker:=None
+    end;
     List.iter (fun w -> if Hashtbl.mem source_ids w && not (Hashtbl.mem sources_written w) then begin
       Hashtbl.add sources_written w (); sources_written_list:=w :: !sources_written_list end) writes;
     let owners=List.sort_uniq compare (Option.to_list starts
@@ -1126,6 +1144,8 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
               (* Selection bits are host-input cells, which no event writes;
                  one at an unavailable address orders nothing. *)
               match f.fsrc with
+              | Some _ when f.finput && wide_inputs ->
+                  if !inputs=[] then inputs:=[intern `All_sources]
               | Some s when f.finput ->
                   (match symbolic ~arrays ~unknown env (Gexpr.Add (s,Gexpr.Lit (v-lo))) with
                   | cell -> inputs:=source_cell Qppm_ast.C cell :: !inputs

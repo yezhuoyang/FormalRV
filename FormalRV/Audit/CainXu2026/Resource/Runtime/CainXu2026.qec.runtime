@@ -9,4 +9,5 @@ timed qclaPieceAddC
 timed relocAdder
 timed decodedQROMSegCoh
 timed powerProduct
+walk wide-inputs
 bound 3795181144287000000 ns
