@@ -286,6 +286,32 @@ let () =
     let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=surgery} in
     check (Printf.sprintf "a native surgery is timed as a merge: 210 (got %d)" r.ticks) (r.ticks=210);
+    (* A guard on a decoded band over a unit that writes a piece of that band (review,
+       2026-12-05): the guard reads CRec[0, 2), and a parity under it, beside the call that
+       makes the guard an envelope, writes CRec[1, 3) at no time, at the guard's latest
+       write, so the marks tie. A band read and a band write are never one record, so
+       only their intervals tell; the guard rule refuses it. *)
+    let z={gname="z";gformals=[];gbody=Stmt (Frame [{(data 3) with lkind=Qppm_ast.X}]);gtotals=totals;grequires=[];gmagic_in=[]} in
+    let guarded=seq [
+      Stmt (MergeOp ([data 0;data 1],Some {mty="Surface";mname="M";manc=b 0 1;mcheck_anc=b 1 2;mout=b 0 2;
+        mcommuting=true;mfan=None}));
+      Stmt (Extract (Gexpr.Lit 10,Some {eblk={fam="M";blk=Gexpr.Lit 0;log=Gexpr.Lit 0};edst=b 20 30;eblocks=2;
+        eanc=None;eparents=None;ephase=None;erange=None}));
+      Stmt (Split (Some {sblk="M";yields=[data 0;data 1]}));
+      Stmt (Decode (Gexpr.Lit 10,Some (CRec,b 0 2)));
+      Guard ([SelBits (CRec,b 0 2,0)],seq [Stmt (ParityRec ("t",Gexpr.Lit 1,Gexpr.Lit 0,[SelBits (CRec,b 0 2,0)],b 1 3));Call ("z",[])])] in
+    let band_file={file with gadgets=[z];body=guarded} in
+    let qwalk rule = let lp=Longest_path.create `Generate in lp.guard_writes<-rule;
+      (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] band_file).ticks in
+    (match qwalk true with
+     | n -> check (Printf.sprintf "the guard rule refuses a unit under a QEC guard that writes a piece of its band: accepted (%d)" n) false
+     | exception Invalid_argument m ->
+         let want="longest path: a unit under a guard writes a record the guard reads: " in
+         check (Printf.sprintf "the guard rule refuses a unit under a QEC guard that writes a piece of its band, naming band [1, 3) (got: %s)" m)
+           (String.starts_with ~prefix:want m
+            && (let sub="band [1, 3)" in let n=String.length sub and k=String.length m in
+                let rec at i = i+n <= k && (String.sub m i n=sub || at (i+1)) in at 0)));
+    Printf.printf "GUARD-RULE QEC band: without the rule %d\n%!" (qwalk false);
     refuses "an extract of a surgery that is not open" (fun () ->
       Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
         ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30))}) in

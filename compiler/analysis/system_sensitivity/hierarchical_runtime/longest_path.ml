@@ -1653,13 +1653,16 @@ let guard_writes lp (plan:Layer_walk.execution_plan) =
     if tag<>guard_tag then [] else
     let l=ref [] in iter_ids (fun id -> l:=id :: !l) (Hashtbl.find lp.instances (Z.to_int n)); !l) cs
     |> List.sort_uniq compare in
-  let is_range id = match lp.record_key.(id) with K_run _ | K_band_read _ | K_band_write _ -> true | _ -> false in
+  let is_run id = match lp.record_key.(id) with K_run _ -> true | _ -> false in
+  let is_band id = match lp.record_key.(id) with K_band_read _ | K_band_write _ -> true | _ -> false in
   let reads_of gs =
-    let ranges=List.filter_map (fun id -> if is_range id then Some (range_of lp id) else None) gs in
+    let ranges=List.filter_map (fun id -> if is_run id || is_band id then Some (range_of lp id) else None) gs in
+    let meets id = let key,lo,hi=range_of lp id in
+      List.exists (fun (key',lo',hi') -> key=key' && lo < hi' && lo' < hi) ranges in
     let all=lp.program_all >= 0 && List.mem lp.program_all gs and cell=List.exists (program_cell lp) gs in
     fun id -> List.mem id gs
-      || (is_range id && (let key,lo,hi=range_of lp id in
-            List.exists (fun (key',lo',hi') -> key=key' && lo < hi' && lo' < hi) ranges))
+      || (is_run id && meets id)
+      || (is_band id && meets id)
       || (all && program_cell lp id)
       || (cell && id=lp.program_all) in
   let hits=Hashtbl.create 16 and looked=Hashtbl.create 64 and scanned=Hashtbl.create 64 in
@@ -1690,7 +1693,8 @@ let guard_writes_text lp hits =
     | K_wire w -> Printf.sprintf "the frame record of wire %d" w
     | K_frame (s,k) -> Printf.sprintf "frame record %d of scope %d" k s
     | K_run (o,r,lo,hi) -> Printf.sprintf "run [%d, %d) of register %d of scope %d" lo hi r o
-    | K_band_read _ | K_band_write _ -> "a band"
+    | K_band_read (o,r,lo,hi) -> Printf.sprintf "band read [%d, %d) of register %d of scope %d" lo hi r o
+    | K_band_write (o,r,lo,hi) -> Printf.sprintf "band [%d, %d) of register %d of scope %d" lo hi r o
     | K_program_all -> "every program record")) hits)
 
 (* Run a plan: drop the records that order nothing, refuse it when a gadget
