@@ -129,6 +129,201 @@ let rec has_loop (p : Qppm_ast.ast) = match p with
   | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> has_loop b
   | _ -> false
 
+(* `walk one-record <root>`: every source cell named inside the call subtree
+   of the gadget [root] is one record (Source_events.ppm_one_record). The
+   subtree is the gadgets [root] reaches by its calls, named statically; a
+   source-record site in their bodies names the one record, and their
+   formals place no record. A merge of record identities adds dependencies
+   and never removes one (FormalRV.Resource.Runtime.valid_of_rename) as long
+   as it is a renaming: every access to a merged cell must use the one
+   record. That holds when no cell named inside the subtree is also named
+   outside it, which [one_record_check] establishes before planning, and
+   when no gadget of the subtree but [root] is called from outside it, which
+   [one_record_gadgets] establishes here: an access then uses the one record
+   exactly when it lies under a call of [root]. *)
+let one_record_gadgets (file : Qppm_ast.qppm_file) root =
+  let open Qppm_ast in
+  let body name = match List.find_opt (fun (g : gadget) -> g.gname=name) file.gadgets with
+    | Some g -> g.gbody | None -> fail ("one-record: unknown gadget "^name) in
+  ignore (body root);
+  let rec close seen = function
+    | [] -> seen
+    | n::rest when SS.mem n seen -> close seen rest
+    | n::rest -> close (SS.add n seen) (SS.elements (callees SS.empty (body n)) @ rest) in
+  let inside=close SS.empty [root] in
+  let check where p =
+    match SS.elements (SS.inter (callees SS.empty p) (SS.remove root inside)) with
+    | [] -> ()
+    | n::_ -> fail (Printf.sprintf "one-record %s: %s calls %s, a gadget of the subtree, from outside it" root where n) in
+  Option.iter (check "the program") file.prog_body;
+  List.iter (fun (g : gadget) -> if not (SS.mem g.gname inside) then check g.gname g.gbody) file.gadgets;
+  inside
+
+(* Spans of naturals for [one_record_check]: [None] is a value the inputs do
+   not give (an unavailable table or parameter, a value past the machine
+   integers); a cell index or loop bound that is [None] is refused. *)
+let span_eval ~arrays ~unknown env (e : Gexpr.expr) =
+  let wide=65_536 in
+  let exception Unknown in
+  let checked f = try f () with Gexpr.Refused _ | Failure _ -> raise Unknown in
+  let table name lo hi =
+    if List.mem name unknown || hi-lo >= wide then raise Unknown;
+    let rec go i (a,b) = if i > hi then (a,b) else
+      match arrays name i with Some n when n >= 0 -> go (i+1) (min a n,max b n) | _ -> raise Unknown in
+    go lo (max_int,0) in
+  let rec ev (e : Gexpr.expr) = match e with
+    | Lit n -> if n < 0 then raise Unknown else n,n
+    | Var x -> (match List.assoc_opt x env with Some (Some s) -> s | _ -> raise Unknown)
+    | Add (a,b) -> let (a1,a2)=ev a and (b1,b2)=ev b in checked (fun () -> Gexpr.checked_add a1 b1,Gexpr.checked_add a2 b2)
+    | Sub (a,b) -> let (a1,a2)=ev a and (b1,b2)=ev b in max 0 (a1-b2),max 0 (a2-b1)
+    | Mul (a,b) -> let (a1,a2)=ev a and (b1,b2)=ev b in checked (fun () -> Gexpr.checked_mul a1 b1,Gexpr.checked_mul a2 b2)
+    | Pow (a,b) ->
+        let (a1,a2)=ev a and (b1,b2)=ev b in
+        let lo=if a1=0 then (if b2=0 then 1 else 0) else checked (fun () -> Gexpr.checked_pow a1 b1)
+        and hi=if a2=0 then (if b1=0 then 1 else 0) else checked (fun () -> Gexpr.checked_pow a2 b2) in
+        lo,hi
+    | Div (a,b) ->
+        let (a1,a2)=ev a and (b1,b2)=ev b in
+        if b2=0 then raise Unknown;
+        a1/b2,a2/(max 1 b1)
+    | Mod (a,b) ->
+        let (a1,a2)=ev a and (b1,b2)=ev b in
+        if b2=0 then raise Unknown;
+        if a2 < b1 then a1,a2
+        else if b1=b2 && a1/b1=a2/b1 then a1 mod b1,a2 mod b1
+        else 0,min a2 (b2-1)
+    | Arr (name,i) -> let (i1,i2)=ev i in table name i1 i2
+    | TableMax (name,bound) ->
+        let (n1,n2)=ev bound in
+        let top n = if n=0 then 0 else snd (table name 0 (n-1)) in
+        top n1,top n2
+    | IfLt (x,y,a,b) ->
+        let (x1,x2)=ev x and (y1,y2)=ev y in
+        if x2 < y1 then ev a else if x1 >= y2 then ev b
+        else let (a1,a2)=ev a and (b1,b2)=ev b in min a1 b1,max a2 b2
+    | Sum _ | RecBand _ -> raise Unknown in
+  try Some (ev e) with Unknown -> None
+
+(* The check of `walk one-record <root>`: no source cell named inside a call
+   of [root] (from outside the subtree) is named anywhere else. The program
+   is run from its body at the inputs, every call followed: outside the
+   subtree every loop trip and every branch a predicate leaves open is taken
+   with its values, so each cell named outside is its exact index; inside a
+   call of [root] a loop of more than [trips] trips binds its variable to the
+   span of its trips, and an undecided branch takes both, so the span of the
+   indices named under each call holds every cell the call names. Every
+   source-record site is counted (guards, measurement selectors and results,
+   `measure ... -> c[..]`, parity sources over the whole count and parity
+   results, frame and rotation selectors), whether or not a later extraction
+   reads it. A cell index or loop bound the inputs do not give, a call depth
+   past [depth], or more than [budget] steps is refused; so is an outside
+   cell at or past Source_events.ppm_one_record. A first pass finds the
+   spans under the calls of [root]; a second compares every cell named
+   outside with them. Returns the number of calls of [root] and of outside
+   cell indices compared. *)
+let one_record_check ?(trips=64) ?(depth=256) ?(budget=2_000_000_000) ~point ~arrays ~unknown_tables
+    (file : Qppm_ast.qppm_file) root =
+  let open Qppm_ast in
+  let refuse fmt = Printf.ksprintf (fun s -> fail ("one-record "^root^": "^s)) fmt in
+  (* the statements that name no source record and make no call drop out *)
+  let csel fs = List.exists (fun (f : pfactor) -> match f.sel with Some {creg=C;_} -> true | _ -> false) fs in
+  let rec prune (p : ast) = match p with
+    | App (a,b) -> (match prune a,prune b with Nop,x | x,Nop -> x | a,b -> App (a,b))
+    | ForRange (v,lo,hi,b) -> (match prune b with Nop -> Nop | b -> ForRange (v,lo,hi,b))
+    | ForRangeH (v,lo,hi,b) -> (match prune b with Nop -> Nop | b -> ForRangeH (v,lo,hi,b))
+    | ForRangeDown (v,hi,b) -> (match prune b with Nop -> Nop | b -> ForRangeDown (v,hi,b))
+    | Ite (c,a,b) -> (match prune a,prune b with Nop,Nop -> Nop | a,b -> Ite (c,a,b))
+    | Cond (s,b) -> (match s.creg,prune b with M,Nop -> Nop | _,b -> Cond (s,b))
+    | CondNot (s,b) -> (match s.creg,prune b with M,Nop -> Nop | _,b -> CondNot (s,b))
+    | Embed (o,b) -> (match prune b with Nop -> Nop | b -> Embed (o,b))
+    | Call _ | Meas _ -> p
+    | MeasP (fs,s) -> if s.creg=C || csel fs then p else Nop
+    | ParityC (_,_,src,_,dst) -> if src.creg=C || dst.creg=C then p else Nop
+    | PpmRot r -> if csel r.paxis then p else Nop
+    | FrameP fs | FrameC fs -> if csel fs then p else Nop
+    | Nop | PrepMagic _ | Gate _ | Rot _ -> Nop in
+  let gadgets=Hashtbl.create 64 in
+  List.iter (fun (g : gadget) -> Hashtbl.replace gadgets g.gname (g.gparams,prune g.gbody)) file.gadgets;
+  let body=match file.prog_body with Some b -> prune b | None -> refuse "the program body is absent" in
+  let globals=List.map (fun (v,n) -> v,Some (n,n)) point in
+  let steps=ref 0 in
+  let step () = incr steps; if !steps > budget then refuse "more than %d steps" budget in
+  (* [on_cell inside span] for each cell named; [on_root] around each call of [root] from outside *)
+  let rec walk ~on_cell ~on_root ~inside ~fuel ~where env (p : ast) =
+    step ();
+    let go = walk ~on_cell ~on_root ~inside ~fuel ~where in
+    let ev e = span_eval ~arrays ~unknown:unknown_tables env e in
+    let need what e = match ev e with
+      | Some s -> s
+      | None -> refuse "%s %s in %s is not given by the inputs" what (Gexpr.pp e) where in
+    let site (s : csite) = if s.creg=C then on_cell inside (need "the source record index" s.cidx) in
+    let sel fs = List.iter (fun (f : pfactor) -> Option.iter site f.sel) fs in
+    let loop v (lo1,lo2) (hi1,hi2) b =
+      if lo1=lo2 && hi1=hi2 && (not inside || hi1-lo1 <= trips) then
+        for i=lo1 to hi1-1 do go ((v,Some (i,i))::env) b done
+      else if not inside then refuse "a loop of %s with bounds the inputs do not fix" where
+      else if lo1 <= hi2-1 then go ((v,Some (lo1,hi2-1))::env) b in
+    match p with
+    | Nop | PrepMagic _ | Gate _ | Rot _ -> ()
+    | App (a,b) -> go env a; go env b
+    | ForRange (v,lo,hi,b) | ForRangeH (v,lo,hi,b) -> loop v (need "the loop bound" lo) (need "the loop bound" hi) b
+    | ForRangeDown (v,hi,b) -> loop v (0,0) (need "the loop bound" hi) b
+    | Ite (c,a,b) ->
+        let s e = ev e in
+        let decided=match c with
+          | Gexpr.PIsZero e -> (match s e with Some (0,0) -> Some true | Some (l,_) when l > 0 -> Some false | _ -> None)
+          | PNonzero e -> (match s e with Some (0,0) -> Some false | Some (l,_) when l > 0 -> Some true | _ -> None)
+          | PTestBit (e,k) -> (match s e,s k with
+              | Some (x,x'),Some (b,b') when x=x' && b=b' -> Some (b < Sys.int_size-1 && (x lsr b) land 1 = 1)
+              | _ -> None) in
+        (match decided with Some true -> go env a | Some false -> go env b | None -> go env a; go env b)
+    | Cond (s,b) | CondNot (s,b) -> site s; go env b
+    | Embed (_,b) -> go env b
+    | MeasP (fs,s) -> sel fs; site s
+    | Meas (_,d) -> site {cidx=d;creg=C}
+    | ParityC (v,n,src,_,dst) ->
+        (if src.creg=C then
+          let (_,n2)=need "the parity count" n in
+          if n2 > 0 then on_cell inside (match span_eval ~arrays ~unknown:unknown_tables ((v,Some (0,n2-1))::env) src.cidx with
+            | Some s -> s
+            | None -> refuse "the parity source index %s in %s is not given by the inputs" (Gexpr.pp src.cidx) where));
+        site dst
+    | PpmRot r -> sel r.paxis
+    | FrameP fs | FrameC fs -> sel fs
+    | Call (raw,args,_) ->
+        if fuel <= 0 then refuse "calls deeper than %d" depth;
+        let n=Prog.callee_of raw in
+        let params,b=match Hashtbl.find_opt gadgets n with
+          | Some g -> g | None -> refuse "unknown gadget %s" n in
+        if List.length params <> List.length args then refuse "call arity of %s" n;
+        let env'=List.combine params (List.map ev args) @ globals in
+        let callee inside = walk ~on_cell ~on_root ~inside ~fuel:(fuel-1) ~where:n env' b in
+        if not inside && n=root then on_root (fun () -> callee true) else callee inside in
+  let run ~on_cell ~on_root = walk ~on_cell ~on_root ~inside:false ~fuel:depth ~where:"the program" globals body in
+  (* pass 1: the span of the cells under each call of [root] *)
+  let spans=ref [] and current=ref None and calls=ref 0 in
+  run ~on_cell:(fun inside (lo,hi) -> if inside then
+      current:=Some (match !current with None -> lo,hi | Some (a,b) -> min a lo,max b hi))
+    ~on_root:(fun f -> incr calls; current:=None; f (); Option.iter (fun s -> spans:=s :: !spans) !current);
+  if !calls=0 then refuse "the program never calls it";
+  (* the spans merged where they overlap, in order *)
+  let merged=List.fold_left (fun acc (lo,hi) -> match acc with
+      | (a,b)::rest when lo <= b+1 -> (a,max b hi)::rest
+      | _ -> (lo,hi)::acc) [] (List.sort compare !spans) |> List.rev |> Array.of_list in
+  let meets (lo,hi) =
+    (* the first merged span ending at or past lo *)
+    let rec find a b = if a >= b then a else let m=(a+b)/2 in if snd merged.(m) < lo then find (m+1) b else find a m in
+    let k=find 0 (Array.length merged) in
+    k < Array.length merged && fst merged.(k) <= hi in
+  (* pass 2: every cell named outside *)
+  let compared=ref 0 in
+  run ~on_cell:(fun inside (lo,hi) -> if not inside then begin
+      incr compared;
+      if hi >= Source_events.ppm_one_record then refuse "a source record index %d at or past the one record's" hi;
+      if meets (lo,hi) then refuse "a source record named outside its calls (index %d to %d) is also named inside one" lo hi end)
+    ~on_root:(fun _ -> ());
+  !calls,!compared
+
 let record_base = 1 lsl 16
 let offset_var = "__off"
 let off = Gexpr.Var offset_var
@@ -158,8 +353,10 @@ type plan = { plan : execution_plan; unit_gadgets : string list; interpreted : L
    value at the call), unless the unit is in [fixed_cells]; every other record
    base is [Source_events.Rebased]; and a guard around a call or a walked loop
    is an envelope whose first part is the guard's own unit (an empty frame
-   under the guard), charged as [Unit_keys.guard_tag]. *)
-let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]) ?(no_relocate=[])
+   under the guard), charged as [Unit_keys.guard_tag]. [one_record]
+   (`walk one-record`, the gadgets of [one_record_gadgets]): their source
+   records are one record, so their record sites place nothing. *)
+let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]) ?(no_relocate=[]) ?(one_record=SS.empty)
     ~point ~arrays ~unknown_tables ~(timed:string list)
     (file : Qppm_ast.qppm_file) ~(register:unit_key -> unit_call -> Layer_walk.placement -> Layer_walk.charge list) =
   let open Qppm_ast in
@@ -241,8 +438,9 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
   let placing=Hashtbl.create 64 and rigid=Hashtbl.create 64 in
   let places g x = Hashtbl.mem placing (g,x) and is_rigid g x = Hashtbl.mem rigid (g,x) in
   let mark t g changed v = if not (Hashtbl.mem t (g,v)) then (Hashtbl.replace t (g,v) (); changed:=true) in
+  let cell_exprs_of owner body = if SS.mem owner one_record then [] else cell_exprs body in
   Hashtbl.iter (fun name (g : gadget) ->
-    let cells=cell_exprs g.gbody in
+    let cells=cell_exprs_of name g.gbody in
     List.iter (fun v -> Hashtbl.replace placing (name,v) ()) (List.concat_map Sysc_ir.expr_vars cells);
     List.iter (fun v -> Hashtbl.replace rigid (name,v) ()) (List.concat_map Unit_keys.rigid_vars cells)) gadgets;
   let rec cell_flows g (p : ast) = match p with
@@ -284,7 +482,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
          variable, takes its input value (it names one record either way). *)
       let formals=if owner="program" then [] else params_of owner in
       let constant v = List.mem v point_names && not (List.mem v formals) && not (List.mem v scope) in
-      let cell_exprs=cell_exprs body in
+      let cell_exprs=cell_exprs_of owner body in
       let cells=List.concat_map Sysc_ir.expr_vars cell_exprs and stiff=List.concat_map Unit_keys.rigid_vars cell_exprs in
       let keyed v = keyed v || constant v || List.mem v stiff || (List.mem owner fixed_cells && List.mem v cells) in
       let known=List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars

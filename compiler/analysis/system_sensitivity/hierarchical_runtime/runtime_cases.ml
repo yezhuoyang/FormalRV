@@ -1048,6 +1048,85 @@ let () =
     check (Printf.sprintf "PPM: a lookup whose outcomes each lie on one side of its calls of itself: 81 a unit, 86 walked (got %d and %d)"
       (walk look) (walk ~decompose:["look"] look)) (walk look=81 && walk ~decompose:["look"] look=86) in
 
+  (* ---- `walk one-record <root>`: the source cells named under the calls of a gadget
+     are one record. The merged walk is at least the true longest path (the program as
+     one unit, cells exact) and at least the exact walk of the same cut; a program that
+     names a merged cell outside the subtree is refused at planning, and a merge that
+     leaves one gadget of the subtree out falls below the true longest path (so the
+     first check catches it). ---- *)
+  let () =
+    let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
+      "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
+      "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
+      "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
+    let walk ?(decompose=[]) ?one_record ?one_record_skip ?one_record_keep_cut lines =
+      (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
+    let indent = List.map (fun l -> "  "^l) in
+    (* [a] measures a cell after a chain of products; [b] waits for it under a guard,
+       measures another cell; [r] calls both; [top] holds the program, so that the
+       program as one unit (no decomposition) is the true longest path *)
+    let gadgets = ["gadget a(cb):";"  for 0 <= g < 6:";"    measure Z q[0] Z q[1] -> m[g]";"  measure Z q[0] -> c[cb]";
+      "gadget b(cb):";"  when c[cb]:";"    frame X q[2]";"  measure Z q[2] -> m[0]";"  when m[0]:";"    frame X q[3]";
+      "  measure Z q[3] -> c[cb+1]";"  when c[cb+1]:";"    frame X q[2]";
+      "gadget r(cb):";"  a(cb) @ id()";"  b(cb) @ id()"] in
+    let stage body = gadgets @ ("gadget top():" :: indent body) @ ["program[q: 4, c: 100]:";"  top() @ id()"] in
+    let base = ["measure Z q[3] -> c[0]";"r(5) @ id()";"for 0 <= i < 2:";"  r(20+10·i) @ id()";"when c[0]:";"  frame X q[1]"] in
+    let s=stage base in
+    let truth=walk s and exact=walk ~decompose:["top";"r"] s in
+    let merged=walk ~decompose:["top";"r"] ~one_record:"r" s and merged_unit=walk ~one_record:"r" s in
+    let mid=walk ~decompose:["top"] ~one_record:"r" s in
+    check (Printf.sprintf "one-record: the exact walk is the true longest path here (%d, %d)" exact truth) (exact=truth);
+    check (Printf.sprintf "one-record: merged walks at least the true longest path %d (got %d walked, %d with r a unit, %d as one unit)"
+      truth merged mid merged_unit) (merged >= truth && mid >= truth && merged_unit >= truth);
+    (* a cell the merge joins with the earlier calls' cells: the next call's guard waits
+       for every merged write, so the merged walk is strictly above here *)
+    check (Printf.sprintf "one-record: the merge adds dependencies (%d > %d)" merged truth) (merged > truth);
+    (* the merge left out for b: b's cells are exact while a writes the one record, so
+       b's guard no longer waits for a, and the walk falls below the true longest path *)
+    let broken=walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_skip:"b" s in
+    check (Printf.sprintf "one-record: a merge without b falls below the true longest path (%d < %d)" broken truth) (broken < truth);
+    (* refusals at planning: a merged cell named outside the subtree, at a guard, at the
+       last trip of a loop, as the result of a measurement, as a parity source, at a
+       selector; a gadget of the subtree called from outside; an unknown root *)
+    let by_check name f = match f () with
+      | v -> check (Printf.sprintf "one-record refuses %s: accepted (%d)" name v) false
+      | exception Invalid_argument m ->
+          check (Printf.sprintf "one-record refuses %s, by its check (got: %s)" name m)
+            (String.starts_with ~prefix:"qppm plan: one-record" m) in
+    let refused name body = by_check name (fun () -> walk ~decompose:["top";"r"] ~one_record:"r" (stage body)) in
+    refused "a guard on a merged cell" (base @ ["when c[5]:";"  frame X q[1]"]);
+    refused "a cell named at the last trip of a loop" (base @ ["for 0 <= i < 3:";"  measure Z q[1] -> c[19+i]"]);
+    refused "a measurement into a merged cell" ("measure Z q[1] -> c[31]" :: base);
+    refused "a parity over a range that holds a merged cell" (base @ ["parity m[0] <- ⊕ k < 4 . (c[k + 3] ∧ 1 != 0)"]);
+    refused "a selector on a merged cell" (base @ ["measure Z q[1]^c[6] -> m[3]"]);
+    refused "a call of a subtree gadget from outside" (base @ ["b(50) @ id()"]);
+    by_check "an unknown root" (fun () -> walk ~one_record:"nowhere" s);
+    (* accepted: cells beside the merged ones, and a parity over cells apart from them *)
+    let beside = base @ ["measure Z q[1] -> c[4]";"measure Z q[1] -> c[7]";"parity m[0] <- ⊕ k < 3 . (c[k + 40] ∧ 1 != 0)"] in
+    let t2=walk (stage beside) and m2=walk ~decompose:["top";"r"] ~one_record:"r" (stage beside) in
+    check (Printf.sprintf "one-record: cells beside the merged ones are kept, at least the true longest path (%d >= %d)" m2 t2) (m2 >= t2);
+    (* a loop of more than 64 trips under the root is bound to the span of its trips: the
+       cells of its trips, every other one, are held by the span [1000, 1198]; a cell past it
+       is accepted, and one inside it is refused, though no trip names it (conservative) *)
+    let wl = ["gadget wl(cb):";"  for 0 <= i < 100:";"    measure Z q[0] Z q[1] -> m[0]";"    measure Z q[0] -> c[cb+2·i]";
+      "  when c[cb+198]:";"    frame X q[2]"] in
+    let wstage extra = wl @ ("gadget top():" :: indent (["wl(1000) @ id()";"wl(2000) @ id()"] @ extra)) @ ["program[q: 4, c: 3000]:";"  top() @ id()"] in
+    let past=wstage ["measure Z q[2] -> c[1199]";"when c[1199]:";"  frame X q[3]"] in
+    let wt=walk past and wm=walk ~decompose:["top"] ~one_record:"wl" past in
+    check (Printf.sprintf "one-record: a looped root, a cell past its span accepted, at least the true longest path (%d >= %d)" wm wt) (wm >= wt);
+    by_check "a cell inside a looped root's span that no trip names" (fun () ->
+      walk ~decompose:["top"] ~one_record:"wl" (wstage ["measure Z q[2] -> c[1001]"]));
+    (* the same cut: planned as the exact walk is, the merge alone, at least the exact walk *)
+    List.iter (fun (name,decompose) ->
+      let kept=walk ~decompose ~one_record:"r" ~one_record_keep_cut:true s and plain=walk ~decompose s in
+      check (Printf.sprintf "one-record: at least the exact walk of the same cut, %s (%d >= %d)" name kept plain) (kept >= plain))
+      ["r walked",["top";"r"];"r a unit",["top"];"one unit",[]];
+    Printf.printf "ONE-RECORD truth=%d exact=%d merged=%d (r a unit %d, one unit %d) without-b=%d beside=%d/%d same-cut=%d/%d
+%!"
+      truth exact merged mid merged_unit broken m2 t2
+      (walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_keep_cut:true s) exact in
+
   (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
      10, nothing else takes time ---- *)
   let () =

@@ -531,9 +531,24 @@ let ppm_record_id ~owner (events : Source_events.event array) =
     | 5 -> Longest_path.Program_all
     | _ -> fail "an unknown PPM record kind"
 
-(* [wide_parity]: `walk wide-parities` (Source_events.ppm_extract). *)
-let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+(* [wide_parity]: `walk wide-parities` (Source_events.ppm_extract). [one_record]:
+   `walk one-record <root>` (Qppm_plan.one_record_gadgets), checked before
+   planning (Qppm_plan.one_record_check). Two variations serve the
+   regressions and nothing else: [one_record_skip] leaves one gadget of the
+   subtree out of the merge (a broken merge, which must be caught), and
+   [one_record_keep_cut] plans as without the option (the subtree's formals
+   still place records) while the extraction merges, so the merged walk and
+   the exact walk have the same cut. *)
+let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?one_record ?one_record_skip
+    ?(one_record_keep_cut=false)
+    ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
+  let merged=match one_record with
+    | Some root -> Qppm_plan.one_record_gadgets file root | None -> Qppm_plan.SS.empty in
+  (* a run's label is its owner's name and '#' *)
+  let owner_of g = match String.index_opt g '#' with Some i -> String.sub g 0 i | None -> g in
+  let used=match one_record_skip with Some g -> Qppm_plan.SS.remove g merged | None -> merged in
+  let one_record_of=if one_record=None then None else Some (fun g -> Qppm_plan.SS.mem (owner_of g) used) in
   let contract,index=pure_contract services qppm_services in
   let classify g = match qppm_service g with Some n -> index n | None -> 0 in
   let extended=ref file in
@@ -559,7 +574,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
       let fixed=List.mem unit !fixed_units in
       let table=Source_events.cell_table () in
       let x=movable ~unit ~fixed @@ fun () ->
-        try Source_events.ppm_extract ~globals ?wide_parity ~cells:table ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
+        try Source_events.ppm_extract ~globals ?wide_parity ?one_record:one_record_of ~cells:table ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
           ~classify !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: PPM event limit exceeded" -> raise (Qppm_plan.Unit_too_large call.label) in
       traced call.gadget (Array.length x.events);
@@ -580,6 +595,13 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
     iid,Longest_path.translate lp iid (2*call.shift) in
     id_charge (place cells lp ~base on placement) in
   let pl=planned ?cache lp (fun () ->
+    let checked=Option.map (fun root ->
+      let calls,compared=Qppm_plan.one_record_check ~point ~arrays ~unknown_tables file root in
+      Printf.eprintf "one-record %s: %d gadgets, %d calls from outside, %d outside record indices apart
+%!"
+        root (Qppm_plan.SS.cardinal merged) calls compared;
+      "one_record",`Assoc ["root",`String root;"gadgets",`List (List.map (fun g -> `String g) (Qppm_plan.SS.elements merged));
+        "calls",`Int calls;"outside_record_indices",`Int compared]) one_record in
     let seen=ref (decompose,split) in
     let (plan,decomposed),fixed,still,moved=plan_cells cells (fun ~fixed ~still ->
       fixed_units:=fixed;
@@ -587,12 +609,14 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
         keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
         Hashtbl.reset relocated; reset_cells cells;
         Qppm_plan.plan ~decompose ~split ~fixed_cells:fixed ~no_relocate:still
+          ~one_record:(if one_record_keep_cut then Qppm_plan.SS.empty else used)
           ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
           ~point ~arrays ~unknown_tables ~timed file ~register) in
       (plan,decomposed),plan.interpreted.relocated,plan.interpreted.repeated) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
+      @ Option.to_list checked
       @ cells_summary cells ~fixed ~still ~relocated:moved}) in
   (* an outcome of a run's frame: register 0 as measured, register 1 as settled *)
   let record : Longest_path.record_key -> string option = function
