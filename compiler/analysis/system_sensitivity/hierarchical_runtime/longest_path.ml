@@ -305,10 +305,12 @@ type t = {
      record chains run ahead of its wires (a frame-limited one) recurs. Off,
      the walk is the one before the option. *)
   mutable marks_key : bool;
-  (* `walk one-record`: a unit under a guard that writes a record the guard
-     reads is refused by record identity before the walk ([guard_writes]),
-     not by the write marks the walk compares, which a write at the guard's
-     own latest write leaves equal (a zero-duration parity raised onto it). *)
+  (* A unit under a guard that writes a record the guard reads is refused
+     before the walk, by the records it names ([guard_writes]): the walk reads
+     the guard once, at its latest write, and the write marks it compares
+     after a unit miss a write at that same mark (a zero-duration parity
+     raised onto it). On in every walk; a regression turns it off to show
+     the hole it closes. *)
   mutable guard_writes : bool;
   (* the identity of Program_all once a unit names it, else -1 *)
   mutable program_all : int;
@@ -324,7 +326,7 @@ let create mode = { forms=Hashtbl.create 64; instances=Hashtbl.create 1024; dige
   d_max=0; translations=Hashtbl.create 1024; memo=Unit_memo.create 4096; certificates=Hashtbl.create 4096;
   record_index=Hashtbl.create 4096; record_key=[||]; record_scope=[||]; record_kind=[||]; scopes=Hashtbl.create 16;
   loops=Hashtbl.create 16; mode;
-  applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; guard_writes=false; program_all= -1;
+  applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; guard_writes=true; program_all= -1;
   beside=false; feed=None; beside_check=None }
 
 let intern_key lp key scope kind =
@@ -1620,11 +1622,15 @@ let walk lp (plan:Layer_walk.execution_plan) =
   let final=Array.fold_left imax st.makespan st.frontier in
   Array.fold_left imax final st.amark,snapshot st
 
-(* The units of [plan] under a guard that write a record the guard reads, by
-   record identity: (record, unit label) for each, once per unit form and
-   record. A shared call's body is looked through once for each set of guard
-   records around it; a loop's body once. Runs are compared by identity too,
-   not by overlap. *)
+(* The units of [plan] under a guard that write a record the guard reads:
+   (record written, unit label) for each, once per unit form and record. A
+   record the guard reads is one of its own, a run or band of the same frame
+   register over a range that meets one of its own (an outcome guard over a
+   run of its frame), every program record when it reads Program_all, and
+   Program_all when it reads a program cell. A shared call's body is looked
+   through once for each set of guard records around it; a loop's body once,
+   at any of its trips (a frame record of a relocated loop stands for the
+   cell of every trip, so a write of it at another trip is refused too). *)
 let guard_writes lp (plan:Layer_walk.execution_plan) =
   let form_writes=Hashtbl.create 64 and written=Hashtbl.create 1024 in
   let writes_of_form fid = match Hashtbl.find_opt form_writes fid with
@@ -1647,20 +1653,29 @@ let guard_writes lp (plan:Layer_walk.execution_plan) =
     if tag<>guard_tag then [] else
     let l=ref [] in iter_ids (fun id -> l:=id :: !l) (Hashtbl.find lp.instances (Z.to_int n)); !l) cs
     |> List.sort_uniq compare in
+  let is_range id = match lp.record_key.(id) with K_run _ | K_band_read _ | K_band_write _ -> true | _ -> false in
+  let reads_of gs =
+    let ranges=List.filter_map (fun id -> if is_range id then Some (range_of lp id) else None) gs in
+    let all=lp.program_all >= 0 && List.mem lp.program_all gs and cell=List.exists (program_cell lp) gs in
+    fun id -> List.mem id gs
+      || (is_range id && (let key,lo,hi=range_of lp id in
+            List.exists (fun (key',lo',hi') -> key=key' && lo < hi' && lo' < hi) ranges))
+      || (all && program_cell lp id)
+      || (cell && id=lp.program_all) in
   let hits=Hashtbl.create 16 and looked=Hashtbl.create 64 and scanned=Hashtbl.create 64 in
-  let rec under gs (p:Layer_walk.execution_plan) = match p with
+  let rec under ((gs,reads) as g) (p:Layer_walk.execution_plan) = match p with
     | Plan_empty -> ()
-    | Plan_charges cs -> List.iter (fun (tag,n) -> if tag=Unit_keys.id_tag then begin
+    | Plan_charges cs -> List.iter (fun (tag,n) -> if tag=Unit_keys.id_tag || tag=guard_tag then begin
         let iid=Z.to_int n in
-        List.iter (fun id -> if List.mem id gs then
+        List.iter (fun id -> if reads id then
           Hashtbl.replace hits (id,(Hashtbl.find lp.forms (Hashtbl.find lp.instances iid).form).label) ()) (ids_written iid) end) cs
-    | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> under gs a; under gs b
-    | Plan_repeat (_,b) | Plan_parallel_repeat (_,b) -> under gs b
-    | Plan_shared (id,b) -> if not (Hashtbl.mem looked (id,gs)) then (Hashtbl.add looked (id,gs) (); under gs b) in
+    | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> under g a; under g b
+    | Plan_repeat (_,b) | Plan_parallel_repeat (_,b) -> under g b
+    | Plan_shared (id,b) -> if not (Hashtbl.mem looked (id,gs)) then (Hashtbl.add looked (id,gs) (); under g b) in
   let rec scan (p:Layer_walk.execution_plan) = match p with
     | Plan_envelope (Plan_charges cs,b) when List.exists (fun (tag,_) -> tag=guard_tag) cs ->
         let gs=guard_ids cs in
-        if gs<>[] then under gs b;
+        if gs<>[] then under (gs,reads_of gs) b;
         scan b
     | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> scan a; scan b
     | Plan_repeat (_,b) | Plan_parallel_repeat (_,b) -> scan b
@@ -1684,7 +1699,7 @@ let guard_writes_text lp hits =
    asked to be checked beside ([beside]) is checked as it walks. *)
 let run lp (plan:Layer_walk.execution_plan) =
   let guards () = if lp.guard_writes then match guard_writes lp plan with
-    | [] -> ()
+    | [] -> Printf.eprintf "longest path: no unit under a guard writes a record the guard reads\n%!"
     | hits -> fail ("a unit under a guard writes a record the guard reads: "^guard_writes_text lp hits) in
   let frames () =
     let calls,gadgets=check_frames lp plan in
@@ -1702,14 +1717,14 @@ let run lp (plan:Layer_walk.execution_plan) =
     Printf.eprintf "PLAN STATS: %d records in instances, %d identities named in them; identities: %d program, %d wire frames, %d frame records and runs, %d bands; heap %d MB\n%!"
       slots named kinds.(0) kinds.(1) kinds.(2) kinds.(3) ((Gc.quick_stat ()).heap_words / 131072);
     (* the plan is refused here as it is before a walk *)
-    ignore (drop_inert lp); compact lp; guards (); frames ();
+    ignore (drop_inert lp); compact lp; frames (); guards ();
     exit 0
   end;
   let unwritten,bands=drop_inert lp in
   Printf.eprintf "longest path: dropped %d records no unit writes and %d bands that order nothing\n%!" unwritten bands;
   compact lp;
-  guards ();
   frames ();
+  guards ();
   Hashtbl.iter (fun id _ -> lp.d_max<-imax lp.d_max (alone lp id)) lp.forms;
   if not (lp.beside && lp.mode=`Generate) then walk lp plan else begin
     (* The check beside the generation: a second domain walks the same plan

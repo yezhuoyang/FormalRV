@@ -115,11 +115,10 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
      parity sources over their whole count, frame and rotation selectors. It also refuses a gadget
      of the subtree other than `<gadget>` that is called from outside it, an index the inputs do
      not give, an outside cell at or past the one record's index, and a subtree gadget named
-     `program` (the program body's runs are "program#k"). With the option the walk also refuses,
-     before it starts and by record identity (`Longest_path.guard_writes`), any unit under a guard
-     that writes a record the guard reads: the rule of the walk compares write marks, and a guard
-     on the one record ties with a zero-duration write raised onto its latest write (an adversarial
-     review, 2026-12-05, built such a stage accepted at 820 ticks against a true 822). Then every
+     `program` (the program body's runs are "program#k"). The guard rule of every walk (below,
+     "Everything cut out from under a guard") holds here too: a guard on the one record over a
+     unit that writes it is refused (an adversarial review, 2026-12-05, built such a stage, which
+     the write marks alone accepted at 820 ticks against a true 822). Then every
      access to a merged cell uses the one record, the merge is a renaming of records
      (`FormalRV.Resource.Runtime.valid_of_rename`), and the certificate is checked over the
      stage's dependencies with the added ones: the result is an upper bound of the stage's longest
@@ -458,8 +457,19 @@ error names the unit:
     its own (an empty frame under the guard), charged in the plan as the first part of an envelope;
     every unit under it starts no earlier than the latest write of the guard's records (its wires,
     its fresh wires and its events on no wire), and the records' access marks rise to the latest
-    finish under the guard: what the events of one run under that guard do. A unit that writes a
-    record of a guard it is under is refused.
+    finish under the guard: what the events of one run under that guard do. That reads the guard
+    once, at its latest write, while each event under a guard reads the guard's records
+    (`Source_events`: `Cond` adds the guard's site to the reads of every event under it), so a unit
+    under a guard that writes a record the guard reads is refused, before the walk, by the records
+    it names (`Longest_path.guard_writes`, in every walk of every layer): one of the guard's own; a
+    run or a band of the same frame register whose interval meets one of the guard's; any program
+    record when the guard reads `Program_all`, and `Program_all` when it reads a program cell. A
+    shared call's body is looked through once for each set of guard records around it and a loop's
+    body once, for all its trips. The walk's own test compares write marks, which a zero-duration
+    write raised onto the guard's latest write leaves equal; an adversarial review (2026-12-05)
+    built stages accepted below their longest paths that way, which the rule refuses (runtime_cases:
+    22 against 21, and a guard on the run m[0, 1) over a unit writing m[0] in its run m[0, 2), 23
+    against 22).
 
   Measured (generation and check, the bound in ns):
 
