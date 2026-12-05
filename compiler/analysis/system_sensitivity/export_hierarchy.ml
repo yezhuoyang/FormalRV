@@ -271,7 +271,8 @@ let hrs mode spec_path root report_path cert_path =
           if Z.sign ccz=0 && Z.equal magic_t (Z.mul (Z.of_int 4) census) then Some (magic_t,rotation_t)
           else refuse (Printf.sprintf "Toffoli coverage: %s CCZ-type requests and %s |T> requests besides rotations', source Toffoli census %s"
             (Z.to_string ccz) (Z.to_string magic_t) (Z.to_string census)) in
-        let r=Layer_runtime.qec ?cache ?wide_parity ~decompose:spec.decompose ~loop_runs:(List.mem "loop-runs" spec.walk)
+        let wide_inputs=List.mem "wide-inputs" spec.walk in
+        let r=Layer_runtime.qec ?cache ?wide_parity ~wide_inputs ~decompose:spec.decompose ~loop_runs:(List.mem "loop-runs" spec.walk)
           ~shared_calls:(List.mem "shared-calls" spec.walk) ~lp ~services ~timed ~point ~arrays ~unknown_tables file in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let expected=match four_t with None -> census | Some _ -> Z.zero in

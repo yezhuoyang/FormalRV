@@ -628,7 +628,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ~(l
    and allocated in another is refused: nothing would order the two. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
-let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qec_ast.qec_file) =
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
@@ -709,10 +709,10 @@ let qec ?cache ?wide_parity ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=fa
       let label,x=movable ~unit ~fixed @@ fun () -> try match key,segment with
         | _,Some ((name,_,body) as seg) ->
             Hashtbl.replace run_bodies name body;
-            name,Source_events.qec_extract ?wide_parity ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            name,Source_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~cell_needs ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
-            let x=Source_events.qec_extract ?wide_parity ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            let x=Source_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~cell_needs ~call_values:slots ~globals ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
