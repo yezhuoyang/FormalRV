@@ -1059,8 +1059,9 @@ let () =
       "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
       "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
       "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
-    let walk ?(decompose=[]) ?one_record ?one_record_skip ?one_record_keep_cut lines =
+    let walk ?(decompose=[]) ?one_record ?one_record_skip ?one_record_keep_cut ?one_record_marks_only lines =
       (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
+        ?one_record_marks_only
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
     let indent = List.map (fun l -> "  "^l) in
     (* [a] measures a cell after a chain of products; [b] waits for it under a guard,
@@ -1094,6 +1095,11 @@ let () =
       | exception Invalid_argument m ->
           check (Printf.sprintf "one-record refuses %s, by its check (got: %s)" name m)
             (String.starts_with ~prefix:"qppm plan: one-record" m) in
+    let by_check_lp name truth f = match f () with
+      | v -> check (Printf.sprintf "one-record refuses %s: accepted (%d against a true %d)" name v truth) false
+      | exception Invalid_argument m ->
+          check (Printf.sprintf "one-record refuses %s, by the guard rule (got: %s)" name m)
+            (String.starts_with ~prefix:"longest path: a unit under a guard writes a record the guard reads: " m) in
     let refused name body = by_check name (fun () -> walk ~decompose:["top";"r"] ~one_record:"r" (stage body)) in
     refused "a guard on a merged cell" (base @ ["when c[5]:";"  frame X q[1]"]);
     refused "a cell named at the last trip of a loop" (base @ ["for 0 <= i < 3:";"  measure Z q[1] -> c[19+i]"]);
@@ -1117,6 +1123,32 @@ let () =
     check (Printf.sprintf "one-record: a looped root, a cell past its span accepted, at least the true longest path (%d >= %d)" wm wt) (wm >= wt);
     by_check "a cell inside a looped root's span that no trip names" (fun () ->
       walk ~decompose:["top"] ~one_record:"wl" (wstage ["measure Z q[2] -> c[1001]"]));
+    (* A guard on the one record over a unit that writes it (review, 2026-12-05): a(41)
+       writes c[42] under `when c[42]`; the exact walk refuses it by its write marks, and
+       with the merge the guard's latest write is the one record's, the end of the loop,
+       onto which the zero-duration parity is raised, so the marks tie. The rule by record
+       identity refuses it; left to the marks, the merged walk is accepted below the
+       true longest path (the program as one unit). *)
+    let break_stage = ["gadget a(cb):";"  when m[0]:";"    when m[2]:";"      frame X q[1]";
+      "    parity c[cb + (cb mod 4)] <- ⊕ t < 3 . (m[t] ∧ 1 != 0)";"  b(cb+1) @ id()";
+      "gadget b(cb):";"  measure Z q[1] Z q[3] -> m[1]";
+      "gadget r(cb):";"  for 0 <= i < 62:";"    measure Z q[0] Z q[1] -> m[0]";"    measure Z q[0] -> c[cb + i / 8]";
+      "  b(cb+0) @ id()";"  when c[cb+2]:";"    a(cb+1) @ id()";
+      "gadget top():";"  r(40) @ id()";"program[q: 4, c: 300]:";"  top() @ id()"] in
+    let bt=walk break_stage in
+    refuses "one-record: the exact walk refuses a unit under a guard that writes its record"
+      (fun () -> walk ~decompose:["top";"r"] break_stage);
+    by_check_lp "a unit under a guard on the one record that writes it" bt
+      (fun () -> walk ~decompose:["top";"r"] ~one_record:"r" break_stage);
+    let marks_only=walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_marks_only:true break_stage in
+    check (Printf.sprintf "one-record: left to the write marks, the guard falls below the true longest path (%d < %d)" marks_only bt)
+      (marks_only < bt);
+    Printf.printf "ONE-RECORD guard: true %d, left to the marks %d
+%!" bt marks_only;
+    (* a gadget of the subtree named program would take the program body's runs in *)
+    by_check "a subtree gadget named program" (fun () ->
+      walk ~one_record:"r2" ["gadget program(cb):";"  measure Z q[0] -> c[cb]";"gadget r2(cb):";"  program(cb) @ id()";
+        "program[q: 4, c: 100]:";"  r2(5) @ id()"]);
     (* the same cut: planned as the exact walk is, the merge alone, at least the exact walk *)
     List.iter (fun (name,decompose) ->
       let kept=walk ~decompose ~one_record:"r" ~one_record_keep_cut:true s and plain=walk ~decompose s in

@@ -151,6 +151,8 @@ let one_record_gadgets (file : Qppm_ast.qppm_file) root =
     | n::rest when SS.mem n seen -> close seen rest
     | n::rest -> close (SS.add n seen) (SS.elements (callees SS.empty (body n)) @ rest) in
   let inside=close SS.empty [root] in
+  (* the program body's runs are labelled "program#k" *)
+  if SS.mem "program" inside then fail (Printf.sprintf "one-record %s: a gadget of the subtree is named program" root);
   let check where p =
     match SS.elements (SS.inter (callees SS.empty p) (SS.remove root inside)) with
     | [] -> ()

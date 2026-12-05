@@ -538,13 +538,18 @@ let ppm_record_id ~owner (events : Source_events.event array) =
    subtree out of the merge (a broken merge, which must be caught), and
    [one_record_keep_cut] plans as without the option (the subtree's formals
    still place records) while the extraction merges, so the merged walk and
-   the exact walk have the same cut. *)
+   the exact walk have the same cut; [one_record_marks_only] leaves the guard
+   rule to the write marks (Longest_path.guard_writes off), which must be
+   caught. *)
 let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?one_record ?one_record_skip
-    ?(one_record_keep_cut=false)
+    ?(one_record_keep_cut=false) ?(one_record_marks_only=false)
     ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let merged=match one_record with
     | Some root -> Qppm_plan.one_record_gadgets file root | None -> Qppm_plan.SS.empty in
+  (* the guard rule by record identity: a guard on the one record over a unit
+     that writes it ties their marks *)
+  if one_record<>None && not one_record_marks_only then lp.guard_writes <- true;
   (* a run's label is its owner's name and '#' *)
   let owner_of g = match String.index_opt g '#' with Some i -> String.sub g 0 i | None -> g in
   let used=match one_record_skip with Some g -> Qppm_plan.SS.remove g merged | None -> merged in
