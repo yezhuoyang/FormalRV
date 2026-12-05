@@ -79,9 +79,10 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    bound <ns> ns
    ```
 
-   Four walk options exist (2026-10-21, Beverland2022 and Pinnacle; `wide-inputs` 2026-12-04). A
+   Five walk options are described here (2026-10-21, Beverland2022 and Pinnacle; `wide-inputs`
+   2026-12-04; `one-record` 2026-12-05); `loop-runs` and `shared-calls` are under "Known limits". A
    spec without them walks as before. All but `free-table-indices` only add dependencies, so the
-   result is still a checked upper bound:
+   result is still a checked upper bound of the stage's longest path:
    - `marks`: a unit's record marks join its wires as the reference of the lagging-wire rule.
      Use it for a frame-limited stage, whose Pauli-frame records run ahead of its wires (a
      Toffoli helper that corrects after its last measurement); without it no unit recurs.
@@ -102,6 +103,28 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
      table keys nothing, since the table's value is unavailable at every index; a loop whose body
      reaches the index only through such a table is counted once and multiplied (Pinnacle's prime
      loop through `Pmod[prime]`: 21 seconds instead of more than 50 minutes).
+   - `one-record <gadget>` (PPM stages, Jacinto2026): every source cell named inside the call
+     subtree of `<gadget>` (the gadgets its calls reach) is one record, raw and settled
+     (`Source_events.ppm_one_record`); a parity over such cells reads that record, and the
+     subtree's formals place no record, so the planner keys its calls by their data alone. Before
+     planning, `Qppm_plan.one_record_check` runs the program at the inputs and refuses unless no
+     cell named under a call of `<gadget>` is named anywhere else: outside the subtree every trip
+     and every undecided branch is taken, so each cell named there is its exact index; under each
+     call, a loop of more than 64 trips is bound to the span of its trips, so the call's span holds
+     every cell it names. Every record site counts: guards, measurement selectors and results,
+     parity sources over their whole count, frame and rotation selectors. It also refuses a gadget
+     of the subtree other than `<gadget>` that is called from outside it, an index the inputs do
+     not give, an outside cell at or past the one record's index, and a subtree gadget named
+     `program` (the program body's runs are "program#k"). With the option the walk also refuses,
+     before it starts and by record identity (`Longest_path.guard_writes`), any unit under a guard
+     that writes a record the guard reads: the rule of the walk compares write marks, and a guard
+     on the one record ties with a zero-duration write raised onto its latest write (an adversarial
+     review, 2026-12-05, built such a stage accepted at 820 ticks against a true 822). Then every
+     access to a merged cell uses the one record, the merge is a renaming of records
+     (`FormalRV.Resource.Runtime.valid_of_rename`), and the certificate is checked over the
+     stage's dependencies with the added ones: the result is an upper bound of the stage's longest
+     path. It is not always at or above the exact walk, which cuts the stage otherwise (see
+     "Known limits").
 
    Choose as timed macros the paper's arithmetic primitives: adders, lookups, power products. Every
    Toffoli of the source must lie in a timed macro; the prog run refuses uncovered Toffolis, and the QEC
@@ -235,7 +258,7 @@ reason (`assumed_source`) and use the paper's own algorithm success as `source_s
 | Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
 | CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 34 min | 7.4 / 11.8 / below 5 GB |
 | Zhou2025 prog / PPM / QEC | 9 min / 58 min / 1.4 h | 3.0 / 12.0 / 6.0 GB |
-| Jacinto2026 prog / PPM / QEC | 1.0 h / 11.3 h / 11.9 h (checked beside) | 3.4 / 10.5 / 5.9 GB |
+| Jacinto2026 prog / PPM / QEC | 1.0 h / 13 min (`walk one-record`) / 11.9 h (checked beside) | 3.4 / 3.9 / 5.9 GB |
 
 Run the large stages one at a time, and stop a run when free memory falls below about 8 GB. Other
 workloads on the machine can take memory mid-run. A stopped run loses its walk, but `check` reuses its
@@ -347,6 +370,31 @@ error names the unit:
   `plan_contents`); they are now a cache bounded by `FORMALRV_HRS_CONTENTS_INTS` words (default
   2·10⁸), computed afresh past it, the same. The plan itself holds about 7 GB of heap after
   planning (a heap profile, `SYSC_MEMPROF=FILE[:RATE]`, `SYSC_MEMPROF_EVERY` seconds).
+  With every cell its own record the row does not finish on a 32 GB machine: each lookup–add–
+  unlookup step names its own cells through the placed formals of its calls, so the planner keys
+  3.83·10⁶ distinct shared calls and the walk ran at a rate of about nine days within 12 GB. With
+  `walk one-record jcMultiplication` (2026-12-05) the cells of the 606 multiplications are one
+  record (13 gadgets; the check compares 3,024,798 cell indices named outside, the exponent bits
+  and the coset initialization, with the spans of the 606 calls, the last of which ends where the
+  exponent bits begin) and the stage plans to 10,783 instances. The merge changes the row in two
+  ways, measured on three cuts of the stage (jL = 25, 100 and 300 with 2, 2 and 6 exponent windows;
+  every cut keeps the stage's record layout):
+
+  | Cut | Exact walk (ns) | Merged, its own cut | Merged, the exact walk's cut |
+  |---|---:|---:|---:|
+  | small | 9,170,849,483,000 | −0.0315% | +0.0068% |
+  | medium | 35,987,290,553,000 | −0.0322% | +0.0069% |
+  | large | 250,514,020,519,000 | −0.0317% | +0.0069% |
+
+  On the exact walk's cut (planned as without the option, the cells merged in extraction) the
+  merge only adds dependencies and the row rises a little. With the option the planner also cuts
+  the stage otherwise (no formal of the subtree places a record, so loops are relocated and calls
+  shared differently), and the walk is not monotone across cuts (the lagging-wire rule, the entry of 2026-11-17),
+  so the row falls by about three parts in ten thousand. Both are upper bounds of the stage's
+  longest path; neither is claimed to be at or above the exact walk. The merged cuts take 1.3 to
+  2 minutes where the exact walks take 2.5, 10 and 64. The PPM row with the option is
+  149,859,779,258,926,000 ns (728 CPU-s for generation and check, a working set of 3.9 GB),
+  0.0070% above the row of the planner of before 2026-11-17.
 - **Fixed on 2026-11-17: a finer cut lost dependencies.** A row could be below the stage's longest
   path, by an amount that depended on how the stage was cut into units. Two causes, at all three
   layers, each reproduced on a stage of a few statements (`runtime_cases`):
