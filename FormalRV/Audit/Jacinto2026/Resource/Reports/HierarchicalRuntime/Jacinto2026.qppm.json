@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 468.281,
+    "cpu_seconds": 487.625,
     "certificate_md5": "51f556dbfc1cd0ff3a0793e1ae72b9c1",
     "runtime": {
       "exact_ns": "149859779258926000",
@@ -68,12 +68,12 @@
       "certificates_checked": 161,
       "certificates": 161,
       "longest_unit_alone_ticks": 3685622460,
-      "walk_cpu_seconds": 253.67199999999997
+      "walk_cpu_seconds": 243.938
     }
   },
-  "cpu_seconds": 727.734,
+  "cpu_seconds": 739.5319999999999,
   "certificate": {
-    "file": "D:/formalrv_work/hrs-j26-20261204/jow/row2.cert",
+    "file": "D:/formalrv_work/hrs-j26-20261204/jow/row3.cert",
     "md5": "51f556dbfc1cd0ff3a0793e1ae72b9c1",
     "unit_schedules": 161,
     "checked": 161
@@ -272,16 +272,16 @@
     },
     {
       "path": "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.runtime",
-      "joined_bytes_md5": "0aa9b7dc9882ff8e2b4a6c02b0c0348d"
+      "joined_bytes_md5": "9d0c3fec46eee4f1ec3d53a98faaa052"
     },
     {
       "path": "FormalRV/Audit/Jacinto2026/Resource/Runtime\\Jacinto2026.qppm.services",
       "joined_bytes_md5": "fc62bd3e68df676eeb0ec7856cc76806"
     }
   ],
-  "producing_executable_md5": "7ff974d94763fce622fed53501f06b02",
+  "producing_executable_md5": "90fee3fcf781b18a3d8ec91795b03c1f",
   "uncommitted_sources": [],
-  "source_revision": "c273036a7bd913195f0bc844257cc2f643c16765",
+  "source_revision": "950278d6b951b0b61de0654593a7dd1c90bed4d0",
   "label": "Jacinto2026.qppm",
   "layer": "qppm",
   "paper": "jacinto2026",
@@ -317,9 +317,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "e3241404a2dae67e8b1e6a906a10e706",
+    "check_report_md5": "31a42ab34f68c4e08fc2cf7011821eae",
     "spec_md5": "9d0c3fec46eee4f1ec3d53a98faaa052",
-    "source_revision": "c273036a7bd913195f0bc844257cc2f643c16765",
+    "source_revision": "950278d6b951b0b61de0654593a7dd1c90bed4d0",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
