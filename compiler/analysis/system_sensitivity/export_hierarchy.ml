@@ -251,7 +251,7 @@ let hrs mode spec_path root report_path cert_path =
     | Runtime_spec.Qppm ->
         let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
         let free_table_indices=List.mem "free-table-indices" spec.walk in
-        let r=Layer_runtime.qppm ?cache ?wide_parity ~free_table_indices ~decompose:spec.decompose ~split:spec.split
+        let r=Layer_runtime.qppm ?cache ?wide_parity ~free_table_indices ?one_record:(Runtime_spec.one_record spec) ~decompose:spec.decompose ~split:spec.split
           ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->

@@ -53,6 +53,15 @@
                                    with the same arguments is one shared plan, found again by
                                    its relative frontier, as at the prog and PPM layers (the
                                    textbook program's 4,096 multiplications)
+     walk one-record <gadget>      (PPM stages) every source cell named inside the call
+                                   subtree of <gadget> is one record, raw and settled. The
+                                   planner first runs the program at the inputs and refuses
+                                   unless no cell named under a call of <gadget> is named
+                                   anywhere else, and no other gadget of the subtree is
+                                   called from outside it; the merge is then a renaming of
+                                   records, which only adds dependencies, so the bound is an
+                                   upper bound of the stage's longest path (not of an exact
+                                   walk, which may cut the stage otherwise)
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
@@ -294,10 +303,15 @@ let parse_spec text =
   if duplicate (List.map fst timed) then fail "a macro is timed twice";
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
-  let walk = each "walk" in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "wide-inputs"; "free-table-indices"; "loop-runs"; "shared-calls" ]) then
+  let walk = List.map (function
+    | [ o ] -> o
+    | [ "one-record"; g ] -> "one-record " ^ g
+    | _ -> fail "walk takes one option (one-record takes a gadget)") (get "walk") in
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "wide-inputs"; "free-table-indices"; "loop-runs"; "shared-calls" ]
+      || String.starts_with ~prefix:"one-record " o) then
     fail "unknown walk option %s" o) walk;
   if duplicate walk then fail "a walk option is given twice";
+  if List.length (List.filter (String.starts_with ~prefix:"one-record ") walk) > 1 then fail "one-record is given twice";
   let decompose = each "decompose" in
   if duplicate decompose then fail "a gadget is decomposed twice";
   let split = List.map (function
@@ -309,12 +323,18 @@ let parse_spec text =
   let layer = match one "layer" with
     | "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec
     | l -> fail "unknown layer %s" l in
+  if layer <> Qppm && List.exists (String.starts_with ~prefix:"one-record ") walk then
+    fail "one-record is a walk option of PPM stages";
   let bound_ns = match get "bound" with
     | [ v ] -> exact_ns "bound" v
     | [] -> fail "missing bound" | _ -> fail "duplicate bound" in
   { rlabel = one "runtime"; layer; program = one "program"; inputs = one "inputs";
     services_path = one "services"; bound_ns;
     paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize"; walk; decompose; split }
+
+(* The root of `walk one-record <gadget>`, if the spec gives one. *)
+let one_record spec =
+  List.find_map (fun o -> match String.split_on_char ' ' o with [ "one-record"; g ] -> Some g | _ -> None) spec.walk
 
 let ticks (s : services) what ns =
   let t = Q.div ns s.tick_ns in

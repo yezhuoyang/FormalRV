@@ -259,6 +259,10 @@ let prog_moved_base = 1 lsl 60
 let prog_all_records = max_int - 4
 (* PPM records: a moved cell has the base [ppm_moved_base + k] in its identifier. *)
 let ppm_moved_base = 1 lsl 54
+(* `walk one-record <root>`: the one record that stands for every source cell
+   named inside the root's call subtree (Qppm_plan.one_record_gadgets). The
+   planner refuses a program whose cells reach this index elsewhere. *)
+let ppm_one_record = 1 lsl 53
 
 type event = {
   gate : string;
@@ -523,8 +527,11 @@ let record_frame r = match r land 7 with
    in the unit would order the two. One written before it in the unit is read
    by it as well: across units all_program_records stands for every program
    record, but inside a unit only the records an event names order it. *)
+(* [one_record] (`walk one-record`): a gadget name (a run's "owner#k" as given)
+   whose source records, raw and settled, are one record each
+   ([ppm_one_record]); a parity over them reads that one record. *)
 let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(rotations=false) ?sink ?(on_exit=fun _ -> ())
-    ?(wide_parity=max_int) ?cells
+    ?(wide_parity=max_int) ?cells ?one_record
     ~unknown_tables ~arrays ~classify (file : Qppm_ast.qppm_file) ~gadget ~arguments =
   let open Qppm_ast in
   let declarations=Hashtbl.create 64 in
@@ -561,6 +568,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     match sink with
     | Some f -> f ~frames:active ~stack e
     | None -> events:=e :: !events in
+  let merged stack = match one_record,stack with Some f,g::_ -> f g | _ -> false in
   let rec run fuel env frame active stack mapping ancillas reads p =
     let emit = emit active stack in
     let wire (f : pfactor) = match f.reg with
@@ -573,6 +581,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     (* Record and outcome indices beyond the machine integers name one merged
        record (outcome) each: merging adds dependencies only. *)
     let site (s : csite) settled = match s.creg with
+      | C when merged stack -> source_record ~settled false ppm_one_record
       | C ->
           (match value env s.cidx with
           | exception Gexpr.Refused m when beyond_machine m -> source_record ~settled false ((1 lsl 55)-1)
@@ -633,6 +642,9 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     | FrameP fs ->
         let wires=List.map wire fs in
         emit "frame" [] (selectors fs @ reads) (List.map frame_record wires)
+    | ParityC (_,n,{creg=C;_},_,dst) when merged stack ->
+        let sources=if plain env "parity count" n > 0 then [source_record ~settled:true false ppm_one_record] else [] in
+        emit "parity" [] (sources @ reads) [site dst true]
     | ParityC (_,n,{creg=C;_},_,dst) when plain env "parity count" n > wide_parity ->
         emit "parity" [] (all_program_records :: reads) [site dst true]
     | ParityC (binder,n,src,_,dst) ->

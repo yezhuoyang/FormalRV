@@ -286,6 +286,32 @@ let () =
     let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=surgery} in
     check (Printf.sprintf "a native surgery is timed as a merge: 210 (got %d)" r.ticks) (r.ticks=210);
+    (* A guard on a decoded band over a unit that writes a piece of that band (review,
+       2026-12-05): the guard reads CRec[0, 2), and a parity under it, beside the call that
+       makes the guard an envelope, writes CRec[1, 3) at no time, at the guard's latest
+       write, so the marks tie. A band read and a band write are never one record, so
+       only their intervals tell; the guard rule refuses it. *)
+    let z={gname="z";gformals=[];gbody=Stmt (Frame [{(data 3) with lkind=Qppm_ast.X}]);gtotals=totals;grequires=[];gmagic_in=[]} in
+    let guarded=seq [
+      Stmt (MergeOp ([data 0;data 1],Some {mty="Surface";mname="M";manc=b 0 1;mcheck_anc=b 1 2;mout=b 0 2;
+        mcommuting=true;mfan=None}));
+      Stmt (Extract (Gexpr.Lit 10,Some {eblk={fam="M";blk=Gexpr.Lit 0;log=Gexpr.Lit 0};edst=b 20 30;eblocks=2;
+        eanc=None;eparents=None;ephase=None;erange=None}));
+      Stmt (Split (Some {sblk="M";yields=[data 0;data 1]}));
+      Stmt (Decode (Gexpr.Lit 10,Some (CRec,b 0 2)));
+      Guard ([SelBits (CRec,b 0 2,0)],seq [Stmt (ParityRec ("t",Gexpr.Lit 1,Gexpr.Lit 0,[SelBits (CRec,b 0 2,0)],b 1 3));Call ("z",[])])] in
+    let band_file={file with gadgets=[z];body=guarded} in
+    let qwalk rule = let lp=Longest_path.create `Generate in lp.guard_writes<-rule;
+      (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] band_file).ticks in
+    (match qwalk true with
+     | n -> check (Printf.sprintf "the guard rule refuses a unit under a QEC guard that writes a piece of its band: accepted (%d)" n) false
+     | exception Invalid_argument m ->
+         let want="longest path: a unit under a guard writes a record the guard reads: " in
+         check (Printf.sprintf "the guard rule refuses a unit under a QEC guard that writes a piece of its band, naming band [1, 3) (got: %s)" m)
+           (String.starts_with ~prefix:want m
+            && (let sub="band [1, 3)" in let n=String.length sub and k=String.length m in
+                let rec at i = i+n <= k && (String.sub m i n=sub || at (i+1)) in at 0)));
+    Printf.printf "GUARD-RULE QEC band: without the rule %d\n%!" (qwalk false);
     refuses "an extract of a surgery that is not open" (fun () ->
       Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
         ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30))}) in
@@ -1047,6 +1073,163 @@ let () =
       "program[q: 4, c: 100]:";"  look(2, 7) @ id()"] in
     check (Printf.sprintf "PPM: a lookup whose outcomes each lie on one side of its calls of itself: 81 a unit, 86 walked (got %d and %d)"
       (walk look) (walk ~decompose:["look"] look)) (walk look=81 && walk ~decompose:["look"] look=86) in
+
+  (* ---- `walk one-record <root>`: the source cells named under the calls of a gadget
+     are one record. The merged walk is at least the true longest path (the program as
+     one unit, cells exact) and at least the exact walk of the same cut; a program that
+     names a merged cell outside the subtree is refused at planning, and a merge that
+     leaves one gadget of the subtree out falls below the true longest path (so the
+     first check catches it). ---- *)
+  let () =
+    let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
+      "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
+      "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
+      "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
+    let walk ?(decompose=[]) ?one_record ?one_record_skip ?one_record_keep_cut ?(guard_rule=true) lines =
+      let lp=Longest_path.create `Generate in
+      lp.guard_writes<-guard_rule;
+      (Layer_runtime.qppm ~lp ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
+        ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
+    let indent = List.map (fun l -> "  "^l) in
+    (* [a] measures a cell after a chain of products; [b] waits for it under a guard,
+       measures another cell; [r] calls both; [top] holds the program, so that the
+       program as one unit (no decomposition) is the true longest path *)
+    let gadgets = ["gadget a(cb):";"  for 0 <= g < 6:";"    measure Z q[0] Z q[1] -> m[g]";"  measure Z q[0] -> c[cb]";
+      "gadget b(cb):";"  when c[cb]:";"    frame X q[2]";"  measure Z q[2] -> m[0]";"  when m[0]:";"    frame X q[3]";
+      "  measure Z q[3] -> c[cb+1]";"  when c[cb+1]:";"    frame X q[2]";
+      "gadget r(cb):";"  a(cb) @ id()";"  b(cb) @ id()"] in
+    let stage body = gadgets @ ("gadget top():" :: indent body) @ ["program[q: 4, c: 100]:";"  top() @ id()"] in
+    let base = ["measure Z q[3] -> c[0]";"r(5) @ id()";"for 0 <= i < 2:";"  r(20+10·i) @ id()";"when c[0]:";"  frame X q[1]"] in
+    let s=stage base in
+    let truth=walk s and exact=walk ~decompose:["top";"r"] s in
+    let merged=walk ~decompose:["top";"r"] ~one_record:"r" s and merged_unit=walk ~one_record:"r" s in
+    let mid=walk ~decompose:["top"] ~one_record:"r" s in
+    check (Printf.sprintf "one-record: the exact walk is the true longest path here (%d, %d)" exact truth) (exact=truth);
+    check (Printf.sprintf "one-record: merged walks at least the true longest path %d (got %d walked, %d with r a unit, %d as one unit)"
+      truth merged mid merged_unit) (merged >= truth && mid >= truth && merged_unit >= truth);
+    (* a cell the merge joins with the earlier calls' cells: the next call's guard waits
+       for every merged write, so the merged walk is strictly above here *)
+    check (Printf.sprintf "one-record: the merge adds dependencies (%d > %d)" merged truth) (merged > truth);
+    (* the merge left out for b: b's cells are exact while a writes the one record, so
+       b's guard no longer waits for a, and the walk falls below the true longest path *)
+    let broken=walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_skip:"b" s in
+    check (Printf.sprintf "one-record: a merge without b falls below the true longest path (%d < %d)" broken truth) (broken < truth);
+    (* refusals at planning: a merged cell named outside the subtree, at a guard, at the
+       last trip of a loop, as the result of a measurement, as a parity source, at a
+       selector; a gadget of the subtree called from outside; an unknown root *)
+    let by_check name f = match f () with
+      | v -> check (Printf.sprintf "one-record refuses %s: accepted (%d)" name v) false
+      | exception Invalid_argument m ->
+          check (Printf.sprintf "one-record refuses %s, by its check (got: %s)" name m)
+            (String.starts_with ~prefix:"qppm plan: one-record" m) in
+    let by_check_lp name truth f = match f () with
+      | v -> check (Printf.sprintf "one-record refuses %s: accepted (%d against a true %d)" name v truth) false
+      | exception Invalid_argument m ->
+          check (Printf.sprintf "one-record refuses %s, by the guard rule (got: %s)" name m)
+            (String.starts_with ~prefix:"longest path: a unit under a guard writes a record the guard reads: " m) in
+    let refused name body = by_check name (fun () -> walk ~decompose:["top";"r"] ~one_record:"r" (stage body)) in
+    refused "a guard on a merged cell" (base @ ["when c[5]:";"  frame X q[1]"]);
+    refused "a cell named at the last trip of a loop" (base @ ["for 0 <= i < 3:";"  measure Z q[1] -> c[19+i]"]);
+    refused "a measurement into a merged cell" ("measure Z q[1] -> c[31]" :: base);
+    refused "a parity over a range that holds a merged cell" (base @ ["parity m[0] <- ⊕ k < 4 . (c[k + 3] ∧ 1 != 0)"]);
+    refused "a selector on a merged cell" (base @ ["measure Z q[1]^c[6] -> m[3]"]);
+    refused "a call of a subtree gadget from outside" (base @ ["b(50) @ id()"]);
+    by_check "an unknown root" (fun () -> walk ~one_record:"nowhere" s);
+    (* accepted: cells beside the merged ones, and a parity over cells apart from them *)
+    let beside = base @ ["measure Z q[1] -> c[4]";"measure Z q[1] -> c[7]";"parity m[0] <- ⊕ k < 3 . (c[k + 40] ∧ 1 != 0)"] in
+    let t2=walk (stage beside) and m2=walk ~decompose:["top";"r"] ~one_record:"r" (stage beside) in
+    check (Printf.sprintf "one-record: cells beside the merged ones are kept, at least the true longest path (%d >= %d)" m2 t2) (m2 >= t2);
+    (* a loop of more than 64 trips under the root is bound to the span of its trips: the
+       cells of its trips, every other one, are held by the span [1000, 1198]; a cell past it
+       is accepted, and one inside it is refused, though no trip names it (conservative) *)
+    let wl = ["gadget wl(cb):";"  for 0 <= i < 100:";"    measure Z q[0] Z q[1] -> m[0]";"    measure Z q[0] -> c[cb+2·i]";
+      "  when c[cb+198]:";"    frame X q[2]"] in
+    let wstage extra = wl @ ("gadget top():" :: indent (["wl(1000) @ id()";"wl(2000) @ id()"] @ extra)) @ ["program[q: 4, c: 3000]:";"  top() @ id()"] in
+    let past=wstage ["measure Z q[2] -> c[1199]";"when c[1199]:";"  frame X q[3]"] in
+    let wt=walk past and wm=walk ~decompose:["top"] ~one_record:"wl" past in
+    check (Printf.sprintf "one-record: a looped root, a cell past its span accepted, at least the true longest path (%d >= %d)" wm wt) (wm >= wt);
+    by_check "a cell inside a looped root's span that no trip names" (fun () ->
+      walk ~decompose:["top"] ~one_record:"wl" (wstage ["measure Z q[2] -> c[1001]"]));
+    (* A guard on the one record over a unit that writes it (review, 2026-12-05): a(41)
+       writes c[42] under `when c[42]`; the exact walk refuses it by its write marks, and
+       with the merge the guard's latest write is the one record's, the end of the loop,
+       onto which the zero-duration parity is raised, so the marks tie. The rule by record
+       identity refuses it; left to the marks, the merged walk is accepted below the
+       true longest path (the program as one unit). *)
+    let break_stage = ["gadget a(cb):";"  when m[0]:";"    when m[2]:";"      frame X q[1]";
+      "    parity c[cb + (cb mod 4)] <- ⊕ t < 3 . (m[t] ∧ 1 != 0)";"  b(cb+1) @ id()";
+      "gadget b(cb):";"  measure Z q[1] Z q[3] -> m[1]";
+      "gadget r(cb):";"  for 0 <= i < 62:";"    measure Z q[0] Z q[1] -> m[0]";"    measure Z q[0] -> c[cb + i / 8]";
+      "  b(cb+0) @ id()";"  when c[cb+2]:";"    a(cb+1) @ id()";
+      "gadget top():";"  r(40) @ id()";"program[q: 4, c: 300]:";"  top() @ id()"] in
+    let bt=walk break_stage in
+    refuses "one-record: the exact walk refuses a unit under a guard that writes its record"
+      (fun () -> walk ~decompose:["top";"r"] break_stage);
+    by_check_lp "a unit under a guard on the one record that writes it" bt
+      (fun () -> walk ~decompose:["top";"r"] ~one_record:"r" break_stage);
+    let marks_only=walk ~decompose:["top";"r"] ~one_record:"r" ~guard_rule:false break_stage in
+    check (Printf.sprintf "one-record: left to the write marks, the guard falls below the true longest path (%d < %d)" marks_only bt)
+      (marks_only < bt);
+    Printf.printf "ONE-RECORD guard: true %d, left to the marks %d\n%!" bt marks_only;
+    (* The guard rule holds in every walk, with no option (review, 2026-12-05): r(40)
+       calls a(41) under `when c[42]`, and a's zero-duration parity writes c[42] at the
+       guard's latest write, so the write marks tie and the walk took it before the
+       rule. The rule refuses it; turned off, the walk accepts it. *)
+    let by_rule ?(names="") name f = match f () with
+      | v -> check (Printf.sprintf "the guard rule refuses %s: accepted (%d)" name v) false
+      | exception Invalid_argument m ->
+          let prefix="longest path: a unit under a guard writes a record the guard reads: " in
+          let has sub = let n=String.length sub and k=String.length m in
+            let rec at i = i+n <= k && (String.sub m i n=sub || at (i+1)) in at 0 in
+          check (Printf.sprintf "the guard rule refuses %s, naming %S (got: %s)" name names m)
+            (String.starts_with ~prefix m && has names) in
+    let hole = ["gadget a(cb):";"  frame X q[1]";"  parity c[cb+1] <- ⊕ t < 1 . (m[t] ∧ 1 != 0)";"  measure Z q[1] -> m[1]";
+      "gadget r(cb):";"  measure Z q[1] -> m[1]";"  when c[cb+2]:";"    a(cb+1) @ id()";
+      "gadget top():";"  r(40) @ id()";"program[q: 4, c: 300]:";"  top() @ id()"] in
+    let ht=walk hole in
+    by_rule ~names:"program record" "a unit under a guard that writes its cell, with no option"
+      (fun () -> walk ~decompose:["top";"r"] hole);
+    let hoff=walk ~decompose:["top";"r"] ~guard_rule:false hole in
+    Printf.printf "GUARD-RULE hole: true %d, without the rule %d\n%!" ht hoff;
+    (* By overlap: `when m[2]` reads the run [2, 3) of r's outcomes, and the parity
+       under it writes m[2] in the run [1, 3) of its unit, another record that holds
+       the guard's; a write at the guard's latest write, so the marks tie. *)
+    let over = ["gadget s():";"  measure Z q[3] -> m[0]";
+      "gadget r():";"  for 0 <= g < 4:";"    measure Z q[0] Z q[1] -> m[0]";"  measure Z q[1] -> m[1]";
+      "  measure Z q[2] -> m[2]";"  when m[2]:";"    parity m[2] <- ⊕ t < 1 . (m[t + 1] ∧ 1 != 0)";"    s() @ id()";
+      "gadget top():";"  r() @ id()";"program[q: 4, c: 300]:";"  top() @ id()"] in
+    let ot=walk over in
+    by_rule ~names:"run [1, 3)" "a unit under an outcome guard that writes a run over its record"
+      (fun () -> walk ~decompose:["top";"r"] over);
+    let ooff=walk ~decompose:["top";"r"] ~guard_rule:false over in
+    Printf.printf "GUARD-RULE overlap: true %d, without the rule %d\n%!" ot ooff;
+    (* The review's case of overlap (run_overlap.qppm): `when m[0]` reads the run [0, 1),
+       and the unit under it writes m[0] in its run [0, 2); one unit takes 23, and the
+       cut walk without the rule takes 22, below it. *)
+    let rover = ["gadget z():";"  frame X q[3]";"gadget w():";"  measure Z q[0] -> m[0]";"  when m[0]:";
+      "    measure Z q[1] -> m[3]";"    parity m[0] <- ⊕ t < 1 . (m[t+7] ∧ 1 != 0)";"    parity m[1] <- ⊕ t < 1 . (m[t+7] ∧ 1 != 0)";
+      "    measure Z q[2] -> m[4]";"    z() @ id()";"gadget top():";"  w() @ id()";"program[q: 4, c: 300]:";"  top() @ id()"] in
+    let rt=walk rover in
+    by_rule ~names:"run [0, 2)" "a unit under an outcome guard that writes a run over its record (review)"
+      (fun () -> walk ~decompose:["top";"w"] rover);
+    by_rule ~names:"run [0, 2)" "the same with w merged as one record"
+      (fun () -> walk ~decompose:["top";"w"] ~one_record:"w" rover);
+    let roff=walk ~decompose:["top";"w"] ~guard_rule:false rover in
+    check (Printf.sprintf "the guard rule: without it, the review's overlap falls below the true longest path (%d < %d)" roff rt)
+      (roff < rt);
+    Printf.printf "GUARD-RULE run overlap: true %d, without the rule %d\n%!" rt roff;
+    (* a gadget of the subtree named program would take the program body's runs in *)
+    by_check "a subtree gadget named program" (fun () ->
+      walk ~one_record:"r2" ["gadget program(cb):";"  measure Z q[0] -> c[cb]";"gadget r2(cb):";"  program(cb) @ id()";
+        "program[q: 4, c: 100]:";"  r2(5) @ id()"]);
+    (* the same cut: planned as the exact walk is, the merge alone, at least the exact walk *)
+    List.iter (fun (name,decompose) ->
+      let kept=walk ~decompose ~one_record:"r" ~one_record_keep_cut:true s and plain=walk ~decompose s in
+      check (Printf.sprintf "one-record: at least the exact walk of the same cut, %s (%d >= %d)" name kept plain) (kept >= plain))
+      ["r walked",["top";"r"];"r a unit",["top"];"one unit",[]];
+    Printf.printf "ONE-RECORD truth=%d exact=%d merged=%d (r a unit %d, one unit %d) without-b=%d beside=%d/%d same-cut=%d/%d\n%!"
+      truth exact merged mid merged_unit broken m2 t2
+      (walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_keep_cut:true s) exact in
 
   (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
      10, nothing else takes time ---- *)

@@ -11,4 +11,5 @@ timed jcUnlookup
 timed jcScCtrlAddConst
 timed jcScComparePhase
 walk marks
-bound 149849264450541000 ns
+walk one-record jcMultiplication
+bound 149859779258926000 ns

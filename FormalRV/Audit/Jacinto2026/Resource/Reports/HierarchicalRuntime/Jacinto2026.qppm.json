@@ -1,20 +1,20 @@
 {
   "generation": {
-    "cpu_seconds": 20969.431792000003,
-    "certificate_md5": "3e113df09dc4188ff87b3ec2d6cde00b",
+    "cpu_seconds": 487.625,
+    "certificate_md5": "51f556dbfc1cd0ff3a0793e1ae72b9c1",
     "runtime": {
-      "exact_ns": "149849264450541000",
-      "seconds": 149849264.450541,
-      "hours": 41624.795680705836,
-      "days": 1734.3664866960764
+      "exact_ns": "149859779258926000",
+      "seconds": 149859779.258926,
+      "hours": 41627.71646081278,
+      "days": 1734.488185867199
     },
     "engine": {
-      "unit_forms": 37,
-      "unit_instances": 18976,
-      "unit_applications_computed": 148819495,
-      "memo_hits": 185850651,
+      "unit_forms": 38,
+      "unit_instances": 10783,
+      "unit_applications_computed": 465944,
+      "memo_hits": 1082877,
       "certificates_checked": 0,
-      "certificates": 154,
+      "certificates": 161,
       "longest_unit_alone_ticks": 3685622460,
       "unit_gadgets": [
         "hadamards", "jcAdder", "jcScComparePhase", "jcScCtrlAddConst",
@@ -22,6 +22,24 @@
       ],
       "decomposed": [ "jcLookup", "jcQROM" ],
       "unresolved_branches": 56,
+      "one_record": {
+        "root": "jcMultiplication",
+        "gadgets": [
+          "hadamards", "jcAdder", "jcCarryTail", "jcLookup", "jcLookupAdd",
+          "jcMeasureX", "jcMultiplication", "jcMultiplyAdd",
+          "jcMultiplyAddFull", "jcQROM", "jcUnaryDeinit", "jcUnaryInit",
+          "jcUnlookup"
+        ],
+        "calls": 606,
+        "outside_record_indices": 3024798
+      },
+      "source_cells": {
+        "cells_named_by_their_index": 6172,
+        "relocated_loops": 2,
+        "cells_of_relocated_loops": 16600,
+        "loops_walked_trip_by_trip": [],
+        "units_extracted_at_their_own_cells": []
+      },
       "census": {
         "M": "3222300848198",
         "M1": "3224924707355",
@@ -32,7 +50,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 29969852890108200,
+    "longest_path_ticks": 29971955851785200,
     "coverage": {
       "joint_pauli_product_measurement": "3222300848198",
       "ideal": "8588160476314",
@@ -43,22 +61,22 @@
       "single_qubit_measurement": "3224924707355"
     },
     "engine": {
-      "unit_forms": 37,
-      "unit_instances": 18976,
-      "unit_applications_computed": 148819495,
-      "memo_hits": 185850651,
-      "certificates_checked": 154,
-      "certificates": 154,
+      "unit_forms": 38,
+      "unit_instances": 10783,
+      "unit_applications_computed": 465944,
+      "memo_hits": 1082877,
+      "certificates_checked": 161,
+      "certificates": 161,
       "longest_unit_alone_ticks": 3685622460,
-      "walk_cpu_seconds": 19534.833496
+      "walk_cpu_seconds": 243.938
     }
   },
-  "cpu_seconds": 40505.836836,
+  "cpu_seconds": 739.5319999999999,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/jc.qppm.cert",
-    "md5": "3e113df09dc4188ff87b3ec2d6cde00b",
-    "unit_schedules": 154,
-    "checked": 154
+    "file": "D:/formalrv_work/hrs-j26-20261204/jow/row3.cert",
+    "md5": "51f556dbfc1cd0ff3a0793e1ae72b9c1",
+    "unit_schedules": 161,
+    "checked": 161
   },
   "mode": "check",
   "theorems": [
@@ -75,36 +93,36 @@
     "label": "Jacinto2026.qppm",
     "tick": {
       "exact_ns": "5",
-      "seconds": 5e-09,
-      "hours": 1.3888888888888889e-12,
-      "days": 5.787037037037037e-14
+      "seconds": 5e-009,
+      "hours": 1.3888888888888889e-012,
+      "days": 5.787037037037037e-014
     },
     "services": [
       {
         "name": "joint_pauli_product_measurement",
         "duration": {
           "exact_ns": "70000",
-          "seconds": 6.999999999999999e-05,
-          "hours": 1.9444444444444445e-08,
-          "days": 8.101851851851852e-10
+          "seconds": 6.999999999999999e-005,
+          "hours": 1.9444444444444445e-008,
+          "days": 8.101851851851852e-010
         }
       },
       {
         "name": "single_qubit_measurement",
         "duration": {
           "exact_ns": "1000",
-          "seconds": 1e-06,
-          "hours": 2.7777777777777777e-10,
-          "days": 1.1574074074074074e-11
+          "seconds": 1e-006,
+          "hours": 2.7777777777777777e-010,
+          "days": 1.1574074074074074e-011
         }
       },
       {
         "name": "measured_outcome_reaction",
         "duration": {
           "exact_ns": "10000",
-          "seconds": 1e-05,
-          "hours": 2.777777777777778e-09,
-          "days": 1.1574074074074075e-10
+          "seconds": 1e-005,
+          "hours": 2.777777777777778e-009,
+          "days": 1.1574074074074075e-010
         }
       },
       {
@@ -112,8 +130,8 @@
         "duration": {
           "exact_ns": "109300",
           "seconds": 0.0001093,
-          "hours": 3.036111111111111e-08,
-          "days": 1.2650462962962963e-09
+          "hours": 3.036111111111111e-008,
+          "days": 1.2650462962962963e-009
         }
       },
       {
@@ -121,8 +139,8 @@
         "duration": {
           "exact_ns": "109300",
           "seconds": 0.0001093,
-          "hours": 3.036111111111111e-08,
-          "days": 1.2650462962962963e-09
+          "hours": 3.036111111111111e-008,
+          "days": 1.2650462962962963e-009
         }
       },
       {
@@ -138,9 +156,9 @@
         "name": "rotation_t_step",
         "duration": {
           "exact_ns": "81000",
-          "seconds": 8.1e-05,
-          "hours": 2.25e-08,
-          "days": 9.374999999999999e-10
+          "seconds": 8.1e-005,
+          "hours": 2.25e-008,
+          "days": 9.374999999999999e-010
         }
       }
     ],
@@ -254,16 +272,16 @@
     },
     {
       "path": "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.runtime",
-      "joined_bytes_md5": "f3abed9b3849df3820ec7b44d5fc72c1"
+      "joined_bytes_md5": "9d0c3fec46eee4f1ec3d53a98faaa052"
     },
     {
-      "path": "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.services",
+      "path": "FormalRV/Audit/Jacinto2026/Resource/Runtime\\Jacinto2026.qppm.services",
       "joined_bytes_md5": "fc62bd3e68df676eeb0ec7856cc76806"
     }
   ],
-  "producing_executable_md5": "3837d6e2dc7638b9e1ef3cc48daa2b0f",
+  "producing_executable_md5": "90fee3fcf781b18a3d8ec91795b03c1f",
   "uncommitted_sources": [],
-  "source_revision": "75641b063efee8fcb8de7fc2c8695173d146def7",
+  "source_revision": "950278d6b951b0b61de0654593a7dd1c90bed4d0",
   "label": "Jacinto2026.qppm",
   "layer": "qppm",
   "paper": "jacinto2026",
@@ -273,35 +291,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "149849264450541000",
-      "seconds": 149849264.450541,
-      "hours": 41624.795680705836,
-      "days": 1734.3664866960764
+      "exact_ns": "149859779258926000",
+      "seconds": 149859779.258926,
+      "hours": 41627.71646081278,
+      "days": 1734.488185867199
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "2458973679062302624000",
-      "seconds": 2458973679062.3027,
-      "hours": 683048244.183973,
-      "days": 28460343.50766554
+      "exact_ns": "2456890117236010193600",
+      "seconds": 2456890117236.0103,
+      "hours": 682469477.0100029,
+      "days": 28436228.208750118
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "149849264450541000",
-      "seconds": 149849264.450541,
-      "hours": 41624.795680705836,
-      "days": 1734.3664866960764
+      "exact_ns": "149859779258926000",
+      "seconds": 149859779.258926,
+      "hours": 41627.71646081278,
+      "days": 1734.488185867199
     },
-    "walk": [ "marks" ],
+    "walk": [ "marks", "one-record jcMultiplication" ],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "be29c8caf52019e0dec00e8afda4a582",
-    "spec_md5": "67de532bad1a79c4b66da7b6a1304bbc",
-    "source_revision": "75641b063efee8fcb8de7fc2c8695173d146def7",
+    "check_report_md5": "31a42ab34f68c4e08fc2cf7011821eae",
+    "spec_md5": "9d0c3fec46eee4f1ec3d53a98faaa052",
+    "source_revision": "950278d6b951b0b61de0654593a7dd1c90bed4d0",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
