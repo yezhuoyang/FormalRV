@@ -469,7 +469,8 @@ error names the unit:
     write raised onto the guard's latest write leaves equal; an adversarial review (2026-12-05)
     built stages accepted below their longest paths that way, which the rule refuses (runtime_cases:
     22 against 21, and a guard on the run m[0, 1) over a unit writing m[0] in its run m[0, 2), 23
-    against 22).
+    against 22). Every installed stage with a report passes the rule (planned through it, 38
+    stages); CainXuFixedSmallerCode's QEC stage, which has no report, plans past 17 GB.
 
   Measured (generation and check, the bound in ns):
 
