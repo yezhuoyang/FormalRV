@@ -16,7 +16,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026
 ```
 
-`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report. The program row's report was regenerated on 3 December 2026 with `--hrs both` and `--hrs pin` after the planner fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of the stage into units could drop a dependency), by `export_hierarchy` built from a clean archive of 66e31ef6f with `source_events.ml` of 41e82881b (5,035 CPU-s); it is unchanged. The QEC row's report was regenerated on 4 December 2026 the same way, checked beside its generation (`FORMALRV_HRS_CHECK_BESIDE=1`, `FORMALRV_HRS_PLAN_CACHE=0`, `OCAMLRUNPARAM=o=40`), by `export_hierarchy` built from 844c751e9 (57,931 CPU-s). The PPM row's report was made before that fix by a binary built from `75641b063`. Each report records its binary's MD5 and the revision as its run started. The System row is the listing's written deadline `D_sys`, admitted by the VM in `--require-specs` mode ([`Jacinto2026.system.json`](../Reports/HierarchicalRuntime/Jacinto2026.system.json)).
+`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report. The program row's report was regenerated on 3 December 2026 with `--hrs both` and `--hrs pin` after the planner fix of 17 November 2026 ([docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md), "Known limits": a cut of the stage into units could drop a dependency), by `export_hierarchy` built from a clean archive of 66e31ef6f with `source_events.ml` of 41e82881b (5,035 CPU-s); it is unchanged. The QEC row's report was regenerated on 4 December 2026 the same way, checked beside its generation (`FORMALRV_HRS_CHECK_BESIDE=1`, `FORMALRV_HRS_PLAN_CACHE=0`, `OCAMLRUNPARAM=o=40`), by `export_hierarchy` built from 844c751e9 (57,931 CPU-s). The PPM row's report was regenerated on 5 December 2026 the same way, with `walk one-record jcMultiplication` (below), by `export_hierarchy` built from 950278d6b (740 CPU-s). Each report records its binary's MD5 and the revision as its run started. The System row is the listing's written deadline `D_sys`, admitted by the VM in `--require-specs` mode ([`Jacinto2026.system.json`](../Reports/HierarchicalRuntime/Jacinto2026.system.json)).
 
 The stages are the installed ones at the monolithic point ([`../Inputs/monolithic.inputs`](../Inputs/monolithic.inputs)). Every Toffoli takes one regular `|CCZ>` state, as the paper injects it (`appendix_magic_state_v2.tex:38-39`); none is a seven-T body.
 
@@ -24,19 +24,19 @@ The stages are the installed ones at the monolithic point ([`../Inputs/monolithi
 |---|---:|---:|---:|---|
 | Paper (author algebra at `c_pad = 28`; tab:resource prints 20 d 9 h) | 1,759,680,597,366,400 | 20.367 | | `jacinto_model.ml` |
 | `.prog` | 1,745,982,675,800,000 | 20.208 | ×0.992 | `Jacinto2026.prog.json` (1,591,270,856 Toffolis) |
-| `.qppm` | not established (149,849,264,450,541,000 before the planner fix) | (1,734.366) | | `Jacinto2026.qppm.json` (`walk marks`; 154 unit certificates), checked before the planner fix of 17 November 2026; not computed again (below) |
-| `.qec` | 590,480,586,293,200 | 6.834 | | `Jacinto2026.qec.json` (`walk loop-runs`; 113 unit certificates), checked after the planner fix of 17 November 2026 (590,480,569,252,400 before it) |
+| `.qppm` | 149,859,779,258,926,000 | 1,734.488 | ×85.83 | `Jacinto2026.qppm.json` (`walk marks`, `walk one-record jcMultiplication`; 161 unit certificates), checked after the planner fix of 17 November 2026 (149,849,264,450,541,000 before it, with `walk marks` alone) |
+| `.qec` | 590,480,586,293,200 | 6.834 | ×0.003940 | `Jacinto2026.qec.json` (`walk loop-runs`; 113 unit certificates), checked after the planner fix of 17 November 2026 (590,480,569,252,400 before it) |
 | System `D_sys` | 3,895,886,506,273,748 | 45.091 | ×6.598 | `Jacinto2026.system.json` (VM, `--require-specs`; the machine of the seven-audit standard) |
 
 Each gap is the ratio to the preceding row. Against the program row, the QEC row is ×0.338 and the System row ×2.231.
 
-**The planner of 17 November 2026.** The program row was computed again after the fix and is unchanged. The PPM row is not established (owner, 2026-12-04): with the corrected planner the stage plans to 101,410 unit instances (18,976 before the fix), and its walk keeps the wires and records of every shared call it meets again (`Longest_path.shared_contents`, a heap profile) without reusing one, so on the 24 GB machine of 3 December 2026 it passed a 17 GB footprint 16 minutes into the run (the walk had begun after 12). Its value is kept here, marked, for reference only; the paper leaves it blank. The QEC row was computed again after the fix: 17.04 ms longer (590,480,586,293,200 ns against 590,480,569,252,400), 6.834 days either way. The PPM item below, and its success row, describe the row as computed before the fix.
+**The planner of 17 November 2026.** The program row was computed again after the fix and is unchanged. The PPM row was computed again after the fix with `walk one-record jcMultiplication` (below): 2.92 hours longer (149,859,779,258,926,000 ns against 149,849,264,450,541,000), 1,734.49 days against 1,734.37. The QEC row was computed again after the fix: 17.04 ms longer (590,480,586,293,200 ns against 590,480,569,252,400), 6.834 days either way.
 
 ## Why each row is what it is
 
 - **Paper, 20.367 days.** The author algebra (`jacinto_model.ml`, the authors' cost model replayed) is serial: 503,056.32 lookup–add–unlookup steps of 3.497645 s and two coset initialisers of 84.0875 s, each step's Toffolis priced as their injection (7d + t_r + 1.5 CNOT), CNOTs, fix-ups and measurements. Its 20 d 9 h is the paper's tab:resource figure.
 - **Program, 20.208 days, ×0.992.** The services price each kind of Toffoli as the algebra does, with its CNOTs and fix-ups; everything else is free. At these prices the algebra's steps are 20.246 days; the unlookup's 2,048 readouts of the target register at t_r (20.5 ms a step, 0.119 days in all), which the algebra charges, are free at this layer. The program has 503,040 full steps and 1,212 smaller last-window steps, 0.037 days more than the algebra's real-valued count, and its dependencies let consecutive steps overlap by 0.074 days: the serial sum of its Toffoli prices is 20.282 days, its longest path 20.208. The path is nearly serial: the 1,591,270,856 Toffolis keep 1.004 in flight on average (`--hrs busy`: 60.84 days of busy time over the wires, three per Toffoli).
-- **PPM, 1,734.37 days, ×85.8 (before the planner fix; not established).** Table-controlled writes, free in the program, become joint measurements. Every 1 bit of a lookup's table entry is a controlled X through a `|Y+>` state (`jcQROM`'s leaf): a Z⊗X measurement on the leaf control of the unary-iteration tree, `q[cBase]`, and the target bit, then a Z measurement on the control, each a 70 µs layer of `2d` rounds. One wire, that control, is busy 98.7% of the path (`--hrs busy`): 293 s per lookup–add–unlookup step, one measurement after another, against the program row's 3.46 s a step. The 8,280 wires keep 2.0 measurements in flight on average. Zhou2025's PPM row (×1,234) and GE2021's are the same mechanism.
+- **PPM, 1,734.49 days, ×85.8.** Table-controlled writes, free in the program, become joint measurements. Every 1 bit of a lookup's table entry is a controlled X through a `|Y+>` state (`jcQROM`'s leaf): a Z⊗X measurement on the leaf control of the unary-iteration tree, `q[cBase]`, and the target bit, then a Z measurement on the control, each a 70 µs layer of `2d` rounds. One wire, that control, is busy 98.7% of the path (`--hrs busy`): 293 s per lookup–add–unlookup step, one measurement after another, against the program row's 3.46 s a step. The 8,280 wires keep 2.0 measurements in flight on average. Zhou2025's PPM row (×1,234) and GE2021's are the same mechanism.
 - **QEC, 6.834 days, ×0.0039 (×0.338 the program row).** The lowering fuses each table entry's writes into two 35-round merges, Z⊗Z on the leaf control and an ancilla, then one multi-target X merge over the entry's 1 bits (the per-bit work is frame updates), so the control's chain of joint measurements disappears. Each Toffoli is priced by its operations rather than by the paper's serial algebra: its `|CCZ>` takes 109.3 µs to produce but is produced beside the data's merges (factories are unlimited at this layer), and its couplings are 35-round merges with a 10 µs decode. A lookup–add–unlookup step takes 1.17 s against the program row's 3.46 s and the algebra's 3.50 s. The 8,280 blocks are busy 64.8 at a time on average (`--hrs busy`: 442.7 days of block time), and the busiest only 0.90 of the 6.83 days, so most of the path runs through work on no data block: magic-state production, the states' own blocks, merges' ancilla rounds and decodes.
 - **System, 45.091 days, ×6.60.** The listing of record on the machine of the seven-audit standard. On the machine before the standard, with unbounded services and a 475 ns readout, the listing took 37.205 days; here a step takes 7,718 ms against 6,368 ms: 1,075 ms more waiting for decoder input (each decoder takes the board's 1,224 bits/µs, so a 35-round decode waits 35 µs for its input before its latency starts; the compiler's streamed decode is off in this recipe), 241 ms more from the 1,075 ns check round against the paper's 1 µs cycle (the 475 ns readout before hid it), and 0.1 points from the readout and decoder latency. That listing is attributed per gadget in [RUNTIME_ATTRIBUTION](../Reports/RUNTIME_ATTRIBUTION.md): a step took 6.368 s against the QEC row's 1.17 s and the algebra's 3.498 s. A logical CNOT costs about the same in both (134 µs against 140 µs); the difference is in what is charged and what overlaps: the unlookup's readout, one surgery Hadamard per wire (+1,166 ms a step), the lookup's nodes (+1,071 ms), and the adder's cells, which wait 109.3 µs for each `|CCZ>`, run every conditional correction as present and do not pipeline inside the non-affine `jcTri` placement (+633 ms).
 
@@ -44,15 +44,21 @@ The tool's source census counts 1,591,270,856 Toffolis, 54 more than the Lean co
 
 ## The PPM walk
 
-The PPM stage's plan has 2,059,509,461 unit applications (`--hrs count`). A first walk reused units
-but did not fit this machine: its shared-call memo kept a few entries for every call, whose frontiers
-are as wide as a lookup's (4.7·10⁸ key entries after 1.7·10⁵ units, an 18.8 GB heap). The memo is now
-bounded in total (`FORMALRV_HRS_SHARED_MEMO_INTS`; it is a cache, so no result changes), and the
-stage is walked with `walk marks`. The walk applies 148,819,495 units (185,850,651 memo hits, the
-rest of the plan reused through shared calls) and the generation and the check take about 5.4 hours
-each (40,515 s in all, 10.5 GB), after the walker's cost per unit was cut
-([HIERARCHICAL_RUNTIME](../../../../../docs/design/HIERARCHICAL_RUNTIME.md#known-limits-2026-10-21-zhou2025-and-jacinto2026)).
-Raising a wire only delays, so the row is a checked upper bound.
+With every source cell its own record the corrected planner keys each lookup–add–unlookup step's
+cells through the placed formals of its calls: 3.83·10⁶ distinct shared calls, and a walk whose
+rate projected about nine days within 12 GB. The stage is walked with `walk marks` and
+`walk one-record jcMultiplication`: every source cell named under one of the 606 multiplications
+(13 gadgets) is one record. Before planning, the tool runs the program at the inputs and refuses
+unless no such cell is named anywhere else; it compares the 3,024,798 cell indices named outside
+(the exponent bits and the coset initialisation) with the spans of the 606 calls. Every access to a
+merged cell then uses the one record, which only adds dependencies, and the certificate is checked
+over the stage's dependencies with the added ones. A guard on the record over a unit that writes it
+is refused, as in every walk ([HIERARCHICAL_RUNTIME](../../../../../docs/design/HIERARCHICAL_RUNTIME.md),
+"Everything cut out from under a guard"). The stage plans to 10,783 unit instances; the walk applies
+465,944 units (1,082,877 memo hits, 161 certificates), and generation and check take 740 CPU-s in
+a 3.9 GB working set. The row is a checked upper bound of the stage's longest path. With the merge
+the planner also cuts the stage otherwise, and on three cuts of the stage the merged row is between
+0.032% below and 0.007% above the exact walk (the table in HIERARCHICAL_RUNTIME, "Known limits").
 
 ## The QEC row
 
@@ -86,7 +92,7 @@ its cause; a gap is to the row above it that is established. The table is `expor
 | + synthesis (approximation) error | 0.01526 | 0.8567 | 1.17 | ×1 | 23.8 d |
 | + the `.qppm`'s logical measurements and states | 0.007439 | 0.8635 | 1.16 | ×0.992 | 23.6 d |
 | + idle over the full program's longest path | 0.311 | 0.6374 | 1.57 | ×1.35 | 31.7 d |
-| + idle over the PPM program's longest path | 77.7 | 1.57·10^-34 | 6.38·10^33 | ×10^34 | 3.03·10^34 yr |
+| + idle over the PPM program's longest path | 77.7 | 1.64·10^-34 | 6.11·10^33 | ×10^34 | 2.90·10^34 yr |
 | + idle over the QEC program's longest path | 0.1101 | 0.7792 | 1.28 | ×10^-34 | 8.8 d |
 | + idle over the System deadline (VM) | 0.6848 | 0.4386 | 2.28 | ×1.78 | 102.8 d |
 
@@ -114,7 +120,7 @@ its cause; a gap is to the row above it that is established. The table is `expor
   one location per 1 µs cycle at 2.1·10⁻¹⁷. Over the program's 20.21 days that adds 0.304, the term
   the authors' code evaluates as 0 (J1): success 0.637, ×1.35. The PPM program's 1,734 days give
   77.7: the program's blocks over that time 26.1, and the fresh PPM qubits' lifetimes 51.6 (2.46·10²¹
-  qubit-ns, the `|Y+>` ancillas of the table writes waiting on the control's serial chain): 6.4·10³³
+  qubit-ns, the `|Y+>` ancillas of the table writes waiting on the control's serial chain): 6.1·10³³
   attempts. The QEC lowering fuses those writes into merges; the QEC program's 6.83 days add 0.103:
   success 0.779, 1.28 attempts, 8.8 days. The System deadline, 45.1
   days, adds 0.677: success 0.439, 2.28 attempts, 102.8 days. The Lean bound for the listing of
