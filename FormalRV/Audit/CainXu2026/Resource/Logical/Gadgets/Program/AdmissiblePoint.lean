@@ -1,6 +1,7 @@
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program.Weld
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.RequiresExact
 import FormalRV.Shor.Witness.Tables
+import FormalRV.QParamSpec.Basis.CostPieces
 
 /-!
 # CainXu2026 resource proof: the whole-program column at an admissible point
@@ -10,7 +11,9 @@ The point `cxProgEnvAdm` satisfies the program's own parsed top `requires`
 `bits = 15`, `N = 111 = 3·37`, `g = 2`, windows `wExp = wMul = 2` (`tSize = 2^4 = 16`), `nA = 5`,
 `ehL = 1`, `numMults = 3`, `numWinMul = 8`, and the lookup table `cxAdmT` and phase table
 `cxAdmTbar` the `requires` prescribes. The whole program inlines at 40 peels and prices there
-(`cainxu2026_prices_at_the_admissible_point`), the parsed `resource` line reads the same vector
+(`cainxu2026_prices_at_the_admissible_point`). The kernel prices it in 103 parts, one evaluation
+each (`cost?_of_pieces` over the gadgets `cxOpened`), because one evaluation of the whole
+program exceeds its limits of memory and time. The parsed `resource` line reads the same vector
 (`cxTopCost_at_the_admissible_point`), and `cainxu2026_column_is_satisfiable` states the
 `requires` and the welded column at one context. The readout ladder and the lookup-addition chain
 are checked on one-parameter perturbations of the point
@@ -29,6 +32,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.BasisCostPieces (cost?_of_pieces)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Audit.CainXu2026.RequiresExact (CxTopReq cxP cx_requires_of_req)
 open FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound (tableValueSN)
@@ -156,12 +160,58 @@ theorem cainxu2026_admissible_point_subcounts :
 
 /-! ## The column at the point -/
 
+/-- The gadgets whose calls the priced rows open (`BasisCostPieces.pieces`): the route from the
+    program to its lookup-additions, and from the coset preparation to its constant additions. -/
+def cxOpened : List String :=
+  ["cxModExp", "cxMultiplication", "cxMultiplyAdd", "cxLaAt",
+   "cosetPrepFromZero", "mulFromLowConst", "mulAccConstLow", "mulAccConst", "ctrlAddConst"]
+
+/-- The costs of the 103 parts of the program at the admissible point, in program order: the two
+    coset preparations (26 parts each: a Hadamard layer, 8 then 15 controlled constant additions
+    around a swap, and one constant addition), the Hadamards of the exponent, the control's `X`,
+    the 48 lookup-additions, and the readout as one part. -/
+def cxAdmPartCosts : List Cost :=
+  [⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩,
+   ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩,
+   ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩, ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 60, 0, 0⟩,
+   ⟨0, 0, 6, 0, 0⟩, ⟨0, 0, 1, 0, 0⟩, ⟨833, 119, 344, 0, 24⟩, ⟨833, 119, 342, 0, 24⟩,
+   ⟨833, 119, 346, 0, 24⟩, ⟨833, 119, 352, 0, 24⟩, ⟨833, 119, 349, 0, 24⟩, ⟨833, 119, 347, 0, 24⟩,
+   ⟨833, 119, 346, 0, 24⟩, ⟨833, 119, 336, 0, 24⟩, ⟨833, 119, 354, 0, 24⟩, ⟨833, 119, 355, 0, 24⟩,
+   ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 360, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 357, 0, 24⟩,
+   ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 344, 0, 24⟩, ⟨833, 119, 330, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩,
+   ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 347, 0, 24⟩, ⟨833, 119, 352, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩,
+   ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 363, 0, 24⟩,
+   ⟨833, 119, 370, 0, 24⟩, ⟨833, 119, 371, 0, 24⟩, ⟨833, 119, 367, 0, 24⟩, ⟨833, 119, 364, 0, 24⟩,
+   ⟨833, 119, 355, 0, 24⟩, ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 332, 0, 24⟩,
+   ⟨833, 119, 328, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩, ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 348, 0, 24⟩,
+   ⟨833, 119, 354, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 370, 0, 24⟩, ⟨833, 119, 371, 0, 24⟩,
+   ⟨833, 119, 372, 0, 24⟩, ⟨833, 119, 360, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 349, 0, 24⟩,
+   ⟨833, 119, 347, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩, ⟨8, 0, 38, 12, 37⟩]
+
+set_option maxHeartbeats 4000000 in
 /-- **The whole program prices at the admissible point.**  Every `.call` of `cxProgC` inlines at
     40 peels with the point's tables bound, and the cost walk returns this vector. -/
 theorem cainxu2026_prices_at_the_admissible_point :
     Circ.cost? cxProgEnvAdm cxAdmArrs (elabAt cxGadgets cxAdmArrs 40 cxProgEnvAdm cxProgC)
       = some { t := 50072, toff := 7152, cliff := 20260, rot := 12, meas := 1189 } := by
-  decide +kernel
+  have h := cost?_of_pieces (genv := cxGadgets) (aenv := cxAdmArrs) cxOpened 20
+    (cenv := cxProgEnvAdm) (f := 40) (env := cxProgEnvAdm) (c := cxProgC) cxAdmPartCosts
+    (by decide +kernel)
+    (by
+      intro i hi
+      replace hi : i < 103 := hi
+      interval_cases i <;> decide +kernel)
+  exact h.trans (by decide)
 
 /-- The `resource` line's ℕ model reads the same vector at the point, with the point's table. -/
 theorem cxTopCost_at_the_admissible_point :
@@ -240,11 +290,49 @@ def cxProgEnvAdmNA1 : VarEnv := cxAdmParams.map (fun p ↦ if p.1 == "nA" then (
 /-- The point with one parameter moved: `wMul = 1`. -/
 def cxProgEnvAdmWM1 : VarEnv := cxAdmParams.map (fun p ↦ if p.1 == "wMul" then ("wMul", 1) else p)
 
+/-- The costs of the same 103 parts at `nA = 1`. Only the Hadamards of the exponent and the
+    readout move. -/
+def cxNA1PartCosts : List Cost :=
+  [⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩,
+   ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩,
+   ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩, ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 60, 0, 0⟩,
+   ⟨0, 0, 2, 0, 0⟩, ⟨0, 0, 1, 0, 0⟩, ⟨833, 119, 344, 0, 24⟩, ⟨833, 119, 342, 0, 24⟩,
+   ⟨833, 119, 346, 0, 24⟩, ⟨833, 119, 352, 0, 24⟩, ⟨833, 119, 349, 0, 24⟩, ⟨833, 119, 347, 0, 24⟩,
+   ⟨833, 119, 346, 0, 24⟩, ⟨833, 119, 336, 0, 24⟩, ⟨833, 119, 354, 0, 24⟩, ⟨833, 119, 355, 0, 24⟩,
+   ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 360, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 357, 0, 24⟩,
+   ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 344, 0, 24⟩, ⟨833, 119, 330, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩,
+   ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 347, 0, 24⟩, ⟨833, 119, 352, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩,
+   ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 359, 0, 24⟩, ⟨833, 119, 363, 0, 24⟩,
+   ⟨833, 119, 370, 0, 24⟩, ⟨833, 119, 371, 0, 24⟩, ⟨833, 119, 367, 0, 24⟩, ⟨833, 119, 364, 0, 24⟩,
+   ⟨833, 119, 355, 0, 24⟩, ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 332, 0, 24⟩,
+   ⟨833, 119, 328, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩, ⟨833, 119, 340, 0, 24⟩, ⟨833, 119, 348, 0, 24⟩,
+   ⟨833, 119, 354, 0, 24⟩, ⟨833, 119, 338, 0, 24⟩, ⟨833, 119, 370, 0, 24⟩, ⟨833, 119, 371, 0, 24⟩,
+   ⟨833, 119, 372, 0, 24⟩, ⟨833, 119, 360, 0, 24⟩, ⟨833, 119, 356, 0, 24⟩, ⟨833, 119, 349, 0, 24⟩,
+   ⟨833, 119, 347, 0, 24⟩, ⟨833, 119, 334, 0, 24⟩, ⟨0, 0, 6, 0, 33⟩]
+
+set_option maxHeartbeats 4000000 in
 /-- The `nA = 1` row prices. -/
 theorem cainxu2026_prices_at_nA_one :
     Circ.cost? cxProgEnvAdmNA1 cxAdmArrs (elabAt cxGadgets cxAdmArrs 40 cxProgEnvAdmNA1 cxProgC)
       = some { t := 50064, toff := 7152, cliff := 20224, rot := 0, meas := 1185 } := by
-  decide +kernel
+  have h := cost?_of_pieces (genv := cxGadgets) (aenv := cxAdmArrs) cxOpened 20
+    (cenv := cxProgEnvAdmNA1) (f := 40) (env := cxProgEnvAdmNA1) (c := cxProgC) cxNA1PartCosts
+    (by decide +kernel)
+    (by
+      intro i hi
+      replace hi : i < 103 := hi
+      interval_cases i <;> decide +kernel)
+  exact h.trans (by decide)
 
 /-- **The ladder columns agree on both rows of the `nA` axis.**  The line matches
     `cainxu2026_prices_at_nA_one` and `cainxu2026_prices_at_the_admissible_point`: from `nA = 1`
@@ -266,11 +354,48 @@ theorem cainxu2026_ladder_trip_lengths_at_the_admissible_point :
       ∧ (∑ p ∈ Finset.range 6, cliffIdealReadN 1 5 p) = 26 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
+/-- The costs of the same 103 parts at `wMul = 1`. The 48 lookup-additions move. -/
+def cxWM1PartCosts : List Cost :=
+  [⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩,
+   ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨0, 0, 8, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨0, 0, 45, 0, 0⟩,
+   ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 72, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩,
+   ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 70, 0, 0⟩, ⟨210, 30, 68, 0, 0⟩,
+   ⟨210, 30, 68, 0, 0⟩, ⟨210, 30, 66, 0, 0⟩, ⟨210, 30, 64, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩,
+   ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 62, 0, 0⟩, ⟨210, 30, 60, 0, 0⟩,
+   ⟨0, 0, 6, 0, 0⟩, ⟨0, 0, 1, 0, 0⟩, ⟨770, 110, 216, 0, 15⟩, ⟨770, 110, 216, 0, 15⟩,
+   ⟨770, 110, 217, 0, 15⟩, ⟨770, 110, 219, 0, 15⟩, ⟨770, 110, 218, 0, 15⟩, ⟨770, 110, 218, 0, 15⟩,
+   ⟨770, 110, 217, 0, 15⟩, ⟨770, 110, 219, 0, 15⟩, ⟨770, 110, 223, 0, 15⟩, ⟨770, 110, 222, 0, 15⟩,
+   ⟨770, 110, 222, 0, 15⟩, ⟨770, 110, 223, 0, 15⟩, ⟨770, 110, 224, 0, 15⟩, ⟨770, 110, 223, 0, 15⟩,
+   ⟨770, 110, 223, 0, 15⟩, ⟨770, 110, 223, 0, 15⟩, ⟨770, 110, 211, 0, 15⟩, ⟨770, 110, 212, 0, 15⟩,
+   ⟨770, 110, 214, 0, 15⟩, ⟨770, 110, 216, 0, 15⟩, ⟨770, 110, 218, 0, 15⟩, ⟨770, 110, 220, 0, 15⟩,
+   ⟨770, 110, 220, 0, 15⟩, ⟨770, 110, 220, 0, 15⟩, ⟨770, 110, 222, 0, 15⟩, ⟨770, 110, 224, 0, 15⟩,
+   ⟨770, 110, 227, 0, 15⟩, ⟨770, 110, 228, 0, 15⟩, ⟨770, 110, 227, 0, 15⟩, ⟨770, 110, 226, 0, 15⟩,
+   ⟨770, 110, 223, 0, 15⟩, ⟨770, 110, 221, 0, 15⟩, ⟨770, 110, 215, 0, 15⟩, ⟨770, 110, 213, 0, 15⟩,
+   ⟨770, 110, 211, 0, 15⟩, ⟨770, 110, 212, 0, 15⟩, ⟨770, 110, 213, 0, 15⟩, ⟨770, 110, 217, 0, 15⟩,
+   ⟨770, 110, 219, 0, 15⟩, ⟨770, 110, 220, 0, 15⟩, ⟨770, 110, 227, 0, 15⟩, ⟨770, 110, 228, 0, 15⟩,
+   ⟨770, 110, 228, 0, 15⟩, ⟨770, 110, 225, 0, 15⟩, ⟨770, 110, 225, 0, 15⟩, ⟨770, 110, 221, 0, 15⟩,
+   ⟨770, 110, 221, 0, 15⟩, ⟨770, 110, 218, 0, 15⟩, ⟨8, 0, 38, 12, 37⟩]
+
+set_option maxHeartbeats 4000000 in
 /-- The `wMul = 1` row prices. -/
 theorem cainxu2026_prices_at_wMul_one :
     Circ.cost? cxProgEnvAdmWM1 cxAdmArrs (elabAt cxGadgets cxAdmArrs 40 cxProgEnvAdmWM1 cxProgC)
       = some { t := 47048, toff := 6720, cliff := 14006, rot := 12, meas := 757 } := by
-  decide +kernel
+  have h := cost?_of_pieces (genv := cxGadgets) (aenv := cxAdmArrs) cxOpened 20
+    (cenv := cxProgEnvAdmWM1) (f := 40) (env := cxProgEnvAdmWM1) (c := cxProgC) cxWM1PartCosts
+    (by decide +kernel)
+    (by
+      intro i hi
+      replace hi : i < 103 := hi
+      interval_cases i <;> decide +kernel)
+  exact h.trans (by decide)
 
 /-- **The chain columns agree on both rows of the `wMul` axis.**  The line matches
     `cainxu2026_prices_at_wMul_one` and `cainxu2026_prices_at_the_admissible_point`: from
