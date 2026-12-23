@@ -31,6 +31,11 @@ consume.
   `validateProgram`, `operandsB` (source operands and ports fit the register) and `qokB` (printed
   targets are represented and deliveries provided). The hygienic form validates against the source
   as R1 renames it, and its theorem is about the source as written (`Hygiene.eval_hygiene`).
+- `Link.groundDenote_branches` and `Link.compiled_contract` (`Link/Program`, `Link/Contract`): for a
+  program the walk `link` accepts, no observable on the data and the records tells the first
+  compiler's channel from the branches this chain starts from, so a contract proved of the `.prog`
+  source holds of the compiled `.qec` program. The walk refuses rotation requests, record parities,
+  negated guards and `|AutoCCZ⟩`. `Examples/DJ/CompiledMeansSource` is the instance on three files.
 - `EncodingInstance.multiBlock`: the encoding interface holds for every certified code block at
   every count of data and logical-ancilla blocks.
 - Over a family table: `compile_soundM`, `compile_soundMP` (with the optional passes),
@@ -59,8 +64,9 @@ the code, operand and delivery hypotheses hold at the parameter point (`Certify/
 | [Encoding/](Encoding/) | The encoding interface is satisfiable: `singleBlock` and `multiBlock` for certified code blocks, and one certified code per family, padded or not. | [EncodingInstance](Encoding/EncodingInstance.lean), [EncodingInstanceM](Encoding/EncodingInstanceM.lean), [EncodingInstancePadM](Encoding/EncodingInstancePadM.lean) |
 | [EndToEnd/](EndToEnd/) | The end-to-end theorems: `compile_sound`, its family-table forms `compile_soundM` and `compile_soundMP`, and their instances at `multiFamily` and `multiFamilyPad`. | [EndToEnd](EndToEnd/EndToEnd.lean), [EndToEndM](EndToEnd/EndToEndM.lean), [EndToEndPassesM](EndToEnd/EndToEndPassesM.lean), [EndToEndMulti](EndToEnd/EndToEndMulti.lean) |
 | [Validate/](Validate/) | Translation validation of whole programs and gadget libraries (`validateProgram`, `compile_sound_program`), through hygiene and through a renamed program given as data. | [Validate](Validate/Validate.lean), [ValidateRenamed](Validate/ValidateRenamed.lean), [ValidateM](Validate/ValidateM.lean) |
-| [Certify/](Certify/) | Whole programs on certified code blocks certified by computation, and syntactic tests that the declared codes represent every compatible target (over a family table). | [Certify](Certify/Certify.lean), [CertifyM](Certify/CertifyM.lean), [CertifyDistinctM](Certify/CertifyDistinctM.lean), [CertifyDistinctMulti](Certify/CertifyDistinctMulti.lean) |
+| [Certify/](Certify/) | Whole programs on certified code blocks certified by computation, and syntactic tests that the declared codes represent every compatible target (for one code and over a family table). | [Certify](Certify/Certify.lean), [CertifyDistinctOne](Certify/CertifyDistinctOne.lean), [CertifyM](Certify/CertifyM.lean), [CertifyDistinctM](Certify/CertifyDistinctM.lean), [CertifyDistinctMulti](Certify/CertifyDistinctMulti.lean) |
 | [SingleFamily/](SingleFamily/) | The one-family table: the transfer lemmas that make `compile_sound` and `run_sound_single` instances of the family-table theorems, fusions included, and `callsOK_fuel_single` for the library theorems. | [SingleFamily](SingleFamily/SingleFamily.lean), [SingleFamilyFull](SingleFamily/SingleFamilyFull.lean), [SingleFamilyLibrary](SingleFamily/SingleFamilyLibrary.lean) |
+| [Link/](Link/) | The two meanings of a `.qppm` program agree: the channel the first compiler targets (`groundDenote`) and the branches this folder starts from (`Instrument.eval`), for programs the decidable walk `link` accepts; a source contract at the compiled `.qec` program. | [Check](Link/Check.lean), [Relation](Link/Relation.lean), [Program](Link/Program.lean), [Contract](Link/Contract.lean) |
 
 Files here: [Hygiene](Hygiene.lean) (L2 binder hygiene),
 [Desugar](Desugar.lean) (L3 desugaring),
