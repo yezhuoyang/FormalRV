@@ -412,7 +412,7 @@ private theorem step_body_value (F : Nat) (c : Ctx) (n we wm state e m count ts 
   have he : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c' exponentWindow =
       ((((e >>> (m * we)) % 2 ^ we) : Nat) : ℂ) := by
     apply valN_mod
-    · simpa only [Nat.shiftRight_eq_div_pow] using
+    · simpa only [Nat.shiftRight_eq_div_pow] using!
         valN_shr FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c' (.var "e") (.mul (.var "m") (.var "wExp")) e
           (m * we)
           (hv _ _ _ (by simp [c', stepCtx, Ctx.lookupVar]))
@@ -529,7 +529,7 @@ theorem state_value (F : Nat) : ∀ (r : Nat) (c : Ctx) (R N WE WM X Y E C S : S
       have hv (f : Nat) (s : String) (v : Nat) (h : c'.lookupVar s = (v : ℂ)) :=
         valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs f c' s v h
       have hp (f : Nat) : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs f c' predecessor = (r : ℂ) := by
-        simpa only [Nat.add_sub_cancel] using
+        simpa only [Nat.add_sub_cancel] using!
           valN_sub FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs f c' (.var "r") (.lit 1) (r + 1) 1
             (hv _ _ _ (by simp [c', stateCtx, Ctx.lookupVar])) (evalF_lit_any _ _ _ _) (by omega)
       apply valN_iteCmp_eq _ _ _ _ _ _ _ (r + 1) 0 _

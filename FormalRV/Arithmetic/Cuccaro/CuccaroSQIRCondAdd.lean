@@ -776,7 +776,7 @@ theorem sqir_conditionalAddConstGate_target_decode
     rw [h_b_stream, h_a_stream]
     have h_sumfb := Adder.sumfb_eq_testBit_add_gen false x 0 i
     unfold Adder.sumfb at h_sumfb
-    simpa [Bool.toNat] using h_sumfb
+    simpa [Bool.toNat] using! h_sumfb
   | true =>
     have h_flag_true : (update (cuccaro_input_F q_start false 0 x) flagPos true) flagPos
                       = true := update_eq _ _ _

@@ -42,7 +42,7 @@ theorem Values.bind_z {c : Ctx} {v : String → Nat} (hc : Values c v) (z : Nat)
     Values (c.withVar "z" (z : ℂ)) v := by
   intro s hs
   have hn : s ≠ "z" := by intro he; subst s; simp [names] at hs
-  simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hc s hs
+  simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hc s hs
 
 theorem var_value (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (s : String) (hs : s ∈ names) : SExpr.evalF defs F c (.var s) = (v s : ℂ) :=

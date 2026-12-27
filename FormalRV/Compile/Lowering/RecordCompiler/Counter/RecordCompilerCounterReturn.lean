@@ -70,9 +70,9 @@ theorem histories
       (fun i inside ↦ (result.lexical env held names i inside).1)
       (fun i inside ↦ (result.lexical env held names i inside).2) fuel
       (fun i inside ↦ result.budget.ordered env i inside) inputs nonempty
-      (fun c member ↦ by simpa only [Nat.sub_zero] using (entered c member).1)
-      (fun c member ↦ by simpa only [Nat.sub_zero] using (entered c member).2.1)
-      (fun c member ↦ by simpa only [Nat.sub_zero] using (entered c member).2.2)
+      (fun c member ↦ by simpa only [Nat.sub_zero] using! (entered c member).1)
+      (fun c member ↦ by simpa only [Nat.sub_zero] using! (entered c member).2.1)
+      (fun c member ↦ by simpa only [Nat.sub_zero] using! (entered c member).2.2)
   refine ⟨cursors, origin, inhabited, replay, fun i inside ↦ (steps i inside).2, ?_, ?_⟩
   · intro i inside
     exact result.lowered.portHistory (environment env counter binder i (env.eval hi - 1 - i))
@@ -83,7 +83,7 @@ theorem histories
       (result.iteration_ready env ready i inside) result.fresh data positive rounds
       (result.lexical env held names i inside).1 (result.lexical env held names i inside).2 fuel
       (steps i inside).1
-  · simpa only [Nat.sub_self] using finalValid
+  · simpa only [Nat.sub_self] using! finalValid
 
 def summary (result :
     Result cfg scope offset above depth serial caller decls counter binder hi source) :=
@@ -155,7 +155,7 @@ theorem correct
   have ports := ScopedLoopPortHistory.returned
     (fun i ↦ environment env counter binder i (env.eval hi - 1 - i)) env
     result.entry.core result.body.after.core offset.logical above returnDepth (.lit 0) hi
-    cursors (by simpa only [Environment.eval, nexpr_eval, Nat.sub_zero] using portSteps)
+    cursors (by simpa only [Environment.eval, nexpr_eval, Nat.sub_zero] using! portSteps)
     caller.core.position.bindings.ports
   simp only [Environment.eval, nexpr_eval, Nat.sub_zero] at ports
   rw [origin] at records ports

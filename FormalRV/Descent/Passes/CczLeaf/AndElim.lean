@@ -116,7 +116,7 @@ theorem CleanTriple.skip {Z Z' : List Nat} (h : ∀ w ∈ Z', w ∈ Z) :
 theorem CleanTriple.useq {Z Z₁ Z₂ : List Nat} {A B : BaseCom dim} (hA : CleanTriple Z A Z₁)
     (hB : CleanTriple Z₁ B Z₂) : CleanTriple Z (Com.useq A B) Z₂ :=
   ⟨⟨hA.1, CcxClean.mono B hB.1 (fun _ ⟨ρ, hρ, e⟩ ↦ e ▸ hA.2 ρ hρ)⟩,
-    fun ρ hρ ↦ by simpa only [c_eval_useq] using hB.2 _ (hA.2 ρ hρ)⟩
+    fun ρ hρ ↦ by simpa only [c_eval_useq] using! hB.2 _ (hA.2 ρ hρ)⟩
 
 /-- A measurement of `n`: each branch starts from the wires of `Zb`, which avoid `n`. -/
 theorem CleanTriple.meas {Z Zb Z' : List Nat} {n : Nat} {A B : BaseCom dim}

@@ -54,7 +54,7 @@ def cK (c : Ctx) (k j a : Nat) : Ctx :=
 theorem cK_var (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (k j a : Nat) (s : String) (h1 : s ≠ "k") (h2 : s ≠ "j") (h3 : s ≠ "addr") (f : Nat) :
     SExpr.evalF gDefs f (cK c k j a) (.var s) = (u s : ℂ) := by
   simp only [SExpr.evalF]
-  simpa [cK, Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2, Ne.symm h3] using hu s
+  simpa [cK, Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2, Ne.symm h3] using! hu s
 
 theorem cK_k (c : Ctx) (k j a f : Nat) : SExpr.evalF gDefs f (cK c k j a) (.var "k") = (k : ℂ) := by
   simp [cK, SExpr.evalF, Ctx.withVar, Ctx.lookupVar]
@@ -82,11 +82,11 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have h := holds_conj _ _ _ 56 _ hr
   have h1 := h k (by rw [valN_toN (VC "K" _)]; exact hk)
   have h2 := h1 j (by
-    rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hu "W1"))]
+    rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hu "W1"))]
     exact hj)
   have h3 := h2 a (by
     rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h3
   have V (s : String) (h1 : s ≠ "k") (h2 : s ≠ "j") (h3 : s ≠ "addr") (f : Nat) :=
@@ -108,7 +108,7 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have hd := dwAtP_app_value G (cK c k j a) (.var "P") (.var "w1")
     (.mul (.var "k") (.fdiv (.var "P") (.var "K"))) (.var "j") (.var "addr")
     (u "P") (u "w1") (k * (u "P" / u "K")) j a (u "W1") TB hT
-    (by simpa [cK, Ctx.withVar, Ctx.lookupVar] using hu "W1")
+    (by simpa [cK, Ctx.withVar, Ctx.lookupVar] using! hu "W1")
     (V "P" (by decide) (by decide) (by decide) _) (V "w1" (by decide) (by decide) (by decide) _)
     (evalF_mul_nat _ _ _ _ _ _ _ (cK_k c k j a _) (valN_fdiv _ _ _ _ _ _ _
       (V "P" (by decide) (by decide) (by decide) _) (V "K" (by decide) (by decide) (by decide) _) hK))
@@ -136,11 +136,11 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have h1 := h k (by
     rw [valN_toN (valN_sub _ _ _ _ _ _ _ (VC "K" _) (evalF_lit_any _ _ _ 1) (by omega))]; omega)
   have h2 := h1 j (by
-    rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hu "W1"))]
+    rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hu "W1"))]
     exact hj)
   have h3 := h2 a (by
     rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h3
   have V (s : String) (h1 : s ≠ "k") (h2 : s ≠ "j") (h3 : s ≠ "addr") (f : Nat) :=
@@ -167,7 +167,7 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
         (V "K" (by decide) (by decide) (by decide) f) hK)
   have hd := lookup1_app_value G (cK c k j a) _ (.var "mx") (.var "D") (.var "w1") _ (.var "j")
     (.var "addr") ((k + 1) * (u "P" / u "K")) (u "mx") (u "D") (u "w1") ((k + 1) * (u "P" / u "K"))
-    j a TB hT (u "W1") (by simpa [cK, Ctx.withVar, Ctx.lookupVar] using hu "W1") (hn _)
+    j a TB hT (u "W1") (by simpa [cK, Ctx.withVar, Ctx.lookupVar] using! hu "W1") (hn _)
     (V "mx" (by decide) (by decide) (by decide) _) (V "D" (by decide) (by decide) (by decide) _)
     (V "w1" (by decide) (by decide) (by decide) _) (hn _) (cK_j c k j a _) (cK_a c k j a _)
   rw [← hG] at hd
@@ -192,14 +192,14 @@ theorem tab_zero : ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have h1 := h j (by rw [valN_toN (valN_var _ _ _ "W1" _ (hu "W1"))]; exact hj)
   have h2 := h1 a (by
     rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h2
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (a : ℂ)
   have V (s : String) (h1 : s ≠ "j") (h2 : s ≠ "addr") (f : Nat) :
       SExpr.evalF gDefs f cc (.var s) = (u s : ℂ) := by
     simp only [SExpr.evalF]
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hu s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hu s
   have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
     simp [cc, SExpr.evalF, Ctx.withVar, Ctx.lookupVar]
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (a : ℂ) := by

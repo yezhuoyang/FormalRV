@@ -38,7 +38,7 @@ theorem frameClosed {dim r : Nat} {data clean : List Nat}
     (J (BaseUCom.proj r dim true * ρ * BaseUCom.proj r dim true) +
       BaseUCom.proj r dim false * ρ * BaseUCom.proj r dim false) = _
   rw [forgetRest_add, hJ _ hp, ← forgetRest_add]
-  simpa only [conjBy, BaseUCom.proj_conjTranspose] using
+  simpa only [conjBy, BaseUCom.proj_conjTranspose] using!
     forgetRest_dephase dim r (restWires dim data) hm ρ
 
 /-- Untaken-branch identity and child preservation keep every future fresh record clean. -/

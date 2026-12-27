@@ -177,7 +177,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "isSubmask" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "s", SExpr.var "a"])
           = ((subProd addr mask K : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvs _) (hva _)
@@ -216,7 +216,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
                 ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
                   (SExpr.var "n").sub (SExpr.lit 1)]))))
             = ((subFactor addr mask K : Nat) : ℂ) := by
-          simpa [subFactor] using
+          simpa [subFactor] using!
             valN_sub _ _ _ _ _ 1 (bitN mask K * (1 - bitN addr K))
               (evalF_lit_any _ _ _ _) hprod hle
         exact evalF_mul_nat _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac

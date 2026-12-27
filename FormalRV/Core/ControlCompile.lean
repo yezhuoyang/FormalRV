@@ -396,21 +396,21 @@ theorem Com.leafWires_control? {dim : Nat} (c : Nat) :
         have : C' = Com.embedU (control c u) := (Option.some.inj h).symm
         subst this
         rcases support_control_subset c u w hw with h' | h'
-        · exact Or.inl ⟨h', by simpa using UCom.support_ne_nil u⟩
-        · exact Or.inr (by simpa using h')
+        · exact Or.inl ⟨h', by simpa using! UCom.support_ne_nil u⟩
+        · exact Or.inr (by simpa using! h')
   | useq a b iha ihb =>
       intro C' h w hw
       obtain ⟨a', b', ha, hb, rfl⟩ := Com.control?_useq_inv c h
-      rcases List.mem_append.mp (by simpa using hw) with h' | h'
+      rcases List.mem_append.mp (by simpa using! hw) with h' | h'
       · rcases iha a' ha w h' with ⟨rfl, hne⟩ | hmem
         · refine Or.inl ⟨rfl, ?_⟩
           intro hnil
-          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).1
+          exact hne (List.append_eq_nil_iff.mp (by simpa using! hnil)).1
         · exact Or.inr (by simp [hmem])
       · rcases ihb b' hb w h' with ⟨rfl, hne⟩ | hmem
         · refine Or.inl ⟨rfl, ?_⟩
           intro hnil
-          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).2
+          exact hne (List.append_eq_nil_iff.mp (by simpa using! hnil)).2
         · exact Or.inr (by simp [hmem])
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 

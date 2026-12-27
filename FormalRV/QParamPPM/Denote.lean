@@ -851,7 +851,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       by_cases hc : u.c (cc.eval env aenv) = true
       · simp only [hc, ite_true]
         rw [show (QParamPPMAST.nop.denote env aenv u) = u from rfl] at hIH
-        simpa [Circ.denoteP] using hIH
+        simpa [Circ.denoteP] using! hIH
       · simp [hc]
   | embed o b IH =>
       intro hg pend _ t p' h env s
@@ -886,8 +886,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           rw [show (QParamPPMAST.nop.denote env aenv u) = u from rfl] at hX hY
           simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote]
           by_cases hp : p'.eval env aenv = true
-          · simpa [hp, Circ.denoteP] using hX
-          · simpa [hp, Circ.denoteP] using hY
+          · simpa [hp, Circ.denoteP] using! hX
+          · simpa [hp, Circ.denoteP] using! hY
   | seq a b IHa IHb =>
       intro hg pend hp t p' h env s
       simp only [Circ.basisSafe, Bool.and_eq_true] at hg
@@ -920,7 +920,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using this) _ u
+          simpa [Circ.denoteP] using! this) _ u
   | forRangeH v lo hi b IH =>
       intro hg pend _ t p' h env s
       simp only [Circ.basisSafe] at hg
@@ -938,7 +938,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using this) _ u
+          simpa [Circ.denoteP] using! this) _ u
   | forRangeDown v hi b IH =>
       intro hg pend _ t p' h env s
       simp only [Circ.basisSafe] at hg
@@ -956,7 +956,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using this) _ u
+          simpa [Circ.denoteP] using! this) _ u
 
 /-- **THE TRANSPORT, AT THE TOP LEVEL.**  The compiled program is not a leaf-for-leaf image of
 the circuit (the emitter gathers runs), so the proof goes through `toPPMPending_denote`. -/
@@ -970,7 +970,7 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
   have := @toPPMPending_denote aenv c hc PendingRun.empty PendingRun.empty_isPauli r.1 r.2 hr env s
   rw [PendingRun.empty_flush] at this
   rw [show (QParamPPMAST.nop.denote env aenv s) = s from rfl] at this
-  simpa [Circ.denoteP] using this
+  simpa [Circ.denoteP] using! this
 
 
 /-! ## §5. Anti-vacuity — the theorem above is about something, and it says something.

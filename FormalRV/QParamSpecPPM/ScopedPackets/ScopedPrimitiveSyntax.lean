@@ -21,7 +21,7 @@ def next (base : GExpr) : GExpr := addIndex base (.lit 1)
 
 theorem next_eval (base : GExpr) (env : VarEnv) (ae : ArrEnv) :
     (next base).eval env ae = base.eval env ae + 1 := by
-  simpa only [next, nexpr_eval] using addIndex_eval base (.lit 1) env ae
+  simpa only [next, nexpr_eval] using! addIndex_eval base (.lit 1) env ae
 
 theorem axis_data (am : AMap) (P : List PFactorS) (hq : ∀ f ∈ P, f.reg = .q) :
     axis am P = some P := by

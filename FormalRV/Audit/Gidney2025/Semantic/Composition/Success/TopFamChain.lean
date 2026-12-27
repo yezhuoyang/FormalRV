@@ -70,7 +70,7 @@ theorem mzOut_high (f : Nat → Bool) (q : Nat) (hq : mzB u + (u "f" + 1) ≤ q)
     (hqd : q < u "dim") : mzOut (vM u) f q = f q := by
   have := N.accRes; have := res_top u N
   have : u "top" ≤ mzB u := Nat.le_add_right _ _
-  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
+  refine mzOut_off (vM u) _ q (by simpa [vM] using! hqd) (fun k hk ↦ ?_)
   simp only [vM] at hk ⊢; simp at hk ⊢
   constructor <;> omega
 
@@ -79,7 +79,7 @@ among them) -/
 theorem mzOut_low (f : Nat → Bool) (q : Nat) (hq : q < u "dlogBase" + 3 * (u "D" + 2))
     (hqd : q < u "dim") : mzOut (vM u) f q = f q := by
   have := N.expDlog; have := N.dlogAcc; have := res_top u N; have := N.accRes
-  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
+  refine mzOut_off (vM u) _ q (by simpa [vM] using! hqd) (fun k hk ↦ ?_)
   simp only [vM, mzB] at hk ⊢; simp at hk ⊢
   constructor <;> omega
 
@@ -128,7 +128,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
       (u "recBase" ≤ q ∧ q < u "recTop")) := by
     have := (mem_RAw u q).mp hq; exact this
   have I3 := mz_stage gDefs FM cM (vM u) hvM (vM_geo u N) CM hblockM [] (RAw u)
-    (fun w hw ↦ absurd hw List.not_mem_nil) (fun w hw ↦ by simpa [vM] using (hRA w hw).1)
+    (fun w hw ↦ absurd hw List.not_mem_nil) (fun w hw ↦ by simpa [vM] using! (hRA w hw).1)
     (fun _ _ q hq ↦ absurd hq List.not_mem_nil) (fun _ _ q hq ↦ absurd hq List.not_mem_nil)
     (fun q hq k hk ↦ by
       rcases hq with hq | hq
@@ -181,7 +181,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
       rcases hq with hq | hq
       · exact absurd hq List.not_mem_nil
       · have := hB3 q hq
-        refine ⟨by simpa [v1] using this.1, fun hn ↦ ?_⟩
+        refine ⟨by simpa [v1] using! this.1, fun hn ↦ ?_⟩
         have hn' := (hN1 q).mp hn
         omega)
     (fun _ _ q hq ↦ absurd hq List.not_mem_nil) S _ _ _ I4
@@ -198,7 +198,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
   -- stage 5: the second readout
   have hW5 (q : Nat) (hq : q ∈ [] ++ Wr (HoareQftMeasureValues.inst (v1 u) 0) (v1 u "w")) :
       q1B u ≤ q ∧ q < q1B u + u "mx" := by
-    obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using hq)
+    obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using! hq)
     simp only [HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢; omega
   have hA5 (q : Nat) (hq : q ∈ Bn (HoareQftMeasureValues.inst (v1 u) 0) (v1 u "w" - 1)) :
       q1B u + u "mx" ≤ q ∧ q < q2B u := by
@@ -218,7 +218,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
             rcases this.2.2 with h2 | h2
             · exact ⟨this.1, Or.inl ⟨this.2.1, by omega⟩⟩
             · exact ⟨this.1, Or.inr h2⟩
-      refine ⟨by simpa [v2] using hd.1, fun hn ↦ ?_⟩
+      refine ⟨by simpa [v2] using! hd.1, fun hn ↦ ?_⟩
       have hn' := (hN2 q).mp hn
       omega)
     (fun w hw q hq he ↦ by
@@ -235,7 +235,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
           (by simp [HoareQftMeasureValues.inst, v1]; omega)
       · simp only [HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢
         have hq : q2B u + j < u "dim" := by omega
-        rw [qπ_off _ _ _ _ (by simpa [HoareQftMeasureValues.inst, v1] using hq)
+        rw [qπ_off _ _ _ _ (by simpa [HoareQftMeasureValues.inst, v1] using! hq)
           (fun hn ↦ by have := (hN1 _).mp hn; omega)]
         show mzOut (vM u) (L x) (q2B u + j) = false
         rw [mzOut_high u N _ _ (by omega) hq]
@@ -251,7 +251,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega
   have key := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := ampK u a L) (lab' := labK u L) I6
-    (by simpa [W6, Q1, Q2] using hWlt)
+    (by simpa [W6, Q1, Q2] using! hWlt)
     (fun M _ x _ ↦ by
       rw [hlen]
       simp only [List.length_nil, pow_zero, Nat.div_one, ampK]

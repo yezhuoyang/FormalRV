@@ -211,7 +211,7 @@ theorem t_read0 (t : Fin n) (f : Fin (2 ^ n) → ℂ) (hf : ∀ i c, f (setB i t
       (1 / 2 : ℂ) • (Matrix.diagonal (fun i ↦ sgn (s && bitOf i t) * f i) *
         (N * (C * (wireOp n t (col 1 1) * wireOp n t (rowm s))))) := by
   have h := t_read t f hf s N C 1 hN hC
-  simpa only [Matrix.mul_one] using h
+  simpa only [Matrix.mul_one] using! h
 
 /-- A guarded `CNOT` into a `|+>` wire under a diagonal. -/
 theorem cxIf_plus (c : Bool) (u t : Fin n) (f : Fin (2 ^ n) → ℂ) (N M : Mat)

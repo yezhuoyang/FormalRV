@@ -475,7 +475,7 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     (outer_conjTranspose _) ?_
   rw [hw]
   intro q hq
-  have hqQ : q = Q := by simpa using hq
+  have hqQ : q = Q := by simpa using! hq
   subst hqQ
   exact zeroAt_mzInto_cell dim q CB hQne _ hz
 

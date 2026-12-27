@@ -278,8 +278,8 @@ private theorem sum_map_eq_filter_of_zero {α : Type} (items : List α)
       cases hactive : active item with
       | false =>
           have zero := outside item (by simp) hactive
-          simpa [List.filter_cons, hactive, zero] using tail
-      | true => simpa [List.filter_cons, hactive] using congrArg (demand item + ·) tail
+          simpa [List.filter_cons, hactive, zero] using! tail
+      | true => simpa [List.filter_cons, hactive] using! congrArg (demand item + ·) tail
 
 /-- A complete implementation contract bounds the total demand of all operation instances:
 inside each reserved window demand is bounded by its reservation, and outside it demand is zero.

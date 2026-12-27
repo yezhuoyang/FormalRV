@@ -66,11 +66,11 @@ noncomputable def sourceDerivation (count exponent : Nat) :
     (fun _ ↦ [cursor count exponent])
     (fun i ↦ [.atom (.rotation (request exponent i))]) (fun i _ ↦ by
       simpa only [ParametricRotationCertificate.context, Instrument.Context.index,
-        nexpr_eval, Nat.zero_add] using calls i)
+        nexpr_eval, Nat.zero_add] using! calls i)
   simpa only [tree, callTree, DynamicPreparationMatch.spine,
     ParametricExpansion.spine_sequence, bodyTree, List.append_nil, List.map_map,
     Instrument.Context.index, CheckedExecution.sourceContext, environment,
-    nexpr_eval, Nat.sub_zero] using loop
+    nexpr_eval, Nat.sub_zero] using! loop
 
 def calledContext (count exponent trip : Nat) : TargetExecution.Context :=
   { environment := { environment count exponent with vars :=

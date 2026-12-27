@@ -221,12 +221,12 @@ theorem gr_markSum_value (F : Nat) (c : Ctx) (bd : SExpr) (sv N : Nat)
           - 2 * ((if k = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
     intro k
     have hsy : (c.withVar "y" ((k : Nat) : ℂ)).lookupVar "s" = ((sv : Nat) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hs
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hs
     have hyy : SExpr.evalF grDefs (F+1) (c.withVar "y" ((k : Nat) : ℂ)) (SExpr.var "y")
         = ((k : Nat) : ℂ) :=
       valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     have h := gr_grvMark_value_gen F (c.withVar "y" ((k : Nat) : ℂ)) (SExpr.var "y") sv k hsy hyy
-    simpa [Ctx.withVar, Ctx.lookupAmp] using h
+    simpa [Ctx.withVar, Ctx.lookupAmp] using! h
   rw [evalF_sum_any, hbd]
   simp only [hcell, markSum]
 
@@ -267,7 +267,7 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
         - 2 * ((if j = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
     have := gr_grvMark_value_gen F c1 (SExpr.var "x") sv j hc1s
       (valN_var grDefs (F+1) c1 "x" j hc1x)
-    simpa [hc1a] using this
+    simpa [hc1a] using! this
   have hS : SExpr.evalF grDefs (F+2) c1
       (SExpr.sum "y" (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
         (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "y")))
@@ -341,11 +341,11 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
       ← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
   -- per-branch context facts
   have hn' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "n" = ((n:Nat):ℂ) := fun _ => by
-    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hnc
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using! hnc
   have hs' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "s" = ((s:Nat):ℂ) := fun _ => by
-    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hsc
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using! hsc
   have ha' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "anc" = ((anc:Nat):ℂ) := fun _ => by
-    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hac
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using! hac
   have hx' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "x" = ((j:Nat):ℂ) := fun _ => by
     simp [Ctx.withVar, Ctx.lookupVar]
   have hamp : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupAmp "α" = α := fun _ => rfl
@@ -369,7 +369,7 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
     congr 1
     have := gr_grvMark_value_gen (F+1) (cA.withVar "x" ((j:Nat):ℂ)) (SExpr.var "x") s j
       (hs' j) (valN_var grDefs (F+2) _ "x" j (hx' j))
-    simpa [hmk, hamp j] using this
+    simpa [hmk, hamp j] using! this
   -- RHS branch: the `l1Update` value
   have hR : ∀ j ∈ Finset.range (2 ^ n),
       Ket.toVec grDefs (F+3) (cA.withVar "x" ((j:Nat):ℂ)) dim

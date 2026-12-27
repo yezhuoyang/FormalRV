@@ -350,7 +350,7 @@ theorem cost_mx_band {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             (Circ.seq (Circ.measure qE sE) (Circ.cif cE (Circ.X qE)))))).costN? 0 lenv aenv
       = some (mxDescCost nv) := by
   refine Eq.trans (cost_forRange_body_sum lenv (f + 4) eenv "b" (.lit 0) WE _
-    (fun _ => ({ cliff := 2, meas := 1 } : Cost)) nv (by simpa using hWE) ?_) ?_
+    (fun _ => ({ cliff := 2, meas := 1 } : Cost)) nv (by simpa using! hWE) ?_) ?_
   · intro k _
     rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl]
     simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
@@ -385,14 +385,14 @@ theorem gUnloop3HalfA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, roE, cbE] hm,
       hparams, hbody]
   refine Eq.trans (cost_forRange_sum_bdd eenv lenv (f + 37) "k2" _ _ _
-    (u3TripA w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using hWbE) ?_) rfl
+    (u3TripA w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using! hWbE) ?_) rfl
   intro k2 _
   refine gUnloop3Step_elab_cost (("k2", (0 : Nat) + k2) :: eenv) lenv f
     _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
     w3v e mdv (u3CubeA w3v W3av W3bv tv u2v k2) tanf tbar hanf hbar
-    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
-    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
-    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using! hwE)
+    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! helE)
+    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using! hmdE)
     ?_ hw hf
   show (GExpr.add (.lit (tE.eval eenv aenv))
       (GExpr.mul
@@ -437,14 +437,14 @@ theorem gUnloop3HalfB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, vaE, roE, cbE] hm,
       hparams, hbody]
   refine Eq.trans (cost_forRange_sum_bdd eenv lenv (f + 37) "k2" _ _ _
-    (u3TripB w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using hWbE) ?_) rfl
+    (u3TripB w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using! hWbE) ?_) rfl
   intro k2 _
   refine gUnloop3Step_elab_cost (("k2", (0 : Nat) + k2) :: eenv) lenv f
     _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
     w3v e mdv (u3CubeB w3v W3av W3bv tv u2v k2) tanf tbar hanf hbar
-    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
-    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
-    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using! hwE)
+    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! helE)
+    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using! hmdE)
     ?_ hw hf
   show (GExpr.add (.lit (tE.eval eenv aenv))
       (GExpr.mul
@@ -496,26 +496,26 @@ theorem gUnloop3Round_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gUnloop3HalfA_elab_cost eenv lenv (f + 2) _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
       w3v W3av W3bv e mdv tv u2v tanf tbar hanf hbar
-      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
-      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
-      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
-      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
-      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
-      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
-      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using hu2E) hw (by omega))
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using! hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using! hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using! hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using! hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using! htE)
+      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using! hu2E) hw (by omega))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (ventCorrectAt_elab_cost eenv lenv (f + 36) _ _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (accYSwapG_elab_cost eenv lenv (f + 34) _ _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
     (gUnloop3HalfB_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
       w3v W3av W3bv e mdv tv u2v tanf tbar hanf hbar
-      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
-      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
-      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
-      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
-      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
-      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
-      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using hu2E) hw hf)))) ?_
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using! hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using! hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using! hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using! hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using! htE)
+      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using! hu2E) hw hf)))) ?_
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, helE]
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
@@ -554,12 +554,12 @@ theorem gUnloop3Rounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     exact gUnloop3Round_elab_cost (("u2", (0 : Nat) + u2) :: eenv) lenv f
       _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
       w3v W3av W3bv e mdv tv u2 tanf tbar hanf hbar
-      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
-      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
-      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
-      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
-      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
-      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using! hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using! hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using! hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using! hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using! htE)
       (by show (GExpr.var "u2").eval (("u2", (0 : Nat) + u2) :: eenv) aenv = u2
           simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
             Option.getD_some, Nat.zero_add])

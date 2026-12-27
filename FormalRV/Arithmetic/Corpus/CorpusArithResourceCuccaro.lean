@@ -357,7 +357,7 @@ theorem prepCell_cost (F BA C : Nat) (env : VarEnv) : ∀ k,
   · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false from
-          by simpa using h)
+          by simpa using! h)
         _ _]
     rfl
 
@@ -472,7 +472,7 @@ theorem prepMCell_cost (F BA C CT : Nat) (env : VarEnv) : ∀ k,
   · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false from
-          by simpa using h)
+          by simpa using! h)
         _ _]
     rfl
 

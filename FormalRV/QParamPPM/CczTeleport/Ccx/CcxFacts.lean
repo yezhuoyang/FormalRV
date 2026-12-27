@@ -55,16 +55,16 @@ theorem ccxP_eq (a b c : Fin dim) (hac : a ≠ c) (hbc : b ≠ c) :
     fun b' ↦ by
       cases b'
       · exact ((Within.eigP' (S := [(a : Nat)]) (Within.pad (dim := dim) (by simp) σz)) c
-          (by simpa using Ne.symm nac) hMatrix).symm
+          (by simpa using! Ne.symm nac) hMatrix).symm
       · exact ((Within.eigM' (S := [(a : Nat)]) (Within.pad (dim := dim) (by simp) σz)) c
-          (by simpa using Ne.symm nac) hMatrix).symm
+          (by simpa using! Ne.symm nac) hMatrix).symm
   have cb : ∀ b', hP dim c * eproj (pad_u dim b σz) b' = eproj (pad_u dim b σz) b' * hP dim c :=
     fun b' ↦ by
       cases b'
       · exact ((Within.eigP' (S := [(b : Nat)]) (Within.pad (dim := dim) (by simp) σz)) c
-          (by simpa using Ne.symm nbc) hMatrix).symm
+          (by simpa using! Ne.symm nbc) hMatrix).symm
       · exact ((Within.eigM' (S := [(b : Nat)]) (Within.pad (dim := dim) (by simp) σz)) c
-          (by simpa using Ne.symm nbc) hMatrix).symm
+          (by simpa using! Ne.symm nbc) hMatrix).symm
   simp only [ccxP, cczP, ccxPad, ccz3, diag3, Fintype.sum_bool, Matrix.mul_add, Matrix.add_mul,
     Matrix.mul_smul, Matrix.smul_mul]
   have e3 : ∀ x y w : Bool, hP dim c * E3 (pad_u dim a σz) (pad_u dim b σz) (pad_u dim c σz) x y w *

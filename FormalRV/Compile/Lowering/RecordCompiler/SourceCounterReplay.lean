@@ -40,7 +40,7 @@ theorem ordinary (same : Relates source other)
           simp only [QParamPPMAST.scalarNames, List.mem_append, not_or] at free
           rw [context.index _ free.2]
           exact .meas protocol ((factors context _ _ _ (by
-            simpa [ExecutionMatch.ordinaryFactors] using free.1)).symm.trans grounded) fresh
+            simpa [ExecutionMatch.ordinaryFactors] using! free.1)).symm.trans grounded) fresh
   | measP protocol grounded fresh =>
       cases same with
       | leaf context free =>
@@ -57,7 +57,7 @@ theorem ordinary (same : Relates source other)
             (by simpa only [ExecutionMatch.RotationValid,
               indices exponent (by simp), indices magic (by simp), indices ancLo (by simp),
               indices ancHi (by simp), indices bitLo (by simp),
-              indices bitHi (by simp)] using metadata)
+              indices bitHi (by simp)] using! metadata)
   | frame grounded =>
       cases same with
       | leaf context free => exact .frame ((factors context _ _ _ free).symm.trans grounded)
@@ -66,7 +66,7 @@ theorem ordinary (same : Relates source other)
       | guard address inside =>
           cases inside with
           | leaf context free =>
-              exact .conditional (by simpa only [address] using selected)
+              exact .conditional (by simpa only [address] using! selected)
                 ((factors context _ _ _ free).symm.trans grounded)
 
 theorem preparation (same : Relates source other)
@@ -94,7 +94,7 @@ theorem replay (same : Relates source other)
   | guard inside selector ih =>
       cases same with
       | guard address body =>
-          exact .guard (ih body) (fun c member ↦ by simpa only [address] using selector c member)
+          exact .guard (ih body) (fun c member ↦ by simpa only [address] using! selector c member)
 
 theorem hidden (fuel : Nat) (ctx : Instrument.Context) (counter : String) (value : Nat)
     (source : QParamPPMAST) (free : counter ∉ source.scalarNames)

@@ -142,7 +142,7 @@ theorem certify_complete (source : SourceFile) (target : File) (environment : En
       simp only [certify, hh, ite_true]
       split
       · rename_i actual hac
-        have heq : actual = code := by simpa using hac.symm.trans hc
+        have heq : actual = code := by simpa using! hac.symm.trans hc
         subst actual
         simp only [hb, Bind.bind, Except.bind]
         split

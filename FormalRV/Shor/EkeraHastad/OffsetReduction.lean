@@ -39,10 +39,10 @@ theorem pow_half_totient_modEq_one (g p q : Nat)
     rw [Nat.mul_comm (p - 1), Nat.mul_div_assoc _ (Nat.dvd_of_mod_eq_zero (by omega))]
   have h1 : Nat.ModEq p (g ^ ((p - 1) * (q - 1) / 2)) 1 := by
     rw [e1, pow_mul]
-    simpa using hfp.pow ((q - 1) / 2)
+    simpa using! hfp.pow ((q - 1) / 2)
   have h2 : Nat.ModEq q (g ^ ((p - 1) * (q - 1) / 2)) 1 := by
     rw [e2, pow_mul]
-    simpa using hfq.pow ((p - 1) / 2)
+    simpa using! hfq.pow ((p - 1) / 2)
   exact (Nat.modEq_and_modEq_iff_modEq_mul ((Nat.coprime_primes hp hq).mpr hpq)).mp ⟨h1, h2⟩
 
 /-- **Ekerå's offset base**: `g^{(pq−1)/2 − s} ≡ g^{(p−1)/2 + (q−1)/2 − s} (mod pq)` for odd
@@ -71,7 +71,7 @@ theorem pow_semiprime_offset_modEq (g p q s : Nat)
     omega
   rw [hsplit, pow_add]
   have hone := pow_half_totient_modEq_one g (2 * a + 1) (2 * b + 1) hp hq hpq hp2 hq2 hg
-  simpa using (Nat.ModEq.refl (g ^ ((2 * a + 1 - 1) / 2 + (2 * b + 1 - 1) / 2 - s))).mul hone
+  simpa using! (Nat.ModEq.refl (g ^ ((2 * a + 1 - 1) / 2 + (2 * b + 1 - 1) / 2 - s))).mul hone
 
 /-- The offset base as a modular unit. -/
 theorem public_offset_power_eq (g p q s : Nat)
@@ -83,7 +83,7 @@ theorem public_offset_power_eq (g p q s : Nat)
   have h := (ZMod.natCast_eq_natCast_iff' (g ^ ((p * q - 1) / 2 - s))
     (g ^ ((p - 1) / 2 + (q - 1) / 2 - s)) (p * q)).mpr
     (pow_semiprime_offset_modEq g p q s hp hq hpq hp2 hq2 hg hs)
-  simpa using h
+  simpa using! h
 
 /-- **The inverse offset base gives the signed exponent `A − dB`**, `d` the short logarithm. -/
 theorem public_offset_product_eq_integer_power (g p q s A B : Nat)

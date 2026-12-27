@@ -120,7 +120,7 @@ theorem wires_sumKetU_eq_sumKet (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 ue :
 theorem sumKet_u_fresh (e : SExpr) (b : Bool) (he : FreshOff ["u"] e.varsOf) :
     FreshOff ["u"] (Ket.varsOf (sumKet e b)) := by
   intro s hs hm
-  have hsu : s = "u" := by simpa using hs
+  have hsu : s = "u" := by simpa using! hs
   subst hsu
   simp only [sumKet, wrapWL, coreW, posBand, Ket.varsOf, Writer.varsOf, Band.varsOf,
     SExpr.varsOf, List.append_assoc, List.mem_cons, List.mem_append, List.mem_singleton,
@@ -132,14 +132,14 @@ theorem sumKet_u_fresh (e : SExpr) (b : Bool) (he : FreshOff ["u"] e.varsOf) :
 
 theorem xorECoh_u_fresh : FreshOff ["u"] xorECoh.varsOf := by
   intro s hs hm
-  have hsu : s = "u" := by simpa using hs
+  have hsu : s = "u" := by simpa using! hs
   subst hsu
   revert hm
   simp [xorECoh, SExpr.varsOf]
 
 theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var nm).varsOf := by
   intro s hs hm
-  have hsu : s = "u" := by simpa using hs
+  have hsu : s = "u" := by simpa using! hs
   subst hsu
   simp only [SExpr.varsOf, List.mem_singleton] at hm
   exact h hm.symm
@@ -261,7 +261,7 @@ open FormalRV.Framework
     `e k n x b s m ss ps sl off j rows wd` and the array `T`, and nothing else. -/
 theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   intro p hp s hs
-  have hsu : s = "u" := by simpa using hs
+  have hsu : s = "u" := by simpa using! hs
   subst hsu
   simp only [lkDefs, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [SExpr.varsOf]

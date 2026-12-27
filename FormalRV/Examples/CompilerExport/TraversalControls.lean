@@ -68,7 +68,7 @@ theorem ccz_delivery : PreparationDeliveryLayout.check highRate 12 deliveryPlace
   apply PreparationLayoutComplete.checked highRate delivery_layout .cczState
     "LogicalAncilla" (0, 3) (by decide) (by decide) rfl
   intro block hb
-  exact (FlatAncillaLayout.member "LogicalAncilla" 3 _).mpr ⟨rfl, by simpa using hb⟩
+  exact (FlatAncillaLayout.member "LogicalAncilla" 3 _).mpr ⟨rfl, by simpa using! hb⟩
 
 theorem ccz_twelve_wires : PreparationDeliveryLayout.selected highRate deliveryPlace .cczState
     "LogicalAncilla" (0, 3) = List.range 12 := by decide +kernel

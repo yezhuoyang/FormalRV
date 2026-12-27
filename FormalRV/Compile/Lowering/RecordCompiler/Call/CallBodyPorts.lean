@@ -55,7 +55,7 @@ theorem returned (r : Result cfg offset above depth serial env before gadgets de
   simpa only [exports, shape, List.append_nil, List.map_map, Function.comp_def, entry,
     chunks, SymbolicPorts.history, List.flatMap_map, TranslationValidation.Environment.eval,
     nexpr_eval, zero, List.map_id,
-    ScopedPortHistory.writes] using result
+    ScopedPortHistory.writes] using! result
 
 theorem scope (r : Result cfg offset above depth serial env before gadgets decls name args)
     (ctx : Instrument.Context) (inputs : List Cursor) (nonempty : inputs ≠ [])

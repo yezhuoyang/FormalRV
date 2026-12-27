@@ -257,7 +257,7 @@ theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i 
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using hle
+      · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using! hle
       · simp only [spanCapCore, nexpr_eval, Symbolic.Env.update, ite_eq_right h]
         exact Nat.le_refl _
   | add a b iha ihb => intro h; exact Nat.add_le_add (iha h.1) (ihb h.2)
@@ -315,7 +315,7 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore] using hhi
+      · subst h; simpa [spanCapCore] using! hhi
       · simp only [spanCapCore, ite_eq_right h]; exact h
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
@@ -345,7 +345,7 @@ theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
   | var u =>
       intro _
       by_cases h : u = v
-      · simpa [spanCapCore, h] using hhi
+      · simpa [spanCapCore, h] using! hhi
       · simp only [spanCapCore, ite_eq_right h]; trivial
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
@@ -390,7 +390,7 @@ theorem spanCapAll_sound : ∀ (ctx : List (String × IdxExpr)) (t : IdxExpr) (e
       have hv : t.eval env ≤ (spanCapCore hd.1 hd.2 t).eval env := by
         have hle : env hd.1 ≤ hd.2.eval env := hin hd (by simp)
         have := spanCapCore_sound hd.1 hd.2 env (env hd.1) hle t (hpow hd (by simp))
-        simpa [upd_self] using this
+        simpa [upd_self] using! this
       refine Nat.le_trans hv ?_
       simp only [spanCapAll]
       exact ih (spanCapCore hd.1 hd.2 t) env
@@ -676,7 +676,7 @@ theorem schedStmt_ops_fit_span (d react F : Nat) (env : String → Nat) (s : Qec
   have hs : holdCycles d ≤ strideF d react F :=
     Nat.le_trans (Nat.le_add_right _ _) (Nat.le_max_left _ _)
   cases s with
-  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, nexpr_eval] using hs
+  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, nexpr_eval] using! hs
   | magicCCZ a b c mA mB mC =>
       simp only [schedStmt, cczOps, lastEndAt, opHold, stmtSpan, nexpr_eval]
       omega
@@ -704,7 +704,7 @@ theorem spanCapAll_lit (n : Nat) : ∀ ctx : List (String × IdxExpr),
   intro ctx
   induction ctx with
   | nil => rfl
-  | cons hd tl ih => simpa [spanCapAll, spanCapCore] using ih
+  | cons hd tl ih => simpa [spanCapAll, spanCapCore] using! ih
 
 /-- The arithmetic of trip containment: a trip that starts at `i · per` and lasts at most `per`
 finishes inside `n · per`, for every `i < n`. -/
@@ -849,7 +849,7 @@ theorem fits_shift (t : VM.Trace) (Δ₀ Δ : Nat)
             refine ih ?_
             simp only [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq]
             exact fun y hy => hf y (by simp [hy])
-          simpa [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] using this
+          simpa [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] using! this
         exact hrest x hx
 
 /-- No loop binder in `prog` captures a variable of `t`.
@@ -1076,7 +1076,7 @@ theorem schedIn_draws (d react F : Nat) :
   intro p
   induction p with
   | skip => intro _ _; rfl
-  | stmt s => intro _ env; simpa [schedIn, srcDraws] using schedStmt_syscalls env d react F s
+  | stmt s => intro _ env; simpa [schedIn, srcDraws] using! schedStmt_syscalls env d react F s
   | seq a b iha ihb =>
       intro ctx env
       simp only [schedIn, SysProg.progSyscalls, srcDraws, progSyscalls_shift, iha, ihb]

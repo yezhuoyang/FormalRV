@@ -41,7 +41,7 @@ theorem frame (result : ScopedLeafEmission.Result cfg before.position.bindings
   | ok target =>
       have operation : result.op = .frame target := by
         simpa [ScopedLeafLowering.leaf, lowered, Except.bind, Bind.bind, Except.pure, Pure.pure]
-          using accepted.symm
+          using! accepted.symm
       simp only [operation, update, ScopedLeafSyntax.action]
       exact .ordinary (.frame (factors valid positive source target lowered))
 

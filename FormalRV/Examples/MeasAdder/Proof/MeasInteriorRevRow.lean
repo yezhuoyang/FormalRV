@@ -374,7 +374,7 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `i` and `cb` are GADGET PARAMETERS, not spec binders: they survive `withVar "x"`.
   have hli : cc.lookupVar "i" = (I : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -487,7 +487,7 @@ theorem gidneyMeasInteriorRev_meets_its_spec (F : Nat) (c : Ctx) (dim I CB : Nat
     specTriple maGidneyMeasInteriorRevReq maDefs (F+8) c dim C := by
   rw [mIntRev_lower] at hC
   cases hC
-  simpa using gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
+  simpa using! gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
 
 /-! ### §14i Anti-vacuity — the witness, and why `i = 1` is not degenerate
 

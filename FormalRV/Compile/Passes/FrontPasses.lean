@@ -30,7 +30,7 @@ theorem free_idxVar : free (.var idxVar) = true := by decide
 theorem reservedFree_desugar : ∀ p : QParamPPMAST, reservedFree p = true →
     reservedFree (desugar p) = true
   | .meas q c, h => by
-      simpa [desugar, measCore, reservedFree, factorsFree] using h
+      simpa [desugar, measCore, reservedFree, factorsFree] using! h
   | .forRangeH v lo hi b, h => by
       simp only [reservedFree, Bool.and_eq_true] at h
       simp only [desugar, reservedFree, Bool.and_eq_true]
@@ -39,7 +39,7 @@ theorem reservedFree_desugar : ∀ p : QParamPPMAST, reservedFree p = true →
       simp only [reservedFree, Bool.and_eq_true] at h
       simp only [desugar]
       cases hs : shiftOffset? m with
-      | none => simpa [reservedFree, Bool.and_eq_true] using h
+      | none => simpa [reservedFree, Bool.and_eq_true] using! h
       | some e =>
           rw [shiftOffset?_eq_some.mp hs] at h
           simp only [mapFree, MapExpr.shift, free_add, free_idxVar, Bool.and_true] at h

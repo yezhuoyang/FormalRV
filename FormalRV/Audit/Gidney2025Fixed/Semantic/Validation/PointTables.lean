@@ -199,7 +199,7 @@ theorem tab_tail (k j : Nat) (hk : k < 15) (hj : j < 506) :
     ∀ s, s < 2 ^ 6 → tanfR ((50065 + k) * 65536 + j * 64 + s) =
       anfTab 6 33 (delta TR ((k + 1) * 3129) 506 33 6 ((k + 1) * 3129) j) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show (50065 + k) * 65536 + j * 64 + s = (50065 + k) * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
@@ -211,7 +211,7 @@ theorem tab_tail (k j : Nat) (hk : k < 15) (hj : j < 506) :
 theorem tab_zero (j : Nat) (hj : j < 506) :
     ∀ s, s < 2 ^ 6 → tanfR (50080 * 65536 + j * 64 + s) = anfTab 6 33 (fun _ ↦ 0) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show 50080 * 65536 + j * 64 + s = 50080 * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
@@ -222,7 +222,7 @@ theorem tab_zero (j : Nat) (hj : j < 506) :
 theorem tab_first (k j : Nat) (hk : k < 16) (hj : j < 506) :
     ∀ s, s < 2 ^ 6 → tanfR ((50081 + k) * 65536 + j * 64 + s) = anfTab 6 33 (fl k j) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show (50081 + k) * 65536 + j * 64 + s = (50081 + k) * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
@@ -233,7 +233,7 @@ theorem tab_first (k j : Nat) (hk : k < 16) (hj : j < 506) :
 theorem tab_L1 (i j : Nat) (hj : j < 506) (hi : i ≤ 50064) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 65536 + j * 64 + s) = anfTab 6 33 (f1 i j) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 65536 + j * 64 + s = i * 65536 + (j * 64 + s) by omega, tanfR_at i _ hi (by omega)]
   unfold tanfAt
   rw [ite_eq_left (show j * 64 + s < 32384 by omega), show (j * 64 + s) / 64 = j by omega,
@@ -242,7 +242,7 @@ theorem tab_L1 (i j : Nat) (hj : j < 506) (hi : i ≤ 50064) :
 theorem tab_L3c (i : Nat) (hi : i ≤ 50064) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 65536 + 32384 + s) = anfTab 6 22 (f3c TR i) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 65536 + 32384 + s = i * 65536 + (32384 + s) by omega, tanfR_at i _ hi (by omega)]
   unfold tanfAt
   rw [ite_eq_right (show ¬ (32384 + s < 32384) by omega),
@@ -252,7 +252,7 @@ theorem tab_L3c (i : Nat) (hi : i ≤ 50064) :
 theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) (hi : i ≤ 50064) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 65536 + 32448 + q * 64 + s) = anfTab 6 22 (f3a TR i q) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 65536 + 32448 + q * 64 + s = i * 65536 + (32448 + q * 64 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt
@@ -265,7 +265,7 @@ theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) (hi : i ≤ 50064) :
 theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) (hi : i ≤ 50064) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 65536 + 35648 + q * 64 + s) = anfTab 6 22 (f3b TR i q) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 65536 + 35648 + q * 64 + s = i * 65536 + (35648 + q * 64 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt
@@ -279,7 +279,7 @@ theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) (hi : i ≤ 50064) :
 theorem tab_L4 (i q : Nat) (h : q < 10) (hi : i ≤ 50064) :
     ∀ s, s < 2 ^ 5 → tanfR (i * 65536 + 50112 + q * 32 + s) = anfTab 5 36 (f4 i q) s := by
   intro s hs
-  have hs' : s < 32 := by simpa using hs
+  have hs' : s < 32 := by simpa using! hs
   rw [show i * 65536 + 50112 + q * 32 + s = i * 65536 + (50112 + q * 32 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt

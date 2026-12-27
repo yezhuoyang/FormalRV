@@ -79,7 +79,7 @@ noncomputable def mctx (c : Ctx) (x : Nat × Nat) : Ctx :=
 theorem valuesZY (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (a b : ℂ) : Values ((c.withVar "z" a).withVar "y" b) v := by
   intro s h0 h1 _
-  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, Ne.symm h0, Ne.symm h1] using hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, Ne.symm h0, Ne.symm h1] using! hv s
 
 theorem mctx_z (c : Ctx) (x : Nat × Nat) : (mctx c x).lookupVar "z" = (x.1 : ℂ) := by
   simp [mctx, Ctx.withVar, Ctx.lookupVar]
@@ -130,7 +130,7 @@ theorem tail_bands :
       strideWires (v "cb" + tailWidth v) 1 (v "dim" - (v "cb" + tailWidth v)) := by
   have hw := width_valueV F c v hv h.adder_width
   constructor
-  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _ (v "cb")
+  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _ (v "cb")
       (v "cb" + tailWidth v) (valN_var _ _ _ _ _ (hv "cb" (by decide) (by decide) (by decide)))
       hw
   · exact wires_range_q gDefs F c _ _ _ _ hw
@@ -188,7 +188,7 @@ theorem tfam_wires_of (F : Nat) (c : Ctx) (v : String → Nat)
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
   · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
     have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -347,7 +347,7 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
@@ -360,7 +360,7 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "dim"))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
   rfl
@@ -458,8 +458,8 @@ theorem tail_block (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv 
   unfold Block
   rw [trow_binders]
   intro α hr
-  exact tail_blockAt F _ v TT aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) hT hr
+  exact tail_blockAt F _ v TT aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) hT hr
 
 theorem tail_row (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

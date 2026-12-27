@@ -26,7 +26,7 @@ private theorem isolate_rest (P : Type) {left right : Nat}
     BlockFamilyPermutation.relabel_coordinates, Equiv.symm_apply_apply]
   have he := BlockFamilyPermutation.split_right
     ((BlockFamilyPermutation.split P left right).symm (a, b)) i
-  simpa only [Equiv.apply_symm_apply] using he.symm
+  simpa only [Equiv.apply_symm_apply] using! he.symm
 
 private theorem isolate_outside (P : Type) {left right : Nat}
     (σ : Equiv.Perm (Fin (left + right))) (a b : Space P left) (rest : Space P right)

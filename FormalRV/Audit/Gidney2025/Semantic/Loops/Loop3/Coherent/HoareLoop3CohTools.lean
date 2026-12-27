@@ -118,11 +118,11 @@ theorem key_pattern_iff (ws : List Nat) (f : Nat → Bool) (m : Nat)
     have e := h (ws[j], j) (by
       rw [List.mk_mem_zipIdx_iff_getElem?]
       simp [List.getElem?_eq_getElem hj])
-    simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj] using e
+    simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj] using! e
   · intro h p hp
     have hj : p.2 < ws.length := by
       have hh := List.snd_lt_of_mem_zipIdx hp
-      simpa using hh
+      simpa using! hh
     have hv := List.fst_eq_of_mem_zipIdx hp
     simp only [Nat.sub_zero] at hv
     have e := h p.2 hj

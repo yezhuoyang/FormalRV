@@ -29,7 +29,7 @@ theorem enter_coherent {timing : SysParams} {env : String → Nat}
   change other ∈ snapshot.locals ++ [callee] at member
   rcases List.mem_append.mp member with old | added
   · exact coherent other old
-  · have equal : other = callee := by simpa using added
+  · have equal : other = callee := by simpa using! added
     subst other
     refine ⟨agreement, ?_⟩
     change (privateLeases callee).map Lease.key ⊆ callee.summary.privateKeys
@@ -88,7 +88,7 @@ theorem returned_filter_empty {reserved : CallMemory.State} {physical : Ledger}
     exact List.mem_map.mpr ⟨other, otherMember, rfl⟩
   have unique : ((front ++ callee :: rest).map LocalSnapshot.id).Nodup := by
     simpa only [snapshot.frames, decomposition, List.map_map, LocalSnapshot.frame,
-      Function.comp_def] using separated.ids
+      Function.comp_def] using! separated.ids
   have different := other_ids unique other member
   have disjoint := separated.footprints other.frame otherFrame callee.frame calleeFrame different
   have outputs := (valid_output_keys (separated.valid callee.frame calleeFrame)).2

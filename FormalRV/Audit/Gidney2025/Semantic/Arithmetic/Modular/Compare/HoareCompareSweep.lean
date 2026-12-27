@@ -64,7 +64,7 @@ theorem forwardAt_value (off j : Nat) (f : Nat → Bool) (q : Nat) :
     Gate.applyNat (forwardAt off j) f (off + q) =
       Gate.applyNat (forwardGate j) (fun i ↦ f (off + i)) q := by
   rw [forwardAt_eq, FormalRV.Shor.ProgramAdapters.CircGateBridge.gateShift_eq_shiftGate]
-  simpa only [Nat.add_comm] using FormalRV.Arithmetic.applyNat_shiftGate_at
+  simpa only [Nat.add_comm] using! FormalRV.Arithmetic.applyNat_shiftGate_at
     off (forwardGate j) f q
 
 /-- The full coherent pair channel; the arithmetic carry is identified separately. -/
@@ -121,13 +121,13 @@ theorem final_carry_classical (n a b : Nat) (hn : 2 ≤ n) (ha : a < 2 ^ n) (hb 
   have hn2 : n - 2 + 2 = n := by omega
   have hloc := WindowLocal.ofGIn _ _ (forward_geometry (3 * n) (n - 2) (by omega)).2
   have he : ∀ q, q < 3 * (n - 2 + 2) → f q = adder_input_F n a b q := by
-    simpa only [hn2] using FormalRV.Examples.MeasAdder.Spec.encoding_agrees_on_band
-      (n - 2) a b f (by simpa only [hn2] using hread)
-        (by simpa only [hn2] using htgt) (by simpa only [hn2] using hcar)
+    simpa only [hn2] using! FormalRV.Examples.MeasAdder.Spec.encoding_agrees_on_band
+      (n - 2) a b f (by simpa only [hn2] using! hread)
+        (by simpa only [hn2] using! htgt) (by simpa only [hn2] using! hcar)
   unfold finalCarry
   rw [hloc.1 f (adder_input_F n a b) he _ (by omega), forward_classical n hn]
   have h := (Gidney.post_last_bit_invariant_holds n a b hn ha hb) (n - 1) (by omega)
-  simpa only [carry_idx, show n - 1 + 1 = n by omega] using h.1
+  simpa only [carry_idx, show n - 1 + 1 = n by omega] using! h.1
 
 theorem carry_overflow (n a b : Nat) (ha : a < 2 ^ n) (hb : b < 2 ^ n) :
     Adder.carry false n a.testBit b.testBit = decide (2 ^ n ≤ a + b) := by

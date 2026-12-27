@@ -219,7 +219,7 @@ theorem djOracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (nE aE : GExpr) (off
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
-        simpa using hb]
+        simpa using! hb]
       rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
@@ -329,7 +329,7 @@ theorem djF_eq_maskParity (A X : Nat) :
       have hkm : ∀ F', SExpr.evalF primerDefs F' c' ((SExpr.var "k").sub (SExpr.lit 1))
           = ((N : Nat) : ℂ) := by
         intro F'
-        simpa using
+        simpa using!
           valN_sub primerDefs F' c' _ _ (N+1) 1 (hk F') (evalF_lit_any _ _ _ _) (by omega)
       refine valN_iteCmp_eq primerDefs (g+1) c' _ _ _ _ (N+1) 0 _ (hk _) (evalF_lit_any _ _ _ _)
         (fun h => absurd h (by omega)) (fun _ => ?_)

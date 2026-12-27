@@ -139,11 +139,11 @@ theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → 
     by_cases hr : ∃ k < V "W", q = V "base" + V "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hr
       rw [HoareMzFramedRow.lin_rail V G 0 _ k hk]
-      simpa using hur k hk
+      simpa using! hur k hk
     by_cases hc : ∃ k < V "W", q = V "cb" + k
     · obtain ⟨k, hk, rfl⟩ := hc
       rw [HoareMzFramedRow.lin_rec V G 0 _ k hk]
-      simpa using huc k hk
+      simpa using! huc k hk
     push Not at hr hc
     rw [HoareMzFramedRow.lin_off V 0 _ q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
       HoareMzFramedRow.spect_at V _ q hq, natOf_testBit _ _ _ hq]

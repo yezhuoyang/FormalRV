@@ -73,7 +73,7 @@ include hQD in
 theorem libK : LibK cxSourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ cxSourceGadgets := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using List.find?_some hd
+  have hname : d.name = g := by simpa using! List.find?_some hd
   exact all_ok Q D ae hQD g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
 /-- The source's record span of the lookup-add chain, in the shape the program text evaluates
@@ -123,7 +123,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
   subst hR
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   repeat' apply And.intro
   all_goals (try callk)

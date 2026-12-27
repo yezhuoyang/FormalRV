@@ -140,9 +140,9 @@ theorem gLoop4_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [l4Cell]
     exact gLoop4Step_elab_cost _ lenv (f + 4) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
       w4v e (tv + k * 2 * 2 ^ w4v) trv tanf tbar hanf hbar
-      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v; simpa using hwE)
-      (by show (GExpr.lit (fE.eval eenv aenv)).eval _ aenv = e + 1; simpa using hfE)
-      (by show (GExpr.lit (trE.eval eenv aenv)).eval _ aenv = trv; simpa using htrE)
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v; simpa using! hwE)
+      (by show (GExpr.lit (fE.eval eenv aenv)).eval _ aenv = e + 1; simpa using! hfE)
+      (by show (GExpr.lit (trE.eval eenv aenv)).eval _ aenv = trv; simpa using! htrE)
       hcube hw (by omega)
 
 /-! ### §28a The spec half — two products and one `Σ` -/

@@ -94,7 +94,7 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
   -- the program's final state
   obtain ⟨CA, CB, Mf, hlow, hfam0, hBall⟩ := jc_final_family F fuel f0 env venv aenv c v T hv hargs
     hrecord hT hreq hcon

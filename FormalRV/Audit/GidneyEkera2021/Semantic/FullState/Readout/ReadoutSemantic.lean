@@ -97,7 +97,7 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     ⟨⟨?_, ?_⟩, ?_⟩⟩
   · rw [ro_ensures_eq, basis_holds_iff newDefs (F + 5) dim _ roQ _ hd' (ro_Q F c hc (by omega) z)
       _ rfl]
-    simpa only [one_smul] using satCells_allCells_smul hql 1
+    simpa only [one_smul] using! satCells_allCells_smul hql 1
   · rw [ro_ensures_eq]
     intro p hp
     simp only [List.mem_singleton] at hp

@@ -44,7 +44,7 @@ theorem loaded_decode_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       unfold loadedAddAction
       dsimp only
       rw [ite_eq_left (by omega), Nat.add_sub_cancel_left])
-  simpa only [Nat.mod_mod] using h
+  simpa only [Nat.mod_mod] using! h
 
 /-- Exact loop invariant; every addend is evaluated on the original, preserved sources.
 The fold is the data action extracted from the actual source-bound cell theorem. -/
@@ -69,7 +69,7 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
       by_cases hq : rb ≤ q ∧ q < rb + n
       · rw [ite_eq_left hq, Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)]
         have h := FormalRV.Arithmetic.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
-        simpa only [Nat.add_sub_of_le hq.1] using h.symm
+        simpa only [Nat.add_sub_of_le hq.1] using! h.symm
       · rw [ite_eq_right hq]
   | succ k ih =>
       intro hk
@@ -119,7 +119,7 @@ theorem decoded_window_of_word (wm src k y : Nat) (f : Nat → Bool)
   apply FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
   intro i hi
   have hb := hbits (k * wm + i) (by nlinarith)
-  simpa only [Nat.add_assoc, Nat.testBit_shiftRight, Nat.add_comm, Nat.add_left_comm] using hb
+  simpa only [Nat.add_assoc, Nat.testBit_shiftRight, Nat.add_comm, Nat.add_left_comm] using! hb
 
 /-- The final invariant uses the packed table addresses of the source pass,
 including a partial last source window. -/
@@ -147,7 +147,7 @@ theorem loaded_fold_values (we wm n es src rb count e y : Nat)
     rw [heRead, decoded_window_of_word wm src j y f (by
       intro i hi
       apply hybits i
-      exact hi.trans_le (Nat.mul_le_mul_right wm (by simpa using Finset.mem_range.mp hj))),
+      exact hi.trans_le (Nat.mul_le_mul_right wm (by simpa using! Finset.mem_range.mp hj))),
       Nat.add_assoc]
   have h := loaded_fold_word we wm n es src rb count off T he hs f count le_rfl
   rw [hsum] at h

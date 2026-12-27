@@ -72,7 +72,7 @@ theorem pp_family (v : String → Nat) (h : PLay v)
   intro i hi j hj
   rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
+  simpa only [Nat.add_assoc] using! hz i hi (2 ^ v "w3" + j) (by omega)
 
 theorem pp_pair (v : String → Nat) (h : PLay v) (f g : Nat → Bool)
     (hf : ∀ j < 2 ^ (2 * v "w3"), f (v "ppBase" + j) = false)
@@ -85,8 +85,8 @@ theorem pp_pair (v : String → Nat) (h : PLay v) (f g : Nat → Bool)
     id (productsLabel v) (fun _ ↦ 1) (fun β ↦ by
       have := pp_family v h Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hf j hj, hg j hj])
-      simpa only [mul_one, productsLabel, id] using this)
-  simpa using hp
+      simpa only [mul_one, productsLabel, id] using! this)
+  simpa using! hp
 
 #verify_clean pp_pair
 
@@ -122,7 +122,7 @@ theorem rel_inputs (v : String → Nat) (h : PLay v) (f : Nat → Bool)
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") f (v "addrBase" + v "w3" + t) =
         (bitWord (fun t ↦ relAct (v "w3") (v "addrBase") (v "ppBase")
@@ -167,7 +167,7 @@ theorem rel_cancel (v : String → Nat) (h : PLay v) (f : Nat → Bool)
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (v "w3") (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + v "w3" + s))
           (v "w3") t ht).symm)]
-      simpa only [Nat.add_assoc] using (hz (2 ^ v "w3" + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using! (hz (2 ^ v "w3" + j) (by omega)).symm
     · rw [relAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
         hsH _ _ hh, relAct_off (v "w3") (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel
@@ -291,8 +291,8 @@ theorem rel_pair (v : String → Nat) (h : PLay v) (rb : Nat)
       have := rel_products_family v h rb hcut hfit Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hpf j hj, hpg j hj])
         (fun z _ q hq hd ↦ by cases z <;> simp [hzf q hq hd, hzg q hq hd])
-      simpa only [mul_one, id] using this)
-  simpa using hp
+      simpa only [mul_one, id] using! this)
+  simpa using! hp
 
 #verify_clean rel_pair
 

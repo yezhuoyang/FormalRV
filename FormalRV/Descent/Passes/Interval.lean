@@ -459,7 +459,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
       · rename_i hnf
         simp only [Option.some.injEq, Prod.mk.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
-        exact Brackets.self (by simpa [FormalRV.Symbolic.NExpr.freeVars] using notFree_iff.1 hnf)
+        exact Brackets.self (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! notFree_iff.1 hnf)
       · simp at he
   | tableMax n b ihb =>
       intro l h he

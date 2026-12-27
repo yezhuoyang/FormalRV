@@ -93,7 +93,7 @@ theorem mass (action : TargetExecution.Action)
     obtain ⟨hh, hi, _⟩ :=
       AddressedExecution.checked_action_laws code width place inventory factors checked
     simpa only [leaf, TargetExecution.densityLeaf, PreparationMass.mass, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using
+      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using!
         PreparationMass.frame_trace _ state.quantum hh hi
   | conditional pair factors =>
     obtain ⟨hh, hi, _⟩ :=
@@ -107,13 +107,13 @@ theorem mass (action : TargetExecution.Action)
     obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory
       request.factors checked
     simpa only [leaf, TargetExecution.densityLeaf, PreparationMass.mass, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using
+      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using!
         RotationPrimitive.trace _ state.quantum hh hi
           (RotationPrimitive.angle request.negative request.exponent)
   | preparation species family band =>
     simpa only [leaf, TargetExecution.densityLeaf,
       InventoryDeliveryModel.checked layout block checked, PreparationMass.mass, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using
+      List.map_nil, List.sum_cons, List.sum_nil, add_zero] using!
         InventorySignedDelivery.trace checked layout block state.quantum
 
 theorem guarded (tree : GuardedTargetExecution.Action)
@@ -129,11 +129,11 @@ theorem guarded (tree : GuardedTargetExecution.Action)
       Matrix.trace state.quantum := by
   induction tree generalizing state with
   | skip =>
-    exact ⟨fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using And.intro valid pos,
+    exact ⟨fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using! And.intro valid pos,
       by simp [GuardedTargetExecution.run, PreparationMass.mass]⟩
   | atom action =>
     have hc : DynamicFileStructure.checkAction code width place inventory action = true := by
-      simpa [GuardedTargetExecution.atoms] using checked
+      simpa [GuardedTargetExecution.atoms] using! checked
     exact ⟨fun next hn ↦ ⟨preserves layout block action hc state valid next hn,
       positive layout block action hc state valid pos next hn⟩,
       mass layout block action hc state valid⟩
@@ -154,7 +154,7 @@ theorem guarded (tree : GuardedTargetExecution.Action)
     simp only [GuardedTargetExecution.run]
     split
     · exact ih checked state valid pos
-    · exact ⟨fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using And.intro valid pos,
+    · exact ⟨fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using! And.intro valid pos,
         by simp [PreparationMass.mass]⟩
 
 #verify_clean guarded

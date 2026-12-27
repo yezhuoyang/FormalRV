@@ -63,8 +63,8 @@ theorem unitRecs_mem (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aen
     omega
   · rcases w3_given4 TB v N hp w h with h' | h' <;> omega
   · have := (rest5 _ (ctx5 TB c v) TB v N hp aenv tb (ctx5_values TB c v hv)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using ht n)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using hb n) hT U.unloop3 w h).1
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! ht n)
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! hb n) hT U.unloop3 w h).1
     omega
   · rw [HoareAddNoCarryCoherent.mem_recs] at h
     obtain ⟨k, hk, rfl⟩ := h

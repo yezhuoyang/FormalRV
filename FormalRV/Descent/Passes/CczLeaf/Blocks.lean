@@ -173,7 +173,7 @@ theorem admitI_markReadsI : ∀ (i : Item Run) (env : VarEnv) (off : Nat),
   | .condPar v n s q b, env, off, h => by
       obtain ⟨h1, h2, h3, h4⟩ := h
       refine ⟨h1, h2, ?_, admitL_markReadsL b env off h4⟩
-      simpa only [srcL_markReadsL] using h3
+      simpa only [srcL_markReadsL] using! h3
 
 /-- **The reads keep a program's admission.** -/
 theorem admitL_markReadsL : ∀ (is : List (Item Run)) (env : VarEnv) (off : Nat),
@@ -236,10 +236,10 @@ theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv →
       SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf))
         (QParamPPMAST.seqAll (blockList σ n mn (blocksOf ccz tof ps)))
   | [], _, _, st, bb, am, hst, _ => by
-      simpa [blocksOf, blockList, srcL, QParamPPMAST.seqAll] using
+      simpa [blocksOf, blockList, srcL, QParamPPMAST.seqAll] using!
         skip_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst
   | [r], n, mn, st, bb, am, hst, hok => by
-      simpa [blocksOf, srcL] using hrun cfg env σ n mn r.src st bb am hL hst (hok r (by simp))
+      simpa [blocksOf, srcL] using! hrun cfg env σ n mn r.src st bb am hL hst (hok r (by simp))
         r.read
   | r :: r' :: ps, n, mn, st, bb, am, hst, hok => by
       have h := Sound.seqAll gs genv ae dim D Bmax Rmax pol eps
@@ -249,7 +249,7 @@ theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv →
           st bb am hst
           (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)))
       rw [← blockList_appendB] at h
-      simpa [blocksOf, srcL] using h
+      simpa [blocksOf, srcL] using! h
 
 end Pending
 

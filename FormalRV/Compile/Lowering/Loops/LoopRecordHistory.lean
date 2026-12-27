@@ -93,7 +93,7 @@ theorem execute_bounded (env : Environment) (family : Family) (histories : Nat �
     ∀ pair ∈ (execute env family histories count before).used,
       pair.2 ≤ env.eval family.base + count * env.eval family.pitch := by
   induction count with
-  | zero => simpa only [execute, Nat.zero_mul, Nat.add_zero] using initial
+  | zero => simpa only [execute, Nat.zero_mul, Nat.add_zero] using! initial
   | succ count ih =>
       intro pair member
       rw [execute, used] at member

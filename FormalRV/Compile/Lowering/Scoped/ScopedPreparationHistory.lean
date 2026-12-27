@@ -36,7 +36,7 @@ theorem shape (env : Environment) (family : String) (offset : IdxExpr) (above de
         simp [actual, prepare, PortPreparation.exports, erase, move,
           ScopedPortRelocation.movePair, fresh]
       all_goals
-        simpa only [erase, prepare, List.map_map] using
+        simpa only [erase, prepare, List.map_map] using!
           ih (.add source (.lit 1)) (.add patch (.lit 1))
 
 theorem represented (env : Environment) (family : String) (offset : IdxExpr)
@@ -84,7 +84,7 @@ theorem placed (env : Environment) (cursor : Cursor) (offset : IdxExpr) (above d
     (represented env cursor.family offset certain taken source patch _ executes)
   rw [shape env cursor.family offset above depth certain taken source patch _ fresh, writes,
     base, ← PortHistory.prepare] at extended
-  simpa only [List.map_append, erase] using extended
+  simpa only [List.map_append, erase] using! extended
 
 #verify_clean shape
 #verify_clean represented

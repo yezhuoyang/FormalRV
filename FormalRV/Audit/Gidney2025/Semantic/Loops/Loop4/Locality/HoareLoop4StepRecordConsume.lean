@@ -85,18 +85,18 @@ theorem row_on_records (F : Nat) (c : Ctx) (v : String → Nat)
     (fun q ↦ decide (q < v "cb" + stepSize v))
   · intro q hq hk
     apply hlocal q
-    simpa only [decide_eq_false_iff_not, not_lt] using hk
+    simpa only [decide_eq_false_iff_not, not_lt] using! hk
   · intro q hq hk
     have hd := List.mem_range.mp (List.mem_filter.mp hq).1
     have hge : v "cb" + stepSize v ≤ q := by
-      simpa only [decide_eq_false_iff_not, not_lt] using hk
+      simpa only [decide_eq_false_iff_not, not_lt] using! hk
     apply reset_superOf_zero _ q hd
     intro i hi
     exact lab0_zero_above v h _ _ _ q ((mem_indices v _).mp (hcan i hi)).1 hge
   · intro q hq hk
     have hd := List.mem_range.mp (List.mem_filter.mp hq).1
     have hge : v "cb" + stepSize v ≤ q := by
-      simpa only [decide_eq_false_iff_not, not_lt] using hk
+      simpa only [decide_eq_false_iff_not, not_lt] using! hk
     apply reset_superOf_zero _ q hd
     intro i hi
     exact lab0_zero_above v h _ _ _ q ((mem_indices v _).mp (hcan i hi)).1 hge

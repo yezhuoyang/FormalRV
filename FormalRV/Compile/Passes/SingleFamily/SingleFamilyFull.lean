@@ -147,40 +147,40 @@ theorem leavesOK_singleF {callOK callOK' : VContext → String → List IdxExpr 
       intro vctx hin h
       cases l with
       | measure ops dst =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
-      | frame ops => simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
+      | frame ops => simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
       | condFrame site ops =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
       | rotate ng ops exp magic al ah cl ch =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
       | prepare sp slot => exact h
       | readout e kind dst =>
           have hp : ∀ o ∈ [Operand.port e kind], o.inFam fam := by simp [Operand.inFam]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | fused g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ =>
           have hp : ∀ o ∈ [Operand.data c, Operand.data t], o.inFam fam := by
             simp [Operand.inFam, hin.1, hin.2]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | fusedH c t h₁ p h₂ =>
           have hp : ∀ o ∈ [Operand.data c, Operand.data t], o.inFam fam := by
             simp [Operand.inFam, hin.1, hin.2]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | hadamard q xFirst h₁ =>
           have hq : q.lfam = fam := hin
           have hp : ∀ o ∈ [Operand.data q], o.inFam fam := by simp [Operand.inFam, hq]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | fusedPair c t u p a₃ r₆ r₇ =>
           have hp : ∀ o ∈ [Operand.data c, Operand.data t, Operand.data u], o.inFam fam := by
             simp [Operand.inFam, hin.1, hin.2.1, hin.2.2]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | ccz a b c us ns =>
           have hp : ∀ o ∈ [Operand.data a, Operand.data b, Operand.data c], o.inFam fam := by
             simp [Operand.inFam, hin.1, hin.2.1, hin.2.2]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
       | toffoli a b t pre x₁ us ns x₂ post =>
           have hp : ∀ o ∈ [Operand.data a, Operand.data b, Operand.data t], o.inFam fam := by
             simp [Operand.inFam, hin.1, hin.2.1, hin.2.2]
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx _ hp] using! h
   | seq a b iha ihb =>
       intro vctx hin h
       exact ⟨iha vctx hin.1 h.1, ihb vctx hin.2 h.2⟩
@@ -196,7 +196,7 @@ theorem leavesOK_singleF {callOK callOK' : VContext → String → List IdxExpr 
       split
       · rename_i hp; rw [ite_eq_left hp] at h; exact iha vctx (hin.1 _ _ hp) h
       · rename_i hp; rw [ite_eq_right hp] at h
-        exact ihb vctx (hin.2 _ _ (by simpa using hp)) h
+        exact ihb vctx (hin.2 _ _ (by simpa using! hp)) h
   | guard site b ih =>
       intro vctx hin h
       exact ih vctx hin h

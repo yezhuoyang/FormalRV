@@ -90,7 +90,7 @@ theorem cmFold_at (a ctl cst : Nat) (hctl : ∀ i, ctl ≠ a + i) (f : BasisFn) 
         have hoff := cmFold_off a ctl cst f j (a + j) (fun i _ => by omega)
         by_cases hb : Nat.testBit cst j
         · rw [ite_eq_left hb, update_eq, hc, hoff, hb, Bool.true_and]
-        · have hbf : Nat.testBit cst j = false := by simpa using hb
+        · have hbf : Nat.testBit cst j = false := by simpa using! hb
           rw [ite_eq_right hb, hoff, hbf, Bool.false_and, Bool.xor_false]
       · have hjk' : j < k := by omega
         by_cases hb : Nat.testBit cst k
@@ -427,16 +427,16 @@ theorem cascFold_succ (cB tB m : Nat) (f : BasisFn) :
 theorem cascFold_off (cB tB : Nat) (f : BasisFn) :
     ∀ m (w : Nat), (∀ i, i < m → w ≠ tB + i) → cascFold cB tB m f w = f w := by
   intro m w hw
-  exact cascActS_off cB 1 tB 1 f m w (fun i hi => by simpa [Nat.one_mul] using hw i hi)
+  exact cascActS_off cB 1 tB 1 f m w (fun i hi => by simpa [Nat.one_mul] using! hw i hi)
 
 theorem cascFold_at (cB tB : Nat) (f : BasisFn) :
     ∀ m (j : Nat), j < m → (∀ i k, i < m → k < m → cB + i ≠ tB + k) →
       cascFold cB tB m f (tB + j) = xor (f (tB + j)) (f (cB + j)) := by
   intro m j hj hd
   have h := cascActS_at cB 1 tB 1 f m j hj
-    (fun i k hi hk => by simpa [Nat.one_mul] using hd i k hi hk)
+    (fun i k hi hk => by simpa [Nat.one_mul] using! hd i k hi hk)
     (fun i k hi hk hne => by simp only [Nat.one_mul]; omega)
-  simpa [Nat.one_mul] using h
+  simpa [Nat.one_mul] using! h
 
 /-- the fold form, which `c_eval_loop_basis` produces. -/
 theorem cascFold_foldl (cB tB : Nat) (f : BasisFn) :
@@ -1128,7 +1128,7 @@ theorem ccAct_at (a cst : Nat) (f : BasisFn) :
           simp only [ccAct] at hoff
           rw [hoff, hb]
           cases f (a + j) <;> rfl
-        · have hbf : Nat.testBit cst j = false := by simpa using hb
+        · have hbf : Nat.testBit cst j = false := by simpa using! hb
           rw [ite_eq_right hb]
           have hoff : ccAct a cst j f (a + j) = f (a + j) :=
             ccAct_off a cst f j (a + j) (fun i _ => by omega)
@@ -1243,9 +1243,9 @@ theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i 
     FormalRV.Arithmetic.Gate.WellTyped dim (cascGate cB tB i) := by
   simp only [cascGate]
   refine cascGateS_wellTyped dim cB 1 tB 1 i ?_ ?_ ?_
-  · simpa only [Nat.one_mul] using hc
-  · simpa only [Nat.one_mul] using ht
-  · simpa only [Nat.one_mul] using hne
+  · simpa only [Nat.one_mul] using! hc
+  · simpa only [Nat.one_mul] using! ht
+  · simpa only [Nat.one_mul] using! hne
 
 theorem cacGateAll_wellTyped (dim bits cst ctl accBase addBase : Nat) (h0 : 0 < dim)
     (hctl : ctl < accBase) (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :

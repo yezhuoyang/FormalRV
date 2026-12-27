@@ -187,10 +187,10 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     HoareUnloop2StepCoherent.Values (stepCtx c cl dlogBase cb k) dim cl cl modulus
       (dlogBase + 3 * k) (cbAt cl cb k) :=
-  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdim,
+  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hcl,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hmd,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hcl,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hmd,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 

@@ -238,15 +238,15 @@ theorem ab_prime_values (F : Nat) (c : Ctx) (v : String → Nat)
   have hfields := ab_prime_clause (F + 2) c hr
   intro i hi
   have hi' : i < toN (SExpr.evalF gDefs (F + 2) c (.var "P")) := by
-    simpa only [evalF_var_any, hv, toN_natCast] using hi
+    simpa only [evalF_var_any, hv, toN_natCast] using! hi
   have hf := hfields i hi'
   let cc := c.withVar "i" (i : ℂ)
   have hpi := pAt_app_value F cc (.var "i") i
     (by simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]) T.pr hT.1
   have hcl : cc.lookupVar "cl" = (v "cl" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "cl"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "cl"
   have hell : cc.lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "ell"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "ell"
   have hiVal : cc.lookupVar "i" = (i : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
   have hpowcl := valN_pow gDefs (F + 2) cc (.lit 2) (.var "cl") 2 (v "cl")
     (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcl)

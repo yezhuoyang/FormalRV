@@ -206,7 +206,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
       [("tOff", offE "offL4")] FL v (w4v v) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) ?_ _ (by decide) c4 c ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 h2 x t hx
-      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using lookup_some _ _ _ hx
+      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using! lookup_some _ _ _ hx
       exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
         (h2 _ (by decide) (by decide))
     · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w4v_ne v s hs) rfl rfl

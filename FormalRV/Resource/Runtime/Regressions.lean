@@ -64,13 +64,13 @@ theorem layered_makespan : makespan twoChainContract layeredCert = 20 := by deci
 theorem chains_lower_bound {ts : List Timed} (h : Certifies twoChainContract [] chains ts) :
     11 ≤ makespan twoChainContract ts := by
   obtain ⟨hev, hv⟩ := h
-  have hlen : ts.length = 4 := by simpa [chains] using congrArg List.length hev
+  have hlen : ts.length = 4 := by simpa [chains] using! congrArg List.length hev
   have h₁ : ts[0].ev = a₁ := by
     have := List.getElem_of_eq hev (by simp [hlen] : 0 < (ts.map Timed.ev).length)
-    simpa [chains] using this
+    simpa [chains] using! this
   have h₂ : ts[1].ev = a₂ := by
     have := List.getElem_of_eq hev (by simp [hlen] : 1 < (ts.map Timed.ev).length)
-    simpa [chains] using this
+    simpa [chains] using! this
   have hconf : ts[0].ev.Conflicts ts[1].ev := by rw [h₁, h₂]; decide
   have hdep := (List.pairwise_iff_getElem.mp hv.deps) 0 1 (by omega) (by omega) (by omega) hconf
   have h1lt : 1 < ts.length := by omega
@@ -232,7 +232,7 @@ theorem factory_offset_carried :
   · have := h.2.2 ⟨draw, 0, 0⟩ (by decide)
     simp [oneFactory, Contract.period] at this
   · rcases f with _ | _ | f <;> simp
-  · have : a = ⟨draw, 0, 0⟩ := by simpa [requests, oneFactory, Contract.ccz, draw] using ha
+  · have : a = ⟨draw, 0, 0⟩ := by simpa [requests, oneFactory, Contract.ccz, draw] using! ha
     subst this
     simp [oneFactory, Contract.period]
 

@@ -83,7 +83,7 @@ theorem hloop_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim E m : Nat)
   have hEk : (GExpr.var "expBase").eval (("b", 0 + k) :: env) aenv = E := by
     have := hE
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?] using this
+    simpa [List.find?] using! this
   have hbk : (GExpr.var "b").eval (("b", 0 + k) :: env) aenv = k := by
     simp [Symbolic.NExpr.eval, List.find?]
   show some (Com.embedU (BaseUCom.H (0 + ((GExpr.var "expBase").eval (("b", 0 + k) :: env) aenv +

@@ -93,7 +93,7 @@ theorem Lowered.ports (d : Lowered cfg scope offset above depth gadgets decls se
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
 
 theorem Lowered.ordered (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) (env : Environment) :
@@ -175,7 +175,7 @@ theorem Lowered.correct_histories_context
           (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors, ?_, leftPorts.trans rightPorts⟩
       · simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
       · intro final member
         obtain ⟨middle, present, second⟩ := rightTracked final member
         obtain ⟨initial, initialMember, first⟩ := leftTracked middle present

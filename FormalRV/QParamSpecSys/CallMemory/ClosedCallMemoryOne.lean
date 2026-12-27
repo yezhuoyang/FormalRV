@@ -29,7 +29,7 @@ def dataScope (width : Nat) (summary : Summary) (valid : summary.valid = true)
   borrowed := by
     intro key member
     apply (mem_data width key).mpr
-    simpa only [inData, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] using
+    simpa only [inData, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] using!
       List.all_eq_true.mp borrowed key member
   privateApart := by
     intro key member inside

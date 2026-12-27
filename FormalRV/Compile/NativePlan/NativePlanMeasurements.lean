@@ -35,7 +35,7 @@ theorem width_bound (code : CodeBlock) (factors : LTarget) (env : Environment) :
     env.eval (width code factors) ≤ env.eval (envelope code factors) := by
   change env.eval (NativeParentCount.count factors) * (code.d * code.stabs.length) ≤ _
   rw [NativeParentCount.count_eval]
-  simpa [envelope, Environment.eval, nexpr_eval, Nat.mul_assoc] using
+  simpa [envelope, Environment.eval, nexpr_eval, Nat.mul_assoc] using!
     Nat.mul_le_mul_right (code.d * code.stabs.length) (ScopedParentCount.count_bound env factors)
 
 def expected (code : CodeBlock) (start : Resources) (p : Protocol) : Protocol :=

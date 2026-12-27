@@ -139,7 +139,7 @@ theorem clearBitFin_testBit (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) (b : Nat)
       simp
   · rw [ite_eq_right h]
     by_cases hb : b = q
-    · subst hb; rw [Function.update_self]; simpa using h
+    · subst hb; rw [Function.update_self]; simpa using! h
     · rw [Function.update_of_ne hb]
 
 /-- `M · |x⟩ = column `x` of `M` (acting on a computational basis vector). -/

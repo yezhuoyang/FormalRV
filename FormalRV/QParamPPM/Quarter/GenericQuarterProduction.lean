@@ -64,8 +64,8 @@ theorem quarterCommand_reduced (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     suppAt_c_eval_of_fresh hr.m_lt _ (prepY_fresh (Ne.symm hr.am))
       (suppAt_c_eval_of_fresh hr.m_lt _ (mzInto_fresh (Ne.symm hr.am) hr.mrr) hρM)
   have hJd : ((P ++ [(⟨A, .z⟩ : PFactor)]).map PFactor.qubit).Nodup := by
-    simpa only [List.map_append, List.map_cons, List.map_nil] using hd.append
-      (List.nodup_singleton A) (by simpa using hA)
+    simpa only [List.map_append, List.map_cons, List.map_nil] using! hd.append
+      (List.nodup_singleton A) (by simpa using! hA)
   have hJv : ∀ f ∈ P ++ [⟨A, PKind.z⟩], f.qubit < dim := by
     intro f hf
     rcases List.mem_append.mp hf with hf | hf
@@ -92,9 +92,9 @@ theorem quarterCommand_reduced (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     obtain rfl := List.mem_singleton.mp hf
     exact hr.a_lt
   have hXM : M ∉ ([⟨A, .x⟩] : PauliProduct).map PFactor.qubit := by
-    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using Ne.symm hr.am
+    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using! Ne.symm hr.am
   have hXr : r1 ∉ ([⟨A, .x⟩] : PauliProduct).map PFactor.qubit := by
-    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using Ne.symm hr.ar1
+    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using! Ne.symm hr.ar1
   have hx : ∀ σ : DensityMat dim, SuppAt dim M false σ →
       c_eval (measurementCom dim M r1 [⟨A, .x⟩]) σ =
         conjBy (pad_u dim r1 σx) (conjBy (halfProj dim (signOf true)

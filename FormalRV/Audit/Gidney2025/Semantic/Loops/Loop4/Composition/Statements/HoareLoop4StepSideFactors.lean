@@ -87,7 +87,7 @@ theorem lsLabel_keep (q : Nat) (hq : q < v "dim")
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar j (by omega)
+    simpa only [Nat.add_assoc] using! hcar j (by omega)
   unfold lsLabel
   rw [final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -122,7 +122,7 @@ theorem lsLabel_rail1 (j : Nat) (hj : j < v "f" + 1) :
       (fun j hj ↦ by change j < v "f" + 1 at hj; change w ≠ v "accBase" + 3 * j; exact hwr j hj)
   have hc : ∀ i, i ≤ v "f" - 1 + 1 → Lk (v "accBase" + 3 * i + 2) = false := fun i hi ↦ by
     rw [keepLk _ (by omega) (by omega) (fun k hk ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar i (by omega)
+    simpa only [Nat.add_assoc] using! hcar i (by omega)
   have ha0 : ∀ i, i ≤ v "f" - 1 + 1 →
       Lk (v "accBase" + 3 * i) = (anf1 v aenv (addrW v f)).testBit i := by
     intro i hi
@@ -315,7 +315,7 @@ theorem side_factors (r : Fin (2 ^ (v "f" + 1))) (m : Fin (2 ^ 1)) :
   have hd := h.pp_dim
   have hpow := Nat.lt_two_pow_self (n := v "w4")
   have h0 : ∀ k < v "f" + 1, f (v "accBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using hin.2.2.2 k hk
+    simpa using! hin.2.2.2 k hk
   have hcar : ∀ k < v "f" + 1, f (v "accBase" + (3 * k + 2)) = false := hin.1
   have hmeet : Meets (extCells v) L := lsLabel_meets v h aenv (fun _ ↦ 0) f hpp hrec hin hcl
   have haddr : addrW v L = addrW v f := lsLabel_addrW v h aenv f hpp hrec hcar

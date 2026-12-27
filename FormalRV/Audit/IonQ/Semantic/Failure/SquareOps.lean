@@ -86,7 +86,7 @@ theorem wrapS_inj {w t X T1 T2 : Nat} (h1 : T1 < 2 ^ (t + w)) (h2 : T2 < 2 ^ (t 
   unfold wrapS at h
   have hlo : T1 % 2 ^ t = T2 % 2 ^ t := by
     have := congrArg (· % 2 ^ t) h
-    simpa only [Nat.add_mul_mod_self_left, Nat.mod_mod] using this
+    simpa only [Nat.add_mul_mod_self_left, Nat.mod_mod] using! this
   have hhi : (X % 2 ^ w + T1 / 2 ^ t) % 2 ^ w = (X % 2 ^ w + T2 / 2 ^ t) % 2 ^ w := by
     rw [hlo] at h
     have := Nat.add_left_cancel h

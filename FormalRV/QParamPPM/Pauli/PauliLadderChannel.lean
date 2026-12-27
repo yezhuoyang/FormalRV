@@ -45,7 +45,7 @@ private theorem ladder_eval_aux (dim M : Nat) (qs : List Nat) :
       c_eval (qs.foldl (fun acc q ↦ Com.useq acc (Com.embedU (BaseUCom.CNOT q M))) acc) ρ =
         conjBy (ladder dim M qs * A) ρ := by
   induction qs with
-  | nil => intro acc A h ρ; simpa using h ρ
+  | nil => intro acc A h ρ; simpa using! h ρ
   | cons q qs ih =>
     intro acc A h ρ
     simp only [List.foldl_cons]
@@ -60,7 +60,7 @@ theorem ladder_eval (dim M : Nat) (qs : List Nat) (ρ : DensityMat dim) :
     c_eval (ladderCom dim M qs) ρ = conjBy (ladder dim M qs) ρ := by
   have h := ladder_eval_aux dim M qs Com.cskip 1
     (fun σ ↦ by simp [c_eval]) ρ
-  simpa [ladderCom] using h
+  simpa [ladderCom] using! h
 
 /-- Reverse traversal denotes the already-proved unladder, including the empty-list case. -/
 theorem ladder_reverse (dim M : Nat) (qs : List Nat) :
@@ -74,7 +74,7 @@ theorem unladder_comm_record (dim M r : Nat) (qs : List Nat)
   induction qs with
   | nil => simp
   | cons q qs ih =>
-    have hrest : r ≠ q ∧ r ∉ qs := by simpa only [List.mem_cons, not_or] using hr
+    have hrest : r ≠ q ∧ r ∉ qs := by simpa only [List.mem_cons, not_or] using! hr
     have hrq := hrest.1
     have hrt := hrest.2
     have hc : pad_u dim r σx * ueval_cnot dim q M =

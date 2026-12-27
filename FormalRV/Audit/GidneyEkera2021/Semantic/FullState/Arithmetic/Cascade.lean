@@ -222,12 +222,12 @@ theorem xorRegSN_getRegSN_bit {n cB cS tB tS : Nat} (hts : 0 < tS) (z q : Nat) :
     refine ⟨k, hk, he, ?_⟩
     have := bitN_eq_one (getRegSN z cB cS n) k
     rw [hb, testBit_getRegSN, decide_eq_true hk, Bool.true_and] at this
-    simpa using this.symm
+    simpa using! this.symm
   · rintro ⟨k, hk, he, hb⟩
     refine ⟨k, hk, he, ?_⟩
     have := bitN_eq_one (getRegSN z cB cS n) k
     rw [testBit_getRegSN, decide_eq_true hk, Bool.true_and, hb] at this
-    simpa using this
+    simpa using! this
 
 theorem cc_fold_eq {n cB cS tB tS : Nat} (hts : 0 < tS)
     (hsep : ∀ i j, i < n → j < n → cB + cS * i ≠ tB + tS * j) (z : Nat) :

@@ -577,7 +577,7 @@ theorem loopFootprint_eval_le {v : String} {hi raw pitch : GExpr}
     raw.eval ((v, k) :: env) aenv ≤ pitch.eval env aenv := by
   simp only [loopFootprint, Option.map_eq_some_iff] at h
   obtain ⟨bound, hb, rfl⟩ := h
-  simpa only [loopPitch_eval] using
+  simpa only [loopPitch_eval] using!
     FormalRV.QParam.ExprBounds.upperBound_eval_le hb env aenv k hk
 
 /-- Uniform layouts preserve the existing emitted AST exactly. -/

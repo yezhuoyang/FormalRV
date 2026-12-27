@@ -48,7 +48,7 @@ theorem foldl_mono {α : Type} (F G : Nat → α → Nat) :
       ∀ i j : Nat, i ≤ j → l.foldl F i ≤ l.foldl G j := by
   intro l
   induction l with
-  | nil => intro _ i j hij; simpa using hij
+  | nil => intro _ i j hij; simpa using! hij
   | cons a t ih =>
       intro h i j hij
       simp only [List.foldl_cons]
@@ -85,7 +85,7 @@ i.e. one of the breakpoints `fitsAtB` actually tested, not an invented time. -/
 theorem natMax_le : ∀ (l : List Nat) (i m : Nat), i ≤ m → (∀ x ∈ l, x ≤ m) → l.foldl max i ≤ m := by
   intro l
   induction l with
-  | nil => intro i m him _; simpa using him
+  | nil => intro i m him _; simpa using! him
   | cons a t ih =>
       intro i m him h
       exact ih _ m (max_le him (h a (by simp))) (fun x hx => h x (List.mem_cons_of_mem a hx))
@@ -135,7 +135,7 @@ theorem fitsAtB_load (bg : Res → Nat) (cap : Res → Option Nat) (bks : List N
   have h1 := (List.all_eq_true.mp h.1) v hv
   have h2 := (List.all_eq_true.mp h1) r (by cases r <;> simp [Res.all])
   rw [hc] at h2
-  simpa using h2
+  simpa using! h2
 
 /-! ## §3. (T1) the critical path is a lower bound on every start. -/
 
@@ -166,7 +166,7 @@ theorem chainStart_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Op
       --   at `fin`, and `chainStart`'s `occ` makes exactly the same split.  A single arm here would
       --   be a bound computed with a different release rule — i.e. about a different program.
       cases depBetween P a b with
-      | none => simpa using hxy
+      | none => simpa using! hxy
       | some kl =>
           obtain ⟨k, lam⟩ := kl
           cases k with
@@ -218,7 +218,7 @@ theorem loadAt_eq_sum (bg : Res → Nat) (ts : List Task) (u : Nat) (r : Res) :
   congr 1
   have := foldl_add_eq_sum (α := Nat) id
              ((ts.filter (fun a => a.start ≤ u && u < a.fin)).map (fun a => a.demand r)) 0
-  simpa using this
+  simpa using! this
 
 theorem loadAt_nil (bg : Res → Nat) (u : Nat) (r : Res) : loadAt bg [] u r = bg r := by
   simp [loadAt_eq_sum]
@@ -233,9 +233,9 @@ theorem loadAt_cons (ts : List Task) (a : Task) (u : Nat) (r : Res) :
   simp only [loadAt_eq_sum, noBackground, Nat.zero_add, List.filter_cons]
   by_cases h : a.start ≤ u ∧ u < a.start + a.dur
   · rw [ite_eq_left (show (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using h), ite_eq_left h]; simp
+          simpa [Task.fin] using! h), ite_eq_left h]; simp
   · rw [ite_eq_right (show ¬ (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using h), ite_eq_right h]; simp
+          simpa [Task.fin] using! h), ite_eq_right h]; simp
 
 /-- `∑_{u<M} [s ≤ u < s+d] · w = w·d`, provided the window fits inside `[0, M)`.
 THIS IS THE WHOLE "AREA" IDEA: a task's contribution to the total work is its demand counted once
@@ -408,7 +408,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
       · refine natMax_le _ _ u hbs ?_
         intro x hx
         rw [List.mem_filter] at hx
-        simpa using hx.2
+        simpa using! hx.2
       · rcases natMax_eq_or_mem ((ts.map Task.start).filter (fun s => decide (s ≤ u))) b.start
           with h | h
         · exact Or.inl h
@@ -418,7 +418,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
       · intro a ha hau
         refine FormalRV.Core.le_foldl_max _ b.start a.start ?_
         rw [List.mem_filter]
-        exact ⟨List.mem_map_of_mem ha, by simpa using hau⟩
+        exact ⟨List.mem_map_of_mem ha, by simpa using! hau⟩
     have hmem : v ∈ b.start :: (breaks ts).filter
         (fun w => decide (b.start < w) && decide (w < b.start + b.dur)) := by
       by_cases hvb : v = b.start
@@ -568,9 +568,9 @@ theorem optimal_certificate (P : SysParams) (cap : Res → Option Nat) (ts : Lis
     (hf' : scheduleFeasible P bg' cap (ts.map (fun a => { a with start := g a })) = true) :
     achievedMakespan ts ≤ achievedMakespan (ts.map (fun a => { a with start := g a })) := by
   have h1 : achievedMakespan ts = lowerBound P cap ts := by
-    simpa [isProvablyOptimal] using hopt
+    simpa [isProvablyOptimal] using! hopt
   have hnd' : ((ts.map (fun a => { a with start := g a })).map Task.idx).Nodup := by
-    simpa [List.map_map, Function.comp_def] using hnd
+    simpa [List.map_map, Function.comp_def] using! hnd
   rw [h1, ← lowerBound_retime P cap g ts]
   exact lowerBound_le_achieved P bg' cap _ hf' hnd'
 
@@ -596,7 +596,7 @@ theorem filterMap_idx_nodup {α : Type} (F : α × Nat → Option Task) :
       have hIH := ih hnd.2 (fun sj hj => hF sj (List.mem_cons_of_mem si hj))
       rw [List.filterMap_cons]
       cases hFsi : F si with
-      | none => simpa using hIH
+      | none => simpa using! hIH
       | some x =>
           have hx : x.idx = si.2 := hF si (by simp) x hFsi
           simp only [List.map_cons, List.nodup_cons]

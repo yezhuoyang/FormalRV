@@ -59,7 +59,7 @@ theorem invariant (cfg : Config) (offset : ProgramRelocation.Offsets) (above : N
     RecordFamilies.Tracks.empty _ _, rfl, valid.exact.family, valid.exact.data⟩⟩
   · simpa [ScopedSparseReplay.boundary, empty, frozen, bases,
       ScopedResourceWindows.position, ScopedRecursiveContext.entry, Environment.eval, nexpr_eval]
-      using valid.bound
+      using! valid.bound
   · exact CallEntryContext.scalars env ctx _ g source target valid.exact.scope.scalars
       valid.exact.scope.arrays lowered free
   · change AffinePlacement.AtBase _

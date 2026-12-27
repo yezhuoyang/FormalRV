@@ -217,7 +217,7 @@ theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
   have h' : ((Circ.skip ⨾ g 1) ⨾ g 0) = ((Circ.skip ⨾ g 0) ⨾ g 1) := by
     rw [unrollDown_eq_unrollAsc_rev] at h
     simpa only [unrollAsc, List.range_succ, List.range_zero, List.foldl_nil, List.foldl_cons,
-      List.foldl_append] using h
+      List.foldl_append] using! h
   injection h' with _ h2
   exact hne h2
 
@@ -697,7 +697,7 @@ theorem foldl_cost_const (c : Cost) : ∀ (l : List Nat) (g : Nat → Cost) (ini
       intro g init h
       rw [List.foldl_cons, h k (List.mem_cons_self ..),
         ih g (init + c) (fun j hj => h j (List.mem_cons_of_mem _ hj))]
-      simpa using cost_add_scale init c ks.length
+      simpa using! cost_add_scale init c ks.length
 
 /-- **`Σ_{k<n} cost(b[k]) = n · cost b`.**  ∀ trip count, ∀ environment, at an ABSTRACT cost
 expression: when the body's cost does not depend on the loop index, the loop's cost is the trip
@@ -917,7 +917,7 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
     intro w hw
     obtain ⟨W, hW, hwW⟩ := List.mem_flatten.mp hw
     rw [h W hW] at hwW
-    simpa using hwW
+    simpa using! hwW
   cases l with
   | nil => simp [layerDepth, peak]
   | cons W rest =>
@@ -936,8 +936,8 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
 the test `q ∈ [q]` does not reduce definitionally — which is exactly why this is a theorem and why
 none of the depth claims in this file is a closed-term evaluation. -/
 theorem layerDepth_single (q : Nat) : layerDepth [[q]] = 1 := by
-  have h := layerDepth_of_all_singleton q [[q]] (by intro W hW; simpa using hW)
-  simpa using h
+  have h := layerDepth_of_all_singleton q [[q]] (by intro W hW; simpa using! hW)
+  simpa using! h
 
 /-! ### §5.2.2 The loop's gate sequence — concatenation over trips -/
 
@@ -1218,7 +1218,7 @@ theorem sameWire_ladder_depth_n (aenv : ArrEnv) (env : VarEnv) (q n : Nat) :
   · omega
   · intro W hW
     obtain ⟨i, _, hWi⟩ := Sched.mem_concatUpto _ W n hW
-    simpa using hWi
+    simpa using! hWi
 
 /-- **THE GENERAL LOWER BOUND — A SHARED WIRE COSTS `n · depth b`.**  Not restricted to
 single-gate bodies: if EVERY gate of EVERY trip touches a common wire, the loop's depth is at least

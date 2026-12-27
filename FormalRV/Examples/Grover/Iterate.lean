@@ -445,7 +445,7 @@ theorem c_zero_eq (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n
     · intro h; exact absurd (Finset.mem_range.mpr hpos) h
   rw [key2] at key
   have hfin := congrFun (congrFun key 0) 0
-  simpa using hfin
+  simpa using! hfin
 
 theorem scalar_fact (n : Nat) :
     ((2 : ℂ) * ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) * ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))
@@ -725,7 +725,7 @@ theorem midSpec_one (dim base : Nat) (hfit : base + 1 ≤ dim) :
     rw [Nat.add_zero]
     by_cases hb : g base = true
     · rw [hb] at h; simp at h
-    · simpa using hb
+    · simpa using! hb
   · intro h
     have h0 := h 0 (by omega)
     rw [Nat.add_zero] at h0
@@ -746,11 +746,11 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     have hb : g base = false := by
       by_cases hb : g base = true
       · rw [hb] at h; simp at h
-      · simpa using hb
+      · simpa using! hb
     have hc : g (base + 1) = false := by
       by_cases hc : g (base + 1) = true
       · rw [hc] at h; simp at h
-      · simpa using hc
+      · simpa using! hc
     interval_cases i
     · rw [Nat.add_zero]; exact hb
     · exact hc

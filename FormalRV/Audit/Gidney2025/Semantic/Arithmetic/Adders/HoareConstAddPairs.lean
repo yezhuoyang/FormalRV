@@ -55,9 +55,9 @@ theorem row_on_tables (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
     (fun _ _ ↦ rfl) rs hrs C hB
   have hc := marginal_pair_of_pure_family C rs ik ok (fun b ↦ by
     simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket] using pure b) a a'
+      superOf_eq_ket] using! pure b) a a'
   simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply]
-    using hc
+    using! hc
 
 /-- The placed row on the pair of any two family members. -/
 theorem row_on_members (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -74,7 +74,7 @@ theorem row_on_members (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
   have h := row_on_tables masked F c dim off W cb d flag hv h (Finset.univ : Finset Bool)
     (fun b ↦ if b then p else q) (fun b _ ↦ by cases b <;> simp [hp, hq]) rs hrs C hB
     (Pi.single true 1) (Pi.single false 1)
-  simpa [outerOf, Fintype.sum_bool, Pi.single_apply] using h
+  simpa [outerOf, Fintype.sum_bool, Pi.single_apply] using! h
 
 /-! ### Clean labels are family members -/
 
@@ -209,7 +209,7 @@ theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
       (labIn_canonical masked dim off W cb flag h g hg w hw).symm)
   have hm := row_on_members masked F c dim off W cb d flag hv h pf pg
     (canonical_mem masked dim off W flag f) (canonical_mem masked dim off W flag g) rs hrs C hB
-  simpa only [outerOf, ef, eg] using hm
+  simpa only [outerOf, ef, eg] using! hm
 
 #verify_clean row_on_tables
 #verify_clean row_on_members

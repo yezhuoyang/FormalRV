@@ -107,8 +107,8 @@ theorem costAt_reserved_independent (p : QParamPPMAST) (env : VarEnv) (ae : ArrE
     (a b : List Nat → Bool) : costAt true a env ae p = costAt true b env ae p := by
   induction p generalizing env a b with
   | app x y ihx ihy => exact congrArg₂ Cost.add (ihx env _ _) (ihy env _ _)
-  | cond c p ih => simpa only [costAt, Bool.true_or, ite_true] using ih env _ _
-  | condNot c p ih => simpa only [costAt, Bool.true_or, ite_true] using ih env _ _
+  | cond c p ih => simpa only [costAt, Bool.true_or, ite_true] using! ih env _ _
+  | condNot c p ih => simpa only [costAt, Bool.true_or, ite_true] using! ih env _ _
   | embed off p ih => exact ih env a b
   | ite c x y ihx ihy => exact congrArg₂ Cost.add (ihx env _ _) (ihy env _ _)
   | forRange v lo hi p ih | forRangeH v lo hi p ih =>
@@ -130,7 +130,7 @@ theorem execution_le_reserved (p : QParamPPMAST) (env : VarEnv) (ae : ArrEnv)
     (choose : List Nat → Bool) : (costAt false choose env ae p).LE (reserved env ae p) := by
   unfold reserved
   suffices h : (costAt false choose env ae p).LE (costAt true choose env ae p) by
-    simpa only [costAt_reserved_independent p env ae choose (fun _ => false)] using h
+    simpa only [costAt_reserved_independent p env ae choose (fun _ => false)] using! h
   induction p generalizing env choose with
   | app a b iha ihb => exact Cost.add_le (iha _ _) (ihb _ _)
   | cond c p ih =>

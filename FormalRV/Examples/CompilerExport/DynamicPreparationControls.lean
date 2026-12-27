@@ -29,7 +29,7 @@ theorem actual_reservation_from_soundness :
     ∀ c ∈ actualOutputs, c.reserved = 2 := by
   have h := ((certifyAll code GuardedOverwrite.target.mergedDecls [c0] source tree).get
     actual_accepted).property.reserved 0 (by simp [c0])
-  simpa only [cost_spine] using h
+  simpa only [cost_spine] using! h
 
 def nestedBefore := c2.write true .c 1 (3, 5)
 def prepY : SourceExecution.Action := .leaf ctx (.prepMagic .yState (.lit 0))

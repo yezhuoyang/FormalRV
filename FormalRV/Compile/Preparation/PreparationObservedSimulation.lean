@@ -92,7 +92,7 @@ theorem atom_correct (logical : LogicalModel L) (code : CodeBlock)
   rw [physical.1] at natural
   refine ⟨?_, physical.2⟩
   simpa only [Except.map, List.map_map, Function.comp_def, observeMemory, PreparationMatch.Cursor.observe,
-    PreparationMatch.lift, observeState, liftState] using natural
+    PreparationMatch.lift, observeState, liftState] using! natural
 
 private theorem collect_map (f : Instrument.Step (Matrix L L ℂ))
     (g : TargetExecution.Step (Matrix P P ℂ))
@@ -121,7 +121,7 @@ theorem derivation_correct (logical : LogicalModel L) (code : CodeBlock)
   induction hc with
   | skip cursor =>
       intro state hs
-      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using hs⟩
+      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using! hs⟩
   | leaf atom compatible =>
       exact atom_correct logical code decls width place inventory services observations initial
         atom compatible (hq _ List.mem_cons_self) (hlaws _ List.mem_cons_self)

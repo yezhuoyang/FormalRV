@@ -271,9 +271,9 @@ theorem abOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (v :
         + (GExpr.var s).eval eenv aenv = _
     rw [hi, hv "primeStride" (by decide), hv s hs]
   have hpm1' : (GExpr.idx "Pm1" (.lit (iE.eval eenv aenv))).eval eenv aenv = pm1v := by
-    simpa [nexpr_eval] using hpm1
+    simpa [nexpr_eval] using! hpm1
   have hpmod' : (GExpr.idx "Pmod" (.lit (iE.eval eenv aenv))).eval eenv aenv = pmodv := by
-    simpa [nexpr_eval] using hpmod
+    simpa [nexpr_eval] using! hpmod
   have hellv : (GExpr.var "ell").eval eenv aenv = v "ell" - 1 + 1 := by
     rw [hv "ell" (by decide)]; omega
   have hfv : (GExpr.var "f").eval eenv aenv = v "f" - 1 + 1 := by

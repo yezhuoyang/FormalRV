@@ -147,7 +147,7 @@ theorem from_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (forwar
       (fun rho ↦ rho = superOf (v "dim") S a (fun i ↦ output v (f i))) := by
     intro rho hr
     rw [hr]
-    simpa only [← action_output v h, action, forwardAct, forward] using lastRow
+    simpa only [← action_output v h, action, forwardAct, forward] using! lastRow
   exact Triple.seq h1 (Triple.seq h2 h3)
 
 #verify_clean forward_control

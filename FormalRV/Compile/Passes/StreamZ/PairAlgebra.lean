@@ -56,7 +56,7 @@ theorem sand_conj (K G G' X : Matrix d d ℂ) (hG : K * G = G * K) (hG' : G' * K
 theorem comm_conjTranspose {K M : Matrix d d ℂ} (hM : Mᴴ = M) (h : K * M = M * K) :
     M * Kᴴ = Kᴴ * M := by
   have := congrArg Matrix.conjTranspose h
-  simpa [Matrix.conjTranspose_mul, hM] using this
+  simpa [Matrix.conjTranspose_mul, hM] using! this
 
 theorem projHalf_false' (M : Matrix d d ℂ) : projHalf M false = (2⁻¹ : ℂ) • (1 + M) := by
   simp [projHalf]
@@ -231,7 +231,7 @@ theorem Pi0_P_Pi1 : W.Pi0 * W.P * W.Pi1 = (2⁻¹ : ℂ) • (W.Pi0 * (W.Z * W.A
   have h := congrArg Matrix.conjTranspose W.Pi1_P_Pi0
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul, W.Pi0_herm, W.Pi1_herm, W.P_herm,
     W.herm_ZA, star_half] at h
-  simpa [mul_assoc] using h
+  simpa [mul_assoc] using! h
 
 /-! ### The Kraus operators of the pair -/
 

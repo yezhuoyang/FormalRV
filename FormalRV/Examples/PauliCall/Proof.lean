@@ -77,8 +77,8 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim W K "v" "w" "k"
     lc_binders lc_assumes lc_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hWc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hKc)) hdim
 
 /-! ### the program row — same circuit, the file's own outer names -/
 
@@ -108,8 +108,8 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim N CST "v" "n" "cst"
     cp_binders cp_assumes cp_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)) hdim
 
 
 theorem cp_requires :

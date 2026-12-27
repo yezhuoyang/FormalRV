@@ -346,7 +346,7 @@ theorem Gidney.propagation_step_invariant_k1
     · have hj0 : j = 0 := by omega
       subst hj0
       simp only [hj_lt]
-      simpa using hp_c0
+      simpa using! hp_c0
     · simp only [hj_lt, ite_false]
       have h_cj_c0 : carry_idx j ≠ carry_idx 0 := by unfold carry_idx; omega
       have h_cj_r1 : carry_idx j ≠ read_idx 1 := by
@@ -366,7 +366,7 @@ theorem Gidney.propagation_step_invariant_k1
         simp [Adder.carry]
       | 1, _ =>
         simp only [show (1 : Nat) ≤ 1 from by decide, ite_true]
-        simpa using hp_r1
+        simpa using! hp_r1
     · simp only [hj_le1, ite_false]
       have h_rj_c0 : read_idx j ≠ carry_idx 0 := by
         unfold read_idx carry_idx; omega
@@ -386,7 +386,7 @@ theorem Gidney.propagation_step_invariant_k1
         simp [Adder.carry]
       | 1, _ =>
         simp only [show (1 : Nat) ≤ 1 from by decide, ite_true]
-        simpa using hp_t1
+        simpa using! hp_t1
     · simp only [hj_le1, ite_false]
       have h_tj_c0 : target_idx j ≠ carry_idx 0 := by
         unfold target_idx carry_idx; omega
@@ -461,7 +461,7 @@ theorem gidney_propagation_step_invariant_step
     · subst hjk
       have hjj1 : j < j + 1 := by omega
       simp only [hjj1, ite_true]
-      simpa using hp_c
+      simpa using! hp_c
     · have h_cj_ck  : carry_idx j ≠ carry_idx k        := by
         unfold carry_idx; omega
       have h_cj_rk1 : carry_idx j ≠ read_idx (k + 1)   := by
@@ -479,7 +479,7 @@ theorem gidney_propagation_step_invariant_step
     by_cases hjk1 : j = k + 1
     · subst hjk1
       rw [ite_eq_left (le_refl (k + 1))]
-      simpa using hp_r
+      simpa using! hp_r
     · have h_rj_ck  : read_idx j ≠ carry_idx k        := by
         unfold read_idx carry_idx; omega
       have h_rj_rk1 : read_idx j ≠ read_idx (k + 1)   := by
@@ -497,7 +497,7 @@ theorem gidney_propagation_step_invariant_step
     by_cases hjk1 : j = k + 1
     · subst hjk1
       rw [ite_eq_left (le_refl (k + 1))]
-      simpa using hp_t
+      simpa using! hp_t
     · have h_tj_ck  : target_idx j ≠ carry_idx k        := by
         unfold target_idx carry_idx; omega
       have h_tj_rk1 : target_idx j ≠ read_idx (k + 1)   := by

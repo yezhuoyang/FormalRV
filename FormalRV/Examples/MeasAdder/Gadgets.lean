@@ -392,7 +392,7 @@ theorem forwardProp_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hm
       ∧ specCostOK forwardPropReq measDefs 64 (gCtx dim n m i cb) c := by
   obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
   refine ⟨forwardPropCost m, ?_, forwardProp_R_count_parsed dim n m i cb hm⟩
-  rw [gidneyForwardProp_elab_cost env env 0 (.lit m) MapExpr.idM hid j (by simpa using hj)]
+  rw [gidneyForwardProp_elab_cost env env 0 (.lit m) MapExpr.idM hid j (by simpa using! hj)]
   simp only [forwardPropCost, hj, Cost.mk.injEq]
   and_intros <;> first | rfl | omega
 
@@ -403,7 +403,7 @@ theorem forward_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn : 2
       ∧ specCostOK forwardReq measDefs 64 (gCtx dim n m i cb) c := by
   obtain ⟨j, hj⟩ : ∃ j, n = j + 2 := ⟨n - 2, by omega⟩
   refine ⟨forwardCost n, ?_, forward_R_count_parsed dim n m i cb hn⟩
-  rw [gidneyForward_elab_cost env env 0 (.lit n) MapExpr.idM hid j (by simpa using hj)]
+  rw [gidneyForward_elab_cost env env 0 (.lit n) MapExpr.idM hid j (by simpa using! hj)]
   simp only [forwardCost, hj, Cost.mk.injEq]
   and_intros <;> first | rfl | omega
 
@@ -415,7 +415,7 @@ theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn
   obtain ⟨j, hj⟩ : ∃ j, n = j + 2 := ⟨n - 2, by omega⟩
   refine ⟨measReverseCost n, ?_, measReverse_R_count_parsed dim n m i cb hn⟩
   rw [gidneyMeasReverse_elab_cost env env 0 (.lit n) (.lit cb) MapExpr.idM hid j
-    (by simpa using hj)]
+    (by simpa using! hj)]
   simp only [measReverseCost, hj, Cost.mk.injEq]
   and_intros <;> first | rfl | omega
 

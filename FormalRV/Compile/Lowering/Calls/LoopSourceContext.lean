@@ -48,7 +48,7 @@ theorem scalars_rebind (env : Environment) (ctx : Context) (binder : String)
     simp [bind, EnvironmentTransport.bind, SourceScope.scalar]
   · simpa only [bind, EnvironmentTransport.bind, SourceScope.scalar, List.find?_cons,
       beq_eq_false_iff_ne.mpr eq, Bool.false_eq_true, ↓reduceIte, List.lookup_cons,
-      beq_eq_false_iff_ne.mpr (Ne.symm eq)] using old
+      beq_eq_false_iff_ne.mpr (Ne.symm eq)] using! old
 
 theorem index (same : Scalars env ctx) (arrays : ctx.aenv = env.arrays)
     (lowered : SourceIndex.lower source = some target) : ctx.index source = env.eval target :=

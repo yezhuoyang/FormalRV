@@ -133,11 +133,11 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
     by_cases hr : ∃ k < V "W", q = V "base" + V "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hr
       rw [HoareMzFramedRow.lin_rail V G 0 _ k hk]
-      simpa using hur k hk
+      simpa using! hur k hk
     by_cases hc : ∃ k < V "W", q = V "cb" + k
     · obtain ⟨k, hk, rfl⟩ := hc
       rw [HoareMzFramedRow.lin_rec V G 0 _ k hk]
-      simpa using huc k hk
+      simpa using! huc k hk
     push Not at hr hc
     rw [HoareMzFramedRow.lin_off V 0 _ q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
       HoareMzFramedRow.spect_at V _ q hq, natOf_testBit _ _ _ hq]
@@ -478,7 +478,7 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
       SExpr.evalF l3Defs fl (cc.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [Symbolic.Env.update, hs] using hwt s
+    simpa [Symbolic.Env.update, hs] using! hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value G (cc.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")

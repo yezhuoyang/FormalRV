@@ -252,7 +252,7 @@ theorem checkGadgets_sound {fam : String} {π : Protocol} {nchecks : Nat} {R : S
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using List.find?_some he
+  have hname : e.1 = g := by simpa using! List.find?_some he
   have hc := List.all_eq_true.mp h e hmem
   rw [hname] at hc
   unfold checkGadget at hc
@@ -275,9 +275,9 @@ theorem checkGadgets_sound {fam : String} {π : Protocol} {nchecks : Nat} {R : S
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using hbind x hx
+      simpa using! hbind x hx
     · intro x hx
-      simpa using hnb x hx
+      simpa using! hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -315,7 +315,7 @@ theorem vclosed_of {m : Reads} {vgs : List VGadget} (h : vclosedB m vgs = true) 
   intro vg hvg
   have hv := List.all_eq_true.mp h vg hvg
   simp only [Bool.and_eq_true, List.all_eq_true] at hv
-  refine ⟨fun x hx ↦ ?_, fun x hx ↦ by simpa using hv.2 x hx⟩
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ by simpa using! hv.2 x hx⟩
   have := hv.1 x hx
   simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
   rcases this with (h1 | h1) | h1
@@ -555,12 +555,12 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M fam dc lw k)
   obtain ⟨c, hc, hvgs, hlaid, hclosed, hG, hbind, hbody⟩ := validateProgram_spec hvalid
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling fam k π.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using hfuel
+    simpa only [programFuel, hc] using! hfuel
   refine compile_sound_validate hM E hfam hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hq hC R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using hbind x hx
+  simpa using! hbind x hx
 
 
 /-! ## §4b. Summaries given as data
@@ -631,7 +631,7 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M fam dc lw k)
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hq hfuel R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using hbind x hx
+  simpa using! hbind x hx
 
 /-! ## §5. Gadget libraries -/
 
@@ -944,11 +944,11 @@ theorem ledger_sound_program {fam : String} {π : Protocol} {nchecks k : Nat}
   obtain ⟨v, q, Γ2, n2, hv, hd, _, _, hconv⟩ := validateBody_spec hbody
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling fam k π.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using hfuel
+    simpa only [programFuel, hc] using! hfuel
   have hbind2 : ∀ x ∈ vbinders v, x ∉ vbelow c.reads.get v := by
     intro x hx
     simp only [bindersB, hv, List.all_eq_true] at hbind
-    simpa using hbind x hx
+    simpa using! hbind x hx
   obtain ⟨L, hrun, hgood⟩ := ledger_sound hfam hlaid hG fuel
     (derive_sound fam π nchecks _ _ v [] _ 0 q Γ2 n2 hd) hconv hbind2 env aenv hC
   simp only [totalsB, hc, hv, hd, Bool.and_eq_true] at htot

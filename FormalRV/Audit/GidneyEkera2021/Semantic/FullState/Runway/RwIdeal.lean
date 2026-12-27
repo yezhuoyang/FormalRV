@@ -157,7 +157,7 @@ theorem rw_uniform_two_coset_band_probability {ι : Type} (activeHigh : Bool)
       omega)
     (fun a _ ↦ write_band_pattern_iff EW n (read a.1).val v _ (read a.1).isLt hv)
     (fun a _ b _ ↦ by
-      simpa only [Prod.mk.injEq, Fin.val_inj] using
+      simpa only [Prod.mk.injEq, Fin.val_inj] using!
         rw_exponent_active_coset_index_iff activeHigh dim P G cm N pBase wBase EW n
           (residue a.1).val (residue b.1).val a.2.1.val a.2.2.val b.2.1.val b.2.2.val
           (read a.1).val (read b.1).val bg hP hsep hbefore hfit hcap (residue a.1).isLt
@@ -234,14 +234,14 @@ theorem rw_modular_coset_spectrum_probability (activeHigh : Bool)
   intro pairs residue α basis
   trans ∑ z : Fin N, ((Complex.normSq (∑ a ∈ pairs,
     (if residue a = z then (1 : ℂ) else 0) * α a out) : ℝ) : ℂ)
-  · simpa only [id, basis] using
+  · simpa only [id, basis] using!
       rw_coset_spectrum_probability activeHigh dim P G cm N pBase wBase EW ((ℓ + m) + ℓ)
         bg hP hsep hbefore hfit hcap pairs α id Function.injective_id residue out
   have h := modular_residue_fibres g N ℓ m d (out.val % 2 ^ (ℓ + m))
     (out.val / 2 ^ (ℓ + m)) hg hN hd hguard
   dsimp only at h
   norm_cast
-  simpa only [pairs, residue, α, Fin.ext_iff, apply_ite, Nat.cast_one, Nat.cast_zero] using h
+  simpa only [pairs, residue, α, Fin.ext_iff, apply_ite, Nat.cast_one, Nat.cast_zero] using! h
 
 /-! ### The runway reference state and its inverse QFT -/
 

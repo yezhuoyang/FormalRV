@@ -48,7 +48,7 @@ theorem loop_window (n : Nat) : Window 0 (n * 2) ((List.range n).map band) := by
   induction n with
   | zero => exact Window.empty _ _
   | succ n ih =>
-      simpa only [List.range_succ, List.map_append, List.map_cons, List.map_nil] using
+      simpa only [List.range_succ, List.map_append, List.map_cons, List.map_nil] using!
         ih.append (band_window n) (Nat.zero_le _) (by omega)
 
 theorem logical_bands (n : Nat) : DynamicFileScope.checkBands (width n)
@@ -101,9 +101,9 @@ theorem source_checks (n : Nat) : CanonicalPreparation.check 0 2 (expanded n) = 
     Nat.zero_add, Function.comp_def]
   constructor
   · change (_ && true) = true
-    simpa only [Bool.and_true] using loop.1
+    simpa only [Bool.and_true] using! loop.1
   · change (_ && true) = true
-    simpa only [Bool.and_true] using loop.2
+    simpa only [Bool.and_true] using! loop.2
 
 theorem scope (n : Nat) :
     DynamicFileScope.check source target (environment n) (expanded n) (tree n) = true := by
@@ -150,7 +150,7 @@ theorem tail_requirements (n : Nat) :
     · intro a ha
       have eq : a = ("LogicalAncilla", n * 2) := by
         simpa only [addresses, List.mem_eraseDups, List.map_cons, List.map_nil, address,
-          List.mem_singleton] using ha
+          List.mem_singleton] using! ha
       subst a
       exact (FlatAncillaLayout.member _ _ _).mpr ⟨rfl, Nat.lt_succ_self _⟩
     · simp

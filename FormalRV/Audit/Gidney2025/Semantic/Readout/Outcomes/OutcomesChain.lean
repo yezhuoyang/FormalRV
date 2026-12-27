@@ -161,7 +161,7 @@ theorem ideal_success_mass_ge_sixth (F : Nat) (c : Ctx) (v : String → Nat)
         (v "my") (v "mx" - v "my") (v "ehLogD") j k else 0 := by
   obtain ⟨hy, hm, hd, hdb, _⟩ := analytic_domain_of_requires F c v hv hr
   have hw : v "my" + (v "mx" - v "my") = v "mx" := by omega
-  simpa only [hw] using
+  simpa only [hw] using!
     FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
       (v "my") (v "mx" - v "my") (v "ehLogD") hy hm hd hdb
 

@@ -82,7 +82,7 @@ private theorem zero_range_cells (de : DefEnv) (fuel : Nat) (c : Ctx)
     writerCells de fuel c (.ketConst false (.range .q lo hi)) = zeroBandCells a n := by
   have hw := wires_range_q de fuel c lo hi a (a + n) hl hh
   rw [Nat.add_sub_cancel_left] at hw
-  simpa only [zeroBandCells, Nat.one_mul] using
+  simpa only [zeroBandCells, Nat.one_mul] using!
     cellsEq_ketConst_stride de fuel c false (.range .q lo hi) a 1 n hw
 
 /-- the `ensures`, as cells -/

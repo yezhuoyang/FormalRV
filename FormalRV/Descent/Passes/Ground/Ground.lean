@@ -59,7 +59,7 @@ theorem litTable_eval (v : String) (ae : ArrEnv) (env : VarEnv) :
       cases k with
       | zero => simp [litTable, nexpr_eval]
       | succ k =>
-          have ih := litTable_eval v ae env rs (i + 1) k (by simpa using h)
+          have ih := litTable_eval v ae env rs (i + 1) k (by simpa using! h)
           rw [show i + 1 + k = i + (k + 1) by omega] at ih
           have hlt : ¬ (i + (k + 1) < i + 1) := by omega
           simp only [litTable, nexpr_eval] at ih ⊢
@@ -173,7 +173,7 @@ theorem instOver_congr (ks : List Nat) (g g' : Nat → Option (List QParamPPMAST
       | some y =>
         simp only [hx, hy, Option.bind_some, Option.some.injEq] at hL
         rw [h k (by simp) x hx, ih (fun j hj ↦ h j (List.mem_cons_of_mem k hj)) y hy]
-        simpa using hL
+        simpa using! hL
 
 set_option linter.unnecessarySimpa false in
 /-- More fuel never changes a successful instantiation. -/
@@ -247,7 +247,7 @@ theorem inst_mono (genv : PPMGadgetEnv) (ae : ArrEnv) :
               simp only [hx, Option.bind_some] at h
               simp only [ih' _ d.body x hx, Option.bind_some]
               exact h
-    | _ => simpa [inst] using h
+    | _ => simpa [inst] using! h
 
 theorem Inst.unique {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {p : QParamPPMAST}
     {L L' : List QParamPPMAST} (h : Inst genv ae env p L) (h' : Inst genv ae env p L') :

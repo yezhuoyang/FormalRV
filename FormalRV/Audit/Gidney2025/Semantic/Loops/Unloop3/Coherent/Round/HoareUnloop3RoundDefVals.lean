@@ -393,7 +393,7 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     set ck := cc.withVar "k" (k : ℂ)
     have vs (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (hsk : s ≠ "k") (f : Nat) :
         SExpr.evalF l3Defs f ck (.var s) = (x : ℂ) := by
-      apply valN_var; simpa [ck, Ctx.withVar, Ctx.lookupVar, hsk, Ne.symm hsk] using hs
+      apply valN_var; simpa [ck, Ctx.withVar, Ctx.lookupVar, hsk, Ne.symm hsk] using! hs
     have vk (f : Nat) : SExpr.evalF l3Defs f ck (.var "k") = (k : ℂ) := by
       apply valN_var; simp [ck, Ctx.withVar, Ctx.lookupVar]
     have vu := vs "u" u (by simp [cc, Ctx.lookupVar]) (by decide)
@@ -422,7 +422,7 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     set ck := cc.withVar "b" (bb : ℂ)
     have vs (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (hsk : s ≠ "b") (f : Nat) :
         SExpr.evalF l3Defs f ck (.var s) = (x : ℂ) := by
-      apply valN_var; simpa [ck, Ctx.withVar, Ctx.lookupVar, hsk, Ne.symm hsk] using hs
+      apply valN_var; simpa [ck, Ctx.withVar, Ctx.lookupVar, hsk, Ne.symm hsk] using! hs
     have vbb (f : Nat) : SExpr.evalF l3Defs f ck (.var "b") = (bb : ℂ) := by
       apply valN_var; simp [ck, Ctx.withVar, Ctx.lookupVar]
     have vu := vs "u" u (by simp [cc, Ctx.lookupVar]) (by decide)

@@ -49,7 +49,7 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     all_goals refine ⟨quarter_resources dim _ _ _ (by omega) (by omega) hm,
       ?_, ?_, ?_⟩
     all_goals try exact (by
-      simpa only [Nat.add_assoc] using (quarter_resources dim
+      simpa only [Nat.add_assoc] using! (quarter_resources dim
         (cfg.ancBase.eval env ae+(site.eval env ae+1)) (cfg.measAnc.eval env ae)
         (cfg.mBase.eval env ae+(st.base.eval env ae+3)) (by omega) (by omega) hm))
     all_goals try exact (by
@@ -62,7 +62,7 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hw
       omega)
     refine ⟨?_,?_,?_,?_⟩
-    · simpa only [Nat.add_assoc] using (quarter_resources dim
+    · simpa only [Nat.add_assoc] using! (quarter_resources dim
         (cfg.ancBase.eval env ae+(site.eval env ae+2)) (cfg.measAnc.eval env ae)
         (cfg.mBase.eval env ae+(st.base.eval env ae+6)) (by omega) (by omega) hm)
     · intro w hw hdw

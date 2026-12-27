@@ -58,7 +58,7 @@ theorem parent_keys (accepted : parentsCheck xs = true) (env : Environment)
     by_contra different
     have pair := List.all_eq_true.mp (List.all_eq_true.mp accepted f hf) g hg
     have separated : separate f.patch g.patch = true := by
-      simpa [pairCheck, logical, ← family, different] using pair
+      simpa [pairCheck, logical, ← family, different] using! pair
     exact separate_sound separated env patch
 
 theorem parent_count (accepted : parentsCheck xs = true) (env : Environment) :
@@ -66,7 +66,7 @@ theorem parent_count (accepted : parentsCheck xs = true) (env : Environment) :
   rw [NativeParentCount.count_eval]
   have same := LogicalRelocation.count_transport env id xs
     (parent_keys accepted env) [] xs (by simp) (by simp)
-  simpa only [List.map_id, ParentCount.exact_count] using same
+  simpa only [List.map_id, ParentCount.exact_count] using! same
 
 /-- Cancel native relocation prefixes before normalization can reassociate their sums. -/
 def difference (a b : IdxExpr) : IdxExpr :=
@@ -90,7 +90,7 @@ theorem width_sound (accepted : widthCheck band width = true) (env : Environment
   have same : env.eval (difference band.hi band.lo) = env.eval width :=
     NativePlanReservations.equalIndex_eval accepted.2 _ _
   rw [difference_eval] at same
-  have zero : difference band.lo band.hi = .lit 0 := by simpa using accepted.1
+  have zero : difference band.lo band.hi = .lit 0 := by simpa using! accepted.1
   have ordered := difference_eval band.lo band.hi env
   rw [zero] at ordered
   change 0 = env.eval band.lo - env.eval band.hi at ordered

@@ -119,7 +119,7 @@ theorem checks (p : DynamicReplay.Plan code decls before source target after)
   | skip _ => trivial
   | @leaf before after source target hm =>
     have hc : DynamicFileStructure.checkAction code width place inventory target = true := by
-      simpa [GuardedTargetExecution.atoms] using checked
+      simpa [GuardedTargetExecution.atoms] using! checked
     induction hm with
     | nil => exact .nil
     | cons _ _ ih => exact .cons hc ih
@@ -128,7 +128,7 @@ theorem checks (p : DynamicReplay.Plan code decls before source target after)
     exact ⟨ihl checked.1, ihr checked.2⟩
   | guard inside selector ih =>
     apply ih
-    simpa [atoms_spine, GuardedTargetExecution.atoms] using checked
+    simpa [atoms_spine, GuardedTargetExecution.atoms] using! checked
 
 theorem file
     (c : DynamicFileStructure.Certificate source target environment width place inventory
@@ -141,9 +141,9 @@ theorem file
           Available c.code dataCapacity sourceWidth inventory a) c.replay.plan := by
   apply plan c.replay.plan
   · apply checks
-    simpa only [atoms_spine] using c.actions
+    simpa only [atoms_spine] using! c.actions
   · intro next hn
-    simpa only [List.mem_singleton.mp hn] using ready
+    simpa only [List.mem_singleton.mp hn] using! ready
 
 #verify_clean atoms_spine
 #verify_clean checks

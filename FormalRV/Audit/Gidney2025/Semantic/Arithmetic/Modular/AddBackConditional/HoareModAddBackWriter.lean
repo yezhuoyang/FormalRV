@@ -66,12 +66,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (v : String → Nat)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then baseE else .add baseE (.lit r)) =
       ((v "base" + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst r; simpa using vb
+    · subst r; simpa using! vb
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ vb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((v "base" + 3 * (v "bits" + 1) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst r; simpa using ve
+    · subst r; simpa using! ve
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ ve (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide)]
   congr 1
@@ -97,7 +97,7 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
         (HoareModAddSub.width_value (F + 1) (v "bits") c (hv "bits")))
   have vf : SExpr.evalF gDefs (F + 1) c flagAt =
       ((v "base" + flagW (v "bits") : Nat) : ℂ) := by
-    simpa only [flagW, Nat.add_assoc] using
+    simpa only [flagW, Nat.add_assoc] using!
       evalF_add_nat gDefs (F + 1) c railEnd (.lit 2) _ 2 ve (evalF_lit_any _ _ _ _)
   have vs : SExpr.evalF gDefs (F + 1) c scratchEnd =
       ((v "cb" + v "bits" : Nat) : ℂ) :=

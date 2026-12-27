@@ -88,7 +88,7 @@ theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
       (elabAt genv aenv (g + 5) env
         (Circ.forRange iv (.lit 0) nE (Circ.mzInto qE cE))) := by
   rw [FormalRV.QParam.elab_forRange]
-  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
+  refine ez_unrollAsc_release _ i (by simpa using! hi) ?_ ?_ ?_
   · -- trip `i` RELEASES wire `off + wire i`.
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
@@ -158,7 +158,7 @@ theorem kb_measureBandAt {genv : GadgetEnv} {dim : Nat}
   show q ≠ (GExpr.lit (cE.eval ((iv, (GExpr.lit 0).eval env aenv + i) :: env) aenv)).eval envL aenv
   have h0 : (GExpr.lit 0).eval env aenv = 0 := rfl
   rw [h0]
-  exact hCe (0 + i) (by simpa using hi)
+  exact hCe (0 + i) (by simpa using! hi)
 
 /-- **THE X-BASIS READOUT BAND ALSO RELEASES** — `H` before every measurement.
 
@@ -185,7 +185,7 @@ theorem ez_recordBandAtWiresH {genv : GadgetEnv} {dim : Nat}
       (elabAt genv aenv (g + 5) env
         (Circ.forRange iv (.lit 0) nE (Circ.seq (Circ.H qE) (Circ.mzInto qE cE)))) := by
   rw [FormalRV.QParam.elab_forRange]
-  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
+  refine ez_unrollAsc_release _ i (by simpa using! hi) ?_ ?_ ?_
   · -- trip `i` RELEASES wire `off + wire i`; its `H` only touches that same wire.
     rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, Circ.mzInto,
       FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
@@ -300,8 +300,8 @@ theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
     (.var "i") (recE.add (.var "i")) 0 R
     (fun x => by simp [nexpr_eval])
     (fun x => by simp [nexpr_eval, hR])
-    (fun a b ha hb => by simpa using hband a b ha hb) i hi
-  simpa using h
+    (fun a b ha hb => by simpa using! hband a b ha hb) i hi
+  simpa using! h
 
 /-- **THE `hband` HYPOTHESIS HAD TO BE BAND-BOUNDED, AND THE UNBOUNDED FORM WAS VACUOUS.**
 

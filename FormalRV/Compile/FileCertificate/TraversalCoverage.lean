@@ -33,7 +33,7 @@ theorem scope (source : SourceFile) (target : File) (env : Environment)
     DynamicFileScope.check source target env program tree = true := by
   obtain ⟨ha, hr, hs, hl⟩ := ReservationTraversal.checked resources _ prior capacity
   simp only [DynamicFileScope.check, hh, hc, hp, sourceBound, ha, hr, hs]
-  simpa using hl
+  simpa using! hl
 
 theorem complete (source : SourceFile) (target : File) (environment : Environment)
     (empty : environment.ancilla = fun _ ↦ none) (width dataCapacity sourceWidth : Nat)

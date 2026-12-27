@@ -36,7 +36,7 @@ noncomputable def Lowered.correct (d : Lowered cfg state program result)
       let receipt := LocalLowering.lower_correct cfg env ctx decls gadgets fuel _ _ before _
         positive rounds accepted conditions valid
       refine ⟨receipt.after, ?_, receipt.invariant⟩
-      simpa only [Output.tree, LocalLowering.action_spine] using receipt.derivation
+      simpa only [Output.tree, LocalLowering.action_spine] using! receipt.derivation
   | seq left right firstIH secondIH =>
       have leftConditions : _ := fun item member ↦
         conditions item (List.mem_append_left _ member)
@@ -62,13 +62,13 @@ noncomputable def Lowered.correct (d : Lowered cfg state program result)
         rcases List.mem_append.mp member with member | member
         · exact (receipt.invariant c member).close_taken safe.growth
         · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
-          simpa only [Output.reservations] using
+          simpa only [Output.reservations] using!
             (valid original originalMember).close_skipped safe.growth safe.windows.ordered
   | @embed offset index state body result cfg indexed inside insideIH =>
       let receipt := insideIH (ctx := ctx.embedded offset) (before := before)
         positive rounds conditions (fun c member ↦ (valid c member).embedded indexed)
       refine ⟨receipt.after, ?_, ?_⟩
-      · simpa only [Output.tree_embedded] using
+      · simpa only [Output.tree_embedded] using!
           (SourceComposition.Derivation.embed (ctx := ctx) (off := offset) receipt.sourceProof)
       · intro c member
         obtain ⟨original, entryMember⟩ := receipt.sourceProof.plan.origin member

@@ -424,7 +424,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
-        simpa using List.mem_range.mp hk
+        simpa using! List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRange_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
@@ -434,7 +434,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
-        simpa using List.mem_range.mp hk
+        simpa using! List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRangeH_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
@@ -445,7 +445,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       intro t k hk ht
       have hkr : k < hi.eval env aenv := by
         have := List.mem_reverse.mp hk
-        simpa using List.mem_range.mp this
+        simpa using! List.mem_range.mp this
       have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRangeDown_iff env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
@@ -454,7 +454,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       intro he env aenv s p hp
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
-      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
+      have hkr : k < n.eval env aenv := by simpa using! List.mem_range.mp hk
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
           hp ((mem_wires_cifPar env aenv v n c q b p).mpr (Or.inr ⟨k, hkr, hq, Or.inr h⟩))
@@ -736,7 +736,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using List.mem_range.mp hk
+      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using! List.mem_range.mp hk
       have hpb : p ∉ b.writeWires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRange env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, lo.eval env aenv + k) :: env) aenv t p hpb]; exact ht
@@ -744,7 +744,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using List.mem_range.mp hk
+      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using! List.mem_range.mp hk
       have hpb : p ∉ b.writeWires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRangeH env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, lo.eval env aenv + k) :: env) aenv t p hpb]; exact ht
@@ -754,7 +754,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro t k hk ht
       have hkr : k < hi.eval env aenv := by
         have := List.mem_reverse.mp hk
-        simpa using List.mem_range.mp this
+        simpa using! List.mem_range.mp this
       have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRangeDown env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, k) :: env) aenv t p hpb]; exact ht
@@ -762,7 +762,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
+      have hkr : k < n.eval env aenv := by simpa using! List.mem_range.mp hk
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
           hp ((mem_writeWires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, h⟩)

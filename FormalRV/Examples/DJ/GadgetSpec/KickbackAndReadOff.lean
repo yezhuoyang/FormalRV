@@ -446,7 +446,7 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
   by_cases h : f i
   · -- outcome 1: the record write fires, then the record guard fires and resets the qubit
     rw [meas_on_set_wire _ Com.cskip _
-        (by simpa [h] using proj_minusAt_eq dim i c hi hic f)
+        (by simpa [h] using! proj_minusAt_eq dim i c hi hic f)
         (proj_minusAt_ne dim i c hi hic false f (by simp [h])),
       BaseCom.c_eval_embedU,
       conj_outer_product (uc_eval (BaseUCom.X r : BaseUCom dim)) _,
@@ -454,7 +454,7 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
     -- `update f r (!f r) r` simp-normalises to `!f r`, so the rewrite that turns it into `true`
     -- is `hr0`, not a fact about `update`.
     rw [meas_on_set_wire _ Com.cskip _
-        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc (update f r (!f r)))
+        (by simpa [hr0] using! proj_minusAt_eq dim r c hr hrc (update f r (!f r)))
         (proj_minusAt_ne dim r c hr hrc false (update f r (!f r)) (by simp [hr0])),
       BaseCom.c_eval_embedU,
       conj_outer_product (uc_eval (BaseUCom.X i : BaseUCom dim)) _,
@@ -466,11 +466,11 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
     simp only [Bool.not_eq_true] at h
     rw [meas_on_clear_wire _ Com.cskip _
         (proj_minusAt_ne dim i c hi hic true f (by simp [h]))
-        (by simpa [h] using proj_minusAt_eq dim i c hi hic f),
+        (by simpa [h] using! proj_minusAt_eq dim i c hi hic f),
       BaseCom.c_eval_skip,
       meas_on_clear_wire _ Com.cskip _
         (proj_minusAt_ne dim r c hr hrc true f (by simp [hr0]))
-        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc f),
+        (by simpa [hr0] using! proj_minusAt_eq dim r c hr hrc f),
       BaseCom.c_eval_skip]
     rw [show recStep f i r = f from by
       simp [recStep, h, hr0]

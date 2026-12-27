@@ -272,10 +272,10 @@ theorem babbushLookupAddAt_modStep
       = (T (decodeReg (fun i => addrBase + i) w f)).testBit j := by
     intro j hj
     have hA0 : f (addendIdx q_start j) = false := by
-      simpa [addendIdx] using haddend j (by omega)
+      simpa [addendIdx] using! haddend j (by omega)
     have h := unaryQROMAt_selects_word (addendIdx q_start) W T addrBase ancBase
       hpos_inj w 0 0 f S1 h_anc_addr S3 S4 S5 hanc j hj
-    simpa [hctrl, hA0] using h
+    simpa [hctrl, hA0] using! h
   have hclean1 : EGate.applyNat
       (unaryQROMAt (addendIdx q_start) W T addrBase ancBase w 0 0) f q_start = false := by
     rw [hfr q_start (fun j hj => by simp only [addendIdx]; omega)

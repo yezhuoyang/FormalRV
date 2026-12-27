@@ -139,7 +139,7 @@ theorem isId_subst (σ : List (String × NExpr)) (m : MapExpr) (h : m.isId = tru
         rw [List.find?_eq_none]
         intro p hp
         simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
-        simpa using hp.2
+        simpa using! hp.2
       rw [hn]
       simp [MapExpr.isId]
 

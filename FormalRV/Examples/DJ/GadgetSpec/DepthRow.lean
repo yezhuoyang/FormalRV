@@ -792,7 +792,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   · have hnb : ∀ k, k < n → a.testBit k = false := by
       intro k hk
       by_contra hb
-      have := popCountBelow_lt_of_testBit a n k hk (by simpa using hb)
+      have := popCountBelow_lt_of_testBit a n k hk (by simpa using! hb)
       omega
     rw [maxUpTo_eq_max _ _ 4 n
         (fun k hk => by simp only []; rw [ite_eq_left hk, hR4 k hk, hnb k hk]; simp)

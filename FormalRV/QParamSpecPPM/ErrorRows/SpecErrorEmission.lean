@@ -121,13 +121,13 @@ theorem wellFormed (de : DefEnv) (fuel : Nat) (c : Ctx) (source : Assertion)
   · exact hs
   · exact ⟨(fun name h => h.elim (hLa name) (hs.1 name)),
       ⟨⟨hLi, hs.2.1.1⟩, by simp [hLr, hs.2.1.2]⟩,
-      by simpa [hLr] using mul_nonneg hLn hs.2.2⟩
+      by simpa [hLr] using! mul_nonneg hLn hs.2.2⟩
   · exact hc
   · exact ⟨(fun name h => h.elim (hc.1 name)
         (fun h => h.elim (hLa name) (hs.1 name))),
       ⟨⟨hc.2.1.1, hLi, hs.2.1.1⟩,
         by simp [hc.2.1.2, hLr, hs.2.1.2]⟩,
-      by simpa [hLr] using add_nonneg hc.2.2 (mul_nonneg hLn hs.2.2)⟩
+      by simpa [hLr] using! add_nonneg hc.2.2 (mul_nonneg hLn hs.2.2)⟩
 
 /-- Reuse the proved source approximation and the existing local compiler theorem. The error
 budget obligation is discharged by the emitted expression itself; local lowering, continuity

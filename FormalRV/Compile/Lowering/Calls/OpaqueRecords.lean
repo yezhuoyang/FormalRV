@@ -66,7 +66,7 @@ theorem selector_origin (effects : Flags) (reg : CReg) (index : IdxExpr)
   rw [barrier_lookup, known_resolve] at accepted
   cases effect : effects.record reg with
   | true => simp [effect] at accepted
-  | false => exact ⟨rfl, by simpa [effect] using accepted⟩
+  | false => exact ⟨rfl, by simpa [effect] using! accepted⟩
 
 theorem rebase_barriers (effects : Flags) (args : List (String × IdxExpr)) (base : IdxExpr) :
     (barriers effects).map (rebase args base) = barriers effects := by

@@ -52,7 +52,7 @@ theorem TODO_r_found_1_core_exact_rational
     have h_k_zero : k = 0 := Nat.lt_one_iff.mp h_k_lt
     subst h_k_zero
     obtain ⟨_, h_a_mod, _⟩ := h_ord
-    have h_a_mod' : a % N = 1 := by simpa using h_a_mod
+    have h_a_mod' : a % N = 1 := by simpa using! h_a_mod
     have h_a_eq_1 : a = 1 := by
       rw [Nat.mod_eq_of_lt h_a_lt] at h_a_mod'
       exact h_a_mod'

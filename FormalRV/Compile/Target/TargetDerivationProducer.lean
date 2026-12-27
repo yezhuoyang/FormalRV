@@ -37,9 +37,9 @@ def iterations (step : ∀ ctx input, Option (Certificate gadgets budget fuel ct
       return ⟨(fun i ↦ match i with | 0 => head.tree | i + 1 => tail.trees i), by
         intro i hi
         cases i with
-        | zero => simpa only [Nat.add_zero] using head.derivation
+        | zero => simpa only [Nat.add_zero] using! head.derivation
         | succ i =>
-            simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+            simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
               tail.steps i (by omega)⟩
 
 def primitive (instruction : Stmt) : Option (PLift (Primitive instruction)) :=
@@ -83,7 +83,7 @@ def certify (gadgets : List Gadget) : (budget fuel : Nat) → (ctx : TargetExecu
                     ((List.range (ctx.environment.eval hi - ctx.environment.eval lo)).map
                       result.trees)) tail.tree,
                     .range result.trees (fun i hi ↦ by
-                      simpa only [Nat.zero_add] using result.steps i hi) tail.derivation⟩
+                      simpa only [Nat.zero_add] using! result.steps i hi) tail.derivation⟩
               | .call name args :: rest =>
                   match fuel with
                   | 0 => none

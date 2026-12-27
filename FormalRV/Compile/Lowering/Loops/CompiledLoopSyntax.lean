@@ -45,7 +45,7 @@ theorem source_index (env : Environment) (source : GExpr) (target : IdxExpr)
   have h := SourceIndex.sound source target env.vars env.arrays accepted
   have scalars : (fun name ↦ ((env.vars.find? (fun pair ↦ pair.1 == name)).map Prod.snd).getD 0) =
       (fun name ↦ (env.vars.lookup name).getD 0) := funext (SourceScope.scalar_lookup _)
-  simpa only [scalars] using h
+  simpa only [scalars] using! h
 
 theorem source_range (cfg : Config) (env : Environment) (binder : String)
     (lo hi : GExpr) (targetLo targetHi : IdxExpr)
@@ -73,7 +73,7 @@ theorem source_range (cfg : Config) (env : Environment) (binder : String)
   simpa only [SourceComposition.expansion,
     tree, DynamicPreparationMatch.spine, ParametricExpansion.spine_sequence,
     List.append_nil, List.range'_eq_map_range, List.map_map, Function.comp_def, Nat.zero_add,
-    context, environment, EnvironmentTransport.bind, CheckedExecution.sourceContext] using result
+    context, environment, EnvironmentTransport.bind, CheckedExecution.sourceContext] using! result
 
 /-- Accepted body lowering constructs both the retained loop replay and its next-slot invariant. -/
 theorem correct (cfg : Config) (env : Environment) (binder : String)

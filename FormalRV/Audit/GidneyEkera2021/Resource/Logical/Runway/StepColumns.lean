@@ -207,7 +207,7 @@ theorem geShiftUp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := ResourceProof.geGadgets) (aenv := aenv) eenv lenv (f + 6) hfind [nE, sE,
         bE] hm rfl hsub
-    (accYSwapCost 1) nv (by simpa [nexpr_eval] using hn)
+    (accYSwapCost 1) nv (by simpa [nexpr_eval] using! hn)
     (fun k ↦ ResourceProof.accYSwapG_elab_cost _ lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl 1
       (by simp [nexpr_eval]))) ?_
   simp only [Option.some_inj, shiftCost, accYSwapCost, Cost.mk.injEq]

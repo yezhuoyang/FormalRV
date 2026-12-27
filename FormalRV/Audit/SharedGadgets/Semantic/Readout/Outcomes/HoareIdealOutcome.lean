@@ -48,7 +48,7 @@ theorem bitWord_testBit_high (v na nb : Nat) (hv : v < 2 ^ (na + nb)) :
   rw [hbits, QParamSpec.Hoare.bitWord_testBit_mod]
   apply Nat.mod_eq_of_lt
   rw [Nat.div_lt_iff_lt_mul (by positivity)]
-  simpa only [pow_add, Nat.mul_comm] using hv
+  simpa only [pow_add, Nat.mul_comm] using! hv
 
 /-- The exact source decoder and event selection retain the established analytic
 one-eighth bound when the two readout words are packed into one physical band. -/

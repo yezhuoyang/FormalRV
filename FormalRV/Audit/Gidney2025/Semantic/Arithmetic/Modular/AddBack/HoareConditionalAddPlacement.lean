@@ -128,11 +128,11 @@ theorem adder_step (dim off W cb flag s a x : Nat) (c : Ctx)
   have hn : W-2+2 = W := by omega
   have hn1 : W-2+1 = W-1 := by omega
   have hframe := frame_contract_at dim off (W-2) cb [(off+flag,s.testBit 0)]
-    (by simpa only [hn] using hd) (by simpa only [hn1] using hf)
-    (by simpa using (show off+flag < dim by omega))
-    (by intro p hp; have he : p = (off+flag,s.testBit 0) := by simpa using hp
+    (by simpa only [hn] using! hd) (by simpa only [hn1] using! hf)
+    (by simpa using! (show off+flag < dim by omega))
+    (by intro p hp; have he : p = (off+flag,s.testBit 0) := by simpa using! hp
         subst p; exact Or.inr (by dsimp; omega))
-    (by intro p hp i hi; have he : p = (off+flag,s.testBit 0) := by simpa using hp
+    (by intro p hp i hi; have he : p = (off+flag,s.testBit 0) := by simpa using! hp
         subst p; dsimp; omega)
   rw [hn,hn1] at hframe
   rw [state_data,state_data]
@@ -152,10 +152,10 @@ theorem adder_step (dim off W cb flag s a x : Nat) (c : Ctx)
     ([(off+flag,s.testBit 0)] ++ zeroBandCells cb (W-1)) hfit (by
     intro p hp
     rcases List.mem_append.mp hp with hp | hp
-    · have he : p = (off+flag,s.testBit 0) := by simpa using hp
+    · have he : p = (off+flag,s.testBit 0) := by simpa using! hp
       subst p; exact List.mem_append_left _ List.mem_cons_self
     · exact List.mem_append_right _ hp) ρ hρ)
-  simpa only [List.singleton_append] using satCells_append hkeep hdata
+  simpa only [List.singleton_append] using! satCells_append hkeep hdata
 
 noncomputable def command (dim off W cb d flag : Nat) : BaseCom dim :=
   .useq (gateCom dim (shiftGate off (prepareMaskedConstRead W d flag)))

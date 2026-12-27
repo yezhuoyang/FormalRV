@@ -294,7 +294,7 @@ theorem measurement_right (old : Fin 2) :
   have h := congrArg Matrix.conjTranspose (measurement_left old)
   simpa [Matrix.conjTranspose_mul,
     SignedPauliMatrix.signedMatrix_hermitian 2 ⟨.plus, [.Z, .I]⟩ (Or.inl rfl),
-    kindMatrix, PPM.Semantics.PPMDenote.pauli_conjTranspose] using h
+    kindMatrix, PPM.Semantics.PPMDenote.pauli_conjTranspose] using! h
 
 theorem measurement_compatible : AtomCompatible logical (AddressedExecution.model 2 place) code services
     observations afterY.ports (.leaf (CheckedExecution.sourceContext {})

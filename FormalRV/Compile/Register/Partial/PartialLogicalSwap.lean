@@ -22,7 +22,7 @@ def reverse (slot : Fin storageWidth) : Option (Fin sourceWidth) :=
 
 theorem reverse_sound (slot : Fin storageWidth) (i : Fin sourceWidth)
     (h : reverse ports slot = some i) : ports i = some slot := by
-  simpa only [reverse, beq_iff_eq] using List.find?_some h
+  simpa only [reverse, beq_iff_eq] using! List.find?_some h
 
 theorem reverse_complete (c : Certificate ports) (i : Fin sourceWidth) (slot : Fin storageWidth)
     (h : ports i = some slot) : reverse ports slot = some i := by
@@ -34,7 +34,7 @@ theorem reverse_complete (c : Certificate ports) (i : Fin sourceWidth) (slot : F
   | some j =>
     have hj := reverse_sound ports slot j hr
     have he := c.injective j i slot hj h
-    simpa only [he] using hr
+    simpa only [he] using! hr
 
 def swap : Fin sourceWidth ⊕ Fin storageWidth → Fin sourceWidth ⊕ Fin storageWidth
   | .inl i => match ports i with

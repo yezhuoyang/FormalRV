@@ -165,7 +165,7 @@ theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) 
       valN_var newDefs fu c' s' n h
     have hp : ∀ fu, SExpr.evalF newDefs fu c' ((SExpr.var "r").sub (.lit 1)) = (r : ℂ) := by
       intro fu
-      simpa only [Nat.add_sub_cancel] using
+      simpa only [Nat.add_sub_cancel] using!
         valN_sub newDefs fu c' (.var "r") (.lit 1) (r + 1) 1 (v "r" (r + 1) rfl _)
           (evalF_lit_any _ _ _ _) (by omega)
     unfold rsStateBody

@@ -223,7 +223,7 @@ instance lowersAnd (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) :
   forRangeDown X h := by
     obtain ⟨Y, hY⟩ := andL_trips _ X h
     exact ⟨_, GAt.forRangeDown_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-      AndRef.foldl X Y _ _ _ .skip (fun k hk ↦ (hY k (by simpa using hk)).2)⟩
+      AndRef.foldl X Y _ _ _ .skip (fun k hk ↦ (hY k (by simpa using! hk)).2)⟩
   congr hx env off C := fun ⟨Cs, h, r⟩ ↦ by
     obtain ⟨Cs', h', rr⟩ := (hx.sound_of andRR_congr).1 env off Cs h
     obtain ⟨C', r', rel⟩ := rr.1 C r

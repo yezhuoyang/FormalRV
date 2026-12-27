@@ -66,7 +66,7 @@ theorem applyNat_foldl_seq (h : Nat → Gate) :
   intro ks
   induction ks with
   | nil => intro g0 f; rfl
-  | cons k ks ih => intro g0 f; simpa using ih (Gate.seq g0 (h k)) f
+  | cons k ks ih => intro g0 f; simpa using! ih (Gate.seq g0 (h k)) f
 
 /-- `Gate.applyNat` distributes over a RIGHT fold of `Gate.seq` — the HEAD-FIRST loop shape
 (`forRangeH`).  Note the right-hand side is the SAME left fold as above: the two association shapes
@@ -78,7 +78,7 @@ theorem applyNat_foldr_seq (h : Nat → Gate) :
   intro ks
   induction ks with
   | nil => intro f; rfl
-  | cons k ks ih => intro f; simpa using ih (Gate.applyNat (h k) f)
+  | cons k ks ih => intro f; simpa using! ih (Gate.applyNat (h k) f)
 
 /-! ## §2. The bridge -/
 

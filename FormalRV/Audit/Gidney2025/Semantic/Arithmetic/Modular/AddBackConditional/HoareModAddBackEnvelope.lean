@@ -61,7 +61,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (i : Index)
   · subst n; simp [context, values, Ctx.lookupVar, Ctx.withVar]
   by_cases hb : n = "b"
   · subst n; simp [context, values, Ctx.lookupVar, Ctx.withVar]
-  simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, hb, Ne.symm hz, Ne.symm hb] using hv n
+  simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, hb, Ne.symm hz, Ne.symm hb] using! hv n
 
 theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
@@ -86,7 +86,7 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hw : (c.withVar "z" (z : ℂ)).lookupVar "bits" = (v "bits" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "bits"
   have hw' : SExpr.evalF gDefs (F + 1) (c.withVar "z" (z : ℂ)) widthE =
       ((v "bits" + 1 : Nat) : ℂ) := HoareModAddSub.width_value _ _ _ hw
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "bits" + 1)

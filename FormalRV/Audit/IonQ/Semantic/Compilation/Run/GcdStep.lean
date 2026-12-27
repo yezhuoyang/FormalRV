@@ -107,7 +107,7 @@ theorem testBit_shrVal {D V i : Nat} (hi : i < D) :
       simp [h1, Nat.add_comm 1 i]
     · rw [ite_eq_right h1]
       simp [h1, Nat.add_comm 1 i]
-  · have hz' : V.testBit 0 = false := by simpa using hz
+  · have hz' : V.testBit 0 = false := by simpa using! hz
     rw [ite_eq_right hz, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz']
     by_cases h1 : i + 1 < D
     · rw [ite_eq_left h1]
@@ -519,7 +519,7 @@ theorem testBit_shlVal {D V i : Nat} (hi : i < D) :
       simp [h0]
     · rw [ite_eq_right h0]
       simp [show 1 ≤ i by omega]
-  · have ht' : V.testBit (D - 1) = false := by simpa using ht
+  · have ht' : V.testBit (D - 1) = false := by simpa using! ht
     rw [ite_eq_right ht, Nat.testBit_mod_two_pow, Nat.testBit_shiftLeft, ht']
     by_cases h0 : i = 0
     · rw [ite_eq_left h0]

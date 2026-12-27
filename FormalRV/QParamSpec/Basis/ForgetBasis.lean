@@ -109,7 +109,7 @@ theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w
 theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires dim ws) :
     w < dim ∧ w ∉ ws := by
   rw [restWires, List.mem_filter, List.mem_range] at h
-  exact ⟨h.1, by simpa using h.2⟩
+  exact ⟨h.1, by simpa using! h.2⟩
 
 theorem restWires_lt (dim : Nat) (ws : List Nat) : ∀ w ∈ restWires dim ws, w < dim :=
   fun w hw => (mem_restWires dim ws w hw).1
@@ -119,7 +119,7 @@ means the assertion NAMES the wire. -/
 theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w < dim)
     (h : w ∉ restWires dim ws) : w ∈ ws := by
   by_contra hc
-  exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using hc⟩)
+  exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using! hc⟩)
 
 /-! ### §3c The rail's circuits are well-formed programs — so they preserve trace
 

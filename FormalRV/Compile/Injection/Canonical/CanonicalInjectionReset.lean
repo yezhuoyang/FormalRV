@@ -29,7 +29,7 @@ theorem local_invariant (ψ : Fin 2 → ℂ) (A B : Matrix (Fin 2) (Fin 2) ℂ) 
       β • (B * NamedInjectionPreparation.column ψ)) (old : Fin 2) :
     A * reset ψ old = α • reset ψ old + β • (B * reset ψ old) := by
   have he := congrArg (fun M ↦ M * erase old) h
-  simpa only [Matrix.add_mul, Matrix.smul_mul, Matrix.mul_assoc, column_erase] using he
+  simpa only [Matrix.add_mul, Matrix.smul_mul, Matrix.mul_assoc, column_erase] using! he
 
 theorem padded_invariant (width wire : Nat) (ψ : Fin 2 → ℂ)
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (α β : ℂ)
@@ -90,8 +90,8 @@ theorem y_invariant (dataCapacity width destination : Nat)
   have hy : σx * NamedInjectionPreparation.column (ket .yState) =
       (0 : ℂ) • NamedInjectionPreparation.column (ket .yState) +
         Complex.I • (σz * NamedInjectionPreparation.column (ket .yState)) := by
-    simpa using NamedInjectionPreparation.y_invariant
-  simpa using padded_invariant width (width - (dataCapacity + destination) - 1)
+    simpa using! NamedInjectionPreparation.y_invariant
+  simpa using! padded_invariant width (width - (dataCapacity + destination) - 1)
     (ket .yState) σx σz 0 Complex.I hy old
 
 theorem t_channel (dataCapacity width destination : Nat)

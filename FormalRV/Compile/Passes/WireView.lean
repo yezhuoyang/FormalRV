@@ -128,7 +128,7 @@ theorem update_injective {n : Nat} (w : Fin n) (x : Bits n) :
     Function.Injective (fun c : Fin 2 ↦ Function.update x w c) := by
   intro a b h
   have := congrFun h w
-  simpa using this
+  simpa using! this
 
 theorem sum_wireOp_left {n : Nat} (w : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) (x : Bits n)
     (g : Fin (2 ^ n) → ℂ) :
@@ -343,7 +343,7 @@ theorem signedMatrix_logicalWord (n : Nat) (kind : FormalRV.PPM.Prog.PKind) (w :
     simp only [Option.map_some, Option.getD_some]
     split <;> rfl
   · have hne : i ≠ (w : Nat) := fun h ↦ hi (h ▸ w.isLt)
-    rw [List.getElem?_eq_none (by simpa using hi)]
+    rw [List.getElem?_eq_none (by simpa using! hi)]
     simp [hne, pauliBQ]
 
 /-- Two word lists that the wiring relates wire by wire. -/
@@ -354,7 +354,7 @@ def Wiring.WordsRel (ω : Wiring m m2) (words2 words : List Word) : Prop :=
 theorem Wiring.lifts_product (ω : Wiring m m2) :
     ∀ {words2 words : List Word}, ω.WordsRel words2 words →
       ω.Lifts (product m2 words2) (product m words)
-  | [], [], .nil => by simpa [product] using ω.lifts_one
+  | [], [], .nil => by simpa [product] using! ω.lifts_one
   | u :: us, v :: vs, .cons ⟨hk, hu, hv, he⟩ rest => by
       simp only [product, List.map_cons, List.prod_cons]
       refine ω.lifts_mul ?_ (ω.lifts_product rest)
@@ -435,7 +435,7 @@ theorem Wiring.lifts_sum {ι : Type*} (ω : Wiring m m2) (s : Finset ι)
     (h : ∀ c ∈ s, ω.Lifts (f2 c) (f c)) : ω.Lifts (∑ c ∈ s, f2 c) (∑ c ∈ s, f c) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using ω.lifts_zero
+  | empty => simpa using! ω.lifts_zero
   | insert a s ha ih =>
       rw [Finset.sum_insert ha, Finset.sum_insert ha]
       exact ω.lifts_add (h a (Finset.mem_insert_self a s))
@@ -626,7 +626,7 @@ theorem Wiring.reset0_view (ω : Wiring m m2) (w : Fin m) (R : Matrix (Fin (2 ^ 
     have hzero : ∀ (z : Bits m) (c : Fin 2), ω.ZeroOK (Function.update z w c) → c = 0 := by
       intro z c h
       have := h w hw
-      simpa using this
+      simpa using! this
     by_cases hx : x w = 0 <;> by_cases hy : y w = 0
     · rw [ite_eq_left ⟨hx, hy⟩, Fin.sum_univ_two]
       have h1 : ¬ (ω.ZeroOK (Function.update x w 1) ∧ ω.ZeroOK (Function.update y w 1)) :=
@@ -655,7 +655,7 @@ theorem Wiring.lifts_ofFn (ω : Wiring m m2) :
     ∀ (k : Nat) (f2 : Fin k → Matrix (Fin (2 ^ m2)) (Fin (2 ^ m2)) ℂ)
       (f : Fin k → Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ), (∀ t, ω.Lifts (f2 t) (f t)) →
       ω.Lifts (List.ofFn f2).prod (List.ofFn f).prod
-  | 0, _, _, _ => by simpa using ω.lifts_one
+  | 0, _, _, _ => by simpa using! ω.lifts_one
   | k + 1, f2, f, h => by
       rw [List.ofFn_succ, List.ofFn_succ, List.prod_cons, List.prod_cons]
       exact ω.lifts_mul (h 0) (ω.lifts_ofFn k _ _ fun t ↦ h t.succ)
@@ -752,13 +752,13 @@ def portOf {k : Nat} (W2 : Fin k → Fin m2) (f : Fin m2) : Option (Fin k) :=
 theorem portOf_some {k : Nat} {W2 : Fin k → Fin m2} {f : Fin m2} {t : Fin k}
     (h : portOf W2 f = some t) : W2 t = f := by
   have := List.find?_some h
-  simpa using this
+  simpa using! this
 
 theorem portOf_none {k : Nat} {W2 : Fin k → Fin m2} {f : Fin m2} (h : portOf W2 f = none)
     (t : Fin k) : W2 t ≠ f := by
   rw [portOf, List.find?_eq_none] at h
   intro h2
-  exact h t (List.mem_finRange t) (by simpa using h2)
+  exact h t (List.mem_finRange t) (by simpa using! h2)
 
 theorem portOf_self {k : Nat} {W2 : Fin k → Fin m2} (hW2 : Function.Injective W2) (t : Fin k) :
     portOf W2 (W2 t) = some t := by
@@ -911,7 +911,7 @@ theorem ofFn_wireOp_apply (n : Nat) :
         · intro h
           refine ⟨?_, fun v hv ↦ ?_⟩
           · have := h (W 0) hfresh
-            simpa using this
+            simpa using! this
           · have := h v (fun t ↦ hv t.succ)
             rwa [Function.update_of_ne (fun h2 ↦ hv 0 h2.symm)] at this
         · rintro ⟨rfl, h⟩ v hv
@@ -1201,7 +1201,7 @@ theorem sum {ι : Type*} (s : Finset ι) {f : ι → Matrix (Fin (2 ^ n)) (Fin (
 
 theorem list_prod : ∀ (l : List (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)),
     (∀ A ∈ l, OffWire n w A) → OffWire n w l.prod
-  | [], _ => by simpa using (one : OffWire n w 1)
+  | [], _ => by simpa using! (one : OffWire n w 1)
   | A :: l, h => by
       rw [List.prod_cons]
       exact mul (h A (List.mem_cons_self ..)) (list_prod l fun B hB ↦ h B (List.mem_cons_of_mem _ hB))
@@ -1312,7 +1312,7 @@ theorem prepW_reset0_mem {n k : Nat} {W : Fin k → Fin n} {w : Fin n} (hW : ∃
 theorem offWire_product {n : Nat} {w : Fin n} :
     ∀ (words : List Word), (∀ u ∈ words, ∃ h : u.2 < n, (⟨u.2, h⟩ : Fin n) ≠ w) →
       OffWire n w (product n words)
-  | [], _ => by simpa [product] using (OffWire.one : OffWire n w 1)
+  | [], _ => by simpa [product] using! (OffWire.one : OffWire n w 1)
   | u :: us, h => by
       simp only [product, List.map_cons, List.prod_cons]
       obtain ⟨hu, hne⟩ := h u (List.mem_cons_self ..)
@@ -1346,15 +1346,15 @@ theorem Wiring.clean_view (ω : Wiring m m2) (R : Matrix (Fin (2 ^ m2)) (Fin (2 
     ω.clean (ω.view R) = ω.view R := by
   rw [Wiring.clean, ω.resets_view, ω.killSrcs_dead]
   intro w hw
-  simpa using (List.mem_filter.mp hw).2
+  simpa using! (List.mem_filter.mp hw).2
 
 /-- An operator on carried wires passes through the reset of the others. -/
 theorem Wiring.clean_conj (ω : Wiring m m2) {A B : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ}
     (hA : ∀ w, ¬ ω.Live w → OffWire m w A) (hB : ∀ w, ¬ ω.Live w → OffWire m w B)
     (ρ : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ) :
     ω.clean (A * ρ * B) = A * ω.clean ρ * B :=
-  resets_conj _ (fun w hw ↦ hA w (by simpa using (List.mem_filter.mp hw).2))
-    (fun w hw ↦ hB w (by simpa using (List.mem_filter.mp hw).2)) ρ
+  resets_conj _ (fun w hw ↦ hA w (by simpa using! (List.mem_filter.mp hw).2))
+    (fun w hw ↦ hB w (by simpa using! (List.mem_filter.mp hw).2)) ρ
 
 /-- The resets of the wires satisfying `P'`, after a preparation on `W`, are the preparation
 after the resets of the wires satisfying `P`: `P'` drops only wires of `W`, and keeps none. -/
@@ -1394,8 +1394,8 @@ theorem Wiring.clean_prepW (ω ω' : Wiring m m2) {k : Nat} {W : Fin k → Fin m
     rcases hkeep w hl with h2 | ⟨t, rfl⟩
     · exact h h2
     · exact h (hW t)
-  · have hl' : ω'.Live w := by simpa using h'
-    have hl : ¬ ω.Live w := by simpa using h
+  · have hl' : ω'.Live w := by simpa using! h'
+    have hl : ¬ ω.Live w := by simpa using! h
     rcases hnew w hl' with h2 | h2
     · exact absurd h2 hl
     · exact h2

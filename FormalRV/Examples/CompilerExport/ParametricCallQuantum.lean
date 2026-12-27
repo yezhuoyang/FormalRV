@@ -36,7 +36,7 @@ theorem same_atoms (count exponent : Nat) : GuardedTargetExecution.atoms (tree c
     | cons i rest ih =>
         simp [GuardedTargetExecution.sequence, GuardedTargetExecution.atoms, callTree, ih]
   simpa [tree, ParametricRotationCertificate.tree, GuardedTargetExecution.atoms]
-    using aux (List.range count)
+    using! aux (List.range count)
 
 theorem source_checks (count exponent : Nat) :
     DynamicFileScope.sourceBounds 1 (expanded count exponent) = true ∧
@@ -61,7 +61,7 @@ theorem source_checks (count exponent : Nat) :
     | nil => exact ⟨rfl, rfl⟩
     | cons i rest ih =>
         simpa only [List.map_cons, SourceExecution.sequence, DynamicFileScope.sourceBounds,
-          CanonicalPreparation.check, (leaf i).1, (leaf i).2, Bool.true_and] using ih
+          CanonicalPreparation.check, (leaf i).1, (leaf i).2, Bool.true_and] using! ih
   rw [source_expanded]
   exact aux (List.range count)
 
@@ -87,7 +87,7 @@ theorem scope (count exponent : Nat) :
   have hp := ResourcePitch.uniform_check 0 2 count
   have hc := ResourcePitch.uniform_check 0 4 count
   simpa [ResourcePitch.band, Nat.zero_add, Nat.add_zero,
-    DynamicFileScope.checkBands, Bool.and_eq_true] using And.intro hp hc
+    DynamicFileScope.checkBands, Bool.and_eq_true] using! And.intro hp hc
 
 theorem generated (count exponent : Nat) :
     (DynamicFileQuantum.certify source target (environment count exponent)

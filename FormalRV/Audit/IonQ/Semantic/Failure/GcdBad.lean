@@ -416,7 +416,7 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
           · omega
           · have ht : topAll P.nb P.tau (A + D - (2 ^ P.nb - P.K)) = false := by
               by_contra ht
-              exact h4' hf (Or.inl ⟨by omega, by simpa using ht⟩)
+              exact h4' hf (Or.inl ⟨by omega, by simpa using! ht⟩)
             unfold zswapVal
             rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
             omega
@@ -429,7 +429,7 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
                 by_contra ht
                 by_cases h0 : A + D = 0
                 · exact h7 ⟨by omega, hD0 (by omega)⟩
-                · exact h4' hf (Or.inl ⟨h0, by simpa using ht⟩)
+                · exact h4' hf (Or.inl ⟨h0, by simpa using! ht⟩)
               unfold zswapVal
               rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
               exact hp

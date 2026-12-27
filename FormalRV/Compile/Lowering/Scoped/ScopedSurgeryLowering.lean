@@ -76,12 +76,12 @@ theorem Result.checked (result : Result code dataFamily base exports source)
   apply SurgeryEmission.checked code (LogicalRelocation.target offset above result.factors)
     typeName blockName physical syndrome record (LogicalRelocation.width code result.factors)
     env decls positive rounds
-  · simpa [LogicalRelocation.target] using nonempty
-  · simpa [LogicalRelocation.target] using declared
+  · simpa [LogicalRelocation.target] using! nonempty
+  · simpa [LogicalRelocation.target] using! declared
   · exact commuting
   · intro f member
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp member
-    simpa only [(LogicalRelocation.metadata offset above g).1] using logical g hg
+    simpa only [(LogicalRelocation.metadata offset above g).1] using! logical g hg
   · exact result.width offset above env bands data bounded separated imports
   · exact priorPhysical
   · exact priorRecord

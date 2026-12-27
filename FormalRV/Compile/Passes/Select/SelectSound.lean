@@ -91,7 +91,7 @@ theorem eval_swap (aenv : ArrEnv) (e : GExpr) (v w : String) (x y : Nat) (env : 
 def free (e : GExpr) : Bool := !((e.freeVars []).contains rvDatabase)
 
 theorem free_spec {e : GExpr} (h : free e = true) : rvDatabase ∉ e.freeVars [] := by
-  simpa [free] using h
+  simpa [free] using! h
 
 def predFree : GPred → Bool
   | .testBit c n => free c && free n

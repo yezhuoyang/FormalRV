@@ -58,7 +58,7 @@ theorem retain_load (active : List Holding) (clock time : Nat) (later : clock �
       · simp [retain, activeLoad, alive, retain, activeLoad] at ih ⊢
         exact ih
       · have expired : ¬ time < h.1 := by omega
-        simpa [retain, activeLoad, alive, expired] using ih
+        simpa [retain, activeLoad, alive, expired] using! ih
 
 theorem advance_load (active : List Holding) (claim : Claim) (rest : List Claim)
     (time : Nat) (later : claim.start ≤ time) :
@@ -84,7 +84,7 @@ theorem run_sound (capacity : Nat) (claims : List Claim) (clock : Nat) (active :
     activeLoad active time + load claims time ≤ capacity := by
   induction claims generalizing clock active with
   | nil =>
-      simpa [load] using (activeLoad_le active time).trans (of_decide_eq_true accepted)
+      simpa [load] using! (activeLoad_le active time).trans (of_decide_eq_true accepted)
   | cons claim rest ih =>
       simp only [run, Bool.and_eq_true, decide_eq_true_eq] at accepted
       by_cases started : claim.start ≤ time
@@ -124,7 +124,7 @@ theorem run_complete (capacity : Nat) (claims : List Claim) (clock : Nat)
       have atClock := bounded clock (Nat.le_refl clock)
       rw [activeLoad_eq_total active clock alive] at atClock
       simpa only [run, load, List.map_nil, List.sum_nil, Nat.add_zero, decide_eq_true_eq]
-        using atClock
+        using! atClock
   | cons claim rest ih =>
       have headroom : total active ≤ capacity := by
         have atClock := bounded clock (Nat.le_refl clock)
@@ -154,7 +154,7 @@ theorem sorted_order (claims : List Claim) :
     (le := fun a b : Claim ↦ decide (a.start ≤ b.start))
     (by intros; simp_all only [decide_eq_true_eq]; omega)
     (by intros; simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) claims
-  simpa only [sorted, StableSort.sort_eq, decide_eq_true_eq] using h
+  simpa only [sorted, StableSort.sort_eq, decide_eq_true_eq] using! h
 
 theorem sorted_load (claims : List Claim) (time : Nat) :
     load (sorted claims) time = load claims time := by
@@ -170,10 +170,10 @@ theorem nonzero_load (claims : List Claim) (time : Nat) :
   | nil => rfl
   | cons claim rest ih =>
       by_cases positive : 0 < claim.amount
-      · simpa [nonzero, load, positive] using congrArg
+      · simpa [nonzero, load, positive] using! congrArg
           ((if claim.start ≤ time ∧ time < claim.finish then claim.amount else 0) + ·) ih
       · have zero : claim.amount = 0 := by omega
-        simpa [nonzero, load, positive, zero] using ih
+        simpa [nonzero, load, positive, zero] using! ih
 
 def check (capacity : Nat) (claims : List Claim) : Bool :=
   let relevant := nonzero claims
@@ -186,10 +186,10 @@ theorem check_iff (capacity : Nat) (claims : List Claim) :
   · intro accepted time
     simp only [check, Bool.or_eq_true] at accepted
     rcases accepted with original | ordered
-    · simpa only [activeLoad, List.map_nil, List.sum_nil, Nat.zero_add, nonzero_load] using
+    · simpa only [activeLoad, List.map_nil, List.sum_nil, Nat.zero_add, nonzero_load] using!
         run_sound capacity (nonzero claims) 0 [] original time (Nat.zero_le time)
     · simpa only [activeLoad, List.map_nil, List.sum_nil, Nat.zero_add, sorted_load,
-        nonzero_load] using
+        nonzero_load] using!
         run_sound capacity (sorted (nonzero claims)) 0 [] ordered time (Nat.zero_le time)
   · intro bounded
     simp only [check, Bool.or_eq_true]
@@ -199,7 +199,7 @@ theorem check_iff (capacity : Nat) (claims : List Claim) :
     · simp
     · intro time _
       simpa only [activeLoad, List.map_nil, List.sum_nil, Nat.zero_add, sorted_load,
-        nonzero_load] using bounded time
+        nonzero_load] using! bounded time
 
 def windows (weight : SysOp → Nat) (items : List Window) : List Claim :=
   items.map (fun item ↦ ⟨item.1, item.2.1, weight item.2.2⟩)
@@ -215,7 +215,7 @@ theorem windows_load (weight : SysOp → Nat) (items : List Window) (time : Nat)
       · have no : Laws.covers time item = false := by
           simp only [Laws.covers, Bool.and_eq_false_iff, decide_eq_false_iff_not]
           omega
-        simpa [windows, load, Laws.loadAt, active, no] using ih
+        simpa [windows, load, Laws.loadAt, active, no] using! ih
 
 /-- The accelerated check computes exactly the established semantic peak comparison. -/
 theorem check_windows (capacity : Nat) (weight : SysOp → Nat) (items : List Window) :

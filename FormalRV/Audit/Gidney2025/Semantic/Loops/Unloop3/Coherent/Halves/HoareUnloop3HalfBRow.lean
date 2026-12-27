@@ -141,7 +141,7 @@ theorem u3AccB_value (hl : 1 ≤ v "ell") : ∀ n, n ≤ v "W3b" → ∀ (c : Ct
       ite_eq_right (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
       have := valN_sub l3Defs f c' _ _ _ _ (vn f) (evalF_lit_any _ _ _ 1) (by omega)
-      simpa using this
+      simpa using! this
     have hL := lk_body_value v tanf x r n hk c' vw vl vW vt vx vr hsub1 harr'
       (F + 2 * n + 1)
     have hR : SExpr.evalF l3Defs (accFuel v F n + 1) c' (.app "u3Acc" recArgs) =
@@ -333,14 +333,14 @@ theorem hb_vector (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [hbIdxS, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3")))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h1 z "w3")))]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3"))))]
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "w3"))))]
   refine Finset.sum_congr rfl (fun r _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h3 z x r "modulus"))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h3 z x r "modulus"))]
   refine Finset.sum_congr rfl (fun a ha ↦ ?_)
   exact hbody (z, x, r, a) (by simp_all [hbIdxS])
 
@@ -506,7 +506,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     set ck := (hbmCtx c p).withVar "k2" (k : ℂ) with hck
     have hvk := bind_values _ _ (hbm_values c v hv p) "k2" k
     have vk (f : Nat) : SExpr.evalF l3Defs f ck (.var "k2") = (k : ℂ) :=
-      valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hvk "k2")
+      valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! hvk "k2")
     have vs (f : Nat) (s : String) (hs : s ≠ "z" ∧ s ≠ "x" ∧ s ≠ "r" ∧ s ≠ "a" ∧ s ≠ "k2") :
         SExpr.evalF l3Defs f ck (.var s) = (v s : ℂ) :=
       valN_var _ _ _ _ _ ((hvk s).trans (by
@@ -566,15 +566,15 @@ theorem hb_wires_mem (fl : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "dim"))
   have e1 (z : Nat) := valN_pow l3Defs fl (c.withVar "z" (z : ℂ)) (.lit 2)
     (.var "w3") 2 (v "w3") (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3"))
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h1 z "w3"))
   have e2 (z x : Nat) := valN_pow l3Defs fl ((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)) (.lit 2) ((SExpr.var "W3b").mul (.var "w3")) 2 (v "W3b" * v "w3")
     (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3")))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "w3")))
   have e3 (z x r : Nat) := valN_var l3Defs fl (((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)).withVar "r" (r : ℂ)) "modulus" (v "modulus")
-    (by simpa [Symbolic.Env.update] using h3 z x r "modulus")
+    (by simpa [Symbolic.Env.update] using! h3 z x r "modulus")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [hbFam, Ket.wires, hcast, List.flatMap_map, e0, e1, e2, e3, toN_natCast,

@@ -66,14 +66,14 @@ theorem certificate (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEn
   let Good := fun r ↦ DataValid cfg env aenv dim r ∧
     ∀ w ∈ dataWires cfg env aenv r, w ∈ data
   have hrot : (stages cfg env aenv dim (items cfg base 0 st rs)).map Step.rotation = rs := by
-    simpa only [stages, List.map_map, PrimitiveRotation.step, Function.comp_def] using
+    simpa only [stages, List.map_map, PrimitiveRotation.step, Function.comp_def] using!
       rotations_items cfg base 0 st rs
   suffices hcert : FlushCertificate.Certificate dim env aenv (cfg.dataOff.eval env aenv)
       ((stages cfg env aenv dim (items cfg base 0 st rs)).map Step.rotation)
       (cleanPool (stages cfg env aenv dim (items cfg base 0 st rs)))
       (commandFrom (stages cfg env aenv dim (items cfg base 0 st rs)) Com.cskip)
       (junkFrom (stages cfg env aenv dim (items cfg base 0 st rs)) id) 0 by
-    simpa only [hrot] using hcert
+    simpa only [hrot] using! hcert
   apply ExactRunComposition.compose dim env aenv _ Good
   · intro s hs
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hs

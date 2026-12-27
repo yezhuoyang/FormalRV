@@ -43,7 +43,7 @@ noncomputable def loop_decoding
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind,
       Environment.eval, nexpr_eval, Nat.zero_add]
-      using TargetContinuation.budget receipt 1
+      using! TargetContinuation.budget receipt 1
   · exact .nil
 
 def program (result : Result cfg depth before first second) (yesName noName : String)
@@ -67,7 +67,7 @@ noncomputable def decoding (result : Result cfg depth before first second)
       (ProgramRelocation.program offset above (program result yesName noName guard)).spine
       (tree result offset above env yesName noName guard) := by
   simpa only [program, loop, ProgramRelocation.program, ScopedControlLowering.pack_move,
-    Prog.spine, List.singleton_append] using
+    Prog.spine, List.singleton_append] using!
     TargetContinuation.append
       (loop_decoding result.leftProof offset above env gadgets fuel yesName guard)
       (loop_decoding result.rightProof offset above env gadgets fuel noName (.sub (.lit 1) guard))
@@ -118,7 +118,7 @@ theorem correct (result : Result cfg depth before first second)
   have count := ProductionPredicate.scope_sound (valid input member).exact.scope indexed
   refine ⟨after, ?_, fun c member ↦ equivalent.scoped_sparse (validAfter c member),
     fun c member ↦ equivalent.scoped_resources (floorsAfter c member)⟩
-  simpa only [selected_spine result offset above env yesName noName guard _ count] using replay
+  simpa only [selected_spine result offset above env yesName noName guard _ count] using! replay
 
 def thenProgram (result : ThenResult cfg depth before first second tail)
     (yesName noName : String) (guard : IdxExpr) : Prog :=
@@ -143,7 +143,7 @@ noncomputable def then_decoding (result : ThenResult cfg depth before first seco
       (thenTree result offset above env yesName noName guard) := by
   have ending := result.tailProof.decoding offset above env gadgets fuel
   simpa only [thenProgram, ProgramRelocation.program, Prog.spine, ScopedControlLowering.pack_move,
-    ScopedControlLowering.pack_spine, ScopedControlLowering.normalized ending] using
+    ScopedControlLowering.pack_spine, ScopedControlLowering.normalized ending] using!
     TargetContinuation.append (decoding result.choice offset above env gadgets fuel
       yesName noName guard) ending
 
@@ -187,7 +187,7 @@ theorem correct_then (result : ThenResult cfg depth before first second tail)
     positive rounds tailConditions (gadgets := gadgets) (fuel := fuel)
   refine ⟨after, ?_, tailValid, tailFloors⟩
   simpa only [thenTree, TargetContinuation.spine_attach, SourceComposition.expansion,
-    SourceExecution.expandBody] using SparseReplay.Derivation.seq choiceReplay tailReplay
+    SourceExecution.expandBody] using! SparseReplay.Derivation.seq choiceReplay tailReplay
 
 #verify_clean loop_decoding
 #verify_clean decoding

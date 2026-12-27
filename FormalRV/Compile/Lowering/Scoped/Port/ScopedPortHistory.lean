@@ -62,7 +62,7 @@ theorem taken (inside : Delta env offset above family before.position.bindings.p
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
     rw [ScopedGuardReturn.port_move]
     exact GuardExports.port_represents (valid original originalMember)
-  · simpa only [writes, List.flatMap_map, Function.comp_def] using ledger
+  · simpa only [writes, List.flatMap_map, Function.comp_def] using! ledger
 
 theorem skipped (env : Environment) (offset : IdxExpr) (above : Nat) (family : String)
     (before after : State) (input : PortHistory.Map) :
@@ -144,11 +144,11 @@ theorem leaf (result : ScopedLeafEmission.Result cfg caller position source)
         · rw [preparation_shape]
           rfl
         · rw [preparation_writes, reserved]
-          simpa only [ScopedCursorContext.update, shape] using
+          simpa only [ScopedCursorContext.update, shape] using!
             PortHistory.prepare cursor true species (env.eval source)
     | measure target reg index | frame target | rotation spec | conditional band target =>
         simpa only [ScopedCursorContext.newPorts, List.map_nil, List.nil_append,
-          ScopedCursorContext.update, shape] using
+          ScopedCursorContext.update, shape] using!
           refl env offset.logical above cursor.family caller.ports cursor.addressing.ancilla
 
 theorem Relates.trans (left : Relates env offset above before middle input intermediate)

@@ -99,7 +99,7 @@ theorem complete_cover (code : CodeBlock) (species : MagicKind) (base count : Id
     simp only [port, SystemSites.mem_keys, nexpr_eval]
     have offset_eq : base.eval env + offset = key.2 := by dsimp [offset]; omega
     have split : offset % width code species + index * width code species = offset := by
-      simpa [index, Nat.mul_comm] using decomposed
+      simpa [index, Nat.mul_comm] using! decomposed
     exact ⟨member.1, by omega, by omega⟩
   · rintro ⟨index, inside, member⟩
     exact port_contained code species base count (.lit index) env inside member

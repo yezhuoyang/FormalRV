@@ -76,7 +76,7 @@ theorem ports (env : Environment) (args : List (String × IdxExpr)) (base : IdxE
       intro item hi
       obtain ⟨original, ho, rfl⟩ := List.mem_map.mp hi
       exact represents env args base family original.1 original.2 (valid original ho))
-  simpa only [List.map_map, portChunk, Function.comp_def, port_history] using result
+  simpa only [List.map_map, portChunk, Function.comp_def, port_history] using! result
 
 def record (args : List (String × IdxExpr)) (base : IdxExpr)
     (entry : SymbolicRecordLookup.Entry) : SymbolicRecordLookup.Entry :=

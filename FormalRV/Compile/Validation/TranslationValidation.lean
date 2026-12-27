@@ -145,7 +145,7 @@ theorem read_sound (program : Prog) (p : Protocol) (h : read program = some p) :
     | nil =>
       simp [hr] at h
       subst q
-      simpa using readPrefix_sound program.spine p [] hr
+      simpa using! readPrefix_sound program.spine p [] hr
     | cons x xs => simp [hr] at h
 
 /-- All syntactic and addressing obligations, separately from quantum operator premises.

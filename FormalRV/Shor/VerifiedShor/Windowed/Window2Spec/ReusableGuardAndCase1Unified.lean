@@ -195,7 +195,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
     have h_target_decode : cuccaro_target_val bits 2
         (Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N c flagIdx 1)
           (update (cuccaro_input_F 2 false 0 acc) flagIdx false)) = acc := by
-      simpa using h_clean
+      simpa using! h_clean
     have h_bit := cuccaro_target_val_eq_implies_bits_match bits 2 acc _ hacc_lt
       h_target_decode ((q - 3) / 2) hi_lt
     rw [h_bit]
@@ -210,7 +210,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
     have h_read_zero : cuccaro_read_val bits 2
         (Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N c flagIdx 1)
           (update (cuccaro_input_F 2 false 0 acc) flagIdx false)) = 0 := by
-      simpa using h_clean
+      simpa using! h_clean
     have h_zero_lt : (0 : Nat) < 2^bits := Nat.two_pow_pos bits
     have h_bit := cuccaro_read_val_eq_implies_bits_match bits 2 0 _ h_zero_lt
       h_read_zero ((q - 4) / 2) hi_lt

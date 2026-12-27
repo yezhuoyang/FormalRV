@@ -76,19 +76,19 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
     Layout (familyValues v z e x y) := by
   rcases h with ⟨hn, hg, hp, hwe, hwm, hpass, hfit, hpw, hwz, hze, hec, hcr, hdim, hW⟩
   constructor
-  · simpa [familyValues] using hn
-  · simpa [familyValues] using hg
-  · simpa [familyValues] using hp
-  · simpa [familyValues] using hwe
-  · simpa [familyValues] using hwm
-  · simpa [familyValues] using hpass
-  · simpa [familyValues] using hfit
-  · simpa [familyValues] using hpw
-  · simpa [familyValues] using hwz
-  · simpa [familyValues, zoneStop] using hze
-  · simpa [familyValues, exponentStop] using hec
-  · simpa [familyValues] using hcr
-  · simpa [familyValues, recordStop] using hdim
-  · simpa [familyValues] using hW
+  · simpa [familyValues] using! hn
+  · simpa [familyValues] using! hg
+  · simpa [familyValues] using! hp
+  · simpa [familyValues] using! hwe
+  · simpa [familyValues] using! hwm
+  · simpa [familyValues] using! hpass
+  · simpa [familyValues] using! hfit
+  · simpa [familyValues] using! hpw
+  · simpa [familyValues] using! hwz
+  · simpa [familyValues, zoneStop] using! hze
+  · simpa [familyValues, exponentStop] using! hec
+  · simpa [familyValues] using! hcr
+  · simpa [familyValues, recordStop] using! hdim
+  · simpa [familyValues] using! hW
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedPassRow

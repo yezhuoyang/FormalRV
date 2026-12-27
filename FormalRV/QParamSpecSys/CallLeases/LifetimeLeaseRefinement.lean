@@ -82,11 +82,11 @@ theorem related_initial (entry : Nat) (actual : Ledger) (inputs : List Key)
     rw [← keys.length_eq, List.length_map]
     exact sane
   have actualNormalized := normalize_initial entry actual (actual.live.map Lease.key) rfl
-    ready clock (by simpa using sane)
+    ready clock (by simpa using! sane)
   constructor
   · rw [actualNormalized]
     simpa [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, List.map_map,
-      Function.comp_def] using
+      Function.comp_def] using!
       keys.map (fun key ↦ (⟨key, entry⟩ : Lease))
   · simp [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, max_eq_left peak]
   · simp [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, max_eq_left clock]

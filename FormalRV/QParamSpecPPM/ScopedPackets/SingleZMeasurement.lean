@@ -35,7 +35,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
   obtain ⟨C, hc, he⟩ := meas_pauli_pin cfg.ancBase cfg.dataOff cfg.measAnc r ae dim env
     [⟨q, .z, .q⟩]
   refine ⟨_, C, rfl, hc, ?_⟩
-  simpa only [groundAxis, List.map_cons, List.map_nil, wireOf, nexpr_eval] using he
+  simpa only [groundAxis, List.map_cons, List.map_nil, wireOf, nexpr_eval] using! he
 
 theorem channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
     (hMq : M ≠ q) (hcq : cb ≠ q) (hcM : cb ≠ M)
@@ -44,7 +44,7 @@ theorem channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
       c_eval (MeasurementCapsule.command dim q cb) ρ := by
   rw [measurement_channel_clean dim M cb [⟨q, .z⟩] hM (by simp)
     (by intro f hf; obtain rfl := List.mem_singleton.mp hf; exact hq)
-    (by simpa using hMq) (by simpa using hcq) hcM ρ hρ]
+    (by simpa using! hMq) (by simpa using! hcq) hcM ρ hρ]
   simp only [paulis, List.map_cons, List.map_nil, List.reverse_singleton, List.prod_cons,
     List.prod_nil, Matrix.one_mul, Matrix.mul_one, pauliMatrix]
   rw [← proj_eq_halfProj dim q hq true, ← proj_eq_halfProj dim q hq false]
@@ -69,7 +69,7 @@ theorem packet (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor)
       1 := by
   have hp := MeasurementPacket.packet gs sf cfg st ae dim env D M cursor q r hq hr hD hc hM
   refine ⟨hp.source, ?_, hp.region.target_congr ?_⟩
-  · simpa only [hm] using allocated cfg st ae dim env q r
+  · simpa only [hm] using! allocated cfg st ae dim env q r
   · intro ρ hρ
     exact channel dim _ M _ (by omega) hM (by omega) hqr (by omega) ρ
       (hρ M (by simp [RegionComposition.pool]))

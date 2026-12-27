@@ -37,7 +37,7 @@ def descending (code : CodeBlock) (decls : List (String × String × Nat))
     conv_lhs => rw [List.range_eq_range', List.reverse_range']
     simp
   simp only [SourceExecution.expandBody, reverse, List.map_map]
-  simpa only [List.range'_eq_map_range, List.map_map, Nat.zero_add] using result
+  simpa only [List.range'_eq_map_range, List.map_map, Nat.zero_add] using! result
 
 def guarded (code : CodeBlock) (decls : List (String × String × Nat))
     (calls : SourceExecution.CallExpansion) (ctx : Instrument.Context) (site : CSite)

@@ -128,7 +128,7 @@ theorem tail_clause_holds (F : Nat) (c : Ctx) (v : String → Nat)
   intro y _
   let cc := c.withVar "y" (y : ℂ)
   have vc (name : String) (hne : name ≠ "y") : cc.lookupVar name = (v name : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv name
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv name
   have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have he := dlogAfter_tail_zero F cc (.add (.var "P") (.lit 1)) (.var "y")
@@ -137,7 +137,7 @@ theorem tail_clause_holds (F : Nat) (c : Ctx) (v : String → Nat)
     (vc "w1" (by decide)) (vc "W1" (by decide))
     (evalF_add_nat _ _ _ _ _ _ 1 (valN_var _ _ _ _ _ (vc "P" (by decide)))
       (evalF_lit_any _ _ _ _)) (vy _)
-  exact holds_eq _ _ _ _ _ 0 0 (by simpa only [Nat.cast_zero] using he)
+  exact holds_eq _ _ _ _ _ 0 0 (by simpa only [Nat.cast_zero] using! he)
     (evalF_lit_any _ _ _ _) rfl
 
 /-- Both full discrete-log handoffs follow from the canonical top requires. -/
@@ -159,15 +159,15 @@ theorem dlog_clauses_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       omega) hn1 htop4
   refine ⟨?_, tail_clause_holds F c v hv T hT⟩
   intro i hi y _
-  have hip : i < v "P" := by simpa only [evalF_var_any, hv, toN_natCast] using hi
+  have hip : i < v "P" := by simpa only [evalF_var_any, hv, toN_natCast] using! hi
   have hpv := HoarePrimeAdmission.prime_values_of_top (G + 2) c v hv T hT htop4 i hip
   let ci := c.withVar "i" (i : ℂ)
   let cc := ci.withVar "y" (y : ℂ)
   have vci (name : String) (hni : name ≠ "i") : ci.lookupVar name = (v name : ℂ) := by
-    simpa [ci, Ctx.withVar, Ctx.lookupVar, Ne.symm hni] using hv name
+    simpa [ci, Ctx.withVar, Ctx.lookupVar, Ne.symm hni] using! hv name
   have vc (name : String) (hni : name ≠ "i") (hny : name ≠ "y") :
       cc.lookupVar name = (v name : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hny] using vci name hni
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hny] using! vci name hni
   have vi (f : Nat) : SExpr.evalF gDefs f cc (.var "i") = (i : ℂ) := by
     simp [cc, ci, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
@@ -209,7 +209,7 @@ private theorem window_power (W1 p g : Nat) (table values : Nat → Nat)
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun j hj ↦ ?_
   have he := (ZMod.natCast_eq_natCast_iff' _ _ _).mpr (h j (Finset.mem_range.mp hj))
-  simpa only [Nat.cast_pow] using he
+  simpa only [Nat.cast_pow] using! he
 
 private theorem residue_product (T : HoareDlogTables.Tables) (j w y p i d cl g h N mx m : Nat)
     (hbudget : j < 2 ^ (d - cl)) (hcl : cl ≤ d)

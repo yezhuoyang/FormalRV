@@ -141,7 +141,7 @@ theorem Adder.sumfb_eq_testBit_add (a b i : Nat) :
       = (a + b).testBit i := by
   -- Specialize the gen helper to b₀ = false (toNat = 0, so a + b + 0 = a + b).
   have h := Adder.sumfb_eq_testBit_add_gen false a b i
-  simpa [Bool.toNat] using h
+  simpa [Bool.toNat] using! h
 
 /-- **Small-instance validation** of the bridge at `(a=3, b=1)`.
     Sum = 4 = 0b100. Decide-witnesses confirm the statement

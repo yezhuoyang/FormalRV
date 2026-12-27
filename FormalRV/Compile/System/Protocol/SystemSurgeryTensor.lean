@@ -100,7 +100,7 @@ theorem signedMatrix_append (n : Nat) (p : PauliString) (q : Pauli)
 theorem signedMatrix_connection (n : Nat) (p : PauliString) (hp : p.ops.length = n) :
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) (SystemSurgery.connection p)) = signedMatrix n p ⊗ₖ X1 := by
-  simpa [SystemSurgery.connection, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, X1] using
+  simpa [SystemSurgery.connection, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, X1] using!
     signedMatrix_append n p .X hp
 
 /-- The retained bare observable acts only on the canonical carrier factor. -/
@@ -118,7 +118,7 @@ theorem signedMatrix_parent (n : Nat) (p : PauliString) (hp : p.ops.length = n) 
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) ⟨p.phase, p.ops ++ [.I]⟩) =
       signedMatrix n p ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  simpa only [pauliBQ, FormalRV.BQCode.Pauli.toMatrix_I_eq_one] using
+  simpa only [pauliBQ, FormalRV.BQCode.Pauli.toMatrix_I_eq_one] using!
     signedMatrix_append n p .I hp
 
 #verify_clean surgeryIndex_val

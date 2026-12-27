@@ -164,7 +164,7 @@ theorem certify_eq {timing : SysParams} {env : String → Nat}
       subst actualLedger
       simp [checkLedger, inputsUnique, peakBound, interval, runtimeBound,
         inputsPreserved, returnedCount, returnReady]
-      simpa only [List.all_eq_true, decide_eq_true_eq] using windows
+      simpa only [List.all_eq_true, decide_eq_true_eq] using! windows
   · rename_i missing
     exact False.elim (missing budget returned named namedReturn)
 
@@ -203,7 +203,7 @@ theorem Certificate.borrowed_present
     ∃ lease ∈ contract.ledger.live, lease.key = key := by
   have preserved := contract.inputsPreserved
   simp only [preservesInputs, Bool.and_eq_true] at preserved
-  simpa only [List.any_eq_true, beq_iff_eq] using List.all_eq_true.mp preserved.2 key member
+  simpa only [List.any_eq_true, beq_iff_eq] using! List.all_eq_true.mp preserved.2 key member
 
 theorem Certificate.no_borrowed_release
     (contract : Certificate timing env fields name start finish ops)
@@ -213,7 +213,7 @@ theorem Certificate.no_borrowed_release
   have preserved := contract.inputsPreserved
   simp only [preservesInputs, Bool.and_eq_true] at preserved
   have absent := List.all_eq_true.mp (List.all_eq_true.mp preserved.1 op member) key released
-  simpa using absent
+  simpa using! absent
 
 #verify_clean ordered_perm
 #verify_clean certifyFromRun

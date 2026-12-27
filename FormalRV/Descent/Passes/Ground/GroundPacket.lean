@@ -115,7 +115,7 @@ theorem GPR.embed [Lowers gs ae dim L] {s0 s1 : ACursor} {lo hi : Nat} {o : GExp
       (off + o.eval env ae) D M lo hi src T Cp Cs ε) :
     GPR cfg s0 s1 ae dim L env off D M lo hi (.embed o src)
       [.embed (.lit (o.eval env ae)) (QParamPPMAST.seqAll T)] Cp Cs ε :=
-  ⟨Lowers.embed h.source, by simpa [QParamPPMAST.seqAll] using h.allocated.embed _,
+  ⟨Lowers.embed h.source, by simpa [QParamPPMAST.seqAll] using! h.allocated.embed _,
     h.region⟩
 
 /-- A decided `if`: the ground target is the chosen branch. -/
@@ -146,7 +146,7 @@ theorem GPR.cond [Lowers gs ae dim L] {s0 s1 : ACursor} {lo hi : Nat} {k : GExpr
       [.cond ⟨.lit (k.eval env ae), .c⟩ (QParamPPMAST.seqAll T)]
       (Com.meas (k.eval env ae) Cp Com.cskip) (Com.meas (k.eval env ae) Cs Com.cskip) ε :=
   ⟨Lowers.cif h.source,
-    by simpa [QParamPPMAST.seqAll] using allocated_cond h.allocated, h.region.cond hk⟩
+    by simpa [QParamPPMAST.seqAll] using! allocated_cond h.allocated, h.region.cond hk⟩
 
 /-! ## Unrolled loops -/
 
@@ -176,12 +176,12 @@ theorem TChain.fold {T : Nat → List QParamPPMAST}
           (c_eval (ks.foldl (fun C k ↦ Com.useq C (S k)) Cs))
           (e0 + (ks.map ε).sum) := by
   induction h with
-  | nil s r => intro _ _ A _ _ _ ha hc; simpa using And.intro ha hc
+  | nil s r => intro _ _ A _ _ _ ha hc; simpa using! And.intro ha hc
   | @cons s0' s1' s2' r0' r1' r2' k ks alloc region tail ih =>
       intro s0 r0 A Cp Cs e0 ha hc
       have := ih (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha alloc)
         ((hc.seq region).ideal_congr (c_eval_useq_fn Cs (S k)))
-      simpa [List.flatMap_cons, List.append_assoc, add_assoc] using this
+      simpa [List.flatMap_cons, List.append_assoc, add_assoc] using! this
 
 theorem rel_foldl_foldr (S : Nat → BaseCom dim) :
     ∀ (ks : List Nat) (A : BaseCom dim),
@@ -210,7 +210,7 @@ theorem GPR.forRange [Lowers gs ae dim L] {lo hi : GExpr} (hD : D ≤ r0) (hr : 
       (((List.range (hi.eval env ae - lo.eval env ae)).map ε).sum) := by
   obtain ⟨ha, hc⟩ := chain.fold (A := []) (AllocatedAs.nop cfg s0 ae dim [])
     (OCapsule.skip r0 hD hr hM)
-  exact ⟨Lowers.forRange S trips, by simpa using ha, by simpa using hc⟩
+  exact ⟨Lowers.forRange S trips, by simpa using! ha, by simpa using! hc⟩
 
 /-- A head-first loop: the same trips, the source's right-nested sequence. -/
 theorem GPR.forRangeH [Lowers gs ae dim L] {lo hi : GExpr} (hD : D ≤ r0) (hr : r0 ≤ M) (hM : M < dim)
@@ -230,8 +230,8 @@ theorem GPR.forRangeH [Lowers gs ae dim L] {lo hi : GExpr} (hD : D ≤ r0) (hr :
       ((List.range (hi.eval env ae - lo.eval env ae)).foldl (fun C k ↦ Com.useq C (P k)) Com.cskip)
       (c_eval ((List.range (hi.eval env ae - lo.eval env ae)).foldl
         (fun C k ↦ Com.useq C (S k)) Com.cskip))
-      (((List.range (hi.eval env ae - lo.eval env ae)).map ε).sum) := by simpa using hc
-  exact ⟨Lowers.forRangeH S trips, by simpa using ha,
+      (((List.range (hi.eval env ae - lo.eval env ae)).map ε).sum) := by simpa using! hc
+  exact ⟨Lowers.forRangeH S trips, by simpa using! ha,
     hc'.source_congr (rel_trans (rel_foldl_foldr S _ _) (rel_skipL _))⟩
 
 /-- A descending loop: trips in decreasing binder order. -/
@@ -246,6 +246,6 @@ theorem GPR.forRangeDown [Lowers gs ae dim L] {hi : GExpr} (hD : D ≤ r0) (hr :
       (((List.range (hi.eval env ae)).reverse.map ε).sum) := by
   obtain ⟨ha, hc⟩ := chain.fold (A := []) (AllocatedAs.nop cfg s0 ae dim [])
     (OCapsule.skip r0 hD hr hM)
-  exact ⟨Lowers.forRangeDown S trips, by simpa using ha, by simpa using hc⟩
+  exact ⟨Lowers.forRangeDown S trips, by simpa using! ha, by simpa using! hc⟩
 
 end FormalRV.Descent.Passes

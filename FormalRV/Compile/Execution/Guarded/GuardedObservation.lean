@@ -60,7 +60,7 @@ theorem simulates_skip (leaf : Instrument.LeafAlgebra L)
     (observation : P → Instrument.State L) (invariant : P → Prop) :
     Simulates leaf observation invariant invariant .skip (fun state ↦ [state]) := by
   intro state hs
-  exact ⟨rfl, fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using hs⟩
+  exact ⟨rfl, fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using! hs⟩
 
 private theorem collect_map (step : Instrument.Step L) (target : P → List P)
     (observation : P → Instrument.State L) (states : List P)
@@ -107,7 +107,7 @@ theorem simulates_guard (leaf : Instrument.LeafAlgebra L)
       (fun state ↦ if predicate state then taken state else [reserve state]) := by
   intro state hs
   by_cases hp : predicate state = true
-  · simpa only [SourceExecution.run, hselector state hs, hp, ite_true] using hbody state hs
+  · simpa only [SourceExecution.run, hselector state hs, hp, ite_true] using! hbody state hs
   · have hp' : predicate state = false := Bool.eq_false_iff.mpr hp
     constructor
     · simp only [SourceExecution.run, hselector state hs, hp', Bool.false_eq_true, ite_false,

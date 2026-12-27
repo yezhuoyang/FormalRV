@@ -135,26 +135,26 @@ theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [onePrimeBody]
   exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gLoop1_elab_cost eenv lenv (f + 31) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
-      W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [nexpr_eval] using ht1) hw1p hD2)
+      W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [nexpr_eval] using! ht1) hw1p hD2)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gLoop2_elab_cost eenv lenv (f + 29) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
-        hDv hcl (by simpa [nexpr_eval] using hpm1) hcl2)
+        hDv hcl (by simpa [nexpr_eval] using! hpm1) hcl2)
       (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (gLoop3_elab_cost_gen eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
           w3v W3av W3bv eLv pmodv t3cv tanf hanf hw3p hw3 hWA hWB hell
-          (by simpa [nexpr_eval] using hpmod) (by simpa [nexpr_eval] using ht3c))
+          (by simpa [nexpr_eval] using! hpmod) (by simpa [nexpr_eval] using! ht3c))
         (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           -- The source call receives `f + 52`; the existing loop proof needs 38 levels.
           (gLoop4_elab_cost eenv lenv (f + 14) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
             w4v W4v eFv trv t4v tanf tbar hanf hbar hw4 hW4 hfv htr
-            (by simpa [nexpr_eval] using ht4) hw4p)
+            (by simpa [nexpr_eval] using! ht4) hw4p)
           (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
             (gUnloop3_elab_cost_gen eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
               w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar hanf hbar hw3p hw3 hWA hWB hell
-              (by simpa [nexpr_eval] using hpmod) (by simpa [nexpr_eval] using ht3b)
-              (by simpa [nexpr_eval] using ht3c) hf1)
+              (by simpa [nexpr_eval] using! hpmod) (by simpa [nexpr_eval] using! ht3b)
+              (by simpa [nexpr_eval] using! ht3c) hf1)
             (gUnloop2_elab_cost eenv lenv (f + 26) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
-              hDv hcl (by simpa [nexpr_eval] using hpm1) hcl2)))))
+              hDv hcl (by simpa [nexpr_eval] using! hpm1) hcl2)))))
 
 /-! ### §31d The three `OnePrime` lines, off the parse -/
 
@@ -255,21 +255,21 @@ theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
       evalF_app_any gDefs (F + 4) c "toffOnePrime" "toffOnePrime" [iE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=
       (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using! hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
   have e1 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffL1" [.var "W1", .var "w1", .var "D"])
       = (((l1Total W1v w1v mv Dv t1v tanf).toff : ℕ) : ℂ) := by
     rw [l1Total_toff_eq W1v w1v mv Dv t1v tanf hD1]
@@ -338,21 +338,21 @@ theorem measOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
       evalF_app_any gDefs (F + 4) c "measOnePrime" "measOnePrime" [iE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=
       (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using! hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
   have e1 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "measL1" [.var "W1", .var "w1", .var "D"])
       = (((l1Total W1v w1v mv Dv t1v tanf).meas : ℕ) : ℂ) := by
     rw [l1Total_meas_eq W1v w1v mv Dv t1v tanf hD1]
@@ -443,36 +443,36 @@ theorem cliffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   set c1 : Ctx := { c with vars :=
       (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 6) c a))) ++ c.vars } with hc1
   have hi' : c1.lookupVar "i" = ((iv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hi]
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
-  have hmv' : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hmv
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
+  have hmv' : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hmv
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using! hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
   have htr' : c1.lookupVar "trunc" = ((trv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using htr
+    rw [hc1]; simpa [Ctx.lookupVar] using! htr
   have hps' : c1.lookupVar "primeStride" = ((psv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hps
+    rw [hc1]; simpa [Ctx.lookupVar] using! hps
   have ho1' : c1.lookupVar "offL1" = ((o1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using ho1
+    rw [hc1]; simpa [Ctx.lookupVar] using! ho1
   have ho3a' : c1.lookupVar "offL3a" = ((o3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using ho3a
+    rw [hc1]; simpa [Ctx.lookupVar] using! ho3a
   have ho3b' : c1.lookupVar "offL3b" = ((o3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using ho3b
+    rw [hc1]; simpa [Ctx.lookupVar] using! ho3b
   have ho3c' : c1.lookupVar "offL3c" = ((o3cv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using ho3c
+    rw [hc1]; simpa [Ctx.lookupVar] using! ho3c
   have ho4' : c1.lookupVar "offL4" = ((o4v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using ho4
+    rw [hc1]; simpa [Ctx.lookupVar] using! ho4
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
   -- the four `pAt(i)` reads and the four cube offsets, each once

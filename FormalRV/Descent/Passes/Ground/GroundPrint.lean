@@ -174,7 +174,7 @@ theorem inst_measNorm (genv : PPMGadgetEnv) (ae : ArrEnv) :
 theorem instOver_inv : ∀ (ks : List Nat) (g : Nat → Option (List QParamPPMAST))
     (G : List QParamPPMAST), instOver ks g = some G →
       ∃ L : Nat → List QParamPPMAST, (∀ k ∈ ks, g k = some (L k)) ∧ G = ks.flatMap L
-  | [], _, G, h => ⟨fun _ ↦ [], by simp, by simpa [instOver] using h.symm⟩
+  | [], _, G, h => ⟨fun _ ↦ [], by simp, by simpa [instOver] using! h.symm⟩
   | k :: ks, g, G, h => by
       simp only [instOver, Option.bind_eq_bind] at h
       obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
@@ -186,7 +186,7 @@ theorem instOver_inv : ∀ (ks : List Nat) (g : Nat → Option (List QParamPPMAS
       · by_cases hjk : j = k
         · subst hjk; simp [hx]
         · simp only [hjk, ite_false]
-          exact hL j (by simpa [hjk] using hj)
+          exact hL j (by simpa [hjk] using! hj)
       · rw [← h]
         simp only [List.flatMap_cons]
         congr 1
@@ -302,7 +302,7 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
         simp only [inst] at h
         obtain ⟨L, hL, rfl⟩ := instOver_inv _ _ G h
         show Inst _ ae env (.forRangeDown v hi (normApp b)) _
-        exact Inst.forRangeDown (fun k hk ↦ ih _ b (L k) (hL k (by simpa using hk)))
+        exact Inst.forRangeDown (fun k hk ↦ ih _ b (L k) (hL k (by simpa using! hk)))
     | call name args place =>
         simp only [inst, Option.bind_eq_bind] at h
         obtain ⟨g, hg, h⟩ := Option.bind_eq_some_iff.mp h
@@ -315,10 +315,10 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
           have hg' : (mapBodies normApp genv).find? (fun g ↦ g.name == name) =
               some { g with body := normApp g.body } := by
             rw [find_mapBodies, hg]; rfl
-          have := Inst.call (s := s) hg' (by simpa using har) hs hx
+          have := Inst.call (s := s) hg' (by simpa using! har) hs hx
           show Inst _ ae env (.call name args place) G
           cases s <;>
-            (simp only [Option.pure_def, Option.some.injEq] at h; subst h; simpa using this)
+            (simp only [Option.pure_def, Option.some.injEq] at h; subst h; simpa using! this)
     | gate g => simp [inst] at h
     | rot r => simp [inst] at h
     | frameC r => simp [inst] at h
@@ -346,6 +346,6 @@ theorem inst_printed (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (p : QPa
       printedLib genv := by
     simp [printedLib, mapBodies, List.map_map, Function.comp_def, printed, railNorm]
   rw [hlib] at h3
-  simpa [printed, railNorm] using h3
+  simpa [printed, railNorm] using! h3
 
 end FormalRV.Descent.Passes

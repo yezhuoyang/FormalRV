@@ -33,8 +33,8 @@ theorem atom (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
           (ZeroFrame.valid env "LogicalAncilla" p code decls name
             ((Protocol.check_iff _ _ _ _).mp valid))
       · simpa only [decoded, ValidationTraversal.CallFrame.protocol, ZeroFrame.target]
-          using factors
-      · simpa only [decoded, pair] using fresh
+          using! factors
+      · simpa only [decoded, pair] using! fresh
 
 theorem matched (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
     (h : PreparationMatch.Atom code decls before (.leaf ctx (.measP source destination))

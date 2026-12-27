@@ -159,41 +159,41 @@ private theorem modular_holds :
       show Int.fdiv 3 2 = 1 from rfl, show Int.fdiv 436 2 = 218 from rfl]
   all_goals first
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 1
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 1
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 436
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 436
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 196
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 196
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 136
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 136
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 423
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 423
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 281
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 281
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 256
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 256
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 268
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 268
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 16
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 16
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 355
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 355
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 4
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 4
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 109
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 109
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 2
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 2
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 218
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 218
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 169
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 169
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 181
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 181
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 82
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 82
     | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 421
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 421
 
 
 private theorem phase_holds :
@@ -273,7 +273,7 @@ private theorem requires_of_modular
   all_goals norm_num [Int.fdiv, Int.toNat]
   · intro k hk
     exact truth_words_fit k
-  · simpa only [Int.natCast_eq_zero, zpow_natCast] using order_guard
+  · simpa only [Int.natCast_eq_zero, zpow_natCast] using! order_guard
   · intro k hk
     interval_cases k <;> norm_num [Int.emod]
   · intro k hk

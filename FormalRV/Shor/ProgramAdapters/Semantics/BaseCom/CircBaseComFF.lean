@@ -518,7 +518,7 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
         | .CX _ _, _ => rfl
         | .Rz _ _, _ => rfl
         | .ctrl _ (.Rz _ _), _ => rfl
-      have hp : Circ.parBody b = true := by simpa [lowerReady] using hlr
+      have hp : Circ.parBody b = true := by simpa [lowerReady] using! hlr
       show (match Circ.parBody b with | false => none | true => _).isSome = true
       rw [hp]
       refine ff_parity_fold_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
@@ -914,7 +914,7 @@ theorem branchOnRecord_is_record_dependent (dim w : Nat) (A B : DensityMat dim) 
   · show (if (w == w) then A = A else A = B)
     simp
   · show ¬ (if false then A = A else A = B)
-    simpa using hAB
+    simpa using! hAB
 
 /-! ### §FF-H.4 numerical validation first — what `mzRecord` actually does, before any rule
 

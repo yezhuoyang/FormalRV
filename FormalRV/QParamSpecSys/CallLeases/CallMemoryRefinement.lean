@@ -46,7 +46,7 @@ theorem borrowed_partition (inputs : List Key) (ledger : Ledger)
     exact ⟨And.right, fun member ↦ ⟨present member, member⟩⟩
   have split := (List.filter_append_perm inputs.contains (ledger.live.map Lease.key)).symm
   have result := split.trans (same.append_right _)
-  simpa [retained, List.filter_map] using result
+  simpa [retained, List.filter_map] using! result
 
 structure LocalSnapshot where
   id : Nat
@@ -96,7 +96,7 @@ theorem private_sum_bound (locals : List LocalSnapshot) :
   induction locals with
   | nil => simp
   | cons snapshot rest ih =>
-    simpa [LocalSnapshot.privateKeys] using Nat.add_le_add snapshot.privateBound ih
+    simpa [LocalSnapshot.privateKeys] using! Nat.add_le_add snapshot.privateBound ih
 
 /-- This relation records ownership, not a resource bound or an assumed global execution. -/
 structure Snapshot (reserved : CallMemory.State) (physical : Ledger) where
@@ -128,16 +128,16 @@ def Snapshot.of_two (reserved : CallMemory.State) (physical : Ledger)
   have rightPart := borrowed_partition right.summary.borrowed right.localState
     right.borrowedUnique right.localUnique right.borrowedPresent
   have both := (partition.map Lease.key).trans (by
-    simpa only [List.map_append] using leftPart.append rightPart)
+    simpa only [List.map_append] using! leftPart.append rightPart)
   have swap : ((left.summary.borrowed ++ left.privateKeys) ++
       (right.summary.borrowed ++ right.privateKeys)).Perm
       ((left.summary.borrowed ++ right.summary.borrowed) ++
         (left.privateKeys ++ right.privateKeys)) := by
-    simpa only [List.append_assoc] using
+    simpa only [List.append_assoc] using!
       (List.perm_append_comm (l₁ := left.privateKeys) (l₂ := right.summary.borrowed)).append_right
         right.privateKeys |>.append_left left.summary.borrowed
   refine ⟨[left, right], frames, ?_⟩
-  simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using
+  simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using!
     (both.trans swap).trans
       (outside.symm.append_right (left.privateKeys ++ right.privateKeys))
 
@@ -164,11 +164,11 @@ theorem run_two {timing : SysParams} {env : String → Nat}
   have leftWithin : LifetimeInterleaving.within left.summary.footprint
       (initial left.summary.borrowed) := by
     intro key member
-    exact List.mem_append_left _ (by simpa [initial, List.map_map] using member)
+    exact List.mem_append_left _ (by simpa [initial, List.map_map] using! member)
   have rightWithin : LifetimeInterleaving.within right.summary.footprint
       (initial right.summary.borrowed) := by
     intro key member
-    exact List.mem_append_left _ (by simpa [initial, List.map_map] using member)
+    exact List.mem_append_left _ (by simpa [initial, List.map_map] using! member)
   have count := outside.length_eq
   simp only [List.length_map, List.length_append] at count
   have budget : left.localState.peak + right.localState.peak ≤ CallMemory.demand reserved := by

@@ -166,11 +166,11 @@ theorem mergeRotsAux_run (distinct : DistinctWires) (Good : List PFactorS → Pr
                 have hrun := findPartner_run distinct Good E laws r hr tail n rest hp ht
                 split
                 next hn =>
-                  have hn' : n = r.neg := by simpa using hn
+                  have hn' : n = r.neg := by simpa using! hn
                   subst n
                   simp only [run_cons, ih _ hrest]
                   rw [hrun, mul_assoc]
-                  simpa using congrArg (fun x ↦ run E rest * x) (laws.same d r hr hm).symm
+                  simpa using! congrArg (fun x ↦ run E rest * x) (laws.same d r hr hm).symm
                 next hn =>
                   have hn' : n = !r.neg := by cases n <;> cases hrn : r.neg <;> simp_all
                   rw [ih _ hrest, run_cons, hrun, mul_assoc, hn', laws.opposite r hr, mul_one]

@@ -54,7 +54,7 @@ private theorem Adder_carry_top_eq_testBit_sum
   have ha_top : a.testBit bits = false := Nat.testBit_lt_two_pow ha
   have hb_top : b.testBit bits = false := Nat.testBit_lt_two_pow hb
   simp only [Adder.sumfb, ha_top, hb_top, Bool.toNat, Nat.add_zero] at h_sumfb
-  simpa using h_sumfb
+  simpa using! h_sumfb
 
 /-! ## Arithmetic carry-out helper -/
 

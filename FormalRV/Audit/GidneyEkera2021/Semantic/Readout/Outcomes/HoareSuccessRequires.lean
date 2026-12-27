@@ -92,9 +92,9 @@ private theorem prime_of_source_clause (F : Nat) (high : Bool) (d N : Nat) (c : 
   specialize h a halt
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
   have haV : SExpr.evalF geDefs (F + 1) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   rcases h with h | h

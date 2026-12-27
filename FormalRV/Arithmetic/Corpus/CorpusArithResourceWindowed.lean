@@ -640,15 +640,15 @@ theorem v_winSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat
           (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
       = ((winCliff W WD BITS TVa TO j : Nat) : ℂ) := by
   have hw' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hw
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hw
   have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((BITS : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hb
   have hto' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hto
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hto
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   have hTc' : ∀ i, (c.withVar "j" ((j : ℕ) : ℂ)).lookupArr "T" i = ((TVa i : ℕ) : ℂ) := by
-    intro i; simpa [Ctx.withVar] using hTc i
+    intro i; simpa [Ctx.withVar] using! hTc i
   have hoff : SExpr.evalF wdD (F+2) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.add (SExpr.var "tOff")
         (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))))
@@ -688,7 +688,7 @@ theorem wdWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat) (TV
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W WD BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hwd)) hTc),
       sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdWindowedMul_resource_is_the_parse] at hmem
@@ -725,7 +725,7 @@ theorem wdWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W WD BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hwd)) hTc),
       sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.sum "j" (SExpr.var "numWin")
@@ -846,7 +846,7 @@ theorem wdWindowedMulCircuit_specCostOK (F : Nat) (c : Ctx) (W BITS TO NW : Nat)
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb)) hTc),
       sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdWindowedMulCircuit_resource_is_the_parse] at hmem
@@ -883,7 +883,7 @@ theorem wdWindowedMulCircuit_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W BIT
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb)) hTc),
       sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.sum "j" (SExpr.var "numWin")
@@ -1003,7 +1003,7 @@ theorem wdComposedModExp_specCostOK (F : Nat) (c : Ctx) (NM W BITS TO NW : Nat)
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb)) hTc),
       sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdComposedModExp_resource_is_the_parse] at hmem
@@ -1047,7 +1047,7 @@ theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
-        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb)) hTc),
       sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.mul (SExpr.var "numMults")
@@ -1540,17 +1540,17 @@ theorem v_grayWinSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat →
           (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
       = ((grayWinCliff W WD BITS TVa TO j : Nat) : ℂ) := by
   have hw' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hw
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hw
   have hwd' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "W" = ((WD : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hwd
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hwd
   have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((BITS : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hb
   have hto' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hto
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hto
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   have hTc' : ∀ i, (c.withVar "j" ((j : ℕ) : ℂ)).lookupArr "T" i = ((TVa i : ℕ) : ℂ) := by
-    intro i; simpa [Ctx.withVar] using hTc i
+    intro i; simpa [Ctx.withVar] using! hTc i
   have hoff : SExpr.evalF wdD (F+2) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.add (SExpr.var "tOff")
         (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))))

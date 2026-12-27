@@ -53,7 +53,7 @@ theorem amplitude_value (de : DefEnv) (fuel w a x : Nat) (c : Ctx)
       c.lookupAmp "α" (a + 2 ^ w * x) := by
   let cx := familyContext c a x
   have hw' : cx.lookupVar "w" = (w : ℂ) := by
-    simpa [cx, familyContext, Ctx.withVar, Ctx.lookupVar] using hw
+    simpa [cx, familyContext, Ctx.withVar, Ctx.lookupVar] using! hw
   have ha : cx.lookupVar "a" = (a : ℂ) := by simp [cx, familyContext, Ctx.withVar, Ctx.lookupVar]
   have hx : cx.lookupVar "x" = (x : ℂ) := by simp [cx, familyContext, Ctx.withVar, Ctx.lookupVar]
   have hv : SExpr.evalF de fuel cx amplitudeIndex =
@@ -131,10 +131,10 @@ theorem familyKet_toVec_single_piece (F dim w bits : Nat) (c : Ctx)
     apply Nat.div_eq_of_lt_le <;> omega
   have h := accumulatorBound_value F bits bits bits
     (c.withVar "a" (a : ℂ))
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hg)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hp) (by omega)
-  simpa only [hn, Nat.one_mul] using h
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hg)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hp) (by omega)
+  simpa only [hn, Nat.one_mul] using! h
 
 /-- The finite labels are precisely the two authored summation indices. -/
 def familyIndices (w bits : Nat) : Finset (Nat × Nat) :=

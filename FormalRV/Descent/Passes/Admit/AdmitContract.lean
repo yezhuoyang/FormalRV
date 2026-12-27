@@ -113,7 +113,7 @@ theorem libK_of_mem (h : ∀ d ∈ gs, ∀ R, dict d.body = some R → ∀ env o
   have hmem : d ∈ gs := List.mem_of_find?_eq_some hd
   have hname : d.name = g := by
     have := List.find?_some hd
-    simpa using this
+    simpa using! this
   subst hname
   exact h d hmem R hR env off hpre
 

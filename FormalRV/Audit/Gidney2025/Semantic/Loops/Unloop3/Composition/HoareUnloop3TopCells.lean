@@ -872,7 +872,7 @@ theorem rd_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withRD]
   by_cases hs : s = "res"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withRD]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withRD, hs, hd, Ne.symm hs, Ne.symm hd] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withRD, hs, hd, Ne.symm hs, Ne.symm hd] using! hv s
 
 
 #verify_clean layout_of_requires

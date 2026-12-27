@@ -25,7 +25,7 @@ private theorem sqrt_coefficient : (Real.sqrt 2 : ℂ) / 2 = 1 / (Real.sqrt 2 : 
     rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
     norm_num
   apply (div_eq_div_iff (by norm_num) hn).mpr
-  simpa only [← pow_two, one_mul] using hs
+  simpa only [← pow_two, one_mul] using! hs
 
 theorem t_column : column (PreparationExecution.ket .tState) = TPreparation.prepT := by
   ext i j
@@ -33,7 +33,7 @@ theorem t_column : column (PreparationExecution.ket .tState) = TPreparation.prep
     simp [column, PreparationExecution.ket, MagicStateTeleport.tKet, TPreparation.prepT,
       tMatrix, hMatrix, proj0, Matrix.mul_apply, Fin.sum_univ_two, EightTToCCZ.ω,
       div_eq_mul_inv]
-  all_goals simpa only [div_eq_mul_inv, one_mul] using sqrt_coefficient.symm
+  all_goals simpa only [div_eq_mul_inv, one_mul] using! sqrt_coefficient.symm
 
 theorem y_column : column (PreparationExecution.ket .yState) =
     QuarterRotEncapsulation.prepY := by
@@ -42,7 +42,7 @@ theorem y_column : column (PreparationExecution.ket .yState) =
     simp [column, PreparationExecution.ket, QuarterRotChannel.yKet,
       QuarterRotEncapsulation.prepY, sMatrix, hMatrix, proj0, Matrix.mul_apply,
       Fin.sum_univ_two, div_eq_mul_inv]
-  all_goals simpa only [div_eq_mul_inv, one_mul] using sqrt_coefficient.symm
+  all_goals simpa only [div_eq_mul_inv, one_mul] using! sqrt_coefficient.symm
 
 theorem t_invariant :
     σx * column (PreparationExecution.ket .tState) =

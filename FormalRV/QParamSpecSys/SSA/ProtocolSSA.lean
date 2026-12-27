@@ -41,7 +41,7 @@ theorem advance_keys (P : SysParams) (env : String → Nat) (s : State) (op : Sy
   all_goals
     have noWrites : recordKeys env op.writes = [] := by
       simp only [recordsOK, kind, Bool.and_eq_true] at valid
-      simpa using valid.2.1.2
+      simpa using! valid.2.1.2
     rw [noWrites, List.append_nil]
     apply List.map_congr_left
     intro record _

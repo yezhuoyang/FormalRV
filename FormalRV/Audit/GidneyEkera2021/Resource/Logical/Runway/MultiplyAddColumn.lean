@@ -154,9 +154,9 @@ theorem gMultiplyAddRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (
           (.lit (tszE.eval eenv aenv)))
         (.add (.lit (cbE.eval eenv aenv)) (.mul (.var "k") (maStride (.lit we) (.lit wm)
           (.lit (WE.eval eenv aenv)))))
-        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using hw2)
+        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using! hw2)
       simp only [nexpr_eval] at h
-      simpa [nexpr_eval, hW6] using h)
+      simpa [nexpr_eval, hW6] using! h)
     ((GExpr.lit (nwmE.eval eenv aenv)).eval eenv aenv - (GExpr.lit 0).eval eenv aenv)
   refine Eq.trans (cost_seq hfold (cost_seq hloop hunfold)) ?_
   simp only [nexpr_eval, maRwCost, laSumCost, Nat.sub_zero]

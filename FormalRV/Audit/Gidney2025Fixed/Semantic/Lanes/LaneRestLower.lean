@@ -1109,7 +1109,7 @@ include hv in
 theorem hvU (s : String) (hs : s ∉ ["k", "t", "cb"]) :
     ((List.find? (fun p ↦ p.1 == s) env).map (·.2)).getD 0 = u s := by
   have := hv s hs
-  simpa [FormalRV.Symbolic.NExpr.eval] using this
+  simpa [FormalRV.Symbolic.NExpr.eval] using! this
 
 include hv in
 /-- lane `k`'s second loop at trip `t` -/
@@ -1319,7 +1319,7 @@ theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
     (elabAt lGadgets aenv (G + 62) env (.call "gRestL" args .idM)).toBaseCom aenv (u "dim") env 0 =
       some (restCmdsR u TB aenv tb t (u "K")) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit t, .lit cbR] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 61) env rest_find args rfl, hlit, rest_subst, elab_forRange]
   have hK : (GExpr.var "K").eval env aenv - (GExpr.lit 0).eval env aenv = u "K" := by
     rw [hv "K" (by decide)]; rfl

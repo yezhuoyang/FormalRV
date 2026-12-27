@@ -215,7 +215,7 @@ theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
       (v_oh1_gen msD (F+2) _ W1 6 rfl) (v_ps2_gen msD (F+2) _ W2 3 rfl))
     (evalF_mul_nat msD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (v_ohSum_gen msD ms_popc_lookup ms_bit_lookup F _ W1 W2 TO TVa rfl rfl rfl
-        (fun n => by simpa using hTc n)))
+        (fun n => by simpa using! hTc n)))
 
 /-! ### §3c The column -/
 

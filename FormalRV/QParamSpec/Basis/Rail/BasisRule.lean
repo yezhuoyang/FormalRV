@@ -298,7 +298,7 @@ theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c
   have h' : Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)) * ρ
       * (Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)))ᴴ = ρ := h
   rw [hz] at h'
-  simpa using h'.symm
+  simpa using! h'.symm
 
 /-! ## §5 The loop rule — a `for` is a fold, and it relabels
 

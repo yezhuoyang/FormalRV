@@ -139,8 +139,8 @@ theorem verified (dim Q CB theta phaseNum phaseDen fuel : Nat)
         raw_realizes dim Q CB theta phaseNum phaseDen⟩
   | preservedClauses => exact preserved_clauses
   | localCompilation =>
-      simpa [q, r, nexpr_eval, runEnv] using certificate dim
-        (runEnv Q CB theta phaseNum phaseDen) (by simpa [q, nexpr_eval, runEnv] using
+      simpa [q, r, nexpr_eval, runEnv] using! certificate dim
+        (runEnv Q CB theta phaseNum phaseDen) (by simpa [q, nexpr_eval, runEnv] using!
           (show Q < dim by omega))
   | cleanResources => exact cleanOn_nil _
   | localFrame => exact ⟨frameClosed_id _ _ _, cleanOn_nil _, fun _ ↦ rfl⟩

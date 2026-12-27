@@ -93,7 +93,7 @@ theorem reset_resource_local (dim : Nat) (W : List Nat) (P : Square dim)
   | cons w W ih =>
     have hw := hP w (by simp)
     exact ⟨⟨(hw.proj true).symm, (hw.proj false).symm,
-      by simpa only [ComCommutesOp, uc_eval_X_eq] using (hw σx).symm, trivial⟩,
+      by simpa only [ComCommutesOp, uc_eval_X_eq] using! (hw σx).symm, trivial⟩,
       ih (fun v hv ↦ hP v (List.mem_cons_of_mem w hv))⟩
 
 /-- The reset set is explicitly disjoint from the actual interpreted postcondition wires. -/
@@ -116,14 +116,14 @@ theorem assertionHolds_reset (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     apply reset_resource_local
     intro w hwW
     apply PostconditionLocality.writer_proj_commutesAt
-    exact List.disjoint_left.mp (by simpa only [postDisjoint, hw] using hdis) hwW
+    exact List.disjoint_left.mp (by simpa only [postDisjoint, hw] using! hdis) hwW
   | none =>
     apply reset_absorbed
     intro w hwW
     have hn : w ∉ Ket.wires de fuel c post.ket :=
-      List.disjoint_left.mp (by simpa only [postDisjoint, hw] using hdis) hwW
+      List.disjoint_left.mp (by simpa only [postDisjoint, hw] using! hdis) hwW
     simp only [restWires, List.mem_filter, List.mem_range]
-    exact ⟨hW w hwW, by simpa using hn⟩
+    exact ⟨hW w hwW, by simpa using! hn⟩
 
 /-- An arbitrary approximation witness can be made clean with an explicitly amplified error. -/
 theorem clean_comparison (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -141,7 +141,7 @@ theorem clean_comparison (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     _ ≤ ExactChannelBounds.factor (resetChain dim W) * ‖ρ - σ‖ :=
       reset_lipschitz dim W ρ σ
     _ ≤ (ExactChannelBounds.factor (resetChain dim W) * e) * ‖ρin‖ := by
-      simpa only [mul_assoc] using mul_le_mul_of_nonneg_left he
+      simpa only [mul_assoc] using! mul_le_mul_of_nonneg_left he
         (ExactChannelBounds.factor_nonneg (resetChain dim W))
 
 variable {dim D M lo hi : Nat} {Cp Cs : BaseCom dim}
@@ -171,7 +171,7 @@ theorem packet_reset_lowering
       (J ∘ forgetRest dim (pool M lo hi)) ε := by
   intro ρ hρ
   simpa only [Function.comp_apply, reset_fixes dim (pool M lo hi) (c_eval Cs ρ)
-    (packet.source_preserves lo hi packet.record_after packet.record_before ρ hρ)] using
+    (packet.source_preserves lo hi packet.record_after packet.record_before ρ hρ)] using!
       packet.lowering ρ hρ
 
 /-- The effective resource map preserves the postcondition for every comparison matrix;
@@ -194,11 +194,11 @@ theorem packet_assertion_reset
     apply PostconditionLocality.writer_proj_commutesAt
     intro hmem
     have hwlt : w < D := (show ∀ w ∈ Writer.wires de fuel c writer, w < D from
-      by simpa only [PostconditionLocality.postWiresBelow, hw] using hwires) w hmem
+      by simpa only [PostconditionLocality.postWiresBelow, hw] using! hwires) w hmem
     omega
   | none =>
     exact packet.frame (Ket.wires de fuel c post.ket)
-      (by simpa only [PostconditionLocality.postWiresBelow, hw] using hwires) _
+      (by simpa only [PostconditionLocality.postWiresBelow, hw] using! hwires) _
       (reset_clean dim (pool M lo hi) hW σ)
 
 theorem packet_reset_lipschitz
@@ -207,7 +207,7 @@ theorem packet_reset_lipschitz
     ‖(J ∘ forgetRest dim (pool M lo hi)) σ - (J ∘ forgetRest dim (pool M lo hi)) τ‖ ≤
       (B * ExactChannelBounds.factor (resetChain dim (pool M lo hi))) * ‖σ - τ‖ := by
   exact (packet.junk_lipschitz _ _).trans (by
-    simpa only [Function.comp_apply, mul_assoc] using mul_le_mul_of_nonneg_left
+    simpa only [Function.comp_apply, mul_assoc] using! mul_le_mul_of_nonneg_left
       (reset_lipschitz dim (pool M lo hi) σ τ) packet.junk_amp_nonneg)
 
 #verify_clean resetAt_lands_clean

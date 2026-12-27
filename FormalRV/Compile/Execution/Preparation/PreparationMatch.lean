@@ -252,7 +252,7 @@ theorem Derivation.correct (code : CodeBlock) (decls : List (String × String ×
   induction matched with
   | skip cursor =>
       intro state hs
-      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using hs⟩
+      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using! hs⟩
   | leaf atom =>
       exact Atom.correct code decls width place inventory services initial atom
         (hq _ List.mem_cons_self) (hlaws _ List.mem_cons_self)

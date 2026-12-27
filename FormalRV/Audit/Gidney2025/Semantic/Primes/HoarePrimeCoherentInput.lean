@@ -72,9 +72,9 @@ theorem encode_injective (z y a : Nat) : Set.InjOn (encode z y) (↑(indices z y
   intro p hp q hq he
   have lift_mem (r : Index) (hr : r ∈ indices z y a) :
       (r.1, r.2.1, r.2.2, 0) ∈ indices4 z y a 1 := by
-    simpa [indices, indices4] using hr
+    simpa [indices, indices4] using! hr
   have h := pack4_injective_on z y a 1 (lift_mem p hp) (lift_mem q hq)
-    (by simpa [pack4, encode] using he)
+    (by simpa [pack4, encode] using! he)
   exact Prod.ext (congrArg (fun r : Index4 ↦ r.1) h)
     (Prod.ext (congrArg (fun r : Index4 ↦ r.2.1) h)
       (congrArg (fun r : Index4 ↦ r.2.2.1) h))
@@ -93,7 +93,7 @@ private theorem envelope_vector (F : Nat) (c : Ctx) (dim m a : Nat) (body : Ket)
   apply Finset.sum_congr rfl
   intro z hz
   have hm' : (c.withVar "z" (z : ℂ)).lookupVar "m" = (m : ℂ) := by
-    simpa [lookupVar_withVar] using hm
+    simpa [lookupVar_withVar] using! hm
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm'))]
   apply Finset.sum_congr rfl
@@ -113,12 +113,12 @@ private theorem envelope_vector (F : Nat) (c : Ctx) (dim m a : Nat) (body : Ket)
     · exact valN_var _ _ _ _ _ (by simp [hv])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [hv] using hd))
+          (valN_var _ _ _ _ _ (by simpa [hv] using! hd))
       · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [hv])
         · exact evalF_mul_nat _ _ _ _ _ _ _
             (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _)
-              (valN_var _ _ _ _ _ (by simpa [hv] using hm)))
+              (valN_var _ _ _ _ _ (by simpa [hv] using! hm)))
             (valN_var _ _ _ _ _ (by simp [hv]))
   change SExpr.evalF gDefs F (termCtx c (z, y, b)) (.amp "α" amplitudeIndex) •
     Ket.toVec gDefs F (termCtx c (z, y, b)) dim body = _
@@ -136,7 +136,7 @@ theorem input_vector (F : Nat) (c : Ctx) (dim m a : Nat)
       ∑ p ∈ indices (2 ^ dim) (2 ^ m) a,
         c.lookupAmp "α" (encode (2 ^ dim) (2 ^ m) p) •
           Ket.toVec gDefs F (termCtx c p) dim inputBody := by
-  simpa only [Assertion.toVec, input_shape.2, envelope] using
+  simpa only [Assertion.toVec, input_shape.2, envelope] using!
     envelope_vector F c dim m a inputBody hd hm ha
 
 /-- The output uses the same envelope with the actual updated register writer. -/
@@ -148,7 +148,7 @@ theorem output_vector (F : Nat) (c : Ctx) (dim m a : Nat)
       ∑ p ∈ indices (2 ^ dim) (2 ^ m) a,
         c.lookupAmp "α" (encode (2 ^ dim) (2 ^ m) p) •
           Ket.toVec gDefs F (termCtx c p) dim outputBody := by
-  simpa only [Assertion.toVec, output_shape.2.1] using
+  simpa only [Assertion.toVec, output_shape.2.1] using!
     envelope_vector F c dim m a outputBody hd hm ha
 
 noncomputable def prefixAmount (F : Nat) (c : Ctx) (i y : Nat) : Nat :=
@@ -200,16 +200,16 @@ private theorem envelope_reindexed (F : Nat) (c : Ctx) (v : String → Nat) (i :
   let cc := collectedCtx F c v i α
   have hc (name : String) : cc.lookupVar name = (stepValues v i name : ℂ) :=
     step_values c v i hv name
-  have hd : cc.lookupVar "dim" = (v "dim" : ℂ) := by simpa [stepValues] using hc "dim"
-  have hm : cc.lookupVar "m" = (v "m" : ℂ) := by simpa [stepValues] using hc "m"
+  have hd : cc.lookupVar "dim" = (v "dim" : ℂ) := by simpa [stepValues] using! hc "dim"
+  have hm : cc.lookupVar "m" = (v "m" : ℂ) := by simpa [stepValues] using! hc "m"
   have hbound (z y : Nat) : SExpr.evalF gDefs (F + 1)
       ((cc.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) accumulatorBound =
       ((v "trunc" : Nat) : ℂ) :=
-    accumulator_bound_value _ _ _ (by simpa [lookupVar_withVar, stepValues] using hc "trunc")
+    accumulator_bound_value _ _ _ (by simpa [lookupVar_withVar, stepValues] using! hc "trunc")
   dsimp only
   rw [envelope_vector (F + 1) cc _ _ _ body hd hm hbound]
   simpa only [cc, collectedCtx, Ctx.lookupAmp, List.find?_cons, String.reduceEq,
-    ↓reduceIte, Option.map_some, Option.getD_some] using
+    ↓reduceIte, Option.map_some, Option.getD_some] using!
     collect_prefix_vector F c v i hv hr α
       (fun p ↦ Ket.toVec gDefs (F + 1) (termCtx cc p) (v "dim") body)
 
@@ -222,7 +222,7 @@ theorem input_reindexed (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     Assertion.toVec gDefs (F + 1) cc (v "dim") input =
       ∑ p ∈ indices (2 ^ v "dim") (2 ^ v "m") (2 ^ v "maskBits"),
         α p • Ket.toVec gDefs (F + 1) (termCtx cc (prefixKey F c v i p)) (v "dim") inputBody := by
-  simpa only [Assertion.toVec, input_shape.2, envelope] using
+  simpa only [Assertion.toVec, input_shape.2, envelope] using!
     envelope_reindexed F c v i hv hr α inputBody
 
 /-- The same collected amplitudes give the complete coherent output family. -/
@@ -233,7 +233,7 @@ theorem output_reindexed (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     Assertion.toVec gDefs (F + 1) cc (v "dim") output =
       ∑ p ∈ indices (2 ^ v "dim") (2 ^ v "m") (2 ^ v "maskBits"),
         α p • Ket.toVec gDefs (F + 1) (termCtx cc (prefixKey F c v i p)) (v "dim") outputBody := by
-  simpa only [Assertion.toVec, output_shape.2.1] using
+  simpa only [Assertion.toVec, output_shape.2.1] using!
     envelope_reindexed F c v i hv hr α outputBody
 
 /-- Consume the guarded source row on the coherent prefix family. Both admission and
@@ -258,7 +258,7 @@ theorem step_from_contract (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     hrow β (hpre β)
   have hout := hs (PreparedState gDefs (F + 1) (collectedCtx F c v i α) (v "dim") input)
     ⟨input, input_shape.1, rfl⟩
-  simpa only [PreparedState, input_reindexed F c v i hv hr α] using hout
+  simpa only [PreparedState, input_reindexed F c v i hv hr α] using! hout
 
 /-- One full coherent transition, with the output's omitted records forgotten exactly
 as specified by the existing ket assertion semantics. -/

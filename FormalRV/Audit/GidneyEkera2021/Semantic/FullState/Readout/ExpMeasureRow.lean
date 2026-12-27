@@ -131,10 +131,10 @@ theorem erFold_bands (EW CB N e : Nat) (f : BasisFn)
       set g : BasisFn := erFold EW CB n f with hg
       have hgCn : g (CB + n) = false := by
         have := (ih (by omega) n hnN).2
-        simpa using this
+        simpa using! this
       have hgEn : g (EW + n) = Nat.testBit e n := by
         have := (ih (by omega) n hnN).1
-        simpa using this
+        simpa using! this
       by_cases hin : i = n
       · subst hin
         refine ⟨?_, ?_⟩
@@ -320,7 +320,7 @@ theorem erLower (genv : GadgetEnv) (dim EW CB N gf : Nat) (env : VarEnv)
   rw [erLoop, FormalRV.QParam.elab_forRange]
   have hcnt : emNEg.eval env aenv - (GExpr.lit 0).eval env aenv = N := by
     change emNEg.eval env [] - 0 = N
-    simpa using hNg
+    simpa using! hNg
   rw [hcnt]
   refine toBaseCom_unrollAsc aenv dim venv 0 _
     (fun k => FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (EW + k) (CB + k)) (fun k => ?_) N

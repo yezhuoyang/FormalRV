@@ -113,7 +113,7 @@ theorem gPyUnloop2At_value :
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
           (vk f) (evalF_lit_any _ _ _ _) (by omega)
-        simpa using this
+        simpa using! this
       have vN : ∀ f, SExpr.evalF gDefs f c2
           ((SExpr.var "clW").add ((SExpr.var "k").sub (SExpr.lit 1)))
           = ((clv + k : Nat) : ℂ) :=

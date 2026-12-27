@@ -26,15 +26,15 @@ theorem junk_preserves_clean (cfg : Placement) (st : Cursor) (env : VarEnv) (aen
     CleanOn dim V (junk cfg st env aenv site dim r ρ) := by
   have hz : depth r = 0 ∨ depth r = 1 ∨ depth r = 2 ∨ depth r = 3 := by omega
   rcases hz with hz | hz | hz | hz
-  · simpa only [junk, hz, id_eq] using hV
-  · simpa only [junk, hz, id_eq] using hV
+  · simpa only [junk, hz, id_eq] using! hV
+  · simpa only [junk, hz, id_eq] using! hV
   · simp only [ResourcesReady, hz] at hr
     simp only [touched, hz] at hfresh
     simp only [junk, hz]
     apply QuarterRotEncapsulation.qrJunk_keeps_clean hr.1.r0_lt _ _ hV
     intro w hw
     exact ⟨hv w hw, by simpa only [List.mem_cons, List.mem_singleton, not_or,
-      List.not_mem_nil, not_false_eq_true, and_true] using hfresh w hw⟩
+      List.not_mem_nil, not_false_eq_true, and_true] using! hfresh w hw⟩
   · cases hn : r.neg with
     | false =>
       simp only [ResourcesReady, hz, hn, Bool.false_eq_true, ite_false] at hr

@@ -136,7 +136,7 @@ theorem initial_live_le_peak (ks : List Key) : (initial ks).live.length ≤ (ini
 
 theorem initial_unique (ks : List Key) (h : unique ks = true) :
     ((initial ks).live.map Lease.key).Nodup := by
-  simpa [initial, List.map_map, Function.comp_def] using (of_decide_eq_true h : ks.Nodup)
+  simpa [initial, List.map_map, Function.comp_def] using! (of_decide_eq_true h : ks.Nodup)
 
 /-- A program certificate is tied to its exact supported AST and explicit input allocation. -/
 def check (P : SysParams) (env : String → Nat) (inputs : List Key) (p : SysProg) :
@@ -167,7 +167,7 @@ theorem step_owned_ready {P : SysParams} {env : String → Nat} {L L' : Ledger} 
   have hv := step_valid h
   simp only [validStep, Bool.and_eq_true] at hv
   have ha := List.all_eq_true.mp hv.1.2 k hk
-  simpa [available, List.any_eq_true] using ha
+  simpa [available, List.any_eq_true] using! ha
 
 /-- Recorded peaks never fall when ownership is returned. -/
 theorem step_peak_mono {P : SysParams} {env : String → Nat} {L L' : Ledger} {o : SysOp}
@@ -281,7 +281,7 @@ theorem run_peak_attained {P : SysParams} {env : String → Nat} {os : List SysO
               · exact heq.trans (hmax.trans (Nat.max_eq_right hle))
             · exact Or.inl (heq.trans (hmax.trans (Nat.max_eq_left (by omega))))
           · refine Or.inr ⟨o :: a, b, mid, by simp [hab], ?_, hpeak⟩
-            simpa [run, hs] using hrun
+            simpa [run, hs] using! hrun
 
 /-- One final bound controls every checked prefix, including allocations idle between gates. -/
 theorem prefix_live_le_final_peak {P : SysParams} {env : String → Nat}

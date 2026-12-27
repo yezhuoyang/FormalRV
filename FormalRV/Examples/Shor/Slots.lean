@@ -176,8 +176,8 @@ theorem ctrl_embed_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (hlt : jE.eval env aenv < mE.eval env aenv) :
     ((Circ.ctrl jE (Circ.embed mE B)).toBaseCom aenv dim env off).isSome = true := by
   refine FormalRV.QParamSpec.lower_ctrl_of_fresh (dim := dim) aenv
-    (fun t k => by simp) (by simp [isGround, hml, hg]) (by simpa [unitaryFrag] using hu)
-    (by simpa [ctrlFree] using hcf) ?_ hb
+    (fun t k => by simp) (by simp [isGround, hml, hg]) (by simpa [unitaryFrag] using! hu)
+    (by simpa [ctrlFree] using! hcf) ?_ hb
   intro u hu2
   have hshift : ∃ v, u = mE.eval env aenv + v := by
     simp only [Circ.wires, List.mem_map] at hu2
@@ -252,7 +252,7 @@ theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
   have hm : 0 < look env "m" := shor_W_hm hw
   simp only [shorAenv, shorModexp_is_the_body, loopsRun, Bool.and_eq_true, decide_eq_true_eq,
     List.all_eq_true]
-  refine ⟨trivial, ⟨by simpa [look] using hm, ?_⟩, trivial, trivial⟩
+  refine ⟨trivial, ⟨by simpa [look] using! hm, ?_⟩, trivial, trivial⟩
   intro k _
   rfl
 

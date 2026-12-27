@@ -284,7 +284,7 @@ private def elaborateCertificate (path : TSyntax `str)
       if reorderEvents then
         elabCommand (← `(theorem $executedSSA :
             WholeTraceSSA.check ($program).env $ops = true := by
-          simpa only [← $selected] using
+          simpa only [← $selected] using!
             (WholeTraceSSA.reordered_checked ($schedule).ops_perm.symm $ssaChecked)))
       else
         elabCommand (← `(theorem $executedSSA :

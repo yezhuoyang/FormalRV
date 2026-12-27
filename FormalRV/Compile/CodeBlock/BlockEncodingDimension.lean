@@ -40,7 +40,7 @@ noncomputable def Certificate.linearEquiv (c : Certificate P L) :
     intro v w h
     have hh := congrArg (fun u : codespace c.checks ↦ c.matrix.conjTranspose *ᵥ u.val) h
     simpa only [Certificate.linearMap, LinearMap.coe_mk, AddHom.coe_mk,
-      Matrix.mulVec_mulVec, c.isometry, Matrix.one_mulVec] using hh,
+      Matrix.mulVec_mulVec, c.isometry, Matrix.one_mulVec] using! hh,
     by
       intro v
       obtain ⟨logical, h⟩ := (c.range_iff v.val).mpr v.property

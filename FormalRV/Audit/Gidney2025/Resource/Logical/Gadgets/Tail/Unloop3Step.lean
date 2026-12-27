@@ -304,23 +304,23 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cxCascade_elab_cost eenv lenv (f + 11) _ _ _ _ _ MapExpr.idM rfl w3v ?_)
     )))))))))))))))))))))) ?_
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.mul (.lit 2) (.lit (wE.eval eenv aenv))).eval _ aenv = 2 * w3v
     simp only [nexpr_eval, hwE]
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, helE]
   · show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv
-    simpa using htE
+    simpa using! htE
   · show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1
-    simpa using helE
+    simpa using! helE
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, helE]
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, helE]
   · show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv
-    simpa using hmdE
+    simpa using! hmdE
   · show (GExpr.mul (.lit 2) (.lit (wE.eval eenv aenv))).eval _ aenv = 2 * w3v
     simp only [nexpr_eval, hwE]
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
@@ -336,27 +336,27 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, helE]
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · intro s
     show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · intro s
     show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
+    simpa using! hwE
   · exact congrArg some (u3StepCost_of_parts w3v e mdv tv tanf tbar)
 
 #print axioms gUnloop3Step_defines
@@ -544,11 +544,11 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
   have hvent : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
       = ((cliffPPTotalN wv + cliffPPTotalN wv + 3 * (2 ^ wv * 2 ^ wv) : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using cliffVent_app_value F c1 _ (2 * wv) h2w3
+    simpa only [hdiv, hsub] using! cliffVent_app_value F c1 _ (2 * wv) h2w3
   have hcz : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "czParity" [SExpr.mul (.lit 2) (.var "wW")])
       = ((2 ^ wv * 2 ^ wv : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using czParity_app_value (F + 3) c1 _ (2 * wv) h2w3
+    simpa only [hdiv, hsub] using! czParity_app_value (F + 3) c1 _ (2 * wv) h2w3
   have hback : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "cliffBack" [.var "ellW", .var "md"])
       = ((2 * popCount mdv (e + 1 + 1) + 14 * (e + 1) + 2 : ℕ) : ℂ) :=
     cliffBack_app_value (F + 1) c1 _ _ (e + 1) mdv (by rw [evalF_var_any, he1])
@@ -557,12 +557,12 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       (SExpr.app "cliffAdd" [SExpr.add (.var "ellW") (.lit 1)])
       = ((14 * e + 13 : ℕ) : ℂ) := by
     have h14 : 14 * (e + 2) - 15 = 14 * e + 13 := by omega
-    simpa only [h14] using cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+    simpa only [h14] using! cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
   have hcmp : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "cliffCmp" [SExpr.add (.var "ellW") (.lit 1)])
       = ((11 * e + 19 : ℕ) : ℂ) := by
     have h13 : 11 * (e + 2) - 3 = 11 * e + 19 := by omega
-    simpa only [h13] using cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+    simpa only [h13] using! cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
   have hpc : popCount mdv (e + 1 + 1) = popCount mdv (e + 2) := rfl
   rw [← hpc]
   refine evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2)) ?_

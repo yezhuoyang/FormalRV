@@ -129,7 +129,7 @@ theorem CorrectUnder.layout_fits {c : Column} {b : SpecBlock} {de : DefEnv} {fue
       ((mWidth p).eval env ae)).width ≤ dim := by
   have he := (h.2.2.2 dim env ae context hc hp).2.2.2.2.2.2
   simpa only [he, toN, toI_natCast, Int.toNat_natCast, ResourceColumn.Layout.width,
-    ResourceColumn.Layout.parityWire] using hfit
+    ResourceColumn.Layout.parityWire] using! hfit
 
 theorem ErrorBoundMatches.error_value {c : Column} {b : SpecBlock}
     (h : ErrorBoundMatches c b) {post : Assertion} (hp : b.ensures = some post)

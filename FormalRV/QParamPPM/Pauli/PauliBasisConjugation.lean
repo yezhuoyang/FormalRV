@@ -36,7 +36,7 @@ theorem post_adjoint (k : PKind) : post k = (pre k)ᴴ := by
 
 theorem post_pre (k : PKind) : post k * pre k = 1 := by
   cases k with
-  | x => simpa only [post, pre, σi_eq_one] using hMatrix_mul_hMatrix
+  | x => simpa only [post, pre, σi_eq_one] using! hMatrix_mul_hMatrix
   | z => simp [post, pre]
   | y =>
     have hs : sMatrix * sdgMatrix = 1 := by
@@ -92,7 +92,7 @@ theorem pad_comm_product (dim q : Nat) (N : Matrix (Fin 2) (Fin 2) ℂ)
   | nil => simp
   | cons f P ih =>
     have hs : q ≠ f.qubit ∧ q ∉ P.map PFactor.qubit := by
-      simpa only [List.map_cons, List.mem_cons, not_or] using hq
+      simpa only [List.map_cons, List.mem_cons, not_or] using! hq
     simp only [List.map_cons, List.reverse_cons, List.prod_append, List.prod_cons,
       List.prod_nil, Matrix.mul_one]
     rw [← Matrix.mul_assoc, ih hs.2, Matrix.mul_assoc,
@@ -133,7 +133,7 @@ theorem basisPost_parity_pre (dim : Nat) (P : PauliProduct)
     obtain ⟨hf, ht⟩ := List.nodup_cons.mp hd
     have hcZ : pad_u dim f.qubit (post f.kind) * parity dim (P.map PFactor.qubit) =
         parity dim (P.map PFactor.qubit) * pad_u dim f.qubit (post f.kind) := by
-      simpa only [parity, List.map_map] using
+      simpa only [parity, List.map_map] using!
         pad_comm_product dim f.qubit (post f.kind) P (fun _ ↦ σz) hf
     have hcB := pad_comm_product dim f.qubit (post f.kind * σz) P (fun f ↦ pre f.kind) hf
     change pad_u dim f.qubit (post f.kind * σz) * basisPre dim P =

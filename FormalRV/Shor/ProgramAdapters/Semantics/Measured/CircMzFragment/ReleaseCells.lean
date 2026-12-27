@@ -415,7 +415,7 @@ theorem pSafe_channel_id (dim : Nat) :
         refine ⟨C, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
               else y.toBaseCom aenv dim env off) = _
-        rw [hpe]; simpa using hC
+        rw [hpe]; simpa using! hC
   | forRange v lo hi b ih =>
       intro hp aenv env off hs
       obtain ⟨_, hcell⟩ := hs

@@ -139,7 +139,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       rw [testBit_bitWord _ _ _ hk]
       have := mem (rail0 v 0) (fun p hp' ↦ by simp only [postCells, List.mem_append]; tauto)
         _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
-      simpa [Nat.zero_testBit] using this
+      simpa [Nat.zero_testBit] using! this
     rw [hz, Bool.false_xor]
     rfl
   · intro p hp'

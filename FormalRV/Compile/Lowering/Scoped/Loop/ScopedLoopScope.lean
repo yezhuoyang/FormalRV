@@ -43,7 +43,7 @@ theorem retained (env : Environment) (scope : List Bound) (binder : String) (val
   have nameFree : IndexScope.absent binder (.var bound.name) = true := name
   simpa only [LoopBinderContext.eval_free env binder value bound.lower lower,
     LoopBinderContext.eval_free env binder value bound.upper upper,
-    LoopBinderContext.eval_free env binder value (.var bound.name) nameFree] using
+    LoopBinderContext.eval_free env binder value (.var bound.name) nameFree] using!
       valid bound member
 
 theorem Receipt.holds (receipt : Receipt scope binder lo hi) (env : Environment)

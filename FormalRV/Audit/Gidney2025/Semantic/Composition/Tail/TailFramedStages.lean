@@ -68,7 +68,7 @@ theorem ctxPL_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n =
   intro n
   by_cases hk : n = "k"
   · subst n; simp [ctxPL, valPL, Ctx.lookupVar]
-  · simpa [ctxPL, valPL, Ctx.lookupVar, hk, Ne.symm hk] using hv n
+  · simpa [ctxPL, valPL, Ctx.lookupVar, hk, Ne.symm hk] using! hv n
 
 theorem ctxPH_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     ∀ n, (ctxPH c v).lookupVar n = (valPH v n : ℂ) := by
@@ -80,7 +80,7 @@ theorem ctxPH_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n =
   by_cases hp : n = "ppBase"
   · subst n; simp [ctxPH, valPH, Ctx.lookupVar]
   · simpa [ctxPH, valPH, Ctx.lookupVar, hk, ha, hp, Ne.symm hk, Ne.symm ha, Ne.symm hp]
-      using hv n
+      using! hv n
 
 /-- the low half's product workspace is clean -/
 def PpCleanL (v : String → Nat) (f : Nat → Bool) : Prop :=
@@ -179,7 +179,7 @@ theorem ctxRL_values (c : Ctx) (v : String → Nat) (j : Nat)
   · subst n; simp [ctxRL, valRL, Ctx.lookupVar]
   by_cases hc : n = "cb"
   · subst n; simp [ctxRL, valRL, Ctx.lookupVar]
-  simpa [ctxRL, valRL, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using hv n
+  simpa [ctxRL, valRL, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using! hv n
 
 theorem ctxRH_values (c : Ctx) (v : String → Nat) (j : Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
@@ -194,7 +194,7 @@ theorem ctxRH_values (c : Ctx) (v : String → Nat) (j : Nat)
   by_cases hc : n = "cb"
   · subst n; simp [ctxRH, valRH, Ctx.lookupVar]
   simpa [ctxRH, valRH, Ctx.lookupVar, hk, ha, hp, hc, Ne.symm hk, Ne.symm ha, Ne.symm hp,
-    Ne.symm hc] using hv n
+    Ne.symm hc] using! hv n
 
 /-- the low release's admission: the products of the low address half, clean records -/
 def RelAdmL (v : String → Nat) (j : Nat) (f : Nat → Bool) : Prop :=

@@ -67,9 +67,9 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : ABNu
       (Symbolic.Env.update (w5v TB v) "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
       (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
-    simpa [Ctx.withVar, Ctx.lookupArr] using ht5 n
+    simpa [Ctx.withVar, Ctx.lookupArr] using! ht5 n
   have hb0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb5 n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb5 n
   have NT := HoareUnloop3Coherent.top_num (F + 2 * w5v TB v "W3a" + 2 * w5v TB v "W3b" + 31) _
     (Symbolic.Env.update (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5
     (hr5 0 0)

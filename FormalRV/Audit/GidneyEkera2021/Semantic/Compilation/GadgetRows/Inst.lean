@@ -36,7 +36,7 @@ def bctx (c : Ctx) (i : Nat) (α : Nat → ℂ) : Ctx :=
 
 theorem bctx_var (c : Ctx) (i : Nat) (α : Nat → ℂ) (s : String) (hs : s ≠ "i") :
     (bctx c i α).lookupVar s = c.lookupVar s := by
-  have h : ("i" == s) = false := by simpa using (Ne.symm hs)
+  have h : ("i" == s) = false := by simpa using! (Ne.symm hs)
   simp [bctx, Ctx.lookupVar, Ctx.withVar, h]
 
 theorem bctx_i (c : Ctx) (i : Nat) (α : Nat → ℂ) : (bctx c i α).lookupVar "i" = (i : ℂ) := by
@@ -126,7 +126,7 @@ theorem upp_row_lib
     simp only [uppName, uppXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp only [Admission.prePhaseup, Admission.preFlips, Admission.Disj, Admission.pos] at hpre ⊢
-    simpa using hpre
+    simpa using! hpre
   · -- the source row, from the paper's proof
     intro Cs hCs
     rw [hg, hxs] at hCs
@@ -145,7 +145,7 @@ theorem upp_row_lib
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit kL,
             GExpr.lit kH, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] := by
         have := congrArg (List.map GExpr.lit) hargsx
-        simpa [List.map_map, Function.comp_def] using this
+        simpa [List.map_map, Function.comp_def] using! this
       rw [e2] at e
       rw [← gadgets_are_the_rows, show f + 12 = f + 11 + 1 from rfl,
         show cgOf uppName uppXs = Circ.call uppName (uppXs.map GExpr.var) MapExpr.idM from rfl, e]
@@ -168,7 +168,7 @@ theorem upp_row_lib
     omega
   · -- the count tables agree
     refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-    · have : s ≠ "dim" := by simpa [countS] using hs
+    · have : s ≠ "dim" := by simpa [countS] using! hs
       rw [hv s, hargs s this]
     · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
         beq_iff_eq] at hn
@@ -267,7 +267,7 @@ theorem unl_row_lib
     simp only [unlName, unlXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp only [Admission.preUnlookup, Admission.pos] at hpre ⊢
-    simpa using hpre
+    simpa using! hpre
   · -- the source row, from the paper's proof
     intro Cs hCs
     rw [hg, hxs] at hCs
@@ -286,7 +286,7 @@ theorem unl_row_lib
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit w,
             GExpr.lit adr, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] := by
         have := congrArg (List.map GExpr.lit) hargsx
-        simpa [List.map_map, Function.comp_def] using this
+        simpa [List.map_map, Function.comp_def] using! this
       rw [e2] at e
       rw [← gadgets_are_the_rows, show f + 16 = f + 15 + 1 from rfl,
         show cgOf unlName unlXs = Circ.call unlName (unlXs.map GExpr.var) MapExpr.idM from rfl, e]
@@ -308,7 +308,7 @@ theorem unl_row_lib
     omega
   · -- the count tables agree
     refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-    · have : s ≠ "dim" := by simpa [countS] using hs
+    · have : s ≠ "dim" := by simpa [countS] using! hs
       rw [hv s, hargs s this]
     · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
         beq_iff_eq] at hn

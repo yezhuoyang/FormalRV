@@ -160,7 +160,7 @@ theorem Reach.pred {n m : Nat} {c z : Circ} (h : Reach aenv known n c z) (hnm : 
         show (if !c.hasCall then c else _) = _
         rw [ite_eq_right (by simp [hc])]] at hstep
     exact hstep
-  · have hcf : c.hasCall = false := by simpa using hc
+  · have hcf : c.hasCall = false := by simpa using! hc
     have hcz : c = z := by
       have := h.2 (max n f) (by omega)
       rwa [pevalAt_noCall aenv known hcf] at this
@@ -191,7 +191,7 @@ theorem Reach.seq_aux : ∀ (f n : Nat) (A B za zb : Circ),
       · rw [ite_eq_left (by simp [hc])]
         have hc' : A.hasCall = false ∧ B.hasCall = false := by
           simp only [Circ.hasCall, Bool.or_eq_true, not_or] at hc
-          simpa using hc
+          simpa using! hc
         rw [← hA.2 (max n 0) (by omega), ← hB.2 (max n 0) (by omega),
           pevalAt_noCall aenv known hc'.1, pevalAt_noCall aenv known hc'.2]
 
@@ -282,7 +282,7 @@ theorem peval1_segBodyE_zero (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr)
       = (segLeafE a1 a4 a5 a6 a7 a8 a9 a10).peval1 lookupGenv aenv known := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
+  rw [ite_eq_left (by simpa [GPred.freeVars] using! hfv),
     ite_eq_right (by simp [GPred.eval, h0])]
 
 theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d : Nat)
@@ -292,7 +292,7 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
       = segNodeP a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
+  rw [ite_eq_left (by simpa [GPred.freeVars] using! hfv),
     ite_eq_left (by simp [GPred.eval, h0])]
   exact peval1_segNodeE aenv known _ _ _ _ _ _ _ _ _ _ _ _
 

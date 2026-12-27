@@ -257,7 +257,7 @@ theorem stage_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : f (v "mb") 
       change keyBranch (v "dim") [v "mb"] k (c_eval C _) = _
       rw [two_vin v f g hf hg' b, two_uvec v f g k b]
       exact (fam_post F v c hc hg C hrow k hk _).2)
-  simpa using hp
+  simpa using! hp
 
 /-- The stage's output on basis pairs with clean records is classical on the record. -/
 theorem stage_classical (f g : Nat → Bool) (hf : f (v "mb") = false)

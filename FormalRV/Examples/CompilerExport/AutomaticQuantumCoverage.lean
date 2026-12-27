@@ -68,7 +68,7 @@ theorem generated :
 def certificate :=
   (DynamicFileQuantum.certify source target (environment 2) rfl 4 0 1
     place (inventory 2) 128 8 128).toOption.get (by
-      simpa only [Except.isOk, Except.toBool] using generated)
+      simpa only [Except.isOk, Except.toBool] using! generated)
 
 theorem correct (budget fuel : Nat) (hb : 128 ≤ budget) (hf : 8 ≤ fuel)
     (initial : FormalRV.QParamPPM.CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool)

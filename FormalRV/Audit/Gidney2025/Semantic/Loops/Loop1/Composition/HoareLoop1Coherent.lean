@@ -85,7 +85,7 @@ theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
   rw [c_eval_finset_sum]
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
   rw [c_eval_smul, cif_pair_channel dim n hn T id (fun f g ↦ ω f * star (ω g))
-    (fun f g ↦ by simpa using hT f g) (F x) (F y)]
+    (fun f g ↦ by simpa using! hT f g) (F x) (F y)]
   simp only [cifKappa, cifSem, id_eq, hF x hx, hF y hy, ite_self, ite_true, smul_smul]
   congr 1
   cases c
@@ -166,7 +166,7 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
 noncomputable def mixL (dim : Nat) (ws : List Nat) : DensityMat dim →ₗ[ℂ] DensityMat dim where
   toFun := mix dim ws
   map_add' := mix_add dim ws
-  map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using mix_smul dim ws c ρ
+  map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using! mix_smul dim ws c ρ
 
 theorem sum_smul_mix (dim : Nat) (s : Finset Nat) (W : List Nat) (c : ℂ)
     (X : Nat → DensityMat dim) :

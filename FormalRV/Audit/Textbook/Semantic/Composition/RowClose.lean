@@ -785,13 +785,13 @@ theorem kz_tail (dim q m bits N aa ainv rec G : Nat) (hqm : m ≤ q)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_))
     (kz_measurePhase_call _ _ (G + 2) _ _ _ _ (fun w hw => ?_) (fun w hw => ?_))
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
     have hne := hqrec w hwm
-    simpa [nexpr_eval, shorEnv] using hne
+    simpa [nexpr_eval, shorEnv] using! hne
 
 /-! # §8  Goal 2 (`ShorWorkClean`), discharged -/
 

@@ -71,7 +71,7 @@ theorem caller_lookup (n j base : Nat) (inside : j < n)
       (SymbolicLoopRecords.cell (loopContext n) exports (fun _ _ ↦ true))).map
         (RecordLedger.shifted base)) caller).lookup .c (3 + 2 * j) =
       some (base + 2 * j, base + (2 * j + 2)) := by
-  simpa using SymbolicLoopRecords.lookup (loopContext n) [0] exports (fun _ _ ↦ true)
+  simpa using! SymbolicLoopRecords.lookup (loopContext n) [0] exports (fun _ _ ↦ true)
     (by intros; rfl) .c (3 + 2 * j) (some (2 * j, 2 * j + 2)) (selected n j inside) base caller
 
 def environment (n : Nat) : Environment := { vars := [("n", n)] }

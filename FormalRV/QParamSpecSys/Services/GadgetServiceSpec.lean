@@ -46,7 +46,7 @@ theorem AuthoredGroup.load_bound {timing : SysParams} {env : String → Nat}
     Laws.loadAt (MachineContract.weight timing env axis (extra := extra))
       (MachineContract.traceWindows timing env ops) time ≤
         contract.group.reservation.load axis time := by
-  simpa only [contract.exactOps] using
+  simpa only [contract.exactOps] using!
     GadgetServices.check_load_bound contract.group.accepted axis time
 
 #verify_clean AuthoredGroup.load_bound

@@ -129,7 +129,7 @@ theorem posXor_value (pb ps sl ss z v : Nat) (hsl : 0 < sl) : ∀ (n F : Nat) (c
       intro fu
       have h := valN_sub newDefs fu c' (.var "n") (.lit 1) (N + 1) 1 (vr _ _ rfl fu)
         (evalF_lit_any _ _ _ _) (by omega)
-      simpa using h
+      simpa using! h
     refine valN_iteCmp_eq newDefs (F + 2 * N + 3) c' _ _ _ _ (N + 1) 0
       (posXorN pb ps sl ss z v (N + 1)) (vr _ _ rfl _) (evalF_lit_any _ _ _ _) ?_ ?_
     · intro hc0; exact absurd hc0 (by omega)

@@ -58,8 +58,8 @@ theorem obs_pinch {A B : Square dim} (hA : Obs A) (hB : Obs B) (P Q : Square dim
 
 theorem obs_conj {M : Square dim} (h : Obs M) (U : Square dim) (hU : Uᴴ * U = 1) :
     Obs (Uᴴ * M * U) := by
-  have := obs_pinch h obs_zero U 0 (by simpa using hU)
-  simpa using this
+  have := obs_pinch h obs_zero U 0 (by simpa using! hU)
+  simpa using! this
 
 theorem obs_half {A B : Square dim} (hA : Obs A) (hB : Obs B) :
     Obs ((1 / 2 : ℂ) • (A + B)) := by
@@ -98,7 +98,7 @@ theorem Chan.congr {I I' : Square dim → Square dim} (h : Chan I) (e : ∀ ρ, 
 
 /-- Conjugation by a unitary. -/
 theorem chan_conj (U : Square dim) (hU : Uᴴ * U = 1) : Chan (fun ρ ↦ U * ρ * Uᴴ) := by
-  refine ⟨fun ρ h ↦ by simpa using h.conjTranspose_mul_mul_same Uᴴ, fun ρ _ ↦ ?_,
+  refine ⟨fun ρ h ↦ by simpa using! h.conjTranspose_mul_mul_same Uᴴ, fun ρ _ ↦ ?_,
     fun M hM ↦ ⟨Uᴴ * M * U, obs_conj hM U hU, fun X ↦ ?_⟩⟩
   · rw [trace_mul_comm (U * ρ), ← Matrix.mul_assoc, hU, Matrix.one_mul]
   · rw [show M * (U * X * Uᴴ) = M * U * X * Uᴴ by simp only [Matrix.mul_assoc],
@@ -117,9 +117,9 @@ theorem chan_branch (r : Nat) {I₁ I₀ : Square dim → Square dim} (h₁ : Ch
   have hPP : P * P = P := BaseUCom.proj_mul_proj r dim true
   have hQQ : Q * Q = Q := BaseUCom.proj_mul_proj r dim false
   have psdP : ∀ ρ : Square dim, ρ.PosSemidef → (P * ρ * Pᴴ).PosSemidef := fun ρ h ↦ by
-    simpa using h.conjTranspose_mul_mul_same Pᴴ
+    simpa using! h.conjTranspose_mul_mul_same Pᴴ
   have psdQ : ∀ ρ : Square dim, ρ.PosSemidef → (Q * ρ * Qᴴ).PosSemidef := fun ρ h ↦ by
-    simpa using h.conjTranspose_mul_mul_same Qᴴ
+    simpa using! h.conjTranspose_mul_mul_same Qᴴ
   have trP : ∀ X : Square dim, (P * X * Pᴴ).trace = (P * X).trace := fun X ↦ by
     rw [trace_mul_comm (P * X), ← Matrix.mul_assoc, hPh, hPP]
   have trQ : ∀ X : Square dim, (Q * X * Qᴴ).trace = (Q * X).trace := fun X ↦ by
@@ -270,7 +270,7 @@ theorem conjTranspose_commutesAt {U : Square dim} {w : Nat}
     ∀ V : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim w V * Uᴴ = Uᴴ * pad_u dim w V := by
   intro V
   have := congrArg conjTranspose (h Vᴴ)
-  simpa [conjTranspose_mul, pad_u_conjTranspose] using this.symm
+  simpa [conjTranspose_mul, pad_u_conjTranspose] using! this.symm
 
 /-- **The dual of a command fresh on `w` keeps an operator trivial on `w`.** -/
 theorem commutesAt_dualC {w : Nat} (hw : w < dim) :

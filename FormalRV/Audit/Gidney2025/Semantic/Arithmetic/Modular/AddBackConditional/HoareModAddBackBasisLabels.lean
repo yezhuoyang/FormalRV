@@ -55,12 +55,12 @@ theorem input_label (dim off bits cb rOff b : Nat) (f : Nat → Bool)
     ∀ q, q < dim → f q = label off bits cb rOff (bitWord f dim) b 0 q := by
   have hh := input_facts off bits cb rOff b f hf
   have hs := HoareConstAddCoherent.labIn_of_facts true dim off (bits + 1) cb
-    (flagW bits) 0 b f (by intro _; simpa using hh.flag) hh.rail0 hh.rail1 hh.rail2
+    (flagW bits) 0 b f (by intro _; simpa using! hh.flag) hh.rail0 hh.rail1 hh.rail2
       (fun k hk ↦ hh.scratch k (by omega))
   intro q hq
   by_cases hr : q = cb + rOff
   · subst q
-    simpa [label] using hh.persistent
+    simpa [label] using! hh.persistent
   · rw [label, ite_eq_right hr]
     exact hs q hq
 

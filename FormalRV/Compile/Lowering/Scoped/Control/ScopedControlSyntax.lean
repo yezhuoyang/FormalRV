@@ -45,7 +45,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth before source output)
   induction d with
   | sequence body => exact body.decoding offset above env gadgets fuel
   | embed indexed body ih => exact ih
-  | seq a b ia ib => simpa only [List.map_append] using TargetContinuation.append ia ib
+  | seq a b ia ib => simpa only [List.map_append] using! TargetContinuation.append ia ib
   | guard indexed selected body ih =>
       simp only [guarded, List.map_cons, List.map_nil, ProgramRelocation.program]
       apply TargetComposition.Derivation.guard

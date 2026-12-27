@@ -29,7 +29,7 @@ theorem layout (family : String) (width : Nat) (fs : List GroundFactor)
     (members : ∀ a ∈ addresses fs, a.1 = family ∧ a.2 < width) :
     layoutValid width 1 place fs = true := by
   have wires : placedWires 1 place fs = (addresses fs).map Prod.snd := by
-    simpa [placedWires, place] using List.flatMap_pure_eq_map Prod.snd (addresses fs)
+    simpa [placedWires, place] using! List.flatMap_pure_eq_map Prod.snd (addresses fs)
   simp only [layoutValid, wires, Bool.and_eq_true, decide_eq_true_eq, List.all_map,
     List.all_eq_true]
   constructor
@@ -59,7 +59,7 @@ theorem extended_layout (family : String) (width : Nat) (fs : List GroundFactor)
   apply layout family
   intro a ha
   have ha' : a ∈ addresses (inventory family width) ∨ a ∈ addresses fs := by
-    simpa [addresses, List.mem_eraseDups, List.mem_append] using ha
+    simpa [addresses, List.mem_eraseDups, List.mem_append] using! ha
   rcases ha' with ha' | ha'
   · exact (member family width a).mp ha'
   · exact members a ha'

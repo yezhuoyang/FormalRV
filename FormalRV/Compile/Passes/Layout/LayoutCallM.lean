@@ -181,7 +181,7 @@ theorem callee_get (params : List String) (args : List IdxExpr) (δ : IdxExpr) (
       get_bases_other x (hG x hp).1 hxd, hglob]
     simp only [callSubst, List.find?_append, find_zip_none _ params args hxp, Option.none_or,
       List.find?_cons, List.find?_nil]
-    have hb : (rvDatabase == x) = false := by simpa using fun hq ↦ hxd hq.symm
+    have hb : (rvDatabase == x) = false := by simpa using! fun hq ↦ hxd hq.symm
     simp only [hb]
     have hq := qenv_global hA hvis hG hp
     rw [hglob] at hq
@@ -213,7 +213,7 @@ theorem callee_eval_bind (params : List String) (args : List IdxExpr) (δ : IdxE
   by_cases hxy : x = y
   · subst hxy
     have hnone : (callSubst params args δ).find? (fun p ↦ p.1 == x) = none :=
-      List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using h))
+      List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using! h))
     rw [hnone, ite_eq_left rfl, Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
   · rw [ite_eq_right hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
       (he y hy (Ne.symm hxy))]
@@ -402,7 +402,7 @@ theorem rel_afterCall (E : Encoding M N dc lw k) {vctx : VContext} {env : Env}
     | mask sl =>
         have hmem : ∀ x ∈ (PEntry.mask sl).freeVars, x ∈ sg.finish.freeVars := fun x hx ↦
           hports x (List.mem_flatMap.mpr ⟨_, he, hx⟩)
-        exact (hevalE _ (fun x hx ↦ hmem x (by simpa [PEntry.freeVars] using hx))).symm
+        exact (hevalE _ (fun x hx ↦ hmem x (by simpa [PEntry.freeVars] using! hx))).symm
   have hlogc : ce.frame.logical + ce.eval sg.finish.cur.logical =
       env.frame.logical + env.eval (Γ.afterCall sg args δ).cur.logical := by
     rw [hevalE _ (fun x hx ↦ by simp [LState.freeVars, Cursors.freeVars, hx])]

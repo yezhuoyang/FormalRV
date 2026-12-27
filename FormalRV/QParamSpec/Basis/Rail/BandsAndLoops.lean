@@ -424,7 +424,7 @@ theorem writeBits_one (w v : Nat) (f : BasisFn) :
 theorem writeBits_stride_is_satisfiable :
     writeBits (strideWires 1 2 3) 5 (fun _ => false) 5 = true := by
   have h := writeBits_stride_at 1 2 5 (by omega) 3 (fun _ => false) 2 (by omega)
-  simpa using h
+  simpa using! h
 
 /-! ## §10 The loop, lowered — the last gap between `elabAt` and `c_eval_loop_basis`
 
@@ -520,7 +520,7 @@ theorem toBaseCom_downFrom {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat
         = some (((List.range n).reverse).foldl (fun acc k => Com.useq acc (cell k)) seedB) := by
   intro n
   induction n with
-  | zero => intro seedC seedB hs; simpa using hs
+  | zero => intro seedC seedB hs; simpa using! hs
   | succ m ih =>
       intro seedC seedB hs
       rw [FormalRV.QParam.downFrom_succ]

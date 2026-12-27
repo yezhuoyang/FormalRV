@@ -85,7 +85,7 @@ theorem packed_lt (n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
 
 theorem shr_lt (n x : Nat) (hx : x < 2 ^ (2 * n)) : x >>> n < 2 ^ n := by
   rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]
-  simpa only [show 2 * n = n + n by omega, pow_add] using hx
+  simpa only [show 2 * n = n + n by omega, pow_add] using! hx
 
 theorem packed_values (n x y : Nat) (hx : x < 2 ^ n) :
     (x + 2 ^ n * y) % 2 ^ n = x ∧ (x + 2 ^ n * y) >>> n = y := by

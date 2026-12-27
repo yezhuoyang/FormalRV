@@ -29,17 +29,17 @@ theorem checked_certify
       simp only [CheckedExecution.certify, shape, dite_true]
       split
       next actual hdecl =>
-        have hcode : actual = code := by simpa [hc] using hdecl.symm
+        have hcode : actual = code := by simpa [hc] using! hdecl.symm
         subst actual
         split
         next hnone => simp [hs] at hnone
         next actual hbody =>
-          have hb : actual = body := by simpa [hs] using hbody.symm
+          have hb : actual = body := by simpa [hs] using! hbody.symm
           subst actual
           split
           next message herror => simp [he] at herror
           next actual hexp =>
-            have hi : actual = instructions := by simpa [he] using hexp.symm
+            have hi : actual = instructions := by simpa [he] using! hexp.symm
             subst actual
             simp only [matched, operators, dite_true]
             rfl

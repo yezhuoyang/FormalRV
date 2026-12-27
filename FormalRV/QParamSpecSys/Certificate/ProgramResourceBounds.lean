@@ -74,7 +74,7 @@ theorem data_qubit_floor {timing : SysParams} {env : String → Nat}
     {dataWidth : Nat} {program : SysProg}
     (certificate : VerifiedResources.Certificate timing env supply factories dataWidth program) :
     dataWidth ≤ certificate.ledger.peak := by
-  simpa [Lifetimes.initial, dataInputs] using Lifetimes.run_peak_mono certificate.lifetime
+  simpa [Lifetimes.initial, dataInputs] using! Lifetimes.run_peak_mono certificate.lifetime
 
 def withoutStart (op : SysOp) : SysOp := { op with startAt := ⟨.lit 0, .ns⟩ }
 
@@ -89,7 +89,7 @@ theorem work_invariant (timing : SysParams) (env : String → Nat)
   have equal := (same.map (fun op ↦
     MachineContract.weight timing env axis op (factoryDemand factories) *
       opHoldNsAt timing env op.kind)).sum_eq
-  simpa [work, List.map_map, withoutStart, MachineContract.weight, factoryDemand] using equal
+  simpa [work, List.map_map, withoutStart, MachineContract.weight, factoryDemand] using! equal
 
 /-- A lower-bound claim quantifies over independently certified schedules, not just the emitter. -/
 theorem every_schedule_work_floor {timing : SysParams} {env : String → Nat}
@@ -112,7 +112,7 @@ theorem every_schedule_operation_floor {timing : SysParams} {env : String → Na
     opHoldNsAt timing env op.kind ≤ finish := by
   have holds : (candidate.map fun o ↦ opHoldNsAt timing env o.kind).Perm
       (original.map fun o ↦ opHoldNsAt timing env o.kind) := by
-    simpa [List.map_map, withoutStart] using
+    simpa [List.map_map, withoutStart] using!
       same.map (fun o ↦ opHoldNsAt timing env o.kind)
   have found := holds.mem_iff.mpr (List.mem_map.mpr ⟨op, member, rfl⟩)
   obtain ⟨other, inCandidate, equal⟩ := List.mem_map.mp found

@@ -128,7 +128,7 @@ theorem toyWindow2Case1Gate_targetBit
           (Gate.applyNat (toyWindow2Case1Gate bits N a k flagIdx b0Idx b1Idx)
             (toyWindow2Case3Input acc b0Idx b1Idx true false))
         = (acc + tableValue a N 2 k 1) % N := by
-    simpa using h_correct
+    simpa using! h_correct
   have h_acc'_lt_N : (acc + tableValue a N 2 k 1) % N < N := Nat.mod_lt _ hN_pos
   have h_acc'_lt : (acc + tableValue a N 2 k 1) % N < 2^bits :=
     Nat.lt_of_lt_of_le h_acc'_lt_N hN

@@ -66,7 +66,7 @@ theorem replay (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠
   have outputReady := PlacedRecursiveAllocation.ready compiled.2 entryReady (by decide : 0 < 1)
   refine ⟨after, ?_, outputReady, outputValid, outputFloors⟩
   rw [source_shape, tree, TargetContinuation.spine_attach]
-  simpa only [SourceComposition.expansion, SourceExecution.expandBody] using
+  simpa only [SourceComposition.expansion, SourceExecution.expandBody] using!
     SparseReplay.Derivation.seq first second
 
 theorem certified_from_empty (n fuel : Nat) :

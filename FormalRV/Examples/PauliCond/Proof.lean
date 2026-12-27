@@ -187,8 +187,8 @@ theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ de F c dim N CST "v" "n" "cst"
     cond_binders cond_assumes cond_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)) hdim
 /-- **ANTI-VACUITY — a witness where BOTH arms of the conditional fire.**  `cst = 2` at `n = 2`
 has bit 0 CLEAR and bit 1 SET, so the `else` arm is exercised at trip 0 and the `then` arm at trip
 1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/

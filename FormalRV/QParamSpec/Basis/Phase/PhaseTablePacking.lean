@@ -32,7 +32,7 @@ theorem mem_bitIndices_iff_testBit (n j : Nat) :
     | succ j =>
       simpa only [Nat.bitIndices_bit_false, Nat.bitIndices_bit_true, List.mem_cons,
         List.mem_map, Nat.testBit_bit_succ, Nat.succ_ne_zero, false_or,
-        Nat.add_one_inj, exists_eq_right] using ih j
+        Nat.add_one_inj, exists_eq_right] using! ih j
 
 theorem bitIndices_subset_range_iff (n w : Nat) :
     equivBitIndices n ⊆ range w ↔ n < 2 ^ w := by
@@ -58,7 +58,7 @@ theorem sum_range_bitsets {M : Type*} [AddCommMonoid M] (w : Nat)
     refine ⟨equivBitIndices.symm s, ?_, by simp⟩
     apply mem_range.mpr
     apply (bitIndices_subset_range_iff _ w).mp
-    simpa using mem_powerset.mp hs
+    simpa using! mem_powerset.mp hs
   · intros
     rfl
 

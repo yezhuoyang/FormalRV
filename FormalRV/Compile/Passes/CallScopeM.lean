@@ -61,10 +61,10 @@ theorem vBase_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2
       have hd := h.eval (e := dst.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vBaseL, hw, hd]
   | prepare sp slot =>
-      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
+      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
       simp only [vBaseL, hd]
   | frame ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
       simp only [vBaseL, vFrameL, hw]
   | condFrame site ops =>
       have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
@@ -117,14 +117,14 @@ theorem vLeaf_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2
       have hd := h.eval (e := dst.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vLeafL, hw, hd]
   | prepare sp slot =>
-      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
+      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
       simp only [vLeafL, hd]
   | rotate ng axis exp magic al ah cl ch =>
       have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h axis (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := exp) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vLeafL, hw, hd]
   | frame ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
       simp only [vLeafL, vFrameL, hw]
   | condFrame site ops =>
       have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))

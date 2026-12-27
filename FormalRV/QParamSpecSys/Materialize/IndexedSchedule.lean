@@ -39,7 +39,7 @@ namespace Witness
 variable {env : String → Nat} {raw : List SysOp}
 
 theorem order_length (w : Witness env raw) : w.order.length = raw.length := by
-  simpa using w.complete.length_eq
+  simpa using! w.complete.length_eq
 
 theorem ids_nodup (w : Witness env raw) : w.order.Nodup :=
   w.complete.nodup_iff.mpr (List.nodup_finRange raw.length)
@@ -50,7 +50,7 @@ theorem id_mem (w : Witness env raw) (originalID : Fin raw.length) :
 
 /-- Exact operations, including their multiplicities, are preserved by selection. -/
 theorem ops_perm (w : Witness env raw) : (select raw w.order).Perm raw := by
-  simpa only [select, List.map_get_finRange] using w.complete.map raw.get
+  simpa only [select, List.map_get_finRange] using! w.complete.map raw.get
 
 theorem operation_count (w : Witness env raw) (test : SysOp → Bool) :
     (select raw w.order).countP test = raw.countP test :=
@@ -149,7 +149,7 @@ theorem indexIds_values {size : Nat} {order : List Nat} {ids : List (Fin size)}
         | none => simp [tail] at converted
         | some tailIds =>
             have equal : ⟨first, bounded⟩ :: tailIds = ids := by
-              simpa [tail] using converted
+              simpa [tail] using! converted
             subst ids
             simp only [List.map_cons]
             rw [ih tail]

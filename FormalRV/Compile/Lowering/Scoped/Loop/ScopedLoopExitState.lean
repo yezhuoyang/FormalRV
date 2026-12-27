@@ -125,7 +125,7 @@ theorem leave_context (env : Environment) (ctx : FormalRV.QParamPPM.Instrument.C
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · exact valid.bound.trans (le_of_eq bound.symm)
   · refine ⟨⟨scalars, arrays, ?_, ports⟩, records, rfl, valid.exact.family, valid.exact.data⟩
-    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using
+    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using!
         valid.exact.scope.placement
   · have physical := congrArg ReservationTraversal.Bases.physical same
     have record := congrArg ReservationTraversal.Bases.record same

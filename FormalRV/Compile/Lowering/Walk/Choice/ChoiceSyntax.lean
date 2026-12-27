@@ -42,7 +42,7 @@ noncomputable def loop_decoding (cfg : Config) (env : Environment) (gadgets : Li
   · intro i hi
     simpa only [LocalLowering.targetContext, EnvironmentTransport.bind,
       Environment.eval, nexpr_eval, Nat.zero_add]
-      using TargetContinuation.budget (output.decoding cfg (bind env name i) gadgets fuel) 1
+      using! TargetContinuation.budget (output.decoding cfg (bind env name i) gadgets fuel) 1
   · exact .nil
 
 def program (cfg : Config) (yesName noName : String) (guard : IdxExpr)
@@ -119,7 +119,7 @@ theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
   have count := ProductionPredicate.scope_sound (valid input member).exact.bindings.scope indexed
   refine ⟨after, ?_, fun c member ↦ equivalent.sparse (invariants c member),
     equivalent.branches histories⟩
-  simpa only [selected_spine cfg env yesName noName guard result _ count] using replay
+  simpa only [selected_spine cfg env yesName noName guard result _ count] using! replay
 
 def thenProgram (cfg : Config) (yesName noName : String) (guard : IdxExpr)
     (result : ChoiceLowering.Result × HierarchicalLowering.Result) : Prog :=
@@ -170,7 +170,7 @@ theorem correct_then (cfg : Config) (env : Environment) (ctx : Instrument.Contex
     tailConditions (choiceReplay.nonempty nonempty) choiceValid
   refine ⟨after, ?_, tailValid, choiceHistory.trans tailHistory⟩
   simpa only [thenTree, TargetContinuation.spine_attach, SourceComposition.expansion,
-    SourceExecution.expandBody] using SparseReplay.Derivation.seq choiceReplay tailReplay
+    SourceExecution.expandBody] using! SparseReplay.Derivation.seq choiceReplay tailReplay
 
 #verify_clean loop_decoding
 #verify_clean decoding

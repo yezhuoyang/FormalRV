@@ -28,7 +28,7 @@ theorem Lowered.safety (d : Lowered cfg state program result) (env : Environment
   | seq left right firstIH secondIH =>
       refine ⟨firstIH.growth.append secondIH.growth, ?_⟩
       simpa only [Result.summary, Output.items, LocalLowering.Result.bands,
-        List.map_append, ReservationTraversal.collect_append] using
+        List.map_append, ReservationTraversal.collect_append] using!
           firstIH.windows.append secondIH.windows
   | guard indexed selected inside insideIH =>
       refine ⟨⟨?_, ?_, insideIH.growth.reserved⟩, insideIH.windows⟩
@@ -44,7 +44,7 @@ theorem resource_windows (accepted : lower cfg state program = .ok result) (env 
     ReservationTraversal.Windows (LocalLowering.bases env state)
       (LocalLowering.bases env result.after)
       (DynamicFileScope.collect (GuardedTargetExecution.atoms (result.output.tree cfg env))) := by
-  simpa only [Output.bands] using (safety accepted env).windows
+  simpa only [Output.bands] using! (safety accepted env).windows
 
 #verify_clean Lowered.safety
 #verify_clean safety

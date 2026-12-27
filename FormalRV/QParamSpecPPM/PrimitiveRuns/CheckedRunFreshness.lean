@@ -50,7 +50,7 @@ theorem admitted_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c
       | none => simp only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.bind_none] at hs; contradiction
       | some B =>
         have he : Com.useq A B = Cs := by
-          simpa only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.some.injEq] using hs
+          simpa only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.some.injEq] using! hs
         subst Cs
         exact ⟨iha A hA, ihb B hB⟩
 

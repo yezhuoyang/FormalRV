@@ -47,9 +47,9 @@ theorem mul_le_of_le {k n : Nat} (s : Nat) (h : k ≤ n) : k * s ≤ n * s :=
 /-- The two halves of a `w`-bit address fit in the whole's phase products. -/
 theorem pow_halves {w : Nat} (h : 2 ≤ w) : 2 ^ (w / 2) + 2 ^ (w - w / 2) ≤ 2 ^ w := by
   have ha : 2 ≤ 2 ^ (w / 2) := by
-    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w / 2 by omega); simpa using this
+    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w / 2 by omega); simpa using! this
   have hb : 2 ≤ 2 ^ (w - w / 2) := by
-    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w - w / 2 by omega); simpa using this
+    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w - w / 2 by omega); simpa using! this
   have e : 2 ^ w = 2 ^ (w / 2) * 2 ^ (w - w / 2) := by rw [← pow_add]; congr 1; omega
   rw [e]
   nlinarith

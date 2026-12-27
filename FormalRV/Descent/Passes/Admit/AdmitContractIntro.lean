@@ -26,7 +26,7 @@ theorem params_of_find {g : String} {ps : List String}
     (h : (gs.find g).map (·.params) = some ps) : ∀ d, gs.find g = some d → d.params = ps := by
   intro d hd
   rw [hd] at h
-  simpa using h
+  simpa using! h
 
 /-- **A gadget meets its contract**, with both placements: its body is admitted under its
 precondition, every call in it discharged by the callee's contract below the gadget's rank. -/
@@ -44,7 +44,7 @@ theorem libKP_of_names (h : ∀ g ∈ gs.map (·.name), GadgetKP gs admS D ae K 
     LibKP gs admS D ae K := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ gs := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using List.find?_some hd
+  have hname : d.name = g := by simpa using! List.find?_some hd
   exact h g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
 /-- **An identity-placed call site from the callee's formals**: the precondition and the rank
@@ -60,8 +60,8 @@ theorem callKP_id {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inl ⟨hm, ?_⟩⟩
-  · simpa only [calleeEnv, hp] using hr
-  · simpa only [calleeEnv, hp] using hpre
+  · simpa only [calleeEnv, hp] using! hr
+  · simpa only [calleeEnv, hp] using! hpre
 
 /-- **A shifted call site from the callee's formals**: the same, with the precondition read at
 the caller's offset plus the shift. -/
@@ -75,8 +75,8 @@ theorem callKP_shift {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inr ⟨o, hm, ?_⟩⟩
-  · simpa only [calleeEnv, hp] using hr
-  · simpa only [calleeEnv, hp] using hpre
+  · simpa only [calleeEnv, hp] using! hr
+  · simpa only [calleeEnv, hp] using! hpre
 
 #verify_clean libKP_of_names
 #verify_clean callKP_id

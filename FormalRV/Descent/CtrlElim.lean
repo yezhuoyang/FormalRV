@@ -134,7 +134,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       have h2 : x ≠ anc := by omega
       have h3 : y ≠ anc := by omega
       have h4 : c ≠ anc := by omega
-      have hct : t ≠ c := by simpa [avoids] using hav
+      have hct : t ≠ c := by simpa [avoids] using! hav
       have hct' : c ≠ t := fun h => hct h.symm
       have hxt : x ≠ t := by simp [opsOK] at hops; tauto
       funext i
@@ -157,7 +157,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       have hanc' : (if f c then Gate.applyNat g f else f) anc = false := by
         by_cases hfc : f c
         · simp only [hfc, ite_true]; rw [applyNat_above g f anc hw.1]; exact hanc
-        · simpa [hfc] using hanc
+        · simpa [hfc] using! hanc
       rw [ihh _ hc hw.2 hav.2 hops.2 hanc', hfc']
       by_cases hfc : f c
       · simp [hfc]

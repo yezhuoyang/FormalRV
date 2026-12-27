@@ -57,12 +57,12 @@ theorem transport (same : EnvironmentTransport.Equivalent a b)
   refine ⟨?_, ?_, ?_⟩
   · intro source patch depth member
     obtain ⟨r, member, origin, lo, hi⟩ := valid.covered source patch depth member
-    exact ⟨r, member, origin, by simpa only [same.eval] using lo,
-      by simpa only [same.eval] using hi⟩
+    exact ⟨r, member, origin, by simpa only [same.eval] using! lo,
+      by simpa only [same.eval] using! hi⟩
   · intro r hr s hs different
-    simpa only [same.band] using valid.separated r hr s hs different
+    simpa only [same.band] using! valid.separated r hr s hs different
   · intro r member
-    simpa only [same.eval] using valid.room r member
+    simpa only [same.eval] using! valid.room r member
 
 #verify_clean second_ready
 #verify_clean join_ready

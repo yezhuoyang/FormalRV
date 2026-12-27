@@ -136,7 +136,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
             show update _ _ _ (posBase + posStride * j) = _
             rw [update, ite_eq_left rfl, hT, hR, hb]
             simp
-          · have hb' : tblBit tanf tOff S j = false := by simpa using hb
+          · have hb' : tblBit tanf tOff S j = false := by simpa using! hb
             rw [ite_eq_right hb, hT, hb']
             simp
         · rw [hIf n]

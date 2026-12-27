@@ -26,8 +26,8 @@ theorem normal_eval (e : IdxExpr) (vars : String → Nat) (arrays : FormalRV.Sym
 
 def compare (a b : IdxExpr) : SymbolicRecordLookup.Comparison a b :=
   match SymbolicRecordLookup.compare (normal a) (normal b) with
-  | .same law => .same (fun vars arrays ↦ by simpa only [normal_eval] using law vars arrays)
-  | .apart law => .apart (fun vars arrays ↦ by simpa only [normal_eval] using law vars arrays)
+  | .same law => .same (fun vars arrays ↦ by simpa only [normal_eval] using! law vars arrays)
+  | .apart law => .apart (fun vars arrays ↦ by simpa only [normal_eval] using! law vars arrays)
   | .unknown => .unknown
 
 def lookup (index : IdxExpr) : List PortExport → Option (IdxExpr × Nat)
@@ -58,12 +58,12 @@ theorem lookup_sound (accepted : lookup index ports = some (patch, depth)) (env 
     | prepared source allocated level =>
       cases hc : compare source index with
       | same law =>
-        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using accepted
+        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using! accepted
         rcases eq with ⟨rfl, rfl⟩
         simp [groundLookup, show env.eval source = env.eval index from law _ _]
       | apart law =>
         have different : env.eval source ≠ env.eval index := law _ _
-        simpa [groundLookup, different] using ih (by simpa [lookup, hc] using accepted)
+        simpa [groundLookup, different] using! ih (by simpa [lookup, hc] using! accepted)
       | unknown => simp [lookup, hc] at accepted
     | uncertain source why =>
       cases source with
@@ -72,7 +72,7 @@ theorem lookup_sound (accepted : lookup index ports = some (patch, depth)) (env 
         cases hc : compare source index with
         | apart law =>
           have different : env.eval source ≠ env.eval index := law _ _
-          simpa [groundLookup, different] using ih (by simpa [lookup, hc] using accepted)
+          simpa [groundLookup, different] using! ih (by simpa [lookup, hc] using! accepted)
         | same _ | unknown => simp [lookup, hc] at accepted
 
 def sameFactor (a b : LFactor) : Bool :=
@@ -97,7 +97,7 @@ theorem data_address (positive : 0 < k)
   change env.eval actual.patch = env.eval wire / k at patch
   change env.eval actual.logical = env.eval wire % k at logical
   rw [patch, logical]
-  exact ⟨by simpa only [Nat.mul_comm] using Nat.div_add_mod (env.eval wire) k,
+  exact ⟨by simpa only [Nat.mul_comm] using! Nat.div_add_mod (env.eval wire) k,
     Nat.mod_lt _ positive, depth⟩
 
 def factor (code : CodeBlock) (df lf : String) (s : State) (f : PFactorS) : Option LFactor := do
@@ -245,7 +245,7 @@ theorem every_node (accepted : check code df lf roots root = true)
     (member : p ∈ NativePlanCoverage.nodes root) :
     operandsCheck code df lf p = true ∧ portsCheck roots p = true ∧ placementCheck p = true := by
   have h := List.all_eq_true.mp accepted p member
-  simpa only [Bool.and_eq_true, and_assoc] using h
+  simpa only [Bool.and_eq_true, and_assoc] using! h
 
 #verify_clean normal_eval
 #verify_clean compare

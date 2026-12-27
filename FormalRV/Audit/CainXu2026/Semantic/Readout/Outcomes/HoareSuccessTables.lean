@@ -110,7 +110,7 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
       rw [ite_eq_left h']
       exact evalF_mul_nat _ _ _ _ _ _ _ hb
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hw)
-    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using h
+    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using! h
       rw [ite_eq_right h']
       exact evalF_lit_any _ _ _ _
 
@@ -219,14 +219,14 @@ private theorem table_entry_of_clause (F : Nat) (c : Ctx)
   have hnwc : ((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).lookupVar "numWinMul" =
       (windows : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "pass" "numWinMul" _ rfl,
-      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using hnw
+      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using! hnw
   rw [evalF_var_any, hnwc, toN_natCast] at hc
   specialize hc k hk
   have htsc : (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"
       (k : ℂ)).lookupVar "tSize" = (tSize : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "k" "tSize" _ rfl,
       lookupVar_withVar_ne _ "pass" "tSize" _ rfl, lookupVar_withVar_ne _ "m" "tSize" _ rfl]
-      using hts
+      using! hts
   rw [evalF_var_any, htsc, toN_natCast] at hc
   specialize hc a ha
   let c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"

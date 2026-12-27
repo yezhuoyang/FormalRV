@@ -218,11 +218,11 @@ variable (F : Nat) (c0 : Ctx) (hn : c0.lookupVar "n" = ((2 : Nat) : ℂ))
 
 include hn in
 theorem cc_n : (cc c0 av bv).lookupVar "n" = ((2 : Nat) : ℂ) := by
-  simpa [cc, Ctx.withVar, Ctx.lookupVar] using hn
+  simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hn
 
 include hd in
 theorem cc_dim : (cc c0 av bv).lookupVar "dim" = ((249 : Nat) : ℂ) := by
-  simpa [cc, Ctx.withVar, Ctx.lookupVar] using hd
+  simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hd
 
 theorem cc_a : (cc c0 av bv).lookupVar "a" = ((av : Nat) : ℂ) := by
   simp [cc, Ctx.withVar, Ctx.lookupVar]
@@ -293,7 +293,7 @@ theorem source_semantic (hav : av < 4) (hbv : bv < 4) (Cs : BaseCom 249)
   have hp1 : toN (SExpr.evalF maDefs F (c0.withVar "a" ((av : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "n"))) = 4 :=
     valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn)))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hn)))
   have hrun : runPost maDefs F (cc c0 av bv) 249 maMeasAdderReq.assumes maMeasAdderReq.ensures
       maCs := htri av (by rw [hp0]; exact hav) bv (by rw [hp1]; exact hbv)
   rw [measAdder_assumes, measAdder_ensures] at hrun
@@ -349,7 +349,7 @@ theorem source_clean (Cs : BaseCom 249) (hCs : GAt maGadgets ae 249 env 0 maProg
     rintro ρ ⟨hv, hA, -⟩
     rw [pins F c0 hn hd av bv ρ hv hA]
     intro w hw
-    have hw' : w = 2 ∨ w = 5 := by simpa using hw
+    have hw' : w = 2 ∨ w = 5 := by simpa using! hw
     have h := FormalRV.QParamPPM.QuarterRotPin.suppAt_f_to_vec_outer 249 w (by omega)
       (maG0 2 av bv)
     rcases hw' with rfl | rfl

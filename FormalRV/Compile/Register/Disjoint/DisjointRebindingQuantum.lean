@@ -64,7 +64,7 @@ theorem before_reindex (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
       (DisjointLogicalChart.index p q hp hq disjoint (t, (src.index j, res.index r))))
     (fun r ↦ ρ (DisjointLogicalChart.index p q hp hq disjoint (t, (src.index i, r)))
       (DisjointLogicalChart.index p q hp hq disjoint (t, (src.index j, r)))) (fun _ ↦ rfl)
-  simpa only [Fintype.sum_prod_type] using he.symm
+  simpa only [Fintype.sum_prod_type] using! he.symm
 
 theorem after_reindex (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
     (after p q destination used src res hp hq disjoint ρ).submatrix src.index src.index =

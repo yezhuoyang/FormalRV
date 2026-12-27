@@ -107,7 +107,7 @@ def count (factors : LTarget) : IdxExpr := countFrom [] (.lit 0) factors
 
 theorem count_eval (factors : LTarget) (env : Environment) :
     env.eval (count factors) = env.eval (ScopedParentCount.count [] factors) := by
-  simpa [count, Environment.eval, nexpr_eval] using countFrom_eval [] factors (.lit 0) env
+  simpa [count, Environment.eval, nexpr_eval] using! countFrom_eval [] factors (.lit 0) env
 
 #verify_clean cancel_eval
 #verify_clean equal_eval

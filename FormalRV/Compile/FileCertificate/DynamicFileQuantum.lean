@@ -172,7 +172,7 @@ theorem Certificate.correct (initial : CReg → Nat → Bool)
         Instrument.State (Density sourceWidth)) = _
     rw [c.initial]
   rw [ho] at result
-  simpa only [c.structural.sourceBody, Option.getD_some] using result
+  simpa only [c.structural.sourceBody, Option.getD_some] using! result
 
 #verify_clean Certificate.correct
 #verify_clean certify_complete

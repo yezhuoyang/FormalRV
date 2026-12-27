@@ -39,7 +39,7 @@ theorem source_eq_zero (h : Fin (2 ^ (sourceWidth - (support ports).length)))
   have he : PartialLogicalObservation.sourceIndex ports (h, a) =
       PartialLogicalObservation.sourceIndex ports (0, 0) ↔ (h, a) = (0, 0) :=
     (PartialLogicalObservation.sourceIndex ports).injective.eq_iff
-  simpa only [source_zero, Prod.mk.injEq] using he
+  simpa only [source_zero, Prod.mk.injEq] using! he
 
 noncomputable def extend (ρ : Matrix (Fin (2 ^ storageWidth)) (Fin (2 ^ storageWidth)) ℂ) :
     Matrix (Fin (2 ^ (storageWidth + sourceWidth)))

@@ -134,7 +134,7 @@ theorem geInsertRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (.lit (bE.eval eenv aenv)) (.lit (cE.eval eenv aenv)) (.lit (gE.eval eenv aenv))
         (.var "p") (.lit (rE.eval eenv aenv)) (.lit (aE.eval eenv aenv))
         (MapExpr.gen (.var "#i")) rfl (aenv := aenv)
-      simpa [nexpr_eval] using h)) ?_
+      simpa [nexpr_eval] using! h)) ?_
   simp only [nexpr_eval, Option.some_inj, insAllCost, insCost, Cost.mk.injEq, Finset.sum_const_zero]
   and_intros <;> first | trivial | rfl | simp
 

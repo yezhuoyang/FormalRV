@@ -130,13 +130,13 @@ theorem leaf_tracked (result : ScopedLeafEmission.Result cfg caller position sou
       (leafRecords result offset above env records) := by
   cases shape : result.op with
   | measure target reg index =>
-      simpa only [leafRecords, shape] using ScopedRecordWrites.measurement result older offset
+      simpa only [leafRecords, shape] using! ScopedRecordWrites.measurement result older offset
         above depth env records tracked fresh rounds target reg index shape
   | prepare species index | frame target | rotation spec | conditional band target =>
       unfold Tracks ScopedRecordContext.placed
       rw [ScopedRecordContext.leaf_exports, shape]
       simpa only [ScopedRecordContext.writes, List.map_nil, List.nil_append, leafRecords, shape]
-        using tracked
+        using! tracked
 
 def Lowered.executeRecords (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)

@@ -51,7 +51,7 @@ theorem act_at (v : String → Nat) (h : StepLayout v) (high : Bool)
     (f : Nat → Bool) (i : Nat) (hi : i < v "w3") :
     act v high f (values v high "tBase" + i) =
       (f (values v high "tBase" + i) ^^ f (values v high "cBase" + 3 * i)) := by
-  simpa only [Nat.one_mul] using cascActS_at (values v high "cBase") 3
+  simpa only [Nat.one_mul] using! cascActS_at (values v high "cBase") 3
     (values v high "tBase") 1 f (v "w3") i hi
     (geometry v h high).separated (fun j k hj hk hne ↦ by omega)
 
@@ -155,7 +155,7 @@ theorem uncopies_selected (F : Nat) (c : Ctx) (v : String → Nat) (h : StepLayo
   have hslot (high : Bool) : ∀ q ∈ strideWires slot 1 1,
       ComAvoids q (command (values v high)) := by
     intro q hq
-    have hq' : q = slot := by simpa [strideWires] using hq
+    have hq' : q = slot := by simpa [strideWires] using! hq
     subst q
     exact record_avoids v h high slot hs
   have low := HoareCascadeConditionalConsume.row_on_selected F c (values v false)

@@ -51,7 +51,7 @@ theorem firstSum_eq (ck : String → Nat) :
       simp only [firstSum]
       rw [firstSum_eq ck (r :: S) R]
       by_cases hr : S.contains r = true
-      · have hrm : r ∈ S := by simpa using hr
+      · have hrm : r ∈ S := by simpa using! hr
         rw [ite_eq_left hr, Nat.zero_add, List.filter_cons, ite_eq_right (by simp [hrm])]
         congr 2
         apply List.filter_congr
@@ -59,7 +59,7 @@ theorem firstSum_eq (ck : String → Nat) :
         by_cases hx : x = r
         · subst hx; simp [hrm]
         · simp [hx]
-      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using hr), List.eraseDups_cons,
+      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using! hr), List.eraseDups_cons,
           cksum_cons, List.filter_filter]
         congr 3
         apply List.filter_congr
@@ -426,8 +426,8 @@ theorem deriveBase_sound (l : VLeaf) :
         · simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
           obtain ⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, hfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
           cases h
-          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using hdist)
-            (by simpa only [Bool.and_eq_true] using hports) hkind
+          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
+            (by simpa only [Bool.and_eq_true] using! hports) hkind
             (widthE_eval π ck _) (widthE_eval π ck _)
             (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _) hw hw0 hmir
   | fusedH c t h₁ p h₂ =>
@@ -453,7 +453,7 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, huf⟩, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .fusedPair _ _ _ _ hcf htf huf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using hdist) hkind
+          (by simpa only [Bool.and_eq_true] using! hdist) hkind
           (widthE_eval π ck _) (widthE_eval π ck _)
           (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _) hw hw0 hmir
   | ccz a b c us ns =>
@@ -482,8 +482,8 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨hqf, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .hadamard _ _ _ _ _ _ hqf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using hdist)
-          (by simpa only [Bool.and_eq_true] using hports) hkind
+          (by simpa only [Bool.and_eq_true] using! hdist)
+          (by simpa only [Bool.and_eq_true] using! hports) hkind
           (widthE_eval π ck _) (widthE_eval π ck _) (widthE_eval π ck _)
           (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _)
           (widthE_le_reserveE π ck _) hw hw0 hmir
@@ -724,7 +724,7 @@ theorem deriveDown_sound {v : String} {hi : IdxExpr} {b : VProg} {rb : Rec}
                 (not_mem_of_contains hvC) (not_mem_of_contains hkC) (hb _ _ _ _ _ _ h₁)
                 (fun env h1 h2 ↦ within_of_bound hp hbW (Nat.zero_le _) (by omega))
                 (atLeastOnce (.lit 0) hi)
-                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using this)
+                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using! this)
             · cases h
         · cases h
   · cases h

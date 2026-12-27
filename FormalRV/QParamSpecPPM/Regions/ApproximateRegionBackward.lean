@@ -103,11 +103,11 @@ theorem Capsule.seq_backward {dim D R M a b c : Nat}
       rw [h1.commutes S2 h2.source_fresh]
     rw [he σ, he τ]
     exact (h2.ideal_lipschitz _ _).trans (by
-      simpa only [mul_assoc] using
+      simpa only [mul_assoc] using!
         mul_le_mul_of_nonneg_left (h1.ideal_lipschitz σ τ) h2.ideal_amp_nonneg)
   · intro σ τ
     exact (h2.junk_lipschitz (J1 σ) (J1 τ)).trans (by
-      simpa only [Function.comp_apply, mul_assoc] using
+      simpa only [Function.comp_apply, mul_assoc] using!
         mul_le_mul_of_nonneg_left (h1.junk_lipschitz σ τ) h2.junk_amp_nonneg)
   · intro x y hx hy ρ hρ hV
     exact h2.command_preserves_past x y hx hy _ (delivered ρ hρ)
@@ -174,14 +174,14 @@ theorem foldDown (dim D R M r p n : Nat) (F S : Nat → BaseCom dim)
       (ampFoldL B (List.range n).reverse 1) := by
   have hs : Chain dim D R M F S J ε K L B r (r + p * n) (List.range n).reverse := by
     induction n with
-    | zero => simpa only [Nat.mul_zero, Nat.add_zero, List.range_zero, List.reverse_nil] using
+    | zero => simpa only [Nat.mul_zero, Nat.add_zero, List.range_zero, List.reverse_nil] using!
         (Chain.nil (dim := dim) (D := D) (R := R) (M := M) (F := F) (S := S) (J := J)
           (ε := ε) (K := K) (L := L) (B := B) r)
     | succ n ih =>
       have hn : r + p * n ≤ M := by rw [Nat.mul_succ] at hb; omega
       have hp := ih hn (fun k hk => hc k (by omega))
       simpa only [List.range_succ, List.reverse_append, List.reverse_singleton,
-        List.singleton_append] using (Chain.cons (hc n (by omega)) hp)
+        List.singleton_append] using! (Chain.cons (hc n (by omega)) hp)
   exact hs.closed hD (by omega) hb hM
 
 #verify_clean Capsule.seq_backward

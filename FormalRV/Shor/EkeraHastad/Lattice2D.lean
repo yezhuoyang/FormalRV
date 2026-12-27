@@ -228,7 +228,7 @@ theorem exists_shortest (M : ℕ) (hM : 0 < M) (j : ℤ) :
     refine ⟨⟨⟨by omega, by omega⟩, ⟨by omega, le_refl _⟩⟩, by simp [T], ?_⟩
     intro h; have := congrArg Prod.snd h; simp [T] at this; omega
   obtain ⟨b, hb, hmin⟩ := box.exists_min_image nrm ⟨_, hmem0⟩
-  obtain ⟨hbox, hL, hne⟩ := by simpa only [box, Finset.mem_filter] using hb
+  obtain ⟨hbox, hL, hne⟩ := by simpa only [box, Finset.mem_filter] using! hb
   refine ⟨b, hL, hne, fun w hw hw0 ↦ ?_⟩
   by_cases hin : w ∈ Finset.Icc (-T) T ×ˢ Finset.Icc (-T) T
   · exact hmin w (Finset.mem_filter.mpr ⟨hin, hw, hw0⟩)
@@ -381,7 +381,7 @@ theorem card_diskPts_le (M : ℕ) (hM : 0 < M) (j c : ℤ) (R : ℕ) (b : ℤ ×
     rw [e]; exact h1.sub h2
   have hcrM : ∀ w ∈ P, ∀ w' ∈ P, (M : ℤ) ∣ cr w - cr w' := by
     intro w hw w' hw'
-    have := cross_dvd M j c p q w.1 w.2 w'.1 w'.2 (by simpa [InL, p, q] using hbL)
+    have := cross_dvd M j c p q w.1 w.2 w'.1 w'.2 (by simpa [InL, p, q] using! hbL)
       (hmemP w hw).1 (hmemP w' hw').1
     simp only [cr]
     have e : p * w.2 - q * w.1 - (p * w'.2 - q * w'.1) = p * (w.2 - w'.2) - q * (w.1 - w'.1) := by

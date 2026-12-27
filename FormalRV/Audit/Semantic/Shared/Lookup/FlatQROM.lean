@@ -396,7 +396,7 @@ theorem mem_recsOf_flat (hcb : ∀ k b c c', recOf k b c = recOf k b c') :
         by_cases hkd : k = d
         · subst hkd
           right
-          have : j = 0 := by simpa using hj
+          have : j = 0 := by simpa using! hj
           subst this
           simp [hcb k base cb 0]
         · left

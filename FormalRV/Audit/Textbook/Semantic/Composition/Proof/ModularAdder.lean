@@ -201,7 +201,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
     rw [ite_eq_right (by simp [hge]), Nat.zero_mul, Nat.add_zero,
         Nat.mod_eq_of_lt (by omega : a < 2^bits)]
     refine ⟨(Nat.mod_eq_of_lt (by omega : a < N)).symm, ?_⟩
-    rw [decide_eq_false (by simpa using hge)]
+    rw [decide_eq_false (by simpa using! hge)]
     cases bd with
     | false => rfl
     | true =>
@@ -758,24 +758,24 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   intro ju hju jd hjd
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hccx
   have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hNe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "N") = (N : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   have hCe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "cst") = (C : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)
   have hCTe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "ctrl") = (CT : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hctc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hctc)
   have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hdv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "d") = ((jd : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjuN : ju < N := by rw [valN_toN (valN_var shDefs F c _ N hNc)] at hju; exact hju
   have hjd2 : jd < 2 := by
-    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using! hjd
   have hjub : ju < 2^bits := by omega
   have hdN : jd = (if Nat.testBit jd 0 then 1 else 0) := by interval_cases jd <;> simp
   have hVb : (ju + (if Nat.testBit jd 0 then 1 else 0) * C) % N < 2^bits := by

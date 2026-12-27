@@ -95,7 +95,7 @@ theorem compare_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     S α (fun x ↦ index v tanf (sp x) (acc x) (res x) m1)
     (fun x _ ↦ index_mem v tanf (sp x) (acc x) (res x) m1) _
     (fun x _ q hq ↦ input_label v h tanf (sp x) (acc x) (res x) m1 q hq) rs hrs C callee
-  simpa only [phase_value] using he
+  simpa only [phase_value] using! he
 
 #verify_clean context_values
 #verify_clean compare_layout

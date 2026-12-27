@@ -111,7 +111,7 @@ theorem swapAccMult_toGate (bits F : Nat) (env1 env2 : VarEnv) :
               MapExpr.idM)) bits).toGate? env2 [] = _
   exact toGate?_unrollAsc env2 [] _ (fun s => qubit_swap (saA s) (saB bits s))
     (fun s => by
-      simpa using qubitSwap_toGate (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ env2) bits
+      simpa using! qubitSwap_toGate (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ env2) bits
 
 theorem swapAccMult_straightLine (bits F : Nat) (env : VarEnv) :
     straightLine (FormalRV.QParam.elabAt shGadgets [] (F+10) env
@@ -241,7 +241,7 @@ theorem majChain_toGate (N B F : Nat) (env1 env2 : VarEnv) :
             (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toGate? env2 [] = _
   rw [toGate?_unrollHead env2 [] N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) (F+2) _ env2),
+        (fun k => by simpa using! majCell_toGate (B + 2*(0+k)) (F+2) _ env2),
       cuccaro_maj_chain_eq_headGate N B]
 
 theorem umaChainRev_toGate (N B F : Nat) (env1 env2 : VarEnv) :
@@ -297,8 +297,8 @@ theorem pcCell_toGate (B C k F : Nat) (env1 env2 : VarEnv) :
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
     rw [FormalRV.QParam.elab_ite, hp, hbit]; rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
-      simpa using hbit
-    have hb : Nat.testBit C k = false := by simpa using hbit
+      simpa using! hbit
+    have hb : Nat.testBit C k = false := by simpa using! hbit
     rw [FormalRV.QParam.elab_ite, hp, hb]; rfl
 
 theorem pmCell_toGate (B C FL k F : Nat) (env1 env2 : VarEnv) :
@@ -310,8 +310,8 @@ theorem pmCell_toGate (B C FL k F : Nat) (env1 env2 : VarEnv) :
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
     rw [FormalRV.QParam.elab_ite, hp, hbit]; rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
-      simpa using hbit
-    have hb : Nat.testBit C k = false := by simpa using hbit
+      simpa using! hbit
+    have hb : Nat.testBit C k = false := by simpa using! hbit
     rw [FormalRV.QParam.elab_ite, hp, hb]; rfl
 
 theorem pcCell_straightLine (B C k F : Nat) (env1 : VarEnv) :
@@ -322,7 +322,7 @@ theorem pcCell_straightLine (B C k F : Nat) (env1 : VarEnv) :
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
     rw [FormalRV.QParam.elab_ite, hp]; rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [FormalRV.QParam.elab_ite, hp]; rfl
 
 theorem pmCell_straightLine (B C FL k F : Nat) (env1 : VarEnv) :
@@ -333,7 +333,7 @@ theorem pmCell_straightLine (B C FL k F : Nat) (env1 : VarEnv) :
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = true := hbit
     rw [FormalRV.QParam.elab_ite, hp]; rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env1) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [FormalRV.QParam.elab_ite, hp]; rfl
 
 theorem pcGateFold (B C : Nat) : ∀ bits,
@@ -452,7 +452,7 @@ theorem majChain_unroll_toGate (N B F : Nat) (env1 env2 : VarEnv) :
       = some (cuccaro_maj_chain N B) := by
   rw [toGate?_unrollHead env2 [] N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) F _ env2),
+        (fun k => by simpa using! majCell_toGate (B + 2*(0+k)) F _ env2),
       cuccaro_maj_chain_eq_headGate N B]
 
 theorem umaChainRev_unroll_toGate (N B F : Nat) (env1 env2 : VarEnv) :
@@ -809,7 +809,7 @@ theorem revRegSwap_toGate (n oA oB F : Nat) (env1 env2 : VarEnv) :
               [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
           n).toGate? env2 [] = _
   rw [toGate?_unrollAsc env2 [] _ (fun r => qubit_swap (oA + r) (oB + (n-1-r)))
-        (fun r => by simpa using qubitSwap_toGate (oA + (0+r)) (oB + (n-1-(0+r))) F _ env2) n,
+        (fun r => by simpa using! qubitSwap_toGate (oA + (0+r)) (oB + (n-1-(0+r))) F _ env2) n,
       revSwapGateFold]
   rfl
 
@@ -1174,15 +1174,15 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjuN : ju < N := by
-    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using hNc))] at hju
+    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using! hNc))] at hju
   have hens : SExpr.evalF shDefs (F+(bits+1)) cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N")) = (((a*ju) % N : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ (a*ju) N (evalF_mul_nat _ _ _ _ _ a ju (ha _) (hu _)) (hN _) hN0

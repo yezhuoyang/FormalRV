@@ -353,7 +353,7 @@ theorem toffVR_written (sums : String → Option GSum) {rd : FormalRV.PPM.Prog.P
       w ∈ toffRecords pre x₁ us ns x₂ post := by
   intro w hw
   apply toffV_written sums w
-  simpa only [written, Readout.toffVR, toffV, writtenBy_leavesV_readout] using hw
+  simpa only [written, Readout.toffVR, toffV, writtenBy_leavesV_readout] using! hw
 
 /-- A single measured port of the program is one of the pattern’s ports. -/
 theorem toffVLeaves_measured_port {a b t : LFactor} {pre : Option Quart} {x₁ : Quart}

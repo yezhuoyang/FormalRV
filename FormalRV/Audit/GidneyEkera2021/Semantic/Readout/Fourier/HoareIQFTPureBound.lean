@@ -49,7 +49,7 @@ private theorem selected_diagonal_real (dim base w : Nat) (ρ : DensityMat dim)
         (fun i ↦ P (bitWord (fun j ↦ nat_to_funbool dim i.val (base + j)) w)),
         (ρ i i).re := by
   have h := congrArg Complex.re (selected_band_eq_diagonal_reading dim base w ρ P hw)
-  simpa only [Complex.re_sum, apply_ite, Complex.zero_re, Finset.sum_filter] using h
+  simpa only [Complex.re_sum, apply_ite, Complex.zero_re, Finset.sum_filter] using! h
 
 /-- The parameter-explicit vector-level core: the parsed IQFT matrix applied to the
 actual arithmetic vector has nonzero good-pair exponent-band probability at least

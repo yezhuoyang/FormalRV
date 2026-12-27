@@ -90,7 +90,7 @@ theorem projected_classical {dim r q : Nat} (hr : r < dim) (b : Bool)
   have hf := projectors_commute dim r q false b hr
   have he := dephaseOn_resourceLocal_of_comm (BaseUCom.proj q dim b) ht hf ρ
   change dephaseOn dim r ρ = ρ at h
-  simpa only [ClassicalAt, BaseUCom.proj_conjTranspose, h] using he.symm
+  simpa only [ClassicalAt, BaseUCom.proj_conjTranspose, h] using! he.symm
 
 theorem conditional_preserves_classical {dim r q : Nat} (hr : r < dim)
     {J : DensityMat dim → DensityMat dim}

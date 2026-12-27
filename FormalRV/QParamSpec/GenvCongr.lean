@@ -234,12 +234,12 @@ theorem assertionHolds_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   cases a with
   | none => rfl
   | some post =>
-    have hk : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := by simpa using ha
+    have hk : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := by simpa using! ha
     simp only
     cases hw : Assertion.asWriter post with
     | some w =>
       have hkw : post.ket = Ket.w w := asWriter_spec hw
-      have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by rw [hkw] at hk; simpa [Ket.appsOf] using hk
+      have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by rw [hkw] at hk; simpa [Ket.appsOf] using! hk
       exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv c ρ
     | none => exact satisfiesKetStab_defEnv_congr de1 de2 S hag hcl fuel dim post.ket hk c ρ
 

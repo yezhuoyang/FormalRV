@@ -57,30 +57,30 @@ theorem valid (env : Environment) (family : String) (p : Protocol) (code : CodeB
   refine ⟨hk, hd, ?_, ?_, congrArg (offsetBand 0) ha, congrArg (offsetBand 0) hm,
     congrArg (offsetBand 0) hc, hr, ?_, ?_, ?_, hpr, ?_, hprd, hor, ?_, hord,
     hs, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa [CallFrame.target] using hn
-  · simpa [CallFrame.target] using ht
+  · simpa [CallFrame.target] using! hn
+  · simpa [CallFrame.target] using! ht
   · simp [he, CallFrame.address, name]
   · simp [hp]
-  · simpa [CallFrame.target] using hb
-  · simpa [hpr, CallFrame.classical] using congrArg (offsetBand 0) hpb
-  · simpa [hor, CallFrame.classical] using congrArg (offsetBand 0) hob
+  · simpa [CallFrame.target] using! hb
+  · simpa [hpr, CallFrame.classical] using! congrArg (offsetBand 0) hpb
+  · simpa [hor, CallFrame.classical] using! congrArg (offsetBand 0) hob
   · exact congrArg (({} : CallFrame).target family) hy
-  · simpa only [target] using hcomm
+  · simpa only [target] using! hcomm
   · exact (logical env family p.target code.k).mpr hlog
-  · simpa [offsetBand, Environment.eval, nexpr_eval] using hdata
-  · simpa [offsetBand, Environment.eval, nexpr_eval] using hcheck
-  · simpa [offsetBand, Environment.eval, nexpr_eval] using hout
-  · simpa [parent, offsetBand, Environment.eval, nexpr_eval] using hsyn
+  · simpa [offsetBand, Environment.eval, nexpr_eval] using! hdata
+  · simpa [offsetBand, Environment.eval, nexpr_eval] using! hcheck
+  · simpa [offsetBand, Environment.eval, nexpr_eval] using! hout
+  · simpa [parent, offsetBand, Environment.eval, nexpr_eval] using! hsyn
   · obtain ⟨pa, member, width, disj₁, disj₂, disj₃, fresh⟩ := hanc
     refine ⟨offsetBand 0 pa, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simpa only [Option.mem_def] using congrArg (Option.map (offsetBand 0)) member
-    · simpa [parent, offsetBand, Environment.eval, nexpr_eval] using width
-    · simpa only [band] using disj₁
-    · simpa only [band] using disj₂
-    · simpa only [band] using disj₃
-    · simpa only [band] using fresh
-  · simpa only [band] using hrec
-  · simpa only [band] using hsy
+    · simpa only [Option.mem_def] using! congrArg (Option.map (offsetBand 0)) member
+    · simpa [parent, offsetBand, Environment.eval, nexpr_eval] using! width
+    · simpa only [band] using! disj₁
+    · simpa only [band] using! disj₂
+    · simpa only [band] using! disj₃
+    · simpa only [band] using! fresh
+  · simpa only [band] using! hrec
+  · simpa only [band] using! hsy
 
 #verify_clean band
 #verify_clean factor

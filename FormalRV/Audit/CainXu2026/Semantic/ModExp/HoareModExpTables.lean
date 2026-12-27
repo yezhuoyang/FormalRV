@@ -130,20 +130,20 @@ theorem phase_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Na
     exact lookup_update (lookup_update hv "b" b) "i" i
   have he := hp b (by
     simpa only [evalF_mul_any, evalF_lit_any, evalF_var_any, hv,
-      ← Nat.cast_mul, toN_natCast] using hb) i (by
+      ← Nat.cast_mul, toN_natCast] using! hb) i (by
     simpa only [evalF_var_any, CtxCongr.lookupVar_withVar, String.reduceEq,
-      ↓reduceIte, hv, toN_natCast] using hi) lo (by
+      ↓reduceIte, hv, toN_natCast] using! hi) lo (by
     rw [half_value (F + 4) _ _ hci, toN_natCast]
-    simpa using hlo)
+    simpa using! hlo)
   have hh := half_value (F + 4) cc cv hc
   have hw (f : Nat) := width_value f cc cv hc
   have vv (f : Nat) (name : String) := valN_var cxDefs f cc name (cv name) (hc name)
   have ho (f : Nat) : SExpr.evalF cxDefs f cc offset = ((b * v "tSize" : Nat) : ℂ) := by
-    simpa [cv] using evalF_mul_nat cxDefs f cc (.var "b") (.var "tSize") _ _ (vv f "b") (vv f "tSize")
+    simpa [cv] using! evalF_mul_nat cxDefs f cc (.var "b") (.var "tSize") _ _ (vv f "b") (vv f "tSize")
   have hidx : SExpr.evalF cxDefs (F + 5) cc phaseIndex =
       (((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
         i * 2 ^ ((v "wExp" + v "wMul") / 2) + lo : Nat) : ℂ) := by
-    simpa [cv] using evalF_add_nat cxDefs (F + 5) cc _ _ _ _
+    simpa [cv] using! evalF_add_nat cxDefs (F + 5) cc _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
         (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "i") hh)) (vv _ "lo")
   have hr : SExpr.evalF cxDefs (F + 5) cc (.idx "Tbar" phaseIndex) =
@@ -155,8 +155,8 @@ theorem phase_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Na
     (v "wExp" + v "wMul") (b * v "tSize") i lo T
     (by intro e he; simp only [List.mem_cons, List.not_mem_nil, or_false] at he
         rcases he with rfl | rfl | rfl | rfl <;> simp [ww, offset, SExpr.appsOf])
-    (by simpa [cv] using hw (F + 4)) (ho _) (by simpa [cv] using vv (F + 4) "i")
-    (by simpa [cv] using vv (F + 4) "lo") (fun a => hT a)
+    (by simpa [cv] using! hw (F + 4)) (ho _) (by simpa [cv] using! vv (F + 4) "i")
+    (by simpa [cv] using! vv (F + 4) "lo") (fun a => hT a)
   exact eq_of_holds _ _ _ _ _ _ _ hr hwrd he
 
 #verify_clean phase_word_value
@@ -193,12 +193,12 @@ theorem truth_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
     nlinarith
   have he := hb j (by
     simpa only [evalF_mul_any, evalF_var_any, evalF_lit_any, hv,
-      ← Nat.cast_mul, toN_natCast] using hj)
+      ← Nat.cast_mul, toN_natCast] using! hj)
   apply lt_of_holds _ _ _ _ _ _ _ ?_ ?_ he
   · rw [evalF_idx_any, evalF_var_any, lookupVar_withVar_shadows, toN_natCast]
     exact hT j
   · exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hv "W"))
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W"))
 
 #verify_clean truth_of_top
 
@@ -283,7 +283,7 @@ theorem table_guard_iff_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
     have hidx : SExpr.evalF cxDefs (F + 5) cc loopIndex =
         (((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
           i * 2 ^ ((v "wExp" + v "wMul") / 2) + lo : Nat) : ℂ) := by
-      simpa [cv] using evalF_add_nat cxDefs (F + 5) cc _ _ _ _
+      simpa [cv] using! evalF_add_nat cxDefs (F + 5) cc _ _ _ _
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
           (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "i") hh)) (vv _ "lo")
     have hr : SExpr.evalF cxDefs (F + 5) cc (.idx "Tbar" loopIndex) =
@@ -295,8 +295,8 @@ theorem table_guard_iff_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
       (v "wExp" + v "wMul") (b * v "tSize") i lo T
       (by intro e he; simp only [List.mem_cons, List.not_mem_nil, or_false] at he
           rcases he with rfl | rfl | rfl | rfl <;> simp [ww, loopOffset, block, SExpr.appsOf])
-      (by simpa [cv] using hw (F + 4)) (ho _) (by simpa [cv] using vv (F + 4) "i")
-      (by simpa [cv] using vv (F + 4) "lo") (fun a => hT a)
+      (by simpa [cv] using! hw (F + 4)) (ho _) (by simpa [cv] using! vv (F + 4) "i")
+      (by simpa [cv] using! vv (F + 4) "lo") (fun a => hT a)
     exact ⟨eq_of_holds _ _ _ _ _ _ _ hr hwrd,
       holds_eq _ _ _ _ _ _ _ hr hwrd⟩
 
@@ -338,8 +338,8 @@ theorem modexp_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat �
   intro α
   apply table_guard_of_values F { modCtx c v with amps := ("α", α) :: (modCtx c v).amps }
     (modValues v) T tb (modCtx_values c v hv) hT hB
-  · simpa only [modValues, String.reduceEq, ↓reduceIte] using truth_of_top F c v T hv hT htop
-  · simpa only [modValues, String.reduceEq, ↓reduceIte] using phase_of_top F c v T tb hv hT hB htop
+  · simpa only [modValues, String.reduceEq, ↓reduceIte] using! truth_of_top F c v T hv hT htop
+  · simpa only [modValues, String.reduceEq, ↓reduceIte] using! phase_of_top F c v T tb hv hT hB htop
 
 #verify_clean table_guard_pin
 #verify_clean table_guard_of_values

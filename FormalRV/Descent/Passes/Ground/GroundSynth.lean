@@ -78,7 +78,7 @@ theorem inst_synthList (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) :
       (rs.map (fun r ↦ (groundReq env ae r).ast))
   | [] => ⟨1, rfl⟩
   | r :: rs => by
-      simpa using Inst.seqAll_cons (L := rs.map ppmRotSynth) ⟨1, inst_synth genv ae 0 env r⟩
+      simpa using! Inst.seqAll_cons (L := rs.map ppmRotSynth) ⟨1, inst_synth genv ae 0 env r⟩
         (inst_synthList genv ae env rs)
 
 theorem measNorm_reqs (env : VarEnv) (ae : ArrEnv) (rs : List RotSym) :
@@ -167,12 +167,12 @@ theorem synth_acc (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Pla
         (fun x hx ↦ hok x (by simp [hx]))
       refine ⟨body :: bodies, ?_, fun st bb am hst ↦ ?_⟩
       · simp only [List.map_cons]
-        exact (rsv_cons pol _ _ _).mpr ⟨body, bodies, by simpa using hbody, hv, rfl⟩
+        exact (rsv_cons pol _ _ _).mpr ⟨body, bodies, by simpa using! hbody, hv, rfl⟩
       · obtain ⟨o1, b1, a1, s1, ⟨F1, hs1⟩, hc1, hb1, hr1, ⟨Q1, hq1⟩, hg1⟩ := hrun st bb am hst
         obtain ⟨o2, b2, a2, s2, ⟨F2, hs2⟩, hc2, hb2, hr2, ⟨Q2, hq2⟩, hg2⟩ := hrest s1 b1 a1 hc1
         refine ⟨o1 ++ o2, b2, a2, s2, ⟨max F1 F2, fun F hF ↦ ?_⟩, hc2, by omega, by omega,
           ⟨_, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hq1 hq2⟩, fun hB hR ↦ ?_⟩
-        · simpa using scopeL_append genv F [body] bodies _ _ _ _ _ _ _ _
+        · simpa using! scopeL_append genv F [body] bodies _ _ _ _ _ _ _ _
             (hs1 F (le_of_max_le_left hF)) (hs2 F (le_of_max_le_right hF))
         · obtain ⟨P1, e1, he1, ha1, hcap1⟩ := hg1 (by omega) (by omega)
           obtain ⟨P2, e2, he2, ha2, hcap2⟩ := hg2 hB hR

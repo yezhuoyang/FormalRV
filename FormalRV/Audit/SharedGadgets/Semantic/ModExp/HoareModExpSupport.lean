@@ -41,7 +41,7 @@ theorem pass_index_congr (dim we wm bits es src rb count : Nat)
   | succ count ih =>
     simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     apply loaded_index_congr dim we wm bits es (src + count * wm) rb (off count) T hE
-      (by simpa only [Nat.add_mul, Nat.one_mul, Nat.add_assoc] using hS) hR
+      (by simpa only [Nat.add_mul, Nat.one_mul, Nat.add_assoc] using! hS) hR
     exact ih (by nlinarith)
 
 /-- The complete pass acts as a finite permutation, derived from its proved
@@ -104,7 +104,7 @@ theorem pass_image_discrepancy {α : Type*} [Fintype α]
   have h := pass_support_discrepancy dim we wm bits cm N es src rb count off T bg offset
     hE hS hR he hs hN hcap hoff hadd count le_rfl
   simpa only [bandCosetSupport_eq_image, Finset.image_image, Function.comp_def,
-    passPermutation_basis, passBasis] using h
+    passPermutation_basis, passBasis] using! h
 
 /-- The two actual passes have at most four endpoint discrepancies per source
 window and spectator label. In particular, the first pass's error is transported
@@ -180,7 +180,7 @@ theorem two_pass_support_discrepancy
       (fun k hk a ↦ source_loaded_addend_lt bits N g gInv we wm nA count m 0 windows
         tSize es sourceBase k T (bgFirst a) hN hk hts (htable 0 (by decide)))
     rw [hf] at h
-    simpa only [S0, S1, p0, Fintype.card_prod, Fintype.card_fin] using h
+    simpa only [S0, S1, p0, Fintype.card_prod, Fintype.card_fin] using! h
   have h1 : (I1.image p1 ∆ S2).card ≤ 2 * windows * (2 ^ expBits * 2 ^ cm) := by
     have h := pass_image_discrepancy dim we wm bits cm N es targetBase sourceBase windows
       (off 1) T bgSecond (fun a ↦ residue a.1) hE hT hsource heS htS hN hcap
@@ -188,9 +188,9 @@ theorem two_pass_support_discrepancy
       (fun k hk a ↦ source_loaded_addend_lt bits N g gInv we wm nA count m 1 windows
         tSize es targetBase k T (bgSecond a) hN hk hts (htable 1 (by decide)))
     rw [hs] at h
-    simpa only [I1, S2, p1, Fintype.card_prod, Fintype.card_fin] using h
+    simpa only [I1, S2, p1, Fintype.card_prod, Fintype.card_fin] using! h
   have hrole : S1 = I1 := by
-    simpa only [S1, I1, bandCosetSupport_eq_image, twoCosetBasis, bgFirst, bgSecond] using
+    simpa only [S1, I1, bandCosetSupport_eq_image, twoCosetBasis, bgFirst, bgSecond] using!
       two_coset_roles_support dim bits cm N sourceBase targetBase EW expBits bg
         residue product hsep
   have hactual : (Finset.univ.image fun a ↦

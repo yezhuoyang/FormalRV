@@ -114,7 +114,7 @@ theorem ccMajChain_unroll_lower (dim N B F : Nat) (env venv : List (String × Na
       = some (gateCom dim (cuccaro_maj_chain N B)) := by
   rw [toBaseCom_unrollHead_gate [] venv 0 N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using ccMajCell_lower dim (B + 2*(0+k)) F _ venv),
+        (fun k => by simpa using! ccMajCell_lower dim (B + 2*(0+k)) F _ venv),
       cuccaro_maj_chain_eq_headGate N B]
 
 /-- the DESCENDING loop, lowered — §12b `toBaseCom_downFrom_gate`.  A THIRD induction: it
@@ -229,9 +229,9 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hb : SExpr.evalF ccDefs F cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : SExpr.evalF ccDefs F cc (SExpr.var "n") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hu : SExpr.evalF ccDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : SExpr.evalF ccDefs F cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -244,7 +244,7 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
     exact hjv
   -- `enc` NORMALISED ONCE, then rewritten INSIDE each branch: `underBinders … []` is only DEFEQ
   --   to its body, so a `rw` before the `refine ⟨_,_⟩` finds nothing (TRANSPLANT.md §12c).
@@ -366,7 +366,7 @@ theorem ccPcCell_lower (dim B C k F : Nat) (env venv : List (String × Nat)) :
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -422,11 +422,11 @@ theorem ccPrep_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hb : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "base") = (B : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hCv : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "cst") = (C : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
   have hu : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   -- the `define` chain, through the GENERALISED lemma — no `ccDefs` copy was written.
@@ -516,7 +516,7 @@ theorem ccPmCell_lower (dim B C ctl k F : Nat) (env venv : List (String × Nat))
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 

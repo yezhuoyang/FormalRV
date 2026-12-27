@@ -587,7 +587,7 @@ theorem relocMajChain_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
-    [nE, accE, addE] hm rfl hsub majCost nv (by simpa using hnE)
+    [nE, accE, addE] hm rfl hsub majCost nv (by simpa using! hnE)
     (fun k =>
       FormalRV.QParamSpec.Core.Ledger.elab_ite_any
         (Q := fun c => c.costN? 0 lenv aenv = some majCost)
@@ -626,7 +626,7 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
-    [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using hnE)
+    [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using! hnE)
     (fun k =>
       FormalRV.QParamSpec.Core.Ledger.elab_ite_any
         (Q := fun c => c.costN? 0 lenv aenv = some umaCost)
@@ -661,9 +661,9 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
-      (by simpa using hnE))
+      (by simpa using! hnE))
     (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
-      (by simpa using hnE))) ?_
+      (by simpa using! hnE))) ?_
   simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
@@ -702,9 +702,9 @@ theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 9) hfind
     [bitsE, gSepE, pieceLenE, runBaseE, outBaseE] hm rfl hsub (relocAdderCost pl) pc
-    (by simpa using hpc)
+    (by simpa using! hpc)
     (fun k =>
-      relocAdder_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl pl (by simpa using hpl)))
+      relocAdder_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl pl (by simpa using! hpl)))
     ?_
   -- `runwayAddCost` is SPELLED as `pc * (14 * pl)` precisely so this closes structurally; had it
   --   been written `14 * (pc * pl)` the goal would be a NONLINEAR ℕ identity and `omega` refuses

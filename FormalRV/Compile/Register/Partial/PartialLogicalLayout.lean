@@ -68,11 +68,11 @@ theorem Certificate.physical_injective (c : Certificate ports) :
 
 theorem source_capacity (ports : Fin sourceWidth → Option (Fin storageWidth)) :
     (support ports).length ≤ sourceWidth := by
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (source_injective ports)
+  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (source_injective ports)
 
 theorem Certificate.physical_capacity (c : Certificate ports) :
     (support ports).length ≤ storageWidth := by
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ c.physical_injective
+  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ c.physical_injective
 
 def sourceSelection (ports : Fin sourceWidth → Option (Fin storageWidth)) :
     Fin (support ports).length →

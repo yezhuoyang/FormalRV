@@ -49,8 +49,8 @@ theorem cx_pair_gen (F : Nat) (c : Ctx) (u : String → Nat)
     (fun β ↦ by
       have := HoareCascadeConsume.row_on_superposition F c u hg Finset.univ β
         (fun z ↦ if z then g else f) _ (HoareCascadeContract.block F c u)
-      simpa only [mul_one, id] using this)
-  simpa only [id, star_one, mul_one, one_smul] using hp
+      simpa only [mul_one, id] using! this)
+  simpa only [id, star_one, mul_one, one_smul] using! hp
 
 /-! ### The lookup's row on a pair -/
 
@@ -94,7 +94,7 @@ theorem lk_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.L
       change v "cb" ≤ q at hq1
       change q < v "cb" + HoareLookupWriters.records (HoareLoop3InitCalls.lookupValues v) at hq2
       exact (mem_recs _ _ _).mpr ⟨q - v "cb", by omega, by omega⟩) _ hrow
-  simpa only [mul_one] using this
+  simpa only [mul_one] using! this
 
 #verify_clean cx_pair_gen
 #verify_clean lk_rows

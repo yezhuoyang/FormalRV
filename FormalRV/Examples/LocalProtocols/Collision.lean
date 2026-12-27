@@ -239,14 +239,14 @@ theorem source_file_fresh : actualSource = sourceText.getD "" := by
     unfold actualSource sourceText
     simp only [Option.getD_some, String.toList_ofList]
     all_goals decide +kernel
-  simpa only [String.ofList_toList] using congrArg String.ofList same
+  simpa only [String.ofList_toList] using! congrArg String.ofList same
 
 theorem target_file_fresh : actualTarget = qecText := by
   have same : actualTarget.toList = qecText.toList := by
     unfold actualTarget qecText
     simp only [String.toList_ofList]
     all_goals decide +kernel
-  simpa only [String.ofList_toList] using congrArg String.ofList same
+  simpa only [String.ofList_toList] using! congrArg String.ofList same
 
 theorem files_checked : FormalRV.Compile.NativePlanArtifact.Certificate
     actualSource actualTarget source target plans := by

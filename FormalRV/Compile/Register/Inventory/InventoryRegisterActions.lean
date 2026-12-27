@@ -95,9 +95,9 @@ theorem stabilizer_fixed (c : CertifiedCodeBlock.Certificate code) (width : Nat)
       (InventoryPhysicalLayout.full width code.n code.k place inventory layout c.block).matrix := by
   have ha : signedMatrix code.n (CodeInterpretation.denseOper code.n op) * c.block.matrix =
       c.block.matrix * (1 : Matrix (Fin (2 ^ code.k)) (Fin (2 ^ code.k)) ℂ) := by
-    simpa only [Matrix.mul_one] using c.encoding.stabilizer op hop
+    simpa only [Matrix.mul_one] using! c.encoding.stabilizer op hop
   have ht := local_intertwines c width place inventory layout block _ _ ha
-  simpa only [onPort_one, embed_one, Matrix.mul_one] using ht
+  simpa only [onPort_one, embed_one, Matrix.mul_one] using! ht
 
 theorem parent_actions (c : CertifiedCodeBlock.Certificate code) (width : Nat)
     (place : Placement) (inventory : List GroundFactor)

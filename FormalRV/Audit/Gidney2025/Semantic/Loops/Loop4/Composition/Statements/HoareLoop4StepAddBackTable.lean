@@ -77,14 +77,14 @@ theorem mx_addback_input (v : String → Nat) (h : Layout v) (f : Nat → Bool) 
   · dsimp only
     rw [off _ (by unfold ModAddBackRow.flagW; omega)
       (by unfold ModAddBackRow.flagW; omega)]
-    simpa only [ModAddBackRow.flagW, flag, Nat.add_assoc] using hf
+    simpa only [ModAddBackRow.flagW, flag, Nat.add_assoc] using! hf
   rcases List.mem_append.mp hq with hq | hq
   · obtain ⟨p, hp', rfl⟩ := List.mem_map.mp hq
     simp only [HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, List.mem_append,
       List.mem_map, List.mem_range] at hp'
     rcases hp' with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
     · dsimp only
-      simpa only [Nat.zero_testBit] using
+      simpa only [Nat.zero_testBit] using!
         (HoareXReadoutInstrument.branch_data (v "accBase") 3 (recordBase v + v "f")
           (v "f" + 1) m f (by decide) (by omega) k hk)
     · dsimp only
@@ -92,14 +92,14 @@ theorem mx_addback_input (v : String → Nat) (h : Layout v) (f : Nat → Bool) 
       exact hw k hk
     · dsimp only
       rw [off _ (by omega) (by omega)]
-      simpa only [Nat.zero_testBit] using hc k hk
+      simpa only [Nat.zero_testBit] using! hc k hk
   · rcases List.mem_append.mp hq with hq | hq
     · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hq
       dsimp only
       rw [off _ (by omega) (by omega)]
       exact hz k (by omega)
     · have eq : q = (nextBase v + v "f", false) := by
-        simpa only [List.mem_singleton] using hq
+        simpa only [List.mem_singleton] using! hq
       subst q
       dsimp only
       rw [off _ (by omega) (by omega)]
@@ -245,7 +245,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     have hh := hf _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
         ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
-    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hh
+    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hh
   have records (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2)
       (k : Nat) (hk : k < v "f") : f (recordBase v + k) = false :=
     hf _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
@@ -281,14 +281,14 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       ∀ p ∈ L, addAct (v "accBase") (v "f" - 1) f p.1 = p.2 := by
     have hc (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
         f (v "accBase" + 3 * k + 2) = false := by
-      simpa only [Nat.add_assoc] using carry f hf k (by omega)
+      simpa only [Nat.add_assoc] using! carry f hf k (by omega)
     intro p hp
     have hf' := hf p (List.mem_append_left _ hp)
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
-    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using!
         final_carry (v "accBase") (v "f" - 1) f hc k (by omega)
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals
@@ -471,10 +471,10 @@ theorem mx_lookup_subtraction_addback_clean (F : Nat) (c : Ctx) (v : String → 
     satCells (v "dim") (carryZ v ++ flagC v ++ recAB v ++ recFix v)
       (c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
         (superOf (v "dim") S a lab)) := by
-  simpa only [List.append_nil] using
+  simpa only [List.append_nil] using!
     mx_lookup_subtraction_addback_clean_with_cells F c v h hv [] (by simp) (by simp) aenv ht
       S a lab
-      hpp hrec (by simpa only [List.append_nil] using hin) lookupRow subRow
+      hpp hrec (by simpa only [List.append_nil] using! hin) lookupRow subRow
 
 #verify_clean mx_lookup_subtraction_addback_clean
 
@@ -578,7 +578,7 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
         f' z (v "accBase" + (3 * k + 2)) = false := by
       have hs := hf z _ (List.mem_append_left _ (List.mem_append_left _
         (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hs
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hs
     have flag0 (z : Bool) : f' z (flag v) = false :=
       hf z _ (List.mem_append_left _ (List.mem_append_left _
         (List.mem_append_right _ List.mem_cons_self)))
@@ -590,13 +590,13 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
       · have heq : k = v "f" := by omega
         subst k
         have hs := hf z _ (List.mem_append_right _ List.mem_cons_self)
-        simpa only [fixSlot, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hs
+        simpa only [fixSlot, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hs
     have hp := addback_after_readout_mixture F c v h hc hr callees
       (Finset.univ : Finset Bool) ({()} : Finset Unit) (fun _ ↦ 1)
       (fun _ ↦ Pi.single false 1) (fun _ ↦ Pi.single true 1) f' b'
       (fun z _ ↦ hb' z) (fun z _ ↦ hw z) (fun z _ ↦ carr z)
       (fun z _ ↦ flag0 z) (fun z _ ↦ rec0 z) beta readout rs hcover m
-    simpa [f', b', ik, ok, phase, lab, C, Fintype.sum_bool, Pi.single_apply] using hp
+    simpa [f', b', ik, ok, phase, lab, C, Fintype.sum_bool, Pi.single_apply] using! hp
   let T := Finset.univ.filter
     (fun ij : Fin (2 ^ v "dim") × Fin (2 ^ v "dim") ↦ rho ij.1 ij.2 ≠ 0)
   have restrict (u : (Fin (2 ^ v "dim") × Fin (2 ^ v "dim")) → DensityMat (v "dim")) :
@@ -722,7 +722,7 @@ theorem addback_after_lookup_readout (F : Nat) (c : Ctx) (v : String → Nat) (h
               (Pi.single (ReadoutGraphCaller.canonical rv (labelOf (v "dim") ij.1)) 1) *
               (ReadoutGraphChannel.signedKet rv beta r
                 (Pi.single (ReadoutGraphCaller.canonical rv (labelOf (v "dim") ij.2)) 1))ᴴ) := by
-    simpa only [smul_smul] using (hr r).2
+    simpa only [smul_smul] using! (hr r).2
   change forgetRest (v "dim") rs (c_eval C sigma) = _
   apply RecordPartition.marginal_of_branch_rows
     (Pm := fun r tau ↦ tau =

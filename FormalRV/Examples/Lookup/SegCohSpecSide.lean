@@ -161,7 +161,7 @@ theorem wbFrom_getElem : ∀ (ws : List Nat), ws.Nodup → ∀ (v o : Nat) (f : 
           rw [wbFrom_cons, wbFrom_notMem t v (o+1) _ w hnd.1]
           simp [setAt]
       | (m+1) =>
-          have hm : m < t.length := by simpa using hj
+          have hm : m < t.length := by simpa using! hj
           show wbFrom (w :: t) v o f t[m] = _
           rw [wbFrom_cons, wbFrom_getElem t hnd.2 v (o+1) _ m hm]
           congr 1

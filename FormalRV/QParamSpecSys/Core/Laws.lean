@@ -312,7 +312,7 @@ something else. -/
 theorem sortBy_perm (le : α → α → Bool) (l : List α) : (sortBy le l).Perm l := by
   unfold sortBy
   refine (List.reverse_perm _).trans ?_
-  simpa using foldl_insertDesc_perm le l []
+  simpa using! foldl_insertDesc_perm le l []
 
 /-- THE ACCUMULATOR IS DESCENDING, so the pairwise relation proved here is `le b a` — the reversal
 at the end of `sortBy` is what turns it into the ascending order the sweep needs. -/
@@ -341,7 +341,7 @@ theorem insertDesc_pairwise (le : α → α → Bool)
         have hxy : le x y = true := by
           rcases htot x y with h1 | h1
           · exact h1
-          · exact absurd h1 (by simpa using h)
+          · exact absurd h1 (by simpa using! h)
         rw [List.pairwise_cons]
         refine ⟨?_, ih hys⟩
         intro z hz
@@ -358,7 +358,7 @@ theorem foldl_insertDesc_pairwise (le : α → α → Bool)
       (l.foldl (fun a x => insertDesc le x a) acc).Pairwise (fun a b => le b a = true) := by
   intro l
   induction l with
-  | nil => intro acc h; simpa using h
+  | nil => intro acc h; simpa using! h
   | cons x xs ih =>
       intro acc h
       simp only [List.foldl_cons]

@@ -55,7 +55,7 @@ theorem W6_lt : ∀ w ∈ W6 u, w < u "dim" := by
   intro w hw
   unfold W6 at hw
   rcases List.mem_append.mp hw with h | h
-  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
+  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
     simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
   · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
     simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega
@@ -69,7 +69,7 @@ theorem W6_off_grad : ∀ q ∈ W6 u, ∀ i, i < u "gradBits" → u "gradBase" +
   intro q hq i hi
   unfold W6 at hq
   rcases List.mem_append.mp hq with h | h
-  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using h)
+  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using! h)
     simp only [Q1, HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢; omega
   · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp h
     simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega

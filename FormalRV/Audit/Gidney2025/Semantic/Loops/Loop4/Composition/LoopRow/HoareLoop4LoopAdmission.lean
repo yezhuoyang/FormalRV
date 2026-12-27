@@ -137,7 +137,7 @@ theorem trunc_pos_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (lookup_iff F (c.withVar "j" ((0 : Nat) : ℂ)) (Symbolic.Env.update v "j" 0) hvj true true tanf ht T hT
       h730 htl).mp hcmp
   have hpos := trunc_pos_of_comparison T true (Symbolic.Env.update v "j" 0) tanf ncmp
-  simpa [Symbolic.Env.update] using hpos
+  simpa [Symbolic.Env.update] using! hpos
 
 #verify_clean guard_of_requires
 #verify_clean step_laws_of_loop

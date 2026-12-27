@@ -45,14 +45,14 @@ theorem left_bit (h : Fin (2 ^ (width - (left + right))))
     finFunctionFinEquiv.symm (index p q hp hq disjoint (h, (a, b))) (p i) =
       finFunctionFinEquiv.symm a i := by
   have he := bit p q hp hq disjoint h a b (i.castAdd right)
-  simpa [combine, PartialLogicalShadow.padding_low] using he
+  simpa [combine, PartialLogicalShadow.padding_low] using! he
 
 theorem right_bit (h : Fin (2 ^ (width - (left + right))))
     (a : Fin (2 ^ left)) (b : Fin (2 ^ right)) (i : Fin right) :
     finFunctionFinEquiv.symm (index p q hp hq disjoint (h, (a, b))) (q i) =
       finFunctionFinEquiv.symm b i := by
   have he := bit p q hp hq disjoint h a b (i.natAdd left)
-  simpa [combine, PartialLogicalShadow.padding_high] using he
+  simpa [combine, PartialLogicalShadow.padding_high] using! he
 
 theorem inactive (wire : Fin width) (outside : ∀ i, combine p q i ≠ wire)
     (h : Fin (2 ^ (width - (left + right)))) (a c : Fin (2 ^ left))
@@ -92,8 +92,8 @@ def before : WireObservationChart.Certificate p
       intro i hi
       obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective i
       cases j with
-      | inl j => exact outside j (by simpa [combine] using hi)
-      | inr j => exact hr ⟨j, by simpa [combine] using hi⟩
+      | inl j => exact outside j (by simpa [combine] using! hi)
+      | inr j => exact hr ⟨j, by simpa [combine] using! hi⟩
 
 def resource : WireObservationChart.Certificate q
     (Fin (2 ^ (width - (left + right))) × Fin (2 ^ left)) where
@@ -111,8 +111,8 @@ def resource : WireObservationChart.Certificate q
       intro i hi
       obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective i
       cases j with
-      | inl j => exact hl ⟨j, by simpa [combine] using hi⟩
-      | inr j => exact outside j (by simpa [combine] using hi)
+      | inl j => exact hl ⟨j, by simpa [combine] using! hi⟩
+      | inr j => exact outside j (by simpa [combine] using! hi)
 
 #verify_clean resource
 #verify_clean bit

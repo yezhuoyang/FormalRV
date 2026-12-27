@@ -45,8 +45,8 @@ theorem callK_intro {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hrev, by rw [hp, hlen], rfl, ?_, ?_⟩
-  · simpa only [calleeEnv, hp] using hpre
-  · simpa only [calleeEnv, hp] using hr
+  · simpa only [calleeEnv, hp] using! hpre
+  · simpa only [calleeEnv, hp] using! hr
 
 /-! ## Proof tactics -/
 
@@ -57,7 +57,7 @@ theorem params_of {g : String} {ps : List String}
     ∀ d, GadgetEnv.find geSourceGadgets g = some d → d.params = ps := by
   intro d hd
   rw [hd] at h
-  simpa using h
+  simpa using! h
 
 set_option hygiene false in
 /-- Unfold a gadget: find it, compute its IR, and read its precondition. -/

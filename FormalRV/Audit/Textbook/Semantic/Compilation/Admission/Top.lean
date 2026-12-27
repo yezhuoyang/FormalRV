@@ -80,9 +80,9 @@ theorem main_admitted (env : VarEnv) (m bits rec : Nat)
   simp only [vaMain] at hR
   simp [dict, fuse, MapExpr.idM, idxVar] at hR
   subst hR
-  have em : lk "m" = m := by simpa [nexpr_eval] using hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
-  have er : lk "rec" = rec := by simpa [nexpr_eval] using hr
+  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
+  have er : lk "rec" = rec := by simpa [nexpr_eval] using! hr
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
   all_goals (first | (callk; all_goals obl) | (callk_shift; all_goals obl))

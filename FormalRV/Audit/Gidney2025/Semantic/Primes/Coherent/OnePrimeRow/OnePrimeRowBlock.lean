@@ -67,14 +67,14 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar s = (v s : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hv s
   have hbnd : SExpr.evalF gDefs FL ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) aBnd =
       ((v "trunc" : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
@@ -111,10 +111,10 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
     q ∈ Ket.wires gDefs FL c (ofam w) := by
   have ht := op_trunc_pos FL hFL c v hv hr
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar s = (v s : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hv s
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")

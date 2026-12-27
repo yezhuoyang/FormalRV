@@ -102,7 +102,7 @@ theorem Counts.Value.guarded_nonzero (e : GExpr) (s : SExpr) (emitted : index e 
   cases generated
   unfold Counts.Value at *
   simp only [guardExpr_nonzero_value s _ _ de fuel context n value]
-  by_cases hn : n = 0 <;> simpa [hn] using branch
+  by_cases hn : n = 0 <;> simpa [hn] using! branch
 
 /-- Guard preservation applies to arbitrary expression values, including nonzero real
 approximation budgets. No zero-error premise is used by this compiler rule. -/

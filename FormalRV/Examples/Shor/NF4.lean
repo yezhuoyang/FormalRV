@@ -240,7 +240,7 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     obtain ⟨hr0, _, hmin⟩ := hOrd
     have hr1 : r = 1 := by
       by_contra hne
-      exact hmin 1 Nat.one_pos (by omega) (by simpa using ha)
+      exact hmin 1 Nat.one_pos (by omega) (by simpa using! ha)
     subst hr1
     rw [successProb_cskip dim env hlay 1]
     have hone : FormalRV.SQIRPort.r_found 0 (look env "m") 1 (look env "a") (look env "N")

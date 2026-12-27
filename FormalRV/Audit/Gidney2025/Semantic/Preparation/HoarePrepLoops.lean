@@ -41,7 +41,7 @@ theorem hband (dim : Nat) (wire : Nat → Nat) (n : Nat) (ρ : DensityMat dim) :
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]))
   rw [← hBandComW_eq_foldl] at h
-  simpa only [bandMatW, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+  simpa only [bandMatW, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
 
 /-- The rotation loop preserves every intermediate phase through the existing matrix product. -/
 theorem rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
@@ -55,7 +55,7 @@ theorem rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
       rw [c_eval_embedU, rzMat_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]))
   rw [← rzCom_eq_foldl] at h
-  simpa only [rzMat_zero, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+  simpa only [rzMat_zero, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
 
 /-- The two preparation loops meet at the same intermediate state. -/
 theorem hband_rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
@@ -65,7 +65,7 @@ theorem hband_rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n :
         (rzMat dim wire θ n * bandMatW dim wire n)ᴴ) := by
   have h := Triple.seq (hband dim wire n ρ)
     (rotations dim wire θ n (bandMatW dim wire n * ρ * (bandMatW dim wire n)ᴴ))
-  simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using h
+  simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using! h
 
 open scoped BigOperators Classical
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -100,7 +100,7 @@ theorem normalized_zero_marginal (dim : Nat) (L : List (Nat × Bool))
       simp only [clearOn, hqf, ite_self]
     · have hqr : q ∈ rs :=
         List.mem_filter.mpr ⟨List.mem_range.mpr hq', by
-          simpa only [decide_eq_true_eq] using hqL⟩
+          simpa only [decide_eq_true_eq] using! hqL⟩
       simp only [clearOn, hqr, ↓reduceIte]
   have ht : Matrix.trace (forgetRest dim rs ρ) = 1 :=
     (trace_forgetRest dim rs (restWires_lt _ _) ρ).trans htrace
@@ -152,7 +152,7 @@ theorem prepared_zero_semantic (de : DefEnv) (F : Nat) (c : Ctx)
       forgetRest_absorb_subset dim before after hba (restWires_lt _ _)]
   have row := Triple.of_marginal_row C before after (pureOf dim (fun _ ↦ false))
     (PreparedState de F c dim post) hframe
-    (by simpa only [postHolds, hpre, hpost, hpk] using hr)
+    (by simpa only [postHolds, hpre, hpost, hpk] using! hr)
   apply semanticAt_of_comOK hwell ⟨_, hpre, rfl⟩ ⟨post, hpost, herr⟩
   intro ρ hp
   have hs : satCells dim zeros ρ := by
@@ -163,7 +163,7 @@ theorem prepared_zero_semantic (de : DefEnv) (F : Nat) (c : Ctx)
     change bandProj dim (band.wires de F c) (fun _ ↦ false) * ρ *
       (bandProj dim (band.wires de F c) (fun _ ↦ false))ᴴ = ρ
     simpa only [StateAssertionHolds, AssertionHolds, postHolds, hpre,
-      Assertion.asWriter, satisfiesWriter, Writer.proj] using hs
+      Assertion.asWriter, satisfiesWriter, Writer.proj] using! hs
   have hm := normalized_zero_marginal dim zeros hzfit hzbits ρ hp.1.2 hs
   have hinput : forgetRest dim before ρ = forgetRest dim before
       (pureOf dim (fun _ ↦ false)) := by
@@ -172,10 +172,10 @@ theorem prepared_zero_semantic (de : DefEnv) (F : Nat) (c : Ctx)
       funext q
       simp only [clearOn, ite_self]
     rw [hc]
-    simpa [zeros, before, List.map_map, Function.comp_def] using hm
+    simpa [zeros, before, List.map_map, Function.comp_def] using! hm
   have result := row ρ hinput
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · simpa only [AssertionHolds, postHolds, hpost, hpk] using result
+  · simpa only [AssertionHolds, postHolds, hpost, hpk] using! result
   · simp only [hpost, hcreg, cregHolds, List.not_mem_nil, false_implies, forall_const]
   · simp only [specOutcomes, hout, outcomesHolds]
 

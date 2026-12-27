@@ -78,13 +78,13 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
       ((invariants _ le_rfl).2 c member)
   · exact returned env binder targetLo targetHi (entry gadgets source imports position)
       result.after cursors (fun i hi ↦ (steps i hi).2) exports
-      (by simpa only [initial] using tracked)
+      (by simpa only [initial] using! tracked)
 
   · intro index patch acceptedLookup
     exact LoopPortReturn.lookup_summary (environment env binder (env.eval targetLo)) env
       targetLo targetHi (entry gadgets source imports position) result.after cursors
       (fun i hi ↦ (steps i hi).2) imports.bindings.ports
-      (by simpa only [initial] using ports) index patch acceptedLookup
+      (by simpa only [initial] using! ports) index patch acceptedLookup
 
 #verify_clean correct
 

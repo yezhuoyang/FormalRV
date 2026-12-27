@@ -82,7 +82,7 @@ theorem generate_complete_of_candidate (code : CodeBlock)
     simp [he] at hr
   · rename_i rank he
     apply searchSeeds_complete rank.val _ seed (List.mem_finRange seed)
-    simpa [he] using hc
+    simpa [he] using! hc
 
 theorem generate_complete_of_receipt (c : Certificate code) (seed : Fin (2 ^ code.n))
     (hc : c.encoding.encoder.witness = candidate code seed) : (generate code).isOk = true := by
@@ -96,7 +96,7 @@ theorem generate_complete_of_receipt (c : Certificate code) (seed : Fin (2 ^ cod
   · rename_i he
     simp [he] at hr
   · rename_i rank he
-    simpa [he] using ha
+    simpa [he] using! ha
 
 #verify_clean candidate
 #verify_clean generate

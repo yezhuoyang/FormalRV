@@ -78,7 +78,7 @@ theorem leaf_result (cfg : Config) (env : Environment) (state : State) (program 
   | error message => simp [ho, Except.bind, Bind.bind] at accepted
   | ok op =>
       have equal : result = ⟨LocalLowering.next cfg state op, [⟨state, op⟩]⟩ := by
-        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
+        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
       subst result
       exact step cfg env state op
 
@@ -100,7 +100,7 @@ theorem local_bounds (cfg : Config) (env : Environment) (state : State) (program
         | ok right =>
             have equal : result = ⟨right.after, left.items ++ right.items⟩ := by
               simpa [LocalLowering.lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
             exact append (firstIH state left hl) (secondIH left.after right hr)
               (LocalLowering.growth cfg env state first left hl).ports
@@ -108,7 +108,7 @@ theorem local_bounds (cfg : Config) (env : Environment) (state : State) (program
               (LocalLowering.resource_windows cfg env state first left hl).ordered.2.2.2
               (LocalLowering.resource_windows cfg env left.after second right hr).ordered.2.2.2
   all_goals
-    exact leaf_result cfg env state _ result (by simpa only [LocalLowering.lower] using accepted)
+    exact leaf_result cfg env state _ result (by simpa only [LocalLowering.lower] using! accepted)
 
 theorem hierarchical (d : HierarchicalLowering.Lowered cfg state program result)
     (env : Environment) : Bounded env state result.after := by

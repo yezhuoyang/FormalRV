@@ -319,7 +319,7 @@ theorem step_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : Meets (stepC
           ((fun z ↦ if z then g else f) z) := fun z _ ↦ by cases z <;> simpa
       have hpost := step_post Q aenv cs V hv ht hr hreq Finset.univ b
         (fun z ↦ if z then g else f) hlab
-      have h2 := hpost.2 ⟨k, by simpa using hk⟩
+      have h2 := hpost.2 ⟨k, by simpa using! hk⟩
       rw [step_rest Q aenv cs V hv ht hr hreq] at h2
       change forgetRest (V "dim") (HoareLoop3StepCells.band V) (keyBranch (V "dim") ws k
         (c_eval _ (superOf (V "dim") Finset.univ b (fun z ↦ if z then g else f)))) = _

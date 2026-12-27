@@ -83,7 +83,7 @@ theorem Allocated.lowerPrepare (valid : Allocated env above depth state) (certai
   | none => simp [ScopedAllocationContext.lowerPrepare, indexed] at accepted
   | some index =>
       have equal : state.prepare depth certain species index = after := by
-        simpa [ScopedAllocationContext.lowerPrepare, indexed] using accepted
+        simpa [ScopedAllocationContext.lowerPrepare, indexed] using! accepted
       rw [← equal]
       exact valid.prepare certain species index
 

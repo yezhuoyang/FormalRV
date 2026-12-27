@@ -78,12 +78,12 @@ theorem two_words_index_iff (dim bits pBase wBase x y x' y' : Nat) (bg : Nat →
         (fun i ↦ pBase + i) bits _ _ (fun i hi ↦ he (pBase + i) (by omega))
       rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits x _ (hlow x y),
         FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits x' _ (hlow x' y')] at hd
-      simpa only [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hx'] using hd
+      simpa only [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hx'] using! hd
     · have hd := FormalRV.Arithmetic.decodeReg_congr (fun i ↦ wBase + i)
         (fun i ↦ wBase + i) bits _ _ (fun i hi ↦ he (wBase + i) (by omega))
       rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits y _ (hhigh x y),
         FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits y' _ (hhigh x' y')] at hd
-      simpa only [Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt hy'] using hd
+      simpa only [Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt hy'] using! hd
   · rintro ⟨rfl, rfl⟩
     rfl
 
@@ -95,7 +95,7 @@ theorem coset_word_eq_iff (N r r' i i' : Nat) (hr : r < N) (hr' : r' < N) :
   · intro h
     have he : r = r' := by
       have := congrArg (fun x ↦ x % N) h
-      simpa [Nat.add_mod, Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hr'] using this
+      simpa [Nat.add_mod, Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hr'] using! this
     refine ⟨he, ?_⟩
     rw [he] at h
     exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < N) (Nat.add_left_cancel h)
@@ -136,10 +136,10 @@ theorem active_coset_index_iff (activeHigh : Bool)
           (writeBits (strideWires pBase 1 bits) ((if activeHigh then 0 else r') + i' * N) bg)) ↔
       r = r' ∧ i = i' ∧ j = j' := by
   cases activeHigh
-  · simpa only [Bool.false_eq_true, ite_false, true_and] using
+  · simpa only [Bool.false_eq_true, ite_false, true_and] using!
       two_cosets_index_iff dim bits cm N pBase wBase r 0 r' 0 i j i' j' bg hsep hfit hcap
         hr (by omega) hr' (by omega) hi hj hi' hj'
-  · simpa only [ite_true, true_and] using
+  · simpa only [ite_true, true_and] using!
       two_cosets_index_iff dim bits cm N pBase wBase 0 r 0 r' i j i' j' bg hsep hfit hcap
         (by omega) hr (by omega) hr' hi hj hi' hj'
 
@@ -153,7 +153,7 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
       v = v' ∧ funbool_to_nat dim f = funbool_to_nat dim g := by
   have hbit (a : Nat) (b : Nat → Bool) (i : Nat) (hi : i < n) :
       writeBits (strideWires base 1 n) a b (base + i) = Nat.testBit a i := by
-    simpa only [Nat.one_mul] using writeBits_stride_at base 1 a (by omega) n b i hi
+    simpa only [Nat.one_mul] using! writeBits_stride_at base 1 a (by omega) n b i hi
   constructor
   · intro h
     have he := funbool_to_nat_agree dim _ _ h
@@ -162,7 +162,7 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
         (fun i ↦ base + i) n _ _ (fun i hi ↦ he (base + i) (by omega))
       rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ n v _ (hbit v f),
         FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ n v' _ (hbit v' g)] at hd
-      simpa only [Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hv'] using hd
+      simpa only [Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hv'] using! hd
     · apply funbool_to_nat_congr
       intro w hw
       by_cases hin : ∃ i < n, w = base + i
@@ -170,9 +170,9 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
         exact hbg i hi
       · have hoff : ∀ i < n, w ≠ base + 1 * i := by
           intro i hi h
-          exact hin ⟨i, hi, by simpa only [Nat.one_mul] using h⟩
+          exact hin ⟨i, hi, by simpa only [Nat.one_mul] using! h⟩
         simpa only [writeBits_stride_off base 1 v n f w hoff,
-          writeBits_stride_off base 1 v' n g w hoff] using he w hw
+          writeBits_stride_off base 1 v' n g w hoff] using! he w hw
   · rintro ⟨rfl, h⟩
     have he := funbool_to_nat_agree dim _ _ h
     apply funbool_to_nat_congr
@@ -182,7 +182,7 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
       rw [hbit v f i hi, hbit v g i hi]
     · have hoff : ∀ i < n, w ≠ base + 1 * i := by
         intro i hi h
-        exact hin ⟨i, hi, by simpa only [Nat.one_mul] using h⟩
+        exact hin ⟨i, hi, by simpa only [Nat.one_mul] using! h⟩
       rw [writeBits_stride_off base 1 v n f w hoff,
         writeBits_stride_off base 1 v n g w hoff]
       exact he w hw
@@ -196,7 +196,7 @@ theorem write_band_pattern_iff (base n v u : Nat) (bg : Nat → Bool)
   rw [FormalRV.QParamSpec.BasisReadoutEvent.window_pattern_iff]
   have hbit (i : Nat) (hi : i < n) :
       writeBits (strideWires base 1 n) v bg (base + i) = Nat.testBit v i := by
-    simpa only [Nat.one_mul] using writeBits_stride_at base 1 v (by omega) n bg i hi
+    simpa only [Nat.one_mul] using! writeBits_stride_at base 1 v (by omega) n bg i hi
   constructor
   · intro h
     have hvd := FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit

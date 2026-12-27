@@ -61,7 +61,7 @@ theorem beverland_multiplication_parsedCall
       simp [callNames, resolved, isRev, revMark, importedArithmeticNames])]
     exact hl
   · simpa only [beverland_multiplication_contract,
-      beverland_arithmetic_definitions] using hr
+      beverland_arithmetic_definitions] using! hr
 
 /-- Concrete geometry and table conditions imply the parsed call's coherent marginal action. -/
 theorem beverland_multiplication_action
@@ -100,11 +100,11 @@ theorem beverland_multiplication_action
   apply rm_rowAction F dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb
     T c hc harrT layout
   · intro amplitude
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       rm_req (F + 3 * ((bits + g - 1) / g - 1) + 6) (ampCtx c amplitude)
         (hc.amp amplitude) harrT harr layout hTW hTab
   · simpa only [beverland_multiplication_contract,
-      beverland_arithmetic_definitions] using hr
+      beverland_arithmetic_definitions] using! hr
 
 #verify_clean beverland_multiplication_parsedCall
 #verify_clean beverland_multiplication_action
@@ -184,7 +184,7 @@ theorem beverland_offset_bound (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_sub _ _ _ _ _ _ _ (x "N") (evalF_lit_any _ _ _ _) (by omega))
       (evalF_lit_any _ _ _ _) (by decide)) hc
   simpa only [show 2 * v "nA" - (v "nA" + v "ehL") = v "nA" - v "ehL" by omega]
-    using hbound
+    using! hbound
 
 /-- The source's table is the intended straddled modular table, including the parsed
 range guard that makes the offset expression a natural exponent. -/
@@ -206,7 +206,7 @@ theorem beverland_table_entry (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat 
     m pass k a hm hp hk ha
   have hP : (v "bits" + v "bits" - 1) / v "bits" = 1 := by
     apply Nat.div_eq_of_lt_le <;> omega
-  simpa only [hG, hL, hP] using he
+  simpa only [hG, hL, hP] using! he
 
 #verify_clean beverland_table_clause
 #verify_clean beverland_table_shared_clause
@@ -300,11 +300,11 @@ theorem beverland_multiplication_coset_step
       k pass j a hk hp hj (ha.trans_le hts)
   have hcover' : vwWidthN 1 (v "bits") (v "bits" + v "cm") ≤
       v "numWinMul" * v "wMul" := by
-    simpa only [vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add] using hcover
+    simpa only [vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add] using! hcover
   obtain ⟨h0, h0lt, h1, h1lt⟩ := table_facts (by decide : 0 < 1) hb
     (by omega : v "bits" < v "bits" + v "cm")
     (by omega : v "bits" + v "cm" < 2 * v "bits") hcover' hN hInv htable hm e
-  simpa only [one_mul] using
+  simpa only [one_mul] using!
     ideal_step_good T
       (rresN (v "N") (v "g") (v "gInv") (v "wExp") (v "nA") (v "nA" + v "ehL"))
       (fun k x ↦ factorSN (v "N") (v "g") (v "gInv") (v "wExp") (v "nA")
@@ -312,10 +312,10 @@ theorem beverland_multiplication_coset_step
       (fun k x ↦ factorSN (v "N") (v "gInv") (v "g") (v "wExp") (v "nA")
         (v "nA" + v "ehL") k (eWin (v "wExp") x k))
       (k := m) (e := e) (n := v "nA" + v "ehL") rfl (by decide) hb hN
-      (by simpa only [one_mul] using hcap) (Or.inl rfl)
+      (by simpa only [one_mul] using! hcap) (Or.inl rfl)
       (fun _ _ ↦ Nat.mod_lt _ hN) (rres_succ _ _ _ _ _ _ _ _)
       (factorS_inverse _ _ _ _ _ _ _ _ hInv) h0 h0lt h1 h1lt
-      (by simpa only [one_mul] using ha₁) (by simpa only [one_mul] using ha₂) he hg₁ hg₂
+      (by simpa only [one_mul] using! ha₁) (by simpa only [one_mul] using! ha₂) he hg₁ hg₂
 
 /-- The running residue selected by those source table factors ends at the intended
 two-register modular label, including windows crossing the register boundary. -/
@@ -326,7 +326,7 @@ theorem beverland_table_residue_label (N g gInv w nA ehL count a b : Nat)
         2 ^ nA * FormalRV.QParamSpec.CorpusShor.revN ehL b) =
       (g ^ a * gInv ^ (offsetExpN N nA (nA + ehL) * b)) % N := by
   simpa only [rresN, eWin, FormalRV.Shor.WindowedArith.window, ← pow_mul,
-    Nat.shiftRight_eq_div_pow, Nat.mul_comm w] using
+    Nat.shiftRight_eq_div_pow, Nat.mul_comm w] using!
     straddled_register_product N g gInv w nA ehL count a b hcover ha hb
 
 #verify_clean beverland_multiplication_coset_step

@@ -44,7 +44,7 @@ theorem completion_le_iff (timing : SysParams) (env : String → Nat)
   induction ops with
   | nil => simp [completionNs, MachineContract.traceWindows]
   | cons op ops ih =>
-    simpa [completionNs, MachineContract.traceWindows, max_le_iff] using
+    simpa [completionNs, MachineContract.traceWindows, max_le_iff] using!
       and_congr Iff.rfl ih
 
 /-- Concrete numbers independently checked against the same canonical certificate. -/
@@ -179,7 +179,7 @@ theorem openingFloor_retiming {env : String → Nat} {original candidate : List 
     intro ops
     induction ops with
     | nil => rfl
-    | cons op ops ih => simpa [openingFloor] using congrArg (max _) ih
+    | cons op ops ih => simpa [openingFloor] using! congrArg (max _) ih
   simp only [List.map_map, Lifetimes.allocationKeys, Lifetimes.workspaceKeys] at hm
   rw [fold original, fold candidate]
   exact (List.Perm.foldr_op_eq (op := max) hm).symm

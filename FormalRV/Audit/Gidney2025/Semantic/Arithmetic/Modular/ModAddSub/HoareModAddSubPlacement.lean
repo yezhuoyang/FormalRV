@@ -39,15 +39,15 @@ theorem source_contract (F dim off bits cb a b : Nat) (c : Ctx)
   let cc := c.withVar "n" ((bits+1 : Nat) : ℂ)
   have hcn : cc.lookupVar "n" = ((bits+1 : Nat) : ℂ) := rfl
   have hcc : cc.lookupVar "cb" = (cb : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hc
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hc
   have hcd : cc.lookupVar "dim" = (dim : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hd
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hd
   have hca : cc.lookupVar "a" = (a : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using ha
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! ha
   have hcb : cc.lookupVar "b" = (b : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hb
   have h := (HoareAddNoCarryPlacement.source_contract F dim off (bits+1) cb a b cc
-    hcn hcc hcd hca hcb (by omega) hsep (by simpa using hfit) ha' hb').2
+    hcn hcc hcd hca hcb (by omega) hsep (by simpa using! hfit) ha' hb').2
   rw [HoareAddNoCarry.input_cells F (bits+1) cb a b cc hcn hcc hca hcb (by omega),
     HoareAddNoCarry.output_cells F (bits+1) a b cc hcn hca hcb] at h
   rwa [input_cells F bits cb a b c hw hc ha hb, output_cells F bits a b c hw ha hb]
@@ -58,7 +58,7 @@ theorem call_lower (dim off bits cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
     (elabAt gGadgets aenv (G+21) env (.call "gidneyModAddSub" args .idM)).toBaseCom
       aenv dim env off = some (ConstAdders.addNoCarryComAt dim off (bits+1) cb) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit bits, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
       congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "gidneyModAddSub" = some d := ⟨_, rfl⟩
   have heq : elabAt gGadgets aenv (G+21) env (.call "gidneyModAddSub" args .idM) =

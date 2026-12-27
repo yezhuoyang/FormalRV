@@ -103,9 +103,9 @@ private theorem pre_of_bounds (de : DefEnv) (F : Nat) (c : Ctx)
   intro α
   let cc : Ctx := { (callCtx c base w g cb).withVar "r" (r : ℂ) with
     amps := ("α", α) :: ((callCtx c base w g cb).withVar "r" (r : ℂ)).amps }
-  have ld : cc.lookupVar "dim" = (dim : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using hd
-  have lb : cc.lookupVar "gradBase" = (gradBase : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using hb
-  have lt : cc.lookupVar "top" = (top : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using ht
+  have ld : cc.lookupVar "dim" = (dim : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! hd
+  have lb : cc.lookupVar "gradBase" = (gradBase : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! hb
+  have lt : cc.lookupVar "top" = (top : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! ht
   have lw : cc.lookupVar "w" = (w : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]
   have lg : cc.lookupVar "g" = (g : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]
   have lbase : cc.lookupVar "base" = (base : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]

@@ -173,8 +173,8 @@ theorem pp_outer_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : V
     rw [hab (1 + t), hpb (1 + t), hiv]
     simp only [Nat.zero_add]
   · exact pp_inner_lower (aenv := aenv) dim addrBase ppBase (1 + t) gf (("i", 1 + t) :: env) venv hiv
-      (fun x => by simpa [nexpr_eval] using hab (1 + t))
-      (fun x => by simpa [nexpr_eval] using hpb (1 + t))
+      (fun x => by simpa [nexpr_eval] using! hab (1 + t))
+      (fun x => by simpa [nexpr_eval] using! hpb (1 + t))
       (fun x => by simp [nexpr_eval])
 
 /-- **THE WHOLE BODY LOWERS** — prefix, then the outer fold.

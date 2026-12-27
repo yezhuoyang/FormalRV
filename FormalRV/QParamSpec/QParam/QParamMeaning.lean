@@ -245,14 +245,14 @@ theorem prod_conjTranspose {dim : Nat} (L : List (Square dim)) (hH : ∀ M ∈ L
 /-- A product of pairwise-commuting idempotents is idempotent. -/
 theorem prod_idem {dim : Nat} : ∀ (L : List (Square dim)), (∀ M ∈ L, IsIdempotentElem M) →
     L.Pairwise Commute → IsIdempotentElem L.prod
-  | [], _, _ => by simpa using IsIdempotentElem.one
+  | [], _, _ => by simpa using! IsIdempotentElem.one
   | x :: t, hI, hP => by
       have hx : IsIdempotentElem x := hI x (by simp)
       have ht : IsIdempotentElem t.prod :=
         prod_idem t (fun M hM => hI M (by simp [hM])) (List.Pairwise.of_cons hP)
       have hc : Commute x t.prod :=
         Commute.list_prod_right t x (fun y hy => List.rel_of_pairwise_cons hP hy)
-      simpa using IsIdempotentElem.mul_of_commute hc hx ht
+      simpa using! IsIdempotentElem.mul_of_commute hc hx ht
 
 /-- The factors of a `padBand`, in order. -/
 noncomputable def padFactors (dim : Nat) (ws : List Nat)
@@ -268,7 +268,7 @@ theorem padBand_eq_prod (dim : Nat) (ws : List Nat) (M : Nat → Matrix (Fin 2) 
     induction l with
     | nil => intro init; simp
     | cons a t ih => intro init; simp [ih, Matrix.mul_assoc]
-  simpa [padFactors] using gen ws.zipIdx 1
+  simpa [padFactors] using! gen ws.zipIdx 1
 
 /-- **`Nodup` IS LOAD-BEARING, NOT DECORATION.**  It is exactly what makes the factors sit on
     DISTINCT wires, which is `pad_u_disjoint_comm'`'s only hypothesis. -/
@@ -1241,7 +1241,7 @@ theorem bandRead_value_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
     simp only [ha, hb, hsv, hm]
     rw [ite_eq_right (by simp; omega)]
   · have := foldl_add_ge_head (fun j => if c.regs (a + s * j) then 2 ^ j else 0) m
-    simpa [hreg] using this
+    simpa [hreg] using! this
 
 /-- the reading is nonzero as a complex number… -/
 theorem bandRead_ne_zero_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
@@ -1294,8 +1294,8 @@ theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
         (SExpr.bandRead sp lo hi st)) ≠ 0 := by
   have hcov : a < eventWidth de F c pr := by
     have := eventWidth_covers_every_slot_a_nonempty_band_names de F c pr (lo, hi) hmem
-      (by simpa [hloc, hhic] using hab)
-    simpa [hloc] using this
+      (by simpa [hloc, hhic] using! hab)
+    simpa [hloc] using! this
   refine ⟨Nat.pow_lt_pow_right (by norm_num) hcov, ?_⟩
   exact bandRead_toI_ne_zero_at_a_set_base_bit de F
     { c with regs := fun k => Nat.testBit (baseBitReading a) k } sp lo hi st a b s
@@ -1538,7 +1538,7 @@ Together these say the constructor introduces no new notion of state: anything i
 already denotable at every CONCRETE bound, and the only thing gained is a SYMBOLIC one. -/
 
 private theorem toN_natCast (n : Nat) : (toI ((n : ℕ) : ℂ)).toNat = n := by simp [toI_natCast]
-private theorem toN_zeroC : (toI (0 : ℂ)).toNat = 0 := by simpa using toN_natCast 0
+private theorem toN_zeroC : (toI (0 : ℂ)).toNat = 0 := by simpa using! toN_natCast 0
 private theorem toN_twoC : (toI (2 : ℂ)).toNat = 2 := by
   have h : ((2 : ℕ) : ℂ) = (2 : ℂ) := by norm_num
   rw [← h, toN_natCast 2]

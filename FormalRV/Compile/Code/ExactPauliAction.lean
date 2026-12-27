@@ -60,8 +60,8 @@ theorem action_entry (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (i j : Fin (2
         · rintro ⟨ha, hb⟩
           apply finProdFinEquiv.symm.injective
           apply Prod.ext
-          · simpa using ha
-          · simpa using hb
+          · simpa using! ha
+          · simpa using! hb
       simp only [exactOps, Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
         ih, single_entry]
       change (if (finProdFinEquiv.symm i).1 = high.1 then high.2 else 0) *

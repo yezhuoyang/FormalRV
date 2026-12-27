@@ -62,7 +62,7 @@ theorem inputs (accepted : lower cfg state site body = .ok result) :
               | ok inside =>
                   have eq : result = ⟨index, band, inside⟩ := by
                     simpa [lower, hi, hb, hl, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                      using accepted.symm
+                      using! accepted.symm
                   subst result
                   exact ⟨rfl, hb, rfl⟩
 
@@ -74,7 +74,7 @@ def target_derivation (cfg : Config) (env : Environment) (gadgets : List Gadget)
   apply TargetComposition.Derivation.guard
   · simp [TargetExecution.Context.selector, LocalLowering.targetContext, ZeroFrame.band,
       Except.bind, Bind.bind, Except.pure, Pure.pure]
-  · simpa only [LocalLowering.program_spine] using
+  · simpa only [LocalLowering.program_spine] using!
       LocalLowering.target_derivation cfg env gadgets fuel result.inside
   · exact .nil
 
@@ -105,7 +105,7 @@ noncomputable def correct (cfg : Config) (env : Environment) (ctx : Instrument.C
     (GuardedExecutionSimulation.reservations
       (GuardedTargetExecution.sequence (result.inside.actions cfg env)))), ?_, ?_⟩
   · apply SourceComposition.Derivation.guard
-    · simpa only [LocalLowering.action_spine] using inside.derivation
+    · simpa only [LocalLowering.action_spine] using! inside.derivation
     · intro c member
       rw [(valid c member).index site.idx result.index indexed]
       exact (valid c member).selector site.reg result.index result.band selected
@@ -113,7 +113,7 @@ noncomputable def correct (cfg : Config) (env : Environment) (ctx : Instrument.C
     rcases List.mem_append.mp member with member | member
     · exact (inside.invariant c member).close_taken extension
     · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
-      simpa only [LocalLowering.emitted_reservations] using
+      simpa only [LocalLowering.emitted_reservations] using!
         (valid original originalMember).close_skipped extension windows.ordered
 
 theorem resource_windows (accepted : lower cfg state site body = .ok result) :
@@ -123,7 +123,7 @@ theorem resource_windows (accepted : lower cfg state site body = .ok result) :
   have checked := LocalLowering.resource_windows cfg env state body result.inside
     (inputs accepted).2.2
   simpa only [Result.branch, GuardedTargetExecution.atoms, LocalLowering.emitted_bands,
-    Result.after, LocalLowering.closeGuard, LocalLowering.bases] using checked
+    Result.after, LocalLowering.closeGuard, LocalLowering.bases] using! checked
 
 def lowerThen (cfg : Config) (state : State) (site : CSite) (body tail : QParamPPMAST) :
     Except Unit (Result × LocalLowering.Result) := do
@@ -142,7 +142,7 @@ theorem then_inputs (accepted : lowerThen cfg state site body tail = .ok output)
       | ok ending =>
           have eq : output = (guarded, ending) := by
             simpa [lowerThen, hg, ht, Except.bind, Bind.bind, Except.pure, Pure.pure]
-              using accepted.symm
+              using! accepted.symm
           subst output
           exact ⟨rfl, ht⟩
 
@@ -182,7 +182,7 @@ noncomputable def then_target_derivation (cfg : Config) (env : Environment)
       (Prog.seq (output.1.program cfg) (output.2.program cfg)).spine
       (TargetContinuation.attach (.seq (output.1.branch cfg env) .skip)
         (GuardedTargetExecution.sequence (output.2.actions cfg env))) := by
-  simpa only [Prog.spine, LocalLowering.program_spine] using
+  simpa only [Prog.spine, LocalLowering.program_spine] using!
     TargetContinuation.append (target_derivation cfg env gadgets fuel output.1)
       (LocalLowering.target_derivation cfg env gadgets fuel output.2)
 

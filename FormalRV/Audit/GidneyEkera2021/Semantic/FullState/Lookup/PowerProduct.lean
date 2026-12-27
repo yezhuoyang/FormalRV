@@ -73,7 +73,7 @@ theorem ppOuter_off (ab pp k t : Nat) (ht : 1 + t < k) (g : BasisFn) (q : Nat)
 theorem action_off (ab pp k : Nat) (hk : 0 < k) (f : BasisFn) (q : Nat)
     (hq : q < pp ∨ pp + 2 ^ k ≤ q) : action ab pp k f q = f q := by
   have h2 : 2 ≤ 2 ^ k := by
-    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 1 ≤ k by omega); simpa using this
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 1 ≤ k by omega); simpa using! this
   show ppFold ab pp (k - 1) (ppPrefixAct ab pp f) q = f q
   unfold ppFold
   rw [foldl_off (List.range (k - 1)) (fun t h ↦ ppOuterAct ab pp t h) q
@@ -85,7 +85,7 @@ theorem action_off (ab pp k : Nat) (hk : 0 < k) (f : BasisFn) (q : Nat)
 
 theorem ppWordN_lt (k a : Nat) : ppWordN k a < 2 ^ (2 ^ k) := by
   have h := maskN_lt (2 ^ k) 0 1 (fun S ↦ ppProd a S k) (by decide) (fun S ↦ ppProd_lt a S k)
-  simpa using h
+  simpa using! h
 
 /-- the command's action on the full machine word -/
 theorem pp_pairAction {dim ab pp k : Nat} (hk : 0 < k) (hsep : ab + k ≤ pp)

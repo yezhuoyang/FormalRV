@@ -80,7 +80,7 @@ theorem encode_injective (v : String → Nat) (scope : String) (p q : Index)
   have hz : p.1 = q.1 := by
     have hh := congrArg (· % 2 ^ v scope) he
     simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1,
-      Nat.mod_eq_of_lt hq.1] using hh
+      Nat.mod_eq_of_lt hq.1] using! hh
   rw [hz] at he
   exact Prod.ext hz (Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he))
 
@@ -92,7 +92,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (p : Index)
   · subst n; simp [context, values, Ctx.lookupVar, Ctx.withVar]
   by_cases ha : n = "a"
   · subst n; simp [context, values, Ctx.lookupVar, Ctx.withVar]
-  simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, ha, Ne.symm hz, Ne.symm ha] using hv n
+  simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, ha, Ne.symm hz, Ne.symm ha] using! hv n
 
 theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String)
@@ -106,7 +106,7 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hk : (c.withVar "z" (z : ℂ)).lookupVar "k" = (v "k" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "k"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "k"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk))]
   apply Finset.sum_congr rfl
@@ -115,7 +115,7 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   congr 1
   have hc := context_values c v (z, a) hv
   have hscope : (context c (z, a)).lookupVar scope = (v scope : ℂ) := by
-    simpa [values, hsz, hsa] using hc scope
+    simpa [values, hsz, hsa] using! hc scope
   have hi : SExpr.evalF gDefsHere F (context c (z, a)) (ampIndex scope) =
       (encode v scope (z, a) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
@@ -150,12 +150,12 @@ theorem core_basis (F : Nat) (c : Ctx) (v : String → Nat)
   have va (n : String) := valN_var gDefsHere (F + 2) c n (v n) (hv n)
   have ha : Band.wires gDefsHere (F + 2) c pprAddrBand =
       strideWires (v "addrBase") 1 (v "k") := by
-    simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _
+    simpa only [Nat.add_sub_cancel_left] using! wires_range_q _ _ _ _ _
       (v "addrBase") (v "addrBase" + v "k") (va "addrBase")
       (evalF_add_nat _ _ _ _ _ _ _ (va "addrBase") (va "k"))
   have hp : Band.wires gDefsHere (F + 2) c pprPPBand =
       strideWires (v "ppBase") 1 (2 ^ v "k") := by
-    simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _
+    simpa only [Nat.add_sub_cancel_left] using! wires_range_q _ _ _ _ _
       (v "ppBase") (v "ppBase" + 2 ^ v "k") (va "ppBase")
       (evalF_add_nat _ _ _ _ _ _ _ (va "ppBase")
         (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va "k")))
@@ -166,7 +166,7 @@ theorem core_basis (F : Nat) (c : Ctx) (v : String → Nat)
     rw [hw, ha, hp, valN_toN (va "a")]
     symm
     simpa only [List.foldl_map, writeBits, Nat.zero_testBit, label, ite_false,
-      Bool.false_eq_true] using congrArg
+      Bool.false_eq_true] using! congrArg
       (fun ws : List Nat ↦ ws.foldl (fun f q ↦ setAt f q false)
         (writeBits (strideWires (v "addrBase") 1 (v "k")) (v "a")
           background))
@@ -211,7 +211,7 @@ theorem label_address (v : String → Nat) (computed : Bool) (p : Index)
     label v computed p (v "addrBase" + j) = p.2.testBit j := by
   unfold label
   rw [writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by omega)]
-  simpa only [Nat.one_mul] using writeBits_stride_at (v "addrBase") 1 p.2
+  simpa only [Nat.one_mul] using! writeBits_stride_at (v "addrBase") 1 p.2
     (by decide) (v "k") (fun q ↦ p.1.testBit q) j hj
 
 theorem label_off (v : String → Nat) (computed : Bool) (p : Index) (q : Nat)
@@ -219,7 +219,7 @@ theorem label_off (v : String → Nat) (computed : Bool) (p : Index) (q : Nat)
     label v computed p q =
       writeBits (strideWires (v "addrBase") 1 (v "k")) p.2 (fun i ↦ p.1.testBit i) q := by
   unfold label
-  exact writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using hq)
+  exact writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using! hq)
 
 theorem compute_label (v : String → Nat) (p : Index) (hk : 0 < v "k")
     (hsep : v "addrBase" + v "k" ≤ v "ppBase") :

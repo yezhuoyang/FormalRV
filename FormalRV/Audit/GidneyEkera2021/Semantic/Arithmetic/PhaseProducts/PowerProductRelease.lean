@@ -264,8 +264,8 @@ theorem ppr_word_value (F : Nat) (cx : Ctx) (k a : Nat)
   intro S _
   refine evalF_mul_nat geDefs (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
   · refine ge_ppSpec_value F (cx.withVar "S" ((S : Nat) : ℂ)) k a S ?_ ?_ ?_
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hkl)
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hal)
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hkl)
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hal)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))

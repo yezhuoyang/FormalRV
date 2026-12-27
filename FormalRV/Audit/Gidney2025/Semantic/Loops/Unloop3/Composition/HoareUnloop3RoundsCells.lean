@@ -49,7 +49,7 @@ theorem u2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   intro s
   by_cases hs : s = "u2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withU2]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withU2, hs, Ne.symm hs] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withU2, hs, Ne.symm hs] using! hv s
 theorem withU2_ne (v : String → Nat) (u2 : Nat) (s : String) (hs : s ≠ "u2") :
     withU2 v u2 s = v s := by
   simp [withU2, hs]
@@ -132,7 +132,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   by_cases h1 : s = "u2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, trip]
   rw [trip_ne v u2 s h1 h2]
-  simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using! hv s
 
 
 /-! ## §3 The parsed row -/

@@ -94,6 +94,6 @@ theorem loop (dim D cl modulus dlogBase cb : Nat) (f : BasisFn)
   rw [← comAsc_eq_foldl] at h
   unfold HoareLoop2.invariant at h
   simpa only [bandOffset_zero, bandMix_zero, foldMap, List.range_zero,
-    List.foldl_nil, l2_full_band_is_the_prog_record_width D cl hcl hclD] using h
+    List.foldl_nil, l2_full_band_is_the_prog_record_width D cl hcl hclD] using! h
 
 end FormalRV.Audit.Gidney2025.HoareLoop2

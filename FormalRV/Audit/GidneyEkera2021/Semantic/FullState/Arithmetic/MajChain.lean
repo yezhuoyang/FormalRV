@@ -416,7 +416,7 @@ theorem call3_args (g : String) (hg : ∃ d, GadgetEnv.find geGadgets g = some d
   have e1 : args.map (fun e ↦ GExpr.lit (GExpr.eval env aenv e)) =
       [GExpr.lit a, GExpr.lit b, GExpr.lit cin] := by
     have := congrArg (List.map GExpr.lit) h
-    simpa [List.map_map, Function.comp_def] using this
+    simpa [List.map_map, Function.comp_def] using! this
   rw [e1]
   rfl
 

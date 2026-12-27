@@ -66,11 +66,11 @@ theorem result_value (F J x : Nat) (c : Ctx)
   have hn1 : ∀ f, SExpr.evalF maDefs f c (.sub (.var "n") (.lit 1)) =
       ((J+1 : Nat) : ℂ) := by
     intro f
-    simpa using valN_sub maDefs f c _ _ (J+2) 1
+    simpa using! valN_sub maDefs f c _ _ (J+2) 1
       (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hn2 : ∀ f, SExpr.evalF maDefs f c (.sub (.var "n") (.lit 2)) = (J : ℂ) := by
     intro f
-    simpa using valN_sub maDefs f c _ _ (J+2) 2
+    simpa using! valN_sub maDefs f c _ _ (J+2) 2
       (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hlast : SExpr.evalF maDefs (F+2*J+8) c
       (.app "vMLast" [.sub (.var "n") (.lit 1), .var "x"]) =
@@ -122,10 +122,10 @@ theorem range_cells (F n x : Nat) (c : Ctx) (e : SExpr)
     (hn : c.lookupVar "n" = (n : ℂ)) (hx : SExpr.evalF gDefs F c e = (x : ℂ)) :
     writerCells gDefs F c (.ketE e band) = cells (3*n) x := by
   have hw : Band.wires gDefs F c band = strideWires 0 1 (3*n) := by
-    simpa only [band, Nat.sub_zero] using wires_range_q gDefs F c (.lit 0)
+    simpa only [band, Nat.sub_zero] using! wires_range_q gDefs F c (.lit 0)
       (.mul (.lit 3) (.var "n")) 0 (3*n) (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
-  simpa only [cells, Nat.one_mul, Nat.zero_add] using
+  simpa only [cells, Nat.one_mul, Nat.zero_add] using!
     cellsEq_ketE_stride gDefs F c e band 0 1 (3*n) x hw (valN_toN hx)
 
 theorem block (F : Nat) (c : Ctx) (dim J cb : Nat)
@@ -154,7 +154,7 @@ theorem block (F : Nat) (c : Ctx) (dim J cb : Nat)
       (.ketConst false (.range .q (.var "cb") (.add (.var "cb") (.var "n")))) =
       zeroBandCells cb (J+2) := by
     simp only [Nat.add_sub_cancel_left] at hw
-    simpa [zeroBandCells, strideWires] using
+    simpa [zeroBandCells, strideWires] using!
       cellsEq_ketConst_stride gDefs (F+2*J+10) cc false _ cb 1 (J+2) hw
   rw [hz]
   exact mixture_band_cells dim (3*(J+2)) cb (J+2) _ (vRev J) (result J) hcb hd
@@ -212,7 +212,7 @@ theorem parsed_all (F : Nat) (c : Ctx) (dim n cb : Nat)
       Block reverseRow gDefs (F+2*(n-2)+10) (context c dim n cb) dim C := by
   have hn := ((requires_iff _ c dim n cb).mp hr).1
   obtain ⟨J, rfl⟩ : ∃ J, n = J+2 := ⟨n-2, by omega⟩
-  simpa using parsed F c dim J cb (by simpa using hr)
+  simpa using! parsed F c dim J cb (by simpa using! hr)
 
 theorem minimal_admission (F : Nat) (c : Ctx) :
     SProp'.holds gDefs F (context c 8 2 6) reverseRow.requires :=

@@ -85,7 +85,7 @@ theorem ab_main_admitted (u : String → Nat) (env : VarEnv)
       AdmitL (CallKP abGadgets ae (ABK (u "top") D) 12) (SynthOK D ae) D ae env 0 R := by
   intro R hR
   have e : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using hv s
+    fun s ↦ by simpa [nexpr_eval] using! hv s
   obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, gD, topDim,
     expDlog, dlogAcc, accRes, resHelp, helpAddr, addrPP, ppTop, cbv, recs, recTop, recDim,
     dlogDim, accDim⟩ := N

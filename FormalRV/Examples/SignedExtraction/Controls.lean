@@ -85,7 +85,7 @@ theorem complete_measurement_count :
   have expected : DirectExtraction.read five_negative.source = some five_negative.request := by
     decide +kernel
   have same := Option.some.inj (read.symm.trans expected)
-  simpa only [same] using count
+  simpa only [same] using! count
 
 theorem eight_measurements :
     (five_negative.dataOps.filter ExtractionMeasurementCount.measured).length = 8 :=

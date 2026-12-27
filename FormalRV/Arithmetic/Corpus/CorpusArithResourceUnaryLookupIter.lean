@@ -121,7 +121,7 @@ theorem afCell_cost (F W V : Nat) (env : VarEnv) (aenv : ArrEnv) : ∀ k,
       FormalRV.QParam.elab_ite_false ulG aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit (GExpr.lit V)
             (GExpr.sub (GExpr.sub (GExpr.lit W) (GExpr.lit 1)) (GExpr.var "k"))).eval
-              (("k", k) :: env) aenv = false from by simpa using h) _ _]
+              (("k", k) :: env) aenv = false from by simpa using! h) _ _]
     rfl
 
 theorem ulAddrFlips_resource_is_the_parse :
@@ -285,7 +285,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = false from by
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = false
-          rw [hm]; simpa using h) _ _]
+          rw [hm]; simpa using! h) _ _]
     rfl
 
 theorem ulWordCnots_resource_is_the_parse :
@@ -754,15 +754,15 @@ theorem v_mi_gen (de : DefEnv)
         = (((2*(W - popcN j W) + popcN (TV j) WD : Nat)) : ℂ) := by
     intro j _
     have hw2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hw
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hw
     have hwd2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "W" = ((WD : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hwd
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hwd
     have hto2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hv2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "v" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hTc2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ) := by
-      simpa [Ctx.withVar] using hTc j
+      simpa [Ctx.withVar] using! hTc j
     exact v_it_gen de hlkP hlkB F (c.withVar "v" ((j : ℕ) : ℂ)) W WD TO j (TV j)
       hw2 hwd2 hto2 hv2 hTc2
   rw [evalF_sum_nat de (F+2) c "v" _ _ (2^W)

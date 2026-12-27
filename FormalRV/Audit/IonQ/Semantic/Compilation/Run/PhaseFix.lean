@@ -101,7 +101,7 @@ theorem parStep_run (gs : GadgetEnv) (d : Nat) (E : VarEnv) (v : String) (k : GE
     rw [hb]
     cases s.word (cbX + j) <;> simp
   · rw [ite_eq_right hb]
-    have hb' : T.testBit j = false := by simpa using hb
+    have hb' : T.testBit j = false := by simpa using! hb
     refine (WRun.Is.st hs).congr ⟨fun _ h ↦ absurd h hb, fun _ ↦ trivial⟩
       (fun _ ↦ by rw [hb']; simp) (fun _ ↦ rfl) (by rw [hb']; rfl)
 
@@ -727,7 +727,7 @@ theorem phaseFix_sign {L aTop ctl a0 cbC nb : Nat} {f : Word} (gx gy g3 : Nat �
         · exact absurd ((hlast k hk).mp h).2 hne
       rw [pfSign, h0]
       rfl
-  · have hc' : f ctl = false := by simpa using hc
+  · have hc' : f ctl = false := by simpa using! hc
     rw [hc', Bool.false_and]
     refine xorUpTo_false (2 ^ L) (fun k hk ↦ ?_)
     have h0 : pfLv f aTop ctl L k (L - 1) = false := by

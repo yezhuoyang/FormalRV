@@ -90,7 +90,7 @@ theorem names_current (env : Environment) (fresh : ChoiceSpine.Fresh env) (itera
     change 4 + serial.repr.length = 1 at size
     omega
   simpa [current, LoopBinderContext.environment, EnvironmentTransport.bind, List.lookup,
-    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using fresh serial
+    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using! fresh serial
 
 theorem consumer_free : RecordFamilyBinderContext.familyFree "j" actualFamily = true := by
   decide +kernel
@@ -146,7 +146,7 @@ theorem consumer_loop (env : Environment) (inputs : List GuardedPreparationCurso
   have conditions (i : Nat) (inside : i < env.eval (.var "n")) :
       bodyReceipt.Conditions (current env i) offset 0
         MultipleWriterRecordsFixture.target.mergedDecls := by
-    simpa only [current, LoopBinderContext.environment, Nat.zero_add] using
+    simpa only [current, LoopBinderContext.environment, Nat.zero_add] using!
       ScopedFamilyConsumers.iteration_scope env i inside
   have ordered (i : Nat) : ReservationTraversal.Ordered
       (ScopedResourceWindows.bases (current env i) offset (ScopedResourceWindows.position before))
@@ -162,7 +162,7 @@ theorem consumer_loop (env : Environment) (inputs : List GuardedPreparationCurso
     (gadgets := gadgets) (fuel := fuel)
   have replay := ScopedLoopSyntax.source_range bodyReceipt env offset 0 "j" (.lit 0) (.var "n")
     (.lit 0) (.var "n") rfl rfl gadgets fuel MultipleWriterRecordsFixture.target.mergedDecls
-    cursors (by simpa only [show env.eval (.lit 0) = 0 from rfl, Nat.sub_zero] using steps)
+    cursors (by simpa only [show env.eval (.lit 0) = 0 from rfl, Nat.sub_zero] using! steps)
   rw [initial] at replay
   exact replay.accepted nonempty
 

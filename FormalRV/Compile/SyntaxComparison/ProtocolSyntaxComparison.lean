@@ -40,7 +40,7 @@ theorem Certificate.compatible (c : Certificate p q) (frame : CallFrame) (family
   have same := TargetReplayEquivalence.atom_trans a (TargetReplayEquivalence.atom_symm b)
   have left : p = (data p).protocol := of_decide_eq_true c.left
   have right : q = (data q).protocol := of_decide_eq_true c.right
-  simpa only [← left, ← right] using same
+  simpa only [← left, ← right] using! same
 
 #verify_clean generate
 #verify_clean Certificate.compatible

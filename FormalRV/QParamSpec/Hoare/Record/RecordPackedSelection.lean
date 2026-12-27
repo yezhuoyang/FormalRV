@@ -57,7 +57,7 @@ theorem band_range_map_pattern (n : Nat) (wire : Nat → Nat) (f bits : Nat → 
     rw [List.mk_mem_zipIdx_iff_getElem?]
     simp [List.getElem?_map, List.getElem?_range hk]
   · intro h p hp
-    have hk : p.2 < n := by simpa using List.snd_lt_of_mem_zipIdx hp
+    have hk : p.2 < n := by simpa using! List.snd_lt_of_mem_zipIdx hp
     have he := List.fst_eq_of_mem_zipIdx hp
     simp only [Nat.sub_zero, List.getElem_map, List.getElem_range] at he
     rw [he]
@@ -70,7 +70,7 @@ theorem band_reading_mod (dim : Nat) (ws : List Nat) (reading : Nat) :
   apply congrArg (cellsProj dim)
   apply List.map_congr_left
   intro p hp
-  have hi : p.2 < ws.length := by simpa using List.snd_lt_of_mem_zipIdx hp
+  have hi : p.2 < ws.length := by simpa using! List.snd_lt_of_mem_zipIdx hp
   simp [Nat.testBit_mod_two_pow, hi]
 
 theorem selected_split (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)

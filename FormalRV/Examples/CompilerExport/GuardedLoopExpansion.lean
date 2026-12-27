@@ -33,7 +33,7 @@ def plan (count : Nat) : DynamicReplay.Plan code target.mergedDecls
     (fun i _ _ ↦ step count i)
   simpa only [source_expanded, tree, DynamicPreparationMatch.spine,
     ParametricExpansion.spine_sequence, List.map_map, List.append_nil,
-    List.range'_eq_map_range, Nat.zero_add, cursors] using h
+    List.range'_eq_map_range, Nat.zero_add, cursors] using! h
 
 theorem target_expanded (count : Nat) :
     GuardedTargetExecution.expand target.gadgets 128 8

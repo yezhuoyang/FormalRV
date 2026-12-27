@@ -66,7 +66,7 @@ theorem unitOfCoprime_pow_ne_one_of_bounded_guard (g N S : Nat)
   intro h
   have hc := congrArg (fun u : (ZMod N)ˣ ↦ (u : ZMod N)) h
   have hm : g ^ t % N = 1 % N :=
-    (ZMod.natCast_eq_natCast_iff' (g ^ t) 1 N).mp (by simpa using hc)
+    (ZMod.natCast_eq_natCast_iff' (g ^ t) 1 N).mp (by simpa using! hc)
   rw [Nat.mod_eq_of_lt hN] at hm
   rcases hguard t htS with hz | hn
   · omega
@@ -81,15 +81,15 @@ theorem pow_mod_injOn_Iio_of_bounded_guard (g N S : Nat)
   change a < S at ha
   change b < S at hb
   have hc : (g : ZMod N) ^ a = (g : ZMod N) ^ b := by
-    simpa using (ZMod.natCast_eq_natCast_iff' (g ^ a) (g ^ b) N).mpr hab
+    simpa using! (ZMod.natCast_eq_natCast_iff' (g ^ a) (g ^ b) N).mpr hab
   have hu : ZMod.unitOfCoprime g hg ^ a = ZMod.unitOfCoprime g hg ^ b := by
     apply Units.ext
-    simpa using hc
+    simpa using! hc
   have he := zpow_injOn_Ico_of_no_short_period (ZMod.unitOfCoprime g hg) S
     (unitOfCoprime_pow_ne_one_of_bounded_guard g N S hN hg hguard) 0
     (show (a : ℤ) ∈ Set.Ico 0 (0 + (S : ℤ)) by constructor <;> omega)
     (show (b : ℤ) ∈ Set.Ico 0 (0 + (S : ℤ)) by constructor <;> omega)
-    (by simpa using hu)
+    (by simpa using! hu)
   exact_mod_cast he
 
 /-- The source's finite guard separates all modular labels in the full signed support.

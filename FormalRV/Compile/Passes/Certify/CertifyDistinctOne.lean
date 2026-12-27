@@ -89,7 +89,7 @@ theorem distinctB_sound {fam : String} (hfam : fam ≠ "LogicalAncilla") {code :
     rw [hblk a ha, hblk b hb] at heq
     have hij : i = j := by
       have := congrArg (· % code.n) heq
-      simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using this
+      simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using! this
     subst hij
     have hab := Nat.eq_of_mul_eq_mul_left (by omega : 0 < code.n) (Nat.add_right_cancel heq)
     refine ⟨?_, rfl⟩

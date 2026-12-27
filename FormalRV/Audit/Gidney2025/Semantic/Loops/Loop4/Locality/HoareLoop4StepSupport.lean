@@ -418,15 +418,15 @@ theorem lookup2_mem (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y :
   have hA (i : Nat) (hi : i < v "w4") :
       HoareLookupWriters.state (HoareLoop4ComparisonLookup.values v) addr y (v "addrBase" + i) =
         addr.testBit i := by
-    simpa only [cl_addrBase] using HoareLookupWriters.state_address _ hl addr y i hi
+    simpa only [cl_addrBase] using! HoareLookupWriters.state_address _ hl addr y i hi
   have hP (i : Nat) (hi : i < v "f" + 1) :
       HoareLookupWriters.state (HoareLoop4ComparisonLookup.values v) addr y (v "accBase" + 3 * i)
         = y.testBit i := by
-    simpa only [cl_posBase, cl_posStride] using
+    simpa only [cl_posBase, cl_posStride] using!
       HoareLookupWriters.state_position _ hl addr y i hi
   have hZ (q : Nat) (hq : v "ppBase" ≤ q) :
       HoareLookupWriters.state (HoareLoop4ComparisonLookup.values v) addr y q = false :=
-    HoareLookupWriters.state_above _ hl addr y q (by simpa only [cl_ppBase] using hq)
+    HoareLookupWriters.state_above _ hl addr y q (by simpa only [cl_ppBase] using! hq)
   have hpt : v "ppBase" ≤ tailBase v := by
     have := hl.product_records; simp only [cl_ppBase, cl_cb, cl_a] at this; omega
   cases fresh
@@ -524,14 +524,14 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
       have := hm (v "accBase" + 1 + 3 * i, b.testBit i) (List.mem_append_left _
         (List.mem_append_left _ (List.mem_append_right _
           ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
-      simpa only [show v "accBase" + 1 + 3 * i = v "accBase" + (3 * i + 1) by omega] using this
+      simpa only [show v "accBase" + 1 + 3 * i = v "accBase" + (3 * i + 1) by omega] using! this
     · intro i hi
       have := hm (v "accBase" + 2 + 3 * i, (0 : Nat).testBit i) (List.mem_append_left _
         (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [show v "accBase" + 2 + 3 * i = v "accBase" + (3 * i + 2) by omega,
-        Nat.zero_testBit] using this
+        Nat.zero_testBit] using! this
     · have := hm (flag v, false) (List.mem_append_right _ List.mem_cons_self)
-      simpa only [hflag] using this
+      simpa only [hflag] using! this
     · intro k hk
       exact hf (cmpBase v + k, false) (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
@@ -748,7 +748,7 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := c.withVar "addr" (addr : ℂ)
   have vv (f : Nat) (s : String) (hne : s ≠ "addr") :
       SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
+    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
@@ -764,7 +764,7 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
       fuel F v := by unfold fuel; omega
   rw [hf] at hl
   have hcv (s : String) (hne : s ≠ "addr") : cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
   have hi := HoareContributionValues.lookup4_app_value
     (F + AnfFold.anfFuel (v "w4") (v "f" + 1) (2 ^ v "w4") + 3) cc (.var "w4") (.var "i")
     (.var "j") (.var "addr") (v "w4") (v "i") (v "j") addr T hT (v "P") (v "modN") (v "shT")

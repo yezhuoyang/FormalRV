@@ -538,7 +538,7 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
   · ev_simp [he₃]
     have hk1 := Nat.one_le_two_pow (n := k)
     have hb1 : powBelow (o + B) k (o + B + 1) = true := by
-      have := powBelow_pow (B := o + B) (m := k) (j := 0) (by omega); simpa using this
+      have := powBelow_pow (B := o + B) (m := k) (j := 0) (by omega); simpa using! this
     intro w c hw
     simp only [Know.zeroOn_bits, Know.forget_bits, decide_eq_true_eq, decide_eq_false_iff_not]
       at hw

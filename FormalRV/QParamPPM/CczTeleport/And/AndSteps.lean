@@ -122,7 +122,7 @@ theorem writes_val : ∀ (L : List MeasItem), (recsOf L).Nodup → ∀ (o : Outs
   | [], _, _, _, _, w, hw => by simp [recsOf] at hw
   | x :: L, hnd, o, T, hT, w, hw => by
       have hnd' : x.2 ∉ recsOf L ∧ (recsOf L).Nodup := by
-        simpa only [recsOf, List.map_cons, List.nodup_cons] using hnd
+        simpa only [recsOf, List.map_cons, List.nodup_cons] using! hnd
       have hx := hT x.2 ((mem_recsOf_cons x L _).mpr (Or.inl rfl))
       by_cases e : w = x.2
       · subst e
@@ -261,9 +261,9 @@ theorem resetAll_lands : ∀ L : List (Nat × Nat), (L.map Prod.fst).Nodup → (
   | [], _, _, _, _, _, _, p, hp => by simp at hp
   | p :: L, hs, hr, hne, hlt, σ, hσ, q, hq => by
       have hs' : p.1 ∉ L.map Prod.fst ∧ (L.map Prod.fst).Nodup := by
-        simpa only [List.map_cons, List.nodup_cons] using hs
+        simpa only [List.map_cons, List.nodup_cons] using! hs
       have hr' : p.2 ∉ L.map Prod.snd ∧ (L.map Prod.snd).Nodup := by
-        simpa only [List.map_cons, List.nodup_cons] using hr
+        simpa only [List.map_cons, List.nodup_cons] using! hr
       have hp := List.mem_cons_self (a := p) (l := L)
       simp only [resetAll, c_eval_useq]
       rcases List.mem_cons.mp hq with rfl | hqL

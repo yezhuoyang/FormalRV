@@ -499,7 +499,7 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (cost_call_forRange_sum_bdd eenv lenv (f + 57) hfind [cbE] hm rfl hsub
     (fun k => onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                 psv o1v o3bv o3cv o4v tanf tbar k)
-    Pv (by simpa [nexpr_eval] using hP) ?_) rfl
+    Pv (by simpa [nexpr_eval] using! hP) ?_) rfl
   intro k hk
   have hiv : (GExpr.var "i").eval (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = k := by
     simp [nexpr_eval]

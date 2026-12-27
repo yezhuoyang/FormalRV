@@ -49,7 +49,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (high : Bool)
   by_cases hc : n = "cb"
   · subst n; simp [context, Ctx.lookupVar]
   simpa [context, values, Ctx.lookupVar, hk, ha, hp, hc,
-    Ne.symm hk, Ne.symm ha, Ne.symm hp, Ne.symm hc] using hv n
+    Ne.symm hk, Ne.symm ha, Ne.symm hp, Ne.symm hc] using! hv n
 
 theorem compute_geometry (v : String → Nat) (h : Layout v) (high : Bool) :
     0 < values v high "k" ∧
@@ -117,7 +117,7 @@ theorem compute_high
   rw [g12_off v tanf (sp x) (a x) (r x) h m1 m m2 _
     (by rintro ⟨t, ht, he⟩; omega)]
   have hp := h.sum
-  simpa only [Nat.add_assoc] using
+  simpa only [Nat.add_assoc] using!
     g11_pp v tanf (sp x) (a x) (r x) h m1 m m2 (2 ^ half v + j) hm (by omega)
 
 end Compute

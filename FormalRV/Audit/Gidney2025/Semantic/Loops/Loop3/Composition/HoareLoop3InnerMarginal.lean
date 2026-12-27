@@ -131,7 +131,7 @@ theorem fixed_post (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat)
     (reading c v j k S a f x r b m.val) v j k m.val
     (HoareModAddBackDelta.reading_values _ _ _ _
       (HoareLoop3CoherentInnerCall.call_context_values c v j k hv)) h
-  simpa only [hs] using he
+  simpa only [hs] using! he
 
 
 #verify_clean used_before

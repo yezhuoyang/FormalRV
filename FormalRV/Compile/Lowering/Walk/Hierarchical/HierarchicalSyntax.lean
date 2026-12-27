@@ -47,7 +47,7 @@ theorem Output.bands (cfg : Config) (env : Environment) (output : Output) :
       simp only [tree, items, TargetContinuation.atoms_attach, List.map_append,
         ReservationTraversal.collect_append, firstIH, secondIH]
   | guard band body bodyIH =>
-      simpa only [tree, items, GuardedTargetExecution.atoms, List.append_nil] using bodyIH
+      simpa only [tree, items, GuardedTargetExecution.atoms, List.append_nil] using! bodyIH
 
 noncomputable def Output.decoding (cfg : Config) (env : Environment) (gadgets : List Gadget)
     (fuel : Nat) (output : Output) :
@@ -55,7 +55,7 @@ noncomputable def Output.decoding (cfg : Config) (env : Environment) (gadgets : 
       (output.program cfg).spine (output.tree cfg env) := by
   induction output with
   | «local» result =>
-      simpa only [program, LocalLowering.program_spine] using
+      simpa only [program, LocalLowering.program_spine] using!
         LocalLowering.target_derivation cfg env gadgets fuel result
   | seq first second firstIH secondIH =>
       exact TargetContinuation.append firstIH secondIH

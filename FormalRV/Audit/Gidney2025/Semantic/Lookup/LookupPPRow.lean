@@ -262,7 +262,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [GExpr.lit a, .lit W, .lit addrBase, .lit ppBase, .lit posBase,
         .lit posStride, .lit tOff, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
       congrArg (List.map GExpr.lit) hargs
   rw [FormalRV.QParam.elab_call_idM gGadgets aenv (gf + 12) env hd _ rfl, hb, hp, hlit]
   change (elabAt gGadgets aenv (gf + 12) env

@@ -315,14 +315,14 @@ theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
     have hown := (LG.own_some _ k).mpr ⟨hk, addr_reg L LG k i hk (by omega)⟩
     have hne : ¬ (L.v "expBase" ≤ L.ad k + i ∧ L.ad k + i < L.v "expBase" + L.v "m") :=
       LG.exp_off k _ hk (addr_reg L LG k i hk (by omega))
-    have hsep := copy_sep (L.vk k) G j (by simpa using hj)
+    have hsep := copy_sep (L.vk k) G j (by simpa using! hj)
     have e1 : lab (L.vk k) tanf sp (x0 k) y (jv k) (L.ad k + i) = false := by
-      have := lab_addr (L.vk k) tanf sp (x0 k) y (jv k) G i (by simpa using (show i < L.v "w1" by omega))
-      simpa using this
+      have := lab_addr (L.vk k) tanf sp (x0 k) y (jv k) G i (by simpa using! (show i < L.v "w1" by omega))
+      simpa using! this
     have e2 : lab (L.vk k) tanf sp (x0 k) y (jv k) (L.v "expBase" + j * L.v "w1" + 1 * i) =
         y.testBit (j * L.v "w1" + i) := by
       have := lab_exp (L.vk k) tanf sp (x0 k) y (jv k) (j * L.v "w1" + i)
-        (by simpa using (show j * L.v "w1" + i < L.v "m" by omega))
+        (by simpa using! (show j * L.v "w1" + i < L.v "m" by omega))
       simp only [LaneSys.vk_exp] at this
       rw [show L.v "expBase" + j * L.v "w1" + 1 * i = L.v "expBase" + (j * L.v "w1" + i) by ring]
       exact this
@@ -330,8 +330,8 @@ theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
         xor (Fl (L.ad k + i)) (Fl (L.v "expBase" + j * L.v "w1" + 1 * i)) := by
       unfold copyAct
       have := cascActS_at (L.vk k "expBase" + j * L.vk k "w1") 1 (L.vk k "addrBase") 1 Fl
-        (width (L.vk k) j) i (by simpa [LaneSys.width_vk] using hi) hsep (copy_inj (L.vk k) j)
-      simpa [LaneSys.width_vk] using this
+        (width (L.vk k) j) i (by simpa [LaneSys.width_vk] using! hi) hsep (copy_inj (L.vk k) j)
+      simpa [LaneSys.width_vk] using! this
     unfold LaneSys.mlab
     rw [ite_eq_right hne, ite_eq_right hne, hown]
     simp only [LaneSys.laneLab]
@@ -348,7 +348,7 @@ theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
         simp only [LaneSys.laneLab]
         unfold copyAct
         rw [cascActS_off _ _ _ _ _ _ q (fun i hi h ↦ ht k i hk
-          (by simpa [LaneSys.width_vk] using hi) (by simpa using h))]
+          (by simpa [LaneSys.width_vk] using! hi) (by simpa using! h))]
 
 include LG BG in
 /-- the second fan-out clears every lane's address register again -/

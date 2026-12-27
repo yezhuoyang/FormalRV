@@ -107,7 +107,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
           rw [← hMM]
           have := Int.natAbs_dvd_natAbs.mpr hd
           rw [Int.natAbs_mul] at this
-          simpa using this
+          simpa using! this
         rw [hvo, mul_assoc] at hna
         have hna2 : M' ∣ o * ((a : ℤ) - a').natAbs :=
           Nat.dvd_of_mul_dvd_mul_left hr0 hna
@@ -124,7 +124,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
         have heq' : a / M' = a' / M' := heq
         rw [heq', hmodeq] at e1
         omega
-    simpa using hcard
+    simpa using! hcard
   have hcardS := Finset.card_le_mul_card_image_of_maps_to hmaps r hfib
   have hTcard : (T.card : ℝ) ≤ 2 * (B : ℝ) / r + 1 := by
     have hrq : (0 : ℚ) < r := by exact_mod_cast hr0
@@ -133,7 +133,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
       Int.Ioc_filter_dvd_card (-(B : ℤ)) (B : ℤ) (r := (r : ℤ)) (by exact_mod_cast hr0)
     have hf1 : ((⌊((B : ℤ) : ℚ) / (((r : ℤ) : ℚ))⌋ : ℤ) : ℚ) ≤ (B : ℚ) / r := by
       have := Int.floor_le (((B : ℤ) : ℚ) / (((r : ℤ) : ℚ)))
-      simpa using this
+      simpa using! this
     have hf2 : -(B : ℚ) / r - 1 < ((⌊((-(B : ℤ) : ℤ) : ℚ) / (((r : ℤ) : ℚ))⌋ : ℤ) : ℚ) := by
       simp
     have hq : (T.card : ℚ) ≤ 2 * (B : ℚ) / r + 1 := by

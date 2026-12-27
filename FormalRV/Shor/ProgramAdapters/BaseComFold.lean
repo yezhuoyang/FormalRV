@@ -195,7 +195,7 @@ theorem psd_kraus_two {n : Nat} (K₁ K₂ ρ : Matrix (Fin n) (Fin n) ℂ) (h :
     (K₁ * ρ * K₁.conjTranspose + K₂ * ρ * K₂.conjTranspose).PosSemidef := by
   have e : ∀ K : Matrix (Fin n) (Fin n) ℂ, (K * ρ * K.conjTranspose).PosSemidef := by
     intro K
-    simpa [Matrix.conjTranspose_conjTranspose] using h.conjTranspose_mul_mul_same K.conjTranspose
+    simpa [Matrix.conjTranspose_conjTranspose] using! h.conjTranspose_mul_mul_same K.conjTranspose
   exact Matrix.PosSemidef.add (e K₁) (e K₂)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.psd_kraus_two

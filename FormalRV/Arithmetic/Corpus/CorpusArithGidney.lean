@@ -285,7 +285,7 @@ theorem gCarry_value_gen (de : DefEnv)
         intro f
         have := valN_sub de f c' (.var "k") (.lit 1) (m+1) 1
           (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-        simpa using this
+        simpa using! this
       refine maj3_value_gen de hlkM (carryAtN m a b 0) (bitN b m) (bitN a m)
         (F + 2*m + 1) c' _ _ _ ?_ ?_ ?_
       · exact ih F c' (SExpr.sub (.var "k") (.lit 1)) (.var "a") (.var "b")
@@ -476,7 +476,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
   intro ja hja jb hjb
   set cc := (c.withVar "a" ((ja : Nat) : ℂ)).withVar "b" ((jb : Nat) : ℂ) with hcc
   have hn : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "n") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have ha : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "a") = ((ja : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hb : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "b") = ((jb : Nat) : ℂ) :=
@@ -498,7 +498,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
     intro j hj
     show g (3*j) = _
     rw [hg, writeBits_stride_off 1 3 jb N _ (3*j) (by intro i hi; omega)]
-    simpa using writeBits_stride_at 0 3 ja (by omega) N (fun _ => false) j hj
+    simpa using! writeBits_stride_at 0 3 ja (by omega) N (fun _ => false) j hj
   have hgt : ∀ j, j < N → g (target_idx j) = Nat.testBit jb j := by
     intro j hj
     show g (3*j + 1) = _
@@ -1526,7 +1526,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
   intro ja hja jb hjb
   set cc := (c.withVar "a" ((ja : Nat) : ℂ)).withVar "b" ((jb : Nat) : ℂ) with hcc
   have hn : SExpr.evalF gidDefs F cc (SExpr.var "n") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have ha : SExpr.evalF gidDefs F cc (SExpr.var "a") = ((ja : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hb : SExpr.evalF gidDefs F cc (SExpr.var "b") = ((jb : Nat) : ℂ) :=
@@ -1537,7 +1537,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
   have hjaN : ja < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hja; exact hja
   have hjbN : jb < 2^N := by
     rw [hpow (c.withVar "a" ((ja : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjb
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjb
     exact hjb
   have henc : adder_input_F N (toN (SExpr.evalF gidDefs F cc (.var "a")))
                               (toN (SExpr.evalF gidDefs F cc (.var "b")))

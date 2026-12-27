@@ -43,13 +43,13 @@ theorem absolute_eq (v : String → Nat) (hv : v "top" = 0) : absoluteValues v =
 theorem first_values (c : Ctx) (v : String → Nat) :
     Values (absoluteContext c (Loop4FirstReadoutGraph.values v))
       (Loop4FirstReadoutGraph.values v) := by
-  simpa only [absolute_eq (Loop4FirstReadoutGraph.values v) rfl] using
+  simpa only [absolute_eq (Loop4FirstReadoutGraph.values v) rfl] using!
     ReadoutGraphSemantic.absolute_values c (Loop4FirstReadoutGraph.values v)
 
 theorem second_values (c : Ctx) (v : String → Nat) :
     Values (absoluteContext c (Loop4SecondReadoutGraph.values v))
       (Loop4SecondReadoutGraph.values v) := by
-  simpa only [absolute_eq (Loop4SecondReadoutGraph.values v) rfl] using
+  simpa only [absolute_eq (Loop4SecondReadoutGraph.values v) rfl] using!
     ReadoutGraphSemantic.absolute_values c (Loop4SecondReadoutGraph.values v)
 
 theorem first_rows (F : Nat) (c : Ctx) (v : String → Nat) :

@@ -69,7 +69,7 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have ha : (c.withVar "z" (0 : ℂ)).lookupVar "a" = (v "a" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "a" (by simp [names])
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "a" (by simp [names])
       have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "a") 2 (v "a")
         (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -77,7 +77,7 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hW : ((c.withVar "z" (0 : ℂ)).withVar "addr" (0 : ℂ)).lookupVar "W" =
           (v "W" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "W" (by simp [names])
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W" (by simp [names])
       have hb := valN_pow gDefs F ((c.withVar "z" 0).withVar "addr" 0) (.lit 2) (.var "W") 2
         (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,

@@ -150,7 +150,7 @@ theorem lookupVar_withVar (c : Ctx) (nm : String) (v : ℂ) (s : String) :
     (c.withVar nm v).lookupVar s = if nm = s then v else c.lookupVar s := by
   by_cases h : nm = s
   · subst h; simp [Ctx.withVar, Ctx.lookupVar]
-  · have hb : (nm == s) = false := by simpa using h
+  · have hb : (nm == s) = false := by simpa using! h
     simp [Ctx.withVar, Ctx.lookupVar, hb, h]
 
 theorem CtxAgreeOff.withVar {S : List String} {c1 c2 : Ctx} (h : CtxAgreeOff S c1 c2)
@@ -180,11 +180,11 @@ theorem lookupVar_prepend_congr (c1 c2 : Ctx) (pre : List (String × ℂ)) (s : 
     ({ c1 with vars := pre ++ c1.vars } : Ctx).lookupVar s
       = ({ c2 with vars := pre ++ c2.vars } : Ctx).lookupVar s := by
   induction pre with
-  | nil => simpa [Ctx.lookupVar] using h
+  | nil => simpa [Ctx.lookupVar] using! h
   | cons p t ih =>
       cases hp : (p.1 == s) with
       | true => simp [Ctx.lookupVar, hp]
-      | false => simpa [Ctx.lookupVar, hp] using ih
+      | false => simpa [Ctx.lookupVar, hp] using! ih
 
 theorem CtxAgreeOff.prependVars {S : List String} {c1 c2 : Ctx} (h : CtxAgreeOff S c1 c2)
     (pre : List (String × ℂ)) :
@@ -696,8 +696,8 @@ theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
       cases hpost : b.ensures with
       | none => simp only [hpre, hpost]
       | some post =>
-          have hpreV : FreshOff S (Assertion.varsOf pre) := by simpa [hpre] using hass
-          have hpostV : FreshOff S (Assertion.varsOf post) := by simpa [hpost] using hens
+          have hpreV : FreshOff S (Assertion.varsOf pre) := by simpa [hpre] using! hass
+          have hpostV : FreshOff S (Assertion.varsOf post) := by simpa [hpost] using! hens
           have hketV : FreshOff S (Ket.varsOf post.ket) := hpostV
           simp only [hpre, hpost,
             assertion_toVec_congr de S hde fuel dim pre hpreV d1 d2 hd]
@@ -705,7 +705,7 @@ theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : FreshOff S (Writer.varsOf w) := by
-                rw [hkw] at hketV; simpa [Ket.varsOf] using hketV
+                rw [hkw] at hketV; simpa [Ket.varsOf] using! hketV
               simp only [hw]
               exact satisfiesWriter_congr de S hde fuel dim w hwv d1 d2 hd _
           | none =>
@@ -777,7 +777,7 @@ theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst
       have hmem : p ∈ c.vars := List.mem_of_find?_eq_some hf
       have hp1 : p.1 = s := by
         have := List.find?_some hf
-        simpa using this
+        simpa using! this
       exact h (by rw [← hp1]; exact List.mem_map_of_mem hmem)
 
 /-- `V` covers everything the congruence can syntactically look at: the block's own names
@@ -801,7 +801,7 @@ theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : Li
   have hSnotV : ∀ s ∈ S, s ∉ V := by
     intro s hs
     rw [hS, List.mem_filter] at hs
-    simpa using hs.2
+    simpa using! hs.2
   have hde : DefEnvFresh de S := by
     intro p hp s hs hmem
     exact hSnotV s hs (hdV p hp s hmem)
@@ -813,7 +813,7 @@ theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : Li
   · exact hv s hV
   · have hk : s ∉ c1.vars.map Prod.fst ++ c2.vars.map Prod.fst := by
       intro hk
-      exact hs (by rw [hS, List.mem_filter]; exact ⟨hk, by simpa using hV⟩)
+      exact hs (by rw [hS, List.mem_filter]; exact ⟨hk, by simpa using! hV⟩)
     rw [lookupVar_off_keys c1 s (fun h => hk (List.mem_append_left _ h)),
         lookupVar_off_keys c2 s (fun h => hk (List.mem_append_right _ h))]
 

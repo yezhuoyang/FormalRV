@@ -191,7 +191,7 @@ theorem Sim.guard {st st' : LinkSt} {C : BaseCom L.dim} {f : Step (Density L.lw)
   | true =>
     rw [hb] at hs
     obtain ⟨S, ps, h1, h2, h3⟩ := hf s τ h
-    refine ⟨S, ps, by simpa [hb] using h1, ?_, ?_⟩
+    refine ⟨S, ps, by simpa [hb] using! h1, ?_, ?_⟩
     · refine h2.imp fun a b hab ↦ hab.weaken (fun j k hj ↦ ?_) (fun k v hk ↦ ?_) le_rfl le_rfl
         fun i hi ↦ hi
       · simp only [LinkSt.join] at hj

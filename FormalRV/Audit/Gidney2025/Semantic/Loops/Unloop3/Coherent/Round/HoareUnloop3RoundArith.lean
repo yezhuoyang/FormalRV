@@ -59,7 +59,7 @@ theorem fsum_cast (c w r : Nat) : ∀ n,
 
 theorem fsum_lt (c w r : Nat) (hp : 0 < p) (n : Nat) : fsum p c w r n < p := by
   cases n with
-  | zero => simpa [fsum] using hp
+  | zero => simpa [fsum] using! hp
   | succ n => exact Nat.mod_lt _ hp
 
 /-- A residue below `p` is determined by its class. -/
@@ -75,7 +75,7 @@ theorem inv_cancel (g p e : Nat) (hp : 2 ≤ p) (hg : g ^ (p - 1) % p = 1) :
     ((g ^ e % p * ((g ^ (p - 2) % p) ^ e % p) : Nat) : ZMod p) = 1 := by
   have h2 : ((g : ZMod p)) ^ (p - 1) = 1 := by
     have h1 : ((g ^ (p - 1) % p : Nat) : ZMod p) = 1 := by rw [hg, Nat.cast_one]
-    simpa only [ZMod.natCast_mod, Nat.cast_pow] using h1
+    simpa only [ZMod.natCast_mod, Nat.cast_pow] using! h1
   simp only [Nat.cast_mul, ZMod.natCast_mod, Nat.cast_pow]
   rw [← pow_mul, ← pow_add,
     show e + (p - 2) * e = (p - 1) * e by
@@ -100,7 +100,7 @@ theorem asumA_cast (p ci w B r : Nat) : ∀ n,
 
 theorem asumA_lt (p ci w B r : Nat) (hp : 0 < p) (n : Nat) : asumA p ci w B r n < p := by
   cases n with
-  | zero => simpa [asumA] using hp
+  | zero => simpa [asumA] using! hp
   | succ n => exact Nat.mod_lt _ hp
 
 /-- The first half recovers the old residue: after all `B` trips on the new residue

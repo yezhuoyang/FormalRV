@@ -130,7 +130,7 @@ theorem actual_quantum (n : Fin 2) (initial : CReg → Nat → Bool)
         (CheckedExecution.sourceContext (environment n)) body (observation state) =
       .ok (outputs.map observation) := by
   have result := (certificate n).quantum_correct layout block initial (source_bounds n)
-    (actions n) (fun c hc ↦ by simpa only [List.mem_singleton.mp hc] using ready n)
+    (actions n) (fun c hc ↦ by simpa only [List.mem_singleton.mp hc] using! ready n)
     state ⟨by simp only [List.mem_singleton]; exact hs.1, hs.2⟩
   constructor
   · change (decoded n).map (fun t ↦ GuardedTargetExecution.run _ t state.physical) = _

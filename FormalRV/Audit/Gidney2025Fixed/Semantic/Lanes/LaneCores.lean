@@ -78,7 +78,7 @@ include LG in
 theorem rec_dim (k : Nat) (hk : k < L.K) :
     L.rc k + L.v "W1" * recordStride L.v ≤ L.v "dim" := by
   have := (LG.geo k hk).cb_dim
-  simpa [LaneSys.stride_vk] using this
+  simpa [LaneSys.stride_vk] using! this
 
 include LG in
 /-- no lane owns a wire at or above the register's top -/
@@ -122,7 +122,7 @@ theorem other_band (k k' : Nat) (hk : k < L.K) (hk' : k' < L.K) (hne : k' ≠ k)
 theorem flatMap_erase {α : Type} (l : List Nat) (hl : l.Nodup) (k : Nat) (hk : k ∈ l)
     (f : Nat → List α) : (l.flatMap f).Perm (f k ++ (l.erase k).flatMap f) := by
   have h := (List.perm_cons_erase hk).flatMap_right f
-  simpa [List.flatMap_cons] using h
+  simpa [List.flatMap_cons] using! h
 
 theorem flatMap_congr_erase {α : Type} (l : List Nat) (hl : l.Nodup) (k : Nat) (f g : Nat → List α)
     (h : ∀ k' ∈ l, k' ≠ k → f k' = g k') : (l.erase k).flatMap f = (l.erase k).flatMap g := by
@@ -170,11 +170,11 @@ theorem lane_step (j : Nat) (hj : j < L.v "W1") (k : Nat) (hk : k < L.K) (E : Li
           (L.mlab tanf (sp x) (x0 x) (y x) jv (some j)) (x0 x k) (y x) j))) := by
     rw [← funext hview]; exact he
   obtain ⟨h1, h2⟩ := window_core F (L.ck c k) (L.vk k) (L.ck_values c hv k) G aenv j
-    (by simpa using hj) fb (by simpa using hfb k hk) (by simpa using hfbc k hk) E
-    (fun w hw ↦ by simpa [LaneSys.stride_vk] using hE w hw) S a
+    (by simpa using! hj) fb (by simpa using! hfb k hk) (by simpa using! hfbc k hk) E
+    (fun w hw ↦ by simpa [LaneSys.stride_vk] using! hE w hw) S a
     (fun x ↦ L.mlab tanf (sp x) (x0 x) (y x) jv (some j)) (fun x ↦ x0 x k) y
     (fun x hx q hq ↦ mlab_high L LG tanf (sp x) (x0 x) (y x) jv (some j) (hsp x hx) q
-      (by simpa using hq))
+      (by simpa using! hq))
     rho hpos he'
   refine ⟨h1, ?_⟩
   refine h2.trans ?_

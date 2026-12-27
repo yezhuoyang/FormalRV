@@ -183,13 +183,13 @@ theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
       -- the three wires trip `n` names, and the slot it starts from
       have hgCn : g (CB + n) = false := by
         have := (ih (by omega) n hnN).2.2
-        simpa using this
+        simpa using! this
       have hgRn : g (RB + n) = false := by
         have := (ih (by omega) n hnN).2.1
-        simpa using this
+        simpa using! this
       have hgEn : g (EW + n) = Nat.testBit e n := by
         have := (ih (by omega) n hnN).1
-        simpa using this
+        simpa using! this
       by_cases hin : i = n
       · subst hin
         refine ⟨?_, ?_, ?_⟩
@@ -298,7 +298,7 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
   rw [emLoop, FormalRV.QParam.elab_forRange]
   have hcnt : emNEg.eval env aenv - (GExpr.lit 0).eval env aenv = N := by
     change emNEg.eval env [] - 0 = N
-    simpa using hNg
+    simpa using! hNg
   rw [hcnt]
   refine toBaseCom_unrollAsc aenv dim venv 0 _
     (fun k => emCellCom dim (EW + k) (CB + k) (RB + k)) (fun k => ?_) N

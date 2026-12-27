@@ -56,7 +56,7 @@ theorem signed_consistent_of_nonzero_fixed (code : CodeBlock)
     have hm : SignedPauliMatrix.signedMatrix code.n (selectedProduct code selected) =
         (indices.map fun i ↦ SignedPauliMatrix.signedMatrix code.n
           (denseOper code.n code.stabs[i])).prod := by
-      simpa [selectedProduct, indices, List.foldl_map, List.map_map, Function.comp_def] using hproduct
+      simpa [selectedProduct, indices, List.foldl_map, List.map_map, Function.comp_def] using! hproduct
     rw [hm]
     exact hfixprod indices
   rw [signedMatrix_of_identity_ops _ hops] at hfix
@@ -64,10 +64,10 @@ theorem signed_consistent_of_nonzero_fixed (code : CodeBlock)
     by_contra h
     apply hv
     ext i
-    simpa using not_exists.mp h i
+    simpa using! not_exists.mp h i
   apply (phaseScalar_eq_one _).mp
   apply mul_right_cancel₀ hi
-  simpa [Matrix.smul_mulVec, Matrix.one_mulVec] using congrFun hfix i
+  simpa [Matrix.smul_mulVec, Matrix.one_mulVec] using! congrFun hfix i
 
 /-- Any nonempty isometric logical embedding stabilized by the actual checks has consistent signs. -/
 theorem signed_consistent_of_isometry (code : CodeBlock)

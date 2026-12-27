@@ -55,7 +55,7 @@ theorem Certificate.selected_bit (c : Certificate code species extra selected)
     finFunctionFinEquiv.symm ((c.layout.split.symm i).2) j =
       finFunctionFinEquiv.symm i (selected j) := by
   have h := c.layout.bit (c.layout.split.symm i).1 (c.layout.split.symm i).2 j
-  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using h.symm
+  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using! h.symm
 
 theorem Certificate.trace (c : Certificate code species extra selected)
     (ρ : Matrix (Fin (2 ^ (code.n * arity species + extra)))

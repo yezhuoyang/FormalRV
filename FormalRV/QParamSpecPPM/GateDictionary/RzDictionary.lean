@@ -71,11 +71,11 @@ theorem dropRz_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) (ρ : DensityMat
     exact rz_drop_matrix_error_at dim q hq θ
   have h := norm_conjugation_sub_le (1 : DensityMat dim) U ρ hδ
   have hn : ‖(1 : DensityMat dim)‖ + ‖U‖ ≤ 2 := by
-    simpa only [one_add_one_eq_two] using add_le_add
+    simpa only [one_add_one_eq_two] using! add_le_add
       FormalRV.Descent.LadderProd.norm_one_le_one (rz_norm_le_one_at dim q hq θ)
   calc
     _ ≤ (|θ| * (‖(1 : DensityMat dim)‖ + ‖U‖)) * ‖ρ‖ := by
-      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
     _ ≤ (|θ| * 2) * ‖ρ‖ :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn (abs_nonneg θ)) (norm_nonneg _)
     _ = (2 * |θ|) * ‖ρ‖ := by rw [mul_comm |θ| 2]
@@ -183,12 +183,12 @@ theorem truncate_certificate (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : N
     (fun _ hρ ↦ hρ) (by positivity) zero_le_one
     (fun ρ _ ↦ by simp [c_eval]) (fun σ τ ↦ by
       simp only [id_eq, ideal_rz dim env aenv off q k hq]
-      simpa using rz_channel_lipschitz_at dim (off + q.eval env aenv) hq
+      simpa using! rz_channel_lipschitz_at dim (off + q.eval env aenv) hq
         (-Real.pi / 2 ^ (k.eval env aenv)) σ τ)
   have hs : FlushCertificate.Certificate dim env aenv off [rzRotSym q k] []
       (Com.useq Com.cskip Com.cskip) id
       (2 * |(-Real.pi / 2 ^ (k.eval env aenv) : ℝ)|) := by
-    simpa using h
+    simpa using! h
   exact hs.congr (fun _ ↦ rfl)
 
 /-- The certificate is for the actual merger output, independently of allocation placement. -/

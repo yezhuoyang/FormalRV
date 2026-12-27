@@ -49,16 +49,16 @@ theorem pEnc_inj (u : String → Nat) :
   have hm := Nat.two_pow_pos (u "m")
   have e1 : p1 = q1 := by
     have := congrArg (· % 2 ^ u "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
   have e2 : p2 + 2 ^ u "m" * p3 = q2 + 2 ^ u "m" * q3 := by
     have := congrArg (· / 2 ^ u "dim") h
-    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using! this
   have e3 : p2 = q2 := by
     have := congrArg (· % 2 ^ u "m") e2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using! this
   have e4 : p3 = q3 := by
     have := congrArg (· / 2 ^ u "m") e2
-    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using this
+    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using! this
   rw [e1, e3, e4]
 
 section pair

@@ -83,7 +83,7 @@ theorem forRange (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (lo n 
     Triple (I lo)
       ((List.range n).foldl (fun acc k ↦ Com.useq acc (cell (lo + k))) Com.cskip)
       (I (lo + n)) := by
-  simpa only [Nat.add_zero] using range (fun k ↦ cell (lo + k)) (fun k ↦ I (lo + k)) n hstep
+  simpa only [Nat.add_zero] using! range (fun k ↦ cell (lo + k)) (fun k ↦ I (lo + k)) n hstep
 
 end Triple
 

@@ -108,7 +108,7 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
             (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using h
+          simpa [ProductCompatible, hg] using! h
         simp only [ExecutionLaws.sourceLeaf, hg, Instrument.sourceMeasurement,
           Instrument.sourcePlan, Except.map, List.map_map]
         congr 1
@@ -123,7 +123,7 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
             (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using h
+          simpa [ProductCompatible, hg] using! h
         simp only [ExecutionLaws.sourceLeaf, hg, Instrument.sourceMeasurement,
           Instrument.sourcePlan, Except.map, List.map_map]
         congr 1
@@ -138,7 +138,7 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
             (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using h
+          simpa [ProductCompatible, hg] using! h
         simp only [ExecutionLaws.sourceLeaf, hg, Except.map, List.map_cons, List.map_nil,
           stateMap]
         congr 3

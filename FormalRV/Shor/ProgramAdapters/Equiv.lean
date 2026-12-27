@@ -116,7 +116,7 @@ theorem majChain_represents (n q : Nat) :
     (cell := fun s => cuccaro_MAJ s (s+1) (s+2))
     (rec := cuccaro_maj_chain)
     (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) n q f
-  simpa using h
+  simpa using! h
 
 
 /-! ## Syntactic equality, bottom-up to `modmult_MCP_gate`

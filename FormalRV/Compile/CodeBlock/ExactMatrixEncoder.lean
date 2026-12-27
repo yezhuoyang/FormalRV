@@ -62,7 +62,7 @@ theorem intertwines (w : Witness P L) (physical : Matrix P P GaussianInt)
       w.matrix * logical.map GaussianInt.toComplex := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul] at hc
-  simpa only [Witness.matrix, Matrix.mul_smul, Matrix.smul_mul] using
+  simpa only [Witness.matrix, Matrix.mul_smul, Matrix.smul_mul] using!
     congrArg (fun M ↦ normalization (Fin w.normSquared) • M) hc
 
 omit [DecidableEq P] [DecidableEq L] in
@@ -73,22 +73,22 @@ theorem intertwines_right (w : Witness P L) (physical : Matrix P P GaussianInt)
       logical.map GaussianInt.toComplex * w.matrix.conjTranspose := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul, ExecutionEncoding.map_adjoint] at hc
-  simpa only [Witness.matrix, Matrix.conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul] using
+  simpa only [Witness.matrix, Matrix.conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul] using!
     congrArg (fun M ↦ star (normalization (Fin w.normSquared)) • M) hc
 
 omit [DecidableEq P] in
 theorem fixed (w : Witness P L) (physical : Matrix P P GaussianInt)
     (h : physical * w.amplitudes = w.amplitudes) :
     physical.map GaussianInt.toComplex * w.matrix = w.matrix := by
-  have hi := intertwines w physical 1 (by simpa using h)
-  simpa using hi
+  have hi := intertwines w physical 1 (by simpa using! h)
+  simpa using! hi
 
 omit [DecidableEq P] in
 theorem fixed_right (w : Witness P L) (physical : Matrix P P GaussianInt)
     (h : w.amplitudes.conjTranspose * physical = w.amplitudes.conjTranspose) :
     w.matrix.conjTranspose * physical.map GaussianInt.toComplex = w.matrix.conjTranspose := by
-  have hi := intertwines_right w physical 1 (by simpa using h)
-  simpa using hi
+  have hi := intertwines_right w physical 1 (by simpa using! h)
+  simpa using! hi
 
 #verify_clean Certificate.isometry
 #verify_clean intertwines

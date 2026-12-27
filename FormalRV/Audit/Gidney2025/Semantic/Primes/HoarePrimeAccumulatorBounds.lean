@@ -47,7 +47,7 @@ theorem actual_prefix_fits_binder (F : Nat) (c : Ctx) (v : String → Nat)
     (s + toN (SExpr.evalF gDefs (F + 1) c (.app "approxResidue" [.lit i, Y]))) % v "trunc" <
       toN (SExpr.evalF gDefs (F + 1) (stepCtx c v i) accumulatorBound) := by
   have vt : (stepCtx c v i).lookupVar "trunc" = (v "trunc" : ℂ) := by
-    simpa [stepValues] using step_values c v i hv "trunc"
+    simpa [stepValues] using! step_values c v i hv "trunc"
   rw [accumulator_bound_value (F + 1) _ _ vt, toN_natCast]
   exact Nat.mod_lt _ (trunc_pos_of_primes F c v hv hreq)
 

@@ -52,7 +52,7 @@ theorem two_coset_band_probability {ι : Type} (activeHigh : Bool)
   · intro a _
     exact write_band_pattern_iff EW n (read a).val v _ (read a).isLt hv
   · intro a _ b _
-    simpa only [Prod.mk.injEq, Fin.val_inj] using
+    simpa only [Prod.mk.injEq, Fin.val_inj] using!
       exponent_active_coset_index_iff activeHigh dim bits cm N pBase wBase EW n
         (residue a).val (residue b).val (first a).val (second a).val
         (first b).val (second b).val (read a).val (read b).val bg hsep hbefore hfit hcap

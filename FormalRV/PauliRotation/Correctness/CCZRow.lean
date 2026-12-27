@@ -47,10 +47,10 @@ theorem axisMat_cons_split (n : Nat) (f : PFactor) (P : PauliProduct)
   funext i
   rw [mulP, kindFn_single]
   by_cases hf : f.qubit = i
-  · have hb : (f.qubit == i) = true := by simpa using hf
+  · have hb : (f.qubit == i) = true := by simpa using! hf
     rw [ite_eq_left hf, ite_eq_right (pkindToBQ_ne_I _)]
     simp [kindFn, List.find?_cons_of_pos, hb]
-  · have hb : (f.qubit == i) = false := by simpa using hf
+  · have hb : (f.qubit == i) = false := by simpa using! hf
     rw [ite_eq_right hf, ite_eq_left rfl]
     simp [kindFn, List.find?_cons_of_neg, hb]
 

@@ -35,7 +35,7 @@ theorem fresh (axis : List (FormalRV.PPM.Prog.PKind × Fin source)) (destination
 theorem distinct (injective : Function.Injective ports)
     (axis : List (FormalRV.PPM.Prog.PKind × Fin source)) (hd : (axis.map Prod.snd).Nodup) :
     ((SelectedDataAction.words ports axis).map Prod.snd).Nodup := by
-  simpa only [SelectedDataAction.words, List.map_map, Function.comp_def] using
+  simpa only [SelectedDataAction.words, List.map_map, Function.comp_def] using!
     hd.map (Fin.val_injective.comp injective)
 
 theorem compatible (injective : Function.Injective ports)

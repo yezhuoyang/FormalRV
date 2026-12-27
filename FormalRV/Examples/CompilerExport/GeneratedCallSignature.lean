@@ -27,7 +27,7 @@ theorem resolves (env : TranslationValidation.Environment) (family : env.dataFam
     TargetExecution.called target.gadgets (CheckedExecution.targetContext env) "refresh"
       (CallConvention.actuals args bases "LogicData" "LogicalAncilla") =
       .ok (CallConvention.enter (CheckedExecution.targetContext env) ["a", "r"] args bases,
-        compiled.gadget) := compiled.resolves env family args bases (by simpa using arity.symm)
+        compiled.gadget) := compiled.resolves env family args bases (by simpa using! arity.symm)
 
 theorem undeclared : (DeclaredCallSignature.generate target.gadgets "absent" ["a", "r"]
     "Surface" "LogicData").isSome = false := by decide +kernel

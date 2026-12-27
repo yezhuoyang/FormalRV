@@ -79,7 +79,7 @@ theorem round_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r :
     have vr (f : Nat) : SExpr.evalF gDefs f cc (.var "res") = (r : ℂ) := by
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc previous = (k : ℂ) := by
-      simpa only [Nat.add_sub_cancel] using
+      simpa only [Nat.add_sub_cancel] using!
         valN_sub gDefs f cc _ _ (k + 1) 1 (vk f) (evalF_lit_any _ _ _ _) (by omega)
     rw [evalF_iteCmp_any, vk, evalF_lit_any]
     have hcond : cmpHolds .eq ((k + 1 : Nat) : ℂ) (0 : ℂ) = false := by
@@ -111,7 +111,7 @@ theorem round_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r :
     have hsum := valN_mod gDefs (F + k + 5) cc _ _ _ (T.pr i)
       (evalF_add_nat _ _ _ _ _ _ _ hrec hlookup) vprime (by omega)
     simpa only [d, round_arithmetic r w k ((T.gr i) ^ (h * 2 ^ (j * w))) (T.pr i)]
-      using hsum
+      using! hsum
 
 #verify_clean round_app_value
 end FormalRV.Audit.Gidney2025.HoareLoop3Round

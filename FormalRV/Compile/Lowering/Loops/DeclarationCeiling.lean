@@ -30,7 +30,7 @@ theorem rename_eval (binder temporary : String) (expression : IdxExpr)
     by_cases same : name = binder
     · subst name
       simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update]
-    · have distinct : name ≠ temporary := by simpa [absent] using fresh
+    · have distinct : name ≠ temporary := by simpa [absent] using! fresh
       have different : (name == binder) = false := beq_eq_false_iff_ne.mpr same
       simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update, different,
         same, distinct]

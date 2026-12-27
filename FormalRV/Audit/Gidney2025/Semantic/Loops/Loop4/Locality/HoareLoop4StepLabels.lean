@@ -145,7 +145,7 @@ theorem seps (h : Layout v) :
 theorem lab0_rail0 (k : Nat) (hk : k < v "f" + 1) :
     lab0 v sp acc res (v "accBase" + 3 * k) = false := by
   unfold lab0
-  rw [ite_eq_left (by simpa using onRail_at (v "accBase") 0 (v "f" + 1) k hk)]
+  rw [ite_eq_left (by simpa using! onRail_at (v "accBase") 0 (v "f" + 1) k hk)]
 
 theorem lab0_rail1 (k : Nat) (hk : k < v "f" + 1) :
     lab0 v sp acc res (v "accBase" + (3 * k + 1)) = acc.testBit k := by
@@ -683,7 +683,7 @@ theorem g6_off (h : Layout v) (m1 q : Nat) (hq : q < v "dim")
     g6 v tanf sp acc res m1 q = g5 v tanf sp acc res m1 q := by
   unfold g6 labOut labIn
   rw [ite_eq_right hreg, ite_eq_right (fun hh ↦ hfl hh.2),
-    ite_eq_right (by simpa using hrec), testBit_bitWord _ _ q hq]
+    ite_eq_right (by simpa using! hrec), testBit_bitWord _ _ q hq]
 
 theorem g6_addr (h : Layout v) (m1 i : Nat) (hi : i < v "w4") :
     g6 v tanf sp acc res m1 (v "addrBase" + i) = (addr v res).testBit i := by
@@ -743,17 +743,17 @@ theorem g7_flag (h : Layout v) (m1 m : Nat) : g7 v tanf sp acc res m1 m (flag v)
       have ha0 : a = 0 := by omega
       have hb0 : b = 0 := by omega
       subst ha0; subst hb0
-      simpa using flag_fix_sep v h) 0 (by omega)
-  simpa using this
+      simpa using! flag_fix_sep v h) 0 (by omega)
+  simpa using! this
 
 theorem g7_fix (m1 m : Nat) : g7 v tanf sp acc res m1 m (fixSlot v) = m.testBit 0 := by
   have := branch_record (flag v) 1 (fixSlot v) 1 m (g6 v tanf sp acc res m1) 0 (by omega)
-  simpa using this
+  simpa using! this
 
 theorem g7_off (m1 m q : Nat) (hf : q ≠ flag v) (hx : q ≠ fixSlot v) :
     g7 v tanf sp acc res m1 m q = g6 v tanf sp acc res m1 q :=
-  branch_off _ _ _ _ _ _ _ (fun k hk ↦ by simpa [show k = 0 by omega] using hf)
-    (fun k hk ↦ by simpa [show k = 0 by omega] using hx)
+  branch_off _ _ _ _ _ _ _ (fun k hk ↦ by simpa [show k = 0 by omega] using! hf)
+    (fun k hk ↦ by simpa [show k = 0 by omega] using! hx)
 
 /-- the flag readout's phase on a member: the sign bit against the outcome -/
 theorem g6_phase (h : Layout v) (m1 m : Nat) :
@@ -1010,12 +1010,12 @@ theorem g13_high (h : Layout v) (m1 m m2 s : Nat) (hm : m < 2) (hs : s < 2 ^ res
     (split_geo v h).2.2.2.2.1 _ ?_ ?_).1 s hs
   · intro j hj
     rw [g12_off v tanf sp acc res h m1 m m2 _ (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       g11_pp v tanf sp acc res h m1 m m2 (2 ^ half v + j) hm (by omega)
   · intro j hj
     rw [g12_off v tanf sp acc res h m1 m m2 _ (by rintro ⟨t, ht, he⟩; omega),
       addr_high_bit]
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       g11_addr v tanf sp acc res h m1 m m2 (half v + j) hm (by omega)
 
 theorem g13_record (h : Layout v) (m1 m m2 q : Nat) (hq : v "cb" ≤ q) :
@@ -1061,7 +1061,7 @@ theorem g15_high (h : Layout v) (m1 m m2 s : Nat) (hm : m < 2) (hs : s < 2 ^ res
     (fun t ht ↦ g14_high v tanf sp acc res h m1 m m2 t hm ht) ?_
   intro j hj
   rw [addr_high_bit]
-  simpa only [Nat.add_assoc] using
+  simpa only [Nat.add_assoc] using!
     g14_addr v tanf sp acc res h m1 m m2 (half v + j) hm (by omega)
 
 /-- The products and their releases restore every label, including all spectator wires. -/
@@ -1079,7 +1079,7 @@ theorem g15_eq (h : Layout v) (m1 m m2 : Nat) (hm : m < 2) :
   · obtain ⟨s, hs, rfl⟩ := hh
     rw [g15_high v tanf sp acc res h m1 m m2 s hm hs]
     symm
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       g11_pp v tanf sp acc res h m1 m m2 (2 ^ half v + s) hm (by omega)
   rw [g15_off v tanf sp acc res h m1 m m2 q hh,
     g14_off v tanf sp acc res h m1 m m2 q hl,

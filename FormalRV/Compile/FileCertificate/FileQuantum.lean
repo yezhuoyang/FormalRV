@@ -175,7 +175,7 @@ theorem Certificate.correct (initial : CReg → Nat → Bool)
         Instrument.State (Density sourceWidth)) = _
     rw [c.initial]
   rw [ho] at result
-  simpa only [c.structural.sourceBody, Option.getD_some] using result
+  simpa only [c.structural.sourceBody, Option.getD_some] using! result
 
 #verify_clean Certificate.correct
 #verify_clean certifySparse_complete
@@ -230,7 +230,7 @@ theorem sparse_complete (source : SourceFile) (target : File) (environment : Env
       loopBudget callFuel syntaxBudget).isOk = true := by
   cases old : DynamicFileQuantum.certify source target environment empty width dataCapacity
       sourceWidth place inventory loopBudget callFuel syntaxBudget with
-  | error message => simpa only [certify, old] using accepted
+  | error message => simpa only [certify, old] using! accepted
   | ok receipt => simp [certify, old, Except.isOk, Except.toBool]
 
 #verify_clean sparse_complete

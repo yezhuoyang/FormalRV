@@ -98,7 +98,7 @@ theorem lookup_value_bounded (F : Nat) (c : Ctx) (w i j a : SExpr) (n t : Nat)
     obtain ⟨k, hk, he⟩ := body_bounded F
       { c with vars := (["wW", "i", "j", "addr"].zip
         ([w, i, j, a].map (SExpr.evalF gDefs F c))) ++ c.vars } n t
-      (by simpa [Ctx.lookupVar] using hn) (by simpa [Ctx.lookupVar] using ht)
+      (by simpa [Ctx.lookupVar] using! hn) (by simpa [Ctx.lookupVar] using! ht)
     exact ⟨k, hk, he⟩
 
 private theorem sum_value_bounded (F : Nat) (c : Ctx) (name : String) (bd body : SExpr)
@@ -113,7 +113,7 @@ private theorem sum_value_bounded (F : Nat) (c : Ctx) (name : String) (bd body :
       (∑ j ∈ Finset.range count, g j) ≤ ∑ _j ∈ Finset.range count, limit :=
         Finset.sum_le_sum (fun j _ ↦ hg j)
       _ = count * limit := by simp
-  · simpa only [foldl_range_add_eq_sum] using
+  · simpa only [foldl_range_add_eq_sum] using!
       valN_sum gDefs F c name bd body count g hc (fun j _ ↦ he j)
 
 private def contributionBody : SExpr := .app "lookup4Val"
@@ -136,11 +136,11 @@ theorem contribution_value_bounded (F : Nat) (c : Ctx) (i r : SExpr) (windows : 
       ([i, r].map (SExpr.evalF gDefs F c))) ++ c.vars }
     change ∃ n, n ≤ windows * (nv / 2 ^ tv - 1) ∧ SExpr.evalF gDefs F cc _ = (n : ℂ)
     apply sum_value_bounded F cc "j" (.var "W4") contributionBody windows (nv / 2 ^ tv - 1)
-    · simpa [evalF_var_any, cc, Ctx.lookupVar] using hw
+    · simpa [evalF_var_any, cc, Ctx.lookupVar] using! hw
     · intro j
       exact lookup_value_bounded F (cc.withVar "j" (j : ℂ)) _ _ _ _ nv tv
-        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using hn)
-        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using ht)
+        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hn)
+        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using! ht)
 
 /-- The parsed outer sum is bounded by the number of primes times the window budget. -/
 theorem residue_value_bounded (F : Nat) (c : Ctx) (p y : SExpr) (primes windows : Nat)
@@ -164,9 +164,9 @@ theorem residue_value_bounded (F : Nat) (c : Ctx) (p y : SExpr) (primes windows 
     · simp [evalF_var_any, cc, Ctx.lookupVar, hp]
     · intro j
       exact contribution_value_bounded F (cc.withVar "i" (j : ℂ)) _ _ windows
-        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using hw) nv tv
-        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using hn)
-        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using ht)
+        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hw) nv tv
+        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hn)
+        (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using! ht)
 
 #verify_clean mtrunc_app_value
 #verify_clean lookup_body_shape

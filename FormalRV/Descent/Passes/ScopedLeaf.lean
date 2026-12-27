@@ -100,21 +100,21 @@ theorem inst_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a mb : GExpr) (am : A
       simp [select, hc, hz]
     rw [hs]
     simpa only [Tmpl.inst, scopedInst, ScopedPrimitiveRotation.nextBase,
-      ScopedPrimitiveRotation.nextMap, hz] using
+      ScopedPrimitiveRotation.nextMap, hz] using!
       ScopedPrimitiveSyntax.frame_inline gs (fuel + 15) base am r.axis hq
   · have hs : select r = .quarter r := by
       simp only [PrimitiveRotation.depth] at hz
       simp [select, hc, hz]
     rw [hs]
     simpa only [Tmpl.inst, scopedInst, ScopedPrimitiveRotation.nextBase,
-      ScopedPrimitiveRotation.nextMap, hz, quarterAt_eq] using
+      ScopedPrimitiveRotation.nextMap, hz, quarterAt_eq] using!
       namedQuarter_inline gs fuel base a _ _ am r hq
   · have hs : select r = .inject r := by
       simp only [PrimitiveRotation.depth] at hz
       simp [select, hc, hz]
     rw [hs]
     simpa only [Tmpl.inst, scopedInst, ScopedPrimitiveRotation.nextBase,
-      ScopedPrimitiveRotation.nextMap, hz, injectAt_eq] using
+      ScopedPrimitiveRotation.nextMap, hz, injectAt_eq] using!
       namedT_inline gs fuel base a _ _ _ _ _ _ _ _ am r hq
 
 section Scoped
@@ -146,7 +146,7 @@ theorem scopedInst_allocated (cfg : Placement) (st : ACursor) (aenv : ArrEnv) (d
       r r rfl rfl rfl
       (by simp only [next_eval, nexpr_eval])
       (fun _ ↦ by simp only [next_eval, nexpr_eval]) rfl rfl ρ).symm)
-    simpa only [scopedInst, namedAfter, PrimitiveRotation.command, hz] using hh
+    simpa only [scopedInst, namedAfter, PrimitiveRotation.command, hz] using! hh
 
 /-! ## A whole block through the scoper -/
 
@@ -188,7 +188,7 @@ theorem blockList_inline (gs : PPMGadgetEnv) (σ : Cursor) (rs : List RotSym)
     cases rs with
     | nil =>
       simpa only [List.map_cons, List.map_nil, blockList, scopedList, QParamPPMAST.seqAll,
-        ScopedRunAllocation.finalBase, ScopedRunAllocation.finalMap] using
+        ScopedRunAllocation.finalBase, ScopedRunAllocation.finalMap] using!
         hleaf fuel (by simp only [List.length_cons, List.length_nil] at hf; omega)
     | cons s ss =>
       cases fuel with
@@ -237,7 +237,7 @@ theorem scopedList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (d
         (rightCommand (stages cfg env aenv dim (ScopedRunAllocation.items cfg base stL rs)))
   | [], _, _, stN, _, _, _ => by
       simpa [scopedList, namedAfterList, ScopedRunAllocation.items, stages, rightCommand,
-        QParamPPMAST.seqAll] using AllocatedAs.nop cfg stN aenv dim env
+        QParamPPMAST.seqAll] using! AllocatedAs.nop cfg stN aenv dim env
   | r :: rs, base, mn, stN, stL, hprim, hb => by
       have hr := hprim r (by simp)
       have hleaf := scopedInst_allocated cfg stN aenv dim env base (.add recd (.lit mn)) r hr.2
@@ -250,12 +250,12 @@ theorem scopedList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (d
       cases rs with
       | nil =>
           simpa [scopedList, namedAfterList, ScopedRunAllocation.items, stages, rightCommand,
-            QParamPPMAST.seqAll, PrimitiveRotation.step] using hleaf'
+            QParamPPMAST.seqAll, PrimitiveRotation.step] using! hleaf'
       | cons s ss =>
           have happ := hleaf'.app hrest
           simp only [scopedList, namedAfterList] at happ ⊢
           simpa [ScopedRunAllocation.items, stages, rightCommand, QParamPPMAST.seqAll,
-            PrimitiveRotation.step] using happ
+            PrimitiveRotation.step] using! happ
 
 /-- **A scoped P6 block denotes the existing run command.** -/
 theorem scopedBlock_allocated (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : ArrEnv)
@@ -343,7 +343,7 @@ theorem run_produced (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
     base σ am c (List.range D) hf htf hc hl.ready (by omega) (by omega) hrm hm hl.clean
     hl.touched
   refine ⟨hs, command cfg st env ae dim base c, S, junk cfg st env ae dim base c, ?_⟩
-  simpa only [runBounds, source_eq pk.source] using pk
+  simpa only [runBounds, source_eq pk.source] using! pk
 
 end Scoped
 

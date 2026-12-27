@@ -234,7 +234,7 @@ theorem s15Label_words (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       exact out2_off v h aenv (pick x) hp q hq hlo hpos
     refine ⟨bitWord_congr _ _ _ (fun k hk ↦ keep _ (by
         have := recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this) (Or.inl (by omega)) (fun j _ ↦ by omega)
+        simpa using! this) (Or.inl (by omega)) (fun j _ ↦ by omega)
         (fun j _ ↦ by unfold rec2; omega)),
       bitWord_congr _ _ _ (fun k hk ↦ keep _ (by omega) (Or.inr (by omega))
         (fun j _ ↦ by omega) (fun j _ ↦ by unfold rec2; omega)), ?_⟩

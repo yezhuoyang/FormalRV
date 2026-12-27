@@ -85,11 +85,11 @@ theorem ledger_sound_program {fams : List String} {π : ProtocolM} {ck : String 
   obtain ⟨v, q, Γ2, n2, hv, hd, _, _, hconv⟩ := validateBodyM_spec hbody
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling L sel μ π.base.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using hfuel
+    simpa only [programFuel, hc] using! hfuel
   have hbind2 : ∀ x ∈ vbinders v, x ∉ vbelow c.reads.get v := by
     intro x hx
     simp only [bindersB, hv, List.all_eq_true] at hbind
-    simpa using hbind x hx
+    simpa using! hbind x hx
   obtain ⟨L, hrun, hgood⟩ := ledger_sound hfams hlaid hG fuel
     (derive_sound fams π ck _ _ v [] _ 0 q Γ2 n2 hd) hconv hbind2 env aenv hC
   simp only [totalsB, hc, hv, hd, Bool.and_eq_true] at htot

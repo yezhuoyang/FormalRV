@@ -103,7 +103,7 @@ theorem ports (r : Result cfg offset above depth serial env before gadgets decls
     (frozen env (bases cfg offset before)).logical above depth above family
     before.position.bindings r.output.after.core.position.bindings input output fresh localPorts
   · rfl
-  · simpa only [CallBodyReturn.bound] using valid
+  · simpa only [CallBodyReturn.bound] using! valid
 
 theorem ready (r : Result cfg offset above depth serial env before gadgets decls name args)
     (fresh : above < depth)

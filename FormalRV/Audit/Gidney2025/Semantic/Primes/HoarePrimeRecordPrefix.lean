@@ -29,7 +29,7 @@ theorem fourth_prefix_le_width (v : String → Nat)
     omega
   have hp3s := pow_gap (v "w3")
   have h3 : (0 : Int) ≤ 2 ^ (2 * v "w3") - 2 * v "w3" - 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_ofNat] using pow_gap (2 * v "w3")
+    simpa only [Nat.cast_mul, Nat.cast_ofNat] using! pow_gap (2 * v "w3")
   have hwa : (0 : Int) ≤ v "W3a" - (2 : Int) := by omega
   have hdc : (0 : Int) ≤ v "D" - (v "cl" : Int) := by omega
   have hsum : (0 : Int) ≤ v "D" + v "cl" - 2 := by omega

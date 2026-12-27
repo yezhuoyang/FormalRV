@@ -66,17 +66,17 @@ theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Na
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
   | .condNot c b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
   | .embed o b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
   | .ite p a b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨a', -, h⟩ := Option.bind_eq_some_iff.mp h
@@ -246,13 +246,13 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
-        simpa [countL, countT] using inlineAt_count genv fuel base am b _ hc hb
+        simpa [countL, countT] using! inlineAt_count genv fuel base am b _ hc hb
     | condNot c b =>
         simp only [CallFree] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
-        simpa [countL, countT] using inlineAt_count genv fuel base am b _ hc hb
+        simpa [countL, countT] using! inlineAt_count genv fuel base am b _ hc hb
     | embed o b =>
         simp only [CallFree] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h

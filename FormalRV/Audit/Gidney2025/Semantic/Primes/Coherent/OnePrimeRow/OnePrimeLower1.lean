@@ -130,7 +130,7 @@ theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv
     EnvLower.inst_env_congr gGadgets R3 R3_closed aenv 52 _ (HoareLoop3StepUse.parentEnv w ++ [])
       d.body parameters hc hcalls (fun s hs ↦ get_append_mem _ _ _ s (by
         simp only [HoareLoop3StepUse.parentEnv, List.map_map]
-        simpa [parameters] using hs)),
+        simpa [parameters] using! hs)),
     List.append_nil,
     FormalRV.QParamSpec.Hoare.toBaseCom_env_congr
       (Circ.instantiate gGadgets aenv 52 (HoareLoop3StepUse.parentEnv w) d.body)

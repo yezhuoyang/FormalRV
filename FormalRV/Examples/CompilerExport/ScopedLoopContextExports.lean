@@ -107,9 +107,9 @@ theorem every_reserved_slot (env : Environment) (i slot : Nat)
     (inside : i < env.eval (.var "n")) (lower : i * 2 ≤ slot) (upper : slot < (i + 1) * 2) :
     ∃ r ∈ allocation.ledger, r.depth = 0 ∧ env.eval r.band.lo ≤ slot ∧ slot < env.eval r.band.hi :=
   ScopedLoopReservation.envelope env empty.position.bindings 0 (.lit 0) (.var "n") (.lit 2)
-    start compiled.1.after i slot (by simpa using inside)
-      (by simpa [empty, Environment.eval, nexpr_eval] using lower)
-      (by simpa [empty, Environment.eval, nexpr_eval] using upper)
+    start compiled.1.after i slot (by simpa using! inside)
+      (by simpa [empty, Environment.eval, nexpr_eval] using! lower)
+      (by simpa [empty, Environment.eval, nexpr_eval] using! upper)
 
 def shifted : ProgramRelocation.Offsets := { offset with record := .lit 100 }
 

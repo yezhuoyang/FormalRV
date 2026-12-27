@@ -523,11 +523,11 @@ theorem v_ohSum_gen (de : DefEnv)
         = (((popcN (TVa (TOv + j * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
     intro j _
     have hw1' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w1" = ((W1v : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hw1
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hw1
     have hw2' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w2" = ((W2v : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hw2
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hw2
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF de (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -538,7 +538,7 @@ theorem v_ohSum_gen (de : DefEnv)
         valN_toN (evalF_add_nat de (F+1) _ _ _ TOv (j * 2^W2v) (valN_var _ _ _ _ _ hto')
           (evalF_mul_nat de (F+1) _ _ _ j (2^W2v) (valN_var _ _ _ _ _ hk')
             (valN_pow de (F+1) _ _ _ 2 W2v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2'))))]
-      simpa [Ctx.withVar] using hTc (TOv + j * 2^W2v)
+      simpa [Ctx.withVar] using! hTc (TOv + j * 2^W2v)
     exact popc_value_gen de hlkP hlkB F _ _ _ (2^W1v) _
       (valN_pow de (F+1) _ _ _ 2 W1v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1')) hidx
   rw [evalF_sum_nat de (F+2) c "k" _ _ (2^W1v)

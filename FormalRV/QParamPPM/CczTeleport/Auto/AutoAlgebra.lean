@@ -430,7 +430,7 @@ theorem comm_plus3 {x y z : Fin n} {M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
 theorem comm_plus3' {x y z : Fin n} {M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
     (hx : OffWire n x M) (hy : OffWire n y M) (hz : OffWire n z M) :
     M * plus3 x y z = plus3 x y z * M := by
-  simpa using comm_plus3 hx hy hz 1
+  simpa using! comm_plus3 hx hy hz 1
 
 /-- **One branch of the `|AutoCCZ>` template is `CCZ`**: the delivery of `|AutoCCZ>`, the three
 surgeries, the three `X` readouts and their frames, each routing pair read in the basis its

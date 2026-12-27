@@ -45,7 +45,7 @@ theorem condCorr_odd_is_not_identity :
     condCorr Pauli.X true ≠ (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   intro h
   have h00 : (corrOp Pauli.X) 0 0 = (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 := by
-    simpa [condCorr] using congrArg (fun M => M 0 0) h
+    simpa [condCorr] using! congrArg (fun M => M 0 0) h
   simp [corrOp, Pauli.toMatrix, Matrix.one_apply] at h00
 
 /-- The four branches written out, so the parity is visible rather than inferred. -/

@@ -90,11 +90,11 @@ theorem prepOn_supp {dim : Nat} (sp : MagicSpecies) (s : Nat) (h : s + arity sp 
   | tState =>
     have hne : s ≠ w := by simp only [arity] at hw; omega
     rw [show prepOn dim s .tState = prepTCom dim s from rfl, prepT_channel dim s τ (hc 0 one_pos)]
-    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using Ne.symm hne) _) hx
+    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using! Ne.symm hne) _) hx
   | yState =>
     have hne : s ≠ w := by simp only [arity] at hw; omega
     rw [show prepOn dim s .yState = prepYComC dim s from rfl, prepY_channel dim s τ (hc 0 one_pos)]
-    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using Ne.symm hne) _) hx
+    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using! Ne.symm hne) _) hx
   | cczState =>
     have h3 : s + 3 ≤ dim := h
     have hw3 : w < s ∨ s + 3 ≤ w := hw

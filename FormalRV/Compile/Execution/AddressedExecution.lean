@@ -45,7 +45,7 @@ private theorem mapped_factors (code : CodeBlock) (width : Nat) (place : Placeme
     (h : fs.mapM (addressedFactor code width place) = some ps) :
     fs.map ((model width place).factor code) = ps.map (signedMatrix width) := by
   induction fs generalizing ps with
-  | nil => simpa using congrArg (List.map (signedMatrix width)) (Option.some.inj h)
+  | nil => simpa using! congrArg (List.map (signedMatrix width)) (Option.some.inj h)
   | cons f fs ih =>
       simp only [List.mapM_cons] at h
       cases hh : addressedFactor code width place f with
@@ -54,7 +54,7 @@ private theorem mapped_factors (code : CodeBlock) (width : Nat) (place : Placeme
           cases ht : fs.mapM (addressedFactor code width place) with
           | none => simp [hh, ht] at h
           | some rest =>
-              have heq : p :: rest = ps := by simpa [hh, ht] using h
+              have heq : p :: rest = ps := by simpa [hh, ht] using! h
               rw [← heq, List.map_cons, List.map_cons, ih rest ht]
               simp [model, hh]
 
@@ -121,7 +121,7 @@ theorem checkAction_interpret (code : CodeBlock) (width : Nat) (place : Placemen
   simp only [checkAction, Bool.and_eq_true, decide_eq_true_eq] at h
   cases hd : interpret code width place fs with
   | none => simp [hd] at h
-  | some d => exact ⟨d, rfl, by simpa [hd] using h.2, h.1.2⟩
+  | some d => exact ⟨d, rfl, by simpa [hd] using! h.2, h.1.2⟩
 
 /-- Accepted actions cannot use the model's failed-lookup fallback. -/
 theorem checked_factors_defined (code : CodeBlock) (width : Nat) (place : Placement)
@@ -149,15 +149,15 @@ theorem checked_action_laws (code : CodeBlock) (width : Nat) (place : Placement)
     (by intro g hg; simp)
   have heq := interpreted_product code width place fs d hd
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa only [heq, plan, observable, globalize] using hv.1
-  · simpa only [heq, plan, observable, globalize] using hv.2.1
+  · simpa only [heq, plan, observable, globalize] using! hv.1
+  · simpa only [heq, plan, observable, globalize] using! hv.2.1
   · intro S hS
     obtain ⟨a, ham, hSa⟩ := List.mem_flatMap.mp hS
     rw [checks, ← parent_model_exact]
     exact List.mem_flatMap.mpr ⟨a, ha a ham, hSa⟩
   · intro S hS
     have hs := hv.2.2 S hS
-    exact ⟨hs.1, by simpa only [heq, plan, observable, globalize] using hs.2.2.2⟩
+    exact ⟨hs.1, by simpa only [heq, plan, observable, globalize] using! hs.2.2.2⟩
 
 def GlobalSpace (code : CodeBlock) (width : Nat) (place : Placement)
     (inventory : List GroundFactor) (ρ : Density width) : Prop :=
@@ -171,7 +171,7 @@ theorem checked_plan_valid (code : CodeBlock) (width : Nat) (place : Placement)
   obtain ⟨hh, hi, hp, hc⟩ := checked_action_laws code width place inventory _ h
   refine ⟨hh, hi, ?_⟩
   intro S hS
-  have hm := hp S (by simpa only [addresses_groundTarget] using hS)
+  have hm := hp S (by simpa only [addresses_groundTarget] using! hS)
   exact ⟨(hc S hm).1, (hs S hm).1, (hs S hm).2, (hc S hm).2⟩
 
 theorem checked_projective_preserves (code : CodeBlock) (width : Nat) (place : Placement)

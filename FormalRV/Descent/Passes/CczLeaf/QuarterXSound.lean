@@ -153,7 +153,7 @@ theorem quarterX_allocated (m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :
     simpa only [qxList, hn, ite_true, List.append_nil,
       QParamPPMAST.seqAll, signedQuarterX, quarterXCom,
       afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
-      nexpr_eval] using hp.app (hj.app (hx.app (h0.app h1)))
+      nexpr_eval] using! hp.app (hj.app (hx.app (h0.app h1)))
   | false =>
     have hf := frame_allocated cfg (NamedQuarterAllocation.after cfg st m0 m1) ae dim env r.axis
     have h := hp.app (hj.app (hx.app (h0.app (h1.app hf))))
@@ -163,7 +163,7 @@ theorem quarterX_allocated (m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :
     intro ρ
     simpa only [signedQuarterX, hn, Bool.false_eq_true, ite_false,
       quarterXCom, afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
-      nexpr_eval] using NamedQuarterAllocation.append_frame_channel _ _ _ _ _ _ ρ
+      nexpr_eval] using! NamedQuarterAllocation.append_frame_channel _ _ _ _ _ _ ρ
 
 /-- The allocated command is the gadget `quarterXCommand` at its wires. -/
 theorem quarterXCom_eq (P : List PFactorS) :

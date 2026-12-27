@@ -120,8 +120,8 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     omega
   · rcases w3_given4 TB v N hp w h with h' | h' <;> omega
   · have := (rest5 _ (ctx5 TB c v) TB v N hp aenv tb (ctx5_values TB c v hv)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using ht n)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using hb n) hT
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! ht n)
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! hb n) hT
       (fun m α ↦ by rw [fuel5 F TB v m]; exact req5 _ h2 c TB v hv hT N hr m α) w h).1
     omega
   · rw [HoareAddNoCarryCoherent.mem_recs] at h
@@ -188,8 +188,8 @@ theorem op_block (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : 
   unfold Block
   rw [oprow_binders]
   intro α hr
-  exact op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
+  exact op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
 
 theorem op_row (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

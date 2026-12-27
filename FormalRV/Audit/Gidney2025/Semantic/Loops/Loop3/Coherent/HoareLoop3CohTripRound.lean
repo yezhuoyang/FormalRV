@@ -481,7 +481,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
   have hlen2 : (recW v (u + 1) 0).length = (recW v u (v "W3b")).length + (v "ell" + 1) := by
     rw [hlenT, tripsW_succ_length]
   refine ⟨brInv_congr I2 (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
-      (by simpa [recW, slotsW] using hw))
+      (by simpa [recW, slotsW] using! hw))
     (fun m hm x _ ↦ ?_) (fun m hm x _ q _ ↦ ?_), ?_⟩
   · unfold tripAmp
     rw [mul_assoc, hlenT, amp_mx T v u m x.2 _ (by rw [← hlen2]; exact hm)

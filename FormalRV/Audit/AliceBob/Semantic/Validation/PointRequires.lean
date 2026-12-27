@@ -119,8 +119,8 @@ theorem entry_range (F i j a : Nat)
   have hw1 : ((pctx.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((6 : Nat) : ℂ) := rfl
   rw [valN_toN (valN_pow _ _ _ _ _ 2 6 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
-  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using hi,
-    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
+  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using! hj, by simpa using! ha⟩
 
 /-! ## §2 `Mtrunc(modN, shT)` at the point -/
 
@@ -217,7 +217,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
   case primeArrays =>
     intro i hi
     have hi' : i < 22658 := by
-      simpa only [evalF_var_any, pv_P, toN_natCast] using hi
+      simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
     obtain ⟨h2, hlt, hle⟩ := pr_bounds i hi'
     have hp1 : 1 < TR.pr i := pr_one_lt hi'
     set c := pctx.withVar "i" (i : ℂ) with hc
@@ -325,7 +325,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       exact h
   case dlogB =>
     intro i hi y _
-    have hi' : i < 22658 := by simpa only [evalF_var_any, pv_P, toN_natCast] using hi
+    have hi' : i < 22658 := by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
     set c := (pctx.withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") : c.lookupVar s = pctx.lookupVar s :=
       (lv_withVar_ne _ s "y" _ h2).trans (lv_withVar_ne pctx s "i" _ h1)
@@ -348,7 +348,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt TR 214 6 y 22658 214 i 31 20
       (by norm_num) (pr_one_lt hi')
-      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using ha)).1)
+      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using! ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 214 + 6 + 10) c
         (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) := by
       rw [show G + 2 * (i + 1) + 214 + 6 + 10 = (G + 2 * i + 230) + 2 by omega]

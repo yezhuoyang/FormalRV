@@ -20,7 +20,7 @@ def permutation {n : Nat} (c t : Fin (n + 2)) : Equiv.Perm (Fin (n + 2)) :=
 theorem first {n : Nat} (c t : Fin (n + 2)) (h : c ≠ t) : permutation c t 0 = c := by
   have hn : c ≠ (Equiv.swap 0 c) 1 := by
     intro he
-    have hh : (Equiv.swap 0 c) 0 = (Equiv.swap 0 c) 1 := by simpa using he
+    have hh : (Equiv.swap 0 c) 0 = (Equiv.swap 0 c) 1 := by simpa using! he
     have := (Equiv.swap 0 c).injective hh
     have := congrArg Fin.val this
     simp at this

@@ -151,7 +151,7 @@ theorem operand_values (F : Nat) (c : Ctx) (v : String → Nat) (z x : Nat) :
     valN_mod _ _ _ _ _ _ _ (vx f)
       (valN_pow _ _ _ _ _ 2 (v "n") (evalF_lit_any _ _ _ _) (vn f)) (Nat.two_pow_pos _)
   have ht (f : Nat) : SExpr.evalF gDefs f (ctxZX c v z x) ccPreT = ((x >>> v "n" : Nat) : ℂ) := by
-    simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ (vx f) (vn f)
+    simpa only [Nat.shiftRight_eq_div_pow] using! valN_shr _ _ _ _ _ _ _ (vx f) (vn f)
   refine ⟨hc _, ht _, AnfFold.bitXor_value_at _ _ (v "n") F _ _ _ _ (vn _) (ht _) (hc _), ?_⟩
   exact evalF_add_nat _ _ _ _ _ _ _ (vz _)
     (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (vd _)) (vx _))
@@ -182,11 +182,11 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1]
-      using this
+      using! this
   have h2 : p.2 = q.2 := by
     have := congrArg (· / 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.1,
-      Nat.div_eq_of_lt hq.1] using this
+      Nat.div_eq_of_lt hq.1] using! this
   exact Prod.ext h1 h2
 
 theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v)
@@ -333,7 +333,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit (v "n"), .lit (v "cStride"), .lit (v "cBase"), .lit (v "tStride"),
         .lit (v "tBase")] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "cxCascade" = some d := ⟨_, rfl⟩
   have h := cxCascade_lower (v "dim") (v "n") (v "cStride") (v "cBase")
     (v "tStride") (v "tBase") G env env aenv

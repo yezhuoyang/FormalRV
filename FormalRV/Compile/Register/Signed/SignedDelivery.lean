@@ -37,7 +37,7 @@ theorem onePort_stabilizer (e : CertifiedCodeBlock.Certificate code) (hk : 0 < c
   have h := congrArg (fun M ↦ M.submatrix id (CanonicalDelivery.slot hk))
     (e.encoding.stabilizer op hop)
   simpa only [onePort, ← Matrix.submatrix_mul_equiv _ _ id (Equiv.refl _)
-    (CanonicalDelivery.slot hk), Equiv.refl_apply, Matrix.submatrix_id_id] using h
+    (CanonicalDelivery.slot hk), Equiv.refl_apply, Matrix.submatrix_id_id] using! h
 
 noncomputable def encoder (e : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k) :
     (species : MagicSpecies) →

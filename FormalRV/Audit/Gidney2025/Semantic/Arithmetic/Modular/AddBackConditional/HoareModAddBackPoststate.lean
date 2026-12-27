@@ -42,7 +42,7 @@ theorem output_flag (dim off bits cb rOff p b m : Nat) (f : BasisFn)
     output dim off bits cb rOff p b m f (off + flagW bits) = false := by
   have hd := h.records_after
   unfold output
-  simpa only [Nat.mul_zero, Nat.add_zero] using
+  simpa only [Nat.mul_zero, Nat.add_zero] using!
     HoareXReadoutInstrument.branch_data (off + flagW bits) 1 (cb + rOff) 1 m
       (afterAdd dim off bits cb p b f) (by decide)
       (by intro i j hi hj; unfold flagW; omega) 0 (by decide)

@@ -34,7 +34,7 @@ noncomputable def loop_decoding (d : Lowered cfg depth serial before source outp
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
+      nexpr_eval, Nat.zero_add] using! TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source output)
@@ -48,7 +48,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source o
     | basic body => exact body.decoding offset above env gadgets fuel
     | embed indexed body ih => exact ih env
     | seq a b ia ib =>
-        simpa only [List.map_append] using TargetContinuation.append (ia env) (ib env)
+        simpa only [List.map_append] using! TargetContinuation.append (ia env) (ib env)
     | guard indexed selected body ih | familyGuard scope indexed selected body ih =>
         simp only [guarded, ScopedControlLowering.guarded, List.map_cons, List.map_nil,
           ProgramRelocation.program]
@@ -65,7 +65,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source o
         simpa only [ScopedRecursiveLowering.choice, ScopedChoiceSyntax.loop,
           List.map_cons, List.map_nil,
           ProgramRelocation.program, ScopedControlLowering.pack_move,
-          Prog.spine, List.singleton_append] using
+          Prog.spine, List.singleton_append] using!
           TargetContinuation.append
             (loop_decoding left offset above env gadgets fuel (yesName serial) index ia)
             (loop_decoding right offset above env gadgets fuel (noName serial)

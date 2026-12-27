@@ -45,11 +45,11 @@ noncomputable def sourceDerivation (count exponent : Nat) :
     (fun _ ↦ [cursor count exponent])
     (fun i ↦ [.atom (.rotation (request exponent i))]) (fun i _ ↦ by
       simpa only [context, Instrument.Context.index,
-        nexpr_eval, Nat.zero_add] using steps i)
+        nexpr_eval, Nat.zero_add] using! steps i)
   simpa only [tree, DynamicPreparationMatch.spine, ParametricExpansion.spine_sequence,
     bodyTree, List.append_nil, List.map_map, List.flatten_flatten,
     Instrument.Context.index, CheckedExecution.sourceContext, environment,
-    nexpr_eval, Nat.sub_zero] using loop
+    nexpr_eval, Nat.sub_zero] using! loop
 
 def targetDerivation (count exponent : Nat) :
     TargetComposition.Derivation target.gadgets 256 8

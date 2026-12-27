@@ -190,7 +190,7 @@ theorem block_capsule (cfg : Placement) (st : FormalRV.QParamSpecPPM.ContextualA
     have h0 := hf.sound ρ hc
     have hz : ‖c_eval (commandFrom (stages cfg [] ae dim (items cfg base st rs)) Com.cskip) ρ -
         junkFrom (stages cfg [] ae dim (items cfg base st rs)) id
-          (idealRotations dim [] ae (cfg.dataOff.eval [] ae) rs ρ)‖ ≤ 0 := by simpa using h0
+          (idealRotations dim [] ae (cfg.dataOff.eval [] ae) rs ρ)‖ ≤ 0 := by simpa using! h0
     exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hz (norm_nonneg _)))
   have hJ : Invis D (junkFrom (stages cfg [] ae dim (items cfg base st rs)) id) := by
     refine invis_junkFrom _ _ (fun s hs ↦ ?_) invis_id
@@ -263,14 +263,14 @@ theorem block_synth (genv : PPMGadgetEnv) (ae : ArrEnv) {D Bmax Rmax : Nat} (cfg
     blockAfter_closed [] ae cfg blockOrigin.recd rs st 0 hp hst, by omega,
     (by show _ ≤ (blockAfter [] ae cfg blockOrigin.recd st 0 rs).base.eval [] ae
         rw [hbase]; omega),
-    ⟨_, by simpa [QParamPPMAST.seqAll] using ha⟩, fun hB hR ↦ ?_⟩
+    ⟨_, by simpa [QParamPPMAST.seqAll] using! ha⟩, fun hB hR ↦ ?_⟩
   · obtain ⟨F', rfl⟩ : ∃ F', F = F' + 17 + G.length + 1 := ⟨F - (18 + G.length), by omega⟩
     have hs := inlineAt_seqAll genv (F' + 17) G S (.lit bb)
       (.lit (bb + ScopedRunAllocation.preparationCount rs)) am
       (ScopedRunAllocation.finalMap am rs) (hsc F')
     have h1 := scopeL_cons genv (.lit bb) am (ps := []) hs
     rw [scopeL_nil] at h1
-    simpa [blockBody] using h1
+    simpa [blockBody] using! h1
   · rw [hbase] at hR
     have hcap := block_capsule cfg st ae D (.lit bb) rs hp hd
       (by simp only [ScopedRunIntervals.ancStart, nexpr_eval, hL.closed.anc []]
@@ -280,11 +280,11 @@ theorem block_synth (genv : PPMGadgetEnv) (ae : ArrEnv) {D Bmax Rmax : Nat} (cfg
       (by simp only [ScopedRunIntervals.recordStart]; have := hL.recs; omega) hL.meas
     refine ⟨commandFrom (stages cfg [] ae dim (items cfg (.lit bb) st rs)) Com.cskip, ε, le_rfl,
       ?_, ?_⟩
-    · simpa [QParamPPMAST.seqAll] using
+    · simpa [QParamPPMAST.seqAll] using!
         ha.congr fun ρ ↦ PrimitiveRunAllocation.commandFrom_channel _ Com.cskip ρ
     · have h' := hI hcap
       rw [hbase]
-      simpa [ScopedRunIntervals.recordStart, Nat.add_assoc] using h'
+      simpa [ScopedRunIntervals.recordStart, Nat.add_assoc] using! h'
 
 #verify_clean block_capsule
 #verify_clean block_synth

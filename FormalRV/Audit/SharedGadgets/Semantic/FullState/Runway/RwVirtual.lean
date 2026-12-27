@@ -62,7 +62,7 @@ theorem bitN_vwWord {P G L y v : Nat} (hv : v < vwWidthN P G L) :
     bitN (vwWordN P G L y) v = bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v) := by
   have h := pcN_digits (L := 1) (n := vwWidthN P G L)
     (a := fun v ↦ bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v))
-    (fun _ _ ↦ by simpa using bitN_lt_two _ _) hv
+    (fun _ _ ↦ by simpa using! bitN_lt_two _ _) hv
   simp only [Nat.mul_one] at h
   unfold pcN at h
   simp only [Nat.mul_one, pow_one] at h

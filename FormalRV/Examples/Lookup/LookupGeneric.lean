@@ -465,7 +465,7 @@ theorem ctl_flip_is_observable (g : ℕ → ℂ) (hg : g 0 ≠ 0) : cohInL 0 g �
     rw [hsplit, ← Matrix.mul_assoc, projFT, Matrix.zero_mul]
   have e := inVecL_jy0_entry g
   rw [hz] at e
-  exact hg (by simpa using e.symm)
+  exact hg (by simpa using! e.symm)
 
 theorem ctl_flip_is_observable_witness : cohInL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   ctl_flip_is_observable _ one_ne_zero

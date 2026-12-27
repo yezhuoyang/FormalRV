@@ -220,7 +220,7 @@ theorem factorS_lt (N g gInv w nA nE m e : Nat) (hN : 0 < N) :
 theorem factorS_inverse (N g gInv w nA nE m e : Nat) (hInv : (g * gInv) % N = 1 % N) :
     (factorSN N g gInv w nA nE m e * factorSN N gInv g w nA nE m e) % N = 1 % N := by
   have hu : (g : ZMod N) * (gInv : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
+    simpa only [Nat.cast_mul, Nat.cast_one] using! (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
   apply (ZMod.natCast_eq_natCast_iff' _ _ N).mp
   simp only [factorSN, Nat.cast_mul, Nat.cast_pow, ZMod.natCast_mod, Nat.cast_one]
   calc (g : ZMod N) ^ e1WordN w nA m e * (gInv : ZMod N) ^ (offsetExpN N nA nE * e2WordN w nA nE m e) *
@@ -236,7 +236,7 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
       0 := by
   have hinv : (factorSN N g gInv w nA nE m e : ZMod N) *
       (factorSN N gInv g w nA nE m e : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using
+    simpa only [Nat.cast_mul, Nat.cast_one] using!
       (ZMod.natCast_eq_natCast_iff' _ _ N).mpr (factorS_inverse N g gInv w nA nE m e hInv)
   have hz : ((x + (N - factorSN N gInv g w nA nE m e) *
       (factorSN N g gInv w nA nE m e * x % N) : Nat) : ZMod N) = 0 := by

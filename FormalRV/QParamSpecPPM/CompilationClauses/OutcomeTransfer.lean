@@ -74,14 +74,14 @@ theorem readoutsClose_of_error (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (h : ‖ρ - σ‖ ≤ ε * ‖ρin‖) :
     readoutsClose de fuel c dim ρ σ (factor de fuel c dim o * ε * ‖ρin‖) o := by
   apply readoutsClose_mono de fuel c dim ρ σ o _ (readoutsClose_of_norm de fuel c dim ρ σ o)
-  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left h (factor_nonneg de fuel c dim o)
+  simpa only [mul_assoc] using! mul_le_mul_of_nonneg_left h (factor_nonneg de fuel c dim o)
 
 /-- Reuse the existing source outcome column under its unchanged binders, guards and events. -/
 theorem source_outcomes {source target : SpecBlock} (h : SameClauses source target)
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (hs : specOutcomesOf source de fuel c dim C) : specOutcomesOf target de fuel c dim C := by
   unfold specOutcomesOf specOutcomes at hs ⊢
-  simpa only [h.binders, h.requires, h.assumes, h.outcomes] using hs
+  simpa only [h.binders, h.requires, h.assumes, h.outcomes] using! hs
 
 /-- Extra outcome obligations: a valid written budget and transparency of resource junk.
 The matrix error itself is derived from `Verified`, rather than assumed in this record. -/

@@ -58,7 +58,7 @@ theorem call_cost {aenv : ArrEnv} (env lenv : VarEnv) (G : Nat)
   have hc := HoareLoop3A2CallCost.call_cost G v e he hw' aenv env lenv
     [wE, eE, mdE, dbE, rbE, abE, pbE, hbE, jE, kE, tE, rsE, cbE]
     (argument_values aenv env wE eE mdE dbE rbE abE pbE hbE jE kE tE rsE cbE) m hm tb htb
-  simpa only [HoareLoop3A2Cost.cost, v, values, hwE, hmdE, htE] using hc
+  simpa only [HoareLoop3A2Cost.cost, v, values, hwE, hmdE, htE] using! hc
 
 #verify_clean argument_values
 #verify_clean call_cost

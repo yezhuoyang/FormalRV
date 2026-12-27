@@ -72,7 +72,7 @@ theorem ordered_injective (width n : Nat) (place : Placement) (inventory : List 
 theorem capacity (width n : Nat) (place : Placement) (inventory : List GroundFactor)
     (h : layoutValid width n place inventory = true) :
     n * (addresses inventory).length ≤ width := by
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _
+  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _
     (ordered_injective width n place inventory h)
 
 def positions (width n : Nat) (place : Placement) (inventory : List GroundFactor)

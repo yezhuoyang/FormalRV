@@ -110,7 +110,7 @@ theorem small_requires : releaseReq.pre gDefsHere 2 (releaseWitnessCtx 0) ∧
     have hk : SExpr.evalF gDefsHere 2 c (.var "k") = (k : ℂ) :=
       valN_var _ _ _ _ _ rfl
     have hab := valN_var gDefsHere 2 c "addrBase" 0
-      (by simpa only [Nat.cast_zero] using (show c.lookupVar "addrBase" = 0 from rfl))
+      (by simpa only [Nat.cast_zero] using! (show c.lookupVar "addrBase" = 0 from rfl))
     have hpp := valN_var gDefsHere 2 c "ppBase" k rfl
     have hcb := valN_var gDefsHere 2 c "cb" (k + 2 ^ k) rfl
     have hdim := valN_var gDefsHere 2 c "dim" (k + 2 ^ k + (2 ^ k - k - 1)) rfl

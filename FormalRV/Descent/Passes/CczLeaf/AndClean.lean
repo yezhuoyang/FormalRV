@@ -464,7 +464,7 @@ theorem suppEq_CNOT {t a : Nat} (hta : t ≠ a) {ρ : DensityMat dim}
         have k2 := congrArg conjTranspose key
         simp only [conjTranspose_mul, eqProj_conjTranspose] at k2
         rw [conjTranspose_mul]
-        simpa only [Matrix.mul_assoc] using k2
+        simpa only [Matrix.mul_assoc] using! k2
       calc eqProj t a * ((U * P) * ρ * (U * P)ᴴ) * eqProj t a
           = (eqProj t a * U * P) * ρ * ((U * P)ᴴ * eqProj t a) := by
             simp only [Matrix.mul_assoc]
@@ -494,7 +494,7 @@ theorem suppAt_CNOT_of_suppEq {t a : Nat} (hta : t ≠ a) {ρ : DensityMat dim}
       have k2 := congrArg conjTranspose key
       simp only [conjTranspose_mul, eqProj_conjTranspose, BaseUCom.proj_conjTranspose] at k2
       rw [conjTranspose_mul, eqProj_conjTranspose]
-      simpa only [Matrix.mul_assoc] using k2
+      simpa only [Matrix.mul_assoc] using! k2
     show P * (U * ρ * Uᴴ) * P = U * ρ * Uᴴ
     rw [e]
     calc P * ((U * eqProj t a) * ρ * (U * eqProj t a)ᴴ) * P
@@ -608,13 +608,13 @@ theorem KTriple.ccxClean {K K' : Know} {C : BaseCom dim} (h : KTriple K C K')
 
 /-- `skip` takes a knowledge to every weaker one. -/
 theorem KTriple.skip {K K' : Know} (h : K'.Le K) : KTriple K (Com.cskip : BaseCom dim) K' :=
-  ⟨trivial, fun _ hρ ↦ by simpa only [c_eval_skip] using hρ.mono h⟩
+  ⟨trivial, fun _ hρ ↦ by simpa only [c_eval_skip] using! hρ.mono h⟩
 
 /-- Knowledge triples compose in sequence. -/
 theorem KTriple.useq {K K₁ K₂ : Know} {A B : BaseCom dim} (hA : KTriple K A K₁)
     (hB : KTriple K₁ B K₂) : KTriple K (Com.useq A B) K₂ :=
   ⟨⟨hA.1, CcxClean.mono B hB.1 (fun _ ⟨ρ, hρ, e⟩ ↦ e ▸ hA.2 ρ hρ)⟩,
-    fun ρ hρ ↦ by simpa only [c_eval_useq] using hB.2 _ (hA.2 ρ hρ)⟩
+    fun ρ hρ ↦ by simpa only [c_eval_useq] using! hB.2 _ (hA.2 ρ hρ)⟩
 
 /-- A knowledge triple holds from a stronger start to a weaker end. -/
 theorem KTriple.weaken {K K₀ K' K₁ : Know} {C : BaseCom dim} (h : KTriple K C K')
@@ -628,7 +628,7 @@ theorem KTriple.assoc {K K' : Know} {A B C : BaseCom dim}
   refine ⟨⟨hA, hB, CcxClean.mono C hC ?_⟩, fun ρ hρ ↦ ?_⟩
   · rintro _ ⟨σ, ⟨ρ, hρ, rfl⟩, rfl⟩
     exact ⟨ρ, hρ, by simp only [c_eval_useq]⟩
-  · simpa only [c_eval_useq] using ht ρ hρ
+  · simpa only [c_eval_useq] using! ht ρ hρ
 
 /-- **A unitary leaf**: a Toffoli finds its target known at `0`, and every fact kept is on wires
 the leaf keeps. -/
@@ -744,7 +744,7 @@ theorem KTriple.foldr (X : Nat → BaseCom dim) (I : Nat → Know) :
     ∀ (s m : Nat), (∀ k, s ≤ k → k < s + m → KTriple (I k) (X k) (I (k + 1))) →
       KTriple (I s) ((List.range' s m).foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)
         (I (s + m))
-  | s, 0, _ => KTriple.skip (by simpa using Know.Le.refl (I s))
+  | s, 0, _ => KTriple.skip (by simpa using! Know.Le.refl (I s))
   | s, m + 1, h => by
       rw [List.range'_succ, List.foldr_cons]
       have := KTriple.foldr X I (s + 1) m (fun k hk1 hk2 ↦ h k (by omega) (by omega))
@@ -768,7 +768,7 @@ theorem KTriple.foldlRev (X : Nat → BaseCom dim) (I : Nat → Know) :
         (fun i hi ↦ hk (i + 1) (by simp only [List.length_cons]; omega))
   intro n h
   have := gen (List.range n).reverse (I n) Com.cskip (fun i ↦ I (n - i))
-    (KTriple.skip (by simpa using Know.Le.refl (I n))) (fun i hi ↦ by
+    (KTriple.skip (by simpa using! Know.Le.refl (I n))) (fun i hi ↦ by
       simp only [List.length_reverse, List.length_range] at hi
       have hg : (List.range n).reverse.getD i 0 = n - 1 - i := by
         rw [List.getD_eq_getElem _ _ (by simp only [List.length_reverse, List.length_range]; omega),
@@ -778,7 +778,7 @@ theorem KTriple.foldlRev (X : Nat → BaseCom dim) (I : Nat → Know) :
       show KTriple (I (n - i)) (X (n - 1 - i)) (I (n - (i + 1)))
       rw [show n - (i + 1) = n - 1 - i by omega, show n - i = n - 1 - i + 1 by omega]
       exact h (n - 1 - i) (by omega))
-  simpa using this
+  simpa using! this
 
 
 end Known
@@ -961,7 +961,7 @@ theorem CleanJ.sound (hgs : GadgetsOK gs) {env : VarEnv} {off : Nat} {K K' : Kno
     obtain ⟨X, hX, rfl⟩ := GAt.forRangeH_iff.mp hg
     have h := KTriple.foldr X I 0 (hi.eval env ae - lo.eval env ae)
       (fun k _ hk ↦ ih k (by omega) (hX k (by omega)))
-    simpa [List.range_eq_range'] using h
+    simpa [List.range_eq_range'] using! h
   | forRangeDown _ ih =>
     intro Cs hg
     obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp hg
@@ -1015,7 +1015,7 @@ def Know.setBit (K : Know) (v : Nat) (b : Bool) : Know := ⟨withBit K.bits v b,
     obtain ⟨z, hz, h2⟩ := Option.bind_eq_some_iff.mp h
     split_ifs at h2 with h3
     cases h2
-    exact ⟨by simpa using h1, by simpa using h3, hz⟩
+    exact ⟨by simpa using! h1, by simpa using! h3, hz⟩
   · rintro ⟨h1, h2, h3⟩
     rw [ite_eq_right (by simp [h1]), h3]
     simp [h2]
@@ -1151,8 +1151,8 @@ theorem zeroOn_coarse {T : Nat} {Z R R' : Nat → Bool} {K : Know} (hK : ZeroOn 
     Bool.or_eq_false_iff, decide_eq_false_iff_not] at hw ⊢
   by_cases hz : Z w = true
   · exact Or.inl ⟨hz, trivial⟩
-  · have hr : R' w = true := by simpa [hz] using hw
-    exact Or.inr ⟨by simpa using hz, ⟨by have := (hR w hr).2; omega, (hR w hr).1⟩,
+  · have hr : R' w = true := by simpa [hz] using! hw
+    exact Or.inr ⟨by simpa using! hz, ⟨by have := (hR w hr).2; omega, (hR w hr).1⟩,
       hK w (by simp [hr])⟩
 
 /-- **A precise end gives the coarse end**: what the gadget forgets is below `T` or in `R`, the
@@ -1169,12 +1169,12 @@ theorem Know.coarse_of {T : Nat} {Z R F L : Nat → Bool} {K : Know} (hK : ZeroO
       · exact Or.inl ⟨hl, rfl⟩
       · by_cases hl : L w = true
         · exact Or.inl ⟨hl, rfl⟩
-        · exact Or.inr ⟨by simpa using hl, hf, hK w hz⟩
+        · exact Or.inr ⟨by simpa using! hl, hf, hK w hz⟩
     · have hl : L w = false := by
-        by_contra h; exact absurd (hL w (by simpa using h)) (by simp [hz])
+        by_contra h; exact absurd (hL w (by simpa using! h)) (by simp [hz])
       have hf : F w = false := by
         by_contra h
-        rcases hF w (by simpa using h) with h' | h'
+        rcases hF w (by simpa using! h) with h' | h'
         · exact h1 h'
         · simp [h'] at h2
       exact Or.inr ⟨hl, hf, h3⟩
@@ -1183,11 +1183,11 @@ theorem Know.coarse_of {T : Nat} {Z R F L : Nat → Bool} {K : Know} (hK : ZeroO
     obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, h5⟩ := hx
     refine ⟨?_, ?_, h5⟩
     · by_contra h
-      rcases hF x (by simpa using h) with h' | h'
+      rcases hF x (by simpa using! h) with h' | h'
       · exact h1 h'
       · simp [h'] at h2
     · by_contra h
-      rcases hF y (by simpa using h) with h' | h'
+      rcases hF y (by simpa using! h) with h' | h'
       · exact h3 h'
       · simp [h'] at h4
 
@@ -1199,12 +1199,12 @@ theorem Know.coarse_mono {T : Nat} {Z R R' : Nat → Bool} {K : Know} (h : ∀ w
       decide_eq_false_iff_not] at hw ⊢
     rcases hw with ⟨h1, rfl⟩ | ⟨h1, ⟨h2, h3⟩, h4⟩
     · exact Or.inl ⟨h1, rfl⟩
-    · exact Or.inr ⟨h1, ⟨h2, by by_contra hc; simp [h w (by simpa using hc)] at h3⟩, h4⟩
+    · exact Or.inr ⟨h1, ⟨h2, by by_contra hc; simp [h w (by simpa using! hc)] at h3⟩, h4⟩
   · simp only [Know.coarse, Know.zeroOn_pars, Know.forget_pars, Bool.or_eq_false_iff,
       decide_eq_false_iff_not] at hx ⊢
     obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, h5⟩ := hx
-    exact ⟨⟨h1, by by_contra hc; simp [h x (by simpa using hc)] at h2⟩,
-      ⟨h3, by by_contra hc; simp [h y (by simpa using hc)] at h4⟩, h5⟩
+    exact ⟨⟨h1, by by_contra hc; simp [h x (by simpa using! hc)] at h2⟩,
+      ⟨h3, by by_contra hc; simp [h y (by simpa using! hc)] at h4⟩, h5⟩
 
 /-- A coarse state knows nothing a state with its lanes at `0` does not. -/
 theorem Know.coarse_le_self {T : Nat} {Z R : Nat → Bool} {K : Know} (hK : ZeroOn K Z) :
@@ -1212,8 +1212,8 @@ theorem Know.coarse_le_self {T : Nat} {Z R : Nat → Bool} {K : Know} (hK : Zero
   have h := Know.coarse_of (T := T) (R := R) (F := fun _ ↦ false) (L := fun _ ↦ false) hK
     (fun _ h ↦ by simp at h) (fun _ h ↦ by simp at h) (fun _ _ ↦ Or.inr rfl)
   refine h.trans ⟨fun w c hw ↦ ?_, fun x y hx ↦ ?_⟩
-  · simpa [Know.zeroOn_bits, Know.forget_bits] using hw
-  · simpa [Know.zeroOn_pars, Know.forget_pars] using hx
+  · simpa [Know.zeroOn_bits, Know.forget_bits] using! hw
+  · simpa [Know.zeroOn_pars, Know.forget_pars] using! hx
 
 /-- A coarse state has its lanes at `0`. -/
 theorem zeroOn_coarse_lanes {T : Nat} {Z R : Nat → Bool} {K : Know} :
@@ -1253,7 +1253,7 @@ theorem Agree.forget {T : Nat} {R F : Nat → Bool} {K S : Know} (h : Agree T R 
     (hF : ∀ w, F w = true → w < T ∨ R w = true) : Agree T R K (S.forget F) := by
   have hF' : ∀ w, T ≤ w → R w = false → F w = false := fun w h1 h2 ↦ by
     by_contra hc
-    rcases hF w (by simpa using hc) with h3 | h3
+    rcases hF w (by simpa using! hc) with h3 | h3
     · omega
     · simp [h3] at h2
   exact ⟨fun w c h1 h2 h3 ↦ Know.forget_bits.mpr ⟨hF' w h1 h2, h.1 w c h1 h2 h3⟩,
@@ -1263,7 +1263,7 @@ theorem Agree.forget {T : Nat} {R F : Nat → Bool} {K S : Know} (h : Agree T R 
 theorem Agree.zeroOn {T : Nat} {R L : Nat → Bool} {K S : Know} (h : Agree T R K S)
     (hL : ∀ w, L w = true → w < T) : Agree T R K (S.zeroOn L) := by
   have hL' : ∀ w, T ≤ w → L w = false := fun w h1 ↦ by
-    by_contra hc; have := hL w (by simpa using hc); omega
+    by_contra hc; have := hL w (by simpa using! hc); omega
   exact ⟨fun w c h1 h2 h3 ↦ Know.zeroOn_bits.mpr (Or.inr ⟨hL' w h1, h.1 w c h1 h2 h3⟩),
     fun x y h1 h2 h3 h4 h5 ↦ by rw [Know.zeroOn_pars]; exact h.2 x y h1 h2 h3 h4 h5⟩
 
@@ -1271,7 +1271,7 @@ theorem Agree.zeroOn {T : Nat} {R L : Nat → Bool} {K S : Know} (h : Agree T R 
 theorem Agree.mono {T : Nat} {R R' : Nat → Bool} {K S : Know} (h : Agree T R K S)
     (hR : ∀ w, R w = true → R' w = true) : Agree T R' K S := by
   have hR' : ∀ w, R' w = false → R w = false := fun w h1 ↦ by
-    by_contra hc; simp [hR w (by simpa using hc)] at h1
+    by_contra hc; simp [hR w (by simpa using! hc)] at h1
   exact ⟨fun w c h1 h2 h3 ↦ h.1 w c h1 (hR' w h2) h3,
     fun x y h1 h2 h3 h4 h5 ↦ h.2 x y h1 h2 (hR' x h3) (hR' y h4) h5⟩
 
@@ -1324,7 +1324,7 @@ theorem zeroOn_zeroOn {K : Know} {Z Z₁ L : Nat → Bool} (h : ZeroOn K Z₁)
   · exact Know.zeroOn_bits.mpr (Or.inl ⟨hl, rfl⟩)
   · by_cases hl : L w = true
     · exact Know.zeroOn_bits.mpr (Or.inl ⟨hl, rfl⟩)
-    · exact Know.zeroOn_bits.mpr (Or.inr ⟨by simpa using hl, h w hz⟩)
+    · exact Know.zeroOn_bits.mpr (Or.inr ⟨by simpa using! hl, h w hz⟩)
 
 /-- A bit outside the forgotten wires is kept. -/
 theorem Know.bits_forget {K : Know} {F : Nat → Bool} {w : Nat} {c : Bool} (h : K.bits w = some c)
@@ -1346,10 +1346,10 @@ theorem Know.forget_mono {K : Know} {F G : Nat → Bool} (h : ∀ w, F w = true 
     (K.forget G).Le (K.forget F) := by
   refine ⟨fun w c hw ↦ ?_, fun x y hx ↦ ?_⟩
   · obtain ⟨h1, h2⟩ := Know.forget_bits.mp hw
-    exact Know.forget_bits.mpr ⟨by by_contra hc; simp [h w (by simpa using hc)] at h1, h2⟩
+    exact Know.forget_bits.mpr ⟨by by_contra hc; simp [h w (by simpa using! hc)] at h1, h2⟩
   · obtain ⟨h1, h2, h3⟩ := Know.forget_pars.mp hx
-    exact Know.forget_pars.mpr ⟨by by_contra hc; simp [h x (by simpa using hc)] at h1,
-      by by_contra hc; simp [h y (by simpa using hc)] at h2, h3⟩
+    exact Know.forget_pars.mpr ⟨by by_contra hc; simp [h x (by simpa using! hc)] at h1,
+      by by_contra hc; simp [h y (by simpa using! hc)] at h2, h3⟩
 
 /-- `Know.coarse_step` for a gadget whose end only forgets. -/
 theorem Know.coarse_step_forget {T : Nat} {Z R₁ R₂ R F : Nat → Bool} {K : Know}

@@ -69,12 +69,12 @@ theorem transfer (env : Environment) (counter binder : String) (i j first second
     obtain ⟨bl, bh⟩ := Bool.and_eq_true_iff.mp (binderBand r present)
     refine ⟨r, present, origin, ?_, ?_⟩
     · simpa only [fixed env counter binder _ _ r.band.lo cl bl,
-        fixed env counter binder _ _ patch patchC patchB] using lo
+        fixed env counter binder _ _ patch patchC patchB] using! lo
     · simpa only [fixed env counter binder _ _ r.band.hi ch bh,
-        fixed env counter binder _ _ patch patchC patchB] using hi
+        fixed env counter binder _ _ patch patchC patchB] using! hi
   · intro a ha b hb different
     simpa only [band_fixed env counter binder _ _ a (movedCounter a ha) (movedBinder a ha),
-      band_fixed env counter binder _ _ b (movedCounter b hb) (movedBinder b hb)] using
+      band_fixed env counter binder _ _ b (movedCounter b hb) (movedBinder b hb)] using!
         valid.separated a ha b hb different
   · intro r member
     have ch := (Bool.and_eq_true_iff.mp (movedCounter r member)).2

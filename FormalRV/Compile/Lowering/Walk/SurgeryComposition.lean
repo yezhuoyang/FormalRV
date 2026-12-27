@@ -35,7 +35,7 @@ theorem exact_width (code : CodeBlock) (target : LTarget) (env : Environment) :
 theorem width_bound (code : CodeBlock) (target : LTarget) (env : Environment) :
     env.eval (width code target) ≤ target.length * code.d * code.stabs.length := by
   change env.eval (ParentCount.count [] target) * (code.d * code.stabs.length) ≤ _
-  simpa [Nat.mul_assoc] using
+  simpa [Nat.mul_assoc] using!
     Nat.mul_le_mul_right (code.d * code.stabs.length) (ParentCount.count_bound env target)
 
 variable (code : CodeBlock) (target : LTarget) (typeName blockName : String)

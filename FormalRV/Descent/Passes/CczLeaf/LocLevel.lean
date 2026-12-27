@@ -25,7 +25,7 @@ theorem pendL_W_with (ccz : Bool) (tof : TofForm) (env : VarEnv) (off : Nat) (σ
       (∀ r ∈ ps, RunOK D env ae off r.src ∨ SynthOK D ae r.src env off) →
       W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (blocksOf ccz tof ps)))
   | [], _, _, _ => by
-      simpa [blocksOf, blockList, QParamPPMAST.seqAll] using W.skip (genv := genv) (ae := ae)
+      simpa [blocksOf, blockList, QParamPPMAST.seqAll] using! W.skip (genv := genv) (ae := ae)
         (D := D) env off
   | r :: ps, n, mn, hok => by
       have hc : check D env ae off r.src = true := by
@@ -37,7 +37,7 @@ theorem pendL_W_with (ccz : Bool) (tof : TofForm) (env : VarEnv) (off : Nat) (σ
           (mn + Block.recs (selC ccz tof r.read r.src))
           (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)))
       rw [← blockList_appendB] at h
-      simpa [blocksOf] using h
+      simpa [blocksOf] using! h
 
 /-- One barrier item after pending runs, then the rest of the body. -/
 theorem barrier_W_with (ccz : Bool) (tof : TofForm) (σ : Cursor) (ps : List Run) (it : Item Run) (rest : List (Item Run))
@@ -85,7 +85,7 @@ theorem level_W_with :
       have hr : r.Faithful := hfi r (by simp [leavesL, leavesI])
       have h' : allocL σ (blocksOf ccz tof (ps ++ [r])) (Item.mapLeavesList (tirW ccz tof) rest) =
           some (out, σ') := by
-        simpa [allocL, Item.mapLeaves, tirW_faithful ccz tof hr, blocksOf] using halloc
+        simpa [allocL, Item.mapLeaves, tirW_faithful ccz tof hr, blocksOf] using! halloc
       exact level_W_with rest σ (ps ++ [r]) out σ'
         (fun x hx ↦ by
           rcases List.mem_append.mp hx with hx | hx
@@ -102,7 +102,7 @@ theorem level_W_with :
       barrier_W_with ccz tof σ ps (.meas q k) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W_with (.meas q k) _ out₁ σ₁ (by simp [leavesI]) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .embed o b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.embed o b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -110,7 +110,7 @@ theorem level_W_with :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .loop κ v lo hi b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.loop κ v lo hi b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -118,14 +118,14 @@ theorem level_W_with :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .ite p x y :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.ite p x y) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W_with (.ite p x y) _ out₁ σ₁
           (fun z hz ↦ hfi z (by simp [leavesL, leavesI] at hz ⊢; tauto)) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [blocksOf] using h)
+          (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .cond s b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.cond s b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -133,7 +133,7 @@ theorem level_W_with :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .condPar v n s q b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.condPar v n s q b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -141,13 +141,13 @@ theorem level_W_with :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
   | .call g as m :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W_with ccz tof σ ps (.call g as m) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W_with (.call g as m) _ out₁ σ₁ (by simp [leavesI]) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W_with rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
           env off (by simp) hadm.2)
 
 /-- **The compiled item has the data condition at every admitted parameter point.** -/
@@ -169,7 +169,7 @@ theorem item_W_with :
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
       have hb := level_W_with b σ [] rb.1 rb.2 (by simp)
-        (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb) env off
+        (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb) env off
         (by simp) hadm.2.2
       exact W.cond hadm.2.1 hb
   | .call g as m, σ, out, σ', _, halloc, env, off, hadm => by
@@ -187,7 +187,7 @@ theorem item_W_with :
       subst hsc
       exact W.condPar v n k q (mAt σ.recd 0) rfl rb.1 hrs
         (level_W_with b ⟨σ.anc, .add σ.recd (.lit 1)⟩ [] rb.1 rb.2 (by simp)
-          (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb) env off
+          (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb) env off
           (by simp) hbadm)
   | .embed o b, σ, out, σ', hf, halloc, env, off, hadm => by
       simp only [Item.mapLeaves, allocI, Option.map_eq_some_iff] at halloc
@@ -195,8 +195,8 @@ theorem item_W_with :
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
       have hb := level_W_with b σ [] rb.1 rb.2 (by simp)
-        (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb) env
-        (off + o.eval env ae) (by simp) (by simpa [AdmitI] using hadm)
+        (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb) env
+        (off + o.eval env ae) (by simp) (by simpa [AdmitI] using! hadm)
       exact W.embed hb
   | .ite p x y, σ, out, σ', hf, halloc, env, off, hadm => by
       simp only [Item.mapLeaves, allocI] at halloc
@@ -206,11 +206,11 @@ theorem item_W_with :
         obtain ⟨rfl, rfl⟩ := halloc
         apply W.ite
         cases hp : p.eval env ae
-        · simpa [hp] using level_W_with y σ [] ry.1 ry.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using hy)
+        · simpa [hp] using! level_W_with y σ [] ry.1 ry.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using! hy)
             env off (by simp) (hadm.2 hp)
-        · simpa [hp] using level_W_with x σ [] rx.1 rx.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using hx)
+        · simpa [hp] using! level_W_with x σ [] rx.1 rx.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using! hx)
             env off (by simp) (hadm.1 hp)
       · simp at halloc
   | .loop κ v lo hi b, σ, out, σ', hf, halloc, env, off, hadm => by
@@ -227,7 +227,7 @@ theorem item_W_with :
             have trip := fun (e : VarEnv)
                 (hadm' : AdmitL admC (SynthOK D ae) D ae e off b) ↦
               level_W_with b (σ.trip v lo Wa Wm) [] rb.1 rb.2 (by simp)
-                (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb)
+                (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb)
                 e off (by simp) hadm'
             cases κ with
             | asc => exact W.forRange (fun k hk ↦ trip _ (hadm k hk))
@@ -247,7 +247,7 @@ theorem compile_W_at_with (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz tof 
   have hD' := Dict_of_dict hR
   rw [selectIRWith_merge] at ha
   exact level_W_with hcall ccz tof (markReadsL R) origin [] T' σ' (by simp)
-    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD')) (by simpa [blocksOf] using ha)
+    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD')) (by simpa [blocksOf] using! ha)
     env off (by simp) (admitL_markReadsL admC (SynthOK D ae) D ae R env off (hadm R hR))
 
 omit hcall

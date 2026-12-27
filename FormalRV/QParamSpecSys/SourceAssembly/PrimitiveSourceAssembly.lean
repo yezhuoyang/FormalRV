@@ -37,14 +37,14 @@ theorem layout (source : Expands gadgets globals locals active offset program op
   | seq _ _ first second =>
       simp only [noCalls, Bool.and_eq_true] at primitive
       obtain ⟨left, right⟩ := primitive
-      simpa only [groups, List.map_append] using
+      simpa only [groups, List.map_append] using!
         SourceServices.Layout.seq (first left) (second right)
   | loop closed _ trips => exact .loop closed (trips primitive)
   | call => simp [noCalls] at primitive
   | nil => exact .nil
   | cons _ _ first second =>
       rename_i primitive
-      simpa only [groups, List.map_append] using
+      simpa only [groups, List.map_append] using!
         SourceServices.Trips.cons (first primitive) (second primitive)
 
 def block (source : Expands gadgets globals locals active offset program ops)

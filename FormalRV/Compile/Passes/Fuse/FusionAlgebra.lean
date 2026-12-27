@@ -453,7 +453,7 @@ theorem offWire_eigP {y : Fin n} (h : OffWire n y A) : OffWire n y (eigP A) :=
 
 omit x in
 theorem offWire_eigM {y : Fin n} (h : OffWire n y A) : OffWire n y (eigM A) :=
-  OffWire.smul _ (OffWire.add OffWire.one (by simpa using OffWire.smul (-1) h))
+  OffWire.smul _ (OffWire.add OffWire.one (by simpa using! OffWire.smul (-1) h))
 
 /-- The data operator of a surgery branch, before its frames. -/
 noncomputable def surgG (a b e : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=

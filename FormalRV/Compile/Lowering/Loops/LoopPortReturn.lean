@@ -34,7 +34,7 @@ theorem prepend (inside outside : Environment) (before after : State)
   have h := tracked.prepend outside input.family older input.addressing.ancilla lifted valid
   rw [related.family, related.addressing]
   simpa only [lifted, SymbolicPorts.history, List.map_map, List.flatMap_map,
-    Function.comp_def, ChoiceContext.ports_prefix related.ports] using h
+    Function.comp_def, ChoiceContext.ports_prefix related.ports] using! h
 
 theorem tracked (envs : Nat → Environment) (outside : Environment) (before after : State)
     (nodes : Nat → Cursor) (histories : Nat → ContextHistory.History) (count : Nat)
@@ -70,10 +70,10 @@ theorem lookup (envs : Nat → Environment) (outside : Environment) (before afte
     (initial (nodes 0) input)
   have accepted := accepted_repeat index patch
     ((ChoiceContext.ports before after).map source) older
-    (by simpa only [List.map_map, Function.comp_def, escape] using accepted) count
+    (by simpa only [List.map_map, Function.comp_def, escape] using! accepted) count
   have result := SymbolicPorts.Tracks.lookup outside (nodes count).family _ _ valid index patch
-    (by simpa only [List.map_map, Function.comp_def, escape] using accepted)
-  simpa only [last] using result
+    (by simpa only [List.map_map, Function.comp_def, escape] using! accepted)
+  simpa only [last] using! result
 
 /-- Omit barriers only when the compiler proves that the loop is statically empty. -/
 def summary (lo hi : IdxExpr) (before after : State) (older : List Export) : List Export :=

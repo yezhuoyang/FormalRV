@@ -68,7 +68,7 @@ theorem exact_parents (env : Environment) :
     inside.ledger (by decide) compiled.accepted (inside_allocated env).covered
     (inside_allocated env).separated (imported env)
   simpa only [compiled_factors, ScopedLoweringParents.offset, RelocatedParents.actual_target]
-    using relocated.2
+    using! relocated.2
 
 def interleaved : State :=
   ((({} : State).prepare 1 true .tState (.lit 0)).prepare 2 true .yState (.lit 1)).prepare

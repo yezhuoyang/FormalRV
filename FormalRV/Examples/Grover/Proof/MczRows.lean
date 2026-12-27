@@ -628,8 +628,8 @@ theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact mcz_branch F dim m0 anc j _
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     hanc hdim (List.mem_range.mp hj)
 
@@ -801,8 +801,8 @@ theorem mcz_correct_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact mcz_branch_n2 F dim anc j _
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     hanc hdim (List.mem_range.mp hj)
 

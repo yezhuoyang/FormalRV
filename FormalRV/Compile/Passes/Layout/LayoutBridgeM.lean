@@ -208,7 +208,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have hgvΓ' : gv ∉ (toLState I Γ Δ).freeVars := by rw [freeVars_toLState]; exact hgvΓ
         have hevΓ' : ev ∉ (⟨Γ₁.cur, (toLState I Γ Δ).recs, (toLState I Γ Δ).ports, Γ₁.blk,
             (toLState I Γ Δ).mirror⟩ : LState).freeVars := by
-          simpa [LState.freeVars, toLState, liveFV] using hevΓ
+          simpa [LState.freeVars, toLState, liveFV] using! hevΓ
         have h := Lays.ite (fams := fams) (π := πm) (ck := ck) g gv ev hg hgfree hgv hev
           hgvΓ' hevΓ' hgvF hevF hgvC hevC hA' hB' hgv₁ hev₂
         convert h using 1
@@ -240,7 +240,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
           exact exportOK_of hS I b v ⟨Γ.cur.shift (.sub (.var v) lo) W, Γ.blk⟩ Γb
             (Δ.tripX rsums b (Resolve.rfamTrip ex lo v)) Δb e0 (hex e0 he0) (hexb e0 he0)
         have hexn' : ((ex.map (toExport I)).map (·.site.reg)).Nodup := by
-          simpa [List.map_map, Function.comp_def, toExport] using hexn
+          simpa [List.map_map, Function.comp_def, toExport] using! hexn
         have h := Lays.forRange (fams := fams) (π := πm) (ck := ck) W (ex.map (toExport I))
           hvd hlo hhi hvΓ' hvlo hvhi hvW hvF hvC hB hex' hexn' hpitch last hlast
         have hL : lastIf last v (.sub hi (.lit 1)) ((toLState I Γ Δ).tripX sums b (.sub (.var v) lo) W

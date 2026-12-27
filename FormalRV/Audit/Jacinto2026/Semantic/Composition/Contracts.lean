@@ -182,7 +182,7 @@ theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG
     have p4 := GEWordContract.gate_pairAction dim (Gate.X aB) (by show aB < dim; omega)
       (fun z ↦ z ^^^ 2 ^ aB) (fun z q _ ↦ GEFullStatePilot.x_gate_bits aB z q)
     have h := p4 0 0 (Nat.two_pow_pos _) (Nat.two_pow_pos _)
-    simpa [FormalRV.QParamSpec.BasisRail.gateCom] using h
+    simpa [FormalRV.QParamSpec.BasisRail.gateCom] using! h
   -- the first initialiser
   have hwA : 2 ^ aB < 2 ^ dim := Nat.pow_lt_pow_right (by norm_num) hdim
   have hcA : Cells (jcClearCells sB nS rb iR) (2 ^ aB) := by

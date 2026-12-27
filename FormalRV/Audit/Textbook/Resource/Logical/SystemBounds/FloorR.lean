@@ -369,7 +369,7 @@ theorem foldl_add_le_mem (f g : Nat → Cost) :
                 (l.foldl (fun acc k => acc + g k) seed2) := by
   intro l
   induction l with
-  | nil => intro _ seed1 seed2 h; simpa using h
+  | nil => intro _ seed1 seed2 h; simpa using! h
   | cons k ks ih =>
       intro hmem seed1 seed2 h
       simp only [List.foldl_cons]
@@ -439,12 +439,12 @@ theorem evalFloorR_congr (aenv : ArrEnv) :
   | rzAt k =>
       intro env1 env2 h
       have hk : ∀ s, (k.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using hs)
+        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using! hs)
       simp only [CostExpr.evalFloorR, GExpr.eval_congr_free aenv k env1 env2 hk]
   | crzAt k =>
       intro env1 env2 h
       have hk : ∀ s, (k.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using hs)
+        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using! hs)
       simp only [CostExpr.evalFloorR, GExpr.eval_congr_free aenv k env1 env2 hk]
   | iteE p a b iha ihb =>
       intro env1 env2 h
@@ -561,7 +561,7 @@ theorem evalFloorR_le_eval :
           · subst hvs; exact absurd hs hread
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have hfold := scale_le_foldl_add_mem _ _ _ hpoint ({} : Cost)
-        simpa [costEmptyAdd] using hfold
+        simpa [costEmptyAdd] using! hfold
   | sumDown v hi b ih =>
       intro env aenv hside
       simp only [CostExpr.eval, CostExpr.evalFloorR]
@@ -581,7 +581,7 @@ theorem evalFloorR_le_eval :
           · subst hvs; exact absurd hs hread
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have hfold := scale_le_foldl_add_mem _ _ _ hpoint ({} : Cost)
-        simpa [costEmptyAdd] using hfold
+        simpa [costEmptyAdd] using! hfold
 
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_le_eval
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_congr
@@ -1060,7 +1060,7 @@ theorem coprime_of_two_mul_eq_succ {y N : Nat} (hdouble : 2 * y = N + 1) : Nat.C
   have hdvdDouble : Nat.gcd y N ∣ 2 * y := Dvd.dvd.mul_left hdvdY 2
   rw [hdouble] at hdvdDouble
   have hdvdOne : Nat.gcd y N ∣ (N + 1) - N := Nat.dvd_sub hdvdDouble hdvdN
-  simpa using hdvdOne
+  simpa using! hdvdOne
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.coprime_of_two_mul_eq_succ
 

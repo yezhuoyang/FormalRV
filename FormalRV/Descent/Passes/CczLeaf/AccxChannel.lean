@@ -266,7 +266,7 @@ theorem accx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n
       ComFresh w (zFrame cfg ae dim env g) := fun w g hw ↦ by
     refine fresh_frameCom cfg ae dim env _ _ (fun f hf ↦ ?_)
     simp only [List.mem_singleton] at hf; subst hf
-    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using hw
+    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using! hw
   have hlt := accx_data_lt aB S mB hx hy hz hp1 hq1 hp2 hq2 hp3 hq3 hda hdb hdc hA
   rw [accxAllocCom_channel cfg ae dim env st m site a b c n S hn hs qa qb qc x y z p1 q1 p2 q2
     p3 q3 hqa hqb hqc hx hy hz hp1 hq1 hp2 hq2 hp3 hq3]

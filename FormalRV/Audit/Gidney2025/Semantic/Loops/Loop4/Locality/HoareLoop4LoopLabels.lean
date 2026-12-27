@@ -88,10 +88,10 @@ theorem lab0_zero_records (v : String → Nat)
     lab0 v (fun k ↦ z.testBit k) a r q = false := by
   rw [← lab0_stepValues v z a r 0 0 hz]
   have hz' : z < 2 ^ stepValues v 0 0 "cb" := by
-    simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using hz
+    simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using! hz
   by_cases hb : q < stepValues v 0 0 "cb" + stepSize (stepValues v 0 0)
   · exact HoareLoop4StepCoherent.lab0_rec _ _ _ _ h q
-      ⟨by simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using hq, hb⟩
+      ⟨by simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using! hq, hb⟩
   · exact HoareLoop4StepRecordConsume.lab0_zero_above _ h z a r q hz' (by omega)
 
 theorem lab0_meets_output (v : String → Nat)

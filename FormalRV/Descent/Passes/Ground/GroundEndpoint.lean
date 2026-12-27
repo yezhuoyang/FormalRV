@@ -44,7 +44,7 @@ def CallFree : QParamPPMAST → Bool
 theorem callFree_seqAll : ∀ L : List QParamPPMAST, (∀ x ∈ L, CallFree x = true) →
     CallFree (QParamPPMAST.seqAll L) = true
   | [], _ => rfl
-  | [x], h => by simpa [QParamPPMAST.seqAll] using h x (by simp)
+  | [x], h => by simpa [QParamPPMAST.seqAll] using! h x (by simp)
   | x :: y :: L, h => by
       simp only [QParamPPMAST.seqAll, CallFree, Bool.and_eq_true]
       exact ⟨h x (by simp), callFree_seqAll (y :: L) (fun z hz ↦ h z (by simp_all))⟩

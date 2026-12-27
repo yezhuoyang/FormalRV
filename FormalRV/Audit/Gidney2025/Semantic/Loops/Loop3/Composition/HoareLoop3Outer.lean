@@ -79,7 +79,7 @@ theorem outer_app_value (u F : Nat) (c : Ctx) (U W B I X R : SExpr) (w wb i x : 
         (((T.gr i) ^ (x % 2 ^ (2 * w)) % T.pr i : Nat) : ℂ) := by
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc previous = (u : ℂ) := by
-      simpa only [Nat.add_sub_cancel] using
+      simpa only [Nat.add_sub_cancel] using!
         valN_sub gDefs f cc _ _ (u + 1) 1 (vu f) (evalF_lit_any _ _ _ _) (by omega)
     have vj (f : Nat) : SExpr.evalF gDefs f cc roundIndex = ((u + 2 : Nat) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (vprev f) (evalF_lit_any _ _ _ _)

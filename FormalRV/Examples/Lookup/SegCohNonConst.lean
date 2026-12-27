@@ -355,7 +355,7 @@ theorem block_run_gen
         = uc_eval (BaseUCom.X r : BaseUCom dim) * (Q * v) := by
     have h := congrArg (fun M : Square dim => M * (Q * v))
       (recC5g dim an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
@@ -997,7 +997,7 @@ theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
       (by intro r hr; rw [show recBand 5 1 = [5] from rfl] at hr; simp at hr; omega)
       (by intro j hj; interval_cases j; exact hv1)
       (by intro r hr; rw [show recBand 5 1 = [5] from rfl] at hr
-          have : r = 5 := by simpa using hr
+          have : r = 5 := by simpa using! hr
           subst this; exact hv5)
   rw [show recBand 5 1 = [5] from rfl,
     show ((2 : ℂ) ^ (2 ^ 1 - 1))⁻¹ = (2 : ℂ)⁻¹ from by norm_num] at key
@@ -1029,7 +1029,7 @@ theorem wordMap_word2_ne_wordMap_const (addrB p0 p1 : Nat)
   have hp0 : p0 = tg := by
     refine flipAt_eq_target p0 tg (fun _ => false) rfl ?_
     have hx := hEq' (fun _ => false)
-    simpa using hx
+    simpa using! hx
   have hp1 : p1 = tg := by
     refine flipAt_eq_target p1 tg (update (fun _ => false) addrB true)
       (update_neq _ addrB p1 true (Ne.symm ha1)) ?_

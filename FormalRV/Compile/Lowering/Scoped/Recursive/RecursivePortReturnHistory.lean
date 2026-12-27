@@ -165,7 +165,7 @@ theorem Transition.scoped (h : Transition effects input.matching output.matching
         obtain rfl := List.mem_singleton.mp member
         simp [ScopedPortRelocation.move, SymbolicPorts.Represents]
       · simpa only [ScopedPortHistory.writes, List.flatMap_cons, List.flatMap_nil,
-          List.append_nil] using same
+          List.append_nil] using! same
 
 /-- Accepted replay supplies the native stub's preparation return, with no supplied port
 history and with the same reserved-versus-active distinction as ordinary scoped calls. -/

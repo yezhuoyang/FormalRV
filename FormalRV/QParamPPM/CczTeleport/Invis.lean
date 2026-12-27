@@ -47,7 +47,7 @@ theorem trace_recs {O : Square dim} {m₁ m₂ m₃ s₁ s₂ s₃ : Nat}
 
 private theorem col_sq (s : ℂ) (hs : s * star s = 1) :
     (FormalRV.Compile.Passes.Fusion.col 1 s)ᴴ * FormalRV.Compile.Passes.Fusion.col 1 s = (2 : ℂ) • proj0 := by
-  have hs' : (starRingEnd ℂ) s * s = 1 := by rw [mul_comm]; simpa [Complex.star_def] using hs
+  have hs' : (starRingEnd ℂ) s * s = 1 := by rw [mul_comm]; simpa [Complex.star_def] using! hs
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [FormalRV.Compile.Passes.Fusion.col, proj0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>

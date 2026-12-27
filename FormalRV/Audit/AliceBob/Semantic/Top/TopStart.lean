@@ -116,7 +116,7 @@ theorem ab_start_inv : StartInv T u C := by
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
   have hwα : ∀ s, cα.lookupVar s = (uA u s : ℂ) := fun s ↦ by
-    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using hw s
+    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using! hw s
   have hamp : ∀ n, cα.lookupAmp "α" n = α1 u n := OnePrimeFramed.ampC_lookup _ _
   have hokA : OnePrimeFramed.Subst.okP gDefs [] [] [] abarow.requires = true := by decide
   have hrα : SProp'.holds gDefs (aFuel F (uA u)) cα abarow.requires :=

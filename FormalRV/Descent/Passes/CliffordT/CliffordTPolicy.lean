@@ -185,7 +185,7 @@ theorem dataAxis_itemAxis {D : Nat} {f : PFactorS} {rest : List PFactorS}
         rcases hg with rfl | hg
         · exact h.quantum f (by simp)
         · exact h.quantum g (by simp [hg]),
-      by simpa [itemAxis, wire_kind] using h.distinct,
+      by simpa [itemAxis, wire_kind] using! h.distinct,
       fun g hg ↦ by
         simp only [itemAxis, List.mem_cons] at hg
         rcases hg with rfl | hg
@@ -385,7 +385,7 @@ theorem ct_cert (hcerts : CertsOK) :
       intro r hr; simp only [List.mem_singleton] at hr; subst hr; exact hok.axis
     have := block_synth genv ae cfg hL [reqRot q] hp hd
       (idealRotations dim [] ae off [reqRot q]) 0 (fun h ↦ h) st bb am hst
-    simpa [ctEps, hm] using this
+    simpa [ctEps, hm] using! this
   | word w f rest =>
     obtain ⟨e, he, hc, hqa⟩ := mode_word hm
     obtain ⟨hwe, hwn, hchk⟩ := hcerts e q.neg w hc
@@ -432,7 +432,7 @@ theorem ct_cert (hcerts : CertsOK) :
       exact h2.ideal_congr (fun ρ ↦ ideal_eq_conj ae off q ρ)
     have := block_synth genv ae cfg hL (wordRots w f rest) hp hd
       (idealRotations dim [] ae off [reqRot q]) (w.eps : ℝ) hI st bb am hst
-    simpa [ctEps, hm] using this
+    simpa [ctEps, hm] using! this
   | drop =>
     refine ⟨.nop, by simp [ctPolicy, hm], fun st bb am hst ↦ ⟨[.nop], bb, am, st,
       ⟨1, fun F hF ↦ ?_⟩, hst, le_rfl, le_rfl, ⟨Com.cskip, AllocatedAs.nop cfg st ae dim []⟩,
@@ -450,6 +450,6 @@ theorem ct_cert (hcerts : CertsOK) :
       rw [hUr]
       have := trunc_lowering (axis_herm (dim := dim) hok.axis) (axis_invol hD hok.axis) hO.1 hp
         (reqTheta ae q)
-      simpa [truncEps, mul_assoc] using this
+      simpa [truncEps, mul_assoc] using! this
 
 end FormalRV.Descent.Passes.CliffordT

@@ -145,7 +145,7 @@ theorem frame_closed (dim n Q AB MB M : Nat) (h : Regions dim n Q AB MB M)
     intro i j hi hj hij
     simp only [List.getElem_range]
     exact cell_junk_preserves dim n Q AB MB M h i j
-      (by simpa using hi) (by simpa using hj) (by omega)
+      (by simpa using! hi) (by simpa using! hj) (by omega)
   · intro k hk w hw
     exact List.mem_flatMap.mpr ⟨k,hk,hw⟩
 

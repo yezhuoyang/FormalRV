@@ -124,7 +124,7 @@ theorem init_chain (a : Idx → ℂ) :
     rw [lkRecs, mem_recs] at hw
     obtain ⟨k, hk, rfl⟩ := hw
     omega
-  have hlkd' : ∀ w ∈ lkRecs v ++ [], w < v "dim" := by simpa using hlkd
+  have hlkd' : ∀ w ∈ lkRecs v ++ [], w < v "dim" := by simpa using! hlkd
   have hlkW : ∀ w ∈ lkRecs v ++ [], ∀ q ∈ ([] : List Nat), q ≠ w :=
     fun w _ q hq ↦ absurd hq List.not_mem_nil
   have hrow1 := rows_of_exact (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
@@ -179,7 +179,7 @@ theorem init_chain (a : Idx → ℂ) :
     obtain ⟨k, _, hk⟩ := hm
     change v "dlogBase" + 1 + 3 * i = v "cb" + k at hk
     omega
-  have I3 := stage_plain [] (lkRecs v ++ ([] ++ [])) [] hnil (by simpa using hlkd) hnil
+  have I3 := stage_plain [] (lkRecs v ++ ([] ++ [])) [] hnil (by simpa using! hlkd) hnil
     (fun w _ q hq ↦ absurd hq List.not_mem_nil) hdnil (S0 v) _ _ _ I2 (fun _ ↦ True)
     (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
     (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v)) (fun _ ↦ 1) (cpMap v)

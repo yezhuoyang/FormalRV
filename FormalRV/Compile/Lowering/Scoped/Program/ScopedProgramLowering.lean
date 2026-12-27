@@ -97,7 +97,7 @@ theorem Lowered.ready (d : Lowered cfg scope offset above depth gadgets decls se
     PlacedAllocation.Ready env offset.logical above output.after.position.bindings := by
   induction d with
   | block body checked =>
-      simpa only [block] using PlacedRecursiveAllocation.ready body ready fresh
+      simpa only [block] using! PlacedRecursiveAllocation.ready body ready fresh
   | @range serial before binder lo hi source sourceLo sourceHi
       result accepted indexedLo indexedHi checked hygiene =>
       have returned := ScopedLoopReservation.ready ready fresh lo hi
@@ -143,7 +143,7 @@ theorem Lowered.correct_context (d : Lowered cfg scope offset above depth gadget
         (leftReplay.nonempty nonempty) leftValid leftFloors (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors⟩
       simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
 
 theorem Lowered.correct (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠ [])

@@ -63,7 +63,7 @@ theorem factory_contract (h : OpImage ρ fromEnv toEnv source target) :
     have hold := h.hold timing
     rw [h.kind] at hold
     simp only [found, h.qubits, h.work, List.length_map]
-    simpa only [kind] using congrArg (fun duration ↦
+    simpa only [kind] using! congrArg (fun duration ↦
       (0 < contract.outputQubits && 0 < contract.workspaceQubits &&
         0 < contract.minimumLatencyNs && contract.minimumLatencyNs ≤ duration &&
         (Lifetimes.keysOf fromEnv 1 source.qubits).length == contract.outputQubits &&
@@ -100,7 +100,7 @@ theorem service_peak {sources targets : List SysOp}
   change targets.map (fun op ↦ Laws.loadAt _ (traceWindows timing toEnv targets)
       (op.startAt.toNs toEnv)) = _
   simp_rw [loads]
-  simpa only [List.map_map, Function.comp_def] using
+  simpa only [List.map_map, Function.comp_def] using!
     congrArg (List.map (Laws.loadAt
       (weight timing fromEnv axis (extra := VerifiedResources.factoryDemand factories))
       (traceWindows timing fromEnv sources))) starts
@@ -118,7 +118,7 @@ theorem service_check {sources targets : List SysOp}
     induction images with
     | nil => rfl
     | cons h tail ih =>
-      simpa only [traceWindows, List.map_cons, List.all_cons, h.start, h.hold timing] using
+      simpa only [traceWindows, List.map_cons, List.all_cons, h.start, h.hold timing] using!
         congrArg (fun rest ↦ _ && rest) ih
   simp only [GadgetServices.check, windows, service_peak ρ timing factories images]
 

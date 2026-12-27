@@ -40,7 +40,7 @@ theorem sum_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (name : String)
     · simp only [List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, hpos, by simp⟩
-    · simpa only [Nat.cast_zero] using (hbody 0 hpos).mpr hp
+    · simpa only [Nat.cast_zero] using! (hbody 0 hpos).mpr hp
 
 theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (coef phase : SExpr) (w : Writer) (q : Nat)
@@ -53,14 +53,14 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
     (Nat.two_pow_pos _)
   intro z hz
   have hw0 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
   apply sum_mem_const defs F _ "addr" _ _ (2 ^ (2 * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw0)))
     (Nat.two_pow_pos _)
   intro ad had
   have hw1 : ((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).lookupVar "w3" =
-      (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
+      (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
   apply sum_mem_const defs F _ "x" _ _ (2 ^ v "w3") q P
     (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))
     (Nat.two_pow_pos _)
@@ -68,7 +68,7 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
   have hw2 : Ctx.lookupVar
       (((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).withVar "x" (x : ℂ))
       "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
   apply sum_mem_const defs F _ "y" _ _ (2 ^ v "w3") q P
     (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2))
     (Nat.two_pow_pos _)
@@ -76,7 +76,7 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
   have he : Ctx.lookupVar (Ctx.withVar
       (((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).withVar "x" (x : ℂ))
       "y" (y : ℂ)) "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
   apply sum_mem_const defs F _ "b" _ _ (2 ^ (v "ell" + 1)) q P
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (evalF_lit_any _ _ _ _)))

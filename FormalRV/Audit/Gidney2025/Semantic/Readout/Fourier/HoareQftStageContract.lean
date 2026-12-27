@@ -141,10 +141,10 @@ theorem slot_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
   have hlo := valN_sub gDefs F c _ _ _ _ hmb ht hafter
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have hw := RecordPlacement.relative_range_wires gDefs F c _ _ (v "mb") 1
-    (by simpa only [hc.record_base] using hafter)
-    (by simpa only [hc.record_base] using valN_toN hlo)
-    (by simpa only [hc.record_base] using valN_toN hhi')
-  simpa [recordSlot, strideWires] using hw
+    (by simpa only [hc.record_base] using! hafter)
+    (by simpa only [hc.record_base] using! valN_toN hlo)
+    (by simpa only [hc.record_base] using! valN_toN hhi')
+  simpa [recordSlot, strideWires] using! hw
 
 theorem row_context (F : Nat) (v : String → Nat) (env : VarEnv)
     (hv : ∀ n ∈ names,
@@ -154,7 +154,7 @@ theorem row_context (F : Nat) (v : String → Nat) (env : VarEnv)
   have ht := valN_toN (valN_var gDefs F
     (blockCtx gQftStageReq gDefs F (v "dim") env) "top" _ (hv _ (by simp [names])))
   have hq : gQftStageReq.qWidth = some (.var "top") := rfl
-  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using ht
+  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using! ht
 
 theorem output_cells (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (r : Nat)
     (hr : c.lookupVar "r" = (r : ℂ)) :

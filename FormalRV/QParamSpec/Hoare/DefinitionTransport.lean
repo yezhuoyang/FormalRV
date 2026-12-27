@@ -69,7 +69,7 @@ theorem assertionHolds_defEnv_congr (de₁ de₂ : DefEnv) (names : List String)
     | some w =>
       have he : p.ket = .w w := asWriter_spec hw
       exact satisfiesWriter_defEnv_congr de₁ de₂ names hag hcl fuel dim w
-        (by simpa only [Assertion.appsOf, he, Ket.appsOf] using hp) c ρ
+        (by simpa only [Assertion.appsOf, he, Ket.appsOf] using! hp) c ρ
 
 /-- Universal contracts transport only when their guards also agree at every binder context.
 This does not promote a prepared-input proof to a universal contract. -/
@@ -87,16 +87,16 @@ theorem block_defEnv_fields_congr (b₁ b₂ : SpecBlock) (de₁ de₂ : DefEnv)
     exact happs x (by simp only [SpecBlock.appsOf, List.mem_append]; exact Or.inl hx)
   have hA : ∀ p ∈ b₁.assumes.toList, ∀ x ∈ Assertion.appsOf p, x ∈ names := by
     intro p hp x hx
-    have hp' : b₁.assumes = some p := by simpa using hp
+    have hp' : b₁.assumes = some p := by simpa using! hp
     apply happs x
     simp only [SpecBlock.appsOf, List.mem_append]
-    exact Or.inr (Or.inl (by simpa only [hp', Option.map_some, Option.getD_some] using hx))
+    exact Or.inr (Or.inl (by simpa only [hp', Option.map_some, Option.getD_some] using! hx))
   have hE : ∀ p ∈ b₁.ensures.toList, ∀ x ∈ Assertion.appsOf p, x ∈ names := by
     intro p hp x hx
-    have hp' : b₁.ensures = some p := by simpa using hp
+    have hp' : b₁.ensures = some p := by simpa using! hp
     apply happs x
     simp only [SpecBlock.appsOf, List.mem_append]
-    exact Or.inr (Or.inr (by simpa only [hp', Option.map_some, Option.getD_some] using hx))
+    exact Or.inr (Or.inr (by simpa only [hp', Option.map_some, Option.getD_some] using! hx))
   unfold Block
   rw [← hb]
   apply underBinders_defEnv_congr de₁ de₂ names hag hcl fuel _ hbapps

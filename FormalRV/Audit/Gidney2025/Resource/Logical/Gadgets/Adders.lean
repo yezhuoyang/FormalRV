@@ -244,14 +244,14 @@ theorem gPrepMaskedP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (genv := gGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [WE, pE, flagE] hm rfl hsub (gMaskCell pv) hcell
   rw [show ((GExpr.lit (WE.eval eenv aenv)).eval eenv aenv
-              - (GExpr.lit 0).eval eenv aenv) = Wv from by simpa using hWE] at hloop
+              - (GExpr.lit 0).eval eenv aenv) = Wv from by simpa using! hWE] at hloop
   show (elabAt gGadgets aenv (f + 2 + 2) eenv
     (Circ.call "prepMaskedP" [WE, pE, flagE] m)).costN? 0 lenv aenv = _
   rw [hloop]
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount pv Wv
+  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount pv Wv
 
 theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE dE : GExpr) (m : MapExpr) (hm : m.isId = true) (Wv dv : Nat)
@@ -293,14 +293,14 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (genv := gGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [WE, dE] hm rfl hsub (gMaskCell dv) hcell
   rw [show ((GExpr.lit (WE.eval eenv aenv)).eval eenv aenv
-              - (GExpr.lit 0).eval eenv aenv) = Wv from by simpa using hWE] at hloop
+              - (GExpr.lit 0).eval eenv aenv) = Wv from by simpa using! hWE] at hloop
   show (elabAt gGadgets aenv (f + 2 + 2) eenv
     (Circ.call "prepConst" [WE, dE] m)).costN? 0 lenv aenv = _
   rw [hloop]
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
+  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
 
 /-- ANTI-VACUITY FOR §12b, AND IT SEPARATES THE THREE POPCOUNTS.  `p = 0 / 5 / 7` at width 4
     gives `0 / 2 / 3` Cliffords — if the walk were blind to the bit test these would collapse. -/

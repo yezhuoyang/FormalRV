@@ -122,7 +122,7 @@ theorem iar_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
   by_cases hi : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withIAR]
   · simpa [Ctx.withVar, Ctx.lookupVar, withIAR, hr, ha, hi, Ne.symm hr, Ne.symm ha,
-      Ne.symm hi] using hv s
+      Ne.symm hi] using! hv s
 
 theorem fuel_iar (F : Nat) (v : String → Nat) (i a r : Nat) : fuel F (withIAR v i a r) = fuel F v :=
   rfl

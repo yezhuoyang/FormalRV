@@ -116,7 +116,7 @@ theorem compute_on_family (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Na
     intro q hq
     simp only [above, List.mem_filter, List.mem_range, decide_eq_true_eq] at hq
     omega
-  simpa only [hz, forgetRest_nil] using he
+  simpa only [hz, forgetRest_nil] using! he
 
 theorem release_on_marginal (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -218,12 +218,12 @@ theorem release_on_family (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Na
       (superOf (v "dim") S α
         (fun i ↦ label v false (HoareProductReleaseFamily.member v (canon i)))) := by
   have hp : v "ppBase" + 2 ^ v "k" ≤ HoareProductReleaseFamily.keepBase v := by
-    simpa only [hfull] using hcb
+    simpa only [hfull] using! hcb
   have hm : HoareProductReleaseFamily.keepBase v ≤ v "cb" := hfull.le
   have hh := release_on_marginal b F c v hv hsep hp hm hfit hpre hpost S α canon hcan C
     (superOf (v "dim") S α
       (fun i ↦ label v true (HoareProductReleaseFamily.member v (canon i)))) rfl row
-  simpa only [hfull] using hh
+  simpa only [hfull] using! hh
 
 #verify_clean fiberAmp_encode
 #verify_clean prepared_family

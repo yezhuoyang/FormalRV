@@ -353,7 +353,7 @@ theorem lookupVar_integral {c : Ctx} (hc : CtxIntegral c) (s : String) :
   unfold Ctx.lookupVar
   cases h : (c.vars.find? (fun p => p.1 == s)) with
   | none => exact ⟨0, by simp⟩
-  | some p => obtain ⟨z, hz⟩ := hc p (List.mem_of_find?_eq_some h); exact ⟨z, by simpa using hz⟩
+  | some p => obtain ⟨z, hz⟩ := hc p (List.mem_of_find?_eq_some h); exact ⟨z, by simpa using! hz⟩
 
 /-- **THE SYNTACTIC DISCHARGER FOR INTEGRALITY.**
 
@@ -394,7 +394,7 @@ theorem integral_of_intArith {de : DefEnv} {f : Nat} {c : Ctx} (hc : CtxIntegral
   | .lit n, _ => ⟨(n : ℤ), by rw [evalF_lit_any]; push_cast; ring⟩
   | .var v, _ => by rw [evalF_var_any]; exact lookupVar_integral hc v
   | .neg a, h => by
-      obtain ⟨z, hz⟩ := integral_of_intArith hc a (by simpa [SExpr.intArith] using h)
+      obtain ⟨z, hz⟩ := integral_of_intArith hc a (by simpa [SExpr.intArith] using! h)
       exact ⟨-z, by rw [evalF_neg_any, hz]; push_cast; ring⟩
   | .add a b, h => by
       simp only [SExpr.intArith, Bool.and_eq_true] at h
@@ -469,7 +469,7 @@ theorem resourceIntegral_of_syntax {de : DefEnv} {f : Nat} {c : Ctx} {b : SpecBl
   intro k v hmem
   refine integral_of_intArith hc v ?_
   have := (List.all_eq_true.mp h) (k, v) hmem
-  simpa using this
+  simpa using! this
 
 /-- **THE SUMMED BLOCK.**  Keys of `B1`, each paired with `B1`'s expression PLUS `B2`'s for the
     same key.  A key `B2` does not carry is dropped — so `addRes` is total and needs no
@@ -486,11 +486,11 @@ theorem resourceIntegral_addRes {de : DefEnv} {f : Nat} {c : Ctx} {B1 B2 : SpecB
   simp only [SpecBlock.addRes, List.mem_filterMap, Option.map_eq_some_iff] at hmem
   obtain ⟨p, hp, q, hq, hpq⟩ := hmem
   obtain ⟨rfl, rfl⟩ : k = p.1 ∧ v = SExpr.add p.2 q.2 := by
-    simpa [Prod.ext_iff] using hpq.symm
-  have hqk : q.1 = p.1 := by simpa using List.find?_some hq
+    simpa [Prod.ext_iff] using! hpq.symm
+  have hqk : q.1 = p.1 := by simpa using! List.find?_some hq
   have hq2 : (p.1, q.2) ∈ B2.resource := by
-    rw [← hqk]; simpa using List.mem_of_find?_eq_some hq
-  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using hp)
+    rw [← hqk]; simpa using! List.mem_of_find?_eq_some hq
+  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using! hp)
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
   exact ⟨a + b, by rw [evalF_add_any, ha, hb]; push_cast; ring⟩
 
@@ -503,14 +503,14 @@ theorem resourceSum_addRes {de : DefEnv} {fuel : Nat} {c : Ctx} {B1 B2 : SpecBlo
   simp only [SpecBlock.addRes, List.mem_filterMap, Option.map_eq_some_iff] at hmem
   obtain ⟨p, hp, q, hq, hpq⟩ := hmem
   obtain ⟨rfl, rfl⟩ : k = p.1 ∧ v = SExpr.add p.2 q.2 := by
-    simpa [Prod.ext_iff] using hpq.symm
+    simpa [Prod.ext_iff] using! hpq.symm
   have hqmem : q ∈ B2.resource := List.mem_of_find?_eq_some hq
-  have hqk : q.1 = p.1 := by simpa using List.find?_some hq
-  have hq2 : (p.1, q.2) ∈ B2.resource := by rw [← hqk]; simpa using hqmem
-  refine ⟨p.2, q.2, by simpa using hp, hq2, ?_⟩
-  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using hp)
+  have hqk : q.1 = p.1 := by simpa using! List.find?_some hq
+  have hq2 : (p.1, q.2) ∈ B2.resource := by rw [← hqk]; simpa using! hqmem
+  refine ⟨p.2, q.2, by simpa using! hp, hq2, ?_⟩
+  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using! hp)
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
-  simpa only [evalF_add_any] using toI_add_of_int ha hb
+  simpa only [evalF_add_any] using! toI_add_of_int ha hb
 
 /-- **THE N-ARY SEQUENCE RULE.**  `seq` against the block-former: the composite's block is
     BUILT, so a chain of any length needs no intermediate obligation and no per-step arithmetic.
@@ -769,7 +769,7 @@ theorem resourceSumOver_rejects_a_wrong_total (de : DefEnv) :
   -- NAME THE DETECTOR: the clause really reached is `(4 : ℤ) = 0 + 1 + 2`, i.e. the SUM of the
   --   three trips' values — not a membership failure, not a shape mismatch.
   have hfired : ((4 : Nat) : ℤ) = ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) := by
-    simpa [toI_natCast] using heq
+    simpa [toI_natCast] using! heq
   rw [show ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) = 3 from by decide] at hfired
   omega
 
@@ -1114,7 +1114,7 @@ theorem frame_of_commuting_replacement {dim : Nat} (P U V ρ : Square dim)
     _ = (V * P) * ρ * (V * P)ᴴ := by
           have : ((V * P)ᴴ * P) = (V * P)ᴴ := by
             have := congrArg Matrix.conjTranspose hPVP
-            simpa [Matrix.conjTranspose_mul, hPh, Matrix.mul_assoc] using this
+            simpa [Matrix.conjTranspose_mul, hPh, Matrix.mul_assoc] using! this
           rw [this]
 
 /-- **THE FOLD RULE — a band survives a whole CHAIN if it survives each cell.**
@@ -1141,7 +1141,7 @@ theorem foldl_useq_preserves {dim : Nat} (P : Square dim) (g : Nat → BaseCom d
         = c_eval (L.foldl (fun a k => Com.useq a (g k)) acc) ρ := by
   intro L
   induction L with
-  | nil => intro _ acc ρ h; simpa using h
+  | nil => intro _ acc ρ h; simpa using! h
   | cons k t ih =>
       intro hstep acc ρ h
       -- one cell, then the rest from the extended accumulator

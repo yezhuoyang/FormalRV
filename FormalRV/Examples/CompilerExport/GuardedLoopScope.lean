@@ -32,7 +32,7 @@ theorem collected (count : Nat) :
           Prog.spine, readPrefix, ValidationTraversal.CallFrame.protocol,
           ValidationTraversal.offsetBand, Band.at, Environment.eval, inside, nexpr_eval,
           ih, reservations]
-  simpa [tree, GuardedTargetExecution.atoms] using aux (List.range count)
+  simpa [tree, GuardedTargetExecution.atoms] using! aux (List.range count)
 
 theorem source_bounds (count : Nat) : DynamicFileScope.sourceBounds 0 (expanded count) = true := by
   exact (source_requirements count).bounds.1

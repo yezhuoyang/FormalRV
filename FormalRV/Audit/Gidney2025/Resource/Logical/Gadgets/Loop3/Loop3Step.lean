@@ -72,7 +72,7 @@ theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   have hc := HoareLoop3A2ResourceArguments.call_cost eenv lenv f
     wE eE mdE dbE rbE abE pbE hbE jE kE tE rsE cbE mm hm
     w3v e mdv tv tb haenv hwE heE hmdE htE hw
-  simpa only [l3StepCost, l3StepCoreCost, cost_add_eq, Nat.add_zero] using hc
+  simpa only [l3StepCost, l3StepCoreCost, cost_add_eq, Nat.add_zero] using! hc
 
 /-! ### §22c The spec half — three `define`s, all three stated generally
 

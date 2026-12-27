@@ -112,7 +112,7 @@ theorem count_agree (c : Ctx) (m bits N aa ainv rec : Nat)
       c.lookupVar name = (((GExpr.var name).eval (shorEnv m bits N aa ainv rec) [] : Nat) : ℂ)) :
     AgreeOff countS countA (shorEnv m bits N aa ainv rec) [] c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using hs
+  · have : s ≠ "dim" := by simpa [countS] using! hs
     exact hv s this
   · simp [countA] at hn
 
@@ -351,7 +351,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, sh_outcomes_pin] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
 
 /-- **The printed success bound, evaluated**: a located run finds the order with probability
 at least `4 / (π² · K(N)) − E − L`, `K(N)` the largest `k` with `k! ≤ N`.  This is the

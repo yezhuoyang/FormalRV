@@ -49,7 +49,7 @@ theorem FileReceipt.quantum_complete
     (receipt.expanded input.ancillaFamily) receipt.replay receipt.scope layout.checked
     (PhysicalActionRequirements.all_checked cfg.code code layout _ actions)
     size dataBound capacity family ?_ initial.mapping initial.resolved initial.layout.injective
-  · simpa only [body, Option.getD_some] using sourceRequirements.bounds.2
+  · simpa only [body, Option.getD_some] using! sourceRequirements.bounds.2
 
 #verify_clean FileReceipt.quantum_complete
 

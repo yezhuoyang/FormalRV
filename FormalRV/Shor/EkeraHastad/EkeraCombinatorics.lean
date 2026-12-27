@@ -65,7 +65,7 @@ theorem cresid_reduction_exists (d j m ℓ : ℕ) :
   set v := Int.bmod ((d : ℤ) * j) (2 ^ m) with hv
   have hdvd : (2 ^ m : ℤ) ∣ ((d : ℤ) * j - v) := by
     have := @Int.dvd_self_sub_bmod ((d : ℤ) * j) (2 ^ m)
-    simpa [hv] using this
+    simpa [hv] using! this
   obtain ⟨t, ht⟩ := hdvd
   refine ⟨(-t) % 2 ^ ℓ, Int.emod_nonneg _ (by positivity), Int.emod_lt_of_pos _ (by positivity), ?_⟩
   set q := (-t) / 2 ^ ℓ with hq
@@ -132,7 +132,7 @@ theorem eh_good_pair_iff (d j m ℓ : ℕ) (hm : 2 ≤ m) :
     have hg : |Int.bmod ((d : ℤ) * j + 2 ^ m * k) (2 ^ (ℓ + m))| ≤ 2 ^ (m - 2) := hgood
     have hred := cresid_reduction_forward d j m ℓ k hm hg
     have : |Int.bmod ((d : ℤ) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by rw [← hred]; exact hg
-    simpa [cresid] using this
+    simpa [cresid] using! this
   · intro hsmall
     obtain ⟨k, hk0, hklt, hkeq⟩ := cresid_reduction_exists d j m ℓ
     -- k is in [0, 2^ℓ); take its natAbs (it is nonneg).
@@ -145,7 +145,7 @@ theorem eh_good_pair_iff (d j m ℓ : ℕ) (hm : 2 ≤ m) :
       have hkc : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg hk0
       show |Int.bmod ((d : ℤ) * j + 2 ^ m * (k.toNat : ℤ)) (2 ^ (ℓ + m))| ≤ 2 ^ (m - 2)
       rw [hkc, hkeq]
-      simpa [cresid] using hsmall
+      simpa [cresid] using! hsmall
 
 /-! ## §2. The modular inverse for odd `d` (the `κ = 0` bijection). -/
 
@@ -386,12 +386,12 @@ theorem count_good_pairs_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd : Odd d)
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨hj.1, ?_⟩
       have := (eh_good_pair_iff d j m ℓ hm).mp hj.2
-      simpa [cresid] using this
+      simpa [cresid] using! this
     · intro a _ b _ hab; exact hab
     · intro j hj
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨j, ⟨hj.1, ?_⟩, rfl⟩
-      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using hj.2
+      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using! hj.2
       exact (eh_good_pair_iff d j m ℓ hm).mpr this
   rw [hcong]
   exact count_good_j_lower_bound d m ℓ hm hd
@@ -673,12 +673,12 @@ theorem count_good_pairs_lower_bound_general (d m ℓ : ℕ) (hm : 2 ≤ m)
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨hj.1, ?_⟩
       have := (eh_good_pair_iff d j m ℓ hm).mp hj.2
-      simpa [cresid] using this
+      simpa [cresid] using! this
     · intro a _ b _ hab; exact hab
     · intro j hj
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨j, ⟨hj.1, ?_⟩, rfl⟩
-      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using hj.2
+      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using! hj.2
       exact (eh_good_pair_iff d j m ℓ hm).mpr this
   rw [hcong]
   exact count_general_j_lower_bound d m ℓ hm hd0 hdlt

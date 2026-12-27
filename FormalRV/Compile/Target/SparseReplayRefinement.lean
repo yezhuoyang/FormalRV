@@ -81,7 +81,7 @@ theorem dense_ceiling (d : DynamicPreparationMatch.Derivation code decls before 
               have bound := atom_ceiling h
               have eq := reserved c (by simp)
               simpa [top, cost, GuardedPreparationCursor.Cursor.matching,
-                GuardedPreparationCursor.Cursor.ports, eq] using bound
+                GuardedPreparationCursor.Cursor.ports, eq] using! bound
   | seq first second ih₁ ih₂ =>
       have left := ih₁ nonempty start reserved
       have right := ih₂ (dense_nonempty first nonempty)
@@ -92,7 +92,7 @@ theorem dense_ceiling (d : DynamicPreparationMatch.Derivation code decls before 
   | @guard before taken ctx site body target pair inside selector ih =>
       have bound := ih nonempty start reserved
       rw [top_spine, DynamicPreparationMatch.cost_spine] at bound
-      simpa [top, ceiling, cost, GuardedExecutionSimulation.reservations] using bound
+      simpa [top, ceiling, cost, GuardedExecutionSimulation.reservations] using! bound
 
 theorem atom_refinement
     (matched : PreparationMatch.Atom code decls before source target after)
@@ -114,7 +114,7 @@ theorem atom_refinement
       simpa [advance, gap, DynamicPreparationMatch.reserve,
         DynamicPreparationMatch.Cursor.ofMatching, GuardedPreparationCursor.Cursor.matching,
         GuardedPreparationCursor.Cursor.ports, PreparationExecution.Ports.band,
-        Nat.add_sub_of_le bound] using
+        Nat.add_sub_of_le bound] using!
           (PreparationMatch.Atom.preparation (before := before) (ctx := ctx)
             (species := species) (destination := destination) logical)
 
@@ -193,7 +193,7 @@ theorem refine_dense
       apply List.rel_append relateResult
       apply reserves_refinement related
       intro c hc
-      simpa only [reserved c hc] using bound
+      simpa only [reserved c hc] using! bound
 
 theorem dense_accepted
     (d : DynamicPreparationMatch.Derivation code decls before source (spine target) after)

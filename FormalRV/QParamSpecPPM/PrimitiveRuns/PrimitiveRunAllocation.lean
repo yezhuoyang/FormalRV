@@ -82,7 +82,7 @@ theorem commandFrom_channel {dim : Nat} (ss : List (Step dim)) (C : BaseCom dim)
     cases ss with
     | nil => rfl
     | cons t ts =>
-      simpa only [commandFrom, List.foldl_cons, rightCommand, c_eval_useq] using
+      simpa only [commandFrom, List.foldl_cons, rightCommand, c_eval_useq] using!
         ih (Com.useq C s.command) ρ
 
 theorem allocated_right (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (dim : Nat)

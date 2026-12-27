@@ -387,7 +387,7 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
       rw [forgetRest_append, forgetRest_append]
       exact congrArg (forgetRest (v "dim") B)
         (step_pair 0 aenv (HoareLoop3A2ParentCall.context c v (u + 2) k) (stepV v u k) hvs hts
-          hrs hreq s (by simpa [strideWires] using hs) f g hf hg))
+          hrs hreq s (by simpa [strideWires] using! hs) f g hf hg))
   have hWN : recW v u k ++ strideWires (stepV v u k "rslot") 1 1 = recW v u (k + 1) := by
     rw [recW_succ]
     simp only [strideWires, List.range_one, List.map_cons, List.map_nil, Nat.mul_zero,

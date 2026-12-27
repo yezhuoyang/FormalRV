@@ -98,7 +98,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
         | ok right =>
             have same : result = ⟨right.after, right.nextName, .seq left.output right.output⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
             exact .seq (firstIH state serial left hl) (secondIH left.after left.nextName right hr)
   case ite predicate first second firstIH secondIH =>
@@ -111,7 +111,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
             have same : result =
                 ⟨choice.after state, serial + 1, .choice serial guard choice⟩ := by
               simpa [lower, hi, hc, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
             exact .choice hi hc
   all_goals
@@ -159,7 +159,7 @@ theorem Lowered.correct (d : Lowered cfg state serial source result) (env : Envi
         secondIH middle positive rounds conditions.2 (leftReplay.nonempty nonempty) leftValid
       refine ⟨after, ?_, rightValid, leftHistory.trans rightHistory⟩
       simpa only [Output.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
 
 theorem correct (cfg : Config) (state : State) (serial : Nat) (source : QParamPPMAST)
     (result : Result) (accepted : lower cfg state serial source = .ok result)

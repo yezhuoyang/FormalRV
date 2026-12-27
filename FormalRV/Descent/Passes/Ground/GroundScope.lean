@@ -39,22 +39,22 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
       rw [ih' _ _ _ _ ha]
       simp only [Option.bind_some]
       rw [ih' _ _ _ _ hb]
-      simpa using h
+      simpa using! h
     | cond c b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
       rw [ih' _ _ _ _ hb]
-      simpa using h
+      simpa using! h
     | condNot c b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
       rw [ih' _ _ _ _ hb]
-      simpa using h
+      simpa using! h
     | embed o b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
       rw [ih' _ _ _ _ hb]
-      simpa using h
+      simpa using! h
     | ite c a b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨a', n1, am1⟩, ha, h⟩ := Option.bind_eq_some_iff.mp h
@@ -62,7 +62,7 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
       rw [ih' _ _ _ _ ha]
       simp only [Option.bind_some]
       rw [ih' _ _ _ _ hb]
-      simpa using h
+      simpa using! h
     | forRange v lo hi b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨w', n1, am1⟩, hw, h⟩ := Option.bind_eq_some_iff.mp h
@@ -77,7 +77,7 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
         rw [ite_eq_right hl]
         obtain ⟨⟨b', n2, am2⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         rw [ih' _ _ _ _ hb]
-        simpa using h
+        simpa using! h
     | forRangeH v lo hi b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨w', n1, am1⟩, hw, h⟩ := Option.bind_eq_some_iff.mp h
@@ -92,7 +92,7 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
         rw [ite_eq_right hl]
         obtain ⟨⟨b', n2, am2⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         rw [ih' _ _ _ _ hb]
-        simpa using h
+        simpa using! h
     | forRangeDown v hi b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨w', n1, am1⟩, hw, h⟩ := Option.bind_eq_some_iff.mp h
@@ -107,7 +107,7 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
         rw [ite_eq_right hl]
         obtain ⟨⟨b', n2, am2⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         rw [ih' _ _ _ _ hb]
-        simpa using h
+        simpa using! h
     | call name args place =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨d, hd, h⟩ := Option.bind_eq_some_iff.mp h
@@ -119,8 +119,8 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
         rw [ite_eq_right har]
         obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         rw [ih' _ _ _ _ hb]
-        simpa using h
-    | _ => simpa [inlineAt] using h
+        simpa using! h
+    | _ => simpa [inlineAt] using! h
 
 /-! ## Scoping a ground list, instruction by instruction -/
 
@@ -150,7 +150,7 @@ theorem scopeL_mono (genv : PPMGadgetEnv) (f g : Nat) (hfg : f ≤ g) :
       rw [inlineAt_mono genv f base am p _ hp g hfg]
       simp only [Option.bind_some]
       rw [scopeL_mono genv f g hfg ps b1 am1 _ hps]
-      simpa using h
+      simpa using! h
 
 theorem scopeL_append (genv : PPMGadgetEnv) (fuel : Nat) :
     ∀ (A B A' B' : List QParamPPMAST) (b0 b1 b2 : GExpr) (am0 am1 am2 : AMap),
@@ -160,7 +160,7 @@ theorem scopeL_append (genv : PPMGadgetEnv) (fuel : Nat) :
   | [], B, A', B', b0, b1, b2, am0, am1, am2, hA, hB => by
       simp only [scopeL, Option.some.injEq, Prod.mk.injEq] at hA
       obtain ⟨rfl, rfl, rfl⟩ := hA
-      simpa using hB
+      simpa using! hB
   | p :: ps, B, A', B', b0, b1, b2, am0, am1, am2, hA, hB => by
       simp only [scopeL, Option.bind_eq_bind] at hA
       obtain ⟨⟨p', c1, cm1⟩, hp, hA⟩ := Option.bind_eq_some_iff.mp hA
@@ -186,7 +186,7 @@ theorem inlineAt_seqAll (genv : PPMGadgetEnv) (F : Nat) :
       obtain ⟨⟨p', b1, am1⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
       simp only [Option.bind_some, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl, rfl⟩ := h
-      simpa [QParamPPMAST.seqAll] using inlineAt_mono genv F base am p _ hp _ (by omega)
+      simpa [QParamPPMAST.seqAll] using! inlineAt_mono genv F base am p _ hp _ (by omega)
   | p :: q :: ps, L', base, b', am, am', h => by
       simp only [scopeL, Option.bind_eq_bind] at h
       obtain ⟨⟨p', b1, am1⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
@@ -207,7 +207,7 @@ theorem inlineAt_seqAll (genv : PPMGadgetEnv) (F : Nat) :
       have hpF := inlineAt_mono genv F base am p _ hp (F + (ps.length + 2)) (by omega)
       have ihF : inlineAt genv (F + (ps.length + 2)) b1 am1 (QParamPPMAST.seqAll (q :: ps)) =
           some (QParamPPMAST.seqAll (q' :: qs''), b2, am2) := by
-        simpa [Nat.add_assoc] using ih
+        simpa [Nat.add_assoc] using! ih
       rw [inlineAt_app, hpF]
       simp only [Option.bind_some]
       rw [ihF]

@@ -272,7 +272,7 @@ theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     ∀ (e : GExpr) (s : SExpr), sidx e = .ok s → gOK S A e = true →
       SExpr.evalF de fuel c s = (e.eval env ae : ℂ)
   | .var v, s, hs, he => by
-      cases hs; exact (evalF_var_any de fuel c v).trans (h.1 v (by simpa [gOK] using he))
+      cases hs; exact (evalF_var_any de fuel c v).trans (h.1 v (by simpa [gOK] using! he))
   | .lit n, s, hs, _ => by cases hs; exact evalF_lit_any de fuel c n
   | .add a b, s, hs, he | .sub a b, s, hs, he | .mul a b, s, hs, he | .div a b, s, hs, he
   | .pow a b, s, hs, he | .mod a b, s, hs, he => by
@@ -328,9 +328,9 @@ theorem AgreeOff.withVar {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : C
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
   · by_cases e : v = s
     · subst e; simp [Ctx.lookupVar, Ctx.withVar, nexpr_eval]
-    · have hb : (v == s) = false := by simpa using e
-      simpa [Ctx.lookupVar, Ctx.withVar, nexpr_eval, hb] using h.1 s hs
-  · simpa [Ctx.lookupArr, Ctx.withVar, nexpr_eval] using h.2 nm hn j
+    · have hb : (v == s) = false := by simpa using! e
+      simpa [Ctx.lookupVar, Ctx.withVar, nexpr_eval, hb] using! h.1 s hs
+  · simpa [Ctx.lookupArr, Ctx.withVar, nexpr_eval] using! h.2 nm hn j
 
 theorem find_zip_append {β : Type} (ps : List String) (vs : List β) (rest : List (String × β))
     (s : String) :
@@ -370,7 +370,7 @@ theorem AgreeOff.bind {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     cases hz : (ps.zip vals).find? (fun p ↦ p.1 == s) <;>
       cases hz' : (ps.zip (vals.map (fun n : Nat ↦ (n : ℂ)))).find? (fun p ↦ p.1 == s) <;>
       simp_all
-  · simpa [Ctx.lookupArr, nexpr_eval] using h.2 nm hn j
+  · simpa [Ctx.lookupArr, nexpr_eval] using! h.2 nm hn j
 
 /-! ## Soundness -/
 
@@ -468,7 +468,7 @@ theorem mapM_sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ct
           simp only [hss, pure, Except.pure, Except.ok.injEq] at hs
           subst hs
           simp only [List.map_cons, sidx_value h de fuel a sa hsa ha.1,
-            mapM_sidx_value h de fuel as ss' hss (by simpa using ha.2)]
+            mapM_sidx_value h de fuel as ss' hss (by simpa using! ha.2)]
 
 theorem renderPred_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     (h : AgreeOff S A env ae c) (de : DefEnv) (fuel : Nat) (p : GPred) (a b s : SExpr)
@@ -681,7 +681,7 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
         split at hl
         · simp only [pure, Except.pure, Except.ok.injEq] at hl
           subst hl
-          simpa [Lin.val] using htot
+          simpa [Lin.val] using! htot
         · cases hh : sidx hi with
           | error e => simp [hh, bind, Except.bind] at hl
           | ok sh =>
@@ -744,7 +744,7 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
         split at hl
         · simp only [pure, Except.pure, Except.ok.injEq] at hl
           subst hl
-          simpa [Lin.val] using htot
+          simpa [Lin.val] using! htot
         · cases hh : sidx hi with
           | error e => simp [hh, bind, Except.bind] at hl
           | ok sh =>
@@ -801,7 +801,7 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
           List.sum_nil, add_zero, zero_add]
         rw [evalF_idx_any, ve, toN_natCast]
         have := hw (e.eval env ae)
-        cases k <;> simpa [CountKind.gcount, reqCountL, reqCountT, litE, nexpr_eval] using this
+        cases k <;> simpa [CountKind.gcount, reqCountL, reqCountT, litE, nexpr_eval] using! this
     | gate _ => simp [inst] at hG
     | rot _ => simp [inst] at hG
     | frameC _ => simp [inst] at hG

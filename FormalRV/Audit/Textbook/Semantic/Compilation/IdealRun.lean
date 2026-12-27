@@ -102,7 +102,7 @@ theorem ideal_run_success
     have h2 := Complex.re_le_norm
       (eventProb shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (c_eval actual ρ) shPred)
     have h3 : ‖eventProb shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (c_eval actual ρ) shPred‖
-        ≤ 1 := by simpa [eventProb] using h1
+        ≤ 1 := by simpa [eventProb] using! h1
     exact h2.trans h3
 
 /-- **Anti-vacuity: the hypotheses hold at the unit's witness point.**  `m = 4`, `bits = 3`,

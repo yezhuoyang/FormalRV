@@ -361,7 +361,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (fun i hi ↦ by have := memB1 w hw; omega) (fun i hi ↦ by have := memB1 w hw; omega))
     (fun _ _ _ w hw ↦ absurd hw List.not_mem_nil)
     (fun k hk f _ ↦ HoareLoop3Coherent.keyL_branch _ _ _ _ _
-      (by simpa [hN, strideWires] using hk) f)
+      (by simpa [hN, strideWires] using! hk) f)
     (fun k f f' _ _ hag w hw hwB ↦ branch_pt _ _ _ _ _ _ _ w (hag w hw hwB))
     (fun k f f' _ _ hag ↦ by
       have hph : HoareXReadoutInstrument.phase (v "dlogBase") 3 (v "D") k f =
@@ -377,7 +377,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       f g hf hg)
     (fun k hk f g hf hg ↦ congrArg (forgetRest (v "dim") ([] ++ (Radd ++ B0)))
       (HoareLoop3Coherent.mx_pair F cr vr hcr rfl hgr (Nat.zero_le _) beta k
-        (by simpa [hN, strideWires] using hk) f g hf hg))
+        (by simpa [hN, strideWires] using! hk) f g hf hg))
   rw [List.nil_append, List.nil_append] at I5
   have I5' : BrInv N (Radd ++ B0) S
       (fun M x ↦ a x * mxPhi (v "dlogBase") 3 (v "D") M (g4 v tanf (sp x) (x0 x) (y x) j))

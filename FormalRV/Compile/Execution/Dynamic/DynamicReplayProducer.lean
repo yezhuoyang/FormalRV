@@ -55,11 +55,11 @@ def certify (code : CodeBlock) (decls : List (String × String × Nat))
             let inside ← certify code decls before body (spine target)
             if he : inside.rest = [] then
               have hc : spine target = inside.consumed := by
-                simpa only [he, List.append_nil] using inside.coverage
+                simpa only [he, List.append_nil] using! inside.coverage
               return ⟨inside.after ++ before.map
                 (fun c ↦ reserve c (GuardedExecutionSimulation.reservations target)),
                 [.guard [pair] target], rest, rfl,
-                .guard (by simpa only [hc] using inside.plan) hs⟩
+                .guard (by simpa only [hc] using! inside.plan) hs⟩
             else none
           else none
       | input => atomPrefix code decls before (.guard ctx site body) input
@@ -76,8 +76,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
   let checked ← certify code decls before source (spine target)
   if he : checked.rest = [] then
     have hc : spine target = checked.consumed := by
-      simpa only [he, List.append_nil] using checked.coverage
-    return ⟨checked.after, by simpa only [hc] using checked.plan⟩
+      simpa only [he, List.append_nil] using! checked.coverage
+    return ⟨checked.after, by simpa only [hc] using! checked.plan⟩
   else none
 
 /-- The produced executable plan recovers the independently interpreted physical target. -/
@@ -97,7 +97,7 @@ theorem Certificate.reservations (c : Certificate code decls [before] source tar
     (hs : state.cursor = before) :
     ∀ next ∈ c.plan.run leaf state,
       next.cursor.reserved = before.reserved + GuardedExecutionSimulation.reservations target := by
-  simpa only [DynamicPreparationMatch.cost_spine] using c.plan.reservations leaf state hs
+  simpa only [DynamicPreparationMatch.cost_spine] using! c.plan.reservations leaf state hs
 
 theorem plan_nonempty (p : Plan code decls before source target after) (hb : before ≠ []) :
     after ≠ [] := by
@@ -107,13 +107,13 @@ theorem plan_nonempty (p : Plan code decls before source target after) (hb : bef
     intro he
     have hh := h.length_eq
     rw [he, List.length_nil] at hh
-    exact hb (by simpa using hh)
+    exact hb (by simpa using! hh)
   | seq _ _ ih₁ ih₂ => exact ih₂ (ih₁ hb)
   | guard _ _ ih =>
     intro he
     have hh := congrArg List.length he
     simp only [List.length_append, List.length_nil, Nat.add_eq_zero_iff] at hh
-    exact ih hb (by simpa using hh.1)
+    exact ih hb (by simpa using! hh.1)
 
 private theorem certify_leaf_of_atom
     (head : PreparationMatch.Atom code decls first source target last)
@@ -180,7 +180,7 @@ theorem certify_complete (p : Plan code decls before source target after)
   | leaf h => exact certify_leaf_complete h hb rest
   | @seq before middle after first second left right a b ih₁ ih₂ =>
     rw [List.append_assoc, summary_seq, ih₁ hb (right ++ rest)]
-    simpa using congrArg (Option.map (fun r ↦ (r.1, left ++ r.2.1, r.2.2)))
+    simpa using! congrArg (Option.map (fun r ↦ (r.1, left ++ r.2.1, r.2.2)))
       (ih₂ (plan_nonempty a hb) rest)
   | @guard before taken ctx site body target pair inside selector ih =>
     have hi := ih hb []

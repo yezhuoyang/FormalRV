@@ -72,7 +72,7 @@ theorem Witness.independent (w : Witness code) (h : w.Valid) :
   intro a ha i
   have hd := congrArg (dot (w.dual i)) ha
   simp only [map_sum, map_smul, map_zero, h.1] at hd
-  simpa [smul_eq_mul] using hd
+  simpa [smul_eq_mul] using! hd
 
 /-- Reconstruction and basis selection prove equality with the actual declared row span. -/
 theorem Witness.span_eq (w : Witness code) (h : w.Valid) :
@@ -91,7 +91,7 @@ theorem Witness.span_eq (w : Witness code) (h : w.Valid) :
 theorem Witness.finrank (w : Witness code) (h : w.Valid) :
     Module.finrank (ZMod 2) (stabilizerSpan code) = w.rank := by
   rw [w.span_eq h]
-  simpa using finrank_span_eq_card (w.independent h)
+  simpa using! finrank_span_eq_card (w.independent h)
 
 /-- Full signed product of exactly the selected declared checks, in declaration order. -/
 def selectedProduct (code : CodeBlock) (selected : Fin code.stabs.length → Bool) : PauliString :=
@@ -157,7 +157,7 @@ theorem Witness.not_mem_of_separates (w : Witness code) (hw : w.Valid)
     (target dual : BinaryVector code.n) (h : separates w target dual = true) :
     target ∉ stabilizerSpan code := by
   have hd : (∀ i, dot dual (w.basis i) = 0) ∧ dot dual target ≠ 0 := by
-    simpa [separates] using h
+    simpa [separates] using! h
   rw [w.span_eq hw]
   have hle : Submodule.span (ZMod 2) (Set.range w.basis) ≤ (dot dual).ker := by
     apply Submodule.span_le.mpr
@@ -174,7 +174,7 @@ theorem Certificate.merged_rank (c : Certificate code) (target dual : BinaryVect
   have hp : target ∉ Submodule.span (ZMod 2) (Set.range c.witness.basis) := by
     rw [← c.witness.span_eq c.valid]
     exact c.witness.not_mem_of_separates c.valid target dual h
-  simpa using MergedRank.merged_rank _ _ (c.witness.independent c.valid) hp
+  simpa using! MergedRank.merged_rank _ _ (c.witness.independent c.valid) hp
 
 /-- Keeping every declared row in the merge gives the same span as keeping its checked basis. -/
 theorem Witness.merged_span_eq (w : Witness code) (hw : w.Valid) (target : BinaryVector code.n) :
@@ -232,7 +232,7 @@ def represents (w : Witness code) (target : BinaryVector code.n)
 theorem Witness.mem_of_represents (w : Witness code) (hw : w.Valid)
     (target : BinaryVector code.n) (coefficients : Fin w.rank → ZMod 2)
     (h : represents w target coefficients = true) : target ∈ stabilizerSpan code := by
-  have heq : ∑ i, coefficients i • w.basis i = target := by simpa [represents] using h
+  have heq : ∑ i, coefficients i • w.basis i = target := by simpa [represents] using! h
   rw [w.span_eq hw, ← heq]
   exact Submodule.sum_mem _ fun i _ ↦
     Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
@@ -248,7 +248,7 @@ theorem Certificate.merged_stabilizer_rank (c : Certificate code)
   have hp : target ∈ Submodule.span (ZMod 2) (Set.range c.witness.basis) := by
     rw [← c.witness.span_eq c.valid]
     exact c.witness.mem_of_represents c.valid target coefficients h
-  simpa using MergedRank.merged_rank_of_mem _ _ (c.witness.independent c.valid) hp
+  simpa using! MergedRank.merged_rank_of_mem _ _ (c.witness.independent c.valid) hp
 
 /-- Measuring identity or a stabilizer does not consume a logical degree of freedom. -/
 theorem Certificate.merged_stabilizer_logical_count (c : Certificate code)

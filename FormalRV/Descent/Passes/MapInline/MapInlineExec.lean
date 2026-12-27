@@ -123,7 +123,7 @@ def callsOK (gs : GadgetEnv) : Circ → Bool
 /-- An affine map mentions the local index. -/
 theorem affine_mentions (e : GExpr) (h : affine (.gen e) = true) : mentions idxVar e = true := by
   cases e with
-  | var v => simpa [affine, mentions] using h
+  | var v => simpa [affine, mentions] using! h
   | add a b =>
       simp only [affine, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
       rcases h with ⟨h, _⟩ | ⟨h, _⟩ <;> subst h <;> simp [mentions]
@@ -162,7 +162,7 @@ theorem kept_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions idx
       simp only [FormalRV.Symbolic.NExpr.subst, affine, Bool.or_eq_true, Bool.and_eq_true,
         beq_iff_eq] at ha
       have hns' : addIdx (.add a b) = false := by
-        simpa using hns
+        simpa using! hns
       simp only [addIdx, Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at hns'
       rcases ha with ⟨h, _⟩ | ⟨h, _⟩
       · exact absurd (subst_eq_idx hσ a h) hns'.1
@@ -187,7 +187,7 @@ theorem find_of_forall₂_fwd {P : GadgetDef → GadgetDef → Prop} : ∀ {L L'
       · simp only [hg] at hd ⊢
         cases hd
         exact ⟨b, rfl, hab.2⟩
-      · have hg' : (a.name == g) = false := by simpa using hg
+      · have hg' : (a.name == g) = false := by simpa using! hg
         simp only [hg'] at hd ⊢
         exact find_of_forall₂_fwd hrest g d hd
 
@@ -524,7 +524,7 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
               rw [get_append_of_not_key Fo D y (fun p hp hpy ↦ hyf (hpy ▸ hFo p hp)),
                 get_append_of_not_key Fi D y (fun p hp hpy ↦ hyf (hpy ▸ R.forms p hp))]
           · have := R.wire w
-            simpa [pEval] using this
+            simpa [pEval] using! this
           · rcases List.mem_append.mp hp with hp | hp
             · exact hPform p hp
             · exact R.forms p hp
@@ -541,7 +541,7 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
             · exact absurd hw (by simp)
             · -- the call is inlined: its walked body sits in place
               rename_i hlen
-              have hlen' : dd2.params.length = args.length := by simpa using hlen
+              have hlen' : dd2.params.length = args.length := by simpa using! hlen
               refine IHd d0 (Nat.lt_succ_self d0) k' _ _ _ dd2.body c' hw hds hdn (hidx dd2 hdm)
                 (hns dd2 hdm) Fi (dd2.params.zip (args.map (fun a => a.eval Eo ae)) ++ Fo) D Ei _
                 Wi _ ?_ hEi ?_ ?_ s (d1 + 1) (by omega)
@@ -620,7 +620,7 @@ theorem mapInline_exec {prog : Circ} {gs' : GadgetEnv} {prog' : Circ}
     have hspec := walkGadgets_spec gs (gs.length + 1) gs gs' hL
     have hI : InlinedFrom gs gs' (gs.length + 1) := fun g dd hdd ↦ by
       obtain ⟨d', hd', hpar, hw⟩ := find_of_forall₂_fwd hspec g dd hdd
-      have hname : dd.name = g := by simpa using List.find?_some hdd
+      have hname : dd.name = g := by simpa using! List.find?_some hdd
       exact ⟨d', hd', hpar, hname ▸ hw⟩
     exact walk_exec gs ae dim hI hlib hamb hidx hns tape d (gs.length + 1) [] [] none prog prog'
       hp hps hpn hpi hpns [] [] env env env W W (fun _ hp ↦ absurd hp (by simp)) (fun _ ↦ rfl)

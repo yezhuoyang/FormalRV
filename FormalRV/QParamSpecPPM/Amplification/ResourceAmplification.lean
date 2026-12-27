@@ -26,7 +26,7 @@ theorem comp {dim : Nat} {J1 J2 : DensityMat dim → DensityMat dim} {B1 B2 : �
     (hJ2 : ∀ σ τ, ‖J2 σ - J2 τ‖ ≤ B2 * ‖σ - τ‖) :
     ∀ σ τ, ‖(J2 ∘ J1) σ - (J2 ∘ J1) τ‖ ≤ (B2 * B1) * ‖σ - τ‖ := by
   intro σ τ
-  exact (hJ2 _ _).trans (by simpa only [mul_assoc] using
+  exact (hJ2 _ _).trans (by simpa only [mul_assoc] using!
     mul_le_mul_of_nonneg_left (hJ1 σ τ) h2)
 
 noncomputable def mixFactor (dim r : Nat) : ℝ :=

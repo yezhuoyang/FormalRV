@@ -205,7 +205,7 @@ theorem decodeRound_tokens {env : String → Nat} {width : Nat} {placement : Pla
   split at h
   next exactSpine =>
     cases Option.some.inj h
-    simpa only [exactSpine] using htokens
+    simpa only [exactSpine] using! htokens
   · contradiction
 
 /-- Exact source-operation coverage includes every allocation, route, measurement and release. -/
@@ -221,7 +221,7 @@ theorem checked_round_eq {code : FormalRV.QEC.CSSCode} {env : String → Nat}
   cases hd : decodeRound env code.n placement ops with
   | none => simp [checkRound, hd] at h
   | some round =>
-      have hr : round = code.extractionRound := by simpa [checkRound, hd] using h
+      have hr : round = code.extractionRound := by simpa [checkRound, hd] using! h
       simp only [hr]
 
 theorem checked_round_exact_ops {code : FormalRV.QEC.CSSCode} {env : String → Nat}

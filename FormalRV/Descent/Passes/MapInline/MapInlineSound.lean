@@ -97,7 +97,7 @@ theorem Rel.pred {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D : Va
     (p.subst σ).eval (Fi ++ D) ae = p.eval (Fo ++ D) ae := by
   rw [eval_subst_pred]
   exact pred_congr_mentions ae _ _ p (fun x hx ↦ (R.look x (hp x (by
-    cases p <;> simpa [pmentions] using hx))).symm)
+    cases p <;> simpa [pmentions] using! hx))).symm)
 
 /-- A wire of the term lands alike. -/
 theorem Rel.wireAt {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D : VarEnv}
@@ -144,7 +144,7 @@ theorem get_filter_cons_self (A B : VarEnv) (v : String) (j : Nat) :
     List.find?_eq_none.mpr (fun a ha ↦ by
       have := (List.mem_filter.mp ha).2
       simp only [bne_iff_ne, ne_eq] at this
-      simpa using this)
+      simpa using! this)
   simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem bindV_some {v : String} {σ σ' : List (String × GExpr)} {π : Option GExpr}
@@ -323,7 +323,7 @@ theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv
 theorem get_append_of_not_key (A B : VarEnv) (y : String) (hy : ∀ p ∈ A, p.1 ≠ y) :
     FormalRV.Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Symbolic.ScalarEnv.get B y := by
   have hn : A.find? (fun p => p.1 == y) = none :=
-    List.find?_eq_none.mpr (fun p hp ↦ by simpa using hy p hp)
+    List.find?_eq_none.mpr (fun p hp ↦ by simpa using! hy p hp)
   simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem get_append_of_key (A B C : VarEnv) (y : String) (hy : ∃ p ∈ A, p.1 = y) :
@@ -495,7 +495,7 @@ theorem find_of_forall₂ {P : GadgetDef → GadgetDef → Prop} : ∀ {L L' : L
       · simp only [hg] at hd' ⊢
         cases hd'
         exact ⟨a, rfl, hab.2⟩
-      · have hg' : (a.name == g) = false := by simpa using hg
+      · have hg' : (a.name == g) = false := by simpa using! hg
         simp only [hg'] at hd' ⊢
         exact find_of_forall₂ hrest g d' hd'
 
@@ -842,9 +842,9 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
         rw [List.map_map]
         exact List.map_congr_left (fun a ha ↦ Rel.eval gs ae R a (hargs a ha))
       have hxo : (litSub To).filter (fun p => p.1 != idxVar) = litSub To := by
-        rw [litSub_filter, List.filter_eq_self.mpr (fun p hp ↦ by simpa using hTo p hp)]
+        rw [litSub_filter, List.filter_eq_self.mpr (fun p hp ↦ by simpa using! hTo p hp)]
       have hxi : (litSub Ti).filter (fun p => p.1 != idxVar) = litSub Ti := by
-        rw [litSub_filter, List.filter_eq_self.mpr (fun p hp ↦ by simpa using hTi p hp)]
+        rw [litSub_filter, List.filter_eq_self.mpr (fun p hp ↦ by simpa using! hTi p hp)]
       -- the source call, placed and substituted
       have hplo : Circ.place (.gen eo) ((Circ.call g args (.gen x)).substE (litSub To)) =
           some (.call g (args.map (fun a => a.subst (litSub To)))
@@ -941,7 +941,7 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
             · -- the call is inlined: its walked body sits in place
               rename_i hlen
               have hlen' : d.params.length = args.length := by
-                simpa using hlen
+                simpa using! hlen
               have hdm : d ∈ gs := List.mem_of_find?_eq_some hd
               have hds : shapeB d.body = true := List.all_eq_true.mp hlib.shape d hdm
               have hdn : noEmbed d.body = true := hlib.embed d hdm
@@ -1012,7 +1012,7 @@ theorem mapInline_gAt {prog : Circ} {gs' : GadgetEnv} {prog' : Circ}
       have hspec := walkGadgets_spec gs (gs.length + 1) gs gs' hL
       have hI : InlinedLib gs gs' (gs.length + 1) := fun g d' hd' ↦ by
         obtain ⟨d, hd, hpar, hw⟩ := find_of_forall₂ hspec g d' hd'
-        have hname : d.name = g := by simpa using List.find?_some hd
+        have hname : d.name = g := by simpa using! List.find?_some hd
         exact ⟨d, hd, hpar, hname ▸ hw⟩
       obtain ⟨hps', hpn'⟩ := walk_shape gs hlib _ _ _ _ _ _ hp hps hpn
       -- at the top: no formals, the identity placement
@@ -1212,8 +1212,8 @@ def libOKB (gs : GadgetEnv) : Bool :=
 
 theorem libOK_of_b {gs : GadgetEnv} (h : libOKB gs = true) : LibOK gs := by
   simp only [libOKB, Bool.and_eq_true, List.all_eq_true] at h
-  refine ⟨by simpa [libShapeB, List.all_eq_true] using h.1.1, fun d hd ↦ h.1.2 d hd,
-    fun d hd p hp ↦ by simpa using h.2 d hd p hp⟩
+  refine ⟨by simpa [libShapeB, List.all_eq_true] using! h.1.1, fun d hd ↦ h.1.2 d hd,
+    fun d hd p hp ↦ by simpa using! h.2 d hd p hp⟩
 
 /-- `AmbientOK`, decided. -/
 def ambientOKB (gs : GadgetEnv) : Bool :=
@@ -1227,7 +1227,7 @@ theorem ambientOK_of_b {gs : GadgetEnv} (h : ambientOKB gs = true) : AmbientOK g
   simp only [hy, Bool.not_true, Bool.false_or, Bool.or_eq_true, List.contains_iff_mem] at h2
   rcases h2 with h2 | h2
   · exact absurd h2 hyp
-  · simpa using h2
+  · simpa using! h2
 
 /-- `IdxOK`, decided. -/
 def idxOKB (gs : GadgetEnv) : Bool := gs.all (fun d => idxFree d.body)

@@ -63,7 +63,7 @@ def asap (c : Contract) (es : List Event) : List Timed :=
   simp [asap]
 
 theorem asap_getElem (c : Contract) (es : List Event) (i : ℕ) (hi : i < (asap c es).length) :
-    (asap c es)[i] = ⟨es[i]'(by simpa using hi), asapAt c es i, 0⟩ := by
+    (asap c es)[i] = ⟨es[i]'(by simpa using! hi), asapAt c es i, 0⟩ := by
   simp [asap]
 
 theorem asap_events (c : Contract) (es : List Event) : (asap c es).map Timed.ev = es := by
@@ -84,18 +84,18 @@ theorem asap_deps (c : Contract) (es : List Event) : DepsOK c (asap c es) := by
   rw [DepsOK, List.pairwise_iff_getElem]
   intro j i hj hi hji hconf
   simp only [asap_getElem, finish] at hconf ⊢
-  exact asapAt_ge (by simpa using hi) hji hconf
+  exact asapAt_ge (by simpa using! hi) hji hconf
 
 /-- **Every certificate that keeps the dependencies starts each event no earlier.** -/
 theorem asap_le_start {c : Contract} {es : List Event} {ts : List Timed}
     (hev : ts.map Timed.ev = es) (hdeps : DepsOK c ts) :
     ∀ i (hi : i < es.length), asapAt c es i ≤ (ts[i]'(by
       have := congrArg List.length hev; simp at this; omega)).start := by
-  have hlen : ts.length = es.length := by simpa using congrArg List.length hev
+  have hlen : ts.length = es.length := by simpa using! congrArg List.length hev
   have hgetev : ∀ k (hk : k < ts.length), ts[k].ev = es[k]'(by omega) := by
     intro k hk
     have := List.getElem_of_eq hev (by simp; omega : k < (ts.map Timed.ev).length)
-    simpa using this
+    simpa using! this
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
@@ -122,16 +122,16 @@ def longestPath (c : Contract) (es : List Event) : ℕ := makespan c (asap c es)
 /-- **No certificate keeping the dependencies finishes before the longest path.** -/
 theorem longestPath_le_makespan {c : Contract} {es : List Event} {ts : List Timed}
     (hev : ts.map Timed.ev = es) (hdeps : DepsOK c ts) : longestPath c es ≤ makespan c ts := by
-  have hlen : ts.length = es.length := by simpa using congrArg List.length hev
+  have hlen : ts.length = es.length := by simpa using! congrArg List.length hev
   apply makespan_le
   intro a ha
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
   rw [asap_getElem]
-  have hil : i < ts.length := by simpa [hlen] using hi
-  have hev_i : ts[i].ev = es[i]'(by simpa using hi) := by
+  have hil : i < ts.length := by simpa [hlen] using! hi
+  have hev_i : ts[i].ev = es[i]'(by simpa using! hi) := by
     have := List.getElem_of_eq hev (by simp; omega : i < (ts.map Timed.ev).length)
-    simpa using this
-  have hs := asap_le_start hev hdeps i (by simpa using hi)
+    simpa using! this
+  have hs := asap_le_start hev hdeps i (by simpa using! hi)
   have hf := finish_le_makespan c (List.getElem_mem hil)
   simp only [finish] at hf ⊢
   rw [hev_i] at hf

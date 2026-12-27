@@ -110,7 +110,7 @@ theorem ordinary_decreases (accepted : callCheck owners owner p = true)
 theorem self_classified (accepted : callCheck owners (some name) p = true)
     (called : p.step.source = .call name args placement) (callee : p.step.callee = some c) :
     c.selfRank.isSome = true ∧ c.recursion.isSome = true := by
-  simpa [callCheck, called, callee] using accepted
+  simpa [callCheck, called, callee] using! accepted
 
 #verify_clean selfBody_expand
 #verify_clean Certificate.immediate

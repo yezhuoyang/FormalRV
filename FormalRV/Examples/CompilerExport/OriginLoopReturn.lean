@@ -133,7 +133,7 @@ theorem all_reservations (n i : Nat) (inside : i < n)
   have bounded := ScopedLoopReturn.body_reservation (environment n) {} localBody 0 0 1 "i"
     (.lit 0) (.var "n") start result.after boundResult.logical rfl rfl rfl i inside
     (local_allocated _) (by omega) r member (by omega)
-  simpa only [show (environment n).eval (.lit 0) = 0 from rfl, Nat.zero_add] using bounded
+  simpa only [show (environment n).eval (.lit 0) = 0 from rfl, Nat.zero_add] using! bounded
 
 #verify_clean constructed
 #verify_clean allocated

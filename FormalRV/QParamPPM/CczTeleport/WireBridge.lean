@@ -64,7 +64,7 @@ private theorem kindFn_single (q : Nat) (k : PKind) :
   simp only [kindFn, List.find?_cons, List.find?_nil]
   by_cases h : i = q
   · subst h; simp
-  · have h' : (q == i) = false := by simpa using Ne.symm h
+  · have h' : (q == i) = false := by simpa using! Ne.symm h
     rw [h']
     simp [h]
 

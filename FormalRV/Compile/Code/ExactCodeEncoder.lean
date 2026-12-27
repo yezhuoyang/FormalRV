@@ -121,7 +121,7 @@ theorem exact_intertwines (address : S × L → P) (physical : Matrix P P GI)
       encoder address * logical.map GaussianInt.toComplex := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul, exactOrbit_correct] at hc
-  simpa only [encoder, Matrix.mul_smul, Matrix.smul_mul] using
+  simpa only [encoder, Matrix.mul_smul, Matrix.smul_mul] using!
     congrArg (fun M ↦ normalization S • M) hc
 
 /-- The unencoded logical Pauli at its declared logical index. -/
@@ -161,13 +161,13 @@ theorem Certificate.valid (c : Certificate code) : c.witness.Valid := by
   simp only [Witness.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   refine ⟨h.1.1.2.1, h.1.1.2.2, ?_, ?_⟩
   · intro op hop
-    simpa only [physicalOrbit_correct] using h.1.2 op hop
+    simpa only [physicalOrbit_correct] using! h.1.2 op hop
   · intro i kind
     have hk := h.2 i (List.mem_range.mpr i.isLt) kind (by cases kind <;> simp)
     cases hp : selectedLogical code kind i with
     | none => simp [hp] at hk
     | some p => exact ⟨p, rfl, by
-        simpa [hp, physicalOrbit_correct, orbitLogical_correct] using hk⟩
+        simpa [hp, physicalOrbit_correct, orbitLogical_correct] using! hk⟩
 
 noncomputable def Certificate.matrix (c : Certificate code) := encoder c.witness.address
 
@@ -180,8 +180,8 @@ theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op 
   have h := c.valid.2.2.1 op hop
   have h' : exactSigned code.n (denseOper code.n op) * exactOrbit c.witness.address =
       exactOrbit c.witness.address * (1 : Matrix (Fin (2 ^ code.k)) (Fin (2 ^ code.k)) GI) := by
-        simpa using h
-  simpa [Certificate.matrix, exactSigned_correct] using
+        simpa using! h
+  simpa [Certificate.matrix, exactSigned_correct] using!
     exact_intertwines c.witness.address _ _ h'
 
 theorem Certificate.logical (c : Certificate code) (kind : FormalRV.PPM.Prog.PKind)
@@ -191,7 +191,7 @@ theorem Certificate.logical (c : Certificate code) (kind : FormalRV.PPM.Prog.PKi
   obtain ⟨p', hp', h⟩ := c.valid.2.2.2 i kind
   have heq : p' = p := Option.some.inj (hp'.symm.trans hp)
   subst p'
-  simpa [Certificate.matrix, exactSigned_correct] using
+  simpa [Certificate.matrix, exactSigned_correct] using!
     exact_intertwines c.witness.address _ _ h
 
 #verify_clean exactPauli_correct

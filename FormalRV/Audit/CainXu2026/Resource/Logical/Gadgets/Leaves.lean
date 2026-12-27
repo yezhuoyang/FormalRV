@@ -227,7 +227,7 @@ theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 1) hfind
     [nE, qaE, qbE, stE, qzE] hm rfl hsub { t := 7, toff := 1 } nv
-    (by simpa using hnE) (fun k => rfl)) ?_
+    (by simpa using! hnE) (fun k => rfl)) ?_
   simp only [Option.some_inj, initGCost, Cost.mk.injEq]
   and_intros <;> omega
 

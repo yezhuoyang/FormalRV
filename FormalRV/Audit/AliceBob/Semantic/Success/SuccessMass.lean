@@ -57,7 +57,7 @@ theorem ab_idealMass_ge_sixth (FL : Nat) (c : Ctx) (u : String → Nat)
   have hw : u "my" + (u "mx" - u "my") = u "mx" := by omega
   have := FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
     (u "my") (u "mx" - u "my") (u "ehLogD") N.my1 hm hd hdb
-  simpa only [hw] using this
+  simpa only [hw] using! this
 
 /-- **T9 for an event, in the root.** Under the `requires` of `alicebob`, the paper's
 Assumption 2 for the event `ev` and the readout gap of T7 for it, the root of the program's mass of

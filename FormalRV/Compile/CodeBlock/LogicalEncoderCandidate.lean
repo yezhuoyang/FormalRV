@@ -108,7 +108,7 @@ theorem candidate_stabilizers (code : CodeBlock) (hc : checkCode code = true)
   intro op ho
   apply decide_eq_true
   funext i j
-  simpa only [Matrix.mul_apply, candidate_entry] using
+  simpa only [Matrix.mul_apply, candidate_entry] using!
     congrFun (column_parent_fixed code hc op ho seed j) i
 
 #verify_clean norm_positive

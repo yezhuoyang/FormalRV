@@ -24,7 +24,7 @@ def dataInputs (dataWidth : Nat) : List Lifetimes.Key :=
 theorem dataInputs_unique (dataWidth : Nat) : Lifetimes.unique (dataInputs dataWidth) = true := by
   have h : (dataInputs dataWidth).Nodup :=
     List.Nodup.map (fun _ _ equality => (Prod.mk.inj equality).2) (List.nodup_range)
-  simpa [Lifetimes.unique] using h
+  simpa [Lifetimes.unique] using! h
 
 /-- Opaque aggregates and legacy destruction fields need additional implementation contracts. -/
 def supported (env : String → Nat) (op : SysOp) : Bool :=
@@ -127,7 +127,7 @@ theorem factoryFits_contract {timing : SysParams} {env : String → Nat}
   | some factory =>
       simp only [lookup, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at accepted
       exact ⟨factory, rfl, accepted.1.1.1.1.1, accepted.1.1.1.1.2,
-        accepted.1.1.1.2, by simpa only [kind] using accepted.1.1.2,
+        accepted.1.1.1.2, by simpa only [kind] using! accepted.1.1.2,
         accepted.1.2, accepted.2⟩
 
 /-- Proof data binds the lifetime peak and service windows to the very same instruction list. -/

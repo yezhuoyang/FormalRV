@@ -48,13 +48,13 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
   simp only [condNotCom, c_eval_useq, c_eval_embedU_conj, uc_eval_X_eq, conjBy_sum_dm]
   rw [cond_step r Q (fun i ↦ conjBy (pad_u dim r σx) (S i))
     (fun i ↦ conjBy (pad_u dim r σx) (S' i)) (fun i ↦ !sel i)
-    (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using
+    (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
       suppAt_flip hr (hsupp i))
     (fun i h ↦ by
-      have hs : sel i = false := by simpa using h
+      have hs : sel i = false := by simpa using! h
       rw [hQ, hfalse i hs])
     (fun i h ↦ by
-      have hs : sel i = true := by simpa using h
+      have hs : sel i = true := by simpa using! h
       show conjBy _ (S' i) = conjBy _ (S i)
       rw [htrue i hs]), conjBy_sum_dm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -126,11 +126,11 @@ theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCo
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
   simp only [zBlock, c_eval_useq]
-  rw [meas_step M z1 [⟨p, .z⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
-    (by simpa using Ne.symm hpz1) hz1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
+  rw [meas_step M z1 [⟨p, .z⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hpM)
+    (by simpa using! Ne.symm hpz1) hz1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i z1 (by simp)) (hPp z1 (by simp))]
-  rw [meas_step M z2 [⟨q, .z⟩] hM (by simp) (by simp) (by simpa using Ne.symm hqM)
-    (by simpa using Ne.symm hqz2) hz2M
+  rw [meas_step M z2 [⟨q, .z⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hqM)
+    (by simpa using! Ne.symm hqz2) hz2M
     (fun r : ι × Bool ↦ projHalf (paulis dim [⟨p, .z⟩]) r.2 * K r.1)
     (fun r ↦ flip z1 r.2 (T r.1)) (fun r ↦ flipS _ _ hz1M (hTM r.1))
     (fun r ↦ ((cProj (hPp M (by simp)) r.2).mul (hK r.1 M (by simp))).proj false)
@@ -172,11 +172,11 @@ theorem xblock_sum (M : Nat) (p q : Fin dim) (x1 x2 : Nat) (Fu Fv : BaseCom dim)
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
   simp only [xBlock, c_eval_useq]
-  rw [meas_step M x1 [⟨p, .x⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
-    (by simpa using Ne.symm hpx1) hx1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
+  rw [meas_step M x1 [⟨p, .x⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hpM)
+    (by simpa using! Ne.symm hpx1) hx1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i x1 (by simp)) (hPp x1 (by simp))]
-  rw [meas_step M x2 [⟨q, .x⟩] hM (by simp) (by simp) (by simpa using Ne.symm hqM)
-    (by simpa using Ne.symm hqx2) hx2M
+  rw [meas_step M x2 [⟨q, .x⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hqM)
+    (by simpa using! Ne.symm hqx2) hx2M
     (fun r : ι × Bool ↦ projHalf (paulis dim [⟨p, .x⟩]) r.2 * K r.1)
     (fun r ↦ flip x1 r.2 (T r.1)) (fun r ↦ flipS _ _ hx1M (hTM r.1))
     (fun r ↦ ((cProj (hPp M (by simp)) r.2).mul (hK r.1 M (by simp))).proj false)

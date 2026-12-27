@@ -52,13 +52,13 @@ theorem reqBudget_le_count (eps : Synthesis.Request → ℝ) {δ : ℝ}
       exact add_le_add (reqBudget_le_count eps h hδ a hx.1) (reqBudget_le_count eps h hδ b hx.2)
   | .cond _ b, hx => by
       simp only [reqLit] at hx
-      simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
+      simpa [reqBudget, reqCount] using! reqBudget_le_count eps h hδ b hx
   | .condNot _ b, hx => by
       simp only [reqLit] at hx
-      simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
+      simpa [reqBudget, reqCount] using! reqBudget_le_count eps h hδ b hx
   | .embed _ b, hx => by
       simp only [reqLit] at hx
-      simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
+      simpa [reqBudget, reqCount] using! reqBudget_le_count eps h hδ b hx
   | .nop, _ | .gate _, _ | .rot _, _ | .meas _ _, _ | .measP _ _, _ | .frameP _, _
   | .frameC _, _ | .prepMagic _ _, _ | .ite _ _ _, _ | .forRange _ _ _ _, _
   | .forRangeH _ _ _ _, _ | .forRangeDown _ _ _, _ | .call _ _ _, _
@@ -79,7 +79,7 @@ theorem budget_le_count (eps : Synthesis.Request → ℝ) {δ : ℝ}
 theorem reqLit_seqAll : ∀ L : List QParamPPMAST, (∀ x ∈ L, reqLit x = true) →
     reqLit (QParamPPMAST.seqAll L) = true
   | [], _ => rfl
-  | [x], h => by simpa [QParamPPMAST.seqAll] using h x (by simp)
+  | [x], h => by simpa [QParamPPMAST.seqAll] using! h x (by simp)
   | x :: y :: L, h => by
       have := reqLit_seqAll (y :: L) (fun z hz ↦ h z (by simp [hz]))
       simp only [QParamPPMAST.seqAll, reqLit, Bool.and_eq_true]

@@ -47,10 +47,10 @@ theorem tEnc_inj (v : String → Nat) :
   have hd := Nat.two_pow_pos (v "dim")
   have e1 : p1 = q1 := by
     have := congrArg (· % 2 ^ v "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
   have e2 : p2 = q2 := by
     have := congrArg (· / 2 ^ v "dim") h
-    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using! this
   rw [e1, e2]
 
 section pair

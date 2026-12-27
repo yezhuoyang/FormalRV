@@ -80,7 +80,7 @@ theorem sequential_load_bound {timing : SysParams} {env : String → Nat}
           split <;> omega
         rw [tailZero, Nat.add_zero, Reservation.load, ite_eq_left active]
         exact budget group (by simp)
-      · simpa only [Reservation.load, ite_eq_right active, Nat.zero_add] using tailBound
+      · simpa only [Reservation.load, ite_eq_right active, Nat.zero_add] using! tailBound
 
 #verify_clean windows_within_parent
 #verify_clean composeWithin

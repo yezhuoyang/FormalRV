@@ -36,7 +36,7 @@ theorem preparation (code : CodeBlock) (decls : List (String × String × Nat))
       [(atSlot cursor slot).prepare true species (ctx.index site)] := by
   apply Derivation.leaf
   simp only [List.map_cons, List.map_nil, advance_to cursor species cursor.family slot bound]
-  exact .cons (by simpa only [GuardedPreparationCursor.Cursor.band, atSlot] using
+  exact .cons (by simpa only [GuardedPreparationCursor.Cursor.band, atSlot] using!
     GuardedPreparationCursor.true_matches (atSlot cursor slot) code decls ctx species site logical)
     .nil
 
@@ -60,7 +60,7 @@ theorem history_bound (initial : Cursor) (base pitch : Nat) (offset : Nat → Na
     (history initial base pitch offset species destination count).reserved ≤
       base + count * pitch := by
   cases count with
-  | zero => simpa [history] using entry
+  | zero => simpa [history] using! entry
   | succ i =>
     have hi := fits i
     simp only [history, GuardedPreparationCursor.Cursor.prepare, atSlot, Nat.add_mul,
@@ -76,12 +76,12 @@ theorem range (code : CodeBlock) (decls : List (String × String × Nat))
       (SourceExecution.sequence ((List.range' start count).map source))
       (((List.range' start count).map target).flatten) (cursors (start + count)) := by
   induction count generalizing start with
-  | zero => simpa using Derivation.skip (code := code) (decls := decls) (cursors start)
+  | zero => simpa using! Derivation.skip (code := code) (decls := decls) (cursors start)
   | succ count ih =>
     have first := steps start (Nat.le_refl _) (by omega)
     have rest := ih (start + 1) (fun i hlo hhi ↦ steps i (by omega) (by omega))
     simpa [List.range', SourceExecution.sequence, Nat.add_assoc,
-      Nat.add_left_comm, Nat.add_comm] using Derivation.seq first rest
+      Nat.add_left_comm, Nat.add_comm] using! Derivation.seq first rest
 
 def source (ctx : Nat → Instrument.Context) (species : Nat → MagicSpecies)
     (site : Nat → GExpr) (count : Nat) :=
@@ -111,9 +111,9 @@ theorem constructed (code : CodeBlock) (decls : List (String × String × Nat))
     (fun i ↦ .leaf (ctx i) (.prepMagic (species i) (site i)))
     (fun i ↦ [.atom (.preparation (species i) initial.family
       (base + i * pitch + offset i, base + i * pitch + offset i + arity (species i)))])
-    count 0 (fun i _ _ ↦ by simpa only [cursors, history_family, history] using steps i)
+    count 0 (fun i _ _ ↦ by simpa only [cursors, history_family, history] using! steps i)
   simpa [source, target, ParametricExpansion.spine_sequence, List.map_map,
-    DynamicPreparationMatch.spine, cursors, history] using proof
+    DynamicPreparationMatch.spine, cursors, history] using! proof
 
 /-- The continuation starts after the entire reserved pitch, including unused final slots. -/
 theorem continuation (code : CodeBlock) (decls : List (String × String × Nat))
@@ -131,7 +131,7 @@ theorem continuation (code : CodeBlock) (decls : List (String × String × Nat))
       [(atSlot last (base + count * pitch)).prepare true nextSpecies (nextCtx.index nextSite)] := by
   apply Derivation.seq
     (constructed code decls initial base pitch offset ctx species site entry logical fits count)
-  simpa only [history_family] using preparation code decls
+  simpa only [history_family] using! preparation code decls
     (history initial base pitch offset species (fun i ↦ (ctx i).index (site i)) count)
     nextCtx nextSpecies nextSite (base + count * pitch)
     (history_bound initial base pitch offset species _ entry fits count) logical

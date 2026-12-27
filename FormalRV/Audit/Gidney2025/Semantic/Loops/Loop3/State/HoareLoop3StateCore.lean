@@ -103,7 +103,7 @@ theorem records_fit (v : String → Nat) (h : StepLayout v) :
   intro p hp
   rcases List.mem_append.mp hp with hp | hp
   · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; dsimp; omega
-  · have he : p = (v "rslot", false) := by simpa using hp
+  · have he : p = (v "rslot", false) := by simpa using! hp
     subst p; exact hf
 
 theorem state_fit (v : String → Nat) (h : StepLayout v) (fresh : Bool) (x y a b : Nat) :

@@ -87,7 +87,7 @@ theorem loop_low_invariant (D cl md x0 : Nat) (hcl : cl ≤ D) (hmd0 : 0 < md)
           Nat.mul_lt_mul_of_pos_right hmd (Nat.two_pow_pos _)
         _ = 2 ^ D := by rw [← pow_add, Nat.add_sub_of_le hcl]
     simpa only [List.range_zero, List.foldl_nil, Nat.sub_zero,
-      Nat.mod_eq_of_lt (hx.trans hcap)] using And.intro hx (rfl : x0 % md = x0 % md)
+      Nat.mod_eq_of_lt (hx.trans hcap)] using! And.intro hx (rfl : x0 % md = x0 % md)
   | succ k ih =>
     intro hk
     obtain ⟨hb, hr⟩ := ih (by omega)
@@ -145,7 +145,7 @@ theorem source_low_eq_remainder (F : Nat) (c : Ctx) (D cl md x0 : Nat)
   have hm := valN_mod gDefs (2 * (D - cl) + F + 6) c _ _ _ (2 ^ cl) h
     (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hclv))
     (Nat.two_pow_pos cl)
-  simpa only [loop_low_eq_remainder D cl md x0 hcl hmd0 hmd hx] using hm
+  simpa only [loop_low_eq_remainder D cl md x0 hcl hmd0 hmd hx] using! hm
 
 /-- Reducing the exponent preserves modular powering whenever the declared
 modulus is a period. The prime table's Fermat theorem supplies this period law. -/

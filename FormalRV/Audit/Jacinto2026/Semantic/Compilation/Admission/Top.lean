@@ -82,7 +82,7 @@ theorem main_admitted (v : String → Nat) (T : Nat → Nat) (env : VarEnv)
   subst hC
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
   simp [AdmitL, AdmitI]
   refine callKP_id (K := K Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_
   · simp (disch := decide) only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,

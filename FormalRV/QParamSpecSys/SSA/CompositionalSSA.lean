@@ -131,7 +131,7 @@ theorem loop_checked (env : String → Nat) (count : Nat) (body : Nat → List S
   apply bounded_disjoint (bounded i hi) (bounded j hj)
   intro space
   have advance := Nat.mul_le_mul_right (pitch space) ordered
-  simpa [Nat.add_mul, Nat.add_assoc] using Nat.add_le_add_left advance (base space)
+  simpa [Nat.add_mul, Nat.add_assoc] using! Nat.add_le_add_left advance (base space)
 
 theorem mem_flatMap {α : Type} (env : String → Nat) (clients : List α)
     (body : α → List SysOp) (key : Identity) :

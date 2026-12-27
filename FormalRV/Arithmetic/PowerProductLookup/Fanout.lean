@@ -122,7 +122,7 @@ theorem pplWF_call_family {ι : Type} (dim ct wb ws W tv mv F : Nat)
         superOf dim S α (fun x q ↦ xor (lab x q)
           (hitS wb ws W (arrAt aenv "T" (tv + mv)) q && lab x ct)) := by
   rw [pplWF_call_unroll]
-  simpa only [Nat.sub_self, hitS] using
+  simpa only [Nat.sub_self, hitS] using!
     pplWF_prefix_family dim ct wb ws W tv mv F W env venv aenv le_rfl hc hs hfit hoff S α lab
 
 #verify_clean pplWF_call_unroll

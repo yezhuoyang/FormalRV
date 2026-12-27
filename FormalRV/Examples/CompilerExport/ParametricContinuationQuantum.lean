@@ -61,15 +61,15 @@ theorem scope (count exponent : Nat) :
   have hp := ResourcePitch.uniform_check 0 2 count
   have hc := ResourcePitch.uniform_check 0 4 count
   simpa [ResourcePitch.band, Nat.zero_add, Nat.add_zero, DynamicFileScope.checkBands,
-    Bool.and_eq_true] using And.intro hp hc
+    Bool.and_eq_true] using! And.intro hp hc
 
 theorem layout : VirtualLayout.Valid 9 code.n place inventory := by
   constructor
   · intro a ha i hi
     exact hi
   · intro a ha b hb i hi j hj equal
-    have aa : a = ("LogicData", 0) := by simpa [inventory, addresses, address] using ha
-    have bb : b = ("LogicData", 0) := by simpa [inventory, addresses, address] using hb
+    have aa : a = ("LogicData", 0) := by simpa [inventory, addresses, address] using! ha
+    have bb : b = ("LogicData", 0) := by simpa [inventory, addresses, address] using! hb
     exact ⟨aa.trans bb.symm, equal⟩
 
 theorem actions (count exponent : Nat) : (GuardedTargetExecution.atoms (tree count exponent)).all
@@ -77,7 +77,7 @@ theorem actions (count exponent : Nat) : (GuardedTargetExecution.atoms (tree cou
   rw [atoms, List.all_append, ParametricRotationCertificate.actions]
   have frame := AddressedActionComplete.checked code (by decide +kernel) layout factors
     (by decide) (by decide) (by decide)
-  simpa [DynamicFileStructure.checkAction, AddressedExecution.checkExecutionAction] using frame
+  simpa [DynamicFileStructure.checkAction, AddressedExecution.checkExecutionAction] using! frame
 
 theorem generated (count exponent : Nat) :
     (DynamicFileQuantum.certify source target (environment count exponent)

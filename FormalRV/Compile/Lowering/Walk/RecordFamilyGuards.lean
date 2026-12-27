@@ -89,7 +89,7 @@ theorem skipped (newer : List Export) (tracked : Tracks env older records) :
         rcases List.mem_cons.mp member with rfl | member
         · exact empty env item
         · exact valid pair member
-      · simpa only [history, List.flatMap_cons, List.nil_append] using same
+      · simpa only [history, List.flatMap_cons, List.nil_append] using! same
 
 #verify_clean entry
 #verify_clean known

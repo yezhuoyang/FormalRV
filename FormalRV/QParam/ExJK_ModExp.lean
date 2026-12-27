@@ -311,7 +311,7 @@ theorem ladder_invariant (g N m e : Nat) (hN : 1 < N) (he : e < 2 ^ m) :
   induction t with
   | zero =>
       intro _
-      have h0 : e / 2 ^ (m - 0) = 0 := Nat.div_eq_of_lt (by simpa using he)
+      have h0 : e / 2 ^ (m - 0) = 0 := Nat.div_eq_of_lt (by simpa using! he)
       show (1 : Nat) = _
       rw [h0, Nat.zero_mul, Nat.pow_zero, Nat.mod_eq_of_lt hN]
   | succ t ih =>

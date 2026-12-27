@@ -103,14 +103,14 @@ theorem left_history (inside : Delta env before left input output) (right : Stat
       List.map_map, Function.comp_def, List.append_assoc]
   · simpa only [History.append, SymbolicPorts.history, List.flatMap_append,
       show List.flatMap Prod.snd (skipped before right).ports = [] from skipped_ports _ _,
-      List.append_nil, History.weaken, List.flatMap_map, Function.comp_def] using h.addressing
+      List.append_nil, History.weaken, List.flatMap_map, Function.comp_def] using! h.addressing
   · simp only [History.append, SymbolicRecordLookup.history, List.flatMap_append]
     change output.records = RecordLedger.apply
       (SymbolicRecordLookup.history env history.weaken.records ++
         SymbolicRecordLookup.history env (skipped before right).records) input.records
     rw [skipped_records, List.append_nil]
     simpa only [History.weaken, SymbolicRecordLookup.history, List.flatMap_map,
-      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using h.ledger
+      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using! h.ledger
 
 theorem right_history (inside : Delta env before right input output) (left : State) :
     Delta env before (join before left right) input output := by
@@ -123,14 +123,14 @@ theorem right_history (inside : Delta env before right input output) (left : Sta
       List.map_map, Function.comp_def, List.append_assoc]
   · simpa only [History.append, SymbolicPorts.history, List.flatMap_append,
       show List.flatMap Prod.snd (skipped before left).ports = [] from skipped_ports _ _,
-      List.nil_append, History.weaken, List.flatMap_map, Function.comp_def] using h.addressing
+      List.nil_append, History.weaken, List.flatMap_map, Function.comp_def] using! h.addressing
   · simp only [History.append, SymbolicRecordLookup.history, List.flatMap_append]
     change output.records = RecordLedger.apply
       (SymbolicRecordLookup.history env (skipped before left).records ++
         SymbolicRecordLookup.history env history.weaken.records) input.records
     rw [skipped_records, List.nil_append]
     simpa only [History.weaken, SymbolicRecordLookup.history, List.flatMap_map,
-      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using h.ledger
+      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using! h.ledger
 
 theorem second_history (inside : Delta env (secondEntry before left) right input output) :
     Delta env before right input output := by

@@ -103,7 +103,7 @@ def read (code : CodeBlock) (qecEnv : TranslationValidation.Environment)
                 some {
                   species := species, band := band, count := count, sourceTail := sourceTail
                   sourceShape := by simpa only [sameBand, sourcePair, List.cons_append,
-                    List.nil_append] using sourceShape
+                    List.nil_append] using! sourceShape
                   positiveCode := codeFacts.1
                   singleLogical := codeFacts.2.1
                   validCode := codeFacts.2.2.1
@@ -202,7 +202,7 @@ theorem indexed_operations
   have first := congrArg (fun list : List SysOp ↦ list[0]?) w.systemShape
   have second := congrArg (fun list : List SysOp ↦ list[1]?) w.systemShape
   simpa only [List.getElem?_drop, Nat.add_zero, List.getElem?_cons_zero,
-    List.getElem?_cons_succ] using And.intro first second
+    List.getElem?_cons_succ] using! And.intro first second
 
 #verify_clean read
 #verify_clean source_split

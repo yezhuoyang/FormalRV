@@ -90,14 +90,14 @@ theorem trace (c : Certificate ports)
     Matrix.trace ((observation c full).run ρ) = Matrix.trace ρ := by
   rw [observation_run, trace_encode _ (inclusion_isometry ports)]
   exact c.physicalLayout.trace (physicalBlock c full) ρ
-    (by simpa [physicalBlock, BlockEncoding.reindex] using h)
+    (by simpa [physicalBlock, BlockEncoding.reindex] using! h)
 
 theorem initial_codespace (c : Certificate ports)
     (full : BlockEncoding.Certificate P (Fin (2 ^ storageWidth)))
     (ρ : Matrix (Fin (2 ^ (support ports).length)) (Fin (2 ^ (support ports).length)) ℂ) :
     ∀ A ∈ full.checks, A * encodeDensity (initial c full) ρ = encodeDensity (initial c full) ρ ∧
       encodeDensity (initial c full) ρ * A.conjTranspose = encodeDensity (initial c full) ρ := by
-  simpa [initial, physicalBlock, BlockEncoding.reindex] using
+  simpa [initial, physicalBlock, BlockEncoding.reindex] using!
     c.physicalLayout.initial_codespace (physicalBlock c full) ρ
 
 #verify_clean inclusion_isometry

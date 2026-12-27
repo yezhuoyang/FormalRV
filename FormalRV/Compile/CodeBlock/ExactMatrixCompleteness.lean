@@ -43,7 +43,7 @@ structure Certificate (code : CodeBlock) where
 theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op ∈ code.stabs) :
     signedMatrix code.n (denseOper code.n op) * c.encoder.matrix = c.encoder.matrix := by
   have h := of_decide_eq_true (List.all_eq_true.mp c.stabilizers op hop)
-  simpa only [exactSigned_correct] using ExactMatrixEncoder.fixed c.encoder.witness _ h
+  simpa only [exactSigned_correct] using! ExactMatrixEncoder.fixed c.encoder.witness _ h
 
 theorem Certificate.scaled_projector (c : Certificate code) :
     (2 : ℂ) ^ code.stabs.length • (c.encoder.matrix * c.encoder.matrix.conjTranspose) =
@@ -56,7 +56,7 @@ theorem Certificate.scaled_projector (c : Certificate code) :
     have h := of_decide_eq_true c.complete
     funext i j
     simpa only [FastEncodingCompleteness.values_projector, Matrix.mulVec_single_one,
-      Matrix.col_apply, Pi.smul_apply] using h j i
+      Matrix.col_apply, Pi.smul_apply] using! h j i
   have hc := congrArg GaussianInt.toComplex.mapMatrix he
   have hp : (exactProjectorSum code.n code.stabs).map GaussianInt.toComplex =
       projectorSum code.n code.stabs := exactProjectorSum_correct code.n code.stabs
@@ -66,7 +66,7 @@ theorem Certificate.scaled_projector (c : Certificate code) :
       (c.encoder.witness.amplitudes.map GaussianInt.toComplex *
         (c.encoder.witness.amplitudes.map GaussianInt.toComplex).conjTranspose) =
       (c.encoder.witness.normSquared : ℂ) • projectorSum code.n code.stabs := by
-    simpa only [Nat.cast_smul_eq_nsmul] using hc
+    simpa only [Nat.cast_smul_eq_nsmul] using! hc
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hc'
   let a := normalization (Fin c.encoder.witness.normSquared)
   calc
@@ -120,9 +120,9 @@ theorem Certificate.reconstruct (c : Certificate code)
   have hl := left ρ (fun op hop ↦ (h op hop).1)
   have hr : ρ * (c.encoder.matrix * c.encoder.matrix.conjTranspose) = ρ := by
     have hs := left ρ.conjTranspose (fun op hop ↦ by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
         congrArg Matrix.conjTranspose (h op hop).2)
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
       congrArg Matrix.conjTranspose hs
   calc
     _ = (c.encoder.matrix * c.encoder.matrix.conjTranspose) * ρ *

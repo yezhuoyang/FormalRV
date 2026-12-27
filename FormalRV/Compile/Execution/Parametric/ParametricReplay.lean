@@ -25,12 +25,12 @@ def range (code : FormalRV.QParamQEC.Syntax.CodeBlock)
       (SourceExecution.sequence ((List.range' start count).map source))
       (((List.range' start count).map target).flatten) (cursors (start + count)) := by
   induction count generalizing start with
-  | zero => simpa using Plan.skip (code := code) (decls := decls) (cursors start)
+  | zero => simpa using! Plan.skip (code := code) (decls := decls) (cursors start)
   | succ count ih =>
       have first := steps start (Nat.le_refl _) (by omega)
       have rest := ih (start + 1) (fun i hlo hhi ↦ steps i (by omega) (by omega))
       simpa [List.range', SourceExecution.sequence, Nat.add_assoc,
-        Nat.add_left_comm, Nat.add_comm] using Plan.seq first rest
+        Nat.add_left_comm, Nat.add_comm] using! Plan.seq first rest
 
 theorem range_erases (code : FormalRV.QParamQEC.Syntax.CodeBlock)
     (decls : List (String × String × Nat)) (cursors : Nat → List Cursor)

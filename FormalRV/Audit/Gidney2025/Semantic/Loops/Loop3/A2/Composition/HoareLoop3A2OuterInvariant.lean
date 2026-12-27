@@ -91,7 +91,7 @@ theorem lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
     iteration) (v "W3a" - 2)).toBaseCom aenv (v "dim") (parentEnv v) 0 = _
   rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ _
-    (fun u _ ↦ by simpa only [Nat.add_comm 2 u] using hs u)
+    (fun u _ ↦ by simpa only [Nat.add_comm 2 u] using! hs u)
 
 
 /-- The residue after `u` outer rounds; the generator is the tables' `T.gr i`. -/

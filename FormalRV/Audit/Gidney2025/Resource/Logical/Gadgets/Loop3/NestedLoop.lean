@@ -87,11 +87,11 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (cxCascade_elab_cost eenv lenv f _ _ _ _ _ MapExpr.idM rfl bv ?_)
       (cxCascade_elab_cost eenv lenv f _ _ _ _ _ MapExpr.idM rfl bv ?_))) ?_
   · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
-    simpa using hbE
+    simpa using! hbE
   · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
-    simpa using hbE
+    simpa using! hbE
   · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
-    simpa using hbE
+    simpa using! hbE
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, cxCascadeCost,
       Cost.mk.injEq]
     and_intros <;> first | omega | trivial

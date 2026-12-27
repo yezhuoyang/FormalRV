@@ -401,7 +401,7 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
-        simpa using hb]
+        simpa using! hb]
       rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
@@ -819,12 +819,12 @@ theorem dj_N_moves_holds : dj_N_moves := by
       (djProg_lower_eq (dim := 10) djEnvBalanced)
     rw [dj_S, show djRecBase djEnvBalanced = 7 from rfl, show djN djEnvBalanced = 3 from rfl,
       show djA djEnvBalanced = 1 from rfl] at hS
-    simpa using hS
+    simpa using! hS
   · have hS := dj_S_holds 10 djEnvConstant dj_W_is_satisfiable.2 _
       (djProg_lower_eq (dim := 10) djEnvConstant)
     rw [dj_S, show djRecBase djEnvConstant = 7 from rfl, show djN djEnvConstant = 3 from rfl,
       show djA djEnvConstant = 0 from rfl] at hS
-    simpa using hS
+    simpa using! hS
   · -- the two demos are DIFFERENT lowered programs: the balanced one carries one more
     -- operation, namely the single oracle `CNOT` that `a = 1` emits and `a = 0` does not
     intro h

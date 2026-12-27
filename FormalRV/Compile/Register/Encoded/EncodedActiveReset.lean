@@ -34,9 +34,9 @@ theorem reconstruct (c : BlockEncoding.Certificate P L) (ρ : Matrix P P ℂ)
   have hl := left ρ (fun A hA ↦ (h A hA).1)
   have hr : ρ * (c.matrix * c.matrix.conjTranspose) = ρ := by
     have hs := left ρ.conjTranspose (fun A hA ↦ by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
         congrArg Matrix.conjTranspose (h A hA).2)
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
       congrArg Matrix.conjTranspose hs
   calc
     _ = (c.matrix * c.matrix.conjTranspose) * ρ * (c.matrix * c.matrix.conjTranspose) := by
@@ -66,7 +66,7 @@ theorem trace_encodePort (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
       ← Matrix.mul_kronecker_mul, hE, Matrix.one_mul, Matrix.one_kronecker_one]
   simpa only [encodeDensity, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-    encodePort] using trace_encode ((1 : Matrix S S ℂ) ⊗ₖ E) hi ρ
+    encodePort] using! trace_encode ((1 : Matrix S S ℂ) ⊗ₖ E) hi ρ
 
 theorem decode_trace (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
     (ρ : Matrix (S × P) (S × P) ℂ) (hs : encodePort E (decodePort E ρ) = ρ) :
@@ -92,7 +92,7 @@ theorem active_reconstruction (c : BlockEncoding.Certificate P L)
   have hr := reconstruct (BlockEncoding.pair (BlockEncoding.identity S) c) ρ h
   simpa only [BlockEncoding.pair, BlockEncoding.identity, encodeDensity, encodePort, decodePort,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-    Matrix.conjTranspose_conjTranspose] using hr
+    Matrix.conjTranspose_conjTranspose] using! hr
 
 theorem checked_fresh_correct (c : BlockEncoding.Certificate P L) (ψ : L → ℂ)
     (ρ : Matrix ((S × P) × P) ((S × P) × P) ℂ)

@@ -105,25 +105,25 @@ noncomputable def Derivation.plan
   | embed inside ih => rw [expansion] at *; exact ih
   | iteTrue selected inside ih =>
       rw [expansion, SourceExecution.expandBody, selected, ite_eq_left rfl]
-      simpa only [expansion] using ih
+      simpa only [expansion] using! ih
   | iteFalse selected inside ih =>
       rw [expansion, SourceExecution.expandBody, selected, ite_eq_right Bool.false_ne_true]
-      simpa only [expansion] using ih
+      simpa only [expansion] using! ih
   | range cursors target steps ih =>
       rw [expansion]
       exact ParametricExpansion.source_range_plan _ _ _ _ _ _ _ _ cursors target
-        (fun i h ↦ by simpa only [expansion] using ih i h)
-  | rangeH inside ih => simpa only [expansion, SourceExecution.expandBody] using ih
+        (fun i h ↦ by simpa only [expansion] using! ih i h)
+  | rangeH inside ih => simpa only [expansion, SourceExecution.expandBody] using! ih
   | descending cursors target steps ih =>
       rw [expansion]
       exact ParametricControlFlow.descending _ _ _ _ _ _ _ cursors target
-        (fun i h ↦ by simpa only [expansion] using ih i h)
+        (fun i h ↦ by simpa only [expansion] using! ih i h)
   | call resolved arity inside ih =>
       rw [ParametricExpansion.source_call _ _ _ _ _ _ _ resolved arity]
       exact ih
   | guard inside selector ih =>
       rw [expansion]
-      exact .guard (by simpa only [expansion] using ih) selector
+      exact .guard (by simpa only [expansion] using! ih) selector
 
 #verify_clean expansion
 #verify_clean Derivation.plan

@@ -620,8 +620,8 @@ theorem gcdRecordW_done {n pad tr M nG uB wB zB K x : Nat} (L : RecLay n pad M n
   unfold gcdRecordW
   rw [hW]
   unfold flipW
-  have hu0 : G uB = true := by have := (I1 0 hD).1; simpa using this
-  have hw0 : G wB = true := by have := (I1 0 hD).2; simpa using this
+  have hu0 : G uB = true := by have := (I1 0 hD).1; simpa using! this
+  have hw0 : G wB = true := by have := (I1 0 hD).2; simpa using! this
   refine ⟨fun j hj i hi ↦ ?_, fun q hq hn ↦ ?_, fun q hq hn ↦ ?_, fun i hi ↦ ?_,
     fun v h1 h2 h3 ↦ ?_⟩
   · obtain ⟨q, h1, h2, h3⟩ := Fpos j hj i hi

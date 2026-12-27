@@ -268,7 +268,7 @@ theorem cond_readout_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
         (v "ell" + 1) m (c_eval (mx2Cmd v) (outerOf (v "dim") f g))) = _
       rw [hrow])
     sigma hsigma T w Fl Gl hmeet he
-  simpa only [List.nil_append] using stage
+  simpa only [List.nil_append] using! stage
 
 /-- The actual second readout's records are classical on a retained pair-sum marginal: the
 marginal of its output is the sum of its outcome branches' marginals. -/
@@ -306,10 +306,10 @@ theorem readout_classical_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       rw [hD, sub_eq_zero.mpr (readout2_pair F c v h tbl rows f g hf hg).1, zero_smul])
     sigma hsigma T w Fl Gl hmeet he
   have h0 : forgetRest (v "dim") K (0 : DensityMat (v "dim")) = 0 := by
-    simpa using forgetRest_smul (v "dim") K 0
+    simpa using! forgetRest_smul (v "dim") K 0
       (0 : DensityMat (v "dim"))
   have hz : forgetRest (v "dim") K (D sigma) = 0 := by
-    simpa only [List.nil_append, mul_zero, zero_smul, Finset.sum_const_zero, h0] using stage
+    simpa only [List.nil_append, mul_zero, zero_smul, Finset.sum_const_zero, h0] using! stage
   calc forgetRest (v "dim") K (c_eval (mx2Cmd v) sigma)
       = forgetRest (v "dim") K (D sigma + ∑ m, RecordPartition.branch (v "dim") (rec2 v)
           (v "ell" + 1) m (c_eval (mx2Cmd v) sigma)) := by rw [hD, sub_add_cancel]
@@ -500,7 +500,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
       (by decide)
     simp only [Nat.zero_testBit]
     rw [show v "helpBase" + 3 * k = v "helpBase" + (3 * k + 0) by omega]
-    simpa using this
+    simpa using! this
   · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
     have := addback_helper v h f r.val
@@ -509,7 +509,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
       (by decide)
     simp only [Nat.zero_testBit]
     rw [show v "helpBase" + 2 + 3 * k = v "helpBase" + (3 * k + 2) by omega]
-    simpa using this
+    simpa using! this
   · simp only [flagC, List.mem_singleton] at hfl
     subst hfl
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
@@ -746,7 +746,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       rw [testBit_bitWord _ _ _ hk]
       have := mem (rail0 v 0) (fun p hp' ↦ by simp only [postCells, List.mem_append]; tauto)
         _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
-      simpa [Nat.zero_testBit] using this
+      simpa [Nat.zero_testBit] using! this
     rw [hz, Bool.false_xor]
     rfl
   · intro p hp'
@@ -954,7 +954,7 @@ theorem flag_marginal
     simp only [q0, hag, ite_true]
     rfl
   · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
-      simpa using forgetRest_smul (v "dim") rs 0
+      simpa using! forgetRest_smul (v "dim") rs 0
         (0 : DensityMat (v "dim"))
     simp only [q0] at hag
     simp only [q0, hag, ite_false, zero_smul, hz, smul_zero]
@@ -1314,10 +1314,10 @@ theorem unselected_after_flag :
       rcases List.mem_append.mp hq' with hq' | hq'
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this
+        simpa using! this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this)
+        simpa using! this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (recordProj (v "dim") (fixup v + 1) false) (fun f g ↦ uns f * star (uns g)) id
@@ -1335,7 +1335,7 @@ theorem unselected_after_flag :
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [condRecs, List.append_assoc, id] using stage
+  simpa only [condRecs, List.append_assoc, id] using! stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in
@@ -1420,10 +1420,10 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
       rcases List.mem_append.mp hq with hq | hq
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this
+        simpa using! this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this)
+        simpa using! this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (unselectedLin v m2)
@@ -1450,7 +1450,7 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [List.append_assoc, id] using stage
+  simpa only [List.append_assoc, id] using! stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in

@@ -140,7 +140,7 @@ theorem acceptance (cfg : Config) (state : State) (exports : List Export)
     (ports : state.bindings.ports = ScopedPortRelocation.erase exports) (source : QParamPPMAST) :
     (leaf cfg state exports source).isOk = (LocalLowering.leaf cfg state source).isOk := by
   have same := congrArg Except.isOk (leaf_erase cfg state exports family ports source)
-  cases h : leaf cfg state exports source <;> simpa only [h, Except.map] using same
+  cases h : leaf cfg state exports source <;> simpa only [h, Except.map] using! same
 
 def upgrade (cfg : Config) (state : State) (exports : List Export)
     (family : cfg.ancillaFamily = "LogicalAncilla")
@@ -151,7 +151,7 @@ def upgrade (cfg : Config) (state : State) (exports : List Export)
   rw [accepted] at same
   cases h : leaf cfg state exports source with
   | error message => simp [h, Except.map] at same
-  | ok tagged => exact ⟨tagged, rfl, Except.ok.inj (by simpa only [h, Except.map] using same)⟩
+  | ok tagged => exact ⟨tagged, rfl, Except.ok.inj (by simpa only [h, Except.map] using! same)⟩
 
 #verify_clean factors_erase
 #verify_clean measurement_erase

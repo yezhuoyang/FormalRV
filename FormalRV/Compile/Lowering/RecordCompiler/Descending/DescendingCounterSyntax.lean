@@ -74,7 +74,7 @@ noncomputable def decoding
       subst j
       have receipt := d.decoding (iteration env counter binder hi i) targetGadgets fuel
       rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-      simpa [iteration, outer, EnvironmentTransport.bind, CheckedExecution.targetContext] using
+      simpa [iteration, outer, EnvironmentTransport.bind, CheckedExecution.targetContext] using!
         TargetContinuation.budget receipt 1
     · exact .nil
   · exact .nil

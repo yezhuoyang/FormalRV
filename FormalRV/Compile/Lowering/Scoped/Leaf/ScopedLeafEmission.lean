@@ -69,13 +69,13 @@ theorem acceptance (cfg : Config) (caller : ScopedAllocationContext.State) (posi
   have same := ScopedLeafLowering.acceptance cfg (entry caller position) caller.ports
     family rfl source
   unfold lower
-  split <;> rename_i value equal <;> simpa only [equal] using same
+  split <;> rename_i value equal <;> simpa only [equal] using! same
 
 theorem Result.bounded (result : Result cfg caller position source) (env : Environment) :
     ScopedLoweringBounds.Bounded env (entry caller position) result.after := by
   have bounded := ScopedLoweringBounds.step cfg env (entry caller position) result.op
   simpa only [ScopedLoweringBounds.Bounded, ChoiceContext.ports, Result.after, next_bindings]
-    using bounded
+    using! bounded
 
 theorem Result.ordered (result : Result cfg caller position source) (env : Environment) :
     env.eval caller.next ≤ env.eval result.after.bindings.next := by
@@ -93,7 +93,7 @@ theorem Result.allocated (result : Result cfg caller position source)
 theorem Result.ports (result : Result cfg caller position source) (depth : Nat) :
     ScopedPortRelocation.erase (result.bindings depth).ports = result.after.bindings.ports := by
   apply ScopedRecursiveContext.ports_erase caller depth (entry caller position) result.after rfl
-  simpa only [Result.after, next_bindings] using
+  simpa only [Result.after, next_bindings] using!
     (LocalLowering.step_growth cfg ({} : Environment) (entry caller position) result.op).ports
 
 theorem measurement_shape (result : Result cfg caller position (.measP source destination)) :
@@ -113,7 +113,7 @@ theorem measurement_shape (result : Result cfg caller position (.measP source de
       | some index =>
           exact ⟨target, index, rfl, rfl, by
             simpa [ScopedLeafLowering.leaf, ScopedLeafLowering.measurement, hf, hi,
-              Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm⟩
+              Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm⟩
 
 def Result.surgery (result : Result cfg caller position (.measP source destination)) :
     ScopedSurgeryLowering.Result cfg.code cfg.dataFamily cfg.base caller.ports source := by
@@ -129,7 +129,7 @@ theorem Result.surgery_op (result : Result cfg caller position (.measP source de
   obtain ⟨target, index, accepted, _, shape⟩ := measurement_shape result
   have equal : result.surgery.factors = target :=
     Except.ok.inj (result.surgery.accepted.symm.trans accepted)
-  exact ⟨index, by simpa only [equal] using shape⟩
+  exact ⟨index, by simpa only [equal] using! shape⟩
 
 theorem Result.measurement_instructions
     (result : Result cfg caller position (.measP source destination)) :

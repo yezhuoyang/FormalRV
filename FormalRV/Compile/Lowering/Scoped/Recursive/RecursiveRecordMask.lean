@@ -55,7 +55,7 @@ theorem represented (valid : Represents env summary actual) :
       exact List.mem_filter.mpr ⟨allowed w present, kept⟩
   | leaf valid => exact .leaf (EffectRecordFamilies.represented valid)
   | seq left right ia ib =>
-      simpa only [mask, history, List.filter_append] using Represents.seq ia ib
+      simpa only [mask, history, List.filter_append] using! Represents.seq ia ib
   | range chunks steps ih =>
       rw [history_iterations]
       exact .range (fun i ↦ history effects (chunks i)) ih
@@ -82,7 +82,7 @@ theorem reenter (env : Environment) (effects : Flags) (summary : Summary)
       cases found : RecordLedger.latest reg index actual with
       | none => simp
       | some pair => simpa only [effect, Bool.false_eq_true, ite_false, found,
-          Option.orElse_some] using same.trans old
+          Option.orElse_some] using! same.trans old
 
 theorem mask_twice (effects : Flags) (summary : Summary) :
     mask effects (mask effects summary) = mask effects summary := by

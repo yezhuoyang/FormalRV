@@ -55,11 +55,11 @@ theorem lookup_member (found : lookup index ports = some (patch, depth)) :
     | prepared source allocated level =>
       cases hc : NativePlanOperands.compare source index with
       | same law =>
-        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using found
+        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using! found
         rcases eq with ⟨rfl, rfl⟩
         exact ⟨source, List.mem_cons_self⟩
       | apart law =>
-        obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using found)
+        obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using! found)
         exact ⟨src, List.mem_cons_of_mem _ member⟩
       | unknown => simp [lookup, hc] at found
     | uncertain source why =>
@@ -68,7 +68,7 @@ theorem lookup_member (found : lookup index ports = some (patch, depth)) :
       | some source =>
         cases hc : NativePlanOperands.compare source index with
         | apart law =>
-          obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using found)
+          obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using! found)
           exact ⟨src, List.mem_cons_of_mem _ member⟩
         | same _ | unknown => simp [lookup, hc] at found
 

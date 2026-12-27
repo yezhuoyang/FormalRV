@@ -17,7 +17,7 @@ theorem enter (valid : ScopedCursorContext.Invariant cfg offset above env ctx st
   refine ⟨⟨valid.scope.scalars, valid.scope.arrays, ?_, valid.scope.ports⟩,
     valid.records, valid.reserved, valid.family, valid.data⟩
   simpa only [LocalLowering.Config.embedded, TranslationValidation.Environment.eval,
-    nexpr_eval, valid.scope.index _ _ _ _ _ _ _ indexed] using
+    nexpr_eval, valid.scope.index _ _ _ _ _ _ _ indexed] using!
     AffinePlacement.embedded ctx (env.eval cfg.base) sourceOffset valid.scope.placement
 
 theorem leave

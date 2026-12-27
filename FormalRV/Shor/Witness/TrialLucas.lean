@@ -28,7 +28,7 @@ theorem smallP_complete : ∀ d < 823, d.Prime → d ∈ smallP := by
     List.any_eq_true, Bool.and_eq_true, List.mem_range'_1] at h
   rcases h with (h | h) | ⟨e, ⟨he2, _⟩, hed, hmod⟩
   · exact absurd hp.two_le (by omega)
-  · simpa using h
+  · simpa using! h
   · exact absurd (hp.eq_one_or_self_of_dvd e (Nat.dvd_of_mod_eq_zero hmod)) (by omega)
 
 /-- Trial division by the primes below `823`: a primality check for `n < 823 ^ 2`. -/
@@ -44,14 +44,14 @@ theorem trialOK_prime {n : ℕ} (h : trialOK n = true) : n.Prime := by
   have hmin := Nat.minFac_prime (show n ≠ 1 by omega)
   have hsq : n.minFac * n.minFac ≤ n := by
     have := Nat.minFac_sq_le_self (show 0 < n by omega) hnp
-    simpa [sq] using this
+    simpa [sq] using! this
   have hlt : n.minFac < 823 := by
     by_contra hc
     have : 823 * 823 ≤ n.minFac * n.minFac := Nat.mul_le_mul (by omega) (by omega)
     omega
   rcases hall _ (smallP_complete _ hlt hmin) with h1 | h1
-  · exact absurd hsq (by simpa using h1)
-  · exact (by simpa using h1 : n % n.minFac ≠ 0) (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n))
+  · exact absurd hsq (by simpa using! h1)
+  · exact (by simpa using! h1 : n % n.minFac ≠ 0) (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n))
 
 /-- The Lucas check with the full factor list `fs` (for the product) and its distinct factors
 `ds` (for the order test), each factor's primality by `trialOK`. -/
@@ -65,13 +65,13 @@ theorem lucas2_spec {f p a : ℕ} {fs ds : List ℕ} (h : lucas2 f p a fs ds = t
   simp only [lucas2, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     List.elem_eq_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨hp1, hpf⟩, hprod⟩, hds⟩, hfs⟩, hferm⟩, hdiv⟩ := h
-  have hfsprime : ∀ ℓ ∈ fs, ℓ.Prime := fun ℓ hℓ => trialOK_prime (hds ℓ (by simpa using hfs ℓ hℓ))
+  have hfsprime : ∀ ℓ ∈ fs, ℓ.Prime := fun ℓ hℓ => trialOK_prime (hds ℓ (by simpa using! hfs ℓ hℓ))
   have hcover : ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∈ ds := by
     intro q hq hdvd
     rw [hprod] at hdvd
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hdvd
     rw [(Nat.prime_dvd_prime_iff_eq hq (hfsprime x hx)).mp hqx]
-    simpa using hfs x hx
+    simpa using! hfs x hx
   have hlt : p - 1 < 2 ^ f := by omega
   have hferm' : a ^ (p - 1) % p = 1 := by rw [← pmAux_eq f a (p - 1) p hlt]; exact hferm
   have hdiv' : ∀ ℓ ∈ ds, a ^ ((p - 1) / ℓ) % p ≠ 1 := by

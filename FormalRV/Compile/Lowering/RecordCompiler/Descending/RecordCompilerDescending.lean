@@ -135,23 +135,23 @@ theorem Result.initial_ready
       true := by
     have stable := result.admission
     unfold PlacedLoopAdmission.stable at stable ⊢
-    simpa only [result.ledger] using stable
+    simpa only [result.ledger] using! stable
   have entered := PlacedLoopAdmission.enter env binder (env.eval hi - 1) offset.logical above
     masked.position.bindings stable result.budget.logical.initialFree maskedReady
   have ledger : result.entry.core.position.bindings.ledger = masked.position.bindings.ledger :=
     result.ledger
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [OriginAllocationLedger.Covers, ledger] using entered.covered
-  · simpa only [ledger] using entered.separated
+  · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
+  · simpa only [ledger] using! entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using member)
+    have room := entered.room r (by simpa only [ledger] using! member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (bind env binder (env.eval hi - 1)).eval r.band.hi ≤
       (bind env binder (env.eval hi - 1)).eval offset.logical +
         (bind env binder (env.eval hi - 1)).eval caller.core.position.bindings.next at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.core.position.bindings.next
-      result.budget.logical.initialFree] using room
+      result.budget.logical.initialFree] using! room
 
 theorem Result.iteration_ready
     (result : Result cfg scope offset above depth serial caller gadgets decls binder hi source)
@@ -174,7 +174,7 @@ theorem Result.lexical
     SymbolicSelectorRange.Holds (bind env binder (env.eval hi - 1 - i))
       (⟨binder, .lit 0, hi⟩ :: scope) ∧
       ChoiceSpine.Fresh (bind env binder (env.eval hi - 1 - i)) := by
-  simpa only [Environment.eval, nexpr_eval, Nat.zero_add, Nat.sub_zero] using
+  simpa only [Environment.eval, nexpr_eval, Nat.zero_add, Nat.sub_zero] using!
     ScopedLoopEnvironment.iteration env binder (.lit 0) hi scope result.hygiene rfl held names
       (env.eval hi - 1 - i) (by change env.eval hi - 1 - i < env.eval hi - 0; omega)
 

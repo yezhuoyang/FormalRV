@@ -32,14 +32,14 @@ theorem ideal_commutes (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
   · simp only [junk, hz, id_eq]
   · simp only [junk, hz, id_eq]
   · simp only [touched, hz] at hfresh
-    simpa only [junk, hz] using GenericQuarterSupport.ideal_commutes_junk aenv dim env
+    simpa only [junk, hz] using! GenericQuarterSupport.ideal_commutes_junk aenv dim env
       cfg.ancBase cfg.dataOff r hd.quantum hd.distinct hd.bounded
       (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0)
       (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2) hfresh ρ
   · cases hn : s.neg with
     | false =>
       simp only [touched, hz, hn, Bool.false_eq_true, ite_false] at hfresh
-      simpa only [junk, hz, hn, Bool.false_eq_true, ite_false] using
+      simpa only [junk, hz, hn, Bool.false_eq_true, ite_false] using!
         GenericTSupport.ideal_commutes_positive aenv dim env cfg.ancBase cfg.dataOff r
           hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
           (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
@@ -47,7 +47,7 @@ theorem ideal_commutes (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
           (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5) hfresh ρ
     | true =>
       simp only [touched, hz, hn, ite_true] at hfresh
-      simpa only [junk, hz, hn, ite_true] using
+      simpa only [junk, hz, hn, ite_true] using!
         GenericTSupport.ideal_commutes_negative aenv dim env cfg.ancBase cfg.dataOff r
           hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
           (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
@@ -71,15 +71,15 @@ theorem preserves_clean (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : A
   rw [GenericQuarterSupport.exact_channel hcert ρ hρ]
   have hz : depth r = 0 ∨ depth r = 1 ∨ depth r = 2 ∨ depth r = 3 := by omega
   rcases hz with hz | hz | hz | hz
-  · simpa only [junk, hz, id_eq] using hi
-  · simpa only [junk, hz, id_eq] using hi
+  · simpa only [junk, hz, id_eq] using! hi
+  · simpa only [junk, hz, id_eq] using! hi
   · simp only [ResourcesReady, hz] at hr
     simp only [touched, hz] at hfresh
     simp only [junk, hz]
     apply QuarterRotEncapsulation.qrJunk_keeps_clean hr.1.r0_lt _ _ hi
     intro w hw
     exact ⟨hv w hw, by simpa only [List.mem_cons, List.mem_singleton, not_or,
-      List.not_mem_nil, not_false_eq_true, and_true] using hfresh w hw⟩
+      List.not_mem_nil, not_false_eq_true, and_true] using! hfresh w hw⟩
   · cases hn : r.neg with
     | false =>
       simp only [ResourcesReady, hz, hn, Bool.false_eq_true, ite_false] at hr

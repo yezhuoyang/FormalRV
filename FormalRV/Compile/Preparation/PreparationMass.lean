@@ -77,7 +77,7 @@ theorem checked_leaf_mass (code : CodeBlock) (width : Nat) (place : Placement)
   | frame factors =>
       obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory factors hq
       simpa only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using frame_trace _ state.quantum hh hi
+        List.sum_cons, List.sum_nil, add_zero] using! frame_trace _ state.quantum hh hi
   | conditional pair factors =>
       obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory factors hq
       simp only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
@@ -89,12 +89,12 @@ theorem checked_leaf_mass (code : CodeBlock) (width : Nat) (place : Placement)
       obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory
         request.factors hq
       simpa only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using
+        List.sum_cons, List.sum_nil, add_zero] using!
           RotationPrimitive.trace _ state.quantum hh hi
             (RotationPrimitive.angle request.negative request.exponent)
   | preparation species family band =>
       simpa only [TargetExecution.densityLeaf, delivery, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using
+        List.sum_cons, List.sum_nil, add_zero] using!
           PreparationTrace.carrier_trace (services species family band) hn state.quantum
 
 theorem checked_leaf_preserves (code : CodeBlock) (width : Nat) (place : Placement)
@@ -208,7 +208,7 @@ theorem Evidence.output_mass
       target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } = .ok outputs) :
     PreparationMass.mass outputs = Matrix.trace ρ := by
   have hm := e.mass_preserved c logical services observations outcomes ρ
-  simpa only [h, Except.map, Except.ok.injEq] using hm
+  simpa only [h, Except.map, Except.ok.injEq] using! hm
 
 #verify_clean Evidence.mass_preserved
 #verify_clean Evidence.output_mass

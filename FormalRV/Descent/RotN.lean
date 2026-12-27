@@ -371,7 +371,7 @@ theorem demoHigh_exact_and_not_in_Rot_image :
     unfold RotN.theta
     norm_num [RAngleN.val]
   · intro r hr s hs
-    have hr' : r = ⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩ := by simpa [demoHigh] using hr
+    have hr' : r = ⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩ := by simpa [demoHigh] using! hr
     subst hr'
     have h1 : (ofRAngle s.angle).exp = 4 := congrArg (fun x => x.angle.exp) hs
     have h2 := ofRAngle_exp_le_three s.angle

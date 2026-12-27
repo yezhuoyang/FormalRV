@@ -128,7 +128,7 @@ theorem exportOK_facts {b : VProg} {v : String} {start stop : LState} {e : Expor
   unfold exportOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨_, hxv⟩, hvs⟩, hvl⟩, hvh⟩, hmono⟩, hmatch⟩, hall⟩, _⟩ := h
-  refine ⟨by simpa using hxv, by simpa using hvs, by simpa using hvl, by simpa using hvh, hmono,
+  refine ⟨by simpa using! hxv, by simpa using! hvs, by simpa using! hvl, by simpa using! hvh, hmono,
     ?_, ?_⟩
   · split at hmatch
     · rename_i band hb
@@ -141,7 +141,7 @@ theorem exportOK_facts {b : VProg} {v : String} {start stop : LState} {e : Expor
     rcases this with hne | hb
     · exact absurd hreg hne
     · cases en with
-      | bound s band => exact ⟨s, band, rfl, by simpa using hb⟩
+      | bound s band => exact ⟨s, band, rfl, by simpa using! hb⟩
       | barrier _ => simp at hb
       | family _ _ _ _ _ => simp at hb
       | frozen _ _ => simp at hb

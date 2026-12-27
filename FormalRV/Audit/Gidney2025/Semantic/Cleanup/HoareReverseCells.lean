@@ -101,8 +101,8 @@ theorem mixture_cells (dim W cb : Nat) (C : BaseCom dim)
       writeBits (List.range W) (ν x) (fun _ ↦ false))
     (hC : ∀ f, f cb = false → c_eval C (pureOf dim f) = bandMix dim cb 1 (π f))
     (x : Nat) : CellStep dim C (cells W x ++ [(cb, false)]) (cells W (ν x)) := by
-  simpa [zeroBandCells] using mixture_band_cells dim W cb 1 C π ν hW (by omega)
-    hloc hword (fun f hf ↦ hC f (by simpa using hf 0 (by omega))) x
+  simpa [zeroBandCells] using! mixture_band_cells dim W cb 1 C π ν hW (by omega)
+    hloc hword (fun f hf ↦ hC f (by simpa using! hf 0 (by omega))) x
 
 theorem cx_local (W a b : Nat) (ha : a < W) (hb : b < W) :
     WindowLocal (fun q ↦ q < W) (cxA a b) :=

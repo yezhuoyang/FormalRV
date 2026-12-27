@@ -147,9 +147,9 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let cRow := stepCtx c v k 0
     have hvR : ∀ s, cRow.lookupVar s = (vk s : ℂ) := step_values c v k 0 hv
     have htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
-      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using ht n
+      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using! ht n
     have hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
-      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using hb n
+      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using! hb n
     have hB := row_block F F cRow vk aenv tb hvR htR hbR T hT (calleeCtx cRow vk)
       (fun i ↦ callees_at F cRow vk aenv tb hvR htR hbR i)
     have hpre : ∀ g : Nat → ℂ,
@@ -157,8 +157,8 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       intro g
       exact HoareLoop4LoopAdmission.step_requires_at F c v hv hr (arrAt aenv "Tanf") tb ht hb T hT
         k (by omega) 0 htp (ampCtx cRow vk g) (ampCtx_values cRow vk hvR g)
-        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using htR n)
-        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using hbR n) hT
+        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using! htR n)
+        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using! hbR n) hT
     set Bk := recs (v "cb") (k * stepSize v) with hBk
     set Bk1 := recs (v "cb") ((k + 1) * stepSize v) with hBk1
     let Rk := stepBand vk
@@ -351,7 +351,7 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
@@ -359,7 +359,7 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
       (v "trunc" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "trunc"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "trunc"
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ht)]
   apply Finset.sum_congr rfl
   intro a _
@@ -393,10 +393,10 @@ theorem familyL_mem (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
-    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
+    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "trunc")
+    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "trunc")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [familyL, Ket.wires, hcast, List.flatMap_map,
@@ -639,7 +639,7 @@ theorem accumulator_eq_prefix' (F : Nat) (c : Ctx) (T : Tables) (v : String → 
     have hs := HoareLoop4Admission.prefix_accumulator_succ
       (fuel F v) (HoareLoop4LoopFamily.context c p) (HoareLoop4LoopFamily.values v p) j
     rw [hc, toN_natCast] at hs
-    simpa only [accumulator, accumulator_eq_prefix' F c T v hv hT p hp j] using hs
+    simpa only [accumulator, accumulator_eq_prefix' F c T v hv hT p hp j] using! hs
 
 theorem in_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (h : LoopGuard v) (htp : 0 < v "trunc") :
@@ -701,7 +701,7 @@ theorem loop_block (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   have hP : i < v "P" := by
     rwa [valN_toN (valN_var _ _ _ _ _ (hv "P"))] at hi
   exact loop_blockAt F _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
-    (by simpa [Symbolic.Env.update] using hP)
+    (by simpa [Symbolic.Env.update] using! hP)
 
 /-- The framed `gLoop4` source row at the lowered loop, from the framed step row at
 every trip; no callee premise. -/

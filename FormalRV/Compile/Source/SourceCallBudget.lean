@@ -80,7 +80,7 @@ theorem generated (accepted : generate gadgets limit program = some fuel) :
     fuel ≤ limit ∧ check gadgets fuel program = true := by
   have member := List.mem_of_find?_eq_some accepted
   have checked := List.find?_some accepted
-  exact ⟨by simpa [generate] using Nat.le_of_lt_succ (List.mem_range.mp member), checked⟩
+  exact ⟨by simpa [generate] using! Nat.le_of_lt_succ (List.mem_range.mp member), checked⟩
 
 theorem ready (accepted : generate gadgets limit program = some fuel) (ctx : Context)
     (larger : Nat) (enough : fuel ≤ larger) :

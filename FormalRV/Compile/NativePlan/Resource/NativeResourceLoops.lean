@@ -36,7 +36,7 @@ theorem pitch_eval (accepted : NativePlanReservations.pitchCheck v lo hi demand 
   | none => simp [NativePlanReservations.pitchCheck, found] at accepted
   | some ceiling =>
     have same : NativePlanReservations.equalIndex pitch ceiling = true := by
-      simpa [NativePlanReservations.pitchCheck, found] using accepted
+      simpa [NativePlanReservations.pitchCheck, found] using! accepted
     rw [CallBinderSubstitution.bound_eval]
     simp only [Environment.eval]
     rw [NativePlanReservations.equalIndex_eval same,
@@ -128,13 +128,13 @@ def range (s : Step) (child : Plan) (v : String) (lo hi : IdxExpr) (body : Prog)
     simp [cursor, NativePlanLoopWindows.advance]
   rw [← startCursor]
   apply NativeResourceComposition.range (cursor ctx.environment ctx.frame s.before.resources pitch)
-    (tail := by simpa only [lastCursor] using tail)
+    (tail := by simpa only [lastCursor] using! tail)
   intro i inside
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   let offset := placement s.before.resources pitch v lo
   let c := steps i inside
   refine ⟨c.tree, ?_, .reserve c.resources ?_ ?_⟩
-  · simpa only [accepted.2, placement, EnvironmentTransport.bind] using c.decoded
+  · simpa only [accepted.2, placement, EnvironmentTransport.bind] using! c.decoded
   · have atStart := same_bases accepted.1.1.1.1 env
       (NativeResourceRelocation.frame env ctx.frame offset)
     rw [atStart, placement_eval baseFree loFree accepted.1.1.2]

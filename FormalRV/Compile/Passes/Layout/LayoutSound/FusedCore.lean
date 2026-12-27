@@ -89,7 +89,7 @@ theorem forall₂_of_all {α β : Type*} {R : α → β → Prop} :
       List.Forall₂ R l₁ l₂
   | [], [], _, _ => .nil
   | a :: l₁, b :: l₂, hl, h => .cons (h a (List.mem_cons_self ..) b (List.mem_cons_self ..))
-      (forall₂_of_all (by simpa using hl) fun x hx y hy ↦
+      (forall₂_of_all (by simpa using! hl) fun x hx y hy ↦
         h x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy))
 
 

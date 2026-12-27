@@ -136,14 +136,14 @@ theorem Layout.expands
           (gs.flatMap CertifiedGroup.ops)) with
   | skip => exact .skip
   | op closed => exact .op closed
-  | seq _ _ first second => simpa only [List.flatMap_append] using Expands.seq first second
+  | seq _ _ first second => simpa only [List.flatMap_append] using! Expands.seq first second
   | loop closed _ trips => exact .loop closed trips
   | call fresh found closed _ _ _ _ _ _ body =>
-      simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, composed] using
+      simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, composed] using!
         Expands.call fresh found closed body
   | nil => exact .nil
   | cons _ _ first rest =>
-      simpa only [List.flatMap_append] using Materialize.Trips.cons first rest
+      simpa only [List.flatMap_append] using! Materialize.Trips.cons first rest
 
 theorem Layout.items_exact
     (layout : Layout timing gadgets globals specs extra locals active offset program groups items) :

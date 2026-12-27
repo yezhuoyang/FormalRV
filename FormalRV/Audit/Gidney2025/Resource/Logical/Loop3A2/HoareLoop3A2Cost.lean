@@ -67,7 +67,7 @@ theorem subtract_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e
     (.call "gidneyModAddSub" [.var "ell", .var "cb"] .idM)).costN? 0 lenv aenv = _
   rw [HoareLoop3A2Calls.subtract]
   exact gidneyModAddSub_elab_cost (callEnv v) lenv (G + 14) _ _ .idM rfl e
-    (by simpa [callEnv, nexpr_eval] using he)
+    (by simpa [callEnv, nexpr_eval] using! he)
 
 theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) (callEnv v) readoutS).costN? 0 lenv aenv =
@@ -92,7 +92,7 @@ theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
     (.call "gidneyModAddBackRec" backArgs .idM)).costN? 0 lenv aenv = _
   rw [backArgs, HoareLoop3A2Calls.addback]
   exact gidneyModAddBackRec_elab_cost (callEnv v) lenv (G + 8) _ _ _ _ .idM rfl e _
-    (by simpa [callEnv, nexpr_eval] using he) (by simp [callEnv, nexpr_eval])
+    (by simpa [callEnv, nexpr_eval] using! he) (by simp [callEnv, nexpr_eval])
 
 def cost (v : String → Nat) (e : Nat) (tb : Nat → Nat) : Cost :=
   l3StepCoreCost (v "w3") e (v "tOff") (v "modulus") tb +

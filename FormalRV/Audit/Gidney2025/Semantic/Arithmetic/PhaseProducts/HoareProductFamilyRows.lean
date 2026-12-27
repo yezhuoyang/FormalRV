@@ -41,7 +41,7 @@ theorem compute_preparedAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → N
       (Ket.wires gDefsHere (F + 2) c (family "dim" (writer "dim" true)))))
     (compute_prepared F c v hv hk hsep hfit)
   simpa only [postHolds, hpre, hpost, Assertion.asWriter, family, PreparedState,
-    Assertion.toVec] using hh
+    Assertion.toVec] using! hh
 
 theorem compute_blockAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (hk : 0 < v "k")
@@ -93,7 +93,7 @@ theorem release_preparedAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → N
     Option.some.inj (hp.symm.trans hpre)
   subst pre
   simpa only [postHolds, hpre, hpost, Assertion.asWriter, family, PreparedState,
-    Assertion.toVec, rs] using hh
+    Assertion.toVec, rs] using! hh
 
 theorem release_blockAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -174,7 +174,7 @@ theorem spectator_release_blockAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : Strin
       Option.some.inj (hp.symm.trans hpre)
     subst pre
     simpa only [postHolds, hpre, hpost, Assertion.asWriter, family, PreparedState,
-      Assertion.toVec, rs] using hh
+      Assertion.toVec, rs] using! hh
 
 #verify_clean spectator_release_blockAt
 

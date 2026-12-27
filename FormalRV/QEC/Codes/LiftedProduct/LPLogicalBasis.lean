@@ -77,7 +77,7 @@ theorem gf2dot_vec_xor : ∀ (a b w : BoolVec), a.length = b.length →
   | a :: as, b :: bs, w :: ws, h => by
       show gf2dot ((a != b) :: vec_xor as bs) (w :: ws) = _
       rw [gf2dot_cons, gf2dot_cons, gf2dot_cons,
-          gf2dot_vec_xor as bs ws (by simpa using h)]
+          gf2dot_vec_xor as bs ws (by simpa using! h)]
       cases a <;> cases b <;> cases w <;> simp
 
 /-- `vec_xor` of equal-length vectors keeps that length. -/
@@ -88,7 +88,7 @@ theorem vec_xor_length : ∀ (a b : BoolVec), a.length = b.length →
   | _ :: _, [], h => by simp at h
   | a :: as, b :: bs, h => by
       show (vec_xor as bs).length + 1 = as.length + 1
-      rw [vec_xor_length as bs (by simpa using h)]
+      rw [vec_xor_length as bs (by simpa using! h)]
 
 /-- **THE SHAPE OF A ROW COMBINATION.**  It is either empty or as wide as the rows.  This is what
 makes the bilinearity step of the next theorem applicable — without it the `vec_xor` in
@@ -144,7 +144,7 @@ theorem gf2dot_row_combination_false (w : BoolVec) (n : Nat) :
                    | [] => r
                    | acc => vec_xor r acc) w = false
       cases hc : row_combination ts tm with
-      | nil => simpa using hr
+      | nil => simpa using! hr
       | cons c cs =>
           have hlenrc := row_combination_length n ts tm hsub
           rw [hc] at hlenrc hrest
@@ -183,7 +183,7 @@ theorem commutesWith_of_B (M : BoolMat) (v : BoolVec) (h : commutesWithB M v = t
     CommutesWith M v := by
   intro r hr
   have := (List.all_eq_true.mp h) r hr
-  simpa using this
+  simpa using! this
 
 /-- **THE CERTIFICATE BUNDLE** for one logical qubit: an X-representative, a Z-representative, and
 the symplectic pairing that certifies both. -/

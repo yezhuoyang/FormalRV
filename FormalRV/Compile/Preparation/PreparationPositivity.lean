@@ -26,7 +26,7 @@ variable {P L : Type*} [Fintype P] [Fintype L]
 
 theorem kraus_positive (a : Kraus P L) (ρ : Matrix P P ℂ) (hρ : ρ.PosSemidef) :
     (a.run ρ).PosSemidef := by
-  simpa only [Kraus.run] using Matrix.posSemidef_sum Finset.univ
+  simpa only [Kraus.run] using! Matrix.posSemidef_sum Finset.univ
     (fun i _ ↦ hρ.mul_mul_conjTranspose_same (a.operator i))
 
 theorem carrier_positive [DecidableEq P] (carrier : PreparationExecution.Carrier P species)
@@ -86,7 +86,7 @@ theorem run_positive (code : CodeBlock) (width : Nat) (place : Placement)
       (TargetExecution.densityLeaf (AddressedExecution.model width place) code (delivery services))
       instructions state, next.quantum.PosSemidef := by
   induction instructions generalizing state with
-  | nil => simpa only [TargetExecution.run, List.mem_singleton, forall_eq] using hρ
+  | nil => simpa only [TargetExecution.run, List.mem_singleton, forall_eq] using! hρ
   | cons action rest ih =>
       intro next hn
       obtain ⟨middle, hm, hn⟩ := List.mem_flatMap.mp hn
@@ -111,7 +111,7 @@ theorem event_interval (states : List (FormalRV.QParamPPM.Instrument.State (Matr
       have he : 0 ≤ (if event state.records then Matrix.trace state.quantum else 0) ∧
           (if event state.records then Matrix.trace state.quantum else 0) ≤ Matrix.trace state.quantum := by
         split <;> simp_all
-      simpa only [ExecutionObservation.eventWeight, List.map_cons, List.sum_cons] using
+      simpa only [ExecutionObservation.eventWeight, List.map_cons, List.sum_cons] using!
         And.intro (add_nonneg he.1 ht.1) (add_le_add he.2 ht.2)
 
 #verify_clean kraus_positive
@@ -190,7 +190,7 @@ theorem Evidence.event_probability
   have hmass : ((outputs.map (ExecutionSimulation.observe c.after.records initial)).map
       fun state ↦ Matrix.trace state.quantum).sum = 1 := by
     simpa only [PreparationMass.mass, List.map_map, Function.comp_def,
-      ExecutionSimulation.observe] using hm
+      ExecutionSimulation.observe] using! hm
   exact ⟨hi.1, hmass ▸ hi.2⟩
 
 #verify_clean Evidence.output_positive

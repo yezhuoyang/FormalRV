@@ -58,7 +58,7 @@ theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
   have hF : fuel F v = (fuel F v - 2) + 2 := by unfold fuel; omega
   have hm := HoareLoop3TableAgreement.modulus_facts (fuel F v - 2) c v hv T hT (by rwa [← hF])
   induction k generalizing mr with
-  | zero => simpa only [evolve, HoareLoop3A2InnerInvariant.accumulator_zero] using hf
+  | zero => simpa only [evolve, HoareLoop3A2InnerInvariant.accumulator_zero] using! hf
   | succ k ih =>
     have hk' : k < v "W3b" := by omega
     have ha := ih (by omega) (mr % 2 ^ k)

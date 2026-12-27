@@ -481,7 +481,7 @@ theorem getRegN_setRegN_top (w a m v : Nat) :
       have h2 : v % 2 < 2 ^ (j - m) := lt_of_lt_of_le (Nat.mod_lt _ (by omega))
         (by
           have : 2 ^ 1 ≤ 2 ^ (j - m) := Nat.pow_le_pow_right (by omega) (by omega)
-          simpa using this)
+          simpa using! this)
       rw [Nat.testBit_eq_false_of_lt h2]
       simp [show ¬ j < m + 1 by omega]
 

@@ -147,9 +147,9 @@ theorem specTriple_of_sameClauses {source target : SpecBlock}
       | none => simp only [ha, he] at hs
       | some postS =>
           cases ht : target.ensures with
-          | none => simpa [he, ht] using h.postKet
+          | none => simpa [he, ht] using! h.postKet
           | some postT =>
-              have hk : postS.ket = postT.ket := by simpa [he, ht] using h.postKet
+              have hk : postS.ket = postT.ket := by simpa [he, ht] using! h.postKet
               simp only [ha, he] at hs
               exact (assertionHolds_congr_ket de fuel c' dim hk _).mp hs
 
@@ -178,7 +178,7 @@ theorem approxAssertionHolds_zero_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
       errorWellFormed de fuel c post ∧ assertionHolds de fuel c dim post ρout := by
   constructor
   · rintro ⟨hwf, σ, hσ, hdist⟩
-    have hz : ‖ρout - σ‖ = 0 := le_antisymm (by simpa [hzero] using hdist) (norm_nonneg _)
+    have hz : ‖ρout - σ‖ = 0 := le_antisymm (by simpa [hzero] using! hdist) (norm_nonneg _)
     have heq : ρout = σ := sub_eq_zero.mp (norm_eq_zero.mp hz)
     exact ⟨hwf, heq.symm ▸ hσ⟩
   · rintro ⟨hwf, hpost⟩
@@ -427,7 +427,7 @@ theorem nonreal_error_rejects (de : DefEnv) (fuel : Nat) (c : Ctx) (post : Asser
     (e : SExpr) (he : post.err = some e) (him : (SExpr.evalF de fuel c e).im ≠ 0) :
     ¬ errorWellFormed de fuel c post := by
   intro hwf
-  exact him (by simpa [he] using hwf.2.1.2)
+  exact him (by simpa [he] using! hwf.2.1.2)
 
 /-- A negative real bound cannot be used as an approximation tolerance. -/
 theorem negative_error_rejects (de : DefEnv) (fuel : Nat) (c : Ctx) (post : Assertion)
@@ -449,7 +449,7 @@ theorem unbound_scalar_rejects (de : DefEnv) (fuel : Nat) (c : Ctx) (post : Asse
     (hmissing : name ∉ c.vars.map Prod.fst) : ¬ errorWellFormed de fuel c post := by
   intro hwf
   have hs : ErrorInputs.Supplied c (.var name) := by
-    simpa [errorInputsSupplied, he] using hwf.2.1.1
+    simpa [errorInputsSupplied, he] using! hwf.2.1.1
   exact hmissing ((ErrorInputs.supplied_var c name).mp hs)
 
 /-- A function call is refused until its resolution and evaluation fuel have been certified.
@@ -459,7 +459,7 @@ theorem function_error_rejects (de : DefEnv) (fuel : Nat) (c : Ctx) (post : Asse
     ¬ errorWellFormed de fuel c post := by
   intro hwf
   have hs : ErrorInputs.Supplied c (.app name args) := by
-    simpa [errorInputsSupplied, he] using hwf.2.1.1
+    simpa [errorInputsSupplied, he] using! hwf.2.1.1
   exact ErrorInputs.function_rejected c name args hs
 
 #print axioms approxSpecTriple_of_source_error

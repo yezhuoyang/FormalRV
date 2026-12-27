@@ -72,10 +72,10 @@ theorem p_blockLR (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv :
   rw [prowL_binders]
   intro α hr
   let cc : Ctx := { c with amps := ("α", α) :: c.amps }
-  have hcu : ∀ s, cc.lookupVar s = (u s : ℂ) := fun s ↦ by simpa [cc, Ctx.lookupVar] using hu s
+  have hcu : ∀ s, cc.lookupVar s = (u s : ℂ) := fun s ↦ by simpa [cc, Ctx.lookupVar] using! hu s
   have LF := lane_facts (pFuel F u) (pFuel_pos F u) cc u hcu hr
   have h := p_blockAtL F cc TB u aenv tb hcu
-    (fun n ↦ by simpa [cc, Ctx.lookupArr] using ht n) (fun n ↦ by simpa [cc, Ctx.lookupArr] using hb n)
+    (fun n ↦ by simpa [cc, Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [cc, Ctx.lookupArr] using! hb n)
     hT hr
   intro ρ hρ
   rw [primesCmdR_eval u LF TB aenv tb ρ]

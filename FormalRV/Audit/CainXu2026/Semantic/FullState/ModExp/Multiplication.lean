@@ -508,7 +508,7 @@ theorem multiplication_value (F : Nat) (c : Ctx) (N WE WM X Y E M C S : SExpr)
         ("m", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c M),
         ("numWinMul", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c C),
         ("tSize", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c S)] ++ c.vars } mulPBody = _
-    simpa only [hn, hwe, hwm, hx, hy, he, hm, hc, hs] using h.1
+    simpa only [hn, hwe, hwm, hx, hy, he, hm, hc, hs] using! h.1
   · conv_lhs => rw [SExpr.evalF]
     rw [multiplication_lookup.2]
     change SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) { c with vars :=
@@ -521,7 +521,7 @@ theorem multiplication_value (F : Nat) (c : Ctx) (N WE WM X Y E M C S : SExpr)
         ("m", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c M),
         ("numWinMul", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c C),
         ("tSize", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) c S)] ++ c.vars } mulWBody = _
-    simpa only [hn, hwe, hwm, hx, hy, he, hm, hc, hs] using h.2
+    simpa only [hn, hwe, hwm, hx, hy, he, hm, hc, hs] using! h.2
 
 /-- the post word at CainXu's table: the two registers hold the two passes' words -/
 theorem mulx_post_value (F : Nat) (cc : Ctx)

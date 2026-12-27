@@ -68,7 +68,7 @@ theorem addback_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (context_values c v) (addback_geo v h) S α
     (fun x ↦ index v tanf (sp x) (acc x) (res x) m1)
     (fun x _ ↦ index_mem v tanf (sp x) (acc x) (res x) m1) _ (fun _ _ ↦ rfl)
-    rs (by simpa only [Nat.add_sub_cancel] using hrs) C callee
+    rs (by simpa only [Nat.add_sub_cancel] using! hrs) C callee
 
 #verify_clean context_values
 #verify_clean index_mem

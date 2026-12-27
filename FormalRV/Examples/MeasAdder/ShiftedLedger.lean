@@ -97,8 +97,8 @@ theorem MxLC_maFirstRevAt (dim off CB : Nat) (hd : off + 4 < dim) (hsd : CB < di
       (fun f => ma_cx_chan dim (off + 2) (off + 3) (by omega) (by omega) (by omega) f)
       (fun h hh => by
         have := ma_release_chanAt dim off 0 CB (by omega) hsd (by omega) h
-          (by have := hh 0 (by omega); simpa using this)
-        simpa using this)
+          (by have := hh 0 (by omega); simpa using! this)
+        simpa using! this)
       (Frames_cxA CB (off + 2) (off + 3) (by omega) (by omega))
   exact MxLC_pure_seq (dim := dim) CB CB 1
     (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
@@ -148,7 +148,7 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
       (fun f => ma_cx_chan dim (off + (3 * (I - 1) + 2)) (off + (3 * I + 2))
         (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chanAt dim off I CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using this))
+        (by have := hh 0 (by omega); simpa using! this))
       (Frames_cxA CB (off + (3 * (I - 1) + 2)) (off + (3 * I + 2)) (by omega) (by omega))
   have h2 : MxLC dim CB 1
       (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * I + 2)) (off + 3 * (I + 1))))

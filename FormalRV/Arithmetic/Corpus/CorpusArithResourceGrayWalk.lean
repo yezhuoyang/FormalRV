@@ -362,13 +362,13 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + Vv + j * 2^Iv)) WDv : Nat)) : ℂ) := by
     intro j _
     have hw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "W" = ((WDv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hw
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hv' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "vPrefix" = ((Vv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hv
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hv
     have hi' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "i" = ((Iv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hi
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hi
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF ulD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -380,7 +380,7 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
           (evalF_add_nat ulD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
           (evalF_mul_nat ulD (F+1) _ _ _ j (2^Iv) (valN_var _ _ _ _ _ hk')
             (valN_pow ulD (F+1) _ _ _ 2 Iv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi'))))]
-      simpa [Ctx.withVar] using hTc (TOv + Vv + j * 2^Iv)
+      simpa [Ctx.withVar] using! hTc (TOv + Vv + j * 2^Iv)
     exact popc_value_gen ulD ul_popc_lookup ul_bit_lookup F _ _ _ WDv _
       (valN_var _ _ _ _ _ hw') hidx
   rw [evalF_sum_nat ulD (F+2) c "k" _ _ (2^D)
@@ -540,10 +540,10 @@ theorem v_grSum_gen (de : DefEnv)
     intro j _
     exact v_wc_gen de hlkP hlkB F (c.withVar "v" ((j : ℕ) : ℂ))
       WDv TOv j (TVa (TOv + j))
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using hto)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using! hwd)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using! hto)
       (by simp [Ctx.withVar, Ctx.lookupVar])
-      (by simpa [Ctx.withVar] using hTc (TOv + j))
+      (by simpa [Ctx.withVar] using! hTc (TOv + j))
   rw [evalF_sum_nat de (F+2) c "v" _ _ (2^Wv)
         (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, sum_map_range_eq_finset_sum]
 

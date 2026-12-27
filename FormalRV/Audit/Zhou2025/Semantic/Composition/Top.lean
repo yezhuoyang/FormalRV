@@ -65,7 +65,7 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     intro lo hi a n hl hh
     have hw := wires_range_q zhDefs (F + 6) c lo hi a (a + n) hl hh
     rw [Nat.add_sub_cancel_left] at hw
-    simpa only [zeroBandCells, Nat.one_mul] using
+    simpa only [zeroBandCells, Nat.one_mul] using!
       cellsEq_ketConst_stride zhDefs (F + 6) c false (.range .q lo hi) a 1 n hw
   have hzs : SExpr.evalF zhDefs (F + 6) c (.app "zoneStride" [.var "wExp", .var "wMul"]) =
       ((GEFullStatePilot.lwS (v "wExp") (v "wMul") : Nat) : ℂ) :=
@@ -252,7 +252,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [hq] at hw
     cases Option.some.inj hw
     simpa only [evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toN_natCast]
-      using hr
+      using! hr
   -- the callees' contexts
   let c1 := bindCtx c (GERunway.prBinds (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 1
     (v "gSep") (v "pBase") (v "outBase") (v "addBase"))
@@ -382,7 +382,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     hwo hoz hzx hxc hoa (by rw [hrb]) (by omega)
     (by rw [hpiece, hPv, hb, hcm, hgS]; norm_num) (by omega) (by omega) hcov
     (by rw [hnE, hnMv, hwE]; norm_num) C1 C2 Mf p1 p2 hH
-    (fun k hk ↦ by simpa only [Nat.add_assoc] using hM k hk)
+    (fun k hk ↦ by simpa only [Nat.add_assoc] using! hM k hk)
   -- the final state
   set B := zProgCom (v "dim") (v "numMults") (v "expWire") aenv env (v "ctrl" + 1) (v "ctrl") C1 C2
     Mf with hBd

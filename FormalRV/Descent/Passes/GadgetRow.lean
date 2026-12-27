@@ -94,9 +94,9 @@ theorem holds_widen_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (ρ : DensityMat d
         outcomesHolds de fuel c dim ρ (widen L o)
   | .none, h => h
   | .prCmp _ _ op _, h => by
-      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using h
+      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using! h
   | .prPred _ op _, h => by
-      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using h
+      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using! h
   | .and l r, h => ⟨holds_widen_zero de fuel c ρ L l h.1, holds_widen_zero de fuel c ρ L r h.2⟩
 
 /-! ## What the transport of a row says -/
@@ -265,7 +265,7 @@ theorem gadget_row_located_with
     | none => rfl
     | some e =>
       simp only [boundValue]
-      rw [evalF_congr_off de locNames hde F e (by simpa using hfE) cN c hagree]
+      rw [evalF_congr_off de locNames hde F e (by simpa using! hfE) cN c hagree]
   -- the transported row
   obtain ⟨ha, he, hbd, hne, ho⟩ := transportRow_spec hrow
   have hdim : D ≤ dim := by omega
@@ -273,18 +273,18 @@ theorem gadget_row_located_with
   let E0 : SExpr := Eopt.getD (.lit 0)
   have hE0 : ε ≤ (SExpr.evalF de F cN E0).re := by
     cases Eopt with
-    | none => simpa [E0, boundValue, SExpr.evalF] using hbudN
-    | some e => simpa [E0, boundValue] using hbudN
+    | none => simpa [E0, boundValue, SExpr.evalF] using! hbudN
+    | some e => simpa [E0, boundValue] using! hbudN
   have hEt : ε + 2 * lam ≤ boundValue de F cN r'.bound := by
     rw [hbd]
     cases Eopt with
     | none =>
-      have : ε ≤ 0 := by simpa [boundValue] using hbudN
+      have : ε ≤ 0 := by simpa [boundValue] using! hbudN
       simp only [locBound, boundValue, evalF_mul_any, evalF_lit_any, Complex.mul_re]
       simp
       linarith
     | some e =>
-      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using hbudN
+      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using! hbudN
       simp only [locBound, boundValue, evalF_add_any, evalF_mul_any, evalF_lit_any, Complex.add_re,
         Complex.mul_re]
       simp

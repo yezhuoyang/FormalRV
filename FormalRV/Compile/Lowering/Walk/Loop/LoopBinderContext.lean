@@ -129,7 +129,7 @@ theorem transfer (cfg : Config) (env : Environment) (binder : String) (first sec
   refine ⟨⟨⟨?_, rfl, ?_, ?_⟩, ?_, rfl⟩, valid.exact.family, valid.exact.dataFamily,
     ?_, ?_, ?_, ?_, valid.exact.names⟩
   · funext name; exact SourceScope.scalar_lookup _ _
-  · simpa only [eval_free env binder _ cfg.base baseFree] using
+  · simpa only [eval_free env binder _ cfg.base baseFree] using!
       valid.exact.bindings.scope.placement
   · rw [samePorts]
     exact ports env binder first second _ _ _ hp valid.exact.bindings.scope.ports
@@ -159,7 +159,7 @@ theorem leave (cfg : Config) (env : Environment) (binder : String) (value : Nat)
   refine ⟨⟨⟨?_, rfl, ?_, ?_⟩, ?_, rfl⟩, valid.exact.family, valid.exact.dataFamily,
     ?_, ?_, ?_, ?_, valid.exact.names⟩
   · funext name; exact SourceScope.scalar_lookup _ _
-  · simpa only [eval_free env binder _ cfg.base baseFree] using
+  · simpa only [eval_free env binder _ cfg.base baseFree] using!
       valid.exact.bindings.scope.placement
   · rw [samePorts]
     exact equivalent.ports.mp

@@ -65,7 +65,7 @@ theorem products_family (c : Ctx) (v : String → Nat) (h : Layout v)
   change j < 2 ^ rest v at hj
   change ppAct (half v) (v "addrBase") (v "ppBase") (f i) (v "ppBase" + 2 ^ half v + j) = false
   rw [ppAct_off _ _ _ hh hlo _ _ (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using hz i hi (2 ^ half v + j) (by omega)
+  simpa only [Nat.add_assoc] using! hz i hi (2 ^ half v + j) (by omega)
 
 /-- The product postconditions leave the later record bits to the vents. -/
 theorem productsLabel_record (v : String → Nat) (h : Layout v) (f : Nat → Bool)
@@ -233,7 +233,7 @@ theorem products_release_inputs (v : String → Nat) (h : Layout v) (f : Nat →
     intro j hj
     rw [ppAct_off (half v) (v "addrBase") (v "ppBase") hh hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using hz (2 ^ half v + j) (by omega)
+    simpa only [Nat.add_assoc] using! hz (2 ^ half v + j) (by omega)
   have addrH (t : Nat) (ht : t < rest v) :
       ppAct (half v) (v "addrBase") (v "ppBase") f (v "addrBase" + half v + t) =
         (bitWord (fun t ↦ relAct (half v) (v "addrBase") (v "ppBase")
@@ -278,7 +278,7 @@ theorem products_release_cancel (v : String → Nat) (h : Layout v) (f : Nat →
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (half v) (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + half v + s))
           (rest v) t ht).symm)]
-      simpa only [Nat.add_assoc] using (hz (2 ^ half v + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using! (hz (2 ^ half v + j) (by omega)).symm
     · rw [relAct_off (rest v) (v "addrBase" + half v) (v "ppBase" + 2 ^ half v)
         hsH _ _ hh', relAct_off (half v) (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel

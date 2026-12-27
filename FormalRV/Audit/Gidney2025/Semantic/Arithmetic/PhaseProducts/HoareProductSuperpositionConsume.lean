@@ -51,7 +51,7 @@ theorem canonical_label_below (v : String → Nat) (scope : String) (computed : 
     exact testBit_bitWord _ _ _ hj
   rw [label_off v computed _ q hpo, writeBits_stride_off _ _ _ _ _ _ (by
     intro j hj he
-    exact ha ⟨j, hj, by simpa only [Nat.one_mul] using he⟩)]
+    exact ha ⟨j, hj, by simpa only [Nat.one_mul] using! he⟩)]
   exact testBit_bitWord _ _ _ hq
 
 theorem canonical_release_label (v : String → Nat) (f : Nat → Bool)
@@ -134,7 +134,7 @@ theorem release_on_superposition (b : SpecBlock) (F : Nat) (c : Ctx) (v : String
       superOf (v "dim") S α (fun i ↦ label v computed (canonical v "dim" (lab i))) := by
     apply superOf_congr_on
     intro i hi q hq
-    rw [canonical_member v (lab i) hfull.le (by simpa only [hfull] using hzero i hi)]
+    rw [canonical_member v (lab i) hfull.le (by simpa only [hfull] using! hzero i hi)]
   have hin := superOf_congr_on (v "dim") S α
     (fun i ↦ label v true (canonical v "dim" (lab i))) lab
     (fun i hi q hq ↦ canonical_label_below v "dim" true (lab i) hsep (hpp i hi) q hq)

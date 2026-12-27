@@ -27,7 +27,7 @@ theorem selected_valid (code : CodeBlock)
   have blockBound (i : Nat) (hi : i < code.n * arity species) :
       i / code.n < arity species := by
     apply (Nat.div_lt_iff_lt_mul positive).mpr
-    simpa [Nat.mul_comm] using hi
+    simpa [Nat.mul_comm] using! hi
   constructor
   · apply (List.nodup_map_iff_inj_on List.nodup_range).mpr
     intro i hi j hj equal
@@ -38,7 +38,7 @@ theorem selected_valid (code : CodeBlock)
       _ (Nat.mod_lt i positive) _ (Nat.mod_lt j positive) equal
     have sameQuot : i / code.n = j / code.n := by
       have h := congrArg Prod.snd sameBlock
-      simpa using h
+      simpa using! h
     have reconstructI := Nat.mod_add_div i code.n
     have reconstructJ := Nat.mod_add_div j code.n
     rw [sameQuot, sameWire] at reconstructI

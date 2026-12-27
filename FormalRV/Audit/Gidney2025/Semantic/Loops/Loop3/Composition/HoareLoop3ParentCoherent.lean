@@ -69,7 +69,7 @@ theorem initial_scratch_before (v : String → Nat) :
   have hq' := (HoareLoop3InitCoherent.scratch_mem v q).mp hq
   exact ⟨hq'.1, by
     simpa only [HoareLoop3Layout.stepBase, Nat.sub_self, Nat.zero_mul, Nat.mul_zero,
-      Nat.add_zero] using hq'.2⟩
+      Nat.add_zero] using! hq'.2⟩
 
 noncomputable def post (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     {I : Type} (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) :

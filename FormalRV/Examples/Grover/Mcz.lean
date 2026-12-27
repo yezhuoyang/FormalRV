@@ -414,7 +414,7 @@ theorem phase_unit_if (θ : ℝ) (b : Bool) :
       * (starRingEnd ℂ) (if b = true then Complex.exp ((θ : ℂ) * Complex.I) else 1) = 1 := by
   cases b
   · simp
-  · simpa using phase_unit θ
+  · simpa using! phase_unit θ
 
 theorem unit_mul {a b : ℂ} (ha : a * (starRingEnd ℂ) a = 1) (hb : b * (starRingEnd ℂ) b = 1) :
     (a * b) * (starRingEnd ℂ) (a * b) = 1 := by

@@ -65,12 +65,12 @@ theorem lookup_sound (accepted : resolve reg index exports = some (.bits .cRec b
           simp only [hc] at accepted
           split at accepted <;> rename_i uncertain
           · simp at accepted
-          · have eq : e.band = band ∧ e.depth = depth := by simpa using accepted
+          · have eq : e.band = band ∧ e.depth = depth := by simpa using! accepted
             rcases eq with ⟨eq, rfl⟩
             simp [show env.eval e.source = env.eval index from law _ _, uncertain, eq]
         | apart law =>
           have different : env.eval e.source ≠ env.eval index := law _ _
-          simpa [different] using ih (by simpa [hc] using accepted)
+          simpa [different] using! ih (by simpa [hc] using! accepted)
         | unknown => simp [hc] at accepted
 
 theorem selector_values (accepted : sameSelector (.bits ar a ad) (.bits br b bd) = true)
@@ -241,7 +241,7 @@ noncomputable def checkFile (source : SourceFile) (target : File)
 theorem every_node (accepted : check roots root = true)
     (member : p ∈ NativePlanCoverage.nodes root) :
     readCheck p.step = true ∧ writesCheck roots p = true := by
-  simpa only [Bool.and_eq_true] using List.all_eq_true.mp accepted p member
+  simpa only [Bool.and_eq_true] using! List.all_eq_true.mp accepted p member
 
 #verify_clean lookup_sound
 #verify_clean selector_values

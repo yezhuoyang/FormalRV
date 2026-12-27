@@ -47,7 +47,7 @@ theorem lookup_some (σ : List (String × SExpr)) (x : String) (t : SExpr)
       · subst hk
         simp only [List.lookup, beq_self_eq_true, Option.some.injEq] at h
         subst h; exact List.mem_cons_self
-      · have hb : (x == k) = false := by simpa using hk
+      · have hb : (x == k) = false := by simpa using! hk
         simp only [List.lookup, hb] at h
         exact List.mem_cons_of_mem _ (ih h)
 
@@ -87,7 +87,7 @@ theorem ctx1_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   bind_values c v hv "tOff" _
 
 theorem w1v_ne (v : String → Nat) (s : String) (h : s ∉ ["tOff"]) : w1v v s = v s := by
-  simp only [w1v, Symbolic.Env.update]; rw [ite_eq_right (by simpa using h)]
+  simp only [w1v, Symbolic.Env.update]; rw [ite_eq_right (by simpa using! h)]
 
 /-- the first loop's `requires` at its call context, from the unit's -/
 theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -103,7 +103,7 @@ theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
       [("tOff", offE "offL1")] FL v (w1v v) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) ?_ _ (by decide) c1 c ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 h2 x t hx
-      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using lookup_some _ _ _ hx
+      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using! lookup_some _ _ _ hx
       exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
         (h2 _ (by decide) (by decide))
     · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w1v_ne v s hs) rfl rfl

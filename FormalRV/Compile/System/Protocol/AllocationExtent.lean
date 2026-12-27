@@ -46,7 +46,7 @@ def normalizedFits (used available : IdxExpr) : Bool :=
 
 theorem normalizedFits_sound (used available : IdxExpr) (env : String → Nat)
     (accepted : normalizedFits used available = true) : used.eval env ≤ available.eval env := by
-  simpa only [normalizedCount_eval] using countFits_sound _ _ env accepted
+  simpa only [normalizedCount_eval] using! countFits_sound _ _ env accepted
 
 /-- Full half-open extent, with the repository's proved arithmetic normalization. -/
 def width (band : Band) : IdxExpr := ArtifactSurface.foldIndex (.sub band.hi band.lo)
@@ -66,7 +66,7 @@ theorem permits_sound (allocation requested : Band) (env : String → Nat)
         allocation.hi.eval env - allocation.lo.eval env := by
   simp only [permits, Bool.and_eq_true, decide_eq_true_eq] at accepted
   refine ⟨congrArg (fun index ↦ index.eval env) accepted.1, ?_⟩
-  simpa only [width_eval] using normalizedFits_sound _ _ env accepted.2
+  simpa only [width_eval] using! normalizedFits_sound _ _ env accepted.2
 
 /-- Every emitted operand belongs to the very allocation used to resolve its source band. -/
 theorem keys_contained (allocation requested : Band) (base : IdxExpr) (env : String → Nat)

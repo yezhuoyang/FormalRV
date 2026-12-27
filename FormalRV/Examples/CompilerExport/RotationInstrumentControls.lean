@@ -19,7 +19,7 @@ def ports := CanonicalPreparationChart.boundedPorts 3 0 3 (by decide)
 theorem injective : Function.Injective ports := by
   intro i j he
   apply Fin.ext
-  simpa only [ports, CanonicalPreparationChart.boundedPorts, Nat.zero_add] using congrArg Fin.val he
+  simpa only [ports, CanonicalPreparationChart.boundedPorts, Nat.zero_add] using! congrArg Fin.val he
 
 def axis (cancel : Bool) : List (FormalRV.PPM.Prog.PKind × Fin 3) :=
   if cancel then [(.y, 0), (.y, 0)] else [(.x, 0), (.y, 1), (.z, 2)]

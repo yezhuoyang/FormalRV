@@ -258,13 +258,13 @@ theorem band_cells (F : Nat) (c : Ctx) (v : String → Nat)
       writerCells gDefs F c exponentW = wordCells (v "expBase") 1 (v "m") (v "y") := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   constructor
-  · simpa only [Nat.add_sub_cancel_left] using range_zero F c _ _ _ _ (vv "addrBase")
+  · simpa only [Nat.add_sub_cancel_left] using! range_zero F c _ _ _ _ (vv "addrBase")
       (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w1"))
   · constructor
-    · simpa only [Nat.add_sub_cancel_left] using range_zero F c _ _ _ _ (vv "ppBase")
+    · simpa only [Nat.add_sub_cancel_left] using! range_zero F c _ _ _ _ (vv "ppBase")
         (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
           (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv "w1")))
-    · simpa only [Nat.add_sub_cancel_left] using range_word F c _ _ _ _ _ _ (vv "y")
+    · simpa only [Nat.add_sub_cancel_left] using! range_word F c _ _ _ _ _ _ (vv "y")
         (vv "expBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase") (vv "m"))
 
 theorem stride_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
@@ -287,7 +287,7 @@ theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
       (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (stride_value F c v (values_of c v hv) h.adder_width)))
   simpa only [Nat.add_sub_cancel_left, futureRecords, recordStart, Nat.zero_mul,
-    Nat.add_zero, Nat.sub_zero] using hh
+    Nat.add_zero, Nat.sub_zero] using! hh
 
 /-! ## §4 The WRITERS' wires and basis functions -/
 
@@ -323,15 +323,15 @@ theorem band_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (h
     valN_var gDefs F c s (v s) (hv s h0 h1 h2)
   obtain ⟨-, -, e3, e4, e5⟩ := ends_value F c v hv hD
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
       (v "addrBase") (v "addrBase" + v "w1") (vv _ (by decide) (by decide) (by decide)) e3
-  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
       (v "ppBase") (v "ppBase" + 2 ^ v "w1") (vv _ (by decide) (by decide) (by decide)) e4
-  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
       (v "expBase") (v "expBase" + v "m") (vv _ (by decide) (by decide) (by decide))
       (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
         (vv _ (by decide) (by decide) (by decide)))
-  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
       (v "cb") (v "cb" + v "W1" * recordStride v) (vv _ (by decide) (by decide) (by decide)) e5
 
 /-- the six spectator slices' wires -/
@@ -353,7 +353,7 @@ theorem spect_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     valN_var gDefs F c s (v s) (hv s h0 h1 h2)
   obtain ⟨e1, e2, e3, e4, e5⟩ := ends_value F c v hv hD
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [Nat.sub_zero] using wires_range_q gDefs F c _ _ 0 (v "expBase")
+  · simpa only [Nat.sub_zero] using! wires_range_q gDefs F c _ _ 0 (v "expBase")
       (evalF_lit_any _ _ _ _) (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e1 (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e2 (vv _ (by decide) (by decide) (by decide))
@@ -577,13 +577,13 @@ theorem context_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
     (p : Index) : Values (context c p) v := by
   intro s h0 h1 h2
   simpa [context, Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2]
-    using hv s
+    using! hv s
 
 /-- the writers read no `z`/`y`/`x0` value, so any member context has the same values -/
 theorem valuesC (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (a b d : ℂ) : Values (((c.withVar "z" a).withVar "y" b).withVar "x0" d) v := by
   intro s h0 h1 h2
-  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2] using hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2] using! hv s
 
 theorem context_z (c : Ctx) (p : Index) : (context c p).lookupVar "z" = (p.1 : ℂ) := by
   simp [context, Ctx.withVar, Ctx.lookupVar]
@@ -605,13 +605,13 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hD : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "D"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
   apply Finset.sum_congr rfl
@@ -625,12 +625,12 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "dim"))
       · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
         · apply evalF_mul_nat
           · exact valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _)
-              (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"))
+              (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"))
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
   rfl
@@ -662,14 +662,14 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
       have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
         (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hD : ((c.withVar "z" (0 : ℂ)).withVar "y" (0 : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "D"
       have hb := valN_pow gDefs F ((c.withVar "z" 0).withVar "y" 0) (.lit 2) (.var "D") 2
         (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -787,7 +787,7 @@ theorem withI_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   intro s
   by_cases hi : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withI]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using! hv s
 
 
 /-! ## §7 The same channel at one label: the cells triple the tail row consumes -/
@@ -841,7 +841,7 @@ theorem lab_of_cells (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   · rw [lab_exp v tanf f x0 y 0 i hi]
     have := hcell (v "expBase" + 1 * i, y.testBit i)
       (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩)))))
-    simpa only [Nat.one_mul] using this.symm
+    simpa only [Nat.one_mul] using! this.symm
   · rw [lab_rail0 v tanf f x0 y 0 G k hk]
     have := hcell (v "dlogBase" + 3 * k, false) (Or.inl (Or.inl (Or.inr ⟨k, hk, rfl⟩)))
     exact this.symm
@@ -898,7 +898,7 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
     have hx := satCells_frame_of_avoids L
       (fun p hp ↦ ComAvoids.embedU (BaseUCom.X w) (hd p hp w List.mem_cons_self)) _ ht
     simpa only [c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, xConj]
-      using hx
+      using! hx
 
 /-! ## §8 The parsed row consumed at one label — the cells triple from the `Block` alone
 
@@ -937,13 +937,13 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   unfold encode at h
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
   have h2 : p.2.1 + 2 ^ v "m" * p.2.2 = q.2.1 + 2 ^ v "m" * q.2.2 := by
     rw [h1] at h
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h)
   have h3 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ v "m") h2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! this
   have h4 : p.2.2 = q.2.2 := by
     rw [h3] at h2
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h2)

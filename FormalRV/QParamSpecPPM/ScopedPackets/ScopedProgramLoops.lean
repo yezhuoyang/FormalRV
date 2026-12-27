@@ -44,7 +44,7 @@ theorem region_foldr {dim D M r pitch n : Nat} (F S : Nat → BaseCom dim)
     junk_amp_nonneg := h.junk_amp_nonneg, target_bound := ?_, ideal_lipschitz := ?_,
     junk_lipschitz := h.junk_lipschitz }
   · intro ρ hρ
-    simpa only [evalP, evalS] using h.lowering ρ hρ
+    simpa only [evalP, evalS] using! h.lowering ρ hρ
   · intro w hw
     have hf : ∀ k ∈ List.range n, ComFresh w (S k) :=
       fun k hk ↦ (hc k (List.mem_range.mp hk)).source_fresh w hw
@@ -58,11 +58,11 @@ theorem region_foldr {dim D M r pitch n : Nat} (F S : Nat → BaseCom dim)
         exact ⟨hh k (by simp), ih (fun j hj ↦ hh j (by simp [hj]))⟩
     exact freshFold _ hf
   · intro x y hx hy ρ hρ hV
-    simpa only [evalP] using h.command_preserves x y hx hy ρ hρ hV
+    simpa only [evalP] using! h.command_preserves x y hx hy ρ hρ hV
   · intro ρ hρ
-    simpa only [evalP] using h.target_bound ρ hρ
+    simpa only [evalP] using! h.target_bound ρ hρ
   · intro σ τ
-    simpa only [evalS] using h.ideal_lipschitz σ τ
+    simpa only [evalS] using! h.ideal_lipschitz σ τ
 
 theorem Packet.forRangeH {gs : GadgetEnv} {sf : Nat} {cfg : Placement} {s0 : Cursor}
     {ae : ArrEnv} {dim : Nat} {env : VarEnv} {off D M : Nat}

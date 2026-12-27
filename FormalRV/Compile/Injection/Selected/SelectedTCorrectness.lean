@@ -81,7 +81,7 @@ theorem tail (data : WireObservationChart.Certificate ports H)
       InjectionRecordInstrument.tail, records]
     cases hm : state.records .m 0
     · rfl
-    · simpa only [↓reduceIte] using congrArg
+    · simpa only [↓reduceIte] using! congrArg
         (List.flatMap (InjectionRecordInstrument.quarter true
           (product source (SelectedDataAction.words id axis)) 4 5)) (hpos state)
 
@@ -103,7 +103,7 @@ theorem guard (data : WireObservationChart.Certificate ports H)
         (rotOf θ (product source (SelectedDataAction.words id axis))) (observe data state) := by
   cases hs : state.records .m 0
   · simp [ExternalInjectionBranches.guard, observe, hs]
-  · simpa only [ExternalInjectionBranches.guard, observe, hs, ↓reduceIte] using
+  · simpa only [ExternalInjectionBranches.guard, observe, hs, ↓reduceIte] using!
       gate data injective axis θ state
 
 theorem corrected_prefix (data : WireObservationChart.Certificate ports H)

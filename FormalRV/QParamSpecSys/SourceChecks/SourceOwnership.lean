@@ -90,9 +90,9 @@ theorem safe_primitives {regions : List Region}
   apply List.pairwise_of_forall_mem_list
   intro a ha b hb
   have aPrimitive : a.isCall = false := by
-    simpa using List.all_eq_true.mp primitive a ha
+    simpa using! List.all_eq_true.mp primitive a ha
   have bPrimitive : b.isCall = false := by
-    simpa using List.all_eq_true.mp primitive b hb
+    simpa using! List.all_eq_true.mp primitive b hb
   simp [compatible, interferes, aPrimitive, bPrimitive]
 
 instance safeDecidable (regions : List Region) : Decidable (Safe regions) :=
@@ -185,7 +185,7 @@ theorem compatible_disjoint {a b : Region} (accepted : compatible a b = true)
   apply List.disjoint_left.mpr
   intro key member
   have absent := accepted key member
-  simpa using absent
+  simpa using! absent
 
 /-- All potentially interfering sibling regions have disjoint complete quantum footprints. -/
 theorem Block.pairwise_disjoint {timing : SysParams} {gadgets : List SysGadget}

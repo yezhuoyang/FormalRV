@@ -402,7 +402,7 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
       * (rzU dim d n * (uc_eval (BaseUCom.X cb : BaseUCom dim) * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))))
         = uc_eval (BaseUCom.X cb : BaseUCom dim) * v := by
     have h := congrArg (fun M : Square dim => M * v) (O3 dim d a n cb ha hcb hacb hne hnc hlt)
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   -- now the four steps
   show c_eval (Com.useq (Com.embedU (BaseUCom.H a))
       (Com.useq (Com.meas a (Com.embedU (BaseUCom.X cb)) Com.cskip)
@@ -530,13 +530,13 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
       = f_to_vec dim (update (fun _ => false) u true)
         * (f_to_vec dim (update (fun _ => false) u true))ᴴ := by
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
-    have hvw : v = w := by simpa using hv
+    have hvw : v = w := by simpa using! hv
     subst hvw
     rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, hzw, ite_eq_right (by simp)]
   have h2 : forgetRest dim [w] (f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ)
       = f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
-    have hvw : v = w := by simpa using hv
+    have hvw : v = w := by simpa using! hv
     subst hvw
     rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, ite_eq_right (by simp)]
   rw [h1, h2]
@@ -608,7 +608,7 @@ theorem foldl_setAt_pairs (v : Nat) :
   | p :: t, f, w, h => by
       rw [List.foldl_cons, foldl_setAt_pairs v t _ w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
       show (if w == p.1 then _ else f w) = f w
-      rw [ite_eq_right (by simpa using Ne.symm (h p (by simp)))]
+      rw [ite_eq_right (by simpa using! Ne.symm (h p (by simp)))]
 
 /-- **A WIRE OUTSIDE THE BAND IS UNTOUCHED BY THE BAND'S WRITE.** -/
 theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (h : w ∉ ws) :
@@ -638,9 +638,9 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
         (Band.range .q (.var "d") (.add (.var "d") (.var "n")))
       = (List.range n).map (fun i => 0 + d + i) := by
   have hlD : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "d" = (d : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using hd
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! hd
   have hlN : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "n" = (n : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using hn
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! hn
   have hD : toN (SExpr.evalF de F ((gpAmpCtx c g).withVar "x" z) (SExpr.var "d")) = d :=
     FormalRV.QParamSpec.BasisRail.valN_toN
       (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlD)
@@ -658,7 +658,7 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
 theorem gp_bandA (g : ℕ → ℂ) (z : ℂ) (ha : c.lookupVar "a" = (a : ℂ)) :
     Band.wires de F (((gpAmpCtx c g).withVar "x" z)) (Band.one .q (.var "a")) = [0 + a] := by
   have hlA : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "a" = (a : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using ha
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! ha
   show [0 + toN (SExpr.evalF de F _ (SExpr.var "a"))] = _
   rw [FormalRV.QParamSpec.BasisRail.valN_toN
     (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlA)]
@@ -856,9 +856,9 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
   rw [Complex.mul_conj] at hz
   have : Complex.normSq (w i 0) = 0 := by exact_mod_cast hz
   have hw0 : w i 0 = 0 := by
-    simpa using (Complex.normSq_eq_zero.mp this)
+    simpa using! (Complex.normSq_eq_zero.mp this)
   rw [Fin.eq_zero j]
-  simpa using hw0
+  simpa using! hw0
 
 /-- **THE ROW IS NOT SATISFIED BY THE OLD ARM.**  If it were, the record wire would have to
     come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a

@@ -76,7 +76,7 @@ theorem all_phases_cancel (hA : VentLaw v tanf tb (v "tOff"))
   have h1 := first_vent_cancel v h tanf tb hA sp a r m1 m m2 hm
   by_cases hm0 : m = 0
   · subst m
-    simpa [branchPhase, g6_phase v tanf sp a r h, Nat.zero_testBit] using h1
+    simpa [branchPhase, g6_phase v tanf sp a r h, Nat.zero_testBit] using! h1
   · have hm1 : m = 1 := by omega
     subst m
     have hf := flag_compare_cancel v h tanf sp a r s m1 ha hs hfirst hsecond

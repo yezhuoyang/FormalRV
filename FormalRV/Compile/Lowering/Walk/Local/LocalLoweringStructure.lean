@@ -30,14 +30,14 @@ noncomputable def FileReceipt.replay
         (source.progBody.getD .nop))
       (DynamicPreparationMatch.spine
         (GuardedTargetExecution.sequence (result.actions cfg env))) receipt.sourceProof.after :=
-  by simpa only [action_spine] using receipt.sourceProof.derivation.plan
+  by simpa only [action_spine] using! receipt.sourceProof.derivation.plan
 
 theorem FileReceipt.expanded (receipt : FileReceipt cfg env source width result fuel)
     (family : cfg.ancillaFamily = "LogicalAncilla") :
     GuardedTargetExecution.expand (result.file cfg source width).gadgets (result.items.length + 1)
       fuel (CheckedExecution.targetContext env) (result.file cfg source width).body.spine =
         .ok (GuardedTargetExecution.sequence (result.actions cfg env)) := by
-  simpa only [Result.file, targetContext, family, CheckedExecution.targetContext] using
+  simpa only [Result.file, targetContext, family, CheckedExecution.targetContext] using!
     receipt.targetProof.expands
 
 /-- Structural certification succeeds without a supplied header, replay or scope check. -/

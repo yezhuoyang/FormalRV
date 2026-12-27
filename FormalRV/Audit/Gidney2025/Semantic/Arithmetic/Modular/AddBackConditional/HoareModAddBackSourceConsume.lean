@@ -216,7 +216,7 @@ theorem row_on_pairs (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := linear_pair_of_pure_family evalMap sumMap ik ik (fun b ↦ by
     simpa only [evalMap, sumMap, ik, LinearMap.coe_mk, AddHom.coe_mk,
       LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket, RecordPartition.ClassicalOn] using (pure b).1) a a'
+      superOf_eq_ket, RecordPartition.ClassicalOn] using! (pure b).1) a a'
   let selectedMap : DensityMat (v "dim") →ₗ[ℂ] DensityMat (v "dim") :=
     { toFun := fun rho ↦ forgetRest (v "dim") rs
         (RecordPartition.branch (v "dim") (v "cb" + v "rOff") 1 m (c_eval C rho))
@@ -234,14 +234,14 @@ theorem row_on_pairs (F : Nat) (c : Ctx) (v : String → Nat)
   have hs := linear_pair_of_pure_family selectedMap targetMap ik ok (fun b ↦ by
     simpa only [selectedMap, targetMap, ik, ok, LinearMap.coe_mk, AddHom.coe_mk,
       LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket, smul_smul] using (pure b).2) a a'
+      superOf_eq_ket, smul_smul] using! (pure b).2) a a'
   constructor
   · simpa only [RecordPartition.ClassicalOn, evalMap, sumMap, ik, LinearMap.coe_mk,
       AddHom.coe_mk, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply] using hc
+      LinearMap.proj_apply] using! hc
   · simpa only [selectedMap, targetMap, ik, ok, LinearMap.coe_mk, AddHom.coe_mk,
       LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      smul_smul] using hs
+      smul_smul] using! hs
 
 #verify_clean row_on_pairs
 

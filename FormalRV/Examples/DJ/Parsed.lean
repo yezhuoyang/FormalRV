@@ -187,9 +187,9 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
       simp
     rw [hw1]
     refine padBand_stabilises dim _ _ ρ (fun p hp => ?_)
-    have : p = (FormalRV.Examples.DJ.Spec.djN env, 0) := by simpa using hp
+    have : p = (FormalRV.Examples.DJ.Spec.djN env, 0) := by simpa using! hp
     subst this
-    simpa [← pmProj_eq_pad] using hA2
+    simpa [← pmProj_eq_pad] using! hA2
 
 /-! ## §6 The `S` column, also as the parse
 
@@ -299,7 +299,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
   have hav : toN (SExpr.evalF [] 64 (djCtx dim env) (SExpr.var "a"))
       = FormalRV.Examples.DJ.Spec.djA env := by
     have ha := djCtx_lookup dim env "a" (by decide)
-    simpa [SExpr.evalF, FormalRV.Examples.DJ.Spec.djA] using ha
+    simpa [SExpr.evalF, FormalRV.Examples.DJ.Spec.djA] using! ha
   unfold specOutcomes
   rw [dj_outcomes_is_the_band_read]
   show CmpOp.relR .eq (bandReadsProb dim
@@ -375,8 +375,8 @@ theorem dj_evalF_pop (dim : Nat) (env : VarEnv) :
             (FormalRV.Examples.DJ.Spec.djA env) : ℕ) : ℂ) := by
   rw [evalF_popcount djDefs (djCtx dim env) "a" "n" (FormalRV.Examples.DJ.Spec.djN env)
     (FormalRV.Examples.DJ.Spec.djA env)
-    (by simpa [FormalRV.Examples.DJ.Spec.djN] using djCtx_lookupC dim env "n" (by decide))
-    (by simpa [FormalRV.Examples.DJ.Spec.djA] using djCtx_lookupC dim env "a" (by decide))
+    (by simpa [FormalRV.Examples.DJ.Spec.djN] using! djCtx_lookupC dim env "n" (by decide))
+    (by simpa [FormalRV.Examples.DJ.Spec.djA] using! djCtx_lookupC dim env "a" (by decide))
     (by decide)]
   rw [popCount_is_popCountBelow]
 
@@ -397,7 +397,7 @@ theorem dj_R_count_parsed_holds (dim : Nat) (env : VarEnv) :
   · intro key val hmem
     rw [dj_resource_is_the_parse] at hmem
     have hn : (djCtx dim env).lookupVar "n" = ((FormalRV.Examples.DJ.Spec.djN env : ℕ) : ℂ) := by
-      simpa [FormalRV.Examples.DJ.Spec.djN] using djCtx_lookupC dim env "n" (by decide)
+      simpa [FormalRV.Examples.DJ.Spec.djN] using! djCtx_lookupC dim env "n" (by decide)
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
     rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
     · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', FormalRV.Examples.DJ.Spec.djCost])
@@ -455,7 +455,7 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
     · rw [ite_eq_right hp]
       have hne : ¬ (((FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
           (FormalRV.Examples.DJ.Spec.djA env) : ℕ) : ℂ) = ((0 : ℕ) : ℂ)) := by
-        simpa using hp
+        simpa using! hp
       simp only [cmpHolds, hne, decide_false, Bool.false_eq_true, ite_false]
       rw [show (((FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
               (FormalRV.Examples.DJ.Spec.djA env) : ℕ) : ℂ) + ((5 : ℕ) : ℂ))
@@ -537,7 +537,7 @@ theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
               (if a.testBit (0 + k)
                then Com.embedU (BaseUCom.CNOT (off + (0 + k)) (off + n) : BaseUCom dim)
                else Com.cskip)) Com.cskip) ρ := by
-  refine foldl_useq_preserves _ _ (List.range n) ?_ Com.cskip ρ (by simpa using hstab)
+  refine foldl_useq_preserves _ _ (List.range n) ?_ Com.cskip ρ (by simpa using! hstab)
   intro k hk sigma hsig
   have hkn : k < n := List.mem_range.mp hk
   by_cases hb : a.testBit (0 + k) = true
@@ -546,7 +546,7 @@ theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
       (by omega) hd (by omega) sigma hsig
   · simp only [Bool.not_eq_true] at hb
     simp only [hb, ite_false]
-    simpa using hsig
+    simpa using! hsig
 
 /-! ### §Fw The weld — the parsed writer is `minusProj`
 

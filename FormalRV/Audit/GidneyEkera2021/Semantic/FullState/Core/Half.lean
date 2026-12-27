@@ -214,7 +214,7 @@ theorem eq_of_clrN {R : List Nat} {a b : Nat} (hR : ∀ w ∈ R, a.testBit w = b
   by_cases hw : w ∈ R
   · exact hR w hw
   · have := congrArg (fun x ↦ x.testBit w) h
-    simpa only [testBit_clrN, ite_eq_right hw] using this
+    simpa only [testBit_clrN, ite_eq_right hw] using! this
 
 open Classical in
 /-- a measuring row whose output map is injective on its admitted words, and keeps a wire

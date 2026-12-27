@@ -167,7 +167,7 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
     have hp2 : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-        (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using hk1 "w3")))
+        (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using! hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1
     have h2 := h1 addr ha
@@ -179,11 +179,11 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
     rw [hf] at h2
     have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf hk2
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hT
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hT
       (by simp only [Symbolic.Env.update, withU2]; simp; omega)
-      (by simpa [Symbolic.Env.update] using hj) h2
+      (by simpa [Symbolic.Env.update] using! hj) h2
     simp only [tAk, tBk, Symbolic.Env.update, withU2] at r
-    simpa using r
+    simpa using! r
   have hN : RoundNum T (trip v u2) tanf tb := by
     refine ⟨g, hmodp, hple, hp2, hferm, hell, hmod, fun k2 hk2 ↦ ?_, fun k hk addr ha ↦ ?_,
       fun k hk addr ha ↦ ?_⟩
@@ -193,22 +193,22 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
       rw [hf] at h
       have r := (tabsAt_of_tripTables _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
-        (by simpa [withK2, withU2] using hk2) (by simpa [withK2] using hj) h).2
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
+        (by simpa [withK2, withU2] using! hk2) (by simpa [withK2] using! hj) h).2
       obtain ⟨r1, r2, r3, r4⟩ := r
       exact ⟨r1, r2, r3, r4⟩
     · have := (vals k hk addr ha).1
-      simpa [tAk, trip] using this
+      simpa [tAk, trip] using! this
     · have := (vals k hk addr ha).2
-      simpa [tBk, trip] using this
+      simpa [tBk, trip] using! this
   have htopT : trip v u2 "top" + trip v u2 "u2" * (2 * trip v u2 "W3b" * bandWidth (trip v u2)) +
       CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth (trip v u2) ≤ trip v u2 "cb" := by
     change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
       v "cb" + u2 * (2 * v "W3b" * bandWidth v)
     omega
   exact ⟨hN, ⟨hlay_of_round _ tanf tb g hN, g.res_help, htopT, g.band_rec,
-    by simpa [trip] using hdl⟩⟩
+    by simpa [trip] using! hdl⟩⟩
 
 #verify_clean rounds_trips
 

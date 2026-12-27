@@ -21,7 +21,7 @@ theorem shape (result : ScopedLeafEmission.Result cfg caller position (.prepMagi
   | none => simp [ScopedLeafLowering.leaf, indexed] at accepted
   | some index =>
       exact ⟨index, rfl, by
-        simpa [ScopedLeafLowering.leaf, indexed, Except.pure, Pure.pure] using accepted.symm⟩
+        simpa [ScopedLeafLowering.leaf, indexed, Except.pure, Pure.pure] using! accepted.symm⟩
 
 theorem matched (result : ScopedLeafEmission.Result cfg before.position.bindings
     before.position.position (.prepMagic species source))
@@ -44,7 +44,7 @@ theorem matched (result : ScopedLeafEmission.Result cfg before.position.bindings
         (cursor.reserved, cursor.reserved + PreparationExecution.arity species)
     rw [← Nat.add_assoc, valid.reserved, valid.family]
   rw [operation, emitted]
-  simpa only [update, operation, sourceIndex] using
+  simpa only [update, operation, sourceIndex] using!
     GuardedPreparationCursor.true_matches cursor cfg.code decls ctx species source positive
 
 #verify_clean shape

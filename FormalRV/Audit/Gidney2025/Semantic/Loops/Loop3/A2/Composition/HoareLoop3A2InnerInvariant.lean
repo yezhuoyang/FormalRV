@@ -109,7 +109,7 @@ theorem accumulator_succ (T : Tables) (v : String → Nat) (j k x r : Nat)
     rw [Nat.add_comm, Nat.mul_add_div (Nat.two_pow_pos _), Nat.div_eq_of_lt hy, Nat.add_zero]
   unfold contribution
   rw [hlo, hhi]
-  simpa only [accumulator, factor, hm, window] using
+  simpa only [accumulator, factor, hm, window] using!
     HoareLoop3Round.round_arithmetic r (v "w3") k (factor T v j x) (T.pr (v "i"))
 
 

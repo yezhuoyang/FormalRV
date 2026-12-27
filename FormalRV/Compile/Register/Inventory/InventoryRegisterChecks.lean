@@ -102,7 +102,7 @@ theorem reconstruct (c : CertifiedCodeBlock.Certificate code) (width : Nat)
   intro S hS
   have hm := checks_declared c width place inventory layout S hS
   have hh := (InventoryRegisterActions.parent_actions c width place inventory layout S hm).2
-  simpa only [hh] using h S hm
+  simpa only [hh] using! h S hm
 
 #verify_clean full_check_exists
 #verify_clean placed_signed

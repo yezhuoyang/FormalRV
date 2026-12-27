@@ -63,7 +63,7 @@ theorem Certificate.correct {a b : Kraus P L} {J : Matrix P P ℂ}
     a.run ρ = b.run ρ := by
   have h := DFunLike.congr_fun c.linear_eq ρ
   change a.run (J * ρ * J.conjTranspose) = b.run (J * ρ * J.conjTranspose) at h
-  simpa only [hρ] using h
+  simpa only [hρ] using! h
 
 def of_equivalent [Fintype L] {a b : Kraus P L} (c : a.Equivalent b) (J : Matrix P P ℂ) :
     Certificate a b J :=

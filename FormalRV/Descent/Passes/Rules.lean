@@ -433,7 +433,7 @@ theorem Select_select (r : RotSym) : Select r (select r) := by
     | 3, hn => exact .inject hc hn
     | n + 4, hn => exact .synthDeep hc (by omega)
   · rw [ite_eq_right hc]
-    exact .synthOpen (by simpa using hc)
+    exact .synthOpen (by simpa using! hc)
 
 theorem Select.deterministic {r : RotSym} {t : Tmpl} (h : Select r t) : t = select r := by
   cases h with

@@ -105,7 +105,7 @@ theorem body_windows (env : Environment) :
       (DynamicFileScope.collect (GuardedTargetExecution.atoms (tree env {}))) := by
   have start : body.step.before.resources = zero := by decide +kernel
   simpa only [start, bases, zero, Environment.eval, nexpr_eval,
-    Nat.add_zero, Nat.zero_add] using (body_derivation env {}).windows
+    Nat.add_zero, Nat.zero_add] using! (body_derivation env {}).windows
 
 theorem native_pitch : pitches "i" (.lit 0) (.var "n") body.step.after.resources pitch = true := by
   decide +kernel
@@ -117,11 +117,11 @@ theorem loop_windows (env : Environment) (base : ReservationTraversal.Bases) :
         (fun i ↦ DynamicFileScope.collect (GuardedTargetExecution.atoms
           (tree (EnvironmentTransport.bind env "i" i) {})))) := by
   simpa only [Environment.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add]
-    using NativePlanLoopWindows.windows native_pitch env base
+    using! NativePlanLoopWindows.windows native_pitch env base
       (fun i ↦ DynamicFileScope.collect (GuardedTargetExecution.atoms
         (tree (EnvironmentTransport.bind env "i" i) {}))) (fun i _ ↦ by
           simpa only [Environment.eval, nexpr_eval, Nat.zero_add]
-            using body_windows (EnvironmentTransport.bind env "i" i))
+            using! body_windows (EnvironmentTransport.bind env "i" i))
 
 theorem body_producer (env : Environment) (frame : ValidationTraversal.CallFrame) :
     ∃ result : ReservationProducer.Certificate (bases env frame body.step.before.resources)

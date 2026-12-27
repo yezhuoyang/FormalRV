@@ -70,35 +70,35 @@ theorem single_conjugation (g : Single) (p : Pauli) :
     cases p with
     | I =>
       change hMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * hMatrix = 1 • σi
-      simpa using hMatrix_mul_hMatrix
+      simpa using! hMatrix_mul_hMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using hMatrix_σx_hMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! hMatrix_σx_hMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using hMatrix_σy_hMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! hMatrix_σy_hMatrix
     | Z => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using hMatrix_σz_hMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! hMatrix_σz_hMatrix
   | s =>
     cases p with
     | I =>
       change sMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * sdagMatrix = 1 • σi
-      simpa using sMatrix_mul_sdagMatrix
+      simpa using! sMatrix_mul_sdagMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sMatrix_σx_sdagMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sMatrix_σx_sdagMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sMatrix_σy_sdagMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sMatrix_σy_sdagMatrix
     | Z => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sMatrix_σz_sdagMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sMatrix_σz_sdagMatrix
   | sdg =>
     cases p with
     | I =>
       change sdagMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * sMatrix = 1 • σi
-      simpa using sdagMatrix_mul_sMatrix
+      simpa using! sdagMatrix_mul_sMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sdagMatrix_σx_sMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sdagMatrix_σx_sMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sdagMatrix_σy_sMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sdagMatrix_σy_sMatrix
     | Z => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
-        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using sdagMatrix_σz_sMatrix
+        FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sdagMatrix_σz_sMatrix
   | x =>
     cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
       simp [gate, inverse, single, pauli, pauliBQ, FormalRV.BQCode.Pauli.toMatrix,

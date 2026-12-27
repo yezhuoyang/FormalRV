@@ -40,7 +40,7 @@ theorem reindex [Fintype e] (f : d ≃ e) (U P Q : Matrix d d ℂ)
 
 theorem product_cons (U : Matrix d d ℂ) (us : List (Matrix d d ℂ)) :
     chronologicalProduct (U :: us) = chronologicalProduct us * U := by
-  simpa [chronologicalProduct] using chronologicalProduct_append [U] us
+  simpa [chronologicalProduct] using! chronologicalProduct_append [U] us
 
 /-- A finite word needs only its local update laws; callers do not reprove its matrix product. -/
 theorem word {G L : Type*} (matrix : G → Matrix d d ℂ) (observable : L → Matrix d d ℂ)
@@ -70,7 +70,7 @@ theorem word_isometry (us : List (Matrix d d ℂ))
       calc
         _ = Uᴴ * ((chronologicalProduct us)ᴴ * chronologicalProduct us) * U := by
           simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [ih (fun V hv ↦ h V (by simp [hv]))]; simpa using h U (by simp)
+        _ = 1 := by rw [ih (fun V hv ↦ h V (by simp [hv]))]; simpa using! h U (by simp)
 
 /-- Conjugation and isometry transport an actual eigenstate, retaining its eigenvalue. -/
 theorem eigenstate (U P Q : Matrix d d ℂ) (v : d → ℂ) (a : ℂ)

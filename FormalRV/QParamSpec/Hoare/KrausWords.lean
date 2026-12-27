@@ -194,8 +194,8 @@ theorem meas {n : Nat} (hn : n < dim) {A B : BaseCom dim} {O₁ O₂ : Type} {c�
       rw [Matrix.mul_assoc, f_to_vec_proj dim n hn false f, Matrix.mul_smul]
       by_cases hb : f n = false
       · simp only [hb, ite_true, one_smul]
-        simpa using ho f ⟨hf, hb⟩
-      · have hb' : f n = true := by simpa using hb
+        simpa using! ho f ⟨hf, hb⟩
+      · have hb' : f n = true := by simpa using! hb
         simp [hb']
 
 /-- **The outcomes renamed, the precondition strengthened**: each outcome is zero on `P'` or is

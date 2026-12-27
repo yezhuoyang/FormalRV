@@ -93,7 +93,7 @@ theorem compiled (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
     ScopedRunAllocation.rotations_items cfg base st (merged c)
   rw [hrot] at hf
   refine ⟨Cs, hs, ?_, hsco, halloc, ?_⟩
-  · simpa only [PendingRun.emptyAt, List.nil_append] using hd.compile (PendingRun.emptyAt rawBase)
+  · simpa only [PendingRun.emptyAt, List.nil_append] using! hd.compile (PendingRun.emptyAt rawBase)
   · intro ρ hρ
     have he := hf.sound ρ hρ
     rw [merged, FlushCertificate.ideal_merge dim env ae (cfg.dataOff.eval env ae)

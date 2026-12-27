@@ -78,9 +78,9 @@ theorem step_arguments_eval (env : VarEnv) (aenv : ArrEnv) (v : String → Nat)
   have hv' (name : String) : (GExpr.var name).eval (("i", i) :: env) aenv = vi name := by
     by_cases hi : name = "i"
     · subst name; simp [nexpr_eval, vi]
-    · simpa [nexpr_eval, vi, hi, Ne.symm hi] using hv name
+    · simpa [nexpr_eval, vi, hi, Ne.symm hi] using! hv name
   have hw := record_width_eval (("i", i) :: env) aenv vi hv'
-    (by simpa [vi] using hD) (by simpa [vi] using hcl) (by simpa [vi] using ha)
+    (by simpa [vi] using! hD) (by simpa [vi] using! hcl) (by simpa [vi] using! ha)
   have hwv : HoarePrimeStepAdmission.recordWidth vi = HoarePrimeStepAdmission.recordWidth v := by
     simp [HoarePrimeStepAdmission.recordWidth, HoarePrimeRecordWidth.widthInt, vi]
   change v "cb" + i * recordWidthExpr.eval (("i", i) :: env) aenv = _

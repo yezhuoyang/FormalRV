@@ -65,7 +65,7 @@ theorem rres_packed (g gInv p q wE nM ℓ m a b : Nat)
   have hv := congrArg (fun z : ZMod (p * q) ↦ z.val) h
   unfold rresN
   simp only [eWin_window]
-  simpa only [ZMod.val_natCast, Nat.mod_mod] using hv
+  simpa only [ZMod.val_natCast, Nat.mod_mod] using! hv
 
 /-- a sum over packed exponent words is a sum over the two reversed registers -/
 theorem sum_range_packed {M : Type*} [AddCommMonoid M] (na nb : Nat) (φ : Nat → M) :

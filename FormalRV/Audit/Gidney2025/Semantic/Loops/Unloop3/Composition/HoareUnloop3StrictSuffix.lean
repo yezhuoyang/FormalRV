@@ -41,11 +41,11 @@ theorem pair_of_two_family {dim : Nat} (L R : DensityMat dim →ₗ[ℂ] Density
     ∑ z : Bool, (LinearMap.proj z).smulRight (phi (lab z) • f_to_vec dim (pi (lab z)))
   have hp := linear_pair_of_pure_family L R input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using hfam b)
+      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using! hfam b)
     (Pi.single false 1) (Pi.single true 1)
   simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    mul_comm] using hp
+    mul_comm] using! hp
 
 /-- The loop rule for cells that only multiply one basis pair by a phase. -/
 theorem range_phase_pair (dim : Nat) (cell : Nat → BaseCom dim) (kappa : Nat → ℂ) (n : Nat)
@@ -94,8 +94,8 @@ theorem products_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
     id (productsLabel v) (fun _ ↦ 1) (fun β ↦ by
       have := products_family v h Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hf j hj, hg j hj])
-      simpa only [mul_one, productsLabel, id] using this)
-  simpa using hp
+      simpa only [mul_one, productsLabel, id] using! this)
+  simpa using! hp
 
 /-- Forgetting a fixed list of wires, as a linear map. -/
 noncomputable def forgetLin (dim : Nat) (rs : List Nat) :
@@ -126,8 +126,8 @@ theorem releases_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
       have := releases_products_family v h Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hpf j hj, hpg j hj])
         (fun z _ q hq hd ↦ by cases z <;> simp [hzf q hq hd, hzg q hq hd])
-      simpa only [mul_one, id] using this)
-  simpa using hp
+      simpa only [mul_one, id] using! this)
+  simpa using! hp
 
 /-- The two phaseup grids' coefficients (statements 18-19) on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=
@@ -226,7 +226,7 @@ theorem uncopies_pair (F : Nat) (c : Ctx) (v : String → Nat)
       rw [h1, h2]
       simp only [mul_one, LinearMap.id_apply]
       rfl)
-  simpa using hp
+  simpa using! hp
 
 #verify_clean uncopies_pair
 
@@ -256,7 +256,7 @@ theorem productsLabel_band (v : String → Nat) (h : Layout v) (f : Nat → Bool
       intro j hj
       rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
         (by rintro ⟨t, ht, he⟩; omega)]
-      simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
+      simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
     have haddr : ∀ t < v "w3", ppAct (v "w3") (v "addrBase") (v "ppBase") f
         (v "addrBase" + v "w3" + t) =
           (bitWord (fun t ↦ f (v "addrBase" + v "w3" + t)) (v "w3")).testBit t := by
@@ -507,7 +507,7 @@ theorem suffix_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb
       congr 1
       exact suffix_pair F c v h tb ht f g (pp f hf) (pp g hg) (rel f hf) (rel g hg))
     sigma hsupp T w Fl Gl hmeet he
-  simpa only [id] using stage
+  simpa only [id] using! stage
 
 /-- The two uncopies (statements 22-23) on a retained pair-sum marginal. -/
 theorem uncopy_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
@@ -543,7 +543,7 @@ theorem uncopy_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
       rw [one_smul]
       exact congrArg _ (uncopies_pair F c v (cascade_geometry v h) rows f g))
     sigma (fun _ _ _ ↦ ⟨trivial, trivial⟩) T w Fl Gl (fun _ _ _ ↦ ⟨trivial, trivial⟩) he
-  simpa only [List.nil_append, mul_one] using stage
+  simpa only [List.nil_append, mul_one] using! stage
 
 #verify_clean suffix_stage
 #verify_clean uncopy_stage
@@ -1031,7 +1031,7 @@ theorem s15Label_words (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       exact out2_off v h aenv (pick x) hp q hq hlo hpos
     refine ⟨bitWord_congr _ _ _ (fun k hk ↦ keep _ (by
         have := recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this) (Or.inl (by omega)) (fun j _ ↦ by omega)
+        simpa using! this) (Or.inl (by omega)) (fun j _ ↦ by omega)
         (fun j _ ↦ by unfold rec2; omega)),
       bitWord_congr _ _ _ (fun k hk ↦ keep _ (by omega) (Or.inr (by omega))
         (fun j _ ↦ by omega) (fun j _ ↦ by unfold rec2; omega)), ?_⟩
@@ -1087,7 +1087,7 @@ theorem bits_of_words (base n : Nat) (u u' : Nat → Bool)
     (hw : ewWord base n u = ewWord base n u') : ∀ b < n, u (base + b) = u' (base + b) := by
   intro b hb
   have := congrArg (fun z ↦ Nat.testBit z b) hw
-  simpa only [testBit_bitWord _ _ _ hb] using this
+  simpa only [testBit_bitWord _ _ _ hb] using! this
 
 /-- A statement-15 side of an admitted statement-14 side meets the suffix cells. -/
 theorem s15Label_suffix (v : String → Nat) (h : Layout v) (aenv : ArrEnv)

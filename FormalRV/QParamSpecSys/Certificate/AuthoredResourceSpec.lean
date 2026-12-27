@@ -111,7 +111,7 @@ theorem Budget.sound (budget : Budget) {timing : SysParams} {env : String → Na
     certificate.ledger.peak ≤ budget.qubits ∧
       ∀ window ∈ MachineContract.traceWindows timing env certificate.ops,
         window.2.1 ≤ budget.runtimeNs := by
-  simpa only [Budget.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] using accepted
+  simpa only [Budget.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] using! accepted
 
 theorem missing_budget_refused : readBudget [] = none := by decide +kernel
 

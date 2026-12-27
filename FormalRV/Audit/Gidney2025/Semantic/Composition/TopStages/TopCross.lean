@@ -134,7 +134,7 @@ theorem cross_line (i : Fin (2 ^ dim)) (ha : Phi (u * uᴴ) i i = 0)
     rw [cross_entry Phi u v,
       ReadoutGraphSupport.column_zero_of_diag_zero _ hA i ha j,
       ReadoutGraphSupport.column_zero_of_diag_zero _ hB i hb j] at h
-    simpa using h
+    simpa using! h
   have h1 := hcol 1
   have h2 := hcol Complex.I
   simp only [star_one, one_mul] at h1
@@ -146,7 +146,7 @@ theorem cross_line (i : Fin (2 ^ dim)) (ha : Phi (u * uᴴ) i i = 0)
     exact sub_eq_zero.mp this
   have hji : Phi (u * vᴴ) j i = 0 := by
     have : 2 * Phi (u * vᴴ) j i = 0 := by rw [two_mul]; nth_rewrite 2 [← h3]; exact h1
-    simpa using this
+    simpa using! this
   refine ⟨hji, ?_⟩
   rw [hji] at h3
   exact star_eq_zero.mp h3

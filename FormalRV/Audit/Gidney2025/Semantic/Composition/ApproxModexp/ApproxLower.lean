@@ -47,7 +47,7 @@ theorem scatter_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim A M : Nat)
   have hAk : (GExpr.var "accBase").eval (("b", 0 + k) :: env) aenv = A := by
     have := hA
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?] using this
+    simpa [List.find?] using! this
   have hbk : (GExpr.var "b").eval (("b", 0 + k) :: env) aenv = k := by
     simp [Symbolic.NExpr.eval, List.find?]
   show some (Com.embedU (BaseUCom.H (0 + ((GExpr.var "accBase").eval (("b", 0 + k) :: env) aenv +
@@ -85,10 +85,10 @@ theorem tail_lower' (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
     intro s
     by_cases hs : s = "cb"
     · subst hs; simp [env2, Symbolic.NExpr.eval, List.find?]
-    · have hb' : ("cb" == s) = false := by simpa using Ne.symm hs
+    · have hb' : ("cb" == s) = false := by simpa using! Ne.symm hs
       have := hv s hs
       simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-      simpa [env2, List.find?, hb'] using this
+      simpa [env2, List.find?, hb'] using! this
   have key : elabAt gGadgets aenv (G + 30) env (.call "tailAfterPrimes" [cbE] .idM) =
       elabAt gGadgets aenv (G + 30) env2 (.call "tailAfterPrimes" [.lit (v "cb")] .idM) := by
     rw [elab_call_idM gGadgets aenv (G + 29) env hd _ rfl,

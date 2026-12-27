@@ -77,15 +77,15 @@ theorem source_contract (F dim off n cb a b : Nat) (c : Ctx)
     Triple (satCells dim ((writerCells gDefs F c input).map (placeCell off n)))
       (addNoCarryComAt dim off n cb)
       (satCells dim ((writerCells gDefs F c output).map (placeCell off n))) := by
-  refine ⟨requires_of_layout F dim n cb off _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hcb)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hd) (by simp [Ctx.withVar, Ctx.lookupVar]) hn2
+  refine ⟨requires_of_layout F dim n cb off _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hn)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hcb)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hd) (by simp [Ctx.withVar, Ctx.lookupVar]) hn2
     hsep hfit, ?_⟩
   rw [input_cells F n cb a b c hn hcb ha hb (by omega),
     output_cells F n a b c hn ha hb, input_placement off n cb a b (by omega),
     data_placement]
   obtain ⟨J, rfl⟩ : ∃ J, n = J + 2 := ⟨n - 2, by omega⟩
-  exact cells_contract_at dim off J cb a b hsep (by simpa using hfit) ha' hb'
+  exact cells_contract_at dim off J cb a b hsep (by simpa using! hfit) ha' hb'
 
 /-- Argument evaluation reuses the existing parsed lowering at the caller's data offset. -/
 theorem call_lower (dim off n cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -93,7 +93,7 @@ theorem call_lower (dim off n cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
     (elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" args .idM)).toBaseCom
       aenv dim env off = some (addNoCarryComAt dim off n cb) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit n, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "gidneyAddNoCarry" = some d := ⟨_, rfl⟩
   have hc : elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" args .idM) =
       elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" [.lit n, .lit cb] .idM) := by

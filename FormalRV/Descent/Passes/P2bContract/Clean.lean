@@ -58,7 +58,7 @@ theorem cleanP_dirty {W : List Nat} (hW : ∀ w ∈ W, w < dim) {f : Nat → Boo
           apply hf
           intro v hv
           rcases List.mem_cons.mp hv with rfl | hv
-          · simpa using hne
+          · simpa using! hne
           · exact hc v hv
         simp [hfw]
       · rw [ih hW' hc, Matrix.mul_zero]
@@ -180,7 +180,7 @@ theorem clean_conj {W : List Nat} {N ρ : Square dim} (hc : N * cleanP dim W = c
   unfold Clean at *
   have hc' : cleanP dim W * Nᴴ = Nᴴ * cleanP dim W := by
     have := congrArg Matrix.conjTranspose hc
-    simpa [Matrix.conjTranspose_mul, cleanP_herm] using this
+    simpa [Matrix.conjTranspose_mul, cleanP_herm] using! this
   calc cleanP dim W * (N * ρ * Nᴴ) * cleanP dim W
       = (cleanP dim W * N) * ρ * (Nᴴ * cleanP dim W) := by simp only [Matrix.mul_assoc]
     _ = N * (cleanP dim W * ρ * cleanP dim W) * Nᴴ := by

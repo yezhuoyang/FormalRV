@@ -150,8 +150,8 @@ theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
   have hw1 : (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((2 : Nat) : ℂ) := rfl
   rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
-  exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
-    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
+  exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using! hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using! hj, by simpa using! ha⟩
 
 /-- Every conjunct of the parsed top `requires` except the two table laws holds at the
 witness, for any tables and every fuel above 400. -/
@@ -222,7 +222,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
   case primeArrays =>
     intro i hi
     have hi' : i < 6 := by
-      simpa only [evalF_var_any, adm_P, toN_natCast] using hi
+      simpa only [evalF_var_any, adm_P, toN_natCast] using! hi
     set c := (admCtx tanf tbar).withVar "i" (i : ℂ) with hc
     have lv (s : String) (hs : s ≠ "i") : c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
       simp [hc, Ctx.withVar, Ctx.lookupVar, Ne.symm hs]
@@ -320,7 +320,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       interval_cases i <;> norm_num [pAtN, toI]
   case dlogB =>
     intro i hi y _
-    have hi' : i < 6 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
+    have hi' : i < 6 := by simpa only [evalF_var_any, adm_P, toN_natCast] using! hi
     set c := ((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") :
         c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
@@ -343,7 +343,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 6 2 i 21 18
       (by norm_num) (prime_table_facts i).1.one_lt
-      (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using ha)).1)
+      (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using! ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 2 + 2 + 10) c
         (.app "pAt" [.var "i"]) = (pAtN i : ℂ) := by
       rw [show G + 2 * (i + 1) + 2 + 2 + 10 = (G + 2 * i + 14) + 2 by omega]

@@ -156,11 +156,11 @@ theorem bv_source_success (F f : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : C
   have p1 := GEFullStatePilot.coset_rowAction (f + 6 * (v "wExp" + v "wMul") + 38) (v "dim")
     (v "bits" + v "cm") (v "cm") (v "N") (v "Ninv") 1 (v "pBase") (v "outBase") (v "addBase") c1
     hc1 (bv_cosetGeom hb hcm0 hN1 hodd hinv hNi hN (by omega) (by omega) (by omega)) C1
-    (by simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using hb1')
+    (by simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hb1')
   have p2 := GEFullStatePilot.coset_rowAction (f + 6 * (v "wExp" + v "wMul") + 37) (v "dim")
     (v "bits" + v "cm") (v "cm") (v "N") (v "Ninv") 0 (v "wBase") (v "outBase") (v "addBase") c2
     hc2 (bv_cosetGeom hb hcm0 (by omega) hodd hinv hNi hN (by omega) (by omega) (by omega)) C2
-    (by simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using hb2')
+    (by simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hb2')
   -- the Hadamards' actions
   have hH : ∀ k < v "numMults", PairAction (FormalRV.QParam.Ex1.hBandCom (v "dim") (v "expWire")
       (qpeW 5 (v "nA" + v "ehL") k))

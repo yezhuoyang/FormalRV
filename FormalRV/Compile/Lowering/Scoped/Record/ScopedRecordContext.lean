@@ -97,7 +97,7 @@ theorem generated_suffix (d : ScopedSequenceLowering.Lowered cfg depth before so
   | seq a b ia ib =>
       obtain ⟨left, leftShape⟩ := ia older
       obtain ⟨right, rightShape⟩ := ib (generated a older)
-      exact ⟨right ++ left, by simpa only [List.append_assoc, leftShape] using rightShape⟩
+      exact ⟨right ++ left, by simpa only [List.append_assoc, leftShape] using! rightShape⟩
 
 theorem placed_prepend (offset : IdxExpr) (above depth : Nat) (newer : List RecordFamilies.Export)
     (older : Context entries) :

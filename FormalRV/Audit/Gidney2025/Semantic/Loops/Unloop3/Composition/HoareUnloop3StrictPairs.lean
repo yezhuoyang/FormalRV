@@ -57,9 +57,9 @@ theorem row_on_pair (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (fun z _ j hj ↦ by cases z <;> simp [lab, (hrec j hj).1, (hrec j hj).2]) rs hrs C row
   have hp := marginal_pair_of_pure_family C rs input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket] using pure b)
+      LinearMap.proj_apply, superOf_eq_ket] using! pure b)
     (Pi.single false 1) (Pi.single true 1)
-  simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf] using hp
+  simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf] using! hp
 
 #verify_clean row_on_pair
 
@@ -101,11 +101,11 @@ theorem row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
     (fun z _ w hw ↦ by cases z <;> simp [lab', canon, hf w hw, hg w hw]) rs hrs C callee
   have hpair := marginal_pair_of_pure_family C rs input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using pure b)
+      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using! pure b)
     (Pi.single false 1) (Pi.single true 1)
   simpa [input, output, lab', canon, Fintype.sum_bool, Pi.single_apply, outerOf,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    mul_comm] using hpair
+    mul_comm] using! hpair
 
 #verify_clean row_on_pair
 
@@ -322,7 +322,7 @@ theorem cond_lookup_branch (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
   let sigma1 := recordProj (v "dim") q true sigma
   have he1 : forgetRest (v "dim") rs sigma1 =
       forgetRest (v "dim") rs (∑ x ∈ T, w1 x • outerOf (v "dim") (Fl x) (Gl x)) := by
-    simpa only [List.nil_append, id] using stage1
+    simpa only [List.nil_append, id] using! stage1
   have hpos1 : sigma1.PosSemidef := hpos.mul_mul_conjTranspose_same _
   -- The second lookup's admission cells, disjoint from the retained records.
   let L2 := ppZ v ++ recL2 v
@@ -561,7 +561,7 @@ theorem lookup2_after_flag (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     by_cases hag : lf x q0 = lg x q0
     · simp only [w, hag, ite_true]
     · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
-        simpa using forgetRest_smul (v "dim") rs 0
+        simpa using! forgetRest_smul (v "dim") rs 0
           (0 : DensityMat (v "dim"))
       simp only [w, hag, ite_false, zero_smul, hz, smul_zero]
   have hpos : sigma.PosSemidef := c_eval_psd_preserving _ _ (by
@@ -625,7 +625,7 @@ theorem lookup2_after_flag (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     have hag : lf x q0 = lg x q0 := by
       by_contra hne
       exact hw (ite_eq_right hne)
-    have hcf : cf x ≠ 0 := by simpa only [w, hag, ite_true] using hw
+    have hcf : cf x ≠ 0 := by simpa only [w, hag, ite_true] using! hw
     have hrho : rho x.2.2.1 x.2.2.2 ≠ 0 := by
       intro hz
       apply hcf
@@ -716,7 +716,7 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     refine ⟨fun i hi ↦ ?_, ?_, fun k hk ↦ ?_⟩
     · have := hu _ (List.mem_append_left _ (List.mem_append_left _
         ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using this
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! this
     · rw [← hflag]
       exact hu _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))
     · exact hu _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))

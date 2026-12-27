@@ -49,11 +49,11 @@ theorem dropRz_error (θ : ℝ) (ρ : DensityMat 1) :
     exact rz_drop_matrix_error θ
   have h := norm_conjugation_sub_le (1 : DensityMat 1) (uc_eval (BaseUCom.Rz θ 0)) ρ hδ
   have hn : ‖(1 : DensityMat 1)‖ + ‖uc_eval (BaseUCom.Rz θ 0 : BaseUCom 1)‖ ≤ 2 := by
-    simpa only [norm_one, one_add_one_eq_two] using
+    simpa only [norm_one, one_add_one_eq_two] using!
       add_le_add (le_refl ‖(1 : DensityMat 1)‖) (rz_norm_le_one θ)
   calc
     _ ≤ (|θ| * (‖(1 : DensityMat 1)‖ + ‖uc_eval (BaseUCom.Rz θ 0 : BaseUCom 1)‖)) * ‖ρ‖ := by
-      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
     _ ≤ (|θ| * 2) * ‖ρ‖ :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn (abs_nonneg θ)) (norm_nonneg _)
     _ = (2 * |θ|) * ‖ρ‖ := by rw [mul_comm |θ| 2]
@@ -97,13 +97,13 @@ private theorem eval_skip_fold {dim : Nat} (l : List Nat) (A : BaseCom dim)
   induction l generalizing A with
   | nil => rfl
   | cons k ks ih =>
-      simpa only [List.foldl_cons, c_eval_useq, c_eval] using ih (Com.useq A Com.cskip)
+      simpa only [List.foldl_cons, c_eval_useq, c_eval] using! ih (Com.useq A Com.cskip)
 
 private theorem junkFoldL_id {dim : Nat} (l : List Nat)
     (J : DensityMat dim → DensityMat dim) : junkFoldL (fun _ => id) l J = J := by
   induction l generalizing J with
   | nil => rfl
-  | cons k ks ih => simpa only [junkFoldL, Function.id_comp] using ih J
+  | cons k ks ih => simpa only [junkFoldL, Function.id_comp] using! ih J
 
 /-- Dropping every rotation in the actual source ladder: arbitrary angle and natural length.
 The loop proof invokes the existing approximate clean fold with empty resource sets. -/
@@ -124,7 +124,7 @@ theorem dropRz_loop (θ : ℝ) (n : Nat) :
   intro ρ hρ
   have hresult := h ρ hρ
   rw [eval_skip_fold, junkFoldL_id, ← rzChainCom_eq_fold] at hresult
-  simpa using hresult
+  simpa using! hresult
 
 /-- The primer's signed angle convention, for arbitrary repetition count and exponent. -/
 theorem dropRz_exponent_loop (n j : Nat) :
@@ -140,7 +140,7 @@ theorem dropRz_exponent_loop_bound (n j : Nat) :
       ((n : ℝ) * (2 * (Real.pi / (2 : ℝ) ^ j))) := by
   have hp : 0 < Real.pi / (2 : ℝ) ^ j :=
     div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) j)
-  simpa only [abs_neg, abs_of_pos hp] using dropRz_exponent_loop n j
+  simpa only [abs_neg, abs_of_pos hp] using! dropRz_exponent_loop n j
 
 /-- The normalized plus-state density matrix, so truncation has a visible phase error. -/
 noncomputable def plusDensity : DensityMat 1 := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
@@ -189,7 +189,7 @@ theorem dropRz_loop_at (dim q : Nat) (hq : q < dim) (θ : ℝ) (n : Nat) :
   intro ρ hρ
   have hresult := h ρ hρ
   rw [eval_skip_fold, junkFoldL_id, ← rzChainCom_eq_fold] at hresult
-  simpa using hresult
+  simpa using! hresult
 
 /-- The complete primer angle and address parameters, with no spectator-state restriction. -/
 theorem dropRz_exponent_loop_bound_at (dim q : Nat) (hq : q < dim) (n j : Nat) :
@@ -198,7 +198,7 @@ theorem dropRz_exponent_loop_bound_at (dim q : Nat) (hq : q < dim) (n j : Nat) :
       ((n : ℝ) * (2 * (Real.pi / (2 : ℝ) ^ j))) := by
   have hp : 0 < Real.pi / (2 : ℝ) ^ j :=
     div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) j)
-  simpa only [abs_neg, abs_of_pos hp] using dropRz_loop_at dim q hq
+  simpa only [abs_neg, abs_of_pos hp] using! dropRz_loop_at dim q hq
     (-(Real.pi / (2 : ℝ) ^ j)) n
 
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_capsule

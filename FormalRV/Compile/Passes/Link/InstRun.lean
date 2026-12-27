@@ -152,7 +152,7 @@ theorem called_place (ctx : Context) {m : MapExpr} {sh : Option GExpr}
         cases Option.some.inj hs
         rw [beq_iff_eq] at hb
         subst hb
-        have ha : idxVar ∉ a.freeVars [] := by simpa [placeClean] using hm
+        have ha : idxVar ∉ a.freeVars [] := by simpa [placeClean] using! hm
         funext i
         simp only [mapAt, nexpr_eval, FormalRV.QParam.EmbedMap.eval_cons_notFree a idxVar i
           ctx.env ctx.aenv ha, Option.bind_some, Context.embedded, groundCtx, Context.index, litE]
@@ -296,7 +296,7 @@ theorem inst_run {leaf : LeafAlgebra α} {genv : PPMGadgetEnv} (hleaf : LeafGrou
       obtain ⟨sh, hs, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨fuel, rfl⟩ : ∃ k, fuel = k + 1 := ⟨fuel - 1, by omega⟩
-      have hlen : g.params.length = args.length := by simpa using har
+      have hlen : g.params.length = args.length := by simpa using! har
       have hbody := hgenv g (List.mem_of_find?_eq_some hg)
       have hev : eval leaf genv (fuel + 1) ⟨env, ae, place⟩ (.call name args m) =
           eval leaf genv fuel ((Context.mk env ae place).called g args m) g.body := by

@@ -233,12 +233,12 @@ theorem and_raw_allocated (hm : Function.Injective m) :
         andRec, hne]
   have b1 := AllocatedAs.condM (m 5) _ (l12 5 (by omega))
     (cnot_allocated cfg ae dim env (andCk cfg st m 12) (fun i ↦ site (6 + i))
-      (fun i ↦ m (12 + i)) b t (fun h ↦ by simpa using hm h) (fun h ↦ by simpa using hm h)
-      (fun h ↦ by simpa using hm h))
+      (fun i ↦ m (12 + i)) b t (fun h ↦ by simpa using! hm h) (fun h ↦ by simpa using! hm h)
+      (fun h ↦ by simpa using! hm h))
   have b2 := AllocatedAs.condM (m 6) _ (lB 6 (by omega))
     (cnot_allocated cfg ae dim env (andB1 cfg st m) (fun i ↦ site (9 + i))
-      (fun i ↦ m (18 + i)) a t (fun h ↦ by simpa using hm h) (fun h ↦ by simpa using hm h)
-      (fun h ↦ by simpa using hm h))
+      (fun i ↦ m (18 + i)) a t (fun h ↦ by simpa using! hm h) (fun h ↦ by simpa using! hm h)
+      (fun h ↦ by simpa using! hm h))
   have hblocks : AllocatedAs cfg (andCk cfg st m 12) (andAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll [ .cond ⟨m 5, .m⟩ (QParamPPMAST.seqAll
             (cnotList (fun i ↦ site (6 + i)) (fun i ↦ m (12 + i)) b t))

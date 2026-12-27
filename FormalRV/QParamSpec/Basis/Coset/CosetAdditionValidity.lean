@@ -178,7 +178,7 @@ theorem coset_add_sum_boundary {β : Type*} [AddCommGroup β] (f : Nat → β)
         (Nat.div_lt_iff_lt_mul hN).mpr (by omega)
       omega
     have hsplit : (offset + addend) % N + N = offset + addend := by
-      simpa only [hdiv, Nat.mul_one] using Nat.mod_add_div (offset + addend) N
+      simpa only [hdiv, Nat.mul_one] using! Nat.mod_add_div (offset + addend) N
     have hlast : 2 ^ cm - 1 + 1 = 2 ^ cm := by have := Nat.two_pow_pos cm; omega
     have hleft := Finset.sum_range_succ
       (fun j ↦ f ((offset + j * N + addend) % 2 ^ bits)) (2 ^ cm - 1)

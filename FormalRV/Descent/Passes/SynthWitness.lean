@@ -91,7 +91,7 @@ theorem rotOf_conjTranspose {M : Square dim} (hM : Mᴴ = M) (θ : ℝ) :
 theorem rotOf_unitary {M : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (θ : ℝ) :
     (rotOf θ M)ᴴ * rotOf θ M = 1 := by
   rw [rotOf_conjTranspose hM]
-  simpa using rotOf_cancel hMM (-θ)
+  simpa using! rotOf_cancel hMM (-θ)
 
 theorem rotOf_comm {M N : Square dim} (h : M * N = N * M) (θ : ℝ) :
     rotOf θ M * N = N * rotOf θ M := by
@@ -121,7 +121,7 @@ theorem reqU_eq {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q : Synthe
     (h : DataAxis D [] ae off q.axis) :
     reqU dim ae off q = rotOf ((reqRot q).eval [] ae off).theta (padProd (axisPads ae off q)) := by
   have hax := rotSym_axis_dictionary dim [] ae off (reqRot q)
-    (by simpa [reqRot, wire] using h.distinct)
+    (by simpa [reqRot, wire] using! h.distinct)
     (fun f hf ↦ by have := h.bounded f hf; simp only [wire] at this; omega)
   unfold reqU
   simp only [RotN.denoteSeq, Matrix.one_mul, RotN.denote]
@@ -157,7 +157,7 @@ theorem axis_invol {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q : Syn
     (h : DataAxis D [] ae off q.axis) :
     padProd (dim := dim) (axisPads ae off q) * padProd (axisPads ae off q) = 1 := by
   have hax := rotSym_axis_dictionary dim [] ae off (reqRot q)
-    (by simpa [reqRot, wire] using h.distinct)
+    (by simpa [reqRot, wire] using! h.distinct)
     (fun f hf ↦ by have := h.bounded f hf; simp only [wire] at this; omega)
   have e : padProd (dim := dim) (axisPads ae off q) =
       Dictionary.revPerm dim * FormalRV.PauliRotation.axisMat dim
@@ -189,7 +189,7 @@ theorem ideal_commutes {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q :
 theorem commutesAt_ct {U : Square dim} {w : Nat} (h : CommutesAt U w) : CommutesAt Uᴴ w :=
   fun V ↦ by
     have := congrArg conjTranspose (h Vᴴ)
-    simpa [conjTranspose_mul, pad_u_conjTranspose] using this.symm
+    simpa [conjTranspose_mul, pad_u_conjTranspose] using! this.symm
 
 /-- **The truncation capsule**: nothing runs; the ideal is a unitary on the data; the error is
 any bound on what data observables can see of the difference. -/
@@ -302,8 +302,8 @@ theorem trunc_lowering {M O ρ : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (
   have hV' : (Vᴴ)ᴴ * Vᴴ = 1 := by
     rw [conjTranspose_conjTranspose]; exact mul_eq_one_comm.mp hV
   have hMu : Mᴴ * M = 1 := by rw [hM]; exact hMM
-  have oM : Obs (M * O * M) := by simpa [hM] using obs_conj hO M hMu
-  have oV1 : Obs (V * O * Vᴴ) := by simpa using obs_conj hO Vᴴ hV'
+  have oM : Obs (M * O * M) := by simpa [hM] using! obs_conj hO M hMu
+  have oV1 : Obs (V * O * Vᴴ) := by simpa using! obs_conj hO Vᴴ hV'
   have oV2 : Obs (Vᴴ * O * V) := obs_conj hO V hV
   have key : (O * (ρ - rotOf θ M * ρ * (rotOf θ M)ᴴ)).trace =
       ((Real.sin θ ^ 2 : ℝ) : ℂ) * ((O * ρ).trace - (M * O * M * ρ).trace) -
@@ -367,7 +367,7 @@ theorem truncate_cert_sin (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax :
     rw [hUr]
     have := trunc_lowering (axis_herm (dim := dim) hok.axis) (axis_invol hD hok.axis) hO.1 hp
       (reqTheta ae q)
-    simpa [truncEps, mul_assoc] using this
+    simpa [truncEps, mul_assoc] using! this
 
 /-- The truncation budget of a depth-`k` request is at most `2x·(x + 1)`, `x = π/2^k`. -/
 theorem truncEps_le_sharp (ae : ArrEnv) (q : Synthesis.Request) :

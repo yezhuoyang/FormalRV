@@ -33,7 +33,7 @@ theorem record_wires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     recordBand.wires gDefsHere F c = strideWires (v "cb") 1 (2 ^ v "k" - v "k" - 1) := by
   have hcb := valN_var gDefsHere F c "cb" (v "cb") (hv "cb")
-  simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefsHere F c
+  simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefsHere F c
     (.var "cb") ((SExpr.var "cb").add recordWidth)
     (v "cb") (v "cb" + (2 ^ v "k" - v "k" - 1)) hcb
     (evalF_add_nat _ _ _ _ _ _ _ hcb (width_value F c (v "k") (hv "k")))
@@ -50,7 +50,7 @@ theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat)
   intro q hq
   rw [record_wires (F + 2) (context c p) (values v p) (context_values c v p hv)] at hq
   have hq' : ∃ j < 2 ^ v "k" - v "k" - 1, q = v "cb" + j := by
-    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using hq
+    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using! hq
   obtain ⟨j, _, rfl⟩ := hq'
   exact label_above v true p hsep hcb ((mem_indices v "cb" p).mp hp).1 _ (by omega)
 
@@ -196,9 +196,9 @@ theorem spectator_member_basis (F : Nat) (c : Ctx) (v : String → Nat)
     basisOf gDefsHere (F + 2) (context c p) (spectatorOutput computed) (fun _ ↦ false) =
       label v computed (member v p) := by
   have hb := spectator_output_basis F (context c p) (values v p) (context_values c v p hv)
-    computed (by simpa [keepBase, values] using hkeep)
-    (by simpa only [endRecord, values] using hfit)
-  simpa only [label, member, spect, keepBase, endRecord, values] using hb
+    computed (by simpa [keepBase, values] using! hkeep)
+    (by simpa only [endRecord, values] using! hfit)
+  simpa only [label, member, spect, keepBase, endRecord, values] using! hb
 
 theorem member_record (v : String → Nat) (computed : Bool) (p : Index)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
@@ -227,7 +227,7 @@ theorem spectator_input_basis (F : Nat) (c : Ctx) (v : String → Nat)
   intro q hq
   rw [record_wires (F + 2) (context c p) (values v p) (context_values c v p hv)] at hq
   have hm : ∃ j < 2 ^ v "k" - v "k" - 1, q = v "cb" + j := by
-    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using hq
+    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using! hq
   obtain ⟨j, hj, rfl⟩ := hm
   exact member_record v true p hsep hcb hkeep hfit _ ⟨by omega, by unfold endRecord; omega⟩
 
@@ -280,7 +280,7 @@ theorem spectator_release_prepared (F : Nat) (c : Ctx) (v : String → Nat)
       ⟨by omega, by unfold endRecord; omega⟩)
   rw [step, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
     (fun p _ ↦ HoareProductFamilyChannels.release_label v (member v p) hsep)]
-  simpa only [HoareProductFamilyChannels.records, List.length_map, List.length_range] using
+  simpa only [HoareProductFamilyChannels.records, List.length_map, List.length_range] using!
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix
       (v "dim") (records v) rs hrs
       (superOf (v "dim") (indices v "dim") (amplitude c v "dim")

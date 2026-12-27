@@ -308,7 +308,7 @@ theorem mul_col_eq_zero_of_trace_eq_zero {N : Type} [Fintype N] {A : Matrix N N 
   have hi := congrFun h2 i
   fin_cases j
   simp only [Matrix.mulVec, dotProduct] at hi
-  simpa [Matrix.mul_apply] using hi
+  simpa [Matrix.mul_apply] using! hi
 
 /-- `tr (P · C(v vᴴ)) = vᴴ (C†P) v`. -/
 theorem trace_mul_c_eval_col {dim : Nat} (C : BaseCom dim) (P : Square dim)

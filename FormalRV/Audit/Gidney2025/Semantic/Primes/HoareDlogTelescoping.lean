@@ -48,7 +48,7 @@ theorem iteration_telescopes (T : Tables) (j p W1 d w i y : Nat) :
     simp only [ZMod.natCast_mod, Nat.cast_add, windowSum_cast]
     ring
   have hv := congrArg ZMod.val hc
-  simpa only [ZMod.val_natCast, Nat.mod_mod] using hv
+  simpa only [ZMod.val_natCast, Nat.mod_mod] using! hv
 
 @[simp] theorem previous_zero (T : Tables) (j p W1 w y : Nat) :
     weightedWindows j w y (dPrevN T p W1 w 0) = 0 := by

@@ -95,7 +95,7 @@ example :
       obtain rfl : i = 0 := by omega
       decide)
   refine ⟨fun s hs => by
-    have hs2 : s < 2 := by simpa [ancCount] using hs
+    have hs2 : s < 2 := by simpa [ancCount] using! hs
     have : (100 + s = 200) = False := by simp; omega
     simp [this], fun j hj => by
     obtain rfl : j = 0 := by omega
@@ -211,7 +211,7 @@ theorem babbushQROMRead_avoids (nAddr nWord : Nat) (addr word anc : Nat → Nat)
     (haddr : ∀ t, t < nAddr → q ≠ addr t) (hroot : q ≠ root) :
     Avoids q (babbushQROMRead nAddr nWord addr word anc root T) :=
   qromTree_avoids addr word anc nWord T q hword nAddr (nAddr - 1) 0 root 0 hroot
-    (fun s _ hs2 => hanc s (by simpa using hs2))
+    (fun s _ hs2 => hanc s (by simpa using! hs2))
     (fun t ht => haddr t (by omega))
 
 /-! ## §4. The "agree off a set ⇒ output agrees off the set" bridge.
@@ -388,10 +388,10 @@ theorem babbushLookupAdd_value_roundtrip
   have hg1_addend : decodeReg word bits g1 = T a := by
     rw [hg1def, hrddef]
     exact babbushQROMRead_addend_decode nAddr bits addr anc root T a q_start hn ha hTlt f
-      (fun j hj => by simpa [hwdef] using hword j hj) haddr hanc hroot
-      (fun s j hs hj => by have := hanc_word s j hs hj; simpa [hwdef] using this)
-      (fun t j ht hj => by have := haddr_word t j ht hj; simpa [hwdef] using this)
-      (fun j hj => by have := hroot_word j hj; simpa [hwdef] using this)
+      (fun j hj => by simpa [hwdef] using! hword j hj) haddr hanc hroot
+      (fun s j hs hj => by have := hanc_word s j hs hj; simpa [hwdef] using! this)
+      (fun t j ht hj => by have := haddr_word t j ht hj; simpa [hwdef] using! this)
+      (fun j hj => by have := hroot_word j hj; simpa [hwdef] using! this)
       hrootanc hrootaddr haddranc hancinj
   -- `rd` avoids the carry-in `q_start` (outside word ∪ anc, ≠ addr/root)
   have hrd_avoids_carry : Avoids q_start rd := by
@@ -432,7 +432,7 @@ theorem babbushLookupAdd_value_roundtrip
     rw [hsc]
     -- addend decode over word = T a; augend decode over g1 = over f
     have hword_eq : decodeReg (fun i => q_start + 2 * i + 2) bits g1 = T a := by
-      simpa [hwdef] using hg1_addend
+      simpa [hwdef] using! hg1_addend
     rw [hg1_aug_dec, hword_eq]
   -- ── g2 agrees with g1 OFF the augend register ────────────────────────────
   -- cuccaro frames off the block, restores the addend register and the carry-in;

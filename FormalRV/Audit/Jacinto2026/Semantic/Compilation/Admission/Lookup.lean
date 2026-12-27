@@ -65,7 +65,7 @@ theorem ok_unlookup : GadgetOK Q D ae "jcUnlookup" := by
   simp (config := { contextual := true }) (disch := omega) only [jcCtl_pos, jcCtl0_pos]
   have hw2 : 2 ≤ 2 ^ lk "wExp" := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show 1 ≤ lk "wExp" by omega)
-    simpa using this
+    simpa using! this
   have hq1 := Nat.one_le_two_pow (n := lk "hq")
   simp only [ctlQ]
   refine ⟨by callk; all_goals omega, by callk; all_goals omega, fun k hk ↦ ?_,

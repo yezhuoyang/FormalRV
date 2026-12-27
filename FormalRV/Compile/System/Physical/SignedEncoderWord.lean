@@ -77,13 +77,13 @@ theorem single_isometry (g : Single) : (gate g)ᴴ * gate g = 1 := by
   rw [single_dagger]
   cases g with
   | h =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using
+      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
         FormalRV.Framework.hMatrix_mul_hMatrix
   | s =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using
+      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
         FormalRV.Framework.sdagMatrix_mul_sMatrix
   | sdg =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using
+      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
         FormalRV.Framework.sMatrix_mul_sdagMatrix
   | x =>
       ext i j
@@ -122,8 +122,8 @@ theorem word_eigenstate (gs : List Step) (p : Label) (v : Fin 2 × Fin 2 → ℂ
     observable (gs.foldl update p) *ᵥ
       (SystemControlled.chronologicalProduct (gs.map matrix) *ᵥ v) =
       SystemControlled.chronologicalProduct (gs.map matrix) *ᵥ v := by
-  simpa using EncoderConjugation.eigenstate _ _ _ v 1 (word_isometry gs) (word gs p)
-    (by simpa using hv)
+  simpa using! EncoderConjugation.eigenstate _ _ _ v 1 (word_isometry gs) (word gs p)
+    (by simpa using! hv)
 
 theorem cnot_negative : update (.plus, .X, .Z) .cnot = (.minus, .Y, .Y) := by
   decide +kernel

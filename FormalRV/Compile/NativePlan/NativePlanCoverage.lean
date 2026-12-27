@@ -78,7 +78,7 @@ theorem sameIndex_sound {source : FormalRV.Shor.Program.GateLang.GExpr} {target 
   | none => simp [sameIndex, found] at accepted
   | some index =>
     have same : ArtifactSurface.foldIndex index = ArtifactSurface.foldIndex target := by
-      simpa [sameIndex, found] using accepted
+      simpa [sameIndex, found] using! accepted
     have values := congrArg (fun e : IdxExpr ↦ e.eval
       (fun name ↦ ((vars.find? (fun pair ↦ pair.1 == name)).map Prod.snd).getD 0) arrays) same
     simp only [ArtifactSurface.foldIndex_correct] at values
@@ -216,7 +216,7 @@ theorem file_roots {source : SourceFile} {target : File} {roots : List (Option S
     (accepted : checkFile source target roots = true) :
     checkRoots source target roots = true ∧ ∀ entry ∈ roots, check entry.2 = true := by
   simp only [checkFile, Bool.and_eq_true] at accepted
-  simpa only [List.all_eq_true] using accepted.1.1.1.1
+  simpa only [List.all_eq_true] using! accepted.1.1.1.1
 
 /-- Emitted bodies have explicit scalar inputs and fresh loop binders. This also covers
 the one-trip binders introduced for parameter branches and descending loops. -/

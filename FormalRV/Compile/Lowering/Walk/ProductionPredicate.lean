@@ -80,7 +80,7 @@ theorem scope_sound (scope : FactorCompilation.Scope env ctx cursor base exports
     (accepted : lower predicate = some target) :
     env.eval target = if predicate.eval ctx.env ctx.aenv then 1 else 0 := by
   have law := sound predicate target ctx.env ctx.aenv accepted
-  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using law
+  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using! law
 
 #verify_clean raw_sound
 #verify_clean sound

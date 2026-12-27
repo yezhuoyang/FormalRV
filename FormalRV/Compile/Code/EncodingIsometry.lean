@@ -87,7 +87,7 @@ theorem encodeDensity_injective (E : Matrix P L ℂ) (hE : E.conjTranspose * E =
   intro ρ σ h
   have h' := congrArg (fun M ↦ E.conjTranspose * M * E) h
   simpa only [encodeDensity, Matrix.mul_assoc, ← Matrix.mul_assoc E.conjTranspose E,
-    hE, Matrix.one_mul, Matrix.mul_one] using h'
+    hE, Matrix.one_mul, Matrix.mul_one] using! h'
 
 omit [DecidableEq L] [DecidableEq P] in
 /-- Intertwining transports a concrete logical operation through the explicit encoder. -/

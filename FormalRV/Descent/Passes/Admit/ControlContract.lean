@@ -80,8 +80,8 @@ theorem callKC_id {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hm, ?_, ?_⟩
-  · simpa only [calleeEnv, hp] using hr
-  · simpa only [calleeEnv, hp] using hpre
+  · simpa only [calleeEnv, hp] using! hr
+  · simpa only [calleeEnv, hp] using! hpre
 
 /-- A gadget the program never reaches meets a control contract no call site can meet. -/
 theorem gadgetKC_unused (g : String) (h : ∀ e o, ¬ (KC g).pre e o) : GadgetKC gs q ae KC g :=
@@ -91,7 +91,7 @@ theorem gadgetKC_unused (g : String) (h : ∀ e o, ¬ (KC g).pre e o) : GadgetKC
 theorem libKC_of_names (h : ∀ g ∈ gs.map (·.name), GadgetKC gs q ae KC g) : LibKC gs q ae KC := by
   intro g d hd
   have hmem : d ∈ gs := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using List.find?_some hd
+  have hname : d.name = g := by simpa using! List.find?_some hd
   exact h g (hname ▸ List.mem_map_of_mem hmem) d hd
 
 /-! ## From the admission's contracts -/

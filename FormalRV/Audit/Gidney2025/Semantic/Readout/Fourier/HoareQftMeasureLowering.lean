@@ -168,7 +168,7 @@ theorem stage_call_lower (dim G : Nat) (env venv : VarEnv) (aenv : ArrEnv) (args
     (elabAt gGadgets aenv (G + 3) env (.call "gQftStage" args .idM)).toBaseCom aenv dim venv 0
       = some (stageCom dim (b + k) m) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit b, .lit k, .lit m] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd, -, -⟩ := gQftStage_defines
   have hc : elabAt gGadgets aenv (G + 3) env (.call "gQftStage" args .idM) =
       elabAt gGadgets aenv (G + 3) env (.call "gQftStage" [.lit b, .lit k, .lit m] .idM) := by
@@ -184,7 +184,7 @@ theorem adder_call_lower (dim off n cb G : Nat) (env venv : VarEnv) (aenv : ArrE
     (elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" args .idM)).toBaseCom
       aenv dim venv off = some (addNoCarryComAt dim off n cb) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit n, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "gidneyAddNoCarry" = some d := ⟨_, rfl⟩
   have hc : elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" args .idM) =
       elabAt gGadgets aenv (G + 20) env (.call "gidneyAddNoCarry" [.lit n, .lit cb] .idM) := by
@@ -273,7 +273,7 @@ theorem call_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (env : Var
   obtain ⟨d, hd, hp, hb⟩ := shape
   have hl : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit base, .lit w, .lit gradBase, .lit g, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   rw [elab_call_idM gGadgets aenv (G + 25) env hd args rfl, hp, hb, hl]
   exact instantiated_lower dim base w gradBase g cb G aenv env
 

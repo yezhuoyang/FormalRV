@@ -62,13 +62,13 @@ theorem family_mem_of_constant (F : Nat) (c : Ctx) (v : String → Nat)
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hk : (c.withVar "z" (0 : ℂ)).lookupVar "k" = (v "k" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "k"
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "k"
       rw [valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ hk), toN_natCast]
       simp only [List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
-    · simpa only [context, Nat.cast_zero] using (hW 0 0).mpr hq
+    · simpa only [context, Nat.cast_zero] using! (hW 0 0).mpr hq
 
 theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String)

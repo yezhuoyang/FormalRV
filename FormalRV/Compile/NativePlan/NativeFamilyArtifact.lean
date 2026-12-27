@@ -94,7 +94,7 @@ theorem Certificate.selected_code
     | renamed h => exact h.codeSelected
     | normalized h => exact h.codeSelected
   obtain ⟨code, resolved, codes⟩ := CodeSelection.check_sound selected
-  have equal : code = c.code := by simpa using codes.symm.trans c.allocation.selected
+  have equal : code = c.code := by simpa using! codes.symm.trans c.allocation.selected
   exact ⟨equal ▸ resolved, c.allocation.selected⟩
 
 theorem Certificate.resources

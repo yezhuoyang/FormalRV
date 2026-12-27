@@ -85,7 +85,7 @@ theorem Result.call_free (r : Result gadgets name args) (env : Environment)
       row.1 ∉ (QParamPPMAST.call name args (.gen (.var idxVar))).scalarNames := by
   intro row member
   simpa [QParamPPMAST.scalarNames, FormalRV.Shor.Program.GateLang.MapExpr.freeVars,
-    FormalRV.Symbolic.NExpr.freeVars, idxVar] using r.arguments_free env b row member
+    FormalRV.Symbolic.NExpr.freeVars, idxVar] using! r.arguments_free env b row member
 
 theorem Result.bodies_free (r : Result gadgets name args) (env : Environment)
     (b : CallConvention.Bases) :

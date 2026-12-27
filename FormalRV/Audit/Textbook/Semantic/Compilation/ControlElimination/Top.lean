@@ -70,8 +70,8 @@ theorem mul_win (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m)
     (hb : (GExpr.var "bits").eval env ae = bits) (a1 a2 : GExpr) (mp : MapExpr) (cv av : Nat) :
     WinOK shSlots sourceGadgets elaborated.1 S0 ae 40 env 0 cv av (Wadd m bits)
       (.embed (.var "m") (.call "modMulMCP" [.var "bits", .var "N", a1, a2] mp)) := by
-  have em : lk "m" = m := by simpa [nexpr_eval] using hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
+  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
   refine ⟨_, rfl, twinOf_of_b (by qppm_kernel_rfl), freshTwin_of_b (by qppm_kernel_rfl), ?_, ?_⟩
   · wmem
   · refine ⟨winOK_of_flat _ _ (by qppm_kernel_rfl) _ _ _ _ _ ?_,
@@ -89,8 +89,8 @@ theorem mul_src (hB : m + 4 * bits + 3 ≤ dim) (env : VarEnv)
     (a1 a2 : GExpr) (mp : MapExpr) :
     SrcEv sourceGadgets ae dim true (Reg m (m + 4 * bits + 3)) 100 env 0
       (.embed (.var "m") (.call "modMulMCP" [.var "bits", .var "N", a1, a2] mp)) := by
-  have em : lk "m" = m := by simpa [nexpr_eval] using hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
+  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
   repeat' sstep
   scall (src_modMulMCP ae dim m (m + 4 * bits + 3) hB)
 
@@ -101,16 +101,16 @@ theorem program_src (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae
     (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim) :
     SrcEv sourceGadgets ae dim false (RegP (m + 4 * bits + 3) (rec + m)) 120 env 0
       sourceProgram := by
-  have em : lk "m" = m := by simpa [nexpr_eval] using hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
-  have er : lk "rec" = rec := by simpa [nexpr_eval] using hr
+  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
+  have er : lk "rec" = rec := by simpa [nexpr_eval] using! hr
   repeat' sstep
   · scall (src_nparH ae dim (m + 4 * bits + 3) (rec + m) (by omega))
   · refine SrcEv.ctrl rfl ?_ (((mul_src ae dim m bits (by omega) _ ?_ ?_ _ _ _).weaken
       (fun w hw ↦ Or.inl hw.2)).mono (by decide))
     · sleaf
-    · simpa [nexpr_eval] using em
-    · simpa [nexpr_eval] using eb
+    · simpa [nexpr_eval] using! em
+    · simpa [nexpr_eval] using! eb
   · scall (src_qftInv ae dim (m + 4 * bits + 3) (rec + m) (by omega))
   · scall (src_measurePhase ae dim (m + 4 * bits + 3) (rec + m) (by omega))
 
@@ -123,8 +123,8 @@ theorem prog_ok (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m
     (hdim : rec + m + m ≤ dim) :
     ProgOK shSlots sourceGadgets elaborated.1 S0 ae dim shAnc (Wadd m bits) 8 env 0
       sourceProgram := by
-  have em : lk "m" = m := by simpa [nexpr_eval] using hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
+  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
   refine ⟨trivial, fun k hk ↦ ?_, trivial, trivial⟩
   simp [nexpr_eval] at hk
   refine ⟨rfl, ?_, ?_, ?_, ⟨40, mul_win ae m bits _ ?_ ?_ _ _ _ _ _⟩, fun B hB ↦ ?_⟩
@@ -134,12 +134,12 @@ theorem prog_ok (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m
     omega
   · intro v hv
     simp [bindersC] at hv
-  · simpa [nexpr_eval] using em
-  · simpa [nexpr_eval] using eb
+  · simpa [nexpr_eval] using! em
+  · simpa [nexpr_eval] using! eb
   · refine SrcEv.fct (gadgetsOK_of_b src_gadgets_ok) le_rfl rfl
       (mul_src ae dim m bits (by omega) _ ?_ ?_ _ _ _) ?_ (fun w hw ↦ ?_) B hB
-    · simpa [nexpr_eval] using em
-    · simpa [nexpr_eval] using eb
+    · simpa [nexpr_eval] using! em
+    · simpa [nexpr_eval] using! eb
     · simp [Reg, nexpr_eval]
       omega
     · simp only [Wadd, List.mem_cons, List.not_mem_nil, or_false] at hw

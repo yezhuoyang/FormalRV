@@ -58,7 +58,7 @@ theorem all_checked (code : CodeBlock) (checked : CodeInterpretation.checkCode c
   induction tree with
   | skip => rfl
   | atom action =>
-      simpa [GuardedTargetExecution.atoms] using leaf_checked code checked layout action valid
+      simpa [GuardedTargetExecution.atoms] using! leaf_checked code checked layout action valid
   | seq first second left right =>
       simp only [GuardedTargetExecution.atoms, List.all_append, Bool.and_eq_true]
       exact ⟨left valid.1, right valid.2⟩

@@ -104,12 +104,12 @@ theorem from_rows (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (h : Lay
       have hin' : forgetRest (v "dim") rest rho = forgetRest (v "dim") rest
           ((p * weight (v "W3b")) • superOf (v "dim") S
             (previous m.val).1 (previous m.val).2) := by
-        simpa only [pre, familyState, smul_smul] using hin
+        simpa only [pre, familyState, smul_smul] using! hin
       obtain ⟨hc, hb⟩ := step rho hin'
       refine ⟨(classicalOnWires_stride _ _ _ _).mpr hc, ?_⟩
       intro n
       let nr : Fin (2 ^ (v "ell" + 1)) :=
-        ⟨n.val, by simpa only [HoareLoop3RoundGeometry.helper_length] using n.isLt⟩
+        ⟨n.val, by simpa only [HoareLoop3RoundGeometry.helper_length] using! n.isLt⟩
       have hn := hb nr
       change forgetRest (v "dim") rest
         (RecordPackedSequence.branch (v "dim") (helperRecords v (u + 2)) n.val
@@ -124,7 +124,7 @@ theorem from_rows (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (h : Lay
   refine ⟨hc, ?_⟩
   intro k
   have hk := hb k
-  simpa only [out, HoareLoop3InnerFamilyStep.records_length] using hk
+  simpa only [out, HoareLoop3InnerFamilyStep.records_length] using! hk
 
 #verify_clean from_rows
 

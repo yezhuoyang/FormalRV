@@ -53,7 +53,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
         ready fresh data positive rounds conditions names
       obtain ⟨input, member⟩ := List.exists_mem_of_ne_nil cursors nonempty
       refine ⟨after, ?_, ?_, ?_, ?_, ?_⟩
-      · simpa only [SourceComposition.expansion, SourceExecution.expandBody] using replay
+      · simpa only [SourceComposition.expansion, SourceExecution.expandBody] using! replay
       · intro c member
         exact ⟨(validAfter c member).bound, ScopedEmbeddingContext.leave (validAfter c member).exact
           (valid input ‹input ∈ cursors›).exact.scope.placement⟩
@@ -73,7 +73,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
       refine ⟨after, ?_, rightValid, rightFloors, leftHistory.trans rightHistory,
         leftPortHistory.trans rightPortHistory⟩
       simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
   | @guard _ _ _ _ _ _ _ _ output indexed selected body ih
   | @familyGuard _ _ _ _ _ _ _ _ _ output indexed selected body ih =>
       have bodyConditions : body.Conditions env offset above decls := by
@@ -165,7 +165,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
           · simp only [tree]
             rw [selected_spine env serial index _ _ _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              ite_true, chosen] using replay
+              ite_true, chosen] using! replay
           · intro c member
             exact equivalent.scoped_sparse (ScopedChoiceContext.left_return
               (validAfter c member) leftPorts leftRecords rightOrder.2.2.2)
@@ -196,7 +196,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
           · simp only [tree]
             rw [selected_spine env serial index _ _ _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, ite_false, chosen] using replay
+              Bool.false_eq_true, ite_false, chosen] using! replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords)

@@ -72,7 +72,7 @@ theorem certificate_lower {timing : SysParams} {env : String → Nat} {supply : 
   simp only [MachineContract.timed, kind, Bool.and_eq_true, decide_eq_true_eq] at timed
   apply every_duration_lower timing env op rounds input _ kind timed.1 positive
   have single := member_load timing env certificate.ops op .classical
-    (VerifiedResources.factoryDemand factories) member (by simpa only [kind] using timed.2)
+    (VerifiedResources.factoryDemand factories) member (by simpa only [kind] using! timed.2)
   exact (weight_le_extra timing env .classical op _).trans
     (single.trans (VerifiedResources.services_fit certificate .classical (op.startAt.toNs env)))
 
@@ -90,7 +90,7 @@ theorem ready_inputs {timing : SysParams} {env : String → Nat}
   have records := valid.1.2
   simp only [Protocol.recordsOK, kind, Bool.and_eq_true] at records
   have ready := List.all_eq_true.mp records.2.2 key read
-  simpa [Protocol.rawReady, List.any_eq_true] using ready
+  simpa [Protocol.rawReady, List.any_eq_true] using! ready
 
 theorem decoded_at_completion {timing : SysParams} {env : String → Nat}
     {before after : Protocol.State} {op : SysOp} {rounds input : IdxExpr}

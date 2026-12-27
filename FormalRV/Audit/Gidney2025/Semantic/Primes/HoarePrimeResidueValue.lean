@@ -42,11 +42,11 @@ theorem resAt_app_value (i F : Nat) (c : Ctx) (I Y : SExpr) (p mx d w j y : Nat)
   simp only [List.map_cons, List.map_nil, hi, hy]
   let cc : Ctx := { c with vars := [("i", (i : ℂ)), ("y", (y : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + 2 * i + j + w + 13) cc _ = _
-  have cp : cc.lookupVar "P" = (p : ℂ) := by simpa [cc, Ctx.lookupVar] using hp
-  have cm : cc.lookupVar "mx" = (mx : ℂ) := by simpa [cc, Ctx.lookupVar] using hm
-  have cd : cc.lookupVar "D" = (d : ℂ) := by simpa [cc, Ctx.lookupVar] using hd
-  have cw : cc.lookupVar "w1" = (w : ℂ) := by simpa [cc, Ctx.lookupVar] using hw
-  have cj : cc.lookupVar "W1" = (j : ℂ) := by simpa [cc, Ctx.lookupVar] using hj
+  have cp : cc.lookupVar "P" = (p : ℂ) := by simpa [cc, Ctx.lookupVar] using! hp
+  have cm : cc.lookupVar "mx" = (mx : ℂ) := by simpa [cc, Ctx.lookupVar] using! hm
+  have cd : cc.lookupVar "D" = (d : ℂ) := by simpa [cc, Ctx.lookupVar] using! hd
+  have cw : cc.lookupVar "w1" = (w : ℂ) := by simpa [cc, Ctx.lookupVar] using! hw
+  have cj : cc.lookupVar "W1" = (j : ℂ) := by simpa [cc, Ctx.lookupVar] using! hj
   have vi (f : Nat) : SExpr.evalF gDefs f cc (.var "i") = (i : ℂ) := by
     simp [evalF_var_any, cc, Ctx.lookupVar]
   have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by

@@ -34,7 +34,7 @@ theorem keeps_reset {dim A ar a0 a1 w : Nat} (h0 : a0 < dim) (hw : w < dim)
   subst x
   have hs : w ≠ A ∧ w ≠ ar ∧ w ≠ a0 ∧ w ≠ a1 := by
     simpa only [List.mem_cons, List.mem_singleton, not_or, List.not_mem_nil, not_false_eq_true,
-      and_true] using hfresh
+      and_true] using! hfresh
   exact ⟨hw, hs⟩
 
 /-- The conditional correction cannot disturb a later reset slot, on either branch. -/

@@ -43,7 +43,7 @@ theorem primitive_additive (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv 
       junkAdditive_comp (ResourceCommutation.quarter_additive _ _ _ _ _)
         (conditional_additive _ _ (ResourceCommutation.quarter_additive _ _ _ _ _))
     cases hn : r.neg with
-    | false => simpa only [junk,hz,hn,Bool.false_eq_true,ite_false] using hp
+    | false => simpa only [junk,hz,hn,Bool.false_eq_true,ite_false] using! hp
     | true => simp only [junk,hz,hn,ite_true,TFrameClosure.negativeJ]
               exact junkAdditive_comp hp (ResourceCommutation.quarter_additive _ _ _ _ _)
 

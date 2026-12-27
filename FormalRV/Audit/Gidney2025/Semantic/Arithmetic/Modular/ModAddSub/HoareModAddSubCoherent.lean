@@ -223,7 +223,7 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
   apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
   intro i _
   have := channel_label off (J + 1 + 1) cb (z i) (a i) (b i) (by omega)
-  simpa only [show J + 1 + 1 - 2 = J by omega] using this
+  simpa only [show J + 1 + 1 - 2 = J by omega] using! this
 
 /-! ## §4 The family as a density -/
 
@@ -252,29 +252,29 @@ theorem encode_injective (dim bits : Nat) (p q : Index) (hp : p ∈ indices dim 
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ dim) h
     simpa [encode, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1]
-      using this
+      using! this
   have h2 : p.2.1 + 2 ^ (bits + 1) * p.2.2 = q.2.1 + 2 ^ (bits + 1) * q.2.2 := by
     have := congrArg (· / 2 ^ dim) h
     simpa [encode, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.1,
-      Nat.div_eq_of_lt hq.1] using this
+      Nat.div_eq_of_lt hq.1] using! this
   have h21 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ (bits + 1)) h2
     simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1]
-      using this
+      using! this
   have h22 : p.2.2 = q.2.2 := by
     have := congrArg (· / 2 ^ (bits + 1)) h2
     simpa [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.2.1,
-      Nat.div_eq_of_lt hq.2.1] using this
+      Nat.div_eq_of_lt hq.2.1] using! this
   exact Prod.ext h1 (Prod.ext h21 h22)
 
 theorem values_withVar (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (s : String) (h : s ≠ "dim" ∧ s ≠ "bits" ∧ s ≠ "cb" ∧ s ≠ "base") (v : ℂ) :
     Values (c.withVar s v) dim off bits cb := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using hv.hbits,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using hv.hcb,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using hv.hbase⟩
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using! hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using! hv.hbits,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! hv.hcb,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using! hv.hbase⟩
 
 theorem contextI_values (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (p : Index) : Values (contextI c p) dim off bits cb :=
@@ -345,7 +345,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then baseE else .add baseE (.lit r)) =
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
+    · subst hr; simpa using! valN_var gDefs F c "base" off hv.hbase
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * (bits + 1) + r : Nat) : ℂ) := by
@@ -353,7 +353,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
         (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     by_cases hr : r = 0
-    · subst hr; simpa using he
+    · subst hr; simpa using! he
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * (bits + 1) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
@@ -652,9 +652,9 @@ theorem values_amps (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bit
 /-- the placement binder overrides `base` -/
 theorem values_withBase (c : Ctx) (dim off0 bits cb : Nat) (hv : Values c dim off0 bits cb)
     (off : Nat) : Values (c.withVar "base" (off : ℂ)) dim off bits cb :=
-  ⟨by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hbits,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hcb,
+  ⟨by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hbits,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hcb,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
 /-- THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/

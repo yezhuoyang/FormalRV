@@ -35,7 +35,7 @@ theorem sparse_invariant (valid : Invariant cfg env ctx state shadow)
           staticCursor env state { shadow with reserved := actual.reserved } :=
         congrArg (staticCursor env state) related.2
       _ = shadow := by simp only [staticCursor, reserved]
-  exact ⟨by simpa only [reserved] using related.1, same.symm ▸ valid⟩
+  exact ⟨by simpa only [reserved] using! related.1, same.symm ▸ valid⟩
 
 theorem sparse_invariants (related : List.Forall₂ SparseReplay.Below actual shadow)
     (valid : ∀ c ∈ shadow, Invariant cfg env ctx state c) :

@@ -110,7 +110,7 @@ theorem PlacementCertificate.rank (p : PlacementCertificate code width place fs)
     Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
       (Set.range (parentRows code width place fs))) = (addresses fs).length * w.rank := by
   rw [p.rows]
-  simpa using placed_block_rank (Blocks fs) w hw (push p.coordinates) p.injective
+  simpa using! placed_block_rank (Blocks fs) w hw (push p.coordinates) p.injective
 
 def separatesParent (code : CodeBlock) (width : Nat) (place : Placement)
     (fs : List TranslationValidation.GroundFactor) (target dual : BinaryVector width) : Bool :=
@@ -142,7 +142,7 @@ theorem PlacementCertificate.merged_rank (p : PlacementCertificate code width pl
   rw [hspan] at hp
   have hi := (blockBasis_independent (Blocks fs) w hw).map' (push p.coordinates)
     (LinearMap.ker_eq_bot.mpr p.injective)
-  simpa using MergedRank.merged_rank _ _ hi hp
+  simpa using! MergedRank.merged_rank _ _ hi hp
 
 /-- Logical count of the used parent blocks and fresh surgery ancilla. Unused ambient wires
 are spectators and are not counted as physical qubits of this merged code declaration. -/

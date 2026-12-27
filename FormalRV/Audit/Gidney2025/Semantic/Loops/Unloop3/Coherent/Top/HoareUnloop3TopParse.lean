@@ -162,8 +162,8 @@ theorem tp_in_basis (p : Nat × Nat) :
     rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
   obtain ⟨bt, -⟩ := tp_bands F (ctxR c p) (valsR v p) hw ha' ht'
   have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-    simpa [valsR, Symbolic.Env.update] using hcap
-  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
+    simpa [valsR, Symbolic.Env.update] using! hcap
+  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
   have hpy := py_value (F + 1) (ctxR c p) (valsR v p) hw ha' T hT hp1' hcap'
     (by rw [valsR_ne v p "W3a" (by decide) (by decide),
       valsR_ne v p "W3b" (by decide) (by decide)]; omega)

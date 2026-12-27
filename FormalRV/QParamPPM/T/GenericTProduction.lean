@@ -82,7 +82,7 @@ theorem positive_channel (dim A B M ar a0 a1 br b0 b1 : Nat) (P : PauliProduct)
     (fun N ↦ paulis_comm_resource dim a0 P (hsep a0 (by simp)) N)
     (fun N ↦ paulis_comm_resource dim a1 P (hsep a1 (by simp)) N)
     _ _ _ hq hguard ρ (hρ ar (by simp)) (hρ a0 (by simp)) (hρ a1 (by simp)) _ hnext
-  simpa only [GenericTChannel.projHalf_eq_halfProj, jointProj, projX] using hp
+  simpa only [GenericTChannel.projHalf_eq_halfProj, jointProj, projX] using! hp
 
 theorem negativeQuarter_channel (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     (hr : Resources dim A M rr r0 r1)

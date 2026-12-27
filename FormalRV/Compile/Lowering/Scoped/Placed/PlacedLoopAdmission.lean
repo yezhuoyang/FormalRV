@@ -66,12 +66,12 @@ theorem transfer (env : Environment) (binder : String) (first second : Nat)
     obtain ⟨lowerFree, upperFree⟩ := Bool.and_eq_true_iff.mp (bandFree r hr)
     refine ⟨r, hr, origin, ?_, ?_⟩
     · simpa only [LoopBinderContext.eval_free env binder _ r.band.lo lowerFree,
-        LoopBinderContext.eval_free env binder _ patch patchFree] using lo
+        LoopBinderContext.eval_free env binder _ patch patchFree] using! lo
     · simpa only [LoopBinderContext.eval_free env binder _ r.band.hi upperFree,
-        LoopBinderContext.eval_free env binder _ patch patchFree] using hi
+        LoopBinderContext.eval_free env binder _ patch patchFree] using! hi
   · intro a ha b hb different
     simpa only [band_fixed env binder _ a (movedFree a ha),
-      band_fixed env binder _ b (movedFree b hb)] using valid.separated a ha b hb different
+      band_fixed env binder _ b (movedFree b hb)] using! valid.separated a ha b hb different
   · intro r member
     have upperFree := (Bool.and_eq_true_iff.mp (movedFree r member)).2
     have room := valid.room r member
@@ -93,7 +93,7 @@ theorem iterations (env : Environment) (binder : String) (lo base first pitch : 
   have position (current : Environment) :
       current.eval state.next = current.eval (LoopBodySlots.index binder lo first pitch) := by
     have same := congrArg (fun e ↦ current.eval e) positioned
-    simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using same
+    simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using! same
   rw [position, position]
   have initial := LoopBodySlots.index_eval env binder lo first pitch loFree firstFree pitchFree 0
   have current := LoopBodySlots.index_eval env binder lo first pitch loFree firstFree pitchFree i
@@ -111,9 +111,9 @@ theorem enter (env : Environment) (binder : String) (value : Nat)
   have equivalent := EnvironmentTransport.bind_equivalent env binder original rfl
   have initial : PlacedAllocation.Ready (bind env binder original) base above state := by
     refine ⟨?_, ?_, ?_⟩
-    · simpa only [OriginAllocationLedger.Covers, equivalent.eval] using valid.covered
-    · simpa only [PlacedAllocation.Separated, equivalent.band] using valid.separated
-    · simpa only [equivalent.eval] using valid.room
+    · simpa only [OriginAllocationLedger.Covers, equivalent.eval] using! valid.covered
+    · simpa only [PlacedAllocation.Separated, equivalent.band] using! valid.separated
+    · simpa only [equivalent.eval] using! valid.room
   exact transfer env binder original value base above state unused initial
     (by simp only [LoopBinderContext.eval_free env binder _ state.next nextFree, le_refl])
 

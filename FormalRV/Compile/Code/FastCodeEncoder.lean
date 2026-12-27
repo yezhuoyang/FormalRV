@@ -96,7 +96,7 @@ theorem valid_of_check (w : Witness code) (h : check w = true) : w.Valid := by
     | some p =>
         refine ⟨p, rfl, ?_⟩
         apply logical_matrix_of_action w.address h.1.1.2.2
-        simpa [hp] using hk
+        simpa [hp] using! hk
 
 /-- The fast finite-action check implies the original exact matrix checker, not a weaker receipt. -/
 theorem check_sound (w : Witness code) (h : check w = true) : w.check = true := by
@@ -107,10 +107,10 @@ theorem check_sound (w : Witness code) (h : check w = true) : w.check = true := 
   simp only [Witness.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
   refine ⟨⟨⟨hc, hv.1, hv.2.1⟩, ?_⟩, ?_⟩
   · intro op hop
-    simpa only [physicalOrbit_correct] using hv.2.2.1 op hop
+    simpa only [physicalOrbit_correct] using! hv.2.2.1 op hop
   · intro i hi kind _
     obtain ⟨p, hp, hmatrix⟩ := hv.2.2.2 ⟨i, List.mem_range.mp hi⟩ kind
-    simpa [hp, physicalOrbit_correct, orbitLogical_correct] using hmatrix
+    simpa [hp, physicalOrbit_correct, orbitLogical_correct] using! hmatrix
 
 def ofCheck (w : Witness code) (h : check w = true) : Certificate code :=
   ⟨w, check_sound w h⟩

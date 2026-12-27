@@ -472,7 +472,7 @@ theorem flag_mem_of_guard_false
   refine List.mem_map.mpr ⟨1, ?_, rfl⟩
   refine Circ.mem_wires_seq_left env aenv _ _ ?_
   refine (Circ.mem_wires_forRange_iff env aenv "w" (GExpr.lit 0) (GExpr.var "bits") _ 1).mpr
-    ⟨0, by simpa using hbits, ?_⟩
+    ⟨0, by simpa using! hbits, ?_⟩
   show (1 : Nat) ∈ (if p.eval (("w", (GExpr.lit 0).eval env aenv + 0) :: env) aenv then _ else _)
   simp only [nexpr_eval, Nat.add_zero] at hp ⊢
   rw [hp]
@@ -508,7 +508,7 @@ theorem flag_in_every_trip (dim : Nat) (env : VarEnv) (hw : shor_W dim env) (j :
     have e_j : look (("w", 0) :: ("j", j) :: env) "j" = j := rfl
     have e_w : look (("w", 0) :: ("j", j) :: env) "w" = 0 := rfl
     rw [e_a, e_m, e_N, e_j, e_w, pow_zero, Nat.mul_one, Nat.mod_eq_of_lt hlt]
-    simpa using hne
+    simpa using! hne
   exact flag_mem_of_guard_false _ _ E1 E2 SW MCb A B C D ctrlE _ hbits hguard
 
 /-- **`shor_R_depth`, DISCHARGED — `shorSpec`'s SIXTH ARGUMENT IS A THEOREM.**
@@ -556,7 +556,7 @@ theorem shor_N_moves_of_S (hS : shor_S_holds) : shor_N_moves := by
   refine (FormalRV.Examples.Shor.NF4.shor_S_cskip_iff 47 shorWitnessEnv shor_W_inhabited).mp ?_
   intro r hOrd
   have h := hS 47 shorWitnessEnv shor_W_inhabited C hC r hOrd
-  simpa only [shorSuccessProb, hEq, FormalRV.Framework.BaseCom.c_eval_skip] using h
+  simpa only [shorSuccessProb, hEq, FormalRV.Framework.BaseCom.c_eval_skip] using! h
 
 /-- **THE SLOT PIN — `shorSpec` WITH THE SIXTH ARGUMENT GONE.**  Four hypotheses left, and the
     type is the evidence: if `shor_R_depth_holds` were a weakened restatement this would not

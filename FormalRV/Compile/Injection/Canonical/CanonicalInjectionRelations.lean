@@ -44,7 +44,7 @@ theorem circuit_distinct (distinct : (words.map Prod.snd).Nodup) :
     dsimp only at he
     omega) distinct
   simpa only [circuitWords, List.map_reverse, List.nodup_reverse, List.map_map,
-    Function.comp_def] using hd
+    Function.comp_def] using! hd
 
 theorem circuit_fresh (helper : Fin width) (fresh : ∀ w ∈ words, w.2 ≠ helper.val) :
     width - helper.val - 1 ∉ (circuitWords width words).map PFactor.qubit := by
@@ -93,7 +93,7 @@ theorem joint (distinct : (words.map Prod.snd).Nodup) (helper : Fin width)
   refine ⟨relations.1, relations.2.1, relations.2.2.1, ?_, ?_⟩
   · rw [Matrix.conjTranspose_mul, hermitian width words bounds distinct, pad_u_conjTranspose]
     have hz : σz.conjTranspose = σz := by
-      simpa using pauliMatrix_adjoint PKind.z
+      simpa using! pauliMatrix_adjoint PKind.z
     rw [hz, hc σz]
   · rw [pad_u_conjTranspose]
     congr 1

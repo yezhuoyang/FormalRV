@@ -209,7 +209,7 @@ theorem recFlip_word (hfit : R0 + nE ≤ dim) (a r z : Nat) :
               simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
               left; omega
           · rw [ite_eq_right hR, ite_eq_right hR]
-      · have hb' : r.testBit j = false := by simpa using hb
+      · have hb' : r.testBit j = false := by simpa using! hb
         rw [ite_eq_right hb, hb', Matrix.one_mul]
         simp [bnat]
 

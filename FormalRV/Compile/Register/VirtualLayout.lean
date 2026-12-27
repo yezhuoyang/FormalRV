@@ -40,7 +40,7 @@ theorem Valid.extend (valid : Valid width n place inventory) (factors : List Gro
   have included (a : Address) (ha : a ∈ addresses (inventory ++ factors)) :
       a ∈ addresses inventory := by
     have either : a ∈ addresses inventory ∨ a ∈ addresses factors := by
-      simpa [addresses, List.mem_eraseDups, List.mem_append] using ha
+      simpa [addresses, List.mem_eraseDups, List.mem_append] using! ha
     exact either.elim id (members a)
   exact ⟨fun a ha ↦ valid.bounded a (included a ha),
     fun a ha b hb ↦ valid.injective a (included a ha) b (included b hb)⟩

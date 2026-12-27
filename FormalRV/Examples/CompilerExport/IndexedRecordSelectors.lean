@@ -92,7 +92,7 @@ theorem scope_held (lower : 1 ≤ j) (upper : j ≤ n) :
     SymbolicSelectorRange.Holds (environment n j) scope := by
   intro bound member
   obtain rfl := List.mem_singleton.mp member
-  simpa [environment, Environment.eval, nexpr_eval] using
+  simpa [environment, Environment.eval, nexpr_eval] using!
     And.intro lower (Nat.lt_succ_of_le upper)
 
 theorem output_records (n j fuel : Nat) (lower : 1 ≤ j) (upper : j ≤ n) :
@@ -116,7 +116,7 @@ theorem output_records (n j fuel : Nat) (lower : 1 ≤ j) (upper : j ≤ n) :
   intro final member
   obtain ⟨initial, _, executed⟩ := histories final member
   have found := selector.execution (environment n j) (scope_held lower upper) executed
-  simpa [query, environment, Environment.eval, nexpr_eval] using found
+  simpa [query, environment, Environment.eval, nexpr_eval] using! found
 
 theorem first_trip : band.at (environment 3 1) = (0, 2) := by decide +kernel
 

@@ -69,7 +69,7 @@ theorem wire_injective_on (trips wrap width pitch origin rec dim i j : Nat)
     (he : wire wrap width pitch origin rec i = wire wrap width pitch origin rec j) : i = j := by
   by_cases hwi : i < wrap <;> by_cases hwj : j < wrap
   · simpa only [wire_of_wrap _ _ _ _ _ _ hwi, wire_of_wrap _ _ _ _ _ _ hwj,
-      Nat.add_left_cancel_iff] using he
+      Nat.add_left_cancel_iff] using! he
   · have hs := swap_below_wrap trips wrap width pitch origin rec dim j h (by omega) hj
     rw [wire_of_wrap _ _ _ _ _ _ hwi] at he
     omega

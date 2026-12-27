@@ -201,7 +201,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
   · have hb : yv.testBit nv = false := by
       by_cases h : yv.testBit nv
       · simp [h] at hx
-      · simpa using h
+      · simpa using! h
     rw [l2fixNat, ite_eq_right (by simp [hb])]
     exact vy _
 
@@ -334,7 +334,7 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
   · have hb : xv.testBit nv = false := by
       by_cases h : xv.testBit nv
       · simp [h] at hx2
-      · simpa using h
+      · simpa using! h
     rw [u2borrowNat, ite_eq_right (by simp [hb])]
     exact vx _
 

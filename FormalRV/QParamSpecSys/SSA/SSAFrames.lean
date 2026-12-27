@@ -58,7 +58,7 @@ theorem slot_coordinates {width i j a b : Nat} (ha : a < width) (hb : b < width)
       nlinarith
     · have step := Nat.mul_le_mul_right width (show j + 1 ≤ i from after)
       nlinarith
-  exact ⟨equal, by simpa only [equal, Nat.add_left_cancel_iff] using same⟩
+  exact ⟨equal, by simpa only [equal, Nat.add_left_cancel_iff] using! same⟩
 
 /-- Arbitrarily nested frame placement cannot alias distinct dynamic occurrences. -/
 theorem offset_injective (shape : Shape) : Function.Injective (offset shape) := by

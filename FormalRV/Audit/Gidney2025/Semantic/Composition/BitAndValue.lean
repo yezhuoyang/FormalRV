@@ -81,7 +81,7 @@ theorem value_at (x y : Nat) : ∀ (n F : Nat) (c : Ctx) (N X Y : SExpr),
       have vy (f) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) :=
         valN_var _ _ _ _ _ rfl
       have vp (f) : SExpr.evalF gDefs f cc (.sub (.var "n") (.lit 1)) = (k : ℂ) := by
-        simpa using valN_sub gDefs f cc (.var "n") (.lit 1) (k + 1) 1
+        simpa using! valN_sub gDefs f cc (.var "n") (.lit 1) (k + 1) 1
           (vn f) (evalF_lit_any _ _ _ _) (by omega)
       have hrec := ih F cc (.sub (.var "n") (.lit 1)) (.var "x") (.var "y")
         (vp _) (vx _) (vy _)

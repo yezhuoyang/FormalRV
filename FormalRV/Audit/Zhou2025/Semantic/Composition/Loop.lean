@@ -34,7 +34,7 @@ theorem stage_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name) (k i : Nat)
     (s : String) (hs : s ≠ "dim") (hm : s ≠ "m") (hi : s ≠ "i") :
     (GExpr.var s).eval (("i", i) :: winEnv env0 k) aenv = v s := by
-  have hb : ("i" == s) = false := by simpa using Ne.symm hi
+  have hb : ("i" == s) = false := by simpa using! Ne.symm hi
   have h1 : (GExpr.var s).eval (("i", i) :: winEnv env0 k) aenv =
       (GExpr.var s).eval (winEnv env0 k) aenv := by
     simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]

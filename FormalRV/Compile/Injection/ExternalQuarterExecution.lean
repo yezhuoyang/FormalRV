@@ -82,7 +82,7 @@ theorem positive_channel {width : Nat} (A B C W : Density (Fin (2 ^ width)))
       (1 / 2 : ℂ) • conjBy (rotOf (Real.pi / 4) C)
         (conjBy (projHalf B b) (conjBy W ρ)) := by
   rw [positive_quantum A B C hAh hBh]
-  simpa only [GenericQuarterChannel.chosen, GenericTChannel.projHalf_eq_halfProj] using
+  simpa only [GenericQuarterChannel.chosen, GenericTChannel.projHalf_eq_halfProj] using!
     GenericQuarterChannel.quarter_branch_channel A B C W hAA hCC hAB hCA hY a b ρ
 
 theorem channel {width : Nat} (negative : Bool) (A B C W : Density (Fin (2 ^ width)))

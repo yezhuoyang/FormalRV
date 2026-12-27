@@ -63,7 +63,7 @@ theorem bandProj_mul_f_to_vec (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
       = if (∀ p ∈ ws.zipIdx, f p.1 = bitAt p.2) then f_to_vec dim f else 0 := by
   have hmem : ∀ p ∈ ws.zipIdx, p.1 < dim := by
     intro p hp
-    obtain ⟨_, _, hget⟩ := List.mem_zipIdx (x := p.1) (i := p.2) (by simpa using hp)
+    obtain ⟨_, _, hget⟩ := List.mem_zipIdx (x := p.1) (i := p.2) (by simpa using! hp)
     exact hget ▸ hw _ (List.getElem_mem _)
   rw [show bandProj dim ws bitAt
         = ws.zipIdx.foldl (fun P p => P * BaseUCom.proj p.1 dim (bitAt p.2)) 1 from rfl,

@@ -577,7 +577,7 @@ theorem psd_eventProj (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') (w : Na
     omega
   unfold eventProj
   induction (List.range (2 ^ w)) with
-  | nil => simpa using (PosSemidef.zero : (0 : Square dim).PosSemidef)
+  | nil => simpa using! (PosSemidef.zero : (0 : Square dim).PosSemidef)
   | cons v L ih =>
     rw [List.map_cons, List.sum_cons]
     refine PosSemidef.add ?_ ih

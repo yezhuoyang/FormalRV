@@ -71,7 +71,7 @@ theorem parsed_placements (F G : Nat) (c : Ctx) (v : String → Nat)
     intro n
     by_cases hn : n = "base"
     · subst n; simp [vv, Ctx.withVar, Ctx.lookupVar]
-    · simpa [vv, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hv n
+    · simpa [vv, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hv n
   exact ⟨_, HoareModAddBackPlacement.lower G _ off _ _ _ _ env aenv,
     placed F (c.withVar "base" (off : ℂ)) vv hv' hr⟩
 
@@ -153,7 +153,7 @@ theorem backResult_value (F bits p b : Nat) (c : Ctx) (hbits : 1 ≤ bits)
   have he := gModAddBackVal_value F c (.var "bits") (.var "p") (.var "b") J p b
     (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hp) (valN_var _ _ _ _ _ hb)
   simpa only [backResult, modAddBackValNat, HoareModAddBackChain.result,
-    HoareModAddBackChain.wrap, Nat.succ_eq_add_one, ite_mul, one_mul, zero_mul] using he
+    HoareModAddBackChain.wrap, Nat.succ_eq_add_one, ite_mul, one_mul, zero_mul] using! he
 
 theorem backOutput_cells (F bits p b : Nat) (c : Ctx) (hbits : 1 ≤ bits)
     (hw : c.lookupVar "bits" = (bits : ℂ)) (hp : c.lookupVar "p" = (p : ℂ))
@@ -212,7 +212,7 @@ theorem back_block (F : Nat) (c : Ctx) (v : String → Nat)
     intro q hq
     apply HoareModAddBackChain.input_fit _ _ _ _ _ h q
     simpa only [HoareModAddBackChain.output, HoareModAddBackChain.input,
-      List.mem_cons, List.mem_append, or_assoc] using (Or.inl hq :
+      List.mem_cons, List.mem_append, or_assoc] using! (Or.inl hq :
         q ∈ HoareModAddBackChain.output (v "bits")
           (HoareModAddBackChain.result (v "bits") (v "p") (v "b")) ∨
         q ∈ HoareModAddBackChain.records (v "bits") (v "cb") (v "bits"))
@@ -242,7 +242,7 @@ theorem back_semantic (F : Nat) (c : Ctx) (v : String → Nat)
       (modAddBackCom (v "dim") (v "bits") (v "p") (v "cb")) := by
   have h := backLayout (F+2) c v hv hr
   have hp : HoareModAddBackPlacement.Layout (v "dim") 0 (v "bits") (v "cb")
-      (v "bits") := ⟨h.width, by simpa using h.records_after, le_rfl, h.records_fit⟩
+      (v "bits") := ⟨h.width, by simpa using! h.records_after, le_rfl, h.records_fit⟩
   have hok := HoareModAddBackPhysical.command_comOK _ _ (v "bits") (v "p") _ _ hp
   rw [← back_command_zero] at hok
   apply (sourceSemanticAt_none _ _ _ _ _ _ rfl).mpr
@@ -269,12 +269,12 @@ theorem back_parsed_semantic (F G : Nat) (c : Ctx) (v : String → Nat)
     intro n
     by_cases hn : n = "b"
     · subst n; simp [vv, Ctx.withVar, Ctx.lookupVar]
-    · simpa [vv, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hv n
+    · simpa [vv, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hv n
   have hlim := valN_pow gDefs (F+2) c (.lit 2) (.add (.var "bits") (.lit 1))
     2 (v "bits"+1) (evalF_lit_any _ _ _ _) (width_value _ _ _ (hv "bits"))
   rw [valN_toN hlim] at hb
-  simpa only [vv, ↓reduceIte] using
-    back_semantic F (c.withVar "b" (b : ℂ)) vv hvv (by simpa only [vv, ↓reduceIte] using hb) hr
+  simpa only [vv, ↓reduceIte] using!
+    back_semantic F (c.withVar "b" (b : ℂ)) vv hvv (by simpa only [vv, ↓reduceIte] using! hb) hr
 
 #verify_clean back_assumes
 #verify_clean back_ensures

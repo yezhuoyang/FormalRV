@@ -167,7 +167,7 @@ theorem cLF_holds (F : Nat) :
   have hc : GoodAt tanfR tbarR TR _ := ((goodL.wv "k" (k : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _ (fl k j a % 2 ^ 33) (dAtN TR 50064 506 6 (k * 3129) j a % 2 ^ 33)
   · exact lv_read F _ hc.tanf 6 33 ((50081 + k) * 65536 + j * 64) a (fl k j) fuelL1
-      (tab_first k j hk hj) (by simpa using ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
+      (tab_first k j hk hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
       (fun f => by evpL) (fun f => by evpL)
   · rw [show F + 101014 = F + 101011 + 3 by omega]
     exact valN_mod _ _ _ _ _ _ _
@@ -187,7 +187,7 @@ theorem cLT_holds (F : Nat) :
     (delta TR ((k + 1) * 3129) 506 33 6 ((k + 1) * 3129) j a % 2 ^ 33)
     (delta TR ((k + 1) * 3129) 506 33 6 ((k + 1) * 3129) j a % 2 ^ 33)
   · exact lv_read F _ hc.tanf 6 33 ((50065 + k) * 65536 + j * 64) a _ fuelL1
-      (tab_tail k j hk hj) (by simpa using ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
+      (tab_tail k j hk hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
       (fun f => by evpL) (fun f => by evpL)
   · exact lookup1_K F _ hc _ _ _ _ _ _ _ ((k + 1) * 3129) 2028 506 33 ((k + 1) * 3129) j a rfl
       (fun f => by evpL) (fun f => by evpL) (fun f => by evpL) (fun f => by evpL)
@@ -202,7 +202,7 @@ theorem cLZ_holds (F : Nat) :
   have hc : GoodAt tanfR tbarR TR _ := (goodL.wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _ ((fun _ ↦ 0 : Nat → Nat) a % 2 ^ 33) 0
   · exact lv_read F _ hc.tanf 6 33 (50080 * 65536 + j * 64) a _ fuelL1
-      (tab_zero j hj) (by simpa using ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
+      (tab_zero j hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
       (fun f => by evpL) (fun f => by evpL)
   · exact evalF_lit_any _ _ _ _
   · rfl

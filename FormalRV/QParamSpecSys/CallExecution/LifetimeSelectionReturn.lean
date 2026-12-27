@@ -67,7 +67,7 @@ theorem private_data {env : String → Nat} {ops : List SysOp} (width : Nat)
     have bad := outside key (by simp [freed])
     simp [register] at bad
   · intro opened
-    have bad := outside key (by simpa only [List.mem_append, or_assoc] using Or.inr opened)
+    have bad := outside key (by simpa only [List.mem_append, or_assoc] using! Or.inr opened)
     simp [register] at bad
 
 theorem data_run {timing : SysParams} {env : String → Nat} {ops : List SysOp}

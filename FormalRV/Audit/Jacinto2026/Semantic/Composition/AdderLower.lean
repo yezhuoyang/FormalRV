@@ -97,7 +97,7 @@ theorem prop_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (m F : Nat)
   · subst hk0
     have h := first_lower a b c aenv (("i", 0) :: env) venv dim _ rfl F
     simp only [GPred.eval, GPred.subst] at h ⊢
-    simpa [fwdCell, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using h
+    simpa [fwdCell, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using! h
   · have h := int_lower a b c aenv (("i", 0 + k) :: env) venv dim _ rfl (.var "i") k (F + 0)
       (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get]) hk0
     simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst,
@@ -221,7 +221,7 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
       simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip,
         List.zipWith, List.map, List.find?]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
-      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Symbolic.NExpr.eval] using hk
+      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Symbolic.NExpr.eval] using! hk
       tri_simp
       rw [show cB + nL - 3 - k = cB + (nL - 3 - k) by omega,
         show cB + nL - 2 - k = cB + (nL - 2 - k) by omega,

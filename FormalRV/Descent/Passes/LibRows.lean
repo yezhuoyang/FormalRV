@@ -282,7 +282,7 @@ theorem cnt_find_none {cnt : DefEnv} (hc : cnt.all (fun p ↦ isCnt p.1) = true)
   rw [List.find?_eq_none]
   intro p hp hpe
   have h1 : isCnt p.1 = true := List.all_eq_true.mp hc p hp
-  exact ne_of_cnt h1 hn (by simpa using hpe)
+  exact ne_of_cnt h1 hn (by simpa using! hpe)
 
 theorem closed_bodyApps (de : DefEnv) (T : List String) : DefClosedOn de (bodyApps de ++ T) := by
   intro nm _ p hp x hx
@@ -370,7 +370,7 @@ theorem lib_row_located_with
   have hrowS : ∀ x ∈ rowAppsOf (blockOf d.src) ++ givenAppsOf (blockOf d.src).given, x ∈ S := by
     intro x hx
     refine List.mem_append_right _ ?_
-    simpa [srcApps, rowApK_eq, givenApK_eq, blockOf] using hx
+    simpa [srcApps, rowApK_eq, givenApK_eq, blockOf] using! hx
   have hsrc' : ∀ Cs : BaseCom dim, GAt gs ae dim env 0 (cgOf d.g d.xs) Cs →
       SourceSemanticAt (blockOf d.src) (srcDefs ++ cnt) F c dim Cs := fun Cs hCs ↦
     sourceSemanticAt_defEnv_congr srcDefs (srcDefs ++ cnt) S hag hcl F c _ Cs hrowS (hsrc Cs hCs)
@@ -426,7 +426,7 @@ theorem lib_row_located_with
       simp only [requestBy, hTg, Option.map_some, Option.some.injEq] at hq
       have := budget_of_reqOf (ctEps ae) hF.quietLib ctDepthEps
         (fun q e he ↦ ctEps_le_depth ae q e he) hGp hq
-      simpa [ReqE.eval, boundValue] using this
+      simpa [ReqE.eval, boundValue] using! this
   -- freshness
   have hfE' : FreshOff locNames ((d.E.map SExpr.varsOf).getD []) := by
     have e : d.E.map svK = d.E.map SExpr.varsOf := by
@@ -514,7 +514,7 @@ theorem given_none_of {rows : List GRow}
     (h : (rows.filter (·.src.given.isSome)).map (·.g) = []) {d : GRow} (hd : d ∈ rows) :
     d.src.given = none := by
   have h2 := List.filter_eq_nil_iff.mp (List.map_eq_nil_iff.mp h) d hd
-  simpa using h2
+  simpa using! h2
 
 #verify_clean gadgetRow_spec
 #verify_clean gadgetRow_given

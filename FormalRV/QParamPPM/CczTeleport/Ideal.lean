@@ -75,7 +75,7 @@ theorem axis_z1 {q : Fin n} : axisMat n [⟨(q : Nat), .z⟩] = zW q := by
 theorem axis_zz {q r : Fin n} (h : q ≠ r) :
     axisMat n [⟨(q : Nat), .z⟩, ⟨(r : Nat), .z⟩] = zW q * zW r := by
   rw [FormalRV.QParamSpecPPM.GateDictionary.axisMat_cons_distinct n _ _
-    (by simpa using fun e ↦ h (Fin.ext e)), axis_z1, axis_z1]
+    (by simpa using! fun e ↦ h (Fin.ext e)), axis_z1, axis_z1]
 
 theorem axis_zzz {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s) :
     axisMat n [⟨(q : Nat), .z⟩, ⟨(r : Nat), .z⟩, ⟨(s : Nat), .z⟩] = zW q * zW r * zW s := by

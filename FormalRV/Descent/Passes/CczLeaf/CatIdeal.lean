@@ -351,19 +351,19 @@ theorem conjAxis_data (fc ft f : PFactorS) (hc : fc.reg = .q) (ht : ft.reg = .q)
   · refine ⟨by simp [hfq], ?_, ?_⟩
     · simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_singleton,
         List.not_mem_nil, not_false_eq_true, List.nodup_nil, and_true]
-      simpa [wire, hfq, PReg.offset, h₁.2] using hne
+      simpa [wire, hfq, PReg.offset, h₁.2] using! hne
     · simp only [List.mem_cons, List.not_mem_nil, or_false]
       rintro g (rfl | rfl)
-      · simpa [wire, PReg.offset] using bc
-      · simpa [wire, hfq, PReg.offset, h₁.2] using bt
+      · simpa [wire, PReg.offset] using! bc
+      · simpa [wire, hfq, PReg.offset, h₁.2] using! bt
   · refine ⟨by simp [hfq], ?_, ?_⟩
     · simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_singleton,
         List.not_mem_nil, not_false_eq_true, List.nodup_nil, and_true]
-      simpa [wire, hfq, PReg.offset, h₂.2] using hne
+      simpa [wire, hfq, PReg.offset, h₂.2] using! hne
     · simp only [List.mem_cons, List.not_mem_nil, or_false]
       rintro g (rfl | rfl)
-      · simpa [wire, hfq, PReg.offset, h₂.2] using bc
-      · simpa [wire, PReg.offset] using bt
+      · simpa [wire, hfq, PReg.offset, h₂.2] using! bc
+      · simpa [wire, PReg.offset] using! bt
   · exact hp
 
 /-- **[M-CxPCx] keeps the run's axes on the data.** -/

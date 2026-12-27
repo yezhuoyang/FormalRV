@@ -80,10 +80,10 @@ theorem all_uses_before (first count result : Nat) (used : List Nat)
     j ≤ result := by
   have h := List.all_eq_true.mp outputs_match (first,count,used,result) member
   have he : search first (fun k ↦ used.contains k) count = result := by
-    simpa [agrees] using h
+    simpa [agrees] using! h
   rw [← he]
   exact actual_use_before first count (fun k ↦ used.contains k)
-    (fun k ↦ k ∈ used) (fun k _ _ hk ↦ by simpa using hk) j hj hb hu
+    (fun k ↦ k ∈ used) (fun k _ _ hk ↦ by simpa using! hk) j hj hb hu
 
 #verify_clean outputs_match
 #verify_clean all_uses_before

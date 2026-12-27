@@ -40,7 +40,7 @@ theorem arithmetic_normalized_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hfitM : v "expWire" + v "numMults" * v "wExp" ≤ v "dim" := hq.band_fits
   have hfit : v "expWire" + (v "nA" + v "ehL") ≤ v "dim" := by have := hq.cover; omega
   have hwin : max (v "bits") (v "numWinMul" * v "wMul") ≤ 2 * v "bits" + 1 := by
-    rw [max_le_iff]; exact ⟨by omega, by simpa [hg.width] using hw.2⟩
+    rw [max_le_iff]; exact ⟨by omega, by simpa [hg.width] using! hw.2⟩
   have hPW : v "pBase" + max (v "bits") (v "numWinMul" * v "wMul") ≤ v "wBase" := by
     have := hg.data_work; rw [hg.width] at this; omega
   have hWE : v "wBase" + max (v "bits") (v "numWinMul" * v "wMul") ≤ v "expWire" := by
@@ -69,7 +69,7 @@ theorem arithmetic_normalized_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hc : Complex.normSq ((1 / (2 ^ v "cm" : Nat) : ℂ) *
       (Real.sqrt 2 / 2 : ℂ) ^ (v "nA" + v "ehL")) =
       1 / ((Finset.univ : Finset (ExpIndex v)).card : ℝ) := by
-    simpa only [ExpIndex, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using
+    simpa only [ExpIndex, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using!
       two_coset_amplitude_weight (v "cm") (v "nA" + v "ehL")
   exact family_normalized (v "dim") Finset.univ _ _ hcard hinj.injOn hc
 

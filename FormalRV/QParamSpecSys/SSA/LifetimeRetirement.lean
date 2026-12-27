@@ -56,7 +56,7 @@ theorem run_untouched {before after : Ledger} {ops : List SysOp}
       exact unopened (List.mem_append_right _ h)
     obtain ⟨head, absentMiddle⟩ := step_untouched first absent unopenedHead
     obtain ⟨tail, absentFinal⟩ := ih rest absentMiddle unopenedTail
-    exact ⟨by simpa only [List.mem_cons, forall_eq_or_imp] using ⟨head, tail⟩, absentFinal⟩
+    exact ⟨by simpa only [List.mem_cons, forall_eq_or_imp] using! ⟨head, tail⟩, absentFinal⟩
 
 /-- Every live identity comes from an explicit input or an actual prior allocation/workspace. -/
 theorem live_origin {before after : Ledger} {ops : List SysOp}

@@ -61,7 +61,7 @@ theorem action
         (by simp [mapping, hm]) kind _ hh branch
       rw [hf]
       change slot.val = code.k * blockIndex.val + port.2.2 at hval
-      simpa only [hb, ← hval, Fin.val_castAdd] using he
+      simpa only [hb, ← hval, Fin.val_castAdd] using! he
 
 theorem physical_hermitian (block : CertifiedCodeBlock.Certificate code)
     (port : PreparationOutput.Port) (kind : PKind) (hl : port.2.2 < code.k) :
@@ -99,7 +99,7 @@ theorem action_right
   have hk : (axisMat sourceWidth [⟨wire.val, kind⟩]).conjTranspose =
       axisMat sourceWidth [⟨wire.val, kind⟩] := SignedPauliMatrix.opsMat_hermitian _ _
   simpa only [Matrix.conjTranspose_mul, physical_hermitian block port kind hl,
-    hk] using ht
+    hk] using! ht
 
 theorem measurement
     (c : Cursor (code := code) (dataCapacity := dataCapacity)

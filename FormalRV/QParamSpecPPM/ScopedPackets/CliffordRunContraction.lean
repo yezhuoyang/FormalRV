@@ -32,7 +32,7 @@ theorem leaf_bound (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
   · simp only [PrimitiveRotation.junk, hc, id_eq, le_refl]
   · simp only [PrimitiveRotation.junk, hc, id_eq, le_refl]
   · simp only [ResourcesReady, hc] at hr
-    simpa only [PrimitiveRotation.junk, hc] using
+    simpa only [PrimitiveRotation.junk, hc] using!
       ResourceContraction.quarter_bound dim _ _ _ _
         hr.1.a_lt hr.1.rr_lt hr.1.r0_lt hr.1.r1_lt hr.1.arr hr.1.ar1 ρ
 
@@ -46,7 +46,7 @@ theorem leaf_lipschitz (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
   · simp only [PrimitiveRotation.junk, hc, id_eq, le_refl]
   · simp only [PrimitiveRotation.junk, hc, id_eq, le_refl]
   · simp only [ResourcesReady, hc] at hr
-    simpa only [PrimitiveRotation.junk, hc] using
+    simpa only [PrimitiveRotation.junk, hc] using!
       ResourceContraction.quarter_lipschitz dim _ _ _ _
         hr.1.a_lt hr.1.rr_lt hr.1.r0_lt hr.1.r1_lt hr.1.arr hr.1.ar1 σ τ
 
@@ -108,7 +108,7 @@ theorem source_bound {dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : C
         contradiction
       | some B =>
         have he : Com.useq A B = Cs := by
-          simpa only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.some.injEq] using hs
+          simpa only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.some.injEq] using! hs
         subst Cs
         exact (ihb B hB _).trans (iha A hA ρ)
 

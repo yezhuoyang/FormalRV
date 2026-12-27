@@ -100,7 +100,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
     (hs : ¬ ("dim" = s)) :
     (ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env aenv : ℕ) : ℂ) := by
   -- the head test is a `BEq` MATCH, not an `if`, so it needs the `== = false` form to reduce.
-  have hd : (("dim" : String) == s) = false := by simpa using hs
+  have hd : (("dim" : String) == s) = false := by simpa using! hs
   simp only [ctxOfEnv, Ctx.lookupVar, nexpr_eval, List.find?_cons, hd]
   induction env with
   | nil => simp
@@ -108,7 +108,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
       by_cases h : (p.1 == s) = true
       · simp [List.find?_cons, h]
       · simp only [List.find?_cons, h, Bool.false_eq_true, ite_false]
-        simpa [h] using ih
+        simpa [h] using! ih
 
 /-- **PPM PROGRAM ⊨ SPEC.**
 
@@ -219,7 +219,7 @@ theorem specTriple_congr_cEquiv {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   unfold specTriple
   unfold BaseCom.c_equiv at h
   intro hs
-  simpa [h] using hs
+  simpa [h] using! hs
 
 /-- …and the same for the PRECONDITION, which reads `binders` and `requires`. -/
 theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

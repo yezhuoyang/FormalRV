@@ -83,7 +83,7 @@ theorem conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (v "bits") (v "bits") (v "bits") (varValue _ "bits")
       (by rw [varValue, hgap']) (by rw [varValue, hpiece']) (by omega)
     simpa only [registerWidth, ResourceProof.regWidthN, ResourceProof.pieceCountN,
-      hpieces, Nat.one_mul] using h
+      hpieces, Nat.one_mul] using! h
   have hg' := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (varValue _ "g") hg
   have hgN' := lt_of_holds _ _ _ _ _ _ _ (varValue _ "g") (varValue _ "N") hgN
   have hN' := lt_of_holds _ _ _ _ _ _ _ (varValue _ "N") (powValue "bits") hN

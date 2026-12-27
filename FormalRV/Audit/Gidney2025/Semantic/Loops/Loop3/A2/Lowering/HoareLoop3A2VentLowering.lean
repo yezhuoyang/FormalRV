@@ -69,7 +69,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (b : Nat) :
   rw [hn, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (2 ^ (2 * v "w3"))
     (fun s _ ↦ ?_)
-  simpa [values] using cell_lower G v aenv _ b s
+  simpa [values] using! cell_lower G v aenv _ b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
     (by simp [callEnv, nexpr_eval]) (by simp [callEnv, nexpr_eval])
 

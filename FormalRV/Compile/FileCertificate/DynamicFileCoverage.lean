@@ -53,12 +53,12 @@ theorem complete (source : SourceFile) (target : File) (environment : Environmen
   | error message => simp [hg, Except.isOk, Except.toBool] at complete
   | ok structural =>
     have sameCode : structural.code = code := by
-      simpa only [List.cons.injEq, and_true] using structural.codeDeclared.symm.trans hc
+      simpa only [List.cons.injEq, and_true] using! structural.codeDeclared.symm.trans hc
     have sameBody : structural.body = body :=
       Option.some.inj (structural.sourceBody.symm.trans hs)
     apply DynamicFileQuantum.certify_complete source target environment empty width dataCapacity
       sourceWidth place inventory loopBudget callFuel syntaxBudget structural hg hd hb hcap hf
-    · simpa only [sameBody] using hq
+    · simpa only [sameBody] using! hq
     · rw [sameCode]
       exact CursorObservationFamily.generate_complete ⟨mapping, resolved, ⟨injective⟩⟩
 

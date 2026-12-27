@@ -57,7 +57,7 @@ theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
   set cu := cc.withVar "u" (u : ℂ)
   have vs (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (hsu : s ≠ "u") (f : Nat) :
       SExpr.evalF l3Defs f cu (.var s) = (x : ℂ) := by
-    apply valN_var; simpa [cu, Ctx.withVar, Ctx.lookupVar, hsu, Ne.symm hsu] using hs
+    apply valN_var; simpa [cu, Ctx.withVar, Ctx.lookupVar, hsu, Ne.symm hsu] using! hs
   have vu (f : Nat) : SExpr.evalF l3Defs f cu (.var "u") = (u : ℂ) := by
     apply valN_var; simp [cu, Ctx.withVar, Ctx.lookupVar]
   exact l3PhaseRound_value G cu _ _ _ _ _ _ _ _ u rec w a b e i d (by omega) ha (vu _)

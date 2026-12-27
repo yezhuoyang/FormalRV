@@ -447,7 +447,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
         cuccaro_target_val bits 2
             (Gate.applyNat (toyWindow2Case1Gate bits N a k flagIdx b0Idx b1Idx)
               (toyWindow2Case3Input acc b0Idx b1Idx true true)) = acc := by
-      simpa using h_correct
+      simpa using! h_correct
     have h_bit := cuccaro_target_val_eq_implies_bits_match bits 2 acc _ hacc_lt
       h_target_decode ((q - 3) / 2) hi_lt
     rw [h_bit]

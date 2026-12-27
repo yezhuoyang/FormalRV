@@ -74,7 +74,7 @@ theorem command_selected (F dim off bits p cb rOff : Nat) (c : Ctx)
     (fun i hi ↦ HoareModAddBackLabels.index_mem dim off bits (b i) (f i) (hb i hi))
     _ (fun _ _ ↦ rfl)
     (fun i hi ↦ HoareModAddBackLabels.afterAdd_persistent dim off bits cb rOff p
-      (b i) (f i) h (hf i hi)) rs (by simpa only [Nat.add_sub_cancel] using hcover) hdis rows m
+      (b i) (f i) h (hf i hi)) rs (by simpa only [Nat.add_sub_cancel] using! hcover) hdis rows m
 
 #verify_clean copy_family
 #verify_clean command_selected

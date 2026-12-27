@@ -63,12 +63,12 @@ theorem partition (keep : Nat → Bool) (writes : List Write) (initial : Map) :
   funext i
   rw [filter_source]
   cases atIndex : keep i with
-  | false => simpa only [atIndex, Bool.not_false, ↓reduceIte] using
+  | false => simpa only [atIndex, Bool.not_false, ↓reduceIte] using!
       filter_source (fun j ↦ !(keep j)) writes initial i
   | true =>
       simp only [↓reduceIte]
       apply apply_at
-      simpa only [atIndex, Bool.not_true, Bool.false_eq_true, ↓reduceIte] using
+      simpa only [atIndex, Bool.not_true, Bool.false_eq_true, ↓reduceIte] using!
         filter_source (fun j ↦ !(keep j)) writes initial i
 
 theorem shape (env : Environment) (markers : List (Option IdxExpr)) (writes : List Write) :

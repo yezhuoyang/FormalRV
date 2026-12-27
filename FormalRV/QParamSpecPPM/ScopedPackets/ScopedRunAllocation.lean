@@ -94,7 +94,7 @@ theorem inline_blocks (gs : PPMGadgetEnv) (rawBase : GExpr) (rs : List RotSym)
     cases rs with
     | nil =>
       exact inline_leaf gs fuel base (.add rawBase (.lit used)) am r hr.1 hr.2 hqr
-        (by simpa using le_trans (by decide : 16 ≤ 1 + 16) hf)
+        (by simpa using! le_trans (by decide : 16 ≤ 1 + 16) hf)
     | cons s ss =>
       cases fuel with
       | zero => simp at hf

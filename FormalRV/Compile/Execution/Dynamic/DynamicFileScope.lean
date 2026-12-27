@@ -95,7 +95,7 @@ theorem bands (h : check source target env program tree = true)
         (env.usedSyndrome ++ (collect (GuardedTargetExecution.atoms tree)).syndrome) = true ∧
       checkBands header.logicalAncillas
         (collect (GuardedTargetExecution.atoms tree)).logical = true := by
-  simpa only [check, hh, hc, hp, Bool.and_eq_true, and_assoc] using h
+  simpa only [check, hh, hc, hp, Bool.and_eq_true, and_assoc] using! h
 
 #verify_clean checkBands_sound
 #verify_clean check

@@ -333,7 +333,7 @@ theorem kz_nparH_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GExp
       (Circ.H ((GExpr.lit (bE.eval env [])).add (.var "i")))))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
+  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
   rw [FormalRV.QParam.elab_H]
   refine kz_H [] envL 0 _ ?_
   have hh := h i hi'
@@ -355,8 +355,8 @@ theorem kz_swapW_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (aE bE : GExp
       ⨾ Circ.CX (.lit (aE.eval env [])) (.lit (bE.eval env []))))
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX,
       FormalRV.QParam.elab_CX, FormalRV.QParam.elab_CX]
-  have ha' : q ≠ 0 + (GExpr.lit (aE.eval env [])).eval env [] := by simpa [nexpr_eval] using ha
-  have hb' : q ≠ 0 + (GExpr.lit (bE.eval env [])).eval env [] := by simpa [nexpr_eval] using hb
+  have ha' : q ≠ 0 + (GExpr.lit (aE.eval env [])).eval env [] := by simpa [nexpr_eval] using! ha
+  have hb' : q ≠ 0 + (GExpr.lit (bE.eval env [])).eval env [] := by simpa [nexpr_eval] using! hb
   exact kz_seq (kz_CX [] envL 0 _ _ ha' hb')
     (kz_seq (kz_CX [] envL 0 _ _ hb' ha') (kz_CX [] envL 0 _ _ ha' hb'))
 
@@ -387,38 +387,38 @@ theorem kz_qftInv_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GEx
   refine kz_seq ?_ ?_
   · rw [FormalRV.QParam.elab_forRange]
     refine kz_unrollAsc _ (fun i hi => ?_)
-    have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
+    have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
     rw [FormalRV.QParam.elab_seq]
     refine kz_seq ?_ ?_
     · rw [FormalRV.QParam.elab_forRange]
       refine kz_unrollAsc _ (fun s hs => ?_)
-      have hs' : s < i := by simpa [nexpr_eval] using hs
+      have hs' : s < i := by simpa [nexpr_eval] using! hs
       rw [FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
       refine kz_ctrl_Rz [] envL 0 _ _ _ ?_ ?_
       · have hh := h s (by omega)
         show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "s")).eval
           (("s", _) :: ("i", _) :: env) []
-        simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + s))
+        simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + s))
       · have hh := h i hi'
         show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval
           (("s", _) :: ("i", _) :: env) []
-        simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
+        simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
     · rw [FormalRV.QParam.elab_H]
       refine kz_H [] envL 0 _ ?_
       have hh := h i hi'
       show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-      simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
+      simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
   · rw [FormalRV.QParam.elab_forRange]
     refine kz_unrollAsc _ (fun i hi => ?_)
-    have hi' : i < nE.eval env [] / 2 := by simpa [nexpr_eval] using hi
+    have hi' : i < nE.eval env [] / 2 := by simpa [nexpr_eval] using! hi
     refine kz_swapW_call _ envL fu _ _ ?_ ?_
     · have hh := h (0 + i) (by omega)
-      simpa [nexpr_eval] using hh
+      simpa [nexpr_eval] using! hh
     · have hh := h (nE.eval env [] - 1 - (0 + i)) (by omega)
       have heq : bE.eval env [] + (nE.eval env [] - 1 - (0 + i))
           = bE.eval env [] + nE.eval env [] - 1 - (0 + i) := by omega
       rw [heq] at hh
-      simpa [nexpr_eval] using hh
+      simpa [nexpr_eval] using! hh
 
 /-- the readout PRESERVES every wire off its data band and off its record band. -/
 theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
@@ -438,20 +438,20 @@ theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
         ((GExpr.lit (cbE.eval env [])).add (.var "i")))))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
+  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
   have hb := h i hi'
   have hcc := hc i hi'
   rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
     FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
   refine kz_seq (kz_measure [] envL 0 _ _ ?_ ?_) (kz_cif ?_ (kz_X [] envL 0 _ ?_))
   · show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
   · show q ≠ (GExpr.add (.lit (cbE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using (by omega : q ≠ cbE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using! (by omega : q ≠ cbE.eval env [] + (0 + i))
   · show q ≠ (GExpr.add (.lit (cbE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using (by omega : q ≠ cbE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using! (by omega : q ≠ cbE.eval env [] + (0 + i))
   · show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
 
 /-- …and the readout RELEASES wire `base + i` from the clean slot `cb + i`. -/
 theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
@@ -478,8 +478,8 @@ theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
     (bE.eval env []) (cbE.eval env [])
     (fun x => by simp [nexpr_eval])
     (fun x => by simp [nexpr_eval])
-    (fun a b ha hb => hband a b (by simpa [nexpr_eval] using ha) (by simpa [nexpr_eval] using hb))
-    i (by simpa [nexpr_eval] using hi)
+    (fun a b ha hb => hband a b (by simpa [nexpr_eval] using! ha) (by simpa [nexpr_eval] using! hb))
+    i (by simpa [nexpr_eval] using! hi)
 
 /-! # §8 Bands 1 and 3 of the `ensures`, proved (modulo the loop)
 
@@ -504,8 +504,8 @@ theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
   show KZ dim q [] _ 0 (elabAt shGadgets [] (G + 11 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_nparH_call _ _ (G + 8) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
   show KZ dim q [] _ 0 (elabAt shGadgets [] (G + 10 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq hloop ?_
@@ -513,13 +513,13 @@ theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_))
     (kz_measurePhase_call _ _ (G + 2) _ _ _ _ (fun w hw => ?_) (fun w hw => ?_))
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
     have hne := hqrec w hwm
-    simpa [nexpr_eval, shorEnv] using hne
+    simpa [nexpr_eval, shorEnv] using! hne
 
 /-- BAND 1 `q[0, m)` — RELEASED BY THE READOUT: wire `i` from the record slot `rec + m + i`. -/
 theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
@@ -531,22 +531,22 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 11 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right (kz_nparH_call _ _ (G + 8) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : rec + m + i ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : rec + m + i ≠ 0 + w)
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 10 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right hloop ?_
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 9 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
-    simpa [nexpr_eval] using (by omega : rec + m + i ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+    simpa [nexpr_eval] using! (by omega : rec + m + i ≠ 0 + w)
   have hEZ := ez_measurePhase_call (dim := dim) (shorEnv m bits N aa ainv rec)
     (shorEnv m bits N aa ainv rec) (G + 3)
     (GExpr.var "m") (GExpr.lit 0) (GExpr.var "rec")
     ((GExpr.var "rec").add (GExpr.var "m"))
     (fun a b ha hb => by
-      have ha' : a < m := by simpa [nexpr_eval, shorEnv] using ha
+      have ha' : a < m := by simpa [nexpr_eval, shorEnv] using! ha
       have e0 : (GExpr.lit 0).eval (shorEnv m bits N aa ainv rec) [] = 0 := rfl
       have e1 : ((GExpr.var "rec").add (GExpr.var "m")).eval (shorEnv m bits N aa ainv rec) []
           = rec + m := rfl
@@ -554,9 +554,9 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
         ≠ ((GExpr.var "rec").add (GExpr.var "m")).eval (shorEnv m bits N aa ainv rec) [] + b
       rw [e0, e1]
       omega)
-    i (by simpa [nexpr_eval, shorEnv] using hi)
+    i (by simpa [nexpr_eval, shorEnv] using! hi)
   show EZ dim (0 + (0 + i)) ((rec + m) + i) [] _ 0 _
-  simpa [nexpr_eval, shorEnv] using hEZ
+  simpa [nexpr_eval, shorEnv] using! hEZ
 
 /-! # §9 The row, reduced to exactly two goals -/
 
@@ -606,7 +606,7 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
       rw [ite_eq_right (by omega)]
     have hres := cz_shProgC (dim := dim) m bits N aa ainv rec G q h1
       (hloop (rec + m + q) (by omega)) C hC _ hsl
-    simpa using hres
+    simpa using! hres
   · exact hband2 q h2.1 h2.2
   · have hin : ZeroAt dim q (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
       refine zeroAt_pureOf dim q _ (by omega) ?_
@@ -1069,7 +1069,7 @@ theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
     (Circ.forRange "j" (GExpr.lit 0) (GExpr.var "m") _))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < m := by simpa [nexpr_eval, shorEnv] using hi
+  have hi' : i < m := by simpa [nexpr_eval, shorEnv] using! hi
   refine kz_of_kf ?_
   show KF dim q [] _ 0 (elabAt shGadgets [] (F + 28 + 1) _ _)
   rw [FormalRV.QParam.elab_ctrl]

@@ -21,7 +21,7 @@ theorem available_more_ready {actual reference : Ledger}
     {time : Nat} {key : Key} (availableRef : available reference time key = true) :
     available actual time key = true := by
   obtain ⟨expected, member, checked⟩ := List.any_eq_true.mp availableRef
-  have facts : expected.key = key ∧ expected.busyUntil ≤ time := by simpa using checked
+  have facts : expected.key = key ∧ expected.busyUntil ≤ time := by simpa using! checked
   obtain ⟨lease, live, equal⟩ := List.mem_map.mp
     (keys.mem_iff.mpr (List.mem_map.mpr ⟨expected, member, rfl⟩))
   obtain ⟨shadow, shadowMember, shadowKey, earlier⟩ := ready lease live
@@ -51,7 +51,7 @@ theorem step_more_ready {timing : SysParams} {env : String → Nat}
       apply Bool.eq_false_iff.mpr
       intro found
       obtain ⟨lease, member, equal⟩ := List.any_eq_true.mp found
-      have live := keys.mem_iff.mp (List.mem_map.mpr ⟨lease, member, by simpa using equal⟩)
+      have live := keys.mem_iff.mp (List.mem_map.mpr ⟨lease, member, by simpa using! equal⟩)
       obtain ⟨shadow, shadowMember, shadowKey⟩ := List.mem_map.mp live
       have foundRef : reference.live.any (fun lease ↦ lease.key == key) = true :=
         List.any_eq_true.mpr ⟨shadow, shadowMember, by simp [shadowKey]⟩
@@ -81,7 +81,7 @@ theorem advance_more_ready {timing : SysParams} {env : String → Nat}
       obtain ⟨shadow, shadowMember, key, earlier⟩ := ready old live
       let updated := CallInternalSnapshot.refresh timing env op shadow
       refine ⟨updated, List.mem_append_left _ (List.mem_map.mpr
-        ⟨shadow, List.mem_filter.mpr ⟨shadowMember, by simpa [key] using notReleased⟩, rfl⟩),
+        ⟨shadow, List.mem_filter.mpr ⟨shadowMember, by simpa [key] using! notReleased⟩, rfl⟩),
         ?_, ?_⟩
       · subst lease
         simp [updated, CallInternalSnapshot.refresh, apply_ite, key]

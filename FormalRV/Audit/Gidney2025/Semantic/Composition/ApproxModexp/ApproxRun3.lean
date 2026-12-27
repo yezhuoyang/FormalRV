@@ -105,7 +105,7 @@ theorem approx_run :
       rw [List.append_nil] at hq
       unfold pR at hq; exact List.mem_range.mp (List.mem_filter.mp hq).1)
     (fun _ _ _ h ↦ absurd h List.not_mem_nil)
-    (fun q hq ↦ pR_notT u L q (by simpa using hq)) (fun _ h ↦ absurd h List.not_mem_nil)
+    (fun q hq ↦ pR_notT u L q (by simpa using! hq)) (fun _ h ↦ absurd h List.not_mem_nil)
     (PT u) _ _ _ I1' (fun _ _ x hx ↦ by
       obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
       refine ⟨?_, fun q hq ↦ ?_⟩

@@ -537,7 +537,7 @@ theorem qft_A (env : VarEnv) (aenv : ArrEnv) (n : Nat) :
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hxk
         omega
     · have : x = t := by
-        simpa [Circ.wires] using h2
+        simpa [Circ.wires] using! h2
       omega
 
 /-- **THE A-SPEC AT THE GADGET**, i.e. after elaboration of the parametric term itself. -/
@@ -970,7 +970,7 @@ theorem stepAll_chain (st : Sched) (s : List Nat) (w : Nat)
     · have := hb q; omega
   · intro q hq
     show (if s.contains q then 1 + _ else st.ready q) = st.depth + 1
-    rw [hm, ite_eq_left (by simpa using hq)]
+    rw [hm, ite_eq_left (by simpa using! hq)]
     omega
 
 /-! ### The gadget's operation list — the shipped supports walk, unrolled -/
@@ -1079,8 +1079,8 @@ theorem sched_rungWires (t : Nat) : ∀ (m : Nat) (st : Sched),
   | zero =>
       intro st hb h
       rcases h with h | ⟨hc, _⟩
-      · exact ⟨by simp [schedAll, rungWires], by simpa [schedAll, rungWires] using hb,
-          by simpa [schedAll, rungWires] using h⟩
+      · exact ⟨by simp [schedAll, rungWires], by simpa [schedAll, rungWires] using! hb,
+          by simpa [schedAll, rungWires] using! h⟩
       · exact absurd hc (by omega)
   | succ m ih =>
       intro st hb h
@@ -1097,7 +1097,7 @@ theorem sched_rungWires (t : Nat) : ∀ (m : Nat) (st : Sched),
           have hw : ∃ w ∈ [t, t + 1 + 0], st.ready w = st.depth := by
             rcases h with h | ⟨_, h⟩
             · exact ⟨t, by simp, h⟩
-            · exact ⟨t + 1, by simp, by simpa using h⟩
+            · exact ⟨t + 1, by simp, by simpa using! h⟩
           obtain ⟨w, hwm, hwr⟩ := hw
           obtain ⟨h1, h2, h3⟩ := stepAll_chain st [t, t + 1 + 0] w hb hwm hwr
           exact ⟨by omega, fun q => by have := h2 q; omega, by

@@ -30,7 +30,7 @@ theorem flatMap_sites (items : List α) (fallback : α) (f : α → List β) :
   | cons item rest ih =>
       simpa only [List.length_cons, List.range_succ_eq_map, List.flatMap_cons,
         List.flatMap_map, Function.comp_def, List.getElem?_cons_zero, Option.getD_some,
-        List.getElem?_cons_succ] using congrArg (f item ++ ·) ih
+        List.getElem?_cons_succ] using! congrArg (f item ++ ·) ih
 
 def iteration (env : Environment) (family : Family) (i : Nat) : Environment :=
   EnvironmentTransport.bind env family.binder (env.eval family.lower + i)
@@ -111,7 +111,7 @@ theorem actual_eq (env : Environment) (family : Family) (histories : Nat → His
   simp only [actual, RecordFamilies.writes, LoopRecordSummary.executed, List.map_flatMap]
   apply List.flatMap_congr
   intro i member
-  simpa only [List.map_flatMap] using
+  simpa only [List.map_flatMap] using!
     row_eq env family i (histories i) (shape i (List.mem_range.mp (List.mem_reverse.mp member)))
 
 theorem known (env : Environment) (family : Family) (histories : Nat → History)
@@ -122,12 +122,12 @@ theorem known (env : Environment) (family : Family) (histories : Nat → History
   intro s member certain i inside
   have bound : s < (histories i).records.length := by
     simpa only [RecordFamilies.Family.sites, shape i inside, List.length_map,
-      List.mem_range] using member
+      List.mem_range] using! member
   have entry : family.entry s = (histories i).records[s].1 := by
     simp [RecordFamilies.Family.entry, shape i inside, bound]
   have yes := executes i inside (histories i).records[s] (List.getElem_mem bound)
-    (by simpa only [entry] using certain)
-  simpa [recordOutcome, bound] using yes
+    (by simpa only [entry] using! certain)
+  simpa [recordOutcome, bound] using! yes
 
 /-- Applying the translated body histories establishes the retained family in the caller. -/
 theorem tracked (env : Environment) (family : Family) (histories : Nat → History)

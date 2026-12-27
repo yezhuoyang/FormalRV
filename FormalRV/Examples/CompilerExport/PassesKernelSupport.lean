@@ -129,7 +129,7 @@ theorem validateHygienicFile_of_parts {h : Hygiene.Header} {s : PPMGadgetEnv × 
   have hcert : certify "LogicData"
       ⟨code.d, mergedName code, keptRegs t.gadgets t.body, fun _ ↦ none, fun _ ↦ false, true⟩
       code.stabs.length code.k (hygienic h s.1 s.2).1 = some c := by
-    simpa [certOf, renamed, hs] using hc
+    simpa [certOf, renamed, hs] using! hc
   simp only [partCount, hs, hc, beq_iff_eq] at hn
   simp only [partRest, hs, hc, Bool.and_eq_true] at hr
   obtain ⟨⟨⟨hcl, hrd⟩, hbd⟩, hbody⟩ := hr
@@ -186,7 +186,7 @@ theorem validateLibraryFile_of_parts {h : Hygiene.Header} {gs : PPMGadgetEnv}
   rcases hc : certOf (libRenamed h gs) t with _ | c
   · simp [partCount, hs, hc] at hn
   have hcert : certify "LogicData" π code.stabs.length code.k (libRenamed h gs) = some c := by
-    simpa [certOf, hs] using hc
+    simpa [certOf, hs] using! hc
   simp only [partCount, hs, hc, beq_iff_eq] at hn
   simp only [partLibRest, hs, hc, Bool.and_eq_true] at hr
   obtain ⟨⟨hall, hcl⟩, hrd⟩ := hr
@@ -306,7 +306,7 @@ def lin : FormalRV.QParamQEC.Syntax.Prog → List Node
 
 theorem lin_append_inj : ∀ (p p' : FormalRV.QParamQEC.Syntax.Prog) (r r' : List Node),
     lin p ++ r = lin p' ++ r' → p = p' ∧ r = r'
-  | .skip, .skip, _, _, h => ⟨rfl, by simpa [lin] using h⟩
+  | .skip, .skip, _, _, h => ⟨rfl, by simpa [lin] using! h⟩
   | .stmt s, .stmt s', _, _, h => by
       simp only [lin, List.singleton_append, List.cons.injEq, Node.stmt.injEq] at h
       exact ⟨by rw [h.1], h.2⟩
@@ -345,7 +345,7 @@ theorem lin_append_inj : ∀ (p p' : FormalRV.QParamQEC.Syntax.Prog) (r r' : Lis
       simp [lin] at h
 
 theorem lin_inj {p p' : FormalRV.QParamQEC.Syntax.Prog} (h : lin p = lin p') : p = p' :=
-  (lin_append_inj p p' [] [] (by simpa using h)).1
+  (lin_append_inj p p' [] [] (by simpa using! h)).1
 
 /-- The nodes the conversion compares. -/
 def linN (q : FormalRV.QParamQEC.Syntax.Prog) : List Node := lin (Conv.normal q)
@@ -628,7 +628,7 @@ theorem validateHygienicFileWith_of_parts {o : FileOpts} {h : Hygiene.Header}
   obtain ⟨hcodes, rfl⟩ := fileSetupW_some hs
   have hcert : certWith "LogicData" (protocolOf o code t) code.k (hygienic h s.1 s.2).1 E =
       some c := by
-    simpa [certOfW, renamed, hs] using hc
+    simpa [certOfW, renamed, hs] using! hc
   have hE : c.entries = E := by
     simp only [certWith, Option.map_eq_some_iff] at hcert
     obtain ⟨_, _, rfl⟩ := hcert
@@ -681,7 +681,7 @@ theorem validateLibraryFileWith_of_parts {o : FileOpts} {h : Hygiene.Header} {gs
   rcases hc : certOfW o (libRenamed h gs) t E with _ | c
   · simp [partLibRestW, hs, hc] at hr
   have hcert : certWith "LogicData" π code.k (libRenamed h gs) E = some c := by
-    simpa [certOfW, hs] using hc
+    simpa [certOfW, hs] using! hc
   have hE : c.entries = E := by
     simp only [certWith, Option.map_eq_some_iff] at hcert
     obtain ⟨_, _, rfl⟩ := hcert
@@ -793,7 +793,7 @@ theorem gadgetsHygienicWith_of_parts {Rd : Hygiene.SReads} {gs gs' : PPMGadgetEn
   have hj2 : j < gs'.length := by simp only [List.length_zip] at hj; omega
   have h := hg j (hn ▸ hj1)
   simp only [partHygGadget, List.getElem?_eq_getElem hj1, List.getElem?_eq_getElem hj2] at h
-  simpa only [List.getElem_zip] using h
+  simpa only [List.getElem_zip] using! h
 
 theorem hygieneOKWith_of_parts {Rd : Hygiene.SReads} {gs gs' : PPMGadgetEnv}
     {p p' : QParamPPMAST} (n : Nat) (hn : gs.length = n) (hl : partHygLen Rd gs gs' = true)
@@ -915,8 +915,8 @@ theorem map_ce_of_args {as as' : List FormalRV.QEC.Parametric.IdxExpr} {m : Nat}
   apply List.ext_getElem (by simp [hl, hl'])
   intro k hk hk'
   simp only [List.getElem_map]
-  have hk1 : k < as.length := by simpa using hk
-  have hk2 : k < as'.length := by simpa using hk'
+  have hk1 : k < as.length := by simpa using! hk
+  have hk2 : k < as'.length := by simpa using! hk'
   exact h k (by omega) _ _ (List.getElem?_eq_getElem hk1) (List.getElem?_eq_getElem hk2)
 
 /-- A call node's chunk from its callee and arity and each of its arguments. -/
@@ -976,7 +976,7 @@ theorem validateRenamedFileWith_of_parts {o : FileOpts} {Rd : Hygiene.SReads}
   · simp [partRestR, hs, hc] at hr
   obtain ⟨hcodes, rfl⟩ := fileSetupW_some hs
   have hcert : certWith "LogicData" (protocolOf o code t) code.k ren.1 E = some c := by
-    simpa [certOfW, hs] using hc
+    simpa [certOfW, hs] using! hc
   have hE : c.entries = E := by
     simp only [certWith, Option.map_eq_some_iff] at hcert
     obtain ⟨_, _, rfl⟩ := hcert
@@ -1018,7 +1018,7 @@ theorem validateLibraryRenamedFileWith_of_parts {o : FileOpts} {Rd : Hygiene.SRe
   rcases hc : certOfW o gs' t E with _ | c
   · simp [partLibRestW, hs, hc] at hr
   have hcert : certWith "LogicData" π code.k gs' E = some c := by
-    simpa [certOfW, hs] using hc
+    simpa [certOfW, hs] using! hc
   have hE : c.entries = E := by
     simp only [certWith, Option.map_eq_some_iff] at hcert
     obtain ⟨_, _, rfl⟩ := hcert

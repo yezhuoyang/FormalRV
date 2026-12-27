@@ -324,7 +324,7 @@ theorem input_is_adder_input_F (J bv : Nat) :
     have h1 : (3 * (J + 2) + 2) % 3 = 2 := by omega
     rw [hAF, h1]
     simp [setAt]
-  · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using hw
+  · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using! hw
     simp only [setAt, hne, Bool.false_eq_true, ite_false]
     by_cases hb : ∃ j, j < J + 2 ∧ w = 1 + 3 * j
     · obtain ⟨j, hj, rfl⟩ := hb
@@ -362,9 +362,9 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
   intro bv hbv
   set cc : Ctx := c.withVar "b" ((bv : Nat) : ℂ) with hcc
   have hlb : cc.lookupVar "bits" = ((J + 1 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbitsC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbitsC
   have hlp : cc.lookupVar "p" = ((P : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hpC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hpC
   have hlv : cc.lookupVar "b" = ((bv : Nat) : ℂ) := by rw [hcc]; rfl
   have vbits : ∀ f, SExpr.evalF gDefs f cc (SExpr.var "bits") = ((J + 1 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlb
@@ -465,7 +465,7 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
         show [0 + toN (SExpr.evalF gDefs (F + 2) cc _)] = _
         rw [valN_toN (hFl _), Nat.zero_add]
       simp only [writerCells, hw1, List.zipIdx, List.map] at hr
-      have hq' : q = (3 * (J + 2) + 2, false) := by simpa using hr
+      have hq' : q = (3 * (J + 2) + 2, false) := by simpa using! hr
       rw [hq']
       refine ⟨by omega, ?_⟩
       rw [hh (3 * (J + 2) + 2) (by omega)]

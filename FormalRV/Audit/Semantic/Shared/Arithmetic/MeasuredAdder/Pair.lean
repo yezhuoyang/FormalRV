@@ -456,7 +456,7 @@ theorem revLast_xcov {r w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
 theorem revCom_xcov {r w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
     (hwr : ∀ k, k < n → w ≠ r + k) : XCov dim w (revCom dim aB bB cB n r) := by
   have hn := lay.hn
-  exact XCov_useq dim w _ _ (revLast_xcov lay hw hwo (by simpa using hwr 0 (by omega)))
+  exact XCov_useq dim w _ _ (revLast_xcov lay hw hwo (by simpa using! hwr 0 (by omega)))
     (XCov_useq dim w _ _ (XCov_comAsc _ _ (fun k hk ↦ revInt_xcov lay (by omega) (by omega) hw hwo
       (by have := hwr (1 + k) (by omega); omega)))
       (revFirst_xcov lay hw hwo (by have := hwr (n - 1) (by omega); omega)))

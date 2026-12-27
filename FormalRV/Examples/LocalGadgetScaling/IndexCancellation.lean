@@ -39,14 +39,14 @@ theorem all_parameters (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)
       indicator (c.eval env tables) (d.eval env tables) := by
   have h : agrees (a,b,c,d) := of_decide_eq_true
     (List.all_eq_true.mp outputs_match (a,b,c,d) member)
-  simpa only [h.1, h.2] using cancel_indicator 64 a b env tables
+  simpa only [h.1, h.2] using! cancel_indicator 64 a b env tables
 
 theorem all_differences (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)
     (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     a.eval env tables - b.eval env tables = c.eval env tables - d.eval env tables := by
   have h : agrees (a,b,c,d) := of_decide_eq_true
     (List.all_eq_true.mp outputs_match (a,b,c,d) member)
-  simpa only [h.1, h.2] using (cancel 64 a b).proof.sub_sound env tables
+  simpa only [h.1, h.2] using! (cancel 64 a b).proof.sub_sound env tables
 
 #verify_clean outputs_match
 #verify_clean all_parameters

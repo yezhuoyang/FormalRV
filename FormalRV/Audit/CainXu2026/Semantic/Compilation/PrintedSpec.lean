@@ -138,7 +138,7 @@ theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String �
   rw [countAll_of_countOf quiet_lib hinst program_countE, CountE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
   apply bitLoopE_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -168,7 +168,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
   apply bitLoopR_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -249,7 +249,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using hs
+  · have : s ≠ "dim" := by simpa [countS] using! hs
     rw [hv s, hargs s this]
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn
@@ -446,7 +446,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
 
 #verify_clean row_clauses
 #verify_clean row_bounds

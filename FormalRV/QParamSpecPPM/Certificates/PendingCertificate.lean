@@ -69,7 +69,7 @@ theorem Bound.congr {dim env aenv off stage W Cp Cs Cq Ct J ε}
     (hp : ∀ ρ, c_eval Cq ρ = c_eval Cp ρ)
     (hs : ∀ ρ, c_eval Ct ρ = c_eval Cs ρ) :
     Bound dim env aenv off stage W Cq Ct J ε := by
-  cases stage <;> intro ρ hρ <;> simpa only [hp, hs] using h ρ hρ
+  cases stage <;> intro ρ hρ <;> simpa only [hp, hs] using! h ρ hρ
 
 /-- A locally generated proof tree. The only numerical error premises are at individual
 rotations or measurements; sequence, loops, branches, and calls derive their bounds.
@@ -313,7 +313,7 @@ theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
   | @run_close env off site c rs ds W Cp Cs J hs ht =>
       refine ⟨.nop, ?_, rfl⟩
       apply PendingDerivation.complete
-      simpa only [PendingRun.emptyAt, List.nil_append] using hs.compile (.emptyAt site)
+      simpa only [PendingRun.emptyAt, List.nil_append] using! hs.compile (.emptyAt site)
   | seq _ _ _ ha hb => exact .seq ha hb
   | seq_exact _ _ _ ha hb => exact .seq ha hb
   | enter _ _ _ hb => exact hb
@@ -365,7 +365,7 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
       intro ρ hρ
       have h := ht.sound ρ hρ
       simpa only [c_eval_skip, ideal, PendingRun.emptyAt, idealRotations_nil,
-        hs.ideal_eq] using h
+        hs.ideal_eq] using! h
   | seq _ _ hc ha hb =>
       exact PendingApproximation.seq ha hb hc.commutes hc.initial hc.preserves
         hc.error_nonneg hc.ideal_amp_nonneg hc.target_bound hc.ideal_lipschitz
@@ -373,24 +373,24 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
   | enter_exact _ hf hc hb =>
       have h := PendingApproximation.seq_exact hf.sound
         ((PendingApproximation.empty_iff (b₂ := .lit 0)).mpr hb) hc
-      simpa only [Bound, PendingBound, c_eval_useq, c_eval, ideal_emptyAt] using h
+      simpa only [Bound, PendingBound, c_eval_useq, c_eval, ideal_emptyAt] using! h
   | enter _ hf hc hb =>
       have h := PendingApproximation.seq hf.sound
         ((PendingApproximation.empty_iff (b₂ := .lit 0)).mpr hb)
         hc.commutes hc.initial hc.preserves hc.error_nonneg hc.ideal_amp_nonneg
         hc.target_bound hc.ideal_lipschitz
-      simpa only [Bound, PendingBound, c_eval_useq, c_eval, ideal_emptyAt] using h
+      simpa only [Bound, PendingBound, c_eval_useq, c_eval, ideal_emptyAt] using! h
   | enter_empty _ hb => exact PendingApproximation.empty_iff.mpr hb
   | close _ hf hc hp =>
       have h := PendingApproximation.seq hp hf.sound hc.commutes hc.initial hc.preserves
         hc.error_nonneg hc.ideal_amp_nonneg hc.target_bound hc.ideal_lipschitz
       have hh := PendingApproximation.empty_iff.mp h
-      simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
+      simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using! hh
   | close_empty _ hp => exact PendingApproximation.empty_iff.mp hp
   | close_exact _ hf hc hp =>
       have h := PendingApproximation.seq_exact hp hf.sound hc
       have hh := PendingApproximation.empty_iff.mp h
-      simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
+      simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using! hh
   | measure _ _ hl => exact hl
   | call _ _ _ _ ih => exact ih
   | embed _ _ ih => exact ih
@@ -412,16 +412,16 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
       have hf := hc.fold List.nodup_range ih
       intro ρ hρ
       have hh := hf ρ hρ
-      simpa only [eval_foldl_eq_foldr, c_eval] using hh
+      simpa only [eval_foldl_eq_foldr, c_eval] using! hh
   | forRangeDown _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
-      exact hc.fold (by simpa using List.nodup_range) ih
+      exact hc.fold (by simpa using! List.nodup_range) ih
   | forRangeH_exact _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
       have hf := hc.fold List.nodup_range ih
       intro ρ hρ
       have hh := hf ρ hρ
-      simpa only [eval_foldl_eq_foldr, c_eval] using hh
+      simpa only [eval_foldl_eq_foldr, c_eval] using! hh
   | forRangeDown_exact _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
-      exact hc.fold (by simpa using List.nodup_range) ih
+      exact hc.fold (by simpa using! List.nodup_range) ih
 
 #verify_clean FormalRV.QParamSpecPPM.PendingCertificate.Certificate.graph
 #verify_clean FormalRV.QParamSpecPPM.PendingCertificate.Certificate.sound

@@ -41,7 +41,7 @@ def accVal (sg w rr X Y : Nat) : Nat :=
 theorem testBit_of_mod_eq {m x y i : Nat} (h : x % 2 ^ m = y % 2 ^ m) (hi : i < m) :
     x.testBit i = y.testBit i := by
   have h' := congrArg (fun v ↦ v.testBit i) h
-  simpa [Nat.testBit_mod_two_pow, hi] using h'
+  simpa [Nat.testBit_mod_two_pow, hi] using! h'
 
 theorem mod_eq_of_testBit {m x y : Nat} (h : ∀ i < m, x.testBit i = y.testBit i) :
     x % 2 ^ m = y % 2 ^ m :=

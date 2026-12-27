@@ -49,7 +49,7 @@ noncomputable def invariant (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat
 
 theorem singleton_classical (dim q : Nat) (rho : DensityMat dim) :
     ClassicalOnWires dim [q] rho ↔ RecordPartition.ClassicalOn dim q 1 rho := by
-  simpa [strideWires] using classicalOnWires_stride dim q 1 rho
+  simpa [strideWires] using! classicalOnWires_stride dim q 1 rho
 
 theorem singleton_branch (dim q : Nat) (n : Fin (2 ^ 1)) (rho : DensityMat dim) :
     RecordPackedSequence.branch dim [q] n.val rho =

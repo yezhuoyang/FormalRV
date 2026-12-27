@@ -120,7 +120,7 @@ theorem index_value (accepted : localCheck reserved n = true) (e : GExpr)
   intro name member captured
   obtain ⟨p, present, same⟩ := List.mem_map.mp captured
   have fresh := List.all_eq_true.mp accepted.1.2 p present
-  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using fresh
+  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using! fresh
   exact absent (List.mem_append_right _ (same ▸ within name member))
 
 /-- Renamed loop bindings cannot change ambient register-capacity expressions. -/
@@ -133,7 +133,7 @@ theorem global_index (accepted : localCheck reserved n = true) (e : GExpr)
   intro name member captured
   obtain ⟨p, present, same⟩ := List.mem_map.mp captured
   have fresh := List.all_eq_true.mp accepted.1.2 p present
-  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using fresh
+  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using! fresh
   exact absent (List.mem_append_left _ (same ▸ within name member))
 
 def checkFile (source target : SourceFile) : Bool :=
@@ -162,7 +162,7 @@ theorem gadget (accepted : checkFile source target = true)
     a.name = b.name ∧ a.params = b.params ∧ check (source.params ++ a.params) a.body b.body = true := by
   simp only [checkFile, Bool.and_eq_true] at accepted
   have h := List.all_eq_true.mp accepted.1.2 (a, b) member
-  simpa only [Bool.and_eq_true, beq_iff_eq, and_assoc] using h
+  simpa only [Bool.and_eq_true, beq_iff_eq, and_assoc] using! h
 
 #verify_clean control_tree
 #verify_clean nodes_cover

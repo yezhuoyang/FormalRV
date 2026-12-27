@@ -107,7 +107,7 @@ theorem Receipt.latest (receipt : Receipt scope family reg index) (env : Environ
   have sites : family.sites = [0] := by simp [Family.sites, receipt.single, List.range_succ]
   have entry : family.entry 0 = receipt.entry := by simp [Family.entry, receipt.single]
   have active : taken trip 0 = true :=
-    known 0 (by simp [sites]) (by simpa [entry] using receipt.certain) trip inside
+    known 0 (by simp [sites]) (by simpa [entry] using! receipt.certain) trip inside
   have selected := SymbolicLoopAffine.candidate_sound receipt.identity
     (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
   change receipt.entry.index.eval

@@ -140,7 +140,7 @@ theorem wireMove_symm (g : Nat → Bool) :
 theorem wireMove_symm' (g : Nat → Bool) :
     ∀ i, i < dim → wireMove σ (wireMove σ.symm g) i = g i := by
   have h := wireMove_symm σ.symm g
-  simpa using h
+  simpa using! h
 
 /-- **The basis permutation moves the bits.** -/
 theorem permOp_f_to_vec (g : Nat → Bool) :
@@ -170,7 +170,7 @@ theorem permIdx_symm (k : Nat) (hk : k < 2 ^ dim) : permIdx σ.symm (permIdx σ 
 
 theorem permIdx_symm' (k : Nat) (hk : k < 2 ^ dim) : permIdx σ (permIdx σ.symm k) = k := by
   have h := permIdx_symm σ.symm k hk
-  simpa using h
+  simpa using! h
 
 /-- **The adjoint is the inverse permutation.** -/
 theorem permOp_conjTranspose : (permOp σ)ᴴ = permOp σ.symm := by
@@ -190,7 +190,7 @@ theorem permOp_symm_mul : permOp σ.symm * permOp σ = 1 := by
 
 theorem permOp_mul_symm : permOp σ * permOp σ.symm = 1 := by
   have h := permOp_symm_mul σ.symm
-  simpa using h
+  simpa using! h
 
 theorem permOp_conjTranspose_mul : (permOp σ)ᴴ * permOp σ = 1 := by
   rw [permOp_conjTranspose, permOp_symm_mul]

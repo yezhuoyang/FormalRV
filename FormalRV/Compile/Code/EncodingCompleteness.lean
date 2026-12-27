@@ -79,7 +79,7 @@ theorem Certificate.scaled_projector (c : Certificate code) :
   have hc' : (((2 ^ code.stabs.length : Nat) : ℂ)) •
       (orbitSum c.encoder.witness.address * (orbitSum c.encoder.witness.address).conjTranspose) =
       (c.encoder.witness.orbitCount : ℂ) • projectorSum code.n code.stabs := by
-    simpa only [Nat.cast_smul_eq_nsmul] using hc
+    simpa only [Nat.cast_smul_eq_nsmul] using! hc
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hc'
   let a := normalization (Fin c.encoder.witness.orbitCount)
   calc

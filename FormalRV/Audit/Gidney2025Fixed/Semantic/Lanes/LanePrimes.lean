@@ -318,8 +318,8 @@ theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : 
     have e := dl_first ((PT.trip R 0).vk k) (arrAt aenv "Tanf") G TB (PT.base.v "P") (k * R.Lp)
       (by omega) (fun j hj a ha ↦ by
         simp only [LaneSys.vk_w1, LaneSys.vk_D, LaneSys.vk_tOff, LaneSys.vk_W1] at hj ha ⊢
-        exact htabF k hk j hj a ha) y (by simpa using hy)
-    simpa only [LaneSys.vk_W1, LaneSys.vk_w1, LaneSys.vk_D] using e
+        exact htabF k hk j hj a ha) y (by simpa using! hy)
+    simpa only [LaneSys.vk_W1, LaneSys.vk_w1, LaneSys.vk_D] using! e
   · -- a serial trip: the previous prime's word and the serial tables
     have C := Cs n hn k hk
     have hD1 := D1_value C.F1 TB (PT.base.vr R k n) aenv C.cc1 C.hv1 C.ht1 C.hT1 C.hr1 y
@@ -693,7 +693,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
     exact dl_tail (PT.tail.vk k) (arrAt aenv "Tanf") G TB (PT.base.v "P") ((k + 1) * R.Lp)
       (by omega) hi (fun j hj a ha ↦ by
         simp only [LaneSys.vk_w1, LaneSys.vk_D, LaneSys.vk_tOff, LaneSys.vk_W1] at hj ha ⊢
-        exact htabT k hk1 j hj a ha) (yf x) (by simpa using hy)
+        exact htabT k hk1 j hj a ha) (yf x) (by simpa using! hy)
   · -- the last lane: the zero tables
     have hkK : k = PT.base.K - 1 := by omega
     subst hkK
@@ -704,7 +704,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
         simp only [LaneSys.vk_w1, LaneSys.vk_D, LaneSys.vk_tOff, LaneSys.vk_W1] at hj ha ⊢
         refine (htabZ j hj a ha).trans ?_
         unfold HoareLoop1Lookup.delta
-        simp [dAtN, dPrevN]) (yf x) _ (by simpa using hy) (by simpa using hxlt)
+        simp [dAtN, dPrevN]) (yf x) _ (by simpa using! hy) (by simpa using! hxlt)
       (PT.base.v "W1") le_rfl
     simp only [LaneSys.vk_W1, LaneSys.vk_D, LaneSys.vk_w1, LaneTrips.tail_v] at e
     rw [e]

@@ -78,7 +78,7 @@ theorem c_eval_foldl_useq_chain {dim : Nat} (g : Nat → BaseCom dim)
       c_eval ((List.range m).foldl (fun a k => Com.useq a (g k)) acc) ρ = S m := by
   intro m
   induction m with
-  | zero => intro _; simpa using h0
+  | zero => intro _; simpa using! h0
   | succ n ih =>
       intro hstep
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
@@ -232,7 +232,7 @@ theorem c_eval_foldl_useq_chain_blind {dim : Nat} (g : Nat → BaseCom dim)
         = forgetRest dim (fs m) (S m) := by
   intro m
   induction m with
-  | zero => intro _ _; simpa using congrArg (forgetRest dim (fs 0)) h0
+  | zero => intro _ _; simpa using! congrArg (forgetRest dim (fs 0)) h0
   | succ n ih =>
       intro hblind hstep
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]

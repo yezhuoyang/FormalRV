@@ -53,7 +53,7 @@ theorem Agrees.eval {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {e 
   simp only [Env.eval, VContext.eval, h.arrays]
   refine Select.eval_congr_on _ e _ _ (fun x hx ↦ h.scalars x ?_)
   have := List.all_eq_true.mp he x hx
-  simpa using this
+  simpa using! this
 
 /-- Binding a reserved name keeps the agreement. -/
 theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {x : String}
@@ -154,7 +154,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
         ω.WordsRel words2 words
   | [], target, words, ht, _, hw => by
       cases ht
-      obtain rfl : ([] : List Word) = words := by simpa [vWordsL] using hw
+      obtain rfl : ([] : List Word) = words := by simpa [vWordsL] using! hw
       exact ⟨[], rfl, .nil⟩
   | .data f :: ops, target, words, ht, hfree, hw => by
       simp only [portTargetM] at ht
@@ -170,7 +170,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
           cases hw2 : (ops.mapM (vWordL N dc lw vctx)) with
           | none => simp [hw1, hw2] at hw
           | some us =>
-            obtain rfl : u :: us = words := by simpa [hw1, hw2] using hw
+            obtain rfl : u :: us = words := by simpa [hw1, hw2] using! hw
             obtain ⟨ws2, hws2, hrel⟩ := portTarget_words hA hP ops rest us hrest hops hw2
             have hne : f.lfam ≠ "LogicalAncilla" := hP.lfam ▸ hA.family _ hff
             simp only [vWordL] at hw1
@@ -208,7 +208,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
           cases hw2 : (ops.mapM (vWordL N dc lw vctx)) with
           | none => simp [hw1, hw2] at hw
           | some us =>
-            obtain rfl : u :: us = words := by simpa [hw1, hw2] using hw
+            obtain rfl : u :: us = words := by simpa [hw1, hw2] using! hw
             obtain ⟨ws2, hws2, hrel⟩ := portTarget_words hA hP ops rest us hrest hops hw2
             obtain ⟨hanc, hsw, hsrc⟩ := plookup_holds env dc k ω e Γ.ports _ patch hpl
               (fun h ↦ h) hP.holds
@@ -310,7 +310,7 @@ theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck
       exact ⟨_, rfl, hw ▸ coveredBy_barriers _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using hw)⟩
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using! hw)⟩
   | conv _ _ ih => exact ih
 
 /-! ### Appending inert bindings -/
@@ -560,7 +560,7 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm c
   | fusedH | hadamard | fusedPair | ccz | toffoli =>
       refine ⟨_, rfl, fun m hm i hc ↦ ?_⟩
       obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hm
-      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using ha, hc⟩
+      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using! ha, hc⟩
   | frame => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | condFrame | condFrameSrc => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | @guard _ Γ Γ₁ s b q band _ _ _ _ => exact ⟨_, rfl, pmasks_pcovered _ b⟩
@@ -619,7 +619,7 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm c
       exact ⟨_, rfl, hw ▸ pcoveredBy_barriers _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [pwritten, pwrittenBy] using hw)⟩
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [pwritten, pwrittenBy] using! hw)⟩
   | conv _ _ ih => exact ih
 
 /-- **A body's new port entries are masked by its `pmasks`**, at every parameter point. -/
@@ -708,7 +708,7 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
       exact ⟨_, rfl, fun env ↦ hw ▸ pmaskedBy_self env _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, fun env ↦ (s1 env).mono fun m hm ↦ by simpa [pmasks, pmasksBy] using hm⟩
+      exact ⟨pre, h1, fun env ↦ (s1 env).mono fun m hm ↦ by simpa [pmasks, pmasksBy] using! hm⟩
   | conv _ _ ih => exact ih
 
 theorem lays_cursor (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}

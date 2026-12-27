@@ -22,7 +22,7 @@ theorem ccz_index (σ : Equiv.Perm (Fin 3)) (i : Fin 8) :
     (basisPerm σ i).val = 7 ↔ i.val = 7 := by
   have he : basisPerm σ i = basisPerm σ (7 : Fin 8) ↔ i = 7 := (basisPerm σ).injective.eq_iff
   rw [ccz_all_ones] at he
-  simpa [Fin.ext_iff] using he
+  simpa [Fin.ext_iff] using! he
 
 theorem ket_invariant (species : MagicSpecies) (σ : Equiv.Perm (Fin (arity species)))
     (i : Fin (2 ^ arity species)) : ket species (basisPerm σ i) = ket species i := by
@@ -34,7 +34,7 @@ theorem ket_invariant (species : MagicSpecies) (σ : Equiv.Perm (Fin (arity spec
     change basisPerm σ i = i
     rw [he]
     simpa only [basisPerm, Equiv.trans_apply, Equiv.arrowCongr_apply, Equiv.refl_apply,
-      Function.comp_def] using finFunctionFinEquiv.apply_symm_apply i
+      Function.comp_def] using! finFunctionFinEquiv.apply_symm_apply i
   | cczState =>
     have hl (a b : Fin 8) (h : a.val = 7 ↔ b.val = 7) :
         ((if a.val = 7 then -1 else 1) : ℂ) / Real.sqrt 8 =

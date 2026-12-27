@@ -33,12 +33,12 @@ theorem sparse_accepted (n : Nat) :
       have code_eq : receipt.code = code := by
         have declared := receipt.codeDeclared
         change [code] = [receipt.code] at declared
-        simpa only [List.cons.injEq, and_true] using declared.symm
+        simpa only [List.cons.injEq, and_true] using! declared.symm
       apply FileQuantum.certifySparse_complete source target (environment n) rfl
         (width n) 0 2 place (inventory n) 32 8 32 receipt hs rfl
         (by change 0 ≤ 0; omega) (by omega)
         (by change "LogicData" ≠ "LogicalAncilla"; decide)
-      · simpa only [expanded, receipt.sourceBody, Option.getD_some] using (source_checks n).1
+      · simpa only [expanded, receipt.sourceBody, Option.getD_some] using! (source_checks n).1
       · rw [code_eq]
         exact CursorObservationFamily.generate_complete
           (InitialLogicalLayout.certificate code 0 2 (inventory n)

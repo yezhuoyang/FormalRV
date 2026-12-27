@@ -26,7 +26,7 @@ theorem bind {first second : Except String α}
   | error e => simp [he, Bind.bind, Except.bind] at hr
   | ok x =>
       have hs := h x he
-      simpa [hs, Except.bind] using hb x result (by simpa [he, Except.bind] using hr)
+      simpa [hs, Except.bind] using! hb x result (by simpa [he, Except.bind] using! hr)
 
 theorem mapM (xs : List α) (f g : α → Except String β)
     (h : ∀ x ∈ xs, Refines (f x) (g x)) : Refines (xs.mapM f) (xs.mapM g) := by

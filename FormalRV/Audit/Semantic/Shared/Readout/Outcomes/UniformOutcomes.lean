@@ -79,9 +79,9 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         FormalRV.QParamSpec.BasisBandProj.bandProj_mul_f_to_vec dim [w] (fun _ => b) g
           (fun x hx => by simp only [List.mem_singleton] at hx; exact hx ▸ hw)]
       by_cases h : g w = b
-      · rw [ite_eq_left (by simpa using h), ite_eq_left h]
+      · rw [ite_eq_left (by simpa using! h), ite_eq_left h]
         rfl
-      · rw [ite_eq_right (by simpa using h), ite_eq_right h, Matrix.zero_mul]
+      · rw [ite_eq_right (by simpa using! h), ite_eq_right h, Matrix.zero_mul]
   | succ m ih =>
       intro g hle
       have hne : w ≠ cb + m := by omega

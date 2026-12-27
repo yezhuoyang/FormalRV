@@ -109,13 +109,13 @@ theorem c_eval_psd_preserving {dim : Nat} :
   | embedU u =>
       intro ρ hρ
       show ((uc_eval u) * ρ * (uc_eval u).conjTranspose).PosSemidef
-      simpa [Matrix.conjTranspose_conjTranspose] using
+      simpa [Matrix.conjTranspose_conjTranspose] using!
         hρ.conjTranspose_mul_mul_same (uc_eval u).conjTranspose
   | useq c₁ c₂ ih₁ ih₂ => intro ρ hρ; exact ih₂ _ (ih₁ ρ hρ)
   | meas n c₁ c₂ ih₁ ih₂ =>
       intro ρ hρ
       refine Matrix.PosSemidef.add (ih₁ _ ?_) (ih₂ _ ?_) <;>
-        · simpa [Matrix.conjTranspose_conjTranspose] using
+        · simpa [Matrix.conjTranspose_conjTranspose] using!
             hρ.conjTranspose_mul_mul_same (BaseUCom.proj n dim _).conjTranspose
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving

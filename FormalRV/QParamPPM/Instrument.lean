@@ -220,7 +220,7 @@ def StepContract (inv : State α → Prop) (a b : Step α) : Prop :=
 
 theorem pureStep_contract (inv : State α → Prop) : StepContract inv pureStep pureStep := by
   intro s hs
-  exact ⟨rfl, by simpa [pureStep, Valid] using hs⟩
+  exact ⟨rfl, by simpa [pureStep, Valid] using! hs⟩
 
 theorem collect_contract (inv : State α → Prop) (f g : Step α)
     (hfg : StepContract inv f g) (ss : List (State α))
@@ -238,8 +238,8 @@ theorem collect_contract (inv : State α → Prop) (f g : Step α)
           | error e => exact ⟨rfl, trivial⟩
           | ok rest =>
               refine ⟨rfl, ?_⟩
-              have ho : ∀ t ∈ out, inv t := by simpa [hf, Valid] using hvalid
-              have hr : ∀ t ∈ rest, inv t := by simpa [ht, Valid] using hvTail
+              have ho : ∀ t ∈ out, inv t := by simpa [hf, Valid] using! hvalid
+              have hr : ∀ t ∈ rest, inv t := by simpa [ht, Valid] using! hvTail
               intro t hmem
               rcases List.mem_append.mp hmem with h | h
               · exact ho t h

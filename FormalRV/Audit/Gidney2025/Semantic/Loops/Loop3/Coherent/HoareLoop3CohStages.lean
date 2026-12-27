@@ -41,7 +41,7 @@ theorem rows_of_two {dim : Nat} (C : BaseCom dim) (R B : List Nat)
     ((ReadoutGraphSupport.evalLin (resetChain dim R)).comp (ReadoutGraphSupport.evalLin C))
     (ReadoutGraphSupport.evalLin (resetChain dim R)) f g id π φ (fun b ↦ by
       have := hfam f g hf hg b
-      simpa only [id] using this)
+      simpa only [id] using! this)
   change forgetRest dim R (c_eval C (outerOf dim (id f) (id g))) =
     forgetRest dim R ((φ f * star (φ g)) • outerOf dim (π f) (π g)) at hp
   rw [forgetRest_append, forgetRest_append]
@@ -65,7 +65,7 @@ theorem branch_rows_of_two {dim : Nat} (C : BaseCom dim) (N R B : List Nat)
       (ReadoutGraphSupport.evalLin C)))
     (ReadoutGraphSupport.evalLin (resetChain dim R)) f g id π φ (fun b ↦ by
       have := hfam f g hf hg b
-      simpa only [id] using this)
+      simpa only [id] using! this)
   change forgetRest dim R (keyBranch dim N k (c_eval C (outerOf dim (id f) (id g)))) =
     forgetRest dim R ((φ f * star (φ g)) • outerOf dim (π f) (π g)) at hp
   rw [forgetRest_append, forgetRest_append]

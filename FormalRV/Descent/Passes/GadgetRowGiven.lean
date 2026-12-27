@@ -246,7 +246,7 @@ theorem sourceSemanticAt_defEnv_congr (fuel : Nat) (c : Ctx) (b : SpecBlock) (C 
     have hr : ∀ x ∈ rowAppsOf b, x ∈ S := memL hb
     simp only [rowAppsOf] at hr
     have hgA : ∀ x ∈ Band.appsOf g.1 ++ SExpr.appsOf g.2, x ∈ S := by
-      have := memR hb; rw [hgv] at this; simpa [givenAppsOf] using this
+      have := memR hb; rw [hgv] at this; simpa [givenAppsOf] using! this
     obtain ⟨h1, h2, h3⟩ := h
     refine ⟨h1, h2, fun ρ hρ ↦ ?_⟩
     have ha := stateAssertionHolds_defEnv_congr (dim := dim) de1 de2 S hag hcl fuel c b.assumes
@@ -419,7 +419,7 @@ theorem gadget_row_located_given_with
     | none => rfl
     | some e =>
       simp only [boundValue]
-      rw [evalF_congr_off de locNames hde F e (by simpa using hfE) cN c hagree]
+      rw [evalF_congr_off de locNames hde F e (by simpa using! hfE) cN c hagree]
   obtain ⟨ha, he, hbd, hne, ho⟩ := transportRow_spec hrow
   have hgv := transportRow_given hrow
   have hdim : D ≤ dim := by omega
@@ -427,18 +427,18 @@ theorem gadget_row_located_given_with
   let E0 : SExpr := Eopt.getD (.lit 0)
   have hE0 : ε ≤ (SExpr.evalF de F cN E0).re := by
     cases Eopt with
-    | none => simpa [E0, boundValue, SExpr.evalF] using hbudN
-    | some e => simpa [E0, boundValue] using hbudN
+    | none => simpa [E0, boundValue, SExpr.evalF] using! hbudN
+    | some e => simpa [E0, boundValue] using! hbudN
   have hEt : ε + 2 * lam ≤ boundValue de F cN r'.bound := by
     rw [hbd]
     cases Eopt with
     | none =>
-      have : ε ≤ 0 := by simpa [boundValue] using hbudN
+      have : ε ≤ 0 := by simpa [boundValue] using! hbudN
       simp only [locBound, boundValue, evalF_mul_any, evalF_lit_any, Complex.mul_re]
       simp
       linarith
     | some e =>
-      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using hbudN
+      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using! hbudN
       simp only [locBound, boundValue, evalF_add_any, evalF_mul_any, evalF_lit_any, Complex.add_re,
         Complex.mul_re]
       simp

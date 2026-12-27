@@ -111,12 +111,12 @@ theorem values_withVar (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (h : s ≠ "dim" ∧ s ≠ "n" ∧ s ≠ "cl" ∧ s ≠ "modulus" ∧ s ≠ "dlogBase" ∧ s ≠ "cb") (a : ℂ) :
     Values (c.withVar s a) dim n cl modulus dlogBase cb := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using hv.hn,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using hv.hcl,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using hv.hmd,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using hv.hdb,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using hv.hcb⟩
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using! hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using! hv.hn,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! hv.hcl,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using! hv.hmd,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using! hv.hdb,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using! hv.hcb⟩
 
 theorem values_amps (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (α : ℕ → ℂ) :
@@ -435,7 +435,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hn : (c.withVar "z" (z : ℂ)).lookupVar "n" = (n : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv.hn
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hn
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (n + 2) (evalF_lit_any _ _ _ _)
     (evalF_add_nat _ _ _ _ _ n 2 (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
@@ -447,7 +447,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   change SExpr.evalF gDefs F _ (.amp "α" ampIdx) • _ = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -474,12 +474,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then .var "dlogBase" else
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using hb
+    · subst hr; simpa using! hb
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (n + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using he
+    · subst hr; simpa using! he
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (n + 2) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),

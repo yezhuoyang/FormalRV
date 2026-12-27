@@ -59,7 +59,7 @@ theorem chan_lt (hL : L.OK) (hw : WF L st) (h : factorsAt L st off P = some ws) 
 theorem chan_nodup (h : resolve L st off P = some ws) :
     ((chanProduct ws).map PFactor.qubit).Nodup := by
   have := (resolve_some L h).2
-  simpa [chanProduct, List.map_map, Function.comp] using this
+  simpa [chanProduct, List.map_map, Function.comp] using! this
 
 /-- **The channel's product is the logical product**, through any wiring the walk describes. -/
 theorem wordsRel (hL : L.OK) (hw : WF L st) {ω : Wiring L.lw L.dim} (hω : Carries L st ω)

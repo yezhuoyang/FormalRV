@@ -79,9 +79,9 @@ theorem Certificate.logical_action (c : Certificate code) (kind : PKind) (i : Fi
   cases hp : selectedLogical code kind i.val with
   | none => simp [hp] at hi
   | some p =>
-      have he := of_decide_eq_true (show decide _ = true from by simpa [hp] using hi)
+      have he := of_decide_eq_true (show decide _ = true from by simpa [hp] using! hi)
       refine ⟨p, rfl, ?_⟩
-      exact (by simpa only [exactSigned_correct] using
+      exact (by simpa only [exactSigned_correct] using!
         ExactMatrixEncoder.intertwines c.encoding.encoder.witness _ _ he)
 
 theorem Certificate.sound (c : Certificate code) :

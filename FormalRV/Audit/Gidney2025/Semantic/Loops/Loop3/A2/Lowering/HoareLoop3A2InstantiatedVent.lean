@@ -68,7 +68,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) 
       aenv (v "dim") env 0 = _
   rw [Nat.sub_zero, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (2 ^ (2 * v "w3")) (fun s _ ↦ ?_)
-  simpa [values, HoareLoop3A2VentLowering.values] using cell_lower G v aenv _ env b s
+  simpa [values, HoareLoop3A2VentLowering.values] using! cell_lower G v aenv _ env b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
 
 theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :

@@ -97,7 +97,7 @@ theorem initial_codespace (c : BlockEncoding.Certificate P (H × L)) (hidden : H
   have h : A * initial c hidden = initial c hidden := by
     have hh := congrArg (fun M ↦ M.submatrix id (fun l ↦ (hidden, l))) (c.fixed A hA)
     simpa only [initial, ← Matrix.submatrix_mul_equiv _ _ id (Equiv.refl _)
-      (fun l ↦ (hidden, l)), Equiv.refl_apply, Matrix.submatrix_id_id] using hh
+      (fun l ↦ (hidden, l)), Equiv.refl_apply, Matrix.submatrix_id_id] using! hh
   constructor
   · simp only [encodeDensity, ← Matrix.mul_assoc, h]
   · have hh := congrArg Matrix.conjTranspose h
@@ -119,9 +119,9 @@ theorem operator_action (c : BlockEncoding.Certificate P (H × L))
     ext x y
     have hh := congrArg (fun M ↦ M ((Fintype.equivFin H).symm i, x) y) hd
     simpa [observation, Matrix.mul_apply, Fintype.sum_prod_type,
-      Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul] using hh
+      Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul] using! hh
   refine ⟨hl, ?_⟩
-  simpa only [Matrix.conjTranspose_mul, hA, ha] using congrArg Matrix.conjTranspose hl
+  simpa only [Matrix.conjTranspose_mul, hA, ha] using! congrArg Matrix.conjTranspose hl
 
 theorem initial_action (c : BlockEncoding.Certificate P (H × L)) (hidden : H)
     (A : Matrix P P ℂ) (a : Matrix L L ℂ)
@@ -130,7 +130,7 @@ theorem initial_action (c : BlockEncoding.Certificate P (H × L)) (hidden : H)
   ext x y
   have hh := congrArg (fun M ↦ M x (hidden, y)) h
   simpa [initial, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, mul_ite, ite_mul] using hh
+    Matrix.one_apply, mul_ite, ite_mul] using! hh
 
 #verify_clean run
 #verify_clean reduce_trace

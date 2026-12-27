@@ -132,7 +132,7 @@ theorem libKP (hQD : Q ≤ D) : LibKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q 
     · intro d hd
       exfalso
       have hmem : d ∈ zhSourceGadgets := List.mem_of_find?_eq_some hd
-      have hname : d.name = g := by simpa using List.find?_some hd
+      have hname : d.name = g := by simpa using! List.find?_some hd
       have hall := List.all_eq_true.mp source_names d.name (List.mem_map_of_mem hmem)
       rw [hname] at hall
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at hall
@@ -154,7 +154,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
   subst hR
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
   simp [AdmitL, AdmitI]
   refine callKP_id (K := ZK Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_
   · have pw := Rq.pw

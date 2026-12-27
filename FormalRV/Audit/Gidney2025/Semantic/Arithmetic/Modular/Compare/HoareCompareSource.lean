@@ -136,7 +136,7 @@ theorem call_lower (G dim off n cb : Nat) (hn : 2 ≤ n)
     (elabAt gGadgets aenv (G + 16) eenv (.call gCmpReq.unit args .idM)).toBaseCom
       aenv dim lenv off = some (sourceCommand dim off n cb) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval eenv aenv)) = [.lit n, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
       congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd, _, _⟩ := ResourceProof.gidneyCompare_defines
   have ha : elabAt gGadgets aenv (G + 16) eenv (.call gCmpReq.unit args .idM) =
@@ -146,7 +146,7 @@ theorem call_lower (G dim off n cb : Nat) (hn : 2 ≤ n)
       elab_call_idM gGadgets aenv (G + 15) eenv hd [.lit n, .lit cb] rfl, hlit]
     rfl
   rw [ha]
-  simpa only [Nat.sub_add_cancel hn] using lower G dim off (n - 2) cb eenv lenv aenv
+  simpa only [Nat.sub_add_cancel hn] using! lower G dim off (n - 2) cb eenv lenv aenv
 
 theorem parsed_lower (dim j cb : Nat) :
     (elabAt gGadgets [] 16 (env (j + 2) cb)
@@ -171,11 +171,11 @@ theorem parsed_family {ι : Type} (dim n cb : Nat) (hn : 2 ≤ n)
           (superOf dim S (fun x ↦ α x * comparisonPhase n (a x) (b x)) F) := by
   refine ⟨_, rfl, rfl, sourceCommand dim 0 n cb, ?_, ?_⟩
   · have h := parsed_lower dim (n - 2) cb
-    simpa only [Nat.sub_add_cancel hn] using h
+    simpa only [Nat.sub_add_cancel hn] using! h
   · rw [source_command_agrees dim 0 n cb]
-    simpa only [records_as_source_band] using compare_family dim 0 n cb hn
-      (by simpa only [Nat.zero_add] using hcb) hd S α a b F
-        (by simpa only [Nat.zero_add] using hF)
+    simpa only [records_as_source_band] using! compare_family dim 0 n cb hn
+      (by simpa only [Nat.zero_add] using! hcb) hd S α a b F
+        (by simpa only [Nat.zero_add] using! hF)
 
 #verify_clean call_lower
 #verify_clean parsed_lower

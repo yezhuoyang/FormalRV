@@ -32,7 +32,7 @@ theorem ceiling (related : List.Forall₂ (TargetReplayTransport.Relates code de
     induction same with
     | nil => rfl
     | cons head tail ih => simp only [SparseReplay.top, related_ceiling head, ih]
-  simpa only [SparseReplay.top_spine] using top related
+  simpa only [SparseReplay.top_spine] using! top related
 
 def check (above : Nat) (d : Lowered cfg depth before source output) : Bool :=
   match d with
@@ -70,7 +70,7 @@ noncomputable def construct (d : Lowered cfg depth before source output)
       let cb := ib right names
       refine ⟨TargetContinuation.attach ca.tree cb.tree,
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
-      simpa only [Lowered.tree, TargetContinuation.spine_attach] using
+      simpa only [Lowered.tree, TargetContinuation.spine_attach] using!
         List.rel_append ca.compatible cb.compatible
   | @guard cfg depth before site index pair source output indexed selected body ih =>
       obtain ⟨fresh, checked⟩ := Bool.and_eq_true_iff.mp accepted

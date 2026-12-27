@@ -93,7 +93,7 @@ theorem candidate_x (code : CodeBlock) (hc : checkCode code = true)
       (candidate code seed).amplitudes * exactSigned code.k (logicalWord code.k .x i.val) := by
   funext a b
   rw [mul_x, candidate_entry]
-  simpa only [Matrix.mul_apply, candidate_entry] using congrFun (column_x code hc i seed b) a
+  simpa only [Matrix.mul_apply, candidate_entry] using! congrFun (column_x code hc i seed b) a
 
 theorem candidate_z (code : CodeBlock) (hc : checkCode code = true)
     (seed : Fin (2 ^ code.n)) (i : Fin code.k) :
@@ -101,7 +101,7 @@ theorem candidate_z (code : CodeBlock) (hc : checkCode code = true)
       (candidate code seed).amplitudes * exactSigned code.k (logicalWord code.k .z i.val) := by
   funext a b
   rw [mul_z, candidate_entry]
-  simpa only [Matrix.mul_apply, candidate_entry, Pi.smul_apply, smul_eq_mul, mul_comm] using
+  simpa only [Matrix.mul_apply, candidate_entry, Pi.smul_apply, smul_eq_mul, mul_comm] using!
     congrFun (column_eigen code hc i seed b) a
 
 theorem exact_logical_y (n : Nat) (p q : FormalRV.Framework.PauliSem.PauliString)
@@ -166,9 +166,9 @@ theorem candidate_logical_check (code : CodeBlock) (hc : checkCode code = true)
       have hx := selected_x code hc i
       have hz := selected_z code hc i
       have hxs : basisOper code .x i.val = some (xWord code hc i) := by
-        simpa [selectedLogical, i.isLt] using hx
+        simpa [selectedLogical, i.isLt] using! hx
       have hzs : basisOper code .z i.val = some (zWord code hc i) := by
-        simpa [selectedLogical, i.isLt] using hz
+        simpa [selectedLogical, i.isLt] using! hz
       rw [selectedLogical_y code i.val i.isLt _ _ hxs hzs]
       exact decide_eq_true (candidate_y code hc seed i)
 

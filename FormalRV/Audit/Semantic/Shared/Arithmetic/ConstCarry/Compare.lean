@@ -315,8 +315,8 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
   have htop : ∀ F : Nat → Bool, fwdLab xB cB nL (fun _ ↦ Kb) F nL (cB + nL - 1) =
       cin xB nL (fun _ ↦ Kb) F nL := fun F ↦ by
     unfold fwdLab; rw [ite_eq_left (by omega), show cB + nL - 1 - cB + 1 = nL by omega]
-  have hF0 : F cB = false := by simpa using hF.1 0 (by omega)
-  have hG0 : G cB = false := by simpa using hG.1 0 (by omega)
+  have hF0 : F cB = false := by simpa using! hF.1 0 (by omega)
+  have hG0 : G cB = false := by simpa using! hG.1 0 (by omega)
   simp only [cmpCom, c_eval_useq]
   rw [cmpInitC_pair (by omega) (by omega) (by omega), cmp_init (nL := nL) (by omega) hF0,
     cmp_init (nL := nL) (by omega) hG0,

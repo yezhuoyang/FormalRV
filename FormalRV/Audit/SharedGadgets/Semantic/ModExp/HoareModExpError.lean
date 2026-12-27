@@ -43,7 +43,7 @@ theorem source_background_bits (bits span base EW expBits word exp : Nat)
         (writeBits (strideWires EW 1 expBits) exp bg) (base + i) = word.testBit i := by
   intro i hi
   by_cases hib : i < bits
-  · simpa only [Nat.one_mul] using writeBits_stride_at base 1 word (by omega) bits
+  · simpa only [Nat.one_mul] using! writeBits_stride_at base 1 word (by omega) bits
       (writeBits (strideWires EW 1 expBits) exp bg) i hib
   · rw [writeBits_stride_off base 1 word bits _ (base + i) (by intros; omega),
       writeBits_stride_off EW 1 exp expBits bg (base + i) (by intros; omega),
@@ -64,7 +64,7 @@ theorem exponent_background_bits (bits base EW expBits word exp we m : Nat)
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
     Shor.WindowedCircuit.window_testBit we exp m i hi]
   have hm : m * we + i < expBits := by nlinarith
-  simpa only [Nat.one_mul, Nat.add_assoc] using
+  simpa only [Nat.one_mul, Nat.add_assoc] using!
     writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm
 
 /-- The reference logical residue is the product of the factors selected by the
@@ -199,12 +199,12 @@ theorem multiplication_ideal_discrepancy
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩ <;> simp only [tgt, ht] <;> omega
   have hpadSrc : ∀ i, bits ≤ i → i < windows * wm → bg (src + i) = false := by
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩
-    · simpa only [src, hs] using hpadP
-    · simpa only [src, hs] using hpadW
+    · simpa only [src, hs] using! hpadP
+    · simpa only [src, hs] using! hpadW
   have hpadTgt : ∀ i, bits ≤ i → i < windows * wm → bg (tgt + i) = false := by
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩
-    · simpa only [tgt, ht] using hpadW
-    · simpa only [tgt, ht] using hpadP
+    · simpa only [tgt, ht] using! hpadW
+    · simpa only [tgt, ht] using! hpadP
   let r := fun e : Fin (2 ^ expBits) ↦ logicalResidue N g gInv we nA mults m e.val
   let eword := fun e : Fin (2 ^ expBits) ↦ window we e.val m
   let product := fun e ↦ factorN N g gInv we nA mults m (eword e) * r e % N
@@ -227,7 +227,7 @@ theorem multiplication_ideal_discrepancy
       (coset_term_lt bits cm N (product a.1) a.2.val hcap (hpr a.1) a.2.isLt)
       (by omega) hpadTgt)
   simpa only [idealSupport, idealFamily, multiplicationAction, src, tgt, r, eword,
-    activeBase_period, logicalResidue_succ] using h
+    activeBase_period, logicalResidue_succ] using! h
 
 /-- The existing outer source fold on the concrete initial two-coset family. -/
 def actualFamily (bits cm N g gInv we wm nA mults windows tSize pb wb EW expBits m : Nat)
@@ -283,7 +283,7 @@ theorem modexp_support_discrepancy
       have h := multiplication_ideal_discrepancy dim bits cm N g gInv we wm nA mults
         windows tSize pb wb EW expBits m T bg hbits hN hInv hcap hcover hts hp hw hfit
         hex hpadP hpadW (htable m hm')
-      simpa only [ideal, idealSupport, Finset.image_image, Function.comp_def, hpact] using h
+      simpa only [ideal, idealSupport, Finset.image_image, Function.comp_def, hpact] using! h
     calc
       (physical (m + 1) ∆ ideal (m + 1)).card ≤
           (physical (m + 1) ∆ (ideal m).image p).card +
@@ -326,7 +326,7 @@ theorem modexp_fold_index_injective
       apply p.injective
       rw [hpact, hpact]
       apply Fin.ext
-      simpa only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil] using hfg
+      simpa only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil] using! hfg
     exact congrArg Fin.val h
 
 /-- Each endpoint reference has distinct physical indices, with the complete
@@ -394,7 +394,7 @@ theorem modexp_vector_error
     positivity
   have hc : Complex.normSq c = 1 / ((Finset.univ : Finset
       ((Fin (2 ^ expBits) × Fin (2 ^ cm)) × Fin (2 ^ cm))).card : ℝ) := by
-    simpa only [c, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using
+    simpa only [c, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using!
       two_coset_amplitude_weight cm expBits
   refine ⟨family_normalized dim Finset.univ _ c hcard hactual.injOn hc,
     family_normalized dim Finset.univ _ c hcard hideal.injOn hc, ?_⟩

@@ -103,7 +103,7 @@ theorem factors_intertwine (c : CertifiedCodeBlock.Certificate code) :
         have hj : j < code.k := by
           have := hlt.1
           rcases Nat.eq_zero_or_pos blk with h0 | hb
-          · subst h0; simpa using this
+          · subst h0; simpa using! this
           · nlinarith
         have hblk : blk * code.k + j = j := by
           rcases Nat.eq_zero_or_pos blk with h0 | hb
@@ -350,7 +350,7 @@ noncomputable def multiBlock (c : CertifiedCodeBlock.Certificate code) (cd ca : 
       obtain ⟨b, hb, g, hg, rfl⟩ := hS
       -- the parent block is one of the target's blocks, hence below the block count
       have hbt : ∃ f ∈ t, (f.1, f.2.1) = b := by
-        simpa [parentBlocks, List.mem_eraseDups] using hb
+        simpa [parentBlocks, List.mem_eraseDups] using! hb
       obtain ⟨f, hf, rfl⟩ := hbt
       have hfn : normF cd f ∈ t.map (normF cd) := List.mem_map.mpr ⟨f, hf, rfl⟩
       obtain ⟨w, hw1⟩ := mapM_some_mem hw' _ hfn

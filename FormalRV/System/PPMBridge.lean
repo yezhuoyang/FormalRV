@@ -84,7 +84,7 @@ theorem commF_of_disjoint_support {P Q : PauliProduct}
     have hnone : Q.find? (fun g => g.qubit == f.qubit) = none := by
       rw [List.find?_eq_none]
       intro g hg hq
-      have hgf : g.qubit = f.qubit := by simpa using hq
+      have hgf : g.qubit = f.qubit := by simpa using! hq
       exact (h f hf g hg) hgf.symm
     simp [overlapMismatch, hnone]
   simp [commF, h0]
@@ -133,7 +133,7 @@ theorem mem_stmtQubits_of_mem_axis {s : PPMStmt} {P : PauliProduct} (hP : P ∈ 
   cases s
   case measure dst P' =>
     simp only [stmtAxes, List.mem_cons, List.not_mem_nil, or_false] at hP
-    subst hP; simpa [stmtQubits] using hw
+    subst hP; simpa [stmtQubits] using! hw
   case measureSel sel dst Pt Pe =>
     simp only [stmtAxes, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl <;> simp [stmtQubits, List.mem_append, hw]
@@ -152,7 +152,7 @@ theorem exists_anticommuting_axes {s t : PPMStmt} (h : ppmCompat s t = false) :
   have : ppmCompat s t = true := by
     simp only [ppmCompat, List.all_eq_true]
     intro P hP Q hQ
-    simpa using hc P hP Q hQ
+    simpa using! hc P hP Q hQ
   rw [this] at h
   exact Bool.noConfusion h
 
@@ -168,7 +168,7 @@ theorem incompatible_shareQubit {s t : PPMStmt} (h : ppmCompat s t = false) (sta
     shareQubit (occOf start dur s) (occOf start dur t) = true := by
   obtain ⟨w, hs, ht⟩ := incompatible_sites_meet h
   simp only [shareQubit, occOf, List.any_eq_true]
-  exact ⟨w, List.mem_dedup.2 hs, by simpa using List.mem_dedup.2 ht⟩
+  exact ⟨w, List.mem_dedup.2 hs, by simpa using! List.mem_dedup.2 ht⟩
 
 /-- Two occupancies in one layer overlap in time, provided a merge takes time at all.
 Trivial — the conclusion cannot depend on the statements, only on `0 < dur`.  It is named because
@@ -250,7 +250,7 @@ theorem LayeredPPM.trace_durations_positive (B : LayeredPPM) :
   simp only [LayeredPPM.trace, List.all_eq_true, List.mem_flatMap]
   rintro o ⟨⟨L, i⟩, -, hmem⟩
   obtain ⟨s, -, rfl⟩ := List.mem_map.1 hmem
-  simpa [occOf] using B.hrounds
+  simpa [occOf] using! B.hrounds
 
 /-! ## §5. The negative result — and it is general, not one pair. -/
 
@@ -407,7 +407,7 @@ anticommutation, is the binding constraint.** -/
 theorem ppmCompat_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true) :
     ppmCompat s t = true := by
   by_contra hc
-  have hf : ppmCompat s t = false := by simpa using hc
+  have hf : ppmCompat s t = false := by simpa using! hc
   obtain ⟨w, hws, hwt⟩ := incompatible_sites_meet hf
   exact sitesDisjoint_mem h hws hwt
 
@@ -415,11 +415,11 @@ theorem ppmCompat_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true
 theorem not_shareQubit_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true)
     (a b c d : Nat) : shareQubit (occOf a b s) (occOf c d t) = false := by
   by_contra hcon
-  have hx : shareQubit (occOf a b s) (occOf c d t) = true := by simpa using hcon
+  have hx : shareQubit (occOf a b s) (occOf c d t) = true := by simpa using! hcon
   simp only [shareQubit, occOf, List.any_eq_true] at hx
   obtain ⟨q, hq, hq2⟩ := hx
   exact sitesDisjoint_mem h (List.mem_dedup.1 hq)
-    (List.mem_dedup.1 (by simpa [List.contains_iff_mem] using hq2))
+    (List.mem_dedup.1 (by simpa [List.contains_iff_mem] using! hq2))
 
 theorem no_conflict_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true)
     (a b c d : Nat) : conflict (occOf a b s) (occOf c d t) = false := by

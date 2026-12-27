@@ -79,7 +79,7 @@ theorem history_from_actual_files (n : Fin 3) (offset : FormalRV.QEC.Parametric.
     ScopedPortHistory.Branches (env n) offset above older
       (⟨.barrier none, depth⟩ :: older) [DynamicFileStructure.initialCursor (env n)]
       (receipt n).after := by
-  simpa only [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using
+  simpa only [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using!
     RecursivePortReturnHistory.certified (env n) offset above depth older (receipt n)
 
 theorem joint_return_from_actual_files (n : Fin 3)
@@ -99,7 +99,7 @@ theorem joint_return_from_actual_files (n : Fin 3)
     earlier offset above depth older (receipt n) output present
   obtain rfl := List.mem_singleton.mp member
   exact ⟨records, by simpa only
-    [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using ports⟩
+    [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using! ports⟩
 
 #verify_clean source_read
 #verify_clean target_read

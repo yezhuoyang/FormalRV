@@ -147,7 +147,7 @@ theorem Correct.layout_fits {c : Column} {p : QParamPPMAST} {ancWidth dataEnd : 
     (Layout.mk (dataEnd.eval env ae) (c.ancilla.eval env ae)
       (c.record.eval env ae)).width ≤ dim := by
   obtain ⟨_, _, _, hp, he⟩ := h.2.2.2 env ae
-  simpa [Fits, he, hp, Layout.width, Layout.parityWire] using hf
+  simpa [Fits, he, hp, Layout.width, Layout.parityWire] using! hf
 
 theorem CorrectUnder.layout_fits {c : Column} {b : SpecBlock} {de : DefEnv} {fuel : Nat}
     {p : QParamPPMAST} {ancWidth dataEnd : GExpr}
@@ -157,7 +157,7 @@ theorem CorrectUnder.layout_fits {c : Column} {b : SpecBlock} {de : DefEnv} {fue
     (Layout.mk (dataEnd.eval env ae) (c.ancilla.eval env ae)
       (c.record.eval env ae)).width ≤ dim := by
   obtain ⟨_, _, _, hp, he⟩ := h.2.2.2 dim env ae context hcontext hpre
-  simpa [Fits, he, hp, Layout.width, Layout.parityWire] using hf
+  simpa [Fits, he, hp, Layout.width, Layout.parityWire] using! hf
 
 open Lean Lean.Elab Lean.Elab.Command
 

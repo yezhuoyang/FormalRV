@@ -116,11 +116,11 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     simp only [writerCells, hwir, hV, List.zipIdx, List.map, List.mem_cons,
                List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨d0, by simp only [hV]; simpa using wb5_0 V⟩
-    · exact ⟨d1, by simp only [hV]; simpa using wb5_1 V⟩
-    · exact ⟨d2, by simp only [hV]; simpa using wb5_2 V⟩
-    · exact ⟨d3, by simp only [hV]; simpa using wb5_3 V⟩
-    · exact ⟨d4, by simp only [hV]; simpa using wb5_4 V⟩
+    · exact ⟨d0, by simp only [hV]; simpa using! wb5_0 V⟩
+    · exact ⟨d1, by simp only [hV]; simpa using! wb5_1 V⟩
+    · exact ⟨d2, by simp only [hV]; simpa using! wb5_2 V⟩
+    · exact ⟨d3, by simp only [hV]; simpa using! wb5_3 V⟩
+    · exact ⟨d4, by simp only [hV]; simpa using! wb5_4 V⟩
   · -- the CHANNEL relabels
     have hin : basisOf maDefs (F+7) cc
         (Writer.ketE (SExpr.var "x") (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)))
@@ -369,7 +369,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `i` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
-  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -490,7 +490,7 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
     specTriple maGidneyInteriorReq maDefs (F+8) c dim C := by
   rw [gidneyInterior_lower] at hC
   cases hC
-  simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
+  simpa using! gidneyInterior_correct F c dim I hIc hI1 hdim
 
 
 /-! ## §8 `gidneyLast` — the row whose body has a compile-time branch
@@ -616,7 +616,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
   rw [gidneyLast_binders]
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
-  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -691,6 +691,6 @@ theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
     specTriple maGidneyLastReq maDefs (F+6) c dim C := by
   rw [gidneyLast_lower] at hC
   cases hC
-  simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
+  simpa using! gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
 
 end FormalRV.Examples.MeasAdder

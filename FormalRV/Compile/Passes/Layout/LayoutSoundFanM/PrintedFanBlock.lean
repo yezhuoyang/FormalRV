@@ -161,10 +161,10 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
   obtain ⟨⟨⟨⟨-, hqP⟩, hq₁, hq₂⟩, hqR⟩, hqc, -⟩ := hq
   have hqm : ∃ P, M.logical (env.target [x] ++ fanGround env (some fan)) = some P := by
     have h := hq₂.2.1.1.1.1
-    simpa only [StmtOK, Option.bind_some, Env.mergedTarget] using h
+    simpa only [StmtOK, Option.bind_some, Env.mergedTarget] using! h
   have hqx : ∀ f ∈ fanRange env (some fan), ∃ P, M.logical [f] = some P := by
     have h := hq₂.2.1.1.1.2
-    simpa only [StmtOK] using h
+    simpa only [StmtOK] using! h
   /- §2. The merged target, split: the ancilla's logical, the members', commuting. -/
   have hmt : env.target [x] ++ fanGround env (some fan) = env.target (x :: ts) := by
     show env.ground x :: fanGround env (some fan) = env.ground x :: env.target ts
@@ -173,7 +173,7 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
   rw [hmt] at hP₂
   have hsel' : fanGround env (some fan) ≠ [] := by
     rw [← hts]
-    simpa [ts, Env.target, fanTargets] using hsel
+    simpa [ts, Env.target, fanTargets] using! hsel
   obtain ⟨y₀, ys, hys⟩ := List.exists_cons_of_ne_nil hsel'
   obtain ⟨Ax, B, hAx, hB, -, -⟩ := L.logical_cons (env.ground x) (env.target ts) P₂ hP₂
   rw [hts, hys] at hB
@@ -232,7 +232,7 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
   have hmemsel : ∀ j, j < n → (env.bind v (env.eval lo + j)).eval mask ≠ 0 → (env.bind v (env.eval lo + j)).ground t ∈ fanGround env (some fan) :=
     fun j hj hm0 ↦ by
       simp only [fanGround, Fan.points, List.mem_map, List.mem_filter, List.mem_range]
-      exact ⟨env.bind v (env.eval lo + j), ⟨⟨j, hj, rfl⟩, by simpa using hm0⟩, rfl⟩
+      exact ⟨env.bind v (env.eval lo + j), ⟨⟨j, hj, rfl⟩, by simpa using! hm0⟩, rfl⟩
   have hloop := runBody_fanFrames M qcall env v gname lo hi mask (Γ.cur.fused₁.selector π₁)
     ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w) [t] ts Q
     (fun j hj ↦ by
@@ -429,14 +429,14 @@ theorem simulates_fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : Id
     split
     · exact hok
     · trivial
-  obtain ⟨K, hK⟩ := ih vctx env hA (by simpa [vbelow, vcalls, fanV] using hvis) hglob
+  obtain ⟨K, hK⟩ := ih vctx env hA (by simpa [vbelow, vcalls, fanV] using! hvis) hglob
     (by simp [vbinders, vbelow, vcalls, fanV]) hok' hq hfan hF hC
   refine ⟨K, simKR_congr hK ?_ rfl⟩
   funext s
   by_cases hpv : p.eval vctx.scope vctx.aenv = true
   · show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
     rw [ite_eq_left hpv]
-  · have hpf : p.eval vctx.scope vctx.aenv = false := by simpa using hpv
+  · have hpf : p.eval vctx.scope vctx.aenv = false := by simpa using! hpv
     show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
     rw [ite_eq_right hpv]
     have hnone := hp vctx hpf

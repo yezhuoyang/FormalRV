@@ -127,7 +127,7 @@ theorem mz_pairs (x : Nat) (hx : x < 2 ^ v "W") (z z' : Nat) (hz : z < 2 ^ v "di
       rfl)
     (fun α ↦ HoareMzFramedRow.names_out de F (ctx α) v (hvx α) hg) hrow z z'
     (Finset.mem_range.mpr hz) (Finset.mem_range.mpr hz')
-  simpa only [forgetRest_nil] using h
+  simpa only [forgetRest_nil] using! h
 
 /-- the measured stage on the branch invariant: the records are forgotten -/
 theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")

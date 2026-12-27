@@ -775,7 +775,7 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
   | prim _ _ => intro _ _ hp _; exact absurd hp (by simp [Circ.place])
   | cif c bd ih =>
       intro m b' hp hu
-      have hu' : lowerReadyUC bd = true := by simpa [lowerReadyUC] using hu
+      have hu' : lowerReadyUC bd = true := by simpa [lowerReadyUC] using! hu
       -- No `m.apply c` split.  `Circ.place` does not map a record slot — the record namespace is
       --   global and a gadget's record base already arrives in the caller's absolute frame — so
       --   the guard rides through unchanged and only the body is placed.  This arm follows the
@@ -784,10 +784,10 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       --   `Option.map_some'` does not exist in this Mathlib.
       simp only [Circ.place, Option.map_eq_some_iff] at hp
       obtain ⟨bd', hb, rfl⟩ := hp
-      simpa [lowerReadyUC] using ih m bd' hb hu'
+      simpa [lowerReadyUC] using! ih m bd' hb hu'
   | ctrl c bd _ =>
       intro m b' hp hu
-      have hu' : ctrlRz bd = true := by simpa [lowerReadyUC] using hu
+      have hu' : ctrlRz bd = true := by simpa [lowerReadyUC] using! hu
       cases h1 : m.apply c with
       | none => simp [Circ.place, h1] at hp
       | some c' =>
@@ -796,14 +796,14 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
           | some bd' =>
               simp only [Circ.place, h1, hb, Option.some.injEq] at hp
               subst hp
-              simpa [lowerReadyUC] using ctrlRz_place m bd bd' hb hu'
+              simpa [lowerReadyUC] using! ctrlRz_place m bd bd' hb hu'
   | embed o bd ih =>
       intro m b' hp hu
       cases hc : m.comp (MapExpr.shift o) with
       | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
       | some m' =>
           rw [Circ.place, hc] at hp
-          exact ih m' _ hp (by simpa [lowerReadyUC] using hu)
+          exact ih m' _ hp (by simpa [lowerReadyUC] using! hu)
   | ite p a c iha ihc =>
       intro m b' hp hu
       have hu' := Bool.and_eq_true_iff.mp hu
@@ -834,21 +834,21 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
       | some bd' =>
           rw [Circ.place, hb] at hp; cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+          exact ih m bd' hb (by simpa [lowerReadyUC] using! hu)
   | forRangeH v lo hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
       | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
       | some bd' =>
           rw [Circ.place, hb] at hp; cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+          exact ih m bd' hb (by simpa [lowerReadyUC] using! hu)
   | forRangeDown v hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
       | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
       | some bd' =>
           rw [Circ.place, hb] at hp; cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+          exact ih m bd' hb (by simpa [lowerReadyUC] using! hu)
   | cifPar v n c q bd _ =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
@@ -897,12 +897,12 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
             · simp only [hrv, Bool.false_eq_true, ite_false]; exact hbody0
           simp only [hf]
           by_cases hm : m.isId = true
-          · simpa [hm] using hbody
+          · simpa [hm] using! hbody
           · simp only [hm, Bool.false_eq_true, ite_false]
             cases hpl : Circ.place m (if isRev n then (d.body.substE (d.params.zip args)).reverse
                                       else d.body.substE (d.params.zip args)) with
             | none => rfl
-            | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
+            | some b' => simpa using! lowerReadyUC_place _ m b' hpl hbody
       | none => simp only [hf]; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
@@ -1150,22 +1150,22 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                        (Circ.call (if isRev nm then dropRev nm else nm) args m))) = true := by
                 refine ih env _ ?_
                 by_cases hm : m.isId = true
-                · simpa [hm] using hbody
+                · simpa [hm] using! hbody
                 · simp only [hm, Bool.false_eq_true, ite_false]
                   cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
                   | some b' =>
-                      simpa using lowerReadyUC_place _ (m.freeze env aenv) b' hpl hbody
+                      simpa using! lowerReadyUC_place _ (m.freeze env aenv) b' hpl hbody
               simp only [hf]
               -- the direction guard now appears TWICE in the unfolded term — once choosing
               -- whether to reverse, once inside the place-refusal fallback's NAME — so `hrv` has
               -- to be pushed through `hinner` as well as through the goal.
               by_cases hrv : isRev nm
               · simp only [hrv, ite_true]
-                exact lowerReadyUC_reverse _ (by simpa only [hrv, ite_true] using hinner)
+                exact lowerReadyUC_reverse _ (by simpa only [hrv, ite_true] using! hinner)
               · simp only [hrv, Bool.false_eq_true, ite_false]
-                simpa only [hrv, Bool.false_eq_true, ite_false] using hinner
+                simpa only [hrv, Bool.false_eq_true, ite_false] using! hinner
           | none => simp only [hf]; rfl
       | cif cq b => exact ih env b h
       | ctrl q b => exact ctrlRz_instantiate genv aenv n env b h

@@ -73,7 +73,7 @@ theorem transfer (env : Environment) (ctx : FormalRV.QParamPPM.Instrument.Contex
     · exact LoopSourceContext.scalars_bind
         (LoopSourceContext.scalars_bind scalars counter j) binder second
     · simpa only [environment, LoopBinderContext.eval_free _ binder _ cfg.base binderBase,
-        LoopBinderContext.eval_free _ counter _ cfg.base counterBase] using
+        LoopBinderContext.eval_free _ counter _ cfg.base counterBase] using!
           valid.exact.scope.placement
     · change SymbolicPorts.Tracks _ cursor.family (ports offset above next)
         cursor.addressing.ancilla

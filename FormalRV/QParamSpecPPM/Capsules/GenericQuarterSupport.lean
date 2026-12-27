@@ -31,7 +31,7 @@ theorem frame_commutes (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
   apply hw
   apply List.mem_map.mpr
   refine ⟨f, hf, ?_⟩
-  simpa only [ToCirc.wireOf, hq f hf, nexpr_eval] using he
+  simpa only [ToCirc.wireOf, hq f hf, nexpr_eval] using! he
 
 theorem ideal_preserves_clean (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     (ab off : GExpr) (r : RotSym) (hq : ∀ f ∈ r.axis, f.reg = .q)
@@ -70,7 +70,7 @@ theorem exact_channel {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat}
     (ρ : DensityMat dim) (hρ : CleanOn dim W ρ) :
     c_eval C ρ = J (idealRotations dim env aenv off [r] ρ) := by
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm
-    (by simpa only [zero_mul] using h.sound ρ hρ) (norm_nonneg _)))
+    (by simpa only [zero_mul] using! h.sound ρ hρ) (norm_nonneg _)))
 
 /-- The shared syndrome may remain in the future pool. Only the four consumed private wires
 and the data-axis wires are excluded from that pool. -/

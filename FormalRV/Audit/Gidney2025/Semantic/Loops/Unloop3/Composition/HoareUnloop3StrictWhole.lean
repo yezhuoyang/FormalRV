@@ -134,7 +134,7 @@ theorem side_factors (r : Fin (2 ^ (v "ell" + 1))) (m : Fin (2 ^ 1)) :
   have hsd : v "cb" + v "rOff" < v "dim" := by
     have := h.slot_top; have := h.rec_dim; omega
   have h0 : ∀ k < v "ell" + 1, f (v "helpBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using hin.2.2.2 k hk
+    simpa using! hin.2.2.2 k hk
   have hcar : ∀ k < v "ell" + 1, f (v "helpBase" + (3 * k + 2)) = false := hin.1
   have hmeet : Meets (extCells v) L := lsLabel_meets v h aenv (fun _ ↦ 0) f hpp hrec hin hcl
   have hsaved : L (v "cb" + v "rOff") = f (v "cb" + v "rOff") :=

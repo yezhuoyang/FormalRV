@@ -41,7 +41,7 @@ theorem Scope.index (env : Environment) (ctx : Instrument.Context) (cursor : Cur
     (accepted : SourceIndex.lower source = some target) : ctx.index source = env.eval target := by
   have h := SourceIndex.sound source target ctx.env ctx.aenv accepted
   rw [scope.scalars, scope.arrays] at h
-  simpa only [Instrument.Context.index, scope.arrays, Environment.eval] using h
+  simpa only [Instrument.Context.index, scope.arrays, Environment.eval] using! h
 
 theorem sound (code : CodeBlock) (positive : 0 < code.k) (env : Environment)
     (ctx : Instrument.Context) (cursor : Cursor) (base : IdxExpr)

@@ -58,7 +58,7 @@ theorem exact (env : Environment) (target : LTarget) (consistent : Coherent env 
       (TranslationValidation.parents env target).length := by
   have counted := LogicalRelocation.count_transport env id target
     (keys consistent) [] target (by simp) (by simp)
-  simpa only [List.map_id, ParentCount.exact_count] using counted
+  simpa only [List.map_id, ParentCount.exact_count] using! counted
 
 theorem placed (result : ScopedSurgeryLowering.Result code dataFamily start state.ports source)
     (env : Environment) (base : IdxExpr) (above : Nat)

@@ -78,7 +78,7 @@ theorem allocated (valid : Allocated env above depth caller) (before after : Loc
       subst produced
       have bounds := bounded source patch present
       refine ⟨⟨depth, ⟨caller.next, after.bindings.next⟩⟩, List.mem_cons_self, sameDepth, ?_⟩
-      simpa only [position] using bounds
+      simpa only [position] using! bounds
     · obtain ⟨r, present, same, lower, upper⟩ := valid.covered source patch origin member
       exact ⟨r, List.mem_cons_of_mem _ present, same, lower, upper⟩
   · intro a ha b hb different region
@@ -90,7 +90,7 @@ theorem allocated (valid : Allocated env above depth caller) (before after : Loc
   · intro r member region
     rcases List.mem_cons.mp member with rfl | member
     · exact le_rfl
-    · exact (valid.room r member region).trans (by simpa only [position] using ordered)
+    · exact (valid.room r member region).trans (by simpa only [position] using! ordered)
 
 theorem Result.allocated (result : Result cfg caller position serial program)
     (valid : Allocated env above depth caller) : Allocated env above depth (result.state depth) :=
@@ -116,14 +116,14 @@ theorem records_prepend (env : Environment) (older : List RecordFamilies.Export)
       have pushed := tail.push (entry := .scalar item.1) (taken := fun _ _ ↦ item.2)
         (known item List.mem_cons_self)
       simpa only [List.map_cons, List.cons_append, SymbolicRecordLookup.history,
-        List.flatMap_cons, RecordLedger.apply_append, RecordFamilies.writes] using pushed
+        List.flatMap_cons, RecordLedger.apply_append, RecordFamilies.writes] using! pushed
 
 theorem records_return (related : ContextHistory.Relates env before after input output history)
     (older : List RecordFamilies.Export) (tracked : RecordFamilies.Tracks env older input.records) :
     RecordFamilies.Tracks env ((ChoiceContext.records before after).map .scalar ++ older)
       output.records := by
   rw [ChoiceContext.records_prefix related.records, related.ledger]
-  simpa only [List.map_map, Function.comp_def] using
+  simpa only [List.map_map, Function.comp_def] using!
     records_prepend env older input.records tracked history.records related.valid.records
 
 def Result.sparse (result : Result cfg caller position serial program) (depth : Nat) :

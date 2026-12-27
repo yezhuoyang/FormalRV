@@ -56,7 +56,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := c.withVar "addr" (addr : ℂ)
   have vv (f : Nat) (s : String) (hne : s ≠ "addr") :
       SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
+    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vn (f : Nat) := evalF_mul_nat gDefs f cc _ _ 2 (v "w3")

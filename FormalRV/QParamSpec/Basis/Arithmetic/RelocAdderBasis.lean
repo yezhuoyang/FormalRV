@@ -180,7 +180,7 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
            = FormalRV.Framework.Gate.seq (gt 0) (headGate (fun k => gt (k+1)) m)
       have h0 : gt 0 = FormalRV.Arithmetic.relabelGate σ
           (FormalRV.Arithmetic.cuccaro_MAJ q (q+1) (q+2)) := by
-        have := h 0 (by omega); simpa using this
+        have := h 0 (by omega); simpa using! this
       -- the shifted family arrives as an UNAPPLIED lambda; `show` beta-reduces it, and the
       --   index identity is rewritten rather than left to `congr`, which does not reach through
       --   `relabelGate ∘ cuccaro_MAJ` to the three arguments.

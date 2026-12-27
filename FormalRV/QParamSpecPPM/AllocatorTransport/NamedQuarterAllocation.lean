@@ -58,7 +58,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
   | false =>
     simpa only [instructions, hn, Bool.false_eq_true, ite_false, List.append_nil,
       QParamPPMAST.seqAll, GenericQuarterCapsule.signedQuarter, quarterCom,
-      afterPrep, afterJoint, after, nexpr_eval] using hp.app (hj.app (hx.app (h0.app h1)))
+      afterPrep, afterJoint, after, nexpr_eval] using! hp.app (hj.app (hx.app (h0.app h1)))
   | true =>
     have hf := frame_allocated cfg (after cfg st m0 m1) ae dim env r.axis
     have h := hp.app (hj.app (hx.app (h0.app (h1.app hf))))
@@ -67,7 +67,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
     apply h.congr
     intro ρ
     simpa only [GenericQuarterCapsule.signedQuarter, hn, ite_true,
-      quarterCom, afterPrep, afterJoint, after, nexpr_eval] using
+      quarterCom, afterPrep, afterJoint, after, nexpr_eval] using!
       append_frame_channel _ _ _ _ _ _ ρ
 
 #verify_clean FormalRV.QParamSpecPPM.NamedQuarterAllocation.allocated

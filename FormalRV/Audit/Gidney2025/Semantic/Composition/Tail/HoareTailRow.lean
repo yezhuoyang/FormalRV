@@ -757,7 +757,7 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
   have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
       cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv s
   have vv (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :=
     valN_var gDefs f cc s (v s) (hvars s hsj hsa)
   have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
@@ -776,7 +776,7 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (tailFuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he
   have hl := AnfFold.lookupVal_value_at tanf (v "w1") (v "D")
@@ -824,7 +824,7 @@ theorem calleeValues_lookup (c : Ctx) (v : String → Nat)
   by_cases ht : s = "tOff"
   · subst ht; simp [Ctx.withVar, Ctx.lookupVar, calleeValues]
   simpa [Ctx.withVar, Ctx.lookupVar, calleeValues, hx, hy, hi, ht, Ne.symm hx, Ne.symm hy,
-    Ne.symm hi, Ne.symm ht] using hv s
+    Ne.symm hi, Ne.symm ht] using! hv s
 
 theorem calleeValues_ne (v : String → Nat) (s : String) (h1 : s ≠ "tOff") (h2 : s ≠ "i") :
     calleeValues v s = v s := by
@@ -911,11 +911,11 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     rw [valN_toN (vv "W1" (by decide) (by decide))] at hj
     rw [valN_toN (valN_pow gDefs (tailFuel F v) (c3.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv3 "w1")))] at ha
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv3 "w1")))] at ha
     let cc := (c3.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
     have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
         cc.lookupVar s = (calleeValues v s : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv3 s
+      simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv3 s
     have vvc (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") (h1 : s ≠ "tOff")
         (h2 : s ≠ "i") : SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) :=
       valN_var gDefs f cc s (v s) (by rw [hvars s hsj hsa, calleeValues_ne v s h1 h2])
@@ -983,11 +983,11 @@ theorem triple_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {
         wq)) := by
   intro ρ hρ
   have hin : AssertionHolds de fuel c dim b.assumes ρ := by
-    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter] using
+    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter] using!
       (satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mpr hρ
   have hout := h ρ hin
   exact (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mp
-    (by simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter] using hout)
+    (by simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter] using! hout)
 
 /-- the first-loop row's `assumes`, as a cell list (the writer's own tensor order) -/
 def loopInList (v : String → Nat) : List (Nat × Bool) :=
@@ -1670,7 +1670,7 @@ theorem input_values (c : Ctx) (v : String → Nat)
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
   by_cases hx : s = "x0"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
-  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hy, hx, Ne.symm hy, Ne.symm hx] using hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hy, hx, Ne.symm hy, Ne.symm hx] using! hv s
 
 
 #verify_clean input_cells

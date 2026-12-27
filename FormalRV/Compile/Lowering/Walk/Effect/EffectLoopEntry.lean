@@ -44,26 +44,26 @@ theorem selector_origin (effects : Flags) (entries : List SymbolicRecordLookup.E
                 .ok (some band) := by
               cases comparison : SymbolicRecordLookup.compare entry.index index <;>
                 simpa [SymbolicRecordLookup.resolve, record, same, effect, LoopEntry.record,
-                  comparison] using accepted
+                  comparison] using! accepted
             exact False.elim (Bool.false_ne_true ((ih next).1.symm.trans effect))
         | false =>
             have start : record effects entry = entry := by simp [record, same, effect]
             cases comparison : SymbolicRecordLookup.compare entry.index index with
             | same law =>
                 exact ⟨rfl, by simpa [SymbolicRecordLookup.resolve, start, same, comparison]
-                  using accepted⟩
+                  using! accepted⟩
             | apart law =>
                 have next := ih (by simpa [SymbolicRecordLookup.resolve, start, same, comparison]
-                  using accepted)
+                  using! accepted)
                 exact ⟨rfl, by simpa [SymbolicRecordLookup.resolve, same, comparison]
-                  using next.2⟩
+                  using! next.2⟩
             | unknown =>
                 simp [SymbolicRecordLookup.resolve, start, same, comparison] at accepted
       · have different : (record effects entry).reg ≠ reg := by
           unfold record
           split <;> exact same
-        have next := ih (by simpa [SymbolicRecordLookup.resolve, different] using accepted)
-        exact ⟨next.1, by simpa [SymbolicRecordLookup.resolve, same] using next.2⟩
+        have next := ih (by simpa [SymbolicRecordLookup.resolve, different] using! accepted)
+        exact ⟨next.1, by simpa [SymbolicRecordLookup.resolve, same] using! next.2⟩
 
 theorem preserved_ports (env : Environment) (effects : Flags)
     (exports : List SymbolicPorts.Export) (keeps : Branches effects before after)
@@ -72,12 +72,12 @@ theorem preserved_ports (env : Environment) (effects : Flags)
       SymbolicPorts.Tracks env c.family (ports effects exports) c.addressing.ancilla := by
   intro output ho
   cases effect : effects.ports with
-  | true => simpa [ports, effect] using LoopEntry.ports env output.family exports _
+  | true => simpa [ports, effect] using! LoopEntry.ports env output.family exports _
   | false =>
       obtain ⟨input, hi, h⟩ := keeps output ho
       have family : output.family = input.family := h.family
       have active : output.addressing.ancilla = input.addressing.ancilla := h.ports effect
-      simpa [ports, effect, family, active] using tracked input hi
+      simpa [ports, effect, family, active] using! tracked input hi
 
 theorem preserved_selector (env : Environment) (effects : Flags)
     (entries : List SymbolicRecordLookup.Entry) (keeps : Branches effects before after)
@@ -158,7 +158,7 @@ theorem reenter_records (env : Environment) (effects : Flags)
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
     cases written : effects.record original.1.reg with
     | true => simp [masked, record, written, LoopEntry.record]
-    | false => simpa [masked, record, written] using known original originalMember
+    | false => simpa [masked, record, written] using! known original originalMember
   · funext reg index
     rw [RecordLedger.lookup, masked_history, masked_latest]
     cases written : effects.record reg with
@@ -170,7 +170,7 @@ theorem reenter_records (env : Environment) (effects : Flags)
         cases found : RecordLedger.latest reg index (SymbolicRecordLookup.history env actual) with
         | none => simp
         | some pair => simpa only [written, Bool.false_eq_true, ite_false, found,
-            Option.orElse_some] using same.trans old
+            Option.orElse_some] using! same.trans old
 
 theorem preserved_records (env : Environment) (effects : Flags)
     (entries : List SymbolicRecordLookup.Entry) (keeps : Branches effects before after)

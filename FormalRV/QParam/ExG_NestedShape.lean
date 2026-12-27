@@ -652,7 +652,7 @@ theorem nodup_eraseDupsBy_loop :
              | false => List.eraseDupsBy.loop (fun x y => x == y) t (a :: acc)) := rfl
       rw [hstep]
       cases hq : acc.any (fun b => a == b) with
-      | true => simpa using ih acc h
+      | true => simpa using! ih acc h
       | false =>
           simp only
           refine ih (a :: acc) (List.nodup_cons.mpr ⟨?_, h⟩)

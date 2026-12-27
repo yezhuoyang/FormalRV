@@ -43,7 +43,7 @@ theorem writer_wires (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
         (HoareModAddSub.width_value F (v "bits") c (hv "bits")))
   have vf : SExpr.evalF gDefs F c flagAt =
       ((v "base" + flagW (v "bits") : Nat) : ℂ) := by
-    simpa only [flagW, Nat.add_assoc] using
+    simpa only [flagW, Nat.add_assoc] using!
       evalF_add_nat gDefs F c railEnd (.lit 2) _ 2 ve (evalF_lit_any _ _ _ _)
   have vs : SExpr.evalF gDefs F c scratchEnd = ((v "cb" + v "bits" : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (va "cb") (va "bits")
@@ -83,7 +83,7 @@ theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) HoareModAddBackWriter.widthE) = (2 ^ (v "bits" + 1) : Nat) :=
     valN_pow _ _ _ _ _ 2 (v "bits" + 1) (evalF_lit_any _ _ _ _)
       (HoareModAddSub.width_value F _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "bits"))
   have hw (z b : Nat) : Writer.wires gDefs F (context c (z, b)) (writer post) =
       wireList post v := by
     rw [writer_wires post F _ _ (context_values c v (z, b) hv)]
@@ -91,7 +91,7 @@ theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hk (z b : Nat) : Ket.wires gDefs F (context c (z, b))
       (if post then .smul HoareModAddBackEnvelope.phase (.w (writer true))
         else .w (writer false)) = wireList post v := by
-    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, ite_false, ite_true] using hw z b
+    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, ite_false, ite_true] using! hw z b
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
   · rintro ⟨a, ha, b, hb', hq⟩

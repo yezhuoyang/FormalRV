@@ -152,7 +152,7 @@ them a modular exponentiation rather than the same operation repeated.
 `ShorD25`'s program fails this: §4 proves its Toffoli does not mention `j` at all. -/
 theorem exponent_index_reaches_the_wire (j₁ j₂ : Nat) (h : j₁ ≠ j₂) (env : String → Nat) :
     (xw (.lit j₁)).eval env ≠ (xw (.lit j₂)).eval env := by
-  simpa [xw, nexpr_eval] using h
+  simpa [xw, nexpr_eval] using! h
 
 /-- **THE ADDER INDEX REACHES A WIRE.** -/
 theorem adder_index_reaches_the_wire (t₁ t₂ : Nat) (h : t₁ ≠ t₂) (env : String → Nat) :
@@ -265,7 +265,7 @@ different modexp trips genuinely act on different qubits.  Stated beside the pre
 difference is attributable to the indexing and not to how the wires are read. -/
 theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h : j₁ ≠ j₂) :
     (xw (.var "j")).eval (Symbolic.Env.update env "j" j₁) ≠ (xw (.var "j")).eval (Symbolic.Env.update env "j" j₂) := by
-  simpa [xw, nexpr_eval, Symbolic.Env.update] using h
+  simpa [xw, nexpr_eval, Symbolic.Env.update] using! h
 
 /-- **AND ITS MAGIC PATCHES ALIAS DATA PATCHES.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the

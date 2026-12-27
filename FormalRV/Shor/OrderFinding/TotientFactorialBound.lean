@@ -33,7 +33,7 @@ theorem factorial_card_succ_le_prod (s : Finset ℕ) :
     have hsub : s ⊆ Finset.Ico 2 a := fun x hx => Finset.mem_Ico.mpr ⟨hs x hx, hlt x hx⟩
     have hcard : s.card ≤ a - 2 := by
       have := Finset.card_le_card hsub
-      simpa using this
+      simpa using! this
     have ha2 : 2 ≤ a := h a (Finset.mem_insert_self a s)
     rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, Nat.factorial_succ]
     exact Nat.mul_le_mul (by omega) (ih hs)
@@ -65,7 +65,7 @@ theorem invFact_le_of_lt_factorial (N K : ℕ) (h : N < (K + 1)!) : invFact N �
     have : (K + 1)! ≤ (k + 1)! := Nat.factorial_le (by omega)
     omega
   have := Finset.card_le_card hsub
-  simpa [invFact] using this
+  simpa [invFact] using! this
 
 /-- `K ≤ invFact N` whenever `K! ≤ N`. -/
 theorem le_invFact_of_factorial_le (N K : ℕ) (h : K ! ≤ N) : K ≤ invFact N := by
@@ -83,7 +83,7 @@ theorem le_invFact_of_factorial_le (N K : ℕ) (h : K ! ≤ N) : K ≤ invFact N
     have : k ≤ Nat.log 2 N := Nat.le_log_of_pow_le (by norm_num) (le_trans hpow hfac)
     omega
   have := Finset.card_le_card hsub
-  simpa [invFact] using this
+  simpa [invFact] using! this
 
 /-- **The number of distinct prime factors of `r ≤ N`, plus one, is at most `invFact N`.** -/
 theorem card_primeFactors_succ_le_invFact (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) :

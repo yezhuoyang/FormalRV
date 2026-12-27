@@ -39,7 +39,7 @@ def boundVariable (hl : absent v lo = true) (hh : absent v hi = true) :
   lower := lo
   upper := ArtifactSurface.foldIndex (.sub hi (.lit 1))
   lower_free := hl
-  upper_free := BoundNormalization.fold_free v _ (by simpa [absent] using hh)
+  upper_free := BoundNormalization.fold_free v _ (by simpa [absent] using! hh)
   bounds := by
     intro env arrays i lower upper
     simp only [ArtifactSurface.foldIndex_correct, nexpr_eval, Symbolic.Env.update, ↓reduceIte]
@@ -103,9 +103,9 @@ def divPositive (c : Certificate v lo hi a) (d : Certificate v lo hi b) (k : Nat
     intro env arrays i hl hh
     have he : d.lower.eval env arrays = k := by
       have h := congrArg (fun e ↦ e.eval env arrays) literal
-      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval] using h
+      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval] using! h
     exact ResourcePitch.positive_division_bound (c.bounds env arrays i hl hh).2
-      (by simpa [he] using (d.bounds env arrays i hl hh).1) positive)
+      (by simpa [he] using! (d.bounds env arrays i hl hh).1) positive)
 
 def powBase (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = true) :
     Certificate v lo hi (.pow a b) where
@@ -142,7 +142,7 @@ def modPositive (a b : IdxExpr) (free : absent v b = true) (k : Nat)
     intro env arrays i _ _
     have he : b.eval (Symbolic.Env.update env v i) arrays = k := by
       have h := congrArg (fun e ↦ e.eval env arrays) literal
-      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval, independent v b free] using h
+      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval, independent v b free] using! h
     simp only [nexpr_eval, he]
     have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive
     omega)
@@ -169,7 +169,7 @@ def modSymbolic (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = t
       intro env arrays i hl hh
       simp only [nexpr_eval, eq_value, lt_value, independent v b free]
       by_cases zero : b.eval env arrays = 0
-      · simpa [zero] using (c.bounds env arrays i hl hh).2
+      · simpa [zero] using! (c.bounds env arrays i hl hh).2
       · have positive : 0 < b.eval env arrays := by omega
         simp only [zero, positive, ite_false, ite_true, Nat.zero_mul, Nat.one_mul, Nat.zero_add]
         have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive

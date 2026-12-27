@@ -93,7 +93,7 @@ theorem zero_error (L K : Nat → ℝ) (xs : List Nat) (k : ℝ) :
     errorFoldL (fun _ ↦ 0) L K xs 0 k = 0 := by
   induction xs generalizing k with
   | nil => rfl
-  | cons j js ih => simpa only [errorFoldL, mul_zero, zero_mul, add_zero] using ih (K j * k)
+  | cons j js ih => simpa only [errorFoldL, mul_zero, zero_mul, add_zero] using! ih (K j * k)
 
 /-- The only loop-specific inputs are `Bounds` and fuel. There is no child Packet,
 body source-model equality, allocator pin, or whole-loop semantic premise in this API. -/
@@ -134,11 +134,11 @@ theorem forRangeDown (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
       (Nat.add_le_add_left (Nat.mul_le_mul_left pitch (by omega)) r).trans h.end_before_workspace
     obtain ⟨Cs, _, _, pk⟩ := ScopedCheckedRunBackward.packet gs sf pgs tf cfg
       (inside st v hi p) ((v, k) :: env) ae dim D R base (.lit 0) [] body
-      hsf htf (by simpa only [h.data_offset k hk] using h.source_check k hk) h.backend
+      hsf htf (by simpa only [h.data_offset k hk] using! h.source_check k hk) h.backend
       (h.ancillas_after_data k hk) (h.ancillas_before_records k hk)
       (by rw [h.record_start k hk]; exact h.record_floor.trans (Nat.le_add_right _ _))
       (by rw [h.record_start k hk, h.record_width, h.workspace k hk];
-          simpa only [Nat.mul_add, Nat.mul_one, Nat.add_assoc] using hkEnd)
+          simpa only [Nat.mul_add, Nat.mul_one, Nat.add_assoc] using! hkEnd)
       (by rw [h.workspace k hk]; exact h.workspace_bounded)
     have hs : ideal gs sf ae dim ((v, k) :: env) off body = Cs := by
       unfold ideal
@@ -147,7 +147,7 @@ theorem forRangeDown (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
     rw [← hs] at pk
     have pkPrinted := BackwardPacket.mk pk.source (h.body_shape.allocated pk.allocated) pk.region
     simpa only [physical, resourceMap, resourceAmp, h.data_offset k hk, h.workspace k hk,
-      h.record_start k hk, h.record_width, Nat.mul_add, Nat.mul_one, Nat.add_assoc] using pkPrinted
+      h.record_start k hk, h.record_width, Nat.mul_add, Nat.mul_one, Nat.add_assoc] using! pkPrinted
   have result := BackwardPacket.forRangeDown (gs := gs) (sf := sf) (cfg := cfg)
     (s0 := st) (ae := ae) (dim := dim) (env := env) (off := off) (D := D) (R := R) (M := M)
     (body := body) (target := p) v hi
@@ -160,7 +160,7 @@ theorem forRangeDown (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
       ExactChannelBounds.factor (ideal gs sf ae dim ((v, k) :: env) off body))
     (resourceAmp cfg st ae env dim v hi base body p)
     h.layout hsyntax h.data_floor h.record_floor h.end_before_workspace h.workspace_bounded hbody
-  simpa only [finish, zero_error] using result
+  simpa only [finish, zero_error] using! result
 
 #verify_clean BodySyntax.allocated
 #verify_clean zero_error

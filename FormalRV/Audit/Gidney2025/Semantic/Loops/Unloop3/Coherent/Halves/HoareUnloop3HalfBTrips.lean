@@ -155,7 +155,7 @@ theorem tripCtxB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
   · subst s; simp [tripCtxB, Ctx.lookupVar]
   rw [HoareUnloop3HalfLowering.trip_ne v true k s h0 h1 h2 h3 h4]
   simpa [tripCtxB, Ctx.lookupVar, h0, h1, h2, h3, h4, Ne.symm h0, Ne.symm h1, Ne.symm h2,
-    Ne.symm h3, Ne.symm h4] using hv s
+    Ne.symm h3, Ne.symm h4] using! hv s
 
 theorem tripCtxB_arr (c : Ctx) (v : String → Nat) (k : Nat) (nm : String) (n : Nat) :
     (tripCtxB c v k).lookupArr nm n = c.lookupArr nm n := rfl
@@ -180,11 +180,11 @@ theorem tripB_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   exact step_requires_of F _ _ (arrAt aenv "Tanf") tb (rowCtx_values _ _ hvR m g)
     (fun n ↦ by rw [rowCtx_arr, tripCtxB_arr]; exact ht n)
     (fun n ↦ by rw [rowCtx_arr, tripCtxB_arr]; exact hb n) (stepReq_bm hfk.req m)
-    (by simpa [Symbolic.Env.update] using hfk.mod_le)
+    (by simpa [Symbolic.Env.update] using! hfk.mod_le)
     (tabNum_congr v _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
-      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using hfk.tabB))
+      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using! hfk.tabB))
     (ventNum_congr v _ _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
-      (by simpa [Symbolic.Env.update] using hfk.ventB))
+      (by simpa [Symbolic.Env.update] using! hfk.ventB))
 
 theorem canon_offB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b")
     (u u' : Nat → Bool) (hag : ∀ q, q < v "cb" → u q = u' q) :

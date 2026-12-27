@@ -25,7 +25,7 @@ theorem signed_anticommutes (n : Nat) (p q : PauliString)
     simp only [List.countP_map, pauliBQ_anticommutes, Function.comp_def]
   have hodd : Odd ((p.ops.zip q.ops).countP (fun ab ↦ !ab.1.commutes ab.2)) := by
     rw [← Nat.not_even_iff_odd, Nat.even_iff]
-    simpa [PauliString.commutes] using h
+    simpa [PauliString.commutes] using! h
   have hm := opsMat_mul_sign n (fun i ↦ pauliBQ (pauliAt p i))
     (fun i ↦ pauliBQ (pauliAt q i))
   rw [hcount, Odd.neg_one_pow hodd, neg_one_smul] at hm
@@ -79,7 +79,7 @@ theorem xz_same (code : CodeBlock) (hc : checkCode code = true) (i : Fin code.k)
     (selected_x code hc i) (selected_z code hc i)
     (selected_x code hc i) (selected_z code hc i)
   exact signed_anticommutes code.n _ _ (by simp [xWord, denseOper])
-    (by simp [zWord, denseOper]) (by simpa using ht.2.2.1)
+    (by simp [zWord, denseOper]) (by simpa using! ht.2.2.1)
 
 theorem xz_distinct (code : CodeBlock) (hc : checkCode code = true)
     (i j : Fin code.k) (hij : i ≠ j) : X code hc i * Z code hc j = Z code hc j * X code hc i := by
@@ -87,7 +87,7 @@ theorem xz_distinct (code : CodeBlock) (hc : checkCode code = true)
     (selected_x code hc i) (selected_z code hc i)
     (selected_x code hc j) (selected_z code hc j)
   exact signedMatrix_commutes code.n _ _ (by simp [xWord, denseOper])
-    (by simp [zWord, denseOper]) (by simpa [Fin.val_inj, hij] using ht.2.2.1)
+    (by simp [zWord, denseOper]) (by simpa [Fin.val_inj, hij] using! ht.2.2.1)
 
 theorem xx_commutes (code : CodeBlock) (hc : checkCode code = true) (i j : Fin code.k) :
     X code hc i * X code hc j = X code hc j * X code hc i := by

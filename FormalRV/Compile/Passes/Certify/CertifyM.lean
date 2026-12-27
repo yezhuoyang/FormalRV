@@ -138,7 +138,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
   | .leaf (.measure _ _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.frame _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.condFrame _ _), _, h => Option.isSome_iff_exists.mp h
-  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using h
+  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using! h
   | .leaf (.rotate _ _ _ _ _ _ _ _), _, h => by
       simp only [LeavesOK]; exact Option.isSome_iff_exists.mp h
   | .leaf (.readout _ _ _), _, h => Option.isSome_iff_exists.mp h
@@ -148,7 +148,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using hw⟩
+        exact ⟨wc, wt, hwords, by simpa using! hw⟩
       · cases hw
   | .leaf (.fusedH c t h₁ p h₂), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
@@ -156,7 +156,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using hw⟩
+        exact ⟨wc, wt, hwords, by simpa using! hw⟩
       · cases hw
   | .leaf (.hadamard q _ h'), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h

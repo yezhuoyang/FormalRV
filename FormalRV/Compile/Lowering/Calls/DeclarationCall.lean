@@ -71,7 +71,7 @@ theorem arity_and_uniqueness (formals : List String) (args : List IdxExpr)
   unfold instantiate at accepted
   split at accepted
   · rename_i valid
-    simpa using valid
+    simpa using! valid
   · contradiction
 
 #verify_clean field_eval

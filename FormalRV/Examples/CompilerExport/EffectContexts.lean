@@ -80,7 +80,7 @@ theorem arbitrary_loop_selector (count : FormalRV.Shor.Program.GateLang.GExpr)
     (tracked : ∀ c ∈ before, RecordComposition.Tracks env [imported .c, imported .m] c) :
     ∀ c ∈ after, c.records.lookup .c 0 = some (0, 2) := by
   exact EffectLoopEntry.inferred_selector d env [imported .c, imported .m] tracked
-    .c (.lit 0) ⟨.lit 0, .lit 2⟩ (by simpa only [body] using unaffected_import_retained)
+    .c (.lit 0) ⟨.lit 0, .lit 2⟩ (by simpa only [body] using! unaffected_import_retained)
 
 theorem arbitrary_loop_ports (count : FormalRV.Shor.Program.GateLang.GExpr)
     (d : SourceComposition.Derivation code decls EffectLoopFixture.source.gadgets fuel ctx
@@ -88,7 +88,7 @@ theorem arbitrary_loop_ports (count : FormalRV.Shor.Program.GateLang.GExpr)
     (env : Environment) (exports : List SymbolicPorts.Export)
     (tracked : ∀ c ∈ before, SymbolicPorts.Tracks env c.family exports c.addressing.ancilla) :
     ∀ c ∈ after, SymbolicPorts.Tracks env c.family exports c.addressing.ancilla := by
-  simpa only [body, positive_effect, EffectLoopEntry.ports, Bool.false_eq_true, ite_false] using
+  simpa only [body, positive_effect, EffectLoopEntry.ports, Bool.false_eq_true, ite_false] using!
     EffectLoopEntry.inferred_ports d env exports tracked
 
 theorem old_return_decodes :

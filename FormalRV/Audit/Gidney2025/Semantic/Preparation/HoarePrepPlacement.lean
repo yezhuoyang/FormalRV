@@ -59,7 +59,7 @@ theorem gate_contract_at (dim off inner : Nat) (g : Gate) (L M : List (Nat × Bo
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
   change Gate.applyNat (shiftGate off g) f (off+q.1) = q.2
   rw [Nat.add_comm off q.1, applyNat_shiftGate_at]
-  simpa only [down, Nat.add_comm] using hm q hq
+  simpa only [down, Nat.add_comm] using! hm q hq
 
 theorem prep_wellTyped (masked : Bool) (dim W d flag : Nat)
     (hdim : 0 < dim) (hW : 3*W ≤ dim)
@@ -88,7 +88,7 @@ theorem source_cells (masked : Bool) (dim off W d flag s x : Nat) (c : Ctx)
     · cases masked with
       | false => simp [flags] at hp
       | true =>
-        have he : p = (flag,s.testBit 0) := by simpa [flags] using hp
+        have he : p = (flag,s.testBit 0) := by simpa [flags] using! hp
         subst p; exact (hf rfl).1
     · exact readCells_fit _ _ _ hw p hp
   exact gate_contract_at dim off (dim-off) _ _ _

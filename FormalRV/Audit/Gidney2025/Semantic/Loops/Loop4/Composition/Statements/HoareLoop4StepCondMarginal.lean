@@ -79,7 +79,7 @@ theorem flag_marginal
     simpa only [S14I, s14Coeff, s14Label, s14g, Fintype.sum_prod_type,
       Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
       FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      forgetRest_smul, smul_smul, mul_assoc] using hrow
+      forgetRest_smul, smul_smul, mul_assoc] using! hrow
   rw [hflag]
   unfold forgetRest
   rw [c_eval_finset_sum]
@@ -446,10 +446,10 @@ theorem unselected_after_addback :
       rcases List.mem_append.mp hq' with hq' | hq'
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this
+        simpa using! this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this)
+        simpa using! this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (recordProj (v "dim") (fixSlot v) false) (fun f g ↦ uns f * star (uns g)) id
@@ -467,7 +467,7 @@ theorem unselected_after_addback :
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [condRecs, List.append_assoc, id] using stage
+  simpa only [condRecs, List.append_assoc, id] using! stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in
@@ -553,10 +553,10 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       rcases List.mem_append.mp hq with hq | hq
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this
+        simpa using! this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using this)
+        simpa using! this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (unselectedLin v m2)
@@ -583,7 +583,7 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [List.append_assoc, id] using stage
+  simpa only [List.append_assoc, id] using! stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in

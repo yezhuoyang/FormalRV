@@ -90,7 +90,7 @@ theorem reset_support (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (C : BaseCom (v "dim")) (rows : SourceRow row defs (F + 2) c (v "dim") C) :
     Triple (satCells (v "dim") (zeroBandCells (v "cb") (v "W"))) C
       (satCells (v "dim") (dataCells v 0)) := by
-  simpa only [List.append_nil] using reset_with_cells F c v hc hr hg ht C rows []
+  simpa only [List.append_nil] using! reset_with_cells F c v hc hr hg ht C rows []
     (fun p hp ↦ False.elim (List.not_mem_nil hp))
     (fun p hp ↦ False.elim (List.not_mem_nil hp))
 
@@ -124,10 +124,10 @@ theorem column_zero_of_diag_zero {dim : Nat} (rho : DensityMat dim)
     (hpos : rho.PosSemidef) (j : Fin (2 ^ dim)) (hz : rho j j = 0) :
     ∀ i, rho i j = 0 := by
   have hv : rho *ᵥ Pi.single j 1 = 0 :=
-    (hpos.dotProduct_mulVec_zero_iff (Pi.single j 1)).mp (by simpa using hz)
+    (hpos.dotProduct_mulVec_zero_iff (Pi.single j 1)).mp (by simpa using! hz)
   intro i
   have hi := congrFun hv i
-  simpa using hi
+  simpa using! hi
 
 theorem diag_nonzero_of_entry {dim : Nat} (rho : DensityMat dim)
     (hpos : rho.PosSemidef) (i j : Fin (2 ^ dim)) (hij : rho i j ≠ 0) :

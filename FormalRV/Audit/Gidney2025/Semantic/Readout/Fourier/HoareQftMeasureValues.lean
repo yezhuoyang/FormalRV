@@ -123,7 +123,7 @@ theorem row_context (F : Nat) (v : String → Nat)
   have ht := valN_toN (valN_var gDefs F
     (blockCtx gQftReq gDefs F (v "dim") env) "top" _ (hv _ (by simp [names])))
   have hq : gQftReq.qWidth = some (.var "top") := rfl
-  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using ht
+  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using! ht
 
 /-- the instance a row context names, at outcome `r` -/
 def inst (v : String → Nat) (r : Nat) : Inst :=
@@ -240,7 +240,7 @@ theorem slot_wires (htop : c.lookupVar "top" = (c.recBase : ℂ))
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have he := FormalRV.QParamSpec.Hoare.RecordPlacement.relative_range_wires
     gDefs F c _ _ Q.cb Q.w hrec (valN_toN hlo) (valN_toN hhi')
-  simpa [slotB, strideWires] using he
+  simpa [slotB, strideWires] using! he
 
 end wires
 

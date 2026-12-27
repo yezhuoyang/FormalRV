@@ -301,7 +301,7 @@ theorem vevalBody_singleF (cb : VCallAlgebra (Density lw)) :
       simp only [vevalBody]
       split
       · rename_i hp; exact congrFun (iha ctx (h.1 _ _ hp)) s
-      · rename_i hp; exact congrFun (ihb ctx (h.2 _ _ (by simpa using hp))) s
+      · rename_i hp; exact congrFun (ihb ctx (h.2 _ _ (by simpa using! hp))) s
   | guard site b ih => intro ctx h; funext s; simp only [vevalBody, ih ctx h]
   | call g args base => intro _ _; rfl
 
@@ -376,7 +376,7 @@ theorem callsOK_fuel_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length 
       progInFam fam vg.body := by
     intro name vg hvg
     have hm := List.mem_of_find?_eq_some hvg
-    have hnm : vg.name = name := by simpa using List.find?_some hvg
+    have hnm : vg.name = name := by simpa using! List.find?_some hvg
     obtain ⟨sg, hsg⟩ := hall vg hm
     rw [hnm] at hsg
     obtain ⟨vg', qg, hv', -, -, -, ⟨q, hlays, -⟩, -⟩ := hlaid name sg hsg

@@ -110,9 +110,9 @@ theorem ready (valid : PlacedAllocation.Ready env base above caller)
     rcases List.mem_cons.mp ha with rfl | ha <;> rcases List.mem_cons.mp hb with rfl | hb
     · exact False.elim (different rfl)
     · exact Or.inr (by simpa [OriginAllocationLedger.move, fresh,
-        FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval] using valid.room b hb)
+        FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval] using! valid.room b hb)
     · exact Or.inl (by simpa [OriginAllocationLedger.move, fresh,
-        FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval] using valid.room a ha)
+        FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval] using! valid.room a ha)
     · exact valid.separated a ha b hb different
   · intro r member
     change r ∈ OriginAllocationLedger.move base above ⟨depth, ⟨caller.next,

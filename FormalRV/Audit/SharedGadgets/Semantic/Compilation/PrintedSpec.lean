@@ -47,7 +47,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using hs
+  · have : s ≠ "dim" := by simpa [countS] using! hs
     rw [hv s, hargs s this]
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn

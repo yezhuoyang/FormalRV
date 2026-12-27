@@ -90,7 +90,7 @@ theorem emitted_expands (fuel : Nat) :
       ((initial.items.length + 1) + ((guarded.inside.items.length + 2) +
         (finalResult.items.length + 1))) fuel (LocalLowering.targetContext cfg {})
       generated.spine = .ok tree := by
-  simpa only [generated, FormalRV.QParamQEC.Syntax.Prog.spine, program_spine] using
+  simpa only [generated, FormalRV.QParamQEC.Syntax.Prog.spine, program_spine] using!
     (target_derivation fuel).expands
 
 theorem actual_bands : (GuardedTargetExecution.expand target.gadgets 32 8

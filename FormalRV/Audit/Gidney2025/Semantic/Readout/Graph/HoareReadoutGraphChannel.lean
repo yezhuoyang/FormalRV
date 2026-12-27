@@ -103,7 +103,7 @@ theorem selected (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     ReadoutGraphDensity.output_density F _ _ hc'] at h
   simpa only [inputState, outputState, indices, graphWord, reading, values,
     String.reduceEq, ite_false, ite_true, Ctx.lookupAmp, List.append_assoc,
-    List.cons_append, List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte] using h
+    List.cons_append, List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte] using! h
 
 theorem family (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (hr : c.recBase = v "top") (hg : Geometry v) (ht : v "top" ≤ v "cb")
@@ -166,7 +166,7 @@ theorem selected_pairs (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v
   apply linear_pair_of_pure_family L R _ (signedKet v b m) ?_ a a'
   intro x
   simpa only [L, R, familyKet, graphKet, signedKet, LinearMap.smul_apply, LinearMap.id_apply,
-    LinearMap.coe_mk, AddHom.coe_mk, inputState, outputState, superOf_eq_ket, smul_smul] using
+    LinearMap.coe_mk, AddHom.coe_mk, inputState, outputState, superOf_eq_ket, smul_smul] using!
     (selected F c v hc hr hg ht C rows x b m).2
 
 /-- Source rows also establish full record classicality for cross terms. -/
@@ -192,7 +192,7 @@ theorem classical_pairs (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c 
   intro x
   have h := (selected F c v hc hr hg ht C rows x b ⟨0, by positivity⟩).1
   simpa only [RecordPartition.ClassicalOn, L, R, graphKet, familyKet,
-    LinearMap.coe_mk, AddHom.coe_mk, inputState, superOf_eq_ket] using h
+    LinearMap.coe_mk, AddHom.coe_mk, inputState, superOf_eq_ket] using! h
 
 /-- Consume the same parsed row on arbitrary finite linear combinations of graph pairs.
 This includes mixed spectators and their correlations, provided the input has this form. -/

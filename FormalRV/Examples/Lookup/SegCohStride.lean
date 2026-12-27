@@ -211,7 +211,7 @@ theorem leafMatG_is_ctlMat_strided (dim W posB posS segL segS ctl z : Nat)
     by_cases hin : strideBit posB posS W z i = true
     · rw [ite_eq_left hin, ite_eq_left hin, Bool.xor_true]
     · rw [ite_eq_right hin, ite_eq_right hin]
-  · have hcf : f ctl = false := by simpa using hct
+  · have hcf : f ctl = false := by simpa using! hct
     rw [hcf, cond_false]
     by_cases hin : strideBit posB posS W z i = true
     · rw [ite_eq_left hin, Bool.xor_false]
@@ -692,9 +692,9 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
       rw [strideBit_at posB posS W (tv (wb + j)) m hps hm, hf]
       by_cases hb : Nat.testBit (tv (wb + j)) m = true
       · rw [ite_eq_left hb, hb, Bool.xor_true]
-      · have hb' : Nat.testBit (tv (wb + j)) m = false := by simpa using hb
+      · have hb' : Nat.testBit (tv (wb + j)) m = false := by simpa using! hb
         rw [ite_eq_right hb, hb', Bool.xor_false]
-    · have hu' : Nat.testBit ju 0 = false := by simpa using hu
+    · have hu' : Nat.testBit ju 0 = false := by simpa using! hu
       rw [hu', cond_false, Bool.and_false, Bool.xor_false, hf]
   · have hoff := sBasisAt_off_pos d W addrB ancB posB posS ct j
       (xorLowN W jy (ju * tv (wb + j))) jy ju i hin
@@ -706,7 +706,7 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
               else sBasisAt d W addrB ancB posB posS ct j jy ju i) = _
       rw [ite_eq_right (by rw [strideBit_off posB posS W (tv (wb + j)) i hin]
                      exact Bool.false_ne_true)]
-    · have hu' : Nat.testBit ju 0 = false := by simpa using hu
+    · have hu' : Nat.testBit ju 0 = false := by simpa using! hu
       rw [hu', cond_false]
 
 /-- **…SO THE REALISER CARRIES THE WHOLE `assumes` TO THE WHOLE `ensures`**, at an

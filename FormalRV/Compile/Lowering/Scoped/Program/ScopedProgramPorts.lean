@@ -113,7 +113,7 @@ theorem correct (d : Lowered cfg scope offset above depth gadgets decls serial b
         ib middle (leftReplay.nonempty nonempty) leftValid leftFloors (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors, leftPorts.trans rightPorts⟩
       simpa only [Lowered.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
 
 theorem of_replay
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)

@@ -21,7 +21,7 @@ def generate (before after : IdxExpr) : Option (Certificate before after) :=
     some ⟨.lit 0, by
       intro vars tables
       have equal := congrArg (fun e ↦ e.eval vars tables) same
-      simpa only [SymbolicLoopAffine.normal_eval, nexpr_eval, Nat.add_zero] using equal⟩
+      simpa only [SymbolicLoopAffine.normal_eval, nexpr_eval, Nat.add_zero] using! equal⟩
   else match after with
   | .add left right => do
       let earlier ← generate before left

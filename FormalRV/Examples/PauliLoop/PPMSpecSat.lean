@@ -78,7 +78,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
     h 0 (by rw [hbound]; exact Nat.two_pow_pos N)
   obtain ⟨-, hle⟩ := h0
   have hlk2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "n" = ((N : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hlk
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hlk
   have hd2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "dim"
       = ((dim : ℕ) : ℂ) := rfl
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle

@@ -40,7 +40,7 @@ theorem mix_preserves_cells (dim : Nat) (cells : List (Nat × Bool)) (ws : List 
     (ρ : DensityMat dim) (hρ : satCells dim cells ρ) :
     satCells dim cells (mix dim ws ρ) := by
   induction ws with
-  | nil => simpa only [mix_nil] using hρ
+  | nil => simpa only [mix_nil] using! hρ
   | cons w ws ih =>
       have ht := ih (fun v hv p hp => hfresh v (List.mem_cons_of_mem w hv) p hp)
       rw [mix_cons]
@@ -57,7 +57,7 @@ theorem xConj_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) :
       outerOf dim (update f w (!f w)) (update g w (!g w)) := by
   have h := embedU_X_pair dim w hw f g
   simpa only [c_eval, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, one_smul,
-    xConj] using h
+    xConj] using! h
 
 /-- Two fair branches at a fresh record are exactly the existing single-record
 mixture. This identity retains all off-diagonal entries of the data state. -/
@@ -67,8 +67,8 @@ theorem fresh_record_pair_mix (dim r : Nat) (hr : r < dim)
       (1 / 2 : ℂ) • outerOf dim (update f r true) (update g r true) =
       (1 / 2 : ℂ) • mix dim [r] (outerOf dim f g) := by
   rw [mix_cons, mix_nil, smul_add, xConj_outerOf dim r hr]
-  have hf0 : update f r false = f := by simpa only [hfr] using update_self f r
-  have hg0 : update g r false = g := by simpa only [hgr] using update_self g r
+  have hf0 : update f r false = f := by simpa only [hfr] using! update_self f r
+  have hg0 : update g r false = g := by simpa only [hgr] using! update_self g r
   rw [hf0, hg0, hfr, hgr, Bool.not_false]
 
 /-- Record-flip conjugation transports an arbitrary coherent finite family. -/
@@ -77,7 +77,7 @@ theorem xConj_superOf {ι : Type} (dim q : Nat) (hq : q < dim)
     xConj dim q (superOf dim S α F) =
       superOf dim S α (fun x => update (F x) q (!(F x q))) := by
   have h := superOf_transport (BasisAct.X dim q hq) S α F
-  simpa only [xConj, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, one_mul] using h
+  simpa only [xConj, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, one_mul] using! h
 
 /-- Purely linear record transport: a proved family channel extends through old
 record flips when its actual input predicate and data action commute with those flips. -/
@@ -93,7 +93,7 @@ theorem family_channel_mix {ι : Type} (dim : Nat) (C : BaseCom dim)
     c_eval C (mix dim old (superOf dim S α F)) =
       z • mix dim (old ++ fresh) (superOf dim S α (fun x => π (F x))) := by
   induction old generalizing F with
-  | nil => simpa only [mix_nil, List.nil_append] using hstep F hF
+  | nil => simpa only [mix_nil, List.nil_append] using! hstep F hF
   | cons q old ih =>
       have hq := hold q List.mem_cons_self
       have ht := fun r hr => hold r (List.mem_cons_of_mem _ hr)

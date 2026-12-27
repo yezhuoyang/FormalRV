@@ -248,7 +248,7 @@ theorem cuccaro_addConstGate_target_bit
   --     = (x + c).testBit i.
   have hsumfb := Adder.sumfb_eq_testBit_add_gen false x c i
   unfold Adder.sumfb at hsumfb
-  simpa [Bool.toNat] using hsumfb
+  simpa [Bool.toNat] using! hsumfb
 
 /-- **Read bit at position `q_start + 2*i + 2` for `i < bits` after the
 addConstGate**: equals `false` (restored to zero).

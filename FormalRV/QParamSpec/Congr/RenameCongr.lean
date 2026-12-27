@@ -681,9 +681,9 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
       | none => simp only [SpecBlock.rename, hpre, hpost, Option.map_none, Option.map_some]
       | some post =>
           have hpreV : b ∉ Assertion.varsOf pre := by
-            intro hc; exact hbl.2.1 (by simpa [hpre] using hc)
+            intro hc; exact hbl.2.1 (by simpa [hpre] using! hc)
           have hpostV : b ∉ Assertion.varsOf post := by
-            intro hc; exact hbl.2.2 (by simpa [hpost] using hc)
+            intro hc; exact hbl.2.2 (by simpa [hpost] using! hc)
           have hketV : b ∉ Ket.varsOf post.ket := hpostV
           simp only [SpecBlock.rename, hpre, hpost, Option.map_some,
             assertion_toVec_rename de a b hde pre hpreV fuel d1 d2 hd dim,
@@ -692,7 +692,7 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : b ∉ Writer.varsOf w := by
-                rw [hkw] at hketV; simpa [Ket.varsOf] using hketV
+                rw [hkw] at hketV; simpa [Ket.varsOf] using! hketV
               simp only [hw, Option.map_some]
               exact satisfiesWriter_rename de a b hde dim w hwv fuel d1 d2 hd _
           | none =>

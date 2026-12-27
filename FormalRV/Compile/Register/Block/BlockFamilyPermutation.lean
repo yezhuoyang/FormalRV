@@ -110,7 +110,7 @@ theorem isolate_selected (σ : Equiv.Perm (Fin (left + right)))
       coordinates P left a i := by
   simp only [isolate, Equiv.trans_apply, relabel_coordinates, Equiv.symm_apply_apply]
   have he := split_left ((split P left right).symm (a, b)) i
-  simpa only [Equiv.apply_symm_apply] using he.symm
+  simpa only [Equiv.apply_symm_apply] using! he.symm
 
 theorem matrix_isolate (c : Certificate P L) (left right : Nat)
     (σ : Equiv.Perm (Fin (left + right))) :

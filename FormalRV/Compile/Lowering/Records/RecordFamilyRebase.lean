@@ -39,8 +39,8 @@ theorem known (env : Environment) (offset : IdxExpr) (family : Family)
       RecordFamilies.Known env (.loop (base offset family)) taken := by
   simp only [RecordFamilies.Known, sites]
   constructor <;> intro valid s member certain i inside
-  · exact valid s member (by simpa [entry offset family s member, row] using certain) i inside
-  · exact valid s member (by simpa [entry offset family s member, row] using certain) i inside
+  · exact valid s member (by simpa [entry offset family s member, row] using! certain) i inside
+  · exact valid s member (by simpa [entry offset family s member, row] using! certain) i inside
 
 theorem cell (env : Environment) (offset : IdxExpr) (family : Family)
     (unused : IndexScope.absent family.binder offset = true)
@@ -97,7 +97,7 @@ theorem tracks_head
       have head : entry = first := (List.cons.inj shape).1
       subst entry
       refine ⟨(second, chunk) :: rest, initial, ?_, ?_, same⟩
-      · simpa only [List.map_cons] using congrArg (second :: ·) (List.cons.inj shape).2
+      · simpa only [List.map_cons] using! congrArg (second :: ·) (List.cons.inj shape).2
       · intro item member
         rcases List.mem_cons.mp member with rfl | member
         · exact equivalent chunk (represented _ List.mem_cons_self)

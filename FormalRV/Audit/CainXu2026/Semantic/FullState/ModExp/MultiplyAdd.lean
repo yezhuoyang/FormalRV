@@ -460,7 +460,7 @@ theorem pass_sum_value (F : Nat) (c : Ctx) (WE WM Y E M P C S : SExpr)
       · exact valN_pow _ _ _ _ _ 2 we (evalF_lit_any _ _ _ _)
           (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
       · apply valN_mod
-        · simpa only [Nat.shiftRight_eq_div_pow] using
+        · simpa only [Nat.shiftRight_eq_div_pow] using!
             valN_shr FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F ck (.var "y") (.mul (.var "k") (.var "wMul")) y
               (k * wm) (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
               (evalF_mul_nat _ _ _ _ _ k wm

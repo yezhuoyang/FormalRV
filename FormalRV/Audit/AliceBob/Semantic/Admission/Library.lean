@@ -51,7 +51,7 @@ theorem ab_libKP (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D) :
     (show CxGenvCongr.GenvAgree abGadgets g25SourceGadgets g25Names from ab_g25_environment)
     (ABK_g25 Q D) (fun g hg d hd ↦ ?_)
   have hmem : d ∈ abGadgets := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using List.find?_some hd
+  have hname : d.name = g := by simpa using! List.find?_some hd
   have hall := List.all_eq_true.mp ab_source_names d.name (List.mem_map_of_mem hmem)
   rw [hname] at hall
   simp only [Bool.or_eq_true, List.contains_iff_mem] at hall

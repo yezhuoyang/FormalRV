@@ -32,7 +32,7 @@ theorem generated_conditions (cfg : Config) (env : Environment) (result : Result
   have valid := operands item member
   cases measured : item.op with
   | prepare species source | frame target | conditional band target => trivial
-  | rotation spec => simpa only [measured, OperandConditions, LocalConditions] using valid
+  | rotation spec => simpa only [measured, OperandConditions, LocalConditions] using! valid
   | measure target reg source =>
       simp only [measured, OperandConditions] at valid
       exact ⟨valid.1, declaration_generated cfg result item target member measured, valid.2⟩
@@ -97,9 +97,9 @@ noncomputable def file_correct (cfg : Config) (env : Environment) (source : Sour
     input.logical input.distance accepted (generated_conditions cfg env result operands)
     (by intro c hc; rcases List.mem_singleton.mp hc with rfl; exact entry)
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [body, Option.getD_some] using valid.1
-  · simpa only [Result.file, program_spine] using valid.2
-  · simpa only [body, Option.getD_some] using
+  · simpa only [body, Option.getD_some] using! valid.1
+  · simpa only [Result.file, program_spine] using! valid.2
+  · simpa only [body, Option.getD_some] using!
       scope_checked cfg env source {} program width result input body size widthMatches
         accepted data physical records syndrome fuel
 

@@ -163,7 +163,7 @@ theorem portTarget_live {fam : String} {env : Env} {Γ : LState} {L : Ledger}
         · exfalso
           simp only [Env.ground] at hgf
           exact hfam (hf ▸ hgf)
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
       · cases h
   | .port e kind :: ops, t, h => by
       simp only [portTarget] at h
@@ -177,7 +177,7 @@ theorem portTarget_live {fam : String} {env : Env} {Γ : LState} {L : Ledger}
           have := hgood.ports s patch hs
           simp only [Env.ground, hlf, ite_true]
           exact this
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
       · cases h
 
 /-! ## §3. Walking programs -/

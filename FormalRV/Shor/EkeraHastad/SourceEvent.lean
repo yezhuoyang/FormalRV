@@ -66,7 +66,7 @@ theorem evalF_bmodAbsBody (de : DefEnv) (fuel : Nat) (c : Ctx)
     simp [bmodAbsBody, SExpr.evalF]
   rw [hi, hm, hh, evalF_sub_any, evalF_var_any, hnv, hm]
   have habs := congrArg (fun z : Int => (z : ℂ)) (bmodAbs_nat_eq_abs_cresid u n hn)
-  simpa [cmpHolds, Nat.cast_sub (Nat.le_of_lt (Nat.mod_lt u hn))] using habs
+  simpa [cmpHolds, Nat.cast_sub (Nat.le_of_lt (Nat.mod_lt u hn))] using! habs
 
 /-- A call to a definition with this exact parsed body computes `abs(cresid)`.
 The caller's variables, arrays, amplitudes, and registers are arbitrary. -/

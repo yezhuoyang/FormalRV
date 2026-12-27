@@ -71,7 +71,7 @@ theorem rd_sign_value (p : Nat × Nat) :
       apply valN_var
       have := ctxR_values c w hv p s
       rw [valsR_ne w p s h1 h2] at this
-      simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using this
+      simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! this
     have vk (fl : Nat) : SExpr.evalF l3Defs fl ((ctxR c p).withVar "k" (k : ℂ)) (.var "k") =
         (k : ℂ) := by
       apply valN_var; simp [Ctx.withVar, Ctx.lookupVar]

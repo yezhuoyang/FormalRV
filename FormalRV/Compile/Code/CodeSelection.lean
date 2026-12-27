@@ -90,7 +90,7 @@ theorem merged_unique (accepted : check source target = true)
         declaration.2.1 = code.name ∧ 0 < declaration.2.2 := by
   simp only [check, resolved, Option.any_some, Bool.and_eq_true] at accepted
   simpa only [mergedCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    beq_iff_eq] using accepted.2.2
+    beq_iff_eq] using! accepted.2.2
 
 theorem declared_exact (selection : source.codeDecl = some (name, distance))
     (found : declared source name = some code) (distance_eq : code.d = distance) :

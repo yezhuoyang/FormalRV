@@ -341,7 +341,7 @@ def babbushLookupAddValueSpecOn_holds
   constructor
   intro f hf
   obtain ⟨hctrl, hanc, hcarry, haddend, hTle, hover⟩ := hf
-  have hA0 : f (q_start + 2) = false := by simpa using haddend 0 hbits
+  have hA0 : f (q_start + 2) = false := by simpa using! haddend 0 hbits
   -- selection-lemma side conditions for the `W = 1` word at `q_start + 2`
   have S1 : ∀ i j, i < w → j < 1 → ancBase + i ≠ q_start + 2 + j := by
     intro i j hi hj
@@ -359,7 +359,7 @@ def babbushLookupAddValueSpecOn_holds
       (q_start + 2) = (T (decodeReg (fun i => addrBase + i) w f)).testBit 0 := by
     have h := unaryQROM_selects_word 1 T addrBase ancBase (q_start + 2) w 0 0 f
       S1 h_anc_addr S3 S4 S5 hanc 0 (by omega)
-    simpa [hctrl, hA0] using h
+    simpa [hctrl, hA0] using! h
   -- … leaves the carry-in clean …
   have hclean1 : EGate.applyNat (unaryQROM 1 T addrBase ancBase (q_start + 2) w 0 0) f
       q_start = false := by
@@ -384,7 +384,7 @@ def babbushLookupAddValueSpecOn_holds
     intro i hi
     by_cases hi0 : i = 0
     · subst hi0
-      simpa using hread
+      simpa using! hread
     · have h2i : (2 : Nat) ^ 1 ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
       rw [hfr (q_start + 2 * i + 2) (fun j hj => by omega)
             (fun i' hi' => by have := h_anc_blk i' hi'; omega),
@@ -601,7 +601,7 @@ theorem cuccaro_full_const_false (bits q : Nat) :
     rw [decodeReg_eq_zero (fun i => q + 2 * i + 1) bits (fun _ => false) (fun _ _ => rfl),
         decodeReg_eq_zero (fun i => q + 2 * i + 2) bits (fun _ => false) (fun _ _ => rfl)]
       at h
-    simpa using h
+    simpa using! h
   funext p
   by_cases hlow : p < q
   · exact cuccaro_n_bit_adder_full_frame_below bits q _ p hlow

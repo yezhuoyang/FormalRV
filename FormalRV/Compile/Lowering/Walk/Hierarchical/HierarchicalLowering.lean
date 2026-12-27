@@ -97,12 +97,12 @@ noncomputable def derive (cfg : Config) (state : State) (program : QParamPPMAST)
     | none => simp [lower, hi] at accepted
     | some index =>
         apply Lowered.embed hi
-        exact bodyIH (cfg.embedded index) state result (by simpa [lower, hi] using accepted)
+        exact bodyIH (cfg.embedded index) state result (by simpa [lower, hi] using! accepted)
   case app first second firstIH secondIH =>
     cases hl : LocalLowering.lower cfg state (.app first second)
     case ok output =>
       have equal : result = ⟨output.after, .local output⟩ := by
-        simpa only [lower, hl, Except.ok.injEq] using accepted.symm
+        simpa only [lower, hl, Except.ok.injEq] using! accepted.symm
       subst result
       exact .local hl
     cases ha : lower cfg state first with
@@ -113,14 +113,14 @@ noncomputable def derive (cfg : Config) (state : State) (program : QParamPPMAST)
         | ok b =>
             have equal : result = ⟨b.after, .seq a.output b.output⟩ := by
               simpa [lower, hl, ha, hb, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
             exact .seq (firstIH cfg state a ha) (secondIH cfg a.after b hb)
   case cond site body bodyIH =>
     cases hl : LocalLowering.lower cfg state (.cond site body)
     case ok output =>
       have equal : result = ⟨output.after, .local output⟩ := by
-        simpa only [lower, hl, Except.ok.injEq] using accepted.symm
+        simpa only [lower, hl, Except.ok.injEq] using! accepted.symm
       subst result
       exact .local hl
     cases hi : SourceIndex.lower site.idx with
@@ -139,7 +139,7 @@ noncomputable def derive (cfg : Config) (state : State) (program : QParamPPMAST)
                         ⟨LocalLowering.closeGuard state inside.after,
                           .guard band inside.output⟩ := by
                       simpa [lower, hl, hi, hs, hb, Except.bind, Bind.bind,
-                        Except.pure, Pure.pure] using accepted.symm
+                        Except.pure, Pure.pure] using! accepted.symm
                     subst result
                     exact .guard hi hs (bodyIH cfg state inside hb)
   all_goals

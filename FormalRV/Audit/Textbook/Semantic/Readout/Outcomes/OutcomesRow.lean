@@ -145,10 +145,10 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
                   (MapExpr.gen (.var "#i")))) (nE.eval env [] / 2)) venv 0 with
         | some x, some y => some (Com.useq x y) | _, _ => none) = _
   rw [toBaseCom_unrollAsc [] dim venv 0 _ (stageCom dim (bE.eval env []))
-        (fun k => by simpa using stage_lower_lit dim (bE.eval env []) (0 + k) fu env venv) _,
+        (fun k => by simpa using! stage_lower_lit dim (bE.eval env []) (0 + k) fu env venv) _,
       toBaseCom_unrollAsc [] dim venv 0 _
         (fun k => swp dim (bE.eval env [] + k) (bE.eval env [] + nE.eval env [] - 1 - k))
-        (fun k => by simpa using
+        (fun k => by simpa using!
           swapcell_lower_lit dim (bE.eval env []) (nE.eval env []) (0 + k) fu env venv) _]
   rfl
 
@@ -207,7 +207,7 @@ private theorem castList_eq_map (l : List ℕ) :
 theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     (hN : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)) :
     (SExpr.evalF de F c vanillaShorBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
-  have hN' : c.lookupVar "N" = (N : ℂ) := by simpa only [SExpr.evalF] using hN
+  have hN' : c.lookupVar "N" = (N : ℂ) := by simpa only [SExpr.evalF] using! hN
   have hcx : SExpr.evalF de F c vanillaShorBound
       = (((4 / (Real.pi ^ 2 * (invFact N : ℝ)) : ℝ)) : ℂ) := by
     simp only [vanillaShorBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,

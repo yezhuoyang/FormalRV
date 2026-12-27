@@ -141,7 +141,7 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     refine ⟨fun i hi ↦ ?_, ?_, fun k hk ↦ ?_⟩
     · have := hu _ (List.mem_append_left _ (List.mem_append_left _
         ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using this
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! this
     · rw [← hflag]
       exact hu _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))
     · exact hu _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))

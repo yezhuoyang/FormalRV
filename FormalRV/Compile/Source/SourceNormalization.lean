@@ -37,14 +37,14 @@ theorem program (accepted : checkFile source target = true)
     SourceLoopNormalization.check source.params p q = true := by
   exact SourceLoopNormalization.program (source := formals source target) (target := target)
     (loop_stage accepted)
-    (by simpa only [formals] using original) normalized
+    (by simpa only [formals] using! original) normalized
 
 theorem public_header (accepted : checkFile source target = true) :
     { target with gadgets := source.gadgets, progBody := source.progBody } = source := by
   have h := SourceLoopNormalization.header (loop_stage accepted)
   have retained := congrArg
     (fun f : SourceFile ↦ { f with gadgets := source.gadgets, progBody := source.progBody }) h
-  simpa only [formals] using retained
+  simpa only [formals] using! retained
 
 #verify_clean formal_stage
 #verify_clean loop_stage

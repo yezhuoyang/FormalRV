@@ -164,7 +164,7 @@ theorem future_fit (v : String → Nat) (h : Layout v) :
   · unfold flag ModAddBackRow.flagW; dsimp; unfold backBase at hs; omega
   rcases List.mem_append.mp hp with hp | hp
   · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; omega
-  · have hp' : p = (v "rslot",false) := by simpa using hp
+  · have hp' : p = (v "rslot",false) := by simpa using! hp
     subst p; exact hf
 
 theorem future_outside (v : String → Nat) (h : Layout v) :
@@ -178,7 +178,7 @@ theorem future_outside (v : String → Nat) (h : Layout v) :
   rcases List.mem_append.mp hp with hp | hp
   · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp
     dsimp; unfold backBase; omega
-  · have hp' : p = (v "rslot",false) := by simpa using hp
+  · have hp' : p = (v "rslot",false) := by simpa using! hp
     subst p; dsimp; unfold backBase at *; omega
 
 #verify_clean back_base_value

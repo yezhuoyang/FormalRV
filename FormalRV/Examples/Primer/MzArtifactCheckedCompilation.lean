@@ -43,7 +43,7 @@ theorem declared_resources (dim Q CB theta phaseNum phaseDen fuel : Nat)
     Q < dim ∧ CB + 2 ≤ dim ∧ Q + 1 ≤ CB := by
   have h := MzPPMSpecSat.mz_pre_reads checkedTarget_defs fuel dim
     (runEnv Q CB theta phaseNum phaseDen) [] hpre
-  simpa [nexpr_eval, runEnv] using h
+  simpa [nexpr_eval, runEnv] using! h
 
 theorem printed_denote (dim Q CB theta phaseNum phaseDen : Nat) :
     Synthesis.denote Synthesis.truncate [] 8 [] dim (.lit 0) (.lit 0) (.add r (.lit 1))
@@ -51,7 +51,7 @@ theorem printed_denote (dim Q CB theta phaseNum phaseDen : Nat) :
   change Obligation.ppmDenote [] 8 [] dim (.lit 0) (.lit 0) (.add r (.lit 1))
     (runEnv Q CB theta phaseNum phaseDen) MzPPMSpecSat.mzBodyP = _
   simpa only [r, nexpr_eval, runEnv, List.lookup, beq_self_eq_true, ite_true,
-    Bool.false_eq_true, ite_false, Nat.zero_add] using
+    Bool.false_eq_true, ite_false, Nat.zero_add] using!
     MzPPMSpecSat.mz_lowers [] [] dim (runEnv Q CB theta phaseNum phaseDen)
       (.lit 0) (.lit 0) (.add r (.lit 1))
 
@@ -66,7 +66,7 @@ theorem printed_input_channel (dim Q CB theta phaseNum phaseDen fuel : Nat)
     (by omega) (by omega) (by omega) (by omega) (by omega)
   have hh := MzPPMSpecSat.mz_input_clean checkedTarget_defs fuel dim
     (runEnv Q CB theta phaseNum phaseDen) [] (CB + 1) (by omega)
-    (by simpa [nexpr_eval, runEnv] using (show CB + 1 ≠ Q by omega))
+    (by simpa [nexpr_eval, runEnv] using! (show CB + 1 ≠ Q by omega))
   exact hh
 
 theorem printed_quantum_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)

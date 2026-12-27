@@ -38,11 +38,11 @@ theorem drop_error (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t)
     exact norm_uc_eval_controlled_Rz_sub_one q t hq ht hqt θ
   have h := norm_conjugation_sub_le (1 : DensityMat dim) U ρ hδ
   have hn : ‖(1 : DensityMat dim)‖ + ‖U‖ ≤ 2 := by
-    simpa only [one_add_one_eq_two] using add_le_add
+    simpa only [one_add_one_eq_two] using! add_le_add
       norm_one_le_one (norm_uc_eval_controlled_Rz_le_one q t hq ht hqt θ)
   calc
     _ ≤ (|θ| * (‖(1 : DensityMat dim)‖ + ‖U‖)) * ‖ρ‖ := by
-      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
     _ ≤ (|θ| * 2) * ‖ρ‖ :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn (abs_nonneg θ)) (norm_nonneg _)
     _ = (2 * |θ|) * ‖ρ‖ := by rw [mul_comm |θ| 2]
@@ -84,14 +84,14 @@ theorem region (dim D M cursor q t k : Nat) (hq : q < D) (ht : t < D) (hqt : q �
     ideal_lipschitz := ?_, junk_lipschitz := fun _ _ ↦ by simp }
   · intro ρ _
     simpa only [sourceCommand, RzTruncationPacket.error, id_eq, abs_neg,
-      abs_of_pos (div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) k))] using
+      abs_of_pos (div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) k))] using!
       drop_error dim q t hqdim htdim hqt (-(Real.pi / (2 : ℝ) ^ k)) ρ
   · intro w hw
     simp only [sourceCommand, ComFresh, BaseUCom.controlled_Rz, BaseUCom.Rz,
       BaseUCom.CNOT, BaseUCom.is_fresh]
     omega
   · intro σ τ
-    simpa only [sourceCommand, id_eq, one_mul] using
+    simpa only [sourceCommand, id_eq, one_mul] using!
       channel_lipschitz dim q t hqdim htdim hqt (-(Real.pi / (2 : ℝ) ^ k)) σ τ
 
 theorem packet (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor)

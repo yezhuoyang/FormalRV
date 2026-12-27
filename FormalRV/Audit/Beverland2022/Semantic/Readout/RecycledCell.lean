@@ -81,7 +81,7 @@ theorem beverland_readout_tail_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv
           outerOf dim (update (update f r true) q false)
             (update (update g r true) q false) := by
   refine ⟨_, ?_, hadamard_mzInto_pair_channel dim q r hq hr hqr f g hf hg⟩
-  simpa only [hqv, hrv] using beverland_readout_tail_lower dim aenv env off
+  simpa only [hqv, hrv] using! beverland_readout_tail_lower dim aenv env off
 
 #verify_clean beverland_readout_tail_present
 #verify_clean beverland_readout_tail_lower
@@ -286,7 +286,7 @@ theorem beverland_readout_cell_lower (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   dsimp only [Option.bind_some, Option.getD_some] at *
   apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
   · exact hF
-  · simpa only [nexpr_eval, Nat.add_assoc] using hT
+  · simpa only [nexpr_eval, Nat.add_assoc] using! hT
 
 /-- The actual source cell has precisely the two `stage` coefficients of the existing
 adaptive kernel, and its output labels retain the outcome and reset the reused wire. -/
@@ -317,7 +317,7 @@ theorem beverland_readout_cell_branch (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   refine ⟨Com.useq (bvFeedbackCom dim q R j u)
     (Com.useq (Com.embedU (BaseUCom.H q))
       (Com.useq (writeCell dim q (R + j)) (writeCell dim (R + j) q))), ?_, ?_⟩
-  · simpa only [hqv, hRv, hjv, huv] using
+  · simpa only [hqv, hRv, hjv, huv] using!
       beverland_readout_cell_lower dim aenv env off
   · rw [c_eval_useq, beverland_feedback_branch dim q R j u p hu hq
       (fun k _ ↦ by omega) f g hf hg, c_eval_smul,
@@ -349,7 +349,7 @@ theorem beverland_readout_history_next (R q j nA p : Nat) (hn : 0 < nA)
   intro t ht
   rw [hbase]
   have ht' : t < j % nA + 1 := by omega
-  simpa only [hrec] using
+  simpa only [hrec] using!
     beverland_readout_history_step (R + (j - j % nA)) q (j % nA) p hp hq f hf b t ht'
 
 /-- At the register boundary there are no preceding outcomes in the new register. -/
@@ -408,7 +408,7 @@ theorem beverland_readout_kernel_phase (w r x : Nat) :
       refine Finset.prod_congr rfl fun u _ ↦ ?_
       rw [hc u (r % 2 ^ u) (Nat.mod_lt _ (by positivity))]
     _ = _ := by
-      simpa only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] using
+      simpa only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] using!
         kern_phase_character ph ph_zero ph_add ph_shift ph_double ph_half w 0 0 r x
 
 /-- Exact inverse-Fourier coefficient for the mathematical adaptive kernel.

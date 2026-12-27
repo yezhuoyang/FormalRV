@@ -78,7 +78,7 @@ theorem vent_row_lib
     simp only [callEnv, hargsx]
     simp only [ventName, ventXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
-    simpa using hpre
+    simpa using! hpre
   case src =>
     intro Cs hCs
     rw [hg, hxs] at hCs

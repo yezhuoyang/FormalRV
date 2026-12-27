@@ -65,7 +65,7 @@ theorem ready (count trip : Nat) : ∀ c ∈ cursors count trip,
       have h := GuardedCycle.outputs_ready "LogicalAncilla" (trip * 2) (trip * 2)
         (context count trip) site (ExecutionMatch.finalPair (inside count trip) protocol)
         (by rw [final_pair]; simp) (cursors count trip) ih
-      simpa only [cursors, final_pair, Nat.add_mul, Nat.one_mul] using h
+      simpa only [cursors, final_pair, Nat.add_mul, Nat.one_mul] using! h
 
 def step (count trip : Nat) : DynamicReplay.Plan code target.mergedDecls (cursors count trip)
     (GuardedCycle.body (context count trip) site)

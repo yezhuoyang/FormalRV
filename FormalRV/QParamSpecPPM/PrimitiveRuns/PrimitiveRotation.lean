@@ -108,12 +108,12 @@ theorem allocated (dim : Nat) (r : RotSym) (hc : closedE r.exp = true) (he : dep
   rcases hz with hz | hz | hz | hz
   · have hp : rotToPPM site r = .nop := by
       simp [rotToPPM, hc, show r.exp.eval [] [] = 0 from hz]
-    simpa only [command, after, hz, hp] using AllocatedAs.nop cfg st aenv dim env
-  · simpa only [command, after, hz] using
+    simpa only [command, after, hz, hp] using! AllocatedAs.nop cfg st aenv dim env
+  · simpa only [command, after, hz] using!
       GenericFrameCapsule.depth_one_allocated cfg st aenv dim env site r hc hz
-  · simpa only [command, after, hz] using
+  · simpa only [command, after, hz] using!
       GenericQuarterCapsule.quarter_allocated cfg st aenv dim env site r hc hz
-  · simpa only [command, after, hz] using
+  · simpa only [command, after, hz] using!
       GenericTCapsule.t_allocated cfg st aenv dim env site r hc hz
 
 theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
@@ -125,13 +125,13 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
   have hd' : r.exp.eval env aenv = depth r := closedE_eval r.exp hc env aenv
   have hz : depth r = 0 ∨ depth r = 1 ∨ depth r = 2 ∨ depth r = 3 := by omega
   rcases hz with hz | hz | hz | hz
-  · simpa only [clean, command, junk, hz] using
+  · simpa only [clean, command, junk, hz] using!
       BuiltinRotationCapsules.depth_zero dim env aenv _ r (hd'.trans hz) []
-  · simpa only [clean, command, junk, hz] using
+  · simpa only [clean, command, junk, hz] using!
       GenericFrameCapsule.depth_one aenv dim env cfg.ancBase cfg.dataOff r (hd'.trans hz)
         hd.quantum hd.distinct hd.bounded []
   · simp only [ResourcesReady, hz] at hr
-    simpa only [clean, command, junk, hz, HCompilation.ancilla, HCompilation.record, Nat.add_zero, Nat.add_assoc] using
+    simpa only [clean, command, junk, hz, HCompilation.ancilla, HCompilation.record, Nat.add_zero, Nat.add_assoc] using!
       GenericQuarterCapsule.quarter cfg st aenv dim env site r (hd'.trans hz)
         hd.quantum hd.distinct hd.bounded hr.1 hr.2
   · cases hn : r.neg with
@@ -139,7 +139,7 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
       simp only [ResourcesReady, hz, hn, Bool.false_eq_true, ite_false] at hr
       obtain ⟨ha, hb, hf, hs⟩ := hr
       simpa only [clean, command, junk, hz, hn, Bool.false_eq_true, ite_false, HCompilation.ancilla, HCompilation.record,
-        TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
+        TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using!
         GenericTCapsule.positive cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded
           ha hb hs hf
@@ -147,7 +147,7 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
       simp only [ResourcesReady, hz, hn, ite_true] at hr
       obtain ⟨ha, hb, hf, hC, hs, hfA, hfB⟩ := hr
       simpa only [clean, command, junk, hz, hn, ite_true, HCompilation.ancilla, HCompilation.record,
-        TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
+        TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using!
         GenericTCapsule.negative cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded
           ha hb hC hs hf hfA hfB

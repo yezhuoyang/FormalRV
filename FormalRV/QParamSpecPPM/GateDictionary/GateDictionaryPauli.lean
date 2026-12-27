@@ -65,7 +65,7 @@ theorem kindFn_perm_distinct {P Q : PauliProduct} (hp : P.Perm Q)
     simp [kindFn, he, hnone]
   | some f =>
     have hf : f ∈ P := List.mem_of_find?_eq_some he
-    have hfi : f.qubit = i := by simpa using List.find?_some he
+    have hfi : f.qubit = i := by simpa using! List.find?_some he
     rw [← hfi, kindFn_of_mem_distinct P f hd hf,
       kindFn_of_mem_distinct Q f ((hp.map _).nodup_iff.mp hd) (hp.mem_iff.mp hf)]
 
@@ -182,7 +182,7 @@ theorem rotSym_axis_dictionary (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off :
         (pauliMatrix f.kind))).prod := by
   let P : PauliProduct := r.axis.map (fun f ↦
     ⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩)
-  have hP : (P.map PFactor.qubit).Nodup := by simpa [P, List.map_map] using hd
+  have hP : (P.map PFactor.qubit).Nodup := by simpa [P, List.map_map] using! hd
   have hW : ∀ f ∈ P, f.qubit < dim := by
     intro f hf
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hf

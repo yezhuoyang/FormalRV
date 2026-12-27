@@ -172,7 +172,7 @@ theorem twoTheta_satisfiable (hN : 1 < N) :
   have hN0 : (0:ℝ) < N := by linarith
   have h1 : (1:ℝ) ≤ Real.sqrt N := by
     have := Real.sqrt_le_sqrt hN.le
-    simpa using this
+    simpa using! this
   have hb1 : 1 / Real.sqrt N ≤ 1 := by rw [div_le_one (by linarith)]; linarith
   have hb2 : -1 ≤ 1 / Real.sqrt N := by
     have : (0:ℝ) ≤ 1 / Real.sqrt N := by positivity
@@ -190,7 +190,7 @@ theorem one_le_two_pow (n : ℕ) : (1:ℝ) ≤ (2:ℝ) ^ n := one_le_pow₀ (by 
 
 theorem one_le_sqrt_two_pow (n : ℕ) : (1:ℝ) ≤ Real.sqrt ((2:ℝ) ^ n) := by
   have := Real.sqrt_le_sqrt (one_le_two_pow n)
-  simpa using this
+  simpa using! this
 
 /-- The `Real.sin_arcsin` side conditions, DISCHARGED — at every `n`, no hypothesis. -/
 theorem arcsin_arg_bounds (n : ℕ) :

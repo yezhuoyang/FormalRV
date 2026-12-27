@@ -273,7 +273,7 @@ theorem factsHold_bind {env : Env} {F : List Fact} {v : String} (hv : v ∉ fact
   cases f with
   | nz e =>
       simp only [Fact.Holds] at hf' ⊢
-      rw [hag.eval (fun x hx ↦ hsub x (by simpa [Fact.freeVars] using hx))]
+      rw [hag.eval (fun x hx ↦ hsub x (by simpa [Fact.freeVars] using! hx))]
       exact hf'
   | range w lo hi =>
       simp only [Fact.Holds] at hf' ⊢

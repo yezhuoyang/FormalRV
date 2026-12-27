@@ -399,7 +399,7 @@ theorem outLabel_congr_z (w : String → Nat) (m Z Z' X Y o q : Nat)
   · rw [Nat.testBit_shiftRight, Nat.testBit_shiftRight,
       show w "cb" + bandWidth w + (q - (w "cb" + bandWidth w)) = q by omega, hz]
   · refine ite_congr rfl (fun _ ↦ ?_) (fun _ ↦ rfl)
-    simpa using hz
+    simpa using! hz
 
 /-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")

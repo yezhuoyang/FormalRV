@@ -66,7 +66,7 @@ include hQD in
 theorem libK : LibKP g25SourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ g25SourceGadgets := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using List.find?_some hd
+  have hname : d.name = g := by simpa using! List.find?_some hd
   exact all_ok Q D ae hQD g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
 open FormalRV.Audit.Gidney2025 in
@@ -80,7 +80,7 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
       AdmitL (CallKP g25SourceGadgets ae (K (u "top") D) 12) (SynthOK D ae) D ae env 0 R := by
   intro R hR
   have e : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using hv s
+    fun s ↦ by simpa [nexpr_eval] using! hv s
   obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, gD, topDim,
     expDlog, dlogAcc, accRes, resHelp, helpAddr, addrPP, ppTop, cbv, recs, recTop, recDim,
     dlogDim, accDim⟩ := N

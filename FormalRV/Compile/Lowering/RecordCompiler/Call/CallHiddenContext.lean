@@ -38,7 +38,7 @@ theorem mapAt (same : Apart counter a b) (m : MapExpr)
           intro equal
           apply free
           exact equal ▸ ((free_bound e name _ bound).mp member)
-        simpa [SourceScope.scalar, Ne.symm bound] using same.scalars name away
+        simpa [SourceScope.scalar, Ne.symm bound] using! same.scalars name away
   | table es =>
       simp only [Instrument.mapAt]
       cases member : es[i]? with
@@ -57,7 +57,7 @@ theorem called (same : Apart counter a b) (g : PPMGadget) (args : List GExpr)
     intro e member
     exact same.index e (fun used ↦ free.1 (List.mem_flatMap.mpr ⟨e, member, used⟩))
   refine ⟨?_, same.arrays, ?_⟩
-  · simpa only [Context.called, actuals] using
+  · simpa only [Context.called, actuals] using!
       (same.prepend (g.params.zip (args.map b.index))).scalars
   · simp only [Context.called, mapAt same m free.2, same.placement]
 

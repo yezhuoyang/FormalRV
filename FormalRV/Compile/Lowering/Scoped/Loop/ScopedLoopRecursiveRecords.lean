@@ -86,7 +86,7 @@ theorem execution_context
     (fun i ↦ (nodes i).records) transitions
   dsimp only at executed
   rw [last] at executed
-  exact ⟨nodes 0, by simpa only [origin] using initial, executed⟩
+  exact ⟨nodes 0, by simpa only [origin] using! initial, executed⟩
 
 theorem execution
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)

@@ -105,7 +105,7 @@ theorem winOK_of_b : ∀ (F : Nat) (env : VarEnv) (off cv av : Nat) (W : List Na
     | CX _ _ => trivial
     | H _ => trivial
     | Rz _ _ => trivial
-    | CCX _ _ _ => simpa [winOKB, WinOK] using h
+    | CCX _ _ _ => simpa [winOKB, WinOK] using! h
     | seq x y =>
         simp only [winOKB, Bool.and_eq_true] at h
         exact ⟨ih _ _ _ _ _ _ h.1, ih _ _ _ _ _ _ h.2⟩
@@ -210,7 +210,7 @@ theorem progOK_of_b {anc : GExpr} {W : List Nat} {Fw Fs : Nat} (hgs : GadgetsOK 
         by_cases hrz : ∃ q k, b = .Rz q k
         · obtain ⟨q, k, rfl⟩ := hrz; trivial
         · have hb : ∀ q k, b ≠ .Rz q k := fun q k e ↦ hrz ⟨q, k, e⟩
-          have hb' : callOK gs b = true := by simpa [callOK] using hc
+          have hb' : callOK gs b = true := by simpa [callOK] using! hc
           have e1 : progOKB slots gs gs' S ae bd anc W Fw Fs (F + 1) env off (.ctrl cw b) =
               (RzHeadFree b && decide (off + cw.eval env ae < bd) && !W.contains (off + cw.eval env ae) &&
                 noBindB cw anc b &&

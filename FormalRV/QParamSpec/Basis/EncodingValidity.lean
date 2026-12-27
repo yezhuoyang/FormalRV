@@ -40,7 +40,7 @@ theorem coset_offsets_eq_of_term_eq (bits cm N offset₁ offset₂ i j : Nat)
     (heq : (offset₁ + i * N) % 2 ^ bits = (offset₂ + j * N) % 2 ^ bits) :
     offset₁ = offset₂ := by
   simpa only [coset_term_residue bits cm N offset₁ i hfit h₁ hi,
-    coset_term_residue bits cm N offset₂ j hfit h₂ hj] using
+    coset_term_residue bits cm N offset₂ j hfit h₂ hj] using!
       congrArg (fun v ↦ v % N) heq
 
 /-- The validity condition rules out full padding for every nontrivial modulus. -/

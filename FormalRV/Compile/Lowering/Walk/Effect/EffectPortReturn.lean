@@ -24,7 +24,7 @@ theorem lookup_origin (effects : Flags) (older : List SymbolicPorts.Export)
     effects.ports = false ∧ SymbolicPorts.resolve index older = .ok patch := by
   cases h : effects.ports with
   | true => simp [returned, h, SymbolicPorts.resolve] at accepted
-  | false => exact ⟨rfl, by simpa [returned, h] using accepted⟩
+  | false => exact ⟨rfl, by simpa [returned, h] using! accepted⟩
 
 theorem inferred_lookup
     (d : SourceComposition.Derivation code decls gadgets fuel ctx program before target after)

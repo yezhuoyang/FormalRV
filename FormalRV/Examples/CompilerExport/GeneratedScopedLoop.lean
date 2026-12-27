@@ -90,7 +90,7 @@ theorem scope_current (env : Environment) (i : Nat) (inside : i < env.eval (.var
     (current env i).eval (.var "i") < (current env i).eval (.var "n")
   rw [current_index]
   exact ⟨Nat.zero_le _, by simpa [current, LoopBinderContext.environment,
-    EnvironmentTransport.bind, Environment.eval, nexpr_eval] using inside⟩
+    EnvironmentTransport.bind, Environment.eval, nexpr_eval] using! inside⟩
 
 theorem replay (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠ [])
     (valid : ∀ c ∈ inputs, ScopedSparseReplay.Invariant cfg offset 0 env

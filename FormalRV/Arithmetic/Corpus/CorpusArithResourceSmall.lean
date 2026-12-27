@@ -330,7 +330,7 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_X, ite_eq_left hb]
       rfl
-    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
+    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using! hb) _ _,
           FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
@@ -461,7 +461,7 @@ theorem pplWF_cost (ct wb ws Wv tv mv F : Nat) (eenv lenv : List (String × Nat)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_CX, ite_eq_left hb]
       rfl
-    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
+    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using! hb) _ _,
           FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl

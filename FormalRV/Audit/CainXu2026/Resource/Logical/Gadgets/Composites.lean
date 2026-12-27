@@ -418,7 +418,7 @@ theorem relocMajChain_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
-    [nE, accE, addE] hm rfl hsub majCost nv (by simpa using hnE)
+    [nE, accE, addE] hm rfl hsub majCost nv (by simpa using! hnE)
     (fun k =>
       FormalRV.QParamSpec.Core.Ledger.elab_ite_any
         (Q := fun c => c.costN? 0 lenv aenv = some majCost)
@@ -457,7 +457,7 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
-    [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using hnE)
+    [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using! hnE)
     (fun k =>
       FormalRV.QParamSpec.Core.Ledger.elab_ite_any
         (Q := fun c => c.costN? 0 lenv aenv = some umaCost)
@@ -492,9 +492,9 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 8) eenv hfind [nE, accE, addE] hm, hsub,
       show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv (by simpa using hnE))
+    (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv (by simpa using! hnE))
     (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
-      (by simpa using hnE))) ?_
+      (by simpa using! hnE))) ?_
   simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   -- `rot` and `meas` are `0 = 0` on both sides, which `simp` has already closed to `True`;
@@ -766,14 +766,14 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [addBaseE, cstE, nE] hm rfl hsub (maskCell cstv) hcell
   rw [show ((GExpr.lit (nE.eval eenv aenv)).eval eenv aenv
-              - (GExpr.lit 0).eval eenv aenv) = nv from by simpa using hnE] at hloop
+              - (GExpr.lit 0).eval eenv aenv) = nv from by simpa using! hnE] at hloop
   show (elabAt cxGadgets aenv (f + 2 + 2) eenv
     (Circ.call "cPrepConst" [addBaseE, cstE, nE] m)).costN? 0 lenv aenv = _
   rw [hloop]
   simp only [Option.some_inj, cPrepConstCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
+  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (ctrlE addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
@@ -817,14 +817,14 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [ctrlE, addBaseE, cstE, nE] hm rfl hsub (maskCell cstv) hcell
   rw [show ((GExpr.lit (nE.eval eenv aenv)).eval eenv aenv
-              - (GExpr.lit 0).eval eenv aenv) = nv from by simpa using hnE] at hloop
+              - (GExpr.lit 0).eval eenv aenv) = nv from by simpa using! hnE] at hloop
   show (elabAt cxGadgets aenv (f + 2 + 2) eenv
     (Circ.call "cPrepMasked" [ctrlE, addBaseE, cstE, nE] m)).costN? 0 lenv aenv = _
   rw [hloop]
   simp only [Option.some_inj, cPrepMaskedCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
+  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 /-! ### §13g The columns, welded -/
 

@@ -79,8 +79,8 @@ private theorem tensor_mul (n : Nat) (ps qs : List Pauli)
           cases qs with
           | nil => simp at hq
           | cons q qs =>
-              have hps : ps.length = n := by simpa using hp
-              have hqs : qs.length = n := by simpa using hq
+              have hps : ps.length = n := by simpa using! hp
+              have hqs : qs.length = n := by simpa using! hq
               simp only [List.zip_cons_cons, List.map_cons, List.prod_cons]
               rw [tensor_cons, tensor_cons]
               refine (reindexKron_mul (n := n) (tensor n ps) (tensor n qs)
@@ -121,7 +121,7 @@ private theorem tensor_identity (n : Nat) : tensor n (List.replicate n .I) = 1 :
 
 /-- The authoritative width-indexed identity denotes the matrix identity. -/
 theorem signedMatrix_identity (n : Nat) : signedMatrix n (PauliString.identity n) = 1 := by
-  simpa [signedMatrix, PauliString.identity, pauliAt, phaseScalar, tensor] using tensor_identity n
+  simpa [signedMatrix, PauliString.identity, pauliAt, phaseScalar, tensor] using! tensor_identity n
 
 /-- Left-to-right multiplication of signed strings preserves the same matrix product order. -/
 theorem signedMatrix_foldl (n : Nat) (words : List PauliString) (initial : PauliString)

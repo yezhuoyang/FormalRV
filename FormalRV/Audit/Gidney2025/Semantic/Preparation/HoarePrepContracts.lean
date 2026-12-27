@@ -113,7 +113,7 @@ theorem read_wires (F : Nat) (c : Ctx) (W : Nat)
 theorem read_cells (F : Nat) (c : Ctx) (W x : Nat) (e : SExpr)
     (hw : c.lookupVar "W" = (W : ℂ)) (he : SExpr.evalF gDefs F c e = (x : ℂ)) :
     writerCells gDefs F c (.ketE e readBand) = readCells W x := by
-  simpa only [Nat.zero_add, readCells] using cellsEq_ketE_stride gDefs F c e readBand
+  simpa only [Nat.zero_add, readCells] using! cellsEq_ketE_stride gDefs F c e readBand
     0 3 W x (read_wires F c W hw) (valN_toN he)
 
 theorem const_block (F : Nat) (c : Ctx) (v : String → Nat) :

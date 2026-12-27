@@ -44,12 +44,12 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth before source output)
       exact ScopedLeafSyntax.decoding cfg _ result.op plain offset above env gadgets fuel
   | conditional result =>
       simpa only [List.map_cons, List.map_nil, ProgramRelocation.program,
-        ← result.instruction_move offset above] using
+        ← result.instruction_move offset above] using!
         (result.move offset above).decoding env gadgets fuel 1 [] .skip .nil
   | familyConditional scope result =>
       exact result.decoding offset above env gadgets fuel 1 [] .skip .nil
   | seq a b ia ib =>
-      simpa only [List.map_append] using TargetContinuation.append ia ib
+      simpa only [List.map_append] using! TargetContinuation.append ia ib
 
 theorem Lowered.expands (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)

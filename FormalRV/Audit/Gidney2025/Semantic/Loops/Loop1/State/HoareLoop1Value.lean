@@ -84,7 +84,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
     have vY (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc prev = (j : ℂ) := by
-      simpa only [Nat.add_sub_cancel] using
+      simpa only [Nat.add_sub_cancel] using!
         valN_sub gDefs f cc _ _ (j + 1) 1 (vJ f) (evalF_lit_any _ _ _ _) (by omega)
     have vpow (f : Nat) : SExpr.evalF gDefs f cc power = ((2 ^ d : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _) (vD f)
@@ -93,7 +93,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       valN_mod _ _ _ _ _ _ _
         (valN_shr _ _ _ _ _ _ _ (vY f) (evalF_mul_nat _ _ _ _ _ _ _ (vprev f) (vW f)))
         (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (vW f)) (Nat.two_pow_pos _)
-    have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using hW1
+    have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using! hW1
     have hrec := ih F cc prev (.var "nP") (.var "mxW") (.var "DW") (.var "wW")
       (.var "i") (.var "x0") (.var "y") hT cW1 (vprev _) (vP _) (vM _) (vD _)
       (vW _) (vI _) (vX _) (vY _)
@@ -110,7 +110,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       ((x + windowSum T j p W1 d w i y) % 2 ^ d +
         delta T p W1 d w i j (y / 2 ^ (j * w) % 2 ^ w) % 2 ^ d) (2 ^ d)
       (evalF_add_nat _ _ _ _ _ _ _ hrec hlookup) (vpow _) (Nat.two_pow_pos _)
-    simpa only [windowSum, Finset.sum_range_succ, ← Nat.add_mod, Nat.add_assoc] using hval
+    simpa only [windowSum, Finset.sum_range_succ, ← Nat.add_mod, Nat.add_assoc] using! hval
 
 /-- The canonical pyLoop1 wrapper has the same checked accumulator value. -/
 theorem pyLoop1_app_value (F : Nat) (c : Ctx) (P M D W J I X Y : SExpr)
@@ -138,7 +138,7 @@ theorem pyLoop1_app_value (F : Nat) (c : Ctx) (P M D W J I X Y : SExpr)
       ++ c.vars }
   change SExpr.evalF gDefs (F + j + w + 8) cc _ = _
   apply pyLoop1At_app_value j F cc _ _ _ _ _ _ _ _ p mx d w i x y T hT W1
-    (by simpa [cc, Ctx.lookupVar] using hW1) <;>
+    (by simpa [cc, Ctx.lookupVar] using! hW1) <;>
     first | exact hx | simp [cc, evalF_var_any, Ctx.lookupVar]
 
 #verify_clean pyLoop1At_app_value

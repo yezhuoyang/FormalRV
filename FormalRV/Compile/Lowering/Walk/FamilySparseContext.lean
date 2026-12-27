@@ -78,7 +78,7 @@ theorem Invariant.factors (valid : Invariant cfg env ctx state cursor)
       some (TranslationValidation.groundTarget env target) := by
   apply FactorCompilation.list_sound cfg.code positive env ctx cursor cfg.base
     state.bindings.ports valid.scope source target
-  simpa only [valid.family, valid.dataFamily] using accepted
+  simpa only [valid.family, valid.dataFamily] using! accepted
 
 theorem Invariant.selector (valid : Invariant cfg env ctx state cursor)
     (reg : CReg) (index : IdxExpr) (band : Band)

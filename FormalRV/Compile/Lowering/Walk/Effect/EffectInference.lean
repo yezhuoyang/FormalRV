@@ -107,7 +107,7 @@ theorem checked_sound (table : Table) (checked : check gadgets table = true)
       have name := List.find?_some resolved
       have bound := List.all_eq_true.mp checked _ member
       apply branches_weaken ih
-      simpa only [body, beq_iff_eq.mp name] using bound
+      simpa only [body, beq_iff_eq.mp name] using! bound
   | guard inside selector ih => exact ih.guard _
 
 /-- No effect certificate is a theorem input. The source analysis constructs and validates it. -/

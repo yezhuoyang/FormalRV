@@ -293,7 +293,7 @@ theorem trip_geo (t : Nat) (ht : t < u "P" / u "K") : LaneGeo ((trips u).trip (r
     first
       | omega
       | exact Nat.succ_le_of_lt Nat.lt_two_pow_self
-      | exact HoareLoop1Coherent.stride_eq _ (by simpa using hu.D2)
+      | exact HoareLoop1Coherent.stride_eq _ (by simpa using! hu.D2)
   · -- the owner map
     exact LaneSys.withOwn_some (tripPre u t) (fun k k' q hk hk' hr hr' ↦
       trip_disj hu t ht k k' q hk hk' hr hr') q k
@@ -369,7 +369,7 @@ theorem tail_geo : LaneGeo (trips u).tail := by
     first
       | omega
       | exact Nat.succ_le_of_lt Nat.lt_two_pow_self
-      | exact HoareLoop1Coherent.stride_eq _ (by simpa using hu.D2)
+      | exact HoareLoop1Coherent.stride_eq _ (by simpa using! hu.D2)
   · exact LaneSys.withOwn_some (tailPre u) (fun k k' q hk hk' hr hr' ↦
       tail_disj hu k k' q hk hk' hr hr') q k
   · have hk : k < u "K" := hk

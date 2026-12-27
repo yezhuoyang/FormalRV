@@ -144,7 +144,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have hp2' : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
           ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
         valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-          (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using hk1 "w3")))
+          (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using! hk1 "w3")))
       have h1 := erv k hk
       rw [allLt_iff_de _ _ _ _ _ _ _ hp2'] at h1
       have h2 := h1 addr ha
@@ -156,11 +156,11 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
         simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
       rw [hf] at h2
       have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf
-        hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
+        hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hTa
         (by simp only [Symbolic.Env.update, withU2]; simp; omega)
-        (by simpa [Symbolic.Env.update] using hj) h2
+        (by simpa [Symbolic.Env.update] using! hj) h2
       simp only [tAk, tBk, Symbolic.Env.update, withU2] at r
-      simpa using r
+      simpa using! r
     have hN : RoundNum T (trip v u2) tanf tb := by
       refine ⟨g, hmodp, hple, hpt, hferm, hell, hmod, fun k2 hk2 ↦ ?_, fun k hk addr ha ↦ ?_,
         fun k hk addr ha ↦ ?_⟩
@@ -170,15 +170,15 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
         have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
         rw [hf] at h
         have r := (tabsAt_of_tripTables _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
-          (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-          (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
-          (by simpa [withK2, withU2] using hk2) (by simpa [withK2] using hj) h).2
+          (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+          (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
+          (by simpa [withK2, withU2] using! hk2) (by simpa [withK2] using! hj) h).2
         obtain ⟨r1, r2, r3, r4⟩ := r
         exact ⟨r1, r2, r3, r4⟩
       · have := (vals k hk addr ha).1
-        simpa [tAk, trip] using this
+        simpa [tAk, trip] using! this
       · have := (vals k hk addr ha).2
-        simpa [tBk, trip] using this
+        simpa [tBk, trip] using! this
     have htopT : trip v u2 "top" + trip v u2 "u2" * (2 * trip v u2 "W3b" *
         bandWidth (trip v u2)) + CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth (trip v u2) ≤ trip v u2 "cb" := by
       change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
@@ -218,7 +218,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
           simp [Symbolic.Env.update]),
         show fl - 1 + 1 = (F + 2 * v "W3b" + 3 + 7) + K + 2 by omega]
       have hta : ∀ n, ca.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
-        simpa [ca, Ctx.withVar, Ctx.lookupArr] using ht n
+        simpa [ca, Ctx.withVar, Ctx.lookupArr] using! ht n
       exact lookupVal_l3 tanf _ _ _ _ _ ca hta
     have hC : SExpr.evalF l3Defs fl ca (.app "lookup3cVal" [.var "i", .var "addr"]) =
         ((T.gr (v "i") ^ addr % T.pr (v "i") : Nat) : ℂ) := by
@@ -249,9 +249,9 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
         SExpr.evalF gDefs f cc (.var s) = (n : ℂ) := valN_var gDefs f cc s n ((hvh s).trans
           (by rw [hs]))
     have htc : ∀ n, cc.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
-      simpa [cc, Ctx.withVar, Ctx.lookupArr] using ht n
+      simpa [cc, Ctx.withVar, Ctx.lookupArr] using! ht n
     have hbc : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
-      simpa [cc, Ctx.withVar, Ctx.lookupArr] using hb n
+      simpa [cc, Ctx.withVar, Ctx.lookupArr] using! hb n
     have h3' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl _
       (by simp [SProp'.appsOf, SExpr.appsOf, tabNames]) _).mpr h3
     rw [show fl = (fl - 1) + 1 by omega] at h3'

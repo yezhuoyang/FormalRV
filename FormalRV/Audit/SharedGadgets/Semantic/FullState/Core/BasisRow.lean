@@ -232,7 +232,7 @@ theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
   have hrow := hb z (by rw [pow_dim_value de fuel dim c hd]; exact hz) hreq
     (word dim (p z) * (word dim (p z))ᴴ)
     (by rw [hA, basis_holds_iff de fuel dim _ P (p z) hd' (hP z) pre hAk]
-        simpa only [one_smul] using satCells_allCells_smul (hp z hz) 1)
+        simpa only [one_smul] using! satCells_allCells_smul (hp z hz) 1)
   change AssertionHolds de fuel _ dim b.ensures _ at hrow
   rw [hE, basis_holds_iff de fuel dim _ Q (q z) hd' (hQ z) post hEk] at hrow
   have hs := satCells_allCells (hq z hz) hrow

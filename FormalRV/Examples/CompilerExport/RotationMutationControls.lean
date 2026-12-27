@@ -43,7 +43,7 @@ theorem receipt_requires_check (source : SourceFile) (target : File)
     .ok c.structural.tree from c.structural.expanded]
   rw [hc] at h
   rw [c.structural.sourceBody, Option.getD_some]
-  simpa only [Bool.and_eq_true] using And.intro h c.structural.scope
+  simpa only [Bool.and_eq_true] using! And.intro h c.structural.scope
 
 def mutations : List (SourceFile × File) :=
   [(RotationWrongSign.source, RotationWrongSign.target),

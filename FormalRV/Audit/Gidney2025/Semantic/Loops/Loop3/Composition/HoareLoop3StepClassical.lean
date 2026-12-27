@@ -55,7 +55,7 @@ theorem command_classical (v : String → Nat) (h : StepLayout v) (aenv : ArrEnv
   apply classical_avoids
     (.useq (copyC v false) (copyC v true)) (by
       intro q hq
-      have hq' : q = v "rslot" := by simpa [strideWires] using hq
+      have hq' : q = v "rslot" := by simpa [strideWires] using! hq
       subst q
       exact .useq (HoareLoop3CoherentCopies.record_avoids v h false _ hr)
         (HoareLoop3CoherentCopies.record_avoids v h true _ hr))

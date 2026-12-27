@@ -164,7 +164,7 @@ theorem djF_exists_set_bit (a n : Nat) (h0 : a ≠ 0) (hlt : a < 2 ^ n) :
   rw [Nat.zero_testBit]
   by_cases hi : i < n
   · by_contra hb
-    exact hcon ⟨i, hi, by simpa using hb⟩
+    exact hcon ⟨i, hi, by simpa using! hb⟩
   · exact Nat.testBit_eq_false_of_lt
       (lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega)))
 
@@ -182,7 +182,7 @@ theorem djF_balanced (n a : Nat) (hn : 0 < n) (hlt : a < 2 ^ n) (h0 : a ≠ 0) :
   have hinj : Function.Injective (fun x : Nat => x ^^^ 2 ^ j) := by
     intro x y hxy
     have h := congrArg (fun z => z ^^^ 2 ^ j) hxy
-    simpa [hinv] using h
+    simpa [hinv] using! h
   have himg : (Finset.range (2 ^ n)).filter (fun x => ¬ (djF n a x = true))
       = ((Finset.range (2 ^ n)).filter (fun x => djF n a x = true)).image
           (fun x => x ^^^ 2 ^ j) := by
@@ -192,7 +192,7 @@ theorem djF_balanced (n a : Nat) (hn : 0 < n) (hlt : a < 2 ^ n) (h0 : a ≠ 0) :
     · rintro ⟨hy, hfy⟩
       refine ⟨y ^^^ 2 ^ j, ⟨Nat.xor_lt_two_pow hy h2j, ?_⟩, hinv y⟩
       rw [djF_flip a n j y hjn hja]
-      simpa using hfy
+      simpa using! hfy
     · rintro ⟨x, ⟨hx, hfx⟩, rfl⟩
       refine ⟨Nat.xor_lt_two_pow hx h2j, ?_⟩
       rw [djF_flip a n j x hjn hja, hfx]

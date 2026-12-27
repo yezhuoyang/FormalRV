@@ -130,7 +130,7 @@ theorem lab6_adm (M : Nat) (x : Nat × Nat) : AdmR u (lab6 T u M x) := by
     rw [hoff _ (by omega) (by omega)]
     unfold L3 mzOut
     have e := HoareMzFramedRow.lout_rail (vM u) (railW (vM u) (L2 u x.1 (eA T u x)))
-      (bitWord (L2 u x.1 (eA T u x)) (vM u "dim")) k (by simpa [vM] using hk)
+      (bitWord (L2 u x.1 (eA T u x)) (vM u "dim")) k (by simpa [vM] using! hk)
     simp only [vM] at e; simp at e
     rw [show u "accBase" + 1 + 3 * k = u "accBase" + 1 + 3 * k from rfl] at *
     exact e

@@ -275,7 +275,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
         intro f
         have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hrec : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
           (SExpr.app "carryAt"
             [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"])

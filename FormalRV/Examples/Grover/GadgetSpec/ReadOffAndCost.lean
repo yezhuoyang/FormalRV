@@ -311,7 +311,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n ≥ 3`: the chain, the phase kick, and the uncompute ──
     have hn3 : 3 ≤ nE.eval env aenv := by
       have h0 : (nE.eval env aenv - 2) ≠ 0 := by
-        simpa [GPred.eval, nexpr_eval] using hb
+        simpa [GPred.eval, nexpr_eval] using! hb
       omega
     have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
     rw [ite_eq_left hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
@@ -352,7 +352,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n = 2`: the `ite` erases the chain, and `2(n−2) = 0` ──
     have hn2 : nE.eval env aenv = 2 := by
       have h0 : (nE.eval env aenv - 2) = 0 := by
-        simpa [GPred.eval, nexpr_eval] using hb
+        simpa [GPred.eval, nexpr_eval] using! hb
       omega
     rw [ite_eq_right hb, hn2]
     rfl
@@ -424,11 +424,11 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
         by_cases hk : sv.testBit k = true
         · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_left hk]
+              simpa [GPred.eval, nexpr_eval] using! hk), ite_eq_left hk]
           rfl
         · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_right hk]
+              simpa [GPred.eval, nexpr_eval] using! hk), ite_eq_right hk]
           rfl)]
   simp [nexpr_eval, zeroBits]
 

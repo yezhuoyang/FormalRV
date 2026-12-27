@@ -190,7 +190,7 @@ theorem lout_rec (v : String → Nat) (hg : Geometry v) (x z k : Nat) (hk : k < 
     lout v x z (v "cb" + k) = x.testBit k := by
   unfold lout clear
   rw [foldl_setAtBit_notMem]
-  · simpa only [Nat.one_mul] using
+  · simpa only [Nat.one_mul] using!
       writeBits_stride_at (v "cb") 1 x Nat.one_pos (v "W") (spect v z) k hk
   · intro hm
     obtain ⟨i, hi, he⟩ := (rail_mem v _).mp hm
@@ -203,7 +203,7 @@ theorem lout_off (v : String → Nat) (x z q : Nat)
   rw [foldl_setAtBit_notMem]
   · apply writeBits_stride_off
     intro k hk
-    simpa only [Nat.one_mul] using (hq k hk).2
+    simpa only [Nat.one_mul] using! (hq k hk).2
   · intro hm
     obtain ⟨k, hk, he⟩ := (rail_mem v q).mp hm
     exact (hq k hk).1 he
@@ -551,7 +551,7 @@ theorem extend_row {dim : Nat} {C : BaseCom dim} {L M I O : List (Nat × Bool)}
   · intro p hp
     by_cases hmm : p ∈ M
     · exact List.mem_append_left _ hmm
-    · exact List.mem_append_right _ (List.mem_filter.mpr ⟨hp, by simpa using hmm⟩)
+    · exact List.mem_append_right _ (List.mem_filter.mpr ⟨hp, by simpa using! hmm⟩)
 
 /-- the row's spectator condition: off the measured rail and off the records -/
 def railAvoid (v : String → Nat) (q : Nat) : Prop :=

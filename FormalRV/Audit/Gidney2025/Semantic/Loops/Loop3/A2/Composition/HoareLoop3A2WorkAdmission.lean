@@ -35,7 +35,7 @@ theorem zero (F : Nat) (c : Ctx) (v : String → Nat)
     ∀ i < v "ell" + 1, label F c p (v "helpBase" + 3 * i) = false := by
   intro i hi
   apply meets F c v hv h p (_, _)
-  simpa only [Nat.zero_testBit] using List.mem_append_left
+  simpa only [Nat.zero_testBit] using! List.mem_append_left
     (rider v p.2.2.1 p.2.2.2.1 p.2.1 ++ records v)
     (operand_mem v p.2.2.2.2 i hi)
 

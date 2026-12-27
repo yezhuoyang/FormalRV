@@ -103,7 +103,7 @@ theorem labZ_adm (f : Nat → Bool) (hf : QAdm Q f) (q : Nat) (hq : q < Q.dim) :
       (by left; simp only [rail0, Qr_gradBase, Qr_g] at hj ⊢; omega),
       HoareQftMeasureState.lab_rail0 _ G0 _ _ _ _ j hj]
     have := hf.1 (3 * j) (by simp at hj; omega)
-    unfold rail0; simpa using this.symm
+    unfold rail0; simpa using! this.symm
   · rw [QftMeasureFramed.labZ_named _ _ _ _ _ _ _
       (by left; simp only [rail1, Qr_gradBase, Qr_g] at hj ⊢; omega),
       HoareQftMeasureState.lab_rail1 _ _ _ _ _ j hj, Nat.zero_testBit]
@@ -125,7 +125,7 @@ theorem labZ_adm (f : Nat → Bool) (hf : QAdm Q f) (q : Nat) (hq : q < Q.dim) :
       HoareQftMeasureState.lab_zero _ _ _ _ _ _ (fun t ht ↦ by simp at ht ⊢; omega)
         (fun t ht ↦ by simp at ht ⊢; omega) (fun t ht ↦ absurd ht (Nat.not_lt_zero _)),
       hf.2 j hj]
-  · rw [QftMeasureFramed.labZ_spect _ _ _ _ _ _ _ (by simpa using hq)
+  · rw [QftMeasureFramed.labZ_spect _ _ _ _ _ _ _ (by simpa using! hq)
       (QftMeasureFramed.not_named Q q ho 0), testBit_bitWord _ _ _ hq]
 
 end labels
@@ -253,7 +253,7 @@ theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     rw [show Q.gradBase + 1 + 3 * i = rail1 (Qr Q r) i by unfold rail1; simp only [Qr_gradBase]; ring,
       QftMeasureFramed.labZ_named _ _ _ _ _ _ _
         (by left; unfold rail1; simp only [Qr_gradBase, Qr_g]; omega),
-      HoareQftMeasureState.lab_rail1 _ _ _ _ _ i (by simpa using hi), Nat.zero_testBit]
+      HoareQftMeasureState.lab_rail1 _ _ _ _ _ i (by simpa using! hi), Nat.zero_testBit]
   rw [gU_vec Q.dim Q.gradBase Q.g (fun i hi ↦ band_fit Q i hi hd) _ hband, Finset.smul_sum]
   unfold outV
   rw [sum_SS]

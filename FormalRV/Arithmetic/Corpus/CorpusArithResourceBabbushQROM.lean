@@ -98,7 +98,7 @@ theorem leafCell_cost (F SEL WB WS TV : Nat) (env : VarEnv) (aenv : ArrEnv) (mas
       FormalRV.QParam.elab_ite_false bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask (GExpr.var "j")).eval (("j", k) :: env) aenv = false from by
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
-          rw [hm]; simpa using h) _ _]
+          rw [hm]; simpa using! h) _ _]
     rfl
 
 theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv) (mask : GExpr)
@@ -123,7 +123,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
             (GExpr.sub (GExpr.sub (GExpr.lit NW) (GExpr.lit 1)) (GExpr.var "j"))).eval
               (("j", k) :: env) aenv = false from by
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
-          rw [hm]; simpa using h) _ _]
+          rw [hm]; simpa using! h) _ _]
     rfl
 
 /-- the `clifford` line as a VALUE — `popc(nWord, T[tOff+v])`.  `hTc` is the SPEC-side table
@@ -690,11 +690,11 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + Vv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hv' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "v" = ((Vv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hv
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hv
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -705,7 +705,7 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
         valN_toN (evalF_add_nat bqD (F+1) _ _ _ (TOv + Vv) j
           (evalF_add_nat bqD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
           (valN_var _ _ _ _ _ hk'))]
-      simpa [Ctx.withVar] using hTc (TOv + Vv + j)
+      simpa [Ctx.withVar] using! hTc (TOv + Vv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^Dv)
@@ -725,9 +725,9 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -736,7 +736,7 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       rw [evalF_idx_any,
         valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hk'))]
-      simpa [Ctx.withVar] using hTc (TOv + j)
+      simpa [Ctx.withVar] using! hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^NAv)
@@ -756,9 +756,9 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
     have hto' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
     have hv' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "v" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "v" ((j : ℕ) : ℂ))
@@ -767,7 +767,7 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       rw [evalF_idx_any,
         valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hv'))]
-      simpa [Ctx.withVar] using hTc (TOv + j)
+      simpa [Ctx.withVar] using! hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "v" _ _ (2^NAv)

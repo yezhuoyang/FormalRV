@@ -173,7 +173,7 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
     (fun i j hi hj h => by simp only [mmAccW] at h; omega)
     (fun i j hi hj h => by simp only [mmMulW] at h; omega)
     (fun i j hi hj => by show 2*i + 3 ≠ 2*2 + 3 + j; omega) 2 (le_refl _) 0 (by omega)).1
-  simpa using h
+  simpa using! h
 
 /-! ## §4 `mmStep` — and the environment question again
 
@@ -280,7 +280,7 @@ theorem mmInPlaceG_middle_is_not_trivial :
     (fun i j hi hj h => by simp only [mmAccW] at h; omega)
     (fun i j hi hj h => by simp only [mmMulW] at h; omega)
     (fun i j hi hj => by show 2*i + 3 ≠ 2*1 + 3 + j; omega) 1 (le_refl _) 0 (by omega)).1
-  simpa using h
+  simpa using! h
 
 /-! ### §6a The two fuel lifts -/
 

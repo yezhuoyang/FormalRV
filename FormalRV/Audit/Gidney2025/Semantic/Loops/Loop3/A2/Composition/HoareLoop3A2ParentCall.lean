@@ -50,7 +50,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
   intro n
   by_cases hn : n = "top"
   · subst n; simp [context, values, Ctx.withVar, Ctx.lookupVar]
-  · simpa [context, values, hn, Ne.symm hn, Ctx.withVar, Ctx.lookupVar] using
+  · simpa [context, values, hn, Ne.symm hn, Ctx.withVar, Ctx.lookupVar] using!
       HoareLoop3StepUse.context_values c v j k hv n
 
 theorem argument_values (v : String → Nat) (j k : Nat) (aenv : ArrEnv) :
@@ -71,7 +71,7 @@ theorem requires (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     simpa only [HoareLoop3RecordGuard.stepRow, SProp'.holds, evalF_add_any,
       evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_var_any, evalF_lit_any,
       context, Ctx.withVar, Ctx.lookupVar, List.find?_cons, String.reduceBEq,
-      Option.map_some, Option.getD_some] using old
+      Option.map_some, Option.getD_some] using! old
   have bound : SProp'.holds gDefs F (context c v j k)
       (.cmp .le (.var "top") (.var "rslot")) :=
     holds_le _ _ _ _ _ (v "recBase") (slot v j k)

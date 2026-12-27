@@ -95,7 +95,7 @@ theorem bandReadsProb_eq_finite_fibre_sum {ι β : Type} [Fintype β] [Decidable
     rw [Fin.val_inj, e.apply_eq_iff_eq]
   have h := bandReadsProb_eq_fibre_sum dim ws v S α basis read
     (fun a ↦ (e (label a)).val) (Fintype.card β) hw hread
-    (fun a ha b hb ↦ by simpa only [he a b] using hcollision a ha b hb)
+    (fun a ha b hb ↦ by simpa only [he a b] using! hcollision a ha b hb)
     (fun a _ ↦ (e (label a)).isLt)
   rw [h]
   symm

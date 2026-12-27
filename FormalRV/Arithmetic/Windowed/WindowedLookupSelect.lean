@@ -141,7 +141,7 @@ theorem mem_addrFlips (w u x : Nat) :
     by_cases hbit : u.testBit i
     · rw [ite_eq_left hbit] at hsome; exact absurd hsome (by simp)
     · rw [ite_eq_right hbit] at hsome
-      exact ⟨i, hi, by simpa using hbit, (Option.some_inj.mp hsome).symm⟩
+      exact ⟨i, hi, by simpa using! hbit, (Option.some_inj.mp hsome).symm⟩
   · rintro ⟨i, hi, hbit, rfl⟩
     exact ⟨i, List.mem_range.mpr hi, by rw [hbit]; simp⟩
 

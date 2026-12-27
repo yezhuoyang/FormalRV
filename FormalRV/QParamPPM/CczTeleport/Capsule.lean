@@ -330,7 +330,7 @@ theorem resetCom_conj {x y z : Fin dim} {rx ry rz : Nat} {U : Square dim}
     ⟨mzInto_commutes (hU x (by simp)) (hU rx (by simp)),
       mzInto_commutes (hU y (by simp)) (hU ry (by simp)),
       mzInto_commutes (hU z (by simp)) (hU rz (by simp))⟩ ρ
-  simpa only [conjBy] using h
+  simpa only [conjBy] using! h
 
 /-! ## The branch operators after the classical steps -/
 
@@ -654,7 +654,7 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
     fun C hC WJ hWJ w hw ↦ hC w (nDJ w (hWJ w hw))
   have G1L : ∀ p, LocalJ WJ₁ (G₁ J₁ p) := by
     intro p; unfold G₁; split
-    · simpa only [Function.comp_id] using hJ₁
+    · simpa only [Function.comp_id] using! hJ₁
     · exact LocalJ.id _
   have G2L : ∀ p, LocalJ (WJ₁ ++ WJ₂) (G₂ J₁ J₂ p) := by
     intro p; unfold G₂; split

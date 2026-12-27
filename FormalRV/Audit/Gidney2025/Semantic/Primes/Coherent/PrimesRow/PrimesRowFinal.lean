@@ -136,8 +136,8 @@ theorem p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : A
   unfold Block
   rw [prow_binders]
   intro α hr
-  exact p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
+  exact p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
 
 /-- the framed `gPrimes` row at the prime loop, from each prime's parsed row -/
 theorem p_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

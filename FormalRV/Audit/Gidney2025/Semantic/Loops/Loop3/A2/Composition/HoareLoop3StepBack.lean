@@ -63,7 +63,7 @@ theorem back_vals (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v
   by_cases h4 : n = "rOff"
   · subst n; simp [backCtx, backVals, Ctx.lookupVar]
   simpa [backCtx, backVals, Ctx.lookupVar, h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hv n
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hv n
 
 /-- The parsed add-back row at its placement. -/
 theorem back_rows (B : Nat) (c : Ctx) (v : String → Nat)
@@ -371,7 +371,7 @@ theorem uncopy_stage (R : Nat) (c : Ctx) (v : String → Nat) (h : StepLayout v)
       rw [one_smul]
       exact congrArg _ (uncopy_pair R c v h f f'))
     sigma (fun _ _ _ ↦ ⟨trivial, trivial⟩) T w Fl Gl (fun _ _ _ ↦ ⟨trivial, trivial⟩) he
-  simpa only [List.nil_append, mul_one] using stage
+  simpa only [List.nil_append, mul_one] using! stage
 
 /-- One branch of a record band, as a linear map. -/
 noncomputable def branchLin (dim base width : Nat) (m : Fin (2 ^ width)) :

@@ -103,9 +103,9 @@ noncomputable def Compared.construct (d : Compared left right) (code : CodeBlock
       refine ⟨.seq (.atom (pair.left.data.action ctx)) ih.first,
         .seq (.atom (pair.right.data.action ctx)) ih.second,
         .primitive (pair.left.equal.symm ▸ pair.left.data.kind)
-          (by simpa only [pair.left.equal] using pair.left.data.decoded ctx) ih.firstDecoding,
+          (by simpa only [pair.left.equal] using! pair.left.data.decoded ctx) ih.firstDecoding,
         .primitive (pair.right.equal.symm ▸ pair.right.data.kind)
-          (by simpa only [pair.right.equal] using pair.right.data.decoded ctx) ih.secondDecoding,
+          (by simpa only [pair.right.equal] using! pair.right.data.decoded ctx) ih.secondDecoding,
         .cons (.atom ?_) ih.compatible, ?_⟩
       · rw [pair.actions ctx]
         exact TargetReplayEquivalence.atom_refl _

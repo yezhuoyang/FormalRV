@@ -42,13 +42,13 @@ theorem join {keys : List Key} {a a' b b' x x' y y' : List Lease}
   obtain ⟨rf, ri, ro, rd⟩ := right.partition
   refine ⟨lf ++ rf, ?_, ?_, ?_⟩
   · exact (li.append ri).trans (by
-      simpa only [List.append_assoc] using
+      simpa only [List.append_assoc] using!
         (List.Perm.append_left lf (List.perm_append_comm (l₁ := x) (l₂ := rf))).append_right y)
   · exact (lo.append ro).trans (by
-      simpa only [List.append_assoc] using
+      simpa only [List.append_assoc] using!
         (List.Perm.append_left lf (List.perm_append_comm (l₁ := x') (l₂ := rf))).append_right y')
   · intro key member present
-    rcases List.mem_append.mp (by simpa only [List.map_append] using present) with l | r
+    rcases List.mem_append.mp (by simpa only [List.map_append] using! present) with l | r
     · exact ld key member l
     · exact rd key member r
 

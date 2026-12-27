@@ -79,28 +79,28 @@ theorem enter (cfg : Config) (state : State) (binder : String) (value : Nat)
       (CheckedExecution.sourceContext (EnvironmentTransport.bind env binder value))
       state cursor := by
   obtain ⟨⟨⟨⟨⟨unused, baseFree⟩, physical⟩, record⟩, syndrome⟩, logical⟩ :=
-    (by simpa only [hygienic, Bool.and_eq_true_iff] using hygiene)
+    (by simpa only [hygienic, Bool.and_eq_true_iff] using! hygiene)
   obtain ⟨portsFree, recordsFree⟩ := Bool.and_eq_true_iff.mp unused
   let previous := (env.vars.lookup binder).getD 0
   have equivalent := EnvironmentTransport.bind_equivalent env binder previous rfl
   refine ⟨?_, ?_⟩
-  · simpa only [LoopBinderContext.eval_free env binder value _ logical] using valid.bound
+  · simpa only [LoopBinderContext.eval_free env binder value _ logical] using! valid.bound
   refine ⟨⟨⟨?_, rfl, ?_, ?_⟩, ?_, rfl⟩, valid.exact.family, valid.exact.dataFamily,
     ?_, ?_, ?_, ?_, valid.exact.names⟩
   · funext name; exact SourceScope.scalar_lookup _ _
-  · simpa only [LoopBinderContext.eval_free env binder value _ baseFree] using
+  · simpa only [LoopBinderContext.eval_free env binder value _ baseFree] using!
       valid.exact.bindings.scope.placement
   · exact LoopBinderContext.ports env binder previous value _ _ _ portsFree
       (equivalent.ports.mpr valid.exact.bindings.scope.ports)
   · exact LoopBinderContext.records env binder previous value _ _ recordsFree
       (equivalent.records.mpr valid.exact.bindings.records)
-  · simpa only [LoopBinderContext.eval_free env binder value _ record] using
+  · simpa only [LoopBinderContext.eval_free env binder value _ record] using!
       valid.exact.recordCeiling
-  · simpa only [LoopBinderContext.eval_free env binder value _ physical] using
+  · simpa only [LoopBinderContext.eval_free env binder value _ physical] using!
       valid.exact.physicalFloor
-  · simpa only [LoopBinderContext.eval_free env binder value _ syndrome] using
+  · simpa only [LoopBinderContext.eval_free env binder value _ syndrome] using!
       valid.exact.syndromeFloor
-  · simpa only [LoopBinderContext.eval_free env binder value _ record] using valid.exact.recordFloor
+  · simpa only [LoopBinderContext.eval_free env binder value _ record] using! valid.exact.recordFloor
 
 theorem Result.exit (result : Result cfg state serial binder lo hi source)
     (env : Environment) (cursor : Cursor) (records : List RecordFamilies.Export)
@@ -122,14 +122,14 @@ theorem Result.exit (result : Result cfg state serial binder lo hi source)
     CallSubstitution.index_eval env [(binder, result.lower)] index
   refine ⟨?_, ⟨⟨?_, rfl, ?_, ports⟩, tracked, rfl⟩,
     valid.exact.family, valid.exact.dataFamily, ?_, ?_, ?_, ?_, valid.exact.names⟩
-  · simpa only [Result.close, evaluated] using valid.bound
+  · simpa only [Result.close, evaluated] using! valid.bound
   · funext name; exact SourceScope.scalar_lookup _ _
-  · simpa only [LoopBinderContext.eval_free env binder _ _ baseFree] using
+  · simpa only [LoopBinderContext.eval_free env binder _ _ baseFree] using!
       valid.exact.bindings.scope.placement
-  · simpa only [Result.close, evaluated] using valid.exact.recordCeiling
-  · simpa only [Result.close, evaluated] using valid.exact.physicalFloor
-  · simpa only [Result.close, evaluated] using valid.exact.syndromeFloor
-  · simpa only [Result.close, evaluated] using valid.exact.recordFloor
+  · simpa only [Result.close, evaluated] using! valid.exact.recordCeiling
+  · simpa only [Result.close, evaluated] using! valid.exact.physicalFloor
+  · simpa only [Result.close, evaluated] using! valid.exact.syndromeFloor
+  · simpa only [Result.close, evaluated] using! valid.exact.recordFloor
 
 noncomputable def Result.decoding (result : Result cfg state serial binder lo hi source)
     (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
@@ -173,7 +173,7 @@ theorem Result.correct (result : Result cfg state serial binder lo hi source)
     have zero : i = 0 := by rw [result.count env] at inside; omega
     subst i
     simpa only [cursors, LoopBinderContext.environment, Nat.add_zero, ↓reduceIte]
-      using histories
+      using! histories
   refine ⟨after, ?_, ?_⟩
   · have retained := CompiledLoopSyntax.source_range cfg env binder lo hi
       result.lower result.upper result.lower_ok result.upper_ok gadgets fuel decls source
@@ -182,21 +182,21 @@ theorem Result.correct (result : Result cfg state serial binder lo hi source)
         have zero : i = 0 := by rw [result.count env] at inside; omega
         subst i
         simpa only [cursors, LoopBinderContext.environment, LoopBinderContext.context,
-          Nat.add_zero, ↓reduceIte] using replay)
-    simpa only [result.count env, cursors, ↓reduceIte] using retained
+          Nat.add_zero, ↓reduceIte] using! replay)
+    simpa only [result.count env, cursors, ↓reduceIte] using! retained
   · intro c member
     apply result.exit env c records (invariants c member)
     · have ports := LoopPortContext.summary_tracks
         (LoopBinderContext.environment env binder (env.eval result.lower)) env
         result.lower result.upper state result.body.after cursors steps state.bindings.ports
-        (by simpa only [cursors, ↓reduceIte] using
+        (by simpa only [cursors, ↓reduceIte] using!
           (fun c member ↦ (valid c member).exact.bindings.scope.ports)) c
-        (by simpa only [result.count env, cursors, ↓reduceIte] using member)
+        (by simpa only [result.count env, cursors, ↓reduceIte] using! member)
       exact ports
     · exact CompiledLoopRecords.returned env binder result.lower result.upper state
         result.body.after cursors steps records
-        (by simpa only [cursors, ↓reduceIte] using tracked) c
-        (by simpa only [result.count env, cursors, ↓reduceIte] using member)
+        (by simpa only [cursors, ↓reduceIte] using! tracked) c
+        (by simpa only [result.count env, cursors, ↓reduceIte] using! member)
 
 #verify_clean Result.count
 #verify_clean enter

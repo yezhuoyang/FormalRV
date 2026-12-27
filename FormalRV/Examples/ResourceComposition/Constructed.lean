@@ -39,11 +39,11 @@ noncomputable def body (gadgets : List Gadget) (fuel : Nat) (ctx : TargetExecuti
   let measured := NativeResourceComposition.measurement (code := Uniform.code)
     (decls := Loop.target.mergedDecls) (s := Uniform.measurement.step)
     (body := Uniform.measurement.step.target) (by decide +kernel)
-    (by simpa only [second] using rotated)
+    (by simpa only [second] using! rotated)
   let prepared := NativeResourceComposition.preparation .cczState
     (s := Uniform.preparation.step) (by decide +kernel) (by decide +kernel)
-    (by simpa only [first] using measured)
-  simpa only [emitted, start, finish, List.append_nil, List.append_assoc] using prepared
+    (by simpa only [first] using! measured)
+  simpa only [emitted, start, finish, List.append_nil, List.append_assoc] using! prepared
 
 theorem actual_body (gadgets : List Gadget) (fuel : Nat) (ctx : TargetExecution.Context) :
     ∃ tree, GuardedTargetExecution.expand gadgets 4 fuel ctx Uniform.body.step.target.spine =

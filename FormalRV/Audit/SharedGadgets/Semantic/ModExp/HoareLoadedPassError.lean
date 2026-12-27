@@ -135,7 +135,7 @@ theorem pass_support_discrepancy {α : Type*} [Fintype α]
         rb (off k) T hE hsk hR he (hs k hk') Finset.univ bg
         (passResidue we wm N es src off T bg offset k) hcap
         (fun a _ ↦ Nat.mod_lt _ hN) (fun a _ ↦ hadd k hk' a)
-      simpa only [ideal, p, passResidue_succ, Finset.card_univ] using h
+      simpa only [ideal, p, passResidue_succ, Finset.card_univ] using! h
     calc
       (physical (k + 1) ∆ ideal (k + 1)).card ≤
           (physical (k + 1) ∆ (ideal k).image p).card +

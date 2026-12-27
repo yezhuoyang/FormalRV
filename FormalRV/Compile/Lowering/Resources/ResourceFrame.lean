@@ -88,7 +88,7 @@ theorem parent_key (env : Environment) (frame : CallFrame) (family : String) (f 
 
 private theorem dedup_card (xs : List (String × Nat)) :
     xs.eraseDups.length = xs.toFinset.card := by
-  simpa [List.eraseDups, List.eraseDupsBy] using
+  simpa [List.eraseDups, List.eraseDupsBy] using!
     ParentCount.dedup_loop_card xs [] (by simp)
 
 theorem parent_count (env : Environment) (frame : CallFrame) (family : String) (fs : LTarget) :

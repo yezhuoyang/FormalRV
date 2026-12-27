@@ -129,7 +129,7 @@ def freshPlacements : QParamPPMAST → Bool
 /-- The function computes a derivation whenever the side condition holds. -/
 theorem desugars_desugar : ∀ p : QParamPPMAST, freshPlacements p = true → Desugars p (desugar p)
   | .meas q c, _ => .meas q c
-  | .forRangeH v lo hi b, h => .forRangeH (desugars_desugar b (by simpa [freshPlacements] using h))
+  | .forRangeH v lo hi b, h => .forRangeH (desugars_desugar b (by simpa [freshPlacements] using! h))
   | .call nm args m, h => by
       unfold desugar
       cases hs : shiftOffset? m with
@@ -142,14 +142,14 @@ theorem desugars_desugar : ∀ p : QParamPPMAST, freshPlacements p = true → De
   | .app a b, h => by
       simp only [freshPlacements, Bool.and_eq_true] at h
       exact .app (desugars_desugar a h.1) (desugars_desugar b h.2)
-  | .forRange v lo hi b, h => .forRange (desugars_desugar b (by simpa [freshPlacements] using h))
+  | .forRange v lo hi b, h => .forRange (desugars_desugar b (by simpa [freshPlacements] using! h))
   | .forRangeDown v hi b, h =>
-      .forRangeDown (desugars_desugar b (by simpa [freshPlacements] using h))
+      .forRangeDown (desugars_desugar b (by simpa [freshPlacements] using! h))
   | .ite p a b, h => by
       simp only [freshPlacements, Bool.and_eq_true] at h
       exact .ite (desugars_desugar a h.1) (desugars_desugar b h.2)
-  | .cond s b, h => .cond (desugars_desugar b (by simpa [freshPlacements] using h))
-  | .embed o b, h => .embed (desugars_desugar b (by simpa [freshPlacements] using h))
+  | .cond s b, h => .cond (desugars_desugar b (by simpa [freshPlacements] using! h))
+  | .embed o b, h => .embed (desugars_desugar b (by simpa [freshPlacements] using! h))
   | .nop, _ => .nop
   | .gate g, _ => .gate g
   | .rot r, _ => .rot r
@@ -167,7 +167,7 @@ theorem desugars_function {p q : QParamPPMAST} (h : Desugars p q) :
     freshPlacements p = true ∧ q = desugar p := by
   induction h with
   | meas q c => exact ⟨rfl, rfl⟩
-  | forRangeH _ ih => exact ⟨by simpa [freshPlacements] using ih.1, by simp [desugar, ih.2]⟩
+  | forRangeH _ ih => exact ⟨by simpa [freshPlacements] using! ih.1, by simp [desugar, ih.2]⟩
   | @place nm args e hfresh =>
       have hs : shiftOffset? (MapExpr.shift e) = some e := shiftOffset?_eq_some.mpr rfl
       refine ⟨?_, by simp only [desugar, hs]⟩
@@ -178,12 +178,12 @@ theorem desugars_function {p q : QParamPPMAST} (h : Desugars p q) :
   | nop => exact ⟨rfl, rfl⟩
   | app _ _ iha ihb =>
       exact ⟨by simp [freshPlacements, iha.1, ihb.1], by simp [desugar, iha.2, ihb.2]⟩
-  | forRange _ ih => exact ⟨by simpa [freshPlacements] using ih.1, by simp [desugar, ih.2]⟩
-  | forRangeDown _ ih => exact ⟨by simpa [freshPlacements] using ih.1, by simp [desugar, ih.2]⟩
+  | forRange _ ih => exact ⟨by simpa [freshPlacements] using! ih.1, by simp [desugar, ih.2]⟩
+  | forRangeDown _ ih => exact ⟨by simpa [freshPlacements] using! ih.1, by simp [desugar, ih.2]⟩
   | ite _ _ iha ihb =>
       exact ⟨by simp [freshPlacements, iha.1, ihb.1], by simp [desugar, iha.2, ihb.2]⟩
-  | cond _ ih => exact ⟨by simpa [freshPlacements] using ih.1, by simp [desugar, ih.2]⟩
-  | embed _ ih => exact ⟨by simpa [freshPlacements] using ih.1, by simp [desugar, ih.2]⟩
+  | cond _ ih => exact ⟨by simpa [freshPlacements] using! ih.1, by simp [desugar, ih.2]⟩
+  | embed _ ih => exact ⟨by simpa [freshPlacements] using! ih.1, by simp [desugar, ih.2]⟩
   | gate g => exact ⟨rfl, rfl⟩
   | rot r => exact ⟨rfl, rfl⟩
   | measP ps d => exact ⟨rfl, rfl⟩
@@ -283,8 +283,8 @@ theorem find_related {gs gs' : PPMGadgetEnv} (hg : GadgetsDesugar gs gs') (nm : 
         refine ⟨g, g', ?_, ?_, hn, hp, hb⟩
         · simp [List.find?, hm]
         · simp [List.find?, hn, hm]
-      · have h1 : (g.name == nm) = false := by simpa using hm
-        have h2 : (g'.name == nm) = false := by simpa [hn] using hm
+      · have h1 : (g.name == nm) = false := by simpa using! hm
+        have h2 : (g'.name == nm) = false := by simpa [hn] using! hm
         simp only [List.find?, h1, h2]
         exact ih
 

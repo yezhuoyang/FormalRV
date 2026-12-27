@@ -55,7 +55,7 @@ theorem dephase_bound (dim q : Nat) (hq : q < dim) (ρ : DensityMat dim) :
   have h := twirl_bound (pad_u dim q σz) ρ
   rw [padZ_factor dim q hq] at h
   norm_num [norm_div] at h
-  simpa only [smul_add] using h
+  simpa only [smul_add] using! h
 
 theorem cnot_projectors (dim q r : Nat) (hqr : q ≠ r) :
     ueval_cnot dim q r * BaseUCom.proj q dim false = BaseUCom.proj q dim false ∧
@@ -74,7 +74,7 @@ theorem cnot_projectors (dim q r : Nat) (hqr : q ≠ r) :
       pad_u dim q proj1 = pad_u dim r σx * pad_u dim q proj1
     rw [Matrix.add_mul, Matrix.mul_assoc, hc proj1, ← Matrix.mul_assoc,
       pad_u_mul_pad_u, pad_u_mul_pad_u, proj0_mul_proj1, proj1_mul_proj1, pad_u_zero]
-    simpa using (hc proj1).symm
+    simpa using! (hc proj1).symm
 
 theorem recorded_channel (dim q r : Nat) (hqr : q ≠ r) (ρ : DensityMat dim) :
     c_eval (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip : BaseCom dim) ρ =
@@ -101,7 +101,7 @@ theorem seq_bound {dim : Nat} {A B : BaseCom dim}
 
 theorem unitary_bound {dim : Nat} (U : BaseUCom dim) (hU : UCom.WellTyped dim U)
     (ρ : DensityMat dim) : ‖c_eval (Com.embedU U) ρ‖ ≤ ‖ρ‖ := by
-  simpa only [factor, unitaryFactor_eq_one U hU, one_mul] using
+  simpa only [factor, unitaryFactor_eq_one U hU, one_mul] using!
     channel_bound (Com.embedU U) ρ
 
 theorem quarter_command_bound (dim A rr r1 : Nat)
@@ -111,7 +111,7 @@ theorem quarter_command_bound (dim A rr r1 : Nat)
     (recorded_bound dim rr A hrr hA ha.symm)
   have hp : ∀ σ, ‖c_eval (prepYComC dim A) σ‖ ≤ ‖σ‖ := by
     intro σ
-    simpa only [prepY_factor_eq_one dim A hA, one_mul] using
+    simpa only [prepY_factor_eq_one dim A hA, one_mul] using!
       channel_bound (prepYComC dim A) σ
   have hx := seq_bound (unitary_bound (BaseUCom.H A) (.app1 hA))
     (seq_bound (recorded_bound dim A r1 hA hr1 hb)

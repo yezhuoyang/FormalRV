@@ -40,10 +40,10 @@ def within (a b : Bases) : Bool :=
     a.syndrome ≤ b.syndrome && a.logical ≤ b.logical
 
 theorem within_sound (accepted : within a b = true) : Ordered a b := by
-  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using accepted
+  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using! accepted
 
 theorem within_complete (bounded : Ordered a b) : within a b = true := by
-  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using bounded
+  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using! bounded
 
 def certify (source : SourceFile) (target : File) (env : Environment)
     (budget fuel : Nat) : Except String (Certificate source target env budget fuel) := do

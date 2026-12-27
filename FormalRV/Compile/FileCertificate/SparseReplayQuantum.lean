@@ -48,7 +48,7 @@ theorem Plan.quantum_laws (p : Plan code decls before source target after)
   | @guard before taken ctx site body target pair amount inside selector ih =>
       have hc : ((DynamicPreparationMatch.spine target).flatMap GuardedTargetExecution.atoms).all
           (DynamicFileStructure.checkAction code width place inventory) = true := by
-        simpa [CursorReachability.atoms_spine, GuardedTargetExecution.atoms] using checked
+        simpa [CursorReachability.atoms_spine, GuardedTargetExecution.atoms] using! checked
       have hi := ih sourceBounds hc ready
       refine ⟨?_, hi.2⟩
       intro c hc
@@ -88,7 +88,7 @@ theorem Certificate.quantum_correct (c : Certificate code decls before source ta
         Available code dataCapacity sourceWidth inventory next.cursor := by
   have hc : ((DynamicPreparationMatch.spine target).flatMap GuardedTargetExecution.atoms).all
       (DynamicFileStructure.checkAction code width place inventory) = true := by
-    simpa only [CursorReachability.atoms_spine] using checked
+    simpa only [CursorReachability.atoms_spine] using! checked
   have laws := c.plan.quantum_laws layout block initial sourceBounds hc ready
   have result := c.plan.correct (CanonicalPreparation.sourceLeaf dataCapacity sourceWidth)
     (quantumLeaf layout block)

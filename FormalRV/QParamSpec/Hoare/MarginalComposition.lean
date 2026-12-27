@@ -82,7 +82,7 @@ theorem PreparedAt.marginal_step {dim : Nat} (b : SpecBlock) (de : DefEnv) (fuel
   change forgetRest dim (restWires dim (Ket.wires de fuel c post.ket)) _ =
     forgetRest dim (restWires dim (Ket.wires de fuel c post.ket))
       (PreparedState de fuel c dim post) at h
-  simpa only [forgetRest_append] using congrArg (forgetRest dim older) h
+  simpa only [forgetRest_append] using! congrArg (forgetRest dim older) h
 
 /-- A prepared row is a universal assertion triple when its coherent input names every
 physical wire. Full coverage is essential: a local prepared row fixes unnamed spectators
@@ -94,11 +94,11 @@ theorem PreparedAt.block_of_full_input {dim : Nat} (b : SpecBlock) (de : DefEnv)
     (hrow : PreparedAt b de fuel c dim C) : BlockAt b de fuel c dim C := by
   intro ρ hρ
   have hin : satisfiesKetStab de fuel c dim pre.ket ρ := by
-    simpa only [AssertionHolds, postHolds, hpre, hket] using hρ
+    simpa only [AssertionHolds, postHolds, hpre, hket] using! hρ
   have heq := (satisfiesKetStab_eq_full de fuel c dim pre.ket ρ hfull).mp hin
   have hout := hrow ρ ⟨pre, hpre, heq⟩
   cases he : b.ensures <;>
-    simpa only [AssertionHolds, postHolds, hpre, he] using hout
+    simpa only [AssertionHolds, postHolds, hpre, he] using! hout
 
 #verify_clean PreparedAt.block_of_full_input
 #verify_clean forgetRest_append

@@ -308,7 +308,7 @@ theorem prefix_bounded (F : Nat) (c : Ctx) (n t : Nat)
       obtain ⟨m, hm, he⟩ := lookup_body_bounded F (c.withVar "j" (k : ℂ)) n t
         (by rw [withVar_j_lookup _ _ _ (by decide), hn])
         (by rw [withVar_j_lookup _ _ _ (by decide), ht])
-      simpa only [he, toN_natCast] using hm
+      simpa only [he, toN_natCast] using! hm
     _ = _ := by simp
 
 theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
@@ -320,7 +320,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
       (by rw [withVar_j_lookup _ _ _ (by decide), hn])
       (by rw [withVar_j_lookup _ _ _ (by decide), ht])
     rw [he, toN_natCast]
-  simpa only [partialSum, foldl_range_add_eq_sum] using
+  simpa only [partialSum, foldl_range_add_eq_sum] using!
     valN_sum gDefs F c "j" (.lit j) lookupBody j _ (evalF_lit_any _ _ _ _) (fun k _ ↦ hc k)
 
 theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
@@ -690,7 +690,7 @@ theorem loop_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
       obtain ⟨n, _, he⟩ := lookup_body_bounded F (c.withVar "j" (k : ℂ)) (v "modN") (v "shT")
         (by rw [withVar_j_lookup _ _ _ (by decide), hv]) (by rw [withVar_j_lookup _ _ _ (by decide), hv])
       rw [he, toN_natCast]
-    simpa only [partialSum, foldl_range_add_eq_sum] using
+    simpa only [partialSum, foldl_range_add_eq_sum] using!
       valN_sum gDefs F c "j" (.var "W4") lookupBody (v "W4") _
         (valN_var _ _ _ _ _ (hv "W4")) (fun k _ ↦ hc k)
   rw [loop_accumulator_shape]
@@ -750,7 +750,7 @@ theorem lookup_step_context (F : Nat) (c : Ctx) (v : String → Nat) (j a : Nat)
     lookupBody (by simp [source_lookup_body, FreshOff, SExpr.varsOf])
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hne : name ≠ "acc" ∧ name ≠ "cb" ∧ name ≠ "tOff" := by simpa using hn
+  have hne : name ≠ "acc" ∧ name ≠ "cb" ∧ name ≠ "tOff" := by simpa using! hn
   simp [stepCtx, lookupVar_withVar, Ne.symm hne.1, Ne.symm hne.2.1, Ne.symm hne.2.2]
 
 /-- The actual child output expression advances the modular invariant, at one fuel. -/
@@ -773,7 +773,7 @@ theorem step_accumulator_at_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j :
     (evalF_add_nat _ _ _ _ _ _ _ ha hx') ht hp
   have hs := prefix_accumulator_succ F c v j
   rw [hx, toN_natCast] at hs
-  simpa only [a, hs] using he
+  simpa only [a, hs] using! he
 
 /-- Scalar admission at the actual modulus includes nonzero accumulators and all nine windows. -/
 theorem authored_modulus_admits_wraparound :

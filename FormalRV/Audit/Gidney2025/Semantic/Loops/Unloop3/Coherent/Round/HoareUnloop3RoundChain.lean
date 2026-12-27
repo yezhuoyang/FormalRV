@@ -152,7 +152,7 @@ theorem round_chain :
         rw [List.append_nil, star_one, mul_one, one_smul]; exact rowsA f g hf hg)
       sigma0 (supported_of_family1 [] (by simp) LA hLA (by simp) sigma0 hpos0 S a lab0 rfl h0A)
       S a lab0 h0A rfl
-    simpa only [List.append_nil, mul_one] using st
+    simpa only [List.append_nil, mul_one] using! st
   -- the vent
   set sigma1 := c_eval cmdA sigma0
   have hpos1 : sigma1.PosSemidef := c_eval_psd_preserving _ _ hpos0
@@ -165,7 +165,7 @@ theorem round_chain :
       (fun f g hf hg ↦ by rw [List.nil_append, rowsV f g hf hg])
       sigma1 (supported_of_family1 bandA hA LV hLV hLVd sigma1 hpos1 S a _ sA h1V)
       S a (fun x ↦ πA (lab0 x)) h1V sA
-    simpa only [List.nil_append] using st
+    simpa only [List.nil_append] using! st
   -- the swap
   set sigma2 := c_eval cmdV sigma1
   have sS : forgetRest dim bandA (c_eval cmdS sigma2) =
@@ -176,7 +176,7 @@ theorem round_chain :
       (fun _ _ _ _ _ ↦ rfl)
       (fun f g _ _ ↦ by rw [List.nil_append, star_one, mul_one, one_smul, rowsS f g])
       sigma2 (fun _ _ _ ↦ ⟨trivial, trivial⟩) S _ (fun x ↦ πA (lab0 x)) (fun _ _ ↦ trivial) sV
-    simpa only [List.nil_append, mul_one] using st
+    simpa only [List.nil_append, mul_one] using! st
   -- HalfB
   set sigma3 := c_eval cmdS sigma2
   have hpos3 : sigma3.PosSemidef :=

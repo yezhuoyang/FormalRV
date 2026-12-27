@@ -130,9 +130,9 @@ theorem out_bands :
         3 * (v "ell" + 1) + 3 - 1 by omega, stride_cells _ _ (by decide)]
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using wires_range_q l3Defs F ck _ _ 0 (v "cb") (lit 0) (vv "cb")
+  · simpa using! wires_range_q l3Defs F ck _ _ 0 (v "cb") (lit 0) (vv "cb")
   · exact wires_range_q l3Defs F ck _ _ _ _ (endE_value F ck v hw hpg ha) (vv "dim")
-  · exact lane 0 _ _ (by simpa using vv "resBase") (by simpa using hre)
+  · exact lane 0 _ _ (by simpa using! vv "resBase") (by simpa using! hre)
   · exact lane 1 _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (lit 1))
       (evalF_add_nat _ _ _ _ _ _ _ hre (lit 1))
   · exact lane 2 _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (lit 2))
@@ -163,7 +163,7 @@ theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
   have vt (s : String) (hs : s ≠ "t") :
       SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [Symbolic.Env.update, hs] using hwt s
+    simpa [Symbolic.Env.update, hs] using! hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")

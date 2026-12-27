@@ -164,14 +164,14 @@ theorem Result.initial_ready
     have stable : PlacedLoopAdmission.stable binder offset.logical
         result.entry.position.bindings = true := result.admission
     unfold PlacedLoopAdmission.stable at stable ⊢
-    simpa only [ledger] using stable
+    simpa only [ledger] using! stable
   have entered := PlacedLoopAdmission.enter env binder (env.eval lo) offset.logical above
     masked.position.bindings stable result.budget.logical.initialFree maskedReady
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [OriginAllocationLedger.Covers, ledger] using entered.covered
-  · simpa only [ledger] using entered.separated
+  · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
+  · simpa only [ledger] using! entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using member)
+    have room := entered.room r (by simpa only [ledger] using! member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (EnvironmentTransport.bind env binder (env.eval lo)).eval r.band.hi ≤
@@ -179,7 +179,7 @@ theorem Result.initial_ready
         (EnvironmentTransport.bind env binder (env.eval lo)).eval caller.position.bindings.next
       at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.position.bindings.next
-      result.budget.logical.initialFree] using room
+      result.budget.logical.initialFree] using! room
 
 def Result.program
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source) :=

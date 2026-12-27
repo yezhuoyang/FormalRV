@@ -179,7 +179,7 @@ theorem fanOK_conv (M : Model d) (wire : GroundFactor → Prop)
     {fcallOK : Env → String → List IdxExpr → Prop} (hq : Layout.QCallRespects fcallOK)
     {q q' : Prog} (hc : Conv.conv q q' = true) {env : Env}
     (h : FanOK M wire fcallOK env q') : FanOK M wire fcallOK env q := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using hc
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! hc
   rw [← fanOK_c M wire hq q, ← fanOK_items]
   show FanOK M wire fcallOK env (Conv.normal q)
   rw [hn]
@@ -192,7 +192,7 @@ theorem fanOK_conv' (M : Model d) (wire : GroundFactor → Prop)
     {fcallOK : Env → String → List IdxExpr → Prop} (hq : Layout.QCallRespects fcallOK)
     {q q' : Prog} (hc : Conv.conv q q' = true) {env : Env}
     (h : FanOK M wire fcallOK env q) : FanOK M wire fcallOK env q' := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using hc
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! hc
   rw [← fanOK_c M wire hq q', ← fanOK_items]
   show FanOK M wire fcallOK env (Conv.normal q')
   rw [← hn]

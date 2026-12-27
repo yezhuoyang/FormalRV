@@ -132,7 +132,7 @@ theorem approxSpecOutcomesOf_none (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     intro c' h hg
     obtain ⟨_, hp⟩ := h hg
     cases ha : b.assumes with
-    | none => simpa only [ha] using hp
+    | none => simpa only [ha] using! hp
     | some pre =>
       simp only [ha, budgetValue_none] at hp
       exact (outcomesWithin_zero _ _ _ _ _ _).mp hp
@@ -141,7 +141,7 @@ theorem approxSpecOutcomesOf_none (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     refine ⟨budgetWellFormed_none _ _ _, ?_⟩
     have hp := h hg
     cases ha : b.assumes with
-    | none => simpa only [ha] using hp
+    | none => simpa only [ha] using! hp
     | some pre =>
       simp only [ha] at hp
       exact (outcomesWithin_zero _ _ _ _ _ _).mpr hp

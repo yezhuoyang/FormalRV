@@ -65,7 +65,7 @@ theorem gidney_propagation_reverse_at_read_eq_interior_reverse
                 (by unfold carry_idx; omega)
                 (by unfold carry_idx read_idx; omega)
                 (by unfold carry_idx target_idx; omega))
-            simpa [hjeq] using key
+            simpa [hjeq] using! key
 
 /-- **Headline j ≥ 2 case.** For
     j ∈ [2, n-1], target_idx j after full forward+CX+reverse equals

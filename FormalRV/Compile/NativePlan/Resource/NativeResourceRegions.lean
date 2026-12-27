@@ -50,7 +50,7 @@ theorem Region.body (c : Region input start stop) (calls : ResourceContract.Call
     (gadgets : List Gadget) (ctx : TargetExecution.Context) :
     Body calls gadgets ctx input (bases ctx.environment ctx.frame start)
       (bases ctx.environment ctx.frame stop) := by
-  simpa only [List.append_nil] using c.append calls gadgets ctx Body.nil
+  simpa only [List.append_nil] using! c.append calls gadgets ctx Body.nil
 
 /-- Every successful decoding of an accepted region respects all four reservations. -/
 theorem Region.resources (c : Region input start stop)
@@ -63,12 +63,12 @@ theorem Region.resources (c : Region input start stop)
 def empty (unchanged : sameResources start stop = true) : Region [] start stop :=
   ⟨fun _ _ ctx {_ _} tail ↦ by
     have equal := same_bases unchanged ctx.environment ctx.frame
-    simpa only [List.nil_append, equal] using tail⟩
+    simpa only [List.nil_append, equal] using! tail⟩
 
 def join (first : Region left start middle) (second : Region right middle finish) :
     Region (left ++ right) start finish :=
   ⟨fun calls gadgets ctx {_ _} tail ↦ by
-    simpa only [List.append_assoc] using first.append calls gadgets ctx
+    simpa only [List.append_assoc] using! first.append calls gadgets ctx
       (second.append calls gadgets ctx tail)⟩
 
 def seams (first : sameResources start initial = true)
@@ -76,8 +76,8 @@ def seams (first : sameResources start initial = true)
     Region input start stop := by
   refine ⟨fun calls gadgets ctx {_ _} tail ↦ ?_⟩
   have result := inside.append calls gadgets ctx
-    (by simpa only [same_bases last ctx.environment ctx.frame] using tail)
-  simpa only [same_bases first ctx.environment ctx.frame] using result
+    (by simpa only [same_bases last ctx.environment ctx.frame] using! tail)
+  simpa only [same_bases first ctx.environment ctx.frame] using! result
 
 def measured (certificate : NativePlanMeasurements.Certificate code decls start stop protocol) :
     Region protocol.instructions start stop :=
@@ -134,7 +134,7 @@ def optional (v : String) (lo hi : IdxExpr) (body : Prog)
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   have child := inside.body calls gadgets { ctx with environment := env }
   simpa only [env, NativeResourceLoops.free_eval startFree,
-    NativeResourceLoops.free_eval stopFree] using child
+    NativeResourceLoops.free_eval stopFree] using! child
 
 /-- Check one actual loop body under its complete accumulated placement. -/
 def ranged (v : String) (lo hi : IdxExpr) (body : Prog)
@@ -159,7 +159,7 @@ def ranged (v : String) (lo hi : IdxExpr) (body : Prog)
     simp [NativeResourceLoops.cursor, NativePlanLoopWindows.advance]
   rw [List.singleton_append, ← first]
   apply Body.range (NativeResourceLoops.cursor ctx.environment ctx.frame start pitch)
-    (tail := by simpa only [last] using tail)
+    (tail := by simpa only [last] using! tail)
   intro i active
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   have child := inside.body calls gadgets { ctx with environment := env }
@@ -273,7 +273,7 @@ noncomputable def generate (code : CodeBlock) (decls : List (String × String ×
               let y := seams (stop := plus offset b.step.after.resources)
                 middle (by simp [sameResources, equalIndex]) y
               let joined := seams first last (join x y)
-              return (by simpa only [left, right, List.take_append_drop] using joined)
+              return (by simpa only [left, right, List.take_append_drop] using! joined)
           else exact none
         else exact none
       else exact none
@@ -417,7 +417,7 @@ noncomputable def file (source : SourceFile) (target : File) (code : CodeBlock) 
             capacity := fun env ↦ by
               obtain ⟨_, logicalEq, physicalEq, _, syndromeLe, recordsLe⟩ :=
                 NativePlanHeaders.root_bound checked sq sc tq tc ta tf env
-              simpa only [bases, Nat.zero_add, ← logicalEq, ← physicalEq] using
+              simpa only [bases, Nat.zero_add, ← logicalEq, ← physicalEq] using!
                 (show Ordered
                   ⟨env.eval physical, env.eval root.step.after.resources.records,
                     env.eval root.step.after.resources.syndrome, env.eval logical⟩

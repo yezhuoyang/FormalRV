@@ -495,7 +495,7 @@ theorem Ripple_of_countP_zero (bound : Nat) : ∀ (L : List (Bool × List Nat)),
       intro h p
       obtain ⟨b, s⟩ := a
       cases b
-      · exact ih (by simpa [List.countP_cons] using h) p
+      · exact ih (by simpa [List.countP_cons] using! h) p
       · rw [List.countP_cons] at h; simp at h
 
 theorem lastTagged_idem (B : List (Bool × List Nat)) :

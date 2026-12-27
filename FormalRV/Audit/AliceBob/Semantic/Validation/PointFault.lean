@@ -184,9 +184,9 @@ theorem pctxS_agrees : ArrAg synthNames pctx pctxS := by
   obtain ⟨h1, h2, h3⟩ := hnm
   have hnone : synthArrs.find? (fun p => p.1 == nm) = none := by
     simp only [synthArrs, List.find?_cons, List.find?_nil]
-    have e1 : ("synthEps" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h1
-    have e2 : ("synthBits" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h2
-    have e3 : ("tSynth" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h3
+    have e1 : ("synthEps" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h1
+    have e2 : ("synthBits" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h2
+    have e3 : ("tSynth" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h3
     simp only [e1, e2, e3]
   show ((pctx.arrs.find? (fun p => p.1 == nm)).map (·.2)).getD (fun _ => 0) =
     (((pctx.arrs ++ synthArrs).find? (fun p => p.1 == nm)).map (·.2)).getD (fun _ => 0)

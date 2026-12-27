@@ -69,7 +69,7 @@ theorem Certificate.position (certificate : Certificate binder hi initial before
     (env : Environment) :
     env.eval before = env.eval (index binder hi initial certificate.bound.upper) := by
   have same := congrArg (fun e ↦ env.eval e) certificate.layout
-  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using same
+  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using! same
 
 theorem Certificate.at_iteration (certificate : Certificate binder hi initial before after)
     (env : Environment) (i : Nat) (inside : i < env.eval hi) :

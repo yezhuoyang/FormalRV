@@ -51,7 +51,7 @@ private theorem eraseLoop_nodup {α : Type*} [BEq α] [LawfulBEq α]
     (xs acc : List α) (hacc : acc.Nodup) :
     (List.eraseDupsBy.loop (· == ·) xs acc).Nodup := by
   induction xs generalizing acc with
-  | nil => simpa [List.eraseDupsBy.loop] using hacc
+  | nil => simpa [List.eraseDupsBy.loop] using! hacc
   | cons x xs ih =>
       unfold List.eraseDupsBy.loop
       split
@@ -111,7 +111,7 @@ theorem ambient_at (width n : Nat) (place : Nat → Nat) (p : PauliString) (i : 
         simp at hn
     | some j =>
         have hj := List.mem_range.mp (List.mem_of_find?_eq_some hf)
-        have heq : place j = place i := by simpa using List.find?_some hf
+        have heq : place j = place i := by simpa using! List.find?_some hf
         have hji := hinj j hj heq
         subst j
         rfl
@@ -183,7 +183,7 @@ theorem checkAddressed_sound (code : CodeBlock) (width : Nat) (place : Placement
   refine ⟨h.1.1, hl.1, hl.2, ?_⟩
   cases hd : interpret code width place fs with
   | none => simp [hd] at h
-  | some d => exact ⟨d, rfl, by simpa [hd] using h.2⟩
+  | some d => exact ⟨d, rfl, by simpa [hd] using! h.2⟩
 
 private theorem product_quantum {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ms : List (Matrix ι ι ℂ))
@@ -285,7 +285,7 @@ theorem checked_source_defined (code : CodeBlock) (width : Nat) (place : Placeme
   simp only [checkConcreteMeasurement, Bool.and_eq_true] at h
   obtain ⟨p, hp, _, hsource⟩ := checkMeasurement_sound code decls e fs program h.1
   have haddr : checkAddressed code width place (groundTarget e p.target) = true := by
-    simpa [hp] using h.2
+    simpa [hp] using! h.2
   obtain ⟨_, _, _, d, hd, _⟩ := checkAddressed_sound code width place _ haddr
   exact ⟨d, by simp [sourceInstrument, hsource, hd]⟩
 
@@ -303,7 +303,7 @@ theorem checked_measurement_correct (code : CodeBlock) (width : Nat) (place : Pl
   simp only [checkConcreteMeasurement, Bool.and_eq_true] at h
   obtain ⟨p, hp, _, hsource⟩ := checkMeasurement_sound code decls e fs program h.1
   have haddr : checkAddressed code width place (groundTarget e p.target) = true := by
-    simpa [hp] using h.2
+    simpa [hp] using! h.2
   obtain ⟨_, _, _, d, hd, hq⟩ := checkAddressed_sound code width place _ haddr
   have hv := quantumCheck_plan_valid width d (e.eval p.rounds) (e.eval p.rounds - 1) ρ hq
     (by rw [interpreted_parents code width place _ d hd]; exact hstate _ hsource)

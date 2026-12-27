@@ -32,8 +32,8 @@ theorem mem_cycInterval (T W a e : ℕ) :
 theorem cycInterval_injOn (T W a : ℕ) (hW : W ≤ T) :
     Set.InjOn (fun s => (s + a) % T) (range W : Set ℕ) := by
   intro s hs s' hs' h
-  have hs1 : s < W := by simpa using hs
-  have hs2 : s' < W := by simpa using hs'
+  have hs1 : s < W := by simpa using! hs
+  have hs2 : s' < W := by simpa using! hs'
   have h' : (s + a) % T = (s' + a) % T := h
   have hm : s % T = s' % T := Nat.ModEq.add_right_cancel' a h'
   rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hm

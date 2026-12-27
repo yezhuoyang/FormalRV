@@ -208,7 +208,7 @@ theorem interval_meas_reserved (de : DefEnv) (fuel : Nat) (context : Ctx)
     SExpr.evalF de fuel context (interval v specLo specHi specBody) =
       ((ResourceUsage.reserved env ae (.forRange v lo hi body)).meas : ℂ) := by
   simpa only [ResourceUsage.reserved, ResourceUsage.costAt, sum_meas,
-    List.map_map, Function.comp_def] using
+    List.map_map, Function.comp_def] using!
     interval_value de fuel context v specLo specHi specBody (lo.eval env ae) (hi.eval env ae)
       (fun k => (ResourceUsage.reserved ((v, k) :: env) ae body).meas) hl hh hb
 

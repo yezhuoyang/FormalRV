@@ -85,12 +85,12 @@ theorem Result.records_known (result : Result cfg entry serial source binder lo 
   have shape := ChoiceContext.records_prefix related.records
   have bound : site < history.records.length := by
     simpa only [RecordFamilies.Family.sites, Result.family, shape, List.length_map,
-      List.mem_range] using member
+      List.mem_range] using! member
   have indexed : (result.family base).entry site = history.records[site].1 := by
     simp [RecordFamilies.Family.entry, Result.family, shape, bound]
   have executes := related.valid.records history.records[site] (List.getElem_mem bound)
-    (by simpa only [indexed] using certain)
-  simpa [recordOutcome, bound] using executes
+    (by simpa only [indexed] using! certain)
+  simpa [recordOutcome, bound] using! executes
 /-- Body replay and its exported record histories are constructed together. In particular,
 no externally supplied list of body export sites or branch history appears in the inputs. -/
 theorem Result.correct (result : Result cfg entry serial source binder lo hi)

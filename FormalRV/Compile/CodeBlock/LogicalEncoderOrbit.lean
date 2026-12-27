@@ -50,7 +50,7 @@ theorem run_eigen {P I : Type*} [Fintype P]
     A *ᵥ run x chosen is v =
       ((is.map (fun i ↦ if chosen i then sign i else 1)).prod * s) • run x chosen is v := by
   induction is generalizing v s with
-  | nil => simpa [run] using hv
+  | nil => simpa [run] using! hv
   | cons i is ih =>
       simp only [run, List.map_cons, List.prod_cons]
       by_cases hb : chosen i = true
@@ -61,7 +61,7 @@ theorem run_eigen {P I : Type*} [Fintype P]
         rw [ih _ _ hh]
         congr 1
         ring
-      · simpa [hb] using ih v s hv
+      · simpa [hb] using! ih v s hv
 
 theorem selected_sign {I : Type*} [DecidableEq I] (i : I) (c : GI)
     (is : List I) (hn : is.Nodup) :
@@ -135,7 +135,7 @@ private theorem run_map {P I J : Type*} [Fintype P] (f : I → J)
     run x b (is.map f) v = run (x ∘ f) (b ∘ f) is v := by
   induction is generalizing v with
   | nil => rfl
-  | cons i is ih => simpa only [List.map_cons, run] using ih _
+  | cons i is ih => simpa only [List.map_cons, run] using! ih _
 
 theorem column_run (code : CodeBlock) (hc : checkCode code = true)
     (seed : Fin (2 ^ code.n)) (j : Fin (2 ^ code.k)) :
@@ -146,7 +146,7 @@ theorem column_run (code : CodeBlock) (hc : checkCode code = true)
     (getElem code.logX i.val (by have := (checkCode_basis code hc).1; omega), i.val)
   have he : code.logX.zipIdx = (List.finRange code.k).map row := by
     apply List.ext_getElem
-    · simpa using (checkCode_basis code hc).1
+    · simpa using! (checkCode_basis code hc).1
     · intro i hi hj
       simp [row]
   rw [column, sparse_fold, he, run_map]

@@ -473,7 +473,7 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
   show (if p.eval env aenv then _ else _)
   by_cases h : p.eval env aenv = true
   · rw [ite_eq_left h]; exact ha
-  · simp only [Bool.not_eq_true] at h; rw [h]; simpa using hb
+  · simp only [Bool.not_eq_true] at h; rw [h]; simpa using! hb
 
 /-- The classical-feedback arm: bound the GUARD WIRE, then the body.
 
@@ -671,7 +671,7 @@ theorem eval_cons_of_avoids {x : String} :
           ihb h.2 env aenv v]
   | idx n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using! h
       show (match aenv.find? (fun p => p.1 == n) with
             | some p => p.2 (i.eval ((x, v) :: env) aenv)
             | none => 0)
@@ -682,7 +682,7 @@ theorem eval_cons_of_avoids {x : String} :
   -- the table maximum reads `aenv` as `.idx` does and its bound is its only `env` reader
   | tableMax n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using! h
       show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval ((x, v) :: env) aenv)
           = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
       rw [ih hi env aenv v]

@@ -51,7 +51,7 @@ theorem relocation (env : Environment) (binder : String) (lo hi : IdxExpr)
     simpa [origin, ScopedRecordOrigins.move, ScopedRecordOrigins.shift, moved,
       ScopedLoopRecordReturn.family, ScopedScalarHistory.placed, rows,
       RecordFamilyRebase.body, RecordFamilyRebase.base, unplaced]
-      using RecordFamilyRebase.represents env offset.record
+      using! RecordFamilyRebase.represents env offset.record
         (unplaced binder lo hi before after) unused actual
   · simp [origin, ScopedRecordOrigins.move, moved]
 

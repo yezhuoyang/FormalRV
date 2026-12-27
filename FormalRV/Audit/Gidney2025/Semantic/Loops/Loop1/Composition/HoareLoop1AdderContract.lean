@@ -116,7 +116,7 @@ theorem readout_records_preserved (F : Nat) (c : Ctx) (v : String → Nat)
     (by intro p hp; obtain ⟨i, hi, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp
         exact Or.inr (by dsimp; omega))
     (by intro p hp k hk; obtain ⟨i, hi, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; dsimp; omega)
-  simpa only [hn, hn1] using hf
+  simpa only [hn, hn1] using! hf
 
 /-- Lower the parsed shifted adder at an arbitrary iteration, retaining absolute records. -/
 theorem adder_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :

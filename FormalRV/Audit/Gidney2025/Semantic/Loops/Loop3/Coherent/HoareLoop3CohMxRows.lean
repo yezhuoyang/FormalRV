@@ -97,9 +97,9 @@ theorem pow_half_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ
 theorem keyL_branch (base stride cb W m : Nat) (hm : m < 2 ^ W) (f : Nat → Bool) :
     keyL (strideWires cb 1 W) (branch base stride cb W m f) = m := by
   unfold keyL
-  apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (by simpa [strideWires] using hm)).mpr
+  apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (by simpa [strideWires] using! hm)).mpr
   intro j hj
-  have hj' : j < W := by simpa [strideWires] using hj
+  have hj' : j < W := by simpa [strideWires] using! hj
   simp only [strideWires, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj',
     Option.map_some, Option.getD_some, Nat.one_mul]
   exact HoareXReadoutInstrument.branch_record _ _ _ _ _ _ _ hj'
@@ -210,7 +210,7 @@ theorem mx_pair (k : Nat) (hk : k < 2 ^ v "W") (f g : Nat → Bool) (hf : MxAdm 
         rw [keyBranch_superOf ws hwsd _ _ _ m.val (fun z _ ↦ keyL_branch _ _ _ _ _ m.isLt _) _
           (by rw [hlen]; exact hk), ite_eq_right (fun he ↦ hne (Fin.ext he.symm))]
       · intro hn; exact absurd (Finset.mem_univ _) hn)
-  simpa using hp
+  simpa using! hp
 
 end mx
 

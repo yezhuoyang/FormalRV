@@ -64,7 +64,7 @@ theorem signedCodeOper_support (n : Nat) (op : CodeOper) (p : PauliString)
     (h : signedCodeOper n op = some p) : op.support.Nodup ∧ ∀ i ∈ op.support, i < n := by
   unfold signedCodeOper at h
   split at h
-  next hv => simpa [supportValid, Bool.and_eq_true, List.all_eq_true] using hv
+  next hv => simpa [supportValid, Bool.and_eq_true, List.all_eq_true] using! hv
   · cases h
 
 def interpretCode (code : CodeBlock) : Option StabilizerCode :=
@@ -167,7 +167,7 @@ theorem checked_symplectic (code : CodeBlock) (h : checkCode code = true)
     xi.commutes xj = true ∧ zi.commutes zj = true ∧
       xi.commutes zj = decide (i ≠ j) ∧ zi.commutes xj = decide (i ≠ j) := by
   have hp := (checkCode_basis code h).2.2 i hi j hj
-  simpa [logicalPairValid, hxi, hzi, hxj, hzj, Bool.and_eq_true, and_assoc] using hp
+  simpa [logicalPairValid, hxi, hzi, hxj, hzj, Bool.and_eq_true, and_assoc] using! hp
 
 theorem checked_logical (code : CodeBlock) (h : checkCode code = true)
     (c : StabilizerCode) (hc : interpretCode code = some c) (kind : PKind) (i : Nat)
@@ -179,7 +179,7 @@ theorem checked_logical (code : CodeBlock) (h : checkCode code = true)
   have hlogical := hl i hi kind
   have hl' : (p.ops.length = code.n ∧ (p.phase = .plus ∨ p.phase = .minus)) ∧
       ∀ s ∈ c.checks, p.commutes s = true := by
-    simpa [logicalValid, hp, Bool.and_eq_true, List.all_eq_true] using hlogical
+    simpa [logicalValid, hp, Bool.and_eq_true, List.all_eq_true] using! hlogical
   exact ⟨hv, hl'.1.1, hl'.2⟩
 
 theorem checked_logical_real (code : CodeBlock) (h : checkCode code = true)

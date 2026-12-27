@@ -67,8 +67,8 @@ theorem step_on_members (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (fun i ↦ labS dlogBase n cb (canon i).1 (canon i).2) (fun _ _ ↦ rfl) rs hrs C hB
   have hc := marginal_pair_of_pure_family C rs ik ok (fun b ↦ by
     simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket] using pure b) (Pi.single true 1) (Pi.single false 1)
-  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using hc
+      superOf_eq_ket] using! pure b) (Pi.single true 1) (Pi.single false 1)
+  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using! hc
 
 /-- The step row on the pair of any two clean labels. -/
 theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
@@ -95,7 +95,7 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     f_to_vec_congr _ _ _ (fun w hw ↦
       (HoareLoop2Coherent.labS_stepCanon dim dlogBase n cb g hg w hw).symm)
   have hm := step_on_members F c dim n cl modulus dlogBase cb hv h _ _ (mem f) (mem g) rs hrs C hB
-  simpa only [outerOf, ef, eg] using hm
+  simpa only [outerOf, ef, eg] using! hm
 
 /-! ### The trips, one at a time, through the step row on the mixed state -/
 

@@ -51,7 +51,7 @@ theorem append_product (width : Nat) (words : List Word) (helper : Fin width)
 theorem single_product (width : Nat) (helper : Fin width) (kind : FormalRV.PPM.Prog.PKind) :
     product width [(kind, helper.val)] =
       pad_u width (width - helper.val - 1) (CanonicalInjectionAxes.localAxis kind) := by
-  simpa [product] using append_product width [] helper kind
+  simpa [product] using! append_product width [] helper kind
 
 theorem eval_pin (dataCapacity width : Nat) (ctx : Context) (a : GExpr)
     (m0 m1 : Nat) (r : RotSym) (words : List Word)

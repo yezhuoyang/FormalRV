@@ -81,8 +81,8 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
   refine ⟨semantic c member, ?_⟩
   have joined := ScopedLoopReturn.context cfg env (CheckedExecution.sourceContext env)
     caller above depth binder targetLo targetHi (entry gadgets source imports position)
-    result.after c allocation (by simpa only [callerPorts] using semantic c member)
-  simpa only [callerPorts] using joined
+    result.after c allocation (by simpa only [callerPorts] using! semantic c member)
+  simpa only [callerPorts] using! joined
 
 #verify_clean correct
 

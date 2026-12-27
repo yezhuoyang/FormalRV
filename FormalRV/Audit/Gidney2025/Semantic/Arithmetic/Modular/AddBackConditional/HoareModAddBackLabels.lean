@@ -95,7 +95,7 @@ theorem afterAdd_persistent (dim off bits cb rOff p b : Nat) (f : BasisFn)
   have hr := h.records_fit
   have hflag : cb + rOff ≠ off + flagW bits := by unfold flagW; omega
   unfold afterAdd labOut labIn
-  rw [ite_eq_right (by omega), ite_eq_right (by simpa using hflag), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by simpa using! hflag), ite_eq_right (by omega)]
   change (bitWord (copied off bits f) dim).testBit (cb + rOff) = false
   rw [testBit_bitWord _ _ _ (by omega), copied_off off bits _ f hflag]
   exact hf.persistent

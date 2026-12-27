@@ -84,7 +84,7 @@ theorem simulates_skip (source : Instrument.LeafAlgebra α) (target : TargetExec
     (inv : α → Prop) (initial : CReg → Nat → Bool) (records : Records) :
     Simulates source target inv initial records records .skip [] := by
   intro state hs
-  exact ⟨rfl, by simpa [Valid, TargetExecution.run] using hs⟩
+  exact ⟨rfl, by simpa [Valid, TargetExecution.run] using! hs⟩
 
 private theorem collect_map (f : Instrument.Step α) (g : TargetExecution.Step α)
     (before after : TargetExecution.State α → Instrument.State α) (states : List (TargetExecution.State α))

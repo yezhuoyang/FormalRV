@@ -115,8 +115,8 @@ theorem Counts.Value.interval {de : DefEnv} {fuel : Nat} {context : Ctx}
       hl hh (fun k ↦ (hb k).2.1),
     wrap_value de fuel context v lo hi c.magicT l h (fun k ↦ (g k).magicT)
       hl hh (fun k ↦ (hb k).2.2.1), ?_⟩
-  simpa using wrap_value de fuel context v lo hi c.synthEps l h (fun _ ↦ 0)
-    hl hh (fun k ↦ by simpa using (hb k).2.2.2)
+  simpa using! wrap_value de fuel context v lo hi c.synthEps l h (fun _ ↦ 0)
+    hl hh (fun k ↦ by simpa using! (hb k).2.2.2)
 
 private theorem sum_reverse (xs : List Cost) : Cost.sum xs.reverse = Cost.sum xs := by
   have hm : (Cost.sum xs.reverse).meas = (Cost.sum xs).meas := by
@@ -172,7 +172,7 @@ theorem derive_value_local (p : QParamPPMAST) (c : Counts) (generated : derive [
     cases generated
     refine ⟨(ih _ hb _ _ (hc.2 0)).1, ?_⟩
     rw [ReservedCostFold.fold, List.map_reverse, sum_reverse]
-    simpa only [Nat.sub_zero, Nat.zero_add] using
+    simpa only [Nat.sub_zero, Nat.zero_add] using!
       Counts.Value.interval v (.lit 0) _ _ 0 _ _ (evalF_lit_any de fuel context 0)
         (index_value_local hi _ hh de fuel env ae context hc.1)
         (fun k ↦ (ih _ hb _ _ (hc.2 k)).2)

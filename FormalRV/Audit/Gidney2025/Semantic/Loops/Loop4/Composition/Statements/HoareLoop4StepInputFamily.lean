@@ -129,7 +129,7 @@ theorem lookup_sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout
     exact ⟨by omega, by omega, hfitS⟩
   have carry (f : Nat → Bool) (hf : mxSubInput v (outTable v aenv table) f) :
       ∀ j, j ≤ v "f" - 1 + 1 → f (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using hf.1 j (by omega)
+    simpa only [Nat.add_assoc] using! hf.1 j (by omega)
   have stage := marginal_stage (lkRecs v) (subRecs v) hlkdim hsbdim
     (mxSubInput v (outTable v aenv table))
     (fun f f' hoff hf ↦ by
@@ -500,7 +500,7 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   have hl := HoareLoop4LookupContract.lookup_layout v h.guard
   have hpost := mx_lookup_post_input v h (arrAt aenv "Tanf") table f hpp hrec hin
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → Lk (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using hpost.1 j (by omega)
+    simpa only [Nat.add_assoc] using! hpost.1 j (by omega)
   have keep (q : Nat) (hq : q < v "dim") (hlo : v "ppBase" + 2 ^ (v "w4") ≤ q)
       (hhi : v "accBase" + 3 * (v "f" + 2) ≤ q) : lsLabel v aenv f q = f q := by
     unfold lsLabel

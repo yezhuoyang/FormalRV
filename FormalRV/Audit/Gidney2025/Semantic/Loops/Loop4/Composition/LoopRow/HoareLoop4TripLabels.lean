@@ -54,9 +54,9 @@ theorem lab0_meets_cells (w : String → Nat) (h : Layout w) (sp : Nat → Bool)
     List.mem_map, List.mem_range] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨t, ht, rfl⟩)
-  · simpa using HoareLoop4StepCoherent.lab0_rail0 w sp a r k hk
+  · simpa using! HoareLoop4StepCoherent.lab0_rail0 w sp a r k hk
   · rw [show w "accBase" + 2 + 3 * k = w "accBase" + (3 * k + 2) by omega]
-    simpa using HoareLoop4StepCoherent.lab0_rail2 w sp a r k hk
+    simpa using! HoareLoop4StepCoherent.lab0_rail2 w sp a r k hk
   · exact HoareLoop4StepCoherent.lab0_addr w sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_pp w sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_rec w sp a r h _ ⟨by omega, by omega⟩

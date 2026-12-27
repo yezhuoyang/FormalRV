@@ -228,7 +228,7 @@ theorem xorConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
       (by rw [eq, hT k hk]; exact hlt k hk), eq, hT k hk, hw', hGt]
     refine congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k ?_)
     rw [hak, hb, Bool.xor_true]
-  · have hb0 : K.testBit k = false := by simpa using hb
+  · have hb0 : K.testBit k = false := by simpa using! hb
     rw [ite_eq_right hb, exec_skip]
     have hsame : wr T a (k + 1) s.word = s'.word := by
       rw [hw']
@@ -302,7 +302,7 @@ theorem cxConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       (by rw [ec, hc, eq, hT k hk]; exact hct k hk), eq, ec, hT k hk, hc, hw', hGt, hGc]
     refine congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k ?_)
     rw [hak, hb, Bool.and_true]
-  · have hb0 : K.testBit k = false := by simpa using hb
+  · have hb0 : K.testBit k = false := by simpa using! hb
     rw [ite_eq_right hb, exec_skip]
     have hsame : wr T a (k + 1) s.word = s'.word := by
       rw [hw']

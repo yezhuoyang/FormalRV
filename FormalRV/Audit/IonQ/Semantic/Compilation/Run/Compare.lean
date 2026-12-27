@@ -572,7 +572,7 @@ theorem mbuLT_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 2 ≤
     by_cases ht : tape pos = true
     · rw [ite_eq_left ht, ht, Bool.true_and, Bool.true_and, ← sgn_mul]
       ring
-    · have ht0 : tape pos = false := by simpa using ht
+    · have ht0 : tape pos = false := by simpa using! ht
       rw [ite_eq_right ht, ht0, Bool.false_and, Bool.false_and]
       simp only [sgn, Bool.false_eq_true, ite_false]
       ring

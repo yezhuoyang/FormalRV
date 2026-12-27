@@ -26,7 +26,7 @@ theorem initial_separated (inputs : List Key) (unique : inputs.Nodup) :
   · simp [CallMemory.initial]
   · simp [CallMemory.initial]
   · simp [CallMemory.initial]
-  · simpa [CallMemory.initial, Lifetimes.initial, List.map_map, Function.comp_def] using unique
+  · simpa [CallMemory.initial, Lifetimes.initial, List.map_map, Function.comp_def] using! unique
 
 theorem unprotected_disjoint {state : CallMemory.State} {keys : List Key}
     (checked : unprotected state keys = true) :
@@ -72,7 +72,7 @@ theorem primitive_unprotected {timing : SysParams} {env : String → Nat}
     obtain ⟨ledger, ran, paired⟩ := Option.bind_eq_some_iff.mp changed
     cases Option.some.inj paired
     cases Option.some.inj result
-    exact ⟨by simpa using untouched, ran, rfl⟩
+    exact ⟨by simpa using! untouched, ran, rfl⟩
 
 theorem enter_conditions {timing : SysParams} {env : String → Nat}
     {before after : CallMemory.State} {id : Nat} {summary : Summary}
@@ -123,8 +123,8 @@ theorem step_separated {timing : SysParams} {env : String → Nat}
   | primitive op =>
     obtain ⟨untouched, ran, frames⟩ := primitive_unprotected accepted
     refine ⟨ids, ?_, ?_, ?_, Lifetimes.step_unique incoming.outsideUnique ran⟩
-    · simpa only [frames] using incoming.valid
-    · simpa only [frames] using incoming.footprints
+    · simpa only [frames] using! incoming.valid
+    · simpa only [frames] using! incoming.footprints
     · intro frame member
       rw [frames] at member
       rw [Lifetimes.step_eq_advance ran]
@@ -143,29 +143,29 @@ theorem step_separated {timing : SysParams} {env : String → Nat}
       rw [shape.2.1] at member
       rcases List.mem_append.mp member with old | added
       · exact incoming.valid frame old
-      · have equal : frame = (id, summary) := by simpa using added
-        simpa [equal] using valid
+      · have equal : frame = (id, summary) := by simpa using! added
+        simpa [equal] using! valid
     · intro a ha b hb different
       rw [shape.2.1] at ha hb
       rcases List.mem_append.mp ha with oldA | newA <;>
         rcases List.mem_append.mp hb with oldB | newB
       · exact incoming.footprints a oldA b oldB different
-      · have equal : b = (id, summary) := by simpa using newB
+      · have equal : b = (id, summary) := by simpa using! newB
         subst b
         exact (unprotected_disjoint untouched a oldA).symm
-      · have equal : a = (id, summary) := by simpa using newA
+      · have equal : a = (id, summary) := by simpa using! newA
         subst a
         exact unprotected_disjoint untouched b oldB
-      · have ea : a = (id, summary) := by simpa using newA
-        have eb : b = (id, summary) := by simpa using newB
+      · have ea : a = (id, summary) := by simpa using! newA
+        have eb : b = (id, summary) := by simpa using! newB
         exact False.elim (different (by simp [ea, eb]))
     · intro frame member
       rw [keys]
       rw [shape.2.1] at member
       rcases List.mem_append.mp member with old | added
       · exact incoming.privateOutside frame old
-      · have equal : frame = (id, summary) := by simpa using added
-        simpa [equal] using outside
+      · have equal : frame = (id, summary) := by simpa using! added
+        simpa [equal] using! outside
   | leave id summary =>
     obtain ⟨present, outputsFresh⟩ := leave_conditions accepted
     have shape := CallMemoryReturn.leave_shape accepted
@@ -184,7 +184,7 @@ theorem step_separated {timing : SysParams} {env : String → Nat}
     · intro frame member key privateMember live
       rw [shape.2.1] at member
       obtain ⟨old, notId⟩ := List.mem_filter.mp member
-      have different : frame.1 ≠ id := by simpa using notId
+      have different : frame.1 ≠ id := by simpa using! notId
       rw [keys] at live
       rcases List.mem_append.mp live with oldLive | returned
       · exact incoming.privateOutside frame old privateMember oldLive

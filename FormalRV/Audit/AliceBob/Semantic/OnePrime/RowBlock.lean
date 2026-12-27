@@ -52,10 +52,10 @@ theorem ofam_wires_of (FL : Nat) (c : Ctx) (v : String → Nat)
     (hq : q ∈ Writer.wires gDefs FL (mctx c (0, 0, 0)) w) :
     q ∈ Ket.wires gDefs FL c (ofam w) := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar s = (v s : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hv s
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")

@@ -123,7 +123,7 @@ def rotation (s : Step) (r : PpmRotSpec) (actual : s.target = .stmt (.ppmRot r))
       Except.bind, Bind.bind, Except.pure, Pure.pure]
   · have valid := rotation_windows r admitted.1 admitted.2.1 admitted.2.2 ctx.environment
       (frame ctx.environment ctx.frame offset) ctx.logicalFamily
-    simpa only [DynamicFileScope.collect, moved, band, frame] using valid
+    simpa only [DynamicFileScope.collect, moved, band, frame] using! valid
 
 #verify_clean frame
 #verify_clean band

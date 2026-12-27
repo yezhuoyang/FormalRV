@@ -81,7 +81,7 @@ theorem draft_body_wire_count (wExp expWire mv nA : Nat) (hw : 0 < wExp) :
   obtain ⟨d, hd, hbody⟩ := iqr_body_subst (aenv := []) wExp expWire mv nA []
     (.lit wExp) (.lit expWire) (.lit mv) (.lit nA) rfl rfl rfl rfl
   refine ⟨d, ?_, ?_⟩
-  · simpa only [draft_gadgets] using hd
+  · simpa only [draft_gadgets] using! hd
   · simp only [nexpr_eval, List.map_cons, List.map_nil] at hbody
     rw [hbody]
     exact loop_wire_count wExp expWire mv nA hw

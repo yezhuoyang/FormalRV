@@ -85,7 +85,7 @@ theorem escaping (env : Environment) (family : String) (older : List Export)
     (ports : PortHistory.Map) (tracked : Tracks env family older ports)
     (writes : List PortHistory.Write) :
     Tracks env family (.barrier none :: older) (PortHistory.apply writes ports) := by
-  simpa [history] using tracked.prepend env family older ports
+  simpa [history] using! tracked.prepend env family older ports
     [(.barrier none, writes)] (by simp [Represents])
 
 #verify_clean shape

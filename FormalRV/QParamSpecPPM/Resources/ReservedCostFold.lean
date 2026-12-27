@@ -45,8 +45,8 @@ theorem costAt_eq_fold (p : QParamPPMAST) (env : VarEnv) (ae : ArrEnv)
     (choose : List Nat → Bool) : costAt true choose env ae p = fold env ae p := by
   induction p generalizing env choose with
   | app a b iha ihb => exact congrArg₂ ResourceUsage.Cost.add (iha env _) (ihb env _)
-  | cond c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using ih env _
-  | condNot c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using ih env _
+  | cond c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using! ih env _
+  | condNot c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using! ih env _
   | embed off p ih => exact ih env choose
   | ite c a b iha ihb => exact congrArg₂ ResourceUsage.Cost.add (iha env _) (ihb env _)
   | forRange v lo hi p ih | forRangeH v lo hi p ih =>

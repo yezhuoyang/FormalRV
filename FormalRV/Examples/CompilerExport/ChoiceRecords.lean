@@ -129,7 +129,7 @@ theorem constructed (n fuel : Nat) : ∃ after,
     (measureReplay.nonempty (prepReplay.nonempty (by simp))) measureValid
   refine ⟨after, ?_, choiceValid, prepHistory.trans (measureHistory.trans choiceHistory)⟩
   simpa only [source_shape, tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-    SourceExecution.expandBody] using
+    SourceExecution.expandBody] using!
       SparseReplay.Derivation.seq prepReplay (.seq measureReplay choiceReplay)
 
 theorem preserved_old_bindings :

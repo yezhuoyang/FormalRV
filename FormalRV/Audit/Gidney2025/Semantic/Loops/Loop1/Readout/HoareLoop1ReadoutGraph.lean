@@ -49,7 +49,7 @@ theorem absolute_context_values (c : Ctx) (v : String → Nat) (j : Nat) :
   have he : absoluteValues (values v j) = values v j := by
     funext s
     by_cases hs : s = "top" <;> simp [absoluteValues, hs, values]
-  simpa only [he] using ReadoutGraphSemantic.absolute_values c (values v j)
+  simpa only [he] using! ReadoutGraphSemantic.absolute_values c (values v j)
 
 theorem source_rows (F : Nat) (c : Ctx) (v : String → Nat) (j : Nat) :
     SourceRow row defs (F + 2) (absoluteContext c (values v j))

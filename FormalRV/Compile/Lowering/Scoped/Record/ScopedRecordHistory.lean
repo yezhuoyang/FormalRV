@@ -61,7 +61,7 @@ theorem taken (inside : Delta env offset above before.records.exports after.reco
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
     rw [ScopedGuardReturn.record_move]
     exact RecordFamilyGuards.represented (valid original originalMember)
-  · simpa only [writes, List.flatMap_map, Function.comp_def] using ledger
+  · simpa only [writes, List.flatMap_map, Function.comp_def] using! ledger
 
 theorem skipped (env : Environment) (offset : IdxExpr) (above : Nat)
     (before after : State) (input : Records) :

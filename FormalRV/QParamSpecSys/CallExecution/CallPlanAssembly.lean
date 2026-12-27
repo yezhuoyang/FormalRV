@@ -106,7 +106,7 @@ theorem itemEvents_exact {timing : SysParams} {env : String → Nat}
   cases item with
   | primitive op => exact List.Perm.refl _
   | call contract =>
-    simpa [itemEvents, Event.ops, Item.ops, List.flatMap_map] using
+    simpa [itemEvents, Event.ops, Item.ops, List.flatMap_map] using!
       CallLifetimeContract.ordered_perm env contract.ops
 
 theorem unsorted_exact {timing : SysParams} {env : String → Nat}
@@ -115,7 +115,7 @@ theorem unsorted_exact {timing : SysParams} {env : String → Nat}
   induction items generalizing id with
   | nil => exact .refl _
   | cons item rest ih =>
-    simpa only [unsorted, List.flatMap_append, List.flatMap_cons] using
+    simpa only [unsorted, List.flatMap_append, List.flatMap_cons] using!
       (itemEvents_exact id item).append (ih (id + 1))
 
 theorem schedule_exact {timing : SysParams} {env : String → Nat}

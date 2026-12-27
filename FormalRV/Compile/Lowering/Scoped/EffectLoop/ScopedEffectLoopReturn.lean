@@ -67,7 +67,7 @@ theorem record_exports (d : ScopedRecursiveLowering.Lowered cfg depth serial
     positive rounds conditions names ordered inputs nonempty valid floors (fuel := fuel)
   refine ⟨cursors, origin, invariants, steps, ?_⟩
   exact ScopedLoopRecordReturn.returned d env binder lo hi offset above cursors
-    (fun i hi ↦ (steps i hi).2) exports (by simpa only [origin] using tracked)
+    (fun i hi ↦ (steps i hi).2) exports (by simpa only [origin] using! tracked)
 
 #verify_clean record_exports
 

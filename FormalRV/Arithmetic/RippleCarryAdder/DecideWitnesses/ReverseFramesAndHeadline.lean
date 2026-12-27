@@ -509,6 +509,6 @@ theorem gidney_propagation_reverse_at_target_eq_interior_reverse
                 (by unfold carry_idx; omega)
                 (by unfold carry_idx read_idx; omega)
                 (by unfold carry_idx target_idx; omega))
-            simpa [hjeq] using key
+            simpa [hjeq] using! key
 
 end FormalRV.Arithmetic

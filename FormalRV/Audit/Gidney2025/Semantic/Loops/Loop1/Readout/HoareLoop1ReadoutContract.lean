@@ -88,7 +88,7 @@ theorem call_lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
       aenv dim env 0 = some (mxChain dim base stride cb W) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit W, .lit base, .lit stride, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "mxDescending" = some d := ⟨_, rfl⟩
   have heq : elabAt gGadgets aenv (G + 6) env (.call "mxDescending" args .idM) =
       elabAt gGadgets aenv (G + 6) env
@@ -147,7 +147,7 @@ theorem readout_contract_at_iteration (F G : Nat) (c : Ctx) (v : String → Nat)
           (ReadoutGraphAssertions.var_value _ _ vv hc _ (by
             simp [ReadoutGraphAssertions.names])))] at hm
     refine ⟨req, ?_⟩
-    simpa only [ReadoutGraphSemantic.values, ite_false, ite_true, String.reduceEq] using
+    simpa only [ReadoutGraphSemantic.values, ite_false, ite_true, String.reduceEq] using!
       ReadoutGraphSemantic.at_row F (ReadoutGraphSemantic.reading cc m a b)
         (ReadoutGraphSemantic.values vv m) hc' rfl hm' req
 

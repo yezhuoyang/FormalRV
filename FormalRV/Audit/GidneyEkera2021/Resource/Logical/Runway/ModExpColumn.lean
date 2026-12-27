@@ -87,8 +87,8 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
         (.lit (ctE.eval eenv aenv))
         (.add (.lit (cbE.eval eenv aenv)) (.mul (.var "m") (.mul (.mul (.lit 2)
           (.lit (nwmE.eval eenv aenv))) (maStride (.lit we) (.lit wm) (.lit (WE.eval eenv aenv))))))
-        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using hw2)
-      simpa [nexpr_eval, hW6] using h)) ?_
+        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using! hw2)
+      simpa [nexpr_eval, hW6] using! h)) ?_
   simp only [nexpr_eval, Nat.sub_zero, modExpRwCost]
 
 /-! ### The `laChain` defines, evaluated -/

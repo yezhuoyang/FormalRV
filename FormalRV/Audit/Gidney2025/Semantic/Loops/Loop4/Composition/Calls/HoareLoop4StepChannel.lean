@@ -99,9 +99,9 @@ theorem flag_readout_step (tanf : Nat → Nat) (m1 : Nat) :
     (by intro j k hj hk; have := flag_fix_sep v h; omega) S α
     (fun x ↦ g6 v tanf (sp x) (a x) (r x) m1)
     (by intro x hx k hk; have hk0 : k = 0 := by omega
-        subst k; simpa using g6_fix v tanf (sp x) (a x) (r x) h m1)
+        subst k; simpa using! g6_fix v tanf (sp x) (a x) (r x) h m1)
   simpa [HoareReadoutContracts.mxChain, HoareReadoutContracts.mxCell,
-    hCmd, measCmd, fixCmd, g7] using hc
+    hCmd, measCmd, fixCmd, g7] using! hc
 
 
 end Statements
@@ -151,7 +151,7 @@ theorem prod_packed (L H : Nat) (hL : 0 < L) (f : Nat → ℂ) :
   · intro s hs
     refine ⟨(s % L, s / L), Finset.mem_product.mpr
       ⟨Finset.mem_range.mpr (Nat.mod_lt s hL), Finset.mem_range.mpr ?_⟩, Nat.mod_add_div s L⟩
-    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using Finset.mem_range.mp hs)
+    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using! Finset.mem_range.mp hs)
 
 /-- The grid sign is the lookup bit's sign, with the table law as an explicit hypothesis. -/
 theorem ventSign_eq (v : String → Nat) (h : Layout v) (tanf tb : Nat → Nat) (cube b ad : Nat)

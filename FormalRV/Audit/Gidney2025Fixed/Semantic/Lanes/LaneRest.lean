@@ -314,7 +314,7 @@ theorem lane_rests (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
       (fun _ x ↦ L.mlab (arrAt aenv "Tanf") (L.spE (zf x) (L.accN R t TB (yf x) n (ef x)))
         (x0f x) (yf x) jv none)
       (c_eval (L.restCmds R t TB aenv tb n) rho)
-  | 0, _ => by simpa [LaneSys.restB, LaneSys.accN, LaneSys.restCmds, c_eval] using I
+  | 0, _ => by simpa [LaneSys.restB, LaneSys.accN, LaneSys.restCmds, c_eval] using! I
   | n + 1, hn => by
     have IH := lane_rests TB aenv tb Cs W B hW hB hWB hWoR hBreg hWreg T amp zf ef yf x0f jv rho
       I hT n (by omega)

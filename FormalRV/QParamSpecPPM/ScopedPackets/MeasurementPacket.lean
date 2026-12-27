@@ -29,7 +29,7 @@ theorem identity_region (dim D M lo hi : Nat) (C : BaseCom dim)
   have h : RegionComposition.Capsule dim D M lo hi C C id :=
     ⟨hlo, hD, hhi, hM, fun _ _ ↦ rfl, hf, fun _ _ _ ↦ rfl,
       fun _ _ _ _ _ h ↦ h, fun _ _ _ _ ↦ rfl, fun _ _ ↦ resourceLocal_id _⟩
-  simpa only [one_mul] using ApproximateRegionComposition.of_exact h 1 (by norm_num)
+  simpa only [one_mul] using! ApproximateRegionComposition.of_exact h 1 (by norm_num)
     (fun _ _ ↦ by simp)
 
 theorem source (gs : GadgetEnv) (sf : Nat) (ae : ArrEnv) (dim : Nat)

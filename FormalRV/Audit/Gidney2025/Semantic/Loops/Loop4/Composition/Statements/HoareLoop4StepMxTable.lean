@@ -117,7 +117,7 @@ theorem mx_subtracted_inputs (v : String → Nat) (h : Layout v) (rec : Nat)
       ((Nat.le_add_right _ _).trans (h.pp_top.trans (h.top_cb.trans hr))))
   have clean (x : ι) (hx : x ∈ S) (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
       lab x (v "accBase" + 3 * k + 2) = false := by
-    simpa only [Nat.add_assoc] using hc x hx k (by omega)
+    simpa only [Nat.add_assoc] using! hc x hx k (by omega)
   constructor
   · intro x hx k hk
     rw [final_rest _ _ _ (clean x hx) (rec + k) (fun j hj ↦ by omega)]
@@ -212,7 +212,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
         rw [hxword] at hw
         exact hw
       · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-          using hx'.1 k hk
+          using! hx'.1 k hk
       · exact hx'.2.1 k hk
       · exact hx'.2.2.1 k hk) i j hij
   have conv (z : Fin (2 ^ v "dim"))
@@ -223,7 +223,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
     · intro k hk
       have hf := hz _ (List.mem_append_left _ (List.mem_append_left _
         (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hf
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hf
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)))
@@ -395,9 +395,9 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
   have hins (z : Fin (2 ^ v "dim")) (hz : mxSubInput v table (labelOf (v "dim") z)) :=
     mx_subtracted_inputs v h readBase hr ({z} : Finset (Fin (2 ^ v "dim")))
       (labelOf (v "dim")) table
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.2)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.2)
   intro i j hij
   apply ReadoutGraphSupport.graph_entries_of_reference rv
     (ReadoutGraphCells.absolute_geometry _ hg) (v "addrBase") (v "w4") (by

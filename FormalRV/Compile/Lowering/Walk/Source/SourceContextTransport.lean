@@ -69,7 +69,7 @@ theorem Equivalent.called (h : Equivalent a b) (g : PPMGadget) (args : List GExp
     intro e _
     exact h.index e
   refine ⟨?_, h.arrays, ?_⟩
-  · simpa only [Context.called, actuals] using
+  · simpa only [Context.called, actuals] using!
       (h.prepend (g.params.zip (args.map b.index))).scalars
   · simp only [Context.called, h.mapAt, h.placement]
 

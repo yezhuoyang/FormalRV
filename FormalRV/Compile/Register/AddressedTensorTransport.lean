@@ -81,7 +81,7 @@ theorem padded_intertwines
     (PlacedBlockEncoding.physicalIndex n k σ).symm (paddingIndex l r).symm
   simpa only [PlacedBlockEncoding.certificate, BlockEncoding.reindex, pair, embed,
     Matrix.reindexAlgEquiv_apply, Matrix.reindex_apply, Matrix.submatrix_submatrix,
-    PlacedBlockEncoding.physicalIndex, Equiv.coe_trans, Function.comp_def] using hr
+    PlacedBlockEncoding.physicalIndex, Equiv.coe_trans, Function.comp_def] using! hr
 
 theorem signed_cast {left right : Nat} (h : left = right) (n : Nat) (place : Nat → Nat)
     (p : FormalRV.Framework.PauliSem.PauliString) :

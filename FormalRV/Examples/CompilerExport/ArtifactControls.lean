@@ -97,7 +97,7 @@ private theorem source_chars {text : String} {source : SourceFile}
     (h : ArtifactSurface.checkSource text source = true) :
     (ArtifactSurface.sourceLines source).map (List.map String.toList) =
       some (ArtifactSurface.significantChars text) := by
-  simpa [ArtifactSurface.checkSource] using h
+  simpa [ArtifactSurface.checkSource] using! h
 
 private theorem target_chars {text : String} {target : File}
     (h : ArtifactSurface.checkTarget text target = true) :
@@ -105,7 +105,7 @@ private theorem target_chars {text : String} {target : File}
       ArtifactSurface.significantChars text := by
   have he : ArtifactSurface.significantChars text =
       (ArtifactSurface.targetLines target).map String.toList := by
-    simpa [ArtifactSurface.checkTarget] using h
+    simpa [ArtifactSurface.checkTarget] using! h
   exact he.symm
 
 def measurementCode : CodeBlock := Measurement.target.codes[0]'(by decide)

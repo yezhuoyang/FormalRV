@@ -58,7 +58,7 @@ theorem enter_prefixes {timing : SysParams} {env : String → Nat}
   have clockAt : callee.localState.lastStart ≤ start := by
     rw [localClock, ← startEq]
     exact clock
-  simpa only [← inputsEq] using storage.ready_prefix_unordered callee.localState
+  simpa only [← inputsEq] using! storage.ready_prefix_unordered callee.localState
     (inputsEq ▸ keys) readyAt clockAt sane partition
 
 #verify_clean enter_prefixes

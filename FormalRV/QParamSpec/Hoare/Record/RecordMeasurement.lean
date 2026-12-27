@@ -50,7 +50,7 @@ theorem meas_classical {dim q : Nat} (hq : q < dim) {A B : BaseCom dim}
     (ha : ComAvoids q A) (hb : ComAvoids q B) (rho : DensityMat dim) :
     ClassicalOn dim q 1 (c_eval (.meas q A B) rho) := by
   rw [meas_as_branches ha hb]
-  simpa only [one_smul] using weighted_branches_classical (by omega : q + 1 ≤ dim)
+  simpa only [one_smul] using! weighted_branches_classical (by omega : q + 1 ≤ dim)
     (fun _ ↦ (1 : ℂ)) (fun m ↦ c_eval (if m.val = 0 then B else A) rho)
 
 theorem meas_selected {dim q : Nat} (hq : q < dim) {A B : BaseCom dim}
@@ -59,7 +59,7 @@ theorem meas_selected {dim q : Nat} (hq : q < dim) {A B : BaseCom dim}
     branch dim q 1 m (c_eval (.meas q A B) rho) =
       branch dim q 1 m (c_eval (if m.val = 0 then B else A) rho) := by
   rw [meas_as_branches ha hb]
-  simpa only [one_smul] using select_weighted_branches (by omega : q + 1 ≤ dim) m
+  simpa only [one_smul] using! select_weighted_branches (by omega : q + 1 ≤ dim) m
     (fun _ ↦ (1 : ℂ)) (fun n ↦ c_eval (if n.val = 0 then B else A) rho)
 
 #verify_clean projector_one

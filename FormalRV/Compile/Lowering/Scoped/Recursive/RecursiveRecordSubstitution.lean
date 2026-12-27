@@ -77,7 +77,7 @@ theorem represents (env : Environment) (args : List (String × IdxExpr)) (summar
   | shift base body ih =>
       cases valid with
       | shift inside =>
-          simpa only [substitute, CallSubstitution.index_eval] using
+          simpa only [substitute, CallSubstitution.index_eval] using!
             Represents.shift (base := CallSubstitution.index args base) (ih _ _ safe inside)
   | range binder lo hi body ih =>
       obtain ⟨free, safe⟩ := Bool.and_eq_true_iff.mp safe

@@ -57,7 +57,7 @@ theorem unsorted_primitives (ops : List SysOp) :
   rw [CallMemory.unsorted, ← List.map_zipIdx, List.flatMap_map]
   change (ops.zipIdx.flatMap fun pair ↦ [CallMemory.Event.primitive pair.1]) = _
   rw [← List.map_eq_flatMap]
-  simpa only [List.map_map, Function.comp_def] using
+  simpa only [List.map_map, Function.comp_def] using!
     congrArg (List.map CallMemory.Event.primitive) (List.zipIdx_map_fst 0 ops)
 
 /-- Primitive events have one common tie rank, so the existing stable lifetime order is exact. -/

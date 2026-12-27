@@ -86,7 +86,7 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     tauto
   have hb' : 2 ≤ v "D" ∧ v "cl" ≤ v "D" ∧ 2 ≤ v "W3a" := by
     simpa only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any,
-      hv, toI_natCast, Int.ofNat_le] using hb
+      hv, toI_natCast, Int.ofNat_le] using! hb
   obtain ⟨hD, hcl, ha⟩ := hb'
   have hw : (recordWidth v : Int) = widthInt v :=
     Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl ha)

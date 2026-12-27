@@ -131,15 +131,15 @@ theorem lookup_mem (v : String → Nat) (h : Layout v) (t cb' : Nat)
   have hA (i : Nat) (hi : i < 2 * v "w3") :
       HoareLookupWriters.state (lookupValues v t cb') addr y (v "addrBase" + i) =
         addr.testBit i := by
-    simpa only [lkv_addrBase] using HoareLookupWriters.state_address _ hl addr y i hi
+    simpa only [lkv_addrBase] using! HoareLookupWriters.state_address _ hl addr y i hi
   have hP (i : Nat) (hi : i < v "ell" + 1) :
       HoareLookupWriters.state (lookupValues v t cb') addr y (v "helpBase" + 3 * i) =
         y.testBit i := by
-    simpa only [lkv_posBase, lkv_posStride] using
+    simpa only [lkv_posBase, lkv_posStride] using!
       HoareLookupWriters.state_position _ hl addr y i hi
   have hZ (q : Nat) (hq : v "ppBase" ≤ q) :
       HoareLookupWriters.state (lookupValues v t cb') addr y q = false :=
-    HoareLookupWriters.state_above _ hl addr y q (by simpa only [lkv_ppBase] using hq)
+    HoareLookupWriters.state_above _ hl addr y q (by simpa only [lkv_ppBase] using! hq)
   cases fresh
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned,
       Bool.false_eq_true, ite_false, List.append_nil, List.mem_append, strideWires,
@@ -334,9 +334,9 @@ theorem cellStep_of_coherent_blockAt_phase {b : SpecBlock} {de : DefEnv} {fuel :
   have hin := satisfiesKetStab_basis_of_agrees de fuel dim c pre.ket a f hpre
     (fun q hq hw ↦ ha (q, f q) (hcover q hq hw))
   have hout := hrow (outerOf dim a a) (by
-    simpa only [AssertionHolds, postHolds, hA, hpk] using hin)
+    simpa only [AssertionHolds, postHolds, hA, hpk] using! hin)
   have hout' : satisfiesKetStab de fuel c dim post.ket (c_eval C (outerOf dim a a)) := by
-    simpa only [AssertionHolds, postHolds, hE, hqk] using hout
+    simpa only [AssertionHolds, postHolds, hE, hqk] using! hout
   unfold satisfiesKetStab at hout'
   rw [hpost] at hout'
   have hsm : (s • f_to_vec dim g) * (s • f_to_vec dim g)ᴴ =
@@ -421,14 +421,14 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
       have := hm (v "helpBase" + 1 + 3 * i, b.testBit i) (List.mem_append_left _
         (List.mem_append_left _ (List.mem_append_right _
           ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
-      simpa only [show v "helpBase" + 1 + 3 * i = v "helpBase" + (3 * i + 1) by omega] using this
+      simpa only [show v "helpBase" + 1 + 3 * i = v "helpBase" + (3 * i + 1) by omega] using! this
     · intro i hi
       have := hm (v "helpBase" + 2 + 3 * i, (0 : Nat).testBit i) (List.mem_append_left _
         (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [show v "helpBase" + 2 + 3 * i = v "helpBase" + (3 * i + 2) by omega,
-        Nat.zero_testBit] using this
+        Nat.zero_testBit] using! this
     · have := hm (flag v, false) (List.mem_append_right _ List.mem_cons_self)
-      simpa only [hflag] using this
+      simpa only [hflag] using! this
     · intro k hk
       exact hf (records v + 3 * v "ell" + 3 + k, false) (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
@@ -582,7 +582,7 @@ theorem mx_subtracted_inputs (v : String → Nat) (h : Layout v) (rec : Nat)
       ((Nat.le_add_right _ _).trans (h.pp_top.trans (h.top_cb.trans hr))))
   have clean (x : ι) (hx : x ∈ S) (k : Nat) (hk : k ≤ (v "ell" - 1) + 1) :
       lab x (v "helpBase" + 3 * k + 2) = false := by
-    simpa only [Nat.add_assoc] using hc x hx k (by omega)
+    simpa only [Nat.add_assoc] using! hc x hx k (by omega)
   constructor
   · intro x hx k hk
     rw [final_rest _ _ _ (clean x hx) (rec + k) (fun j hj ↦ by omega)]
@@ -677,7 +677,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
         rw [hxword] at hw
         exact hw
       · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-          using hx'.1 k hk
+          using! hx'.1 k hk
       · exact hx'.2.1 k hk
       · exact hx'.2.2.1 k hk) i j hij
   have conv (z : Fin (2 ^ v "dim"))
@@ -688,7 +688,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
     · intro k hk
       have hf := hz _ (List.mem_append_left _ (List.mem_append_left _
         (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hf
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hf
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)))
@@ -859,9 +859,9 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
   have hins (z : Fin (2 ^ v "dim")) (hz : mxSubInput v table (labelOf (v "dim") z)) :=
     mx_subtracted_inputs v h readBase hr ({z} : Finset (Fin (2 ^ v "dim")))
       (labelOf (v "dim")) table
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.2)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.2)
   intro i j hij
   apply ReadoutGraphSupport.graph_entries_of_reference rv
     (ReadoutGraphCells.absolute_geometry _ hg) (v "addrBase") (2 * v "w3") (by
@@ -1105,7 +1105,7 @@ theorem mx_readout_after_copies (F : Nat) (c : Ctx) (v : String → Nat) (h : La
   rw [c_eval_useq] at hc
   have hr := mx_readout_after_lookup F c v h hv aenv ht S a copied (fun _ ↦ 0)
     hpp' hrec' hin' lookupRow subRow
-  simpa only [c_eval_useq, hc] using hr
+  simpa only [c_eval_useq, hc] using! hr
 
 #verify_clean mx_readout_after_copies
 

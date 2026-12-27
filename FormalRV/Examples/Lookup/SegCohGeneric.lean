@@ -290,7 +290,7 @@ theorem block_run_g (dim an ct ad tg r : Nat)
             * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v) := by
     have h := congrArg (fun M : Square dim => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))
       (recC5g dim an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
@@ -718,7 +718,7 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
         · exact hv3)
     (by intro r hr
         have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by
-          rw [recBand_7_2] at hr; simpa using hr
+          rw [recBand_7_2] at hr; simpa using! hr
         rcases hr' with rfl | rfl | rfl
         · exact hv7
         · exact hv8
@@ -749,7 +749,7 @@ theorem segChan_run_hypotheses_are_satisfiable :
         simp
   · intro r hr
     rw [recBand_7_2] at hr
-    have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by simpa using hr
+    have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by simpa using! hr
     rcases hr' with rfl | rfl | rfl <;>
       · rw [proj_false_on_f_to_vec 10 _ (by norm_num)]
         simp

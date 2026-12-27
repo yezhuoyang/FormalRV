@@ -201,7 +201,7 @@ theorem tanfR_at (i r : Nat) (hr : r < 32768) : tanfR (i * 32768 + r) = tanfAt i
 theorem tab_L1 (i j : Nat) (hj : j < 214) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + j * 64 + s) = anfTab 6 32 (f1 i j) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 32768 + j * 64 + s = i * 32768 + (j * 64 + s) by omega, tanfR_at i _ (by omega)]
   unfold tanfAt
   rw [ite_eq_left (show j * 64 + s < 13696 by omega), show (j * 64 + s) / 64 = j by omega,
@@ -210,7 +210,7 @@ theorem tab_L1 (i j : Nat) (hj : j < 214) :
 theorem tab_L3c (i : Nat) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 13696 + s) = anfTab 6 22 (f3c i) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 32768 + 13696 + s = i * 32768 + (13696 + s) by omega, tanfR_at i _ (by omega)]
   unfold tanfAt
   rw [ite_eq_right (show ¬ (13696 + s < 13696) by omega),
@@ -220,7 +220,7 @@ theorem tab_L3c (i : Nat) :
 theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 13760 + q * 64 + s) = anfTab 6 22 (f3a i q) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 32768 + 13760 + q * 64 + s = i * 32768 + (13760 + q * 64 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt
@@ -233,7 +233,7 @@ theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) :
 theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) :
     ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 16960 + q * 64 + s) = anfTab 6 22 (f3b i q) s := by
   intro s hs
-  have hs' : s < 64 := by simpa using hs
+  have hs' : s < 64 := by simpa using! hs
   rw [show i * 32768 + 16960 + q * 64 + s = i * 32768 + (16960 + q * 64 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt
@@ -247,7 +247,7 @@ theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) :
 theorem tab_L4 (i q : Nat) (h : q < 10) :
     ∀ s, s < 2 ^ 5 → tanfR (i * 32768 + 31424 + q * 32 + s) = anfTab 5 34 (f4 i q) s := by
   intro s hs
-  have hs' : s < 32 := by simpa using hs
+  have hs' : s < 32 := by simpa using! hs
   rw [show i * 32768 + 31424 + q * 32 + s = i * 32768 + (31424 + q * 32 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt

@@ -30,7 +30,7 @@ theorem data (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth c
   | q =>
       obtain ⟨i, hi, hd, _, _⟩ := (show ∃ i, ctx.site .q f.qubit = .ok i ∧
         i < dataWidth ∧ i < dataCapacity ∧ i < sourceWidth from by
-          simpa [Factor, hr] using valid)
+          simpa [Factor, hr] using! valid)
       simp [DynamicFileScope.dataFactor, hr, hi, hd]
 
 theorem word (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth ctx f) :
@@ -38,14 +38,14 @@ theorem word (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth c
   cases hr : f.reg with
   | anc =>
       have bound : dataCapacity + ctx.index f.qubit < sourceWidth := by
-        simpa [Factor, hr] using valid
+        simpa [Factor, hr] using! valid
       refine ⟨(f.kind, dataCapacity + ctx.index f.qubit), ?_⟩
       simp [CanonicalSourceExecution.sourceWord, hr, Instrument.Context.site,
         Except.toOption, Option.bind, bound]
   | q =>
       obtain ⟨i, hi, _, hc, hs⟩ := (show ∃ i, ctx.site .q f.qubit = .ok i ∧
         i < dataWidth ∧ i < dataCapacity ∧ i < sourceWidth from by
-          simpa [Factor, hr] using valid)
+          simpa [Factor, hr] using! valid)
       exact ⟨(f.kind, i), by
         simp [CanonicalSourceExecution.sourceWord, hr, hi, Except.toOption, Option.bind, hc, hs]⟩
 

@@ -81,7 +81,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
   have h := h0.app (h1.app h2)
   change AllocatedAs cfg st (after cfg st) aenv dim env (axisBlock site q) _ at h
   simpa only [command, hCellComC, ancilla, record, quarterAfter, nexpr_eval,
-    Nat.add_assoc, Nat.add_zero] using h
+    Nat.add_assoc, Nat.add_zero] using! h
 
 /-- The existing exact H-cell proof supplies zero approximation error at arbitrary placement. -/
 theorem exact_channel (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)

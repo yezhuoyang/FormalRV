@@ -76,11 +76,11 @@ def certify (code : CodeBlock) (decls : List (String × String × Nat))
             let inside ← certify code decls before body (spine target)
             if he : inside.rest = [] then
               have hc : spine target = inside.consumed := by
-                simpa only [he, List.append_nil] using inside.coverage
+                simpa only [he, List.append_nil] using! inside.coverage
               let amount := fun c : Cursor ↦ ceiling target - c.reserved
               return ⟨inside.after ++ before.map (advance amount),
                 [.guard [pair] target], rest, rfl,
-                .guard amount (by simpa only [hc] using inside.plan) hs⟩
+                .guard amount (by simpa only [hc] using! inside.plan) hs⟩
             else none
           else none
       | input => atomPrefix code decls before (.guard ctx site body) input
@@ -97,8 +97,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
   let checked ← certify code decls before source (spine target)
   if he : checked.rest = [] then
     have hc : spine target = checked.consumed := by
-      simpa only [he, List.append_nil] using checked.coverage
-    return ⟨checked.after, by simpa only [hc] using checked.plan⟩
+      simpa only [he, List.append_nil] using! checked.coverage
+    return ⟨checked.after, by simpa only [hc] using! checked.plan⟩
   else none
 
 theorem Certificate.erases (c : Certificate code decls before source target)
@@ -131,7 +131,7 @@ theorem certify_leaf_complete
     rw [shifted] at h
     cases h with
     | cons head tail =>
-      exact certify_leaf_of_atom head (by simpa only [shifted] using List.Forall₂.cons head tail)
+      exact certify_leaf_of_atom head (by simpa only [shifted] using! List.Forall₂.cons head tail)
         rest
 
 def summary (code : CodeBlock) (decls : List (String × String × Nat)) (before : List Cursor)

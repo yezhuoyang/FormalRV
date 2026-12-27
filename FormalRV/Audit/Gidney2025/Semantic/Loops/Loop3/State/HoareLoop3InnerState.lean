@@ -132,7 +132,7 @@ theorem rider_subset (v : String → Nat) (h : Layout v) (j k x r : Nat)
     · rw [stable_shape]
       exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ hp))
   · have hz : p ∈ products v := by
-      simpa only [products, wordCells, zeroBandCells, Nat.one_mul, Nat.zero_testBit] using hp
+      simpa only [products, wordCells, zeroBandCells, Nat.one_mul, Nat.zero_testBit] using! hp
     rw [stable_shape]
     exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ hz))
 

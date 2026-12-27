@@ -45,7 +45,7 @@ theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
       [("tOff", offE "offL1")] FL v (w1v v) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) ?_ _ (by decide) c1 c ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 h2 x t hx
-      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using lookup_some _ _ _ hx
+      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using! lookup_some _ _ _ hx
       exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
         (h2 _ (by decide) (by decide))
     · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w1v_ne v s hs) rfl rfl

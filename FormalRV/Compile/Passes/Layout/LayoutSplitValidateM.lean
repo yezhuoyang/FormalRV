@@ -221,7 +221,7 @@ theorem checkGadgetsSplit_sound {entries : List SEntry} {R : String → List Str
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using List.find?_some he
+  have hname : e.1 = g := by simpa using! List.find?_some he
   have hc := List.all_eq_true.mp hall e hmem
   rw [hname] at hc
   unfold checkGadgetSplit at hc
@@ -244,9 +244,9 @@ theorem checkGadgetsSplit_sound {entries : List SEntry} {R : String → List Str
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using hbind x hx
+      simpa using! hbind x hx
     · intro x hx
-      simpa using hnb x hx
+      simpa using! hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -341,7 +341,7 @@ theorem compile_sound_program_split (hM : M.Laws) (E : Encoding M N dc lw k)
       exact hf
     have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
         (programCeiling L sel μ π.base.eligible (entries.map toG) p) ≤ fuel := by
-      simpa only [programFuelSplit, hc] using hfuel
+      simpa only [programFuelSplit, hc] using! hfuel
     unfold validateBodySplit at hbody
     split at hbody
     · cases hbody
@@ -359,7 +359,7 @@ theorem compile_sound_program_split (hM : M.Laws) (E : Encoding M N dc lw k)
           (reads_of hglob) fuel p v q body hv hfresh hfree zeroCursors hlays hconv
           (fun x hx ↦ by
             simp only [bindersB, hv, List.all_eq_true] at hbind
-            simpa using hbind x hx)
+            simpa using! hbind x hx)
           env aenv hinfam (hok vgs entries hc v hv) hq hfan hC R src r y
         exact ⟨L, S, T, hS', hT, hsim⟩
 

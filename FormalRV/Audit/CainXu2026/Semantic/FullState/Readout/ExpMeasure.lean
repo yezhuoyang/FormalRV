@@ -287,7 +287,7 @@ theorem em_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
   refine ⟨⟨Matrix.posSemidef_self_mul_conjTranspose _, trace_word_outer dim _ hql⟩,
     ⟨⟨?_, ?_⟩, ?_⟩⟩
   · rw [emx_ensures, basis_holds_iff newDefs (F + 3) dim _ emQ _ hd' (em_Q F c hc z) _ rfl]
-    simpa only [one_smul] using satCells_allCells_smul hql 1
+    simpa only [one_smul] using! satCells_allCells_smul hql 1
   · rw [emx_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · unfold specOutcomes

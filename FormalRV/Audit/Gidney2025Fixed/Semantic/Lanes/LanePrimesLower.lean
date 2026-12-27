@@ -792,7 +792,7 @@ include hv in
 theorem hvP (s : String) (hs : s ∉ ["t", "cb"]) :
     ((List.find? (fun p ↦ p.1 == s) env).map (·.2)).getD 0 = u s := by
   have := hv s hs
-  simpa [FormalRV.Symbolic.NExpr.eval] using this
+  simpa [FormalRV.Symbolic.NExpr.eval] using! this
 
 include hv in
 theorem p1_values (cb : Nat) :

@@ -68,7 +68,7 @@ theorem l1Sub_calls (j dl ad pp tO cb : Nat) : ∀ x ∈ callNames (l1Sub j dl a
 /-- a name bound below another reads through it -/
 theorem var_cons (s t : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv) (h : t ≠ s) :
     (GExpr.var s).eval ((t, x) :: env) aenv = (GExpr.var s).eval env aenv := by
-  have hb : (t == s) = false := by simpa using h
+  have hb : (t == s) = false := by simpa using! h
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
 
 /-- the vent's `Z` row for readout bit `b` -/
@@ -172,7 +172,7 @@ theorem l1_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv) (args : List 
       some (l1Com dim aenv j dl ad pp tO cb w1 D) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit j, .lit dl, .lit ad, .lit pp, .lit tO, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 29) env l1_find args rfl, hlit, l1_subst,
     lane_g25_elab aenv (G + 29) env _ (l1Sub_calls j dl ad pp tO cb)]
   rw [l1Sub, elab_seq]

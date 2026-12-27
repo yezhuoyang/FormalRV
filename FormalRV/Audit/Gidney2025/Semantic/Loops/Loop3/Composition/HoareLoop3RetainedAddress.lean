@@ -41,7 +41,7 @@ theorem retained_off (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat
   rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
   rw [final_rest off (bits - 1) _ (by
     intro i hi
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       loaded_carry k bits off ab pp tOff tanf f hk hd ha hc i (by omega))
     q (fun i hi ↦ by omega)]
   exact loaded_frame k bits off ab pp tOff tanf f hk hd ha q (fun i hi ↦ by omega) hp

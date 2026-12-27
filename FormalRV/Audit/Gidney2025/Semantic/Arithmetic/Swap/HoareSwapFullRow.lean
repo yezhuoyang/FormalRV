@@ -105,7 +105,7 @@ theorem cascade_pairs (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v)
     (Gidney2025.HoareCascadeContract.command v) _ _ []
     Gidney2025.SemanticProof.cc_assumes Gidney2025.SemanticProof.cc_ensures rfl rfl
     (famKet v (preT v)) (famKet v (postT v)) hin hout hrest (cascade_rows F c v h) a a'
-  simpa only [forgetRest_nil] using hp
+  simpa only [forgetRest_nil] using! hp
 
 /-! ### Machine words are family members -/
 

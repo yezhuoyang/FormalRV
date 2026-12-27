@@ -48,8 +48,8 @@ theorem products_pair (c : Ctx) (v : String → Nat) (h : Layout v)
     id (productsLabel v) (fun _ ↦ 1) (fun β ↦ by
       have := products_family c v h hv Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hf j hj, hg j hj])
-      simpa only [mul_one, id] using this)
-  simpa using hp
+      simpa only [mul_one, id] using! this)
+  simpa using! hp
 
 /-- The release records of the fourth-loop step. -/
 noncomputable def relRecs (v : String → Nat) : List Nat :=
@@ -72,8 +72,8 @@ theorem releases_pair (c : Ctx) (v : String → Nat) (h : Layout v)
       have := releases_products_family c v h hv Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hpf j hj, hpg j hj])
         (fun z _ q hq hd ↦ by cases z <;> simp [hzf q hq hd, hzg q hq hd])
-      simpa only [mul_one, id] using this)
-  simpa using hp
+      simpa only [mul_one, id] using! this)
+  simpa using! hp
 
 /-- The two phaseup grids' coefficients on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=

@@ -41,7 +41,7 @@ theorem IndexContext.inputs {env : VarEnv} {ae : ArrEnv} {c : Ctx}
   | recBand lo hi stride ihlo ihhi ihstride => trivial
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb
   | div a b iha ihb | pow a b iha ihb | mod a b iha ihb => exact ⟨iha, ihb⟩
-  | idx name i ih => exact ⟨ih, by simpa [nexpr_eval] using h.arrays name (i.eval env ae)⟩
+  | idx name i ih => exact ⟨ih, by simpa [nexpr_eval] using! h.arrays name (i.eval env ae)⟩
   | ifLt a b x y iha ihb ihx ihy => exact ⟨iha, ihb, ihx, ihy⟩
 
 theorem IndexContext.withVar {env : VarEnv} {ae : ArrEnv} {c : Ctx}
@@ -51,9 +51,9 @@ theorem IndexContext.withVar {env : VarEnv} {ae : ArrEnv} {c : Ctx}
   · intro name
     by_cases hn : v = name
     · subst name; simp [Ctx.lookupVar, Ctx.withVar, nexpr_eval]
-    · simpa [Ctx.lookupVar, Ctx.withVar, nexpr_eval, hn] using h.vars name
+    · simpa [Ctx.lookupVar, Ctx.withVar, nexpr_eval, hn] using! h.vars name
   · intro name i
-    simpa only [Ctx.lookupArr, Ctx.withVar, nexpr_eval] using h.arrays name i
+    simpa only [Ctx.lookupArr, Ctx.withVar, nexpr_eval] using! h.arrays name i
 
 private theorem eval_clamped_sub (de : DefEnv) (fuel : Nat) (c : Ctx)
     (a b : SExpr) (x y : Nat)
@@ -115,7 +115,7 @@ theorem index_value_local (e : GExpr) (s : SExpr) (translated : index e = .ok s)
       simp only [index, hi] at translated
       cases translated
       rw [evalF_idx_any, ih si hi context.1]
-      simpa only [toN, toI_natCast, Int.toNat_natCast, nexpr_eval] using
+      simpa only [toN, toI_natCast, Int.toNat_natCast, nexpr_eval] using!
         context.2
   | ifLt a b x y iha ihb ihx ihy =>
     cases ha : index a <;> cases hb : index b <;> cases hx : index x <;>

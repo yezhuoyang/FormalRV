@@ -106,7 +106,7 @@ theorem operand_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (z
   constructor
   · exact valN_mod _ _ _ _ _ _ _ vz
       (valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _) vn) (Nat.two_pow_pos _)
-  · simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ vz vn
+  · simpa only [Nat.shiftRight_eq_div_pow] using! valN_shr _ _ _ _ _ _ _ vz vn
 
 theorem family_rest (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (h : Geometry (forward v)) (left right : SExpr) :
@@ -118,14 +118,14 @@ theorem family_rest (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     constructor
     · rintro ⟨z, _, hz⟩
       simpa only [Writer.wires, (band_values de F c v h z).1,
-        (band_values de F c v h z).2, Gidney2025.HoareCascadeFamily.wires, forward] using hz
+        (band_values de F c v h z).2, Gidney2025.HoareCascadeFamily.wires, forward] using! hz
     · intro hq
       refine ⟨0, ?_, ?_⟩
       · simp only [bound_value, toN_natCast, List.bind_eq_flatMap, List.pure_def,
           List.mem_flatMap, List.mem_range, List.mem_singleton]
         exact ⟨0, Nat.two_pow_pos _, by simp⟩
       · simpa only [Writer.wires, (band_values de F c v h 0).1,
-          (band_values de F c v h 0).2, Gidney2025.HoareCascadeFamily.wires, forward] using hq
+          (band_values de F c v h 0).2, Gidney2025.HoareCascadeFamily.wires, forward] using! hq
   unfold restWires
   apply List.filter_congr
   intro q hq

@@ -52,7 +52,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
   have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
       cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv s
   have vv (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :=
     valN_var gDefs f cc s (v s) (hvars s hsj hsa)
   have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
@@ -71,7 +71,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (fuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
+        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he
   have hl := lookupVal_value_at tanf (v "w1") (v "D")

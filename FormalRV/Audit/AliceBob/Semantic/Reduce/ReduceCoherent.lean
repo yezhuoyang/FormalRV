@@ -96,7 +96,7 @@ theorem step_layout (dim D cl modulus dlogBase cb k : Nat) (h : Layout dim D cl 
   have hnext := cbAt_le_band D cl cb (k + 1) (by omega)
   have hsucc := cbAt_succ cb cl k
   have hdb : dbAt dlogBase D cl k = dlogBase + 3 * (D - 1 - k - cl) := rfl
-  exact ⟨hcl, le_rfl, hmd, by simpa using hmd, by omega, by omega⟩
+  exact ⟨hcl, le_rfl, hmd, by simpa using! hmd, by omega, by omega⟩
 
 /-- the loop's label after `k` trips is trip `k`'s step input label on its window, at its own
 spectator bits: the cells below and above the window are spectators of the step -/
@@ -192,10 +192,10 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     HoareLoop2StepCoherent.Values (stepCtx c D cl dlogBase cb k) dim cl cl modulus
       (dbAt dlogBase D cl k) (cbAt cb cl k) :=
-  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdim,
+  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hcl,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hmd,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hcl,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hmd,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 

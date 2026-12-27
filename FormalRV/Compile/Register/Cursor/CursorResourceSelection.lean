@@ -92,7 +92,7 @@ theorem fresh_resource
   cases hm : cursor.mapping i with
   | none => simp [mapping, hm] at hi
   | some value =>
-    have he : value = ordered delivery j := by simpa [mapping, hm, resource] using hi
+    have he : value = ordered delivery j := by simpa [mapping, hm, resource] using! hi
     rw [he] at hm
     dsimp only [ordered, Function.comp_apply] at hm
     exact fresh_base delivery cursor fresh i _ _ hm

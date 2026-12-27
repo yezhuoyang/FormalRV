@@ -55,7 +55,7 @@ theorem witness_exists (code : CodeBlock) :
     simp_rw [he]
     have h := congrArg (fun x : W ↦ (x : BinaryVector code.n))
       (b.sum_repr ⟨row code i, hm i⟩)
-    simpa [b] using h
+    simpa [b] using! h
 
 /-- Deterministic finite search; proofs in the returned subtype are erased at execution. -/
 def pick {A : Type} [Fintype A] [Encodable A] (p : A → Prop) [DecidablePred p] :

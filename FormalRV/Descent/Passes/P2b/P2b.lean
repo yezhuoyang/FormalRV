@@ -99,7 +99,7 @@ theorem ctrlOne_of_fn (slots : SlotTable) (anc cw : GExpr) :
         | some o =>
           simp only [ho] at h
           cases Option.some.inj h
-          exact .callShift n args m o (by simpa using hm) ho
+          exact .callShift n args m o (by simpa using! hm) ho
   | embed o b _ =>
       intro p h
       cases b with
@@ -267,7 +267,7 @@ theorem elimCtrl_of_fn (slots : SlotTable) (anc : GExpr) :
           | none => simp [hx] at h
           | some b' =>
             simp only [hx] at h
-            exact .ctrl cw hb' (by simpa using hc) (ih _ hx) (ctrlOne_of_fn slots anc cw _ _ h)
+            exact .ctrl cw hb' (by simpa using! hc) (ih _ hx) (ctrlOne_of_fn slots anc cw _ _ h)
   | seq x y ihx ihy =>
       intro p h
       simp only [elimCtrlG] at h
@@ -386,7 +386,7 @@ theorem ctrlElim_iff (slots : SlotTable) (anc : GExpr) (u u' : SrcUnit) :
           exact .twins gs genv c c' hc h1 h2
     · simp only [hc] at h
       cases Option.some.inj h
-      exact .noCtrl gs c (by simpa using hc)
+      exact .noCtrl gs c (by simpa using! hc)
   · intro h
     cases h with
     | noCtrl _ _ hc => simp [ctrlElim, hc]

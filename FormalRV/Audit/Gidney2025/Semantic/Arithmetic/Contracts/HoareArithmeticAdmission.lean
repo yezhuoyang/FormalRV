@@ -87,7 +87,7 @@ private theorem guard_rebase (F : Nat) (c : Ctx) (cb : Nat) (q : SProp')
   apply (holds_cb F q happs hq c _ ?_).mp h
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
+  have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
   simp [Ctx.withVar, Ctx.lookupVar, Ne.symm hne]
 
 /-- leaves of the `∧` spine of a parsed proposition -/
@@ -188,16 +188,16 @@ theorem approx_requires_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (by simp [FreshOff, SExpr.varsOf]) c cc ?_).symm
     refine ⟨?_, rfl, rfl, rfl, rfl⟩
     intro name hn
-    have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
+    have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
     simp [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne]
   have hrecord : SProp'.holds gDefs SF cc
       (.and (.cmp .le (.var "top") (.var "cb"))
         (.cmp .le (.add (.var "cb") (.app "cWidthApprox" [.var "P"])) (.var "recBase"))) := by
     have vt : cc.lookupVar "top" = (v "top" : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "top"
+      simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "top"
     have vc : cc.lookupVar "cb" = (v "top" : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have vr : cc.lookupVar "recBase" = (v "recBase" : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "recBase"
+      simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "recBase"
     simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_add_any, vt, vc, vr, vwidth,
       toI_natCast]
     refine ⟨le_rfl, ?_⟩

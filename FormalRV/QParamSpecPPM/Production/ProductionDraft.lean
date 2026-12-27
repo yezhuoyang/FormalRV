@@ -99,8 +99,8 @@ noncomputable def run (ctx : Context) (sf : Nat) (st : Cursor) (off : GExpr) (si
     have hp := Checked.run (gs := ctx.gs) (rawGs := ctx.compilerGs) (cfg := ctx.cfgAt off)
       (ae := ctx.ae) (dim := ctx.dim) (D := ctx.D) sf env st site c hf hc hb hda har
       (by simpa only [Context.cfg,
-        Context.cfgAt, hm] using hrm) (by simpa only [Context.cfg, Context.cfgAt, hm] using hdim)
-    simpa only [Context.cfg, Context.cfgAt, nexpr_eval, hm] using hp
+        Context.cfgAt, hm] using! hrm) (by simpa only [Context.cfg, Context.cfgAt, hm] using! hdim)
+    simpa only [Context.cfg, Context.cfgAt, nexpr_eval, hm] using! hp
 
 noncomputable def cliffordRun (ctx : Context) (sf : Nat) (st : Cursor)
     (off site : GExpr) (c : Circ) (ht : CliffordRunContraction.check c = true) :
@@ -119,9 +119,9 @@ noncomputable def cliffordRun (ctx : Context) (sf : Nat) (st : Cursor)
     have hp := Checked.cliffordRun (gs := ctx.gs) (rawGs := ctx.compilerGs)
       (cfg := ctx.cfgAt off) (ae := ctx.ae) (dim := ctx.dim) (D := ctx.D)
       sf env st site c hf hc hb ht hda har
-      (by simpa only [Context.cfg, Context.cfgAt, hm] using hrm)
-      (by simpa only [Context.cfg, Context.cfgAt, hm] using hdim)
-    simpa only [run, Context.cfg, Context.cfgAt, nexpr_eval, hm] using hp
+      (by simpa only [Context.cfg, Context.cfgAt, hm] using! hrm)
+      (by simpa only [Context.cfg, Context.cfgAt, hm] using! hdim)
+    simpa only [run, Context.cfg, Context.cfgAt, nexpr_eval, hm] using! hp
 
 noncomputable def boundedRun (ctx : Context) (sf : Nat) (st : Cursor)
     (off site : GExpr) (c : Circ) : Draft ctx sf st off c :=
@@ -142,7 +142,7 @@ noncomputable def rz (ctx : Context) (sf : Nat) (st : Cursor) (off : GExpr)
   isExact := false
   error_zero h := by cases h
   checked env h := Checked.rz sf env st ctx.M _ q k
-    (by simpa only [Context.cfgAt] using h.1)
+    (by simpa only [Context.cfgAt] using! h.1)
     h.2.1 h.2.2.1 h.2.2.2
 
 noncomputable def controlledRz (ctx : Context) (sf : Nat) (st : Cursor) (off : GExpr)
@@ -190,7 +190,7 @@ def seq {ctx : Context} {sf : Nat} {st : Cursor} {a b : Circ}
   isExact := x.isExact && y.isExact
   error_zero h env := by
     have hh : x.isExact = true ∧ y.isExact = true := by
-      simpa only [Bool.and_eq_true] using h
+      simpa only [Bool.and_eq_true] using! h
     exact Bounds.seq_error_zero _ _ (x.error_zero hh.1 env) (y.error_zero hh.2 env)
   checked env h := by
     have hx := x.checked env h.1

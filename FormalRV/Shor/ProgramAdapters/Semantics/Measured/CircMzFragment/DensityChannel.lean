@@ -172,7 +172,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
               || (match isMxRz (Circ.seq a b) with | some (_, R) => dPhase R | none => false)
               || (dFrag a && dFrag b)) = true := hfrag
             rw [hmz, hmx, hmxrz] at h
-            rcases (by simpa using h : dPhase P = true ∨ (dFrag a = true ∧ dFrag b = true)) with
+            rcases (by simpa using! h : dPhase P = true ∨ (dFrag a = true ∧ dFrag b = true)) with
               hL | hR
             · exact hL
             · rw [ha] at hR; exact absurd hR.1 (by simp [dFrag])
@@ -190,7 +190,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
               || (match isMxRz (Circ.seq a b) with | some (_, R) => dPhase R | none => false)
               || (dFrag a && dFrag b)) = true := hfrag
             rw [hmz, hmx, hmxrz] at h
-            simpa using h
+            simpa using! h
           have hsab : dSafe dim off a env aenv ∧ dSafe dim off b env aenv := by
             have h0 : (match isMz (Circ.seq a b) with
                     | some r => off = 0 ∧ off + r.eval env aenv < dim
@@ -235,7 +235,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
         refine ⟨C, ?_, fun f => ?_⟩
         · show (if p.eval env aenv then x.toBaseCom aenv dim env off
                 else y.toBaseCom aenv dim env off) = _
-          rw [hp]; simpa using hC
+          rw [hp]; simpa using! hC
         · rw [hv f]
           show _ = pureOf dim (if p.eval env aenv then dSem aenv off x env f
             else dSem aenv off y env f)
@@ -418,7 +418,7 @@ theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true �
         refine ⟨C, M, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
               else y.toBaseCom aenv dim env off) = _
-        rw [hp]; simpa using hC
+        rw [hp]; simpa using! hC
   | forRange v lo hi b ih =>
       intro hrev aenv env off
       have hk : ∀ k : Nat, ∃ (C : BaseCom dim) (M : Square dim),

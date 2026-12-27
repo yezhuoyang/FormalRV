@@ -117,7 +117,7 @@ theorems below. -/
 theorem g25_requires_holds (F dim : Nat) (env : VarEnv)
     (h : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     SProp'.holds gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) gTopReq.requires := by
-  simpa [SpecBlock.pre, gTop_binders, underBinders] using h
+  simpa [SpecBlock.pre, gTop_binders, underBinders] using! h
 
 /-- **THE FOUR WRITTEN CLAUSES, AS FOUR INEQUALITIES.** -/
 theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
@@ -224,15 +224,15 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
     omega
   obtain ⟨_, _, h1, h2⟩ := g25_layout_bounds F dim env h
   have htop' : (blockCtx gTopReq gDefs (F + 2) dim env).lookupVar "top" =
-      (top : ℂ) := by simpa only [SExpr.evalF] using htop
+      (top : ℂ) := by simpa only [SExpr.evalF] using! htop
   have h1' : top + toN (SExpr.evalF gDefs (F + 2) c
       ((SExpr.var "cb").add (SExpr.var "mx"))) ≤ dim := by
     apply shiftBound
-    simpa only [c, SExpr.evalF, htop', add_assoc] using h1
+    simpa only [c, SExpr.evalF, htop', add_assoc] using! h1
   have h2' : top + toN (SExpr.evalF gDefs (F + 2) c
       (tBase2.add (SExpr.var "my"))) ≤ dim := by
     apply shiftBound
-    simpa only [c, tPhysicalEnd2, tBase2, SExpr.evalF, htop', add_assoc] using h2
+    simpa only [c, tPhysicalEnd2, tBase2, SExpr.evalF, htop', add_assoc] using! h2
   intro j hj
   have hle := g25_eventWidth_le_the_larger_band_extent F dim env
   change j < eventWidth gDefs (F + 2) c tPred at hj

@@ -131,8 +131,8 @@ theorem railTop_value : SExpr.evalF gDefs F cc railTop =
 
 theorem rail0_wires :
     rail0Band.wires gDefs F cc = strideWires (w "helpBase") 3 (w "ell" + 1) := by
-  simpa using rail_wires F cc w hw 0 _ _ (by simpa using valN_var _ _ _ _ _ (hw "helpBase"))
-    (by simpa using railTop_value F cc w hw)
+  simpa using! rail_wires F cc w hw 0 _ _ (by simpa using! valN_var _ _ _ _ _ (hw "helpBase"))
+    (by simpa using! railTop_value F cc w hw)
 
 theorem rail1_wires :
     rail1Band.wires gDefs F cc = strideWires (w "helpBase" + 1) 3 (w "ell" + 1) :=
@@ -184,17 +184,17 @@ theorem in_basis (F : Nat) (cc : Ctx) (w : String → Nat)
   have vv (s : String) := valN_var gDefs F cc s (w s) (hw s)
   have lit (n : Nat) := evalF_lit_any gDefs F cc n
   have hs : spectBand.wires gDefs F cc = strideWires 0 1 (w "dim") := by
-    simpa using range_wires F cc w hw _ _ 0 (w "dim") (lit 0) (vv "dim")
+    simpa using! range_wires F cc w hw _ _ 0 (w "dim") (lit 0) (vv "dim")
   have ha : addrBand.wires gDefs F cc = strideWires (w "addrBase") 1 (2 * w "w3") := by
-    simpa using range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
+    simpa using! range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
       (vv "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
   have hp : HoareLoop3StepWriters.productBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
-    simpa using range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
+    simpa using! range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
       (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2)
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))))
   have hr : recBand.wires gDefs F cc = strideWires (w "cb") 1 (bandWidth w) := by
-    simpa using range_wires F cc w hw _ _ (w "cb") (w "cb" + bandWidth w) (vv "cb")
+    simpa using! range_wires F cc w hw _ _ (w "cb") (w "cb" + bandWidth w) (vv "cb")
       (cb_width_value F cc w hw)
   have hf : flagBand.wires gDefs F cc = [flag w] := wires_one_q _ _ _ _ _ (by
     unfold flag
@@ -212,18 +212,18 @@ theorem out_basis (F : Nat) (cc : Ctx) (w : String → Nat)
   have vv (s : String) := valN_var gDefs F cc s (w s) (hw s)
   have lit (n : Nat) := evalF_lit_any gDefs F cc n
   have hl : lowBand.wires gDefs F cc = strideWires 0 1 (w "cb") := by
-    simpa using range_wires F cc w hw _ _ 0 (w "cb") (lit 0) (vv "cb")
+    simpa using! range_wires F cc w hw _ _ 0 (w "cb") (lit 0) (vv "cb")
   have hh : highBand.wires gDefs F cc =
       strideWires (w "cb" + bandWidth w) 1 (w "dim" - (w "cb" + bandWidth w)) :=
     range_wires F cc w hw _ _ _ _ (cb_width_value F cc w hw) (vv "dim")
   have hz := valN_shr gDefs F cc (.var "z") cbWidthE (w "z") (w "cb" + bandWidth w) (vv "z")
     (cb_width_value F cc w hw)
   have ha : addrBand.wires gDefs F cc = strideWires (w "addrBase") 1 (2 * w "w3") := by
-    simpa using range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
+    simpa using! range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
       (vv "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
   have hp : HoareLoop3StepWriters.productBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
-    simpa using range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
+    simpa using! range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
       (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2)
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))))
   have hf : flagBand.wires gDefs F cc = [flag w] := wires_one_q _ _ _ _ _ (by
@@ -270,14 +270,14 @@ theorem fam_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [famIdx, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have h1 := bind_values c v hv "z" z
-  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using pw _ _ h1 "w3")]
+  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using! pw _ _ h1 "w3")]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have h2 := bind_values _ _ h1 "x" x
-  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using pw _ _ h2 "w3")]
+  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using! pw _ _ h2 "w3")]
   refine Finset.sum_congr rfl (fun y _ ↦ ?_)
   have h3 := bind_values _ _ h2 "y" y
   rw [sum_toVec _ _ _ _ _ _ _ (v "modulus")
-    (by simpa [Symbolic.Env.update] using valN_var gDefs F _ _ _ (h3 "modulus"))]
+    (by simpa [Symbolic.Env.update] using! valN_var gDefs F _ _ _ (h3 "modulus"))]
   refine Finset.sum_congr rfl (fun acc hacc ↦ ?_)
   exact hbody (z, x, y, acc) (by simp_all [famIdx])
 
@@ -452,10 +452,10 @@ theorem tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrE
   rotate_left 2
   · have := vent_of_holds (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2)
       c v _ tb hv ht hb hvent 0 (by omega)
-    simpa using this
+    simpa using! this
   · have := vent_of_holds (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2)
       c v _ tb hv ht hb hvent 1 (by omega)
-    simpa using this
+    simpa using! this
   all_goals
     rw [allLt_iff _ _ _ _ _ (2 ^ (2 * v "w3")) hp2] at htab
     intro addr ha
@@ -544,7 +544,7 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       (2 ^ (2 * v "w3")) + 1 + 2 by unfold rowFuel; omega]
     simpa only [outE, ModAddBackRow.modAddBackValNat, HoareModAddBackChain.result,
       HoareModAddBackChain.wrap,
-      hJ, Nat.succ_eq_add_one, ite_mul, one_mul, zero_mul] using he
+      hJ, Nat.succ_eq_add_one, ite_mul, one_mul, zero_mul] using! he
   · have hb := bit_value_gen gDefs SubmaskPP.g_bit_lookup_at (F + AnfFold.anfFuel (2 * v "w3")
       (v "ell" + 1) (2 ^ (2 * v "w3")) + 2) (famCtx c p) sumWord (.var "ell") sw (v "ell") hsw
       (lv _ "ell" _ (by simp [famVals, Symbolic.Env.update]))
@@ -552,7 +552,7 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     unfold phaseE
     rw [evalF_pow_any, evalF_neg_any, evalF_lit_any, show rowFuel F v = F + AnfFold.anfFuel
       (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 + 1 by unfold rowFuel; omega,
-      evalF_mul_nat _ _ _ _ _ _ _ (by simpa [rowFuel] using hm) hb, toI_natCast]
+      evalF_mul_nat _ _ _ _ _ _ _ (by simpa [rowFuel] using! hm) hb, toI_natCast]
     norm_cast
 
 theorem outLabel_vals (v : String → Nat) (p : Member) (o : Nat) :
@@ -617,12 +617,12 @@ theorem fam_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have h2 (z x : Nat) := bind_values _ _ (h1 z) "x" x
   have h3 (z x y : Nat) := bind_values _ _ (h2 z x) "y" y
   have e1 (z : Nat) : toN (SExpr.evalF gDefs F (c.withVar "z" (z : ℂ)) pw3) = 2 ^ v "w3" := by
-    simpa [Symbolic.Env.update] using pw _ _ (h1 z) "w3"
+    simpa [Symbolic.Env.update] using! pw _ _ (h1 z) "w3"
   have e2 (z x : Nat) : toN (SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ))
-      pw3) = 2 ^ v "w3" := by simpa [Symbolic.Env.update] using pw _ _ (h2 z x) "w3"
+      pw3) = 2 ^ v "w3" := by simpa [Symbolic.Env.update] using! pw _ _ (h2 z x) "w3"
   have e3 (z x y : Nat) : toN (SExpr.evalF gDefs F (((c.withVar "z" (z : ℂ)).withVar "x"
       (x : ℂ)).withVar "y" (y : ℂ)) (.var "modulus")) = v "modulus" := by
-    simpa [Symbolic.Env.update] using valN_toN (valN_var gDefs F _ _ _ (h3 z x y "modulus"))
+    simpa [Symbolic.Env.update] using! valN_toN (valN_var gDefs F _ _ _ (h3 z x y "modulus"))
   simp only [famKet, Ket.wires, List.mem_flatMap, List.bind_eq_flatMap, List.pure_def,
     List.mem_singleton, List.mem_range, pw c v hv "dim"]
   constructor
@@ -646,7 +646,7 @@ theorem in_names (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
   refine ⟨(0, 0, 0, 0), by simp [famIdx, hpos], ?_⟩
   have hw := fam_values c v hv (0, 0, 0, 0)
   have hs : spectBand.wires gDefs F (famCtx c (0, 0, 0, 0)) = strideWires 0 1 (v "dim") := by
-    simpa [famVals, Symbolic.Env.update] using range_wires F _ _ hw _ _ 0 _ (evalF_lit_any _ _ _ 0)
+    simpa [famVals, Symbolic.Env.update] using! range_wires F _ _ hw _ _ 0 _ (evalF_lit_any _ _ _ 0)
       (valN_var _ _ _ _ _ (hw "dim"))
   simp only [Ket.wires, inWriter, Writer.wires, List.mem_append]
   iterate 10 left
@@ -681,31 +681,31 @@ theorem member_bands (F : Nat) (c : Ctx) (v : String → Nat)
   have ebw : bandWidth (famVals v p) = bandWidth v := by
     simp only [bandWidth, e "w3" (by decide), e "ell" (by decide)]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa [e "cb" (by decide)] using range_wires F cc _ hw _ _ 0 _ (lit 0) (vv "cb")
-  · simpa [e "cb" (by decide), e "dim" (by decide), ebw] using
+  · simpa [e "cb" (by decide)] using! range_wires F cc _ hw _ _ 0 _ (lit 0) (vv "cb")
+  · simpa [e "cb" (by decide), e "dim" (by decide), ebw] using!
       range_wires F cc _ hw _ _ _ _ (cb_width_value F cc _ hw) (vv "dim")
-  · simpa [e "dlogBase" (by decide), e "j" (by decide), e "w3" (by decide)] using
+  · simpa [e "dlogBase" (by decide), e "j" (by decide), e "w3" (by decide)] using!
       digit_wires F cc _ hw "dlogBase" "j"
-  · simpa [e "resBase" (by decide), e "k" (by decide), e "w3" (by decide)] using
+  · simpa [e "resBase" (by decide), e "k" (by decide), e "w3" (by decide)] using!
       digit_wires F cc _ hw "resBase" "k"
-  · simpa [e "addrBase" (by decide), e "w3" (by decide)] using
+  · simpa [e "addrBase" (by decide), e "w3" (by decide)] using!
       range_wires F cc _ hw _ _ _ (famVals v p "addrBase" + 2 * famVals v p "w3")
         (vv "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
           (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
-  · simpa [e "ppBase" (by decide), e "w3" (by decide)] using
+  · simpa [e "ppBase" (by decide), e "w3" (by decide)] using!
       range_wires F cc _ hw _ _ _ (famVals v p "ppBase" + 2 ^ (2 * famVals v p "w3"))
         (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2)
           (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))))
-  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using rail0_wires F cc _ hw
-  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using rail1_wires F cc _ hw
-  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using carry_wires F cc _ hw
+  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using! rail0_wires F cc _ hw
+  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using! rail1_wires F cc _ hw
+  · simpa [e "helpBase" (by decide), e "ell" (by decide)] using! carry_wires F cc _ hw
   · unfold flagBand
     rw [wires_one_q gDefs F cc _ (flag v) (by
       unfold flag
       rw [← e "helpBase" (by decide), ← e "ell" (by decide)]
       exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2))]
-  · simpa [e "cb" (by decide), e "rOff" (by decide)] using saved_wires F cc _ hw
+  · simpa [e "cb" (by decide), e "rOff" (by decide)] using! saved_wires F cc _ hw
 
 /-- The exit family leaves exactly the step's record band unnamed. -/
 theorem out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -821,14 +821,14 @@ theorem inLabel_pp (k : Nat) (hk : k < 2 ^ (2 * v "w3")) :
   rw [wb1_off _ _ _ _ (by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega), cb1_off _ _ _ (by omega),
     cb_off _ _ _ _ _ (fun i _ ↦ by omega), wbs_off _ _ _ _ _ _ (fun i _ ↦ by omega),
     cb_off _ _ _ _ _ (fun i _ ↦ by omega)]
-  simpa using cb_on (v "ppBase") 1 _ k _ hk
+  simpa using! cb_on (v "ppBase") 1 _ k _ hk
 
 theorem inLabel_rec (k : Nat) (hk : k < bandWidth v) :
     inLabel v m z x y acc (v "cb" + k) = false := by
   have := h.slot_above
   unfold inLabel
   rw [wb1_off _ _ _ _ (by omega)]
-  simpa using cb_on (v "cb") 1 _ k _ hk
+  simpa using! cb_on (v "cb") 1 _ k _ hk
 
 theorem inLabel_rail2 (k : Nat) (hk : k < v "ell" + 1) :
     inLabel v m z x y acc (v "helpBase" + 2 + 3 * k) = false := by
@@ -924,7 +924,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : Member)
     rcases hq with (((((hc | hf) | hab) | hx) | (((((hx2 | hl2) | hcm) | hm2) | hrl) | hrh)) | hs)
     · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hc
       rw [off _ (by omega)]
-      simpa using inLabel_rail2 v h _ _ _ _ _ k hk
+      simpa using! inLabel_rail2 v h _ _ _ _ _ k hk
     · subst hf
       rw [off _ (by unfold flag; omega)]
       exact inLabel_flag v h _ _ _ _ _
@@ -962,7 +962,7 @@ theorem inLabel_addr (t : Nat) (ht : t < 2 * v "w3") :
   rw [wb1_off _ _ _ _ (by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega), cb1_off _ _ _ (by omega),
     cb_off _ _ _ _ _ (fun i _ ↦ by omega), wbs_off _ _ _ _ _ _ (fun i _ ↦ by omega),
     cb_off _ _ _ _ _ (fun i _ ↦ by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega)]
-  simpa using cb_on (v "addrBase") 1 _ t _ ht
+  simpa using! cb_on (v "addrBase") 1 _ t _ ht
 
 /-- A digit wire below the helper keeps the digit the entry writers put there. -/
 theorem inLabel_digit (base idx : String) (d : Nat) (i : Nat) (hi : i < v "w3")
@@ -1124,7 +1124,7 @@ theorem lsLabel_keep2 (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (f : N
   have hc : ∀ j, j ≤ v "ell" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "helpBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar j (by omega)
+    simpa only [Nat.add_assoc] using! hcar j (by omega)
   unfold lsLabel
   rw [final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -1210,7 +1210,7 @@ theorem outLabel_pp (k : Nat) (hk : k < 2 ^ (2 * v "w3")) :
   unfold outLabel flag
   rw [wb1_off _ _ _ _ (by omega), cb1_off _ _ _ (by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega),
     wbs_off _ _ _ _ _ _ (fun i _ ↦ by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega)]
-  simpa using cb_on (v "ppBase") 1 _ k _ hk
+  simpa using! cb_on (v "ppBase") 1 _ k _ hk
 
 theorem outLabel_rail0 (k : Nat) (hk : k < v "ell" + 1) :
     outLabel v m z x y o (v "helpBase" + 3 * k) = false := by
@@ -1252,7 +1252,7 @@ theorem outLabel_addr (t : Nat) (ht : t < 2 * v "w3") :
   rw [wb1_off _ _ _ _ (by omega), cb1_off _ _ _ (by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega),
     wbs_off _ _ _ _ _ _ (fun i _ ↦ by omega), cb_off _ _ _ _ _ (fun i _ ↦ by omega),
     cb_off _ _ _ _ _ (fun i _ ↦ by omega)]
-  simpa using cb_on (v "addrBase") 1 _ t _ ht
+  simpa using! cb_on (v "addrBase") 1 _ t _ ht
 
 /-- On every plain wire off the record band the entry and exit labels agree. -/
 theorem in_out_agree (acc w : Nat) (hw : w < v "dim") (hB : w < v "cb" ∨ v "cb" + bandWidth v ≤ w)
@@ -1390,7 +1390,7 @@ theorem out_label (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
   obtain ⟨_, hr0, hr1, _, _⟩ := s14LabelL_facts v h r m (lsLabel v aenv (famLab v p))
   have hcar : ∀ k < v "ell" + 1, famLab v p (v "helpBase" + (3 * k + 2)) = false := hin.1
   have h0 : ∀ k < v "ell" + 1, famLab v p (v "helpBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using hin.2.2.2 k hk
+    simpa using! hin.2.2.2 k hk
   have hAW := famLab_addrW v h p hx hy
   have hacW : accW v (lsLabel v aenv (famLab v p)) = swOf v aenv p := by
     rw [lsLabel_accW v h aenv _ hpp hrec h0 hcar, hAW, famLab_accW v h p]
@@ -1699,7 +1699,7 @@ theorem draft_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEn
   rw [draft_binders]
   intro j hj α hr
   simp only [valN_toN (evalF_lit_any gDefs (rowFuel F v) cRow 2)] at hj
-  have hj2 : j < 2 := by simpa using hj
+  have hj2 : j < 2 := by simpa using! hj
   have hv' := HoareLoop4LawNumeric.bind_values cRow v hvR "m" j
   have k := K j hj2
   exact draft_blockAt F Fc _ (Symbolic.Env.update v "m" j) aenv tb (fun s ↦ hv' s) htR hbR
@@ -1816,7 +1816,7 @@ theorem addback_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
   have hb := bind_values c v hv "m" j n
   simp only [Ctx.withVar, Ctx.lookupVar] at hb
   simpa [addbackCtx, addbackValues, Ctx.withVar, Ctx.lookupVar, h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hb
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hb
 
 /-- The fourteen parsed callee rows of the step at one binding of the saved reading, each from
 its proved parsed row: lookups, subtraction, add-back, comparison, readout and copies. -/

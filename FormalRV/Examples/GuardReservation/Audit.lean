@@ -23,7 +23,7 @@ artifact_text_def inputText from "FormalRV/Examples/GuardReservation/NamedLoop.q
 theorem parsed : (ArtifactRead.target inputText).isSome = true := by decide +kernel
 
 noncomputable def input : File :=
-  (ArtifactRead.target inputText).get (by simpa using parsed)
+  (ArtifactRead.target inputText).get (by simpa using! parsed)
 
 def firstLoop : Prog → Option (String × IdxExpr × IdxExpr)
   | .forRange name lo hi _ => some (name, lo, hi)
@@ -41,7 +41,7 @@ theorem actual_trip_separation (i : Nat) (inside : i < 3) :
     TranslationValidation.disjoint (ResourcePitch.band 0 1 i (0, 1)) (3, 4) := by
   have result := LoopReservation.later_allocation_separated true (.lit 0) (.lit 3)
     (fun _ ↦ 0) [] 0 1 i 1 inside (by decide : (0, 1).2 ≤ 1)
-  simpa [LoopReservation.three_trips_preserved, nexpr_eval] using result
+  simpa [LoopReservation.three_trips_preserved, nexpr_eval] using! result
 
 #verify_clean parsed
 #verify_clean actual_loop

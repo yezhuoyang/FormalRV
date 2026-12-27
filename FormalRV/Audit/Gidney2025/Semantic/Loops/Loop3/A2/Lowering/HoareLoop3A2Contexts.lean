@@ -41,7 +41,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (p : Index)
   by_cases hb : s = "b"
   · subst s; simp [context, values, Ctx.lookupVar, Ctx.withVar]
   simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, ha, hx, hy, hb,
-    Ne.symm hz, Ne.symm ha, Ne.symm hx, Ne.symm hy, Ne.symm hb] using hv s
+    Ne.symm hz, Ne.symm ha, Ne.symm hx, Ne.symm hy, Ne.symm hb] using! hv s
 
 theorem layout (v : String → Nat) (p : Index) (h : StepLayout v) :
     StepLayout (values v p) := by

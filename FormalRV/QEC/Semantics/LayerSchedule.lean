@@ -86,7 +86,7 @@ theorem layeringOK_ne_nil {compat : α → α → Bool} {w : Nat} {p : List α} 
     (h : layeringOK compat w p ls = true) : ∀ c ∈ ls, c ≠ [] := by
   intro c hc
   have := (List.all_eq_true.mp (layeringOK_parts h).2.2.1) c hc
-  simpa using this
+  simpa using! this
 
 /-- **EVERY LAYER IS PAIRWISE COMPATIBLE** — what a consumer relies on when building the layer's
 gadget. -/
@@ -141,7 +141,7 @@ theorem layeringOK_of {compat : α → α → Bool} {w : Nat} {p : List α} {ls 
     rw [List.all_eq_true]; intro c hcm; exact decide_eq_true (hw c hcm)
   have h3 : ls.all (fun c => !c.isEmpty) = true := by
     rw [List.all_eq_true]; intro c hcm
-    simpa [List.isEmpty_iff] using hne c hcm
+    simpa [List.isEmpty_iff] using! hne c hcm
   have h4 : ls.all (fun c => decide c.Nodup) = true := by
     rw [List.all_eq_true]; intro c hcm; exact decide_eq_true (hnd c hcm)
   have h5 : admissible compat ls = true := by
@@ -365,7 +365,7 @@ theorem greedyLayers_spec (r : α → α → Bool) : ∀ p : List α,
       · exact hall c hc
   | case4 s t rest hp ih =>
       obtain ⟨hf, hall⟩ := ih
-      have hf' : pairable r s t = false := by simpa using hp
+      have hf' : pairable r s t = false := by simpa using! hp
       rw [greedyLayers_split r s t rest hf']
       refine ⟨by simp [hf], ?_⟩
       intro c hc
@@ -395,7 +395,7 @@ theorem greedyLayers_length_le (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_pair r s t rest hp]
       simp only [List.length_cons] at *; omega
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using hp)]
+      rw [greedyLayers_split r s t rest (by simpa using! hp)]
       simp only [List.length_cons] at *; omega
 
 /-- **…AND IT CANNOT BEAT HALVING.**  `2 · layers ≥ |p|` at width 2, unconditionally.
@@ -415,7 +415,7 @@ theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_pair r s t rest hp]
       simp only [List.length_cons] at *; omega
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using hp)]
+      rw [greedyLayers_split r s t rest (by simpa using! hp)]
       simp only [List.length_cons] at *; omega
 
 /-! ### The negative controls — the layer count must be attributable to the relation. -/
@@ -433,7 +433,7 @@ theorem greedyLayers_of_never {r : α → α → Bool} (hr : ∀ a b, r a b = fa
   | case2 s => rfl
   | case3 s t rest hp ih => simp [pairable, hr] at hp
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using hp)]; simp [ih]
+      rw [greedyLayers_split r s t rest (by simpa using! hp)]; simp [ih]
 
 /-- The instance, on the relation `§4`'s controls use. -/
 theorem greedyLayers_never_is_serial : ∀ p : List α,

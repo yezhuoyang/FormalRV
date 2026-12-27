@@ -37,18 +37,18 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
   rcases h with ⟨⟨h0,h1,h2,h3,h4,h5,h6,h7,h8⟩,h9,h10,h11⟩
   constructor
   · constructor
-    · simpa [familyValues] using h0
-    · simpa [familyValues, registerWidth] using h1
-    · simpa [familyValues, registerWidth] using h2
-    · simpa [familyValues, registerWidth] using h3
-    · simpa [familyValues, registerWidth] using h4
-    · simpa [familyValues, zoneStop] using h5
-    · simpa [familyValues] using h6
-    · simpa [familyValues] using h7
-    · simpa [familyValues, recordStop] using h8
-  · simpa [familyValues, registerWidth] using h9
-  · simpa [familyValues] using h10
-  · simpa [familyValues, registerWidth] using h11
+    · simpa [familyValues] using! h0
+    · simpa [familyValues, registerWidth] using! h1
+    · simpa [familyValues, registerWidth] using! h2
+    · simpa [familyValues, registerWidth] using! h3
+    · simpa [familyValues, registerWidth] using! h4
+    · simpa [familyValues, zoneStop] using! h5
+    · simpa [familyValues] using! h6
+    · simpa [familyValues] using! h7
+    · simpa [familyValues, recordStop] using! h8
+  · simpa [familyValues, registerWidth] using! h9
+  · simpa [familyValues] using! h10
+  · simpa [familyValues, registerWidth] using! h11
 
 #verify_clean Layout.family
 

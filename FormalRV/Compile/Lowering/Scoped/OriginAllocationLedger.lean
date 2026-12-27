@@ -85,8 +85,8 @@ theorem regions (env : Environment) (above : Nat) (ledger : List Reservation)
   obtain ⟨a, ha, da, alo, ahi⟩ := covered s f.patch f.boundDepth hs
   obtain ⟨b, hb, db, blo, bhi⟩ := covered t g.patch g.boundDepth ht
   by_contra different
-  have split := separated a ha b hb (by simpa [da, db] using different)
-    (by simpa [da, db] using region)
+  have split := separated a ha b hb (by simpa [da, db] using! different)
+    (by simpa [da, db] using! region)
   rcases split with left | right
   · change env.eval a.band.hi ≤ env.eval b.band.lo at left
     omega
@@ -102,7 +102,7 @@ theorem imported (env : Environment) (above : Nat) (base : IdxExpr)
   intro f member logical depth
   obtain ⟨s, hs⟩ := origins f member logical
   obtain ⟨r, hr, rd, _, hi⟩ := covered s f.patch f.boundDepth hs
-  exact lt_of_lt_of_le hi (imports r hr (by simpa [rd] using depth))
+  exact lt_of_lt_of_le hi (imports r hr (by simpa [rd] using! depth))
 
 theorem relocation (code : CodeBlock) (dataFamily : String) (base offset : IdxExpr)
     (above : Nat) (env : Environment) (ports : List Export) (source : List PFactorS)
@@ -157,7 +157,7 @@ theorem separated_move (env : Environment) (base : IdxExpr) (above nextAbove : N
     simp only [move, sa, sb, ↓reduceIte, Band.at]
     change env.eval a.band.hi ≤ env.eval base + env.eval b.band.lo
     omega
-  · simpa only [move, sa, sb, ↓reduceIte] using
+  · simpa only [move, sa, sb, ↓reduceIte] using!
       separated a originalA b originalB different (by simp [sa, sb])
 
 theorem ceiling_move (env : Environment) (base next : IdxExpr) (above : Nat)

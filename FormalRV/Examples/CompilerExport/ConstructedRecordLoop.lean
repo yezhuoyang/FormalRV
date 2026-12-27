@@ -168,10 +168,10 @@ theorem constructed (n fuel : Nat) : ∃ outputs,
     imports position 0 fuel MixedLoopRecordsFixture.target.mergedDecls result lowered imports_free
     rfl (by decide +kernel) (by decide +kernel) (fun i _ ↦ conditions n i)
     (fun i _ ↦ LoopRecordReentry.body_fresh n i)
-    (fun i hi ↦ computed_room n i (by simpa using hi)) [LoopRecordReentry.after]
+    (fun i hi ↦ computed_room n i (by simpa using! hi)) [LoopRecordReentry.after]
     (by simp) (by intro c member; obtain rfl := List.mem_singleton.mp member; exact initial n)
   simpa only [environment, TranslationValidation.Environment.eval, nexpr_eval, List.lookup,
-    ↓reduceIte, Option.getD_some, Nat.add_sub_cancel] using proof
+    ↓reduceIte, Option.getD_some, Nat.add_sub_cancel] using! proof
 
 /-- The preserved m binding remains usable after every number of producer iterations. -/
 theorem preserves_import (n fuel : Nat) : ∃ outputs,
@@ -223,7 +223,7 @@ theorem summarized (n fuel : Nat) : ∃ outputs,
     imports position 0 fuel MixedLoopRecordsFixture.target.mergedDecls result lowered imports_free
     rfl (by decide +kernel) (by decide +kernel) (fun i _ ↦ conditions n i)
     (fun i _ ↦ LoopRecordReentry.body_fresh n i)
-    (fun i hi ↦ computed_room n i (by simpa using hi)) [LoopRecordReentry.after]
+    (fun i hi ↦ computed_room n i (by simpa using! hi)) [LoopRecordReentry.after]
     (by simp) (by intro c member; obtain rfl := List.mem_singleton.mp member; exact initial n)
     [.scalar oldC, .scalar oldM]
     (by intro c member; obtain rfl := List.mem_singleton.mp member; exact prefix_family n)

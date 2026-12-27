@@ -402,14 +402,14 @@ theorem chain_bounds : ∀ (L : List (ℚ × ℚ)) (j : ℕ), chainOK L = true �
       Real.sqrtTwoAddSeries 0 (j + i) ≤ (L[i]!).2
   | [], _, _, _, _, i, hi => by simp at hi
   | [p], j, _, hl, hh, i, hi => by
-      have : i = 0 := by simpa using hi
-      subst this; simpa using ⟨hl, hh⟩
+      have : i = 0 := by simpa using! hi
+      subst this; simpa using! ⟨hl, hh⟩
   | p :: q :: rest, j, hc, hl, hh, i, hi => by
       simp only [chainOK, Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hc
       simp only [List.head?_cons, Option.map_some, Option.getD_some] at hl hh
       cases i with
-      | zero => simpa using ⟨hl, hh⟩
+      | zero => simpa using! ⟨hl, hh⟩
       | succ i =>
         have hnn := Real.sqrtTwoAddSeries_zero_nonneg j
         have hq := sqrt_bracket (x := 2 + Real.sqrtTwoAddSeries 0 j) (by positivity) h1
@@ -417,9 +417,9 @@ theorem chain_bounds : ∀ (L : List (ℚ × ℚ)) (j : ℕ), chainOK L = true �
               push_cast at this; linarith)
           h4 (by have : ((2 + p.2 : ℚ) : ℝ) ≤ ((q.2 * q.2 : ℚ) : ℝ) := by exact_mod_cast h3
                  push_cast at this; linarith)
-        have := chain_bounds (q :: rest) (j + 1) h5 (by simpa [Real.sqrtTwoAddSeries] using hq.1)
-          (by simpa [Real.sqrtTwoAddSeries] using hq.2) i (by simpa using hi)
-        simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
+        have := chain_bounds (q :: rest) (j + 1) h5 (by simpa [Real.sqrtTwoAddSeries] using! hq.1)
+          (by simpa [Real.sqrtTwoAddSeries] using! hq.2) i (by simpa using! hi)
+        simpa [Nat.add_assoc, Nat.add_comm 1 i] using! this
 
 /-! ## The certificate of a word -/
 
@@ -548,7 +548,7 @@ theorem bound (g : GammaCert) (w : WordCert) (hc : w.check g = true) (X : Pair d
   set u := (wordQ w.items).eval with hu
   have hun : Quat.normSq u = 1 := by
     have := normSq_wordQ w.items QD.one hok (by rw [QD.eval_one]; simp [Quat.normSq])
-    simpa [wordQ] using this
+    simpa [wordQ] using! this
   set v : Quat := ⟨Real.cos w.theta, Real.sin w.theta, 0, 0⟩ with hv
   have hvn : Quat.normSq v = 1 := by
     simp only [hv, Quat.normSq]; nlinarith [Real.cos_sq_add_sin_sq w.theta]
@@ -615,7 +615,7 @@ theorem bound (g : GammaCert) (w : WordCert) (hc : w.check g = true) (X : Pair d
   have ht' : (0 : ℝ) < w.t := by exact_mod_cast ht
   rw [hU, hV]
   have := conj_bound X hun hvn hO hρ hη ht'
-  simpa [eps] using this
+  simpa [eps] using! this
 
 end WordCert
 

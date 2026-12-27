@@ -90,7 +90,7 @@ theorem shapeB_place : ∀ (c : Circ) (e : GExpr) (c' : Circ), shapeB c = true �
       | gen x =>
           simp [Circ.place, MapExpr.comp, MapExpr.apply] at h
           subst h
-          simpa [shapeB] using hs
+          simpa [shapeB] using! hs
       | table es => exact absurd hs (by simp [shapeB])
   | ctrl q b ih =>
       intro e c' hs h
@@ -292,11 +292,11 @@ theorem mem_freeVars_iff (x : String) : ∀ (e : GExpr) (bound : List String),
       · rw [ite_eq_left hb]
         simp only [List.not_mem_nil, false_iff, not_and, not_not]
         rintro rfl
-        simpa using hb
+        simpa using! hb
       · rw [ite_eq_right hb]
         simp only [List.mem_singleton]
         constructor
-        · rintro rfl; exact ⟨rfl, by simpa using hb⟩
+        · rintro rfl; exact ⟨rfl, by simpa using! hb⟩
         · rintro ⟨rfl, _⟩; rfl
   | lit n => intro bound; simp [FormalRV.Symbolic.NExpr.freeVars, mentions]
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
@@ -356,7 +356,7 @@ theorem freeze_eval (y : GExpr) (env env₂ : VarEnv) (w : Nat) :
     simp
   · have hmem : x ∈ (y.freeVars [idxVar]).filter (fun v => v != idxVar) := by
       rw [List.mem_filter, mem_freeVars_iff]
-      exact ⟨⟨hx, by simpa using hxi⟩, by simpa using hxi⟩
+      exact ⟨⟨hx, by simpa using! hxi⟩, by simpa using! hxi⟩
     rw [ite_eq_left hmem]
     have hne : (idxVar == x) = false := beq_eq_false_iff_ne.mpr (Ne.symm hxi)
     simp [hne, FormalRV.Symbolic.NExpr.eval]
@@ -438,7 +438,7 @@ theorem eval_idx_reorder {T : VarEnv} (hT : keysOK T) (D : VarEnv) (w : Nat) (x 
   by_cases hz : z = idxVar
   · subst hz
     have hn : T.find? (fun p => p.1 == idxVar) = none :=
-      List.find?_eq_none.mpr (fun p hp ↦ by simpa using hT p hp)
+      List.find?_eq_none.mpr (fun p hp ↦ by simpa using! hT p hp)
     simp [hn]
   · have hne : (idxVar == z) = false := beq_eq_false_iff_ne.mpr (Ne.symm hz)
     simp [hne]
@@ -687,7 +687,7 @@ theorem atFrom_forRangeDown {f : Nat} {v : String} {hi : GExpr} {b : Circ}
   obtain ⟨X, -, rfl⟩ := at_forRangeDown.mp (h (f + 1) le_rfl)
   refine ⟨X, fun k hk g hg ↦ ?_, rfl⟩
   obtain ⟨X', hX', he⟩ := at_forRangeDown.mp (h (g + 1) (by omega))
-  have hk' : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using hk
+  have hk' : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using! hk
   rw [(foldl_useq_inj _ X X' _ _ he).2 k hk']
   exact hX' k hk'
 

@@ -145,16 +145,16 @@ theorem sequence (bases : Nat → Bases) (trees : Nat → Action) (trips : Nat)
         (GuardedTargetExecution.sequence ((List.range' start count).map trees))
         (bases (start + count)) := by
     induction count generalizing start with
-    | zero => simpa using Derivation.skip (bases start)
+    | zero => simpa using! Derivation.skip (bases start)
     | succ count ih =>
         have first := steps start (by simp)
         have rest := ih (start + 1) (fun i hi ↦ steps i (by
           simp at hi ⊢
           omega))
         simpa [List.range'_succ, GuardedTargetExecution.sequence, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using Derivation.seq first rest
+          Nat.add_comm, Nat.add_left_comm] using! Derivation.seq first rest
   rw [List.range_eq_range']
-  simpa using aux trips 0 (fun i hi ↦ steps i (by simpa using hi))
+  simpa using! aux trips 0 (fun i hi ↦ steps i (by simpa using! hi))
 
 theorem checked (d : Derivation start tree finish) (prior : Bands)
     (old : Windows {} start prior) (capacity : Ordered finish limit) :

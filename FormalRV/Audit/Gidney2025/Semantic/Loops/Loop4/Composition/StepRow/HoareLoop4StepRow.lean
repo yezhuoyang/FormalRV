@@ -64,13 +64,13 @@ theorem tables_of_requires (F : Nat) (cc : Ctx) (T : Tables) (v : String → Nat
     tb htR hbR).mp (by rw [hfuel]; exact hlaw.2.1)
   refine ⟨hL, fun addr ha ↦ law_numeric F cc v hvR hr _ htR T hT addr ha, fun addr ha ↦ ?_, ?_, ?_⟩
   · have e := ncmp addr ha
-    simpa [HoareLoop4LawNumeric.offset, table2] using e
+    simpa [HoareLoop4LawNumeric.offset, table2] using! e
   · intro b hb lo hlo hi hhi
     have e := nvent 0 (by norm_num) b hb lo hlo hi hhi
-    simpa [HoareLoop4LawNumeric.offset, half, rest] using e
+    simpa [HoareLoop4LawNumeric.offset, half, rest] using! e
   · intro b hb lo hlo hi hhi
     have e := nvent 1 (by norm_num) b hb lo hlo hi hhi
-    simpa [HoareLoop4LawNumeric.offset, half, rest] using e
+    simpa [HoareLoop4LawNumeric.offset, half, rest] using! e
 
 /-- The framed row at one context, from the parsed callee rows. -/
 theorem row_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
@@ -231,7 +231,7 @@ theorem addback_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
   have hb := bind_values c v hv "i" i n
   simp only [Ctx.withVar, Ctx.lookupVar] at hb
   simpa [addbackCtx, addbackValues, Ctx.withVar, Ctx.lookupVar, h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hb
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hb
 
 /-- The step's parsed callee rows at one binding of the prime index, each from its proved
 parsed row: both lookups, subtraction, add-back, comparison and second readout. -/

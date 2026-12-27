@@ -145,8 +145,8 @@ theorem ab_p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv 
   unfold Block
   rw [abprow_binders_amp]
   intro α hr
-  exact ab_p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
+  exact ab_p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
 
 /-- the `abPrimes` row at the prime loop -/
 theorem ab_p_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

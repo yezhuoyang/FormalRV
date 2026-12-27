@@ -81,7 +81,7 @@ theorem dwAtP_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 : 
     (fun h ↦ by
       rw [dAtN, ite_eq_right h]
       exact dwAt_app_value F cc _ _ _ _ w i j a W1 (vw _) (vi _) (vj _) (va _)
-        (by simpa [cc, Ctx.lookupVar] using hW1) T.dw hT.2.2)
+        (by simpa [cc, Ctx.lookupVar] using! hW1) T.dw hT.2.2)
 
 /-- The previous row uses zero before the first prime and the exact preceding
 row afterwards, including the final clearing iteration. -/
@@ -118,7 +118,7 @@ theorem dwPrev_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 :
     (fun h ↦ by
       rw [dPrevN, ite_eq_right h]
       exact dwAtP_app_value F cc _ _ _ _ _ p w (i - 1) j a W1 T hT
-        (by simpa [cc, Ctx.lookupVar] using hW1) (vp _) (vw _)
+        (by simpa [cc, Ctx.lookupVar] using! hW1) (vp _) (vw _)
         (valN_sub _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _) (by omega)) (vj _) (va _))
 
 #verify_clean dAtN_lt

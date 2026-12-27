@@ -259,7 +259,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
+      simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
   · congr 1
     simp [cxTableN]
 

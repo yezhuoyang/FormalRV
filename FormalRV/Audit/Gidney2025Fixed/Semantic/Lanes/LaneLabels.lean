@@ -156,7 +156,7 @@ theorem copy_addr_reg (k j i : Nat) (hk : k < L.K) (hi : i < width (L.vk k) j) :
 include LG in
 theorem copy_ctrl_exp (k j i : Nat) (hk : k < L.K) (hj : j < L.v "W1")
     (hi : i < width (L.vk k) j) : L.Exp (L.v "expBase" + j * L.v "w1" + 1 * i) := by
-  have := slice_bound (L.vk k) j (LG.geo k hk) (by simpa using hj)
+  have := slice_bound (L.vk k) j (LG.geo k hk) (by simpa using! hj)
   simp only [LaneSys.vk_w1, LaneSys.vk_m] at this
   unfold LaneSys.Exp
   constructor <;> omega
@@ -174,7 +174,7 @@ theorem laneLab_off (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
     show copyAct (L.vk k) jw _ q = _
     unfold copyAct
     rw [cascActS_off _ _ _ _ _ _ q (fun i hi h ↦ hr (h ▸ by
-      simpa using copy_addr_reg L k jw i hk hi))]
+      simpa using! copy_addr_reg L k jw i hk hi))]
     exact lab_off L tanf k sp _ _ _ q hr he
 
 include LG in
@@ -191,12 +191,12 @@ theorem laneLab_on (sp sp' : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Na
     unfold copyAct
     by_cases ht : ∃ i, i < width (L.vk k) jw ∧ q = L.vk k "addrBase" + 1 * i
     · obtain ⟨i, hi, rfl⟩ := ht
-      have hsep := copy_sep (L.vk k) (LG.geo k hk) jw (by simpa using hj)
+      have hsep := copy_sep (L.vk k) (LG.geo k hk) jw (by simpa using! hj)
       rw [cascActS_at _ _ _ _ _ _ i hi hsep (copy_inj (L.vk k) jw),
         cascActS_at _ _ _ _ _ _ i hi hsep (copy_inj (L.vk k) jw),
-        lab_on L tanf k sp sp' _ _ _ _ (Or.inl (by simpa using copy_addr_reg L k jw i hk hi)),
+        lab_on L tanf k sp sp' _ _ _ _ (Or.inl (by simpa using! copy_addr_reg L k jw i hk hi)),
         lab_on L tanf k sp sp' _ _ _ (L.vk k "expBase" + jw * L.vk k "w1" + 1 * i)
-          (Or.inr (by simpa using copy_ctrl_exp L LG k jw i hk hj hi))]
+          (Or.inr (by simpa using! copy_ctrl_exp L LG k jw i hk hj hi))]
     · push Not at ht
       rw [cascActS_off _ _ _ _ _ _ q (fun i hi ↦ ht i hi),
         cascActS_off _ _ _ _ _ _ q (fun i hi ↦ ht i hi)]
@@ -220,7 +220,7 @@ theorem laneLab_exp (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
     show copyAct (L.vk k) jw _ q = _
     unfold copyAct
     rw [cascActS_off _ _ _ _ _ _ q (fun i hi h ↦ hr (h ▸ by
-      simpa using copy_addr_reg L k jw i hk hi))]
+      simpa using! copy_addr_reg L k jw i hk hi))]
     exact hlab
 
 include LG in

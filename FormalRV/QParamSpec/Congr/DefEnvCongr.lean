@@ -286,7 +286,7 @@ theorem evalF_defEnv_congr_is_satisfiable (c : Ctx) :
       = SExpr.evalF deB 4 c (.app "dbl" [.lit 21])
     ∧ SExpr.evalF deA 4 c (.app "dbl" [.lit 21]) = ((42 : Nat) : ℂ) :=
   ⟨evalF_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 _
-     (by intro x hx; simpa [SExpr.appsOf] using hx) c, dbl_in_deA c⟩
+     (by intro x hx; simpa [SExpr.appsOf] using! hx) c, dbl_in_deA c⟩
 
 /-- **AND `DefAgreeOn` IS REALLY NEEDED** — at a name the two tables disagree on, the same
     expression evaluates to `1` against one and `99` against the other. -/
@@ -476,7 +476,7 @@ def bandCall : Band := .range .q (.lit 0) (.app "dbl" [.lit 3])
 
 theorem bandCall_calls_dbl : ∀ x ∈ Band.appsOf bandCall, x ∈ ["dbl"] := by
   intro x hx
-  simpa [bandCall, Band.appsOf, SExpr.appsOf] using hx
+  simpa [bandCall, Band.appsOf, SExpr.appsOf] using! hx
 
 /-- **THE LIFT MOVES A REAL VALUE.**  Same six wires under both tables — and six, not zero. -/
 theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
@@ -505,7 +505,7 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
       = Writer.denote deB 4 c (.ketConst false bandCall) f := by
   refine writer_denote_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 c _ ?_ f
   intro x hx
-  exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
+  exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using! hx)
 
 /-! ## §7 The whole obligation transports — `specTriple` under a change of `DefEnv`
 
@@ -651,9 +651,9 @@ theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       | none => simp only [hpre, hpost]
       | some post =>
           have hpreV : ∀ x ∈ Assertion.appsOf pre, x ∈ S := by
-            intro x hx; exact memL (memR hbl) x (by simpa [hpre] using hx)
+            intro x hx; exact memL (memR hbl) x (by simpa [hpre] using! hx)
           have hpostV : ∀ x ∈ Assertion.appsOf post, x ∈ S := by
-            intro x hx; exact memR (memR hbl) x (by simpa [hpost] using hx)
+            intro x hx; exact memR (memR hbl) x (by simpa [hpost] using! hx)
           have hketV : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := hpostV
           simp only [hpre, hpost,
             assertion_toVec_defEnv_congr de1 de2 S hag hcl fuel d dim pre hpreV]
@@ -661,7 +661,7 @@ theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by
-                rw [hkw] at hketV; simpa [Ket.appsOf] using hketV
+                rw [hkw] at hketV; simpa [Ket.appsOf] using! hketV
               simp only [hw]
               exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv d _
           | none =>

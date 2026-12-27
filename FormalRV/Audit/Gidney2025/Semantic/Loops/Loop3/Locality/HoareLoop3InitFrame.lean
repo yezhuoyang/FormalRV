@@ -48,7 +48,7 @@ theorem mem_zeros (lo hi : Nat) (p : Nat × Bool) :
   · rintro ⟨j, hj, rfl⟩; exact ⟨by dsimp; omega, by dsimp; omega, rfl⟩
   · rintro ⟨hl, hh, hb⟩
     refine ⟨p.1 - lo, by omega, ?_⟩
-    apply Prod.ext (by dsimp; omega) (by simpa using hb.symm)
+    apply Prod.ext (by dsimp; omega) (by simpa using! hb.symm)
 
 theorem input_fit (v : String → Nat) (h : Layout v) (x : Nat) :
     ∀ p ∈ inputCells v x, p.1 < v "dim" := by

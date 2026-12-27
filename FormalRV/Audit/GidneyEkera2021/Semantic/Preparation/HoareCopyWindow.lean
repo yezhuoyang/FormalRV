@@ -47,7 +47,7 @@ theorem cascade_pair (dim src tgt w : Nat)
   intro i hi
   apply Triple.exactState
   rw [cascFold_succ, cascFold_succ]
-  simpa only [one_smul] using
+  simpa only [one_smul] using!
     embedU_CNOT_pair dim (src + i) (tgt + i) (by omega) (by omega) (hne i hi) _ _
 
 theorem cascade_superposition {ι : Type} (dim src tgt w : Nat)

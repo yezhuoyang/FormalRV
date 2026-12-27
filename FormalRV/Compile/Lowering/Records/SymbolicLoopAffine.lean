@@ -75,7 +75,7 @@ theorem step_sound (accepted : step binder source = some stride)
   have identity := congrArg (fun e : IdxExpr ↦
     e.eval (Symbolic.Env.update vars binder i) tables) (step_checked accepted).2
   simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, Symbolic.Env.update, ite_true]
-    using identity
+    using! identity
 
 theorem injective (accepted : step binder source = some stride)
     (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i j : Nat)
@@ -106,7 +106,7 @@ theorem candidate_sound (accepted : candidate binder source requested chosen = t
     source.eval (Symbolic.Env.update vars binder (chosen.eval vars tables)) tables =
       requested.eval vars tables := by
   have identity := congrArg (fun e : IdxExpr ↦ e.eval vars tables) (beq_iff_eq.mp accepted)
-  simpa only [sample_eval, normal_eval] using identity
+  simpa only [sample_eval, normal_eval] using! identity
 
 theorem candidate_unique (affine : step binder source = some stride)
     (matched : candidate binder source requested chosen = true)

@@ -35,7 +35,7 @@ theorem add_off (q : Nat) (hq : off + 3 * (bits + 1) ≤ q) :
       loaded k (bits + 1) off ab pp tOff tanf f q := by
   apply final_rest
   · intro i hi
-    simpa only [Nat.add_assoc] using
+    simpa only [Nat.add_assoc] using!
       loaded_carry k bits off ab pp tOff tanf f hk hd ha hc i (by omega)
   · intro i hi
     exact ⟨by omega, by omega, by omega⟩

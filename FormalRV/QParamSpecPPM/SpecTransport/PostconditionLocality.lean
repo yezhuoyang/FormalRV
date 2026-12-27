@@ -35,7 +35,7 @@ theorem padBand_commutesAt (dim : Nat) (ws : List Nat)
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hP
   have hpw : p.1 ∈ ws := by
     have hm : p.1 ∈ ws.zipIdx.map Prod.fst := List.mem_map.mpr ⟨p, hp, rfl⟩
-    simpa using hm
+    simpa using! hm
   exact pad_u_disjoint_comm' dim p.1 r _ _ (fun he => hr (he ▸ hpw))
 
 /-- Every writer flavour uses the same padded-band support law. -/
@@ -87,12 +87,12 @@ theorem junkInvisible {dim D M lo hi : Nat} {Cp Cs : BaseCom dim}
     apply writer_proj_commutesAt
     intro hmem
     have hlt : r < D := (show ∀ w ∈ Writer.wires de fuel c writer, w < D from
-      by simpa only [postWiresBelow, hw] using hwires) r hmem
+      by simpa only [postWiresBelow, hw] using! hwires) r hmem
     omega
   | none =>
     simp only [hw]
     apply packet.frame (Ket.wires de fuel c post.ket)
-      (by simpa only [postWiresBelow, hw] using hwires)
+      (by simpa only [postWiresBelow, hw] using! hwires)
     exact packet.source_preserves lo hi packet.record_after packet.record_before ρ hρ
 
 #verify_clean padBand_commutesAt

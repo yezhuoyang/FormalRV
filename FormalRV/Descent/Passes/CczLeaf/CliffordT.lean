@@ -56,12 +56,12 @@ theorem callW_with (ccz : Bool) (tof : TofForm) {gs : GadgetEnv} {genvC : PPMGad
       · obtain ⟨G, hG, hd'⟩ := compile_W_at_with ih ccz tof d.body pg.body hcomp _ off hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
-        exact ⟨G, by simpa using hi, hd'⟩
+        exact ⟨G, by simpa using! hi, hd'⟩
       · obtain ⟨G, hG, hd'⟩ := compile_W_at_with ih ccz tof d.body pg.body hcomp _ (off + o.eval env ae) hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
         have hin : W genvC ae D env (off + o.eval env ae) (.call g as .idM) :=
-          ⟨G, by simpa using hi, hd'⟩
+          ⟨G, by simpa using! hi, hd'⟩
         obtain ⟨G2, hG2, hd2⟩ := W.embed (o := o) hin
         refine ⟨G2, ?_, hd2⟩
         obtain ⟨f, hf⟩ := hG2

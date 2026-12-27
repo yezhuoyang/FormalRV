@@ -132,7 +132,7 @@ theorem keys (env : Environment) (above : Nat) (base : IdxExpr) (xs : LTarget)
           ↓reduceIte, Prod.mk.injEq, true_and, ParentCount.key, factor, a, b,
           and_false]
         exact ⟨And.right, fun h ↦ ⟨coherent h, h⟩⟩
-    · have other : g.lfam ≠ "LogicalAncilla" := by simpa [← same] using logical
+    · have other : g.lfam ≠ "LogicalAncilla" := by simpa [← same] using! logical
       simp [ScopedParentCount.key, ScopedParentCount.origin, ParentCount.key, factor,
         other, same]
   · have sourceDifferent : ScopedParentCount.key env f ≠ ScopedParentCount.key env g := by
@@ -141,7 +141,7 @@ theorem keys (env : Environment) (above : Nat) (base : IdxExpr) (xs : LTarget)
     have targetDifferent : ParentCount.key env (factor base above f) ≠
         ParentCount.key env (factor base above g) := by
       intro h
-      exact same (by simpa only [ParentCount.key, family] using congrArg Prod.fst h)
+      exact same (by simpa only [ParentCount.key, family] using! congrArg Prod.fst h)
     simp [sourceDifferent, targetDifferent]
 
 /-- Equality of parent identities is enough for the exact symbolic counter, with duplicates
@@ -262,12 +262,12 @@ theorem checked (code : FormalRV.QParamQEC.Syntax.CodeBlock) (env : Environment)
       physical syndrome record (width code xs)).check code decls env = true := by
   apply SurgeryEmission.checked code (target base above xs) typeName blockName
     physical syndrome record (width code xs) env decls positive rounds
-  · simpa [target] using nonempty
-  · simpa [target] using declared
+  · simpa [target] using! nonempty
+  · simpa [target] using! declared
   · exact commuting
   · intro f hf
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hf
-    simpa only [(metadata base above g).1] using logical g hg
+    simpa only [(metadata base above g).1] using! logical g hg
   · exact exact_width code env above base xs regions imports
   · exact priorPhysical
   · exact priorRecord

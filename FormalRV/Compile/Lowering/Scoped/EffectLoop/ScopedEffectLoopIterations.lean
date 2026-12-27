@@ -89,7 +89,7 @@ theorem step_placed_context (d : ScopedRecursiveLowering.Lowered cfg depth seria
     (entry (effects gadgets source) (start gadgets source imports initial) output.after)
     (start gadgets source imports initial) c
     (ports_restored _ _ _ _ _ _ _).symm (records_restored _ _ _ _ _ _ _).symm
-    (by simpa only [free, ports_restored, records_restored] using unused) baseFree
+    (by simpa only [free, ports_restored, records_restored] using! unused) baseFree
     ((reentered c member).2.2.1) ((reentered c member).2.2.2) ordered
 
 theorem step_placed (d : ScopedRecursiveLowering.Lowered cfg depth serial
@@ -218,21 +218,21 @@ theorem histories_placed_context (d : ScopedRecursiveLowering.Lowered cfg depth 
         (fun c member ↦ ((invariants count le_rfl).2 c member).1)
         (fun c member ↦ ((invariants count le_rfl).2 c member).2)
       refine ⟨Function.update cursors (count + 1) after, ?_, ?_, ?_⟩
-      · simpa using initial
+      · simpa using! initial
       · intro i inside
         by_cases last : i = count + 1
         · subst i
-          simpa using And.intro (replay.nonempty (invariants count le_rfl).1) reentered
+          simpa using! And.intro (replay.nonempty (invariants count le_rfl).1) reentered
         · have earlier : i ≤ count := by omega
-          simpa [Function.update_of_ne last] using invariants i earlier
+          simpa [Function.update_of_ne last] using! invariants i earlier
       · intro i inside
         by_cases last : i = count
         · subst i
-          simpa using replay
+          simpa using! replay
         · have earlier : i < count := by omega
           have unequal : i ≠ count + 1 := by omega
           have successor : i + 1 ≠ count + 1 := by omega
-          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using
+          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using!
             steps i earlier
 
 theorem histories_placed (d : ScopedRecursiveLowering.Lowered cfg depth serial

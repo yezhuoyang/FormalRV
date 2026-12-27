@@ -84,7 +84,7 @@ theorem single_sound (ctx : Context) (sites : List Nat) (source : Nat → Entry)
         cases outcome : taken 0 site <;>
           simpa only [List.flatMap_cons, cell, outcome, Bool.false_eq_true, ite_false, ite_true,
             List.nil_append, List.singleton_append, RecordLedger.latest, RecordLedger.sameKey,
-            Nat.add_zero, miss] using tail
+            Nat.add_zero, miss] using! tail
 
 def resolve (ctx : Context) (sites : List Nat) (source : Nat → Entry)
     (reg : CReg) (index : Nat) : Except Unit (Option TargetExecution.Pair) :=

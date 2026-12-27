@@ -80,7 +80,7 @@ theorem actual_return (env : TranslationValidation.Environment) (earlier : Summa
     ∀ output ∈ after, ∃ input ∈ before,
       RecursiveRecordExtension.Extension env earlier (.seq earlier (.barrier [.c]))
         input.records output.records := by
-  simpa only [← inferred_barrier, effects] using RecursiveReturnHistory.inferred env earlier d
+  simpa only [← inferred_barrier, effects] using! RecursiveReturnHistory.inferred env earlier d
 
 #verify_clean source_read
 #verify_clean inferred_barrier

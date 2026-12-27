@@ -38,8 +38,8 @@ theorem ambient_supported (width n : Nat) (plc : Nat → Nat) (p : PauliString) 
     | none => rw [hf] at hj; exact absurd rfl hj
     | some i =>
         refine ⟨i, List.mem_range.mp (List.mem_of_find?_eq_some hf), ?_⟩
-        simpa using List.find?_some hf
-  · have : (List.range width)[j]? = none := List.getElem?_eq_none (by simpa using hjw)
+        simpa using! List.find?_some hf
+  · have : (List.range width)[j]? = none := List.getElem?_eq_none (by simpa using! hjw)
     simp [List.getElem?_map, this] at hj
 
 /-- Strings with disjoint supports commute by the Boolean test. -/
@@ -71,7 +71,7 @@ theorem tensorOf_commute (width : Nat) (p q : PauliString) (hp : p.ops.length = 
     tensorOf width p * tensorOf width q = tensorOf width q * tensorOf width p := by
   have := signedMatrix_commutes width ⟨.plus, p.ops⟩ ⟨.plus, q.ops⟩ hp hq
     (commutes_of_disjoint width ⟨.plus, p.ops⟩ ⟨.plus, q.ops⟩ hp hq h)
-  simpa [signedMatrix, phaseScalar, tensorOf, pauliAt] using this
+  simpa [signedMatrix, phaseScalar, tensorOf, pauliAt] using! this
 
 /-- The operators supported in a wire set: scalar multiples of products of tensors of strings of
 the register's width supported there. -/
@@ -106,7 +106,7 @@ theorem onW_mul (width : Nat) (W : Set Nat) {A B : Matrix _ _ ℂ} (hA : A ∈ o
 
 theorem signed_onW (width : Nat) (W : Set Nat) (p : PauliString) (hp : p.ops.length = width)
     (hs : supportedIn W p) : signedMatrix width p ∈ onW width W :=
-  ⟨phaseScalar p.phase, [p], by simpa using ⟨hp, hs⟩, by simp [signedMatrix_eq]⟩
+  ⟨phaseScalar p.phase, [p], by simpa using! ⟨hp, hs⟩, by simp [signedMatrix_eq]⟩
 
 /-- Operators supported in disjoint wire sets commute. -/
 theorem onW_commute (width : Nat) {W W' : Set Nat} (hd : Disjoint W W') {A B : Matrix _ _ ℂ}
@@ -238,7 +238,7 @@ theorem wiresOf_disjoint {T : CodeTable} {place : Placement} {valid : Set Addres
 theorem prod_onW (width : Nat) (W : Set Nat) :
     ∀ {l : List (Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ)}, (∀ A ∈ l, A ∈ onW width W) →
       l.prod ∈ onW width W
-  | [], _ => by simpa using one_onW width W
+  | [], _ => by simpa using! one_onW width W
   | A :: l, h => by
       rw [List.prod_cons]
       exact onW_mul width W (h A List.mem_cons_self) (prod_onW width W fun B hB ↦ h B (List.mem_cons_of_mem _ hB))

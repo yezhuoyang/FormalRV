@@ -39,7 +39,7 @@ noncomputable def loop_decoding (env : Environment) (name : String) (bound : Idx
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
+      nexpr_eval, Nat.zero_add] using! TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def decoding (env : Environment) (serial : Nat) (guard : IdxExpr)

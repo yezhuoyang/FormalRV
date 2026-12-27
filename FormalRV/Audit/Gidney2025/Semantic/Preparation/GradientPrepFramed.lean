@@ -244,7 +244,7 @@ theorem hfit_of_requires (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
       (.var "dim")))) at hr
   intro i hi
-  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using hi)
+  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using! hi)
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   have he : SExpr.evalF gDefs F (c.withVar "k" (i : ℂ))

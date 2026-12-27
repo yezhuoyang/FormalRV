@@ -158,7 +158,7 @@ theorem gPyLoop2At_value :
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
           (vk f) (evalF_lit_any _ _ _ _) (by omega)
-        simpa using this
+        simpa using! this
       -- the index this level runs at: `(DW-1) - (k-1) = Dv - 1 - k`
       have vN : ∀ f, SExpr.evalF gDefs f c2
           (((SExpr.var "DW").sub (SExpr.lit 1)).sub ((SExpr.var "k").sub (SExpr.lit 1)))

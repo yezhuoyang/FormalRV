@@ -67,8 +67,8 @@ theorem copy_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool) :
     (fun _ ↦ 1) (fun β ↦ by
       have := HoareLoop4StepChannel.copy_step v h Finset.univ β
         (fun z ↦ if z then g else f)
-      simpa only [mul_one, id, copyAct] using this)
-  simpa using hp
+      simpa only [mul_one, id, copyAct] using! this)
+  simpa using! hp
 
 /-- On a clean product band, both product postconditions fill the band from the address. -/
 theorem productsLabel_band (v : String → Nat) (h : Layout v) (f : Nat → Bool)
@@ -96,7 +96,7 @@ theorem productsLabel_band (v : String → Nat) (h : Layout v) (f : Nat → Bool
       intro j hj
       rw [ppAct_off (half v) (v "addrBase") (v "ppBase") hh hsL _ _
         (by rintro ⟨t, ht, he⟩; omega)]
-      simpa only [Nat.add_assoc] using hz (2 ^ half v + j) (by omega)
+      simpa only [Nat.add_assoc] using! hz (2 ^ half v + j) (by omega)
     have haddr : ∀ t < rest v, ppAct (half v) (v "addrBase") (v "ppBase") f
         (v "addrBase" + half v + t) =
           (bitWord (fun t ↦ f (v "addrBase" + half v + t)) (rest v)).testBit t := by
@@ -259,7 +259,7 @@ theorem suffix_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
       congr 1
       exact suffix_pair F c v h hv tb ht f g (pp f hf) (pp g hg) (rel f hf) (rel g hg))
     sigma hsupp T w Fl Gl hmeet he
-  simpa only [id] using stage
+  simpa only [id] using! stage
 
 /-- The uncopy on a retained pair-sum marginal, through the parsed cascade row. -/
 theorem uncopy_stage (v : String → Nat) (h : Layout v)
@@ -287,7 +287,7 @@ theorem uncopy_stage (v : String → Nat) (h : Layout v)
       rw [one_smul]
       exact congrArg _ (copy_pair v h f g))
     sigma (fun _ _ _ ↦ ⟨trivial, trivial⟩) T w Fl Gl (fun _ _ _ ↦ ⟨trivial, trivial⟩) he
-  simpa only [List.nil_append, mul_one] using stage
+  simpa only [List.nil_append, mul_one] using! stage
 
 #verify_clean copyAct_off
 #verify_clean copyAct_congr

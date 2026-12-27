@@ -113,7 +113,7 @@ theorem returned (envs : Nat → Environment) (outside : Environment)
   · rename_i empty
     have zero : outside.eval hi - outside.eval lo = 0 :=
       LoopPortReturn.literal outside (.sub hi lo) 0 empty
-    exact initial c (by simpa only [zero] using member)
+    exact initial c (by simpa only [zero] using! member)
   · exact repeated envs outside before after offset above cursors _ steps _ initial c member
 
 theorem prepared_member (depth : Nat) (lo hi : IdxExpr) (before after : State)

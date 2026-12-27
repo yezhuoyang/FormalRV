@@ -21,13 +21,13 @@ noncomputable def add (d : Derivation gadgets budget fuel ctx program tree) (ext
   | guard selected inside continuation ia ib => exact .guard selected ia ib
   | range trees steps continuation ia ib => exact .range trees ia ib
   | call resolved body continuation ia ib =>
-      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
         (Derivation.call resolved ia
-          (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ib))
+          (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using! ib))
 
 noncomputable def of_le (d : Derivation gadgets budget fuel ctx program tree)
     (enough : fuel ≤ calls) : Derivation gadgets budget calls ctx program tree := by
-  simpa only [Nat.add_sub_of_le enough] using add d (calls - fuel)
+  simpa only [Nat.add_sub_of_le enough] using! add d (calls - fuel)
 
 #verify_clean add
 #verify_clean of_le

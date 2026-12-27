@@ -30,7 +30,7 @@ theorem FileReceipt.expanded (_receipt : FileReceipt cfg env source width result
       fuel (CheckedExecution.targetContext env) (result.file cfg source width).body.spine =
         .ok (result.output.tree cfg env) := by
   simpa only [Result.file, LocalLowering.Result.file, LocalLowering.targetContext, family,
-    CheckedExecution.targetContext] using result.output.expands cfg env [] fuel
+    CheckedExecution.targetContext] using! result.output.expands cfg env [] fuel
 
 theorem FileReceipt.structural_complete
     (receipt : FileReceipt cfg env source width result fuel) (input : InputHeader cfg source env)

@@ -29,7 +29,7 @@ def backendCheck (c : Circ) : Bool :=
 
 theorem backend_checked (c : Circ) (h : backendCheck c = true) :
     ∀ r ∈ merged c, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3 := by
-  simpa only [backendCheck, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using h
+  simpa only [backendCheck, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using! h
 
 theorem merged_axes (D : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (c : Circ)
     (hc : check D env ae off c = true) :

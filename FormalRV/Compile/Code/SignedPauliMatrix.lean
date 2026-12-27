@@ -84,8 +84,8 @@ theorem zip_eq_range (n : Nat) (p q : PauliString)
   apply List.ext_getElem
   · simp [hp, hq]
   · intro i hi hj
-    have hip : i < p.ops.length := by simpa [List.length_zip, hp, hq] using hi
-    have hiq : i < q.ops.length := by simpa [List.length_zip, hp, hq] using hi
+    have hip : i < p.ops.length := by simpa [List.length_zip, hp, hq] using! hi
+    have hiq : i < q.ops.length := by simpa [List.length_zip, hp, hq] using! hi
     simp [pauliAt, hip, hiq]
 
 /-- The signed representation's Boolean commutation checker implies actual matrix commutation.
@@ -100,7 +100,7 @@ theorem signedMatrix_commutes (n : Nat) (p q : PauliString)
     simp only [List.countP_map, pauliBQ_anticommutes, Function.comp_def]
   have heven : Even ((p.ops.zip q.ops).countP (fun ab ↦ !ab.1.commutes ab.2)) := by
     apply Nat.even_iff.mpr
-    simpa [PauliString.commutes] using h
+    simpa [PauliString.commutes] using! h
   have hmat := opsMat_mul_sign n (fun i ↦ pauliBQ (pauliAt p i)) (fun i ↦ pauliBQ (pauliAt q i))
   rw [hcount, Even.neg_one_pow heven, one_smul] at hmat
   simp only [signedMatrix, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hmat]
@@ -123,7 +123,7 @@ theorem checked_logical_quantum (code : CodeBlock) (h : checkCode code = true)
   have hlength : g.ops.length = c.n := by
     simp only [StabilizerCode.valid, FormalRV.Framework.PPMOp.StabilizerState.valid,
       Bool.and_eq_true] at hv
-    simpa [FormalRV.Framework.PPMOp.StabilizerState.valid_length, List.all_eq_true] using
+    simpa [FormalRV.Framework.PPMOp.StabilizerState.valid_length, List.all_eq_true] using!
       List.all_eq_true.mp hv.1 g hg
   apply signedMatrix_commutes code.n p g hwidth _ (hcentral g hg)
   exact hlength.trans (interpretCode_width code c hc)
@@ -138,7 +138,7 @@ private theorem signedCodeOper_eq_dense (n : Nat) (op : CodeOper) (p : PauliStri
 private theorem mapM_signed_eq (n : Nat) (ops : List CodeOper) (ps : List PauliString)
     (h : ops.mapM (signedCodeOper n) = some ps) : ps = ops.map (denseOper n) := by
   induction ops generalizing ps with
-  | nil => simpa using h.symm
+  | nil => simpa using! h.symm
   | cons op ops ih =>
       simp only [List.mapM_cons] at h
       cases hh : signedCodeOper n op with
@@ -147,7 +147,7 @@ private theorem mapM_signed_eq (n : Nat) (ops : List CodeOper) (ps : List PauliS
           cases ht : ops.mapM (signedCodeOper n) with
           | none => simp [hh, ht] at h
           | some rest =>
-              have hc : p :: rest = ps := by simpa [hh, ht] using h
+              have hc : p :: rest = ps := by simpa [hh, ht] using! h
               rw [← hc, List.map_cons, ih rest ht, signedCodeOper_eq_dense n op p hh]
 
 /-- Successful code interpretation retains exactly the declared stabilizer supports, each

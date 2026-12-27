@@ -40,7 +40,7 @@ theorem validStep_framed {timing : SysParams} {env : String → Nat}
   · intro key member
     have absent := disjoint key (by simp [touched, member])
     have empty := foreign_any_false foreign key absent (fun lease ↦ lease.key == key)
-      (fun lease matching ↦ by simpa only [beq_iff_eq] using matching)
+      (fun lease matching ↦ by simpa only [beq_iff_eq] using! matching)
     simp [framed, List.any_append, empty]
   · intro key member
     have absent := disjoint key (by simp [touched, List.mem_append] at member ⊢; aesop)

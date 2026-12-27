@@ -80,10 +80,10 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
     · exact LoopPortContext.summary_tracks (environment env binder (env.eval targetLo)) env
         targetLo targetHi (entry gadgets source imports position) result.after cursors
         (fun i hi ↦ (steps i hi).2) imports.bindings.ports
-        (by simpa only [initial] using ports) c member
+        (by simpa only [initial] using! ports) c member
     · exact returned env binder targetLo targetHi (entry gadgets source imports position)
         result.after cursors (fun i hi ↦ (steps i hi).2) exports
-        (by simpa only [initial] using tracked) c member
+        (by simpa only [initial] using! tracked) c member
 
 #verify_clean correct
 

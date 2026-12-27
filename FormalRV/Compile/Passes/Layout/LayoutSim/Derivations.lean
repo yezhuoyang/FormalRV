@@ -79,7 +79,7 @@ theorem coveredBy_exports {b : VProg} {v : String} {start stop : LState} {ex : L
   unfold exportOK at hok
   simp only [Bool.and_eq_true] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨_, _⟩, hvs⟩, _⟩, _⟩, _⟩, _⟩, _⟩, hw⟩ := hok
-  have hvs : v ∉ x.site.idx.freeVars [] := by simpa using hvs
+  have hvs : v ∉ x.site.idx.freeVars [] := by simpa using! hvs
   obtain ⟨w, hw, hwc⟩ := List.any_eq_true.mp hw
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hwc
   obtain ⟨hr, env', hi⟩ := hc
@@ -224,7 +224,7 @@ theorem fresh_freeze (env env' : Env) (c : Nat) :
       · rintro ⟨h, h'⟩
         refine ⟨fun n h1 h2 ↦ ?_, h'⟩
         have := h _ (n - env.eval lo) (by omega) rfl
-        simpa only [Nat.add_sub_cancel' h1] using this
+        simpa only [Nat.add_sub_cancel' h1] using! this
       · rintro ⟨h, h'⟩
         exact ⟨fun cell k hk hc ↦ by subst hc; exact h _ (by omega) (by omega), h'⟩
 
@@ -300,7 +300,7 @@ theorem holds_last (env : Env) (x : String) (a : IdxExpr)
           simp only [Entry.last, hc, Bool.false_eq_true, ↓reduceIte]
           simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at hc
           have hyx : y ≠ x := hc.1
-          have hya : y ∉ a.freeVars [] := by simpa using hc.2
+          have hya : y ∉ a.freeVars [] := by simpa using! hc.2
           have elo : env.eval (lo.subst [(x, a)]) = (env.bind x (env.eval a)).eval lo :=
             Env.eval_subst1 _ _ _ _
           have ehi : env.eval (hi.subst [(x, a)]) = (env.bind x (env.eval a)).eval hi :=
@@ -344,7 +344,7 @@ theorem fresh_last (env : Env) (x : String) (a : IdxExpr) (c : Nat) :
           simp only [Entry.last, hc, Bool.false_eq_true, ↓reduceIte]
           simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at hc
           have hyx : y ≠ x := hc.1
-          have hya : y ∉ a.freeVars [] := by simpa using hc.2
+          have hya : y ∉ a.freeVars [] := by simpa using! hc.2
           refine ⟨fun n hn1 hn2 ↦ ?_, hrest⟩
           simp only at hn1 hn2 ⊢
           rw [Env.eval_subst1] at hn1 hn2

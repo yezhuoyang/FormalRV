@@ -703,7 +703,7 @@ theorem asapDepth_append_le (l₁ l₂ : List (List Nat)) :
   have hb : ∀ w, srun (fun _ => 0) l₁ w ≤ (fun _ : Nat => 0) w + dep (fun _ => 0) l₁ := by
     intro w
     have h := srun_le_max l₁ (fun _ => 0) w
-    simpa using h
+    simpa using! h
   have hkey := dep_le (dep (fun _ => 0) l₁) l₂ (srun (fun _ => 0) l₁) (fun _ => 0) hb
   refine Nat.max_le.mpr ⟨Nat.le_add_right _ _, ?_⟩
   omega

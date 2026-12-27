@@ -99,8 +99,8 @@ theorem rev_valueD (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx) (Z 
 theorem aligned_window_end (w nA m : Nat) (hw : 0 < w) (halign : nA % w = 0)
     (hm : m * w < nA) : (m + 1) * w ≤ nA := by
   have he : nA / w * w = nA := by
-    simpa [Nat.mul_comm, halign] using Nat.div_add_mod nA w
-  have hlt : m < nA / w := (Nat.mul_lt_mul_right hw).mp (by simpa [he] using hm)
+    simpa [Nat.mul_comm, halign] using! Nat.div_add_mod nA w
+  have hlt : m < nA / w := (Nat.mul_lt_mul_right hw).mp (by simpa [he] using! hm)
   calc
     (m + 1) * w ≤ (nA / w) * w := Nat.mul_le_mul_right w (by omega)
     _ = nA := he
@@ -179,11 +179,11 @@ theorem factor_inverse (N g gInv w nA count m e : Nat)
   have hp (k : Nat) : (g ^ k % N * (gInv ^ k % N)) % N = 1 % N := by
     have h := Nat.ModEq.pow k hInv
     rw [← Nat.mul_mod]
-    simpa only [Nat.ModEq, mul_pow, one_pow] using h
+    simpa only [Nat.ModEq, mul_pow, one_pow] using! h
   unfold factorN
   split
   · exact hp _
-  · simpa only [Nat.mul_comm] using hp ((N + 1) * expWordN w nA count m e)
+  · simpa only [Nat.mul_comm] using! hp ((N + 1) * expWordN w nA count m e)
 
 def tableValueN (bits N g gInv wExp wMul gSep pieceLen nA count m pass k a : Nat) : Nat :=
   ((if pass = 0 then factorN N g gInv wExp nA count m (a % 2 ^ wExp)
@@ -221,7 +221,7 @@ theorem second_pass_clears (N g gInv w nA count m e x : Nat) (hN : 0 < N)
       (factorN N g gInv w nA count m e * x % N)) % N = 0 := by
   have hinv : (factorN N g gInv w nA count m e : ZMod N) *
       (factorN N gInv g w nA count m e : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using
+    simpa only [Nat.cast_mul, Nat.cast_one] using!
       (ZMod.natCast_eq_natCast_iff' _ _ N).mpr (factor_inverse N g gInv w nA count m e hInv)
   have hz : ((x + (N - factorN N gInv g w nA count m e) *
       (factorN N g gInv w nA count m e * x % N) : Nat) : ZMod N) = 0 := by

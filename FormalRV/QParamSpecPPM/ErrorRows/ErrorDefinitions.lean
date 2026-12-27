@@ -245,8 +245,8 @@ theorem wellFormed_of_old {de : DefEnv} {fuel : Nat} {c : Ctx} {post : Assertion
   cases he : post.err with
   | none => simp [inputsResolved, he]
   | some e =>
-      simpa only [inputsResolved, he] using
-        of_supplied (by simpa [errorInputsSupplied, he] using h.2.1.1) de fuel
+      simpa only [inputsResolved, he] using!
+        of_supplied (by simpa [errorInputsSupplied, he] using! h.2.1.1) de fuel
 
 #verify_clean of_supplied
 #verify_clean app_resolution

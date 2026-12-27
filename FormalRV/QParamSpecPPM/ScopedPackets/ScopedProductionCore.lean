@@ -90,7 +90,7 @@ theorem run (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor) (ae : Ar
     (recordStart cfg st env ae + 3 * preparationCount (merged c)) base (.lit 0) [] c
     (List.range D) hf le_rfl hc hl.ready (by omega) (by omega) hrm hm hl.clean hl.touched
   refine ⟨command cfg st env ae dim base c, S, junk cfg st env ae dim base c, ?_⟩
-  simpa only [runBounds, source_eq pk.source] using pk
+  simpa only [runBounds, source_eq pk.source] using! pk
 
 theorem skip (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor) (ae : ArrEnv)
     (dim : Nat) (env : VarEnv) (off D M r : Nat)

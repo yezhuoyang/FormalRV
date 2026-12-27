@@ -31,13 +31,13 @@ theorem push (env : Environment) (offset : IdxExpr) (above depth : Nat) (older :
   have certain : RecordFamilies.Known env (.scalar (positioned offset above depth entry))
       (fun _ _ ↦ taken) := by
     change (positioned offset above depth entry).certain = true → taken = true
-    by_cases h : above < depth <;> simpa only [positioned, h, ↓reduceIte] using known
+    by_cases h : above < depth <;> simpa only [positioned, h, ↓reduceIte] using! known
   have pushed := tracked.push certain
   unfold Tracks
   rw [ScopedRecordContext.placed_prepend]
   by_cases h : above < depth <;>
     simpa only [List.map_cons, List.map_nil, List.singleton_append, h, ↓reduceIte,
-      RecordFamilies.writes, positioned, ScopedRecordOrigins.shift] using pushed
+      RecordFamilies.writes, positioned, ScopedRecordOrigins.shift] using! pushed
 
 theorem final_pair (cfg : Config) (state : State) (target : LTarget)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
@@ -78,7 +78,7 @@ theorem measurement (result : ScopedLeafEmission.Result cfg caller position sour
         (ScopedRecordOrigins.move offset.record above))) _
   simpa only [prepend, List.map_cons, List.map_nil, List.singleton_append, positioned, fresh,
     ↓reduceIte, SymbolicRecordLookup.writes, Bool.true_eq, ite_true, RecordLedger.apply,
-    List.foldr_cons, List.foldr_nil, entry, endpoint] using pushed
+    List.foldr_cons, List.foldr_nil, entry, endpoint] using! pushed
 
 #verify_clean push
 #verify_clean final_pair

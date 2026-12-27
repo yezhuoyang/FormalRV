@@ -144,10 +144,10 @@ theorem qclaRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 22) hfind
     [bitsE, gSepE, pieceLenE, lgE, qbaseE, ancBaseE] hm rfl hsub (ipCost pl lgv) pc
-    (by simpa using hpc)
+    (by simpa using! hpc)
     (fun k =>
       qclaPieceAdd_elab_cost (aenv := aenv) _ lenv f _ _ _ _ (MapExpr.gen (.var "#i")) rfl pl lgv
-        (by simpa using hpl) (by simpa using hlg) hp)) ?_
+        (by simpa using! hpl) (by simpa using! hlg) hp)) ?_
   simp only [Option.some_inj, runwayQCost, ipCost, Cost.mk.injEq]
   and_intros <;> trivial
 
@@ -195,10 +195,10 @@ theorem qclaRunwayAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 22) hfind
     [bitsE, gSepE, pieceLenE, lgE, runBaseE, ancBaseE] hm rfl hsub (ipCost pl lgv) pc
-    (by simpa using hpc)
+    (by simpa using! hpc)
     (fun k =>
       qclaPieceAddC_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
-        pl lgv (by simpa using hpl) (by simpa using hlg) hp)) ?_
+        pl lgv (by simpa using! hpl) (by simpa using! hlg) hp)) ?_
   simp only [Option.some_inj, runwayQCost, ipCost, Cost.mk.injEq]
   and_intros <;> trivial
 

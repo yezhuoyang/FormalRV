@@ -45,7 +45,7 @@ theorem of_source_order {code : FormalRV.QEC.CSSCode} {env : String → Nat}
     {placement : Placement} {ops : List SysOp}
     (source : checkRound code env placement ops = true)
     (order : executionOrder env ops = ops) : check code env placement ops = true := by
-  simpa only [check, order] using source
+  simpa only [check, order] using! source
 
 #verify_clean no_instruction_lost
 #verify_clean exact_execution_spine

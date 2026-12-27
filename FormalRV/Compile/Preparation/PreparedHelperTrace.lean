@@ -67,7 +67,7 @@ theorem y_x_trace : Matrix.trace (σx * yDensity) = 0 := by
 theorem y_readout_weight (outcome : Bool) :
     Matrix.trace (projHalf σx outcome * yDensity *
       (projHalf σx outcome).conjTranspose) = (1 / 2 : ℂ) := by
-  have hx : σx * σx = 1 := by simpa only [σi_eq_one] using σx_mul_σx
+  have hx : σx * σx = 1 := by simpa only [σi_eq_one] using! σx_mul_σx
   have hh : σx.conjTranspose = σx := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]

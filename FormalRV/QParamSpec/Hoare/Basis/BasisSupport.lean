@@ -29,7 +29,7 @@ private theorem trace_kraus_nonneg {dim : Nat} (ks : List (Square dim))
     refine add_nonneg ?_ ih
     have h := hQ.dotProduct_mulVec_nonneg (fun i ↦ (K * v) i 0)
     rw [← trace_mul_outer_eq_dotProduct] at h
-    simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using h
+    simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using! h
 
 /-- Each Kraus branch maps the admitted input vector into the required cell subspace. -/
 theorem krausList_support_of_basis_support {dim : Nat} (C : BaseCom dim)
@@ -56,11 +56,11 @@ theorem krausList_support_of_basis_support {dim : Nat} (C : BaseCom dim)
     rw [krausApply_cons, Matrix.mul_add, Matrix.trace_add] at hz
     have hA : 0 ≤ Matrix.trace ((1 - Y) * (A * (v * vᴴ) * Aᴴ)) := by
       have hn := trace_kraus_nonneg [A] hQ v
-      simpa only [krausApply_cons, krausApply_nil, add_zero] using hn
+      simpa only [krausApply_cons, krausApply_nil, add_zero] using! hn
     have hh := (add_eq_zero_iff_of_nonneg hA (trace_kraus_nonneg ks hQ v)).mp hz
     rcases List.mem_cons.mp hK with rfl | hK
     · have ha := mul_col_eq_zero_of_trace_eq_zero hQ (K * v)
-        (by simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using hh.1)
+        (by simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using! hh.1)
       rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at ha
       exact ha.symm
     · exact ih hh.2 K hK

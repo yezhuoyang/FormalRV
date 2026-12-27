@@ -173,7 +173,7 @@ theorem control?_some {c : Nat} :
   intro B
   induction B with
   | cskip => intro _ _; exact ⟨_, rfl⟩
-  | embedU u => intro _ h; exact ⟨_, Com.control?_embedU_of_not_mem c u (by simpa using h)⟩
+  | embedU u => intro _ h; exact ⟨_, Com.control?_embedU_of_not_mem c u (by simpa using! h)⟩
   | useq a b iha ihb =>
       intro hm h
       simp only [Com.leafWires_useq, List.mem_append, not_or] at h

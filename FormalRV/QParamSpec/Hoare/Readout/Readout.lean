@@ -57,7 +57,7 @@ theorem roLoop_pair (dim B cb N : Nat)
       · intro h; exact ⟨fun j hj => h j (by omega), h k (by omega)⟩
       · rintro ⟨h, he⟩ j hj
         by_cases hlast : j = k
-        · simpa [hlast] using he
+        · simpa [hlast] using! he
         · exact h j (by omega)
     simp only [hall]
     split_ifs <;> simp_all
@@ -100,7 +100,7 @@ theorem writeCell_frame (dim q r : Nat) (hq : q < dim) (hr : r < dim)
     intro p hp
     have hfix := ha p hp
     have hne := hoff p hp
-    split <;> simpa only [update, ite_eq_right hne] using hfix
+    split <;> simpa only [update, ite_eq_right hne] using! hfix
   exact satCells_smul _ (satCells_outerOf L hL _ _ (hlabel f hf) (hlabel g hg))
 
 /-- The actual readout loop frames arbitrary supported states, through the canonical

@@ -62,7 +62,7 @@ def certify (source : SourceFile) (code : CodeBlock) (environment : Environment)
 theorem Certificate.header (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) : ∃ width, source.progQubits = some width := by
   cases hw : source.progQubits with
-  | none => simpa [check, hw] using c.accepted
+  | none => simpa [check, hw] using! c.accepted
   | some width => exact ⟨width, rfl⟩
 
 theorem Certificate.parts (c : Certificate source code environment physicalWidth logicalWidth
@@ -73,7 +73,7 @@ theorem Certificate.parts (c : Certificate source code environment physicalWidth
     (List.range (width.eval environment.vars environment.arrays)).all
       (checkWire code environment place inventory w) = true := by
   have h := c.accepted
-  simpa only [check, hwidth, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
+  simpa only [check, hwidth, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
 
 theorem Certificate.header_bounds (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) (hwidth : source.progQubits = some width) :
@@ -99,7 +99,7 @@ theorem Certificate.wire_parts (c : Certificate source code environment physical
       w.logicalWire (dataFactor code environment i .x) = environment.dataOffset + i) ∧
     ExecutionEncoding.checkProduct code place w [dataFactor code environment i .x] = true ∧
     ExecutionEncoding.checkProduct code place w [dataFactor code environment i .z] = true := by
-  simpa only [checkWire, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using
+  simpa only [checkWire, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using!
     c.wire_checked hwidth hi
 
 theorem Certificate.data_block_present
@@ -141,7 +141,7 @@ theorem Certificate.data_action
   have h := ExecutionEncoding.checkProduct_sound code place w _ hc
   simpa only [TranslationValidation.OperatorModel.product, List.map_cons, List.map_nil,
     List.foldl_cons, List.foldl_nil, one_mul, ExecutionEncoding.logicalModel,
-    c.canonical_wire hwidth hi kind] using h
+    c.canonical_wire hwidth hi kind] using! h
 
 #verify_clean Certificate.header
 #verify_clean Certificate.header_bounds

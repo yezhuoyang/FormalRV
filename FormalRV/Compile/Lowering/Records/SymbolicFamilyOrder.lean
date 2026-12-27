@@ -93,7 +93,7 @@ theorem dominates_sound (checked : dominates scope family reg index chosen winne
         exact List.singleton_injective receipt.single.symm
       have selected := SymbolicLoopAffine.candidate_unique receipt.affine receipt.identity
         (fun name ↦ (env.vars.lookup name).getD 0) env.arrays value
-        (by simpa only [entry, single] using written)
+        (by simpa only [entry, single] using! written)
       change value = env.eval receipt.chosen at selected
       rw [selected]
       split at checked

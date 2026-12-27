@@ -175,14 +175,14 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
       c_eval Fu (c_eval (quarterCommand dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] Fu) τ) =
         qrJunk dim A₁ rr₁ p₁ q₁ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim u σz)) τ) := by
     intro τ hτ
-    have := negativeQuarter_channel dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] h₁ (by simp) (by simpa using hu)
+    have := negativeQuarter_channel dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] h₁ (by simp) (by simpa using! hu)
       (fun w hw ↦ hsepQ [⟨u, .z⟩] hPu w (s₁ hw)) Fu hFu τ hτ
     rwa [paulis_z1, c_eval_useq] at this
   have e₂ : ∀ τ, CleanOn dim [M, rr₂, p₂, q₂] τ →
       c_eval Fv (c_eval (quarterCommand dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] Fv) τ) =
         qrJunk dim A₂ rr₂ p₂ q₂ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim v σz)) τ) := by
     intro τ hτ
-    have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] h₂ (by simp) (by simpa using hv)
+    have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] h₂ (by simp) (by simpa using! hv)
       (fun w hw ↦ hsepQ [⟨v, .z⟩] hPv w (s₂ hw)) Fv hFv τ hτ
     rwa [paulis_z1, c_eval_useq] at this
   have e₃ : ∀ τ, CleanOn dim [M, rr₃, p₃, q₃] τ →
@@ -191,7 +191,7 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
           (pad_u dim v σz * pad_u dim u σz)) τ) := by
     intro τ hτ
     have hP := hsepQ [⟨u, .z⟩, ⟨v, .z⟩] hPuv
-    have := quarterCommand_channel dim A₃ M rr₃ p₃ q₃ [⟨u, .z⟩, ⟨v, .z⟩] h₃ (by simpa using huv)
+    have := quarterCommand_channel dim A₃ M rr₃ p₃ q₃ [⟨u, .z⟩, ⟨v, .z⟩] h₃ (by simpa using! huv)
       (by simp [hu, hv]) (hP A₃ (by simp)) (hP M (by simp)) (hP rr₃ (by simp)) (hP p₃ (by simp))
       (hP q₃ (by simp)) Fuv hFuv τ hτ
     rwa [paulis_z2] at this

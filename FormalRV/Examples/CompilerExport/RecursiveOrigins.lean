@@ -121,7 +121,7 @@ theorem all_reservations (n i : Nat) (inside : i < n)
     "i" (.lit 0) (.var "n") ConstructedPreparationLoop.start ConstructedPreparationLoop.result.after
     OriginLoopReturn.boundResult.logical rfl rfl rfl i inside (allocated _) (by omega)
     r member (by omega)
-  simpa only [show (environment n).eval (.lit 0) = 0 from rfl, Nat.zero_add] using bounded
+  simpa only [show (environment n).eval (.lit 0) = 0 from rfl, Nat.zero_add] using! bounded
 
 #verify_clean allocated
 #verify_clean all_reservations

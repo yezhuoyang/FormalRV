@@ -71,7 +71,7 @@ theorem correct
       hbefore, hafter]
     congr 3
     simpa only [ObservedPreparationExecution.LogicalCarrier.carrier, Carrier.targetChannel,
-      Carrier.prepared, Matrix.one_mulVec, EncodedBlockReset.resetAlong] using hquantum.symm
+      Carrier.prepared, Matrix.one_mulVec, EncodedBlockReset.resetAlong] using! hquantum.symm
   · intro output hout
     simp only [DynamicReplay.tracked, TargetExecution.densityLeaf,
       InventoryDeliveryModel.checked layout block delivery, List.map_cons, List.map_nil,

@@ -66,7 +66,7 @@ def DataFixed (dc : Nat) (ω : Wiring lw lw) : Prop :=
 
 theorem offWire_product {y : Fin lw} :
     ∀ {words : List Word}, (∀ w ∈ words, w.2 < lw ∧ w.2 ≠ y.val) → OffWire lw y (product lw words)
-  | [], _ => by simpa [product] using OffWire.one
+  | [], _ => by simpa [product] using! OffWire.one
   | v :: vs, h => by
       simp only [product, List.map_cons, List.prod_cons]
       refine OffWire.mul ?_ (offWire_product (fun w hw ↦ h w (List.mem_cons_of_mem _ hw)))

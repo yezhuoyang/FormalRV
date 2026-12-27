@@ -111,10 +111,10 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         cases hpr : pr.eval env ae
         · simp only [hpr, Bool.false_eq_true, ite_false] at hP hwin
           obtain ⟨Y, hY, ry⟩ := ih env off cwE ancE W y y' P hy hcall.2 nby hwin hW hc hcW hP
-          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using hY), ry⟩
+          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using! hY), ry⟩
         · simp only [hpr, ite_true] at hP hwin
           obtain ⟨X, hX, rx⟩ := ih env off cwE ancE W x x' P hx hcall.1 nbx hwin hW hc hcW hP
-          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using hX), rx⟩
+          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using! hX), rx⟩
     | forRange v lo hi hb =>
         rename_i b0 b0'
         obtain ⟨Y, hY, rfl⟩ := GAt.forRange_iff.mp hP
@@ -198,7 +198,7 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         rw [hm] at hm'
         exact absurd hm' (by simp)
     | window o n args m hm =>
-        have hcall' : callOK gs (.call n args m) = true := by simpa [callOK] using hcall
+        have hcall' : callOK gs (.call n args m) = true := by simpa [callOK] using! hcall
         obtain ⟨d, hd, hr, -, hlen⟩ := callOK_call hcall'
         simp only [WinOK] at hwin
         obtain ⟨d', hd', htw, hfr, hc'W, hw⟩ := hwin

@@ -112,7 +112,7 @@ theorem inner_re_eq_one_sub_discrepancy {n L : Nat} (s t : Finset (Fin n))
       1 - ((s ∆ t).card : ℝ) / (2 * L) := by
   rw [inner_eq_card_inter s t φ ψ c hφ hψ]
   have hcount : ((s ∆ t).card : ℝ) + 2 * (s ∩ t).card = 2 * L := by
-    exact_mod_cast (by simpa [hs, ht, two_mul] using card_symmDiff_add_twice_inter s t)
+    exact_mod_cast (by simpa [hs, ht, two_mul] using! card_symmDiff_add_twice_inter s t)
   have hL0 : (L : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hL
   simp only [Complex.mul_re, Complex.natCast_re, Complex.ofReal_re, Complex.natCast_im,
     Complex.ofReal_im, mul_zero, sub_zero, hc]

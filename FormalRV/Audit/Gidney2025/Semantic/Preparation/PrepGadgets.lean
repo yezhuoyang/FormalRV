@@ -81,7 +81,7 @@ theorem gpcCell_lower (dim D k F : Nat) (env venv : List (String × Nat)) :
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -96,7 +96,7 @@ theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -180,7 +180,7 @@ theorem gpcCell_lowerAt (dim off D k F : Nat) (env venv : List (String × Nat))
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -196,7 +196,7 @@ theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × N
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 

@@ -86,7 +86,7 @@ theorem quarter_positive_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEn
     (.lit m1) (.add cfg.mBase (afterJoint cfg st m0).base) (by
       simp [afterQuarter])
   simpa only [quarterRot, QParamPPMAST.seqAll, Bool.false_eq_true, ite_false,
-    List.append_nil, quarterCom, afterPrep, afterJoint, afterQuarter, nexpr_eval] using
+    List.append_nil, quarterCom, afterPrep, afterJoint, afterQuarter, nexpr_eval] using!
     hp.app (hj.app (hx.app (h0.app h1)))
 
 /-- Both signs reuse the compiler's existing exact `quarter_alloc` pin. The negative frame is

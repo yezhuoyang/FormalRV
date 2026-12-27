@@ -102,7 +102,7 @@ theorem high_product_input (j : Nat) (hj : j < 2 ^ rest v) :
       (rest v)).testBit i
   rw [testBit_bitWord _ _ _ hi, addr_high_bit]
   have he := h.halves
-  simpa only [Nat.add_assoc] using
+  simpa only [Nat.add_assoc] using!
     (g14_addr v tanf sp a r h m1 m m2 (half v + i) hm (by omega)).symm
 
 end Labels

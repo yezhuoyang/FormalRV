@@ -107,10 +107,10 @@ theorem source_data (cfg : Config) (state : State) (program : QParamPPMAST) (res
               exact bounded f (List.mem_append_right _ member)
             have firstChecked := firstIH state left hl leftBound
             have secondChecked := secondIH left.after right hr rightBound
-            simpa only [SourceComposition.expansion] using
+            simpa only [SourceComposition.expansion] using!
               Bool.and_eq_true_iff.mpr ⟨firstChecked, secondChecked⟩
   all_goals
-    exact single_data cfg state _ result (by simpa only [lower] using accepted) bounded
+    exact single_data cfg state _ result (by simpa only [lower] using! accepted) bounded
 
 #verify_clean factor_bound
 #verify_clean DataWithin.embedded

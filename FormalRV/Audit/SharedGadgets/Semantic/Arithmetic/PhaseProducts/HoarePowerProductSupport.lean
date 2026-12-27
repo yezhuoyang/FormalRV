@@ -35,7 +35,7 @@ theorem release_avoids (dim q k ab pp cb : Nat) (lam : ℝ)
     ComAvoids q (Gidney2025.PPRelease.ppReleaseCom dim k ab pp cb lam) := by
   open Gidney2025.PPRelease in
   refine .useq (ComAvoids.foldl_range q k _ ?_) (.useq (ComAvoids.foldl_range q k _ ?_)
-    (.embedU _ (by simpa using hp 0 (Nat.two_pow_pos _))))
+    (.embedU _ (by simpa using! hp 0 (Nat.two_pow_pos _))))
   · intro i hi
     apply ComAvoids.foldl_range
     intro s hs
@@ -53,13 +53,13 @@ theorem release_avoids (dim q k ab pp cb : Nat) (lam : ℝ)
     apply release_cell_avoids
     · exact hp _ (by omega)
     · exact ha _ hki
-    · simpa only [Nat.add_assoc] using hp (1 + s + 2 ^ (k - 1 - i)) (by omega)
+    · simpa only [Nat.add_assoc] using! hp (1 + s + 2 ^ (k - 1 - i)) (by omega)
     · have hh := hr (Gidney2025.PPRelease.wsum (Gidney2025.PPRelease.relW k) i + s) (by
         change s < Gidney2025.PPRelease.relW k i at hs
         change Gidney2025.PPRelease.wsum (Gidney2025.PPRelease.relW k) i +
           Gidney2025.PPRelease.relW k i + 2 ^ (k - (i + 1)) + (i + 1) = 2 ^ k at hsum
         omega)
-      simpa only [Nat.add_assoc] using hh
+      simpa only [Nat.add_assoc] using! hh
   · intro i hi
     have hpow : 2 ^ i < 2 ^ k := Nat.pow_lt_pow_right (by omega) hi
     exact .embedU _ ⟨ha i hi, hp _ hpow⟩

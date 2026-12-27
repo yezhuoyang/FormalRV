@@ -117,7 +117,7 @@ theorem expanded (table : EffectInference.Table)
             have selected := List.find?_some (p := fun g : PPMGadget ↦ g.name == name) resolved
             have equal : gadget.name = name := beq_iff_eq.mp selected
             have bound := List.all_eq_true.mp checked gadget member
-            exact covers_trans (by simpa only [equal] using bound) (ih _ _)
+            exact covers_trans (by simpa only [equal] using! bound) (ih _ _)
           · exact covers_empty _
 
 theorem reserve (effects : Flags) (before : List Cursor) (amount : Cursor → Nat) :

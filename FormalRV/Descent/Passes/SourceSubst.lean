@@ -43,7 +43,7 @@ theorem eval_agree (ae : ArrEnv) :
   | var s =>
       intro e₁ e₂ h
       have := h s (by simp [FormalRV.Symbolic.NExpr.freeVars])
-      simpa [nexpr_eval] using this
+      simpa [nexpr_eval] using! this
   | lit n => intro _ _ _; rfl
   | add a b iha ihb =>
       intro e₁ e₂ h
@@ -440,7 +440,7 @@ theorem callOK_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String ×
         rw [MapExpr.subst_idM]
         simp only [callOK, hd, hc.1.1, List.length_map, hc.2]
         simp [MapExpr.idM, MapExpr.isId]
-  | cif q b ih | ctrl q b ih | embed q b ih => intro β hc; simpa [Circ.substE, callOK] using ih β hc
+  | cif q b ih | ctrl q b ih | embed q b ih => intro β hc; simpa [Circ.substE, callOK] using! ih β hc
   | ite p a b iha ihb =>
       intro β hc
       simp only [callOK, Bool.and_eq_true] at hc
@@ -479,8 +479,8 @@ theorem Agrees.cons {xs : List String} {e₁ e₂ : VarEnv} (v : String) (k : Na
   by_cases hxv : x = v
   · subst hxv; simp [nexpr_eval]
   · have := h x (by simp [hx, hxv])
-    have hb : (v == x) = false := by simpa using Ne.symm hxv
-    simpa [nexpr_eval, List.find?, hb] using this
+    have hb : (v == x) = false := by simpa using! Ne.symm hxv
+    simpa [nexpr_eval, List.find?, hb] using! this
 
 theorem Agrees.of_all {xs : List String} {e₁ e₂ : VarEnv}
     (h : ∀ x, (GExpr.var x).eval e₁ [] = (GExpr.var x).eval e₂ []) : Agrees xs e₁ e₂ :=
@@ -674,7 +674,7 @@ theorem elab_agree (gs : GadgetEnv) (ae : ArrEnv)
             simp only [readsC, List.mem_append, List.mem_flatMap, calleesC_substE] at hx
             rcases hx with hx | ⟨m', hm', hx⟩
             · obtain ⟨hx1, hx2⟩ := fvC_subst_lit gs _ _ x (hok n d hd) hx
-              rw [map_fst_zip_of_len (by simpa using har)] at hx2
+              rw [map_fst_zip_of_len (by simpa using! har)] at hx2
               exact hglob x hx1 hx2
             · exact (hcall m' hm' x hx).1
           exact hr x (by simp [readsC, calleesC, hxS])
@@ -690,19 +690,19 @@ theorem envs_agree_bind (v : String) (k : Nat) (env : VarEnv) (β : List (String
       rw [List.find?_eq_none]
       intro p hp
       simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
-      simpa using hp.2
+      simpa using! hp.2
     simp [this]
-  · have hb : (v == x) = false := by simpa using hxv
+  · have hb : (v == x) = false := by simpa using! hxv
     simp only [hb]
     have : (β.filter (fun p ↦ p.1 != v)).find? (fun p ↦ p.1 == x) = β.find? (fun p ↦ p.1 == x) := by
       induction β with
       | nil => rfl
       | cons p t ih =>
         by_cases hp : p.1 = v
-        · have : (p.1 != v) = false := by simpa using hp
+        · have : (p.1 != v) = false := by simpa using! hp
           have hpx : (p.1 == x) = false := by rw [hp]; exact hb
           simp [List.filter, this, List.find?, hpx, ih]
-        · have : (p.1 != v) = true := by simpa using hp
+        · have : (p.1 != v) = true := by simpa using! hp
           simp only [List.filter, this, List.find?]
           cases p.1 == x <;> simp [ih]
     rw [this]
@@ -739,17 +739,17 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
         simp only [depth] at hd
         simp only [callOK] at hc
         rw [Circ.substE, elab_cif, elab_cif, eval_subst_lit,
-          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using hm))]
+          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using! hm))]
     | ctrl q b =>
         simp only [depth] at hd
         simp only [callOK] at hc
         rw [Circ.substE, elab_ctrl, elab_ctrl, eval_subst_lit,
-          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using hm))]
+          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using! hm))]
     | embed q b =>
         simp only [depth] at hd
         simp only [callOK] at hc
         rw [Circ.substE, elab_embed, elab_embed, eval_subst_lit,
-          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using hm))]
+          ih b β env (by omega) hc (fun m hm ↦ hβ m (by simpa [calleesC] using! hm))]
     | ite p a b =>
         simp only [depth] at hd
         simp only [callOK, Bool.and_eq_true] at hc
@@ -770,7 +770,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
         congr 1
         funext k
         rw [ih b _ _ (by omega) hc (fun m hm x hx hk ↦
-          hβ m (by simpa [calleesC] using hm) x hx (filter_keys v β x hk))]
+          hβ m (by simpa [calleesC] using! hm) x hx (filter_keys v β x hk))]
         exact elab_agree S gs ae hok hS f b _ _ hc (Agrees.of_all (envs_agree_bind v _ env β))
     | forRangeH v lo hi b =>
         simp only [depth] at hd
@@ -780,7 +780,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
         congr 1
         funext k
         rw [ih b _ _ (by omega) hc (fun m hm x hx hk ↦
-          hβ m (by simpa [calleesC] using hm) x hx (filter_keys v β x hk))]
+          hβ m (by simpa [calleesC] using! hm) x hx (filter_keys v β x hk))]
         exact elab_agree S gs ae hok hS f b _ _ hc (Agrees.of_all (envs_agree_bind v _ env β))
     | forRangeDown v hi b =>
         simp only [depth] at hd
@@ -789,7 +789,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
         congr 1
         funext k
         rw [ih b _ _ (by omega) hc (fun m hm x hx hk ↦
-          hβ m (by simpa [calleesC] using hm) x hx (filter_keys v β x hk))]
+          hβ m (by simpa [calleesC] using! hm) x hx (filter_keys v β x hk))]
         exact elab_agree S gs ae hok hS f b _ _ hc (Agrees.of_all (envs_agree_bind v _ env β))
     | cifPar v n cc q b =>
         simp only [depth] at hd
@@ -807,7 +807,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
             elabAt gs ae f ((v, k) :: env) (b.substE (litSub (β.filter (fun p ↦ p.1 != v))))
               = elabAt gs ae f ((v, k) :: (β ++ env)) b := fun k ↦ by
           rw [ih b _ _ (by omega) hc (fun m hm x hx hk ↦
-              hβ m (by simpa [calleesC] using hm) x hx (filter_keys v β x hk)),
+              hβ m (by simpa [calleesC] using! hm) x hx (filter_keys v β x hk)),
             elab_agree S gs ae hok hS f b _ _ hc (hag k _)]
         have hkS : ∀ p ∈ litSub (β.filter (fun p ↦ p.1 != v)), p.1 ≠ v := by
           intro p hp
@@ -852,7 +852,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
             simp only [readsC, List.mem_append, List.mem_flatMap, calleesC_substE] at hx
             rcases hx with hx | ⟨m', hm'', hx⟩
             · obtain ⟨hx1, hx2⟩ := fvC_subst_lit gs _ _ x (hok n d hd') hx
-              rw [map_fst_zip_of_len (by simpa using har)] at hx2
+              rw [map_fst_zip_of_len (by simpa using! har)] at hx2
               exact hglob x hx1 hx2
             · exact (hcall m' hm'' x hx).1
           have hxβ : x ∉ β.map Prod.fst := hβ n (by simp [calleesC]) x hxS

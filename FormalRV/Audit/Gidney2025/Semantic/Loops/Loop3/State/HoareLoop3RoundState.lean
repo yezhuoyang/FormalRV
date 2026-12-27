@@ -80,7 +80,7 @@ theorem common_outside (v : String → Nat) (h : Layout v) (x : Nat) :
       exact ⟨fun he ↦ ho (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, he.symm⟩), by omega⟩
     · rcases List.mem_append.mp hp with hp | hp
       · have he : p = (v "helpBase" + ModAddBackRow.flagW (v "ell"), false) := by
-          simpa using hp
+          simpa using! hp
         subst p; unfold ModAddBackRow.flagW
         refine ⟨by dsimp; omega, ?_⟩
         intro i hi; dsimp; constructor <;> omega

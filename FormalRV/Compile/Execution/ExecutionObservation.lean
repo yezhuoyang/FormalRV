@@ -91,7 +91,7 @@ theorem logical_execution_correct
   congr 1
   have hd := decode_branches c.encoding.matrix hE logical
     (physical.map (observe after initial)) heq
-  simpa only [List.map_map, Function.comp_def] using hd
+  simpa only [List.map_map, Function.comp_def] using! hd
 
 #verify_clean decode_stateMap
 #verify_clean eventWeight_stateMap

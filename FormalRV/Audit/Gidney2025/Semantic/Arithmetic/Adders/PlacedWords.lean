@@ -118,7 +118,7 @@ theorem base_value (c : Ctx) (off : Nat) :
 
 theorem dim_value (c : Ctx) (off dim : Nat) (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     (c.withVar "base" (off : ℂ)).lookupVar "dim" = (dim : ℂ) := by
-  simpa [Ctx.withVar, Ctx.lookupVar] using hdim
+  simpa [Ctx.withVar, Ctx.lookupVar] using! hdim
 
 /-- `z % 2^base + 2^base * app(args, z >> base)` -/
 def placedE (app : String) (args : List SExpr) : SExpr :=

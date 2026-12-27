@@ -226,7 +226,7 @@ theorem q_branch (r : Nat) (hr : r < 2 ^ v "w") (α β : Nat → ℂ) :
       ((branchLin (v "dim") (Wr Q (v "w")) r).comp (ReadoutGraphSupport.evalLin C)))
     (HoareUnloop3StepCells.forgetLin (v "dim") (Bn Q (v "w" - 1))) (inL Q) (outL Q r)
     (fun a ↦ (q_post F v c hc N C hrow r hr a).2) α β
-  simpa only [LinearMap.comp_apply] using hp2
+  simpa only [LinearMap.comp_apply] using! hp2
 
 end row
 

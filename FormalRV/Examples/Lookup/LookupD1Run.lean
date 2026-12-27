@@ -332,7 +332,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
         = uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v) := by
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
       (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (SegCohGeneric.bodyComg n an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
@@ -636,7 +636,7 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
     rw [hsplit, ← Matrix.mul_assoc, projFT, Matrix.zero_mul]
   have e := inVecL_jy0_entry g
   rw [hz] at e
-  exact hg (by simpa using e.symm)
+  exact hg (by simpa using! e.symm)
 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero

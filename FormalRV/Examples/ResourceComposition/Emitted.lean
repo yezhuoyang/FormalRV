@@ -81,7 +81,7 @@ theorem decoded (env : Environment) (fuel : Nat) :
   · rfl
   · intro i _
     simpa [iteration, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval] using body_decoding (iteration env i) Loop.target.gadgets fuel
+      nexpr_eval] using! body_decoding (iteration env i) Loop.target.gadgets fuel
 
 theorem body_resources (env : Environment) (i : Nat) (inside : i < n env) :
     Derivation (cursor env i) (bodyTree (iteration env i)) (cursor env (i + 1)) := by

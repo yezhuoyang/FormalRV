@@ -188,7 +188,7 @@ theorem output_exact (origin time rest : IdxExpr)
     (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     time.eval env arrays = origin.eval env arrays + rest.eval env arrays := by
   have accepted := List.all_eq_true.mp outputs_match _ member
-  exact residual_eval origin time rest (by simpa [agrees] using accepted) env arrays
+  exact residual_eval origin time rest (by simpa [agrees] using! accepted) env arrays
 
 #verify_clean outputs_match
 #verify_clean output_exact

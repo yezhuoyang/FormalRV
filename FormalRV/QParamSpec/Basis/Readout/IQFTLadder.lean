@@ -547,7 +547,7 @@ theorem swapFold_band (base n w : Nat) :
       = FormalRV.QParam.Ex1.bandAssign base n (revN n w) := by
   have h := swapFold_band_over (fun _ => false) base n w
   simpa only [FormalRV.QParam.Ex1W.bandOverW_false,
-    ← FormalRV.QParam.Ex1.bandAssign_eq_bandAssignW] using h
+    ← FormalRV.QParam.Ex1.bandAssign_eq_bandAssignW] using! h
 
 theorem swapLayer_acts (dim base n : Nat) (hbn : base + n ≤ dim) (w : Nat) :
     ascMat (fun k => swpMat dim (base + k) (base + n - 1 - k)) (n / 2) * bket dim base n w

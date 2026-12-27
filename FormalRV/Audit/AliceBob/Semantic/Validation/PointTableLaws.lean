@@ -193,7 +193,7 @@ theorem cL1_holds (F i : Nat) :
   apply holds_eq _ _ _ _ _ (f1 i j a % 2 ^ 31)
     (delta TR 22658 214 31 6 i j a % 2 ^ 31)
   · exact lv_read F _ hc.tanf 6 31 (i * 32768 + j * 64) a (f1 i j) fuelL1 (tab_L1 i j hj)
-      (by simpa using ha) _ _ _ _ (fun f => by evab) (fun f => by evab) (fun f => by evab)
+      (by simpa using! ha) _ _ _ _ (fun f => by evab) (fun f => by evab) (fun f => by evab)
       (fun f => by evab)
   · exact lookup1_K F _ hc _ _ _ _ _ _ _ 22658 1152 214 31 i j a rfl (fun f => by evab)
       (fun f => by evab) (fun f => by evab) (fun f => by evab) (fun f => by evab) (fun f => by evab)
@@ -207,7 +207,7 @@ theorem cL58_holds (F : Nat) : SProp'.holds gDefs (F + 3000) pctx cL58 := by
   apply holds_eq _ _ _ _ _ (f1 22658 j a % 2 ^ 31)
     (delta TR 22658 214 31 6 22658 j a % 2 ^ 31)
   · exact lv_read F _ hc.tanf 6 31 (22658 * 32768 + j * 64) a (f1 22658 j) fuelL1
-      (tab_L1 22658 j hj) (by simpa using ha) _ _ _ _ (fun f => by evab) (fun f => by evab)
+      (tab_L1 22658 j hj) (by simpa using! ha) _ _ _ _ (fun f => by evab) (fun f => by evab)
       (fun f => by evab) (fun f => by evab)
   · exact lookup1_K F _ hc _ _ _ _ _ _ _ 22658 1152 214 31 22658 j a rfl (fun f => by evab)
       (fun f => by evab) (fun f => by evab) (fun f => by evab) (fun f => by evab) (fun f => by evab)
@@ -220,7 +220,7 @@ theorem cL3c_holds (F i : Nat) (hi : i < 22658) :
   have hc : GoodAt tanfR tbarR TR _ := (pctx_good.wv "i" (i : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _ (f3c TR i a % 2 ^ 21) (f3c TR i a)
   · exact lv_read F _ hc.tanf 6 21 (i * 32768 + 13696) a (f3c TR i) fuelL3 (tab_L3c i)
-      (by simpa using ha) _ _ _ _ (fun f => by evab) (fun f => by evab) (fun f => by evab)
+      (by simpa using! ha) _ _ _ _ (fun f => by evab) (fun f => by evab) (fun f => by evab)
       (fun f => by evab)
   · exact lookup3c_K F _ hc _ _ i a (pr_one_lt hi) (fun f => by evab) (fun f => by evab)
   · exact Nat.mod_eq_of_lt (lt21 hi (Nat.mod_lt _ (pr_pos hi)))
@@ -235,7 +235,7 @@ theorem cL3a_holds (F i : Nat) (hi : i < 22658) :
   apply holds_eq _ _ _ _ _ (f3a i ((u + 2) * 7 + k) a % 2 ^ 21)
     ((2 ^ 21 - (TR.pr i - v3a TR i (u + 2) k a) % TR.pr i) % 2 ^ 21)
   · exact lv_read F _ hc.tanf 6 21 (i * 32768 + 13760 + ((u + 2) * 7 + k) * 64) a
-      (f3a i ((u + 2) * 7 + k)) fuelL3 (tab_L3a i _ (by omega) (by omega)) (by simpa using ha)
+      (f3a i ((u + 2) * 7 + k)) fuelL3 (tab_L3a i _ (by omega) (by omega)) (by simpa using! ha)
       _ _ _ _ (fun f => by evab) (fun f => by evab) (fun f => by evab) (fun f => by evab)
   · exact val_negmod _ _ _ _ _ 21 (TR.pr i) (v3a TR i (u + 2) k a) (by evab)
       (pAt_K F _ hc _ i (fun f => by evab))
@@ -255,7 +255,7 @@ theorem cL4a_holds (F i : Nat) :
   apply holds_eq _ _ _ _ _ (f4 i (2 * j) a % 2 ^ 34)
     ((2 ^ 34 - (4753864465 - wc4 i j a) % 4753864465) % 2 ^ 34)
   · exact lv_read F _ hc.tanf 5 34 (i * 32768 + 29568 + (2 * j) * 32) a (f4 i (2 * j)) fuelL4
-      (tab_L4 i _ (by omega)) (by simpa using ha) _ _ _ _ (fun f => by evab) (fun f => by evab)
+      (tab_L4 i _ (by omega)) (by simpa using! ha) _ _ _ _ (fun f => by evab) (fun f => by evab)
       (fun f => by evab) (fun f => by evab)
   · exact val_negmod _ _ _ _ _ 34 4753864465 (wc4 i j a) (by evab) (by evab)
       (lookup4_K F _ hc _ _ _ _ i j a rfl rfl rfl (fun f => by evab) (fun f => by evab)
@@ -273,7 +273,7 @@ theorem cL4b_holds (F i : Nat) :
   apply holds_eq _ _ _ _ _ (f4 i (2 * j + 1) a % 2 ^ 34)
     (2 ^ 34 - (4753864465 - (4753864465 - wc4 i j a) % 4753864465))
   · exact lv_read F _ hc.tanf 5 34 (i * 32768 + 29568 + (2 * j + 1) * 32) a (f4 i (2 * j + 1))
-      fuelL4 (tab_L4 i _ (by omega)) (by simpa using ha) _ _ _ _ (fun f => by evab)
+      fuelL4 (tab_L4 i _ (by omega)) (by simpa using! ha) _ _ _ _ (fun f => by evab)
       (fun f => by evab) (fun f => by evab) (fun f => by evab)
   · exact val_subsubmod _ _ _ _ _ 34 4753864465 (wc4 i j a) (by evab) (by evab)
       (lookup4_K F _ hc _ _ _ _ i j a rfl rfl rfl (fun f => by evab) (fun f => by evab)
@@ -320,7 +320,7 @@ theorem read3b1 (F : Nat) (c : Ctx) (hc : GoodAt tanfR tbarR TR c) (i idx a : Na
     SExpr.evalF gDefs (F + 3000) c (.app "lookupVal" [Ae, We, Te, ADe])
       = ((f3b1 TR i idx a : Nat) : ℂ) := by
   have h := lv_read F c hc.tanf 6 21 _ a (f3b i (2 * idx + 1)) fuelL3
-    (tab_L3b i _ (by omega) (by omega)) (by simpa using ha) Ae We Te ADe hA hW hT hAD
+    (tab_L3b i _ (by omega) (by omega)) (by simpa using! ha) Ae We Te ADe hA hW hT hAD
   rwa [f3b_c1, Nat.mod_eq_of_lt (lt21 hi (f3b1_lt TR (pr_pos hi) idx a))] at h
 
 /-- the coherent pair's cube-0 block at `idx` reads back the complement of `f3b1`. -/
@@ -334,7 +334,7 @@ theorem read3b0 (F : Nat) (c : Ctx) (hc : GoodAt tanfR tbarR TR c) (i idx a : Na
     SExpr.evalF gDefs (F + 3000) c (.app "lookupVal" [Ae, We, Te, ADe])
       = (((2 ^ 21 - (TR.pr i - f3b1 TR i idx a)) % 2 ^ 21 : Nat) : ℂ) := by
   have h := lv_read F c hc.tanf 6 21 _ a (f3b i (2 * idx)) fuelL3
-    (tab_L3b i _ (by omega) (by omega)) (by simpa using ha) Ae We Te ADe hA hW hT hAD
+    (tab_L3b i _ (by omega) (by omega)) (by simpa using! ha) Ae We Te ADe hA hW hT hAD
   rwa [f3b_c0, Nat.mod_mod] at h
 
 theorem cL3bK_holds (F i u2 : Nat) (hi : i < 22658) (hu2 : u2 < 5) :

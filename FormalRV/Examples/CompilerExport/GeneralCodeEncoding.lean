@@ -68,7 +68,7 @@ theorem product_compatible (kind : FormalRV.PPM.Prog.PKind) :
   have hr := ExactMatrixEncoder.intertwines_right witness _ _ (logical_checked kind).2
   rw [ExecutionEncoding.exactProduct_correct, exactSigned_correct] at hl hr
   simpa [logical, ExecutionEncoding.logicalModel, TranslationValidation.OperatorModel.product,
-    ExecutionEncoding.Witness.logicalWire, numbering] using And.intro hl hr
+    ExecutionEncoding.Witness.logicalWire, numbering] using! And.intro hl hr
 
 theorem codespace (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
     AddressedExecution.GlobalSpace code 5 place inventory (encodeDensity E ρ) := by

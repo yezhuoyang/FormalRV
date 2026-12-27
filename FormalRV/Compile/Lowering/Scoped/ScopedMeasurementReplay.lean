@@ -56,7 +56,7 @@ theorem logical (cfg : LocalLowering.Config) (positive : 0 < cfg.code.k) (env : 
           | ok tail =>
               have equal : first :: tail = target := by
                 simpa [List.mapM_cons, hh, ht, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                  using accepted
+                  using! accepted
               subst target
               intro f member
               rcases List.mem_cons.mp member with rfl | member

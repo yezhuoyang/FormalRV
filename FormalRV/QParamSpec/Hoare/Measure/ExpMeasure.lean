@@ -201,7 +201,7 @@ theorem emLoop_pair (dim EW CB RB N : Nat)
       · intro h; exact ⟨fun j hj => h j (by omega), h k (by omega)⟩
       · rintro ⟨h, he⟩ j hj
         by_cases hlast : j = k
-        · simpa [hlast] using he
+        · simpa [hlast] using! he
         · exact h j (by omega)
     simp only [hall]
     split_ifs <;> simp_all

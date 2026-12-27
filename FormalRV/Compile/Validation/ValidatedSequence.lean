@@ -88,7 +88,7 @@ theorem check_sound (code : CodeBlock) (decls : List (String × String × Nat))
     sourceSpine source = sourceInstructions segments ∧
       target.spine = targetInstructions segments ∧
       checkSegments code decls e segments = true ∧ Fresh e segments := by
-  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
+  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
 
 theorem checkSegments_cons (code : CodeBlock) (decls : List (String × String × Nat))
     (e : Environment) (part : Segment) (rest : List Segment) :
@@ -163,7 +163,7 @@ theorem frame_preserves_codespace (checks : List (Matrix d d ℂ)) (F : Matrix d
       obtain ⟨hherm, hcomm⟩ := hframe S hS
       obtain ⟨hleft, hright⟩ := hs S hS
       have hadj : F.conjTranspose * S = S * F.conjTranspose := by
-        simpa only [Matrix.conjTranspose_mul, hherm] using
+        simpa only [Matrix.conjTranspose_mul, hherm] using!
           congrArg Matrix.conjTranspose hcomm
       change S * (F * s.quantum * F.conjTranspose) = F * s.quantum * F.conjTranspose ∧
         F * s.quantum * F.conjTranspose * S = F * s.quantum * F.conjTranspose
@@ -250,7 +250,7 @@ theorem measured_frame_preserves (checks : List (Matrix d d ℂ)) (P F : Matrix 
       change S * (F * ρ * F.conjTranspose) = F * ρ * F.conjTranspose ∧
         F * ρ * F.conjTranspose * S = F * ρ * F.conjTranspose
       have hadj : F.conjTranspose * S = S * F.conjTranspose := by
-        simpa only [Matrix.conjTranspose_mul, hherm] using
+        simpa only [Matrix.conjTranspose_mul, hherm] using!
           congrArg Matrix.conjTranspose hcomm
       constructor
       · calc
@@ -331,7 +331,7 @@ theorem checked_sequence_correct (model : OperatorModel d) (code : CodeBlock)
       denoteSource model code e source (segments.map Segment.source) s outcomes := by
   obtain ⟨hs, ht, hc, _⟩ := check_sound code decls e source target segments hcheck
   have hs' : sourceSpine source = (segments.map Segment.source).flatMap sourceSpine := by
-    simpa [sourceInstructions, List.flatMap_map] using hs
+    simpa [sourceInstructions, List.flatMap_map] using! hs
   simp only [denoteTarget, denoteSource, hs', ht, ite_true]
   exact run_checked model code decls e segments s outcomes hc hready
 

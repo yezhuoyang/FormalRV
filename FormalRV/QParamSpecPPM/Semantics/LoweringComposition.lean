@@ -531,7 +531,7 @@ theorem mixOn_not_resourceLocal_at_its_own_wire {dim A : Nat} (hA : A < dim) :
     simp
   rw [hH, mixOn_proj0 hA, hP10, Matrix.zero_mul, hzero, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_one, hP11] at hx
-  exact projTrue_ne_zero hA (by simpa using hx)
+  exact projTrue_ne_zero hA (by simpa using! hx)
 
 /-! ## §7 The junk half of every gadget, discharged once
 

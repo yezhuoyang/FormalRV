@@ -67,7 +67,7 @@ theorem callSound_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → 
           st bb am (compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz tof admS ih
             hrun d.body pg.body hcomp hshift cfg' _ st bb am hst hL' (fun R hR' ↦ by
               rw [hdata cfg' hL']
-              simpa [cfg', nexpr_eval] using hR R hR'))
+              simpa [cfg', nexpr_eval] using! hR R hR'))
         refine Sound.target_congr gs genvC ae dim D Bmax Rmax pol eps (fun G hG ↦ ?_)
           (embed_sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am o _ _ hin)
         obtain ⟨f, hf⟩ := hG

@@ -423,16 +423,16 @@ def checkSource (text : String) (f : SourceFile) : Bool :=
 theorem checkSource_sound (text : String) (f : SourceFile) (h : checkSource text f = true) :
     sourceLines f = some (significantLines text) := by
   have he : (sourceLines f).map (List.map String.toList) = some (significantChars text) := by
-    simpa [checkSource] using h
+    simpa [checkSource] using! h
   have mapped := congrArg (Option.map (List.map String.ofList)) he
-  simpa [significantLines, Option.map_map, List.map_map, Function.comp_def, String.ofList_toList] using mapped
+  simpa [significantLines, Option.map_map, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
 
 theorem checkTarget_sound (text : String) (f : File) (h : checkTarget text f = true) :
     significantLines text = targetLines f := by
   have he : significantChars text = (targetLines f).map String.toList := by
-    simpa [checkTarget] using h
+    simpa [checkTarget] using! h
   have mapped := congrArg (List.map String.ofList) he
-  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using mapped
+  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
 
 #verify_clean checkTarget_sound
 
@@ -440,9 +440,9 @@ theorem checkTargetWithoutSummary_sound (text : String) (f : File)
     (h : checkTargetWithoutSummary text f = true) :
     significantLines text = (targetLines f).dropLast := by
   have he : significantChars text = (targetLines f).dropLast.map String.toList := by
-    simpa [checkTargetWithoutSummary] using h
+    simpa [checkTargetWithoutSummary] using! h
   have mapped := congrArg (List.map String.ofList) he
-  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using mapped
+  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
 
 #verify_clean checkTargetWithoutSummary_sound
 #verify_clean checkSource_sound

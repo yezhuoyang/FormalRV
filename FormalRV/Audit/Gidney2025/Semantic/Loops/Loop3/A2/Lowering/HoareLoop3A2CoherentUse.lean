@@ -54,7 +54,7 @@ theorem reading_agree (c : Ctx) (a : Nat → ℂ) (m n : Nat) :
     CtxAgreeOff ["m"] (reading c a m) (reading c a n) where
   vars := by
     intro s hs
-    have hne : "m" ≠ s := by simpa only [List.mem_singleton, ne_eq, eq_comm] using hs
+    have hne : "m" ≠ s := by simpa only [List.mem_singleton, ne_eq, eq_comm] using! hs
     simp [reading, Ctx.withVar, Ctx.lookupVar, hne]
   arrs := rfl
   amps := rfl

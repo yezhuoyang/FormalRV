@@ -172,7 +172,7 @@ noncomputable def buildDraft (ctx : Context) : (sf : Nat) → (st : Cursor) → 
             | some pg => do
               let child ← buildDraft ctx sf st off site (sourceBody g args) (some (out, next))
               let d := call name args g pg hg hp child
-              finishDraft out next (by simpa only [hm] using d)
+              finishDraft out next (by simpa only [hm] using! d)
         else none
       -- THE EMBED ARM. The child is drafted at `off + shift`; everything else is inherited.
       -- This is the node that blocks whole-program Shor through the production route.
@@ -216,7 +216,7 @@ theorem Generated.checked {ctx : Context} {sf : Nat} {st : Cursor} {site : GExpr
     ScopedPacketProducer.Checked ctx.gs ctx.compilerGs ctx.cfg ctx.ae ctx.dim ctx.D sf
       env st g.draft.after 0 ctx.M (g.draft.lo env) (g.draft.hi env)
       src g.stage.out (g.draft.bounds env) := by
-  simpa only [g.output_eq] using g.draft.checked env h
+  simpa only [g.output_eq] using! g.draft.checked env h
 
 #verify_clean finish
 #verify_clean associateDraft

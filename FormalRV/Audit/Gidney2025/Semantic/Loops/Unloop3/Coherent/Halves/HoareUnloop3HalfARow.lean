@@ -170,7 +170,7 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     set g := F + 2 * n + K + 4 with hg
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
       have := valN_sub l3Defs f c' _ _ _ _ (vn f) (evalF_lit_any _ _ _ 1) (by omega)
-      simpa using this
+      simpa using! this
     have hkk (f : Nat) : SExpr.evalF l3Defs f c' kkE = ((v "W3b" - 1 - n : Nat) : ℂ) :=
       valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vW f) (evalF_lit_any _ _ _ 1) (by omega))
         (hsub1 f) (by omega)
@@ -258,11 +258,11 @@ theorem ha_vector (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [hIdx, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3")))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h1 z "w3")))]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3"))))]
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "w3"))))]
   refine Finset.sum_congr rfl (fun r hr ↦ ?_)
   exact hbody (z, x, r) (by simp_all [hIdx])
 
@@ -312,8 +312,8 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
     rw [wires_strided_q _ _ _ _ _ _ a (a + 3 * n) 3 hlo hhi (lit 3) (by decide),
       show a + 3 * n - a + 3 - 1 = 3 * n + 3 - 1 by omega, stride_cells _ _ (by decide)]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using wires_range_q l3Defs fl cc _ _ 0 (w "dim") (lit 0) (vv "dim")
-  · simpa using wires_range_q l3Defs fl cc _ _ 0 (w "cb") (lit 0) (vv "cb")
+  · simpa using! wires_range_q l3Defs fl cc _ _ 0 (w "dim") (lit 0) (vv "dim")
+  · simpa using! wires_range_q l3Defs fl cc _ _ 0 (w "cb") (lit 0) (vv "cb")
   · exact wires_range_q l3Defs fl cc _ _ _ _ hhe (vv "dim")
   · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ hjv (vv "w3")))) (lit 1))
@@ -331,9 +331,9 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
         exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
           (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3"))))
           (lit 1))
-  · simpa using wires_range_q l3Defs fl cc _ _ _ (w "addrBase" + 2 * w "w3") (vv "addrBase")
+  · simpa using! wires_range_q l3Defs fl cc _ _ _ (w "addrBase" + 2 * w "w3") (vv "addrBase")
       (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
-  · simpa using wires_range_q l3Defs fl cc _ _ _ (w "ppBase" + 2 ^ (2 * w "w3")) (vv "ppBase")
+  · simpa using! wires_range_q l3Defs fl cc _ _ _ (w "ppBase" + 2 ^ (2 * w "w3")) (vv "ppBase")
       (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2)
   · exact strided _ _ _ _ (vv "helpBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))))
@@ -469,12 +469,12 @@ theorem ha_wires_mem (fl : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "dim"))
   have e1 (z : Nat) := valN_pow l3Defs fl (c.withVar "z" (z : ℂ)) (.lit 2)
     (.var "w3") 2 (v "w3") (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3"))
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h1 z "w3"))
   have e2 (z x : Nat) := valN_pow l3Defs fl ((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)) (.lit 2) ((SExpr.var "W3b").mul (.var "w3")) 2 (v "W3b" * v "w3")
     (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3")))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! h2 z x "w3")))
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [haFam, Ket.wires, hcast, List.flatMap_map, e0, e1, e2, toN_natCast,

@@ -403,7 +403,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       (∀ j, j < n → X j = Y j) → ∀ j, j < n → (if β then G else X) j = Y j := by
     intro n β G X Y h₁ h₂ j hj
     cases β
-    · simpa using h₂ j hj
+    · simpa using! h₂ j hj
     · simp only [ite_true]; rw [h₁ j hj, h₂ j hj]
   have hfb : ∀ (π₁ π₂ : Protocol) (n : Nat) (cc : Cursors) (r₁ r₂ : IdxExpr) (X Y : Nat → Bool) (a' b' e' : Bool),
       n ≤ env.recAt cc.records → (∀ j, j < n → X j = Y j) →

@@ -212,7 +212,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
       (by decide)
     simp only [Nat.zero_testBit]
     rw [show v "accBase" + 3 * k = v "accBase" + (3 * k + 0) by omega]
-    simpa using this
+    simpa using! this
   · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     have := addback_helper v h f r.val
       (result (v "f") (v "trunc")
@@ -220,7 +220,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
       (by decide)
     simp only [Nat.zero_testBit]
     rw [show v "accBase" + 2 + 3 * k = v "accBase" + (3 * k + 2) by omega]
-    simpa using this
+    simpa using! this
   · simp only [flagC, List.mem_singleton] at hfl
     subst hfl
     exact (addback_flag_cells v h f r.val _ m.val).2

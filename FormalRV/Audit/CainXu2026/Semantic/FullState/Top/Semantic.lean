@@ -100,7 +100,7 @@ theorem cx_top_semantic
     rw [sTop_eq, hq] at hw
     cases Option.some.inj hw
     simpa only [evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toN_natCast]
-      using hr
+      using! hr
   -- the layout, in the rows' terms
   have hb : 0 < v "bits" := htg.bits_positive
   have hgb : v "gSep" = v "bits" := hg.gap

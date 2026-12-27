@@ -106,7 +106,7 @@ end Mono
 
 theorem mem_addresses {t : List GroundFactor} {a : Address} (ha : a ∈ addresses t) :
     ∃ f ∈ t, address f = a := by
-  simpa only [addresses, List.mem_eraseDups, List.mem_map] using ha
+  simpa only [addresses, List.mem_eraseDups, List.mem_map] using! ha
 
 #verify_clean qokB_mono
 

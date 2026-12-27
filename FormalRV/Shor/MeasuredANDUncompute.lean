@@ -262,7 +262,7 @@ theorem measANDUncompute_basis {dim : Nat} (a b c : Nat)
       = f_to_vec dim (update f c false) * (f_to_vec dim (update f c false))ᴴ := by
   have h := measANDUncompute_perfect (ι := Unit) a b c ha hb hc hab hac hbc
       Finset.univ (fun _ => (1 : ℂ)) (fun _ => f) (fun _ _ => hf)
-  simpa using h
+  simpa using! h
 
 /-- Smoke check (AND = 1): `|111⟩` on `(a,b,c) = (0,1,2)` — ancilla holds
     `1 = 1 ∧ 1` — is uncomputed to `|c cleared⟩` with the data bits intact. -/

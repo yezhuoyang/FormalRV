@@ -371,12 +371,12 @@ theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
     ∧ (∀ j : Nat, j < k → ppPrefixAct addrBase ppBase g (addrBase + j) = Nat.testBit a j) := by
   have h2k : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
   have haddr0 : g addrBase = Nat.testBit a 0 := by
-    have := haddr 0 hk; simpa using this
+    have := haddr 0 hk; simpa using! this
   refine ⟨fun S hS => ?_, fun S hS hSk => ?_, fun j hj => ?_⟩
   · -- S = 0 or S = 1
     interval_cases S
     · -- `hz 0` reads `g (ppBase + 0)`; the goal has already normalised it to `g ppBase`.
-      have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using this
+      have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using! this
       show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 0) = _
       rw [update, ite_eq_right (by omega), update, ite_eq_left (by omega), h0]
       show (!false) = ppUpto a 0 1

@@ -131,7 +131,7 @@ theorem ppr_out_inj {ab pp k cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k 
     have := Nat.two_pow_pos k
     intro q h1 h2
     have := congrArg (fun y ↦ y.testBit q) h
-    simpa (disch := omega) only [pprQ, testBit_setRegN_out] using this
+    simpa (disch := omega) only [pprQ, testBit_setRegN_out] using! this
   have := Nat.two_pow_pos k
   have ha : getRegN x ab k = getRegN x' ab k :=
     getRegN_congr (fun j hj ↦ hb _ (by omega) (by omega))

@@ -29,7 +29,7 @@ def generate (ports : Fin active → Fin (active + hidden)) : Option (Certificat
 
 theorem generate_complete (ports : Fin active → Fin (active + hidden)) :
     (generate ports).isSome = true ↔ Function.Injective ports := by
-  simpa [generate] using LayoutSearch.generate_complete ports
+  simpa [generate] using! LayoutSearch.generate_complete ports
 
 variable {ports : Fin active → Fin (active + hidden)}
 
@@ -90,13 +90,13 @@ theorem Certificate.initial_codespace (c : Certificate ports)
         EncodingIsometry.encodeDensity (c.initial full) ρ ∧
       EncodingIsometry.encodeDensity (c.initial full) ρ * A.conjTranspose =
         EncodingIsometry.encodeDensity (c.initial full) ρ := by
-  simpa only [c.checks full] using BlockObservation.initial_codespace (c.block full) 0 ρ
+  simpa only [c.checks full] using! BlockObservation.initial_codespace (c.block full) 0 ρ
 
 theorem Certificate.trace (c : Certificate ports)
     (full : BlockEncoding.Certificate P (Fin (2 ^ (active + hidden))))
     (ρ : Matrix P P ℂ) (h : ∀ A ∈ full.checks, A * ρ = ρ ∧ ρ * A.conjTranspose = ρ) :
     Matrix.trace ((c.observation full).run ρ) = Matrix.trace ρ :=
-  BlockObservation.trace (c.block full) ρ (by simpa only [c.checks full] using h)
+  BlockObservation.trace (c.block full) ρ (by simpa only [c.checks full] using! h)
 
 #verify_clean generate
 #verify_clean generate_complete

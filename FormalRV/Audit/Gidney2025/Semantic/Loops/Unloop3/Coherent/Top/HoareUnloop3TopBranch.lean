@@ -43,8 +43,8 @@ theorem cx_pair (F : Nat) (c : Ctx) (v : String → Nat)
       have := HoareCascadeConsume.row_on_superposition F c
         (HoareLoop3StepUse.copyValues v) hg Finset.univ β (fun z ↦ if z then g else f) _
         (HoareCascadeContract.block F c (HoareLoop3StepUse.copyValues v))
-      simpa only [mul_one, id] using this)
-  simpa using hp
+      simpa only [mul_one, id] using! this)
+  simpa using! hp
 
 #verify_clean cx_pair
 
@@ -89,7 +89,7 @@ theorem pl_bands (v : String → Nat) (h : PLay v) (u : Nat → Bool)
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") u (v "addrBase" + v "w3" + t) =
         (A / 2 ^ v "w3").testBit t := by

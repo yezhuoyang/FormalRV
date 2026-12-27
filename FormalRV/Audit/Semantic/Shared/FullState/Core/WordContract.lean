@@ -54,7 +54,7 @@ theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
   · rw [ite_eq_left hq]
     have hq' : l + 1 * (q - l) = q := by omega
     rw [← hq']
-    simpa only [hq'] using writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
+    simpa only [hq'] using! writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
       (by omega)
   · rw [ite_eq_right hq]
     exact writeBits_stride_off l 1 v (h - l) f q (by intro i hi; omega)
@@ -205,7 +205,7 @@ theorem pairAction_of_blockR (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     (fun w ↦ if w = z then 1 else 0) (fun w ↦ if w = z' then 1 else 0)
   rw [outKet_single dim _ z hz, outKet_single dim _ z' hz', outKet_single dim out z hz,
     outKet_single dim out z' hz'] at h
-  simpa only [forgetRest_nil] using h
+  simpa only [forgetRest_nil] using! h
 
 /-- A proved pair action is the parsed row, for any output column `Σ z < 2^dim . body`
 whose vector is `Σ z α(z) • out z`. -/
@@ -505,16 +505,16 @@ theorem testBit_getRegSN (z base stride n i : Nat) :
     refine ⟨hk, ?_⟩
     have := bitN_eq_one z (base + stride * k)
     rw [h] at this
-    simpa using this
+    simpa using! this
   · rintro ⟨hi, h⟩
     refine ⟨i, hi, by ring, ?_⟩
     have := bitN_eq_one z (base + stride * i)
     rw [h] at this
-    simpa using this
+    simpa using! this
 
 theorem getRegSN_lt (z base st n : Nat) : getRegSN z base st n < 2 ^ n := by
   have := maskN_lt n 0 1 (fun i ↦ bitN z (base + st * i)) Nat.one_pos (fun _ ↦ bitN_lt_two _ _)
-  simpa [getRegSN] using this
+  simpa [getRegSN] using! this
 
 /-- `xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)` -/
 def xorRegSN (z base stride n v : Nat) : Nat := Nat.xor z (maskN n base stride (fun i ↦ bitN v i))
@@ -710,7 +710,7 @@ theorem resetAt_word_pair (dim w : Nat) (hw : w < dim) (x x' : Nat) :
       · simp [update, hq]
     · rw [ite_eq_right hy]
       by_cases hq : q = w
-      · subst hq; simp only [ite_true]; simpa using hy
+      · subst hq; simp only [ite_true]; simpa using! hy
       · rw [ite_eq_right hq]
   show c_eval (writeCell dim w w) (outerOf dim (Nat.testBit x) (Nat.testBit x')) = _
   rw [writeCell_pair_channel dim w w hw hw, hflip x, hflip x']
@@ -1179,7 +1179,7 @@ theorem relCell_pair {dim : Nat} {P : BaseCom dim} {ω : (Nat → Bool) → ℂ}
     (Com.meas r (Com.useq P (Com.embedU (BaseUCom.X q))) Com.cskip))) (outerOf dim f g) = _
   rw [hc]
   exact FormalRV.QParamSpec.Hoare.fresh_record_pair_mix dim r hr _ _
-    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hfr)
-    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hgr)
+    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using! hfr)
+    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using! hgr)
 
 end GEWordContract

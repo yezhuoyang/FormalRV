@@ -96,7 +96,7 @@ theorem accepted_repeat (index patch : IdxExpr) (markers : List (Option IdxExpr)
       simp only [h, ite_true] at accepted
       induction count with
       | zero => exact accepted
-      | succ count ih => simpa only [repeated, resolve_prefix, h, ite_true] using ih
+      | succ count ih => simpa only [repeated, resolve_prefix, h, ite_true] using! ih
 
 
 #verify_clean literal

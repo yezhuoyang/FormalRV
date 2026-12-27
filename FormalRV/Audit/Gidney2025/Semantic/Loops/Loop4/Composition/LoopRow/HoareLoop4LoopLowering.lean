@@ -122,7 +122,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   obtain ⟨d, hd, hp, hb⟩ := shape
   have hl : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       params.map (fun s ↦ .lit (v s)) := by
-    simpa only [List.map_map] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map] using! congrArg (List.map GExpr.lit) he
   rw [elab_call_idM gGadgets aenv (G + 35) env hd args rfl, hp, hb, hl]
   exact instantiated_lower G v aenv env tb hT hf
 

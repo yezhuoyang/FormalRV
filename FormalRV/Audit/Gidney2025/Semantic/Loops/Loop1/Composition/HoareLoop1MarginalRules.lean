@@ -45,7 +45,7 @@ theorem forget_mix (dim base width : Nat) (rs : List Nat)
     (hs : ∀ q ∈ recs base width, q ∈ rs) (rho : DensityMat dim) :
     forgetRest dim rs ((1 / 2 : ℂ) ^ width • mix dim (recs base width) rho) =
       forgetRest dim rs rho := by
-  simpa only [recs, List.length_map, List.length_range] using
+  simpa only [recs, List.length_map, List.length_range] using!
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix
       dim (recs base width) rs hs rho
 
@@ -97,7 +97,7 @@ theorem pass_of_windows (v : String → Nat) (G : Geo v)
       Nat.mul_le_mul_right (recordStride v) hj
     omega
   have he := congrArg (forgetRest (v "dim") (allRecs v (j + 1))) (rows j hj)
-  simpa only [forgetRest_absorb_subset (v "dim") _ _ hs hd] using he
+  simpa only [forgetRest_absorb_subset (v "dim") _ _ hs hd] using! he
 
 #verify_clean transport_subset
 #verify_clean forget_mix

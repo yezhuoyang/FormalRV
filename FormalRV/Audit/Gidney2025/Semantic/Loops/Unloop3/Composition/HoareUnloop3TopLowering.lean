@@ -137,7 +137,7 @@ theorem mz_call_lower (H : Nat) (W b st cb' : Nat) (args : List GExpr)
       aenv (v "dim") env 0 = some (MzOutcomes.mzChain (v "dim") b st cb' W) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit W, .lit b, .lit st, .lit cb'] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d, hd⟩ : ∃ d, GadgetEnv.find gGadgets "mzDescending" = some d := ⟨_, rfl⟩
   have heq : elabAt gGadgets aenv (H + 6) env (.call "mzDescending" args .idM) =
       elabAt gGadgets aenv (H + 6) env (.call "mzDescending" [.lit W, .lit b, .lit st, .lit cb']
@@ -283,7 +283,7 @@ theorem call_lower (args : List GExpr)
   obtain ⟨d, hd, hp, hb⟩ := shape
   have hl : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       params.map (fun s ↦ .lit (v s)) := by
-    simpa only [List.map_map] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map] using! congrArg (List.map GExpr.lit) he
   rw [elab_call_idM gGadgets aenv (G + 45) env hd args rfl, hp, hb, hl]
   exact instantiated_lower G v aenv env tb hT hell hg hG
 

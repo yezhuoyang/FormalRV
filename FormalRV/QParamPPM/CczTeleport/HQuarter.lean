@@ -49,7 +49,7 @@ theorem hrel_quarter_x2 {t : Nat} (ht : t < dim) (A M rr r0 r1 u : Nat)
   unfold quarterCommand
   refine HRel.useq ht (HRel.fresh ht _ ⟨fresh_mzInto t A rr (Ne.symm hA) (Ne.symm hrr),
     prepY_fresh (Ne.symm hA)⟩) (HRel.useq ht ?_ (HRel.useq ht ?_ (HRel.useq ht ?_ ?_)))
-  · simpa using hrel_meas_x2 ht M r0 u A
+  · simpa using! hrel_meas_x2 ht M r0 u A
   · exact HRel.fresh ht _ (fresh_meas1 t M r1 A .x (Ne.symm hA) (Ne.symm hM) (Ne.symm h1))
   · exact HRel.meas ht h0 hF
   · exact HRel.meas ht h1 hF
@@ -63,7 +63,7 @@ theorem hrel_quarter_x1 {t : Nat} (ht : t < dim) (A M rr r0 r1 : Nat)
   unfold quarterCommand
   refine HRel.useq ht (HRel.fresh ht _ ⟨fresh_mzInto t A rr (Ne.symm hA) (Ne.symm hrr),
     prepY_fresh (Ne.symm hA)⟩) (HRel.useq ht ?_ (HRel.useq ht ?_ (HRel.useq ht ?_ ?_)))
-  · simpa using hrel_meas_x3 ht M r0 A
+  · simpa using! hrel_meas_x3 ht M r0 A
   · exact HRel.fresh ht _ (fresh_meas1 t M r1 A .x (Ne.symm hA) (Ne.symm hM) (Ne.symm h1))
   · exact HRel.meas ht h0 hF
   · exact HRel.meas ht h1 hF

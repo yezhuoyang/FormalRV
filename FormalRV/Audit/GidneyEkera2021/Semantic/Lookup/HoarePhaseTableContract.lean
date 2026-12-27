@@ -57,7 +57,7 @@ theorem word_eq_of_contract_equality (de : DefEnv)
     Tbar entry = phaseWordN (w / 2) (w - w / 2) (fun a => bitN (T (tOff + a)) i) lo := by
   have heval := evalF_defEnv_congr geDefs de phaseDefinitions hag phaseDefinitions_closed
   have hidx : CallsWithin phaseDefinitions (.idx "Tbar" OE) := by
-    simpa only [CallsWithin, SExpr.appsOf] using hOE
+    simpa only [CallsWithin, SExpr.appsOf] using! hOE
   have happ : CallsWithin phaseDefinitions (.app "gePhaseWord" [WE, TE, IE, LE]) := by
     intro x hx
     simp only [SExpr.appsOf, List.map_cons, List.map_nil, List.flatten_cons,
@@ -129,7 +129,7 @@ theorem phaseGuard_values (de : DefEnv)
   have hg := hguard i hi'
   let ci := c.withVar "i" (i : ℂ)
   have hwi : ci.lookupVar "w" = (w : ℂ) := by
-    simpa [ci, Ctx.withVar, Ctx.lookupVar] using hw
+    simpa [ci, Ctx.withVar, Ctx.lookupVar] using! hw
   have hlo' : lo < toN (SExpr.evalF de (F + 4) ci
       (.pow (.lit 2) (.app "halfLo" [.var "w"]))) := by
     rw [valN_toN (hpow ci hwi)]
@@ -137,11 +137,11 @@ theorem phaseGuard_values (de : DefEnv)
   have hentry := hg lo hlo'
   let cil := ci.withVar "lo" (lo : ℂ)
   have hwil : cil.lookupVar "w" = (w : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using hw
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! hw
   have hWil : cil.lookupVar "W" = (W : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using hW
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! hW
   have htil : cil.lookupVar "tOff" = (tOff : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using ht
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! ht
   have hiil : cil.lookupVar "i" = (i : ℂ) := by simp [cil, ci, Ctx.withVar, Ctx.lookupVar]
   have hlil : cil.lookupVar "lo" = (lo : ℂ) := by simp [cil, Ctx.withVar, Ctx.lookupVar]
   apply word_eq_of_contract_equality de hag F cil phaseOffset (.var "w") (.var "tOff")

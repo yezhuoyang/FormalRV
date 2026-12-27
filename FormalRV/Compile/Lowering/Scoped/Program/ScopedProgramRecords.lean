@@ -70,7 +70,7 @@ theorem correct_context (d : Lowered cfg scope offset above depth gadgets decls 
         ib middle (leftReplay.nonempty nonempty) leftValid leftFloors (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors, ?_⟩
       · simpa only [Lowered.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
       · intro final member
         obtain ⟨previous, present, second⟩ := rightHistory final member
         obtain ⟨initial, earlier, first⟩ := leftHistory previous present

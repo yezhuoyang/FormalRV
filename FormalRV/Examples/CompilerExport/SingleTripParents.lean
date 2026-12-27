@@ -121,7 +121,7 @@ theorem whole_source (n fuel : Nat) : ∃ outputs,
   have composed := SparseReplay.Derivation.seq replay retained
   rw [exact_source]
   simpa only [Option.getD_some, SourceComposition.expansion, SourceExecution.expandBody,
-    tree, TargetContinuation.spine_attach] using composed
+    tree, TargetContinuation.spine_attach] using! composed
 
 theorem imported_port : SymbolicPorts.resolve (.lit 0) returned.bindings.ports = .ok (.lit 0) :=
   rfl

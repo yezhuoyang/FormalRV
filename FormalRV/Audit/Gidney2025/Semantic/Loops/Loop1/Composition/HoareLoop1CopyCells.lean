@@ -84,7 +84,7 @@ theorem window_lt (v : String → Nat) (j y : Nat) (hy : y < 2 ^ v "m") :
     window v j y < 2 ^ width v j := by
   have hw : window v j y < 2 ^ v "w1" := Nat.mod_lt _ (Nat.two_pow_pos _)
   by_cases hn : v "w1" ≤ v "m" - j * v "w1"
-  · simpa only [width, Nat.min_eq_left hn] using hw
+  · simpa only [width, Nat.min_eq_left hn] using! hw
   · have he : window v j y % 2 ^ (v "m" - j * v "w1") = window v j y := by
       apply Nat.eq_of_testBit_eq
       intro k

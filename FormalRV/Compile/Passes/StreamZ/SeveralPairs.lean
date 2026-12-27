@@ -337,7 +337,7 @@ theorem Wires.sigma_P (W : Wires d) (Y : Matrix d d ℂ) : W.sigma Y * W.P = W.s
   refine Finset.sum_congr rfl fun b0 _ => Finset.sum_congr rfl fun b1 _ => ?_
   have h : (W.splitK b0 b1)ᴴ * W.P = (W.splitK b0 b1)ᴴ := by
     have := congrArg Matrix.conjTranspose (W.P_mul_splitK b0 b1)
-    simpa [Matrix.conjTranspose_mul, W.P_herm] using this
+    simpa [Matrix.conjTranspose_mul, W.P_herm] using! this
   rw [mul_assoc, h]
 
 theorem sigmaRun_left {X : Matrix d d ℂ} :
@@ -397,7 +397,7 @@ theorem sand_replace {K K' Pall Y : Matrix d d ℂ} (hH : Pallᴴ = Pall) (hL : 
       _ = K * Y := by rw [hL]
   have hh : Pall * K'ᴴ = Pall * Kᴴ := by
     have := congrArg Matrix.conjTranspose hP
-    simpa [Matrix.conjTranspose_mul, hH] using this
+    simpa [Matrix.conjTranspose_mul, hH] using! this
   have e2 : Y * K'ᴴ = Y * Kᴴ := by
     calc Y * K'ᴴ = (Y * Pall) * K'ᴴ := by rw [hR]
       _ = Y * (Pall * K'ᴴ) := by rw [mul_assoc]

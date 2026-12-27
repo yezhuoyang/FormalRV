@@ -78,12 +78,12 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
     · rename_i hhi
       cases e with
       | var w =>
-        have hw : v = w := by simpa [FormalRV.Symbolic.NExpr.freeVars] using hdep
+        have hw : v = w := by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hdep
         subst w
         cases Option.some.inj h
         refine ⟨hhi, ?_⟩
         intro env aenv k hk
-        simpa [nexpr_eval] using hk.le
+        simpa [nexpr_eval] using! hk.le
       | lit n => simp [FormalRV.Symbolic.NExpr.freeVars] at hdep
       | add a b =>
         rcases ha : upperBound v hi a with _ | ua

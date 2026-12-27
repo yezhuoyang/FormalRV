@@ -150,7 +150,7 @@ theorem allocated (valid : ScopedAllocationContext.Allocated env above depth nex
     cases changed : effects.ports with
     | false =>
         have equal : item = ⟨.prepared source patch, origin⟩ := by
-          simpa [port, changed] using equal
+          simpa [port, changed] using! equal
         subst item
         exact valid.covered source patch origin
           (by rw [shape]; exact List.mem_append_right _ member)

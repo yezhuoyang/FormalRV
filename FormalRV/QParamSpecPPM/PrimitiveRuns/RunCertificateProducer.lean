@@ -60,7 +60,7 @@ theorem checked (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) :
     | _ => simp [check] at h
   | .seq a b, h => by
     have hh : check dim env ae off a = true ∧ check dim env ae off b = true := by
-      simpa only [check, Bool.and_eq_true] using h
+      simpa only [check, Bool.and_eq_true] using! h
     exact .seq (checked dim env ae off a hh.1) (checked dim env ae off b hh.2)
   | .measure .., h | .cif .., h | .embed .., h | .ite .., h | .call .., h |
     .forRange .., h | .forRangeH .., h | .forRangeDown .., h | .prim .., h => by
@@ -230,7 +230,7 @@ theorem compiled_at (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
   refine ⟨Cs, ha.execution gs fuel hf Cs hs.source_denote, ?_,
     PrimitiveRunCompiler.closed cfg st env ae dim base c (rotations c) (distinct c)
       Cs data hs Good hg hx hr⟩
-  simpa only [PendingRun.emptyAt, List.nil_append] using hs.compile (PendingRun.emptyAt base)
+  simpa only [PendingRun.emptyAt, List.nil_append] using! hs.compile (PendingRun.emptyAt base)
 
 #verify_clean checked
 #verify_clean Admitted.produce

@@ -28,7 +28,7 @@ theorem product (data : WireObservationChart.Certificate ports H)
     (CanonicalSourceExecution.product width (words ports axis)).submatrix data.index data.index =
       (1 : Matrix H H ℂ) ⊗ₖ CanonicalSourceExecution.product source (words id axis) := by
   have bounds : source ≤ width := by
-    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ injective
+    simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ injective
   induction axis with
   | nil => simp [words, CanonicalSourceExecution.product]
   | cons w ws ih =>

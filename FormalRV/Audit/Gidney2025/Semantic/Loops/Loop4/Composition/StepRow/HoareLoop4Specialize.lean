@@ -46,14 +46,14 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   unfold encode at he
   have h1 : p.1 = q.1 := by
     have hm := congrArg (· % 2 ^ v "cb") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using hm
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! hm
   have h2 : p.2.1 + 2 ^ (v "ell" + 1) * p.2.2 =
       q.2.1 + 2 ^ (v "ell" + 1) * q.2.2 := by
     rw [h1] at he
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   have h3 : p.2.1 = q.2.1 := by
     have hm := congrArg (· % 2 ^ (v "ell" + 1)) h2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using hm
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! hm
   have h4 : p.2.2 = q.2.2 := by
     rw [h3] at h2
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h2)

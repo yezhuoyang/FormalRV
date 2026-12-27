@@ -76,7 +76,7 @@ theorem schedule_carries_seam (σ : Seam) :
       intro c hc p hp
       simp only [Kernel.measure, List.mem_cons, List.not_mem_nil, or_false] at hp
       rcases hp with rfl | rfl <;>
-        simpa [hc] using h (O, τ) (List.mem_cons_self ..) _ c
+        simpa [hc] using! h (O, τ) (List.mem_cons_self ..) _ c
 
 /-! ## §2. The pieces of the surgery block -/
 
@@ -231,7 +231,7 @@ theorem block_implements (target : LTarget) (m : MergedBlock) (rounds : IdxExpr)
         (carries_relabel_id _)) (carries_relabel_id _)
   constructor
   · have hall := implementsOn_seq M env call hpre hinner hpreC
-    simpa only [surgeryBlock, blockKernel] using hall
+    simpa only [surgeryBlock, blockKernel] using! hall
   · simp only [blockKernel]
     exact carries_andThen hpreC (carries_andThen (carries_andThen (carries_andThen
       (carries_andThen hmergeC hextC) (carries_relabel_id _)) (carries_relabel_id _)) hsplitC)
@@ -263,7 +263,7 @@ theorem simKR_pure {I : SState lw → TState width → Prop} (hI : ∀ s t, I s 
     SimKR I I FormalRV.QParamPPM.Instrument.pureStep pureStep (Kernel.relabel id) := by
   refine ⟨⟨Kernel.relabel_additive id, fun s _ ↦ rfl, carries_relabel_id _⟩, fun s t hr ↦ ?_⟩
   refine ⟨[s], rfl, fun u hu ↦ ?_, [t], rfl, .cons hr .nil⟩
-  have hu' : u = t := by simpa [Kernel.apply, Kernel.relabel] using hu
+  have hu' : u = t := by simpa [Kernel.apply, Kernel.relabel] using! hu
   rw [hu']; exact hI s t hr
 
 /-- The kernel of a loop: its trips' kernels, in order. -/
@@ -295,7 +295,7 @@ theorem simKR_runRange {I : Nat → SState lw → TState width → Prop}
   | 0, m, xs, h => by
       simp only [List.range'_zero] at h ⊢
       cases h
-      simpa using simKR_pure (hI m)
+      simpa using! simKR_pure (hI m)
   | n + 1, m, xs, h => by
       rw [List.range'_succ] at h ⊢
       cases h with

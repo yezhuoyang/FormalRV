@@ -71,7 +71,7 @@ theorem project_sound {fs : List Formal} {args : List IdxExpr}
           | fam code count name =>
               cases arg <;> try contradiction
               obtain ⟨valid, exact⟩ := ih accepted
-              exact ⟨.cons ⟨_, rfl⟩ valid, by simpa [pairs, scalarPair] using exact⟩
+              exact ⟨.cons ⟨_, rfl⟩ valid, by simpa [pairs, scalarPair] using! exact⟩
 
 theorem project_complete {fs : List Formal} {args : List IdxExpr} (valid : Valid fs args) :
     project fs args = some (pairs fs args) := by
@@ -82,7 +82,7 @@ theorem project_complete {fs : List Formal} {args : List IdxExpr} (valid : Valid
       | idx name => simp [project, pairs, scalarPair, ih]
       | fam code count name =>
           obtain ⟨actual, rfl⟩ := head
-          simpa [project, pairs, scalarPair] using ih
+          simpa [project, pairs, scalarPair] using! ih
 
 theorem project_names {fs : List Formal} {args : List IdxExpr}
     {bindings : List (String × IdxExpr)} (accepted : project fs args = some bindings) :
@@ -93,7 +93,7 @@ theorem project_names {fs : List Formal} {args : List IdxExpr}
   | nil => rfl
   | cons head tail ih =>
       rename_i f arg fs args
-      cases f <;> simpa [pairs, scalarPair, scalarNames] using ih
+      cases f <;> simpa [pairs, scalarPair, scalarNames] using! ih
 
 theorem scalar_bindings_unique {fs : List Formal} {args : List IdxExpr}
     {bindings : List (String × IdxExpr)} (accepted : project fs args = some bindings)
@@ -120,7 +120,7 @@ theorem projected_environment (env : Environment) {fs : List Formal} {args : Lis
     | nil => rfl
     | cons head tail ih =>
         rename_i f arg fs args
-        cases f <;> simpa [pairs, scalarPair] using ih
+        cases f <;> simpa [pairs, scalarPair] using! ih
   simp only [CallSubstitution.bind, sourceEnvironment, mapped]
 
 /-- Width, span and address expressions use the same proved simultaneous substitution. -/
@@ -149,7 +149,7 @@ theorem findName_sound {name : String} {names : List String} {i : Nat}
         simp [beq_iff_eq.mp equal]
       · obtain ⟨j, hj, equal⟩ := Option.map_eq_some_iff.mp accepted
         cases equal
-        simpa using ih hj
+        simpa using! ih hj
 
 /-- Administrative syndrome replacement indexes the emitted scalar list, never the full QEC list. -/
 theorem emitted_position {fs : List Formal} {args : List IdxExpr}

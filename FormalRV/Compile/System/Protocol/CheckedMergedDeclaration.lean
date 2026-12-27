@@ -107,7 +107,7 @@ theorem Evidence.placed_logical_count (h : Evidence width d ρ)
   apply (congrArg (· + (addresses fs).length * code.k) hr).trans
   have hc := rank.rank_correct
   rw [rank.witness.finrank rank.valid] at hc
-  simpa only [Nat.mul_add] using congrArg ((addresses fs).length * ·) hc
+  simpa only [Nat.mul_add] using! congrArg ((addresses fs).length * ·) hc
 
 theorem of_quantumCheck (width : Nat) (d : Interpretation) (ρ : Density width)
     (hq : quantumCheck width d = true)
@@ -134,10 +134,10 @@ theorem of_quantumCheck (width : Nat) (d : Interpretation) (ρ : Density width)
     exact (hv.2.2 _ (List.mem_map.mpr ⟨S, hS, rfl⟩)).2
   refine ⟨fun b a ↦ MergedDeclarationRank.declared_rank _ _ hc hp b a, ?_, ?_⟩
   · intro b a S hS
-    simpa only [parents, branch, ht] using
+    simpa only [parents, branch, ht] using!
       declared_checks_fixed (parents width d) (target width d) hc hp ρ hinv hs b a S hS
   · intro b a selected hselected phase hne hphase
-    simpa only [parents, branch, ht] using
+    simpa only [parents, branch, ht] using!
       declared_bad_dependency_zero (parents width d) (target width d) hc hp ρ hinv hs
         b a selected hselected phase hne hphase
 
@@ -159,7 +159,7 @@ theorem checked_program (code : CodeBlock) (width : Nat) (place : Placement)
   simp only [checkConcreteMeasurement, Bool.and_eq_true] at h
   obtain ⟨p, hp, hvalid, hsource⟩ := checkMeasurement_sound code decls e fs program h.1
   have haddr : checkAddressed code width place (groundTarget e p.target) = true := by
-    simpa [hp] using h.2
+    simpa [hp] using! h.2
   obtain ⟨_, _, _, d, hd, hq⟩ := checkAddressed_sound code width place _ haddr
   refine ⟨p, d, hp, hvalid.2.2.2.1, hd, of_quantumCheck width d ρ hq ?_⟩
   rw [interpreted_parents code width place _ d hd]

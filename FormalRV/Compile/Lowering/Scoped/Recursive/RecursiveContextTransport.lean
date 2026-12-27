@@ -25,7 +25,7 @@ theorem binder (same : Equivalent a b) (name : String) (value : Nat) :
   funext key
   by_cases equal : key = name
   · subst key; simp [EnvironmentTransport.bind]
-  · simpa [EnvironmentTransport.bind, List.lookup, equal, beq_eq_false_iff_ne.mpr equal] using
+  · simpa [EnvironmentTransport.bind, List.lookup, equal, beq_eq_false_iff_ne.mpr equal] using!
       congrFun same.scalars key
 
 theorem represents (same : Equivalent a b) (valid : Represents a summary actual) :
@@ -68,7 +68,7 @@ theorem checked (same : Equivalent a b) (offset : a.dataOffset = b.dataOffset) :
       (CheckedExecution.sourceContext b) := by
   refine ⟨?_, same.arrays, ?_⟩
   · intro name
-    simpa only [CheckedExecution.sourceContext, SourceScope.scalar_lookup] using
+    simpa only [CheckedExecution.sourceContext, SourceScope.scalar_lookup] using!
       congrFun same.scalars name
   · simp only [CheckedExecution.sourceContext, offset]
 
@@ -79,7 +79,7 @@ theorem scoped_cursor (same : SourceContextTransport.Equivalent a b)
     valid.exact.scope.ports⟩, valid.exact.records, valid.exact.reserved,
     valid.exact.family, valid.exact.data⟩⟩
   · exact (funext same.scalars).symm.trans valid.exact.scope.scalars
-  · simpa only [AffinePlacement.AtBase, same.placement] using valid.exact.scope.placement
+  · simpa only [AffinePlacement.AtBase, same.placement] using! valid.exact.scope.placement
 
 #verify_clean binder
 #verify_clean represents

@@ -119,7 +119,7 @@ theorem pow_mod_eq_iff_mod_order (a r N : Nat) (hord : Order a r N) (hN : 1 < N)
     have hinj := modmult_orbit_injective a r N hrpos harN hmin hN
     have key : (fun j : Fin r => a ^ j.val % N) ⟨w % r, Nat.mod_lt _ hrpos⟩
              = (fun j : Fin r => a ^ j.val % N) ⟨w' % r, Nat.mod_lt _ hrpos⟩ := by
-      simpa using (hper w).trans (h.trans (hper w').symm)
+      simpa using! (hper w).trans (h.trans (hper w').symm)
     exact congrArg Fin.val (hinj key)
   · intro h
     rw [← hper w, ← hper w', h]

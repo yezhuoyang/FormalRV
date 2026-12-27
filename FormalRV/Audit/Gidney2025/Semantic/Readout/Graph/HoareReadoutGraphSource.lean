@@ -35,7 +35,7 @@ theorem values_bind {c : Ctx} {v : String → Nat} (hc : Values c v)
     (name : String) (hn : name ∉ names) (z : ℂ) : Values (c.withVar name z) v := by
   intro s hs
   have hne : s ≠ name := by intro he; subst s; exact hn hs
-  simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using hc s hs
+  simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using! hc s hs
 
 theorem geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (hreq : SProp'.holds defs F c row.requires) : Geometry v ∧ v "top" ≤ v "cb" := by

@@ -43,9 +43,9 @@ theorem scope_generated : generatedScope = actualScope := rfl
 theorem iteration_scope (env : Environment) (i : Nat) (inside : i < env.eval (.var "n")) :
     SymbolicSelectorRange.Holds (EnvironmentTransport.bind env "j" i) generatedScope := by
   simpa only [show reader.name = "j" from rfl, show env.eval reader.lower = 0 from rfl,
-    Nat.zero_add] using scopeReceipt.holds env (by simp [SymbolicSelectorRange.Holds]) i
+    Nat.zero_add] using! scopeReceipt.holds env (by simp [SymbolicSelectorRange.Holds]) i
     (by simpa [reader, actualScope, OrderedFamilySelectors.actualParts,
-      MultipleWriterRecordsFixture.source, Environment.eval, nexpr_eval] using inside)
+      MultipleWriterRecordsFixture.source, Environment.eval, nexpr_eval] using! inside)
 
 def candidate := ScopedSequenceRecords.lowerWithScope cfg generatedScope 1 before source
 

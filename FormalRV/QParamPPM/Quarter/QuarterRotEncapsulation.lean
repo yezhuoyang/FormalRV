@@ -402,7 +402,7 @@ theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : 
         * (ueval_cnot dim A M * ueval_cnot dim Q M))) = pauliProjZZZ dim Q A M b := by
     intro b
     have h := ladder2_conj_proj dim Q A M hQ hA hM hQA hQM hAM b
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   simp only [hXQ, hXA, hlad, conjBy_mul]
 
 /-! ### §5d  On an `M`-clean state the `Z_A Z_Q Z_M` projector is the `Z_A Z_Q` projector -/
@@ -418,7 +418,7 @@ theorem conjBy_reduce_herm {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat 
     conjBy Pi3 σ = conjBy Pi σ := by
   have h2 : P * Pi3ᴴ = P * Piᴴ := by
     have := congrArg Matrix.conjTranspose h1
-    simpa only [Matrix.conjTranspose_mul, hP] using this
+    simpa only [Matrix.conjTranspose_mul, hP] using! this
   rw [← hσ]
   simp only [conjBy, hP]
   calc Pi3 * (P * σ * P) * Pi3ᴴ = (Pi3 * P) * σ * (P * Pi3ᴴ) := by simp only [Matrix.mul_assoc]
@@ -1341,7 +1341,7 @@ theorem hCell_encapsulates (dim Q M A₁ rr₁ r0₁ r1₁ A₂ rr₂ r0₂ r1�
     hrr3r03 hrr3r13 hr03r13
   have hmem4 : ∀ {a b c d w : Nat}, w ∈ [a, b, c, d] → w = a ∨ w = b ∨ w = c ∨ w = d := by
     intro a b c d w hw
-    simpa only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] using hw
+    simpa only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] using! hw
   -- `M` survives a leaf: by the leaf's encapsulation, the gate is `Q`-only and the junk keeps `M`
   have hM_X2 : ∀ ρ, CleanOn dim [M, rr₂, r0₂, r1₂] ρ
       → SuppAt dim M false (c_eval (quarterRotXComC dim Q A₂ M rr₂ r0₂ r1₂) ρ) := by

@@ -70,7 +70,7 @@ theorem segLayout_lookup : ∀ (segs : List Seg) (F : String),
           have hlay : segLayout (t :: r) = (⟨t.name, t.code.k, 0, t.code.k * t.count⟩ : PFam) ::
               (segLayout r).map fun e ↦
                 ⟨e.fam, e.k, e.lo + t.code.k * t.count, e.hi + t.code.k * t.count⟩ := rfl
-          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using hn), List.find?_map]
+          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using! hn), List.find?_map]
           rfl
         rw [hseg, Option.map_map, hl, ih, Option.map_map]
         congr 1
@@ -287,7 +287,7 @@ noncomputable def multiFamily (data : List Seg) {anc : CodeBlock}
           (multiPlace data anc) b := hSb
       obtain ⟨code, g, hc, hg, rfl⟩ := mem_checksM hSb'
       have hbt : ∃ f ∈ t, (f.1, f.2.1) = b := by
-        simpa [parentBlocks, List.mem_eraseDups] using hb
+        simpa [parentBlocks, List.mem_eraseDups] using! hb
       obtain ⟨f, hf, rfl⟩ := hbt
       obtain ⟨w, hw1⟩ := mapM_some_mem hw f hf
       obtain ⟨a, ha⟩ := mapM_some_mem hps f hf

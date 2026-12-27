@@ -55,7 +55,7 @@ theorem Rows.history (rows : Rows summary entries) (env : Environment)
           obtain ⟨taken, known, shape⟩ := valid
           exact ⟨[(entry, taken 0 0)], rfl,
             (by intro item member; obtain rfl := List.mem_singleton.mp member; exact known),
-            by simpa [SymbolicRecordLookup.history, RecordFamilies.writes] using shape⟩
+            by simpa [SymbolicRecordLookup.history, RecordFamilies.writes] using! shape⟩
   | seq first second ia ib =>
       cases represented with
       | seq left right =>
@@ -77,7 +77,7 @@ theorem Rows.history (rows : Rows summary entries) (env : Environment)
             obtain ⟨original, _, rfl⟩ := List.mem_map.mp member
             simp [GuardExports.record]
           · simpa only [SymbolicRecordLookup.history, List.flatMap_map, Function.comp_def]
-              using writes
+              using! writes
       | skipped =>
           refine ⟨entries.map (fun entry ↦ (GuardExports.record entry, false)), ?_, ?_, ?_⟩
           · simp [List.map_map]
@@ -117,7 +117,7 @@ theorem Rows.range (rows : Rows summary entries) (env : Environment)
           chunks i = SymbolicRecordLookup.history
             (EnvironmentTransport.bind env binder (env.eval lo + i))
             (histories i).records := by
-        simpa only [histories, dite_eq_left inside] using
+        simpa only [histories, dite_eq_left inside] using!
           Classical.choose_spec (rows.history _ _ (steps i inside))
       have exactRows : LoopRecordHistory.actual env result histories =
           iterations chunks (env.eval hi - env.eval lo) := by
@@ -130,7 +130,7 @@ theorem Rows.range (rows : Rows summary entries) (env : Environment)
           simp [RecordLedger.shifted]
         simpa only [LoopRecordHistory.row, LoopRecordHistory.slot, result, family,
           Environment.eval, nexpr_eval, Nat.mul_zero, Nat.add_zero, shifted, List.map_id,
-          LoopRecordHistory.iteration] using (rowShape i inside).2.2.symm
+          LoopRecordHistory.iteration] using! (rowShape i inside).2.2.symm
       have shape : ∀ i < (result.context env).count,
           result.body = (histories i).records.map Prod.fst :=
         fun i inside ↦ (rowShape i inside).1.symm

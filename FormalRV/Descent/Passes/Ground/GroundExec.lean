@@ -718,7 +718,7 @@ theorem execC_sound (hgs : GadgetsOK gs)
       | table es => exact Sound.err
       | gen x =>
           by_cases hc : isRev g = false ∧ (false = true ∨ (MapExpr.gen x).isId = true)
-          · have hid : (MapExpr.gen x).isId = true := by simpa using hc.2
+          · have hid : (MapExpr.gen x).isId = true := by simpa using! hc.2
             have hm := isId_eq hid
             rw [hm] at h
             have hx : x = GExpr.var idxVar := by
@@ -785,7 +785,7 @@ theorem execC_sound (hgs : GadgetsOK gs)
       obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
       exact Sound.loop (e := fun tape k ↦ execC gs ae dim false tape (rec tape) b
           ((v, k) :: env) (fun w ↦ off + w)) _
-        fun k hk ↦ ih _ off (X k) (hX k (by simpa using hk))
+        fun k hk ↦ ih _ off (X k) (hX k (by simpa using! hk))
   | cifPar v n k q b ih =>
       intro env off C h
       obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp (GAt.cifPar_unfold.mp h)

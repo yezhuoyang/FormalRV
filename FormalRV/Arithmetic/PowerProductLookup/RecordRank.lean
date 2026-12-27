@@ -25,7 +25,7 @@ theorem sub_log2_monotone : Monotone (fun n : Nat ↦ n - n.log2) := by
   | succ n =>
     have hmul : n + 1 + 1 ≤ 2 * (n + 1) := by omega
     have hlog : (n + 1 + 1).log2 ≤ (2 * (n + 1)).log2 := by
-      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) hmul
+      simpa only [Nat.log2_eq_log_two] using! Nat.log_mono_right (b := 2) hmul
     rw [Nat.log2_two_mul (by omega)] at hlog
     omega
 

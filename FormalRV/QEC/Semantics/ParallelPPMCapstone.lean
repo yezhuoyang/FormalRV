@@ -152,7 +152,7 @@ theorem opsMat_xType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.len
       show Matrix.submatrix (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
               (opsMat n (pauliFn (vec_xor as bs) []))
               (pauliOfBits (a₀ != b₀) false).toMatrix) _ _ = _
-      rw [ih as bs (by simpa using ha) (by simpa using hb), ← toMatrix_xMul]
+      rw [ih as bs (by simpa using! ha) (by simpa using! hb), ← toMatrix_xMul]
 
 /-- **THE SYMPLECTIC FORM OF THE HOMOMORPHISM**, for X-type merged generators. -/
 theorem rowMat_xType_mul (m : Nat) (p q : SPauli)
@@ -310,7 +310,7 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
           · exact lpBatch2_generators_commute _ r7_mem _ r6_mem
           · rfl)
     rw [target0_is_product]
-    simpa [List.prod_cons, mul_one] using h
+    simpa [List.prod_cons, mul_one] using! h
   · have h := decode_reads_product [rowMat 17 r8, rowMat 17 r9] m₁ (by simp [h₁])
       (by intro M hM; simp only [List.mem_cons, List.not_mem_nil, or_false] at hM
           rcases hM with h | h <;> subst h <;> exact hinv _)
@@ -322,7 +322,7 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
           · exact lpBatch2_generators_commute _ r9_mem _ r8_mem
           · rfl)
     rw [target1_is_product]
-    simpa [List.prod_cons, mul_one] using h
+    simpa [List.prod_cons, mul_one] using! h
 
 /-! ## §5. The limit, as a theorem. -/
 

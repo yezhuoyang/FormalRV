@@ -73,7 +73,7 @@ theorem basis_trace (w : Witness code) (hw : w.Valid) :
   have ht := trace_factors_with_duals (basisMatrix w) (dualMatrix w) hd ha ho
   simpa only [projector_eq_prod, basisOps, List.map_ofFn, List.ofFn_eq_map,
     List.map_map, Function.comp_def, basisMatrix, Fintype.card_fin,
-    Nat.cast_pow, Nat.cast_ofNat] using ht
+    Nat.cast_pow, Nat.cast_ofNat] using! ht
 
 theorem projector_isProj (code : CodeBlock) (hc : checkCode code = true) (w : Witness code) :
     LinearMap.IsProj (space w) (projector code.n (basisOps w)).toLin' := by

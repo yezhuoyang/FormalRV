@@ -587,9 +587,9 @@ theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact oracle_branch F dim n s anc j _ MK hsign
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hsc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hsc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     h2n hanc hdim (List.mem_range.mp hj) hslt
 
@@ -675,7 +675,7 @@ theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
   have h := oracleMat_act dim s (m0+3) (by omega) (mczMat dim m0 anc)
       (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) true
       (mczMat_sign_bits dim m0 anc hanc hdim _ hy true ⟨fun _ => hall, fun _ => rfl⟩)
-  simpa using h
+  simpa using! h
 
 /-- **THE PARAMETER POINT, AND WHY IT IS REAL.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
     `List.range m0` really has a cell (at `n = 3` it is the EMPTY fold and no chain cell would be

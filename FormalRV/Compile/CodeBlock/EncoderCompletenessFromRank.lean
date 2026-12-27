@@ -41,7 +41,7 @@ theorem fills (code : CodeBlock) (hc : checkCode code = true)
     intro a b hab
     have h := congrArg (fun u : space w ↦ e.matrix.conjTranspose *ᵥ u.val) hab
     simpa only [f, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec_mulVec,
-      e.isometry, Matrix.one_mulVec] using h
+      e.isometry, Matrix.one_mulVec] using! h
   have hd : Module.finrank ℂ (Fin (2 ^ code.k) → ℂ) = Module.finrank ℂ (space w) := by
     rw [basis_dimension code hc w hw hr]
     simp
@@ -90,7 +90,7 @@ theorem scaled_projector (code : CodeBlock) (hc : checkCode code = true)
     intro op hop
     have h := congrArg Matrix.conjTranspose (hs op hop)
     simpa only [Matrix.conjTranspose_mul,
-      signedMatrix_hermitian code.n (denseOper code.n op) (denseOper_real _ _)] using h
+      signedMatrix_hermitian code.n (denseOper code.n op) (denseOper_real _ _)] using! h
   rw [Matrix.mul_assoc, right_projector _ _ _ hright, Matrix.mul_smul] at hl
   exact hl
 
@@ -125,7 +125,7 @@ theorem exact_complete (code : CodeBlock) (hc : checkCode code = true)
   have hsc : ∀ op ∈ code.stabs,
       signedMatrix code.n (denseOper code.n op) * e.matrix = e.matrix := by
     intro op hop
-    simpa only [ExactCodeEncoder.exactSigned_correct] using
+    simpa only [ExactCodeEncoder.exactSigned_correct] using!
       ExactMatrixEncoder.fixed e.witness _ (hs op hop)
   have hp := scaled_projector code hc w hw hr e hsc
   have hu := unnormalize e
@@ -144,11 +144,11 @@ theorem exact_complete (code : CodeBlock) (hc : checkCode code = true)
     have hm : (exactProjectorSum code.n code.stabs).map GaussianInt.toComplex =
         projectorSum code.n code.stabs := exactProjectorSum_correct _ _
     rw [hm]
-    simpa only [← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_pow, Nat.cast_ofNat] using hscaled
+    simpa only [← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_pow, Nat.cast_ofNat] using! hscaled
   apply decide_eq_true
   intro j i
   simpa only [FastEncodingCompleteness.values_projector, Matrix.mulVec_single_one,
-    Matrix.col_apply, Pi.smul_apply] using congrFun (congrFun he i) j
+    Matrix.col_apply, Pi.smul_apply] using! congrFun (congrFun he i) j
 
 #verify_clean fills
 #verify_clean scaled_projector

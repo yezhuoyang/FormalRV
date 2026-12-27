@@ -29,7 +29,7 @@ theorem sum_re_inner_sq_le {ι : Type*} (s : Finset ι) (f g : ι → ℂ) :
     (Sum.elim (fun i ↦ (f i).re) (fun i ↦ (f i).im))
     (Sum.elim (fun i ↦ (g i).re) (fun i ↦ (g i).im))
   simpa only [Finset.sum_disjSum, Sum.elim_inl, Sum.elim_inr, Complex.normSq_apply,
-    Finset.sum_add_distrib, pow_two] using h
+    Finset.sum_add_distrib, pow_two] using! h
 
 /-- The triangle inequality of the Euclidean norm, on the roots of finite sums of squared
 moduli. -/

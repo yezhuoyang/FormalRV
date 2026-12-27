@@ -58,7 +58,7 @@ theorem scoped_delta (inside : ScopedRecordHistory.Delta env offset above before
     simp only [placed, fromScoped, ← tags, List.map_map, Function.comp_def]
   refine ⟨ScopedRecordHistory.writes actual, ?_, ?_⟩
   · simpa only [summary, placed, RecordFamilies.history, ScopedRecordHistory.writes,
-      List.flatMap_map, Function.comp_def] using represented
+      List.flatMap_map, Function.comp_def] using! represented
   · rw [ledger]
 
 theorem of_tracked (tracked : RecordFamilies.Tracks env entries records) :
@@ -96,10 +96,10 @@ theorem Execution.range (env : Environment) (binder : String) (lo hi) (body : Su
   let chunks := fun i ↦ if h : i < count then Classical.choose (steps i h) else []
   have valid (i : Nat) (inside : i < count) :
       Represents (bind env binder (env.eval lo + i)) body (chunks i) := by
-    simpa only [chunks, dite_eq_left inside] using (Classical.choose_spec (steps i inside)).1
+    simpa only [chunks, dite_eq_left inside] using! (Classical.choose_spec (steps i inside)).1
   have transition (i : Nat) (inside : i < count) :
       (states (i + 1)).lookup = (RecordLedger.apply (chunks i) (states i)).lookup := by
-    simpa only [chunks, dite_eq_left inside] using (Classical.choose_spec (steps i inside)).2
+    simpa only [chunks, dite_eq_left inside] using! (Classical.choose_spec (steps i inside)).2
   have accumulated (n : Nat) (within : n ≤ count) :
       (states n).lookup = (RecordLedger.apply (iterations chunks n) (states 0)).lookup := by
     induction n with
@@ -123,15 +123,15 @@ theorem path (envs : Nat → Environment) (summaries : Nat → Summary)
       obtain ⟨previous, present, step⟩ := steps count (by omega) final member
       obtain ⟨nodes, initial, last, earlier⟩ :=
         ih (fun i inside ↦ steps i (by omega)) previous present
-      refine ⟨Function.update nodes (count + 1) final, by simpa using initial, by simp, ?_⟩
+      refine ⟨Function.update nodes (count + 1) final, by simpa using! initial, by simp, ?_⟩
       intro i inside
       by_cases finalStep : i = count
       · subst i
-        simpa [last] using step
+        simpa [last] using! step
       · have hn : i ≠ count + 1 := by omega
         have hs : i + 1 ≠ count + 1 := by omega
         simpa only [Function.update_of_ne hn, Function.update_of_ne hs]
-          using earlier i (by omega)
+          using! earlier i (by omega)
 
 theorem range_return (env : Environment) (binder : String) (lo hi)
     (offset : FormalRV.QEC.Parametric.IdxExpr) (above : Nat)

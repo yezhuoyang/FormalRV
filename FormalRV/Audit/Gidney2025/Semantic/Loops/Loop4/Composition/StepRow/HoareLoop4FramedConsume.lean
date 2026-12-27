@@ -43,13 +43,13 @@ theorem rowEnc_injective (v : String → Nat) (p q : HoareLoop4Family.Index) (hp
   unfold rowEnc at he
   have h1 : p.1 = q.1 := by
     have hm := congrArg (· % 2 ^ v "dim") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using hm
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! hm
   have h2 : p.2.1 + 2 ^ (v "ell" + 1) * p.2.2 = q.2.1 + 2 ^ (v "ell" + 1) * q.2.2 := by
     rw [h1] at he
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   have h3 : p.2.1 = q.2.1 := by
     have hm := congrArg (· % 2 ^ (v "ell" + 1)) h2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using hm
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! hm
   have h4 : p.2.2 = q.2.2 := by
     rw [h3] at h2
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h2)
@@ -192,8 +192,8 @@ theorem framed_on_members (F : Nat) (c : Ctx) (v : String → Nat)
     (fun i _ ↦ by cases i <;> simp [canon, hp, hq]) rs hrs hrsd C hB
   have hc := marginal_pair_of_pure_family C rs ik ok (fun b ↦ by
     simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket] using pure b) (Pi.single true 1) (Pi.single false 1)
-  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using hc
+      superOf_eq_ket] using! pure b) (Pi.single true 1) (Pi.single false 1)
+  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using! hc
 
 /-- The cells a caller's label must meet for the framed row: the helper rails, address, product
 band and record band clear, and the residue's bits past `ell` clear. -/
@@ -228,7 +228,7 @@ theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
       simp only [stepCellsL, List.mem_append]
       left; left; left; left; left
       exact (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
-    simpa using e.symm
+    simpa using! e.symm
   by_cases h1 : onRail (v "accBase") 1 (v "f" + 1) w
   · obtain ⟨k, hk, rfl⟩ : ∃ k < v "f" + 1, w = v "accBase" + (3 * k + 1) := by
       unfold onRail at h1; exact ⟨(w - (v "accBase" + 1)) / 3, by omega, by omega⟩
@@ -243,7 +243,7 @@ theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
       left; left; left; left; right
       exact (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     rw [show v "accBase" + (3 * k + 2) = v "accBase" + 2 + 3 * k by omega]
-    simpa using e.symm
+    simpa using! e.symm
   by_cases h3 : onRail (v "resBase") 1 (v "W4" * v "w4") w
   · obtain ⟨k, hk, rfl⟩ : ∃ k < v "W4" * v "w4", w = v "resBase" + 1 + 3 * k := by
       unfold onRail at h3; exact ⟨(w - (v "resBase" + 1)) / 3, by omega, by omega⟩
@@ -302,7 +302,7 @@ theorem framed_on_clean (F : Nat) (c : Ctx) (v : String → Nat)
     f_to_vec_congr _ _ _ (fun w hw ↦ (inLab_canon v h g hg w hw).symm)
   have hm := framed_on_members F c v hv T hT hi hpre _ _ (canon_mem v f haf) (canon_mem v g hag) rs
     hrs hrsd C hB
-  simpa only [outerOf, ef, eg] using hm
+  simpa only [outerOf, ef, eg] using! hm
 
 /-- A basis label meeting the step's input cells meets the framed row's cells, with its row index
 the register word, the residue and the accumulator it carries. -/
@@ -338,11 +338,11 @@ theorem state_meets_cells (v : String → Nat) (h : Layout v) (a r : Nat)
     · have e := mem (v "addrBase" + 1 * k, (0 : Nat).testBit k) ((st _).mpr
         (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
           ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
-      simpa using e
+      simpa using! e
     · have e := mem (v "ppBase" + 1 * k, (0 : Nat).testBit k) ((st _).mpr
         (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr
           ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
-      simpa using e
+      simpa using! e
     · exact mem _ ((st _).mpr (Or.inr ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)))
     · have e := mem (v "resBase" + 1 + 3 * (v "ell" + 1 + t), r.testBit (v "ell" + 1 + t))
         ((st _).mpr (Or.inl (Or.inl (Or.inl (Or.inr

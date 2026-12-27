@@ -46,10 +46,10 @@ theorem input_facts (W cb flag s x : Nat) (f : Nat → Bool)
   refine ⟨hf _ (Or.inl (Or.inl rfl)), fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_,
     fun k hk ↦ ?_⟩
   · have := hf (3 * i, (0 : Nat).testBit i) (Or.inl (Or.inr ⟨i, hi, rfl⟩))
-    simpa [Nat.zero_testBit] using this
+    simpa [Nat.zero_testBit] using! this
   · exact hf (3 * i + 1, x.testBit i) (Or.inr (Or.inl (Or.inl ⟨i, hi, rfl⟩)))
   · have := hf (3 * i + 2, (0 : Nat).testBit i) (Or.inr (Or.inl (Or.inr ⟨i, hi, rfl⟩)))
-    simpa [Nat.zero_testBit] using this
+    simpa [Nat.zero_testBit] using! this
   · exact hf (cb + k, false) (Or.inr (Or.inr ⟨k, hk, rfl⟩))
 
 /-- the output cells are read off the row's output label -/
@@ -61,10 +61,10 @@ theorem output_facts (dim W cb flag d z s x : Nat) (h : Layout true dim W cb fla
     HoarePrepContracts.readCells, rail, List.mem_append, List.mem_singleton, List.mem_map,
     List.mem_range] at hp
   rcases hp with (rfl | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;> dsimp only
-  · simpa using labOut_flag 0 W cb flag d z s x (h.flag_geometry rfl).1
-  · simpa [Nat.zero_testBit] using labOut_rail0 true 0 W cb flag d z s x i hi
-  · simpa [amount] using labOut_rail1 true 0 W cb flag d z s x i hi
-  · simpa [Nat.zero_testBit] using labOut_rail2 true 0 W cb flag d z s x i hi
+  · simpa using! labOut_flag 0 W cb flag d z s x (h.flag_geometry rfl).1
+  · simpa [Nat.zero_testBit] using! labOut_rail0 true 0 W cb flag d z s x i hi
+  · simpa [amount] using! labOut_rail1 true 0 W cb flag d z s x i hi
+  · simpa [Nat.zero_testBit] using! labOut_rail2 true 0 W cb flag d z s x i hi
 
 /-- the output cells lie off the record band -/
 theorem output_no_record (dim W cb flag s x' : Nat) (h : Layout true dim W cb flag)
@@ -93,9 +93,9 @@ theorem source_cells (dim W cb d flag s x : Nat) (c : Ctx)
     (fun z _ ↦ output_facts dim W cb flag d z s x h) _ hB
   intro f hf
   obtain ⟨hflag, h0, h1, h2, hrec⟩ := input_facts W cb flag s x f hf
-  exact labIn_of_facts true dim 0 W cb flag s x f (fun _ ↦ by simpa using hflag)
-    (fun i hi ↦ by simpa using h0 i hi) (fun i hi ↦ by simpa using h1 i hi)
-    (fun i hi ↦ by simpa using h2 i hi) hrec
+  exact labIn_of_facts true dim 0 W cb flag s x f (fun _ ↦ by simpa using! hflag)
+    (fun i hi ↦ by simpa using! h0 i hi) (fun i hi ↦ by simpa using! h1 i hi)
+    (fun i hi ↦ by simpa using! h2 i hi) hrec
 
 /-- Future records survive all three stages; the adder's owned scratch is consumed once. -/
 theorem frame (dim W cb d flag : Nat) (L : List (Nat × Bool))
@@ -118,9 +118,9 @@ theorem frame (dim W cb d flag : Nat) (L : List (Nat × Bool))
   have hn : W-2+2 = W := by have := h.width; omega
   have hr : W-2+1 = W-1 := by have := h.width; omega
   have ha := HoareAddNoCarry.frame_contract_at dim 0 (W-2) cb L
-    (by simpa [hn] using h.records_after) (by simpa [hr] using h.records_fit)
-    hL (by intro p hp; right; simpa [hn] using hdata p hp)
-    (by simpa [hr] using hrec)
+    (by simpa [hn] using! h.records_after) (by simpa [hr] using! h.records_fit)
+    hL (by intro p hp; right; simpa [hn] using! hdata p hp)
+    (by simpa [hr] using! hrec)
   rw [hn, hr, ConstAdders.addNoCarryComAt_zero] at ha
   have hu := HoarePrepCallCells.frame true dim W d flag L h.data_fit h.prep_flag hL
     (by intro p hp i hi; have := hdata p hp; omega)

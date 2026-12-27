@@ -235,13 +235,13 @@ theorem beverland_multiplication_geometry (F : Nat) (c : Ctx) (v : String → Na
     omega
   · omega
   · omega
-  · simpa only [hP, vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add, hL] using hnW
-  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using hpw
-  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using hwo
+  · simpa only [hP, vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add, hL] using! hnW
+  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using! hpw
+  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using! hwo
   · simp only [hP, Nat.one_mul, hL]
     omega
   · exact hze
-  · simpa only [Nat.zero_add, Nat.one_mul, hwe] using hec
+  · simpa only [Nat.zero_add, Nat.one_mul, hwe] using! hec
   · omega
   · omega
   · omega
@@ -319,7 +319,7 @@ theorem beverland_window_count (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "wExp")) (by omega)
   have hm := eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "numMults")) vn hn
   have hcalc : v "nA" + v "ehL" + 5 - 1 = v "nA" + v "ehL" + 4 := by omega
-  simpa only [hwe, hcalc] using hm
+  simpa only [hwe, hcalc] using! hm
 
 /-- Flattening any prefix of the source's nested readout loops gives exactly the
 corresponding chronological prefix of global bit indices. -/

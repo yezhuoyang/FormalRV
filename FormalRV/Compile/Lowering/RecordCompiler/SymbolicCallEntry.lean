@@ -78,7 +78,7 @@ theorem invariant (r : CallEntryAdmission.Result gadgets name args)
       (environment env r.gadget.params r.actuals.target _).eval offsets.logical + 0
     rw [(values env r.gadget.params r.actuals.target _ r.fresh.1).2.1]
     simpa [bases, ScopedResourceWindows.position, ScopedRecursiveContext.entry,
-      Environment.eval, nexpr_eval] using valid.bound
+      Environment.eval, nexpr_eval] using! valid.bound
   · exact CallEntryContext.scalars env ctx _ r.gadget args r.actuals.target
       valid.exact.scope.scalars valid.exact.scope.arrays r.actuals.lowered
       (r.arguments_free env _)

@@ -43,7 +43,7 @@ theorem of_dense (valid : ScopedCursorContext.Invariant cfg offset above env ctx
           staticCursor env offset state { shadow with reserved := actual.reserved } :=
         congrArg (staticCursor env offset state) related.2
       _ = shadow := by simp only [staticCursor, reserved]
-  exact ⟨by simpa only [reserved] using related.1, same.symm ▸ valid⟩
+  exact ⟨by simpa only [reserved] using! related.1, same.symm ▸ valid⟩
 
 theorem contexts (related : List.Forall₂ SparseReplay.Below actual shadow)
     (valid : ∀ c ∈ shadow, ScopedCursorContext.Invariant cfg offset above env ctx state c) :

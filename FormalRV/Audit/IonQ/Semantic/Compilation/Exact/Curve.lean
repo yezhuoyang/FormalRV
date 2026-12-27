@@ -167,13 +167,13 @@ theorem ptData_inj (v : String → Nat) {x y x' y' : Nat} (hx : x < 2 ^ (v "nb" 
   · by_cases hw : w < v "nb" + 1
     · have := hb (w + (v "nb" + 1))
       simpa only [ite_eq_right (show ¬ (w + (v "nb" + 1) < v "nb" + 1) by omega),
-        ite_eq_left (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega), Nat.add_sub_cancel] using this
+        ite_eq_left (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega), Nat.add_sub_cancel] using! this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
   · by_cases hw : w < v "nb" + 1
     · have := hb w
-      simpa only [ite_eq_left hw] using this
+      simpa only [ite_eq_left hw] using! this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
@@ -327,7 +327,7 @@ theorem tablesOk_paper (v : String → Nat) [Fact (iqP v).Prime]
   rcases P with _ | ⟨x, y, h⟩
   · exact absurd rfl h0
   · refine ⟨ZMod.val_lt x, ZMod.val_lt y, ?_, ?_⟩
-    · simpa only [ptX, ptY, ZMod.natCast_zmod_val] using h
+    · simpa only [ptX, ptY, ZMod.natCast_zmod_val] using! h
     · simp only [ptX, ptY, ZMod.natCast_zmod_val]
 
 /-- **Masks exist**: when each window has fewer addresses than the generator's order, some mask per

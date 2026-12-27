@@ -58,7 +58,7 @@ theorem placed_conjugation (n : Nat) (g : Step) (f : Nat → Pauli) :
         opsMat (n + 2) (fun i ↦ pauliBQ (letters f g i)) := by
   have localRule : matrix g * pair (f 0) (f 1) * (matrix g)ᴴ =
       observable (update (.plus, f 0, f 1) g) := by
-    simpa only [observable, phaseScalar, one_smul] using localLaw g (.plus, f 0, f 1)
+    simpa only [observable, phaseScalar, one_smul] using! localLaw g (.plus, f 0, f 1)
   have lifted := EncoderConjugation.spectator _ _ _
     (opsMat n (fun i ↦ pauliBQ (f (i + 2)))) localRule
   have moved := EncoderConjugation.reindex (pairIndex n) _ _ _ lifted
@@ -66,7 +66,7 @@ theorem placed_conjugation (n : Nat) (g : Step) (f : Nat → Pauli) :
   have high : letters f g 1 = (update (.plus, f 0, f 1) g).2.2 := by simp [letters]
   rw [tensor_pair n f, tensor_pair n (letters f g)]
   simpa only [placed, observable, letters_tail, low, high, Matrix.kronecker_smul,
-    ← Matrix.reindexAlgEquiv_apply ℂ ℂ, map_smul] using moved
+    ← Matrix.reindexAlgEquiv_apply ℂ ℂ, map_smul] using! moved
 
 theorem placed_isometry (n : Nat) (g : Step) : (placed n g)ᴴ * placed n g = 1 := by
   apply EncoderConjugation.reindex_isometry

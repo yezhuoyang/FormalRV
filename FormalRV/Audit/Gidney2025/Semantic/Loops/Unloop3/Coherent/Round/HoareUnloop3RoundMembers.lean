@@ -105,7 +105,7 @@ theorem encR_injective (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w)
   unfold encR at he
   have e1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ w "dim") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
   rw [e1] at he
   have e2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   exact Prod.ext e1 e2

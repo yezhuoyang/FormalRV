@@ -60,7 +60,7 @@ theorem residual_eval (a b : IdxExpr) (env : Environment) :
     (NativeParentCount.addDepth (NativePlanOperands.normal a) +
       NativeParentCount.addDepth (NativePlanOperands.normal b) + 1)
     (NativePlanOperands.normal a) (NativePlanOperands.normal b) env).1
-  simpa only [Environment.eval, NativePlanOperands.normal_eval] using h
+  simpa only [Environment.eval, NativePlanOperands.normal_eval] using! h
 
 def leCheck (a b : IdxExpr) : Bool :=
   residual a b == .lit 0 ||
@@ -70,14 +70,14 @@ theorem le_sound (accepted : leCheck a b = true) (env : Environment) :
     env.eval a ≤ env.eval b := by
   simp only [leCheck, Bool.or_eq_true] at accepted
   rcases accepted with old | sums
-  · have zero : residual a b = .lit 0 := by simpa using old
+  · have zero : residual a b = .lit 0 := by simpa using! old
     have h := residual_eval a b env
     rw [zero] at h
     change 0 = env.eval a - env.eval b at h
     omega
   · have bound := IndexSumBounds.check_sound sums (fun n ↦ (env.vars.lookup n).getD 0)
       env.arrays
-    simpa only [Environment.eval, NativePlanOperands.normal_eval] using bound
+    simpa only [Environment.eval, NativePlanOperands.normal_eval] using! bound
 
 def interval (start stop : IdxExpr) (band : Band) : Bool :=
   leCheck start band.lo && leCheck band.lo band.hi && leCheck band.hi stop

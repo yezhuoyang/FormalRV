@@ -33,7 +33,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   obtain ⟨d, hd, hparams, hbody⟩ := loop1_defines
   have hl : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       loopParams.map (fun s ↦ .lit (v s)) := by
-    simpa only [List.map_map] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map] using! congrArg (List.map GExpr.lit) he
   rw [elab_call_idM gGadgets aenv (G + 27) env hd args rfl, hparams, hbody, hl]
   change (elabAt gGadgets aenv (G + 27) env
     (HoareLoop1Lowering.body.substE (loopSubst v))).toBaseCom aenv (v "dim") env 0 = _

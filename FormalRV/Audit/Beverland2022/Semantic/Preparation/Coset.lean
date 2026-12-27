@@ -55,7 +55,7 @@ theorem beverland_coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c
   · rw [beverland_arithmetic_elab aenv (F + 20) env _ (by
       simp [callNames, resolved, isRev, revMark, dropRev, importedArithmeticNames])]
     exact hl
-  · simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using hr
+  · simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hr
 
 /-- The parsed call's channel prepares every coset branch coherently, with spectators intact. -/
 theorem beverland_coset_action (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
@@ -74,7 +74,7 @@ theorem beverland_coset_action (F dim bits cm N Ninv k reg acc add : Nat) (c : C
     F dim bits cm N Ninv k reg acc add c hc aenv env venv
   refine ⟨C, hl, ?_⟩
   apply GEFullStatePilot.coset_rowAction F dim bits cm N Ninv k reg acc add c hc G C
-  simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using hr
+  simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hr
 
 #verify_clean beverland_main_record_base
 #verify_clean beverland_coset_parsedCall
@@ -117,7 +117,7 @@ theorem beverland_preparation_action (F dim bits cm N Ninv pb wb acc add ctrl : 
     have clear (a : Nat) : setRegN a ctrl 0 0 = a :=
       setRegN_zero_self (by omega)
     simpa only [hadS, pow_zero, Finset.range_one, Finset.sum_singleton, clear, one_smul]
-      using PairAction.skip dim z z' hz hz'
+      using! PairAction.skip dim z z' hz hz'
   have p₄ := gate_pairAction dim (Gate.X ctrl) hcd (fun z ↦ z ^^^ 2 ^ ctrl)
     (fun z q _ ↦ GEFullStatePilot.x_gate_bits ctrl z q)
   exact GEFullStatePilot.top_prefix hpw hwa hac hctrl (by omega) hcd hj hj'

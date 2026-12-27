@@ -381,7 +381,7 @@ theorem differentBlock_eq_false_of_one_block {blockOf : Nat → Nat} {blk : Nat}
     have hinner := List.all_eq_true.mp hall' x hx
     have hleaf := List.all_eq_true.mp hinner y hy
     simp [hs x hx, ht y hy] at hleaf
-  simpa using hfires
+  simpa using! hfires
 
 /-- **CTRL-13 — AT THE WITNESS POINT THE COUNTERFACTUAL RELATION REFUSES EVERY PAIR.**
 

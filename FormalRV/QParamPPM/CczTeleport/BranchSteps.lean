@@ -59,7 +59,7 @@ theorem LocalJ.map_zero {W : List Nat} {J : DensityMat dim → DensityMat dim} (
     J 0 = 0 := by
   have := h.add 0 0
   rw [add_zero] at this
-  simpa using this
+  simpa using! this
 
 theorem LocalJ.sum {W : List Nat} {J : DensityMat dim → DensityMat dim} (h : LocalJ W J)
     {ι : Type*} (s : Finset ι) (f : ι → DensityMat dim) :

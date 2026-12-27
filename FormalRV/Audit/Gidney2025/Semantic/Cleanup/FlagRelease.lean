@@ -55,7 +55,7 @@ theorem release_lower (dim F S : Nat) (venv : List (String × Nat)) :
 theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ S) :
     MxLC dim S 1 (releaseCell dim F S) (fun f => update f F false) := by
   intro f hf
-  have hfS : f S = false := by simpa using hf 0 (by omega)
+  have hfS : f S = false := by simpa using! hf 0 (by omega)
   -- TWO OBSTACLES, BOTH ABOUT SYNTAX RATHER THAN CONTENT, AND ONE ANSWER TO BOTH.
   --   (i) `Com.useq` is a CONSTRUCTOR, so `Com.useq Com.cskip A` is NOT the term `A` -- only
   --       `c_eval` of the two agree, which is what `marCell_channel`'s docstring calls the

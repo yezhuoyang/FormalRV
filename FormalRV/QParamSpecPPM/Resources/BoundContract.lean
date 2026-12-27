@@ -252,7 +252,7 @@ theorem Bundle.get_selection {Resource : Type} (b : Bundle Resource) (s : Select
   have he : b.contracts.find? (fun c ↦ c.selection == s) = some (b.get s h) :=
     (Option.some_get h).symm
   have hp := List.find?_some he
-  simpa only [beq_iff_eq] using hp
+  simpa only [beq_iff_eq] using! hp
 
 theorem Bundle.get_defs {Resource : Type} (b : Bundle Resource) (s : Selection)
     (h : (b.select? s).isSome) : (b.get s h).defs = b.defs := by
@@ -319,7 +319,7 @@ theorem DataEndBound.program_eq {Resource : Type} {c : Contract Resource} {fuel 
     {env : VarEnv} {arrays : ArrEnv} {context : Ctx} {dataEnd : GExpr}
     (hs : c.selection = .program) (h : DataEndBound c fuel env arrays context dataEnd) :
     dataEnd.eval env arrays = c.file.qubits.eval env arrays + c.file.cwidth.eval env arrays := by
-  simpa only [DataEndBound, hs] using h
+  simpa only [DataEndBound, hs] using! h
 
 /-- A program's logical register is its own parsed header. A gadget's caller-supplied logical
 width must cover its complete parsed quantum, classical, and outcome footprint. -/
@@ -419,7 +419,7 @@ theorem AuthoredResourceVerifiedAt.layout_fits {dim : Nat} {c : AuthoredContract
       ≤ dim := by
   have he := h.column.2.2.2.2.2.2
   simpa only [he, toN, toI_natCast, Int.toNat_natCast, ResourceColumn.Layout.width,
-    ResourceColumn.Layout.parityWire] using h.embedding_fits
+    ResourceColumn.Layout.parityWire] using! h.embedding_fits
 
 /-- Universal resource verification specializes to a concrete admitted source and allocation. -/
 theorem CompilationVerified.authored_resources_at {dim : Nat} {c : AuthoredContract}
@@ -497,7 +497,7 @@ theorem CompilationVerified.sound {Resource : Type} {dim : Nat} {c : Contract Re
         Synthesis.denote w.policy c.file.gadgets w.targetFuel w.arrays dim
           w.ancBase w.recordBase w.measurementAnc w.env c.body = some actual ∧
         ApproximateSpec.approxSpecTriple c.spec c.defs w.specFuel w.context dim actual := by
-  simpa only [h.target_eq, h.spec_eq, h.defs_eq, h.gadgets_eq] using h.compilation.sound
+  simpa only [h.target_eq, h.spec_eq, h.defs_eq, h.gadgets_eq] using! h.compilation.sound
 
 /-- Both quantum and outcome claims refer to the same successfully compiled execution. -/
 theorem CompilationVerified.with_outcomes {Resource : Type} {dim : Nat} {c : Contract Resource}

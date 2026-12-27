@@ -257,7 +257,7 @@ theorem andChain_supports_countP_eq_cost_toff (aenv : ArrEnv) (env : VarEnv) (f 
     env aenv 0 [] []
   simp only [List.length_nil] at h
   rw [andChain_supports aenv env f nE ancE 0 [], andChain_cost aenv env f nE ancE hn] at h
-  simpa using h
+  simpa using! h
 
 /-! Under a quantum control the AND chain has a supports list and a real Toffoli depth: 6 Toffoli
 blocks per `CCX` (`Layering.blockSupports`, matching what `Circ.toBaseCom` emits).  The general
@@ -636,11 +636,11 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
   by_cases hk : sv.testBit k = true
   · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, nexpr_eval] using hk)]
+        simpa [GPred.eval, nexpr_eval] using! hk)]
     exact ⟨[], rfl, CliffOnly_nil⟩
   · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, nexpr_eval] using hk)]
+        simpa [GPred.eval, nexpr_eval] using! hk)]
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,
       CliffOnly_singleton _⟩
 

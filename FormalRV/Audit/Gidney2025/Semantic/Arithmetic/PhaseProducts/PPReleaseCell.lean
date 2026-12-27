@@ -74,7 +74,7 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
     (hne : anc ≠ slot) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) (lam : ℝ) :
     MxLC dim slot 1 (relCell dim a b anc slot lam) (fun f => update f anc false) := by
   intro f hf
-  have hfs : f slot = false := by simpa using hf 0 (by omega)
+  have hfs : f slot = false := by simpa using! hf 0 (by omega)
   have hmix := mxInto_chan_mixture dim anc slot
     hanc hslot hne (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam))
     (fun z g => cphase_fixes_smul_pureOf dim a b ha hb hab lam z g) f hfs

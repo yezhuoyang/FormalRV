@@ -534,14 +534,14 @@ theorem recordPitch_bound {v : String} {hi : GExpr} {p : QParamPPMAST}
     (hk : k < hi.eval env ae) :
     (mWidth p).eval ((v, k) :: env) ae ≤ (recordPitch v hi (mWidth p)).eval env ae := by
   obtain ⟨pitch, hp⟩ := Option.isSome_iff_exists.mp h
-  simpa only [recordPitch, hp, Option.getD_some] using
+  simpa only [recordPitch, hp, Option.getD_some] using!
     FormalRV.QParam.ExprBounds.upperBound_eval_le hp env ae k hk
 
 theorem recordPitch_not_free {v : String} {hi : GExpr} {p : QParamPPMAST}
     (h : recordLayoutOK v hi p = true) :
     v ∉ (recordPitch v hi (mWidth p)).freeVars [] := by
   obtain ⟨pitch, hp⟩ := Option.isSome_iff_exists.mp h
-  simpa only [recordPitch, hp, Option.getD_some] using
+  simpa only [recordPitch, hp, Option.getD_some] using!
     FormalRV.QParam.ExprBounds.upperBound_not_free hp
 
 /-- **THE ALLOCATING TRANSLATION.**  Returns the circuit, the next free slot offset, and the

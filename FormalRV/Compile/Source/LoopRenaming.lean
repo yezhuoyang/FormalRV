@@ -25,12 +25,12 @@ theorem index (e : GExpr) (old fresh : String) (value : Nat) (env : VarEnv) (arr
   have hidden : SourceScope.Agrees (e.freeVars []) env ((fresh, value) :: env) :=
     SourceScope.hidden _ env env [(fresh, value)] (by intro name _; rfl) (by
       intro name member
-      simpa using fun equal : name = fresh ↦ unused (equal ▸ member))
+      simpa using! fun equal : name = fresh ↦ unused (equal ▸ member))
   have both := SourceScope.binder _ env ((fresh, value) :: env) hidden old value
   have equal := SourceScope.eval_congr e ((old, value) :: env)
     ((old, value) :: (fresh, value) :: env) arrays
     (fun name member ↦ both name (List.mem_cons_of_mem old member))
-  simpa [nexpr_eval] using equal.symm
+  simpa [nexpr_eval] using! equal.symm
 
 /-- Body equivalence lifts through every ascending trip without unrolling a concrete bound. -/
 theorem ascending {α : Type} (leaf : LeafAlgebra α) (call : CallAlgebra α)

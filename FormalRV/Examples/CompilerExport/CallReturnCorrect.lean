@@ -41,7 +41,7 @@ theorem returned_ports (i : Nat) :
   have previous : SymbolicPorts.Tracks (env i) "LogicalAncilla" oldPorts
       (before i).addressing.ancilla := by
     simpa [oldPorts, before, Cursor.write, PreparationExecution.arity,
-      env, Environment.eval, nexpr_eval] using initial
+      env, Environment.eval, nexpr_eval] using! initial
   have returned := CallReturn.ports (env i) args (.lit 3) "LogicalAncilla" oldPorts
     (before i).addressing.ancilla previous (actualPort i) (by
       intro item hi

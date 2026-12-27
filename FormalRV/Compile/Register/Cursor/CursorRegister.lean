@@ -92,7 +92,7 @@ theorem trace
   intro A hA
   have ha := InventoryRegisterChecks.checks_declared block width place inventory h A hA
   have hh := (InventoryRegisterActions.parent_actions block width place inventory h A ha).2
-  simpa only [hh] using hs A ha
+  simpa only [hh] using! hs A ha
 
 theorem positive
     (c : Cursor (code := code) (dataCapacity := dataCapacity)

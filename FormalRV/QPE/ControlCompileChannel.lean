@@ -112,7 +112,7 @@ theorem not_mem_leafWires_of_control? {dim q : Nat} :
       intro C' h
       by_cases hm : q ∈ u.support
       · rw [Com.control?_embedU_of_mem q u hm] at h; exact absurd h (by simp)
-      · simpa using hm
+      · simpa using! hm
   | useq a b iha ihb =>
       intro C' h
       obtain ⟨a', b', ha, hb, _⟩ := Com.control?_useq_inv q h
@@ -164,7 +164,7 @@ theorem pad_u_comm_comMat {dim q : Nat} (U : Matrix (Fin 2) (Fin 2) ℂ) :
   | embedU u =>
       intro _ hfr
       exact FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh q u
-        ((not_mem_support_iff_is_fresh q u).mp (by simpa using hfr)) U
+        ((not_mem_support_iff_is_fresh q u).mp (by simpa using! hfr)) U
   | useq a b iha ihb =>
       intro hmf hfr
       obtain ⟨ha, hb⟩ := (measFree_useq_iff a b).mp hmf

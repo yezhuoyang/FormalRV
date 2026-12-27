@@ -67,12 +67,12 @@ theorem generated (d : ScopedSequenceRecords.Lowered cfg depth before source out
   | nop => exact Windows.empty _
   | leaf result plain =>
       simpa only [ScopedSequenceRecords.Lowered.tree, GuardedTargetExecution.atoms,
-        List.append_nil] using step cfg env offset above (position _) result.op
+        List.append_nil] using! step cfg env offset above (position _) result.op
   | conditional result => exact Windows.empty _
   | familyConditional scope result => exact Windows.empty _
   | seq a b ia ib =>
       simpa only [ScopedSequenceRecords.Lowered.tree, TargetContinuation.atoms_attach,
-        collect_append] using ia.append ib
+        collect_append] using! ia.append ib
 
 theorem checked (d : ScopedSequenceRecords.Lowered cfg depth before source output)
     (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat) :

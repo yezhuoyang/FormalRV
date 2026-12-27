@@ -173,7 +173,7 @@ def update {timing : SysParams} {env : String → Nat}
     localRun inside clock
   refine ⟨front ++ next :: rest, ?_, snapshot.outside.map (refresh timing env op), ?_, ?_, ?_⟩
   · simp [snapshot.frames, decomposition, List.map_append, same]
-  · simpa only [List.map_map, Function.comp_def, refresh_key] using snapshot.outsideKeys
+  · simpa only [List.map_map, Function.comp_def, refresh_key] using! snapshot.outsideKeys
   · intro actual member
     obtain ⟨old, oldMember, equal⟩ := List.mem_map.mp member
     subst actual
@@ -185,9 +185,9 @@ def update {timing : SysParams} {env : String → Nat}
       obtain ⟨expected, expectedMember, key, lockedUntil⟩ :=
         locked callee.frame frameMember old.key borrowed
       refine ⟨expected, expectedMember, ?_, ?_⟩
-      · simpa only [refresh_key] using key
-      · simpa [refresh, used, lockedUntil] using window
-    · simpa [refresh, used] using snapshot.outsideReady old oldMember
+      · simpa only [refresh_key] using! key
+      · simpa [refresh, used, lockedUntil] using! window
+    · simpa [refresh, used] using! snapshot.outsideReady old oldMember
   · exact reassemble summaryEq placed.2 (agrees_after summaryEq agreement localRun noRelease)
       (foreign_outside_unchanged snapshot separated calleeMember inside)
 
@@ -223,7 +223,7 @@ theorem all_agree_after {timing : SysParams} {env : String → Nat}
   have calleeMember : callee ∈ snapshot.locals := by simp [decomposition]
   have localUnique : ((front ++ callee :: rest).map LocalSnapshot.id).Nodup := by
     simpa only [snapshot.frames, decomposition, List.map_map, LocalSnapshot.frame,
-      Function.comp_def] using separated.ids
+      Function.comp_def] using! separated.ids
   have frameMember : callee.frame ∈ reserved.frames := by
     rw [snapshot.frames]
     exact List.mem_map.mpr ⟨callee, calleeMember, rfl⟩
@@ -272,7 +272,7 @@ theorem step_covered {timing : SysParams} {env : String → Nat}
   intro key member
   have parts : key ∈ LifetimeFrame.opened env op ∨
       key ∈ usedKeys env op ++ releasedKeys env op := by
-    simpa only [LifetimeFrame.touched, List.mem_append, or_assoc] using member
+    simpa only [LifetimeFrame.touched, List.mem_append, or_assoc] using! member
   rcases parts with newKey | oldKey
   · exact List.mem_append_right _ (opened newKey)
   · obtain ⟨lease, live, equal, _⟩ := Lifetimes.step_owned_ready ran oldKey
@@ -295,7 +295,7 @@ theorem source_step_obligations {timing : SysParams} {env : String → Nat}
   refine ⟨?_, ?_, ?_⟩
   · intro key opened
     have inOps := (CallLifetimeContract.ordered_perm env ops).mem_iff.mp member
-    simpa [SourceServices.memorySummary] using List.mem_flatMap.mpr ⟨op, inOps, opened⟩
+    simpa [SourceServices.memorySummary] using! List.mem_flatMap.mpr ⟨op, inOps, opened⟩
   · intro key borrowed released
     exact storage.no_borrowed_release member released borrowed
   · exact (of_decide_eq_true (List.all_eq_true.mp storage.windows op member)).2

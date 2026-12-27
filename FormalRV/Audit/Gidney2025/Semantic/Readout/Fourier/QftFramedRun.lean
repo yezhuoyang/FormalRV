@@ -194,10 +194,10 @@ theorem run (Ca Cs : Nat → BaseCom Q.dim)
   have I00 : BrInv (Wr Q 0) [] (SS Q 0) (pamp Q α 0) (clab Q 0) rho :=
     FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
       (fun m hm x _ ↦ by
-        have : m = 0 := by simpa [Wr] using hm
+        have : m = 0 := by simpa [Wr] using! hm
         subst this; rfl)
       (fun m hm x _ q _ ↦ by
-        have : m = 0 := by simpa [Wr] using hm
+        have : m = 0 := by simpa [Wr] using! hm
         subst this; rfl)
   have I0 := stage_step Q G α 0 hw [] (fun w hw ↦ absurd hw List.not_mem_nil) (Cs 0)
     (hS 0 hw) rho I00

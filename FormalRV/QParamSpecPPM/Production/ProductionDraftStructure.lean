@@ -52,7 +52,7 @@ noncomputable def measure (ctx : Context) (sf : Nat) (st : Cursor) (off : GExpr)
   checked env h := by
     obtain ⟨hq, hr, hD, hc, hM⟩ := h
     exact Checked.measure sf env st ctx.M _ q r
-      (by simpa only [Context.cfgAt] using hq) hr hD hc hM
+      (by simpa only [Context.cfgAt] using! hq) hr hD hc hM
 
 noncomputable def printedMeasure (ctx : Context) (sf : Nat) (st : Cursor) (off : GExpr)
     (site q r : GExpr) : Draft ctx (sf+1) st off (.measure q r) where
@@ -72,8 +72,8 @@ noncomputable def printedMeasure (ctx : Context) (sf : Nat) (st : Cursor) (off :
   checked env h := by
     obtain ⟨hq, hr, hqr, hD, hc, hM, hm⟩ := h
     exact Checked.printedMeasure sf env st ctx.M _ q r
-      (by simpa only [Context.cfgAt] using hq) hr
-      (by simpa only [Context.cfgAt] using hqr) hD hc hM hm
+      (by simpa only [Context.cfgAt] using! hq) hr
+      (by simpa only [Context.cfgAt] using! hqr) hD hc hM hm
 
 def ite {ctx : Context} {sf : Nat} {st : Cursor} {a b : Circ} {off : GExpr} (guard : GPred)
     (x : Draft ctx sf st off a) (y : Draft ctx sf ⟨x.after.base, st.cmap⟩ off b) :
@@ -88,7 +88,7 @@ def ite {ctx : Context} {sf : Nat} {st : Cursor} {a b : Circ} {off : GExpr} (gua
   isExact := x.isExact && y.isExact
   error_zero h env := by
     have hh : x.isExact = true ∧ y.isExact = true := by
-      simpa only [Bool.and_eq_true] using h
+      simpa only [Bool.and_eq_true] using! h
     split <;> first | exact x.error_zero hh.1 env | exact y.error_zero hh.2 env
   checked env h := by
     have hx := x.checked env h.1
@@ -138,7 +138,7 @@ def forRange {ctx : Context} {sf : Nat} {st : Cursor} {body : Circ} {off : GExpr
     intro k hk
     obtain ⟨hc, hlo, hhi⟩ := hchild k hk
     have hp := d.checked _ hc
-    simpa only [hout, hlo, hhi, hoff k] using hp
+    simpa only [hout, hlo, hhi, hoff k] using! hp
 
 def forRangeH {ctx : Context} {sf : Nat} {st : Cursor} {body : Circ} {off : GExpr}
     (v : String) (lo hi : GExpr) (out : QParamPPMAST) (next : GExpr) (bodyCirc : Circ)
@@ -183,7 +183,7 @@ def forRangeH {ctx : Context} {sf : Nat} {st : Cursor} {body : Circ} {off : GExp
     intro k hk
     obtain ⟨hc, hlo, hhi⟩ := hchild k hk
     have hp := d.checked _ hc
-    simpa only [hout, hlo, hhi, hoff k] using hp
+    simpa only [hout, hlo, hhi, hoff k] using! hp
 
 def call {ctx : Context} {sf : Nat} {st : Cursor} {off : GExpr}
     (name : String) (args : List GExpr) (g : GadgetDef) (pg : PPMGadget)

@@ -38,7 +38,7 @@ def single_history (cfg : Config) (env : Environment) (ctx : Instrument.Context)
   | error error => simp [ho, Except.bind, Bind.bind] at accepted
   | ok op =>
       have eq : result = ⟨next cfg state op, [⟨state, op⟩]⟩ := by
-        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
+        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
       subst result
       refine ⟨⟨before.map (update cfg env state op),
         leaf_derivation cfg env ctx gadgets fuel state program op positive rounds ho
@@ -73,7 +73,7 @@ noncomputable def lower_history (cfg : Config) (env : Environment) (ctx : Instru
         | ok right =>
             have eq : result = ⟨right.after, left.items ++ right.items⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
             have leftConditions : left.Conditions cfg env decls :=
               fun item member ↦ conditions item (List.mem_append_left _ member)
@@ -82,11 +82,11 @@ noncomputable def lower_history (cfg : Config) (env : Environment) (ctx : Instru
             let a := firstIH state before left hl leftConditions valid
             let b := secondIH left.after a.after right hr rightConditions a.invariant
             refine ⟨⟨b.after, ?_, b.invariant⟩, a.histories.trans b.histories⟩
-            simpa only [Result.actions, List.map_append] using
+            simpa only [Result.actions, List.map_append] using!
               SourceComposition.Derivation.seq a.derivation b.derivation
   all_goals
     exact single_history cfg env ctx decls gadgets fuel state _ before result positive rounds
-      (by simpa only [lower] using accepted) conditions valid
+      (by simpa only [lower] using! accepted) conditions valid
 
 #verify_clean single_history
 #verify_clean lower_history
@@ -118,7 +118,7 @@ noncomputable def Lowered.history (d : Lowered cfg state program result)
       let r := LocalLowering.lower_history cfg env ctx decls gadgets fuel _ _ before _
         positive rounds accepted conditions valid
       refine ⟨⟨r.after, ?_, r.invariant⟩, r.histories⟩
-      simpa only [Output.tree, LocalLowering.action_spine] using r.derivation
+      simpa only [Output.tree, LocalLowering.action_spine] using! r.derivation
   | seq left right firstIH secondIH =>
       have lc : _ := fun item member ↦ conditions item (List.mem_append_left _ member)
       have rc : _ := fun item member ↦ conditions item (List.mem_append_right _ member)
@@ -141,7 +141,7 @@ noncomputable def Lowered.history (d : Lowered cfg state program result)
         rcases List.mem_append.mp member with member | member
         · exact (r.invariant c member).close_taken safe.growth
         · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
-          simpa only [Output.reservations] using
+          simpa only [Output.reservations] using!
             (valid original originalMember).close_skipped safe.growth safe.windows.ordered
       · intro c member
         rcases List.mem_append.mp member with member | member
@@ -153,7 +153,7 @@ noncomputable def Lowered.history (d : Lowered cfg state program result)
       let r := insideIH (ctx := ctx.embedded offset) (before := before)
         positive rounds conditions (fun c member ↦ (valid c member).embedded indexed)
       refine ⟨⟨r.after, ?_, ?_⟩, r.histories⟩
-      · simpa only [Output.tree_embedded] using
+      · simpa only [Output.tree_embedded] using!
           (SourceComposition.Derivation.embed (ctx := ctx) (off := offset) r.sourceProof)
       · intro c member
         obtain ⟨original, originalMember, _⟩ := r.histories c member

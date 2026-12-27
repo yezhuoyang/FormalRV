@@ -157,7 +157,7 @@ theorem sum_outs_at (c : ℂ) (s : Bool) : ∀ (L : List MeasItem) (k : Nat), k 
       rw [Fintype.sum_prod_type, Fintype.sum_bool]
       cases s <;> simp [Finset.sum_const, Finset.card_univ, card_outs]
   | _ :: L, k + 1, h => by
-      have hk : k < L.length := by simpa using h
+      have hk : k < L.length := by simpa using! h
       have e : L.length - 1 + 1 = L.length := by omega
       show (∑ o : Bool × Outs L, if outAt L o.2 k = s then c else 0) = _
       rw [Fintype.sum_prod_type, Fintype.sum_bool, sum_outs_at c s L k hk, List.length_cons,

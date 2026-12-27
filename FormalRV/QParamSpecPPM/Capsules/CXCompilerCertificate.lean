@@ -168,7 +168,7 @@ theorem leaf_certificate (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : 
       w ∉ r.axis.map (fun f ↦ cfg.dataOff.eval env aenv + f.qubit.eval env aenv) := by
     intro w hw
     apply h.axis_separate k hk r.axis hP w
-    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, or_left_comm] using hw
+    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, or_left_comm] using! hw
   have hh := GenericQuarterCapsule.quarter cfg (stage cfg st k) aenv dim env
     (.add site (.lit k)) r he (axis_data c t _ hP)
     (axis_valid dim env aenv _ c t h.control_lt h.target_lt h.distinct _ hP).1
@@ -200,7 +200,7 @@ theorem leaf_preserves (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
     (h.resources i hi).r0_lt ?_ ?_ ρ hρ hV
   · intro w hw
     refine ⟨h.pool_bounds j hj w hw, ?_⟩
-    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using
+    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using!
       h.future i hi j hj hij w hw
   · intro w hw
     apply h.axis_separate j hj r.axis hP w
@@ -276,7 +276,7 @@ theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
-  simpa only [PendingRun.flush, PendingRun.flushAt, merge_cx, axisBlock] using
+  simpa only [PendingRun.flush, PendingRun.flushAt, merge_cx, axisBlock] using!
     PendingCertificate.Certificate.run_close hs hf
 
 #verify_clean FormalRV.QParamSpecPPM.CXCompilerCertificate.allocated

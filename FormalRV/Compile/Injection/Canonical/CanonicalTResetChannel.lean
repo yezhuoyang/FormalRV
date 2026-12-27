@@ -120,7 +120,7 @@ theorem branch_channel_compatible (dataCapacity width destination : Nat)
     rw [t_factor dataCapacity width destination c hc old,
       y_factor dataCapacity width destination c hc old]
     simpa only [EncodingIsometry.encodeDensity, conjBy, Matrix.conjTranspose_mul,
-      Matrix.mul_assoc] using h
+      Matrix.mul_assoc] using! h
   change (ExternalInjectionBranches.guard first (rotOf (Real.pi / 4) C)
     (ExternalInjectionBranches.branch (C * Z) B C first second
       ⟨c.carrier.targetChannel ρ, initial⟩ a b)).quantum = _

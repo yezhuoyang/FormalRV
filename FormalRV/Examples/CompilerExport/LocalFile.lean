@@ -31,7 +31,7 @@ theorem operands_valid (env : Environment) :
       simp only [hop, LocalConditions] at valid
       exact ⟨valid.1, valid.2.2⟩
   | prepare species index | frame factors | conditional band factors => trivial
-  | rotation spec => simpa only [hop, OperandConditions, LocalConditions] using valid
+  | rotation spec => simpa only [hop, OperandConditions, LocalConditions] using! valid
 
 theorem data_within (i : Nat) :
     DataWithin 1 (CheckedExecution.sourceContext (environment i)) body := by

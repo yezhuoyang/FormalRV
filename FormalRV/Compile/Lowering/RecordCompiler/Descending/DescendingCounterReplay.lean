@@ -64,7 +64,7 @@ theorem source_descending
   rw [reverse, List.map_map, DescendingCounterSyntax.spine_tree]
   simpa only [SourceComposition.expansion, ParametricExpansion.spine_sequence,
     List.append_nil, List.range'_eq_map_range, List.map_map, List.flatMap_map,
-    Function.comp_def, Nat.zero_add, LoopSourceContext.bind] using result
+    Function.comp_def, Nat.zero_add, LoopSourceContext.bind] using! result
 
 #verify_clean source_context
 #verify_clean source_descending

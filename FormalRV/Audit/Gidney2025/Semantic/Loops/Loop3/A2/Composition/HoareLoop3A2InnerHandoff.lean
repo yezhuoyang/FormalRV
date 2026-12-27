@@ -50,7 +50,7 @@ theorem stable_partition (v : String → Nat) (h : Layout v) (j k x r : Nat)
   · obtain ⟨q, hq, he⟩ := List.mem_map.mp hm
     have hb := stable_consistent v h x r q (rider_subset v h j k x r hj hk hr q hq) p hp he
     exact Or.inl (by rwa [← Prod.ext he hb])
-  · exact Or.inr (List.mem_filter.mpr ⟨hp, by simpa using hm⟩)
+  · exact Or.inr (List.mem_filter.mpr ⟨hp, by simpa using! hm⟩)
 
 theorem kept_outside (v : String → Nat) (h : Layout v) (j k x r : Nat)
     (hj0 : 2 ≤ j) (hj : j < v "W3a") (hk : k < v "W3b") :
@@ -129,7 +129,7 @@ theorem records_in_future (v : String → Nat) (h : Layout v) (j k : Nat)
     change i < stepSize v at hi
     exact ⟨by change stepBase v j k ≤ stepBase v j k + i; omega,
       by change stepBase v j k + i < localEnd v; omega, rfl⟩
-  · have he : p = (slot v j k, false) := by simpa using hp
+  · have he : p = (slot v j k, false) := by simpa using! hp
     subst p
     apply List.mem_append_right
     rw [mem_zeros]

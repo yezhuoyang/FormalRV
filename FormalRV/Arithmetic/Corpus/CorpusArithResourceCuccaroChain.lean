@@ -382,7 +382,7 @@ theorem ccAdder_two_bit_cost :
     Circ.cost? [] [] (elabAt cucG [] 9 []
         (Circ.call "ccAdder" [GExpr.lit 2, GExpr.lit 0] MapExpr.idM))
       = some { t := 28, toff := 4, cliff := 8, rot := 0, meas := 0 } := by
-  simpa using ccAdder_cost 2 0 0 [] []
+  simpa using! ccAdder_cost 2 0 0 [] []
 
 #print axioms ccAdder_specCostOK
 #print axioms ccAdder_refutes_a_wrong_clifford

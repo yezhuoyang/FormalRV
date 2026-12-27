@@ -47,7 +47,7 @@ theorem requested_layout {n : Nat} (code : CodeBlock) (ps : List PauliString)
     | none => simp [hy] at h
     | some y =>
         refine ⟨y, rfl, ?_⟩
-        simpa [hy] using h.symm
+        simpa [hy] using! h.symm
 
 theorem requested_nonempty {n : Nat} (code : CodeBlock) (ps : List PauliString)
     (h : requested n code = some ps) : ps ≠ [] := by

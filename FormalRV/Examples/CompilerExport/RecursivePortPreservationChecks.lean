@@ -40,7 +40,7 @@ theorem emitted_operand : measured.target = [⟨"LogicalAncilla", .lit 0, .lit 0
 
 theorem initial_tracked (env : Environment) :
     SymbolicPorts.Tracks env "LogicalAncilla" imports initial.addressing.ancilla := by
-  simpa [imports, initial, PortPreparation.exports, PreparationExecution.arity] using
+  simpa [imports, initial, PortPreparation.exports, PreparationExecution.arity] using!
     PortPreparation.prepare env ({} : GuardedPreparationCursor.Cursor) []
       (SymbolicPorts.Tracks.empty _ _ _) true true (.lit 7) (.lit 0) .tState
       (fun _ ↦ rfl) rfl
@@ -52,7 +52,7 @@ theorem preserved_after_call
   apply EffectPortReturn.inferred_lookup d env "LogicalAncilla" imports
     (index := .lit 7) (patch := .lit 0) ?_ return_lookup
   intro c member
-  have same : c = initial := by simpa using member
+  have same : c = initial := by simpa using! member
   subst c
   exact initial_tracked env
 

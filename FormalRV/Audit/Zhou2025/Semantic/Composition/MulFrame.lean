@@ -55,7 +55,7 @@ theorem mulCells_iff (x : Nat) :
   simp only [mulCells, cells_append, cells_zeroBand]
   constructor
   · rintro ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩
-    exact ⟨h1, h2, h3, h4, h5, by simpa using h6 (ctrl, true) (by simp)⟩
+    exact ⟨h1, h2, h3, h4, h5, by simpa using! h6 (ctrl, true) (by simp)⟩
   · rintro ⟨h1, h2, h3, h4, h5, h6⟩
     refine ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, fun p hp ↦ ?_⟩
     simp only [List.mem_singleton] at hp

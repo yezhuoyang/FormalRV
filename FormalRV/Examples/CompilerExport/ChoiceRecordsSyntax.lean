@@ -75,7 +75,7 @@ theorem constructed (n fuel : Nat) : ∃ after,
     measureValid
   refine ⟨after, ?_, choiceValid, prepHistory.trans (measureHistory.trans choiceHistory)⟩
   simpa only [source_shape, generatedTree, TargetContinuation.spine_attach,
-    SourceComposition.expansion, SourceExecution.expandBody] using
+    SourceComposition.expansion, SourceExecution.expandBody] using!
       SparseReplay.Derivation.seq prepReplay (.seq measureReplay choiceReplay)
 
 /-- The actual production choice uses exactly the bracket proved above. -/

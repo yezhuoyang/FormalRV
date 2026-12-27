@@ -531,7 +531,7 @@ theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ 
         (z • pureOf dim g)
       = z • pureOf dim g :=
   maFix_fixes_smul_pureOf dim [] [] 0 (GExpr.lit R) (GExpr.lit T)
-    (by simpa using hR) (by simpa using hT) hRT _ (marFix_toBaseCom0 dim R T) z g
+    (by simpa using! hR) (by simpa using! hT) hRT _ (marFix_toBaseCom0 dim R T) z g
 
 /-- **THE CELL'S CHANNEL, EXACTLY.**  The `:=` is the ASSOCIATION BRIDGE: the corpus's
     right-folded `when` body and `measStep`'s left-folded one are DEFEQ at `c_eval`. -/
@@ -648,7 +648,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hlanc : cc.lookupVar "anc" = (A : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hancC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hancC
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hva : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "anc") = (A : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlanc
@@ -715,7 +715,7 @@ theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
     specTriple maMeasANDNReleaseReq maDefs (F+2) c dim C := by
   rw [measANDNRelease_lower] at hC
   cases hC
-  simpa using measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
+  simpa using! measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
 
 /-- …AND THE PARAMETER POINT REALLY IS ADMITTED BY THE PARSED `requires`.  Without this the
     witness above could sit outside the block's own precondition and prove nothing about it

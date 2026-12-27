@@ -78,14 +78,14 @@ theorem Progress.covered {timing : SysParams} {env : String → Nat}
   have origin := run_live_origin progress.executed (List.mem_map.mpr ⟨lease, live, equal⟩)
   rcases List.mem_append.mp origin with old | allocated
   · have borrowed := admitted.keys.mem_iff.mp old
-    have : key ∈ callee.summary.borrowed := by simpa [summaryEq, memorySummary] using borrowed
+    have : key ∈ callee.summary.borrowed := by simpa [summaryEq, memorySummary] using! borrowed
     simp [equal, this] at privateKey
   · obtain ⟨op, inDone, opened⟩ := List.mem_flatMap.mp allocated
     have inOrdered : op ∈ ordered env ops := by
       rw [progress.partition]
       exact List.mem_append_left _ inDone
     have inOps := (ordered_perm env ops).mem_iff.mp inOrdered
-    simpa [summaryEq, memorySummary] using List.mem_flatMap.mpr ⟨op, inOps, opened⟩
+    simpa [summaryEq, memorySummary] using! List.mem_flatMap.mpr ⟨op, inOps, opened⟩
 
 /-- Consume the next certified instruction, deriving its state and all local space obligations. -/
 theorem Progress.next {timing : SysParams} {env : String → Nat}
@@ -101,12 +101,12 @@ theorem Progress.next {timing : SysParams} {env : String → Nat}
       step timing env callee.localState op = some next.localState ∧
       next.frame = callee.frame ∧ CoversPrivate next := by
   have partition : ordered env ops = (done ++ [op]) ++ todo := by
-    simpa only [List.append_assoc, List.singleton_append] using progress.partition
+    simpa only [List.append_assoc, List.singleton_append] using! progress.partition
   obtain ⟨next, advanced⟩ := snapshot_exists id storage memory physicalBound admitted partition
   have ran := advanced.executed
   rw [run_append, progress.executed, Option.bind_some] at ran
   have stepRun : step timing env callee.localState op = some next.localState := by
-    simpa only [run, Option.bind_some, Option.bind_fun_some] using ran
+    simpa only [run, Option.bind_some, Option.bind_fun_some] using! ran
   exact ⟨next, advanced, stepRun, advanced.frame.trans progress.frame.symm,
     advanced.covered admitted⟩
 
@@ -126,13 +126,13 @@ theorem Progress.finished {timing : SysParams} {env : String → Nat}
     exact size.le
   obtain ⟨actual, ran, _, _, outputs, _⟩ := storage.run_ready_unordered entry admitted.keys
     admitted.ready admitted.clock sane
-  have allDone : ordered env ops = done := by simpa using progress.partition
+  have allDone : ordered env ops = done := by simpa using! progress.partition
   rw [allDone, progress.executed] at ran
   cases Option.some.inj ran
   have summaryEq : callee.summary = memorySummary storage memory :=
     congrArg Prod.snd progress.frame
   refine ⟨?_, ?_⟩
-  · simpa [privateLeases, summaryEq, memorySummary] using outputs
+  · simpa [privateLeases, summaryEq, memorySummary] using! outputs
   · intro output member
     rw [summaryEq] at member ⊢
     exact storage.returned_ready (List.mem_filter.mp member).1

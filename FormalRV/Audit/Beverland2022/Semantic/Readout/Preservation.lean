@@ -149,7 +149,7 @@ theorem beverland_reload_branch_bits (eb nA ell m z x : Nat)
   dsimp only
   refine ⟨?_, ?_, ?_⟩
   · intro j hj
-    simpa only [Nat.add_sub_cancel_left] using
+    simpa only [Nat.add_sub_cancel_left] using!
       testBit_setRegN_in (x := z) (b := eb) (n := min 5 (nA + ell - m * 5))
         (v := x) (q := eb + j) (by omega) (by omega)
   · intro j hj hj5
@@ -175,7 +175,7 @@ theorem beverland_reload_admission
   have hwo := layout.hwo
   have hoz := layout.hoz
   have hze := layout.hze
-  have hec : eb + 5 ≤ ctrl := by simpa using layout.hec
+  have hec : eb + 5 ≤ ctrl := by simpa using! layout.hec
   have hcc := layout.hcc
   have hwidth : (bits + g - 1) / g * (L + 1) =
       (bits + g - 1) / g * L + (bits + g - 1) / g := by ring
@@ -240,7 +240,7 @@ theorem beverland_readout_preserves_next_admission
   have hwo := layout.hwo
   have hoz := layout.hoz
   have hze := layout.hze
-  have hec : eb + wE ≤ ctrl := by simpa using layout.hec
+  have hec : eb + wE ≤ ctrl := by simpa using! layout.hec
   have hcc := layout.hcc
   have hwidth : (bits + g - 1) / g * (L + 1) =
       (bits + g - 1) / g * L + (bits + g - 1) / g := by ring

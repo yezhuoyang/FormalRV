@@ -297,7 +297,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hvk := k2_values ck w hv k2
     refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
       _ blockBody_calls _).mp ?_
-    exact blockBody_of_stepReq _ _ (withK2 w k2) hvk false k2 (by simpa [withK2] using hk2)
+    exact blockBody_of_stepReq _ _ (withK2 w k2) hvk false k2 (by simpa [withK2] using! hk2)
       (by simp [withK2]) (HoareUnloop3Coherent.stepReq_k2 w false k2 (geo.reqA k2 hk2))
   have cB : SProp'.holds l3Defs fl ck
       (.allLt "k2" (.var "W3b") (blockBody true (cbB (.var "cb")))) := by
@@ -311,7 +311,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
         (.var s) = (w s : ℂ) :=
       valN_var _ _ _ _ _ (by rw [hvk' s, HoareUnloop3HalfCells.withK2_ne w k2 s hs])
     refine blockBody_of_stepReq_at _ _ (withK2 (halfBValues w) k2) hvk (cbB (.var "cb")) ?_ true
-      k2 (by simpa [withK2, halfBValues, HoareUnloop3RoundLowering.withCb] using hk2)
+      k2 (by simpa [withK2, halfBValues, HoareUnloop3RoundLowering.withCb] using! hk2)
       (by simp [withK2]) (HoareUnloop3Coherent.stepReq_k2 (halfBValues w) true k2
         (geo.reqB k2 hk2))
     have e : withK2 (halfBValues w) k2 "cb" = w "cb" + w "W3b" * bandWidth w := rfl
@@ -330,8 +330,8 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have vk (s : String) := valN_var l3Defs fl _ s _ (hk1 s)
     have hvb : ventBase (Symbolic.Env.update w "k" k) = ventBase w := by
       simp [ventBase, Symbolic.Env.update, bandWidth]
-    have hvw := ventVE_value fl _ _ hk1 (by simpa [Symbolic.Env.update] using hj)
-      (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
+    have hvw := ventVE_value fl _ _ hk1 (by simpa [Symbolic.Env.update] using! hj)
+      (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using! htop)
     rw [hvb] at hvw
     have ek : Symbolic.Env.update w "k" k "k" = k := by simp [Symbolic.Env.update]
     have e (s : String) (hs : s ≠ "k") : Symbolic.Env.update w "k" k s = w s := by simp [Symbolic.Env.update, hs]
@@ -350,7 +350,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hi1 := bind_values ck w hv "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((w "ell" + 1 : Nat) : ℂ) :=
-      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hi1 "ell"))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! hi1 "ell"))
         (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro j hj'
@@ -358,8 +358,8 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have vj (s : String) := valN_var l3Defs fl _ s _ (hj1 s)
     set w2 := Symbolic.Env.update (Symbolic.Env.update w "i" i) "j" j
     have hvb : ventBase w2 = ventBase w := by simp [w2, ventBase, Symbolic.Env.update, bandWidth]
-    have hvw := ventVE_value fl _ w2 hj1 (by simpa [w2, Symbolic.Env.update] using hj)
-      (by simpa [w2, Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
+    have hvw := ventVE_value fl _ w2 hj1 (by simpa [w2, Symbolic.Env.update] using! hj)
+      (by simpa [w2, Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using! htop)
     rw [hvb] at hvw
     have ei : w2 "i" = i := by simp [w2, Symbolic.Env.update]
     have ej : w2 "j" = j := by simp [w2, Symbolic.Env.update]
@@ -393,7 +393,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hi1 := bind_values ck w hv "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((w "ell" + 1 : Nat) : ℂ) :=
-      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hi1 "ell"))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! hi1 "ell"))
         (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro k hk
@@ -436,7 +436,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hp2' : SExpr.evalF l3Defs fl (ck.withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * w "w3") : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hk1 "w3")))
+        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! hk1 "w3")))
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2']
     intro addr ha
     have hk2 := bind_values _ _ hk1 "addr" addr
@@ -449,11 +449,11 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have eA := hN.valA k hk addr ha
     have eB := hN.valB k hk addr ha
     refine roundVal_write _ _ (Symbolic.Env.update (Symbolic.Env.update w "k" k) "addr" addr) tanf hk2
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hT
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hT
       (by simp only [Symbolic.Env.update]; simp; have := hN.p_two; omega)
-      (by simpa [Symbolic.Env.update] using hj) ?_ ?_
-    · simpa [tAk, Symbolic.Env.update] using eA
-    · simpa [tBk, Symbolic.Env.update] using eB
+      (by simpa [Symbolic.Env.update] using! hj) ?_ ?_
+    · simpa [tAk, Symbolic.Env.update] using! eA
+    · simpa [tBk, Symbolic.Env.update] using! eB
   have eht : SProp'.holds l3Defs fl ck (.allLt "k2" (.var "W3b") tripTables) := by
     rw [allLt_iff_de _ _ _ _ _ _ _ vW]
     intro k2 hk2
@@ -463,10 +463,10 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * w "W3b" + 9) (withK2 w k2) := rfl
     rw [hf]
     exact tripTables_of _ _ (withK2 w k2) tanf tb hvk
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
-      (by simpa [withK2] using hk2) (by simpa [withK2] using hj)
-      (by simpa [withK2] using hN.mod_le) (tabsAt_k2 w tanf tb k2 (hN.tabs k2 hk2))
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
+      (by simpa [withK2] using! hk2) (by simpa [withK2] using! hj)
+      (by simpa [withK2] using! hN.mod_le) (tabsAt_k2 w tanf tb k2 (hN.tabs k2 hk2))
   -- the two new conjuncts
   have etop : SProp'.holds l3Defs fl ck (.cmp .le topE (.var "cb")) :=
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _

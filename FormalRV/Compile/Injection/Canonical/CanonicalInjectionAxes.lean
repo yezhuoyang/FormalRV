@@ -44,7 +44,7 @@ theorem axis (width : Nat) (i : Fin width) (kind : PKind) :
     (pad_u width (width - i.val - 1) (localAxis kind)).submatrix chart.index chart.index at he
   ext a b
   have entry := congrFun (congrFun he (chart.index.symm a)) (chart.index.symm b)
-  simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using entry
+  simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using! entry
 
 theorem logical_word (width : Nat) (i : Fin width) (kind : PKind) :
     SignedPauliMatrix.signedMatrix width (ExactCodeEncoder.logicalWord width kind i.val) =

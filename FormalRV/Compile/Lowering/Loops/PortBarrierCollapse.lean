@@ -35,7 +35,7 @@ theorem read_apply (writes : List Write) (initial : Map) (i : Nat) :
         (if i = w.source then some w.port else apply rest (fun _ ↦ none) i).or (initial i)
       by_cases same : i = w.source
       · simp only [ite_eq_left same, Option.some_or]
-      · simpa only [ite_eq_right same] using ih
+      · simpa only [ite_eq_right same] using! ih
 
 theorem filter_apply (writes : List Write) (predicate : Nat → Bool) (initial : Map) (i : Nat) :
     apply (writes.filter (fun w ↦ predicate w.source)) initial i =
@@ -77,7 +77,7 @@ theorem pack_read (env : Environment) (markers : List (Option IdxExpr))
       rw [PortHistory.apply_append, filter_apply]
       cases selected : accepts env marker i with
       | false => simpa only [selected, Bool.false_eq_true, ite_false, List.any_cons,
-          Bool.false_or] using ih
+          Bool.false_or] using! ih
       | true =>
           simp only [selected, ite_true, List.any_cons, Bool.true_or]
           rw [read_apply, ih, read_apply writes initial i]
@@ -136,7 +136,7 @@ theorem collapse (env : Environment) (family : String) (markers : List (Option I
     change apply (head.flatMap Prod.snd ++ tail.flatMap Prod.snd) initial = ports
     rw [← List.flatMap_append, joined]
     exact ledger.symm
-  simpa only [pack, List.map_map, Function.comp_def, same] using packed
+  simpa only [pack, List.map_map, Function.comp_def, same] using! packed
 
 #verify_clean read_apply
 #verify_clean filter_apply

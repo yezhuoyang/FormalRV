@@ -106,14 +106,14 @@ theorem flip_supp_self {r : Nat} (hr : r < dim) (b : Bool) {σ : DensityMat dim}
     (h : SuppAt dim r false σ) : SuppAt dim r b (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
       suppAt_flip_ft hr h
 
 theorem flip_supp_other {r w : Nat} (hrw : r ≠ w) (b b' : Bool) {σ : DensityMat dim}
     (h : SuppAt dim w b' σ) : SuppAt dim w b' (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
       suppAt_X_other hrw h
 
 /-! ## One branch -/

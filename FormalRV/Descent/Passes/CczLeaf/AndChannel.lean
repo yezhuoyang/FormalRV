@@ -180,13 +180,13 @@ theorem and_placed_hyps (n S : Nat) (hn : st.base.eval env ae = n)
     have h := cnot_layout cfg ae dim env (andCk cfg st m 12) (fun i ↦ site (6 + i))
       (fun i ↦ m (12 + i)) b t (n + 18) (S + 6) (andCk12_base cfg ae env st m n hn)
       (fun i ↦ by rw [hs]; omega) (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, h1, h2]
   · intro σ hσ
     have h := cnot_layout cfg ae dim env (andB1 cfg st m) (fun i ↦ site (9 + i))
       (fun i ↦ m (18 + i)) a t (n + 27) (S + 9) (andB1_base cfg ae env st m n hn)
       (fun i ↦ by rw [hs]; omega) (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, h0, h2]
   · intro w hw
     simp only [czRecs, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw

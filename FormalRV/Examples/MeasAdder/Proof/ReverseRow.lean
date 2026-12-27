@@ -108,7 +108,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       intro F c Me Je Xe _ hM hJ hX
       have hf : F + 2*0 + 9 = (F+8) + 1 := by omega
       rw [hf, ma_vRevSeg_unfold (F+8) c Me Je Xe, hM (F+8), hJ (F+8),
-          show SExpr.evalF maDefs (F+8) c Xe = ((x : Nat) : ℂ) by simpa using hX]
+          show SExpr.evalF maDefs (F+8) c Xe = ((x : Nat) : ℂ) by simpa using! hX]
       set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F+8) c' _ _ _ _ 0 0 (vRevSegNat 0 j x)
@@ -120,7 +120,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       have hf : F + 2*(M+1) + 9 = (F + 2*M + 10) + 1 := by omega
       rw [hf, ma_vRevSeg_unfold (F + 2*M + 10) c Me Je Xe,
           hM (F + 2*M + 10), hJ (F + 2*M + 10),
-          show SExpr.evalF maDefs (F + 2*M + 10) c Xe = ((x : Nat) : ℂ) by simpa using hX]
+          show SExpr.evalF maDefs (F + 2*M + 10) c Xe = ((x : Nat) : ℂ) by simpa using! hX]
       set c' : Ctx := { c with vars := [("m", (((M+1):Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F + 2*M + 10) c' _ _ _ _ (M+1) 0 (vRevSegNat (M+1) j x)
@@ -133,7 +133,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
             = ((M : Nat) : ℂ) := by
           have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
             (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-          simpa using this
+          simpa using! this
         exact valN_sub maDefs f c' (.var "j") (SExpr.sub (.var "m") (.lit 1)) j M
           (valN_var maDefs f c' "j" j rfl) h1 (by omega)
       have hrec : SExpr.evalF maDefs (F + 2*M + 9) c'
@@ -145,7 +145,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
           (valN_var maDefs _ c' "x" x rfl)
         have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
           (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-        simpa using this
+        simpa using! this
       have hfm : F + 2*M + 10 = (F + 2*M + 2) + 8 := by omega
       rw [hfm]
       show SExpr.evalF maDefs ((F + 2*M + 2) + 8) c' (SExpr.app "vMInt" [_, _]) = _
@@ -384,7 +384,7 @@ theorem MxLC_maLastRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+2 < dim) (hsd :
     (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
     (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
     (fun h hh => ma_release_chan dim I CB hd hsd (by omega) h
-      (by have := hh 0 (by omega); simpa using this))
+      (by have := hh 0 (by omega); simpa using! this))
     (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
 
 set_option maxHeartbeats 1000000 in
@@ -401,7 +401,7 @@ theorem MxLC_maIntRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+4 < dim) (hsd : 
       (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
       (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chan dim I CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using this))
+        (by have := hh 0 (by omega); simpa using! this))
       (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
   have h2 : MxLC dim CB 1
       (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
@@ -439,7 +439,7 @@ theorem MxLC_maFirstRev (dim CB : Nat) (hd : 4 < dim) (hsd : CB < dim) (hcb : 4 
       (cxA 2 3) (relA 2) (le_refl CB)
       (fun f => ma_cx_chan dim 2 3 (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chan dim 0 CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using this))
+        (by have := hh 0 (by omega); simpa using! this))
       (Frames_cxA CB 2 3 (by omega) (by omega))
   exact MxLC_pure_seq (dim := dim) CB CB 1
     (Com.embedU (BaseUCom.CNOT 2 4))
@@ -652,7 +652,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hln
@@ -665,12 +665,12 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
       = ((J+1 : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using h
+    simpa using! h
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using h
+    simpa using! h
   -- the `ensures` VALUE, three `define` levels deep
   have hlast : SExpr.evalF maDefs (F+2*J+8) cc
       (SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"])

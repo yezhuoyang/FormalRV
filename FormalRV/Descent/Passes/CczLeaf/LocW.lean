@@ -56,7 +56,7 @@ theorem ccz_DOK {off : Nat} (s m : Nat → GExpr) (a b c : GExpr)
     refine ⟨fun f hf ↦ ?_, by simp⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl
-    · simpa [FacOK] using hu
+    · simpa [FacOK] using! hu
     · exact fac_anc ae D off _ _
   have meas1 : ∀ (s0 k : GExpr), DOK ae D off (.measP [⟨s0, .x, .anc⟩] ⟨k, .m⟩) := by
     intro s0 k
@@ -159,7 +159,7 @@ theorem ccx_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     refine ⟨fun f hf ↦ ?_, by simp⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl
-    · simpa [FacOK] using hu
+    · simpa [FacOK] using! hu
     · exact fac_anc ae D off _ _
   have meas1 : ∀ (s0 k : GExpr), DOK ae D off (.measP [⟨s0, .x, .anc⟩] ⟨k, .m⟩) := by
     intro s0 k
@@ -231,7 +231,7 @@ theorem accx_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     refine ⟨fun f hf ↦ ?_, by simp⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl
-    · simpa [FacOK] using hu
+    · simpa [FacOK] using! hu
     · exact fac_anc ae D off _ _
   have meas1 : ∀ (s0 k : GExpr) (kd : FormalRV.PPM.Prog.PKind),
       DOK ae D off (.measP [⟨s0, kd, .anc⟩] ⟨k, .m⟩) := by
@@ -319,7 +319,7 @@ theorem and_DOK {off : Nat} (s m : Nat → GExpr) (a b t : GExpr)
     simp [andMeasList, FacOK, ha, hb, ht]
   have fr : ∀ (u : GExpr) (kd : FormalRV.PPM.Prog.PKind), off + u.eval [] ae < D →
       ∀ g, DOK ae D off (andOn m g (.frameP [⟨u, kd, .q⟩])) := fun u kd hu g ↦
-    andOn_DOK m (by simpa [GOK, FacOK] using hu) g
+    andOn_DOK m (by simpa [GOK, FacOK] using! hu) g
   intro x hx
   simp only [andList, List.mem_append] at hx
   rcases hx with hx | hx | hx | hx | hx | hx | hx
@@ -390,9 +390,9 @@ theorem matchCcx_axes {env : VarEnv} {off : Nat} {d : PauliAlgebra.DistinctWires
   have op : ∀ u, (⟨false, .lit 3, [⟨u, .z, .q⟩]⟩ : RotSym) ∈
       ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg → off + u.eval env ae < D := fun u hu ↦
     (hax' _ (List.mem_append_left _ hu) ⟨u, .z, .q⟩ (by simp)).2
-  exact ⟨by simpa [litE, nexpr_eval] using op a (by simp [ccxWindow, cczRotsSym]),
-    by simpa [litE, nexpr_eval] using op b (by simp [ccxWindow, cczRotsSym]),
-    by simpa [litE, nexpr_eval] using op t (by simp [ccxWindow, cczRotsSym]),
+  exact ⟨by simpa [litE, nexpr_eval] using! op a (by simp [ccxWindow, cczRotsSym]),
+    by simpa [litE, nexpr_eval] using! op b (by simp [ccxWindow, cczRotsSym]),
+    by simpa [litE, nexpr_eval] using! op t (by simp [ccxWindow, cczRotsSym]),
     fun x hx ↦ hax' x (List.mem_append_right _ hx)⟩
 
 /-- One rotation's own template has the claim. -/
@@ -403,18 +403,18 @@ theorem W.select1 (env : VarEnv) (off : Nat) (σ : Cursor) (r : RotSym) (n mn : 
   · have h := W.block (genv := genv) env off σ [r] n mn
       (fun x hx ↦ by rw [List.mem_singleton] at hx; subst hx; exact hp)
       (fun x hx ↦ by rw [List.mem_singleton] at hx; subst hx; exact hax)
-    simpa [blockList, QParamPPMAST.seqAll] using h
+    simpa [blockList, QParamPPMAST.seqAll] using! h
   · have h := W.synth (genv := genv) env off σ n mn [r]
       (fun x hx ↦ by rw [List.mem_singleton] at hx; subst hx; exact hs)
       (fun x hx ↦ by rw [List.mem_singleton] at hx; subst hx; exact hax)
-    simpa [blockList, QParamPPMAST.seqAll] using h
+    simpa [blockList, QParamPPMAST.seqAll] using! h
 
 theorem W.cons {env : VarEnv} {off : Nat} {x : QParamPPMAST} {L : List QParamPPMAST}
     (hx : W genv ae D env off x) (hL : W genv ae D env off (QParamPPMAST.seqAll L)) :
     W genv ae D env off (QParamPPMAST.seqAll (x :: L)) := by
   cases L with
-  | nil => simpa [QParamPPMAST.seqAll] using hx
-  | cons y ys => simpa [QParamPPMAST.seqAll] using W.seq hx hL
+  | nil => simpa [QParamPPMAST.seqAll] using! hx
+  | cons y ys => simpa [QParamPPMAST.seqAll] using! W.seq hx hL
 
 /-- Rotations' own templates, then a block that has the claim. -/
 theorem W_selects (env : VarEnv) (off : Nat) (σ : Cursor) :
@@ -422,12 +422,12 @@ theorem W_selects (env : VarEnv) (off : Nat) (σ : Cursor) :
       W genv ae D env off (QParamPPMAST.seqAll (blockList σ (n + Block.anc (xs.map select))
         (mn + Block.recs (xs.map select)) B)) →
       W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (xs.map select ++ B)))
-  | [], n, mn, B, _, h => by simpa [Block.anc, Block.recs] using h
+  | [], n, mn, B, _, h => by simpa [Block.anc, Block.recs] using! h
   | x :: xs, n, mn, B, hax, h => by
       simp only [List.map_cons, List.cons_append, blockList]
       exact W.cons (W.select1 env off σ x n mn (hax x (by simp)))
         (W_selects env off σ xs _ _ (fun y hy ↦ hax y (by simp [hy]))
-          (by simpa [Block.anc, Block.recs, Nat.add_assoc] using h))
+          (by simpa [Block.anc, Block.recs, Nat.add_assoc] using! h))
 
 /-- **Every block P5 lays, with or without `S-CCZ`, the Toffoli window rule (`S-CCX` or `S-ACCX`,
 with or without the open window) and the cat form's rules, has the claim** when the run's
@@ -447,7 +447,7 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
         have hmx' : matchCcx d tof.opens (r :: rs) = some ((a, b, t), rest) := by
           cases hw : tof.window
           · simp [hw] at hmx
-          · simpa [hw] using hmx
+          · simpa [hw] using! hmx
         obtain ⟨oa, ob, ot, hrest⟩ := matchCcx_axes hmx' hax
         have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
             tof.tmpl a b t :: selectRunR ccz tof d read fuel rest := by
@@ -490,9 +490,9 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
         have head : W genv ae D env off (Tmpl.inst (.add σ.anc (.lit n))
             (.add σ.recd (.lit mn)) (.cczTel a b c)) :=
           ⟨_, ⟨_, inst_ccz genv ae env 0 _ _ a b c⟩, ccz_DOK _ _ _ _ _
-            (by simpa [litE, nexpr_eval] using op a (by simp [cczRotsSym]))
-            (by simpa [litE, nexpr_eval] using op b (by simp [cczRotsSym]))
-            (by simpa [litE, nexpr_eval] using op c (by simp [cczRotsSym]))⟩
+            (by simpa [litE, nexpr_eval] using! op a (by simp [cczRotsSym]))
+            (by simpa [litE, nexpr_eval] using! op b (by simp [cczRotsSym]))
+            (by simpa [litE, nexpr_eval] using! op c (by simp [cczRotsSym]))⟩
         exact W.cons head (W_selectRunR env off σ true tof d read fuel rest _ _
           (fun x hx ↦ hax' x (List.mem_append_right _ hx)))
       | none =>
@@ -520,7 +520,7 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
             simp only [groundRot, List.mem_map] at hf
             obtain ⟨g, hg, rfl⟩ := hf
             have := hax' qx (by simp) g hg
-            exact ⟨this.1, by simpa [litF, litE, nexpr_eval] using this.2⟩)⟩
+            exact ⟨this.1, by simpa [litF, litE, nexpr_eval] using! this.2⟩)⟩
         exact W.cons hq (W.cons hx (W_selectRunR env off σ ccz tof d read fuel rest _ _
           (fun x hx ↦ hax' x (by simp [hx]))))
       | none =>

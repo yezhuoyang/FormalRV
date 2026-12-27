@@ -32,7 +32,7 @@ theorem equal_eval {a b : IdxExpr} (accepted : equal a b = true)
   rcases Bool.or_eq_true_iff.mp accepted with direct | folded
   · exact congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp direct)
   · have same := congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp folded)
-    simpa only [ArtifactSurface.foldIndex_correct] using same
+    simpa only [ArtifactSurface.foldIndex_correct] using! same
 
 def admit (file : File) : Option Resolved :=
   match declared file.progFormals with

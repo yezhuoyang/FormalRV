@@ -47,14 +47,14 @@ theorem HistoryReceipt.returned
   obtain ⟨input, inputMember, history, related⟩ := receipt.histories output member
   refine ⟨input, inputMember, history, related, ?_⟩
   have portShape : history.ports.map Prod.fst = result.after.bindings.ports := by
-    simpa only [empty, List.append_nil] using related.ports.symm
+    simpa only [empty, List.append_nil] using! related.ports.symm
   have recordShape : history.records.map Prod.fst = result.after.bindings.records := by
-    simpa only [empty, List.append_nil] using related.records.symm
+    simpa only [empty, List.append_nil] using! related.records.symm
   have preserved := CallReturnContext.preservation env callerCtx callerBase callerState caller
     callerValid args recordBase result.after.bindings.next history.ports history.records
-    (by simpa only [families input inputMember] using related.valid.ports)
+    (by simpa only [families input inputMember] using! related.valid.ports)
     related.valid.records
-  simpa only [portShape, recordShape] using preserved
+  simpa only [portShape, recordShape] using! preserved
 
 structure ReturnReceipt (cfg : Config) (env : Environment) (args : List (String × IdxExpr))
     (ctx : Instrument.Context) (decls : List (String × String × Nat))

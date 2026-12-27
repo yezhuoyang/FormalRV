@@ -65,14 +65,14 @@ theorem clause_of_table_at (F : Nat) (c : Ctx) (v : String → Nat)
   have hnwc : ((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).lookupVar "numWinMul" =
       (v "numWinMul" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "pass" "numWinMul" _ rfl,
-      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using hv "numWinMul"
+      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using! hv "numWinMul"
   rw [evalF_var_any, hnwc, toN_natCast]
   intro k hk
   have htsc : (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"
       (k : ℂ)).lookupVar "tSize" = (v "tSize" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "k" "tSize" _ rfl,
       lookupVar_withVar_ne _ "pass" "tSize" _ rfl, lookupVar_withVar_ne _ "m" "tSize" _ rfl]
-      using hv "tSize"
+      using! hv "tSize"
   rw [evalF_var_any, htsc, toN_natCast]
   intro a ha
   set c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k" (k : ℂ)).withVar "a"
@@ -144,7 +144,7 @@ theorem clause_of_tbound (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ha, toN_natCast]
     exact hT j
   have hW : cj.lookupVar "W" = (v "W" : ℂ) := by
-    simpa [cj, Ctx.withVar, Ctx.lookupVar] using hv "W"
+    simpa [cj, Ctx.withVar, Ctx.lookupVar] using! hv "W"
   exact holds_lt _ _ _ _ _ _ _ hread
     (valN_pow _ _ _ _ _ 2 (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW)) (hb j hj)
 
@@ -180,23 +180,23 @@ theorem clause_of_phase (F we wm W mults count ts : Nat) (c : Ctx) (T tb : Nat �
   let cb := c.withVar "b" (b : ℂ)
   intro i hi'
   rw [valN_toN (valN_var _ _ cb _ W (by
-    simpa [cb, Ctx.withVar, Ctx.lookupVar] using hW))] at hi'
+    simpa [cb, Ctx.withVar, Ctx.lookupVar] using! hW))] at hi'
   let ci := cb.withVar "i" (i : ℂ)
   have hwei : ci.lookupVar "wExp" = (we : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hwe
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hwe
   have hwmi : ci.lookupVar "wMul" = (wm : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hwm
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hwm
   intro lo hlo'
   rw [valN_toN (halfValue ci hwei hwmi)] at hlo'
   let cil := ci.withVar "lo" (lo : ℂ)
   have hweil : cil.lookupVar "wExp" = (we : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwei
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwei
   have hwmil : cil.lookupVar "wMul" = (wm : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwmi
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwmi
   have hWil : cil.lookupVar "W" = (W : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using hW
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! hW
   have htil : cil.lookupVar "tSize" = (ts : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using ht
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! ht
   have hbil : cil.lookupVar "b" = (b : ℂ) := by
     simp [cil, ci, cb, Ctx.withVar, Ctx.lookupVar]
   have hiil : cil.lookupVar "i" = (i : ℂ) := by
@@ -236,9 +236,9 @@ theorem clause_of_prime (F : Nat) (high : Bool) (d N : Nat) (c : Ctx)
   intro a ha
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
   have haV : SExpr.evalF ResourceProof.geDefs (F + 1) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   by_cases h2 : a < 2
@@ -293,11 +293,11 @@ theorem clause_of_primeO (F : Nat) (high : Bool) (d m N : Nat) (c : Ctx)
   intro a ha
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
   have hma : ca.lookupVar "ehM" = (m : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hM
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hM
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
   have haV : SExpr.evalF newDefs (F + 2) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   by_cases h2 : a < 2

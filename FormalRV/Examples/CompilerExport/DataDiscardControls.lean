@@ -21,7 +21,7 @@ def ports (negative : Bool) := CanonicalPreparationChart.boundedPorts (width neg
 theorem injective (negative : Bool) : Function.Injective (ports negative) := by
   intro i j he
   apply Fin.ext
-  simpa only [ports, CanonicalPreparationChart.boundedPorts, Nat.zero_add] using congrArg Fin.val he
+  simpa only [ports, CanonicalPreparationChart.boundedPorts, Nat.zero_add] using! congrArg Fin.val he
 
 theorem outside (negative : Bool) (destination : Nat) :
     ∀ i, (ports negative i).val ≠ 3 + destination := by

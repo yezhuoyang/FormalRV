@@ -118,10 +118,10 @@ theorem release_cells (dim k ab pp cb a : Nat)
       · intro j hj
         apply hf (cb + j, false)
         apply List.mem_append_right
-        exact (zeroCells_mem ..).mpr ⟨j, by simpa [relBandWidth] using hj, rfl⟩
+        exact (zeroCells_mem ..).mpr ⟨j, by simpa [relBandWidth] using! hj, rfl⟩
     obtain ⟨hfa, hfv, hfr⟩ := read f hf
     obtain ⟨hga, hgv, hgr⟩ := read g hg
-    rw [release_pair dim k ab pp cb hsep hcb (by simpa [relBandWidth] using hfit)
+    rw [release_pair dim k ab pp cb hsep hcb (by simpa [relBandWidth] using! hfit)
       f g a a hfa hga hfv hgv hfr hgr]
     apply satCells_smul
     apply mix_preserves_cells
@@ -250,7 +250,7 @@ private def witnessCtx (k : Nat) : Ctx :=
 theorem witness_tree_value (F : Nat) :
     SExpr.evalF gDefsHere (F + 2) ((witnessCtx 2).withVar "a" 3) pprWordE = 15 := by
   have h := word_value F ((witnessCtx 2).withVar "a" 3) 2 3 rfl rfl
-  simpa only [show ppWordN 3 2 = 15 from rfl] using h
+  simpa only [show ppWordN 3 2 = 15 from rfl] using! h
 
 
 #verify_clean release_cells

@@ -60,7 +60,7 @@ theorem source_descending
   rw [reverse, List.map_map]
   simpa only [SourceComposition.expansion, tree, DynamicPreparationMatch.spine,
     ParametricExpansion.spine_sequence, List.append_nil, List.range'_eq_map_range, List.map_map,
-    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using
+    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using!
       result
 
 theorem histories
@@ -120,7 +120,7 @@ theorem histories
       (result.iteration_ready env ready i inside) result.fresh data positive rounds
       (result.lexical env held names i inside).1 (result.lexical env held names i inside).2 fuel
       (steps i inside).1
-  · simpa only [Nat.sub_self] using finalValid
+  · simpa only [Nat.sub_self] using! finalValid
 
 structure ExitBounds (env : Environment) (endPosition : ReservationTraversal.Bases)
     (cursor : Cursor) : Prop where

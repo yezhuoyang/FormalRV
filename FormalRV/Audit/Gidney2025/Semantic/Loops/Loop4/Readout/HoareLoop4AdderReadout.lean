@@ -194,7 +194,7 @@ theorem addback_input (v : String → Nat) (h : StepGuard v) (b : Nat) :
       rcases List.mem_append.mp hp with hp | hp
       · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp
         exact List.mem_map.mpr ⟨k, List.mem_range.mpr (by omega), rfl⟩
-      · have he : p = (nextBase v + v "f", false) := by simpa using hp
+      · have he : p = (nextBase v + v "f", false) := by simpa using! hp
         subst p
         exact List.mem_map.mpr ⟨v "f", List.mem_range.mpr (by omega), rfl⟩
 

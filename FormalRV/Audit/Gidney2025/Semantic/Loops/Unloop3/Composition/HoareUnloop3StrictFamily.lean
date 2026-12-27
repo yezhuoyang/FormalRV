@@ -148,7 +148,7 @@ theorem lookup_sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout
     ⟨by omega, by unfold release; omega, hfitS⟩
   have carry (f : Nat → Bool) (hf : mxSubInput v (outTable v aenv table) f) :
       ∀ j, j ≤ v "ell" - 1 + 1 → f (v "helpBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using hf.1 j (by omega)
+    simpa only [Nat.add_assoc] using! hf.1 j (by omega)
   have stage := marginal_stage (lkRecs v) (subRecs v) hlkdim hsbdim
     (mxSubInput v (outTable v aenv table))
     (fun f f' hoff hf ↦ by
@@ -572,7 +572,7 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   have hl := lookup_layout v h (v "tOff") (v "cb") hcb hfit
   have hpost := mx_lookup_post_input v h (arrAt aenv "Tanf") table f hpp hrec hin
   have hc : ∀ j, j ≤ v "ell" - 1 + 1 → Lk (v "helpBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using hpost.1 j (by omega)
+    simpa only [Nat.add_assoc] using! hpost.1 j (by omega)
   have keep (q : Nat) (hq : q < v "dim") (hlo : v "ppBase" + 2 ^ (2 * v "w3") ≤ q)
       (hhi : v "helpBase" + 3 * (v "ell" + 2) ≤ q) : lsLabel v aenv f q = f q := by
     unfold lsLabel
@@ -1177,7 +1177,7 @@ theorem lsLabel_keep (q : Nat) (hq : q < v "dim")
   have hc : ∀ j, j ≤ v "ell" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "helpBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar j (by omega)
+    simpa only [Nat.add_assoc] using! hcar j (by omega)
   unfold lsLabel
   rw [final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -1208,7 +1208,7 @@ theorem lsLabel_rail1 (j : Nat) (hj : j < v "ell" + 1) :
       (fun j hj ↦ by change j < v "ell" + 1 at hj; change w ≠ v "helpBase" + 3 * j; exact hwr j hj)
   have hc : ∀ i, i ≤ v "ell" - 1 + 1 → Lk (v "helpBase" + 3 * i + 2) = false := fun i hi ↦ by
     rw [keepLk _ (by omega) (by omega) (fun k hk ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar i (by omega)
+    simpa only [Nat.add_assoc] using! hcar i (by omega)
   have ha0 : ∀ i, i ≤ v "ell" - 1 + 1 →
       Lk (v "helpBase" + 3 * i) = (anf1 v aenv (addrW v f)).testBit i := by
     intro i hi
@@ -1276,12 +1276,12 @@ theorem s14LabelL_facts (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "el
     rw [update_neq _ _ _ _ (by unfold fixup; omega)]
     have := addback_helper v h u r.val (result (v "ell") (v "modulus") (accW v u)) m.val k 0 hk
       (by decide)
-    simpa using this
+    simpa using! this
   · unfold s14LabelL
     rw [update_neq _ _ _ _ (by unfold fixup; omega)]
     have := addback_helper v h u r.val (result (v "ell") (v "modulus") (accW v u)) m.val k 1 hk
       (by decide)
-    simpa using this
+    simpa using! this
   · apply bitWord_congr
     intro t ht
     show s14LabelL v r m u (v "addrBase" + t) = u (v "addrBase" + t)

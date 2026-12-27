@@ -86,9 +86,9 @@ def plan (count exponent : Nat) : DynamicReplay.Plan code target.mergedDecls
     (fun _ ↦ [cursor count exponent])
     (fun i ↦ [.atom (.rotation (request exponent i))]) (fun i _ ↦ by
       simpa only [context, Instrument.Context.index,
-        nexpr_eval, Nat.zero_add] using steps i)
+        nexpr_eval, Nat.zero_add] using! steps i)
   simpa only [tree, DynamicPreparationMatch.spine, ParametricExpansion.spine_sequence,
-    List.map_map, List.append_nil, bodyTree] using loop
+    List.map_map, List.append_nil, bodyTree] using! loop
 
 #verify_clean target_expanded
 #verify_clean plan

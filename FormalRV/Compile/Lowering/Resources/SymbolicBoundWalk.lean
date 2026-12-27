@@ -78,7 +78,7 @@ def foldUpper (c : Certificate v lo hi x) : Certificate v lo hi x where
   upper_free := BoundNormalization.fold_free v c.upper c.upper_free
   bounds := by
     intro env arrays i hl hh
-    simpa only [ArtifactSurface.foldIndex_correct] using c.bounds env arrays i hl hh
+    simpa only [ArtifactSurface.foldIndex_correct] using! c.bounds env arrays i hl hh
 
 def generate (v : String) (lo hi x : IdxExpr) : Option (Certificate v lo hi x) :=
   if free : absent v x = true then some (unchanged x free)

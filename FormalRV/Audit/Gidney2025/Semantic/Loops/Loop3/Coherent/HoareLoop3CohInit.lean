@@ -132,7 +132,7 @@ theorem in_bands :
     evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) ha) (vv "W3b")
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
+  · simpa using! wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
   · rw [HoareUnloop3Coherent.dlogFullBand, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + 1)
       (v "dlogBase" + 1 + 3 * (v "W3a" * v "w3")) 3
       (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (lit 1))

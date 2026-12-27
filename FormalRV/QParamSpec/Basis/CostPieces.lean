@@ -97,7 +97,7 @@ private theorem cost_of_unrolled {aenv : ArrEnv} {cenv : VarEnv} {n : Nat}
   induction N with
   | zero =>
     intro vs h
-    have hv : vs = [] := by simpa using h.symm
+    have hv : vs = [] := by simpa using! h.symm
     subst hv
     rfl
   | succ N ihN =>
@@ -106,7 +106,7 @@ private theorem cost_of_unrolled {aenv : ArrEnv} {cenv : VarEnv} {n : Nat}
     obtain ⟨v1, v2, rfl, h1, h2⟩ := List.map_eq_append_iff.mp h.symm
     rw [FormalRV.QParam.unrollAsc_succ, total_append]
     refine cost_seq (ihN v1 h1.symm) (hk N v2 ?_)
-    simpa using h2.symm
+    simpa using! h2.symm
 
 /-- **A program costs the sum of its parts.** If the parts of the elaboration of `c` cost `vs`, in
     order, the elaborated `c` costs their total. -/
@@ -218,11 +218,11 @@ theorem cost?_of_pieces {genv : GadgetEnv} {aenv : ArrEnv} (opened : List String
   apply List.ext_getElem
   · simp [hlen]
   · intro i h1 h2
-    have hi : i < vs.length := by simpa using h2
-    have hi' : i < (pieces genv aenv opened d f env c).length := by simpa using h1
+    have hi : i < vs.length := by simpa using! h2
+    have hi' : i < (pieces genv aenv opened d f env c).length := by simpa using! h1
     have hpi := h i hi
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi',
       List.getElem?_eq_getElem hi, Option.getD_some] at hpi
-    simpa using hpi
+    simpa using! hpi
 
 end FormalRV.QParamSpec.BasisCostPieces

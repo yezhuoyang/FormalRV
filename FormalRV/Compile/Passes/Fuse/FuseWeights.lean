@@ -109,7 +109,7 @@ theorem sum_prodL : ∀ (Ls : List (List α)) (fs : List (α → ℂ)), fs.lengt
     ((prodL Ls).map (prodEval fs)).sum = (List.zipWith (fun f L ↦ (L.map f).sum) fs Ls).prod
   | [], [], _ => by simp [prodL, prodEval]
   | L :: Ls, f :: fs, h => by
-      have ih := sum_prodL Ls fs (by simpa using h)
+      have ih := sum_prodL Ls fs (by simpa using! h)
       have hin : ∀ a, (((prodL Ls).map (a :: ·)).map (prodEval (f :: fs))).sum =
           f a * ((prodL Ls).map (prodEval fs)).sum := by
         intro a

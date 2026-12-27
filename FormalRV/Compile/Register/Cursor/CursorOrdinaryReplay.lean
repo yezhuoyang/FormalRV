@@ -55,7 +55,7 @@ theorem correct
     h block before.addressing = CursorRegister.observation c h block at ho
   constructor
   · simpa only [GuardedObservation.observe, DynamicReplay.tracked, hu, List.map_map,
-      Function.comp_def, ho] using he.1
+      Function.comp_def, ho] using! he.1
   · intro next hn
     obtain ⟨output, hm, rfl⟩ := List.mem_map.mp hn
     exact ⟨hu, he.2 output hm⟩

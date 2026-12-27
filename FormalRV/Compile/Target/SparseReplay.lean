@@ -79,7 +79,7 @@ theorem Plan.erases (plan : Plan code decls before source target after)
       simp only [Plan.run, GuardedTargetExecution.sequence, GuardedTargetExecution.run,
         List.flatMap_singleton', List.all_cons, List.all_nil, Bool.and_true]
       split
-      · simpa only [DynamicReplay.target_run_spine] using ih state
+      · simpa only [DynamicReplay.target_run_spine] using! ih state
       · rfl
 
 theorem Plan.cursors (plan : Plan code decls before source target after)

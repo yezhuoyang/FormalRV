@@ -155,7 +155,7 @@ theorem branch_trace_of (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     intro q hq i hi
     unfold W6 at hq
     rcases List.mem_append.mp hq with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using! h)
       simp only [Q1, HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega

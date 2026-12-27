@@ -269,7 +269,7 @@ theorem tmpl_allocated (cfg : Placement) (st : ACursor) (ae : ArrEnv) (dim : Nat
       (.add (.lit bb) (.lit 2)) r r rfl rfl rfl
       (by simp only [nexpr_eval])
       (fun _ ↦ by simp only [nexpr_eval]) rfl rfl ρ).symm)
-    simpa only [tmplList, tmplAfter, PrimitiveRotation.command, hz] using hh
+    simpa only [tmplList, tmplAfter, PrimitiveRotation.command, hz] using! hh
 
 theorem tmplAfter_base (cfg : Placement) (st : ACursor) (ae : ArrEnv) (env : VarEnv)
     (m : Nat → GExpr) (r : RotSym) (hd : PrimitiveRotation.depth r ≤ 3) :
@@ -347,7 +347,7 @@ theorem Inst.seqAll_cons {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {x :
   cases L with
   | nil =>
     rw [Inst.nop_inv hL, List.append_nil]
-    simpa [QParamPPMAST.seqAll] using hx
+    simpa [QParamPPMAST.seqAll] using! hx
   | cons y L =>
     obtain ⟨f, hf⟩ := hx
     obtain ⟨g, hg⟩ := hL
@@ -414,7 +414,7 @@ theorem inst_block (genv : PPMGadgetEnv) (σ : Cursor) :
       simp only [List.map_cons, blockList, groundBlock]
       refine Inst.seqAll_cons ?_ (inst_block genv σ rs _ _ (fun x hx ↦ hp x (by simp [hx])))
       rw [inst_eq_tmplList _ _ r hr.1 hr.2]
-      exact ⟨16, by simpa [gkeys] using inst_tmpl genv ae env 0 _ _ _ (keyOf _) r hr.2⟩
+      exact ⟨16, by simpa [gkeys] using! inst_tmpl genv ae env 0 _ _ _ (keyOf _) r hr.2⟩
 
 /-- **The scoper on a ground block.** -/
 theorem scopeL_block (genv : PPMGadgetEnv) (F : Nat) (σ : Cursor) :
@@ -438,7 +438,7 @@ theorem scopeL_block (genv : PPMGadgetEnv) (F : Nat) (σ : Cursor) :
         (fun x hx ↦ hq x (by simp [hx]))
       have h := scopeL_append genv (F + 17) _ _ _ _ _ _ _ _ _ _ h1 h2
       simpa [groundBlock, scopedBlock, ScopedRunAllocation.preparationCount,
-        ScopedRunAllocation.finalMap, Nat.add_assoc] using h
+        ScopedRunAllocation.finalMap, Nat.add_assoc] using! h
 
 theorem blockAfter_base (cfg : Placement) (recd : GExpr) (e : VarEnv) :
     ∀ (rs : List RotSym) (st : ACursor) (mn : Nat),
@@ -467,7 +467,7 @@ theorem groundBlock_allocated (cfg : Placement) (hc : ClosedCfg cfg ae) (dim : N
         (rightCommand (stages cfg env ae dim (ScopedRunAllocation.items cfg site stL rs)))
   | [], _, _, stN, _, _, _, _, _ => by
       simpa [scopedBlock, blockAfter, ScopedRunAllocation.items, stages, rightCommand,
-        QParamPPMAST.seqAll] using AllocatedAs.nop cfg stN ae dim []
+        QParamPPMAST.seqAll] using! AllocatedAs.nop cfg stN ae dim []
   | r :: rs, bb, mn, stN, stL, site, hp, hsite, hst => by
       have hr := hp r (by simp)
       obtain ⟨h01, h23, h45⟩ := gkeys_distinct env ae recd mn
@@ -491,7 +491,7 @@ theorem groundBlock_allocated (cfg : Placement) (hc : ClosedCfg cfg ae) (dim : N
           simp [ScopedRunAllocation.items, stages, rightCommand, PrimitiveRotation.step]
       | cons s ss =>
           simpa [ScopedRunAllocation.items, stages, rightCommand, PrimitiveRotation.step]
-            using happ
+            using! happ
 
 end Block
 

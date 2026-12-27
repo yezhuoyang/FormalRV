@@ -180,10 +180,10 @@ theorem same_ovr_iff {slot FS : CReg → Nat → Prop} (hs : ∀ reg i, slot reg
   · intro h reg i hf
     have := h reg i hf
     have hn : ¬ slot reg i := fun h' => hf (hs _ _ h')
-    simpa [ovr, hn] using this
+    simpa [ovr, hn] using! this
   · intro h reg i hf
     have hn : ¬ slot reg i := fun h' => hf (hs _ _ h')
-    simpa [ovr, hn] using h reg i hf
+    simpa [ovr, hn] using! h reg i hf
 
 /-- The atoms of a window that is oblivious to the slots: every atom is, and no `when` or `when !`
 reads one. -/
@@ -333,10 +333,10 @@ theorem same_write_iff {FS : CReg → Nat → Prop} {reg : CReg} {i : Nat} (hFS 
   constructor
   · intro h reg' i' hn
     have : ¬ (reg' = reg ∧ i' = i) := fun ⟨h1, h2⟩ => hn (h1 ▸ h2 ▸ hFS)
-    simpa [writeRec, this] using h reg' i' hn
+    simpa [writeRec, this] using! h reg' i' hn
   · intro h reg' i' hn
     have : ¬ (reg' = reg ∧ i' = i) := fun ⟨h1, h2⟩ => hn (h1 ▸ h2 ▸ hFS)
-    simpa [writeRec, this] using h reg' i' hn
+    simpa [writeRec, this] using! h reg' i' hn
 
 @[simp] theorem kraus_measP (K : AtomK d) (ctx : Context) (ps : List PFactorS) (dst : CSite) (r : Recs) :
     kraus K ctx (.measP ps dst) r = K ctx (.measP ps dst) r := rfl

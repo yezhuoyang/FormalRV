@@ -345,7 +345,7 @@ theorem body_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (hD : 2 ≤ v 
     Option.map_some, Option.getD_some, Nat.sub_zero]
   rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ (v "W1")
-    (fun j _ ↦ by simpa only [Nat.zero_add] using iteration_lower_parent (G + 1) v j aenv hD)
+    (fun j _ ↦ by simpa only [Nat.zero_add] using! iteration_lower_parent (G + 1) v j aenv hD)
 
 #verify_clean parsed_pp
 #verify_clean parsed_table

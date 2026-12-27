@@ -68,7 +68,7 @@ noncomputable def sourceDerivation (count columns exponent : Nat) :
     (fun _ ↦ [cursor count columns exponent])
     (fun j ↦ [.atom (.rotation (request exponent (i * columns + j)))]) (fun j _ ↦ by
       simpa only [context, Instrument.Context.index,
-        nexpr_eval, Nat.zero_add] using steps i j)
+        nexpr_eval, Nat.zero_add] using! steps i j)
   have outer := SourceComposition.Derivation.range
     (code := code) (decls := []) (gadgets := source.gadgets) (fuel := 8)
     (ctx := CheckedExecution.sourceContext (environment count columns exponent))
@@ -81,11 +81,11 @@ noncomputable def sourceDerivation (count columns exponent : Nat) :
       simpa only [innerTree, DynamicPreparationMatch.spine, ParametricExpansion.spine_sequence,
         bodyTree, List.append_nil, List.map_map, Instrument.Context.index,
         CheckedExecution.sourceContext, environment, nexpr_eval,
-        Nat.zero_add, Nat.sub_zero] using inner i)
+        Nat.zero_add, Nat.sub_zero] using! inner i)
   simpa only [tree, DynamicPreparationMatch.spine, ParametricExpansion.spine_sequence,
     List.append_nil, List.map_map, Instrument.Context.index, CheckedExecution.sourceContext,
     environment,
-    nexpr_eval, Nat.sub_zero] using outer
+    nexpr_eval, Nat.sub_zero] using! outer
 
 def targetDerivation (count columns exponent : Nat) :
     TargetComposition.Derivation target.gadgets 256 8

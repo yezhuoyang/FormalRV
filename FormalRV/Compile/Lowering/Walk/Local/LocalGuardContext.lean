@@ -39,9 +39,9 @@ theorem Invariant.close_taken (valid : Invariant cfg env ctx result.after cursor
   refine { valid with bindings := ⟨⟨valid.bindings.scope.scalars, valid.bindings.scope.arrays,
     valid.bindings.scope.placement, ?_⟩, ?_, valid.bindings.reserved⟩ }
   · rw [close_ports portShape]
-    exact GuardExports.ports_taken (by simpa only [portShape] using valid.bindings.scope.ports)
+    exact GuardExports.ports_taken (by simpa only [portShape] using! valid.bindings.scope.ports)
   · rw [close_records recordShape]
-    exact GuardExports.records_taken (by simpa only [recordShape] using valid.bindings.records)
+    exact GuardExports.records_taken (by simpa only [recordShape] using! valid.bindings.records)
 
 theorem Invariant.close_skipped (valid : Invariant cfg env ctx before cursor)
     (extension : Growth env before result)

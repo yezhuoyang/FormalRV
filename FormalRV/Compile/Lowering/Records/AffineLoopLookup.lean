@@ -124,8 +124,8 @@ theorem readSites_sound (count : Nat) (entries : Nat → Entry) (certain : Nat �
           cases value with
           | none =>
               exact ih (fun s hs ↦ executes s (by simp [hs]))
-                (by simpa [readSites, found, Except.bind, Bind.bind] using accepted)
-          | some pair => simpa [readSites, found, Except.bind, Bind.bind] using accepted
+                (by simpa [readSites, found, Except.bind, Bind.bind] using! accepted)
+          | some pair => simpa [readSites, found, Except.bind, Bind.bind] using! accepted
 
 def resolve (count : Nat) (sites : List Nat) (entries : Nat → Entry) (certain : Nat → Bool)
     (pairs : Nat → Nat → TargetExecution.Pair) (reg : CReg) (index : Nat) :

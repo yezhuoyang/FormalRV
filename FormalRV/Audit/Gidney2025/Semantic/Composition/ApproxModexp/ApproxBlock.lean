@@ -54,7 +54,7 @@ theorem famIn_vector :
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
@@ -81,14 +81,14 @@ theorem famOut_vector :
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hmb : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "maskBits"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb))]
   apply Finset.sum_congr rfl
@@ -125,7 +125,7 @@ theorem famIn_wires_sub (q : Nat) (hq : q ∈ Ket.wires gDefs FL c famIn) :
 theorem famIn_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (actx c (0, 0)) aIn) :
     q ∈ Ket.wires gDefs FL c famIn := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")
@@ -156,10 +156,10 @@ theorem famOut_wires_sub (q : Nat) (hq : q ∈ Ket.wires gDefs FL c famOut) :
 theorem famOut_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (pctx c (0, 0, 0)) aOut) :
     q ∈ Ket.wires gDefs FL c famOut := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
   have hmb : ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "maskBits"
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")

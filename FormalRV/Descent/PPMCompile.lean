@@ -579,7 +579,7 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       have h2 : x ≠ anc := by omega
       have h3 : y ≠ anc := by omega
       have h4 : c ≠ anc := by omega
-      have hct : t ≠ c := by simpa [avoids] using hav
+      have hct : t ≠ c := by simpa [avoids] using! hav
       have hct' : c ≠ t := fun h => hct h.symm
       have hxt : x ≠ t := by simp [opsOK] at hops; tauto
       funext i

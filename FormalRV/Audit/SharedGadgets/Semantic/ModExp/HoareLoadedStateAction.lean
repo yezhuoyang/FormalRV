@@ -102,7 +102,7 @@ theorem multiplicationAction_words (we wm n pb wb eb m count ts e x y : Nat)
         (pb + k * wm) wb (((2 * m + 0) * count + k) * ts) T g) f)
       hcover (Or.inr hpw) hpe he hx
       hfirst.2.2 hfirst.2.1 hfirst.1
-    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_true] using
+    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_true] using!
       And.intro hsecond.2.1 hsecond.1
   · have hm0 : m % 2 = 1 := by omega
     have hm' : (m + 1) % 2 = 0 := by omega
@@ -117,7 +117,7 @@ theorem multiplicationAction_words (we wm n pb wb eb m count ts e x y : Nat)
         (wb + k * wm) pb (((2 * m + 0) * count + k) * ts) T g) f)
       hcover (Or.inl hpw) hwe he hy
       hfirst.2.2 hfirst.2.1 hfirst.1
-    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_false] using
+    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_false] using!
       And.intro hsecond.1 hsecond.2.1
 
 #verify_clean multiplicationAction_words
@@ -141,7 +141,7 @@ theorem modexp_fold_words (we wm n pb wb eb r count ts e x y : Nat)
   | zero =>
       intro _
       have hzero := state_zero_words n we wm x y e count ts T hx
-      simpa only [List.range_zero, List.foldl_nil, hzero.1, hzero.2] using And.intro hpb hwb
+      simpa only [List.range_zero, List.foldl_nil, hzero.1, hzero.2] using! And.intro hpb hwb
   | succ r ih =>
       intro hexp
       have hprev := ih (fun i hi => hexp i (by nlinarith))
@@ -168,7 +168,7 @@ theorem modexp_fold_words (we wm n pb wb eb r count ts e x y : Nat)
         (Nat.mod_lt _ (Nat.two_pow_pos we)) hp hw hprev.1 hprev.2 hE
       have hword := step_words n we wm (stateN n we wm x y e count ts T r) e r count ts T
       simpa only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-        stateN, hword.1, hword.2] using hnext
+        stateN, hword.1, hword.2] using! hnext
 
 #verify_clean modexp_fold_words
 

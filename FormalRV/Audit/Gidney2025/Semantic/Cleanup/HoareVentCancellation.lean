@@ -63,10 +63,10 @@ theorem cancel (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   refine Triple.conseq ?_ ?_ hb
   · intro ρ hρ
     rw [vc_assumes]
-    exact (assertion_flip F c v hv h false ρ).mpr (by simpa only [vc_ensures] using hρ)
+    exact (assertion_flip F c v hv h false ρ).mpr (by simpa only [vc_ensures] using! hρ)
   · intro ρ hρ
     rw [vc_assumes]
-    exact (assertion_flip F c v hv h true ρ).mp (by simpa only [vc_ensures] using hρ)
+    exact (assertion_flip F c v hv h true ρ).mp (by simpa only [vc_ensures] using! hρ)
 
 /-- The cancellation interface applies to the parsed gadget with the caller's arrays. -/
 theorem parsed_cancel (F G : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)

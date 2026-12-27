@@ -90,14 +90,14 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
           simp [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
       | ok selected =>
           have same : selected.map (fun band ↦ band.at env) = result := by
-            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted
+            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
           have selected := SymbolicRecordLookup.sound env reg index [(entry, taken 0 0)]
             (by intro item member; obtain rfl := List.mem_singleton.mp member; exact known)
             selected found
           have head : RecordLedger.latest reg (env.eval index)
               (writes env (.scalar entry) taken) = result := by
             simpa only [writes, SymbolicRecordLookup.history, List.flatMap_cons,
-              List.flatMap_nil, List.append_nil, same] using selected
+              List.flatMap_nil, List.append_nil, same] using! selected
           rw [RecordLedger.lookup, head]
   | loop family =>
       cases found : SymbolicLoopRecords.resolve (family.context env) family.sites family.entry
@@ -107,8 +107,8 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
       | ok selected =>
           have same : selected.map (fun pair ↦
               (env.eval family.base + pair.1, env.eval family.base + pair.2)) = result := by
-            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted
-          simpa only [writes, same] using SymbolicLoopRecords.lookup (family.context env)
+            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
+          simpa only [writes, same] using! SymbolicLoopRecords.lookup (family.context env)
             family.sites family.entry taken known reg (env.eval index) selected found
             (env.eval family.base) caller
 
@@ -136,13 +136,13 @@ theorem resolve_sound (env : Environment) (reg : CReg) (index : IdxExpr)
           cases selected with
           | some pair =>
               have same : some pair = result := by
-                simpa [resolve, found, Except.bind, Bind.bind] using accepted
+                simpa [resolve, found, Except.bind, Bind.bind] using! accepted
               rw [← same]
               rfl
           | none =>
               exact ih (fun entry member ↦ represented entry (by simp [member]))
                 (by simpa [resolve, found, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                  using accepted)
+                  using! accepted)
 
 def Tracks (env : Environment) (entries : List Export) (records : ExecutionSimulation.Records) :
     Prop :=

@@ -157,14 +157,14 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
       (getRegN z eB E) nW < 2 ^ jL := by
     have h := GERunway.mrAcc_lt T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
       (getRegN z eB E) nW
-    simpa using h
+    simpa using! h
   have hA1 : GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
       (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW < 2 ^ jL := by
     have h := GERunway.mrAcc_lt T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
       (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW
-    simpa using h
+    simpa using! h
   have hY1 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM) (tS := tS) T hTT m 1
     (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL) (getRegN z eB E) nW)
     (getRegN z r0 jL) (getRegN z eB E) hnW hA0 (getRegN_lt _ _ _)

@@ -44,7 +44,7 @@ theorem D1_value (F : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (c
   have hva := HoareLoop1Contract.ampCtx_values cc1 (w1v v) hv1 0
   have hta : ∀ k, (HoareLoop1Contract.ampCtx cc1 (w1v v) 0).lookupArr "Tanf" k =
       (arrAt aenv "Tanf" k : ℂ) := fun k ↦ by
-    simpa [HoareLoop1Contract.ampCtx, Ctx.withVar, Ctx.lookupArr] using ht1 k
+    simpa [HoareLoop1Contract.ampCtx, Ctx.withVar, Ctx.lookupArr] using! ht1 k
   unfold D1
   rw [HoareLoop1Contract.dl_eq_accumulator F _ (w1v v) hva (hr1 0) aenv hta TB hT1 y (dAf TB v y) hy
     (Nat.mod_lt _ (Nat.two_pow_pos _)) (v "W1") le_rfl]

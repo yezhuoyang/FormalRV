@@ -74,7 +74,7 @@ theorem tracked_ports {after : List ScopedPortRelocation.Export}
   rw [family, same, shape]
   simpa only [placed, ScopedPortRelocation.erase, List.map_append, List.map_map,
     SymbolicPorts.history, ScopedPortHistory.writes, List.flatMap_map, Function.comp_def]
-    using appended
+    using! appended
 
 theorem leave (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi
     source) (returnDepth : Nat) (env : Environment) (ctx : Instrument.Context) (cursor : Cursor)
@@ -99,7 +99,7 @@ theorem leave (result : Result cfg scope offset above depth serial caller gadget
   have syndrome := congrArg ReservationTraversal.Bases.syndrome same
   refine ⟨⟨valid.bound.trans (le_of_eq logical.symm), ?_⟩, ?_⟩
   · exact ⟨⟨scalars, arrays, by
-      simpa only [LoopBinderContext.eval_free env binder _ cfg.base result.baseFree] using
+      simpa only [LoopBinderContext.eval_free env binder _ cfg.base result.baseFree] using!
         valid.exact.scope.placement, ports⟩, RecordFamilies.Tracks.empty _ _, rfl,
       valid.exact.family, valid.exact.data⟩
   · exact ⟨fun pair member ↦ record.symm ▸ floors.recordCeiling pair member,

@@ -49,11 +49,11 @@ theorem preservation (env : Environment) (ctx : Instrument.Context) (dataBase : 
   refine ⟨⟨valid.scope.scalars, valid.scope.arrays, valid.scope.placement, ?_⟩, ?_, ?_⟩
   · have tracked := CallReturn.ports env args before.next active.family before.ports
       active.addressing.ancilla valid.scope.ports ports represented
-    simpa [state, cursor, List.map_map, Function.comp_def, valid.reserved] using tracked
+    simpa [state, cursor, List.map_map, Function.comp_def, valid.reserved] using! tracked
   · have tracked := CallReturn.records env args recordBase before.records active
       valid.records records known
     simpa [RecordComposition.Tracks, state, cursor, List.map_map, Function.comp_def]
-      using tracked
+      using! tracked
   · change env.eval before.next + env.eval (CallSubstitution.index args used) = _
     rw [valid.reserved, CallSubstitution.index_eval]
     rfl

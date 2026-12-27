@@ -174,7 +174,7 @@ theorem joint_decode_fst {g : SympGadget} (R S : Realization g)
       = sgn (outR.foldr xor false)
         • bigProj ((R.rows ++ S.rows).map (rowMat g.mergedN)) (outR ++ outS) := by
   rw [List.map_append,
-      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using hR) _ outS,
+      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using! hR) _ outS,
       ← Matrix.mul_assoc, R.decodes hiso hwid outR hR, Matrix.smul_mul]
 
 /-- **AND THE SECOND TARGET, FROM THE SAME MERGE.**  `S`'s operator commutes past `R`'s block
@@ -201,7 +201,7 @@ theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
     exact (SympBridge.isotropic_gives_commuting g.mergedN g.mergedS hwid hiso
       r (R.hsub r hr) t (S.hsub t ht))
   rw [List.map_append,
-      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using hR) _ outS,
+      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using! hR) _ outS,
       ← Matrix.mul_assoc,
       Instr.comm_bigProj (R.rows.map (rowMat g.mergedN)) outR hcomm,
       Matrix.mul_assoc, S.decodes hiso hwid outS hS, Matrix.mul_smul]

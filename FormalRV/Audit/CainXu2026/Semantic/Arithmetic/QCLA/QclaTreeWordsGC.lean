@@ -148,7 +148,7 @@ theorem gBlock_value (de : DefEnv) (hd : GCTreeDefs de) (pv gv a : Nat) :
         intro f
         have h := valN_sub de f cc (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using h
+        simpa using! h
       have hidx : ∀ f, SExpr.evalF de f cc (SExpr.add (.var "a") (SExpr.sub (.var "m") (.lit 1)))
           = ((a + K : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hva f) (hpred f)
       have hrec : SExpr.evalF de (F + (K + 1)) cc
@@ -217,7 +217,7 @@ theorem lowPow_value (de : DefEnv) (hd : GCTreeDefs de) (j : Nat) :
         intro f
         have h := valN_sub de f cc (.var "e") (.lit 1) (K + 1) 1 (hve f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using h
+        simpa using! h
       have hsucc : ∀ f, SExpr.evalF de f cc (SExpr.add (SExpr.sub (.var "e") (.lit 1)) (.lit 1))
           = ((K + 1 : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hpred f) (evalF_lit_any _ _ _ _)
       have hmod : ∀ f, SExpr.evalF de f cc

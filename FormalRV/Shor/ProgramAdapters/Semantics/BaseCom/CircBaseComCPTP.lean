@@ -143,9 +143,9 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
             else b.toBaseCom aenv dim env off) = some C := hC
       by_cases hp : p.eval env aenv
       · rw [ite_eq_left hp] at hCsplit
-        exact iha hf.1 env off (by simpa [wireOK, hp] using hw) C hCsplit
+        exact iha hf.1 env off (by simpa [wireOK, hp] using! hw) C hCsplit
       · rw [ite_eq_right hp] at hCsplit
-        exact ihb hf.2 env off (by simpa [wireOK, hp] using hw) C hCsplit
+        exact ihb hf.2 env off (by simpa [wireOK, hp] using! hw) C hCsplit
   | seq a b iha ihb =>
       intro hlr env off hw C hC
       have hf : lowerReady a = true ∧ lowerReady b = true := by

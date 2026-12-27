@@ -46,7 +46,7 @@ theorem matrix_isometry {n : Nat} (a : Instruction n) : (matrix a)ᴴ * matrix a
   EncoderConjugation.reindex_isometry _ _ (SignedEncoderTensor.placed_isometry n a.gate)
 
 theorem matrix_coisometry {n : Nat} (a : Instruction n) : matrix a * (matrix a)ᴴ = 1 := by
-  simpa only [matrix_undo, Matrix.conjTranspose_conjTranspose] using matrix_isometry (undo a)
+  simpa only [matrix_undo, Matrix.conjTranspose_conjTranspose] using! matrix_isometry (undo a)
 
 def reverse {n : Nat} (gs : List (Instruction n)) := gs.reverse.map undo
 
@@ -73,7 +73,7 @@ theorem word_isometry {n : Nat} (gs : List (Instruction n)) :
 theorem word_coisometry {n : Nat} (gs : List (Instruction n)) :
     SystemControlled.chronologicalProduct (gs.map matrix) *
       (SystemControlled.chronologicalProduct (gs.map matrix))ᴴ = 1 := by
-  simpa only [reverse_matrix, Matrix.conjTranspose_conjTranspose] using
+  simpa only [reverse_matrix, Matrix.conjTranspose_conjTranspose] using!
     word_isometry (reverse gs)
 
 def check {n : Nat} (gs : List (Instruction n)) (r : Row n) : Bool :=
@@ -83,7 +83,7 @@ theorem pullback {n : Nat} (gs : List (Instruction n)) (r : Row n) :
     (SystemControlled.chronologicalProduct (gs.map matrix))ᴴ * observable r *
       SystemControlled.chronologicalProduct (gs.map matrix) =
       observable ((reverse gs).foldl update r) := by
-  simpa only [reverse_matrix, Matrix.conjTranspose_conjTranspose] using word (reverse gs) r
+  simpa only [reverse_matrix, Matrix.conjTranspose_conjTranspose] using! word (reverse gs) r
 
 /-- The checker discharges the zero-state precondition instead of asking callers to assume it. -/
 theorem check_sound {n : Nat} (gs : List (Instruction n)) (r : Row n) (h : check gs r = true) :

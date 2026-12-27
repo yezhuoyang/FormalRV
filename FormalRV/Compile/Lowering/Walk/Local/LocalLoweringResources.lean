@@ -64,7 +64,7 @@ theorem singleton_windows (cfg : Config) (env : Environment) (state : State)
   | error error => simp [ho, Except.bind, Bind.bind] at accepted
   | ok op =>
       have eq : result = ⟨next cfg state op, [⟨state, op⟩]⟩ := by
-        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
+        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
       subst result
       exact step_windows cfg env state op
 
@@ -87,12 +87,12 @@ theorem resource_windows (cfg : Config) (env : Environment) (state : State)
         | ok right =>
             have eq : result = ⟨right.after, left.items ++ right.items⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using accepted.symm
+                using! accepted.symm
             subst result
-            simpa only [Result.bands, List.map_append, collect_append] using
+            simpa only [Result.bands, List.map_append, collect_append] using!
               (firstIH state left hl).append (secondIH left.after right hr)
   all_goals
-    exact singleton_windows cfg env state _ result (by simpa only [lower] using accepted)
+    exact singleton_windows cfg env state _ result (by simpa only [lower] using! accepted)
 
 theorem emitted_bands (cfg : Config) (env : Environment) (result : Result) :
     DynamicFileScope.collect

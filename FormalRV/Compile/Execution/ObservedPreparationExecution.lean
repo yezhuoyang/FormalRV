@@ -80,7 +80,7 @@ theorem Kraus.conjugation (a : Kraus P L) (A : Matrix P P ℂ) (C : Matrix L L �
     a.run (A * ρ * A.conjTranspose) = C * a.run ρ * C.conjTranspose := by
   apply a.sandwich A A.conjTranspose C C.conjTranspose left
   intro i
-  simpa only [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose (left i)
+  simpa only [Matrix.conjTranspose_mul] using! congrArg Matrix.conjTranspose (left i)
 
 variable [DecidableEq L] [DecidableEq P]
 
@@ -278,30 +278,30 @@ theorem ordinaryAtom_natural (logical : LogicalModel L) (physical : OperatorMode
   | @meas ctx qubit destination environment protocol hp hf hr =>
       simpa only [SourceExecution.run, PreparationMatch.sourceLeaf, PreparationMatch.lower,
         PreparationMatch.lift, Except.map, List.map_map, Function.comp_def, observeMemory,
-        liftState, ExecutionLaws.sourceLeaf, hf] using
+        liftState, ExecutionLaws.sourceLeaf, hf] using!
           ordinaryLeaf_natural logical physical code ports (observations ports) ctx (.meas qubit destination) h state
   | @measP ctx factors destination environment protocol hp hf hr =>
       simpa only [SourceExecution.run, PreparationMatch.sourceLeaf, PreparationMatch.lower,
         PreparationMatch.lift, Except.map, List.map_map, Function.comp_def, observeMemory,
-        liftState, ExecutionLaws.sourceLeaf, hf] using
+        liftState, ExecutionLaws.sourceLeaf, hf] using!
           ordinaryLeaf_natural logical physical code ports (observations ports) ctx (.measP factors destination) h state
   | @rotation ctx negative factors exponent magic ancLo ancHi bitLo bitHi request hf hm =>
       simpa only [SourceExecution.run, PreparationMatch.sourceLeaf, PreparationMatch.lower,
         PreparationMatch.lift, Except.map, List.map_map, Function.comp_def, observeMemory,
-        liftState, ExecutionLaws.sourceLeaf, hf] using
+        liftState, ExecutionLaws.sourceLeaf, hf] using!
           ordinaryLeaf_natural logical physical code ports (observations ports) ctx
             (.ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi) h state
   | @frame ctx factors target hf =>
       simpa only [SourceExecution.run, PreparationMatch.sourceLeaf, PreparationMatch.lower,
         PreparationMatch.lift, Except.map, List.map_map, Function.comp_def, observeMemory,
-        liftState, ExecutionLaws.sourceLeaf, hf] using
+        liftState, ExecutionLaws.sourceLeaf, hf] using!
           ordinaryLeaf_natural logical physical code ports (observations ports) ctx (.frameP factors) h state
   | @conditional guardContext site frameContext factors pair target hs hf =>
       simp only [SourceExecution.run, liftState, PreparationMatch.lift]
       split
       · simpa only [PreparationMatch.sourceLeaf, PreparationMatch.lower,
           PreparationMatch.lift, Except.map, List.map_map, Function.comp_def, observeMemory,
-          liftState, ExecutionLaws.sourceLeaf, hf] using
+          liftState, ExecutionLaws.sourceLeaf, hf] using!
             ordinaryLeaf_natural logical physical code ports (observations ports) frameContext (.frameP factors) h state
       · rfl
 

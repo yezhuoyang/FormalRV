@@ -102,7 +102,7 @@ theorem action_bands (ab pp k a : Nat) (hk : 0 < k) (hsep : ab + k ≤ pp)
   have h := ppFold_bands ab pp k a hsep (ppPrefixAct ab pp f) hl hh haddr
     (k - 1) (by omega)
   have he : k - 1 + 1 = k := by omega
-  simpa only [he] using And.intro h.1 h.2.2
+  simpa only [he] using! And.intro h.1 h.2.2
 
 #verify_clean inner_pair
 #verify_clean outer_pair
@@ -124,10 +124,10 @@ theorem command_avoids (dim k ab pp q : Nat) (hk : 0 < k)
     ComAvoids q (command dim ab pp k) := by
   have hpow : 2 ≤ 2 ^ k := Nat.pow_le_pow_right (show (1 : Nat) ≤ 2 by omega) hk
   refine ComAvoids.useq
-    (ComAvoids.embedU _ ((BaseUCom.fresh_X q pp).mp (by simpa using hp 0 (by omega))))
+    (ComAvoids.embedU _ ((BaseUCom.fresh_X q pp).mp (by simpa using! hp 0 (by omega))))
     (ComAvoids.useq
       (ComAvoids.embedU _ ((BaseUCom.fresh_CNOT q ab (pp + 1)).mp
-        ⟨by simpa using ha 0 hk, hp 1 (by omega)⟩)) ?_)
+        ⟨by simpa using! ha 0 hk, hp 1 (by omega)⟩)) ?_)
   apply ComAvoids.foldl_range
   intro t ht
   have hi : 1 + t < k := by omega
@@ -144,7 +144,7 @@ theorem command_avoids (dim k ab pp q : Nat) (hk : 0 < k)
   exact ComAvoids.embedU _ ((BaseUCom.fresh_CCX q (pp + (1 + s)) (ab + (1 + t))
     (pp + (1 + s) + 2 ^ (1 + t))).mp
       ⟨hp _ (by omega), ha _ hi, by
-        simpa only [Nat.add_assoc] using (hp (1 + s + 2 ^ (1 + t)) (by omega))⟩)
+        simpa only [Nat.add_assoc] using! (hp (1 + s + 2 ^ (1 + t)) (by omega))⟩)
 
 #verify_clean command_avoids
 

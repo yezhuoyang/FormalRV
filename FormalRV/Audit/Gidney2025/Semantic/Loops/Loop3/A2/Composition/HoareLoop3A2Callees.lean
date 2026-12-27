@@ -54,7 +54,7 @@ theorem release_values (c : Ctx) (v : String → Nat)
   simpa [releaseContext, releaseValues, HoareAnfCleanupConsume.values,
     HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values, Ctx.lookupVar,
     h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hv n
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hv n
 
 noncomputable def backContext (c : Ctx) (v : String → Nat) : Ctx :=
   { c with vars := (["base", "bits", "cb", "p", "rOff", "w1", "D", "dlogBase"].map
@@ -84,7 +84,7 @@ theorem back_values (c : Ctx) (v : String → Nat)
     HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values, Ctx.lookupVar,
     h0, h1, h2, h3, h4, h5, h6, h7,
     Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4,
-    Ne.symm h5, Ne.symm h6, Ne.symm h7] using hv n
+    Ne.symm h5, Ne.symm h6, Ne.symm h7] using! hv n
 
 theorem copies (K : Nat) (c : Ctx) (v : String → Nat) (high : Bool) :
     Block SemanticProof.gCxCascReq SemanticProof.gDefs (K + (v "w3" + 1))
@@ -134,7 +134,7 @@ theorem back (B : Nat) (c : Ctx) (v : String → Nat)
           (HoareModAddBackPlacement.command (v "dim") (v "helpBase") (v "ell" + 1 - 1)
             (v "modulus") (HoareAnfAddBackConsume.backBase (HoareLoop3A2Lowering.values v) 0)
             (v "rslot" - HoareLoop3A2Lowering.backBase v))) at hh
-  simpa only [Nat.add_sub_cancel, HoareLoop3A2Parameters.back_base] using hh
+  simpa only [Nat.add_sub_cancel, HoareLoop3A2Parameters.back_base] using! hh
 
 #verify_clean sub_values
 #verify_clean release_values

@@ -126,7 +126,7 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
         intro f
         have h := valN_sub de f c' (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using h
+        simpa using! h
       have hrec : SExpr.evalF de (F + (K + 1)) c'
           (SExpr.app "pAnd" [SExpr.sub (.var "m") (.lit 1), .var "p", .var "a"])
           = ((boolN (pSpan pv a K) : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvp _) (hva _)
@@ -199,7 +199,7 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
         intro f
         have h := valN_sub de f c' (.var "t") (.lit 1) (K + 1) 1 (hvt f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using h
+        simpa using! h
       have hbase : ∀ f, SExpr.evalF de f c' levelBase = ((pBase n K : Nat) : ℂ) := by
         intro f
         exact valN_sub de f c' _ _ n (n / 2 ^ K) (hvn f)

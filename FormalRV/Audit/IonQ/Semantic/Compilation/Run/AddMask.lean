@@ -59,7 +59,7 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
     by_cases hbk : K.testBit k = true
     · rw [ite_eq_left hbk, exec_X iqGadgets ae dim true tape d _ (fun w ↦ w) hs' q
         (by rw [hq]; beta_reduce; omega), hq, hw', hout, ← seg_grow_up, hbk, Bool.xor_true]
-    · have hb0 : K.testBit k = false := by simpa using hbk
+    · have hb0 : K.testBit k = false := by simpa using! hbk
       rw [ite_eq_right hbk, exec_skip]
       obtain ⟨c', f', p', pos'⟩ := s'
       cases hs'

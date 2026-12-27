@@ -85,7 +85,7 @@ theorem bound_action (c : Certificate ports)
   have hs : source ports i = wire := hi
   have hp : physical ports i = slot :=
     Option.some.inj ((physical_exact ports i).symm.trans (hs ▸ bound))
-  simpa only [hs] using observation_action c full A i kind (by simpa only [hp] using h) hA branch
+  simpa only [hs] using! observation_action c full A i kind (by simpa only [hp] using! h) hA branch
 
 #verify_clean axis_cast
 #verify_clean inclusion_action

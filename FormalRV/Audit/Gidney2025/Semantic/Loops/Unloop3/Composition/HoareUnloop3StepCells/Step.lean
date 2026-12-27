@@ -506,7 +506,7 @@ theorem addr_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   intro s
   by_cases hs : s = "addr"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withAddr]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withAddr, hs, Ne.symm hs] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withAddr, hs, Ne.symm hs] using! hv s
 
 
 #verify_clean layout_of_requires
@@ -574,7 +574,7 @@ theorem products_family (v : String → Nat) (h : Layout v)
   intro i hi j hj
   rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
+  simpa only [Nat.add_assoc] using! hz i hi (2 ^ v "w3" + j) (by omega)
 
 #verify_clean products_family
 
@@ -777,7 +777,7 @@ theorem products_release_inputs (v : String → Nat) (h : Layout v) (f : Nat →
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") f (v "addrBase" + v "w3" + t) =
         (bitWord (fun t ↦ relAct (v "w3") (v "addrBase") (v "ppBase")
@@ -823,7 +823,7 @@ theorem products_release_cancel (v : String → Nat) (h : Layout v) (f : Nat →
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (v "w3") (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + v "w3" + s))
           (v "w3") t ht).symm)]
-      simpa only [Nat.add_assoc] using (hz (2 ^ v "w3" + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using! (hz (2 ^ v "w3" + j) (by omega)).symm
     · rw [relAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
         hsH _ _ hh, relAct_off (v "w3") (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel

@@ -111,7 +111,7 @@ theorem maPrepConstCell_lower (dim C k F : Nat) (env venv : List (String × Nat)
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "k")).eval (("k", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -144,7 +144,7 @@ theorem maPrepMaskedCell_lower (dim Nc flag k F : Nat) (env venv : List (String 
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit Nc) (GExpr.var "k")).eval (("k", k) :: env) []
-        = false := by simpa using hbit
+        = false := by simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -700,7 +700,7 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
   --   twenty lines of `foldl`/`writeBits` bookkeeping before the register lemma was extracted.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ (fun w hw => by
         rw [wires_ma_flag de F c bits hb] at hw
-        have : w = 3*bits + 5 := by simpa using hw
+        have : w = 3*bits + 5 := by simpa using! hw
         subst this
         exact maRegister_false_above de F c bits x _ hb hx (by omega))]
   exact maRegister_basisOf de F c bits x hb hx
@@ -730,13 +730,13 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
   intro jx hjx
   set cx := c.withVar "x" ((jx : Nat) : ℂ) with hcx
   have hbx : SExpr.evalF maDefs F cx (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hxx : SExpr.evalF maDefs F cx (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcx]; rfl)
   have hNx : SExpr.evalF maDefs F cx (SExpr.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   have hcx' : SExpr.evalF maDefs F cx (SExpr.var "cst") = (cst : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
   -- the binder bound is `N`, so `jx < N` needs the binder's own evaluation
   have hjxN : jx < N := by
     rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
@@ -804,7 +804,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       --   `modAddConst_correct` does NOT state; only the state equality gives it.
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = 3*bits + 5 := by
-        have h := List.mem_singleton.mp (by simpa using hq)
+        have h := List.mem_singleton.mp (by simpa using! hq)
         rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hstate]
@@ -981,7 +981,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
   --   very next line.  `rw [hwf]` keeps both names alive.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maCtlFlagBand _ (fun w hw => by
         rw [wires_ma_ctlflag de F c flag hflag] at hw
-        have hwf : w = flag := by simpa using hw
+        have hwf : w = flag := by simpa using! hw
         rw [hwf, hreg]
         show (if flag = ctl then _ else _) = false
         rw [ite_eq_right (by omega)]
@@ -1029,17 +1029,17 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
   intro jx hjx jd hjd
   set cd := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hcd
   have hbx : SExpr.evalF maDefs F cd (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hNx : SExpr.evalF maDefs F cd (SExpr.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   have hcx : SExpr.evalF maDefs F cd (SExpr.var "cst") = (cst : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
   have hlx : SExpr.evalF maDefs F cd (SExpr.var "ctl") = (ctl : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hlc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hlc)
   have hfx : SExpr.evalF maDefs F cd (SExpr.var "flag") = (flag : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
   have hxx : SExpr.evalF maDefs F cd (SExpr.var "x") = ((jx : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using rfl)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! rfl)
   have hdx : SExpr.evalF maDefs F cd (SExpr.var "d") = ((jd : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcd]; rfl)
   have hjxN : jx < N := by
@@ -1125,9 +1125,9 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
     · -- CONTROL — returned UNCHANGED, which is the point of a controlled gate
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = ctl := by
-        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
       have hq2 : q.2 = 0 := by
-        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hq2, hstate]
       show (if ctl = ctl then _ else _) = _
@@ -1135,7 +1135,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
     · -- FLAG — the borrowed ancilla, RETURNED CLEAN
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = flag := by
-        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hstate]
       show (if flag = ctl then _ else _) = false

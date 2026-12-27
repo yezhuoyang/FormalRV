@@ -55,11 +55,11 @@ theorem bandProj_eq_diagonal (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
   · subst j
     rw [Matrix.diagonal_apply_eq]
     split_ifs at he ⊢ <;> simpa only [basis_vector_apply, ite_eq_left rfl,
-      Matrix.zero_apply] using he
+      Matrix.zero_apply] using! he
   · have hn : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
     rw [Matrix.diagonal_apply_ne _ hij]
     split_ifs at he <;> simpa only [basis_vector_apply, ite_eq_right hn,
-      Matrix.zero_apply] using he
+      Matrix.zero_apply] using! he
 
 /-- A band reading sums the diagonal entries of exactly the compatible basis assignments. -/
 theorem bandReadsProb_eq_diagonal_sum (dim : Nat) (ws : List Nat) (v : Nat)
@@ -86,7 +86,7 @@ theorem window_pattern_iff (base w : Nat) (f : Nat → Bool) (v : Nat) :
   · intro h p hp
     have hj : p.2 < w := by
       have hh := List.snd_lt_of_mem_zipIdx hp
-      simpa using hh
+      simpa using! hh
     have hv := List.fst_eq_of_mem_zipIdx hp
     simp only [Nat.sub_zero, List.getElem_map, List.getElem_range] at hv
     rw [hv]
@@ -182,7 +182,7 @@ theorem selected_band_eq_diagonal_reading (dim base w : Nat) (ρ : DensityMat di
       window_pattern_unique base w _ v _ hv (bitWord_lt _ w) hp
         (fun j hj ↦ (testBit_bitWord
           (fun t ↦ nat_to_funbool dim i.val (base + t)) w j hj).symm)
-    simpa only [he] using hpr
+    simpa only [he] using! hpr
   · intro hpr
     exact ⟨_, bitWord_lt _ w, hpr, fun j hj ↦ (testBit_bitWord
       (fun t ↦ nat_to_funbool dim i.val (base + t)) w j hj).symm⟩
@@ -206,7 +206,7 @@ theorem eventProbAtWidth_eq_diagonal_reading (de : DefEnv) (fuel : Nat) (c : Ctx
       window_pattern_unique c.recBase w _ v _ hv (bitWord_lt _ w) hp
         (fun j hj ↦ (testBit_bitWord
           (fun t ↦ nat_to_funbool dim i.val (c.recBase + t)) w j hj).symm)
-    simpa only [he] using hpr
+    simpa only [he] using! hpr
   · intro hpr
     exact ⟨_, bitWord_lt _ w, hpr, fun j hj ↦ (testBit_bitWord
       (fun t ↦ nat_to_funbool dim i.val (c.recBase + t)) w j hj).symm⟩

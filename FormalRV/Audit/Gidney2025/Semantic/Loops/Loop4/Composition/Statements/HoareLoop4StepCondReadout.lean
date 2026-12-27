@@ -206,7 +206,7 @@ theorem cond_readout_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
         (v "f" + 1) m (c_eval (mx2Cmd v) (outerOf (v "dim") f g))) = _
       rw [hrow])
     sigma hsigma T w Fl Gl hmeet he
-  simpa only [List.nil_append] using stage
+  simpa only [List.nil_append] using! stage
 
 /-- The actual second readout's records are classical on a retained pair-sum marginal: the
 marginal of its output is the sum of its outcome branches' marginals. -/
@@ -244,10 +244,10 @@ theorem readout_classical_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       rw [hD, sub_eq_zero.mpr (readout2_pair F c v h tbl rows f g hf hg).1, zero_smul])
     sigma hsigma T w Fl Gl hmeet he
   have h0 : forgetRest (v "dim") K (0 : DensityMat (v "dim")) = 0 := by
-    simpa using forgetRest_smul (v "dim") K 0
+    simpa using! forgetRest_smul (v "dim") K 0
       (0 : DensityMat (v "dim"))
   have hz : forgetRest (v "dim") K (D sigma) = 0 := by
-    simpa only [List.nil_append, mul_zero, zero_smul, Finset.sum_const_zero, h0] using stage
+    simpa only [List.nil_append, mul_zero, zero_smul, Finset.sum_const_zero, h0] using! stage
   calc forgetRest (v "dim") K (c_eval (mx2Cmd v) sigma)
       = forgetRest (v "dim") K (D sigma + ∑ m, RecordPartition.branch (v "dim") (rec2 v)
           (v "f" + 1) m (c_eval (mx2Cmd v) sigma)) := by rw [hD, sub_add_cancel]

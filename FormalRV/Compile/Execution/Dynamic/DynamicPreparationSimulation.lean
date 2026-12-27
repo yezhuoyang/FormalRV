@@ -98,14 +98,14 @@ theorem correct
       obtain ⟨next, hn, hm⟩ := related_output laws hs.1
       have result := hm state ⟨rfl, hs.2⟩
       constructor
-      · simpa [GuardedTargetExecution.sequence, run] using result.1
+      · simpa [GuardedTargetExecution.sequence, run] using! result.1
       · intro output ho
         have ho' : output ∈ tracked instruction state := by
-          simpa [GuardedTargetExecution.sequence, run] using ho
+          simpa [GuardedTargetExecution.sequence, run] using! ho
         have hr := result.2 output ho'
         exact ⟨hr.1 ▸ hn, hr.2⟩
   | seq left right ih₁ ih₂ =>
-      simpa only [Simulates, run_append] using
+      simpa only [Simulates, run_append] using!
         GuardedObservation.simulates_seq source _ _ _ _ _ _ _ _ ih₁ ih₂
   | @guard before taken ctx site body target pair inside laws selector ih =>
       have bodyLaw : Simulates source (observe observations initial) (Invariant valid before)
@@ -123,14 +123,14 @@ theorem correct
         (fun state ↦ state.reserve (reservations target)) bodyLaw
         (by
           intro state hs
-          simpa using GuardedObservation.observe_selector observations initial state ctx site pair
+          simpa using! GuardedObservation.observe_selector observations initial state ctx site pair
             (selector state.cursor hs.1))
         (fun state _ ↦ GuardedObservation.observe_reserve observations initial state _)
         (by
           intro state hs
           exact ⟨List.mem_append_right _ (List.mem_map.mpr ⟨state.cursor, hs.1, rfl⟩), hs.2⟩)
       simpa only [Simulates, GuardedTargetExecution.sequence, run, List.flatMap_singleton']
-        using guardLaw
+        using! guardLaw
 
 /-- Apply the generated derivation to the original hierarchical target, without tree erasure. -/
 theorem certified_correct
@@ -148,7 +148,7 @@ theorem certified_correct
       program (run tracked target) := by
   have h := correct source observations initial valid tracked
     ((certifyAll code decls [before] program target).get accepted).property locals
-  simpa only [Simulates, run_spine, Invariant, List.mem_singleton, AtCursor] using h
+  simpa only [Simulates, run_spine, Invariant, List.mem_singleton, AtCursor] using! h
 
 #verify_clean run_append
 #verify_clean run_spine

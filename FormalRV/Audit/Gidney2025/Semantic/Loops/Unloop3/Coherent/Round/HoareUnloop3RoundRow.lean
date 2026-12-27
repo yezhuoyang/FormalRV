@@ -65,7 +65,7 @@ theorem halfBCtx_values (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar 
   by_cases h2 : s = "cb"
   · subst s; simp [halfBCtx, Ctx.withVar, Ctx.lookupVar, vb_cb]
   rw [vb_ne w ms s h2 h1]
-  simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
+  simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using! hv s
 
 /-- The coherent `gUnloop3Round` row at one binder context. -/
 theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

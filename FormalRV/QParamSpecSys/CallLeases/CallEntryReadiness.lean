@@ -120,7 +120,7 @@ theorem available_member_ready {state : Ledger} {time : Nat} {lease : Lease}
     (unique : (state.live.map Lease.key).Nodup) (member : lease ∈ state.live)
     (ready : available state time lease.key = true) : lease.busyUntil ≤ time := by
   obtain ⟨other, otherMember, checked⟩ := List.any_eq_true.mp ready
-  have facts : other.key = lease.key ∧ other.busyUntil ≤ time := by simpa using checked
+  have facts : other.key = lease.key ∧ other.busyUntil ≤ time := by simpa using! checked
   have equal := List.inj_on_of_nodup_map unique otherMember member facts.1
   exact equal ▸ facts.2
 
@@ -157,7 +157,7 @@ def enter {timing : SysParams} {env : String → Nat}
   refine ⟨snapshot.locals ++ [callee], ?_, snapshot.outside, ?_, ?_, ?_⟩
   · simp [shape.2.1, snapshot.frames, CallMemoryRefinement.LocalSnapshot.frame]
   · rw [shape.1]
-    simpa only [List.map_map, Function.comp_def, apply_ite, ite_self] using snapshot.outsideKeys
+    simpa only [List.map_map, Function.comp_def, apply_ite, ite_self] using! snapshot.outsideKeys
   · intro actual member
     obtain ⟨expected, expectedMember, key, ready⟩ := snapshot.outsideReady actual member
     let locked := if callee.summary.borrowed.contains expected.key then
@@ -173,7 +173,7 @@ def enter {timing : SysParams} {env : String → Nat}
           (entry_borrowed_ready accepted expected.key (List.contains_iff_mem.mp borrowed))
         exact ready.trans (oldReady.trans shape.2.2)
       · exact ready
-  · simpa [CallMemoryReturn.owned, List.flatMap_append, empty] using snapshot.ownership
+  · simpa [CallMemoryReturn.owned, List.flatMap_append, empty] using! snapshot.ownership
 
 #verify_clean initial_private_empty
 #verify_clean initialSnapshot_empty

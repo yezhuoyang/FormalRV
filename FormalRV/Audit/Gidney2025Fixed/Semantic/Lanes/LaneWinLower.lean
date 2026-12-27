@@ -294,7 +294,7 @@ theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
       some (L.tripCmd (L.v "bufBase") aenv (L.v "W1")) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit tB, .lit tS, .lit cS, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 37) env win_find args rfl, hlit, win_subst, winSub,
     elab_forRange]
   have hW : (GExpr.var "W1").eval env aenv - (GExpr.lit 0).eval env aenv = L.v "W1" := by

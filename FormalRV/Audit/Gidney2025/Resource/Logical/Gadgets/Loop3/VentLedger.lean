@@ -402,23 +402,23 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cxCascade_elab_cost eenv lenv (f + 12) _ _ _ _ _ MapExpr.idM rfl w4v ?_)
     )))))))))))))))) ?_
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, hfE]
   · show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv
-    simpa using htE
+    simpa using! htE
   · show (GExpr.lit (fE.eval eenv aenv)).eval _ aenv = e + 1
-    simpa using hfE
+    simpa using! hfE
   · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, hfE]
   · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, hfE]
   · show (GExpr.lit (trE.eval eenv aenv)).eval _ aenv = trv
-    simpa using htrE
+    simpa using! htrE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
-    simpa using hwE
+    simpa using! hwE
   · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
     simp only [nexpr_eval, hfE]
   · show (GExpr.add (.lit (tE.eval eenv aenv))
@@ -453,7 +453,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
     simp only [nexpr_eval, hwE]
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
-    simpa using hwE
+    simpa using! hwE
   · have hlk : w4v < 2 ^ w4v := (Nat.lt_two_pow_self (n := w4v))
     -- The chain names the conditional adder's own vector, so `condAddCost` is unfolded here too;
     --   otherwise `omega` sees an atom.

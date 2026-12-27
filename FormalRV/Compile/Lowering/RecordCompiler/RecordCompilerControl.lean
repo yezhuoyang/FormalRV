@@ -119,7 +119,7 @@ def embed (indexed : SourceIndex.lower sourceOffset = some index)
         tracked ready fresh data positive rounds held names fuel
     obtain ⟨input, inputMember⟩ := List.exists_mem_of_ne_nil inputs nonempty
     refine ⟨after, ?_, ?_, ?_, histories, ports⟩
-    · simpa only [SourceComposition.expansion, SourceExecution.expandBody] using replay
+    · simpa only [SourceComposition.expansion, SourceExecution.expandBody] using! replay
     · intro c member
       exact ⟨(validAfter c member).bound,
         ScopedEmbeddingContext.leave (validAfter c member).exact
@@ -144,7 +144,7 @@ def headFirst
       body.histories env ctx inputs
       nonempty valid floors tracked ready fresh data positive rounds held names fuel
     refine ⟨after, ?_, finalValid, finalFloors, histories, ports⟩
-    simpa only [SourceComposition.expansion, SourceExecution.expandBody] using replay
+    simpa only [SourceComposition.expansion, SourceExecution.expandBody] using! replay
   decoded := body.decoded
 
 #verify_clean erase_valid

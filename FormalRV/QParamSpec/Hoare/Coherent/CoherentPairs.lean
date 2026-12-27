@@ -84,7 +84,7 @@ theorem BlockAt.pair_of_linear_kets {A : Type*} [AddCommMonoid A] [Module ℂ A]
   intro x
   have hp := hrow x (input x * (input x)ᴴ) (by
     simp only [AssertionHolds, postHolds, hA, hpk, satisfiesKetStab, hin])
-  simpa only [AssertionHolds, postHolds, hE, hqk, satisfiesKetStab, hout, hrest] using hp
+  simpa only [AssertionHolds, postHolds, hE, hqk, satisfiesKetStab, hout, hrest] using! hp
 
 #verify_clean outer_polarization
 #verify_clean linear_pair_of_pure_family

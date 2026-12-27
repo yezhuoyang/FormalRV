@@ -190,7 +190,7 @@ theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
         hflag,
       addConstGate_state_eq_general bits (if flag then N else 0) x hbits
         (by cases flag with
-            | true => simpa using hN
-            | false => simpa using Nat.pos_of_ne_zero (by positivity)) hx]
+            | true => simpa using! hN
+            | false => simpa using! Nat.pos_of_ne_zero (by positivity)) hx]
 
 end FormalRV.Arithmetic

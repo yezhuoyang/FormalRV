@@ -137,10 +137,10 @@ theorem resolved (accepted : NativePlanCalls.localCheck source target roots owne
   have entered := hidden_entry b (suffix ▸ hidden) ctx sg.params (args.take sg.params.length)
   have resolution := CallConvention.resolved target.gadgets ctx name tg sg.params
     (args.take sg.params.length) b code dataWidth logicalWidth targetFound
-    (by simpa only [dataFamily, logicalFamily] using formals)
+    (by simpa only [dataFamily, logicalFamily] using! formals)
     (by simp [List.length_take, arity])
   rw [dataFamily, logicalFamily, ← actual, entered] at resolution
-  simpa only [nameEq] using resolution
+  simpa only [nameEq] using! resolution
 
 /-- Construct an active call from native checks and the callee induction hypothesis.
 The active-rank premise is trivial for ordinary calls and supplied by recursive control. -/
@@ -217,7 +217,7 @@ def call_from_root (accepted : NativePlanCalls.localCheck source target roots ow
       Certificate target.gadgets budget fuel inside tg.gbody.spine
         (bases inside.environment inside.frame zero)
         (bases inside.environment inside.frame c.widths) := by
-    simpa only [same_bases summary.initial, summary_bases summary] using body
+    simpa only [same_bases summary.initial, summary_bases summary] using! body
   exact call accepted sourceCall targetCall selected sourceFound targetFound families
     dataFamily logicalFamily active converted tail
 

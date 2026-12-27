@@ -28,7 +28,7 @@ private theorem ambient_outside (width n : Nat) (placement : Nat → Nat) (p : P
   have hf : (List.range n).find? (fun i ↦ placement i == j) = none := by
     apply List.find?_eq_none.mpr
     intro i hi
-    simpa using h i (List.mem_range.mp hi)
+    simpa using! h i (List.mem_range.mp hi)
   simp [pauliAt, ambient, hj, hf]
 
 /-- The padding/permutation matrix is exactly the executable ambient signed word. -/
@@ -51,14 +51,14 @@ theorem addressed_matrix (n k : Nat) (σ : Equiv.Perm (Fin (n + k))) (p : PauliS
       · intro j hj heq
         have hh : σ ⟨j, by omega⟩ = σ i := by
           apply Fin.ext
-          simpa [place, hi, hj] using heq
+          simpa [place, hi, hj] using! heq
         exact congrArg Fin.val (σ.injective hh)
     · rw [ite_eq_right hi, ambient_outside (n + k) n (place n k σ) p (σ i).val (σ i).isLt]
       · rfl
       · intro j hj heq
         have hh : σ ⟨j, by omega⟩ = σ i := by
           apply Fin.ext
-          simpa [place, hj] using heq
+          simpa [place, hj] using! heq
         have hv := congrArg Fin.val (σ.injective hh)
         change j = i.val at hv
         omega
@@ -91,7 +91,7 @@ theorem intertwines
   rw [← addressed_matrix n k σ p]
   simpa only [certificate, BlockEncoding.reindex, pair, embed, Matrix.reindexAlgEquiv_apply,
     Matrix.reindex_apply, Matrix.submatrix_submatrix, physicalIndex,
-    Equiv.coe_trans, Function.comp_def] using hr
+    Equiv.coe_trans, Function.comp_def] using! hr
 
 theorem measurement
     (c : BlockEncoding.Certificate (Fin (2 ^ n)) (Fin (2 ^ l)))

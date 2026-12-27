@@ -37,7 +37,7 @@ theorem raw_capacity_bounds (a b : IdxExpr) (env : Environment) :
 theorem capacity_bounds (a b : IdxExpr) (env : Environment) :
     env.eval a ≤ env.eval (capacity a b) ∧ env.eval b ≤ env.eval (capacity a b) := by
   have h := raw_capacity_bounds (ArtifactSurface.foldIndex a) (ArtifactSurface.foldIndex b) env
-  simpa only [Environment.eval, ArtifactSurface.foldIndex_correct, capacity] using h
+  simpa only [Environment.eval, ArtifactSurface.foldIndex_correct, capacity] using! h
 
 def bandsCheck (r : Resources) (physical classical : IdxExpr) : Bool :=
   equalIndex physical r.physical && equalIndex classical (capacity r.syndrome r.records)

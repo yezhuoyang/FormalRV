@@ -129,7 +129,7 @@ theorem input_cells (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
     writerCells gDefs F c measureInput = zeroBandCells (v "cb") (v "W") ++ dataCells v x := by
   have hv (s : String) (hs : s ∈ names) := valN_var gDefs F c s _ (hc.values s hs)
   have hw : Band.wires gDefs F c measureRecordBand = strideWires (v "cb") 1 (v "W") := by
-    simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ (v "cb")
+    simpa only [Nat.add_sub_cancel_left] using! wires_range_q _ _ _ _ _ (v "cb")
       (v "cb" + v "W") (hv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
   rw [measureInput, writerCells_tensor, cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hw,
@@ -180,7 +180,7 @@ theorem mz_support (v : String → Nat) (hg : Geometry v) (x : Nat) :
     intro p hp
     rcases List.mem_append.mp hp with hp | hp <;>
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp <;> rw [List.mem_range] at hk
-    · simpa only [Nat.zero_testBit] using mzFold_wire_zero _ _ _ _ hg.stride_pos
+    · simpa only [Nat.zero_testBit] using! mzFold_wire_zero _ _ _ _ hg.stride_pos
         hg.separated (v "W") le_rfl a k hk
     · rw [mzFold_slot _ _ _ _ hg.stride_pos hg.separated (v "W") le_rfl a k hk]
       exact ha _ (List.mem_append_right _ (List.mem_map.mpr ⟨k, List.mem_range.mpr hk, rfl⟩))
@@ -221,7 +221,7 @@ theorem mx_lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv :=
   intro k
   apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
   · simp [Circ.toBaseCom, nexpr_eval]
-  · simpa only [Nat.zero_add] using
+  · simpa only [Nat.zero_add] using!
       FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzInto_toBaseCom_cells
         dim aenv env 0 (.lit (base + stride * k)) (.lit (cb + k))
 
@@ -275,7 +275,7 @@ theorem mx_support (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
         some (mxChain (v "dim") (v "base") (v "stride") (v "cb") (v "W")) := by
       have h := mx_lower (v "dim") (v "W") (v "base") (v "stride") (v "cb") 0 env
       convert h using 1
-    simpa only [Nat.zero_add] using
+    simpa only [Nat.zero_add] using!
       FormalRV.Examples.Grover.Readout.ez_recordBandAtWiresH (genv := gGadgets) (dim := v "dim")
         [] env env 0 0 "k" (.var "W")
         ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
@@ -284,9 +284,9 @@ theorem mx_support (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
         (fun _ _ _ _ hne hh ↦ hne
           (Nat.eq_of_mul_eq_mul_left hg.stride_pos (Nat.add_left_cancel hh)))
         (fun a b ha hb ↦ by
-          simpa only [Nat.zero_add] using hg.separated a b
-            (by simpa [nexpr_eval, env] using ha) (by simpa [nexpr_eval, env] using hb))
-        k (by simpa [nexpr_eval, env] using hk) _ hC
+          simpa only [Nat.zero_add] using! hg.separated a b
+            (by simpa [nexpr_eval, env] using! ha) (by simpa [nexpr_eval, env] using! hb))
+        k (by simpa [nexpr_eval, env] using! hk) _ hC
         (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf (v "dim") f) (hzero k hk)
 
 #verify_clean mx_lower

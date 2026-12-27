@@ -203,7 +203,7 @@ theorem simK_ccz (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     intro bs
     have e : Us.map (fun U ↦ Fusion.tbWt U.tn.isSome) = cczWs := by
       have := congrArg (List.map Fusion.tbWt) hUneg
-      simpa [List.map_map, cczWs] using this
+      simpa [List.map_map, cczWs] using! this
     simp only [Fusion.unitsWt, e]
   refine ⟨(prodL (Fusion.unitsL Us)).map fun bs ↦ Fusion.unitsOut Us bs s, by
     have h := hUrun [] s

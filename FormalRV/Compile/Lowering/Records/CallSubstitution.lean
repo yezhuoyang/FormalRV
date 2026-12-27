@@ -45,7 +45,7 @@ theorem variable_eval (env : Environment) (args : List (String × IdxExpr)) (nam
       · subst key
         simp [bind, Environment.eval, nexpr_eval, List.lookup]
       · have different : (name == key) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
-        simpa [bind, Environment.eval, nexpr_eval, List.lookup, different] using ih
+        simpa [bind, Environment.eval, nexpr_eval, List.lookup, different] using! ih
 
 theorem raw_eval (env : Environment) (args : List (String × IdxExpr)) (e : IdxExpr) :
     env.eval (raw args e) = (bind env args).eval e := by

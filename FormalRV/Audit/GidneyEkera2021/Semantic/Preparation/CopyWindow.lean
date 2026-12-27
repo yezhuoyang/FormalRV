@@ -267,7 +267,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         intro fu
         have h := valN_sub geDefs fu c' (.var "n") (.lit 1) (N+1) 1 (vn fu)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       refine valN_iteCmp_eq geDefs (F + 2*N + 3) c' _ _ _ _ (N+1) 0
         (copyWindowN f w yBase j addrBase (N+1)) (vn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)

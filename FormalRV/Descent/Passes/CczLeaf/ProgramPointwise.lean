@@ -50,10 +50,10 @@ theorem compileGadgetsW_of_compiledAt (ccz : Bool) (tof : TofForm) :
         rw [compiledAt_zero] at h0
         simp only [List.getElem?_cons_zero] at h0
         have htail : compileGadgetsW ccz tof gs = some ts :=
-          compileGadgetsW_of_compiledAt ccz tof gs ts (by simpa using hlen) (fun i hi ↦ by
-            have := h (i + 1) (by simpa using hi)
+          compileGadgetsW_of_compiledAt ccz tof gs ts (by simpa using! hlen) (fun i hi ↦ by
+            have := h (i + 1) (by simpa using! hi)
             rw [compiledAt_succ] at this
-            simpa using this)
+            simpa using! this)
         cases hc : compileKW ccz tof g.body with
         | none => rw [hc] at h0; simp at h0
         | some T =>

@@ -321,8 +321,8 @@ theorem keyL_outLab (dim q mb z m : Nat) (hm : m < 2) :
 theorem keyBranch_T (dim q mb : Nat) (hmb : mb < dim) (a : Nat → ℂ) (m k : Nat) (hm : m < 2)
     (hk : k < 2) : keyBranch dim [mb] k (T dim q mb a m) = if k = m then T dim q mb a m else 0 := by
   rw [T_superOf]
-  exact keyBranch_superOf [mb] (by simpa using hmb) _ _ _ m
-    (fun z _ ↦ keyL_outLab dim q mb z m hm) k (by simpa using hk)
+  exact keyBranch_superOf [mb] (by simpa using! hmb) _ _ _ m
+    (fun z _ ↦ keyL_outLab dim q mb z m hm) k (by simpa using! hk)
 
 theorem keyBranch_add (dim : Nat) (ws : List Nat) (k : Nat) (X Y : DensityMat dim) :
     keyBranch dim ws k (X + Y) = keyBranch dim ws k X + keyBranch dim ws k Y := by
@@ -332,7 +332,7 @@ theorem keyBranch_add (dim : Nat) (ws : List Nat) (k : Nat) (X Y : DensityMat di
 theorem classical_T (dim q mb : Nat) (hmb : mb < dim) (a : Nat → ℂ) :
     ClassicalOnWires dim [mb] (T dim q mb a 1 + T dim q mb a 0) := by
   have h := classical_of_keyed_sum [mb] 1 rfl (fun m ↦ T dim q mb a m.val)
-    (fun m k hk ↦ keyBranch_T dim q mb hmb a m.val k m.isLt (by simpa using hk))
+    (fun m k hk ↦ keyBranch_T dim q mb hmb a m.val k m.isLt (by simpa using! hk))
   have hs : (∑ m : Fin (2 ^ 1), T dim q mb a m.val) = T dim q mb a 1 + T dim q mb a 0 := by
     rw [Fin.sum_univ_eq_sum_range (fun m ↦ T dim q mb a m) (2 ^ 1)]
     norm_num [Finset.sum_range_succ, add_comm]

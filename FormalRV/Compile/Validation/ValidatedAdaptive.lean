@@ -95,7 +95,7 @@ theorem checkAdaptive_sound (code : CodeBlock) (decls : List (String × String �
             Protocol.matchesSource] at h
           refine ⟨src, tgt, rfl, rfl, (tgt.protocol.check_iff code decls e).mp h.1.1.1.1,
             ?_, h.1.1.2, h.1.2, h.2⟩
-          simpa using h.1.1.1.2
+          simpa using! h.1.1.1.2
 
 /-- Recognition consumes exactly the eight measurement instructions and one conditional frame. -/
 theorem readTarget_sound (program : Prog) (tgt : TargetUnit)

@@ -291,7 +291,7 @@ theorem denote_mzPeepOf (env : VarEnv) (aenv : ArrEnv) (q c : GExpr)
     show s.1 j = _
     rw [Function.update_apply]
     by_cases hj : j = q.eval env aenv
-    · rw [ite_eq_left hj, hj]; simpa using h
+    · rw [ite_eq_left hj, hj]; simpa using! h
     · rw [ite_eq_right hj]
 
 theorem denote_mz (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
@@ -309,7 +309,7 @@ theorem applyNat_foldl_eseq (h : Nat → EGate) :
   intro ks
   induction ks with
   | nil => intro g0 f; rfl
-  | cons k ks ih => intro g0 f; simpa using ih (EGate.seq g0 (h k)) f
+  | cons k ks ih => intro g0 f; simpa using! ih (EGate.seq g0 (h k)) f
 
 /-- `EGate.applyNat` distributes over a RIGHT fold of `EGate.seq` (`forRangeH`).  The right-hand
 side is the SAME left fold: the two association shapes have one action. -/
@@ -320,7 +320,7 @@ theorem applyNat_foldr_eseq (h : Nat → EGate) :
   intro ks
   induction ks with
   | nil => intro f; rfl
-  | cons k ks ih => intro f; simpa using ih (EGate.applyNat (h k) f)
+  | cons k ks ih => intro f; simpa using! ih (EGate.applyNat (h k) f)
 
 /-! ## §5b. The term-level loop rule — the `EGate` analogue of `toGate_forRange_fixed`
 

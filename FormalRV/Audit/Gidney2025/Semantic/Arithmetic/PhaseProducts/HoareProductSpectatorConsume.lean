@@ -45,9 +45,9 @@ theorem pair_of_families {I : Type} (dim : Nat) (S : Finset I)
     (familyLinear dim S g) (by
       intro a
       simpa only [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket,
-        familyLinear, LinearMap.coe_mk, AddHom.coe_mk] using row a)
+        familyLinear, LinearMap.coe_mk, AddHom.coe_mk] using! row a)
     (fun x ↦ if x = i then 1 else 0) (fun x ↦ if x = j then 1 else 0)
-  simpa [familyLinear, outerOf, hi, hj] using h
+  simpa [familyLinear, outerOf, hi, hj] using! h
 
 theorem frame_pair (dim : Nat) (ws rs : List Nat) (hn : ws.Nodup)
     (hw : ∀ q ∈ ws, q < dim) (C : BaseCom dim)

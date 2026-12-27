@@ -49,7 +49,7 @@ theorem l1_pair (F : Nat) (cc0 : Ctx) (v : String → Nat) (aenv : ArrEnv)
   have hva (α : Nat → ℂ) := ampCtx_values cc0 v hv α
   have hta (α : Nat → ℂ) : ∀ n, (ampCtx cc0 v α).lookupArr "Tanf" n =
       (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
-    simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using ht n
+    simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using! ht n
   have G := geo_of v (loop_layout_of_requires _ (ampCtx cc0 v 0) v (hva 0) (hr 0))
   have hamp (α : Nat → ℂ) (p : Index) : amplitude (ampCtx cc0 v α) v p = α (encode v p) := by
     simp [amplitude, ampCtx, Ctx.lookupAmp]

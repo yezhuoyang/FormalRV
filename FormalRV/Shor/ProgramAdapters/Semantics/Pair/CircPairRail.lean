@@ -607,7 +607,7 @@ theorem ventChain_pair_cskip (dim : Nat) (cells : List (Nat × Nat))
     c_eval (ventChainCom dim cells Com.cskip) (outerOf dim f g)
       = (cells.map (fun p => ventCellKappa p.1 p.2 f g)).prod • outerOf dim f g := by
   have := ventChain_pair dim cells Com.cskip (fun _ _ => 1) h (fun _ _ => by simp) f g
-  simpa using this
+  simpa using! this
 
 /-- `ventCorrectAt mBase stride width tgtBase tgtStride`'s cell list
     (`Gidney2025Vocab.lean:293-295`). -/

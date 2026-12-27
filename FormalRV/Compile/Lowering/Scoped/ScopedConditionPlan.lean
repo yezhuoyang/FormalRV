@@ -54,7 +54,7 @@ theorem leaf_sound (valid : Holds env decls (leaf cfg offset above op)) :
   cases op with
   | measure target reg index =>
       have actual := valid _ (List.mem_singleton_self _)
-      exact ⟨by simpa [LogicalRelocation.target] using actual.1, actual.2.1, actual.2.2⟩
+      exact ⟨by simpa [LogicalRelocation.target] using! actual.1, actual.2.1, actual.2.2⟩
   | rotation spec => exact valid _ (List.mem_singleton_self _)
   | frame | conditional | prepare => trivial
 

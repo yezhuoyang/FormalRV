@@ -127,7 +127,7 @@ theorem loop_constructed (n : Nat) : SparseReplay.Derivation code target.mergedD
 theorem history_bound (n : Nat) : (history n).reserved ≤ n * 2 := by
   have fits (i : Nat) : offset i + PreparationExecution.arity (species i) ≤ 2 := by
     by_cases h : i = 0 <;> simp [offset, species, h, PreparationExecution.arity]
-  simpa only [Nat.zero_add] using SparsePreparationLoop.history_bound
+  simpa only [Nat.zero_add] using! SparsePreparationLoop.history_bound
     (DynamicFileStructure.initialCursor (environment n)) 0 2 offset species (fun _ ↦ 0)
     (Nat.le_refl 0) fits n
 
@@ -145,7 +145,7 @@ theorem continuation_port (n : Nat) :
   have port := GuardedPreparationCursor.true_port
     (SparsePreparationLoop.atSlot (history n) (n * 2)) .tState 1 0 (by decide)
   simpa only [Nat.add_zero, finalPreparation, SparsePreparationLoop.atSlot, history_family]
-    using port
+    using! port
 
 theorem protocol_checked (n : Nat) :
     ((ctx n).frame.protocol (ctx n).logicalFamily protocol).check code target.mergedDecls
@@ -163,7 +163,7 @@ theorem continuation_constructed (n : Nat) : SparseReplay.Derivation code target
     (.leaf (CheckedExecution.sourceContext (environment n)) (.prepMagic .tState (.lit 1)))
     [.atom (.preparation .tState "LogicalAncilla" (n * 2, n * 2 + 1))]
     [finalPreparation n] := by
-  simpa only [history_family] using SparsePreparationLoop.preparation code target.mergedDecls
+  simpa only [history_family] using! SparsePreparationLoop.preparation code target.mergedDecls
     (history n) (CheckedExecution.sourceContext (environment n)) .tState (.lit 1)
     (n * 2) (history_bound n) (by change 0 < 1; decide)
 

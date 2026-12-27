@@ -141,7 +141,7 @@ theorem eh_nonzero_good_probability_ge_sixth (ℓ m d : ℕ)
       ∑ j ∈ S, ehProb ℓ m d j (kPair ℓ m d j) := by
     have h := Finset.sum_le_sum hterm
     simpa [Finset.sum_add_distrib, Finset.sum_ite_eq', hspecial,
-      nsmul_eq_mul, add_mul] using h
+      nsmul_eq_mul, add_mul] using! h
   have hcard : S.card + 1 = (goodOutcomes ℓ m d).card :=
     Finset.card_erase_add_one hzero
   have hcount := count_good_pairs_lower_bound_general d m ℓ hm hd0 hdlt
@@ -206,7 +206,7 @@ theorem eh_nonzero_good_event_ge_sixth (ℓ m d : ℕ)
       have hj0 := (Finset.mem_erase.mp hj).1
       have hpred : EHGoodPair m ℓ d j (kPair ℓ m d j) ∧ j ≠ 0 := ⟨hgood, hj0⟩
       have h := Finset.single_le_sum (fun k _ => hnn j k) (Finset.mem_range.mpr hk)
-      simpa only [f, ite_eq_left hpred] using h
+      simpa only [f, ite_eq_left hpred] using! h
     _ ≤ ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ), f j k := by
       apply Finset.sum_le_sum_of_subset_of_nonneg
       · intro j hj

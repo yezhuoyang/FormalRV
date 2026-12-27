@@ -122,13 +122,13 @@ theorem accumulator_eq_prefix (F : Nat) (c : Ctx) (T : Tables) (v : String → N
     have hs := HoareLoop4Admission.prefix_accumulator_succ
       (fuel F v) (context c p) (values v p) j
     rw [hc, toN_natCast] at hs
-    simpa only [accumulator, accumulator_eq_prefix F c T v hv hT p hp j] using hs
+    simpa only [accumulator, accumulator_eq_prefix F c T v hv hT p hp j] using! hs
 
 theorem output_below (v : String → Nat) (h : LoopGuard v) (htp : 0 < v "trunc") (a r : Nat) :
     ∀ p ∈ outputCells v a r, p.1 < v "cb" := by
   have ht := HoareLoop4Family.output_cells_below (stepValues v 0 0)
     (step_layout v h htp 0 (windows_pos v h)) a r
-  simpa only [outputCells, stepValues, Nat.zero_mul, Nat.add_zero] using ht
+  simpa only [outputCells, stepValues, Nat.zero_mul, Nat.add_zero] using! ht
 
 theorem input_wires_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : LoopGuard v) (htp : 0 < v "trunc") (q : Nat) :

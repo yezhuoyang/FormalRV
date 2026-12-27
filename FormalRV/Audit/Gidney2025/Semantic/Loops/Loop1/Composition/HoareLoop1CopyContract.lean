@@ -85,8 +85,8 @@ theorem geometry_at_iteration (v : String → Nat) (h : LoopLayout v)
     have := hc k hk
     change v "expBase" + j * v "w1" + 1 * k < v "dim"
     omega
-  · simpa only [values, width, Nat.one_mul] using ht
-  · simpa only [values, width, Nat.one_mul] using hd
+  · simpa only [values, width, Nat.one_mul] using! ht
+  · simpa only [values, width, Nat.one_mul] using! hd
 
 /-- Both real caller statements use the universal source row, with its guard discharged.
 This is call admission and contract use; surrounding state handoffs remain explicit. -/

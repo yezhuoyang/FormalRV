@@ -247,7 +247,7 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
   apply placedRow_of_blocks gidneyInteriorRow gDefs (F+8) c dim [("α", none)] rfl
   intro off _
   have hci : (c.withVar "base" (off : ℂ)).lookupVar "i" = (i : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hc
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hc
   by_cases hi : 1 ≤ i
   · apply GEWordContract.block_of_pairAction _ gDefs (F+8) dim _ _ (.var "z")
       (placedE "vInt" [.var "i"]) (fun z ↦ z) (placeW off (vIntNat i)) rfl rfl rfl
@@ -285,7 +285,7 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
   apply placedRow_of_blocks finalCxCascadeRow gDefs _ c dim [("α", none)] rfl
   intro off _
   have hcn : (c.withVar "base" (off : ℂ)).lookupVar "n" = (n : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hc
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hc
   by_cases hn : 1 ≤ n
   · apply GEWordContract.block_of_pairAction _ gDefs (F+(2*n+5)) dim _ _ (.var "z")
       (placedE "vCas" [.var "n"]) (fun z ↦ z) (placeW off (vCasNat n)) rfl rfl rfl
@@ -362,7 +362,7 @@ theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk
       (c.withVar "base" (off : ℂ)) dim C) :
     PairAction C (fun z ↦ z) (fun z ↦ GEWordContract.word dim (placeW off (vIntNat k) z)) := by
   have hci' : (c.withVar "base" (off : ℂ)).lookupVar "i" = (k : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hci
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hci
   exact GEWordContract.pairAction_of_block { gidneyInteriorRow with binders := [("α", none)] }
     gDefs (F+8) dim _ C (.var "z") (placedE "vInt" [.var "i"]) (fun z ↦ z)
     (placeW off (vIntNat k)) rfl rfl rfl (dim_value c off dim hdim)
@@ -394,7 +394,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
       (c.withVar "base" (off : ℂ)) dim
       ((List.range m).foldl (fun acc k ↦ Com.useq acc (cell k)) Com.cskip) := by
   have hcm : (c.withVar "base" (off : ℂ)).lookupVar "nSeg" = (m : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hc
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hc
   by_cases hm : 1 ≤ m ∧ off + 3*m+2 ≤ dim
   · obtain ⟨hm1, hmd⟩ := hm
     apply GEWordContract.block_of_pairAction _ gDefs (F+(2*(m-1)+8)) dim _ _
@@ -416,9 +416,9 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
         intro k hk
         by_cases hk0 : k = 0
         · subst hk0
-          simpa [tripWord] using gidneyFirst_pairs F dim off _ (cell 0) (by omega)
+          simpa [tripWord] using! gidneyFirst_pairs F dim off _ (cell 0) (by omega)
             (tripContext_dim c dim 0) (hfirst hmd hm1)
-        · simpa [tripWord, hk0] using gidneyInterior_pairs F dim off k _ (cell k) (by omega)
+        · simpa [tripWord, hk0] using! gidneyInterior_pairs F dim off k _ (cell k) (by omega)
             (by omega) (tripContext_dim c dim k) (tripContext_i c dim k)
             (hint k (by omega) hk hmd)
       have hs : ∀ k z, k < m → z < 2 ^ dim → placeW off (tripWord k) z < 2 ^ dim := by
@@ -507,7 +507,7 @@ theorem gidneyLast_block (F dim i : Nat) (c : Ctx)
   intro x hx hr
   simp [evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any,
     Ctx.withVar, Ctx.lookupVar, hc, Nat.cast_add, Nat.cast_mul] <;>
-      simpa [Ctx.lookupVar, Nat.cast_add] using hc
+      simpa [Ctx.lookupVar, Nat.cast_add] using! hc
 
 theorem gidneyForward_block (F dim j : Nat) (c : Ctx)
     (hc : c.lookupVar "n" = ((j+2 : Nat) : ℂ)) (hd : 3*(j+2) ≤ dim) :
@@ -522,7 +522,7 @@ theorem gidneyForward_block (F dim j : Nat) (c : Ctx)
   intro x hx hr
   simp [evalF_mul_any, evalF_var_any, evalF_lit_any,
     Ctx.withVar, Ctx.lookupVar, hc, Nat.cast_add, Nat.cast_mul] <;>
-      simpa [Ctx.lookupVar, Nat.cast_add] using hc
+      simpa [Ctx.lookupVar, Nat.cast_add] using! hc
 
 #verify_clean gidneyFirst_block
 #verify_clean gidneyInterior_block

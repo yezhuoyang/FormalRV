@@ -81,7 +81,7 @@ theorem Lowered.correct (d : Lowered cfg state serial source result) (env : Envi
             ⟨(valid c member).bound, (valid c member).exact.embedded indexed⟩)
       refine ⟨after, ?_, ?_, histories⟩
       · simpa only [SourceComposition.expansion, SourceExecution.expandBody,
-          Output.tree_embedded] using replay
+          Output.tree_embedded] using! replay
       · intro output member
         obtain ⟨input, inputMember, history⟩ := histories output member
         exact ⟨(invariants output member).bound,
@@ -98,7 +98,7 @@ theorem Lowered.correct (d : Lowered cfg state serial source result) (env : Envi
           (leftReplay.nonempty nonempty) leftValid
       refine ⟨after, ?_, rightValid, leftHistory.trans rightHistory⟩
       simpa only [Output.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
   | @choice cfg state serial predicate guard first second a b indexed left right leftIH rightIH =>
       let chosen := ChoiceSyntax.selectedEnvironment env (yesName serial) (noName serial)
         (predicate.eval ctx.env ctx.aenv)
@@ -127,7 +127,7 @@ theorem Lowered.correct (d : Lowered cfg state serial source result) (env : Envi
           refine ⟨after, ?_, ?_, equivalent.branches joined⟩
           · rw [selected_spine cfg env serial guard a.output b.output _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody,
-              selected, ite_true, chosen] using replay
+              selected, ite_true, chosen] using! replay
           · intro output member
             obtain ⟨input, inputMember, history⟩ := joined output member
             exact equivalent.sparse (ChoiceContext.joined (chosenValid input inputMember)
@@ -148,7 +148,7 @@ theorem Lowered.correct (d : Lowered cfg state serial source result) (env : Envi
           refine ⟨after, ?_, ?_, equivalent.branches joined⟩
           · rw [selected_spine cfg env serial guard a.output b.output _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody,
-              selected, Bool.false_eq_true, ite_false, chosen] using replay
+              selected, Bool.false_eq_true, ite_false, chosen] using! replay
           · intro output member
             obtain ⟨input, inputMember, history⟩ := joined output member
             exact equivalent.sparse (ChoiceContext.joined (chosenValid input inputMember)

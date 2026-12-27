@@ -73,15 +73,15 @@ theorem prime_values_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hfields := prime_clause_of_top gDefs (F + 2) c htop
   intro i hi
   have hi' : i < toN (SExpr.evalF gDefs (F + 2) c (.var "P")) := by
-    simpa only [evalF_var_any, hv, toN_natCast] using hi
+    simpa only [evalF_var_any, hv, toN_natCast] using! hi
   have hf := hfields i hi'
   let cc := c.withVar "i" (i : ℂ)
   have hpi := pAt_app_value F cc (.var "i") i
     (by simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]) T.pr hT.1
   have hcl : cc.lookupVar "cl" = (v "cl" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "cl"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "cl"
   have hell : cc.lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "ell"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "ell"
   have hiVal : cc.lookupVar "i" = (i : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
   have hpowcl := valN_pow gDefs (F + 2) cc (.lit 2) (.var "cl") 2 (v "cl")
     (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcl)
@@ -123,7 +123,7 @@ theorem prime_fermat_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   intro i hi
   have h2 := (prime_values_of_top (F + 1) c v hv T hT htop i hi).1
   have hf := prime_fermat_clause_of_top gDefs (F + 3) c htop i
-    (by simpa only [evalF_var_any, hv, toN_natCast] using hi)
+    (by simpa only [evalF_var_any, hv, toN_natCast] using! hi)
   let cc := c.withVar "i" (i : ℂ)
   have vi (f : Nat) : SExpr.evalF gDefs f cc (.var "i") = (i : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
@@ -142,7 +142,7 @@ theorem zero_prime_entry_rejected (F : Nat) (c : Ctx) (v : String → Nat)
   intro htop
   have hfields := prime_clause_of_top gDefs (F + 2) c htop
   have hi' : 0 < toN (SExpr.evalF gDefs (F + 2) c (.var "P")) := by
-    simpa only [evalF_var_any, hv, toN_natCast] using hP
+    simpa only [evalF_var_any, hv, toN_natCast] using! hP
   have hf := hfields 0 hi'
   let cc := c.withVar "i" ((0 : ℕ) : ℂ)
   change SProp'.holds gDefs (F + 2) cc primeFields at hf

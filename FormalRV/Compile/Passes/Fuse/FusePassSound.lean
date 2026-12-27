@@ -72,7 +72,7 @@ theorem collect_ok_append (f : Step α) :
   | [], ys, T => by
       simp only [List.nil_append, collect]
       exact ⟨fun h ↦ ⟨[], T, rfl, h, rfl⟩, fun ⟨T₁, T₂, h₁, h₂, h⟩ ↦ by
-        cases Except.ok.inj h₁; simpa [h] using h₂⟩
+        cases Except.ok.inj h₁; simpa [h] using! h₂⟩
   | x :: xs, ys, T => by
       rw [List.cons_append, collect_ok_cons]
       constructor

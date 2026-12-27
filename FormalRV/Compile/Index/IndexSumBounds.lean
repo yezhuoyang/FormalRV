@@ -61,7 +61,7 @@ theorem consumeAll_sound (accepted : consumeAll xs ys = some rest)
     | none => simp [consumeAll, found] at accepted
     | some remaining =>
       have tail : consumeAll xs remaining = some rest := by
-        simpa [consumeAll, found] using accepted
+        simpa [consumeAll, found] using! accepted
       have head := consume_sound found env arrays
       have bound := ih tail
       simp only [weighted]

@@ -102,7 +102,7 @@ theorem check_sound (e : ExactCodeEncoder.Certificate code) (h : check e = true)
   have hf := of_decide_eq_true h
   apply decide_eq_true
   funext i j
-  simpa only [values_projector, Matrix.mulVec_single_one, Matrix.col_apply, Pi.smul_apply] using hf j i
+  simpa only [values_projector, Matrix.mulVec_single_one, Matrix.col_apply, Pi.smul_apply] using! hf j i
 
 def ofCheck (e : ExactCodeEncoder.Certificate code) (h : check e = true) :
     EncodingCompleteness.Certificate code := ⟨e, check_sound e h⟩

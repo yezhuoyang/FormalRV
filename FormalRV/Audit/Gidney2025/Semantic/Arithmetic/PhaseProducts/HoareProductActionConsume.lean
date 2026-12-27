@@ -148,7 +148,7 @@ theorem release_on_marginal (F : Nat) (c : Ctx) (v : String → Nat)
     apply superOf_congr_on
     intro i hi q hq
     have hh := HoareProductSuperpositionConsume.canonical_member (keepValues v keep) (lab i)
-      (by simpa only [hb] using hcb) (by simpa only [hb] using hzero i hi)
+      (by simpa only [hb] using! hcb) (by simpa only [hb] using! hzero i hi)
     change HoareProductReleaseFamily.member (keepValues v keep) (canonical v "dim" (lab i)) =
       canonical v "dim" (lab i) at hh
     rw [hh]

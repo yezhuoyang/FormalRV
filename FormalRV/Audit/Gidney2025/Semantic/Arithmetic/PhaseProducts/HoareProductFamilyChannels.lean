@@ -36,8 +36,8 @@ theorem member_basis (F : Nat) (c : Ctx) (v : String → Nat)
   have hh := writer_basis F (context c p) (values v p) (context_values c v p hv)
     scope computed (by
       have hp' := (mem_indices v scope p).mp hp
-      simpa [values, hsz, hsa] using hp'.1)
-  simpa only [label, values] using hh
+      simpa [values, hsz, hsa] using! hp'.1)
+  simpa only [label, values] using! hh
 
 theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String)

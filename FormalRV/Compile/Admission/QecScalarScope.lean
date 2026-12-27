@@ -28,7 +28,7 @@ theorem eval_congr {scope : List String} {e : IdxExpr} (accepted : closed scope 
     (a b : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (agree : ∀ name ∈ scope, a name = b name) : e.eval a arrays = e.eval b arrays := by
   induction e with
-  | var name => exact agree name (by simpa [closed] using accepted)
+  | var name => exact agree name (by simpa [closed] using! accepted)
   | _ => simp_all [closed, nexpr_eval]
 
 def band (b : Band) : List IdxExpr := [b.lo, b.hi]

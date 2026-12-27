@@ -212,21 +212,21 @@ theorem adGidneyAt_specCostOK_at_two_or_more (F : Nat) (c : Ctx) (M : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · refine toI_of_natCast_eq (m := 2*(M+2)) ?_
-    simpa using evalF_mul_nat adD (F+3) c _ _ 1 (2*(M+2)) hge
+    simpa using! evalF_mul_nat adD (F+3) c _ _ 1 (2*(M+2)) hge
       (evalF_mul_nat adD (F+3) c _ _ 2 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · refine toI_of_natCast_eq (m := 14*(M+2)) ?_
-    simpa using evalF_mul_nat adD (F+3) c _ _ 1 (14*(M+2)) hge
+    simpa using! evalF_mul_nat adD (F+3) c _ _ 1 (14*(M+2)) hge
       (evalF_mul_nat adD (F+3) c _ _ 14 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · refine toI_of_natCast_eq (m := 8*(M+2) - 6) ?_
     have hmulg : SExpr.evalF adD (F+3) c
         (SExpr.mul (SExpr.app "ge" [SExpr.var "bits", SExpr.lit 2])
           (SExpr.sub (SExpr.mul (SExpr.lit 8) (SExpr.var "bits")) (SExpr.lit 6)))
         = (((8*(M+2) - 6 : Nat) : ℕ) : ℂ) := by
-      simpa using evalF_mul_nat adD (F+3) c _ _ 1 (8*(M+2) - 6) hge
+      simpa using! evalF_mul_nat adD (F+3) c _ _ 1 (8*(M+2) - 6) hge
         (valN_sub adD (F+3) c _ _ (8*(M+2)) 6
           (evalF_mul_nat adD (F+3) c _ _ 8 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
           (evalF_lit_any _ _ _ _) (by omega))
-    simpa using evalF_add_nat adD (F+3) c _ _ 0 (8*(M+2) - 6) hone hmulg
+    simpa using! evalF_add_nat adD (F+3) c _ _ 0 (8*(M+2) - 6) hone hmulg
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- ops

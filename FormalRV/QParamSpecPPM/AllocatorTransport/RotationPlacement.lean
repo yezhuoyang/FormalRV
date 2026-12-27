@@ -57,7 +57,7 @@ theorem cx_model (cfg cfg' : Placement) (st st' : Cursor) (ae : ArrEnv)
   have hi (k : Nat) (r : RotSym) (hq : ∀ f ∈ r.axis, f.reg = .q) :
       leafCommand cfg st env ae dim site k r = leafCommand cfg' st' env ae dim site' k r := by
     apply quarter_model _ _ _ _ _ _ _ _ _ _ hq hD
-    · simpa only [nexpr_eval, ← Nat.add_assoc] using congrArg (fun a => a+k) hA
+    · simpa only [nexpr_eval, ← Nat.add_assoc] using! congrArg (fun a => a+k) hA
     · simp only [stage_base, ← Nat.add_assoc, hR]
     · exact hM
   unfold command

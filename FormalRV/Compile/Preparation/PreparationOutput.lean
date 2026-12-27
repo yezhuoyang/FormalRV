@@ -97,7 +97,7 @@ theorem Certificate.parts
     (0 < code.k ∧ dataCapacity ≤ logicalWidth) ∧
       layoutValid width code.n place inventory = true ∧
       (List.range logicalWidth).all (checkWire code dataCapacity inventory ports) = true := by
-  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using c.accepted
+  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! c.accepted
 
 theorem Certificate.resolved
     (c : Certificate code width logicalWidth dataCapacity place inventory ports observation)
@@ -112,7 +112,7 @@ theorem Certificate.resolved
   | some port =>
       refine ⟨port, rfl, ?_⟩
       simpa only [checkWire, hr, Option.map_some, Option.getD_some, checkPort,
-        Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
+        Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
 
 theorem Certificate.port_bounds
     (c : Certificate code width logicalWidth dataCapacity place inventory ports observation)
@@ -133,7 +133,7 @@ theorem Certificate.left_natural
     (kind : PKind) (hk : kind = PKind.x ∨ kind = PKind.z) (ρ : Density width) :
     observation.run (physical code width place port kind * ρ) =
       canonical logicalWidth wire kind * observation.run ρ := by
-  simpa only [Matrix.mul_one] using observation.sandwich
+  simpa only [Matrix.mul_one] using! observation.sandwich
     (physical code width place port kind) 1 (canonical logicalWidth wire kind) 1
     (fun a ↦ (c.action wire port h kind hk a).1) (fun _ ↦ by simp) ρ
 
@@ -144,7 +144,7 @@ theorem Certificate.right_natural
     (kind : PKind) (hk : kind = PKind.x ∨ kind = PKind.z) (ρ : Density width) :
     observation.run (ρ * physical code width place port kind) =
       observation.run ρ * canonical logicalWidth wire kind := by
-  simpa only [Matrix.one_mul] using observation.sandwich 1
+  simpa only [Matrix.one_mul] using! observation.sandwich 1
     (physical code width place port kind) 1 (canonical logicalWidth wire kind)
     (fun _ ↦ by simp) (fun a ↦ (c.action wire port h kind hk a).2) ρ
 

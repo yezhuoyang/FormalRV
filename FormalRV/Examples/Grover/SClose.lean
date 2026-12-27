@@ -313,7 +313,7 @@ theorem control_S_at_the_sharp_two_qubit_point (k s : Nat) (hs : s < 4) (C : Bas
     readsProb 6 4 2 s (c_eval C (pureOf 6 (fun _ => false)))
       = ((groverProb 2 k : ℝ) : ℂ) := by
   have hW : GroverW 6 2 k s 2 2 :=
-    GroverW.mk (by norm_num) (by simpa using hs) (by norm_num) (by norm_num) (by norm_num)
+    GroverW.mk (by norm_num) (by simpa using! hs) (by norm_num) (by norm_num) (by norm_num)
   exact grover_S_holds 6 (groverEnv 2 k s 2 2) ⟨2, k, s, 2, 2, rfl, hW⟩ C hC 2 k s 2 2 rfl hW
 
 /-- CONTROL 5 — **THE CLAIM HAS A VALUE, AND IT IS NOT REFUSAL-SATISFIABLE.**  At the

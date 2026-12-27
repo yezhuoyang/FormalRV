@@ -20,13 +20,13 @@ omit [DecidableEq α] in
 theorem placement_exists (keys : Finset α) (capacity : Nat) (bound : keys.card ≤ capacity) :
     Nonempty (keys ↪ Fin capacity) := by
   apply Function.Embedding.nonempty_of_card_le
-  simpa using bound
+  simpa using! bound
 
 omit [DecidableEq α] in
 /-- Distinct live keys cannot share slots, so every placement implies the cardinality bound. -/
 theorem placement_card_le (keys : Finset α) (capacity : Nat)
     (placement : keys ↪ Fin capacity) : keys.card ≤ capacity := by
-  simpa using Fintype.card_le_of_embedding placement
+  simpa using! Fintype.card_le_of_embedding placement
 
 /-- New live keys receive free slots while every retained key keeps its incoming slot.
 The claim includes empty pools and arbitrary incoming placements; no relocation is assumed. -/
@@ -64,20 +64,20 @@ theorem extend_placement (oldKeys newKeys : Finset α) (capacity : Nat)
     intro a b same
     by_cases ha : a.val ∈ oldKeys <;> by_cases hb : b.val ∈ oldKeys
     · have values : incoming ⟨a.val, ha⟩ = incoming ⟨b.val, hb⟩ := by
-        simpa only [nextMap, dite_eq_left ha, dite_eq_left hb] using same
+        simpa only [nextMap, dite_eq_left ha, dite_eq_left hb] using! same
       exact Subtype.ext
         (congrArg (fun key : oldKeys ↦ (key : α)) (incoming.injective values))
     · have values : incoming ⟨a.val, ha⟩ =
           fresh ⟨b.val, Finset.mem_sdiff.mpr ⟨b.property, hb⟩⟩ := by
-        simpa only [nextMap, dite_eq_left ha, dite_eq_right hb] using same
+        simpa only [nextMap, dite_eq_left ha, dite_eq_right hb] using! same
       exact False.elim (fresh_unoccupied _ (values ▸ retained_occupied a.val ha a.property))
     · have values : fresh ⟨a.val, Finset.mem_sdiff.mpr ⟨a.property, ha⟩⟩ =
           incoming ⟨b.val, hb⟩ := by
-        simpa only [nextMap, dite_eq_right ha, dite_eq_left hb] using same
+        simpa only [nextMap, dite_eq_right ha, dite_eq_left hb] using! same
       exact False.elim (fresh_unoccupied _ (values.symm ▸ retained_occupied b.val hb b.property))
     · have values : fresh ⟨a.val, Finset.mem_sdiff.mpr ⟨a.property, ha⟩⟩ =
           fresh ⟨b.val, Finset.mem_sdiff.mpr ⟨b.property, hb⟩⟩ := by
-        simpa only [nextMap, dite_eq_right ha, dite_eq_right hb] using same
+        simpa only [nextMap, dite_eq_right ha, dite_eq_right hb] using! same
       exact Subtype.ext (congrArg (fun key : (newKeys \ oldKeys : Finset α) ↦ (key : α))
         (fresh.injective values))
   refine ⟨⟨nextMap, injective⟩, ?_⟩

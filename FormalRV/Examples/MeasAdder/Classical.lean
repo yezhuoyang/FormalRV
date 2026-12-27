@@ -500,8 +500,8 @@ theorem measAdder_A1_at_the_inhabited_point (a b : Nat) (ha : a < 4) (hb : b < 4
         ∧ ∀ i, i < 2 → g (carry_idx i) = false := by
   obtain ⟨C, hC, -⟩ := measAdder_lowers_holds 8 [("n", 2)] measAdder_W_inhabited
   obtain ⟨g, hmix, hclean⟩ := measAdder_A1_holds 8 [("n", 2)] measAdder_W_inhabited C hC a b
-    (adder_input_F 2 a b) (measAdder_Encodes_at_the_encoder 2 a b (by simpa using ha)
-      (by simpa using hb))
+    (adder_input_F 2 a b) (measAdder_Encodes_at_the_encoder 2 a b (by simpa using! ha)
+      (by simpa using! hb))
   exact ⟨C, g, hC, hmix, hclean⟩
 
 /-- **MeasAdder, NINE SLOTS FILLED.**  `hA` is the only hypothesis left — and only its `A2`

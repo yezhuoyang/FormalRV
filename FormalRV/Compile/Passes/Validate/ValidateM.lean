@@ -108,7 +108,7 @@ theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String �
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using List.find?_some he
+  have hname : e.1 = g := by simpa using! List.find?_some he
   have hc := List.all_eq_true.mp h e hmem
   rw [hname] at hc
   unfold checkGadget at hc
@@ -131,9 +131,9 @@ theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String �
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using hbind x hx
+      simpa using! hbind x hx
     · intro x hx
-      simpa using hnb x hx
+      simpa using! hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -332,12 +332,12 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
   obtain ⟨c, hc, hvgs, hlaid, hclosed, hG, hbind, hbody⟩ := validateProgram_spec hvalid
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling L sel μ π.base.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using hfuel
+    simpa only [programFuel, hc] using! hfuel
   refine compile_sound_validateM hM E hfams hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c v hc hv⟩) hinfam hq hfan hC R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using hbind x hx
+  simpa using! hbind x hx
 
 
 /-! ## §4b. Summaries given as data
@@ -411,7 +411,7 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M N dc lw k)
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hinfam hq hfan hfuel R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using hbind x hx
+  simpa using! hbind x hx
 
 /-! ## §5. Gadget libraries -/
 

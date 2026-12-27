@@ -29,7 +29,7 @@ theorem iterations_accepted
   | zero => rfl
   | succ count ih =>
       simp only [iterations]
-      apply bind_some _ _ (by simpa using accepted 0 (by omega))
+      apply bind_some _ _ (by simpa using! accepted 0 (by omega))
       intro head
       apply bind_some _ _ (ih (start + 1) (by
         intro i hi

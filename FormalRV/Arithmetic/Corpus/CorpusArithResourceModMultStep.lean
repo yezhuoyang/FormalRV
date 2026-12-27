@@ -99,7 +99,7 @@ theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env :
                 (Circ.CX (GExpr.lit (ctlE.eval env [])) (GExpr.lit FL))))))) from rfl]
   rw [FormalRV.QParam.elab_ite_false cucG [] (F+17) env
     (show (GPred.isZero (GExpr.lit (cstE.eval env []))).eval env [] = false from by
-      simpa [GPred.eval, nexpr_eval] using hnz) _ _]
+      simpa [GPred.eval, nexpr_eval] using! hnz) _ _]
   show (Circ.seq
       (elabAt cucG [] (F+16) env (Circ.call "ccCondAdd"
         [GExpr.lit B, GExpr.lit BA, GExpr.lit (cstE.eval env []),
@@ -207,8 +207,8 @@ theorem mmStep_cost (F B NN A J : Nat) (env : VarEnv) (hnz : (A * 2^J) % NN ≠ 
   have h := ccCtrlModAddConst_cost_mm F B 2 NN 1
     (GExpr.mod (GExpr.mul (GExpr.lit A) (GExpr.pow (GExpr.lit 2) (GExpr.lit J))) (GExpr.lit NN))
     (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit 3)) (GExpr.lit J))
-    env (by simpa [nexpr_eval] using hnz)
-  simpa [nexpr_eval] using h
+    env (by simpa [nexpr_eval] using! hnz)
+  simpa [nexpr_eval] using! h
 
 /-! ### §3a the `clifford` line as a value -/
 
@@ -404,8 +404,8 @@ theorem mmStep_cost_G (F B NN A : Nat) (jE : GExpr) (env : VarEnv)
       (GExpr.pow (GExpr.lit 2) (GExpr.lit (jE.eval env [])))) (GExpr.lit NN))
     (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit 3))
       (GExpr.lit (jE.eval env [])))
-    env (by simpa [nexpr_eval] using hnz)
-  simpa [nexpr_eval, mmCliff] using h
+    env (by simpa [nexpr_eval] using! hnz)
+  simpa [nexpr_eval, mmCliff] using! h
 
 qparmspec_def rMC from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmConstGate"
 
@@ -484,9 +484,9 @@ theorem v_cstJ (F : Nat) (c : Ctx) (A NN j : Nat)
     (hpos : 0 < NN) :
     SExpr.evalF mmD F (c.withVar "j" ((j : ℕ) : ℂ)) cstJ = ((((A * 2^j) % NN : Nat)) : ℂ) := by
   have ha' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "a" = ((A : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using ha
+    simpa [Ctx.withVar, Ctx.lookupVar] using! ha
   have hn' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "N" = ((NN : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hn
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hn
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   exact valN_mod mmD F _ _ _ (A * 2^j) NN
@@ -502,9 +502,9 @@ theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
     SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) mcSummand
       = ((mmCliff B A NN j : Nat) : ℂ) := by
   have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((B : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hb
   have hn' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "N" = ((NN : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hn
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hn
   have hpow : SExpr.evalF mmD (F+1) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) = ((2^B : Nat) : ℂ) :=
     valN_pow mmD (F+1) _ _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb')
@@ -545,7 +545,7 @@ theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
         (evalF_mul_nat mmD (F+2) _ _ _ 4 _ (evalF_lit_any _ _ _ _) pn))
       (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pcs)
   have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (mmCliff B A NN j) hnzv hbody
-  simpa using this
+  simpa using! this
 
 /-- the `toffoli`/`t` summands — `nz(…)·(m·bits)`, i.e. `m·bits` under the guard. -/
 theorem v_mcLin (F : Nat) (c : Ctx) (B A NN j m : Nat)
@@ -555,13 +555,13 @@ theorem v_mcLin (F : Nat) (c : Ctx) (B A NN j m : Nat)
         (SExpr.mul (SExpr.app "nz" [cstJ]) (SExpr.mul (SExpr.lit m) (SExpr.var "bits")))
       = ((m*B : Nat) : ℂ) := by
   have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((B : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hb
   have hnzv : SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) (SExpr.app "nz" [cstJ])
       = ((1 : ℕ) : ℂ) :=
     v_nz_pos (F+1) _ cstJ _ (v_cstJ (F+1) c A NN j ha hn hpos) hnz
   have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (m*B) hnzv
     (evalF_mul_nat mmD (F+2) _ _ _ m B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
-  simpa using this
+  simpa using! this
 
 theorem mmConstGate_specCostOK (F : Nat) (c : Ctx) (B A NN : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -681,9 +681,9 @@ theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
       = ((16*B + 3 + 2 * popcN CV B + 4 * popcN (2^B - NN) B
             + 2 * popcN (2^B - CV) B : Nat) : ℂ) := by
   have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((B : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hb
   have hn' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "N" = ((NN : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hn
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hn
   have hpow : SExpr.evalF mmD (F+1) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) = ((2^B : Nat) : ℂ) :=
     valN_pow mmD (F+1) _ _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb')
@@ -718,7 +718,7 @@ theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
       (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pcs)
   have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1
     (16*B + 3 + 2 * popcN CV B + 4 * popcN (2^B - NN) B + 2 * popcN (2^B - CV) B) hnzv hbody
-  simpa using this
+  simpa using! this
 
 /-- §5.2 the SECOND constant as a value. -/
 theorem v_cstB (F : Nat) (c : Ctx) (NN AI j : Nat)
@@ -727,9 +727,9 @@ theorem v_cstB (F : Nat) (c : Ctx) (NN AI j : Nat)
     SExpr.evalF mmD F (c.withVar "j" ((j : ℕ) : ℂ)) cstB
       = (((((NN - AI) % NN * 2^j) % NN : Nat)) : ℂ) := by
   have hn' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "N" = ((NN : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hn
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hn
   have hai' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "ainv" = ((AI : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hai
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hai
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   exact valN_mod mmD F _ _ _ ((NN - AI) % NN * 2^j) NN
@@ -832,7 +832,7 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
     refine Eq.trans (evalF_sum_nat mmD (F+2) c "j" _ _ B (fun _ => (1+1) * (m*B)) hbd
       (fun j _ => evalF_mul_nat mmD (F+2) _ _ _ (1+1) (m*B) (hpair j)
         (evalF_mul_nat mmD (F+2) _ _ _ m B (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb))))) ?_
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hb))))) ?_
     rw [sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [mmInPlace_resource_is_the_parse] at hmem

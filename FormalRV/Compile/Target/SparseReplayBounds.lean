@@ -61,7 +61,7 @@ theorem Derivation.ceiling_bound (d : Derivation code decls before source target
       | cons input rest =>
           cases matched with
           | cons head tail =>
-              simpa only [top, Nat.max_zero] using
+              simpa only [top, Nat.max_zero] using!
                 (atom_end_ceiling head).trans (bounded _ (by simp))
   | seq first second firstIH secondIH =>
       rw [top_append]
@@ -71,7 +71,7 @@ theorem Derivation.ceiling_bound (d : Derivation code decls before source target
       obtain ⟨input, member⟩ := List.exists_mem_of_ne_nil before nonempty
       have bound := (guard_ceiling target input).trans
         (bounded _ (List.mem_append_right _ (List.mem_map.mpr ⟨input, member, rfl⟩)))
-      simpa only [top, ceiling, Nat.max_zero] using bound
+      simpa only [top, ceiling, Nat.max_zero] using! bound
 
 #verify_clean atom_monotone
 #verify_clean atom_end_ceiling

@@ -26,7 +26,7 @@ theorem public_power_eq_factor_sum (g p q : Nat)
   apply Units.ext
   have h := (ZMod.natCast_eq_natCast_iff' (g ^ (p * q + 1)) (g ^ (p + q)) (p * q)).mpr
     (pow_semiprime_add_one_mod g p q hp hq hpq hg)
-  simpa using h
+  simpa using! h
 
 /-- The inverse public second base gives the signed integer exponent used by `ehBe`. -/
 theorem public_product_eq_integer_power (g p q A B : Nat)

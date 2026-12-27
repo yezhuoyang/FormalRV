@@ -162,7 +162,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
     have hx : (c • 1 - (s * I) • C) * ((1 - B) * W) =
         (-I * s) • (C * ((1 - B) * ((1 + A) * W))) := by
       have ht := congrArg (fun V ↦ (-I) • V) hb
-      simpa only [smul_smul, neg_mul, I_mul_I, neg_neg, one_smul] using ht.symm
+      simpa only [smul_smul, neg_mul, I_mul_I, neg_neg, one_smul] using! ht.symm
     rw [hx, smul_smul]
     congr 1
     field_simp
@@ -174,7 +174,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
     have hx : (c • 1 + (s * I) • C) * ((1 - B) * W) =
         (I * s) • (C * ((1 - B) * ((1 - A) * W))) := by
       have ht := congrArg (fun V ↦ I • V) hb
-      simpa only [smul_smul, mul_neg, I_mul_I, neg_neg, one_smul] using ht.symm
+      simpa only [smul_smul, mul_neg, I_mul_I, neg_neg, one_smul] using! ht.symm
     rw [hx, smul_smul]
     congr 1
     field_simp

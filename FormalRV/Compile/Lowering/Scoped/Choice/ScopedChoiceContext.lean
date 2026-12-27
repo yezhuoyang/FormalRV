@@ -137,13 +137,13 @@ theorem left_return (valid : Invariant cfg offset above env ctx left cursor)
     apply ports_insert
     apply GuardExports.ports_taken
     simpa only [portShape, List.map_append, ScopedPortRelocation.erase]
-      using valid.exact.scope.ports
+      using! valid.exact.scope.ports
   · unfold ScopedRecordContext.Tracks
     rw [placed_records, ScopedGuardReturn.records_prefix recordShape]
     apply records_insert
     apply RecordFamilyGuards.taken
     simpa only [ScopedRecordContext.Tracks, ScopedRecordContext.placed, recordShape,
-      List.map_append, ScopedRecordOrigins.erase] using valid.exact.records
+      List.map_append, ScopedRecordOrigins.erase] using! valid.exact.records
 
 theorem right_return (valid : Invariant cfg offset above env ctx right cursor)
     (portShape : right.position.bindings.ports = newerPorts ++ before.position.bindings.ports)
@@ -157,13 +157,13 @@ theorem right_return (valid : Invariant cfg offset above env ctx right cursor)
     apply GuardExports.ports_skipped
     apply GuardExports.ports_taken
     simpa only [portShape, List.map_append, ScopedPortRelocation.erase]
-      using valid.exact.scope.ports
+      using! valid.exact.scope.ports
   · unfold ScopedRecordContext.Tracks
     rw [placed_records, ScopedGuardReturn.records_prefix recordShape, List.append_assoc]
     apply RecordFamilyGuards.skipped
     apply RecordFamilyGuards.taken
     simpa only [ScopedRecordContext.Tracks, ScopedRecordContext.placed, recordShape,
-      List.map_append, ScopedRecordOrigins.erase] using valid.exact.records
+      List.map_append, ScopedRecordOrigins.erase] using! valid.exact.records
 
 theorem second_allocated
     (valid : ScopedAllocationContext.Allocated env above depth left.position.bindings)

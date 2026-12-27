@@ -97,7 +97,7 @@ theorem atom_correct
   have hn := run_natural c h block matched sourceBounds
     (ExecutionSimulation.observe before initial state)
   rw [he.1] at hn
-  exact ⟨by simpa only [Except.map, List.map_map] using hn, he.2⟩
+  exact ⟨by simpa only [Except.map, List.map_map] using! hn, he.2⟩
 
 #verify_clean leaf_natural
 #verify_clean run_natural

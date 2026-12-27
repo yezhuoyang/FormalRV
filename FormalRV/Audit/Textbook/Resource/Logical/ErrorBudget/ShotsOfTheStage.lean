@@ -96,11 +96,11 @@ theorem expected_shots_of_the_stage
   obtain ⟨hlow, hle1⟩ := hrun ρ hvρ ha hcl
   refine ⟨_, rfl, ?_, ?_⟩
   · have h := success_ge_of_row N hN0 hN2048 _ (rowApproxError m) 0
-      (by simpa only [sub_zero] using hlow) hE
-    simpa only [sub_zero] using h
+      (by simpa only [sub_zero] using! hlow) hE
+    simpa only [sub_zero] using! h
   · exact expected_shots_le_of_row N hN0 hN2048 (rowApproxError m) hE _
       (fun _ ↦ sub_nonneg.mpr hle1)
-      (fun _ ↦ by simpa only [sub_zero, sub_sub_cancel] using hlow)
+      (fun _ ↦ by simpa only [sub_zero, sub_sub_cancel] using! hlow)
 
 #verify_clean exponent_le_4096
 #verify_clean expected_shots_of_the_stage

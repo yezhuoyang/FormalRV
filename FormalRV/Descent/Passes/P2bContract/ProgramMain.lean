@@ -80,7 +80,7 @@ theorem prog_rel {anc : GExpr} {W : List Nat}
         have hbb := elimCtrl_id hel hcb
         rw [hbb] at hone
         obtain ⟨hrh, hc, hcW, hnb, ⟨Fw, hwin⟩, hfct⟩ := progOK_ctrl hb hprog
-        have hcall' : callOK gs b = true := by simpa [callOK] using hcall
+        have hcall' : callOK gs b = true := by simpa [callOK] using! hcall
         obtain ⟨B, hB, mB, mP, hag⟩ :=
           body_rel (slots := slots) hok hS hgs' Fw env off cw anc W b p P hone hcall' hnb hwin hW
             hc hcW hP
@@ -107,10 +107,10 @@ theorem prog_rel {anc : GExpr} {W : List Nat}
         cases hpr : pr.eval env ae
         · simp only [hpr, Bool.false_eq_true, ite_false] at hP hprog
           obtain ⟨Y, hY, ry⟩ := ih env off y y' P hy hcall.2 hprog hP
-          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using hY), ry⟩
+          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using! hY), ry⟩
         · simp only [hpr, ite_true] at hP hprog
           obtain ⟨X, hX, rx⟩ := ih env off x x' P hx hcall.1 hprog hP
-          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using hX), rx⟩
+          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using! hX), rx⟩
     | forRange v lo hi hb =>
         rename_i b0 b0'
         obtain ⟨Y, hY, rfl⟩ := GAt.forRange_iff.mp hP

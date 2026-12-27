@@ -135,7 +135,7 @@ theorem gidney_decodeReg_augend_eq_target (n q : Nat) (f : Nat → Bool) :
         have hidx : q + 3 * k + 1 = q + (3 * k + 1) := by ring
         rw [hidx]; ring_nf
   have := key n 0
-  simpa using this
+  simpa using! this
 
 /-- `decodeReg (fun i => q + 3i)` agrees with the base-0 `gidney_read_val`
 decoder applied to the down-shifted stream `fun j => f (q + j)`.
@@ -158,7 +158,7 @@ theorem gidney_decodeReg_addend_eq_read (n q : Nat) (f : Nat → Bool) :
         simp only [List.foldl_cons, List.foldl_nil, gidney_read_val, read_idx]
         ring_nf
   have := key n 0
-  simpa using this
+  simpa using! this
 
 /-! ## Per-bit extraction of the base decoders (converse direction). -/
 

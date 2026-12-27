@@ -80,7 +80,7 @@ theorem Certificate.isometry
     (c : Certificate code width place inventory species family band carrier encoder) :
     carrier.encoder.conjTranspose * carrier.encoder = 1 := by
   rw [c.encoder_eq, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-  simpa using CanonicalDelivery.encoder_isometry encoder c.logical species
+  simpa using! CanonicalDelivery.encoder_isometry encoder c.logical species
 
 theorem Certificate.normalized
     (c : Certificate code width place inventory species family band carrier encoder) :

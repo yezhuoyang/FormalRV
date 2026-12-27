@@ -23,10 +23,10 @@ def checkRaw (e : IdxExpr) : Bool := parseIdx e.pretty == some e
 
 theorem check_sound (e : IdxExpr) (h : check e = true) :
     parseIdx (ArtifactSurface.index e) = some (ArtifactSurface.foldIndex e) := by
-  simpa [check] using h
+  simpa [check] using! h
 
 theorem checkRaw_sound (e : IdxExpr) (h : checkRaw e = true) : parseIdx e.pretty = some e := by
-  simpa [checkRaw] using h
+  simpa [checkRaw] using! h
 
 /-- Equal checked renderings cannot change the value at any parameter environment. -/
 theorem same_render_same_value (a b : IdxExpr) (ha : check a = true) (hb : check b = true)

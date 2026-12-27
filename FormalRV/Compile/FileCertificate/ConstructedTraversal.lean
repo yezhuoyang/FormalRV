@@ -67,7 +67,7 @@ theorem Certificate.reservations (result : Certificate source target environment
     (initial : state.cursor = DynamicFileStructure.initialCursor environment) :
     ∀ next ∈ result.replay.plan.run leaf state,
       next.cursor.reserved = GuardedExecutionSimulation.reservations result.emitted.tree := by
-  simpa only [DynamicFileStructure.initialCursor, Nat.zero_add] using
+  simpa only [DynamicFileStructure.initialCursor, Nat.zero_add] using!
     result.replay.reservations leaf state initial
 
 /-- The existing replay producer accepts the computed source traversal. Its successful

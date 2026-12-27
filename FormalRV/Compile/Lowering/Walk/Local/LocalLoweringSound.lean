@@ -35,7 +35,7 @@ theorem measurement_shape (accepted : measurement cfg state source destination =
       | some index =>
           exact ⟨target, index, rfl, rfl, by
             simpa [measurement, Except.bind, Bind.bind, Except.pure, Pure.pure, hf, hi]
-              using accepted.symm⟩
+              using! accepted.symm⟩
 
 theorem protocol_checked (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -86,7 +86,7 @@ theorem prepare_match (valid : Invariant cfg env ctx state cursor) (positive : 0
     rw [valid.bindings.reserved, valid.family]
     rfl
   rw [emitted]
-  simpa only [update, indexed] using
+  simpa only [update, indexed] using!
     GuardedPreparationCursor.true_matches cursor cfg.code decls ctx species source positive
 
 theorem measP_match (valid : Invariant cfg env ctx state cursor)
@@ -101,7 +101,7 @@ theorem measP_match (valid : Invariant cfg env ctx state cursor)
   have matched := PreparationMatch.Atom.ordinary (before := cursor.matching)
     (ExecutionMatch.Atom.measP (destination := destination)
       (framed_checked valid positive rounds conditions)
-      (by simpa only [ValidationTraversal.CallFrame.protocol, ZeroFrame.target] using
+      (by simpa only [ValidationTraversal.CallFrame.protocol, ZeroFrame.target] using!
         valid.factors positive source target lowered) (pair_fresh valid rounds target))
   change DynamicPreparationMatch.Matched cfg.code decls (.leaf ctx (.measP source destination))
     (.measurement env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
@@ -110,7 +110,7 @@ theorem measP_match (valid : Invariant cfg env ctx state cursor)
       (ExecutionMatch.finalPair env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
         (protocol cfg state target)))) at matched
   simpa only [action, update, valid.index destination.idx index indexed, framed_final_pair,
-    final_pair] using matched
+    final_pair] using! matched
 
 theorem meas_match (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -124,7 +124,7 @@ theorem meas_match (valid : Invariant cfg env ctx state cursor)
   have matched := PreparationMatch.Atom.ordinary (before := cursor.matching)
     (ExecutionMatch.Atom.meas (destination := destination)
       (framed_checked valid positive rounds conditions)
-      (by simpa only [ValidationTraversal.CallFrame.protocol, ZeroFrame.target] using
+      (by simpa only [ValidationTraversal.CallFrame.protocol, ZeroFrame.target] using!
         valid.factors positive _ target lowered) (pair_fresh valid rounds target))
   change DynamicPreparationMatch.Matched cfg.code decls (.leaf ctx (.meas qubit destination))
     (.measurement env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
@@ -133,7 +133,7 @@ theorem meas_match (valid : Invariant cfg env ctx state cursor)
       (ExecutionMatch.finalPair env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
         (protocol cfg state target)))) at matched
   simpa only [action, update, valid.index destination index indexed, framed_final_pair,
-    final_pair] using matched
+    final_pair] using! matched
 
 theorem leaf_match (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -146,7 +146,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
       | none => simp [leaf, hi] at accepted
       | some index =>
           have eq : Op.prepare species index = op := by
-            simpa [leaf, Except.pure, Pure.pure, hi] using accepted
+            simpa [leaf, Except.pure, Pure.pure, hi] using! accepted
           subst op
           exact prepare_match valid positive species source index hi
   | measP source destination =>
@@ -160,7 +160,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
       | error error => simp [leaf, Except.bind, Bind.bind, hf] at accepted
       | ok target =>
           have eq : Op.frame target = op := by
-            simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hf] using accepted
+            simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hf] using! accepted
           subst op
           exact PreparationMatch.Atom.ordinary (.frame (valid.factors positive source target hf))
   | ppmRot negative source exponent magic ancLo ancHi bitLo bitHi =>
@@ -183,7 +183,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
                     | ok target =>
                         have eq : Op.conditional band target = op := by
                           simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hi, hr, hf]
-                            using accepted
+                            using! accepted
                         subst op
                         apply PreparationMatch.Atom.ordinary
                         apply ExecutionMatch.Atom.conditional

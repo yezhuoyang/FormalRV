@@ -380,7 +380,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
 /-- a readout record word's bits -/
 theorem key_bit (a n m : Nat) (f : Nat → Bool) (h : keyL (strideWires a 1 n) f = m) (b : Nat)
     (hb : b < n) : f (a + b) = m.testBit b := by
-  have hl : b < (strideWires a 1 n).length := by simpa [strideWires] using hb
+  have hl : b < (strideWires a 1 n).length := by simpa [strideWires] using! hb
   have e := congrArg (fun k ↦ Nat.testBit k b) h
   simp only [keyL] at e
   rw [testBit_bitWord _ _ _ hl] at e

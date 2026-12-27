@@ -165,7 +165,7 @@ theorem h_branch_density (dim j : Nat) (hj : j < dim) (f : Nat → Bool) (bit : 
       * star ((if bit then (if f j then (-1 : ℂ) else 1) else 1) * (Real.sqrt 2 / 2 : ℂ))
       = (1 : ℂ) / 2 := by
     rcases hsgn with h | h <;> rw [h]
-    · simpa using FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
+    · simpa using! FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
     · rw [star_mul', star_neg, star_one]
       calc ((-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) * ((-1 : ℂ) * star (Real.sqrt 2 / 2 : ℂ))
           = ((Real.sqrt 2 / 2 : ℂ) * star (Real.sqrt 2 / 2 : ℂ)) * ((-1 : ℂ) * (-1 : ℂ)) := by
@@ -416,7 +416,7 @@ theorem mxAtCell_postcondition_is_record_dependent (dim w : Nat) (hw : w < dim) 
     intro hh
     apply hlab
     have h2 := congrArg (fun M : DensityMat dim => (2 : ℂ) • M) hh
-    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using h2
+    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using! h2
   exact branchOnRecord_is_record_dependent dim w _ _ hsm
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.pureOf_ne_of_bit
@@ -477,7 +477,7 @@ theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env
     apply FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero dim
       (update (update f (off + q.eval env aenv) false) (recBase + s.eval env aenv) true)
     have h2 := congrArg (fun M : DensityMat dim => (2 : ℂ) • M) hz
-    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using h2
+    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using! h2
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_releases_the_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_is_not_identity

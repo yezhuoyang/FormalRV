@@ -109,12 +109,12 @@ theorem values_withVar (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (h : s ≠ "dim" ∧ s ≠ "D" ∧ s ≠ "cl" ∧ s ≠ "modulus" ∧ s ≠ "dlogBase" ∧ s ≠ "cb") (a : ℂ) :
     Values (c.withVar s a) dim D cl modulus dlogBase cb := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using hv.hD,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using hv.hcl,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using hv.hmd,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using hv.hdb,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using hv.hcb⟩
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using! hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using! hv.hD,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! hv.hcl,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using! hv.hmd,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using! hv.hdb,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using! hv.hcb⟩
 
 theorem values_amps (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (α : ℕ → ℂ) :
@@ -370,7 +370,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hD : (c.withVar "z" (z : ℂ)).lookupVar "D" = (D : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv.hD
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hD
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
   apply Finset.sum_congr rfl
   intro x _
@@ -381,7 +381,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   change SExpr.evalF gDefs F _ (.amp "α" ampIdx) • _ = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -408,12 +408,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then .var "dlogBase" else
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using hb
+    · subst hr; simpa using! hb
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (D + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using he
+    · subst hr; simpa using! he
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (D + 2) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
@@ -636,7 +636,7 @@ theorem step_encode_injective (dim n : Nat) (p q : Nat × Nat)
   unfold HoareUnloop2StepCoherent.encode at h
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ dim) h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
   rw [h1] at h
   exact Prod.ext h1 (Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h))
 
@@ -774,11 +774,11 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     HoareUnloop2StepCoherent.Values (stepCtx c cl cb k) dim (u2M cl k + 2) cl modulus dlogBase
       (cbAt cl cb k) :=
-  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdim,
+  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hcl,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hmd,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdb,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hcl,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hmd,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdb,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 
 /-- the loop's trip `k` IS the reverse step's lowered body at trip `k`'s values -/

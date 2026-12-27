@@ -169,7 +169,7 @@ theorem Encoding.deliver_logical (E : Encoding M fam dc lw k)
   -- V† P = L† V†, from P V = V L and P Hermitian
   have hVP : E.Vᴴ * P = Lᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hPV
-    simpa [Matrix.conjTranspose_mul, hPh] using this
+    simpa [Matrix.conjTranspose_mul, hPh] using! this
   constructor
   · have h1 : P * encodeDensity E.V R = encodeDensity E.V (L * R) := by
       simp only [encodeDensity, ← Matrix.mul_assoc, hPV]
@@ -194,7 +194,7 @@ theorem Encoding.deliver_check (E : Encoding M fam dc lw k)
   obtain ⟨hb, -, hch'⟩ := E.deliver sp b ch hch
   have hVS : E.Vᴴ * S = E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hSV
-    simpa [Matrix.conjTranspose_mul, hSh] using this
+    simpa [Matrix.conjTranspose_mul, hSh] using! this
   have hl : S * encodeDensity E.V R = encodeDensity E.V R := by
     simp only [encodeDensity, ← Matrix.mul_assoc, hSV]
   have hr : encodeDensity E.V R * S = encodeDensity E.V R := by
@@ -251,7 +251,7 @@ theorem Encoding.deliver_conj (E : Encoding M fam dc lw k)
     offWire_product words fun u hu ↦ ⟨hlt u hu, fun h ↦ hoff u hu s (congrArg Fin.val h)⟩
   have hVP : E.Vᴴ * P = Lᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hPV
-    simpa [Matrix.conjTranspose_mul, hPh] using this
+    simpa [Matrix.conjTranspose_mul, hPh] using! this
   have h1 : P * encodeDensity E.V R * Pᴴ = encodeDensity E.V (L * R * Lᴴ) := by
     simp only [encodeDensity, hPh, ← Matrix.mul_assoc, hPV]
     simp only [Matrix.mul_assoc, hVP]
@@ -302,7 +302,7 @@ theorem Encoding.deliver_intertwined (E : Encoding M fam dc lw k)
   obtain ⟨hb, -, hch'⟩ := E.deliver sp b ch hch
   have hVA : E.Vᴴ * Aᴴ = ALᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hAV
-    simpa [Matrix.conjTranspose_mul] using this
+    simpa [Matrix.conjTranspose_mul] using! this
   have h1 : A * encodeDensity E.V R * Aᴴ = encodeDensity E.V (AL * R * ALᴴ) := by
     simp only [encodeDensity, ← Matrix.mul_assoc, hAV]
     simp only [Matrix.mul_assoc, hVA]
@@ -354,6 +354,6 @@ theorem Encoding.deliver_sourceBranch (E : Encoding M fam dc lw k)
       Matrix.conjTranspose_neg, hPh]
   have := E.deliver_proj hch hfam hw hP hoff o R
   rw [hPiH] at this
-  simpa [FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch] using this
+  simpa [FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch] using! this
 
 end FormalRV.Compile.Passes.Layout

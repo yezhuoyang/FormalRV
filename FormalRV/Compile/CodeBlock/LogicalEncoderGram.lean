@@ -47,7 +47,7 @@ theorem column_eigen (code : CodeBlock) (hc : checkCode code = true)
   have he := run_eigen (zExact code hc i) (xExact code hc) (fun l ↦ j.val.testBit l.val)
     (fun l ↦ if i = l then (-1 : GI) else 1) (zx_sign code hc i)
     (List.finRange code.k) (values (zeroColumn code seed)) 1
-    (by simpa using zero_z_fixed code hc i seed)
+    (by simpa using! zero_z_fixed code hc i seed)
   have hf : (fun l : Fin code.k ↦
       if j.val.testBit l.val then (if i = l then (-1 : GI) else 1) else 1) =
         (fun l ↦ if i = l then (if j.val.testBit i.val then (-1 : GI) else 1) else 1) := by

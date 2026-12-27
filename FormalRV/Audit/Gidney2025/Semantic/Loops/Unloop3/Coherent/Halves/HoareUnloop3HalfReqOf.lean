@@ -173,7 +173,7 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
         have := bind_values ck w hw "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using! this)
         hk2v hk2 hj)).mpr hn
   have vent (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : VentNum w tanf tb T) :
@@ -187,7 +187,7 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values ck w hw "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using! this)
         hk2v hk2 hj)).mpr hn
   exact ⟨hm, tab false _ rfl h.tabA, vent false _ rfl h.ventA, hm, tab true _ rfl h.tabB,
     vent true _ rfl h.ventB⟩
@@ -227,7 +227,7 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
       · cases high
         · exact blockBody_calls
         · exact blockBodyB_calls
-      · exact blockBody_of_stepReq _ _ (withK2 v k2) hvk high k2 (by simpa [withK2] using hk2)
+      · exact blockBody_of_stepReq _ _ (withK2 v k2) hvk high k2 (by simpa [withK2] using! hk2)
           (by simp [withK2]) (stepReq_k2 v high k2 (hreq k2 hk2))
     · rw [allLt_iff_de _ _ _ _ _ _ _ vW]
       intro k2 hk2
@@ -237,10 +237,10 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
         _ tripTables_calls _).mp ?_
       have h := htab k2 hk2
       exact tripTables_of F _ (withK2 v k2) tanf tb hvk
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
-        (by simpa [withK2] using hk2) (by simpa [withK2] using hj)
-        (by simpa [withK2] using hmod) (tabsAt_k2 v tanf tb k2 h)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
+        (by simpa [withK2] using! hk2) (by simpa [withK2] using! hj)
+        (by simpa [withK2] using! hmod) (tabsAt_k2 v tanf tb k2 h)
   cases high
   · rw [ha_requires]; exact body
   · rw [hb_requires]; exact body

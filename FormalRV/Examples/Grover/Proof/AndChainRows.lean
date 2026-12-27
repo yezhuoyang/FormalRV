@@ -209,7 +209,7 @@ theorem gr_acBit_value (x y : Nat) :
         intro f
         have h := valN_sub grDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hp1 : ∀ f, SExpr.evalF grDefs f c'
           (SExpr.add (SExpr.sub (.var "k") (.lit 1)) (.lit 1)) = ((K+1:Nat):ℂ) :=
         fun f => evalF_add_nat _ _ _ _ _ K 1 (hpred f) (evalF_lit_any _ _ _ _)
@@ -418,7 +418,7 @@ theorem andChain_lower_G (dim n anc F : Nat) (env venv : List (String × Nat)) :
     (toBaseCom_unrollAsc [] dim venv 0 _ _
       (fun k => by
         simpa [show (1+k)+1 = k+2 from by omega, show (anc+(1+k))-1 = anc+k from by omega,
-               show anc+(1+k) = anc+k+1 from by omega] using
+               show anc+(1+k) = anc+k+1 from by omega] using!
           ccxLit_lower_G grGadgets dim ((1+k)+1) ((anc+(1+k))-1) (anc+(1+k)) F _ venv)
       (n-3))
 
@@ -464,9 +464,9 @@ theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
   intro jx hjx jy hjy
   set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hccx
   have hnv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "n") = (n : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hav : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "anc") = (anc : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
   have hxv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
@@ -729,9 +729,9 @@ theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   intro jx hjx jy hjy
   set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hccx
   have hnv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "n") = ((m0+3 : Nat) : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hav : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "anc") = (anc : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
   have hxv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=

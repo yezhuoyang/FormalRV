@@ -78,12 +78,12 @@ theorem wellFormed (de : DefEnv) (fuel : Nat) (c : Ctx) (source : Assertion)
   · exact hs
   · exact ⟨(fun name h => h.elim (hLa name) (hs.1 name)),
       ⟨⟨hLi, hs.2.1.1⟩, by simp [hLr, hs.2.1.2]⟩,
-      by simpa [hLr] using mul_nonneg hLn hs.2.2⟩
+      by simpa [hLr] using! mul_nonneg hLn hs.2.2⟩
   · exact hc
   · exact ⟨(fun name h => h.elim (hc.1 name)
         (fun h => h.elim (hLa name) (hs.1 name))),
       ⟨⟨hc.2.1.1, hLi, hs.2.1.1⟩, by simp [hc.2.1.2, hLr, hs.2.1.2]⟩,
-      by simpa [hLr] using add_nonneg hc.2.2 (mul_nonneg hLn hs.2.2)⟩
+      by simpa [hLr] using! add_nonneg hc.2.2 (mul_nonneg hLn hs.2.2)⟩
 
 /-- Compose the source's proved quantum approximation with the local compiler error using
 the same explicit resource map and continuity constant. The compiler premise is a local

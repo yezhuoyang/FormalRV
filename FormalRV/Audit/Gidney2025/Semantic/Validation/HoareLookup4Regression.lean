@@ -55,7 +55,7 @@ theorem parsed_value (F : Nat) (c : Ctx) (hT : fixtureTables.At c)
   have h := lookup4_app_value F c (.lit 2) (.lit 0) (.lit 1) (.lit 3) 2 0 1 3
     fixtureTables hT 6 765770679491 20 hP hN ht
     (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
-  simpa only [whole_window_value] using h
+  simpa only [whole_window_value] using! h
 
 /-- The two separately truncated set bits give a different answer. -/
 theorem bitwise_value_differs :

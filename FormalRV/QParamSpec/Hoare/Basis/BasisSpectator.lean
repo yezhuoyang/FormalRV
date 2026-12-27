@@ -76,19 +76,19 @@ theorem spectatorFactors_vec (dim : Nat) (ws : List Nat) (hn : ws.Nodup)
         · subst w
           simp only [f', update_eq, hzero q List.mem_cons_self]
         · rw [show f' w = f w from update_neq _ _ _ _ hwq]
-          exact hagrees w hw (by simpa only [List.mem_cons, not_or] using ⟨hwq, hws⟩))
+          exact hagrees w hw (by simpa only [List.mem_cons, not_or] using! ⟨hwq, hws⟩))
     change pad_u dim q (if f q then σx else 1) *
       ((spectatorFactors ws f).map (fun p ↦ pad_u dim p.1 p.2)).prod * f_to_vec dim g = _
     rw [Matrix.mul_assoc, heq, hih]
     cases hbit : f q with
     | false =>
-      have hself : f' = f := by simpa only [f', hbit] using update_self f q
+      have hself : f' = f := by simpa only [f', hbit] using! update_self f q
       simp only [Bool.false_eq_true, ite_false, pad_u_one hqdim, Matrix.one_mul, hself]
     | true =>
       rw [ite_eq_left rfl, pad_u_σx_on_f_to_vec dim q hqdim]
       have hself : update f' q (!(f' q)) = f := by
         simp only [f', update_eq, Bool.not_false, update_idem]
-        simpa only [hbit] using update_self f q
+        simpa only [hbit] using! update_self f q
       rw [hself]
 
 #verify_clean adjointFactors_prod

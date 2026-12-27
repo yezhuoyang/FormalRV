@@ -172,7 +172,7 @@ theorem SrcEv.ctrl {wt' : Bool} {cw : GExpr} {b : Circ} (hrz : RzHeadFree b = tr
 theorem SrcEv.embed {o : GExpr} {b : Circ}
     (hb : SrcEv gs ae bd wt R n env (off + o.eval env ae) b) :
     SrcEv gs ae bd wt R (n + 1) env off (.embed o b) :=
-  srcEv_succ fun F hF ↦ by simpa only [srcChk] using hb F hF
+  srcEv_succ fun F hF ↦ by simpa only [srcChk] using! hb F hF
 
 theorem SrcEv.seq {x y : Circ} (hx : SrcEv gs ae bd wt R n env off x)
     (hy : SrcEv gs ae bd wt R n env off y) : SrcEv gs ae bd wt R (n + 1) env off (.seq x y) :=
@@ -192,8 +192,8 @@ theorem SrcEv.ite {p : GPred} {x y : Circ}
     SrcEv gs ae bd wt R (n + 1) env off (.ite p x y) :=
   srcEv_succ fun F hF ↦ by
     cases hp : p.eval env ae with
-    | true => simpa only [srcChk, hp, ite_true] using hx hp F hF
-    | false => simpa only [srcChk, hp, Bool.false_eq_true, ite_false] using hy hp F hF
+    | true => simpa only [srcChk, hp, ite_true] using! hx hp F hF
+    | false => simpa only [srcChk, hp, Bool.false_eq_true, ite_false] using! hy hp F hF
 
 theorem SrcEv.forRange {v : String} {lo hi : GExpr} {b : Circ}
     (h : ∀ k < hi.eval env ae - lo.eval env ae,
@@ -223,7 +223,7 @@ theorem SrcEv.call {g : String} {d : GadgetDef} {args : List GExpr} {m : MapExpr
     (hd : gs.find g = some d)
     (h : SrcEv gs ae bd wt R k (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) off d.body)
     (hle : k ≤ n) : SrcEv gs ae bd wt R (n + 1) env off (.call g args m) :=
-  srcEv_succ fun F hF ↦ by simpa only [srcChk, hd] using h F (by omega)
+  srcEv_succ fun F hF ↦ by simpa only [srcChk, hd] using! h F (by omega)
 
 /-- **What the frame needs of a controlled body's execution**, from the check at every fuel:
 well typed, and off the control and the clean wires when these lie outside the region. -/

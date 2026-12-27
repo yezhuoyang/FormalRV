@@ -377,7 +377,7 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     have hb : Nat.testBit x k = false := by
       by_cases h : Nat.testBit x k
       · simp [h] at hcond
-      · simpa using h
+      · simpa using! h
     rw [evalF_add_nat maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
     have hfx := flip_eq_xor x k
     rw [hb] at hfx

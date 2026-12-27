@@ -39,7 +39,7 @@ theorem testBit_ones_sub (n u i : ℕ) (hu : u < 2 ^ n) :
     (2 ^ n - 1 - u).testBit i = (decide (i < n) && !u.testBit i) := by
   induction n generalizing u i with
   | zero =>
-    have : u = 0 := by simpa using hu
+    have : u = 0 := by simpa using! hu
     subst this; simp
   | succ n ih =>
     have hd : 2 ^ (n + 1) - 1 - u = 2 * (2 ^ n - 1 - u / 2) + (1 - u % 2) := by

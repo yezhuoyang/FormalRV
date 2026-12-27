@@ -56,7 +56,7 @@ theorem generate_complete (place : Fin n → Fin (n + k)) :
     have hp := CodeRankSearch.pick_complete
       (fun f : Fin (n + k) → Fin (n + k) ↦
         Function.Bijective f ∧ ∀ i, f (i.castAdd k) = place i) ⟨σ, σ.bijective, hs⟩
-    simpa [generate] using hp
+    simpa [generate] using! hp
 
 def address (place : Fin n → Fin (n + k)) (i : Nat) : Nat :=
   if hi : i < n then (place ⟨i, hi⟩).val else 0
@@ -67,7 +67,7 @@ theorem generated_address (place : Fin n → Fin (n + k))
   funext i
   by_cases hi : i < n
   · have he := congrArg Fin.val (((generate place).get h).property ⟨i, hi⟩)
-    simpa [PlacedBlockEncoding.place, address, hi] using he
+    simpa [PlacedBlockEncoding.place, address, hi] using! he
   · simp [PlacedBlockEncoding.place, address, hi]
 
 /-- The generated permutation implements the actual ambient signed-Pauli interpretation. -/

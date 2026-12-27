@@ -92,7 +92,7 @@ theorem fourier_fibre_normSq_eq_centered (ℓ m d j k : Nat) (e : ℤ) :
     have hmod := phase_eq_phase_bmod (2 ^ (ℓ + m)) (by positivity) u (b : ℤ)
     have hmod' : Complex.exp (((σ * b * u : ℝ) : ℂ) * Complex.I) =
         Complex.exp (((σ * b * c : ℝ) : ℂ) * Complex.I) := by
-      simpa [σ, c, cresid] using hmod
+      simpa [σ, c, cresid] using! hmod
     rw [hmod']
     dsimp [common]
     rw [← Complex.exp_add, ← Complex.exp_add]

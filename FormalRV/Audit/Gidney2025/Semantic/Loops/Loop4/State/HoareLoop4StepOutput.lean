@@ -193,7 +193,7 @@ theorem forget_mix (base width : Nat) (hb : v "cb" ≤ base)
       forgetRest (v "dim") (records v) ρ := by
   have hc := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix
     (v "dim") (recs base width) (records v) ?_ ρ
-  · simpa only [recs, List.length_map, List.length_range] using hc
+  · simpa only [recs, List.length_map, List.length_range] using! hc
   · intro q hq
     obtain ⟨k, hk, rfl⟩ := (mem_recs _ _ _).mp hq
     exact (mem_records v _).mpr ⟨by omega, by omega⟩
@@ -256,7 +256,7 @@ theorem forget_outputDensity {ι : Type} (tanf : Nat → Nat) (S : Finset ι) (�
   intro m1 hm1
   unfold flagBranches
   rw [forget_mix v _ _ (by omega) (by omega)]
-  simpa only [pow_one] using forget_sum v 1 _ _
+  simpa only [pow_one] using! forget_sum v 1 _ _
     (fun m hm ↦ forget_conditionalBranch v h tanf S α sp a r m1 m)
 
 end Forget

@@ -315,14 +315,14 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       dataWire N vctx q) else (q.lkind,
         dataWire N vctx q)] = wireOp lw yq (Fusion.hAxisM xFirst) := by
     cases xFirst
-    · simpa [Fusion.hAxisM] using hZq_prod
-    · simpa [Fusion.hAxisM] using hXq_prod
+    · simpa [Fusion.hAxisM] using! hZq_prod
+    · simpa [Fusion.hAxisM] using! hXq_prod
   have hax' : product lw [if xFirst then (q.lkind, dataWire N vctx q)
       else ((FormalRV.PPM.Prog.PKind.x), dataWire N vctx q)] =
       wireOp lw yq (Fusion.hAxisM' xFirst) := by
     cases xFirst
-    · simpa [Fusion.hAxisM'] using hXq_prod
-    · simpa [Fusion.hAxisM'] using hZq_prod
+    · simpa [Fusion.hAxisM'] using! hXq_prod
+    · simpa [Fusion.hAxisM'] using! hZq_prod
   have hrun := Fusion.runBase_had (k := 1) vctx (phiF N lw q) xFirst h (vWord_phi_of hvq) (vWord_phi_asX hvx) hf happ s
   rw [hax, hax'] at hrun
   obtain ⟨S, hS, hSlen, hSq, hSr⟩ : ∃ S : List (SState lw),

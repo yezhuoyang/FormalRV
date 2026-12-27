@@ -60,9 +60,9 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
   have hva (α : ℕ → ℂ) : ∀ s, (ampC (cc.withVar "rec" ((0 : Nat) : ℂ)) α).lookupVar s =
       (Symbolic.Env.update w "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
-      (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
+      (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n
   have hb0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n
   have N := HoareUnloop3Coherent.top_num (F + 2 * w "W3a" + 2 * w "W3b" + 31) _
     (Symbolic.Env.update w "rec" 0) (arrAt aenv "Tanf") tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n)
     TB hT (hr 0 0)
@@ -138,8 +138,8 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (fun m d ↦ sgnS TB (Symbolic.Env.update w "rec" m) d) (HoareUnloop3TopLowering.command w aenv tb)
     (fun m _ z hz x hx z' hz' x' hx' ↦ by
       have hp := u3_pair F (cc.withVar "rec" (m : ℂ)) (Symbolic.Env.update w "rec" m) aenv tb
-        (bind_values cc w hv "rec" m) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) TB hT (hr m) (z, x) (z', x')
+        (bind_values cc w hv "rec" m) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) TB hT (hr m) (z, x) (z', x')
         (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, hx⟩)
         (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz', hx'⟩)
       rw [u3Rest_rec F w ha htop0 TB hp1 hcap cc hv hT m G hG hGF] at hp

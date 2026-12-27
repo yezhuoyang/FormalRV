@@ -53,8 +53,8 @@ theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     intro m
     induction m with
     | zero => intro k P; rfl
-    | succ t ih => intro k P; simpa using ih (k + 1) (P * BaseUCom.proj (rec + k) dim (bitAt k))
-  simpa [bandProj, recWires, List.range_eq_range'] using key n 0 1
+    | succ t ih => intro k P; simpa using! ih (k + 1) (P * BaseUCom.proj (rec + k) dim (bitAt k))
+  simpa [bandProj, recWires, List.range_eq_range'] using! key n 0 1
 
 /-- **A RECORD BAND SUPPORTS A STATE AS SOON AS EACH OF ITS WIRES DOES.**
 

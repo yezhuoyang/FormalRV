@@ -73,7 +73,7 @@ theorem FacOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A 
 theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n → A' n) :
     ∀ (x : QParamPPMAST) (off : Nat), GOK ae D A off x → GOK ae D A' off x
   | .nop, _, _ => by simp only [GOK]
-  | .meas _ _, _, h => by simpa only [GOK] using h
+  | .meas _ _, _, h => by simpa only [GOK] using! h
   | .measP P dst, off, h => by
       simp only [GOK] at h ⊢
       exact ⟨fun f hf ↦ (h.1 f hf).mono hA, h.2⟩
@@ -83,8 +83,8 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
   | .prepMagic sp a, _, h => by
       simp only [GOK] at h ⊢
       exact ⟨hA _ h.1, fun e ↦ ⟨hA _ (h.2 e).1, hA _ (h.2 e).2⟩⟩
-  | .parityC _ _ _ _ _, _, h => by simpa only [GOK] using h
-  | .ppmRot _ _ _ _ _ _ _ _, _, h => by simpa only [GOK] using h
+  | .parityC _ _ _ _ _, _, h => by simpa only [GOK] using! h
+  | .ppmRot _ _ _ _ _ _ _ _, _, h => by simpa only [GOK] using! h
   | .app a b, off, h => by
       simp only [GOK] at h ⊢
       exact ⟨GOK.mono hA a off h.1, GOK.mono hA b off h.2⟩
@@ -113,7 +113,7 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
 theorem GOK_seqAll {ae : ArrEnv} {D : Nat} {A : Nat → Prop} {off : Nat} :
     ∀ L : List QParamPPMAST, (∀ x ∈ L, GOK ae D A off x) → GOK ae D A off (QParamPPMAST.seqAll L)
   | [], _ => by simp only [QParamPPMAST.seqAll, GOK]
-  | [x], h => by simpa [QParamPPMAST.seqAll] using h x (by simp)
+  | [x], h => by simpa [QParamPPMAST.seqAll] using! h x (by simp)
   | x :: y :: L, h => by
       simp only [QParamPPMAST.seqAll, GOK]
       exact ⟨h x (by simp), GOK_seqAll (y :: L) (fun z hz ↦ h z (by simp_all))⟩
@@ -121,7 +121,7 @@ theorem GOK_seqAll {ae : ArrEnv} {D : Nat} {A : Nat → Prop} {off : Nat} :
 theorem locShape_seqAll : ∀ L : List QParamPPMAST, (∀ x ∈ L, locShape x = true) →
     locShape (QParamPPMAST.seqAll L) = true
   | [], _ => rfl
-  | [x], h => by simpa [QParamPPMAST.seqAll] using h x (by simp)
+  | [x], h => by simpa [QParamPPMAST.seqAll] using! h x (by simp)
   | x :: y :: L, h => by
       simp only [QParamPPMAST.seqAll, locShape, Bool.and_eq_true]
       exact ⟨h x (by simp), locShape_seqAll (y :: L) (fun z hz ↦ h z (by simp_all))⟩
@@ -248,10 +248,10 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
         exact ⟨by simp only [GOK], rfl, le_rfl, ham⟩
     | meas q c =>
         simp [inlineAt] at h; subst h
-        exact ⟨by simpa only [GOK] using hx, rfl, le_rfl, ham⟩
+        exact ⟨by simpa only [GOK] using! hx, rfl, le_rfl, ham⟩
     | parityC v n s q d =>
         simp [inlineAt] at h; subst h
-        exact ⟨by simpa only [GOK] using hx, rfl, le_rfl, ham⟩
+        exact ⟨by simpa only [GOK] using! hx, rfl, le_rfl, ham⟩
     | measP ps c =>
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨ps', hps, h⟩ := Option.bind_eq_some_iff.mp h
@@ -812,7 +812,7 @@ theorem axisOK_groundRot {ae : ArrEnv} {D : Nat} {env : VarEnv} {off : Nat} {r :
   intro f hf
   simp only [groundRot, List.mem_map] at hf
   obtain ⟨g, hg, rfl⟩ := hf
-  simpa [litF, litE, nexpr_eval] using h g hg
+  simpa [litF, litE, nexpr_eval] using! h g hg
 
 /-- **A P6 block at a parameter point has the data condition**, when its rotations' axes are
 on the data. -/
@@ -885,7 +885,7 @@ theorem W.synth (env : VarEnv) (off : Nat) (σ : Cursor) (n mn : Nat) (rs : List
   intro f hf
   simp only [List.mem_map] at hf
   obtain ⟨g, hg, rfl⟩ := hf
-  simpa [litF, litE, nexpr_eval] using hax r hr g hg
+  simpa [litF, litE, nexpr_eval] using! hax r hr g hg
 
 /-- One pending run, exact or synthesised. -/
 theorem pend1_W (env : VarEnv) (off : Nat) (σ : Cursor) (r : Run) (n mn : Nat)
@@ -904,23 +904,23 @@ theorem pendL_W (env : VarEnv) (off : Nat) (σ : Cursor) :
       W genv ae D env off
         (QParamPPMAST.seqAll (blockList σ n mn ((rotsOf ps).map select)))
   | [], _, _, _ => by
-      simpa [rotsOf, blockList, QParamPPMAST.seqAll] using W.skip (genv := genv) (ae := ae)
+      simpa [rotsOf, blockList, QParamPPMAST.seqAll] using! W.skip (genv := genv) (ae := ae)
         (D := D) env off
   | [r], n, mn, hok => by
-      simpa [rotsOf] using pend1_W (genv := genv) env off σ r n mn (hok r (by simp))
+      simpa [rotsOf] using! pend1_W (genv := genv) env off σ r n mn (hok r (by simp))
   | r :: r' :: ps, n, mn, hok => by
       have h := W.seqAll (pend1_W (genv := genv) env off σ r n mn (hok r (by simp)))
         (pendL_W env off σ (r' :: ps) (n + ancOf (merged r.src)) (mn + recsOf (merged r.src))
           (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)))
       rw [← blockList_append] at h
-      simpa [rotsOf] using h
+      simpa [rotsOf] using! h
 
 theorem W.meas {env : VarEnv} {off : Nat} {q k : GExpr} (hq : off + q.eval env ae < D)
     (hk : k.eval env ae < D) : W genv ae D env off (.meas q k) := by
   refine ⟨[.meas (litE env ae q) (litE env ae k)], ⟨1, rfl⟩, fun x hx ↦ ?_⟩
   simp only [List.mem_singleton] at hx
   subst hx
-  simpa [GOK, litE, nexpr_eval] using And.intro hq hk
+  simpa [GOK, litE, nexpr_eval] using! And.intro hq hk
 
 theorem W.embed {env : VarEnv} {off : Nat} {o : GExpr} {ob : QParamPPMAST}
     (h : W genv ae D env (off + o.eval env ae) ob) : W genv ae D env off (.embed o ob) := by
@@ -939,7 +939,7 @@ theorem W.cond {env : VarEnv} {off : Nat} {s : CSite} {ob : QParamPPMAST}
   simp only [List.mem_singleton] at hx
   subst hx
   simp only [GOK]
-  exact ⟨fun _ ↦ by simpa [litC, litE, nexpr_eval] using hr, GOK_seqAll G hd⟩
+  exact ⟨fun _ ↦ by simpa [litC, litE, nexpr_eval] using! hr, GOK_seqAll G hd⟩
 
 theorem W.ite {env : VarEnv} {off : Nat} {p : GPred} {ox oy : QParamPPMAST}
     (h : W genv ae D env off (if p.eval env ae then ox else oy)) :
@@ -1059,7 +1059,7 @@ theorem level_W :
       have hr : r.Faithful := hfi r (by simp [leavesL, leavesI])
       have h' : allocL σ ((rotsOf (ps ++ [r])).map select) (Item.mapLeavesList tir rest) =
           some (out, σ') := by
-        simpa [allocL, Item.mapLeaves, tir_faithful hr, rotsOf_append, rotsOf] using halloc
+        simpa [allocL, Item.mapLeaves, tir_faithful hr, rotsOf_append, rotsOf] using! halloc
       exact level_W rest σ (ps ++ [r]) out σ'
         (fun x hx ↦ by
           rcases List.mem_append.mp hx with hx | hx
@@ -1076,7 +1076,7 @@ theorem level_W :
       barrier_W σ ps (.meas q k) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W (.meas q k) _ out₁ σ₁ (by simp [leavesI]) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .embed o b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.embed o b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -1084,7 +1084,7 @@ theorem level_W :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .loop κ v lo hi b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.loop κ v lo hi b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -1092,14 +1092,14 @@ theorem level_W :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .ite p x y :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.ite p x y) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W (.ite p x y) _ out₁ σ₁
           (fun z hz ↦ hfi z (by simp [leavesL, leavesI] at hz ⊢; tauto)) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [rotsOf] using h)
+          (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .cond s b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.cond s b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -1107,7 +1107,7 @@ theorem level_W :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .condPar v n s q b :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.condPar v n s q b) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
@@ -1115,13 +1115,13 @@ theorem level_W :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h env off
           hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
   | .call g as m :: rest, σ, ps, out, σ', _, hfi, halloc, env, off, hps, hadm =>
       barrier_W σ ps (.call g as m) rest out σ' (fun _ h ↦ by cases h) halloc env off hps
         (fun out₁ σ₁ h ↦ item_W (.call g as m) _ out₁ σ₁ (by simp [leavesI]) h env off hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ level_W rest σ₁ [] out₂ σ₂ (by simp)
-          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
+          (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using! h)
           env off (by simp) hadm.2)
 
 /-- **The compiled item has the data condition at every admitted parameter point.** -/
@@ -1143,7 +1143,7 @@ theorem item_W :
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
       have hb := level_W b σ [] rb.1 rb.2 (by simp)
-        (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [rotsOf] using hrb) env off
+        (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [rotsOf] using! hrb) env off
         (by simp) hadm.2.2
       exact W.cond hadm.2.1 hb
   | .call g as m, σ, out, σ', _, halloc, env, off, hadm => by
@@ -1161,7 +1161,7 @@ theorem item_W :
       subst hsc
       exact W.condPar v n k q (mAt σ.recd 0) rfl rb.1 hrs
         (level_W b ⟨σ.anc, .add σ.recd (.lit 1)⟩ [] rb.1 rb.2 (by simp)
-          (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [rotsOf] using hrb) env off
+          (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [rotsOf] using! hrb) env off
           (by simp) hbadm)
   | .embed o b, σ, out, σ', hf, halloc, env, off, hadm => by
       simp only [Item.mapLeaves, allocI, Option.map_eq_some_iff] at halloc
@@ -1169,8 +1169,8 @@ theorem item_W :
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
       have hb := level_W b σ [] rb.1 rb.2 (by simp)
-        (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [rotsOf] using hrb) env
-        (off + o.eval env ae) (by simp) (by simpa [AdmitI] using hadm)
+        (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [rotsOf] using! hrb) env
+        (off + o.eval env ae) (by simp) (by simpa [AdmitI] using! hadm)
       exact W.embed hb
   | .ite p x y, σ, out, σ', hf, halloc, env, off, hadm => by
       simp only [Item.mapLeaves, allocI] at halloc
@@ -1180,11 +1180,11 @@ theorem item_W :
         obtain ⟨rfl, rfl⟩ := halloc
         apply W.ite
         cases hp : p.eval env ae
-        · simpa [hp] using level_W y σ [] ry.1 ry.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [rotsOf] using hy)
+        · simpa [hp] using! level_W y σ [] ry.1 ry.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [rotsOf] using! hy)
             env off (by simp) (hadm.2 hp)
-        · simpa [hp] using level_W x σ [] rx.1 rx.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [rotsOf] using hx)
+        · simpa [hp] using! level_W x σ [] rx.1 rx.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [rotsOf] using! hx)
             env off (by simp) (hadm.1 hp)
       · simp at halloc
   | .loop κ v lo hi b, σ, out, σ', hf, halloc, env, off, hadm => by
@@ -1201,7 +1201,7 @@ theorem item_W :
             have trip := fun (e : VarEnv)
                 (hadm' : AdmitL admC (SynthOK D ae) D ae e off b) ↦
               level_W b (σ.trip v lo Wa Wm) [] rb.1 rb.2 (by simp)
-                (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [rotsOf] using hrb)
+                (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [rotsOf] using! hrb)
                 e off (by simp) hadm'
             cases κ with
             | asc => exact W.forRange (fun k hk ↦ trip _ (hadm k hk))
@@ -1221,7 +1221,7 @@ theorem compile_W_at (c : Circ) (T : QParamPPMAST) (hT : compileK c = some T) (e
   have hD' := Dict_of_dict hR
   rw [selectIR_merge] at ha
   exact level_W hcall R origin [] T' σ' (by simp) (dict_faithful hD')
-    (by simpa [rotsOf] using ha) env off (by simp) (hadm R hR)
+    (by simpa [rotsOf] using! ha) env off (by simp) (hadm R hR)
 
 omit hcall
 
@@ -1241,12 +1241,12 @@ theorem callW {gs : GadgetEnv} {genvC : PPMGadgetEnv} (hlib : LibCompiled gs gen
       · obtain ⟨G, hG, hd'⟩ := compile_W_at ih d.body pg.body hcomp _ off hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
-        exact ⟨G, by simpa using hi, hd'⟩
+        exact ⟨G, by simpa using! hi, hd'⟩
       · obtain ⟨G, hG, hd'⟩ := compile_W_at ih d.body pg.body hcomp _ (off + o.eval env ae) hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
         have hin : W genvC ae D env (off + o.eval env ae) (.call g as .idM) :=
-          ⟨G, by simpa using hi, hd'⟩
+          ⟨G, by simpa using! hi, hd'⟩
         obtain ⟨G2, hG2, hd2⟩ := W.embed (o := o) hin
         refine ⟨G2, ?_, hd2⟩
         obtain ⟨f, hf⟩ := hG2
@@ -1269,7 +1269,7 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
       refine ⟨fun f hf ↦ ?_, fun _ ↦ h.2⟩
       simp only [List.mem_singleton] at hf
       subst hf
-      simpa [FacOK] using h.1
+      simpa [FacOK] using! h.1
   | .app a b, off, h => by
       simp only [GOK] at h
       simp only [measNorm, GOK]

@@ -51,7 +51,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
     have hxx : cc.lookupVar "x" = (x : ℂ) := rfl
     have hc : Block constRow gDefs (W+1) (context c v) dim
         (gateCom dim (prepareConstRead W d)) := by
-      simpa only [Nat.zero_add] using const_block 0 c v
+      simpa only [Nat.zero_add] using! const_block 0 c v
     change ∀ x : Nat, x < _ → _ at hc
     have hb := hc x (by
       rw [valN_toN (valN_pow gDefs (W+1) (context c v) _ _ 2 W
@@ -67,7 +67,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
       (by rfl) (by rfl) rfl rfl rfl rfl (hb hr)
     change CellStep _ _ (writerCells gDefs (W+1) cc _) (writerCells gDefs (W+1) cc _) at hh
     have hvalue : SExpr.evalF gDefs (W+1) cc (xorValue (.var "d")) = (xorNN W x d : ℂ) := by
-      simpa only [Nat.zero_add] using AnfFold.bitXor_value_at x d W 0 cc _ _ _
+      simpa only [Nat.zero_add] using! AnfFold.bitXor_value_at x d W 0 cc _ _ _
         (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hxx) (valN_var _ _ _ _ _ hd)
     rw [read_cells _ cc W x _ hw (valN_var _ _ _ _ _ hxx),
       read_cells _ cc W (xorNN W x d) _ hw hvalue] at hh
@@ -81,7 +81,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
     have hx' : cc.lookupVar "x" = (x : ℂ) := rfl
     have hc : Block maskedRow gDefs (W+1) (context c v) dim
         (gateCom dim (prepareMaskedConstRead W d flag)) := by
-      simpa only [Nat.zero_add] using masked_block 0 c v
+      simpa only [Nat.zero_add] using! masked_block 0 c v
     change ∀ b : Nat, b < _ → ∀ x : Nat, x < _ → _ at hc
     have hb := hc s (by rw [valN_toN (evalF_lit_any gDefs (W+1) (context c v) 2)]; exact hs) x
       (by
@@ -109,7 +109,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
       (wires_one_q _ _ _ _ _ (valN_var _ _ _ _ _ hf)) (valN_toN (valN_var _ _ _ _ _ hs'))
     have hvalue : SExpr.evalF gDefs (W+1) cc (xorValue (.mul (.var "b") (.var "p"))) =
         (xorNN W x (s*d) : ℂ) := by
-      simpa only [Nat.zero_add] using
+      simpa only [Nat.zero_add] using!
         AnfFold.bitXor_value_at x (s*d) W 0 cc _ _ _ (valN_var _ _ _ _ _ hw)
           (valN_var _ _ _ _ _ hx')
           (evalF_mul_nat _ _ _ _ _ s d (valN_var _ _ _ _ _ hs') (valN_var _ _ _ _ _ hp))

@@ -61,7 +61,7 @@ theorem recycledLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nM wE
     recycledLoopR.eval w ae env = recycledWeight w nM wE (L + nA) nA := by
   have e : ∀ s x, (GExpr.var s).eval env ae = x →
       (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = x :=
-    fun s x h ↦ by simpa [nexpr_eval] using h
+    fun s x h ↦ by simpa [nexpr_eval] using! h
   simp only [recycledLoopR, recycledWeight, ReqE.eval]
   simp [nexpr_eval, e _ _ hnm, e _ _ hwe, e _ _ hL, e _ _ hna, ite_lt_eq_min]
   refine congrArg List.sum (List.map_congr_left fun m _ ↦ ?_)
@@ -205,11 +205,11 @@ theorem ctDepthEps_le_word (e : Nat) (h : e ≤ 32) : ctDepthEps e ≤ 1 / 10 ^ 
       unfold certEps
       cases hc : cert e neg with
       | none => simp only [Option.map_none, Option.getD_none]; positivity
-      | some w => simpa using cert_eps e neg w hc
+      | some w => simpa using! cert_eps e neg w hc
     have hm : max (certEps e false) (certEps e true) ≤ (1 / 10 ^ 9 : ℚ) := max_le (hb _) (hb _)
     have hm' : ((max (certEps e false) (certEps e true) : ℚ) : ℝ) ≤ ((1 / 10 ^ 9 : ℚ) : ℝ) := by
       exact_mod_cast hm
-    simpa using hm'
+    simpa using! hm'
 
 /-- A dropped rotation of depth `e > 32` costs at most `16·2^{−e}`. -/
 theorem ctDepthEps_le_drop (e : Nat) (h : 32 < e) : ctDepthEps e ≤ 16 * (1 / 2) ^ e := by
@@ -265,7 +265,7 @@ theorem ctDepthEps_prefix_le (x : Nat) :
               rw [show 31 + j + 2 = 33 + j by omega]
               have := ctDepthEps_le_drop (33 + j) (by omega)
               rw [pow_add] at this
-              simpa [mul_assoc] using this
+              simpa [mul_assoc] using! this
         _ = 16 * (1 / 2 : ℝ) ^ 33 * ∑ j ∈ Finset.range y, (1 / 2 : ℝ) ^ j := by
             rw [Finset.mul_sum]
         _ ≤ 16 * (1 / 2 : ℝ) ^ 33 * 2 :=

@@ -74,7 +74,7 @@ theorem acCount_teleport (a : Nat) (axis : PauliProduct)
     rw [List.countP_eq_zero]
     intro f hf
     have hne : ¬ (a = f.qubit) := fun h => (hax f hf) h.symm
-    have hb : (a == f.qubit) = false := by simpa using hne
+    have hb : (a == f.qubit) = false := by simpa using! hne
     simp [overlapMismatch, List.find?, hb]
   rw [h0]
   simp [overlapMismatch, List.find?]
@@ -198,7 +198,7 @@ theorem adaptive_branches_also_anticommute (a : Nat) (axis : PauliProduct)
     rw [List.countP_eq_zero]
     intro f hf
     have hne : ¬ (a = f.qubit) := fun h => (hax f hf) h.symm
-    have hb : (a == f.qubit) = false := by simpa using hne
+    have hb : (a == f.qubit) = false := by simpa using! hne
     simp [overlapMismatch, List.find?, hb]
   rw [h0]
   simp [overlapMismatch, List.find?]

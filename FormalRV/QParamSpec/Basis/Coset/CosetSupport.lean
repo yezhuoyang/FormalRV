@@ -74,7 +74,7 @@ theorem coset_support_symmDiff_card_le_two {β : Type*} [DecidableEq β]
         (fun j ↦ encode ((offset + addend) % N + j * N))).card ≤ 2 := by
   apply (Finset.card_le_card
     (coset_support_symmDiff_subset encode bits cm N offset addend hfit hoff hadd)).trans
-  simpa using Finset.card_insert_le
+  simpa using! Finset.card_insert_le
     (encode ((offset + (2 ^ cm - 1) * N + addend) % 2 ^ bits))
     {encode ((offset + addend) % N)}
 
@@ -188,7 +188,7 @@ theorem relocAdder_coset_injOn (bits cm N offset addend accBase addBase : Nat)
     have hsum := FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase
       (encReloc bits accBase addBase (offset + k * N) addend) hv
       (encReloc_carry bits accBase addBase (offset + k * N) addend hv)
-    simpa only [hdec.1, hdec.2] using hsum
+    simpa only [hdec.1, hdec.2] using! hsum
   have hd := congrArg (FormalRV.Arithmetic.decodeReg (fun k ↦ accBase + k) bits) he
   rw [hread i hi, hread j hj] at hd
   have hm := Nat.ModEq.add_right_cancel' addend hd

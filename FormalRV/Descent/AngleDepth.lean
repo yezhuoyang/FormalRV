@@ -114,7 +114,7 @@ four-constructor IR **iff its depth is at most 3**.  This is `Prims.RAngle_repre
 (`RAngle_representable_iff` in `FormalRV/Descent/Prims.lean`) read at the new type; the obstruction is REUSED, not reproved. -/
 theorem RAngleN_representable_iff (r : RAngleN) :
     (∃ a : RAngle, a.val = r.val) ↔ r.exp ≤ 3 := by
-  simpa [RAngleN.val] using FormalRV.Descent.Prims.RAngle_representable_iff r.exp
+  simpa [RAngleN.val] using! FormalRV.Descent.Prims.RAngle_representable_iff r.exp
 
 /-- The negative form, for the record. -/
 theorem RAngleN_not_representable {r : RAngleN} (h : 4 ≤ r.exp) (a : RAngle) : a.val ≠ r.val := by
@@ -453,7 +453,7 @@ theorem rungAngle_expressible (d : Nat) : ∃ r : RAngleN, r.val = Real.pi / 2 ^
 (`QFTinv_rung_representable_iff` in `FormalRV/Descent/Prims.lean`). -/
 theorem rungAngle_RAngle_representable_iff (d : Nat) :
     (∃ a : RAngle, a.val = (rungAngle d).val) ↔ d ≤ 1 := by
-  simpa [rungAngle_val] using FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
+  simpa [rungAngle_val] using! FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
 
 /-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`FormalRV/Descent/Prims.lean`).
 SINGLE-angle statement — see Scope in the module docstring. -/

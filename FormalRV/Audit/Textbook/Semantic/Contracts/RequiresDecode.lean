@@ -603,7 +603,7 @@ theorem sh_cfDen_value :
           intro f
           have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
             (evalF_lit_any _ _ _ _) (by omega)
-          simpa using h
+          simpa using! h
         have hmod : ∀ f, SExpr.evalF shDefs f c' (SExpr.mod (.var "o") (.var "d"))
             = ((o % d : Nat) : ℂ) :=
           fun f => valN_mod shDefs f c' _ _ o d (hvo f) (hvd f) hdpos
@@ -732,7 +732,7 @@ theorem sh_ofIter_value :
         intro f
         have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       -- the recursive call, at the SAME fuel the body was given
       have hrec : SExpr.evalF shDefs G c'
           (SExpr.app "ofIter"
@@ -775,7 +775,7 @@ theorem sh_ofIter_value :
         refine valN_iteCmp_eq shDefs G _ _ _ _ _ (aa ^ (OF_post_step K o m) % N) 1 _
           hmod (evalF_lit_any _ _ _ _) ?_ ?_
         · intro hone
-          rw [ite_eq_left (by simpa [modexp] using hone)]
+          rw [ite_eq_left (by simpa [modexp] using! hone)]
           -- this `cfStep` sits at fuel `G`, NOT at the `G-1` where `modexpF` evaluated its
           --   argument.  Same expression, different fuel, so it needs its own instance.
           have hstepG : SExpr.evalF shDefs G c'
@@ -786,7 +786,7 @@ theorem sh_ofIter_value :
             rwa [hfe] at h
           exact hstepG
         · intro hnone
-          rw [ite_eq_right (by simpa [modexp] using hnone)]
+          rw [ite_eq_right (by simpa [modexp] using! hnone)]
           exact evalF_lit_any _ _ _ _
 
 /-- **`ofPost` AT THE PARSE *IS* SQIR's `OF_post`.**  The artifact's iteration budget
@@ -1009,7 +1009,7 @@ theorem find_map_cast (env : List (String × Nat)) (name : String) :
   | cons p env ih =>
     cases hp : (p.1 == name) with
     | true => simp [hp]
-    | false => simpa [List.find?_cons, hp] using ih
+    | false => simpa [List.find?_cons, hp] using! ih
 
 /-- **The block's own context reads every name but `dim` as the environment binds it.** -/
 theorem blockCtx_lookup (b : SpecBlock) (de : DefEnv) (F dim : Nat)

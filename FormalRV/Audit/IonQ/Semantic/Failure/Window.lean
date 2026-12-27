@@ -75,7 +75,7 @@ theorem addC_point (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0
         WeierstrassCurve.Affine.Point.some _ _ ((mem_nsPts W).mp hT) =
       WeierstrassCurve.Affine.Point.some _ _ hB := by
   have hT' : W.Nonsingular ((qT.1.val : ℕ) : ZMod p) ((qT.2.val : ℕ) : ZMod p) := by
-    simpa only [ZMod.natCast_zmod_val] using (mem_nsPts W).mp hT
+    simpa only [ZMod.natCast_zmod_val] using! (mem_nsPts W).mp hT
   have hne' : qA.1 ≠ ((qT.1.val : ℕ) : ZMod p) := by rwa [ZMod.natCast_zmod_val]
   obtain ⟨hB, hsum⟩ := affSum_add W ha₁ ha₂ ha₃ ((mem_nsPts W).mp hA) hT' hne'
   refine ⟨hB, ?_⟩
@@ -105,7 +105,7 @@ theorem neg_mem (ha₁ : W.a₁ = 0) (ha₃ : W.a₃ = 0) {q : ZMod p × ZMod p}
     (q.1, -q.2) ∈ nsPts W := by
   have := (WeierstrassCurve.Affine.nonsingular_neg q.1 q.2).mpr ((mem_nsPts W).mp hq)
   rw [WeierstrassCurve.Affine.negY, ha₁, ha₃] at this
-  exact (mem_nsPts W).mpr (by simpa using this)
+  exact (mem_nsPts W).mpr (by simpa using! this)
 
 /-- `y_T + y_B` is the slope times `x_T − x_B`, `B = A + T`. -/
 theorem addC_ysum {qA qT : ZMod p × ZMod p} (hne : qA.1 ≠ qT.1) :
@@ -308,8 +308,8 @@ theorem card_affine_le (Q : ZMod p → Prop) [DecidablePred Q] (s c : ZMod p) (h
   · simp only [mem_coe, mem_filter, mem_univ, true_and] at hx ⊢; exact hx
   · simp only at h
     rcases hs with rfl | rfl
-    · simpa using h
-    · simpa using h
+    · simpa using! h
+    · simpa using! h
 
 /-- **At most two points of a set of points have their `x` meeting `Q`, per value.** -/
 theorem card_x_fiber {PA : Finset (ZMod p × ZMod p)} (hPA : PA ⊆ curvePts W) (Q : ZMod p → Prop)

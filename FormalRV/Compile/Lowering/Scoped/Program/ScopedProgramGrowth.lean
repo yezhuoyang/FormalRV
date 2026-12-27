@@ -38,7 +38,7 @@ theorem ports (d : Lowered cfg scope offset above depth gadgets decls serial bef
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
 
 theorem records
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output) :
@@ -49,7 +49,7 @@ theorem records
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
 
 theorem ordered
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)

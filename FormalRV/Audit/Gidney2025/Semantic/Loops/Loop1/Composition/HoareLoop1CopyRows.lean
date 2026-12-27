@@ -45,8 +45,8 @@ theorem geometry (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "W1") :
     have := hc k hk
     change v "expBase" + j * v "w1" + 1 * k < v "dim"
     omega
-  · simpa only [values, width, Nat.one_mul] using ht
-  · simpa only [values, width, Nat.one_mul] using hd
+  · simpa only [values, width, Nat.one_mul] using! ht
+  · simpa only [values, width, Nat.one_mul] using! hd
 
 theorem copy_of_row (F : Nat) (c : Ctx) (v : String → Nat) (G : Geo v)
     (j : Nat) (hj : j < v "W1")

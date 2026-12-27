@@ -43,7 +43,7 @@ def S0 : String → List String := globalsT sourceGadgets (sourceGadgets.length 
 theorem noCapture_of_b {gs : GadgetEnv} (h : gadgetsOKB gs = true) :
     (∀ n d, gs.find n = some d → callOK gs d.body = true) ∧ NoCapture gs (globalsT gs (gs.length + 1)) := by
   have hd : ∀ n d, gs.find n = some d → d ∈ gs ∧ d.name = n := fun n d hd ↦
-    ⟨List.mem_of_find?_eq_some hd, by simpa using List.find?_some hd⟩
+    ⟨List.mem_of_find?_eq_some hd, by simpa using! List.find?_some hd⟩
   simp only [gadgetsOKB, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
     List.contains_iff_mem, Bool.not_eq_true', decide_eq_true_eq] at h
   refine ⟨fun n d hn ↦ (h d (hd n d hn).1).1.1, fun n d hn ↦ ?_⟩

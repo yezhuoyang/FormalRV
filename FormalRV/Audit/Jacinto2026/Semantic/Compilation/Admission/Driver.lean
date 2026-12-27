@@ -34,7 +34,7 @@ theorem ok_lookupAdd : GadgetOK Q D ae "jcLookupAdd" := by
   have e2 := Nat.one_le_two_pow (n := lk "hq")
   have e3 : 2 ≤ 2 ^ lk "wq" := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show 1 ≤ lk "wq" by omega)
-    simpa using this
+    simpa using! this
   have e4 : lk "wExp" < 2 ^ lk "wExp" := Nat.lt_two_pow_self
   refine ⟨?_, ?_, ?_⟩
   all_goals (callk; all_goals omega)
@@ -78,7 +78,7 @@ theorem ok_multiplyAdd : GadgetOK Q D ae "jcMultiplyAdd" := by
   have p4 : 2 ≤ 2 ^ (lk "wExp" + lk "jL" - lk "numFullMul" * lk "wMul") := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num)
       (show 1 ≤ lk "wExp" + lk "jL" - lk "numFullMul" * lk "wMul" by omega)
-    simpa using this
+    simpa using! this
   refine ⟨?_, ?_⟩
   · callk
     omega

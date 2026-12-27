@@ -60,9 +60,9 @@ theorem rd_fam_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
@@ -81,9 +81,9 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (Nat.two_pow_pos _)
   intro z hz
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
   apply HoareLoop3A2Footprint.sum_mem_const l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
@@ -163,8 +163,8 @@ theorem rd_in_basis (p : Nat × Nat) :
       ((oldN T (valsR w p "w3") (valsR w p "i") (valsR w p "dlog")
         (valsR w p "W3a" - 2 - valsR w p "u2") : Nat) : ℂ) := by
     have hcap' : T.pr (valsR w p "i") ≤ 2 ^ (valsR w p "W3b" * valsR w p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using hcap
-    have hp1' : 1 < T.pr (valsR w p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
+      simpa [valsR, Symbolic.Env.update] using! hcap
+    have hp1' : 1 < T.pr (valsR w p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne w p "W3a" (by decide) (by decide),
         valsR_ne w p "W3b" (by decide) (by decide)]; omega)
@@ -187,8 +187,8 @@ theorem rd_out_basis (p : Nat × Nat) :
       ((oldN T (valsR w p "w3") (valsR w p "i") (valsR w p "dlog")
         (valsR w p "W3a" - 3 - valsR w p "u2") : Nat) : ℂ) := by
     have hcap' : T.pr (valsR w p "i") ≤ 2 ^ (valsR w p "W3b" * valsR w p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using hcap
-    have hp1' : 1 < T.pr (valsR w p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
+      simpa [valsR, Symbolic.Env.update] using! hcap
+    have hp1' : 1 < T.pr (valsR w p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne w p "W3a" (by decide) (by decide),
         valsR_ne w p "W3b" (by decide) (by decide)]; omega)

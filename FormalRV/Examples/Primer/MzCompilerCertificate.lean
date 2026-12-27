@@ -63,8 +63,8 @@ theorem x_certificate (dim : Nat) (env : VarEnv) (hq : q.eval env [] < dim) :
   have hd : ∀ ρ, idealRotations dim env [] 0 [rotation] ρ =
       c_eval (Com.embedU (BaseUCom.X (q.eval env []))) ρ := by
     intro ρ
-    simpa only [q, rotation, axis, xRotsSym, Nat.zero_add] using
-      GateDictionary.ideal_x dim env [] 0 q (by simpa using hq) ρ
+    simpa only [q, rotation, axis, xRotsSym, Nat.zero_add] using!
+      GateDictionary.ideal_x dim env [] 0 q (by simpa using! hq) ρ
   have hs : RunDictionary.Certificate dim env [] 0 (.X q) [rotation] []
       (Com.embedU (BaseUCom.X (q.eval env []))) :=
     .leaf (.X q) [rotation] _ rfl (by simp [Circ.toBaseCom]) hd
@@ -93,7 +93,7 @@ theorem certificate (dim : Nat) (env : VarEnv) (hq : q.eval env [] < dim) :
       (.cif r (.X q)) (.cond ⟨r, .c⟩ (.frameP axis)) []
       (MeasurementCapsule.command dim (r.eval env []) (q.eval env []))
       (MeasurementCapsule.command dim (r.eval env []) (q.eval env [])) id 0 := by
-    simpa only [zero_mul, MeasurementCapsule.command] using hb
+    simpa only [zero_mul, MeasurementCapsule.command] using! hb
   have hc := Certificate.enter_empty hb0
   have hs := Certificate.seq hm hc (seq_id
     (MeasurementCapsule.command dim (0 + q.eval env []) (r.eval env []))
@@ -101,7 +101,7 @@ theorem certificate (dim : Nat) (env : VarEnv) (hq : q.eval env [] < dim) :
   have he := Certificate.close_empty hs
   simpa only [source_body_pin, rawTarget, model, MeasurementCapsule.command,
     initial, afterMeasurement, finalRun, Nat.zero_add, zero_mul, mul_zero, add_zero,
-    Function.id_comp, QParamPPMAST.appS] using he
+    Function.id_comp, QParamPPMAST.appS] using! he
 
 def runEnv (Q CB theta phaseNum phaseDen : Nat) : VarEnv :=
   [("q0", Q), ("cb", CB), ("theta", theta), ("phaseNum", phaseNum), ("phaseDen", phaseDen)]

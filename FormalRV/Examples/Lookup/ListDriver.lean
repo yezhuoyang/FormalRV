@@ -72,7 +72,7 @@ theorem wit_restWires (de : DefEnv) (fuel : Nat) (c : Ctx) :
     was built for. -/
 theorem wit_restWires_is_not_a_singleton : ∀ w : Nat, ([1, 2] : List Nat) ≠ [w] := by
   intro w h
-  simpa using congrArg List.length h
+  simpa using! congrArg List.length h
 
 abbrev f0 : BasisFn := fun _ => false
 abbrev g2 : BasisFn := update f0 2 true

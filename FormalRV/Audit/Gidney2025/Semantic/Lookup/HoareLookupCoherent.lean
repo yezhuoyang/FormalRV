@@ -40,7 +40,7 @@ theorem table_pair (dim : Nat) (tanf : Nat → Nat) (tOff pp pb st W A : Nat)
   have ht : st * j < st * W := Nat.mul_lt_mul_of_pos_left hj hst
   unfold tblInnerCom tblInner
   split
-  · simpa only [one_smul] using
+  · simpa only [one_smul] using!
       embedU_CNOT_pair dim (pp + S) (pb + st * j) (by omega) (by omega) (by omega) u v
   · rfl
 

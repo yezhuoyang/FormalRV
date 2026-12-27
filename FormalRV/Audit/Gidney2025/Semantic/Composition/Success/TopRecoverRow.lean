@@ -233,7 +233,7 @@ theorem rec_top_outcome_iff_of (F3 : Nat) (hrb : c.recBase = u "top")
     unfold W6 at hw
     have hcb := cb_eq u N; have hmx := N.mx1
     rcases List.mem_append.mp hw with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
       simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega

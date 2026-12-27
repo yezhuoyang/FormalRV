@@ -310,8 +310,8 @@ theorem p_blockL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : 
   unfold Block
   rw [prowL_binders]
   intro α hr
-  exact p_blockAtL F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
+  exact p_blockAtL F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
 
 /-- the lane prime loop's row at its command -/
 theorem p_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

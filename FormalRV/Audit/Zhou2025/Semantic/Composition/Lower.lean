@@ -94,7 +94,7 @@ theorem win_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (k : Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)
     (s : String) (hs : s ≠ "dim") (hm : s ≠ "m") :
     (GExpr.var s).eval (winEnv env0 k) aenv = v s := by
-  have hb : ("m" == s) = false := by simpa using Ne.symm hm
+  have hb : ("m" == s) = false := by simpa using! Ne.symm hm
   have h1 : (GExpr.var s).eval (winEnv env0 k) aenv = (GExpr.var s).eval env0 aenv := by
     simp only [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.find?, hb]
@@ -242,7 +242,7 @@ theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Str
           Mf) := by
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using! hargs s hs
   -- the windows
   have hw : ∀ k, ∃ M : BaseCom dim, Block newHad newDefs (F + 1) (cH k) dim
         (hBandCom dim (v "expWire") (zWidth.eval (winEnv env0 k) aenv)) ∧

@@ -103,7 +103,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
   · subst s; simp [context, Ctx.withVar, Ctx.lookupVar, values]
   simpa [context, Ctx.withVar, Ctx.lookupVar, values, hj, hk, hb, hr, ht, htop,
     Ne.symm htop,
-    Ne.symm hj, Ne.symm hk, Ne.symm hb, Ne.symm hr, Ne.symm ht] using hv s
+    Ne.symm hj, Ne.symm hk, Ne.symm hb, Ne.symm hr, Ne.symm ht] using! hv s
 
 #verify_clean source_shape
 #verify_clean argument_values

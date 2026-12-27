@@ -103,8 +103,8 @@ theorem meas_direct (dim M w i : Nat) (hM : M < dim) (hw : w < dim) (hwM : M ≠
     (hiM : i ≠ M) (τ : DensityMat dim) (hτ : SuppAt dim M false τ) :
     c_eval (Com.meas w (Com.embedU (BaseUCom.X i)) Com.cskip : BaseCom dim) τ =
       c_eval (measurementCom dim M i [⟨w, .z⟩]) τ := by
-  rw [measurement_channel_clean dim M i [⟨w, .z⟩] hM (by simp) (by simpa using hw) (by simpa using hwM)
-    (by simpa using hiw) hiM τ hτ, c_eval_meas_X_conj, proj_eq_halfProj dim w hw,
+  rw [measurement_channel_clean dim M i [⟨w, .z⟩] hM (by simp) (by simpa using! hw) (by simpa using! hwM)
+    (by simpa using! hiw) hiM τ hτ, c_eval_meas_X_conj, proj_eq_halfProj dim w hw,
     proj_eq_halfProj dim w hw, FormalRV.QParamPPM.CczTeleport.paulis_z1]
 
 /-! ## The instructions -/
@@ -171,7 +171,7 @@ theorem inv_prepare_one {st : LinkSt} {base n : GExpr} {am : AMap} {cm : CMap}
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
     exact ⟨st.site, rfl, by simp⟩
-  · have hne : ((GExpr.lit a) == .lit j) = false := by simpa using hj
+  · have hne : ((GExpr.lit a) == .lit j) = false := by simpa using! hj
     simp only [hne] at he
     obtain ⟨k, h1, h2⟩ := hI.am j e he
     exact ⟨k, h1, by rw [ite_eq_right (by omega)]; exact h2⟩
@@ -192,21 +192,21 @@ theorem inv_prepare_three {st : LinkSt} {base n : GExpr} {am : AMap} {cm : CMap}
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
     exact ⟨st.site + 2, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
-  have h2' : ((GExpr.lit (a + 2)) == .lit j) = false := by simpa using h2
+  have h2' : ((GExpr.lit (a + 2)) == .lit j) = false := by simpa using! h2
   simp only [h2'] at he
   by_cases h1 : a + 1 = j
   · subst h1
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
     exact ⟨st.site + 1, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
-  have h1' : ((GExpr.lit (a + 1)) == .lit j) = false := by simpa using h1
+  have h1' : ((GExpr.lit (a + 1)) == .lit j) = false := by simpa using! h1
   simp only [h1'] at he
   by_cases h0 : a = j
   · subst h0
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
     exact ⟨st.site, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
-  have h0' : ((GExpr.lit a) == .lit j) = false := by simpa using h0
+  have h0' : ((GExpr.lit a) == .lit j) = false := by simpa using! h0
   simp only [h0'] at he
   obtain ⟨k, h3, h4⟩ := hI.am j e he
   exact ⟨k, h3, by rw [ite_eq_right (by omega)]; exact h4⟩
@@ -412,7 +412,7 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
               cases Option.some.inj hk
               exact ⟨(.lit k, .add (.lit L.mb) n), by simp, hwire⟩
             · rw [ite_eq_right hkm] at hk
-              have hne : ((GExpr.lit m) == .lit k) = false := by simpa using Ne.symm hkm
+              have hne : ((GExpr.lit m) == .lit k) = false := by simpa using! Ne.symm hkm
               simp only [hne]
               exact hI.cm k w hk
         · simp at h
@@ -511,12 +511,12 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
           simp only [guardWire] at hgw
           split at hgw
           · cases Option.some.inj hgw
-            exact ⟨.lit m, trivial, rfl, by simpa only [allocCircAt] using ha⟩
+            exact ⟨.lit m, trivial, rfl, by simpa only [allocCircAt] using! ha⟩
           · simp at hgw
         | m =>
           obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp hgw
           obtain ⟨e, he, hev⟩ := hI.cm m v hv
-          exact ⟨e.2, trivial, hev, by simpa only [allocCircAt, he, Option.map_some] using ha⟩
+          exact ⟨e.2, trivial, hev, by simpa only [allocCircAt, he, Option.map_some] using! ha⟩
       obtain ⟨⟨cb, nb, cmb⟩, hab, ha⟩ := Option.map_eq_some_iff.mp ha
       simp only [Prod.mk.injEq] at ha
       obtain ⟨rfl, rfl, rfl⟩ := ha
@@ -533,7 +533,7 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
           · rename_i hcase
             have hbe : bb = base := by
               have := (Bool.and_eq_true _ _ ▸ hcase : _ ∧ _).1
-              simpa using this
+              simpa using! this
             have hsite : s1.site = st.site := by
               have h5 := ib.base; have h6 := hI.base
               rw [hbe, h6] at h5

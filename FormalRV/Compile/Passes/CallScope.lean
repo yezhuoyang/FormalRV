@@ -139,8 +139,8 @@ theorem CtxAgree.pred {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
       simp only [GPred.eval,
         hc c (fun x hx ↦ by simp [GPred.freeVars, hx]),
         hc n (fun x hx ↦ by simp [GPred.freeVars, hx])]
-  | isZero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using hx)]
-  | nonzero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using hx)]
+  | isZero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using! hx)]
+  | nonzero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using! hx)]
 
 theorem CtxAgree.bind {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2) (v : String)
     (n : Nat) (ys : List String) (hys : ∀ x ∈ ys, x ≠ v → x ∈ xs) :
@@ -211,7 +211,7 @@ theorem fusedHLeaves_fv (c t : FormalRV.QParamQEC.Syntax.LFactor) (h₁ p h₂ :
       List.append_nil, List.mem_append] at hx ⊢
     exact Or.inr hx
   have hct : ∀ x, x ∈ opsFv [.data c, .data t.asX] → x ∈ opsFv [.data c, .data t] := fun x hx ↦ by
-    simpa only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX] using hx
+    simpa only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX] using! hx
   intro l hl x hx
   show x ∈ opsFv [.data c, .data t] ++
     (h₁.ports ++ p.ports ++ h₂.ports).flatMap (·.freeVars []) ++
@@ -266,7 +266,7 @@ theorem hadLeaves_fv (q : FormalRV.QParamQEC.Syntax.LFactor) (xFirst : Bool) (h 
     ∀ l ∈ hadLeaves q xFirst h, ∀ x ∈ l.fv, x ∈ (VLeaf.hadamard q xFirst h).fv := by
   have hq : ∀ x, x ∈ opsFv [.data q] → x ∈ opsFv [.data q] := fun _ h ↦ h
   have hqx : ∀ x, x ∈ opsFv [.data q.asX] → x ∈ opsFv [.data q] := fun x hx ↦ by
-    simpa only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX] using hx
+    simpa only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX] using! hx
   intro l hl x hx
   show x ∈ opsFv [.data q] ++ h.ports.flatMap (·.freeVars []) ++
     h.records.flatMap (·.idx.freeVars [])
@@ -458,7 +458,7 @@ theorem toffGItems_fv (a b t : FormalRV.QParamQEC.Syntax.LFactor) (pre : Option 
     · exact ⟨_, by simp, hxo⟩
     · simp only [List.mem_singleton] at h
       subst h
-      exact ⟨.data t, by simp, by simpa [Operand.fv] using hxo⟩
+      exact ⟨.data t, by simp, by simpa [Operand.fv] using! hxo⟩
   have gP : ∀ e ∈ toffPorts pre x₁ us ns x₂ post, x ∈ e.freeVars [] →
       x ∈ opsFv [.data a, .data b, .data t] ++
         (toffPorts pre x₁ us ns x₂ post).flatMap (·.freeVars []) ++
@@ -585,7 +585,7 @@ theorem called_agree (R : String → List String) {c1 c2 : VContext} (vg : VGadg
 
 theorem find_name {vgs : List VGadget} {g : String} {vg : VGadget}
     (h : vgs.find? (fun vg ↦ vg.name == g) = some vg) : vg.name = g := by
-  simpa using List.find?_some h
+  simpa using! List.find?_some h
 
 /-- The context a callee runs in under the target's static scope: its formals over the
 program's globals `P`. -/

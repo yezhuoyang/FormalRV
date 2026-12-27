@@ -128,7 +128,7 @@ theorem modAdd_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
   have h := progMerges_forRange_uniform (shorEnv R A T) "t" (.lit 0) (.var "T")
     (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-  simpa [shorEnv, nexpr_eval] using h
+  simpa [shorEnv, nexpr_eval] using! h
 
 /-- The controlled modular multiplication. -/
 theorem modMul_merges (R A T : Nat) :
@@ -138,10 +138,10 @@ theorem modMul_merges (R A T : Nat) :
     intro i
     have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "a" i) "t" (.lit 0) (.var "T")
       (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have h := progMerges_forRange_uniform (shorEnv R A T) "a" (.lit 0) (.var "A")
     (compileK flatLayout (.lit 25) modAdd) (T * 8) huni
-  simpa [shorEnv, nexpr_eval] using h
+  simpa [shorEnv, nexpr_eval] using! h
 
 /-- **THE MODULAR EXPONENTIATION'S SEAM COUNT.** -/
 theorem modExp_merges (R A T : Nat) :
@@ -154,13 +154,13 @@ theorem modExp_merges (R A T : Nat) :
       intro m
       have h := progMerges_forRange_uniform (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t"
         (.lit 0) (.var "T") (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-      simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
+      simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
     have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "j" i) "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * 8) hinner
-    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have h := progMerges_forRange_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * 8)) huni
-  simpa [shorEnv, nexpr_eval] using h
+  simpa [shorEnv, nexpr_eval] using! h
 
 /-! ### The triangular half. -/
 
@@ -188,7 +188,7 @@ theorem iqft_merges (R A T : Nat) :
     intro i
     have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) 2 (fun _ => rotation_merges _)
-    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have hbody : progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * 2) := by
     show sumOver ((IdxExpr.lit 0).eval (shorEnv R A T))
@@ -197,7 +197,7 @@ theorem iqft_merges (R A T : Nat) :
     exact congrArg _ (funext huni)
   rw [hbody]
   have := sumOver_double R 0
-  simpa using this
+  simpa using! this
 
 /-- **THE WHOLE PROGRAM'S SEAM COUNT.** -/
 theorem shor_merges (R A T : Nat) :
@@ -305,15 +305,15 @@ theorem modExp_magic (R A T : Nat) :
       have h := Resource.sumOver_uniform
         (fun t => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t" t)
           (compileK flatLayout (.lit 25) toffoli)) 8 (fun _ => rfl)
-      simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h T 0
+      simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using! h T 0
     have h := Resource.sumOver_uniform
       (fun a => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" a)
         (compileK flatLayout (.lit 25) modAdd)) (T * 8) hinner
-    simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h A 0
+    simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using! h A 0
   have h := Resource.sumOver_uniform
     (fun j => Resource.progMagic (Symbolic.Env.update (shorEnv R A T) "j" j)
       (compileK flatLayout (.lit 25) modMul)) (A * (T * 8)) huni
-  simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h R 0
+  simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using! h R 0
 
 /-- **THE CONCRETE SYNDROME-EXTRACTION CIRCUIT OF ONE TOFFOLI** at `d = 25`: eight two-patch
 merges of 25 rounds each measure `8 × 25 × 1249 = 249 800` checks, so 249 800 preps, 249 800
@@ -372,18 +372,18 @@ theorem modExp_column (C : Column) (ctoff : Nat)
     intro e he
     have h := C.loop_uniform e "t" (.lit 0) (.var "T")
       (compileK flatLayout (.lit 25) toffoli) ctoff (fun _ => hT _)
-    simpa [nexpr_eval, he] using h
+    simpa [nexpr_eval, he] using! h
   have hMul : ∀ e : String → Nat, e "T" = T → e "A" = A →
       C.val e (compileK flatLayout (.lit 25) modMul) = A * (T * ctoff) := by
     intro e hTe hAe
     have h := C.loop_uniform e "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * ctoff)
       (fun i => hAdd _ (by simp [Symbolic.Env.update, hTe]))
-    simpa [nexpr_eval, hAe] using h
+    simpa [nexpr_eval, hAe] using! h
   have h := C.loop_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * ctoff))
     (fun i => hMul _ (by simp [Symbolic.Env.update, shorEnv]) (by simp [Symbolic.Env.update, shorEnv]))
-  simpa [nexpr_eval, shorEnv] using h
+  simpa [nexpr_eval, shorEnv] using! h
 
 /-- **THE IQFT LADDER, FOR ANY COLUMN.**  Triangular, so the shortcut does NOT apply and the sum
 is exact.  Stated additively: `2·col + crot·R = crot·R²`, i.e. `col = crot·R(R−1)/2`. -/
@@ -396,7 +396,7 @@ theorem iqft_column (C : Column) (crot : Nat)
     intro i
     have h := C.loop_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) crot (fun _ => hrot _)
-    simpa [nexpr_eval, Symbolic.Env.update] using h
+    simpa [nexpr_eval, Symbolic.Env.update] using! h
   have houter : C.val (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * crot) := by
     have he : compileK flatLayout (.lit 25) iqft
@@ -408,7 +408,7 @@ theorem iqft_column (C : Column) (crot : Nat)
     rw [hR]
     exact congrArg _ (funext hinner)
   rw [houter]
-  simpa using sumOver_linear R 0 crot
+  simpa using! sumOver_linear R 0 crot
 
 /-- **THE WHOLE PROGRAM, FOR ANY COLUMN.** -/
 theorem shor_column (C : Column) (ctoff crot : Nat)

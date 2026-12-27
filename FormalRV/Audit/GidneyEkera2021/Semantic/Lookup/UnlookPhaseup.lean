@@ -80,7 +80,7 @@ theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL 
     (hne : ∀ i, i < nL → ∀ j, j < nH → ppLow + i ≠ ppHigh + j) :
     MxLC dim r 1 (phCell dim msk q ppLow ppHigh nL nH r) (fun f => update f q false) := by
   intro f hf
-  have hfs : f r = false := by simpa using hf 0 (by omega)
+  have hfs : f r = false := by simpa using! hf 0 (by omega)
   have hmix := mxInto_chan_mixture dim q r hq hr hqr (mpfCom dim msk ppLow ppHigh nL nH)
     (fun z g => mpf_fixes_smul_pureOf dim msk ppLow ppHigh nL nH hlo hhi hne z g) f hfs
   refine Eq.trans hmix ?_

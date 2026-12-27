@@ -80,7 +80,7 @@ theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : S
       [v "bits", v "cm", v "N", v "Ninv", 1, v "gSep", v "pBase", v "outBase", v "addBase"]
       (by simp (disch := decide) only [topA0R, List.map, hev, nexpr_eval]),
       show fuel + W6 + 48 + 1 = fuel + W6 + 27 + 22 by omega]
-    simpa [nexpr_eval] using gePrepareRunways_elab_cost (aenv := aenv) env lenv (fuel + W6 + 27)
+    simpa [nexpr_eval] using! gePrepareRunways_elab_cost (aenv := aenv) env lenv (fuel + W6 + 27)
       _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
   have e1 : (elabAt ResourceProof.geGadgets aenv (fuel + W6 + 42 + 6) env
       topSt1R).costN? 0 lenv aenv =
@@ -91,7 +91,7 @@ theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : S
       [v "bits", v "cm", v "N", v "Ninv", 0, v "gSep", v "wBase", v "outBase", v "addBase"]
       (by simp (disch := decide) only [topA1R, List.map, hev, nexpr_eval]),
       show fuel + W6 + 47 + 1 = fuel + W6 + 26 + 22 by omega]
-    simpa [nexpr_eval] using gePrepareRunways_elab_cost (aenv := aenv) env lenv (fuel + W6 + 26)
+    simpa [nexpr_eval] using! gePrepareRunways_elab_cost (aenv := aenv) env lenv (fuel + W6 + 26)
       _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
   -- statement 3: the Hadamards
   have e2 : (elabAt ResourceProof.geGadgets aenv (fuel + W6 + 42 + 5) env
@@ -127,7 +127,7 @@ theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : S
       (.lit (v "pieceLen")) (.lit (v "pBase")) (.lit (v "wBase")) (.lit (v "outBase"))
       (.lit (v "addrZone")) (.lit (v "expWire")) (.lit (v "numMults")) (.lit (v "numWin"))
       (.lit (v "numWinMul")) (.lit (v "tSize")) (.lit (v "ctrl")) (.lit (v "ctrl" + 1))
-      (.lit (v "nA")) MapExpr.idM rfl tT hTT (by simpa [nexpr_eval] using hw2)
+      (.lit (v "nA")) MapExpr.idM rfl tT hTT (by simpa [nexpr_eval] using! hw2)
     simp only [nexpr_eval] at h
     rw [show fuel + W6 + 44 + 1 = fuel + 13 + 6 * (v "wExp" + v "wMul") + 32 by omega]
     exact h

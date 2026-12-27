@@ -58,7 +58,7 @@ theorem scalars (env : Environment) (ctx : Context) (bases : CallConvention.Base
     (fun key _ ↦ (congrFun same key).trans (SourceScope.scalar_lookup _ _).symm)
   simp only [inside, Context.called, values]
   simpa only [caller, CallConvention.environment,
-    ← List.append_assoc, hidden] using
+    ← List.append_assoc, hidden] using!
       (agree name (by simp)).trans (SourceScope.scalar_lookup _ _)
 
 theorem placement (env : Environment) (ctx : Context) (bases : CallConvention.Bases)
@@ -81,7 +81,7 @@ theorem replay (gadgets : PPMGadgetEnv) (fuel : Nat) (env : Environment) (ctx : 
       target after := by
   apply CallHiddenContext.replay gadgets (fuel + 1) ctx (hidden env bases) _ free fresh
   simpa only [SourceExecution.expand, SourceExecution.expandBody, found, arity, ↓reduceIte]
-    using matched
+    using! matched
 
 #verify_clean actuals
 #verify_clean scalars

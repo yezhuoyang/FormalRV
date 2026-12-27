@@ -56,7 +56,7 @@ theorem uncompute_lower (nL r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL) :
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip, List.zipWith,
     List.map, List.find?, Nat.sub_zero]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
-  have hk' : k < nL - 2 := by simpa using hk
+  have hk' : k < nL - 2 := by simpa using! hk
   have e1 : cB + (nL - 2 - k) - 1 = cB + nL - 3 - k := by omega
   have e2 : cB + (nL - 2 - k) = cB + nL - 2 - k := by omega
   have e1' : cB + nL - 2 - k - 1 = cB + nL - 3 - k := by omega

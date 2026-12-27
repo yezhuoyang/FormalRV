@@ -46,8 +46,8 @@ theorem Certificate.resolves (c : Certificate targets name params code family)
           c.gadget) := by
   have resolved := CallConvention.resolved targets (CheckedExecution.targetContext env) name
     c.gadget params args bases code c.dataWidth c.logicalWidth c.found
-    (by simpa only [CheckedExecution.targetContext, declared] using c.shape) arity
-  simpa only [CheckedExecution.targetContext, declared] using resolved
+    (by simpa only [CheckedExecution.targetContext, declared] using! c.shape) arity
+  simpa only [CheckedExecution.targetContext, declared] using! resolved
 
 theorem generate_complete (c : Certificate targets name params code family) :
     (generate targets name params code family).isSome = true := by

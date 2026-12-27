@@ -65,8 +65,8 @@ theorem returned (envs : Nat → Environment) (outside : Environment) (before af
   have collapsed := compress outside (nodes count).family
     ((ChoiceContext.ports before after).map LoopPortReturn.source) count older
     (nodes count).addressing.ancilla
-    (by simpa only [List.map_map, Function.comp_def, LoopPortReturn.escape] using valid)
-  simpa only [List.map_map, Function.comp_def, LoopPortReturn.escape, last] using collapsed
+    (by simpa only [List.map_map, Function.comp_def, LoopPortReturn.escape] using! valid)
+  simpa only [List.map_map, Function.comp_def, LoopPortReturn.escape, last] using! collapsed
 
 theorem summary_tracks (envs : Nat → Environment) (outside : Environment)
     (lo hi : IdxExpr) (before after : State) (cursors : Nat → List Cursor)
@@ -81,7 +81,7 @@ theorem summary_tracks (envs : Nat → Environment) (outside : Environment)
   · rename_i empty
     have zero : outside.eval hi - outside.eval lo = 0 :=
       LoopPortReturn.literal outside (.sub hi lo) 0 empty
-    simpa only [zero] using initial
+    simpa only [zero] using! initial
   · exact returned envs outside before after cursors _ steps older initial
 
 #verify_clean repeated_eq

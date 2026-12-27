@@ -52,7 +52,7 @@ theorem search_spec (first count : Nat) (uses : Nat → Bool) :
         intro j hj hb
         by_cases he : j = first + count + 1
         · subst j
-          simpa using h
+          simpa using! h
         · exact ih.2.2.2 j hj (by omega)
 
 /-- Every actual use is at or before the result when the alias test is conservative. -/

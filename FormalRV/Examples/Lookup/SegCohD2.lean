@@ -259,7 +259,7 @@ theorem outVec_forget (ju : Nat) (g : ℕ → ℂ)
   refine forgetRest_of_support 10 [7,8,9] _ ?_ ?_
   · rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
   · intro w hw
-    rw [← Matrix.mul_assoc, hs w (by simpa using hw)]
+    rw [← Matrix.mul_assoc, hs w (by simpa using! hw)]
 
 /-- **`lkSeg_row_at_d2_of_run` IS VACUOUS: ITS HYPOTHESIS HAS NO MODEL.** -/
 theorem lkSeg_run_hypothesis_is_unsatisfiable (C : BaseCom 10)

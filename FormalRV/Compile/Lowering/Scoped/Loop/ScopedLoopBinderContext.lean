@@ -54,7 +54,7 @@ theorem transfer_context (env : Environment) (ctx : FormalRV.QParamPPM.Instrumen
   · refine ⟨⟨?_, valid.exact.scope.arrays, ?_, ?_⟩, ?_, rfl, valid.exact.family, valid.exact.data⟩
     · exact LoopSourceContext.scalars_rebind env ctx binder first second
         valid.exact.scope.scalars
-    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using
+    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using!
         valid.exact.scope.placement
     · change SymbolicPorts.Tracks _ cursor.family (ports offset above next)
         cursor.addressing.ancilla
@@ -114,7 +114,7 @@ theorem enter_context (env : Environment) (ctx : FormalRV.QParamPPM.Instrument.C
   refine ⟨⟨valid.bound.trans ordered.2.2.2, ?_⟩, ?_⟩
   · refine ⟨⟨?_, valid.exact.scope.arrays, ?_, ?_⟩, ?_, rfl, valid.exact.family, valid.exact.data⟩
     · exact LoopSourceContext.scalars_bind valid.exact.scope.scalars binder value
-    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using
+    · simpa only [LoopBinderContext.eval_free env binder _ cfg.base baseFree] using!
         valid.exact.scope.placement
     · change SymbolicPorts.Tracks _ cursor.family (ports offset above next)
         cursor.addressing.ancilla

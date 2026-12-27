@@ -45,7 +45,7 @@ theorem parsed_assumes_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   change satisfiesWriter de fuel c dim
     (.ketConst false (.range .q (.lit 0) (.var "dim"))) ρ at hquantum
   have hwires := wires_range_zero de fuel c (.var "dim") dim
-    (by simpa only [evalF_var_any] using h_dim)
+    (by simpa only [evalF_var_any] using! h_dim)
   change bandProj dim ((Band.range .q (.lit 0) (.var "dim")).wires de fuel c)
       (fun _ ↦ false) * ρ *
     (bandProj dim ((Band.range .q (.lit 0) (.var "dim")).wires de fuel c)

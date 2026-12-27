@@ -124,7 +124,7 @@ theorem opsMat_zType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.len
       show Matrix.submatrix (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
               (opsMat n (pauliFn [] (vec_xor as bs)))
               (pauliOfBits false (a₀ != b₀)).toMatrix) _ _ = _
-      rw [ih as bs (by simpa using ha) (by simpa using hb), ← toMatrix_zMul]
+      rw [ih as bs (by simpa using! ha) (by simpa using! hb), ← toMatrix_zMul]
 
 /-- The symplectic form, Z-sector. -/
 theorem rowMat_zType_mul (m : Nat) (p q : SPauli)
@@ -239,7 +239,7 @@ theorem parallel_ppm_general (m : Nat) (S : BoolMat) (rs : List SPauli) (out : L
       = sgn (out.foldr xor false) • bigProj (rs.map (rowMat m)) out := by
   have hprod : (rs.map (rowMat m)).prod = rowMat m T := by
     rw [prod_rowMat_xType m rs hxlen hxtype, hT]
-  have h := decode_reads_product (rs.map (rowMat m)) out (by simpa using hout)
+  have h := decode_reads_product (rs.map (rowMat m)) out (by simpa using! hout)
     (by intro M hM
         obtain ⟨r, _, rfl⟩ := List.mem_map.mp hM
         exact opsMat_mul_self m _)
@@ -261,7 +261,7 @@ theorem parallel_ppm_general_z (m : Nat) (S : BoolMat) (rs : List SPauli) (out :
       = sgn (out.foldr xor false) • bigProj (rs.map (rowMat m)) out := by
   have hprod : (rs.map (rowMat m)).prod = rowMat m T := by
     rw [prod_rowMat_zType m rs hzlen hztype, hT]
-  have h := decode_reads_product (rs.map (rowMat m)) out (by simpa using hout)
+  have h := decode_reads_product (rs.map (rowMat m)) out (by simpa using! hout)
     (by intro M hM
         obtain ⟨r, _, rfl⟩ := List.mem_map.mp hM
         exact opsMat_mul_self m _)

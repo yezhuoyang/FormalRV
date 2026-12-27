@@ -308,12 +308,12 @@ theorem inst_map (I J : Interp) (k : Nat) (σ : List (String × IdxExpr)) (cr la
   | barrier s => rfl
   | family s x lo hi d =>
       have hx : (cr.freeVars []).contains x = false := by
-        simpa using hcap s x lo hi d rfl
+        simpa using! hcap s x lo hi d rfl
       simp only [DEntry.inst, Entry.inst, toEntry]
       by_cases hσ : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = true
       · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; rfl)]
       · have hσ' : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = false := by
-          simpa using hσ
+          simpa using! hσ
         rw [ite_eq_right hσ, ite_eq_right (by rw [hσ', hx]; decide)]
         simp only [bandOf, hsite]
 

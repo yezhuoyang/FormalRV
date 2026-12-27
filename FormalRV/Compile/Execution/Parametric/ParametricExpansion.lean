@@ -43,7 +43,7 @@ theorem target_range (gadgets : List Gadget) (budget fuel : Nat)
       { ctx with environment := { ctx.environment with
         vars := (name, ctx.environment.eval lo + i) :: ctx.environment.vars } } body.spine)
     trees (fun i hi ↦ steps i (List.mem_range.mp hi))
-  simpa only [GuardedTargetExecution.expand, TranslationValidation.readPrefix] using
+  simpa only [GuardedTargetExecution.expand, TranslationValidation.readPrefix] using!
     congrArg (fun result ↦ result.map (fun xs ↦
       GuardedTargetExecution.Action.seq (GuardedTargetExecution.sequence xs) .skip)) bodies
 
@@ -67,7 +67,7 @@ def source_range_plan (code : CodeBlock) (decls : List (String × String × Nat)
       (SourceExecution.expandBody calls ctx (.forRange name lo hi body))
       (((List.range (ctx.index hi - ctx.index lo)).map target).flatten)
       (cursors (ctx.index hi - ctx.index lo)) := by
-  simpa only [List.range'_eq_map_range, List.map_map, Nat.zero_add] using
+  simpa only [List.range'_eq_map_range, List.map_map, Nat.zero_add] using!
     ParametricReplay.range code decls cursors
       (fun i ↦ SourceExecution.expandBody calls
         { ctx with env := (name, ctx.index lo + i) :: ctx.env } body)
@@ -82,7 +82,7 @@ theorem target_call (gadgets : List Gadget) (budget fuel : Nat)
     GuardedTargetExecution.expand gadgets (budget + 2) (fuel + 1) ctx [.call name args] =
       .ok (.seq tree .skip) := by
   simp only [GuardedTargetExecution.expand, TranslationValidation.readPrefix, resolved] at ⊢ body
-  simpa only [Except.bind, Bind.bind, pure, Pure.pure] using
+  simpa only [Except.bind, Bind.bind, pure, Pure.pure] using!
     congrArg (fun result ↦ result.map (fun action ↦
       GuardedTargetExecution.Action.seq action .skip)) body
 

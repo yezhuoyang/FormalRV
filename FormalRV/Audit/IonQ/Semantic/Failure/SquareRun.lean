@@ -298,7 +298,7 @@ theorem sqSteps_ok {sg t : Nat → Nat} {n kap del K gw hw rr X : Nat}
   rw [Nat.zero_add] at hsL
   refine ⟨⟨⟨hwL.1, hdL, hsL.1⟩, ⟨hwM.1, hdM, hHG.1, hHG.2.1, hHG.2.2, hcM, ?_⟩, ⟨hsC.1, hdC⟩⟩,
     ⟨⟨hwL.2, hsL.2⟩, ⟨hwM.2, hcO⟩, hsC.2⟩, hcan⟩
-  simpa [DigitExact] using hG
+  simpa [DigitExact] using! hG
 
 /-- **The square-subtract's count**: two wrap additions, seven wrap subtractions (two halves and
 five wrap digits), sixteen digits (with the subtraction of `G`) and the reduced output. -/

@@ -114,12 +114,12 @@ theorem clsVal_congr (k : ReverseCell) (i x y : Nat) (hk : k = .first ∨ 1 ≤ 
     simp only [clsL, h 0 (by omega), h 1 (by omega), h 2 (by omega)]
     rfl
   | interior =>
-    have hi : 1 ≤ i := by simpa using hk
+    have hi : 1 ≤ i := by simpa using! hk
     simp only [HoareReverseSource.width] at h
     simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]
   | last =>
-    have hi : 1 ≤ i := by simpa using hk
+    have hi : 1 ≤ i := by simpa using! hk
     simp only [HoareReverseSource.width] at h
     simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]

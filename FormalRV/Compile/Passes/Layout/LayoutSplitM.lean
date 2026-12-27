@@ -219,8 +219,8 @@ theorem resolveBase_sound (l : VLeaf) :
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, hfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hmir⟩ := hc
       cases h
-      exact .fused hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using hdist)
-        (by simpa only [Bool.and_eq_true] using hports) hkind hmir
+      exact .fused hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
+        (by simpa only [Bool.and_eq_true] using! hports) hkind hmir
   | fusedH c t h₁ p h₂ =>
       simp only [resolveBase] at h
       split_ifs at h with hc
@@ -235,15 +235,15 @@ theorem resolveBase_sound (l : VLeaf) :
       obtain ⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, huf⟩, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hkind⟩, hmir⟩ := hc
       cases h
       exact .fusedPair hcf htf huf hfree hpfree hrec
-        (by simpa only [Bool.and_eq_true] using hdist) hkind hmir
+        (by simpa only [Bool.and_eq_true] using! hdist) hkind hmir
   | hadamard q xFirst h' =>
       simp only [resolveBase] at h
       split_ifs at h with hc
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨⟨⟨⟨hqf, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hmir⟩ := hc
       cases h
-      exact .hadamard hqf hfree hpfree hrec (by simpa only [Bool.and_eq_true] using hdist)
-        (by simpa only [Bool.and_eq_true] using hports) hkind hmir
+      exact .hadamard hqf hfree hpfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
+        (by simpa only [Bool.and_eq_true] using! hports) hkind hmir
   | readout e kind dst =>
       simp only [resolveBase] at h
       split at h
@@ -499,7 +499,7 @@ theorem resolveDown_sound {v : String} {hi : IdxExpr} {b : VProg} {rb : RRecF}
       exact .forDown hvd hk hhi (not_mem_of_contains hkhi) (not_mem_of_contains hvhi) hvk
         (not_mem_of_contains hvF) (not_mem_of_contains hkF) (not_mem_of_contains hvC)
         (not_mem_of_contains hkC) (hb _ _ _ _ _ _ h₁) (atLeastOnce (.lit 0) hi)
-        (fun h env ↦ by have := atLeastOnce_sound h env; simpa using this)
+        (fun h env ↦ by have := atLeastOnce_sound h env; simpa using! this)
   · cases h
 
 theorem resolveCall_sound (g : String) (args : List IdxExpr) (δ : IdxExpr) :

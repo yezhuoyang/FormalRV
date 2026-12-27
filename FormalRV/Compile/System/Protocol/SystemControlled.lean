@@ -66,7 +66,7 @@ theorem controlled_foldl (operators : List (Matrix d d ℂ)) (initial : Matrix d
 theorem controlled_chronologicalProduct (operators : List (Matrix d d ℂ)) :
     chronologicalProduct (operators.map controlledCheck) =
       controlledCheck (chronologicalProduct operators) := by
-  simpa only [chronologicalProduct, controlled_one] using controlled_foldl operators 1
+  simpa only [chronologicalProduct, controlled_one] using! controlled_foldl operators 1
 
 private theorem chronological_foldl_initial (operators : List (Matrix d d ℂ))
     (initial : Matrix d d ℂ) :
@@ -167,7 +167,7 @@ theorem targetParity_foldl (operators : List (Matrix d d ℂ)) (initial : Matrix
 theorem targetParity_chronologicalProduct (operators : List (Matrix d d ℂ)) :
     chronologicalProduct (operators.map targetParity) =
       targetParity (chronologicalProduct operators) := by
-  simpa only [chronologicalProduct, targetParity_one] using targetParity_foldl operators 1
+  simpa only [chronologicalProduct, targetParity_one] using! targetParity_foldl operators 1
 
 theorem targetParity_hermitian (P : Matrix d d ℂ) (hP : P.conjTranspose = P) :
     (targetParity P).conjTranspose = targetParity P := by

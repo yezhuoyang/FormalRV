@@ -103,7 +103,7 @@ theorem call_idM_sound (hgs : GadgetsOK gs) {g : String} {as : List GExpr} {d : 
   · have hpl : groundPlace env ae MapExpr.idM = some none := by
       simp [groundPlace, MapExpr.idM]
     have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl (by rw [hpar]; exact hG)
-    simpa using hi
+    simpa using! hi
   · obtain ⟨P, S, ε, hε, gp⟩ := hgp hB hR
     rw [hdata] at gp
     exact ⟨P, S, ε, hε,
@@ -140,7 +140,7 @@ theorem callSound (admS : Circ → VarEnv → Nat → Prop)
           st bb am (compile_sound_at gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) admS ih
             hsynth d.body pg.body hcomp hshift cfg' _ st bb am hst hL' (fun R hR' ↦ by
               rw [hdata cfg' hL']
-              simpa [cfg', nexpr_eval] using hR R hR'))
+              simpa [cfg', nexpr_eval] using! hR R hR'))
         refine Sound.target_congr gs genvC ae dim D Bmax Rmax pol eps (fun G hG ↦ ?_)
           (embed_sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am o _ _ hin)
         obtain ⟨f, hf⟩ := hG

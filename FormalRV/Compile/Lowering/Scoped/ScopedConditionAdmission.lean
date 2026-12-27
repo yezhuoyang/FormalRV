@@ -53,7 +53,7 @@ theorem target_sound (checked : target factors = true) (env : Environment) :
     (TranslationValidation.groundTarget env factors).Pairwise
       TranslationValidation.factorsCommute := by
   have pairs := of_decide_eq_true checked
-  simpa only [TranslationValidation.groundTarget, List.pairwise_map] using
+  simpa only [TranslationValidation.groundTarget, List.pairwise_map] using!
     pairs.imp (fun h ↦ commutes_sound h env)
 
 def sameBound (required available : Bound) : Bool :=
@@ -64,7 +64,7 @@ def sameBound (required available : Bound) : Bool :=
 theorem normalized_eq (same : SymbolicLoopAffine.normal a = SymbolicLoopAffine.normal b)
     (env : Environment) : env.eval a = env.eval b := by
   have equal := congrArg (fun e ↦ env.eval e) same
-  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using equal
+  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using! equal
 
 theorem bound_sound (checked : sameBound required available = true) (env : Environment)
     (held : env.eval available.lower ≤ env.eval (.var available.name) ∧
@@ -72,7 +72,7 @@ theorem bound_sound (checked : sameBound required available = true) (env : Envir
     env.eval required.lower ≤ env.eval (.var required.name) ∧
       env.eval (.var required.name) < env.eval required.upper := by
   simp only [sameBound, Bool.and_eq_true_iff, decide_eq_true_eq] at checked
-  simpa only [checked.1.1, normalized_eq checked.1.2 env, normalized_eq checked.2 env] using held
+  simpa only [checked.1.1, normalized_eq checked.1.2 env, normalized_eq checked.2 env] using! held
 
 def scope (available required : List Bound) : Bool :=
   required.all (fun b ↦ available.any (sameBound b))
@@ -102,7 +102,7 @@ theorem check_sound (checked : check available decls item = true)
       simp only [check, Bool.and_eq_true_iff, decide_eq_true_eq] at checked
       exact ⟨SymbolicSelectorRange.leq_sound checked.1.1.1 env,
         SymbolicSelectorRange.leq_sound checked.1.1.2 env,
-        by simpa [TranslationValidation.groundTarget] using checked.1.2,
+        by simpa [TranslationValidation.groundTarget] using! checked.1.2,
         target_sound checked.2 env⟩
   | scope required => exact scope_sound checked held
 

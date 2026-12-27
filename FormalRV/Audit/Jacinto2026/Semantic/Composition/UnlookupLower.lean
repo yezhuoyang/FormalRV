@@ -125,7 +125,7 @@ theorem udeinit_lower (L aB uB cb F : Nat) :
   simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun p hp ↦ ?_)
   gate_simp
-  have hjj' : jj < L := by simpa [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using hjj
+  have hjj' : jj < L := by simpa [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using! hjj
   rw [show aB + L - 1 - jj = aB + (L - 1 - jj) by omega]
   simp [deinitCell, dRec, relCell, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]

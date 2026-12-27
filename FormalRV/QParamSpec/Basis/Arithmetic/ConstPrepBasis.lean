@@ -80,7 +80,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
         by_cases hjM : j = M
         · -- `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
           --   `hbM`/`hbM'` in scope is about an eliminated name.
-          rw [hjM, hbM', hbM, (by simpa using hc : Nat.testBit cst M = false)]
+          rw [hjM, hbM', hbM, (by simpa using! hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
 /-- **`m` TRIPS OF A CONTROL-GATED, CONSTANT-MASKED FLIP.**  The band ends up xored with
@@ -144,7 +144,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
         by_cases hjM : j = M
         · rw [hjM, hbM', hbM]
-          cases d <;> simp [(by simpa using hc : Nat.testBit cst M = false)]
+          cases d <;> simp [(by simpa using! hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
 /-! ## §2 The lowerings
@@ -168,7 +168,7 @@ theorem cPrepConst_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBas
     show some (Com.embedU (BaseUCom.X (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -188,7 +188,7 @@ theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlI
     show some (Com.embedU (BaseUCom.CNOT (0 + ctrlIdx) (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 

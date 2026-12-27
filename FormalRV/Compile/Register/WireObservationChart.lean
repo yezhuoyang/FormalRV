@@ -55,7 +55,7 @@ theorem index (a : Certificate ports H) (b : Certificate ports K)
   by_cases hs : ∃ i, ports i = wire
   · obtain ⟨i, rfl⟩ := hs
     rw [a.selected, b.selected]
-  · have hn : ∀ i, ports i ≠ wire := by simpa using hs
+  · have hn : ∀ i, ports i ≠ wire := by simpa using! hs
     rw [a.inactive wire hn h l 0, b.inactive wire hn (hidden a b h) l 0, zero a b h]
 
 theorem hidden_inverse (a : Certificate ports H) (b : Certificate ports K) (h : H) :

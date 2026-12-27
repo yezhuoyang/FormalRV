@@ -52,15 +52,15 @@ theorem carrier_spectator_respects (carrier : Carrier d species)
   obtain ⟨hleft, hright⟩ | ⟨hleft, hright⟩ := spectator_respects S carrier.prepared old
   · left
     constructor
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hleft
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hright
   · right
     constructor
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hleft
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hright
 
 /-- Tensor two rectangular encoders with the repository's finite-product basis ordering. -/

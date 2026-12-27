@@ -102,12 +102,12 @@ theorem checkProduct_sound (code : CodeBlock) (place : Placement)
       (logicalModel w).product code fs * (encoder w.address).conjTranspose) := by
   simp only [checkProduct, decide_eq_true_eq] at h
   constructor
-  · simpa only [exactProduct_correct, exactLogicalProduct_correct w code] using
+  · simpa only [exactProduct_correct, exactLogicalProduct_correct w code] using!
       exact_intertwines w.address _ _ h.2.1
   · have hc := congrArg (Matrix.map · GaussianInt.toComplex) h.2.2
     simp only [Matrix.map_mul, map_adjoint, exactOrbit_correct, exactProduct_correct,
       exactLogicalProduct_correct w code] at hc
-    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul] using
+    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul] using!
       congrArg (fun M ↦ star (normalization (Fin w.orbitCount)) • M) hc
 
 def leafFactors : QParamPPMAST → Option (List PFactorS)
@@ -131,7 +131,7 @@ theorem checkLeaf_sound (code : CodeBlock) (place : Placement) (w : Witness phys
     | some fs => _) 
   cases hf : (leafFactors program).bind (groundSource code addressing ctx) with
   | none => trivial
-  | some fs => exact checkProduct_sound code place w fs (by simpa [checkLeaf, hf] using h)
+  | some fs => exact checkProduct_sound code place w fs (by simpa [checkLeaf, hf] using! h)
 
 def checkSource (code : CodeBlock) (place : Placement) (w : Witness physicalWidth logicalWidth)
     (addressing : Addressing) : SourceExecution.Action → Bool
@@ -178,11 +178,11 @@ theorem checkParents_sound (code : CodeBlock) (place : Placement) (inventory : L
   simp only [Matrix.map_mul, exactSigned_correct, exactOrbit_correct] at hl
   simp only [Matrix.map_mul, map_adjoint, exactSigned_correct, exactOrbit_correct] at hr
   have hleft : signedMatrix physicalWidth p * encoder w.address = encoder w.address := by
-    simpa only [encoder, Matrix.mul_smul] using
+    simpa only [encoder, Matrix.mul_smul] using!
       congrArg (fun M ↦ normalization (Fin w.orbitCount) • M) hl
   have hright : (encoder w.address).conjTranspose * signedMatrix physicalWidth p =
       (encoder w.address).conjTranspose := by
-    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul] using
+    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul] using!
       congrArg (fun M ↦ star (normalization (Fin w.orbitCount)) • M) hr
   constructor
   · exact encoded_fixed _ _ hleft ρ

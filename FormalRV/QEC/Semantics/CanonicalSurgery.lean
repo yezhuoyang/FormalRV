@@ -267,7 +267,7 @@ noncomputable def runExtracted (P ρ : Matrix d d ℂ) (b : Bool) : Matrix d d �
 the source instrument on the complete data register. -/
 theorem runExtracted_eq_source (P ρ : Matrix d d ℂ) (hP : P.conjTranspose = P) (b : Bool) :
     runExtracted P ρ b = projHalf P b * ρ * projHalf P b := by
-  simpa only [runExtracted, extractedMergeBranch_eq P ρ hP] using run_eq_source P ρ b
+  simpa only [runExtracted, extractedMergeBranch_eq P ρ hP] using! run_eq_source P ρ b
 
 /-- A check that stabilizes both sides of a density matrix has deterministic positive
 syndrome. This is an exact subnormalized-branch identity, including the impossible branch. -/
@@ -352,7 +352,7 @@ theorem runExtractedWithParents_eq_source (parents : List (Matrix d d ℂ))
       ρ * S = ρ ∧ S * P = P * S) :
     runExtractedWithParents parents P ρ b = projHalf P b * ρ * projHalf P b := by
   simpa only [runExtractedWithParents, extractedMergeBranch_eq P ρ hP,
-    extractParents_merge parents P ρ _ _ hparents] using run_eq_source P ρ b
+    extractParents_merge parents P ρ _ _ hparents] using! run_eq_source P ρ b
 
 /-- In particular the emitted `rounds × checks` schedule is covered, including zero rounds. -/
 theorem runExtractedWithParentRounds_eq_source (parents : List (Matrix d d ℂ))

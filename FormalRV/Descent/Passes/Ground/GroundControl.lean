@@ -316,7 +316,7 @@ theorem chanPar_admitted {q : Nat} (hq : q < dim) {env : VarEnv} {off : Nat} {c 
       | none => simp only [Circ.toBaseCom, hA, hB] at hs; contradiction
       | some B =>
         have he : Com.useq A B = Cs := by
-          simpa only [Circ.toBaseCom, hA, hB, Option.some.injEq] using hs
+          simpa only [Circ.toBaseCom, hA, hB, Option.some.injEq] using! hs
         subst he
         exact (iha A hA hc.1).useq (ihb B hB hc.2)
 

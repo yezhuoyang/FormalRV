@@ -34,7 +34,7 @@ theorem injective (hp : Function.Injective p) (hq : Function.Injective q)
 
 theorem capacity (hp : Function.Injective p) (hq : Function.Injective q)
     (disjoint : ∀ i j, p i ≠ q j) : left + right ≤ width := by
-  simpa only [Fintype.card_fin] using
+  simpa only [Fintype.card_fin] using!
     Fintype.card_le_of_injective _ (injective p q hp hq disjoint)
 
 def positions (hp : Function.Injective p) (hq : Function.Injective q)

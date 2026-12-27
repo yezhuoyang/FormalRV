@@ -480,14 +480,14 @@ theorem matchesSource_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock} {layout
   rcases accepted with ⟨⟨⟨⟨⟨⟨⟨⟨⟨hs, ha⟩, hm⟩, hc⟩, hp⟩, hpc⟩, hr⟩, hd⟩, ho⟩, hz⟩
   refine ⟨hs, ha, hm, ?_, hp, ?_, hr, hd, ho, hz⟩
   · intro pair hpair
-    cases hr : pair.1.reset <;> simpa [hr, and_assoc] using hc pair hpair
+    cases hr : pair.1.reset <;> simpa [hr, and_assoc] using! hc pair hpair
   · intro pair hpair
     have h := hpc pair hpair
     cases row : code.stabs[pair.2 % code.stabs.length]? with
     | none => simp [row] at h
     | some value =>
         refine ⟨value, rfl, ?_⟩
-        simpa only [row, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
+        simpa only [row, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
 
 /-- Acceptance binds the actual source protocol, selected signed logical, and entire target. -/
 theorem check_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock}
@@ -514,7 +514,7 @@ theorem check_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock}
         | none => simp [hp, hv] at hm
         | some view =>
             exact ⟨factor, logical, view, ht, hp, rfl,
-              matchesSource_sound (by simpa only [hp, hv] using hm)⟩
+              matchesSource_sound (by simpa only [hp, hv] using! hm)⟩
   · contradiction
 
 theorem tokenize_forall₂ {env : String → Nat} {ops : List SysOp} {tokens : List Token}

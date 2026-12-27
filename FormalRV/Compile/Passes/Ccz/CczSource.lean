@@ -600,7 +600,7 @@ theorem out_view {U : TUnitV lw} (hU : U.Good dc) {ω : Wiring lw lw} (hfix : Da
   | none =>
       simp only [List.nil_append, Option.isSome_none, Bool.false_eq_true, ite_false, mul_one]
       rw [show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append]
-      simpa [tbWt] using h2
+      simpa [tbWt] using! h2
   | some t =>
       obtain ⟨yn, Wn, na, nb⟩ := t
       obtain ⟨hyn, hWn⟩ := hU.tn _ (by rw [htn]; rfl)
@@ -666,7 +666,7 @@ theorem units_view :
         · rw [hy]; exact hU.y
       have h1 := out_view hU hfix hq b
       have ih := units_view Us (fun V hV ↦ hG V (List.mem_cons_of_mem _ hV))
-        (ω.killSrcs U.ports) _ _ (hfix.killSrcs hports) h1 bs (by simpa using hl)
+        (ω.killSrcs U.ports) _ _ (hfix.killSrcs hports) h1 bs (by simpa using! hl)
       simp only [unitsPorts, unitsOut, unitsQ, unitsWt, List.map_cons, prodEval]
       rw [Wiring.killSrcs_append, ih]
       congr 1
@@ -692,10 +692,10 @@ theorem mem_prodL_forall {α : Type*} :
       simp only [prodL, List.mem_flatMap, List.mem_map] at h
       obtain ⟨a, ha, bs', hbs', rfl⟩ := h
       cases i with
-      | zero => simpa using ha
+      | zero => simpa using! ha
       | succ i =>
           simp only [List.getElem_cons_succ]
-          exact mem_prodL_forall Ls bs' hbs' i (by simpa using h₁) (by simpa using h₂)
+          exact mem_prodL_forall Ls bs' hbs' i (by simpa using! h₁) (by simpa using! h₂)
 
 theorem units_records :
     ∀ (Us : List (TUnitV lw)) (bs : List TBits) (s : State (Density lw)) (reg : CReg) (i : Nat),

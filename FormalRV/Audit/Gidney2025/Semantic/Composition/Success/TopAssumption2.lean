@@ -163,7 +163,7 @@ theorem idealMass_ge_sixth : (1 / 6 : ℝ) ≤ idealMass u := by
   have hw : u "my" + (u "mx" - u "my") = u "mx" := by omega
   have := FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
     (u "my") (u "mx" - u "my") (u "ehLogD") N.my1 hm hd hdb
-  simpa only [hw] using this
+  simpa only [hw] using! this
 
 include hrb hTab
 

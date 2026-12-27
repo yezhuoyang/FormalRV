@@ -24,7 +24,7 @@ theorem bound_context (env : Environment) (offset : ProgramRelocation.Offsets)
     context (EnvironmentTransport.bind env binder value) offset =
       { context env offset with environment := EnvironmentTransport.bind env binder value } := by
   obtain ⟨⟨⟨physical, record⟩, syndrome⟩, logical⟩ :=
-    (by simpa only [ScopedLoopExitState.offsetFree, Bool.and_eq_true] using free)
+    (by simpa only [ScopedLoopExitState.offsetFree, Bool.and_eq_true] using! free)
   simp only [context, CallLocalOperands.frame,
     LoopBinderContext.eval_free env binder value offset.physical physical,
     LoopBinderContext.eval_free env binder value offset.logical logical,

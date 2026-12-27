@@ -83,7 +83,7 @@ theorem Invariant.factors (valid : Invariant cfg env ctx state cursor)
       some (TranslationValidation.groundTarget env target) := by
   apply valid.bindings.factors env ctx cfg.base state.bindings cursor cfg.code positive
     source target
-  simpa only [factors, valid.family, valid.dataFamily] using accepted
+  simpa only [factors, valid.family, valid.dataFamily] using! accepted
 
 theorem Invariant.selector (valid : Invariant cfg env ctx state cursor)
     (reg : CReg) (index : FormalRV.QEC.Parametric.IdxExpr) (band : FormalRV.QParamQEC.Syntax.Band)

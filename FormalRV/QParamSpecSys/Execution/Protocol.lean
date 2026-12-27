@@ -193,7 +193,7 @@ theorem gate_has_ready_route {P : SysParams} {env : String → Nat} {s s' : Stat
   simp only [validStep, Bool.and_eq_true] at all
   have hv := all.1.1
   simp only [routeOK, hk, Bool.and_eq_true] at hv
-  simpa [routeReady, List.any_eq_true, List.all_eq_true] using hv.2
+  simpa [routeReady, List.any_eq_true, List.all_eq_true] using! hv.2
 
 /-- A decoder cannot start before the measurements producing its named input bits finish. -/
 theorem decode_has_ready_inputs {P : SysParams} {env : String → Nat} {s s' : State}
@@ -206,7 +206,7 @@ theorem decode_has_ready_inputs {P : SysParams} {env : String → Nat} {s s' : S
   have hv := all.1.2
   simp only [recordsOK, hop, Bool.and_eq_true] at hv
   have hr := List.all_eq_true.mp hv.2.2 k hk
-  simpa [rawReady, List.any_eq_true] using hr
+  simpa [rawReady, List.any_eq_true] using! hr
 
 /-- Frame inputs are decoded/ready in either register, not only in the syndrome register. -/
 theorem frame_inputs_are_decoded {P : SysParams} {env : String → Nat} {s s' : State}
@@ -219,7 +219,7 @@ theorem frame_inputs_are_decoded {P : SysParams} {env : String → Nat} {s s' : 
   have hv := all.1.2
   simp only [recordsOK, hop, Bool.and_eq_true] at hv
   have hr := List.all_eq_true.mp hv.2.2 k hk
-  simpa [frameReady, List.any_eq_true, Option.any_eq_true, and_assoc] using hr
+  simpa [frameReady, List.any_eq_true, Option.any_eq_true, and_assoc] using! hr
 
 /-- Syndrome-controlled frame updates wait for the explicit decoder's completion time. -/
 theorem frame_has_decoded_inputs {P : SysParams} {env : String → Nat} {s s' : State}

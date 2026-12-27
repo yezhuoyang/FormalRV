@@ -186,7 +186,7 @@ theorem k2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   intro s
   by_cases hs : s = "k2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withK2]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withK2, hs, Ne.symm hs] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withK2, hs, Ne.symm hs] using! hv s
 
 theorem withK2_ne (v : String → Nat) (k2 : Nat) (s : String) (hs : s ≠ "k2") :
     withK2 v k2 s = v s := by
@@ -389,7 +389,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   · subst s; simp [Ctx.withVar, Ctx.lookupVar]
   rw [trip_ne v high k2 s h1 h2 h3 h4 h5]
   simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, h4, h5, Ne.symm h1, Ne.symm h2, Ne.symm h3,
-    Ne.symm h4, Ne.symm h5] using hv s
+    Ne.symm h4, Ne.symm h5] using! hv s
 
 /-! ## §5 The fold -/
 

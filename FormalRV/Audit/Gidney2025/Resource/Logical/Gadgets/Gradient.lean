@@ -138,7 +138,7 @@ theorem rzSum_meas : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).meas = 0
 theorem rz_reflect (F : Cost → Nat) (g : Nat) :
     ∑ k ∈ Finset.range g, F (rzCost (g - k - 1)) = ∑ j ∈ Finset.range g, F (rzCost j) := by
   have h := Finset.sum_range_reflect (fun j => F (rzCost j)) g
-  simpa [Nat.sub_sub, Nat.add_comm] using h
+  simpa [Nat.sub_sub, Nat.add_comm] using! h
 
 /-! ### §8b The spec half -/
 

@@ -30,7 +30,7 @@ theorem low_lt (w a : Nat) : low w a < 2 ^ w := Nat.mod_lt _ (Nat.two_pow_pos _)
 
 theorem high_lt (w a : Nat) (ha : a < 2 ^ (2 * w)) : high w a < 2 ^ w := by
   apply (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)).mpr
-  simpa only [show 2 * w = w + w by omega, pow_add] using ha
+  simpa only [show 2 * w = w + w by omega, pow_add] using! ha
 
 theorem pack_parts (w a : Nat) : packed w (low w a) (high w a) = a :=
   Nat.mod_add_div _ _

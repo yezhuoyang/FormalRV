@@ -94,7 +94,7 @@ theorem PEntry.hides_covers (env : Env) {e : PEntry} {i : Nat} (h : e.hides env 
   | bound s _ => intro n hn; simp only [PEntry.slot] at hn; subst hn; exact h
   | barrier s => exact h
   | frozen s _ => intro n hn; simp only [PEntry.slot] at hn; cases hn; exact h
-  | mask s => intro n hn; simp only [PEntry.slot] at hn; subst hn; simpa [PEntry.hides] using h
+  | mask s => intro n hn; simp only [PEntry.slot] at hn; subst hn; simpa [PEntry.hides] using! h
 
 /-- **`plookup` is sound**: the block it returns carries the slot's source wire. -/
 theorem plookup_holds (env : Env) (dc k : Nat) (ω : Wiring lw lw) (e : IdxExpr) :

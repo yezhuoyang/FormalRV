@@ -109,7 +109,7 @@ theorem sh_revBits_value (w x : Nat) :
         intro f
         have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hwpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "w") (.lit 1))
           = ((w-1:Nat):ℂ) :=
         fun f => valN_sub shDefs f c' (.var "w") (.lit 1) w 1 (hvw f)
@@ -185,7 +185,7 @@ theorem revRegSwap_lower_G (dim n oA oB F : Nat) (env venv : List (String × Nat
               [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
           n).toBaseCom [] dim venv 0 = _
   exact toBaseCom_unrollAsc [] dim venv 0 _ _
-    (fun r => by simpa using qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
+    (fun r => by simpa using! qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
 
 /-! ## the pins -/
 
@@ -332,13 +332,13 @@ theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
         (fun acc r => Com.useq acc (swp dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   have hn : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "n") = (n : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have ha : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oA") = (oA : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
   have hb : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oB") = (oB : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   exact revSwap_shape_correct shRevRegSwapReq _ _ _ _ _ F c dim n oA oB
     revRegSwap_binders revRegSwap_assumes revRegSwap_ensures
     ha (fun g x y => evalF_add_nat _ _ _ _ _ oA n (ha g x y) (hn g x y)) hb
@@ -416,7 +416,7 @@ theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
         Com.cskip) := by
   have hbe : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "bits") = (bits : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   exact revSwap_shape_correct shEncodeAdapterReq _ _ _ _ _ F c dim bits 0 (3*bits+3)
     encodeAdapter_binders encodeAdapter_assumes encodeAdapter_ensures
     (fun g x y => evalF_lit_any _ _ _ _)
@@ -540,7 +540,7 @@ theorem swapAccMult_lower_G (dim bits F : Nat) (env venv : List (String × Nat))
               MapExpr.idM)) bits).toBaseCom [] dim venv 0 = _
   exact toBaseCom_unrollAsc [] dim venv 0 _ _
     (fun s => by
-      simpa using qubitSwap_lower_G dim (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ venv) bits
+      simpa using! qubitSwap_lower_G dim (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ venv) bits
 
 set_option maxHeartbeats 4000000 in
 theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
@@ -563,7 +563,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=

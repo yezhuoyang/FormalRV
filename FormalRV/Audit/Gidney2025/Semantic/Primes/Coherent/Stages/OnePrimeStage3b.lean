@@ -67,7 +67,7 @@ theorem l3Rest_rec (k : Nat) :
   have hw' : ∀ s, (cc.withVar "rec" (k : ℂ)).lookupVar s = (Symbolic.Env.update w "rec" k s : ℂ) :=
     bind_values cc w hw "rec" k
   have ht' : ∀ n, (cc.withVar "rec" (k : ℂ)).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n
   have hwa : ∀ s, (ampC (cc.withVar "rec" (k : ℂ)) 0).lookupVar s =
       (Symbolic.Env.update w "rec" k s : ℂ) := fun s ↦ hw' s
   have hold := hold_draft _ _ (hr k 0)
@@ -111,8 +111,8 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
         (bitWord (lb (M % 2 ^ W.length) x) (w "dim")) (canon3 w (lb (M % 2 ^ W.length) x)).2)
       (c_eval (HoareLoop3A2ParentContract.command w aenv) rho) := by
   have hbr (k : Nat) := l3_branch F (cc.withVar "rec" (k : ℂ)) (Symbolic.Env.update w "rec" k) aenv
-    (bind_values cc w hw "rec" k) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-    TB hT (by simpa [Ctx.withVar, Symbolic.Env.update] using hrb) (hr k)
+    (bind_values cc w hw "rec" k) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+    TB hT (by simpa [Ctx.withVar, Symbolic.Env.update] using! hrb) (hr k)
   have hmem (z x : Nat) (hz : z < 2 ^ w "dim") (hx : x ∈ Finset.range (2 ^ (w "W3a" * w "w3")))
       (k : Nat) : (z, x) ∈ S0 (Symbolic.Env.update w "rec" k) :=
     Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, hx⟩

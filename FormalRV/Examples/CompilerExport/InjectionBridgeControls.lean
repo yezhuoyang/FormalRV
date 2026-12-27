@@ -37,10 +37,10 @@ theorem unreversed_product_wrong :
       FormalRV.QParamPPM.PauliBasisConjugation.paulis 1 [⟨0, .x⟩, ⟨0, .y⟩] := by
   intro h
   have hx : SignedPauliMatrix.signedMatrix 1 (ExactCodeEncoder.logicalWord 1 .x 0) = σx := by
-    simpa [CanonicalInjectionAxes.localAxis, pad_u_dim_eq_one] using
+    simpa [CanonicalInjectionAxes.localAxis, pad_u_dim_eq_one] using!
       CanonicalInjectionAxes.logical_word 1 (0 : Fin 1) .x
   have hy : SignedPauliMatrix.signedMatrix 1 (ExactCodeEncoder.logicalWord 1 .y 0) = σy := by
-    simpa [CanonicalInjectionAxes.localAxis, pad_u_dim_eq_one] using
+    simpa [CanonicalInjectionAxes.localAxis, pad_u_dim_eq_one] using!
       CanonicalInjectionAxes.logical_word 1 (0 : Fin 1) .y
   have he := congrArg (fun M ↦ M 0 0) h
   simp only [CanonicalSourceExecution.product, List.map_cons, List.map_nil, List.prod_cons,

@@ -107,7 +107,7 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
   -- `n` is a PROGRAM parameter, not a spec binder: it survives `withVar "v"` untouched.
   have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
       = ((N : Nat) : ℂ) :=
-    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ (2 ^ N - 1))
     loop_binders loop_assumes loop_ensures (fun j => hvn j) (fun j => ?_) hdim (fun j => ?_)
   · -- the `ensures` VALUE: `v ⊕ (2^n - 1)` at `v := j`

@@ -58,7 +58,7 @@ theorem input_fit (dim off bits cb rOff b : Nat) (h : Layout dim off bits cb rOf
   · exact data_fit _ _ _ _ _ _ h p hp'
   rcases List.mem_append.mp hp' with hp' | hp'
   · obtain ⟨i,hi,rfl⟩ := (mem_zeroBandCells _ _ _).mp hp'; dsimp; omega
-  · have he : p = (cb+rOff,false) := by simpa using hp'
+  · have he : p = (cb+rOff,false) := by simpa using! hp'
     subst p; dsimp; omega
 
 noncomputable def command (dim off bits p cb rOff : Nat) : BaseCom dim :=
@@ -84,7 +84,7 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       · have := dataCellsAt_bound _ _ _ _ q hq; unfold flagW; omega
       · rcases List.mem_append.mp hq with hq | hq
         · obtain ⟨i,hi,rfl⟩ := (mem_zeroBandCells _ _ _).mp hq; dsimp; omega
-        · have he : q = (cb+rOff,false) := by simpa using hq
+        · have he : q = (cb+rOff,false) := by simpa using! hq
           subst q; dsimp; omega) (by
       apply List.mem_append_left
       apply List.mem_map.mpr
@@ -103,10 +103,10 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       (((off+flagW bits,b.testBit bits)::data off bits b) ++ zeroBandCells cb bits)
       ((off+flagW bits,b.testBit bits)::data off bits (result bits p b)) := hcall
   have hframe := HoareConditionalAddSourcePlacement.frame dim off (bits+1) cb p (flagW bits)
-    [(cb+rOff,false)] h.child (by simpa using (show cb+rOff < dim by omega))
-    (by intro q hq; have he : q = (cb+rOff,false) := by simpa using hq
+    [(cb+rOff,false)] h.child (by simpa using! (show cb+rOff < dim by omega))
+    (by intro q hq; have he : q = (cb+rOff,false) := by simpa using! hq
         subst q; dsimp; omega)
-    (by intro q hq i hi; have he : q = (cb+rOff,false) := by simpa using hq
+    (by intro q hq i hi; have he : q = (cb+rOff,false) := by simpa using! hq
         subst q; dsimp; omega)
   simp only [Nat.add_sub_cancel] at hframe
   have hmid : CellStep dim (HoareConditionalAddPlacement.command dim off (bits+1) cb p (flagW bits))
@@ -124,7 +124,7 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       apply satCells_of_sub dim
         ((off+flagW bits,b.testBit bits)::(data off bits b ++ records bits cb rOff)) _ hfit' _ ρ hρ
       intro q hq
-      simpa only [records,List.mem_append,List.mem_cons,or_assoc] using
+      simpa only [records,List.mem_append,List.mem_cons,or_assoc] using!
         (Or.inl hq : q ∈ ((off+flagW bits,b.testBit bits)::data off bits b) ++ zeroBandCells cb bits ∨
           q ∈ [(cb+rOff,false)])
     · apply hframe ρ
@@ -209,7 +209,7 @@ theorem call_lower (G dim off bits p cb rOff : Nat) (env : VarEnv) (aenv : ArrEn
     (elabAt gGadgets aenv (G+26) env (.call HoareModAddBackSource.row.unit args .idM)).toBaseCom
       aenv dim env off = some (command dim off bits p cb rOff) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit bits,.lit p,.lit rOff,.lit cb] := by
-    simpa only [List.map_map,List.map_cons,List.map_nil] using congrArg (List.map GExpr.lit) he
+    simpa only [List.map_map,List.map_cons,List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d,hd⟩ : ∃ d, GadgetEnv.find gGadgets HoareModAddBackSource.row.unit = some d := ⟨_,rfl⟩
   change GadgetEnv.find gGadgets "gidneyModAddBackRec" = some d at hd
   have ha : elabAt gGadgets aenv (G+26) env (.call HoareModAddBackSource.row.unit args .idM) =
@@ -245,7 +245,7 @@ theorem frame (dim off bits p cb rOff : Nat) (L : List (Nat × Bool))
     cb p (flagW bits) L h.child hL (by
       intro q hq; rcases hdata q hq with hlo | hhi
       · exact Or.inl hlo
-      · exact Or.inr (by omega)) (by simpa only [Nat.add_sub_cancel] using hrec)
+      · exact Or.inr (by omega)) (by simpa only [Nat.add_sub_cancel] using! hrec)
   have hrelease : CellStep dim (releaseCell dim (off + flagW bits) (cb + rOff)) L L := by
     apply satCells_frame_of_avoids
     intro q hq

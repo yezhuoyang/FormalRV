@@ -144,7 +144,7 @@ theorem brInv_start {dim : Nat} {ι : Type} (B : List Nat) (S : Finset ι) (a : 
     (L : ι → Nat → Bool) (rho : DensityMat dim) (hpos : rho.PosSemidef)
     (he : forgetRest dim B rho = forgetRest dim B (superOf dim S a L)) :
     BrInv [] B S (fun _ ↦ a) (fun _ ↦ L) rho := by
-  have h0 : ∀ m, m < 2 ^ ([] : List Nat).length → m = 0 := fun m hm ↦ by simpa using hm
+  have h0 : ∀ m, m < 2 ^ ([] : List Nat).length → m = 0 := fun m hm ↦ by simpa using! hm
   refine ⟨hpos, ?_, ?_, ?_⟩
   · unfold ClassicalOnWires
     rw [Finset.sum_eq_single ⟨0, by simp⟩

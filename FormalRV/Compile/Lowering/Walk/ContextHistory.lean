@@ -56,7 +56,7 @@ theorem trans (left : Delta env before middle input intermediate)
   refine ⟨b.append a, ⟨⟨?_, ?_⟩, ?_, ?_, hb.family.trans ha.family, ?_, ?_⟩⟩
   · intro item member
     rcases List.mem_append.mp member with member | member
-    · simpa only [ha.family] using hb.valid.ports item member
+    · simpa only [ha.family] using! hb.valid.ports item member
     · exact ha.valid.ports item member
   · intro item member
     rcases List.mem_append.mp member with member | member
@@ -124,14 +124,14 @@ theorem close_taken (inside : Delta env before after input output) :
   · intro item member
     obtain ⟨original, member, rfl⟩ := List.mem_map.mp member
     simp [GuardExports.record]
-  · simpa only [History.weaken, List.map_map, Function.comp_def] using
+  · simpa only [History.weaken, List.map_map, Function.comp_def] using!
       LocalLowering.close_ports h.ports
-  · simpa only [History.weaken, List.map_map, Function.comp_def] using
+  · simpa only [History.weaken, List.map_map, Function.comp_def] using!
       LocalLowering.close_records h.records
   · simpa only [History.weaken, SymbolicPorts.history, List.flatMap_map,
-      Function.comp_def] using h.addressing
+      Function.comp_def] using! h.addressing
   · simpa only [History.weaken, SymbolicRecordLookup.history, List.flatMap_map,
-      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using h.ledger
+      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using! h.ledger
 
 theorem close_skipped (growth : LocalLowering.Growth env before result) (input : Cursor)
     (count : Nat) : Delta env before (LocalLowering.closeGuard before result.after) input
@@ -146,8 +146,8 @@ theorem close_skipped (growth : LocalLowering.Growth env before result) (input :
   · intro item member
     obtain ⟨entry, _, rfl⟩ := List.mem_map.mp member
     simp [GuardExports.record]
-  · simpa only [List.map_map, Function.comp_def] using LocalLowering.close_ports hp
-  · simpa only [List.map_map, Function.comp_def] using LocalLowering.close_records hr
+  · simpa only [List.map_map, Function.comp_def] using! LocalLowering.close_ports hp
+  · simpa only [List.map_map, Function.comp_def] using! LocalLowering.close_records hr
   · simp [SymbolicPorts.history, List.flatMap_map, PortHistory.apply,
       DynamicPreparationMatch.reserve]
     have empty : ports.flatMap (fun _ ↦ ([] : List PortHistory.Write)) = [] := by

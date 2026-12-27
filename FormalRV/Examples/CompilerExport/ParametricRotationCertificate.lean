@@ -38,7 +38,7 @@ theorem actions (count exponent : Nat) :
           decide +kernel
         rw [h, Bool.true_and]
         exact ih
-  simpa [tree, GuardedTargetExecution.atoms] using aux (List.range count)
+  simpa [tree, GuardedTargetExecution.atoms] using! aux (List.range count)
 
 theorem canonical (count exponent : Nat) :
     CanonicalPreparation.check 1 1 (expanded count exponent) = true := by
@@ -54,7 +54,7 @@ theorem canonical (count exponent : Nat) :
   simpa [expanded, source, ParametricRotationLoop.source, SourceExecution.expand,
     SourceExecution.expandBody, CheckedExecution.sourceContext, environment, context,
     Instrument.Context.index, nexpr_eval,
-    Nat.zero_add, Nat.sub_zero] using aux (List.range count)
+    Nat.zero_add, Nat.sub_zero] using! aux (List.range count)
 
 theorem generated (count exponent : Nat) :
     (DynamicFileQuantum.certify source target (environment count exponent)

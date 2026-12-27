@@ -72,7 +72,7 @@ theorem calls_contracts (u : String → Nat) (env : VarEnv)
           ([m, 2 ^ u "w0" + m * 2 ^ u "wWin", iqQ u + (2 ^ u "w0" - 1 + m * u "bAff")].map
             GExpr.lit) MapExpr.idM env 0 := by
   have hu : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using hu s
+    fun s ↦ by simpa [nexpr_eval] using! hu s
   obtain ⟨nb4, even, kap1, kapHalf, del1, delHalf, tau3, tauFit, d1, d2, d3, d4, dFit, hw2, gw,
     gwFit, gG2, tr1, trFit, mKap, mRho, mGw, mG, shrink, tape, w2, ww, hb1, hb2, bSq, bAff⟩ := A
   have hb3 := sq_budget _ _ _ _ _ _ _ even bSq
@@ -149,7 +149,7 @@ theorem calls_control (u : String → Nat) (env : VarEnv)
             GExpr.lit) MapExpr.idM env 0 := by
   obtain ⟨h1, h2⟩ := calls_contracts D ae u env hu A hD
   have hu' : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using hu s
+    fun s ↦ by simpa [nexpr_eval] using! hu s
   simp only [iqXw] at hq1 hq2
   refine ⟨callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) h1 ?_, fun m hm ↦
     callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) (h2 m hm) ?_⟩
@@ -301,7 +301,7 @@ theorem calls_lit (g : String) (ns : List Nat) (n : Nat)
   | none => rw [hfind] at hf; simp at hf
   | some d =>
       rw [hfind] at hf
-      have hn : d.params.length = n := by simpa using hf
+      have hn : d.params.length = n := by simpa using! hf
       simp [callsOK, MapExpr.idM, hfind, hn, hl]
 
 /-- **The run of a forward call with literal arguments in the authored library is its run in the

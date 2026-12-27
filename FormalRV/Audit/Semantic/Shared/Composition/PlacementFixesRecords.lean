@@ -69,7 +69,7 @@ theorem placed_measure_slot_is_unchanged (m : MapExpr) (q c : GExpr) (r : Circ)
   | none => rw [hq] at h; exact absurd h (by simp)
   | some q' =>
       rw [hq] at h
-      exact ⟨q', by simpa using h.symm⟩
+      exact ⟨q', by simpa using! h.symm⟩
 
 theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
     (h : Circ.place m (.cif c b) = some r) :
@@ -79,7 +79,7 @@ theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
   | none => rw [hb] at h; exact absurd h (by simp)
   | some b' =>
       rw [hb] at h
-      exact ⟨b', by simpa using h.symm⟩
+      exact ⟨b', by simpa using! h.symm⟩
 
 /-! ## §3  The regression control, at numerals.
 

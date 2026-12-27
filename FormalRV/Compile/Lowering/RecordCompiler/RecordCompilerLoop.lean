@@ -134,23 +134,23 @@ theorem Result.initial_ready
       true := by
     have stable := result.admission
     unfold PlacedLoopAdmission.stable at stable ⊢
-    simpa only [result.ledger] using stable
+    simpa only [result.ledger] using! stable
   have entered := PlacedLoopAdmission.enter env binder (env.eval lo) offset.logical above
     masked.position.bindings stable result.budget.logical.initialFree maskedReady
   have ledger : result.entry.core.position.bindings.ledger = masked.position.bindings.ledger :=
     result.ledger
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [OriginAllocationLedger.Covers, ledger] using entered.covered
-  · simpa only [ledger] using entered.separated
+  · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
+  · simpa only [ledger] using! entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using member)
+    have room := entered.room r (by simpa only [ledger] using! member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (bind env binder (env.eval lo)).eval r.band.hi ≤
       (bind env binder (env.eval lo)).eval offset.logical +
         (bind env binder (env.eval lo)).eval caller.core.position.bindings.next at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.core.position.bindings.next
-      result.budget.logical.initialFree] using room
+      result.budget.logical.initialFree] using! room
 
 noncomputable def Result.decoding
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)
@@ -196,7 +196,7 @@ theorem leave (result : Result cfg scope offset above depth serial caller gadget
   have syndrome := congrArg ReservationTraversal.Bases.syndrome same
   refine ⟨⟨valid.bound.trans (le_of_eq logical.symm), ?_⟩, ?_⟩
   · exact ⟨⟨scalars, arrays, by
-      simpa only [LoopBinderContext.eval_free env binder _ cfg.base result.baseFree] using
+      simpa only [LoopBinderContext.eval_free env binder _ cfg.base result.baseFree] using!
         valid.exact.scope.placement, ports⟩, RecordFamilies.Tracks.empty _ _, rfl,
       valid.exact.family, valid.exact.data⟩
   · exact ⟨fun pair member ↦ record.symm ▸ floors.recordCeiling pair member,

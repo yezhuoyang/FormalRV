@@ -74,7 +74,7 @@ theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExp
   rw [hstep, valN_toN hbd]
   have h := foldl_add_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
     (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 0
-  simpa using h
+  simpa using! h
 
 /-- ANTI-VACUITY for §8b: it COMPUTES — `Σ i < 3 . i` is `3`. -/
 theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
@@ -132,7 +132,7 @@ theorem valN_prod (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SEx
   rw [hstep, valN_toN hbd]
   have h := foldl_mul_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
     (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 1
-  simpa using h
+  simpa using! h
 
 /-- ANTI-VACUITY for §8b′: it COMPUTES, and at a body that is not constant — `Π j < 3 . (j+1)`
     is `6`.  A witness at `Π j < n . 1` would pass with the fold's monoid wrong. -/
@@ -230,7 +230,7 @@ theorem sum_shr_eq_sub_binWeight (n b : Nat) (hb : n < 2 ^ b) :
     ∑ i ∈ Finset.range b, n / 2 ^ (i + 1) = n - binWeight n := by
   have key : ∑ i ∈ Finset.range (Nat.log 2 n + 1), n / 2 ^ (i + 1) = n - binWeight n := by
     have h := Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits (p := 2) n
-    simpa [binWeight] using h
+    simpa [binWeight] using! h
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [binWeight]
   · have hlog : Nat.log 2 n + 1 ≤ b := Nat.log_lt_of_lt_pow hn.ne' hb
@@ -457,10 +457,10 @@ theorem popCount_below_top (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ 
     popCount_eq_binWeight n (lg + 1) (by rw [pow_succ]; omega)
   have hbit : n.testBit lg = true := by
     rw [Nat.testBit_eq_decide_div_mod_eq,
-        show n / 2 ^ lg = 1 from Nat.div_eq_of_lt_le (by simpa using hlo) (by omega)]
+        show n / 2 ^ lg = 1 from Nat.div_eq_of_lt_le (by simpa using! hlo) (by omega)]
     simp
   rw [popCount_succ, hbit] at h1
-  simpa using h1
+  simpa using! h1
 
 /-- **DRAPER'S P-ROUNDS SUM** — `log-adder.tex:370`, *"The total number of gates is thus
     n − w(n) − ⌊log n⌋."*  The circuit runs levels `s = 1 … lg−1`, level `s` contributing
@@ -482,7 +482,7 @@ theorem draperPSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
       have htot := sum_shr_add_binWeight n (m + 1) (by rw [pow_succ]; omega)
       rw [Finset.sum_range_succ,
           show n / 2 ^ (m + 1) = 1 from
-            Nat.div_eq_of_lt_le (by simpa using hlo) (by rw [pow_succ] at hhi ⊢; omega)] at htot
+            Nat.div_eq_of_lt_le (by simpa using! hlo) (by rw [pow_succ] at hhi ⊢; omega)] at htot
       omega
 
 /-- **DRAPER'S G-ROUNDS SUM** — `log-adder.tex:379`, *"The total number of gates is

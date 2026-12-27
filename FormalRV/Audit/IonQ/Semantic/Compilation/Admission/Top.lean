@@ -100,7 +100,7 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
   simp [dict, fuse, MapExpr.idM, idxVar] at hR
   subst hR
   have hu : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using hu s
+    fun s ↦ by simpa [nexpr_eval] using! hu s
   obtain ⟨nb4, even, kap1, kapHalf, del1, delHalf, tau3, tauFit, d1, d2, d3, d4, dFit, hw2, gw,
     gwFit, gG2, tr1, trFit, mKap, mRho, mGw, mG, shrink, tape, w2, ww, hb1, hb2, bSq, bAff⟩ := A
   -- the four budgets, in the forms the point addition's contract states them

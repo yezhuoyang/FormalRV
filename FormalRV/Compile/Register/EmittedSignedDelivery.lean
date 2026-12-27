@@ -39,17 +39,17 @@ theorem wire_injective (h : check code width place inventory species family band
   intro i j he
   have hn := (checked_parts h).2.2.2.1
   have hi : i.val < (selected code place species family band).length := by
-    simpa [selected] using i.isLt
+    simpa [selected] using! i.isLt
   have hj : j.val < (selected code place species family band).length := by
-    simpa [selected] using j.isLt
+    simpa [selected] using! j.isLt
   have hv : (selected code place species family band)[i.val] =
       (selected code place species family band)[j.val] := by
-    simpa [selected, wire] using congrArg Fin.val he
+    simpa [selected, wire] using! congrArg Fin.val he
   exact Fin.ext (hn.getElem_inj_iff.mp hv)
 
 theorem capacity (h : check code width place inventory species family band = true) :
     code.n * arity species ≤ width := by
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (wire_injective h)
+  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (wire_injective h)
 
 def positions (h : check code width place inventory species family band = true) :
     Fin (code.n * arity species) →
@@ -88,7 +88,7 @@ theorem selected_bit (h : check code width place inventory species family band =
     rfl
   simpa only [carrier, SignedPlacedDelivery.Certificate.carrier, Equiv.trans_apply,
     Equiv.prodCongr_apply, Equiv.symm_apply_apply, positions, Function.comp_apply,
-    cast_bit] using he
+    cast_bit] using! he
 
 theorem encoder_exact (h : check code width place inventory species family band = true)
     (block : CertifiedCodeBlock.Certificate code) :

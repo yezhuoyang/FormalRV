@@ -156,7 +156,7 @@ theorem corrected_prepared_branch (dim A : Nat) (hA : A < dim) (C : Square dim)
   rw [← hCW] at hT
   have ht := TInjectionAlgebra.corrected_branch_operator (Real.pi / 8)
     eighth_cos_ne_zero eighth_sin_ne_zero hAA hC hAB hCA hT o₀ o₁
-  simpa only [show 2 * (Real.pi / 8) = Real.pi / 4 by ring] using ht
+  simpa only [show 2 * (Real.pi / 8) = Real.pi / 4 by ring] using! ht
 
 #verify_clean FormalRV.QParamPPM.TPreparation.corrected_prepared_branch
 #verify_clean FormalRV.QParamPPM.TPreparation.prepT_invariant

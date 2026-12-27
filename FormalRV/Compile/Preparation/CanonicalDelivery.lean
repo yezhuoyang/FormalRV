@@ -41,7 +41,7 @@ theorem physicalCard_eq (n : Nat) (species : MagicSpecies) :
 def slot {k : Nat} (hk : 0 < k) : Fin 2 ↪ Fin (2 ^ k) where
   toFun i := ⟨i.val, lt_of_lt_of_le i.isLt (by
     have h : 2 ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hk
-    simpa using h)⟩
+    simpa using! h)⟩
   inj' _ _ h := Fin.ext (congrArg (fun i : Fin (2 ^ k) ↦ i.val) h)
 
 noncomputable def onePort {code : CodeBlock} (e : ExactCodeEncoder.Certificate code)

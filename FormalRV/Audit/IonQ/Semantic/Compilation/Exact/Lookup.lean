@@ -75,7 +75,7 @@ theorem ite_cx_inv {gs : GadgetEnv} {env : VarEnv} {p : GPred} {a t : GExpr} {A 
     have e := GAt.toBaseCom_of_check (by simp [check, ha, ht, hat]) h'
     simp [Circ.toBaseCom] at e
     rw [ite_eq_left hp, ← e]
-  · have hp' : p.eval env ae = false := by simpa using hp
+  · have hp' : p.eval env ae = false := by simpa using! hp
     rw [hp'] at h'
     simp only [Bool.false_eq_true, ite_false] at h'
     rw [ite_eq_right hp, h'.skip_inv]

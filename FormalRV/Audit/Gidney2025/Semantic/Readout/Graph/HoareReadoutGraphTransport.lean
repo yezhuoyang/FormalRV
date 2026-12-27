@@ -101,7 +101,7 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
     · rw [ite_eq_right hfg, zero_smul]
       left
       refine ⟨⟨w, List.mem_cons_self, hfg⟩, ?_⟩
-      simpa using FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0 (0 : DensityMat dim)
+      simpa using! FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0 (0 : DensityMat dim)
 
 /-- Summing a pair map against a matrix's entries is linear in the matrix. -/
 noncomputable def pairSum (dim : Nat) (K : Fin (2 ^ dim) → Fin (2 ^ dim) → DensityMat dim) :

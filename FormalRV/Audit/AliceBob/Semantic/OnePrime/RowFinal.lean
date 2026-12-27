@@ -120,8 +120,8 @@ theorem ab_op_block (hv : ∀ s, c.lookupVar s = (v s : ℂ))
   unfold Block
   rw [abrow_binders, oprow_binders]
   intro α hr
-  exact ab_op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n)
+  exact ab_op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n)
     hT hr
 
 /-- the `abOnePrime` source row at the unit's body -/

@@ -140,7 +140,7 @@ theorem rate_cycle_law :
     have e1 : ((99 / 100 : ℝ) * 8) = ((198 : ℕ) : ℝ) * (1 / 25 : ℝ) := by norm_num
     have e2 : ((4373 / 10 ^ 19 : ℝ) ^ (25 : ℕ)) ^ (1 / 25 : ℝ) = 4373 / 10 ^ 19 := by
       have h := Real.pow_rpow_inv_natCast hy (n := 25) (by norm_num)
-      simpa using h
+      simpa using! h
     rw [e1, Real.rpow_mul hx, Real.rpow_natCast]
     calc (((23 : ℝ) * (5 / 10 ^ 4)) ^ (198 : ℕ)) ^ (1 / 25 : ℝ)
         ≤ ((4373 / 10 ^ 19 : ℝ) ^ (25 : ℕ)) ^ (1 / 25 : ℝ) :=
@@ -228,7 +228,7 @@ theorem ldpc_rate_rep_law :
     have e1 : ((99 / 100 : ℝ) * 7) = ((693 : ℕ) : ℝ) * (1 / 100 : ℝ) := by norm_num
     have e2 : ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) = 3637 / 10 ^ 17 := by
       have h := Real.pow_rpow_inv_natCast hy (n := 100) (by norm_num)
-      simpa using h
+      simpa using! h
     rw [e1, Real.rpow_mul hx, Real.rpow_natCast]
     calc (((23 : ℝ) * (5 / 10 ^ 4)) ^ (693 : ℕ)) ^ (1 / 100 : ℝ)
         ≤ ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) :=

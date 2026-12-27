@@ -126,7 +126,7 @@ theorem law4 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
     [("tOff", offE "offL4")] FL v (w4v' v) lawDefs_envOK (by decide)
     (lookup_keys _ _ (by decide)) ?_ _ (by decide) c4 c ?_ (fun s _ _ => hv s) ?_ hsrc
   · intro c2 h2 x t hx
-    obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using lookup_some _ _ _ hx
+    obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using! lookup_some _ _ _ hx
     exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
       (h2 _ (by decide) (by decide))
   · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w4v'_ne v s hs) rfl rfl

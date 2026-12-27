@@ -34,7 +34,7 @@ theorem injective (c : Certificate ports) : Function.Injective (selection ports)
   cases hi : ports i with
   | none =>
     cases hj : ports j with
-    | none => simpa [selection, hi, hj] using he
+    | none => simpa [selection, hi, hj] using! he
     | some slot =>
       have hv := congrArg Fin.val he
       simp only [selection, hi, hj, Fin.val_natAdd, Fin.val_castAdd] at hv
@@ -46,7 +46,7 @@ theorem injective (c : Certificate ports) : Function.Injective (selection ports)
       simp only [selection, hi, hj, Fin.val_natAdd, Fin.val_castAdd] at hv
       omega
     | some other =>
-      have hs : slot = other := by simpa [selection, hi, hj] using he
+      have hs : slot = other := by simpa [selection, hi, hj] using! he
       exact c.injective i j slot hi (hs ▸ hj)
 
 def certificate (c : Certificate ports) : Certificate (fun i ↦ some (selection ports i)) where
@@ -67,7 +67,7 @@ theorem fresh_disjoint (fresh : Fin storageWidth)
     simp only [selection, hi, Fin.val_natAdd, Fin.val_castAdd] at hv
     omega
   | some slot =>
-    have hs : slot = fresh := by simpa [selection, hi] using he
+    have hs : slot = fresh := by simpa [selection, hi] using! he
     exact h i (hs ▸ hi)
 
 def basis (state : Fin (2 ^ storageWidth)) : Fin (2 ^ (storageWidth + sourceWidth)) :=

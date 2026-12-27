@@ -32,14 +32,14 @@ theorem affine_mod_bijective (q N Ninv offset : Nat) (hq : 1 < q)
   have ha : Nat.ModEq q (offset + x.val * N) (offset + y.val * N) :=
     congrArg Fin.val hxy
   have hm := (Nat.ModEq.add_left_cancel' offset ha).mul_right Ninv
-  have hi : Nat.ModEq q (N * Ninv) 1 := by simpa [Nat.ModEq, Nat.mod_eq_of_lt hq] using hinv
+  have hi : Nat.ModEq q (N * Ninv) 1 := by simpa [Nat.ModEq, Nat.mod_eq_of_lt hq] using! hinv
   have hx := hi.mul_left x.val
   have hy := hi.mul_left y.val
   simp only [Nat.mul_assoc] at hm
   have h : Nat.ModEq q x.val y.val := by
-    simpa [Nat.mul_assoc] using hx.symm.trans (hm.trans hy)
+    simpa [Nat.mul_assoc] using! hx.symm.trans (hm.trans hy)
   apply Fin.ext
-  simpa [Nat.ModEq, Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] using h
+  simpa [Nat.ModEq, Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] using! h
 
 /-- Uniform sums over the full register are independent of the affine coset offset. -/
 theorem sum_affine_mod {β : Type*} [AddCommMonoid β] (f : Nat → β)

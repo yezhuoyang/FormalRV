@@ -23,7 +23,7 @@ def uncaptured (implicitNames : List String) (locals : VarEnv) : Bool :=
 theorem uncaptured_sound {names : List String} {locals : VarEnv}
     (accepted : uncaptured names locals = true) :
     ∀ name ∈ names, name ∉ locals.map Prod.fst := by
-  simpa [uncaptured, List.all_eq_true] using accepted
+  simpa [uncaptured, List.all_eq_true] using! accepted
 
 /-- A sufficient structural condition for dropping caller locals without changing visible scalars. -/
 theorem call_agreement (names : List String) (actuals locals globals : VarEnv)

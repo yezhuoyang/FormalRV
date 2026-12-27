@@ -120,7 +120,7 @@ theorem summary_recursive_scope
         (RecursiveResourceCheck.checkLayout
           ⟨report, coordinates root.step.after.resources⟩).isSome &&
         QecRecursiveScope.check c.name rank false root.step.target) = true from
-      by simpa only [Option.any_eq_true, and_assoc] using accepted.2)
+      by simpa only [Option.any_eq_true, and_assoc] using! accepted.2)
   exact (Bool.and_eq_true_iff.mp checked).2
 
 /-- At every reached recursive call, the conditional reservation is the full instantiated

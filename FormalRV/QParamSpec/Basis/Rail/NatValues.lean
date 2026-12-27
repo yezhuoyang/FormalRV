@@ -369,7 +369,7 @@ theorem xorN_value_at (de : DefEnv)
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
           = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)
@@ -605,7 +605,7 @@ theorem andN_value_at (de : DefEnv)
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
           = ((andNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)

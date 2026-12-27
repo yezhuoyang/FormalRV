@@ -99,20 +99,20 @@ theorem fold_lipschitz (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
       (itemsFactor cfg env ae dim is * B0) * ‖σ - τ‖ := by
   induction is generalizing J0 B0 with
   | nil => simpa only [stages, junkFrom, List.map_nil, List.foldl_nil,
-      itemsFactor, List.prod_nil, one_mul] using h0 σ τ
+      itemsFactor, List.prod_nil, one_mul] using! h0 σ τ
   | cons i is ih =>
     have hb := leafFactor_nonneg cfg i.before env ae i.site dim i.rotation
     have hi := ih (PrimitiveRotation.junk cfg i.before env ae i.site dim i.rotation ∘ J0)
       (leafFactor cfg i.before env ae i.site dim i.rotation * B0)
       (comp hb h0 (leaf_lipschitz cfg i.before env ae i.site dim i.rotation))
     simpa only [stages, junkFrom, List.map_cons, List.foldl_cons,
-      PrimitiveRotation.step, itemsFactor, List.prod_cons, mul_left_comm, mul_assoc] using hi
+      PrimitiveRotation.step, itemsFactor, List.prod_cons, mul_left_comm, mul_assoc] using! hi
 
 theorem junk_lipschitz (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     (dim : Nat) (is : List Item) (σ τ : DensityMat dim) :
     ‖junkFrom (stages cfg env ae dim is) id σ - junkFrom (stages cfg env ae dim is) id τ‖ ≤
       itemsFactor cfg env ae dim is * ‖σ - τ‖ := by
-  simpa only [mul_one] using fold_lipschitz cfg env ae dim is id 1
+  simpa only [mul_one] using! fold_lipschitz cfg env ae dim is id 1
     (fun σ τ ↦ (one_mul ‖σ - τ‖).symm.le) σ τ
 
 #verify_clean leaf_lipschitz

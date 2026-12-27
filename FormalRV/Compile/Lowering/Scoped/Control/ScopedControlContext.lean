@@ -48,7 +48,7 @@ theorem Lowered.reserved (d : Lowered cfg depth before source output)
   induction d with
   | sequence body => exact sequence_reserved body env offset above
   | embed indexed body ih => exact ih
-  | guard indexed selected body ih => simpa only [tree, reservations, Nat.add_zero] using ih
+  | guard indexed selected body ih => simpa only [tree, reservations, Nat.add_zero] using! ih
   | seq a b ia ib => simp only [tree, reservations_attach, ib, ia, Nat.add_assoc]
 
 theorem Lowered.windows (d : Lowered cfg depth before source output)
@@ -58,10 +58,10 @@ theorem Lowered.windows (d : Lowered cfg depth before source output)
   induction d with
   | sequence body => exact ScopedResourceWindows.generated body env offset above
   | embed indexed body ih => exact ih
-  | guard indexed selected body ih => simpa only [tree, atoms, List.append_nil] using ih
+  | guard indexed selected body ih => simpa only [tree, atoms, List.append_nil] using! ih
   | seq a b ia ib =>
       simpa only [tree, TargetContinuation.atoms_attach, ReservationTraversal.collect_append]
-        using ia.append ib
+        using! ia.append ib
 
 theorem Lowered.empty (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment) :

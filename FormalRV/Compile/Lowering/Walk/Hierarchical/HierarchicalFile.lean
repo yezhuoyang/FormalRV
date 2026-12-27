@@ -35,13 +35,13 @@ theorem Lowered.source_data (d : Lowered cfg state program result)
   induction d generalizing ctx with
   | «local» accepted => exact LocalLowering.source_data _ _ _ _ accepted bounded
   | embed indexed inside insideIH =>
-      simpa only [SourceComposition.expansion] using insideIH bounded.embedded
+      simpa only [SourceComposition.expansion] using! insideIH bounded.embedded
   | seq left right firstIH secondIH =>
       have first := firstIH (fun f member ↦ bounded f (List.mem_append_left _ member))
       have second := secondIH (fun f member ↦ bounded f (List.mem_append_right _ member))
-      simpa only [SourceComposition.expansion] using Bool.and_eq_true_iff.mpr ⟨first, second⟩
+      simpa only [SourceComposition.expansion] using! Bool.and_eq_true_iff.mpr ⟨first, second⟩
   | guard indexed selected inside insideIH =>
-      simpa only [SourceComposition.expansion] using insideIH bounded
+      simpa only [SourceComposition.expansion] using! insideIH bounded
 
 theorem scope_checked (cfg : Config) (env : Environment) (source : SourceFile)
     (state : State) (program : QParamPPMAST) (width : IdxExpr) (result : Result)
@@ -103,8 +103,8 @@ noncomputable def file_correct (cfg : Config) (env : Environment) (source : Sour
       [DynamicFileStructure.initialCursor env] result input.logical input.distance accepted
       (LocalLowering.generated_conditions cfg env result.summary operands)
       (by intro c member; rcases List.mem_singleton.mp member with rfl; exact entry)
-    simpa only [body, Option.getD_some] using receipt
-  · simpa only [body, Option.getD_some] using
+    simpa only [body, Option.getD_some] using! receipt
+  · simpa only [body, Option.getD_some] using!
       scope_checked cfg env source {} program width result input body size
         (entry.index sourceWidth width index) accepted data physical records syndrome fuel
 

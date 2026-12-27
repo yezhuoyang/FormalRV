@@ -30,7 +30,7 @@ theorem get_cons (E : VarEnv) (p : String × Nat) (s : String) :
     get (p :: E) s = if p.1 = s then p.2 else get E s := by
   by_cases h : p.1 = s
   · subst h; simp [get, ScalarEnv.get, FormalRV.Symbolic.instScalarEnvVarEnv]
-  · have hb : (p.1 == s) = false := by simpa using h
+  · have hb : (p.1 == s) = false := by simpa using! h
     simp [get, ScalarEnv.get, FormalRV.Symbolic.instScalarEnvVarEnv, hb, h]
 
 /-- an expression reads only names of `V` -/
@@ -293,7 +293,7 @@ theorem cover_bind (V W : List String) (σ : List (String × NExpr)) (v : String
       · subst hsv; exact Or.inl List.mem_cons_self
       · right
         obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
-        exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, by simpa using hsv⟩, rfl⟩
+        exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, by simpa using! hsv⟩, rfl⟩
 
 theorem cOnly_substE : ∀ (c : Circ) (V W : List String) (σ : List (String × NExpr)),
     (∀ p ∈ σ, eOnly [] p.2 = true) → (∀ s ∈ V, s ∈ W ∨ s ∈ σ.map Prod.fst) →
@@ -418,7 +418,7 @@ theorem eval_var_litS (a : ArrEnv) (β : List (String × Nat)) (E : VarEnv) (s :
       by_cases hp : p.1 = s
       · subst hp
         simp [litS, NExpr.subst, NExpr.eval, List.cons_append, get_cons]
-      · have hb : (p.1 == s) = false := by simpa using hp
+      · have hb : (p.1 == s) = false := by simpa using! hp
         rw [List.cons_append, get_cons, ite_eq_right hp, ← ih]
         simp [litS, NExpr.subst, List.find?_cons, hb]
 
@@ -550,7 +550,7 @@ theorem callee_body (n : String) (d : GadgetDef) (hn : n ∈ R) (hd : genv.find 
   have hV : ∀ s ∈ d.params, s ∈ ([] : List String) ∨
       s ∈ (d.params.zip (vals.map NExpr.lit)).map Prod.fst := by
     intro s hs; right
-    rw [List.map_fst_zip (by simpa using hl)]; exact hs
+    rw [List.map_fst_zip (by simpa using! hl)]; exact hs
   obtain ⟨h1, h2⟩ := cOnly_substE d.body d.params [] _ hσ hV hb
   exact ⟨h1, fun p hp => hc p (h2 ▸ hp)⟩
 
@@ -615,7 +615,7 @@ theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List Str
         | none => simp only [Circ.instantiate, hd]
         | some d =>
             have hl : d.params.length ≤ (args.map (fun e => NExpr.eval E2 a e)).length := by
-              simpa using har d hd
+              simpa using! har d hd
             obtain ⟨hb1, hb2⟩ := callee_body genv R hR _ d hn hd _ hl
             have hsig : d.params.zip (args.map (fun e => NExpr.lit (NExpr.eval E2 a e))) =
                 d.params.zip ((args.map (fun e => NExpr.eval E2 a e)).map NExpr.lit) := by
@@ -691,7 +691,7 @@ theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
         have hkey : ∀ p ∈ litS (β.filter (fun p => p.1 != v)), p.1 ≠ v := by
           intro p hp
           obtain ⟨p0, hp0, rfl⟩ := List.mem_map.mp hp
-          simpa using (List.mem_filter.mp hp0).2
+          simpa using! (List.mem_filter.mp hp0).2
         have hval : ∀ p ∈ litS (β.filter (fun p => p.1 != v)), v ∉ p.2.freeVars [] := by
           intro p hp
           obtain ⟨p0, hp0, rfl⟩ := List.mem_map.mp hp
@@ -710,7 +710,7 @@ theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
             Circ.instantiate genv a f (β ++ E) b := by
           rw [ih E b _ _ hg hc.2 hcb]
           exact inst_env_congr genv R hR a f _ _ b _ hc.2 hcb
-            (fun s hs => get_filter_ne β E v s (by simpa using (List.mem_filter.mp hs).2))
+            (fun s hs => get_filter_ne β E v s (by simpa using! (List.mem_filter.mp hs).2))
         have hbx : ∀ x : Nat, Circ.instantiate genv a f ((v, x) :: E)
             (b.substE (litS (β.filter (fun p => p.1 != v)))) =
             Circ.instantiate genv a f ((v, x) :: (β ++ E)) b := fun x => by
@@ -738,7 +738,7 @@ theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
               simp only [List.map_map]
               exact List.map_congr_left (fun e _ => by simp only [Function.comp, eval_litS])
             have hl : d.params.length ≤ (args.map (fun e => NExpr.eval (β ++ E) a e)).length := by
-              simpa using har d hd
+              simpa using! har d hd
             obtain ⟨hb1, hb2⟩ := callee_body genv R hR _ d hn hd _ hl
             have hsig : d.params.zip (args.map (fun e => NExpr.lit (NExpr.eval (β ++ E) a e))) =
                 d.params.zip ((args.map (fun e => NExpr.eval (β ++ E) a e)).map NExpr.lit) := by

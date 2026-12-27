@@ -100,7 +100,7 @@ theorem rw_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [rwTop_qWidth, HoareSourceSemantic.declared_quantum_width] at hw
     cases Option.some.inj hw
     simpa only [evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toN_natCast]
-      using hr
+      using! hr
   have hrecS : v "recSlots" = topMR v + v "nA" + v "ehL" + P * (v "pieceLen" + 1) := by
     have h := R.recS
     rw [hMR] at h

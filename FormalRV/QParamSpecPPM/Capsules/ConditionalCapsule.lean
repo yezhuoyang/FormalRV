@@ -39,7 +39,7 @@ theorem support_of_local {dim r : Nat} {Cs : BaseCom dim}
     SuppAt dim r true (c_eval Cs σ) := by
   show BaseUCom.proj r dim true * c_eval Cs σ * BaseUCom.proj r dim true = _
   have h := hlocal σ
-  simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hσ] using h
+  simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hσ] using! h
 
 /-- The local approximation premise is only the child gadget. The parent conditional's
 resource map is derived, including the identity action on the untaken branch. -/
@@ -83,7 +83,7 @@ theorem matrix_on {dim r : Nat} {W Wb : List Nat} {Cp : BaseCom dim}
   have ht : SuppAt dim r true
       (conjBy U (BaseUCom.proj r dim true * ρ * BaseUCom.proj r dim true)) := by
     have hh := hlocal (BaseUCom.proj r dim true * ρ * BaseUCom.proj r dim true)
-    simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hinput] using hh
+    simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hinput] using! hh
   have hf := suppAt_of_proj dim r false ρ
   have he := reassemble J ht hf
   simp only [conjBy, BaseUCom.proj_conjTranspose] at he

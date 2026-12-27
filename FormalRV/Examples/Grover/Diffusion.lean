@@ -524,7 +524,7 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
     have hb := hc i hi
     simp only [maskPerm] at hb
     rw [ite_eq_left ⟨by omega, by omega, trivial⟩] at hb
-    simpa using hb
+    simpa using! hb
   · intro hc i hi
     simp only [maskPerm]
     rw [ite_eq_left ⟨by omega, by omega, trivial⟩, hc i hi]

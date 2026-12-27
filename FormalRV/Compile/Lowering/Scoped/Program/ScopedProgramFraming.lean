@@ -57,7 +57,7 @@ noncomputable def construct
       let cb := ib right
       refine ⟨TargetContinuation.attach ca.tree cb.tree,
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
-      simpa only [Lowered.tree, TargetContinuation.spine_attach] using
+      simpa only [Lowered.tree, TargetContinuation.spine_attach] using!
         List.rel_append ca.compatible cb.compatible
 
 theorem accepted

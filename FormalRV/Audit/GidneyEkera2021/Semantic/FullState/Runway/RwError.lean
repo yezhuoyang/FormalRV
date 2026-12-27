@@ -135,9 +135,9 @@ theorem idealT_injOn {G cm P N n : Nat} {r : Nat → Nat → Nat} (hP : 0 < P)
   have hri : ∀ c : Bool, (if c then r k e else 0) < N := fun c ↦ by split <;> simp [hr, hN]
   have hri' : ∀ c : Bool, (if c then 0 else r k e) < N := fun c ↦ by split <;> simp [hr, hN]
   obtain ⟨-, rfl⟩ := (cosetEnc_inj hP hcap (hri (decide (k % 2 = 0))) (hri (decide (k % 2 = 0)))
-    hx.1.1 hy.1.1).mp (by simpa using h1)
+    hx.1.1 hy.1.1).mp (by simpa using! h1)
   obtain ⟨-, rfl⟩ := (cosetEnc_inj hP hcap (hri' (decide (k % 2 = 0)))
-    (hri' (decide (k % 2 = 0))) hx.1.2 hy.1.2).mp (by simpa using h2)
+    (hri' (decide (k % 2 = 0))) hx.1.2 hy.1.2).mp (by simpa using! h2)
   rfl
 
 /-! ### The actual stages and the support bound -/

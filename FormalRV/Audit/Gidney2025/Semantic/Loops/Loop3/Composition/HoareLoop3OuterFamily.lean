@@ -522,7 +522,7 @@ theorem top_digit (m offset size : Nat) (h : m < 2 ^ (offset + size)) :
     digit m offset size = m / 2 ^ offset := by
   apply Nat.mod_eq_of_lt
   apply (Nat.div_lt_iff_lt_mul (by positivity : 0 < 2 ^ offset)).mpr
-  simpa only [pow_add, Nat.mul_comm] using h
+  simpa only [pow_add, Nat.mul_comm] using! h
 
 noncomputable def phase (T : Tables) (v : String → Nat) (j k x r m : Nat) : ℂ :=
   ∏ t ∈ Finset.range k, (-1 : ℂ) ^
@@ -580,7 +580,7 @@ theorem phase_prefix (T : Tables) (v : String → Nat) (u total x m : Nat) (h : 
   have ht' : t + 1 ≤ total := by have := Finset.mem_range.mp ht; omega
   have hb := Nat.mul_le_mul_right (width v) ht'
   rw [digit_prefix m (total * width v) (t * width v) (width v) (by
-    simpa only [Nat.add_mul, Nat.one_mul] using hb)]
+    simpa only [Nat.add_mul, Nat.one_mul] using! hb)]
 
 theorem round_coefficient (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (u : Nat) {I : Type}
     (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) (m : Nat) (i : I) :
@@ -609,7 +609,7 @@ theorem coefficient (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) {I : T
     rw [round_coefficient T Q c v u S x _ _ _ i,
       ih _ (Nat.mod_lt _ (by positivity)), phase_prefix T v u u _ m (Nat.le_refl u)]
     have hm' : m < 2 ^ (u * width v + width v) := by
-      simpa only [Nat.add_mul, Nat.one_mul] using hm
+      simpa only [Nat.add_mul, Nat.one_mul] using! hm
     simp only [phase, Finset.prod_range_succ, top_digit m (u * width v) (width v) hm',
       mul_assoc]
 

@@ -75,8 +75,8 @@ theorem rs_bands :
     rw [wires_strided_q _ _ _ _ _ _ a (a + 3 * n) 3 hlo hhi (lit _ 3) (by decide),
       show a + 3 * n - a + 3 - 1 = 3 * n + 3 - 1 by omega, stride_cells _ _ (by decide)]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (v "dim") (lit _ 0) (vv _ "dim")
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (v "cb") (lit _ 0) (vv _ "cb")
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (v "dim") (lit _ 0) (vv _ "dim")
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (v "cb") (lit _ 0) (vv _ "cb")
   · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb")
       (allE_value ck v hw ha htop0 _)) (vv _ "dim")
   · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase") (lit _ 1))
@@ -93,10 +93,10 @@ theorem rs_bands :
     rw [show v "resBase" + 1 + 3 * RWn v = v "resBase" + 3 * RWn v + 1 by ring]
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "resBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) hrw)) (lit _ 1)
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ _ (v "addrBase" + 2 * v "w3")
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ _ (v "addrBase" + 2 * v "w3")
       (vv _ "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "addrBase")
         (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3")))
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ _ (v "ppBase" + 2 ^ (2 * v "w3"))
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ _ (v "ppBase" + 2 ^ (2 * v "w3"))
       (vv _ "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ppBase") hp2)
   · exact strided _ _ _ _ (vv _ "helpBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
@@ -134,12 +134,12 @@ theorem rs_bands :
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
       apply valN_var
-      simpa [Symbolic.Env.update, hs] using hwt s
+      simpa [Symbolic.Env.update, hs] using! hwt s
     have hcf : SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) cbFsE =
         ((cbFN (withU2 v 0) : Nat) : ℂ) := by
       have := cbFsE_value (ck.withVar "t" (t : ℂ)) (Symbolic.Env.update v "t" t) hwt
-        (by simpa [Symbolic.Env.update] using ha)
-        (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using htop0) F
+        (by simpa [Symbolic.Env.update] using! ha)
+        (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using! htop0) F
       rw [this]
       simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update, withU2]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
@@ -246,8 +246,8 @@ theorem rs_in_basis (p : Nat × Nat) :
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") (valsR v p "W3a" - 2) : Nat) :
         ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
+      simpa [valsR, Symbolic.Env.update] using! hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3a" (by decide) (by decide),
         valsR_ne v p "W3b" (by decide) (by decide)]; omega)
@@ -267,8 +267,8 @@ theorem rs_out_basis (p : Nat × Nat) :
   have hold : SExpr.evalF l3Defs (F + 1) (ctxR c p) (oldAppE (.lit 0)) =
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") 0 : Nat) : ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
+      simpa [valsR, Symbolic.Env.update] using! hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3b" (by decide) (by decide)]; omega)
       (evalF_lit_any _ _ _ 0) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'

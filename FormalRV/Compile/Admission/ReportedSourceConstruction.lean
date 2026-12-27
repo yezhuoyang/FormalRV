@@ -221,8 +221,8 @@ theorem body_ready (admitted : Admitted report active program) (calls : CallExpa
       intro action member
       obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
       apply ih
-      · simpa [Context.index, nexpr_eval, fresh] using positive
-      · simpa [Context.index, nexpr_eval, fresh] using bounded
+      · simpa [Context.index, nexpr_eval, fresh] using! positive
+      · simpa [Context.index, nexpr_eval, fresh] using! bounded
   | call edge => exact handled ctx _ _ (positive rfl) bounded edge
 
 structure Certificate (gadgets : PPMGadgetEnv) (report : Report) where

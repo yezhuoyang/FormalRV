@@ -389,8 +389,8 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
 theorem forgetRest_single_word (dim cb : Nat) (hcb : cb < dim) (x x' : Nat)
     (hx : x.testBit cb = false) (hx' : x'.testBit cb = false) :
     forgetRest dim [cb] (word dim x * (word dim x')ᴴ) = word dim x * (word dim x')ᴴ :=
-  GEWordContract.forgetRest_word_pair_clean dim [cb] (by simpa using hcb)
-    (by simpa using hx) (by simpa using hx')
+  GEWordContract.forgetRest_word_pair_clean dim [cb] (by simpa using! hcb)
+    (by simpa using! hx) (by simpa using! hx')
 
 theorem joinW_cb (cb e z : Nat) : (joinW cb e z).testBit cb = false := by
   rw [testBit_joinW, ite_eq_right (by omega), ite_eq_left rfl]
@@ -537,7 +537,7 @@ theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Na
     rw [clr1_self hzcb, GEWordContract.outer_label_word]
   have hpos : (c_eval C (outerOf dim f f)).PosSemidef :=
     c_eval_psd_preserving C _ (Matrix.posSemidef_self_mul_conjTranspose _)
-  apply satCells_of_forgetRest M [cb] hM (by simpa using hcbd)
+  apply satCells_of_forgetRest M [cb] hM (by simpa using! hcbd)
     (fun p hp w hw ↦ by rw [List.mem_singleton.mp hw]; exact hMcb p hp) _ hpos
   rw [hw, hpair z hzlt hcls, forgetRest_single_word dim cb hcbd _ _ (joinW_cb _ _ _)
     (joinW_cb _ _ _), GEWordContract.word_outer]

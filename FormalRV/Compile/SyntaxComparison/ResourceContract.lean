@@ -82,7 +82,7 @@ theorem optional (atMostOne : ctx.environment.eval hi - ctx.environment.eval lo 
   apply Body.range cursor
   · intro i inside
     have first : i = 0 := by omega
-    simpa only [cursor, first, ↓reduceIte, Nat.zero_add] using steps i inside
+    simpa only [cursor, first, ↓reduceIte, Nat.zero_add] using! steps i inside
   · apply Body.reserve tail _ (Ordered.refl _)
     dsimp only [cursor]
     split

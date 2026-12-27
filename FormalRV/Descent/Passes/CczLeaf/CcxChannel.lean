@@ -171,7 +171,7 @@ theorem czBlock2_layout (u v : GExpr) (n S : Nat)
     (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw ⊢; omega)
     _ _ _ (zFrame_paulis cfg ae dim env u) (zFrame_paulis cfg ae dim env v)
     (zzFrame_paulis cfg ae dim env u v) σ
-    (by simpa only [czRecs, Nat.add_assoc] using hσ)
+    (by simpa only [czRecs, Nat.add_assoc] using! hσ)
   rw [h]
   simp only [czJ, Function.comp_apply, Nat.add_assoc]
 
@@ -226,7 +226,7 @@ theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
       ComFresh (qc : Nat) (zFrame cfg ae dim env w) := fun w hw ↦ by
     refine fresh_frameCom cfg ae dim env _ _ (fun f hf ↦ ?_)
     simp only [List.mem_singleton] at hf; subst hf
-    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using hw
+    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using! hw
   rw [ccxAllocCom_channel cfg ae dim env st m site a b c n S hn hs qa qb qc x y z hqa hqb hqc
     hx hy hz]
   refine ccx_channel qa qb qc x y z _ _ _ _ _ _ _ _ _ _ _ _ _ (zFrame cfg ae dim env c) _
@@ -278,19 +278,19 @@ theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
   · intro σ; rw [zFrame_pad, hqc]
   · intro σ hσ
     have h := czBlock2_layout cfg ae dim env b c (n + 9) (S + 3) (by omega) (by omega)
-      (by omega) (by omega) (by omega) hM σ (by simpa only [Nat.add_assoc] using hσ)
+      (by omega) (by omega) (by omega) hM σ (by simpa only [Nat.add_assoc] using! hσ)
     simp only [Nat.add_assoc] at h ⊢
     rw [h, hqb, hqc]
   · intro σ hσ
     have h := czBlock2_layout cfg ae dim env a c (n + 18) (S + 6) (by omega) (by omega)
-      (by omega) (by omega) (by omega) hM σ (by simpa only [Nat.add_assoc] using hσ)
+      (by omega) (by omega) (by omega) hM σ (by simpa only [Nat.add_assoc] using! hσ)
     simp only [Nat.add_assoc] at h ⊢
     rw [h, hqa, hqc]
   · intro σ hσ
     have h := czCom_channel cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i))
       (fun i ↦ m (18 + i)) a b (n + 27) (S + 9) c24 (fun i ↦ by rw [hs]; omega)
       (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, hqa, hqb]
   · exact localJ_czJ dim _ _
   · exact localJ_czJ dim _ _
@@ -317,12 +317,12 @@ theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
       (fun i ↦ m (6 + i)) b c (n + 9) (S + 3) c6 (fun i ↦ by rw [hs]; omega) (by omega)
       (by omega) (by omega) (by omega) (by omega) hM
     rw [← hqc]
-    simpa only [Nat.add_assoc] using h
+    simpa only [Nat.add_assoc] using! h
   · have h := hrel_cnot cfg ae dim env (cczB1 cfg st m) (fun i ↦ site (6 + i))
       (fun i ↦ m (12 + i)) a c (n + 18) (S + 6) c15 (fun i ↦ by rw [hs]; omega) (by omega)
       (by omega) (by omega) (by omega) (by omega) hM
     rw [← hqc]
-    simpa only [Nat.add_assoc] using h
+    simpa only [Nat.add_assoc] using! h
   · refine cleanOn_mono (fun w hw ↦ ?_) hρ
     rw [mem_pool]
     simp only [czRecs, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw

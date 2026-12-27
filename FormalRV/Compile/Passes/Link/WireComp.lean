@@ -66,14 +66,14 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
     intro x a ha
     constructor
     · refine fun h ↦ ⟨fun w u hw hl ↦ ?_, fun w hl ↦ ?_⟩
-      · have := h w hl; simpa [Wiring.lift, hw] using this
+      · have := h w hl; simpa [Wiring.lift, hw] using! this
       · cases hw : η.src w with
-        | none => have := h w hl; simpa [Wiring.lift, hw] using this
+        | none => have := h w hl; simpa [Wiring.lift, hw] using! this
         | some u => exact ha w (by simp [hw])
     · rintro ⟨h1, h2⟩ w hl
       cases hw : η.src w with
-      | none => simpa [Wiring.lift, hw] using h2 w hl
-      | some u => simpa [Wiring.lift, hw] using h1 w u hw hl
+      | none => simpa [Wiring.lift, hw] using! h2 w hl
+      | some u => simpa [Wiring.lift, hw] using! h1 w u hw hl
   ext i j
   simp only [Wiring.view, Equiv.apply_symm_apply]
   by_cases hx : (Wiring.comp η ω).ZeroOK (bits i) ∧ (Wiring.comp η ω).ZeroOK (bits j)
@@ -116,7 +116,7 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
       intro e he
       obtain ⟨u, hu⟩ := Option.isSome_iff_exists.mp he
       obtain ⟨w, h1, h2⟩ := Option.bind_eq_some_iff.mp hu
-      simpa [Wiring.lift, h1] using hp.1.1 w (by simp [h2])
+      simpa [Wiring.lift, h1] using! hp.1.1 w (by simp [h2])
     · intro c hc
       simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
       refine ⟨⟨fun w hw ↦ ?_, fun w hl ↦ dite_eq_right hl⟩, fun e he ↦ ?_⟩
@@ -133,7 +133,7 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
         · simp only [dite_eq_right hl]; exact (hp.1.2 w hl).symm
       · cases he : ω.src e with
         | none => simp [Wiring.lift, he]
-        | some w => simpa [he] using (hp.2 e (by simp [he])).symm
+        | some w => simpa [he] using! (hp.2 e (by simp [he])).symm
     · intro c hc
       funext e
       cases he : ω.src e with

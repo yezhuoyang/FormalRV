@@ -62,7 +62,7 @@ theorem normalized (initial : CReg → Nat → Bool) (outcomes : TargetExecution
     simp only [ExecutionObservation.eventWeight, ite_true] at he
     have he' : ((outputs.map observe).map (fun next ↦ Matrix.trace next.quantum)).sum =
         PreparationMass.mass (outputs.map GuardedObservation.State.physical) := by
-      simpa only [PreparationMass.mass, List.map_map] using he
+      simpa only [PreparationMass.mass, List.map_map] using! he
     exact he'.trans physicalMass
   refine ⟨sourcePositive, sourceMass, ?_⟩
   intro event

@@ -164,7 +164,7 @@ theorem initial_tracked
     Tracks env (initial offset above core).records cursor.records := by
   apply RecursiveRecordHistory.of_tracked
   simpa only [ScopedRecordContext.Tracks, ScopedRecordContext.placed,
-    ScopedRecordOrigins.erase, List.map_map, Function.comp_def] using valid.exact.records
+    ScopedRecordOrigins.erase, List.map_map, Function.comp_def] using! valid.exact.records
 
 theorem Lowered.ports (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) :
@@ -178,7 +178,7 @@ theorem Lowered.ports (d : Lowered cfg scope offset above depth gadgets decls se
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
 
 theorem Lowered.records (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) :
@@ -191,7 +191,7 @@ theorem Lowered.records (d : Lowered cfg scope offset above depth gadgets decls 
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
 
 theorem Lowered.ordered (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) (env : Environment) :
@@ -265,7 +265,7 @@ theorem Lowered.correct_histories_context
           tracked ready fresh data positive rounds held names
       obtain ⟨input, inputMember⟩ := List.exists_mem_of_ne_nil inputs nonempty
       refine ⟨after, ?_, ?_, ?_, histories⟩
-      · simpa only [tree, SourceComposition.expansion, SourceExecution.expandBody] using replay
+      · simpa only [tree, SourceComposition.expansion, SourceExecution.expandBody] using! replay
       · intro c member
         exact ⟨(validAfter c member).bound,
           ScopedEmbeddingContext.leave (validAfter c member).exact
@@ -274,7 +274,7 @@ theorem Lowered.correct_histories_context
         exact ScopedEmbeddingContext.resources_leave (floorsAfter c member)
   | conditional result =>
       refine ⟨inputs, ?_, valid, floors, fun c member ↦ ⟨c, member, .same⟩⟩
-      simpa only [tree, DynamicPreparationMatch.spine, List.append_nil] using
+      simpa only [tree, DynamicPreparationMatch.spine, List.append_nil] using!
         result.replay inputs valid positive held tracked
   | @guard cfg scope offset above depth gadgets decls serial before site source output
       result body ih =>
@@ -336,7 +336,7 @@ theorem Lowered.correct_histories_context
         fun c member ↦ RecursiveContextTransport.tracks equivalent.symm (tracked c member)
       have chosenHeld : SymbolicSelectorRange.Holds chosen scope := by
         intro bound member
-        simpa only [equivalent.eval] using held bound member
+        simpa only [equivalent.eval] using! held bound member
       have chosenNames := RecursiveChoice.fresh_transport equivalent.symm names
       have chosenReady := PlacedRecursiveAllocation.transport equivalent.symm ready
       have leftOrder := left.ordered chosen
@@ -360,7 +360,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              ite_true, chosen] using replay
+              ite_true, chosen] using! replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.left_return (validAfter c member) leftPorts leftRecords
@@ -388,7 +388,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, ite_false, chosen] using replay
+              Bool.false_eq_true, ite_false, chosen] using! replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords)
@@ -412,7 +412,7 @@ theorem Lowered.correct_histories_context
           (left.ready env ready fresh) fresh data positive rounds held names
       refine ⟨after, ?_, rightValid, rightFloors, ?_⟩
       · simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
       · intro final member
         obtain ⟨previous, present, second⟩ := rightTracked final member
         obtain ⟨initial, earlier, first⟩ := leftTracked previous present

@@ -482,8 +482,8 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
       revLab zB cB nL ctl K F j (r0 + k) = F (r0 + k) :=
     fun F j k hj hk ↦ by unfold revLab; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   intro F G hF hG
-  have hF0 : F cB = false := by simpa using hF.1 0 (by omega)
-  have hG0 : G cB = false := by simpa using hG.1 0 (by omega)
+  have hF0 : F cB = false := by simpa using! hF.1 0 (by omega)
+  have hG0 : G cB = false := by simpa using! hG.1 0 (by omega)
   simp only [ctrlAddCom, c_eval_useq]
   rw [initC_pair Ly, init_step (nL := nL) (by omega) hF0, init_step (nL := nL) (by omega) hG0,
     fwd_sweep hT (local_addC hctl) hsep (by omega) (by omega) (nL - 2) (by omega) (by omega) F G hF.1

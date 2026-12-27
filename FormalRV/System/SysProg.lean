@@ -748,7 +748,7 @@ two are equal only for a one-node body.  This is the statement that `.call` is n
 inlining. -/
 theorem inlining_a_call_is_not_size_preserving (nm : String) (args : List IdxExpr) (t : Time)
     (b : SysProg) (hb : 1 < b.nodes) : (SysProg.call nm args t).nodes < b.nodes := by
-  simpa [SysProg.nodes] using hb
+  simpa [SysProg.nodes] using! hb
 
 /-- **`hasCall` IS THE LOUD COMPANION** — it is `true` on exactly the programs whose cost columns
 are unsound, and `false` on every construct that carries its own body. -/

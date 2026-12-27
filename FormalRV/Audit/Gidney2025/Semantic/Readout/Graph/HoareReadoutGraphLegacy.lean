@@ -47,7 +47,7 @@ theorem input_cells (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     writerCells defs F c measureInput = zeroBandCells (v "cb") (v "W") ++ dataCells v x := by
   have hv (s : String) (hs : s ∈ names) := var_value F c v hc s hs
   have hw : Band.wires defs F c measureRecordBand = strideWires (v "cb") 1 (v "W") := by
-    simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ (v "cb")
+    simpa only [Nat.add_sub_cancel_left] using! wires_range_q _ _ _ _ _ (v "cb")
       (v "cb" + v "W") (hv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
   rw [measureInput, writerCells_tensor, cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hw,

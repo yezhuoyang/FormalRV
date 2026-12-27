@@ -90,7 +90,7 @@ theorem Result.histories
       fresh data positive rounds (by simp [SymbolicSelectorRange.Holds]) names (fuel + 1)
   refine ⟨after, ?_, rightValid, rightFloors, ?_, leftPorts.trans rightPorts⟩
   · simpa only [Result.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-      SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
+      SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
   · intro final member
     obtain ⟨middle, present, second⟩ := rightTracked final member
     obtain ⟨initial, initialMember, first⟩ := leftTracked middle present

@@ -162,7 +162,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       unfold sπ
       rw [update_neq _ _ _ _ (by omega), update_neq _ _ _ _ (by unfold dataW; omega)])
     (fun k hk f _ ↦ by
-      have hk' : k < 2 := by simpa using hk
+      have hk' : k < 2 := by simpa using! hk
       unfold keyL
       rw [List.length_singleton, bitWord_one]
       simp only [List.getD_cons_zero]
@@ -183,7 +183,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       rw [hag (dataW Q u) (by unfold dataW; omega) hq])
     (fun f g hf hg ↦ R.cl f g hf hg)
     (fun k hk f g hf hg ↦ by
-      rw [R.br k (by simpa using hk) f g hf hg])
+      rw [R.br k (by simpa using! hk) f g hf hg])
   rw [← Wr_succ] at S
   simp only [Wr_length] at S
   refine brInv_family S (fun M hM ↦ ?_) (fun M hM i _ ↦ ?_)

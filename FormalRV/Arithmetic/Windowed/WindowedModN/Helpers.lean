@@ -102,7 +102,7 @@ theorem cuccaro_adder_sum_bits_general
   rw [h_tgt i hi, h_read i hi]
   have h := Adder.sumfb_eq_testBit_add_gen false x y i
   unfold Adder.sumfb at h
-  simpa [Bool.toNat] using h
+  simpa [Bool.toNat] using! h
 
 /-! ## §2. The target-complement gate (X on every accumulator bit). -/
 

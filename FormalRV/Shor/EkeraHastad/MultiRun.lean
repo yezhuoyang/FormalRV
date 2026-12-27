@@ -136,7 +136,7 @@ theorem recoverAny_factors {ℓ m A N k d p q : ℕ} {runs : List (ℕ × ℕ)} 
   have hall : ∀ s ∈ good.take k, Compatible ℓ m A d s := by
     intro s hs
     have := (List.mem_filter.mp (List.mem_of_mem_take hs)).2
-    simpa using this
+    simpa using! this
   obtain ⟨a, b, hab, -⟩ := recover_factors (ℓ := ℓ) (A := A) hp hpq hN hS hd hall
   have hsome : ((runs.sublistsLen k).findSome? (recover ℓ m A N)).isSome := by
     rw [List.findSome?_isSome_iff]

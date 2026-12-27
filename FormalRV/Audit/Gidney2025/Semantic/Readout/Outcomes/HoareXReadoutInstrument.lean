@@ -116,7 +116,7 @@ theorem cell_pair (dim base stride cb k : Nat)
         (update (update g (base + stride * k) false) (cb + k) true) := by
   have h := phaseRelease_pair dim _ _ hq hr hqr .cskip (fun _ ↦ 1)
     (fun _ _ ↦ by simp) f g hf hg
-  simpa only [star_one, one_mul, mul_one] using h
+  simpa only [star_one, one_mul, mul_one] using! h
 
 /-- The exact classical-quantum output, including every cross term and recorded sign.
 The proof is the canonical range rule over the existing source-lowered cells. -/
@@ -255,7 +255,7 @@ theorem branch_index_iff (dim base stride cb W m : Nat) (f g : BasisFn)
         branch_record _ _ _ _ _ _ k hk]
     have hd' : ∀ k < W, q ≠ base + stride * k := fun k hk he ↦ hD ⟨k, hk, he⟩
     have hr' : ∀ k < W, q ≠ cb + k := fun k hk he ↦ hR ⟨k, hk, he⟩
-    simpa only [branch_off _ _ _ _ _ _ _ hd' hr'] using he' q hq
+    simpa only [branch_off _ _ _ _ _ _ _ hd' hr'] using! he' q hq
 
 /-- Each record word has equal weight on a fixed data word, including spectator cross terms. -/
 theorem pair_probability (dim W base stride cb m : Nat) (hm : m < 2 ^ W)
@@ -290,7 +290,7 @@ theorem pair_probability (dim W base stride cb m : Nat) (hm : m < 2 ^ W)
           apply Nat.eq_of_testBit_eq
           intro k
           by_cases hk : k < W
-          · simpa only [branch_record _ _ _ _ _ _ k hk] using hb k hk
+          · simpa only [branch_record _ _ _ _ _ _ k hk] using! hb k hk
           · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (Finset.mem_range.mp hr)
                 (Nat.pow_le_pow_right (by decide) (by omega))),
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hm

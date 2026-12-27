@@ -443,10 +443,10 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       W1v w1v mv Dv tvv tanf hanf hW1 hw1 hmv hDv htv hw1pos hD2)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cost_forRange_body_sum lenv (f + 22) eenv "b" (.lit 0) (GExpr.var "D") _
-        (fun _ => ({ cliff := 1, meas := 1 } : Cost)) Dv (by simpa [nexpr_eval] using hDv)
+        (fun _ => ({ cliff := 1, meas := 1 } : Cost)) Dv (by simpa [nexpr_eval] using! hDv)
         (fun k _ => cost_elab_mz_cell lenv _ (f + 19) _ _ _ _))
       (cost_forRange_body_sum lenv (f + 22) eenv "j" (.lit 0) (GExpr.var "W1") _
-        (fun j => tailTrip w1v mv Dv tbar j) W1v (by simpa [nexpr_eval] using hW1) ?cell))) ?fin
+        (fun j => tailTrip w1v mv Dv tbar j) W1v (by simpa [nexpr_eval] using! hW1) ?cell))) ?fin
   case cell =>
     intro k _
     -- `w1` and `D` read through the `j` binder, and through the `j`-then-`b` pair
@@ -723,11 +723,11 @@ theorem toffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hW
+    rw [hc1]; simpa [Ctx.lookupVar] using! hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hw
+    rw [hc1]; simpa [Ctx.lookupVar] using! hw
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hD
+    rw [hc1]; simpa [Ctx.lookupVar] using! hD
   exact evalF_add_nat gDefs (F + 3) c1 _ _
     (W1v * (2 ^ w1v - w1v - 1 + Dv - 1)) (W1v * toffVentN w1v)
     (toffL1_app_value (F + 1) c1 _ _ _ W1v w1v Dv
@@ -748,11 +748,11 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hW
+    rw [hc1]; simpa [Ctx.lookupVar] using! hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hw
+    rw [hc1]; simpa [Ctx.lookupVar] using! hw
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hD
+    rw [hc1]; simpa [Ctx.lookupVar] using! hD
   exact evalF_add_nat gDefs (F + 3) c1 _ _
     (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) + Dv) (W1v * toffVentN w1v)
     (evalF_add_nat gDefs (F + 3) c1 _ _ (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1)) Dv
@@ -791,13 +791,13 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hW
+    rw [hc1]; simpa [Ctx.lookupVar] using! hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hw
+    rw [hc1]; simpa [Ctx.lookupVar] using! hw
   have hmm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hm
+    rw [hc1]; simpa [Ctx.lookupVar] using! hm
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using hD
+    rw [hc1]; simpa [Ctx.lookupVar] using! hD
   have hTT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   -- the `Σ j < W1` half

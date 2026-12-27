@@ -29,7 +29,7 @@ noncomputable def body (gadgets : List Gadget) (fuel : Nat) (ctx : TargetExecuti
   let built := (NativeResourceConstruction.generate Uniform.code Loop.target.mergedDecls
     Uniform.body).get (by decide +kernel)
   have budget : 1 + built.cost = 4 := by decide +kernel
-  simpa only [budget] using built.certificate gadgets fuel ctx offset above
+  simpa only [budget] using! built.certificate gadgets fuel ctx offset above
 
 noncomputable def emittedBody : Prog := (match Uniform.loop.step.target with
   | .forRange _ _ _ b => some b | _ => none).get (by decide +kernel)
@@ -75,7 +75,7 @@ theorem iteration_start (env : Environment) (i : Nat) :
   rw [start]
   simpa [iteration, cursor, NativeResourceLoops.cursor, NativeResourceLoops.placement,
     offset, NativePlanReservations.advance, ArtifactSurface.foldIndex,
-    Environment.eval, nexpr_eval] using
+    Environment.eval, nexpr_eval] using!
     NativeResourceLoops.placement_eval (start := Uniform.loop.step.before.resources)
       (by decide +kernel) (by decide +kernel) Uniform.native_pitch env {} i
 
@@ -85,10 +85,10 @@ theorem iteration_room (env : Environment) (i : Nat) (inside : i < env.eval (.va
         Uniform.body.step.after.resources) (cursor env (i + 1)) := by
   simpa [iteration, cursor, NativeResourceLoops.cursor, NativeResourceLoops.placement,
     offset, NativePlanReservations.advance, ArtifactSurface.foldIndex,
-    Environment.eval, nexpr_eval] using
+    Environment.eval, nexpr_eval] using!
     NativeResourceLoops.placement_room (start := Uniform.loop.step.before.resources)
       (by decide +kernel) (by decide +kernel) Uniform.native_pitch env {} i
-      (by simpa [Environment.eval, nexpr_eval] using inside)
+      (by simpa [Environment.eval, nexpr_eval] using! inside)
 
 noncomputable def loop (gadgets : List Gadget) (fuel : Nat) (env : Environment) :
     NativeResourceComposition.Certificate gadgets 5 fuel { environment := env }
@@ -109,7 +109,7 @@ noncomputable def loop (gadgets : List Gadget) (fuel : Nat) (env : Environment) 
   simpa only [ending, cursor, NativePlanLoopWindows.advance, bases,
     NativePlanReservations.advance, Environment.eval, ArtifactSurface.foldIndex_correct,
     nexpr_eval, Nat.zero_mul, Nat.add_zero,
-    Nat.zero_add, List.cons_append, List.nil_append] using result
+    Nat.zero_add, List.cons_append, List.nil_append] using! result
 
 noncomputable def initial : NativeLoweringPlan.Plan :=
   ((NativePlanCoverage.nodes Uniform.root).find? fun p ↦
@@ -133,12 +133,12 @@ noncomputable def file (env : Environment) (fuel : Nat) :
   let looping := loop Loop.target.gadgets fuel env
   let prepared := NativeResourceComposition.preparation .tState
     (s := initialPreparation.step) (by decide +kernel) (by decide +kernel)
-    (by simpa [second, cursor, NativePlanLoopWindows.advance] using looping)
+    (by simpa [second, cursor, NativePlanLoopWindows.advance] using! looping)
   let measured := NativeResourceComposition.measurement (code := Uniform.code)
     (decls := Loop.target.mergedDecls) (s := initial.step) (body := initial.step.target)
-    (by decide +kernel) (by simpa only [first] using prepared)
+    (by decide +kernel) (by simpa only [first] using! prepared)
   simpa only [actual, start, bases, NativePlanReservations.zero, Environment.eval,
-    nexpr_eval, Nat.add_zero, List.append_assoc] using measured
+    nexpr_eval, Nat.add_zero, List.append_assoc] using! measured
 
 theorem declared_cursor (env : Environment) (i : Nat) : cursor env i = Emitted.cursor env i := by
   simp [cursor, NativePlanLoopWindows.advance, bases, Uniform.loop, Uniform.root,

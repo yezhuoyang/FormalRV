@@ -173,7 +173,7 @@ theorem checkBranch_eq_extractCheck (check : Check) (n : Nat) (layout : Layout)
   cases hw : check.word n layout withSurgery with
   | none => simp [hw] at accepted
   | some word =>
-      have hword := Option.some.inj (by simpa only [hw, Option.map_some] using accepted)
+      have hword := Option.some.inj (by simpa only [hw, Option.map_some] using! accepted)
       simp only [checkBranch, hw, Option.map_some]
       congr 1
       exact wordBranch_eq_extractCheck _ _ word p
@@ -223,7 +223,7 @@ theorem checksBranch_eq (n : Nat) (layout : Layout) (withSurgery : Bool)
       | cons b outcomes =>
           simp only [checksBranch, checkBranch_eq_extractCheck check n layout withSurgery p
             head.1 head.2, List.zip_cons_cons, List.foldl_cons]
-          exact ih outcomes (by simpa using hlength) _
+          exact ih outcomes (by simpa using! hlength) _
 
 #verify_clean wordUnitary_eq
 #verify_clean wordBranch_eq_extractCheck

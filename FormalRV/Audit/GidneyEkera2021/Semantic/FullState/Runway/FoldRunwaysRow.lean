@@ -122,7 +122,7 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
       fun fu ↦ by
         have := valN_sub newDefs fu c (.var "p") (.lit 1) (n + 1) 1 (v "p" (n + 1) hp fu)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using this
+        simpa using! this
     have hw : ∀ fu, SExpr.evalF newDefs fu c ((SExpr.var "pieceLen").sub (.var "gSep")) =
         ((L - G : Nat) : ℂ) := fun fu ↦
       valN_sub _ _ _ _ _ _ _ (v "pieceLen" L hL fu) (v "gSep" G hG fu) hGL

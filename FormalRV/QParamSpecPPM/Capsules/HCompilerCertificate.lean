@@ -304,7 +304,7 @@ theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
       · exact Or.inl rfl
       · exact Or.inr rfl
       · exact Or.inl rfl
-  simpa only [PendingRun.flush, PendingRun.flushAt, merge_h, axisBlock] using
+  simpa only [PendingRun.flush, PendingRun.flushAt, merge_h, axisBlock] using!
     PendingCertificate.Certificate.run_close hs hf
 
 theorem source_compile (q : GExpr) :

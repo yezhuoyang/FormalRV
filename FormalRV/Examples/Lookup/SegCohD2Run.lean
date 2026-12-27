@@ -303,7 +303,7 @@ theorem block_run (an ct ad tg r : Nat)
         = uc_eval (BaseUCom.X r : BaseUCom 10) * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v) := by
     have h := congrArg (fun M : Square 10 => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
       (SegCohGeneric.recC5g 10 an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using h
+    simpa only [Matrix.mul_assoc] using! h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (SegCohGeneric.bodyComg 10 an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))

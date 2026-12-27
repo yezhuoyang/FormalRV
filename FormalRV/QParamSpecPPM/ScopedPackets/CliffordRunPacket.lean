@@ -35,7 +35,7 @@ theorem produce (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor) (ae 
       Bounds.exact := by
   have hl := ScopedCheckedRunIntervals.layout cfg st env ae dim D base c hc hb hda har hrm hm
   have hrot : ∀ r ∈ merged c, PrimitiveRotation.depth r ≤ 2 := by
-    simpa only [CliffordRunContraction.check, List.all_eq_true, decide_eq_true_eq] using ht
+    simpa only [CliffordRunContraction.check, List.all_eq_true, decide_eq_true_eq] using! ht
   have hd : ∀ i ∈ items cfg st base c, PrimitiveRotation.depth i.rotation ≤ 2 := by
     intro i hi
     apply hrot

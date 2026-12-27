@@ -403,7 +403,7 @@ theorem mxIntoCell_maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv)
   have h := measStep_toBaseCom aenv dim lenv 0 (GExpr.lit qc) (GExpr.lit sl)
     (maFix (GExpr.lit qr) (GExpr.lit qt)) _
     (maFix_toBaseCom dim aenv lenv 0 (GExpr.lit qr) (GExpr.lit qt))
-  simpa only [Nat.zero_add] using h
+  simpa only [Nat.zero_add] using! h
 
 /-- **THE RELEASE OF CARRY `i` CLEARS CARRY `i`, FOR EVERY RECORD-CLEAN INPUT.** -/
 theorem cz_release_cell (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv) (i sl : Nat)

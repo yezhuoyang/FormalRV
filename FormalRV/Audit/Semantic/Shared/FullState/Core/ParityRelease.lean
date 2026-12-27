@@ -114,9 +114,9 @@ theorem relCell0_pair {dim q r : Nat} (hq : q < dim) (hr : r < dim) (hqr : q ≠
   rw [e, h, pmix_cons, pmix_nil, FormalRV.QParamSpec.Hoare.xConj_outerOf dim r hr, hf0, hg0,
     Bool.not_false, hs]
   have ef : update (update f q false) r false = update f q false := by
-    simpa only [hf0] using update_self (update f q false) r
+    simpa only [hf0] using! update_self (update f q false) r
   have eg : update (update g q false) r false = update g q false := by
-    simpa only [hg0] using update_self (update g q false) r
+    simpa only [hg0] using! update_self (update g q false) r
   rw [ef, eg, smul_add, smul_smul]
   congr 1
   congr 1

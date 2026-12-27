@@ -260,7 +260,7 @@ theorem measWordUncompute_perfect {dim : Nat} {ι : Type*} (W : Nat)
                   hφ W (Nat.lt_succ_self W) k (Nat.lt_succ_of_lt hk) f v)
                 (g i)]
           exact hword i hi W (Nat.lt_succ_self W))
-      simpa only [clearWord] using hstep
+      simpa only [clearWord] using! hstep
 
 /-! ## QROM instantiation (thin: the concrete phase-lookup circuit plugs in here) -/
 
@@ -311,7 +311,7 @@ theorem measWordUncompute_basis {dim : Nat} (W : Nat)
           * (f_to_vec dim (clearWord pos W f))ᴴ := by
   have h := measWordUncompute_perfect (ι := Unit) W pos P φ hpos hinj hP hφ
       Finset.univ (fun _ => (1 : ℂ)) (fun _ => f) (fun _ _ j hj => hf j hj)
-  simpa using h
+  simpa using! h
 
 /-- Smoke check (W = 2, phases on): a 3-qubit register with the "address" at
     qubit 0 and a 2-bit word at qubits 1, 2; the phase data is `φ j f = f 0`

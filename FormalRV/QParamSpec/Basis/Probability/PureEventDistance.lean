@@ -29,7 +29,7 @@ private theorem sum_real_dot_sq_le {ι : Type*} [Fintype ι] (f g : ι → ℂ) 
     (Sum.elim (fun i ↦ (f i).re) (fun i ↦ (f i).im))
     (Sum.elim (fun i ↦ (g i).re) (fun i ↦ (g i).im))
   simpa only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Complex.normSq_apply,
-    Finset.sum_add_distrib, pow_two] using h
+    Finset.sum_add_distrib, pow_two] using! h
 
 private theorem sum_signed_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (event : Finset ι) (r : ι → ℝ) :
@@ -106,7 +106,7 @@ theorem born_event_sub_le_sqrt {n : Nat} (event : Finset (Fin n)) (ψ φ : QStat
       ∑ i ∈ event, Complex.normSq (φ i 0)| ≤
         Real.sqrt (∑ i, Complex.normSq (ψ i 0 - φ i 0)) := by
   apply Real.le_sqrt_of_sq_le
-  simpa only [sq_abs] using born_event_sub_sq_le event ψ φ hψ hφ
+  simpa only [sq_abs] using! born_event_sub_sq_le event ψ φ hψ hφ
 
 /-- A squared vector discrepancy of at most `2*δ` fits a conservative `2*sqrt δ` budget. -/
 theorem born_event_sub_le_twice_sqrt {n : Nat} (event : Finset (Fin n))

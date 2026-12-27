@@ -76,7 +76,7 @@ theorem portTarget_live {fams : List String} {env : Env} {Γ : LState} {L : Ledg
         · exfalso
           simp only [Env.ground] at hgf
           exact hfam _ hf hgf
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
       · cases h
   | .port e kind :: ops, t, h => by
       simp only [portTargetM] at h
@@ -90,7 +90,7 @@ theorem portTarget_live {fams : List String} {env : Env} {Γ : LState} {L : Ledg
           have := hgood.ports s patch hs
           simp only [Env.ground, hlf, ite_true]
           exact this
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
       · cases h
 
 /-! ## §6. Loops and cursors -/
@@ -1487,7 +1487,7 @@ theorem lays_alloc {call : ACall} {bound : Nat}
       exact allocSim_fan _ _ w₁ r₁ w₂ r₂ hc ht hr₁ hr₂
   | fan _ _ _ ih =>
       intro vctx env hA hvis hglob hbind
-      exact ih vctx env hA (by simpa [vbelow, vcalls, fanV] using hvis) hglob
+      exact ih vctx env hA (by simpa [vbelow, vcalls, fanV] using! hvis) hglob
         (by simp [vbinders, vbelow, vcalls, fanV])
   | conv _ hc ih =>
       intro vctx env hA hvis hglob hbind hF hC L hgood
@@ -1577,9 +1577,9 @@ theorem allocCallsOK_fuel {vgs : List VGadget} {qgs : List Gadget}
           ⟨zeroCursors, [], [], 0, sg.finish.mirror⟩ L := by
         refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun s q hs ↦ absurd hs List.not_mem_nil⟩
         · have := hgood.phys i hi
-          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using this
+          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using! this
         · have := hgood.log i hi
-          simpa [calleeEnv, zeroCursors, Env.eval_lit] using this
+          simpa [calleeEnv, zeroCursors, Env.eval_lit] using! this
       obtain ⟨L2, hrun, hgood2, hgrow⟩ := lays_alloc ih (allocSelfCallsOK_of_callsOK hlaid hRg ih)
         hlays (staticCtx P vctx vg args δ) (calleeEnv env sg.params args δ Γ.cur) hAc
         (static_visible R P vctx vg args δ hlen2 hnb') (by simp [calleeEnv, hglob]) hbinders

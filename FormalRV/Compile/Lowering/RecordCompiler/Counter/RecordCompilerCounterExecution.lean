@@ -112,7 +112,7 @@ theorem histories (d : Receipt cfg scope offset above depth [] decls serial
     hi indexed sourceFree fuel cursors
   intro i inside
   simpa only [DescendingCounterSyntax.iteration_value env counter binder hi hiFree i,
-    environment, context, DescendingCounterReplay.context] using (steps i inside).1
+    environment, context, DescendingCounterReplay.context] using! (steps i inside).1
 
 #verify_clean histories
 

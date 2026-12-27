@@ -32,14 +32,14 @@ private theorem zero_projector (dim : Nat) :
     have hread :
         (∀ p ∈ (List.range dim).zipIdx, nat_to_funbool dim i.val p.1 = false) ↔
           ∀ j, j < dim → nat_to_funbool dim i.val j = false := by
-      simpa using window_pattern_iff 0 dim (nat_to_funbool dim i.val) 0
+      simpa using! window_pattern_iff 0 dim (nat_to_funbool dim i.val) 0
     rw [hread]
     constructor
     · intro h
       apply Fin.ext
       have he := funbool_to_nat_congr dim (nat_to_funbool dim i.val) (fun _ ↦ false) h
       simpa only [funbool_to_nat_nat_to_funbool dim i.val i.isLt,
-        funbool_to_nat_const_false, Fin.val_zero] using he
+        funbool_to_nat_const_false, Fin.val_zero] using! he
     · intro hi
       subst i
       simp [nat_to_funbool]

@@ -171,10 +171,10 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e â‰
             have hv := cLevel_zero_value n qb st qz pv gv hst f
               (fun r hr hle' => by
                 have := hzT r hr (by rw [pow_zero, one_mul]; exact hle')
-                simpa only [pow_zero, one_mul, zero_add, pow_one] using this)
+                simpa only [pow_zero, one_mul, zero_add, pow_one] using! this)
               (fun r hr hle' => by
                 have := hzD r hr (by rw [zero_add, pow_one]; exact hle')
-                simpa only [zero_add, pow_one] using this)
+                simpa only [zero_add, pow_one] using! this)
               hb hbz r' (by omega)
             rw [show 2 * (1 + r') + 1 = 2 * (r' + 1) + 1 from by ring] at hv
             rw [show cLevelGate n qb st qz qx 0

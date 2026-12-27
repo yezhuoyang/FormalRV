@@ -139,7 +139,7 @@ theorem l1_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
   rw [binders_shape]
   intro i _ α hr
   exact l1_blockAt F _ (withI v i) aenv (withI_values c v hv i α)
-    (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) hr T hT
+    (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) hr T hT
 
 theorem l1_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

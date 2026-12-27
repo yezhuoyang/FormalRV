@@ -883,10 +883,10 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     simp only [LeavesOK, hp, ite_true] at hok
     have hqa : QOK M qcallOK (env.bind gv 0) qa := by
       have := hq.1 0 (by rw [hgeval]; simp)
-      simpa using this
+      simpa using! this
     have hfa : FanOK M (wireOf N dc lw k) fcallOK (env.bind gv 0) qa := by
       have := hfan.1 0 (by rw [hgeval]; simp)
-      simpa using this
+      simpa using! this
     have hag : EnvAgreeOn Γ.freeVars env (env.bind gv 0) := envAgreeOn_bind env hgvΓ 0
     have hgb : (env.bind gv 0).eval g = env.eval g :=
       (envAgreeOn_bind env (not_mem_of_srcFree hgfree hgv) 0).eval (fun x hx ↦ hx)
@@ -937,16 +937,16 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     rw [PEntry.hides_congr (envAgreeOn_bind env hgm 0)] at hmh
     exact ⟨m, List.mem_append_left _ hm, hmh⟩
   · -- the first arm never runs, the second once
-    have hp' : p.eval vctx.scope vctx.aenv = false := by simpa using hp
+    have hp' : p.eval vctx.scope vctx.aenv = false := by simpa using! hp
     rw [hp'] at hgeval
     simp only [Bool.false_eq_true, ite_false] at hgeval
     simp only [LeavesOK, hp', Bool.false_eq_true, ite_false] at hok
     have hqb : QOK M qcallOK (env.bind ev 0) qb := by
       have := hq.2 0 (by rw [Env.eval_sub, hgeval]; simp)
-      simpa using this
+      simpa using! this
     have hfb : FanOK M (wireOf N dc lw k) fcallOK (env.bind ev 0) qb := by
       have := hfan.2 0 (by rw [Env.eval_sub, hgeval]; simp)
-      simpa using this
+      simpa using! this
     have hag : EnvAgreeOn (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars env
         (env.bind ev 0) :=
       envAgreeOn_bind env hevΓ 0
@@ -1426,7 +1426,7 @@ theorem loopInvL_exit {env : Env} {Γ Γb start : LState} {b : VProg} {v : Strin
       (ex.map (·.entry lo hi) ++ lastIf last v (.sub hi (.lit 1)) start Γb)) s t := by
   have h0 := loopInvX_exit E W blk l n hl hn hex hexn hvΓ hvW hvlo hr.1
   cases last with
-  | false => simpa [lastIf] using h0
+  | false => simpa [lastIf] using! h0
   | true =>
     have hpos : 0 < n := by have := hlast rfl; omega
     obtain ⟨hh, hf⟩ := hr.2 hpos
@@ -1633,14 +1633,14 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     simp only [Env.eval_lit, Nat.zero_add] at h1
     have h2 := h1 0 (by
       rw [Env.eval_add, Env.eval_lit]; omega)
-    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
+    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using! h2
   have hfj : ∀ j, j < n → FanOK M (wireOf N dc lw k) fcallOK (envj j) qb := by
     intro j hj
     have h1 := hfan j (by rw [hhi', Env.eval_lit]; omega)
     simp only [Env.eval_lit, Nat.zero_add] at h1
     have h2 := h1 0 (by
       rw [Env.eval_add, Env.eval_lit]; omega)
-    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
+    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using! h2
   have htrip : ∀ j, ∃ K, j < n → SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj j)
       (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj (j + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, n - 1 - j) :: vctx.env } b)

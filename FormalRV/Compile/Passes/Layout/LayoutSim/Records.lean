@@ -97,10 +97,10 @@ theorem eval_subst (σ : List (String × IdxExpr)) (ρ ρ₁ : FormalRV.Shor.Pro
         eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simp [FormalRV.Symbolic.NExpr.freeVars, hx]))]
   | .idx n i, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv i (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
+        eval_subst σ ρ ρ₁ aenv i (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hx))]
   | .tableMax n b, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
+        eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hx))]
   | .ifLt x y a b, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
         eval_subst σ ρ ρ₁ aenv x (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
@@ -121,7 +121,7 @@ theorem Env.eval_subst1 (env : Env) (x : String) (a e : IdxExpr) :
   rw [Symbolic.ScalarEnv.get_cons]
   by_cases h : x = y
   · subst h; simp
-  · have hb : (x == y) = false := by simpa using h
+  · have hb : (x == y) = false := by simpa using! h
     simp only [List.find?_cons, List.find?_nil, hb, ite_eq_right h]
 
 theorem Env.recAt_subst1 (env : Env) (x : String) (a e : IdxExpr) :
@@ -180,7 +180,7 @@ theorem Agrees.eval {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {e :
   simp only [Env.eval, VContext.eval, h.arrays]
   refine Select.eval_congr_on _ e _ _ (fun x hx ↦ h.scalars x ?_)
   have := List.all_eq_true.mp he x hx
-  simpa using this
+  simpa using! this
 
 /-- Binding a reserved name keeps the agreement. -/
 theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {x : String}
@@ -361,7 +361,7 @@ theorem famApart_sound (env : Env) {x : String} {f g : IdxExpr} (h : famApart x 
   unfold famApart at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨hx, h⟩ := h
-  have hxg : x ∉ g.freeVars [] := by simpa using hx
+  have hxg : x ∉ g.freeVars [] := by simpa using! hx
   have hg : (env.bind x n).eval g = env.eval g := (envAgreeOn_bind env hxg n).eval (fun _ h ↦ h)
   rw [← hg]
   rcases Bool.or_eq_true_iff.mp h with h | h
@@ -377,7 +377,7 @@ theorem litDistinct_sound (env : Env) {a b : IdxExpr} (h : litDistinct a b = tru
   unfold litDistinct at h
   split at h
   · simp only [bne_iff_ne, ne_eq] at h
-    simpa using h
+    simpa using! h
   · cases h
 
 theorem posConst_sound (env : Env) {e : IdxExpr} (h : posConst e = true) : 0 < env.eval e := by
@@ -388,7 +388,7 @@ theorem posConst_sound (env : Env) {e : IdxExpr} (h : posConst e = true) : 0 < e
     rw [FormalRV.Symbolic.norm_eval] at this
     show 0 < e.eval (env.vars ++ env.globals) env.arrays
     rw [this]
-    simpa using h
+    simpa using! h
   · cases h
 
 theorem slotEq_sound (env : Env) {a b : IdxExpr} (h : slotEq a b = true) :
@@ -574,7 +574,7 @@ theorem lookup_holds (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool
         · simp only [bne_iff_ne, ne_eq] at hreg
           exact hreg hr.symm
       · rename_i hreg
-        have hreg : s'.reg = s.reg := by simpa using hreg
+        have hreg : s'.reg = s.reg := by simpa using! hreg
         split at h
         · rename_i e he
           simp only [Option.some.injEq] at h

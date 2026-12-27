@@ -1202,7 +1202,7 @@ theorem mem_sRevSeg (cb : Nat) : forall (m : Nat), forall s, s ∈ sRevSeg cb m 
       · obtain ⟨t, ht, hts⟩ := ih s h
         exact ⟨t, by omega, hts⟩
       · refine ⟨k, by omega, ?_⟩
-        simpa [sMInt] using h
+        simpa [sMInt] using! h
 
 /-- The converse membership rung — needed for the SURJECTIVITY half of the record band, which the
 `3i+2` form never had to supply. -/
@@ -1563,12 +1563,12 @@ theorem sAll_carries (cb j : Nat) : ∀ s ∈ sAll cb j, ∃ i, i < j + 2 ∧ s 
   intro s hs
   replace hs : s ∈ sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1)) := hs
   rcases List.mem_append.mp hs with h | h
-  · exact ⟨0, by omega, by have : s = cb := by simpa [sMLast] using h
+  · exact ⟨0, by omega, by have : s = cb := by simpa [sMLast] using! h
                            omega⟩
   · rcases List.mem_append.mp h with h | h
     · obtain ⟨t, ht, hts⟩ := mem_sRevSeg cb j s h
       exact ⟨1 + t, by omega, by omega⟩
-    · exact ⟨j+1, by omega, by have : s = cb + j + 1 := by simpa [sMFirst] using h
+    · exact ⟨j+1, by omega, by have : s = cb + j + 1 := by simpa [sMFirst] using! h
                                omega⟩
 
 /-- The record band, as an interval — the form `measAdder_R_space`'s fourth conjunct asks for. -/

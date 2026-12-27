@@ -138,7 +138,7 @@ theorem i_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v 
   intro s
   by_cases hs : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withI]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hs, Ne.symm hs] using hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hs, Ne.symm hs] using! hv s
 theorem withI_ne (v : String → Nat) (i : Nat) (s : String) (hs : s ≠ "i") : withI v i s = v s := by
   simp [withI, hs]
 
@@ -367,7 +367,7 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   by_cases hs : s = "cb"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, halfBValues, withCb]
   · rw [halfBValues, withCb_ne v _ s hs]
-    simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using! hv s
 
 
 /-! ## §6 The parsed row -/

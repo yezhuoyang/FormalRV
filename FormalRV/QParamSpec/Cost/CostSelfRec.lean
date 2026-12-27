@@ -98,7 +98,7 @@ theorem cost_selfrec_binary {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     ∀ d x, (C d x).costN? 0 env aenv = some (scale (2^d - 1) p + scale (2^d) l) := by
   intro d
   induction d with
-  | zero => intro x; simpa using h0 x
+  | zero => intro x; simpa using! h0 x
   | succ t ih =>
       intro x
       rw [hs t x _ _ (ih (kidL t x)) (ih (kidR t x))]
@@ -116,7 +116,7 @@ theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     ∀ d x, (C d x).costN? 0 env aenv = some (scale (2^d - 1) p) := by
   intro d x
   have := cost_selfrec_binary C p ({} : Cost) kidL kidR h0 hs d x
-  simpa [scale] using this
+  simpa [scale] using! this
 
 
 /-! ## §2b The fuel-indexed rule — what §0 said was owed
@@ -152,7 +152,7 @@ theorem cost_selfrec_binary_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
       (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + scale (2^d) l) := by
   intro d
   induction d with
-  | zero => intro f x hf; simpa using h0 f x hf
+  | zero => intro f x hf; simpa using! h0 f x hf
   | succ t ih =>
       intro f x hf
       obtain ⟨hL, hR⟩ := hthr t f hf
@@ -173,7 +173,7 @@ theorem cost_selfrec_binary_skip_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Typ
     ∀ d f x, thr d ≤ f → (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p) := by
   intro d f x hf
   have := cost_selfrec_binary_fueled C p ({} : Cost) kidL kidR dropL dropR thr h0 hs hthr d f x hf
-  simpa [scale] using this
+  simpa [scale] using! this
 
 /-- ANTI-VACUITY FOR THE FUEL INDEX — the bound is LOAD-BEARING, not bookkeeping.  A
     self-recursive gadget at INADEQUATE fuel does not merely price differently: `elabAt` bottoms
@@ -238,7 +238,7 @@ theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : 
       (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + S d x) := by
   intro d
   induction d with
-  | zero => intro f x hf; simpa using h0 f x hf
+  | zero => intro f x hf; simpa using! h0 f x hf
   | succ t ih =>
       intro f x hf
       obtain ⟨hL, hR⟩ := hthr t f hf

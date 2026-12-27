@@ -65,14 +65,14 @@ theorem ite {W : List Nat} (b : GPred) {pt pf st sf : Circ}
   cases hb : b.eval env aenv with
   | false =>
       refine ⟨?_, ?_, ?_⟩
-      · simpa only [Circ.toBaseCom, hb, Bool.false_eq_true, ↓reduceIte] using hf.target_denote
-      · simpa only [Circ.toBaseCom, hb, Bool.false_eq_true, ↓reduceIte] using hf.source_denote
-      · simpa only [hb, Bool.false_eq_true, ↓reduceIte] using hf.approximation
+      · simpa only [Circ.toBaseCom, hb, Bool.false_eq_true, ↓reduceIte] using! hf.target_denote
+      · simpa only [Circ.toBaseCom, hb, Bool.false_eq_true, ↓reduceIte] using! hf.source_denote
+      · simpa only [hb, Bool.false_eq_true, ↓reduceIte] using! hf.approximation
   | true =>
       refine ⟨?_, ?_, ?_⟩
-      · simpa only [Circ.toBaseCom, hb, ↓reduceIte] using ht.target_denote
-      · simpa only [Circ.toBaseCom, hb, ↓reduceIte] using ht.source_denote
-      · simpa only [hb, ↓reduceIte] using ht.approximation
+      · simpa only [Circ.toBaseCom, hb, ↓reduceIte] using! ht.target_denote
+      · simpa only [Circ.toBaseCom, hb, ↓reduceIte] using! ht.source_denote
+      · simpa only [hb, ↓reduceIte] using! ht.approximation
 
 /-- Embedding uses each interpreter's actual updated offset. Record indices are not shifted. -/
 theorem embed {W : List Nat} (po so : GExpr) {p s : Circ}
@@ -162,7 +162,7 @@ theorem eval_foldl_eq_foldr {dim : Nat} (F : Nat → BaseCom dim) (l : List Nat)
   induction l generalizing A with
   | nil => rfl
   | cons k ks ih =>
-      simpa only [List.foldl_cons, List.foldr_cons, c_eval_useq] using ih (Com.useq A (F k))
+      simpa only [List.foldl_cons, List.foldr_cons, c_eval_useq] using! ih (Com.useq A (F k))
 
 /-- Per-loop side conditions reused from the existing approximate clean fold. Clean initial
 wires and preservation remain explicit; no data-wire distinctness is required. -/
@@ -242,7 +242,7 @@ theorem forRangeH (v : String) (lo hi : GExpr) {p s : Circ}
   approximation := by
     intro ρ hρ
     have h := hs.fold List.nodup_range (fun k hk => (hc k hk).approximation) ρ hρ
-    simpa only [eval_foldl_eq_foldr, c_eval] using h
+    simpa only [eval_foldl_eq_foldr, c_eval] using! h
 
 /-- Descending loops retain the reversed index order and bind the body variable to `k`. -/
 theorem forRangeDown (v : String) (hi : GExpr) {p s : Circ}
@@ -260,7 +260,7 @@ theorem forRangeDown (v : String) (hi : GExpr) {p s : Circ}
       (errorFoldL ε L K (List.range (hi.eval env aenv)).reverse 0 1) where
   target_denote := option_foldl_of_some _ F _ _ (fun k hk => (hc k hk).target_denote)
   source_denote := option_foldl_of_some _ S _ _ (fun k hk => (hc k hk).source_denote)
-  approximation := hs.fold (by simpa using (List.nodup_range (n := hi.eval env aenv)))
+  approximation := hs.fold (by simpa using! (List.nodup_range (n := hi.eval env aenv)))
     (fun k hk => (hc k hk).approximation)
 
 end Capsule

@@ -117,7 +117,7 @@ theorem window_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc
   have hgclean : CleanF (W.filter (fun w ↦ w ≠ c')) g := by
     intro w hw
     obtain ⟨hwW, hwc⟩ := List.mem_filter.mp hw
-    have hwc' : w ≠ c' := by simpa using hwc
+    have hwc' : w ≠ c' := by simpa using! hwc
     rw [hg, update_neq _ _ _ _ hwc']
     exact hf w hwW
   rw [agreeOn_apply hW' hT hgclean]

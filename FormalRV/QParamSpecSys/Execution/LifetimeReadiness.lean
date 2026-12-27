@@ -75,7 +75,7 @@ theorem normalized_peak {entry : Nat} {actual reference : Ledger}
 theorem normalized_keys {entry : Nat} {actual reference : Ledger}
     (same : normalize entry actual = normalize entry reference) :
     actual.live.map Lease.key = reference.live.map Lease.key := by
-  simpa [normalize, List.map_map, Function.comp_def] using
+  simpa [normalize, List.map_map, Function.comp_def] using!
     congrArg (fun ledger ↦ ledger.live.map Lease.key) same
 
 /-- Real inputs may retain arbitrary readiness history before entry, and an earlier peak. -/

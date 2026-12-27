@@ -67,7 +67,7 @@ theorem jc_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     intro lo hi a n hl hh
     have hw := wires_range_q jcDefs (F + 6) c lo hi a (a + n) hl hh
     rw [Nat.add_sub_cancel_left] at hw
-    simpa only [zeroBandCells, Nat.one_mul] using
+    simpa only [zeroBandCells, Nat.one_mul] using!
       cellsEq_ketConst_stride jcDefs (F + 6) c false (.range .q lo hi) a 1 n hw
   rw [jcTop_ensures]
   change satisfiesWriter jcDefs (F + 6) c (v "dim") jcOutputWriter ρ ↔ _
@@ -165,7 +165,7 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
   -- the program, lowered
   obtain ⟨CA, CB, Mf, hA, hB, hav, hMf, hlow⟩ :=
     prog_lower (v "dim") fuel f0 aenv env venv v T hargs hcon R.nFE hqF hqL
@@ -354,7 +354,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
   -- the program's final state
   obtain ⟨CA, CB, Mf, hlow, hfam0, hBall⟩ := jc_final_family F fuel f0 env venv aenv c v T hv hargs
     hrecord hT hreq hcon

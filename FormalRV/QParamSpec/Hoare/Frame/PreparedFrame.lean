@@ -86,12 +86,12 @@ theorem PreparedAt.block_of_forget_comm {dim : Nat} (b : SpecBlock) (de : DefEnv
   have hr := hrow (PreparedState de fuel c dim pre) ⟨pre, hpre, rfl⟩
   have result := Triple.of_marginal_row C before after
     (PreparedState de fuel c dim pre) (PreparedState de fuel c dim post) hf
-    (by simpa only [postHolds, hpre, hpost, hqk] using hr)
+    (by simpa only [postHolds, hpre, hpost, hqk] using! hr)
   intro ρ hρ
   have hin : forgetRest dim before ρ =
       forgetRest dim before (PreparedState de fuel c dim pre) := by
-    simpa only [AssertionHolds, postHolds, hpre, hpk] using hρ
-  simpa only [AssertionHolds, postHolds, hpost, hqk] using result ρ hin
+    simpa only [AssertionHolds, postHolds, hpre, hpk] using! hρ
+  simpa only [AssertionHolds, postHolds, hpost, hqk] using! result ρ hin
 
 theorem PreparedAt.block_of_avoids {dim : Nat} (b : SpecBlock) (de : DefEnv)
     (fuel : Nat) (c : Ctx) (C : BaseCom dim) (pre post : Assertion)

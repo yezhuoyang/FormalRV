@@ -75,7 +75,7 @@ theorem subtract_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.subtract]
   exact gidneyModAddSub_elab_cost env lenv (G + 14) _ _ .idM rfl e
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
+    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using! he)
 
 theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) env (readoutS.substE (substitution v))).costN?
@@ -101,7 +101,7 @@ theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.addback]
   exact gidneyModAddBackRec_elab_cost env lenv (G + 8) _ _ _ _ .idM rfl e _
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
+    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using! he)
     (by simp [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
 
 def literalVent (v : String → Nat) : Circ :=
@@ -161,7 +161,7 @@ theorem call_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
       d.params = params ∧ d.body = body := ⟨_, rfl, rfl, rfl⟩
   have hl : args.map (fun x ↦ GExpr.lit (x.eval env aenv)) =
       params.map (fun s ↦ .lit (v s)) := by
-    simpa only [List.map_map] using congrArg (List.map GExpr.lit) ha
+    simpa only [List.map_map] using! congrArg (List.map GExpr.lit) ha
   rw [elab_call_idM candidate aenv (G + 44) env hd args hm, hp, hb, hl]
   exact instantiated_cost G v e he hw aenv env lenv tb ht
 

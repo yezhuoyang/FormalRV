@@ -148,7 +148,7 @@ theorem czCom_channel (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S 
     (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw ⊢; omega)
     _ _ _ (zFrame_paulis cfg ae dim env u) (zFrame_paulis cfg ae dim env v)
     (zzFrame_paulis cfg ae dim env u v) σ
-    (by simpa only [czRecs, Nat.add_assoc] using hσ)
+    (by simpa only [czRecs, Nat.add_assoc] using! hσ)
   rw [h]
   simp only [czJ, Function.comp_apply, Nat.add_assoc]
 
@@ -170,7 +170,7 @@ theorem cczAfter_base (st : ACursor) (m : Nat → GExpr) (n : Nat) (hn : st.base
   have h1 := czAfter_base cfg ae env _ (fun i ↦ m (6 + i)) _ (cczC6_base cfg ae env st m n hn)
   have h2 := czAfter_base cfg ae env _ (fun i ↦ m (12 + i)) _ h1
   have h3 := czAfter_base cfg ae env _ (fun i ↦ m (18 + i)) _ h2
-  simpa only [Nat.add_assoc] using h3
+  simpa only [Nat.add_assoc] using! h3
 
 set_option maxHeartbeats 1600000 in
 /-- **The allocated `|CCZ>` template is `CCZ` on its operands, then junk**, on every input
@@ -234,19 +234,19 @@ theorem ccz_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
     have h := czCom_channel cfg ae dim env (cczC cfg st m 6) (fun i ↦ site (3 + i))
       (fun i ↦ m (6 + i)) b c (n + 9) (S + 3) c6 (fun i ↦ by rw [hs]; omega)
       (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, hqb, hqc]
   · intro σ hσ
     have h := czCom_channel cfg ae dim env (cczB1 cfg st m) (fun i ↦ site (6 + i))
       (fun i ↦ m (12 + i)) a c (n + 18) (S + 6) c15 (fun i ↦ by rw [hs]; omega)
       (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, hqa, hqc]
   · intro σ hσ
     have h := czCom_channel cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i))
       (fun i ↦ m (18 + i)) a b (n + 27) (S + 9) c24 (fun i ↦ by rw [hs]; omega)
       (by omega) (by omega) (by omega) (by omega) (by omega) hM σ
-      (by simpa only [Nat.add_assoc] using hσ)
+      (by simpa only [Nat.add_assoc] using! hσ)
     rw [h, hqa, hqb]
   · exact localJ_czJ dim _ _
   · exact localJ_czJ dim _ _

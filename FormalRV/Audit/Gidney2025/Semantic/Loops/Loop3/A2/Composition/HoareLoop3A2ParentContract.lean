@@ -116,7 +116,7 @@ theorem input_values (c : Ctx) (v : String → Nat)
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
   by_cases hx : s = "dlog"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
-  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hi, hx, Ne.symm hi, Ne.symm hx] using hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hi, hx, Ne.symm hi, Ne.symm hx] using! hv s
 
 
 #verify_clean parent_row

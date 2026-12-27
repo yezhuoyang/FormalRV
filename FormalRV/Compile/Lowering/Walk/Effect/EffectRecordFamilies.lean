@@ -44,16 +44,16 @@ theorem known (env : Environment) (effects : Flags) (item : Export) (taken : Out
   | loop family =>
       intro site member certain i inside
       have certain : (EffectLoopEntry.record effects (family.entry site)).certain = true := by
-        simpa only [mask, entry] using certain
+        simpa only [mask, entry] using! certain
       have member : site ∈ family.sites := by
-        simpa only [mask, Family.sites, List.length_map] using member
+        simpa only [mask, Family.sites, List.length_map] using! member
       cases effect : effects.record (family.entry site).reg with
       | true => simp [EffectLoopEntry.record, effect, LoopEntry.record] at certain
       | false =>
           have original : (family.entry site).certain = true := by
-            simpa [EffectLoopEntry.record, effect] using certain
+            simpa [EffectLoopEntry.record, effect] using! certain
           have ran := valid site member original i inside
-          simpa [outcomes, effect] using ran
+          simpa [outcomes, effect] using! ran
 
 theorem cell (effects : Flags) (ctx : SymbolicLoopRecords.Context) (family : Family)
     (taken : Outcomes) (i site : Nat) :
@@ -120,7 +120,7 @@ theorem reenter (env : Environment) (effects : Flags) (entries : List Export)
         cases found : RecordLedger.latest reg index (RecordFamilies.history actual) with
         | none => simp
         | some pair => simpa only [effect, Bool.false_eq_true, ite_false, found,
-            Option.orElse_some] using same.trans old
+            Option.orElse_some] using! same.trans old
 
 theorem mask_twice (effects : Flags) (item : Export) :
     mask effects (mask effects item) = mask effects item := by

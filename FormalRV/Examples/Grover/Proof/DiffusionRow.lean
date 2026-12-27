@@ -44,7 +44,7 @@ theorem xBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
           (Circ.X (GExpr.var "i"))) n).toBaseCom [] dim venv 0
       = some (xBandCom dim n) :=
   toBaseCom_unrollAsc [] dim venv 0 _ _
-    (fun k => by simpa [Nat.zero_add] using xLit_lower_G grGadgets dim (0+k) F (("i", 0+k) :: env) venv)
+    (fun k => by simpa [Nat.zero_add] using! xLit_lower_G grGadgets dim (0+k) F (("i", 0+k) :: env) venv)
     n
 
 theorem hBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
@@ -461,10 +461,10 @@ theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C :
       ← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
   have hn' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "n" = ((n : Nat) : ℂ) := fun _ => by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hnc
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hnc
   have ha' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "anc" = ((anc : Nat) : ℂ) := fun _ => by
-    simpa [Ctx.withVar, Ctx.lookupVar] using hac
+    simpa [Ctx.withVar, Ctx.lookupVar] using! hac
   have hx' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "x" = ((j : Nat) : ℂ) := fun _ => by
     simp [Ctx.withVar, Ctx.lookupVar]
@@ -629,8 +629,8 @@ theorem gd_midSpec_n2 (dim : Nat) (hdim : 2 ≤ dim) :
       rw [h1] at hb
       simp only [Nat.zero_add]
       interval_cases i
-      · simpa using ha
-      · simpa using hb
+      · simpa using! ha
+      · simpa using! hb
     · intro h
       have ha := h 0 (by omega)
       have hb := h 1 (by omega)

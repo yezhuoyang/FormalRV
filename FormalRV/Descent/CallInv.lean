@@ -267,7 +267,7 @@ theorem find_spec {genv : GadgetEnv} {n : String} {d : GadgetDef} (h : genv.find
     d ∈ genv ∧ d.name = n := by
   refine ⟨List.mem_of_find?_eq_some h, ?_⟩
   have := List.find?_some h
-  simpa using this
+  simpa using! this
 
 /-! ### §1c-0.  The two guards the descent needs, given `expand1`'s placement and direction.
 
@@ -299,13 +299,13 @@ theorem isId_subst (σ : List (String × GExpr)) (m : MapExpr) (hm : m.isId = tr
   | gen e =>
       cases e
       case var s =>
-        have hs : s = idxVar := by simpa [MapExpr.isId] using hm
+        have hs : s = idxVar := by simpa [MapExpr.isId] using! hm
         subst hs
         have hnone : (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none := by
           rw [List.find?_eq_none]
           intro x hx
           have := (List.mem_filter.mp hx).2
-          simpa using this
+          simpa using! this
         simp only [MapExpr.subst, FormalRV.Symbolic.NExpr.subst, hnone]
         simp [MapExpr.isId]
       all_goals simp [MapExpr.isId] at hm
@@ -560,9 +560,9 @@ theorem EnvEq.cons {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (v : String) (k : 
     EnvEq ((v, k) :: e₁) ((v, k) :: e₂) := by
   intro s
   by_cases hv : (v == s) = true
-  · have : v = s := by simpa using hv
+  · have : v = s := by simpa using! hv
     subst this; rw [eval_var_here, eval_var_here]
-  · have hv' : (v == s) = false := by simpa using hv
+  · have hv' : (v == s) = false := by simpa using! hv
     rw [eval_var_skip s v k e₁ [] hv', eval_var_skip s v k e₂ [] hv']; exact h s
 
 /-- The whole point of §2a: `GExpr.eval` only ever sees the lookup answers. -/
@@ -655,9 +655,9 @@ theorem EnvEq.shadow (v : String) (k k' : Nat) (env : VarEnv) :
     EnvEq ((v, k) :: env) ((v, k) :: ((v, k') :: env)) := by
   intro s
   by_cases hv : (v == s) = true
-  · have : v = s := by simpa using hv
+  · have : v = s := by simpa using! hv
     subst this; rw [eval_var_here, eval_var_here]
-  · have hv' : (v == s) = false := by simpa using hv
+  · have hv' : (v == s) = false := by simpa using! hv
     rw [eval_var_skip s v k env [] hv', eval_var_skip s v k _ [] hv',
         eval_var_skip s v k' env [] hv']
 
@@ -666,17 +666,17 @@ theorem EnvEq.swap {a b : String} (hab : (a == b) = false) (x y : Nat) (env : Va
     EnvEq ((a, x) :: ((b, y) :: env)) ((b, y) :: ((a, x) :: env)) := by
   intro s
   by_cases ha : (a == s) = true
-  · have hae : a = s := by simpa using ha
+  · have hae : a = s := by simpa using! ha
     have hbs : (b == s) = false := by
-      subst hae; simpa [BEq.comm] using hab
+      subst hae; simpa [BEq.comm] using! hab
     subst hae
     rw [eval_var_here, eval_var_skip a b y _ [] hbs, eval_var_here]
-  · have ha' : (a == s) = false := by simpa using ha
+  · have ha' : (a == s) = false := by simpa using! ha
     by_cases hb : (b == s) = true
-    · have : b = s := by simpa using hb
+    · have : b = s := by simpa using! hb
       subst this
       rw [eval_var_skip b a x _ [] ha', eval_var_here, eval_var_here]
-    · have hb' : (b == s) = false := by simpa using hb
+    · have hb' : (b == s) = false := by simpa using! hb
       rw [eval_var_skip s a x _ [] ha', eval_var_skip s b y env [] hb',
           eval_var_skip s b y _ [] hb', eval_var_skip s a x env [] ha']
 
@@ -786,7 +786,7 @@ theorem sigmaEval_ground : ∀ (σ : List (String × GExpr)), GroundSub σ = tru
   | cons p t ih =>
       intro h e₁ e₂
       simp only [GroundSub, List.all_cons, Bool.and_eq_true] at h
-      simp only [sigmaEval_cons, ih (by simpa [GroundSub] using h.2) e₁ e₂,
+      simp only [sigmaEval_cons, ih (by simpa [GroundSub] using! h.2) e₁ e₂,
                  eval_ground p.2 h.1 e₁ e₂ []]
 
 theorem GroundSub_filter (P : String × GExpr → Bool) : ∀ (σ : List (String × GExpr)),
@@ -799,9 +799,9 @@ theorem GroundSub_filter (P : String × GExpr → Bool) : ∀ (σ : List (String
       simp only [GroundSub, List.all_cons, Bool.and_eq_true] at h
       by_cases hp : P p = true
       · rw [List.filter_cons_of_pos hp]
-        simpa [GroundSub, h.1] using ih (by simpa [GroundSub] using h.2)
-      · rw [List.filter_cons_of_neg (by simpa using hp)]
-        exact ih (by simpa [GroundSub] using h.2)
+        simpa [GroundSub, h.1] using! ih (by simpa [GroundSub] using! h.2)
+      · rw [List.filter_cons_of_neg (by simpa using! hp)]
+        exact ih (by simpa [GroundSub] using! h.2)
 
 /-- **THE RE-ASSOCIATION LEMMA.**  Substituting under a binder puts `σ` OUTSIDE the binder;
 evaluating in the extended environment puts the binder outside `σ`.  Those two environments are
@@ -819,14 +819,14 @@ theorem envEq_bind (v : String) (k : Nat) (env : VarEnv) : ∀ (σ : List (Strin
   | cons p t ih =>
       by_cases hpv : (p.1 != v) = true
       · -- kept by `filter`: pull it out in front, then swap it past the binder
-        have hne : (p.1 == v) = false := by simpa using hpv
+        have hne : (p.1 == v) = false := by simpa using! hpv
         have hf : (p :: t).filter (fun q => q.1 != v) = p :: t.filter (fun q => q.1 != v) := by
           simp [hpv]
         rw [hf]
         refine EnvEq.trans (EnvEq.cons ih p.1 (p.2.eval env [])) ?_
         exact EnvEq.swap hne _ _ _
       · -- dropped by `filter`: its name IS the binder, so the binder shadows it
-        have hp : p.1 = v := by simpa using hpv
+        have hp : p.1 = v := by simpa using! hpv
         have hf : (p :: t).filter (fun q => q.1 != v) = t.filter (fun q => q.1 != v) := by
           simp [hpv]
         rw [hf]
@@ -1054,7 +1054,7 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       intro ns
       cases ns with
       | nil => rfl
-      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
+      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using! ih ks
 
 /-! ### §2h. The condition that composes — capture-freedom, not groundness.
 
@@ -1162,7 +1162,7 @@ theorem AvoidsB_of_ground {σ : List (String × GExpr)} (hg : GroundSub σ = tru
   intro p hp s hs
   have : GroundE p.2 = true := by
     have := List.all_eq_true.mp hg p hp
-    simpa using this
+    simpa using! this
   rw [groundE_iff] at this
   rw [this] at hs
   exact absurd hs List.not_mem_nil

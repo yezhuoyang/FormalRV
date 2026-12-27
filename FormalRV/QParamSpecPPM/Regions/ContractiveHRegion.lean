@@ -40,7 +40,7 @@ theorem of_exact {dim D M lo hi : Nat} {Cp Cs : BaseCom dim}
     apply (hL _ _).trans
     rw [← c_eval_sub]
     exact hS (σ - τ)
-  · simpa only [one_mul] using hL
+  · simpa only [one_mul] using! hL
 
 theorem leaf_bound (dim AB MB k : Nat) (hk : k < 3)
     (ha : AB + 3 ≤ MB) (hr : MB + 9 ≤ dim) (ρ : DensityMat dim) :

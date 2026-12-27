@@ -101,7 +101,7 @@ theorem foldl_add_zero_of_mem (f : ℂ → ℂ) :
   | cons a t ih =>
       intro h acc
       rw [List.foldl_cons, h a (by simp)]
-      simpa using ih (fun k hk => h k (by simp [hk])) acc
+      simpa using! ih (fun k hk => h k (by simp [hk])) acc
 
 /-- a `bandRead`'s fold over an all-zero register never leaves its accumulator. -/
 theorem bandFold_zero (g : Nat → Bool) (hg : ∀ w, g w = false) (a stv : Nat) :
@@ -135,7 +135,7 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
     toI (SExpr.evalF de fuel c e) ≠ 0 := by
   have h2 := h.2
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF] at h2
-  simpa [toI] using h2
+  simpa [toI] using! h2
 
 /-- **AN ALL-ZERO REGISTER FAILS THE EVENT.**
 

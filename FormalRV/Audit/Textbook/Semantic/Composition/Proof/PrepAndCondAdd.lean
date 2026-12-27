@@ -107,7 +107,7 @@ theorem pcCell_lower_F (dim bits B C k F : Nat) :
     rfl
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C)] [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -122,7 +122,7 @@ theorem pcCell_lower_G (dim B C k F : Nat) (env venv : List (String × Nat)) :
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -185,11 +185,11 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hb : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hC : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "cst") = (C : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hXN : toN (SExpr.evalF shDefs (F + (bits+1)) cc
@@ -398,7 +398,7 @@ theorem pmCell_lower_F (dim bits B C FL k F : Nat) :
     rfl
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -413,7 +413,7 @@ theorem pmCell_lower_G (dim B C FL k F : Nat) (env venv : List (String × Nat)) 
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
-      simpa using hbit
+      simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
@@ -490,19 +490,19 @@ theorem prepMasked_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   intro ju hju jf hjf
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
   have hb : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hC : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "cst") = (C : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
   have hFL : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "flag") = (FL : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hf : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjf2 : jf < 2 := by simpa [valN_toN (evalF_lit_any shDefs (F + (bits+1))
-    (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+    (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using! hjf
   -- the ASSUMES state, named
   have hpre : basisOf shDefs (F + (bits+1)) cc
       ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
@@ -885,12 +885,12 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
   intro ju hju jf hjf
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
   have hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
   have hn : SExpr.evalF shDefs F cc (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
   have hCeq : SExpr.evalF shDefs F cc Ce = (C : ℂ) := by rw [hccx]; exact hCe _ _
   have hFLe : SExpr.evalF shDefs F cc (SExpr.var "flag") = (FL : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
+    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
   have hu : SExpr.evalF shDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hfv : SExpr.evalF shDefs F cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
@@ -900,11 +900,11 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
       (valN_var _ _ _ _ _ hnc))] at hju
     exact hju
   have hjf2 : jf < 2 := by
-    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using! hjf
   have hfCb : jf * C < 2^bits := by
     interval_cases jf
-    · simpa using Nat.two_pow_pos bits
-    · simpa using hCb
+    · simpa using! Nat.two_pow_pos bits
+    · simpa using! hCb
   have hbitJC : ∀ k, Nat.testBit (jf * C) k = (Nat.testBit C k && Nat.testBit jf 0) := by
     intro k; interval_cases jf <;> simp
   -- STATE 0: the parsed `assumes`
@@ -1011,7 +1011,7 @@ theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
           (caPM dim B C FL bits))) :=
   condAdd_shape_correct shCondAddReq (.var "cst") F c dim bits B C FL
     condAdd_binders condAdd_assumes condAdd_ensures hnc hbc
-    (fun _ _ => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hcc))
+    (fun _ _ => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hcc))
     hfc hCb hFLout hdim hfd
 
 /-- **THE TWO HALVES MEET** for `condAdd` — the corpus's first COMPOSITE row.

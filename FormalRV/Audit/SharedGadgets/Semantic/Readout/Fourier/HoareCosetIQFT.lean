@@ -283,14 +283,14 @@ theorem modular_coset_spectrum_probability (activeHigh : Bool)
   intro pairs residue α basis
   trans ∑ z : Fin N, ((Complex.normSq (∑ a ∈ pairs,
     (if residue a = z then (1 : ℂ) else 0) * α a out) : ℝ) : ℂ)
-  · simpa only [id, basis] using
+  · simpa only [id, basis] using!
       coset_spectrum_probability activeHigh dim bits cm N pBase wBase EW ((ℓ + m) + ℓ)
         bg hsep hbefore hfit hcap pairs α id Function.injective_id residue out
   have h := modular_residue_fibres g N ℓ m d (out.val % 2 ^ (ℓ + m))
     (out.val / 2 ^ (ℓ + m)) hg hN hd hguard
   dsimp only at h
   norm_cast
-  simpa only [pairs, residue, α, Fin.ext_iff, apply_ite, Nat.cast_one, Nat.cast_zero] using h
+  simpa only [pairs, residue, α, Fin.ext_iff, apply_ite, Nat.cast_one, Nat.cast_zero] using! h
 
 /-- The reference input vector used by arithmetic and readout proofs: the existing
 basis writes, both finite cosets, and the source's within-register exponent reversal. -/

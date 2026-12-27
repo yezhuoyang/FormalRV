@@ -26,7 +26,7 @@ open FormalRV.QParamSpecPPM.GenericQuarterCapsule
 
 theorem record_eval (cfg : Placement) (base : GExpr) (n : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (record cfg base n).eval env aenv = cfg.mBase.eval env aenv + (base.eval env aenv + n) := by
-  simpa only [Nat.add_assoc] using TInjectionPin.record_eval cfg base n env aenv
+  simpa only [Nat.add_assoc] using! TInjectionPin.record_eval cfg base n env aenv
 
 theorem record_advance_eval (cfg : Placement) (base : GExpr) (n k : Nat)
     (env : VarEnv) (aenv : ArrEnv) :

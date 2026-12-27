@@ -92,7 +92,7 @@ theorem OKb_seq {a b : Circ} (ha : OKb a = true) (hb : OKb b = true) : OKb (a �
 
 theorem OKb_cif {c : Nat} {b : Circ} (hb : OKb b = true) : OKb (Circ.cif (.lit c) b) = true := by
   simpa only [OKb, isGround, Circ.comReady, ctrlFree, isLitE, Bool.and_eq_true, Bool.true_and,
-    true_and] using hb
+    true_and] using! hb
 
 /-- Lookup's structural column as an instance of the ONE traversal — see
     `FormalRV/QParamSpec/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and the
@@ -826,7 +826,7 @@ theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F :
   rw [show pureVec dim (∑ k ∈ S, α k • f_to_vec dim (F k))
       = (∑ k ∈ S, α k • f_to_vec dim (F k)) * (∑ k ∈ S, α k • f_to_vec dim (F k))ᴴ from rfl,
     Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, hcomp] at hentry
-  exact hα (by simpa using mul_eq_zero.mp hentry)
+  exact hα (by simpa using! mul_eq_zero.mp hentry)
 
 /-- **THE `2^d` LOADED BRANCHES CARRY DISTINCT LABELS** — because the address band still reads
 `k`. -/
@@ -930,7 +930,7 @@ theorem weighted_pureVec_sum_ne_zero (dim N : Nat) (T : Finset Nat)
   have hpos : 0 < ∑ r ∈ T, (1 / 2 ^ N : ℝ) * Complex.normSq (v r i0 0) := by
     refine Finset.sum_pos'
       (fun r _ => mul_nonneg (by positivity) (Complex.normSq_nonneg _)) ⟨r0, hr0, ?_⟩
-    exact mul_pos (by positivity) (by simpa [Complex.normSq_pos] using hv)
+    exact mul_pos (by positivity) (by simpa [Complex.normSq_pos] using! hv)
   rw [hre] at hpos
   exact lt_irrefl _ hpos
 

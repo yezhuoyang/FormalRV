@@ -151,7 +151,7 @@ theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = updat
   show (if (k == w) = true then b else f k) = (if k = w then b else f k)
   by_cases h : k = w
   · rw [ite_eq_left h, ite_eq_left (by simp [h])]
-  · rw [ite_eq_right h, ite_eq_right (by simpa using h)]
+  · rw [ite_eq_right h, ite_eq_right (by simpa using! h)]
 
 -- I WROTE A SECOND `writeBits_one` HERE AND DELETED IT: `writeBits_one` ALREADY EXISTS at
 --   Rail:1187, with the same statement AND the same observation in its docstring.  Search the rail

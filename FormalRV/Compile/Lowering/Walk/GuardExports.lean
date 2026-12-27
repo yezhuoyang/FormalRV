@@ -71,7 +71,7 @@ theorem ports_skipped (newer : List SymbolicPorts.Export)
   have empty : SymbolicPorts.history (newer.map (fun entry ↦ (port entry, []))) = [] := by
     induction newer <;> simp_all [SymbolicPorts.history]
   simpa only [List.map_map, Function.comp_def, empty, PortHistory.apply, List.foldr_nil]
-    using appended
+    using! appended
 
 theorem records_taken (tracked : RecordComposition.Tracks env (newer ++ older) cursor) :
     RecordComposition.Tracks env (newer.map record ++ older) cursor := by
@@ -111,7 +111,7 @@ theorem records_skipped (newer : List SymbolicRecordLookup.Entry)
   induction newer with
   | nil => exact tracked
   | cons entry rest ih =>
-      simpa [Cursor.write] using
+      simpa [Cursor.write] using!
         ih.write env (rest.map record ++ older) cursor (record entry) false (by simp [record])
 
 #verify_clean port_represents

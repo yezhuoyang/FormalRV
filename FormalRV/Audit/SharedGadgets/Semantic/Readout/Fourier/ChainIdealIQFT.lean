@@ -167,7 +167,7 @@ theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
       = ∑ y ∈ Finset.range (2 ^ w),
           ((Real.sqrt 2 / 2 : ℂ) ^ w * ph (y * revN w z) w) • bketOver bg dim base n' y := by
   have h := iqr_acts dim base n' 0 w 0 z bg hbn (by norm_num) hz (by omega)
-  simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using h
+  simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using! h
 
 /-! ## §6 The four parameter lookups, the bands, and the coefficient -/
 

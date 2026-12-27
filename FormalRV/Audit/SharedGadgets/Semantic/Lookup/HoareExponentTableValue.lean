@@ -75,7 +75,7 @@ theorem first_register_product (N g gInv w left right a : Nat) (hw : 0 < w)
         reverse_weight, Nat.mul_comm (left - 1 - j) w, pow_mul 2 w (left - 1 - j)]
     _ = (∏ j ∈ range left, g ^ (window w a j * (2 ^ w) ^ j) % N) % N := by
       rw [prod_range_reflect (fun j ↦ g ^ (window w a j * (2 ^ w) ^ j) % N) left]
-    _ = g ^ a % N := windowed_exp_modProduct w left g N a (by simpa [← pow_mul, Nat.mul_comm] using ha)
+    _ = g ^ a % N := windowed_exp_modProduct w left g N a (by simpa [← pow_mul, Nat.mul_comm] using! ha)
 
 /-- The second register supplies the inverse power with the source's public `N+1` factor. -/
 theorem second_register_product (N g gInv w left right b : Nat)
@@ -105,7 +105,7 @@ theorem second_register_product (N g gInv w left right b : Nat)
     _ = (∏ j ∈ range right, (gInv ^ (N + 1)) ^ (window w b j * (2 ^ w) ^ j) % N) % N := by
       rw [prod_range_reflect (fun j ↦ (gInv ^ (N + 1)) ^ (window w b j * (2 ^ w) ^ j) % N) right]
     _ = (gInv ^ (N + 1)) ^ b % N :=
-      windowed_exp_modProduct w right (gInv ^ (N + 1)) N b (by simpa [← pow_mul, Nat.mul_comm] using hb)
+      windowed_exp_modProduct w right (gInv ^ (N + 1)) N b (by simpa [← pow_mul, Nat.mul_comm] using! hb)
     _ = gInv ^ ((N + 1) * b) % N := by rw [pow_mul]
 
 theorem packed_window_left (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) (hj : j < left) :
@@ -120,7 +120,7 @@ theorem packed_window_left (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) (h
       omega
     have hb := Nat.testBit_two_pow_mul_add hi hlo (j * w + i)
     rw [ite_eq_left hp] at hb
-    simpa only [Nat.add_comm] using hb
+    simpa only [Nat.add_comm] using! hb
   · rw [Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
         (Nat.pow_le_pow_right (by decide) (by omega : w ≤ i))),
       Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
@@ -140,7 +140,7 @@ theorem packed_window_right (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) :
       rw [Nat.add_mul]
       omega
     rw [ite_eq_right hp, hindex] at hb
-    simpa only [Nat.add_comm] using hb
+    simpa only [Nat.add_comm] using! hb
   · rw [Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
         (Nat.pow_le_pow_right (by decide) (by omega : w ≤ i))),
       Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
@@ -176,7 +176,7 @@ theorem natural_inverse_eq_unit_inverse (N g gInv : Nat) (hg : g.Coprime N)
   let u := ZMod.unitOfCoprime g hg
   have hu : (u : ZMod N) = (g : ZMod N) := by simp [u]
   have hmul : (g : ZMod N) * (gInv : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
+    simpa only [Nat.cast_mul, Nat.cast_one] using! (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
   change (gInv : ZMod N) = ((u⁻¹ : (ZMod N)ˣ) : ZMod N)
   calc
     (gInv : ZMod N) = ((u⁻¹ : (ZMod N)ˣ) : ZMod N) * (u : ZMod N) * gInv := by simp

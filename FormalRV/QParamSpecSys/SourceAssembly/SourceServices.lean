@@ -211,16 +211,16 @@ theorem Layout.expands {timing : SysParams} {gadgets : List SysGadget}
         Materialize.Trips gadgets globals locals active offset binder first step body indices
           (groups.flatMap CertifiedGroup.ops)) with
   | skip => exact .skip
-  | op closed actual => simpa [actual] using Expands.op closed
-  | seq _ _ first second => simpa only [List.flatMap_append] using Expands.seq first second
+  | op closed actual => simpa [actual] using! Expands.op closed
+  | seq _ _ first second => simpa only [List.flatMap_append] using! Expands.seq first second
   | loop closed trips ih => exact .loop closed ih
   | call fresh found closed body named start finish exactOps childReservations
       storage memory memoryBound physicalBound memoryReturns ih =>
-    simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, exactOps] using
+    simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, exactOps] using!
       Expands.call fresh found closed ih
   | nil => exact .nil
   | cons _ _ first second =>
-    simpa only [List.flatMap_append] using Materialize.Trips.cons first second
+    simpa only [List.flatMap_append] using! Materialize.Trips.cons first second
 
 structure Block (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
     (fields : List (String × Nat)) (extra : Axis → SysOp → Nat)

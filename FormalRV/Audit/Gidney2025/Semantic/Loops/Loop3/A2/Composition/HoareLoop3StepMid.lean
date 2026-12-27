@@ -247,8 +247,8 @@ theorem release_pair (R : Nat) (c : Ctx) (v : String → Nat)
           · exact hz q hq hd
           · exact hz' q hq hd)
         (releaseC v) (HoareLoop3A2Callees.release R c v hv)
-      simpa only [mul_one, id] using hr)
-  simpa using hp
+      simpa only [mul_one, id] using! hr)
+  simpa using! hp
 
 /-! ### Forgetting a pair -/
 
@@ -386,7 +386,7 @@ theorem zph_value (v : String → Nat) (aenv : ArrEnv) (b : Nat) (hb : b < v "el
     zph v aenv b u = if (HoareUnloop3StepCells.anf1 v aenv (addrW v u)).testBit b then -1 else 1 := by
   have h := HoareAnfReadoutVent.row_sign (HoareLoop3A2Lowering.values v) (arrAt aenv "Tanf") 0
     b (addrW v u) u hb ht
-  simpa [zph, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values] using h
+  simpa [zph, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values] using! h
 
 /-- The readout's sign of a reading on a label is the table word's sign at its address. -/
 theorem mxSign_value (v : String → Nat) (g : Geo v) (aenv : ArrEnv)

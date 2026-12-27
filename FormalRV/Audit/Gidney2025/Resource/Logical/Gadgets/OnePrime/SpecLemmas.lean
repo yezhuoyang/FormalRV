@@ -662,7 +662,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
         = ((u : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
-    simpa using
+    simpa using!
       evalF_mul_nat gDefs (F + 4) _ _ _ (u + 2) (2 * W3b)
         (evalF_add_nat gDefs (F + 4) _ _ _ u 2 (by rw [evalF_var_any, hu])
           (evalF_lit_any _ _ _ _))
@@ -678,7 +678,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
     exact evalF_add_nat gDefs (F + 4) _ _ _ ((u + 2) * (2 * W3b)) W3b
-      (by simpa using hmidA u k) (by rw [evalF_var_any, hWB])
+      (by simpa using! hmidA u k) (by rw [evalF_var_any, hWB])
   have hSA := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ 0
     hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidA
   have hSB := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ W3b
@@ -689,7 +689,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
       = ((cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3) : ℕ) : ℂ) := by
     have hdiv : 2 * w3 / 2 = w3 := by omega
     have hsub2 : 2 * w3 - w3 = w3 := by omega
-    simpa only [hdiv, hsub2] using
+    simpa only [hdiv, hsub2] using!
       cliffVent_app_value (F + 1) c1 _ (2 * w3)
         (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hw1]))

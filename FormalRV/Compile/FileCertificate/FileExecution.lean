@@ -51,7 +51,7 @@ theorem correct
       ExecutionObservation.eventWeight event (outputs.map (fun next ↦
         ExecutionSimulation.observe next.cursor.records initial next.physical))) := by
   have result := c.replay.quantum_correct c.physicalLayout c.block initial sourceChecked c.actions
-    (fun cursor member ↦ by simpa only [List.mem_singleton.mp member] using ready)
+    (fun cursor member ↦ by simpa only [List.mem_singleton.mp member] using! ready)
     state ⟨by simp only [List.mem_singleton]; exact hs.1, hs.2⟩
   refine ⟨c.executed (leaf c) state, ?_, result.2.2, ?_⟩
   · rw [← SourceExecution.run_expand]

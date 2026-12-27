@@ -26,7 +26,7 @@ theorem called (ctx : Instrument.Context) (base : Nat) (g : PPMGadget) (args : L
     (placed : AtBase ctx base) :
     AtBase (ctx.called g args (.gen (.var idxVar))) base := by
   intro i
-  simpa [Instrument.Context.called, Instrument.mapAt, nexpr_eval] using placed i
+  simpa [Instrument.Context.called, Instrument.mapAt, nexpr_eval] using! placed i
 
 theorem bound (ctx : Instrument.Context) (base : Nat) (name : String) (value : Nat)
     (placed : AtBase ctx base) : AtBase { ctx with env := (name, value) :: ctx.env } base := placed

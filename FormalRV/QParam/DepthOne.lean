@@ -72,9 +72,9 @@ theorem stepAll_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
       = readyAfter ready s := by
     funext q
     by_cases hq : q ∈ s
-    · rw [ite_eq_left (by simpa using hq)]
+    · rw [ite_eq_left (by simpa using! hq)]
       rw [readyAfter, ite_eq_left hq, tickOf]
-    · rw [ite_eq_right (by simpa using hq)]
+    · rw [ite_eq_right (by simpa using! hq)]
       rw [readyAfter, ite_eq_right hq]
   show FormalRV.QParam.ExH.Sched.mk _ _ = _
   rw [hf]
@@ -465,7 +465,7 @@ theorem foldl_stepSched_ripple (bound : Nat) :
       ∃ p', RippleInv bound (T + sups.countP (fun op => op.1)) p' (sups.foldl stepSched st) := by
   intro sups
   induction sups with
-  | nil => intro p T st _ hinv; exact ⟨p, by simpa using hinv⟩
+  | nil => intro p T st _ hinv; exact ⟨p, by simpa using! hinv⟩
   | cons a t ih =>
       intro p T st hrip hinv
       obtain ⟨b, s⟩ := a
@@ -566,7 +566,7 @@ theorem lastTagged_append : ∀ (x y : List (Bool × List Nat)) (p : Option (Lis
   | cons a t ih =>
       intro y p
       obtain ⟨b, s⟩ := a
-      cases b <;> simpa [lastTagged] using ih y _
+      cases b <;> simpa [lastTagged] using! ih y _
 
 /-- `Ripple` IS COMPOSITIONAL.  This is what turns the abstract-`n` obligation into a
     per-gadget ledger instead of a symbolic computation of the whole supports list. -/
@@ -579,7 +579,7 @@ theorem Ripple_append (bound : Nat) : ∀ (x y : List (Bool × List Nat)) (p : O
       intro y p
       obtain ⟨b, s⟩ := a
       cases b
-      · simpa [Ripple, lastTagged] using ih y p
+      · simpa [Ripple, lastTagged] using! ih y p
       · simp only [List.cons_append, Ripple, lastTagged, ih y (some s)]
         exact ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h => ⟨h.1.1, h.1.2, h.2⟩⟩
 
@@ -630,7 +630,7 @@ theorem Ripple_seq (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
   | nil => rfl
   | cons c t ih =>
       obtain ⟨bb, s⟩ := c
-      cases bb <;> simpa [lastTagged] using ih _
+      cases bb <;> simpa [lastTagged] using! ih _
 
 end FormalRV.Shor.Program.Layering.Serial
 

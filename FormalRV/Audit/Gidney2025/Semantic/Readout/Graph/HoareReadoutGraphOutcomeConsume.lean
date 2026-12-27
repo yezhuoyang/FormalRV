@@ -36,7 +36,7 @@ theorem reading_input (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (reading_values c v hc m a b)
   simpa only [inputState, ReadoutGraphDensity.indices, ReadoutGraphAssertions.graphWord,
     reading, values, String.reduceEq, ite_false, ite_true, Ctx.lookupAmp, List.append_assoc,
-    List.cons_append, List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte] using h
+    List.cons_append, List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte] using! h
 
 theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (hr : c.recBase = v "top") (hg : Geometry v) (ht : v "top" ≤ v "cb")
@@ -78,7 +78,7 @@ theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       ((1 / (2 : ℝ) ^ v "W" : ℝ) : ℂ) := by
     push_cast
     rfl
-  simpa only [values, ite_true, Nat.cast_one, hfrac, Complex.ofReal_re] using ho
+  simpa only [values, ite_true, Nat.cast_one, hfrac, Complex.ofReal_re] using! ho
 
 theorem graph (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (hr : c.recBase = v "top") (hg : Geometry v) (ht : v "top" ≤ v "cb")

@@ -314,8 +314,8 @@ theorem callKP_id {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inl ⟨rfl, ?_⟩⟩
-  · simpa only [calleeEnv, hp] using hr
-  · simpa only [calleeEnv, hp] using hpre
+  · simpa only [calleeEnv, hp] using! hr
+  · simpa only [calleeEnv, hp] using! hpre
 
 /-- **A shift-placed call site from the callee's formals**: the callee's precondition at the
 caller's offset plus the shift. -/
@@ -330,15 +330,15 @@ theorem callKP_shift {g : String} (ps : List String)
   obtain ⟨d, hd⟩ := hex
   have hp := hps d hd
   refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inr ⟨o, by simp [shiftOf, idxVar], ?_⟩⟩
-  · simpa only [calleeEnv, hp] using hr
-  · simpa only [calleeEnv, hp] using hpre
+  · simpa only [calleeEnv, hp] using! hr
+  · simpa only [calleeEnv, hp] using! hpre
 
 theorem params_of {g : String} {ps : List String}
     (h : (GadgetEnv.find g25SourceGadgets g).map (·.params) = some ps) :
     ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps := by
   intro d hd
   rw [hd] at h
-  simpa using h
+  simpa using! h
 
 /-! ## Proof tactics -/
 

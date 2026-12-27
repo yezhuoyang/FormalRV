@@ -67,7 +67,7 @@ theorem zero_weight_branch {dim base width : Nat} (m : Fin (2 ^ width))
     (rho sigma : DensityMat dim) (h : branch dim base width m rho = (0 : ℂ) • sigma) :
     branch dim base width m rho = 0 ∧
       bandReadsProb dim (strideWires base 1 width) m.val rho = 0 := by
-  have hz : branch dim base width m rho = 0 := by simpa using h
+  have hz : branch dim base width m rho = 0 := by simpa using! h
   exact ⟨hz, by rw [← branch_trace, hz, Matrix.trace_zero]⟩
 
 #verify_clean density_sqrt_weight

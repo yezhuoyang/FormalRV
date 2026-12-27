@@ -157,12 +157,12 @@ theorem Result.initial_ready
       masked.position.bindings = true := by
     have checked := r.counterAdmission
     unfold PlacedLoopAdmission.stable at checked ⊢
-    simpa only [r.ledger] using checked
+    simpa only [r.ledger] using! checked
   have binderStable : PlacedLoopAdmission.stable binder offset.logical
       masked.position.bindings = true := by
     have checked := r.admission
     unfold PlacedLoopAdmission.stable at checked ⊢
-    simpa only [r.ledger] using checked
+    simpa only [r.ledger] using! checked
   have entered := PlacedLoopAdmission.enter env counter 0 offset.logical above
     masked.position.bindings
     counterStable counterNext maskedReady
@@ -171,10 +171,10 @@ theorem Result.initial_ready
     entered
   unfold Result.entry
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [OriginAllocationLedger.Covers, r.ledger] using final.covered
-  · simpa only [r.ledger] using final.separated
+  · simpa only [OriginAllocationLedger.Covers, r.ledger] using! final.covered
+  · simpa only [r.ledger] using! final.separated
   intro reservation member
-  have room := final.room reservation (by simpa only [r.ledger] using member)
+  have room := final.room reservation (by simpa only [r.ledger] using! member)
   change _ ≤ (environment env counter binder 0 (env.eval hi - 1)).eval offset.logical +
     (environment env counter binder 0 (env.eval hi - 1)).eval
       caller.core.position.bindings.next at room
@@ -205,14 +205,14 @@ theorem Result.lexical
       (⟨binder, .lit 0, hi⟩ :: ⟨counter, .lit 0, hi⟩ :: scope) ∧
       ChoiceSpine.Fresh (environment env counter binder i (env.eval hi - 1 - i)) := by
   have counterStep := ScopedLoopEnvironment.iteration env counter (.lit 0) hi scope
-    r.counterHygiene rfl held names i (by simpa [Environment.eval, nexpr_eval] using inside)
+    r.counterHygiene rfl held names i (by simpa [Environment.eval, nexpr_eval] using! inside)
   simp only [Environment.eval, nexpr_eval, Nat.zero_add] at counterStep
   have inner : env.eval hi - 1 - i < (bind env counter i).eval hi -
       (bind env counter i).eval (.lit 0) := by
     rw [LoopBinderContext.eval_free env counter i hi r.budget.upperFree]
     change env.eval hi - 1 - i < env.eval hi - 0
     omega
-  simpa only [Environment.eval, nexpr_eval, Nat.zero_add, environment] using
+  simpa only [Environment.eval, nexpr_eval, Nat.zero_add, environment] using!
     ScopedLoopEnvironment.iteration (bind env counter i) binder (.lit 0) hi
       (⟨counter, .lit 0, hi⟩ :: scope) r.hygiene rfl counterStep.1 counterStep.2
       (env.eval hi - 1 - i) inner

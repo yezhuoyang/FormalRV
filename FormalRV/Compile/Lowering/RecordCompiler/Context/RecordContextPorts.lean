@@ -51,10 +51,10 @@ theorem of_replay
         (fun c member ↦ ScopedEmbeddingContext.resources_enter (floors c member) _)
         tracked ready fresh data positive rounds held names
       simpa only [Lowered.tree, SourceComposition.expansion, SourceExecution.expandBody]
-        using replay
+        using! replay
   | conditional result =>
       have same : after = inputs := same_outputs replay
-        (by simpa only [Lowered.tree, DynamicPreparationMatch.spine, List.append_nil] using
+        (by simpa only [Lowered.tree, DynamicPreparationMatch.spine, List.append_nil] using!
           result.replay inputs valid positive held tracked)
         nonempty
       subst after
@@ -74,7 +74,7 @@ theorem of_replay
         middleReady fresh data positive rounds held names rightReplay
       have same : after = final := same_outputs replay (by
         simpa only [Lowered.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay)
+          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay)
         nonempty
       exact same.symm ▸ leftPorts.trans rightPorts
   | @guard cfg scope offset above depth gadgets decls serial before site source output
@@ -114,7 +114,7 @@ theorem of_replay
         fun c member ↦ RecursiveContextTransport.tracks equivalent.symm (tracked c member)
       have chosenHeld : SymbolicSelectorRange.Holds chosen scope := by
         intro bound member
-        simpa only [equivalent.eval] using held bound member
+        simpa only [equivalent.eval] using! held bound member
       have chosenNames := RecursiveChoice.fresh_transport equivalent.symm names
       have chosenReady := PlacedRecursiveAllocation.transport equivalent.symm ready
       obtain ⟨input, member⟩ := List.exists_mem_of_ne_nil inputs nonempty
@@ -132,7 +132,7 @@ theorem of_replay
             simp only [Lowered.tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              ite_true, chosen] using canonical) nonempty
+              ite_true, chosen] using! canonical) nonempty
           subst after
           intro c member
           obtain ⟨initial, present, family, delta⟩ := ports c member
@@ -159,7 +159,7 @@ theorem of_replay
             simp only [Lowered.tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, ite_false, chosen] using canonical) nonempty
+              Bool.false_eq_true, ite_false, chosen] using! canonical) nonempty
           subst after
           intro c member
           obtain ⟨initial, present, family, delta⟩ := ports c member

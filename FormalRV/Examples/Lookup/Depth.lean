@@ -102,7 +102,7 @@ theorem foldl_stepSched_rippleC (bound : Nat) :
         RippleInv bound (T + sups.countP (fun op => op.1)) q (sups.foldl stepSched st) := by
   intro p sups q h
   induction h with
-  | nil => intro T st hinv; simpa using hinv
+  | nil => intro T st hinv; simpa using! hinv
   | @toff p s r q hsh _ ih =>
       intro T st hinv
       have harith : T + ((true, s) :: r).countP (fun op => op.1)

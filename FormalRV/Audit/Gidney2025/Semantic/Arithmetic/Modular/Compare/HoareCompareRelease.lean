@@ -93,7 +93,7 @@ theorem witness_update (a r s : Bool) :
 theorem witness_clear (a r s : Bool) (q : Nat) (hq : q ≠ 3 ∧ q ≠ 9 ∧ q ≠ 10) :
     update (witness a r s) q false = witness a r s := by
   have hz : witness a r s q = false := by simp [witness, hq.1, hq.2.1, hq.2.2]
-  simpa only [hz] using update_self (witness a r s) q
+  simpa only [hz] using! update_self (witness a r s) q
 
 theorem cx_inert (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hne : c ≠ t)
     (f g : Nat → Bool) (hf : f c = false) (hg : g c = false) :

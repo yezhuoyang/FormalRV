@@ -35,7 +35,7 @@ theorem enc2_inj (dim : Nat) (p q : Nat × Nat) (hp : p.1 < 2 ^ dim) (hq : q.1 <
     (h : p.1 + 2 ^ dim * p.2 = q.1 + 2 ^ dim * q.2) : p = q := by
   have h1 : p.1 = q.1 := by
     have e := congrArg (· % 2 ^ dim) h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq] using e
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq] using! e
   have h2 : p.2 = q.2 := by
     rw [h1] at h
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos dim) (by omega)

@@ -245,9 +245,9 @@ theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
   obtain ⟨M, U, _, _, hstep⟩ :=
     L2.mcz_l1Step (dim := dim) [] (groverEnv n 0 s anc 0) (groverEnv n 0 s anc 0) 0 0
       (GExpr.var "n") (GExpr.var "anc") s
-      (by simpa [groverEnv] using h2) (by simpa [groverEnv] using hna)
-      (by simpa [groverEnv] using hdim) (by simpa [groverEnv] using hs)
-  exact ⟨_, by simpa [groverEnv] using hstep⟩
+      (by simpa [groverEnv] using! h2) (by simpa [groverEnv] using! hna)
+      (by simpa [groverEnv] using! hdim) (by simpa [groverEnv] using! hs)
+  exact ⟨_, by simpa [groverEnv] using! hstep⟩
 
 #print axioms loopIsIterate_interface_is_inhabited
 

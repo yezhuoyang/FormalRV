@@ -124,7 +124,7 @@ theorem checked_correct_with_matrix
   | error reason => simp [hl, Except.map] at hn
   | ok logicalOutputs =>
       refine ⟨after, logicalOutputs, physicalOutputs, ht, rfl, ?_, hv⟩
-      simpa [hl, Except.map] using hn
+      simpa [hl, Except.map] using! hn
 
 /-- Actual target branches equal the encoding of actual logical-source branches, including all
 source-visible records. The checked encoder supplies codespace membership for arbitrary input. -/

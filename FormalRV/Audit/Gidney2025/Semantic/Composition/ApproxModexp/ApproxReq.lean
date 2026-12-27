@@ -143,7 +143,7 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have hw' : ∀ s, cc.lookupVar s = (w s : ℂ) := fun s ↦ by
     by_cases hs : s = "nP"
     · subst hs; simp [cc, w, Symbolic.Env.update, Ctx.lookupVar]
-    · simpa [cc, w, Symbolic.Env.update, Ctx.lookupVar, hs, Ne.symm hs] using hv s
+    · simpa [cc, w, Symbolic.Env.update, Ctx.lookupVar, hs, Ne.symm hs] using! hv s
   have hwv (s : String) (hs : s ≠ "nP") : w s = v s := by simp [w, Symbolic.Env.update, hs]
   have vv (s : String) (hs : s ≠ "nP") : SExpr.evalF gDefs (F + 1) cc (.var s) = (v s : ℂ) := by
     rw [← hwv s hs]; exact valN_var _ _ _ _ _ (hw' s)

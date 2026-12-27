@@ -90,7 +90,7 @@ theorem writeBits_bits_congr (L : List Nat) (x y : Nat) (f : Nat → Bool)
   unfold writeBits
   apply List.foldl_ext
   intro g p hp
-  have hl : p.2 < L.length := by simpa using List.snd_lt_of_mem_zipIdx hp
+  have hl : p.2 < L.length := by simpa using! List.snd_lt_of_mem_zipIdx hp
   rw [h p.2 hl]
 
 theorem writeBits_notMem (L : List Nat) (x : Nat) (f : Nat → Bool) (q : Nat) (hq : q ∉ L) :

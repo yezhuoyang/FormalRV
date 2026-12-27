@@ -133,7 +133,7 @@ theorem flush {W : List Nat} (p : PendingRun) (base : GExpr) (Cp : BaseCom dim)
     (hlocal : ∀ ρ, CleanOn dim W ρ →
       ‖c_eval Cp ρ - J (ideal dim env aenv off p ρ)‖ ≤ ε * ‖ρ‖) :
     PendingBound dim env aenv off W p (.emptyAt base) Cp Com.cskip J ε := by
-  simpa only [PendingBound, ideal_emptyAt, c_eval] using hlocal
+  simpa only [PendingBound, ideal_emptyAt, c_eval] using! hlocal
 
 /-- Close the compiler's final residual and obtain the ordinary approximation relation used
 by parsed QParamSpecPPM rows. There is no whole-program lowering premise here. -/
@@ -150,7 +150,7 @@ theorem finish {W W₁ W₂ : List Nat} {p : PendingRun} {base : GExpr}
     ApproxLowersUpToJunkOn W (Com.useq Cp Cf) Cs (Jf ∘ J) (L * ε + εf * K) := by
   have h := seq hprefix hflush (fun _ => rfl) hW₁ hpres hεf hL hbound hlip
   have hh := empty_iff.mp h
-  simpa only [ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
+  simpa only [ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using! hh
 
 #verify_clean FormalRV.QParamSpecPPM.PendingApproximation.push
 #verify_clean FormalRV.QParamSpecPPM.PendingApproximation.seq

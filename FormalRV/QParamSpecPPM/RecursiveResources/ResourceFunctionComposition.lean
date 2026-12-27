@@ -63,7 +63,7 @@ theorem Functions.apply_stable_value (f : Functions) (de : DefEnv) (c : Counts)
     have hlen : translated.length = args.length := by
       have h := arguments_value args translated emitted de fuel env ae context ha
       have hl := congrArg List.length h
-      simpa using hl
+      simpa using! hl
     apply f.apply_composed_value de c definitions noSynthesis translated
       (arity.trans hlen.symm) fuel context cost
     rw [arguments_value args translated emitted de fuel env ae context ha]

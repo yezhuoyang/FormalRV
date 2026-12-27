@@ -250,7 +250,7 @@ theorem cost_unrollDown_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat �
              , meas  := ∑ k ∈ Finset.range m, (x k).meas } := by
   intro m
   have h := cost_downFrom_sum env aenv n x hg m Circ.skip {} rfl
-  simpa [FormalRV.QParam.unrollDown] using h
+  simpa [FormalRV.QParam.unrollDown] using! h
 
 /-- ANTI-VACUITY, AND IT DISTINGUISHES THE TWO FOLDS.  At a cell that costs `k` Cliffords on
     trip `k`, three trips cost `0 + 1 + 2 = 3` — the same TOTAL as ascending, which is the point of
@@ -262,7 +262,7 @@ example (env : VarEnv) (aenv : ArrEnv) :
       = some { cliff := 3 } := by
   rw [cost_unrollDown_sum env aenv 0 (fun k => { cliff := k })
     (fun k => by
-      simpa using cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost) (fun _ => rfl) k)]
+      simpa using! cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost) (fun _ => rfl) k)]
   simp [Finset.sum_range_succ]
 
 /-! #### §13.2b The bitmask cell — `popc`, and no third induction
@@ -318,7 +318,7 @@ example : popcN 0 8 = 0 := by decide
 example (w : Nat) (hw : w ≠ 0) :
     (if Nat.testBit 5 0 then w else 0) ≠ (if Nat.testBit 5 1 then w else 0) := by
   rw [show Nat.testBit 5 0 = true from by decide, show Nat.testBit 5 1 = false from by decide]
-  simpa using hw
+  simpa using! hw
 
 /-! #### §13.3a The `call → forRange → leaf` descent, once
 

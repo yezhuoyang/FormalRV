@@ -205,7 +205,7 @@ theorem sound (d : SourceComposition.Derivation code decls gadgets fuel ctx prog
   | range cursors target steps ih => exact Branches.iterations cursors _ ih
   | rangeH inside ih => exact ih
   | descending cursors target steps ih => exact Branches.iterations cursors _ ih
-  | call resolved arity inside ih => simpa only [summary, body, calls, resolved] using ih
+  | call resolved arity inside ih => simpa only [summary, body, calls, resolved] using! ih
   | guard inside selector ih => exact ih.guard _
 
 #verify_clean Keeps.refl

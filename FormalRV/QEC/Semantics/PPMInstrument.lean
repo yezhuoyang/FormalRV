@@ -170,7 +170,7 @@ theorem bigProj_append : ∀ (A : List (Matrix d d ℂ)) (a : List Bool), A.leng
   | _ :: _, [], h, _, _ => by simp at h
   | M :: As, x :: as, h, B, b => by
       show projHalf M x * bigProj (As ++ B) (as ++ b) = _
-      rw [bigProj_append As as (by simpa using h) B b]
+      rw [bigProj_append As as (by simpa using! h) B b]
       show _ = (projHalf M x * bigProj As as) * bigProj B b
       rw [Matrix.mul_assoc]
 
@@ -206,7 +206,7 @@ theorem prod_eigen :
       cases m with
       | nil => simp at hlen
       | cons b bs =>
-          have hlen' : Ms.length = bs.length := by simpa using hlen
+          have hlen' : Ms.length = bs.length := by simpa using! hlen
           have hMinv : M * M = 1 := hinv M List.mem_cons_self
           have hinv' : ∀ P ∈ Ms, P * P = 1 := fun P hP => hinv P (List.mem_cons_of_mem _ hP)
           have hcomm' : ∀ P ∈ Ms, ∀ Q ∈ Ms, P * Q = Q * P := fun P hP Q hQ =>

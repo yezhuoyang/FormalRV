@@ -47,7 +47,7 @@ def Cursor.advance {timing : SysParams} {env : String → Nat}
     (cursor : Cursor timing env) (op : SysOp) (tail : List SysOp)
     (next : cursor.todo = op :: tail) : Cursor timing env :=
   ⟨cursor.id, cursor.contract, cursor.done ++ [op], tail, by
-    simpa [next, List.append_assoc] using cursor.partition⟩
+    simpa [next, List.append_assoc] using! cursor.partition⟩
 
 def Running {timing : SysParams} {env : String → Nat}
     (cursor : Cursor timing env) (callee : LocalSnapshot) : Prop :=

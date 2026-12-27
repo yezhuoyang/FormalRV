@@ -360,7 +360,7 @@ theorem block_implements_over (M : Model d) (env : Env) (call : CallAlgebra d)
         (carries_relabel_id _)) (carries_relabel_id _)
   constructor
   · have hall := implementsOn_seq M env call (hpre) hinner hpreC
-    simpa only [surgeryBlockOver, blockKernelOver] using hall
+    simpa only [surgeryBlockOver, blockKernelOver] using! hall
   · simp only [blockKernelOver]
     exact carries_andThen hpreC (carries_andThen (carries_andThen (carries_andThen
       (carries_andThen hmergeC hextC) (carries_relabel_id _)) (carries_relabel_id _)) hsplitC)
@@ -542,7 +542,7 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
     · exact carries_andThen (carries_andThen (carries_andThen hmergeC hextC)
         (carries_relabel_id _)) (carries_relabel_id _)
   have hall := implementsOn_seq M env call hpre hinner hpreC
-  simpa only [fanSurgery, blockKernelOver] using hall
+  simpa only [fanSurgery, blockKernelOver] using! hall
 
 
 /-! ## The printed fan block and the template it is linked to

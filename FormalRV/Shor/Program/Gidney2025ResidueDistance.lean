@@ -31,7 +31,7 @@ theorem devNum_cast (T a b : ℕ) (hT : 0 < T) :
     rw [Int.natCast_mod, Nat.cast_sub hy, Nat.cast_add, Int.natCast_mod, Int.natCast_mod]
     have h : ((x : ℤ) % T + T - (y : ℤ) % T) ≡ (x : ℤ) - y [ZMOD T] := by
       have h1 : ((x : ℤ) % T + T) ≡ (x : ℤ) [ZMOD T] := by
-        simpa using (Int.mod_modEq (x : ℤ) T).add (Int.modEq_zero_iff_dvd.mpr (dvd_refl (T : ℤ)))
+        simpa using! (Int.mod_modEq (x : ℤ) T).add (Int.modEq_zero_iff_dvd.mpr (dvd_refl (T : ℤ)))
       exact h1.sub (Int.mod_modEq (y : ℤ) T)
     exact h
   simp only [devNum, Nat.cast_min, key]

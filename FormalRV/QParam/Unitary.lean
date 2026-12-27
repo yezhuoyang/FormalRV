@@ -632,7 +632,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some p' => rw [Circ.place, hc] at hp; cases Option.some.inj hp; rfl
   | ctrl c bd ih =>
       intro m b' hp hu
-      have hu' : unitaryFrag bd = true := by simpa [unitaryFrag] using hu
+      have hu' : unitaryFrag bd = true := by simpa [unitaryFrag] using! hu
       cases h1 : m.apply c with
       | none => simp [Circ.place, h1] at hp
       | some c' =>
@@ -641,14 +641,14 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
           | some bd' =>
               simp only [Circ.place, h1, hb, Option.some.injEq] at hp
               subst hp
-              simpa [unitaryFrag] using ih m bd' hb hu'
+              simpa [unitaryFrag] using! ih m bd' hb hu'
   | embed o bd ih =>
       intro m b' hp hu
       cases hc : m.comp (MapExpr.shift o) with
       | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
       | some m' =>
           rw [Circ.place, hc] at hp
-          exact ih m' _ hp (by simpa [unitaryFrag] using hu)
+          exact ih m' _ hp (by simpa [unitaryFrag] using! hu)
   | ite p a c iha ihc =>
       intro m b' hp hu
       have hu' := Bool.and_eq_true_iff.mp hu
@@ -680,7 +680,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
   | forRangeH v lo hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
@@ -688,7 +688,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
   | forRangeDown v hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
@@ -696,7 +696,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
 
 /-- **ELABORATION PRESERVES THE UNITARY FRAGMENT.** If the SOURCE has no `.measure` and no
 `.cif`, and no gadget in the environment does either, then neither does the elaborate — at ∀ fuel,
@@ -736,21 +736,21 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) = true := by
                   rw [unitaryFrag_substE]; exact hgenv d (List.mem_of_find?_eq_some hfind)
                 by_cases hm : m.isId = true
-                · simpa [hm] using hbody
+                · simpa [hm] using! hbody
                 · simp only [hm, Bool.false_eq_true, ite_false]
                   cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
-                  | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
+                  | some b' => simpa using! unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
           cases hfind : genv.find n with
           | none =>
-              rw [elab_call_unknown genv aenv f env (by simpa [hrv] using hfind) args m]; rfl
+              rw [elab_call_unknown genv aenv f env (by simpa [hrv] using! hfind) args m]; rfl
           | some d =>
               -- THE PLACEMENT SPLITS THIS ARM.  At the identity the callee body is inlined as
               -- written; at a real map the PLACED body is (`unitaryFrag_place`); and when `place`
               -- refuses, `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` hands back the un-inlined call, which is in the
               -- fragment because `unitaryFrag`'s catch-all says a `call` is.
-              rw [elab_call genv aenv f env hfind args m (hr := by simpa using hrv)]
+              rw [elab_call genv aenv f env hfind args m (hr := by simpa using! hrv)]
               refine ihf env _ ?_
               have hbody : unitaryFrag
                   (d.body.substE (d.params.zip
@@ -758,13 +758,13 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                 rw [unitaryFrag_substE]
                 exact hgenv d (List.mem_of_find?_eq_some hfind)
               by_cases hm : m.isId = true
-              · simpa [hm] using hbody
+              · simpa [hm] using! hbody
               · simp only [hm, Bool.false_eq_true, ite_false]
                 cases hpl : Circ.place (m.freeze env aenv)
                     (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                 | none => rfl
-                | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
+                | some b' => simpa using! unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
       | ctrl q b => rw [elab_ctrl]; exact ihf env b h
       | embed o b => rw [elab_embed]; exact ihf env b h
       | ite p a b =>

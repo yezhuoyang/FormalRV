@@ -101,7 +101,7 @@ private theorem laws_of_primes (F : Nat) (c : Ctx) (p i : Nat)
     simp only [stepLaws, dropIndex, primeFields, reductionWidthClause,
       compatibilityClause, compatibilityBody, boundClause, SProp'.holds, forall_and] at hreq ⊢
     tauto
-  exact hlaws i (by simpa only [evalF_var_any, hp, toN_natCast] using hi)
+  exact hlaws i (by simpa only [evalF_var_any, hp, toN_natCast] using! hi)
 
 private theorem laws_shift (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     (h : SProp'.holds gDefs F (c.withVar "i" (i : ℂ)) stepLaws) :
@@ -114,7 +114,7 @@ private theorem laws_shift (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     (c.withVar "i" (i : ℂ)) (stepCtx c v i) ?_).mp h
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hc : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
+  have hc : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
   simp [stepCtx, lookupVar_withVar, Ne.symm hc]
 
 /-- leaves of the `∧` spine of a parsed proposition -/
@@ -152,7 +152,7 @@ private theorem table_at (F : Nat) (c : Ctx) (p i : Nat)
   have h := holds_leaves gDefs F c _ _ hmem hreq
   have hshape : tableClause = .allLt "i" (.var "P") (dropIndex tableClause) := rfl
   rw [hshape] at h
-  exact h i (by simpa only [evalF_var_any, hp, toN_natCast] using hi)
+  exact h i (by simpa only [evalF_var_any, hp, toN_natCast] using! hi)
 
 /-- …at the iteration's record offset -/
 private theorem table_shift (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
@@ -165,7 +165,7 @@ private theorem table_shift (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
     (c.withVar "i" (i : ℂ)) (stepCtx c v i) ?_).mp h
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hc : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
+  have hc : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
   simp [stepCtx, lookupVar_withVar, Ne.symm hc]
 
 private theorem scalar_bounds (F : Nat) (c : Ctx) (v : String → Nat)
@@ -179,7 +179,7 @@ private theorem scalar_bounds (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [SProp'.holds] at hreq ⊢
     tauto
   simpa only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, hv,
-    toI_natCast, Int.ofNat_le] using h
+    toI_natCast, Int.ofNat_le] using! h
 
 private theorem width_value (F : Nat) (c : Ctx) (v : String → Nat) (N : SExpr) (n : Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -208,10 +208,10 @@ theorem original_record_base_value (F : Nat) (c : Ctx) (v : String → Nat) (i :
   simp only [Nat.one_mul, hrw] at h1
   have vcb : SExpr.evalF gDefs (F + 1) (stepCtx c v i) (.var "cb") =
       ((v "cb" + i * recordWidth v : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [stepValues] using hc "cb")
+    valN_var _ _ _ _ _ (by simpa [stepValues] using! hc "cb")
   have vidx : SExpr.evalF gDefs (F + 1) (stepCtx c v i) (.var "i") = (i : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [stepValues] using hc "i")
-  simpa only [Nat.add_sub_cancel_right] using
+    valN_var _ _ _ _ _ (by simpa [stepValues] using! hc "i")
+  simpa only [Nat.add_sub_cancel_right] using!
     valN_sub gDefs (F + 1) (stepCtx c v i) (.var "cb")
       (.mul (.var "i") (.app "cWidthPrimes" [.lit 1]))
       (v "cb" + i * recordWidth v) (i * recordWidth v) vcb
@@ -229,9 +229,9 @@ theorem remaining_record_end_value (F : Nat) (c : Ctx) (v : String → Nat) (i :
   have hc := step_values c v i hv
   have hw := widthInt_nonneg v hD hcl ha
   have vp (f : Nat) : SExpr.evalF gDefs f (stepCtx c v i) (.var "P") = (v "P" : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [stepValues] using hc "P")
+    valN_var _ _ _ _ _ (by simpa [stepValues] using! hc "P")
   have vi (f : Nat) : SExpr.evalF gDefs f (stepCtx c v i) (.var "i") = (i : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [stepValues] using hc "i")
+    valN_var _ _ _ _ _ (by simpa [stepValues] using! hc "i")
   have hn := width_value F (stepCtx c v i) (stepValues v i)
     (.sub (.var "P") (.var "i")) (v "P" - i) hc
     (valN_sub _ _ _ _ _ _ _ (vp F) (vi F) hi) (by rwa [step_width])
@@ -240,12 +240,12 @@ theorem remaining_record_end_value (F : Nat) (c : Ctx) (v : String → Nat) (i :
   rw [hrw] at hn
   have vcb : SExpr.evalF gDefs (F + 1) (stepCtx c v i) (.var "cb") =
       ((v "cb" + i * recordWidth v : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [stepValues] using hc "cb")
+    valN_var _ _ _ _ _ (by simpa [stepValues] using! hc "cb")
   have hsum : i + (v "P" - i) = v "P" := by omega
   have ht : v "cb" + i * recordWidth v + (v "P" - i) * recordWidth v =
       v "cb" + v "P" * recordWidth v := by
     rw [Nat.add_assoc, ← Nat.add_mul, hsum]
-  simpa only [ht] using evalF_add_nat gDefs (F + 1) (stepCtx c v i) (.var "cb")
+  simpa only [ht] using! evalF_add_nat gDefs (F + 1) (stepCtx c v i) (.var "cb")
     (.app "cWidthPrimes" [.sub (.var "P") (.var "i")]) _ _ vcb hn
 
 private def recordGuard : SProp' := .and (.cmp .le (.var "top") (.var "cb"))
@@ -290,13 +290,13 @@ theorem record_guard_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat
       omega)
   · constructor
     · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vc "cb") h1)
-        (vc "recBase") (by simpa only [stepValues, String.reduceEq, ↓reduceIte] using vi)
+        (vc "recBase") (by simpa only [stepValues, String.reduceEq, ↓reduceIte] using! vi)
     · constructor
       · exact holds_le _ _ _ _ _ _ _ (vc "top")
-          (original_record_base_value F c v i hv hD hcl ha) (by simpa [stepValues] using htop)
+          (original_record_base_value F c v i hv hD hcl ha) (by simpa [stepValues] using! htop)
       · exact holds_le _ _ _ _ _ _ _
           (remaining_record_end_value F c v i hv (Nat.le_of_lt hi) hD hcl ha)
-          (vc "recBase") (by simpa [stepValues] using hfit)
+          (vc "recBase") (by simpa [stepValues] using! hfit)
 
 private def scratchExpr : SExpr :=
   .add (.mul (.sub (.var "W3a") (.lit 2)) (.var "W3b")) (.lit 2)
@@ -329,7 +329,7 @@ theorem scratch_guard_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i : Na
     (stepValues v i name) (hc name)
   have vs' : SExpr.evalF gDefs F (stepCtx c v i) scratchExpr = (scratchWidth v : ℂ) := by
     simpa [scratchExpr, evalF_add_any, evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any,
-      stepCtx, Ctx.withVar, Ctx.lookupVar] using vs
+      stepCtx, Ctx.withVar, Ctx.lookupVar] using! vs
   apply holds_le _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (vc "recBase")
       (evalF_mul_nat _ _ _ _ _ _ _
@@ -356,15 +356,15 @@ theorem one_prime_requires_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i
     (stepValues v i name) (hc name)
   have hi' : SProp'.holds gDefs (F + 1) (stepCtx c v i)
       (.cmp .lt (.var "i") (.var "P")) :=
-    holds_lt _ _ _ _ _ _ _ (vv "i") (vv "P") (by simpa [stepValues] using hi)
+    holds_lt _ _ _ _ _ _ _ (vv "i") (vv "P") (by simpa [stepValues] using! hi)
   have hcN : (stepCtx c v i).lookupVar "modN" = (v "modN" : ℂ) := by
-    simpa [stepValues] using hc "modN"
+    simpa [stepValues] using! hc "modN"
   have hcT : (stepCtx c v i).lookupVar "shT" = (v "shT" : ℂ) := by
-    simpa [stepValues] using hc "shT"
+    simpa [stepValues] using! hc "shT"
   have vM := truncated_modulus_value F (stepCtx c v i) _ _ hcN hcT
   have ha' : SProp'.holds gDefs (F + 1) (stepCtx c v i) mtruncLe :=
     holds_le _ _ _ _ _ _ _ vM (vv "trunc")
-      (by simpa [stepValues] using mtrunc_le_of_primes F c v hv hreq)
+      (by simpa [stepValues] using! mtrunc_le_of_primes F c v hv hreq)
   have hmt : SProp'.holds gDefs (F + 1) (stepCtx c v i) mtruncPos :=
     holds_le _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _) vM (mtrunc_pos_of_primes F c v hv hreq)
   simp [scalarGuard, gOnePrimeReq, SExpr.varsOf, stepLaws, dropIndex, primeFields,

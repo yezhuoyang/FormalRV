@@ -19,7 +19,7 @@ theorem collected (count exponent : Nat) :
     | cons i rest ih =>
         simp [GuardedTargetExecution.sequence, GuardedTargetExecution.atoms,
           bodyTree, DynamicFileScope.collect, request, ih]
-  simpa [tree, GuardedTargetExecution.atoms] using aux (List.range count)
+  simpa [tree, GuardedTargetExecution.atoms] using! aux (List.range count)
 
 theorem source_bounds (count exponent : Nat) :
     DynamicFileScope.sourceBounds 1 (expanded count exponent) = true := by
@@ -33,11 +33,11 @@ theorem source_bounds (count exponent : Nat) :
         simpa [SourceExecution.sequence, DynamicFileScope.sourceBounds,
           DynamicFileScope.dataFactor, context, CheckedExecution.sourceContext,
           Instrument.Context.site, Instrument.Context.index, environment,
-          nexpr_eval] using ih
+          nexpr_eval] using! ih
   simpa [expanded, source, ParametricRotationLoop.source, SourceExecution.expand,
     SourceExecution.expandBody, CheckedExecution.sourceContext, environment, context,
     Instrument.Context.index, nexpr_eval,
-    Nat.zero_add, Nat.sub_zero] using aux (List.range count)
+    Nat.zero_add, Nat.sub_zero] using! aux (List.range count)
 
 theorem header (count exponent : Nat) :
     ValidationTraversal.validateHeader source target (environment count exponent) =
@@ -61,7 +61,7 @@ theorem scope (count exponent : Nat) :
   have hp := ResourcePitch.uniform_check 0 2 count
   have hc := ResourcePitch.uniform_check 0 4 count
   simpa [ResourcePitch.band, Nat.zero_add, Nat.add_zero,
-    DynamicFileScope.checkBands, Bool.and_eq_true] using And.intro hp hc
+    DynamicFileScope.checkBands, Bool.and_eq_true] using! And.intro hp hc
 
 #verify_clean collected
 #verify_clean source_bounds

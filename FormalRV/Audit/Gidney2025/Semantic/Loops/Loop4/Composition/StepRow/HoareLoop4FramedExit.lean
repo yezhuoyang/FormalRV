@@ -144,7 +144,7 @@ theorem lsLabel_keep2 (q : Nat) (hq : q < v "dim")
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using hcar j (by omega)
+    simpa only [Nat.add_assoc] using! hcar j (by omega)
   unfold lsLabel
   rw [HoareAddNoCarryLabels.final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -197,7 +197,7 @@ theorem out_label (T : Tables) (v : String → Nat) (h : Layout v) (aenv : ArrEn
   obtain ⟨_, hr0, hr1, _⟩ := s14LabelL_facts v h r0 m0 (lsLabel v aenv (famLab v p))
   have hcar : ∀ k < v "f" + 1, famLab v p (v "accBase" + (3 * k + 2)) = false := hin.1
   have h0 : ∀ k < v "f" + 1, famLab v p (v "accBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using hin.2.2.2 k hk
+    simpa using! hin.2.2.2 k hk
   have hacW : result (v "f") (v "trunc") (accW v (lsLabel v aenv (famLab v p))) =
       (p.2.2 + HoareLoop4StepContract.contribution T v p.2.1) % v "trunc" := by
     have hx := HoareLoop4StepContract.contribution_lt T v h p.2.1

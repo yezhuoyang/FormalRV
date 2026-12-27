@@ -89,9 +89,9 @@ theorem command (cfg cfg' : Placement) (st st' : Cursor) (ae ae' : ArrEnv)
   · rw [frame cfg cfg' ae ae' dim env env' r.axis r'.axis hP]
   · rw [quarter cfg cfg' st st' ae ae' dim env env' site site' r r' hneg hP hA hR hM]
   · apply injection cfg cfg' st st' ae ae' dim env env' _ _ _ _ _ _ r r' hneg hP hA
-    · simpa only [nexpr_eval,← Nat.add_assoc] using congrArg (fun a => a+1) hA
+    · simpa only [nexpr_eval,← Nat.add_assoc] using! congrArg (fun a => a+1) hA
     · intro _
-      simpa only [nexpr_eval,← Nat.add_assoc] using congrArg (fun a => a+2) hA
+      simpa only [nexpr_eval,← Nat.add_assoc] using! congrArg (fun a => a+2) hA
     · exact hR
     · exact hM
   · rfl

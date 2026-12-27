@@ -34,7 +34,7 @@ private theorem pair_injective (B x y z t : Nat) (hB : 0 < B) (hx : x < B) (hz :
     (he : x + B * y = z + B * t) : x = z ∧ y = t := by
   have hh := congrArg (· % B) he
   have h1 : x = z := by
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hz] using hh
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hz] using! hh
   rw [h1] at he
   exact ⟨h1, Nat.eq_of_mul_eq_mul_left hB (Nat.add_left_cancel he)⟩
 
@@ -109,7 +109,7 @@ theorem input_vector (F : Nat) (c : Ctx) (v : String → Nat)
     Ket.toVec gDefs F (deltaCtx c v k) (v "dim") (family (.amp "α" ampIdx) w) =
       f_to_vec (v "dim") (basisOf gDefs F (context (deltaCtx c v k) k) w (fun _ ↦ false)) := by
   rw [HoareLoop3A2Family.family_vector gDefs F (deltaCtx c v k) v hv _ w hw]
-  simpa using sum_delta F c v hv k hk (fun _ ↦ 1)
+  simpa using! sum_delta F c v hv k hk (fun _ ↦ 1)
     (fun p ↦ basisOf gDefs F (context (deltaCtx c v k) p) w (fun _ ↦ false))
 
 theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat)

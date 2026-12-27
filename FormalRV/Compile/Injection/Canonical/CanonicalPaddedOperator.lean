@@ -58,7 +58,7 @@ theorem partition_operator_at (width start : Nat) (bounds : start + 1 ≤ width)
         (Fin (2 ^ (width - start - 1) * 2 ^ start)) ℂ) ⊗ₖ M := by
   obtain ⟨extra, rfl⟩ := Nat.exists_eq_add_of_le bounds
   have he : start + 1 + extra - start - 1 = extra := by omega
-  simpa only [he] using partition_operator start extra M
+  simpa only [he] using! partition_operator start extra M
 
 noncomputable def reset (ψ : Fin 2 → ℂ) (old : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
   fun i j ↦ if j = old then ψ i else 0

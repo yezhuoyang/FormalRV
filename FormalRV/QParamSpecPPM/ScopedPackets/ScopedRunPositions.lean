@@ -39,9 +39,9 @@ theorem offsets (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     · obtain ⟨p, hp, ha, hr⟩ := ih _ _ hi
       refine ⟨preps r + p, ?_, ?_, ?_⟩
       · rw [count_cons]; omega
-      · simpa only [ScopedPrimitiveRotation.nextBase_eval, ← preps_eq, Nat.add_assoc] using ha
+      · simpa only [ScopedPrimitiveRotation.nextBase_eval, ← preps_eq, Nat.add_assoc] using! ha
       · simpa only [ScopedRunAccounting.leaf_record_advance, ← preps_eq,
-          Nat.mul_add, Nat.add_assoc] using hr
+          Nat.mul_add, Nat.add_assoc] using! hr
 
 theorem bounds (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     (base : GExpr) (st : Cursor) (rs : List RotSym) (i : Item)

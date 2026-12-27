@@ -39,7 +39,7 @@ theorem entry_norm_le {n : Type*} [Fintype n] [DecidableEq n]
   let e : EuclideanSpace ℂ n := toLp 2 (Pi.single j 1)
   have h := (PiLp.norm_apply_le (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A e) i).trans
     ((Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A).le_opNorm e)
-  simpa [e, Matrix.toEuclideanCLM_toLp, Matrix.mulVec_single_one] using h
+  simpa [e, Matrix.toEuclideanCLM_toLp, Matrix.mulVec_single_one] using! h
 
 theorem trace_norm_le {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
     ‖Matrix.trace A‖ ≤ (Fintype.card n : ℝ) * ‖A‖ := by
@@ -81,12 +81,12 @@ theorem bandReadsProb_norm_le (dim : Nat) (ws : List Nat) (v : Nat)
       (Fintype.card (Fin (2 ^ dim)) : ℝ) * ‖bandProj dim ws (Nat.testBit v) * (ρ - σ)‖ :=
         trace_norm_le _
     _ ≤ bandFactor dim * (‖bandProj dim ws (Nat.testBit v)‖ * ‖ρ - σ‖) := by
-      simpa only [Fintype.card_fin, bandFactor] using
+      simpa only [Fintype.card_fin, bandFactor] using!
         mul_le_mul_of_nonneg_left (norm_mul_le (bandProj dim ws (Nat.testBit v)) (ρ - σ))
           (bandFactor_nonneg dim)
     _ ≤ bandFactor dim * ‖ρ - σ‖ := by
       apply mul_le_mul_of_nonneg_left _ (bandFactor_nonneg dim)
-      simpa only [one_mul] using
+      simpa only [one_mul] using!
         mul_le_mul_of_nonneg_right (bandProj_norm_le dim ws (Nat.testBit v)) (norm_nonneg (ρ - σ))
 
 theorem bandReadsProb_re_le (dim : Nat) (ws : List Nat) (v : Nat)
@@ -128,7 +128,7 @@ theorem eventProbAtWidth_norm_le (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
       · exact bandReadsProb_norm_le dim _ v ρ σ
       · simp only [sub_self, norm_zero]
         exact mul_nonneg (bandFactor_nonneg dim) (norm_nonneg _))
-  simpa only [List.length_range, mul_assoc] using h
+  simpa only [List.length_range, mul_assoc] using! h
 
 theorem eventProb_norm_le (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (pr : SProp') (ρ σ : DensityMat dim) :
@@ -146,14 +146,14 @@ theorem bandReadsProb_re_of_error (dim : Nat) (ws : List Nat) (v : Nat)
     (ρ σ ρin : DensityMat dim) (ε : ℝ) (h : ‖ρ - σ‖ ≤ ε * ‖ρin‖) :
     |(bandReadsProb dim ws v ρ).re - (bandReadsProb dim ws v σ).re| ≤
       bandFactor dim * ε * ‖ρin‖ := by
-  simpa only [mul_assoc] using (bandReadsProb_re_le dim ws v ρ σ).trans
+  simpa only [mul_assoc] using! (bandReadsProb_re_le dim ws v ρ σ).trans
     (mul_le_mul_of_nonneg_left h (bandFactor_nonneg dim))
 
 theorem eventProb_re_of_error (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (pr : SProp') (ρ σ ρin : DensityMat dim) (ε : ℝ) (h : ‖ρ - σ‖ ≤ ε * ‖ρin‖) :
     |(eventProb de fuel c dim ρ pr).re - (eventProb de fuel c dim σ pr).re| ≤
       eventFactor de fuel c dim pr * ε * ‖ρin‖ := by
-  simpa only [mul_assoc] using (eventProb_re_le de fuel c dim pr ρ σ).trans
+  simpa only [mul_assoc] using! (eventProb_re_le de fuel c dim pr ρ σ).trans
     (mul_le_mul_of_nonneg_left h (eventFactor_nonneg de fuel c dim pr))
 
 theorem bandReadsProb_zero_error (dim : Nat) (ws : List Nat) (v : Nat)

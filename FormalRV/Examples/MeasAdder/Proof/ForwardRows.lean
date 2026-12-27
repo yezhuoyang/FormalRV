@@ -142,7 +142,7 @@ theorem ma_vCas_value (x : Nat) :
         intro f
         have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hu : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
         fun f => evalF_mul_nat _ _ _ _ _ 3 M (evalF_lit_any _ _ _ _) (hpred f)
@@ -262,7 +262,7 @@ theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
   -- `n` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
   have hvn : ∀ (j : Nat) f, SExpr.evalF maDefs f (c.withVar "x" (j:ℂ)) (SExpr.var "n")
       = ((N : Nat) : ℂ) :=
-    fun j f => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+    fun j f => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "x" _ _ _ (3*N-1) (vCasNat N)
     finalCxCascade_binders finalCxCascade_assumes finalCxCascade_ensures
     -- the band width — MONUS, so `requires 1 ≤ n` is what lets `valN_sub` fire
@@ -295,7 +295,7 @@ theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
     specTriple maFinalCxCascadeReq maDefs (F + (2*N+5)) c dim C := by
   rw [finalCxCascade_lower] at hC
   cases hC
-  simpa using finalCxCascade_correct F c dim N hNc hN1 hdim
+  simpa using! finalCxCascade_correct F c dim N hNc hN1 hdim
 
 /-- **THE ANTI-VACUITY WITNESS FOR THE ROW.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` could in
     principle be jointly unsatisfiable, and the row would still be green
@@ -408,7 +408,7 @@ theorem ma_vFwd_value (x : Nat) :
         intro f
         have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using h
+        simpa using! h
       have hidx : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.add (SExpr.sub (.var "m") (.lit 1)) (.lit 1)) = ((M+1:Nat):ℂ) :=
         fun f => evalF_add_nat _ _ _ _ _ M 1 (hpred f) (evalF_lit_any _ _ _ _)
@@ -592,7 +592,7 @@ theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hlm : cc.lookupVar "m" = (M : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hMc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hMc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvm : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "m") = ((M : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlm
@@ -790,7 +790,7 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hln
@@ -800,12 +800,12 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
       = ((J+1 : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using h
+    simpa using! h
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "n") (SExpr.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using h
+    simpa using! h
   have hWd : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
     fun f => evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (hvn f)

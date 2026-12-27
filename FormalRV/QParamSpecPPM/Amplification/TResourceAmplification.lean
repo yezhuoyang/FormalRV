@@ -60,7 +60,7 @@ theorem conditional_lipschitz {dim : Nat} (r : Nat)
     (hJ : ∀ σ τ, ‖J σ - J τ‖ ≤ B * ‖σ - τ‖) (σ τ : DensityMat dim) :
     ‖conditionalJ r J σ - conditionalJ r J τ‖ ≤
       conditionalFactor dim r B * ‖σ - τ‖ := by
-  simpa only [conditionalJ, conditionalFactor, conjBy, BaseUCom.proj_conjTranspose] using
+  simpa only [conditionalJ, conditionalFactor, conjBy, BaseUCom.proj_conjTranspose] using!
     branch_sum_lipschitz (BaseUCom.proj r dim true) (BaseUCom.proj r dim false) J B hB hJ σ τ
 
 noncomputable def positiveFactor (dim A ar a0 a1 B br b0 b1 : Nat) : ℝ :=

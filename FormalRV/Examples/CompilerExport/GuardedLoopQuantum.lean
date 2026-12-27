@@ -28,7 +28,7 @@ theorem preparation (count slot : Nat) (bound : slot < count * 2) (species : Mag
   have zero : block = 0 := by rw [single] at hb; omega
   subst block
   exact (FlatAncillaLayout.member "LogicalAncilla" (count * 2) _).mpr
-    ⟨rfl, by simpa using bound⟩
+    ⟨rfl, by simpa using! bound⟩
 
 theorem measurement (count slot : Nat) (bound : slot < count * 2) :
     AddressedExecution.checkAction code (count * 2) place (inventory count)
@@ -37,7 +37,7 @@ theorem measurement (count slot : Nat) (bound : slot < count * 2) :
     (FlatAncillaLayout.inventory_valid "LogicalAncilla" (count * 2))
   · simp [code, target]
   · intro a ha
-    have eq : a = ("LogicalAncilla", slot) := by simpa [addresses, address] using ha
+    have eq : a = ("LogicalAncilla", slot) := by simpa [addresses, address] using! ha
     subst a
     exact (FlatAncillaLayout.member "LogicalAncilla" (count * 2) _).mpr ⟨rfl, bound⟩
   · simp
@@ -53,14 +53,14 @@ theorem action_requirements (count : Nat) :
     have zero : block = 0 := by rw [single] at hb; omega
     subst block
     exact (FlatAncillaLayout.member "LogicalAncilla" (count * 2) _).mpr
-      ⟨rfl, by simpa using bound⟩
+      ⟨rfl, by simpa using! bound⟩
   have meas (slot : Nat) (bound : slot < count * 2) :
       PhysicalActionRequirements.Operands code (inventory count)
         [("LogicalAncilla", slot, 0, .z)] := by
     constructor
     · simp [code, target]
     · intro a ha
-      have eq : a = ("LogicalAncilla", slot) := by simpa [addresses, address] using ha
+      have eq : a = ("LogicalAncilla", slot) := by simpa [addresses, address] using! ha
       subst a
       exact (FlatAncillaLayout.member "LogicalAncilla" (count * 2) _).mpr ⟨rfl, bound⟩
     · simp
@@ -74,7 +74,7 @@ theorem action_requirements (count : Nat) :
   have hy := prep (i * 2 + 1) (by omega) .yState rfl
   have hm := meas (i * 2) (by omega)
   simpa [PhysicalActionRequirements.All, PhysicalActionRequirements.Leaf, bodyTree,
-    GuardedCycle.targetBody, factors, Nat.add_assoc] using
+    GuardedCycle.targetBody, factors, Nat.add_assoc] using!
       And.intro hp (And.intro hm (And.intro (And.intro hy True.intro) True.intro))
 
 theorem actions (count : Nat) : (GuardedTargetExecution.atoms (tree count)).all

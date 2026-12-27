@@ -40,7 +40,7 @@ theorem variable_eval (env : Environment) (offset : String → IdxExpr)
       simp [bindings, List.lookup, Environment.eval,
         ArtifactSurface.foldIndex_correct, nexpr_eval]
     · have different : (name == key) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
-      simpa [bindings, List.lookup, different] using ih
+      simpa [bindings, List.lookup, different] using! ih
 
 theorem accepted_shape (offset : String → IdxExpr) (formals : List String)
     (args : List IdxExpr) (actual : List (String × IdxExpr))
@@ -50,7 +50,7 @@ theorem accepted_shape (offset : String → IdxExpr) (formals : List String)
   unfold rebase at accepted
   split at accepted
   · rename_i valid
-    have pair : formals.length = args.length ∧ formals.Nodup := by simpa using valid
+    have pair : formals.length = args.length ∧ formals.Nodup := by simpa using! valid
     exact ⟨pair.1, pair.2, (Option.some.inj accepted).symm⟩
   · contradiction
 

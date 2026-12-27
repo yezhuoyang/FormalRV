@@ -80,7 +80,7 @@ theorem loop_physical_checked (count base : Nat) (positive : 0 < count) :
       change DynamicFileScope.checkBands 55 [(0, 1), (1, 7), (7, 55)] = true
       decide)
   simpa [ResourceComposition.schedule, ResourcePitch.band,
-    fun i ↦ physical_bands count base i positive] using h
+    fun i ↦ physical_bands count base i positive] using! h
 
 /-- Deleting the explicit helper preparation is rejected at every parameter valuation. -/
 theorem missing_plus_refused (count base trip : Nat) :

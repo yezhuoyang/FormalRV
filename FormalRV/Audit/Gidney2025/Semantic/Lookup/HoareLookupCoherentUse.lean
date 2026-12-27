@@ -36,7 +36,7 @@ theorem state_spectator (v : String → Nat) (a y q : Nat) (hq : q ∉ owned v t
       (∀ j < records v, q ≠ v "cb" + j) := by
     simpa only [owned, ite_true, List.mem_append, strideWires, List.mem_map,
       List.mem_range, Nat.one_mul, not_or, not_exists, not_and, ne_eq, eq_comm,
-      and_assoc] using hq
+      and_assoc] using! hq
   exact state_off v a y q hs.2.1 hs.1
 
 /-- the record band the release measures: owned on entry, unnamed on exit -/

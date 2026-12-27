@@ -236,7 +236,7 @@ variable {dim : Nat}
 
 theorem psd_smul {A : Square dim} (h : A.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
     ((r : ℂ) • A).PosSemidef :=
-  h.smul (Complex.nonneg_iff.mpr ⟨by simpa using hr, by simp⟩)
+  h.smul (Complex.nonneg_iff.mpr ⟨by simpa using! hr, by simp⟩)
 
 theorem obs_herm {O : Square dim} (h : Obs O) : Oᴴ = O := by
   have := h.1.1
@@ -271,7 +271,7 @@ theorem kok_psd (hKh : Kᴴ = K) {r : ℝ} (hKK : K * K = (r : ℂ) • 1) (hO' 
     (hs : s = 1 ∨ s = -1) : ((r : ℂ) • 1 - (s : ℂ) • (K * O' * K)).PosSemidef := by
   have hp : (1 - (s : ℂ) • O').PosSemidef := by
     rcases hs with rfl | rfl
-    · simpa using hO'.1
+    · simpa using! hO'.1
     · have e : (1 : Square dim) - ((-1 : ℝ) : ℂ) • O' = 1 + O' := by
         ext i j; simp
       rw [e]; exact hO'.2
@@ -326,7 +326,7 @@ theorem trace_le_of_bounds {D ρ : Square dim} {c : ℝ} (hc : 0 < c)
   have hn : ‖((1 / c : ℝ) : ℂ)‖ = 1 / c := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
   rw [hn] at this
-  have := (div_le_iff₀ hc).mp (by simpa [div_eq_inv_mul] using this)
+  have := (div_le_iff₀ hc).mp (by simpa [div_eq_inv_mul] using! this)
   linarith
 
 /-- **The error of replacing one unit quaternion by another**, seen by an observable. -/
@@ -396,7 +396,7 @@ theorem conj_bound (X : Pair dim) {u v : Quat} (hu : Quat.normSq u = 1)
     have t1 : ((r2 : ℂ) • (1 - ((-s : ℝ) : ℂ) • O')).PosSemidef := by
       have hp : (1 - ((-s : ℝ) : ℂ) • O').PosSemidef := by
         rcases hs' with h | h <;> rw [h]
-        · simpa using hO'.1
+        · simpa using! hO'.1
         · have e : (1 : Square dim) - ((-1 : ℝ) : ℂ) • O' = 1 + O' := by ext i j; simp
           rw [e]; exact hO'.2
       exact psd_smul hp hr2n
@@ -430,7 +430,7 @@ theorem conj_bound (X : Pair dim) {u v : Quat} (hu : Quat.normSq u = 1)
     have : 0 ≤ η := le_trans hr2n hr2η
     simp only [c]; positivity
   rw [htr]
-  refine trace_le_of_bounds hc (by simpa using hside 1 (Or.inl rfl)) ?_ hρ
+  refine trace_le_of_bounds hc (by simpa using! hside 1 (Or.inl rfl)) ?_ hρ
   have e : (c : ℂ) • 1 + ((X.qm w)ᴴ * O' * X.qm w - O') =
       (c : ℂ) • 1 - ((-1 : ℝ) : ℂ) • ((X.qm w)ᴴ * O' * X.qm w - O') := by
     ext i j; simp; ring

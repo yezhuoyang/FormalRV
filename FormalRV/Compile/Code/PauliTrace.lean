@@ -37,7 +37,7 @@ private theorem tensor_trace (n : Nat) (ps : List Pauli) (hp : ps.length = n) :
       cases ps with
       | nil => simp at hp
       | cons p ps =>
-          have hps : ps.length = n := by simpa using hp
+          have hps : ps.length = n := by simpa using! hp
           change Matrix.trace (Matrix.reindex finProdFinEquiv finProdFinEquiv
             (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
               (opsMat n (fun i ↦ pauliBQ ((ps[i]?).getD .I))) (pauliBQ p).toMatrix)) = _

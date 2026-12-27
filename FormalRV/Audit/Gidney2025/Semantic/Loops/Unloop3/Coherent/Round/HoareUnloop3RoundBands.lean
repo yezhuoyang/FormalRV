@@ -170,8 +170,8 @@ theorem rd_bands :
   have lit (fl n : Nat) := evalF_lit_any l3Defs fl ck n
   have hbw := bw2E_value (F + 1) ck w hw
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "dim") (lit _ 0) (vv _ "dim")
-  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "cb") (lit _ 0) (vv _ "cb")
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (w "dim") (lit _ 0) (vv _ "dim")
+  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (w "cb") (lit _ 0) (vv _ "cb")
   · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") hbw)
       (vv _ "dim")
   · apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
@@ -210,14 +210,14 @@ theorem rd_bands :
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (w s : ℂ) := by
       apply valN_var
-      simpa [Symbolic.Env.update, hs] using hwt s
+      simpa [Symbolic.Env.update, hs] using! hwt s
     have hcf : SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) cbFE = ((cbFN w : Nat) : ℂ) := by
       have hw' : ∀ s, (ck.withVar "t" (t : ℂ)).lookupVar s =
           (Symbolic.Env.update w "t" t s : ℂ) := hwt
       have := cbFE_value F _ (Symbolic.Env.update w "t" t) hw'
-        (by simpa [Symbolic.Env.update] using ha)
+        (by simpa [Symbolic.Env.update] using! ha)
         (by simpa [Symbolic.Env.update, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
-          bandWidth] using htop)
+          bandWidth] using! htop)
       rw [this]
       simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")

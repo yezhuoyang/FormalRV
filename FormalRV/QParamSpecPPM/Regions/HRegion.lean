@@ -47,7 +47,7 @@ theorem lowering (dim Q AB MB M : Nat) (hQ : Q < AB) (hAR : AB+3 ≤ MB)
     repeat' apply And.intro
     all_goals first | trivial | omega
   simpa only [command, clean, junk, leafJunk, hCellJunk, Nat.reduceMul,
-    Nat.add_zero, Nat.add_assoc, Nat.reduceAdd] using
+    Nat.add_zero, Nat.add_assoc, Nat.reduceAdd] using!
     hCell_encapsulates dim Q M AB MB (MB+1) (MB+2) (AB+1) (MB+3) (MB+4) (MB+5)
       (AB+2) (MB+6) (MB+7) (MB+8) hlt hnd
 
@@ -59,7 +59,7 @@ theorem leaf_preserves (dim AB MB k : Nat) (hk : k < 3) (hMB : MB+9 ≤ dim)
   apply qrJunk_keeps_clean (by omega) ?_ ρ hρ
   intro w hw
   exact ⟨hW w hw, by
-    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using hs w hw⟩
+    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using! hs w hw⟩
 
 theorem junk_preserves (dim AB MB : Nat) (hMB : MB+9 ≤ dim)
     (W : List Nat) (hW : ∀ w ∈ W, w < dim)

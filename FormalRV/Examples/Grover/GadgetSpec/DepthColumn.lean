@@ -470,7 +470,7 @@ theorem arrModify_sum : ∀ (a : Array Nat) (i : Nat), i < a.size →
     (a.modify i (· + 1)).toList.sum = a.toList.sum + 1 := by
   intro a i hi
   rw [show (a.modify i (· + 1)).toList = a.toList.modify i (· + 1) by simp]
-  exact listModify_sum a.toList i (by simpa using hi)
+  exact listModify_sum a.toList i (by simpa using! hi)
 
 theorem arrPush_sum : ∀ (a : Array Nat), (a.push 1).toList.sum = a.toList.sum + 1 := by
   intro a; simp
@@ -569,7 +569,7 @@ theorem stepPos : ∀ (st : FormalRV.Shor.Program.Layering.SchedSt) (op : Bool �
   intro st op hall
   rcases op with ⟨b, s⟩
   cases b
-  · simpa [FormalRV.Shor.Program.Layering.stepSched] using hall
+  · simpa [FormalRV.Shor.Program.Layering.stepSched] using! hall
   · simp only [FormalRV.Shor.Program.Layering.stepSched]
     split
     · split

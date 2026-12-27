@@ -79,7 +79,7 @@ theorem family_ops (width count : Nat) (f : Nat → Pauli) :
         ∏ i : Fin width, (f (width * p.val + i.val)).toMatrix
           (finFunctionFinEquiv.symm (blockAt r p) i)
           (finFunctionFinEquiv.symm (blockAt c p) i) := by
-    simpa only [Equiv.apply_symm_apply] using opsMat_basis_product width
+    simpa only [Equiv.apply_symm_apply] using! opsMat_basis_product width
       (fun i ↦ f (width * p.val + i)) (finFunctionFinEquiv.symm (blockAt r p))
         (finFunctionFinEquiv.symm (blockAt c p))
   simp_rw [he]
@@ -136,7 +136,7 @@ theorem ambient_absent (width n : Nat) (place : Nat → Nat)
   have hf : (List.range n).find? (fun i ↦ place i == j.val) = none := by
     apply List.find?_eq_none.mpr
     intro i hi
-    simpa using h i (List.mem_range.mp hi)
+    simpa using! h i (List.mem_range.mp hi)
   simp [pauliAt, ambient, j.isLt, hf]
 
 theorem onPort_signed (width count : Nat) (port : Fin count)
@@ -170,7 +170,7 @@ theorem onPort_signed (width count : Nat) (port : Fin count)
       have hd := congrArg (· / width) he
       have hp : port.val = block.val := by
         simpa [wire, Nat.mul_add_div hw, Nat.div_eq_of_lt hj,
-          Nat.div_eq_of_lt slot.isLt] using hd
+          Nat.div_eq_of_lt slot.isLt] using! hd
       exact hb (Fin.ext hp.symm)
 
 theorem onPort_axis (width count : Nat) (port : Fin count) (slot : Fin width)
@@ -188,7 +188,7 @@ theorem onPort_axis (width count : Nat) (port : Fin count) (slot : Fin width)
       have hd := congrArg (· / width) he
       have hp : port.val = block.val := by
         simpa [wire, Nat.mul_add_div hw, Nat.div_eq_of_lt i.isLt,
-          Nat.div_eq_of_lt slot.isLt] using hd
+          Nat.div_eq_of_lt slot.isLt] using! hd
       exact hb (Fin.ext hp.symm)
     simp [kindFn_single, hn, hb]
 

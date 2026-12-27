@@ -44,7 +44,7 @@ theorem AllocatedAs.forRange_bounded {cfg : Placement} {before bodyAfter : Curso
     obtain ⟨c, C, hc, hC, he⟩ := hbody k hk
     have heq : bodyCirc = c := (Prod.mk.inj (Option.some.inj (hsyntax.symm.trans hc))).1
     subst c
-    simpa only [A, hC, Option.getD_some] using And.intro hC he
+    simpa only [A, hC, Option.getD_some] using! And.intro hC he
   refine ⟨.forRange v lo hi bodyCirc,
     (List.range (hi.eval env ae - lo.eval env ae)).foldl
       (fun C k ↦ Com.useq C (A k)) Com.cskip,
@@ -79,7 +79,7 @@ theorem AllocatedAs.forRangeDown_bounded {cfg : Placement} {before bodyAfter : C
     obtain ⟨c, C, hc, hC, he⟩ := hbody k hk
     have heq : bodyCirc = c := (Prod.mk.inj (Option.some.inj (hsyntax.symm.trans hc))).1
     subst c
-    simpa only [A, hC, Option.getD_some] using And.intro hC he
+    simpa only [A, hC, Option.getD_some] using! And.intro hC he
   refine ⟨.forRangeDown v hi bodyCirc,
     (List.range (hi.eval env ae)).reverse.foldl (fun C k ↦ Com.useq C (A k)) Com.cskip,
     alloc_forRangeDown_of _ _ _ _ _ _ _ _ _ _ _ _ layout hsyntax, ?_, ?_⟩
@@ -112,7 +112,7 @@ theorem AllocatedAs.forRangeH_bounded {cfg : Placement} {before bodyAfter : Curs
     obtain ⟨c, C, hc, hC, he⟩ := hbody k hk
     have heq : bodyCirc = c := (Prod.mk.inj (Option.some.inj (hsyntax.symm.trans hc))).1
     subst c
-    simpa only [A, hC, Option.getD_some] using And.intro hC he
+    simpa only [A, hC, Option.getD_some] using! And.intro hC he
   refine ⟨.forRangeH v lo hi bodyCirc,
     (List.range (hi.eval env ae - lo.eval env ae)).foldr
       (fun k C ↦ Com.useq (A k) C) Com.cskip,
@@ -122,7 +122,7 @@ theorem AllocatedAs.forRangeH_bounded {cfg : Placement} {before bodyAfter : Curs
   · intro ρ
     have h := eval_foldl_congr _ A F (fun k hk ↦ (hA k (List.mem_range.mp hk)).2)
       Com.cskip Com.cskip (fun _ ↦ rfl) ρ
-    simpa only [StructuralApproximation.eval_foldl_eq_foldr, c_eval_skip] using h
+    simpa only [StructuralApproximation.eval_foldl_eq_foldr, c_eval_skip] using! h
 
 #verify_clean AllocatedAs.forRangeDown_bounded
 #verify_clean AllocatedAs.forRangeH_bounded

@@ -45,7 +45,7 @@ theorem pack_delta (env : Environment) (offset : FormalRV.QEC.Parametric.IdxExpr
     (fun item ↦ ((⟨item.1, depth⟩ : ScopedPortRelocation.Export), item.2))
   refine ⟨actual, ?_, ?_, ?_⟩
   · have shape := PortBarrierHistory.shape env markers writes
-    simpa only [actual, List.map_map, Function.comp_def] using
+    simpa only [actual, List.map_map, Function.comp_def] using!
       congrArg (fun xs ↦ xs.map (fun e ↦ (⟨e, depth⟩ : ScopedPortRelocation.Export)) ++ older)
         shape.symm
   · intro item member
@@ -57,7 +57,7 @@ theorem pack_delta (env : Environment) (offset : FormalRV.QEC.Parametric.IdxExpr
     obtain ⟨key, _, shape⟩ := List.mem_map.mp tagged
     rw [← shape] at valid ⊢
     exact valid
-  · simpa only [actual, ScopedPortHistory.writes, List.flatMap_map, Function.comp_def] using
+  · simpa only [actual, ScopedPortHistory.writes, List.flatMap_map, Function.comp_def] using!
       (PortBarrierHistory.apply env markers writes support initial).symm
 
 theorem returned (envs : Nat → Environment) (outside : Environment)
@@ -76,7 +76,7 @@ theorem returned (envs : Nat → Environment) (outside : Environment)
     have zero : outside.eval hi - outside.eval lo = 0 :=
       LoopPortReturn.literal outside (.sub hi lo) 0 empty
     intro final member
-    exact ⟨final, by simpa only [zero] using member, rfl,
+    exact ⟨final, by simpa only [zero] using! member, rfl,
       ScopedPortHistory.refl outside offset above final.family older final.addressing.ancilla⟩
   · intro final member
     obtain ⟨initial, initialMember, writes, family, support, same⟩ :=

@@ -60,7 +60,7 @@ theorem clean_overwrite_injective (dim n x y a b : Nat) (wire : Nat → Nat)
     · obtain ⟨k, hk, rfl⟩ := hw
       rw [hxc k hk, hyc k hk]
     · have ho : ∀ k < n, q ≠ wire k := fun k hk he ↦ hw ⟨k, hk, he⟩
-      simpa only [bandOverW_off _ _ _ _ _ ho] using same q hq
+      simpa only [bandOverW_off _ _ _ _ _ ho] using! same q hq
   · have hle : 2 ^ dim ≤ 2 ^ q := Nat.pow_le_pow_right (by decide) (by omega)
     rw [Nat.testBit_lt_two_pow (hx.trans_le hle), Nat.testBit_lt_two_pow (hy.trans_le hle)]
 

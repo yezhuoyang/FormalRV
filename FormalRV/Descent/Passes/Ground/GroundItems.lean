@@ -144,13 +144,13 @@ theorem Inst.seqAll_append {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} :
       Inst genv ae env (QParamPPMAST.seqAll Y) B →
       Inst genv ae env (QParamPPMAST.seqAll (X ++ Y)) (A ++ B)
   | [], Y, A, B, hA, hB => by
-      rw [Inst.nop_inv hA]; simpa using hB
-  | [x], Y, A, B, hA, hB => Inst.seqAll_cons (by simpa [QParamPPMAST.seqAll] using hA) hB
+      rw [Inst.nop_inv hA]; simpa using! hB
+  | [x], Y, A, B, hA, hB => Inst.seqAll_cons (by simpa [QParamPPMAST.seqAll] using! hA) hB
   | x :: x' :: X, Y, A, B, hA, hB => by
       obtain ⟨A1, A2, h1, h2, rfl⟩ := Inst.app_inv (a := x)
         (b := QParamPPMAST.seqAll (x' :: X)) hA
       have := Inst.seqAll_cons h1 (Inst.seqAll_append h2 hB)
-      simpa [List.append_assoc] using this
+      simpa [List.append_assoc] using! this
 
 /-- The rotations P4 leaves for a list of source runs. -/
 def rotsOf (ps : List Run) : List RotSym := ps.flatMap (fun r ↦ merged r.src)
@@ -251,7 +251,7 @@ theorem pend_gp (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : A
             exact Inst.seqAll_append hi1 hi2
           · rw [rotsOf_cons, groundBlock_append, scopedBlock_append, prep_append, finalMap_append]
             have := scopeL_append genv (F + 17) _ _ _ _ _ _ _ _ _ _ hs1 hs2
-            simpa [Nat.add_assoc] using this
+            simpa [Nat.add_assoc] using! this
           · rw [rotsOf_cons, blockAfter_append]; exact hst2
           · rw [rotsOf_cons, blockAfter_append, hb2, prep_append]; ring
           · rw [rotsOf_cons, blockAfter_append, scopedBlock_append, prep_append]
@@ -303,7 +303,7 @@ theorem meas_gp (gs : GadgetEnv) (cfg : Placement) (ae : ArrEnv) (hcfg : ClosedC
   exact ⟨_, _, ⟨1, fun g hg ↦ by
       obtain ⟨g, rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
       exact (pk g).source⟩,
-    by simpa [QParamPPMAST.seqAll, litE] using ha,
+    by simpa [QParamPPMAST.seqAll, litE] using! ha,
     OCapsule.of_exact (pk 0).region.to_exact invis_id hok⟩
 
 end Meas
@@ -402,7 +402,7 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
       · obtain ⟨F1, h1⟩ := h1s
         obtain ⟨F2, h2⟩ := h2s
         exact ⟨max F1 F2, fun F hF ↦ by
-          simpa using scopeL_append genv F _ _ _ _ _ _ _ _ _ _ (h1 F (le_of_max_le_left hF))
+          simpa using! scopeL_append genv F _ _ _ _ _ _ _ _ _ _ (h1 F (le_of_max_le_left hF))
             (h2 F (le_of_max_le_right hF))⟩
       obtain ⟨P1, S1, e1, he1, g1⟩ := hg1 (by omega) (by omega)
       obtain ⟨P2, X, e2, he2, ha2, hcap2, hsrc2⟩ := hg2 hB hR
@@ -423,9 +423,9 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
       · rw [e]; exact hcap.ideal_congr (c_eval_useq_fn _ _)
       · intro j hj
         rcases List.mem_cons.mp hj with rfl | hj
-        · simpa [X'] using g1.source
+        · simpa [X'] using! g1.source
         · have : j ≠ k := fun e ↦ hk (e ▸ hj)
-          simpa [X', this] using hsrc2 j hj
+          simpa [X', this] using! hsrc2 j hj
 
 end Loop
 

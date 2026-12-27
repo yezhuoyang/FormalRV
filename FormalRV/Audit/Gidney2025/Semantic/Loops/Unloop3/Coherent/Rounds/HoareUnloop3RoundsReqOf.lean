@@ -333,7 +333,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
         simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
       rw [hf]
       exact roundVal_write _ _ _ tanf hk2
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hTa
         (by simp only [Symbolic.Env.update, withU2]; simp; have := N.p_two; omega) hj
         (Tr.num.valA k hk addr ha) (Tr.num.valB k hk addr ha)
     · rw [allLt_iff_de _ _ _ _ _ _ _ vW]
@@ -345,8 +345,8 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
       rw [hf]
       obtain ⟨r1, r2, r3, r4⟩ := Tr.num.tabs k2 hk2
       exact tripTables_of _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
         hk2 hj Tr.num.mod_le ⟨r1, r2, r3, r4⟩
   have htop : SProp'.holds l3Defs fl ck
       (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb")) :=

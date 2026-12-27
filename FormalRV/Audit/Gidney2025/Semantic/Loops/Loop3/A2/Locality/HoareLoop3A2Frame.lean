@@ -41,10 +41,10 @@ theorem copy_avoids (v : String → Nat) (q : Nat) (h : Outside v q) (high : Boo
   · intro i hi
     cases high with
     | false => simpa only [HoareLoop3CopyContract.values, Bool.false_eq_true,
-        ite_false, Nat.one_mul] using h.address i (by change i < v "w3" at hi; omega)
+        ite_false, Nat.one_mul] using! h.address i (by change i < v "w3" at hi; omega)
     | true =>
       have hn : i < v "w3" := hi
-      simpa only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul, Nat.add_assoc] using
+      simpa only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul, Nat.add_assoc] using!
         h.address (v "w3" + i) (by omega)
 
 theorem record_ne (v : String → Nat) (q : Nat) (h : Outside v q)
