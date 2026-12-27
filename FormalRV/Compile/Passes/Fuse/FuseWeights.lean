@@ -41,8 +41,8 @@ theorem sum_regroup (J : List κ) (hJ : J.Nodup) (φ : ι → κ) (r : ι → �
             ((I.filter (fun i' ↦ decide (φ i' = j))).map r).sum • h j := by
         intro j
         by_cases hj : φ i = j
-        · simp [List.filter_cons, hj, add_smul]
-        · simp [List.filter_cons, hj]
+        · simp [hj, add_smul]
+        · simp [hj]
       simp only [hsplit]
       rw [List.sum_map_add]
       congr 1
@@ -75,8 +75,8 @@ theorem simR_reassign {ι κ : Type*} [DecidableEq κ] {R : SState lw → TState
       congr 1
       apply List.map_congr_left
       intro i _
-      simp only [Function.comp, Config.with_config, Config.with_quantum, h]
-      split <;> simp
+      by_cases hc : (tf (φ i)).config = c <;>
+        simp [Function.comp, Config.with_config, Config.with_quantum, h, hc]
     have hr : mix (J.map tf) c = (J.map h).sum := by
       simp only [mix, List.map_map]
       congr 1

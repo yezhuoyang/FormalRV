@@ -67,7 +67,9 @@ theorem run_natural
   | @frame ctx factors target hf =>
       exact leaf_natural c h block ctx (.frameP factors) _ _ rfl hs hf state
   | @conditional guardContext site frameContext factors pair target selector hf =>
-      simp only [SourceExecution.run, liftState]
+      simp only [SourceExecution.run]
+      have hrec : (liftState (observation c h block) state).records = state.records := rfl
+      rw [hrec]
       split
       · exact leaf_natural c h block frameContext (.frameP factors) _ _ rfl hs hf state
       · rfl

@@ -50,7 +50,8 @@ theorem selected_block (w : Nat) (resource : Space (Fin (2 ^ w)) (arity species)
   change BlockFamilyPermutation.coordinates _ _
     (Equiv.cast (congrArg (Space (Fin (2 ^ w))) hd) _)
       (finCongr hd _) = _
-  rw [coordinates_cast, BlockFamilyPermutation.isolate_selected]
+  rw [coordinates_cast]
+  exact BlockFamilyPermutation.isolate_selected _ resource rest i
 
 def wire (layout : layoutValid width code.n place inventory = true)
     (i : Fin (arity species)) (slot : Fin code.n) : Fin width :=

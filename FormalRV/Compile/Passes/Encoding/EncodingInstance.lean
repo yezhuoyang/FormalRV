@@ -73,8 +73,8 @@ theorem groundWord_data {dc lw k : Nat} {f : GroundFactor} (hf : f.1 ≠ "Logica
 /-- Without room past the data wires, no logical-ancilla factor names a wire. -/
 theorem groundWord_anc_none {dc lw k : Nat} (hdl : lw ≤ dc) {f : GroundFactor}
     (hf : f.1 = "LogicalAncilla") : groundWord dc lw k f = none := by
-  simp only [groundWord, ite_eq_left hf, ancWire]
-  rw [ite_eq_right (by omega)]
+  simp only [groundWord, ite_eq_left hf]
+  rw [ite_eq_right (by unfold ancWire; omega)]
 
 /-- Each factor of a valid target: its representative intertwines its logical word. -/
 theorem factors_intertwine (c : CertifiedCodeBlock.Certificate code) :
@@ -259,10 +259,11 @@ theorem groundWord_norm {cd ca : Nat} {f : GroundFactor} {w : Word}
   rw [groundWord_data hne]
   obtain ⟨fam, blk, j, kind⟩ := f
   by_cases hfam : fam = "LogicalAncilla"
-  · simp only [groundWord, hfam, ite_true, ancWire] at h
+  · simp only [groundWord, hfam, ite_true] at h
     split at h
     · rename_i hlt
-      simp only [Option.some.injEq] at h
+      simp only [ancWire] at hlt
+      simp only [ancWire, Option.some.injEq] at h
       subst h
       simp only [normF, hfam, ite_true]
       have heq : (cd + blk) * code.k + j = code.k * cd + blk * code.k + j := by ring

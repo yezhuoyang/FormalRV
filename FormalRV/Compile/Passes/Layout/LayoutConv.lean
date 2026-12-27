@@ -229,8 +229,8 @@ theorem stmt_c (i : Stmt) : stmt M env (cStmt i) = stmt M env i := by
       cases m with
       | none => rfl
       | some m =>
-          simp only [cStmt, Option.map_some, cMerged, cBand, stmt, physAt_ce, logicalOf_c,
-            eval_ce, recAt_ce, Env.mergedTarget, target_c]
+          simp only [cStmt, Option.map_some, cMerged, cBand, stmt, physAt_ce, eval_ce, recAt_ce,
+            Env.mergedTarget, target_c]
   | extract r x =>
       cases x with
       | none => rfl
@@ -240,6 +240,7 @@ theorem stmt_c (i : Stmt) : stmt M env (cStmt i) = stmt M env i := by
           cases seam <;> cases eparents <;>
             simp only [cStmt, Option.map_some, Option.map_none, cExtract, cBand, stmt, target_c,
               Env.extractParents, eval_ce, synAt_ce]
+          rfl
   | split x =>
       cases x with
       | none => rfl

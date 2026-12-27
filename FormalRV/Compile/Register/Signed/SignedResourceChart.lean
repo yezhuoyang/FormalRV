@@ -68,7 +68,8 @@ theorem zero_column (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k)
   | tState | yState =>
     change c.block.matrix i (SignedResourceObservation.logicalSplit hk (0, j)) * 1 =
       c.block.matrix i (CanonicalDelivery.slot hk j)
-    rw [SignedResourceObservation.logicalSplit_zero, mul_one]
+    exact (mul_one _).trans
+      (congrArg (c.block.matrix i) (SignedResourceObservation.logicalSplit_zero hk j))
   | cczState =>
     let p := SignedCCZObservation.tripleIndex.symm i
     let l := (SignedCCZObservation.tripleIndex (n := 2)).symm j

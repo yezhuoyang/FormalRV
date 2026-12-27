@@ -322,7 +322,6 @@ theorem projHalf_neg (A : Matrix (Fin 2) (Fin 2) ℂ) (b : Bool) :
   cases b
   · simp [projHalf]
   · simp [projHalf]
-    module
 
 /-- `J` on the multiples of one column. -/
 theorem J_smul_col (C : Matrix (Fin 2) (Fin 2) ℂ) (α β : ℂ) :
@@ -452,8 +451,11 @@ theorem offWire_eigP {y : Fin n} (h : OffWire n y A) : OffWire n y (eigP A) :=
   OffWire.smul _ (OffWire.add OffWire.one h)
 
 omit x in
-theorem offWire_eigM {y : Fin n} (h : OffWire n y A) : OffWire n y (eigM A) :=
-  OffWire.smul _ (OffWire.add OffWire.one (by simpa using! OffWire.smul (-1) h))
+theorem offWire_eigM {y : Fin n} (h : OffWire n y A) : OffWire n y (eigM A) := by
+  have e : eigM A = (1 / 2 : ℂ) • (1 + (-1 : ℂ) • A) := by
+    rw [eigM, neg_one_smul, sub_eq_add_neg]
+  rw [e]
+  exact OffWire.smul _ (OffWire.add OffWire.one (OffWire.smul (-1) h))
 
 /-- The data operator of a surgery branch, before its frames. -/
 noncomputable def surgG (a b e : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
@@ -665,15 +667,15 @@ theorem inject_density (hP : P * P = 1) (hPy : OffWire n y P) (W : Fin 1 → Fin
           (injAmp a b * star (injAmp a b))) •
           (Q * (wireOp n y CX * σ * (wireOp n y CX)ᴴ) * Qᴴ)) := by
         rw [hKW, hKC]
-        congr 1
+        refine congrArg (reset0 n y) ?_
         simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
           Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        congr 1
+        refine congrArg₂ _ ?_ rfl
         ring
     _ = (1 / 4 : ℂ) • (Q * σ * Qᴴ) := by
         rw [reset0_smul, reset0_conj hQ (OffWire.conjTranspose hQ), reset0_col, injAmp_norm]
         rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul]
-        congr 1
+        refine congrArg₂ _ ?_ rfl
         have h2 : ((Real.sqrt 2 : ℂ)⁻¹ * star ((Real.sqrt 2 : ℂ)⁻¹)) = 1 / 2 := by
           rw [show star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ by simp]
           rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
