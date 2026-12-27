@@ -216,6 +216,15 @@
     "level": "layer"
   },
   {
+    "name": "Lean tests",
+    "paths": "FormalRVTest/**",
+    "status": "active",
+    "purpose": "The test library that `lake test` builds (`testDriver` in lakefile.toml): every module under FormalRVTest/ is one test, and it passes when it builds. A test may declare an axiom or leave a `sorry` to show that a check rejects it; the library may not. Verifier/ProofGate.lean tests `#verify_clean`.",
+    "add_here": "The test of FormalRV/<path>.lean is FormalRVTest/<path>.lean. A test states what it expects with `#guard_msgs`, `#guard` or a check command, so that a wrong result fails the build.",
+    "entry_points": "lake test; FormalRVTest/Verifier/ProofGate.lean",
+    "level": "layer"
+  },
+  {
     "name": "Passes: verified .qppm->.qec pass chain (current generation)",
     "paths": "FormalRV/Compile/Passes/*.lean, FormalRV/Compile/Passes/StreamZ/*.lean",
     "status": "core",

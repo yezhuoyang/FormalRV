@@ -3,59 +3,58 @@ import Lean
 /-!
 # The `#verify_clean` proof gate
 
-This module defines the command `#verify_clean foo`, which succeeds exactly when `foo` is proved using
-only the standard kernel axioms in `allowedAxioms` (`propext`, `Classical.choice`, `Quot.sound`) and
-otherwise fails the build. It inspects the transitive axiom set of the declaration, so a proof that uses
-`sorry` or an extra axiom is rejected. Self-tests check that the gate accepts a clean proof
-(`clean_example`) and rejects an unproven one.
+`#verify_clean foo` succeeds exactly when `foo` is proved from the standard axioms in `allowedAxioms`
+(`propext`, `Classical.choice`, `Quot.sound`), and otherwise fails the build. It reads the transitive
+axiom set of the declaration, so a proof that uses `sorry` or another axiom is rejected.
+
+In the editor an accepted declaration is reported with the axioms it uses. A build prints nothing for an
+accepted declaration unless `verify_clean.verbose` is set.
+
+`FormalRVTest/Verifier/ProofGate.lean` tests the gate. The claims it must reject are an axiom and a
+`sorry`, so the test is outside the library.
 -/
 
 open Lean Elab Command
 
 namespace FormalRV.Verifier
 
-/-- The ONLY axioms a verification-clean proof may transitively depend on.
-    These are the standard classical-logic kernel axioms; everything else — most importantly
-    `sorryAx` and any project `axiom` — is rejected. -/
+/-- The axioms a proof may depend on: the three standard ones. Every other axiom is rejected: `sorryAx`,
+    an axiom of the project, and the axiom that each `native_decide` adds. -/
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- `#verify_clean foo`: ACCEPT iff `foo` depends only on `allowedAxioms`; otherwise a hard
-    error (build fails).  The verifier rejects incomplete / cheating submissions. -/
+register_option verify_clean.verbose : Bool := {
+  defValue := false
+  descr := "`#verify_clean` and `#verify_rejects` report every declaration they pass, also in a build"
+}
+
+/-- The axioms `declName` depends on, and the ones among them that are not in `allowedAxioms`. -/
+def axiomsOf (declName : Name) : CommandElabM (Array Name × Array Name) := do
+  let axioms ← collectAxioms declName
+  return (axioms, axioms.filter (!allowedAxioms.contains ·))
+
+/-- Report a passed check: always in the editor, in a build only under `verify_clean.verbose`. -/
+def reportPassed (message : MessageData) : CommandElabM Unit := do
+  let options ← getOptions
+  if Elab.inServer.get options || verify_clean.verbose.get options then
+    logInfo message
+
+/-- `#verify_clean foo` succeeds when `foo` depends only on `allowedAxioms`, and is an error otherwise. -/
 elab "#verify_clean " name:ident : command => do
   let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo name
-  let axs ← collectAxioms declName
-  let bad := axs.filter (fun a => !allowedAxioms.contains a)
-  if bad.isEmpty then
-    logInfo m!"✓ verifier ACCEPTS `{declName}`  (axioms: {axs.toList})"
-  else
-    throwError m!"✗ verifier REJECTS `{declName}`: depends on disallowed axiom(s) {bad.toList}.\n\
-      A complete, sorry-free, axiom-free proof of the WHOLE obligation is required — \
-      the verifier does not accept partial or hand-wavy submissions."
+  let (axioms, disallowed) ← axiomsOf declName
+  unless disallowed.isEmpty do
+    throwError "✗ verifier rejects `{declName}`: it depends on {disallowed.toList}.\n\
+      A proof may rest only on {allowedAxioms}: no `sorry` and no other axiom."
+  reportPassed m!"✓ verifier accepts `{declName}` (axioms: {axioms.toList})"
 
-/-- `#verify_rejects foo`: the DUAL regression check — succeeds iff `foo` WOULD be rejected
-    (depends on a disallowed axiom / `sorryAx`), errors if `foo` is actually clean.  Lets the
-    verifier's rejection behaviour be tested without failing the build. -/
+/-- `#verify_rejects foo` is the dual check, for testing the gate: it succeeds when `#verify_clean foo`
+    would be an error, and is an error when `foo` is clean. -/
 elab "#verify_rejects " name:ident : command => do
   let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo name
-  let axs ← collectAxioms declName
-  let bad := axs.filter (fun a => !allowedAxioms.contains a)
-  if bad.isEmpty then
-    throwError m!"#verify_rejects FAILED: `{declName}` is verification-clean (would be ACCEPTED)."
-  else
-    logInfo m!"✓ verifier correctly REJECTS `{declName}`  (disallowed: {bad.toList})"
+  let (_, disallowed) ← axiomsOf declName
+  if disallowed.isEmpty then
+    throwError "`#verify_rejects` failed: `{declName}` depends only on {allowedAxioms}, so the verifier \
+      accepts it."
+  reportPassed m!"✓ verifier rejects `{declName}`, as expected (it depends on {disallowed.toList})"
 
 end FormalRV.Verifier
-
-/-! ## Self-tests: the gate accepts a clean proof and rejects an unproven one. -/
-
-namespace FormalRV.Verifier.SelfTest
-
-theorem clean_example : 1 + 1 = 2 := rfl
-#verify_clean clean_example          -- ✓ accepted (axiom-free)
-
-/-- Test fixture (unused anywhere): a claim asserted as an `axiom` instead of proved — the kind
-    of "cheat" the verifier must reject. -/
-private axiom unproven_fixture : (2 : Nat) + 2 = 4
-#verify_rejects unproven_fixture     -- ✓ correctly rejected (a real proof is required)
-
-end FormalRV.Verifier.SelfTest
