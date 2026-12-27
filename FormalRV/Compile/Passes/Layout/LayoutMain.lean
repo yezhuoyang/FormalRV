@@ -54,7 +54,6 @@ def CallsOK (bound : Nat) : Prop :=
 def dataWiring (dc lw : Nat) : Wiring lw lw :=
   ⟨fun e ↦ if e.val < dc then some e else none, by
     intro e f w h1 h2
-    simp only at h1 h2
     split at h1 <;> split at h2 <;> simp_all⟩
 
 /-- With no source ports, the view before any preparation is the identity. -/

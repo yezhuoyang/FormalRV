@@ -399,8 +399,8 @@ theorem progOKB_prepCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : Var
     (hr : (GExpr.add cfg.mBase s.base).eval env ae + 2 < dim) :
     progOKB cfg s ae dim env (.prepMagic .cczState a) = true := by
   simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
-  simp [progOKB, locShape, isLeaf, allocCircAt, prepCirc, Circ.mzInto, circOKB,
-    FormalRV.Symbolic.NExpr.eval]
+  simp [progOKB, locShape, isLeaf, allocCircAt, prepCirc, Circ.mzInto, circOKB]
+  simp only [FormalRV.Symbolic.NExpr.eval]
   omega
 
 /-- A `|AutoCCZ>` preparation: the nine ancillas `ancBase + a + i` and the nine reset records
@@ -410,8 +410,8 @@ theorem progOKB_prepAutoCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env :
     (hr : (GExpr.add cfg.mBase s.base).eval env ae + 8 < dim) :
     progOKB cfg s ae dim env (.prepAutoCcz a) = true := by
   simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
-  simp [progOKB, locShape, isLeaf, allocCircAt, prepAutoCirc, autoPairCirc, Circ.mzInto, circOKB,
-    FormalRV.Symbolic.NExpr.eval]
+  simp [progOKB, locShape, isLeaf, allocCircAt, prepAutoCirc, autoPairCirc, Circ.mzInto, circOKB]
+  simp only [FormalRV.Symbolic.NExpr.eval]
   omega
 
 /-- A record parity: the fresh destination wire `mBase + base` and every source record on the
