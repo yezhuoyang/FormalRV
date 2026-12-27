@@ -44,6 +44,7 @@ def action : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) → Fin (2 ^ n) → F
       let low := single (f 0) split.2
       (finProdFinEquiv (high.1, low.1), high.2 * low.2)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem action_entry (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (i j : Fin (2 ^ n)) :
     exactOps n f i j = if i = (action n f j).1 then (action n f j).2 else 0 := by
   induction n generalizing f with

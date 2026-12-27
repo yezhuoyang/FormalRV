@@ -115,7 +115,7 @@ theorem declared_checks_fixed (c : FormalRV.QEC.StabilizerCode) (p : PauliString
   rw [declared_checks c p hc hp connection bare] at hs
   obtain ⟨T, hT, he⟩ := List.mem_map.mp hs
   rw [← he, ← map_mul]
-  congr 1
+  refine congrArg (flatten c.n) ?_
   apply ReachableMergeSigns.checks_fixed _ _ ρ hinv _ connection bare T hT
   intro U hU
   obtain ⟨Q, hQ, rfl⟩ := List.mem_map.mp hU

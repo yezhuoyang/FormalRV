@@ -92,6 +92,7 @@ theorem grounded_product (code : CodeBlock)
   simp only [OperatorModel.product, ← List.prod_eq_foldl, product, List.map_map,
     Function.comp_def, ExecutionEncoding.logicalModel]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem checkLeaf_sound (code : CodeBlock) (addressing : Addressing)
     (w : ExecutionEncoding.Witness physicalWidth logicalWidth) (dataCapacity : Nat)
     (ctx : Instrument.Context) (program : QParamPPMAST)

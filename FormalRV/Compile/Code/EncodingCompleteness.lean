@@ -106,7 +106,6 @@ def Codespace (code : CodeBlock) (v : Fin (2 ^ code.n) → ℂ) : Prop :=
 theorem Certificate.projector_fixed (c : Certificate code) (v : Fin (2 ^ code.n) → ℂ)
     (hv : Codespace code v) : (c.encoder.matrix * c.encoder.matrix.conjTranspose) *ᵥ v = v := by
   have h := congrArg (fun M ↦ M *ᵥ v) c.scaled_projector
-  dsimp only at h
   rw [Matrix.smul_mulVec, projectorSum_fixed code.n code.stabs v hv] at h
   funext i
   apply mul_left_cancel₀ (pow_ne_zero code.stabs.length (by norm_num : (2 : ℂ) ≠ 0))

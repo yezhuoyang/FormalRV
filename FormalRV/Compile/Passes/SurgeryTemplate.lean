@@ -136,6 +136,7 @@ theorem mergeSchedule_succ (P : Matrix d d ℂ) (o k : Nat) :
        ((1 : Matrix d d ℂ) ⊗ₖ X1, Config.writeRec (o + 2 * k + 1))] := by
   simp [mergeSchedule, List.range_succ, List.flatMap_append]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- One further round on a branch already holding `Π_b ρ Π_b ⊗ |+⟩`. -/
 theorem round_on_branch (P ρ : Matrix d d ℂ) (hP : P.conjTranspose = P) (hInv : P * P = 1)
     (c : Config) (o k : Nat) (b : Bool) :
@@ -150,6 +151,7 @@ theorem round_on_branch (P ρ : Matrix d d ℂ) (hP : P.conjTranspose = P) (hInv
   cases b <;>
     simp [mix_cons, mergeConfig, mergedRecords, Config.writeRec, Config.with, State.config]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The first round turns one branch into the two measurement branches. -/
 theorem first_round (P ρ : Matrix d d ℂ) (hP : P.conjTranspose = P) (c : Config) (o : Nat) :
     mix ((Kernel.schedule (mergeSchedule P o 1)).apply (c.with (ρ ⊗ₖ plusState))) =

@@ -263,6 +263,7 @@ theorem preparation_natural (logical : LogicalModel L) (services : DeliveryModel
   congr 3
   exact he.symm
 
+set_option backward.isDefEq.respectTransparency false in
 theorem ordinaryAtom_natural (logical : LogicalModel L) (physical : OperatorModel P)
     (code : FormalRV.QParamQEC.Syntax.CodeBlock) (decls : List (String × String × Nat))
     (services : DeliveryModel P) (observations : Ports → Kraus P L) (ports : Ports)

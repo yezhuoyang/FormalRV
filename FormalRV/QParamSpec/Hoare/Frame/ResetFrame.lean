@@ -370,7 +370,7 @@ theorem satCells_of_forgetRest {dim : Nat} (L : List (Nat × Bool)) (rs : List N
   have hvec : ∀ x : Fin (2 ^ dim) → ℂ, (ρ * Q) *ᵥ x = 0 := by
     intro x
     rw [← Matrix.mulVec_mulVec]
-    apply (hρ.dotProduct_mulVec_zero_iff (Q *ᵥ x)).mp
+    apply hρ.dotProduct_mulVec_zero_iff.mp
     rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
       Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, hQH, hS0, Matrix.vecMul_zero,
       zero_dotProduct]

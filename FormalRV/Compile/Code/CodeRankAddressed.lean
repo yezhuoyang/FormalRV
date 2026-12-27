@@ -169,7 +169,6 @@ theorem addressed_merged_logical_count (c : CodeRankCertificate.Certificate code
   rw [merged_block_rank (Blocks fs) c.witness c.valid target dual h]
   simp only [Fintype.card_fin]
   have hr := congrArg ((AddressedPauliMatrix.addresses fs).length * ·) c.rank_correct
-  dsimp only at hr
   rw [Nat.mul_add, c.witness.finrank c.valid] at hr
   omega
 

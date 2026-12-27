@@ -67,7 +67,7 @@ theorem ket_normalized (species : MagicSpecies) :
         Fin.sum_univ_two] using! normalized_phases 2 (by decide) _ hphase
   | cczState =>
       exact normalized_phases 8 (by decide) (fun i ↦ if i.val = 7 then -1 else 1)
-        (by intro i; dsimp only; split <;> simp)
+        (by intro i; split <;> simp)
 
 variable {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
 
