@@ -658,7 +658,7 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h
         · rw [h, decide_eq_false hw]; rfl
         · rw [h, decide_eq_false hw]; rfl
-        · rw [h]
+        · rw [h]; rfl
 
 /-- **The encoding is `false` above the register.**  Every wire at or past `3*(bits+1)` reads
     `false`, which is what lets §11b peel any ancilla factor a row tensors on.  Stated on
@@ -673,7 +673,7 @@ theorem adder_input_F_false_above (bits x w : Nat) (hw : 3*bits + 3 ≤ w) :
   rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h
   · rw [h, decide_eq_false hdiv]; rfl
   · rw [h, decide_eq_false hdiv]; rfl
-  · rw [h]
+  · rw [h]; rfl
 
 theorem maRegister_false_above (de : DefEnv) (F : Nat) (c : Ctx) (bits x w : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
