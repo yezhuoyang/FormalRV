@@ -204,9 +204,9 @@ let () =
   Printf.bprintf b "\n/-- The primes increase strictly from above `0` to `%d`. -/\n\
     theorem primes_seg : Seg 0 primes %d := by\n  simp only [primes, certs_def, List.map_append]\n  exact %s\n\n"
     (last_prime (nc - 1)) (last_prime (nc - 1)) (chain (nc - 1));
-  Printf.bprintf b "/-- ★ The residue-system primes increase strictly. -/\n\
+  Printf.bprintf b "/-- The residue-system primes increase strictly. -/\n\
     theorem primes_strict : primes.Pairwise (· < ·) := primes_seg.2.2\n\n\
-    /-- ★ An index is determined by its prime. -/\n\
+    /-- An index is determined by its prime. -/\n\
     theorem primes_getD_inj : ∀ i < %d, ∀ k < %d,\n    primes.getD i 0 = primes.getD k 0 → i = k := by\n  \
     intro i hi k hk h\n  have hn : primes.Nodup := primes_strict.imp (fun h => ne_of_lt h)\n  \
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,\n    \
