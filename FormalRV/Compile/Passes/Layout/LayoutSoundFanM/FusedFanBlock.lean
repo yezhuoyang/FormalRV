@@ -410,8 +410,10 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
     rw [hKf, Kernel.apply_andThen, Kernel.apply_andThen, branch_conj_apply, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, branch_conj_apply, List.flatMap_cons, List.flatMap_nil,
       List.append_nil, branch_conj_apply]
-    simp only [Config.with_config, Config.with_quantum, Config.with_records, State.config_records]
-    rw [hv, frame_encoded E hPcV, frame_encoded E hPtV, frame_encoded E hPtV]
+    rw [hv, frame_encoded E hPcV, Config.with_quantum, Config.with_quantum,
+      frame_encoded E hPtV, frame_encoded E hPtV]
+    simp only [Config.with_config, Config.with_records, State.config_records]
+    rfl
   have hO₂ : env.recAt (Γ.cur.fused₂ π₁ reserve₁).records =
       env.recAt Γ.cur.records + 2 * π₁.rounds := by
     simp only [Env.recAt, Cursors.fused₂, Cursors.fused₁, Cursors.advance, Env.eval_add,

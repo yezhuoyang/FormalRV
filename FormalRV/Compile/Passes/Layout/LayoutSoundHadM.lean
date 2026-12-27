@@ -95,8 +95,7 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
         rw [hN] at hvq
         simp only at hvq ⊢
         split_ifs at hvq with hh
-        · rw [ite_eq_left hh]; simp [dataWire, hN]
-        all_goals first | done | (cases hvq)
+        · simp [dataWire, hN, hh]
   have hmir' : ∀ x ∈ h.records, x.reg ∉ Γ.mirror := by
     intro x hx hm
     have := List.all_eq_true.mp hmir x hx
@@ -518,9 +517,9 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       List.flatMap_nil, List.append_nil, branch_conj_apply, List.flatMap_cons, List.flatMap_nil,
       List.append_nil, Kernel.apply_andThen, branch_conj_apply, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, branch_conj_apply]
-    simp only [Config.with_config, Config.with_quantum, Config.with_records, State.config_records]
-    rw [hv, frame_encoded E hPmV, frame_encoded E hPmV, frame_encoded E hPqV,
-      frame_encoded E hPqV]
+    rw [hv, frame_encoded E hPmV, Config.with_quantum, Config.with_quantum, Config.with_quantum,
+      frame_encoded E hPmV, frame_encoded E hPqV, frame_encoded E hPqV]
+    simp only [Config.with_config, Config.with_records, State.config_records]
   set r4f : Bool × Bool → Bool → Bool → Nat → Bool := fun p γ e ↦
     readoutRecords (rec3 p γ) (env.recAt (c₄.readoutBand w).lo) w e with hr4f
   have hpar : ∀ (p : Bool × Bool) (γ e : Bool),
