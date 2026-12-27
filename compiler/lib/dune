@@ -1,6 +1,38 @@
+; The compiler as one library, `Formalrv_compile`: every module of the layers below under its own name.
+; The modules live in one library per folder (formalrv_<folder>), and a library uses only the ones its
+; `libraries` field names, so the folders form layers:
+;
+;   parallel, expr, syntax, algebra, inputs, qec_admission, prog_to_qppm, qppm_to_qec, qppm_passes,
+;   qec_to_sys, legacy_r2, export, sys_to_stim
+;
+; A new module goes in the folder of its subject and nothing else is written for it: `formalrv_compile.ml`
+; is generated from the folders' contents, as aliases only (`-no-alias-deps`), so a program that opens
+; `Formalrv_compile` links the modules it uses and no others.
+(env
+ (_ (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a))))
+
 (library
  (name formalrv_compile)
- (libraries unix zarith)
- (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a)))
+ (modules formalrv_compile)
+ (libraries formalrv_parallel formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs
+  formalrv_qec_admission formalrv_prog_to_qppm formalrv_qppm_to_qec formalrv_qppm_passes formalrv_qec_to_sys
+  formalrv_legacy_r2 formalrv_export formalrv_sys_to_stim)
+ (flags (:standard -no-alias-deps -w -49)))
 
-(include_subdirs unqualified)
+(rule
+ (targets formalrv_compile.ml)
+ (deps
+  (glob_files parallel/*.ml)
+  (glob_files expr/*.ml)
+  (glob_files syntax/*.ml)
+  (glob_files algebra/*.ml)
+  (glob_files inputs/*.ml)
+  (glob_files qec_admission/*.ml)
+  (glob_files prog_to_qppm/*.ml)
+  (glob_files qppm_to_qec/*.ml)
+  (glob_files qppm_passes/*.ml)
+  (glob_files qec_to_sys/*.ml)
+  (glob_files legacy_r2/*.ml)
+  (glob_files export/*.ml)
+  (glob_files sys_to_stim/*.ml))
+ (action (with-stdout-to %{targets} (run %{exe:umbrella/umbrella.exe} %{deps}))))

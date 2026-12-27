@@ -132,17 +132,25 @@ assumptions, not derived.
 
 ## Source layout
 
-| Folder | Holds |
-|---|---|
-| `lib/syntax`, `lib/expr`, `lib/inputs` | Readers and printers of the four languages, symbolic expressions, machine and contract inputs |
-| `lib/prog_to_qppm` | `.prog` → `.qppm` |
-| `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites |
-| `lib/qppm_to_qec` | `.qppm` → `.qec`: the verified pass chain (`lower_*`), R1 and the surgery generators |
-| `lib/qec_admission` | `.qec` admission: surgery certificates and their algebra |
-| `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc_*`, passes P0–P7) |
-| `lib/legacy_r2` | The earlier lowering R2 behind `bin/qec_sys`, kept for the tests that still call it; no new work goes here |
-| `lib/sys_to_stim` | Noisy Stim circuits from `.sysprog` gadgets ([STIM_LER_EXPORT.md](../docs/design/STIM_LER_EXPORT.md)) |
-| `lib/export`, `lib/parallel` | Lean exports of compiled artifacts; the worker pool |
+`lib/` is one dune library per folder, `formalrv_<folder>`. A folder uses only the folders that its `dune`
+file names, so the rows below are layers: a folder uses folders above it in the table and none below.
+Programs open `Formalrv_compile`, which names every module of every layer (`lib/dune` generates it).
+
+| Folder | Holds | Uses |
+|---|---|---|
+| `lib/parallel` | The worker pool | |
+| `lib/expr` | Index expressions: the type, comparison, and the call to the verified normaliser `nexpr_canon` | |
+| `lib/syntax` | Syntax trees, readers and printers of the four languages; code, machine and specification declarations; the staged compiler's intermediate language | `expr` |
+| `lib/algebra` | Decision procedures the stages share: linear forms, the prover of index equalities and inequalities, intervals, the stabilizer tableau, Pauli rows, transversal-gate certificates | `expr`, `syntax` |
+| `lib/inputs` | Machine and contract inputs: factories, decoders, premises, service ports, table delivery, lifted-product codes | `expr`, `syntax`, `algebra` |
+| `lib/qec_admission` | `.qec` admission: scope, capacity and surgery certificates, the layout of codes on logical wires | the four above but `parallel` |
+| `lib/prog_to_qppm` | `.prog` → `.qppm` | `expr`, `syntax` |
+| `lib/qppm_to_qec` | `.qppm` → `.qec`: the verified pass chain (`lower_*`), R1, the surgery generators and the source analyses they run | all above but `parallel` |
+| `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites | all above but `parallel`, `inputs` |
+| `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc_*`, passes P0–P7) | all above but `prog_to_qppm`, `qppm_passes` |
+| `lib/legacy_r2` | The earlier lowering R2 behind `bin/qec_sys`, kept for the tests that still call it; no new work goes here | `expr`, `syntax`, `inputs`, `qec_admission`, `qppm_to_qec`, `qec_to_sys` |
+| `lib/export` | Lean exports of compiled artifacts | `expr`, `syntax`, `prog_to_qppm`, `qppm_to_qec`, `qec_to_sys` |
+| `lib/sys_to_stim` | Noisy Stim circuits from `.sysprog` gadgets ([STIM_LER_EXPORT.md](../docs/design/STIM_LER_EXPORT.md)) | `expr`, `syntax`, `algebra` |
 | `bin/` | Executables: the three stages above, `qec_sys`, `main` (the R1 driver), `check_qec_requires`, `distance_budget`, `service_check`, `factory_rate`, `premise_attribution`, `sys_stim`, `gate_alphabet`, the code tools `lp_canonical`, `lp_surgery`, `merged_code`, `window_trace`, and the Lean exporters `export_*` |
 | `test/` | The tests `dune test` runs |
 | `tools/` | Hand-run fixture generators, the R1 equivalence oracle, staged-listing replay and mutants |

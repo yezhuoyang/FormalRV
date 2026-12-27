@@ -1,0 +1,7 @@
+; Lean data for translation validation, and canonical spelling in the printers.
+(library
+ (name formalrv_export)
+ (libraries formalrv_expr formalrv_syntax formalrv_prog_to_qppm formalrv_qppm_to_qec formalrv_qec_to_sys
+  unix)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_prog_to_qppm
+  -open Formalrv_qppm_to_qec -open Formalrv_qec_to_sys)))

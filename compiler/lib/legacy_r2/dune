@@ -1,0 +1,7 @@
+; .qec to .sysprog by the rule table R2, the earlier chain; no new work goes here.
+(library
+ (name formalrv_legacy_r2)
+ (libraries formalrv_expr formalrv_syntax formalrv_inputs formalrv_qec_admission formalrv_qppm_to_qec
+  formalrv_qec_to_sys)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_inputs
+  -open Formalrv_qec_admission -open Formalrv_qppm_to_qec -open Formalrv_qec_to_sys)))

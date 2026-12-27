@@ -183,8 +183,8 @@
     "name": "OCaml compiler",
     "paths": "compiler/**",
     "status": "core",
-    "purpose": "One dune project, one flat library compiler/lib. Every stage has two implementations: .prog -> .qppm fused (prog, progc, ppmc) vs pass chain (passes, pass_*, prog_check, ppm_ssa); .qppm -> .qec rule table rules1 (R1) vs verified chain lower_*; .qec -> .sysprog rules2 (R2) + resource_schedule vs staged sysc_*. R1 and R2 are not dead: checked-in artifacts are their output.",
-    "add_here": "A new optimization is a pass in the chain of its stage (pass_*, lower_*, sysc_*), general for all programs, never a paper-specific compiler. Disposable output goes to compiler/_scratch.",
+    "purpose": "One dune project. compiler/lib is one dune library per folder (formalrv_<folder>), in layers: parallel, expr, syntax, algebra, inputs, qec_admission, prog_to_qppm, qppm_to_qec, qppm_passes, qec_to_sys, legacy_r2, export, sys_to_stim; a folder uses only the earlier folders its dune file names. Programs open Formalrv_compile, which names every module of every layer. Every stage has two implementations: .prog -> .qppm fused (prog, progc, ppmc) vs pass chain (passes, pass_*, prog_check, ppm_ssa); .qppm -> .qec rule table rules1 (R1) vs verified chain lower_*; .qec -> .sysprog rules2 (R2) + resource_schedule vs staged sysc_*. R1 and R2 are not dead: checked-in artifacts are their output.",
+    "add_here": "A new optimization is a pass in the chain of its stage (pass_*, lower_*, sysc_*), general for all programs, never a paper-specific compiler. A new module goes in the folder of its subject; one that needs a module of a later layer belongs in that later layer. Disposable output goes to compiler/_scratch.",
     "entry_points": "docs/design/{PROG_TO_QPPM,QPPM_TO_QEC,QEC_TO_SYS}_PASSES.md",
     "level": "layer"
   },
