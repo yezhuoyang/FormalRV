@@ -93,7 +93,7 @@ theorem preserved_selector (env : Environment) (effects : Flags)
   rw [same]
   exact RecordComposition.selector env entries input (tracked input hi) reg index band original
 
-variable {code : CodeBlock}
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 
 /-- The complete source syntax walk supplies the effect invariant. Call depth, loop counts,
 parameter environments and guarded allocation branches are arbitrary. -/
