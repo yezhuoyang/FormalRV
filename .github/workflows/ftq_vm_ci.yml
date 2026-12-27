@@ -27,13 +27,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Set up OCaml 4.14.1
+      - name: Set up OCaml 5.3
         uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: "4.14.1"
-      - name: Install dune, zarith and pytest
+          ocaml-compiler: "5.3"
+      - name: Install dune, zarith, yojson and pytest
         run: |
-          opam install --yes dune zarith
+          opam install --yes dune zarith yojson
           python -m pip install pytest
       # qec_sys and qec_sys_staged call the verified normaliser `nexpr_canon`, a Lean executable
       # (FormalRV/Tools/NExprCanon.lean; it imports no Mathlib module) that they find at

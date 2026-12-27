@@ -19,7 +19,7 @@ readable listing. An unsupported case is refused; it is not dropped or silently 
 
 ## Build
 
-Requirements: OCaml 4.14 or later with Dune 3 and Zarith (opam), and the repository's Lean
+Requirements: OCaml 5.3 with Dune 3, Zarith and Yojson (opam), and the repository's Lean
 toolchain for the verified expression normaliser `nexpr_canon`, which `qec_sys_staged` always
 starts. Run the compiler from inside the repository, where it finds that normaliser.
 

@@ -26,7 +26,7 @@ until the VM is run on all of them again.
 
 ## Build and run
 
-Requirements: OCaml 4.14 or later with Dune 3 and Zarith. From the repository root:
+Requirements: OCaml 5.3 with Dune 3 and Zarith. From the repository root:
 
 ```sh
 eval $(opam env)

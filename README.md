@@ -116,8 +116,8 @@ verdict (18 qubits, 36,875 ns), follow [MeasureReset](FormalRV/Examples/MeasureR
 
 ## Quick start
 
-Lean as pinned in [lean-toolchain](lean-toolchain); OCaml 4.14 with Dune 3 and Zarith for the compiler and
-the VM; Python 3.10 or later for the repository scripts. From the repository root:
+Lean as pinned in [lean-toolchain](lean-toolchain); OCaml 5.3 with Dune 3, Zarith and Yojson for the
+compiler and the VM; Python 3.10 or later for the repository scripts. From the repository root:
 
 ```sh
 git lfs pull                       # the large audit listings

@@ -1,10 +1,6 @@
-# The OCaml compiler under compiler/: build and the dune test suite.
-#
-# docs/design/SYMBOLIC_ARITHMETIC_PLAN.md Phase 0: the Lean workflow never ran dune, so a
-# compiler regression could only be caught by hand.  This job is
-# independent of the Lean job and runs on the same triggers.  The toolchain is OCaml
-# 4.14.1; the library needs dune and zarith (unix and str ship
-# with the compiler).
+# The OCaml compiler under compiler/: build and the dune test suite, independent of the Lean workflow.
+# OCaml 5.3 with dune, zarith and yojson (unix and str ship with the compiler). OCaml 4.14.1 does not
+# compile with the C compiler of the current ubuntu-latest image.
 name: ocaml-compiler
 
 on:
@@ -25,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up OCaml 4.14.1
+      - name: Set up OCaml 5.3
         uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: "4.14.1"
+          ocaml-compiler: "5.3"
 
-      - name: Install dune and zarith
-        run: opam install --yes dune zarith
+      - name: Install dune, zarith and yojson
+        run: opam install --yes dune zarith yojson
 
       - name: Build the compiler
         working-directory: compiler

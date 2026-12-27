@@ -1,4 +1,4 @@
-; Work_pool_impl: domains under OCaml 5, a sequential map under 4.14 (CI)
+; Work_pool_impl: domains under OCaml 5, a sequential map under 4.14
 (rule
  (targets work_pool_impl.ml)
  (deps work_pool_domains.in)
