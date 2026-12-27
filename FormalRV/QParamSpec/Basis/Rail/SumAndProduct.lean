@@ -506,7 +506,6 @@ theorem draperCSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
               _ ≤ n := hlo)
     omega
   have hs := sum_sub_one (fun k => (n / 2 ^ k + 1) / 2) lg hcell
-  simp only at hs
   have hsplit : (∑ k ∈ Finset.range lg, ((n / 2 ^ k + 1) / 2))
       = (∑ k ∈ Finset.range lg, n / 2 ^ (k + 1))
         + (∑ k ∈ Finset.range lg, (if n.testBit k then 1 else 0)) := by

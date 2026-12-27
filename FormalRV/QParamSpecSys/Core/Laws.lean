@@ -463,12 +463,14 @@ theorem go_nondegenerate (P : SysParams) (hP : DurationsPositive P) (env : Strin
   | case6 acc off v lo hi period body rest n hn ih =>
       intro h x hx hk
       rw [windows.go] at hx
+      dsimp only at hx
       split at hx
       · exact ih h x hx hk
       · rename_i hc; exact absurd hn hc
   | case7 acc off v lo hi period body rest n hn ih =>
       intro h x hx hk
       rw [windows.go] at hx
+      dsimp only at hx
       split at hx
       · rename_i hc; exact absurd hc hn
       · exact ih h x hx hk

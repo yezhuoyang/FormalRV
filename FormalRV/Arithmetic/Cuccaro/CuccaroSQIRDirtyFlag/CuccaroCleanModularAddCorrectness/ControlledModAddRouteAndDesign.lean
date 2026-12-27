@@ -241,9 +241,7 @@ theorem Gate.applyNat_CX_at_control_false_eq_id_fun
 theorem Gate.applyNat_CX_at_control_true_eq_X_fun
     (control target : Nat) (f : Nat → Bool) (h : f control = true) :
     Gate.applyNat (Gate.CX control target) f = Gate.applyNat (Gate.X target) f := by
-  rw [Gate.applyNat_CX, Gate.applyNat_X, h]
-  congr 1
-  cases f target <;> rfl
+  rw [Gate.applyNat_CX, Gate.applyNat_X, h, Bool.xor_true]
 
 /-- **Helper — maj_chain on `cuccaro_input_F` with `a = 0` has top carry = false.**
 Derived from `cuccaro_compareConstForward_top_carry` with `N = 2^bits`
