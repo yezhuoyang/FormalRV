@@ -232,7 +232,7 @@ theorem ideal_cxConj (c t : GExpr) (p : RotSym) (f : PFactorS) (hp : p.axis = [f
     · have : conjAxis c t f = [f] := by simp [conjAxis, hx, hft, Ne.symm hct']
       rw [this]; exact ⟨by simp [hfq], by simp, by simp [hfw]⟩
   rw [ideal_cons_rotU _ _ hP', idealRotations_nil]
-  congr 1
+  refine congrArg (fun M ↦ conjBy M ρ) ?_
   simp only [rotU]
   rw [rotOf_conj_invol hinv, hp, key]
   rfl
@@ -243,6 +243,7 @@ theorem rotSym_theta (r : RotSym) :
       if r.neg then -(Real.pi / 2 ^ r.exp.eval env ae) else Real.pi / 2 ^ r.exp.eval env ae := by
   simp only [RotSym.eval, FormalRV.Descent.AngleDepth.RotN.theta,
     FormalRV.Descent.AngleDepth.RAngleN.val]
+  rfl
 
 /-- **[S-CXCX] is an equality of products**: the six quarters of `CX(c,t) CX(c,u)` have the ideal
 of the five rotations P4 leaves, `Q(Z_c X_t) Z_c Q(−X_t) Q(Z_c X_u) Q(−X_u)`, for either sign of
@@ -277,7 +278,7 @@ theorem ideal_cxPair (c t u : GExpr) (z : RotSym) (hz : z.axis = [⟨c, .z, .q�
     ideal_cons_rotU _ _ (two t ht hct), ideal_cons_rotU _ _ hzax,
     ideal_cons_rotU _ _ (one t .x ht), ideal_cons_rotU _ _ (two u hu hcu),
     ideal_cons_rotU _ _ (one u .x hu), idealRotations_nil]
-  congr 1
+  refine congrArg (conjBy _) ?_
   -- `Z_c` passes `Q(Z_c X_u)` and `Q(−X_t)`, and two `Q(−Z_c)` are `Z_c` up to a sign
   have hZ : frameMatrix ae dim env (.lit 0) (.lit off) Zm.axis = pad_u dim (off + c.eval env ae) σz :=
     frameMatrix_one (f := ⟨c, .z, .q⟩) rfl

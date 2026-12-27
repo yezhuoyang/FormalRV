@@ -151,7 +151,7 @@ theorem meas_step {ι : Type*} [Fintype ι] (M r : Nat) (P : PauliProduct) (hM :
   have hPK : ∀ b, CommutesAt (halfProj dim (QParamPPM.LadderConjugation.signOf b) (paulis dim P) *
       K i) r := fun b ↦ CommutesAt.mul (hPr.halfProj _) (hKr i)
   simp only [flip, ite_true, Bool.false_eq_true, ite_false, projHalf_eq_halfProj]
-  congr 1
+  refine congrArg₂ _ ?_ ?_
   calc conjBy (pad_u dim r σx) (conjBy (halfProj dim (QParamPPM.LadderConjugation.signOf true)
           (paulis dim P)) (conjBy (K i) (T i)))
       = conjBy (pad_u dim r σx * (halfProj dim (QParamPPM.LadderConjugation.signOf true)

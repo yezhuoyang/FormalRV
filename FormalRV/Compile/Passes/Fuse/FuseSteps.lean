@@ -41,7 +41,7 @@ theorem inj_view {P : Density lw} (hP : P * P = 1) (hPh : Pᴴ = P) {y : Fin lw}
     (ω.killSrcs [y]).clean (injOut P y W ra rb u s x z).quantum =
       (ω.killSrcs [y]).view ((1 / 4 : ℂ) • (injQ P u * R * (injQ P u)ᴴ)) := by
   have hQ : ∀ w, ¬ ω.Live w → OffWire lw w (injQ P u) := fun w hw ↦ offWire_Q w (hd w hw) _
-  rw [injOut_quantum hP hPh hPy, Wiring.clean_killSrcs]
+  rw [injOut_quantum hP hPh hPy W, Wiring.clean_killSrcs]
   change ω.clean (reset0 lw y (List.foldr (reset0 lw) _ [])) = _
   rw [List.foldr_nil, inject_density' y hP hPy W hW x z u, Wiring.clean_smul,
     ω.clean_conj hQ (fun w hw ↦ OffWire.conjTranspose (hQ w hw)),

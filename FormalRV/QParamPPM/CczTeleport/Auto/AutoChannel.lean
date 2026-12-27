@@ -201,7 +201,6 @@ theorem swap_mul {A B : Square dim} (h : A * B = B * A) (R : Square dim) :
     A * (B * R) = B * (A * R) := by
   rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
-set_option maxHeartbeats 1000000 in
 /-- **The preparation's gates on a state clean on the nine sites** are the emitted preparation
 operator `autoPrepP`. -/
 theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
@@ -229,7 +228,7 @@ theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
       suppAt_keep (hc p2 (by simp)), suppAt_keep (hc q3 (by simp)), suppAt_keep (hc p3 (by simp))]
   conv_lhs => rw [hP]
   rw [← conjBy_mul]
-  congr 1
+  refine congrArg (fun M ↦ conjBy M τ) ?_
   -- each pair's projections pass the earlier gates
   have W0 : Within [(x : Nat), y, z] (prepP x y z) :=
     within_prepP (by simp) (by simp) (by simp) fx fxz fyz

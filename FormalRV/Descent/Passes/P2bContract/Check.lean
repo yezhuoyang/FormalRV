@@ -190,9 +190,7 @@ theorem fct_of_b (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) {Fs : Nat} {
       List.all_eq_true] at h
     obtain ⟨h1, h2⟩ := srcChk_sound hgs hbd Fs env off b B (ws, cf) hb hB hs
     refine ⟨h2 h.1.1, fun hm ↦ h.1.2 (h1 c (leafWires_sub_allW B c hm)), fun w hw hm ↦ ?_⟩
-    have := h.2 w hw
-    simp only [Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not] at this
-    exact this (h1 w (leafWires_sub_allW B w hm))
+    exact h.2 w hw (h1 w (leafWires_sub_allW B w hm))
   · cases h
 
 theorem progOK_of_b {anc : GExpr} {W : List Nat} {Fw Fs : Nat} (hgs : GadgetsOK gs) {bd : Nat}

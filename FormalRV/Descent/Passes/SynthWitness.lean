@@ -83,10 +83,12 @@ theorem rotOf_conjTranspose {M : Square dim} (hM : Mᴴ = M) (θ : ℝ) :
   unfold rotOf
   rw [conjTranspose_sub, conjTranspose_smul, conjTranspose_smul, conjTranspose_one, hM,
     Real.cos_neg, Real.sin_neg]
-  congr 2
-  · rw [Complex.star_def, Complex.conj_ofReal]
-  · rw [Complex.star_def, map_mul, Complex.conj_ofReal, Complex.conj_I]
+  have hc : star (Real.cos θ : ℂ) = (Real.cos θ : ℂ) := by
+    rw [Complex.star_def, Complex.conj_ofReal]
+  have hs : star ((Real.sin θ : ℂ) * Complex.I) = ((-Real.sin θ : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.star_def, map_mul, Complex.conj_ofReal, Complex.conj_I]
     push_cast; ring
+  rw [hc, hs]
 
 theorem rotOf_unitary {M : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (θ : ℝ) :
     (rotOf θ M)ᴴ * rotOf θ M = 1 := by
@@ -282,8 +284,6 @@ theorem trunc_identity {M O : Square dim} (hM : Mᴴ = M) (θ : ℝ) :
     | linear_combination (2 * c * s * Complex.I) * h4
     | linear_combination (-2 * c * s * Complex.I) * h4
     | linear_combination s ^ 2 * Complex.I_sq
-    | linear_combination (-(s ^ 2)) * Complex.I_sq
-    | ring
 
 theorem trace_conj_swap (O U ρ : Square dim) :
     (O * (U * ρ * Uᴴ)).trace = (Uᴴ * O * U * ρ).trace := by

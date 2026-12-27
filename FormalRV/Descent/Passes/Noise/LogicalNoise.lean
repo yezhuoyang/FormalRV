@@ -279,7 +279,7 @@ theorem NoisyAs.close {ns : NoiseRates} (hns : ns.Nonneg) {ae : ArrEnv} {env : V
             (noiseFactor ns b - 1) * (c_eval Ca ρ).trace.re := add_le_add b1 b2
         _ ≤ (noiseFactor ns a - 1) * ρ.trace.re +
             (noiseFactor ns b - 1) * (noiseFactor ns a * ρ.trace.re) := by
-          gcongr; linarith
+          gcongr
         _ = _ := by ring
   | @cond cfg s s' c w b Nb hw hb ihb =>
     obtain ⟨Cb, hCb, cNb, trb, erb⟩ := ihb

@@ -249,6 +249,7 @@ theorem item_theta (it : ExactQuat.Item) :
     ((reqRot (rotReq (itemRot f rest it))).eval [] ae off).theta = it.theta := by
   simp [reqRot_rotReq, itemRot, RotSym.eval, FormalRV.Descent.AngleDepth.RotN.theta,
     FormalRV.Descent.AngleDepth.RAngleN.val, Item.theta, nexpr_eval]
+  rfl
 
 include hD hq hax in
 theorem item_reqU (it : ExactQuat.Item) :

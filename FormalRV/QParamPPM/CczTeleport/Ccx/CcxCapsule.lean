@@ -109,7 +109,6 @@ noncomputable def ccxJunk (c x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim) (σ : DensityMat dim) : DensityMat dim :=
   conjBy (hP dim c) (cczJunk x y z rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ J₁ J₂ J₃ (conjBy (hP dim c) σ))
 
-set_option maxHeartbeats 800000 in
 /-- **The S-CCX template is `CCX` followed by junk**, on every input clean on the template's
 records, reset records and fix-up resources, given the Z-basis pieces `ccz_channel` needs and
 X-basis pieces related to them by `H` on the target. -/
@@ -162,9 +161,10 @@ theorem ccx_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
     WB₁ WB₂ WB₃ WJ₁ WJ₂ WJ₃ (by simp [hab, hac, hax, hay, haz, hbc, hbx, hby, hbz, hcx, hcy, hcz, hxy, hxz, hyz,
       List.nodup_cons]) hR hRlt hRD hBlt hBD hJD hW₂ hW₃ hFa hFb hFc hB₁ hB₂ hB₃ hJ₁ hJ₂ hJ₃ _ hρ']
   unfold ccxJunk
-  congr 2
+  refine congrArg (conjBy (hP dim c))
+    (congrArg (cczJunk x y z rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ J₁ J₂ J₃) ?_)
   simp only [ccxP, ← conjBy_mul]
-  congr 1
+  refine congrArg (fun M ↦ conjBy M ρ) ?_
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP_sq hc, Matrix.one_mul]
 
 
