@@ -201,7 +201,6 @@ theorem andAnc_comm {U : Square dim}
 
 /-! ## The channel -/
 
-set_option maxHeartbeats 400000 in
 /-- **The AND cell reads its target in `X`, then is `CCX`, then junk.**  On every input clean on
 its reset records, the parity wire, its records and the blocks' wires, the cell is the sum over
 the target's readout `s` of `CCX` on the data after the row `rowm s` on the target, followed by
@@ -232,9 +231,9 @@ theorem and_channel {J5 J6 : DensityMat dim → DensityMat dim} {WB5 WB6 WJ5 WJ6
   refine Finset.sum_congr rfl fun o _ ↦ ?_
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   unfold andJunkAt
-  congr 1
+  refine congrArg (andGo J5 J6 (andBits W R o 5) (andBits W R o 6)) ?_
   rw [andKo, andK_eq W hw.hW, conjBy_smul]
-  congr 1
+  refine congrArg (fun σ : DensityMat dim ↦ (andCwo W R o * star (andCwo W R o)) • σ) ?_
   -- the operator on the data
   set U := ccxP (W 0) (W 1) (W 2) * pad_u dim (W 2) (rowm (andBits W R o 9)) with hU
   have W3 : Within [(W 0 : Nat), W 1, W 2] U :=

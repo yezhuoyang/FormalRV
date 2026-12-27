@@ -638,9 +638,9 @@ theorem fS_records (preV : Option (QV lw)) (x₁V : QV lw) (Us : List (TUnitV lw
     (fS preV x₁V Us x₂V postV Pz Px s i).records reg n = s.records reg n := by
   obtain ⟨h0, h1a, h1b, hU, h2a, h2b, h3⟩ := h
   simp only [fS]
-  rw [optOut_records _ _ _ _ _ _ _ h3, QV.out, injOut_records _ _ _ _ _ _ _ _ _ _ _ ⟨h2a, h2b⟩,
+  rw [optOut_records _ _ _ _ _ _ _ h3, QV.out, injOut_records _ _ x₂V.W _ _ _ _ _ _ _ _ ⟨h2a, h2b⟩,
     units_records _ _ _ _ _ hU, frOut_records, QV.out,
-    injOut_records _ _ _ _ _ _ _ _ _ _ _ ⟨h1a, h1b⟩, optOut_records _ _ _ _ _ _ _ h0]
+    injOut_records _ _ x₁V.W _ _ _ _ _ _ _ _ ⟨h1a, h1b⟩, optOut_records _ _ _ _ _ _ _ h0]
 
 /-- A program branch keeps the records off its cells. -/
 theorem fV_records (n₁ : Option (QV lw)) (Us : List (TUnitV lw)) (n₂ : Option (QV lw))
