@@ -727,25 +727,47 @@ let same_node (r : idx) (e : idx) : bool = match r, e with
   | _ -> false
 let shared_fold_memo : idx BoundedIndexMemo.t = BoundedIndexMemo.create 4096
 let shared_fold_wide = ref false
-let rec fold_shared (e : idx) : idx =
+let fold_shared (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
-  | _ when not (Domain.is_main_domain ()) ->
-      let r = fold_node fold_shared e in if same_node r e then e else r
   | _ ->
-      if !shared_fold_wide <> !keep_wide_powers then begin
+      let main = Domain.is_main_domain () in
+      if main && !shared_fold_wide <> !keep_wide_powers then begin
         BoundedIndexMemo.clear shared_fold_memo; shared_fold_wide := !keep_wide_powers end;
-      match BoundedIndexMemo.find_opt shared_fold_memo e with
-      | Some r -> r
-      | None ->
-          let r = fold_node fold_shared e in
-          if same_node r e then begin
-            (* only a node that folds to itself is kept: it is part of the expressions in use, and
-               a temporary node that folds to another is not held by the memo *)
-            if Hashtbl.length shared_fold_memo >= 1 lsl 16 then BoundedIndexMemo.clear shared_fold_memo;
-            BoundedIndexMemo.add shared_fold_memo e e;
-            e
-          end else r
+      (* The results of this call that the memo above does not hold, by identity: a node that folds
+         to another node, and in a worker domain every node.  They are dropped when the call returns.
+         Without them an operand shared by two parents was folded once per parent: a chain of n
+         doublings `s = t + t` whose leaves fold took 2^n steps (`bound_over` on 35 of them, test
+         local_index_scaling). *)
+      let in_call : idx IndexNodes.t option ref = ref None in
+      let found e = match !in_call with None -> None | Some t -> IndexNodes.find_opt t e in
+      let remember e r =
+        let t = match !in_call with
+          | Some t -> t
+          | None -> let t = IndexNodes.create 16 in in_call := Some t; t in
+        IndexNodes.replace t e r in
+      let rec go e =
+        match e with
+        | Lit _ | Var _ -> e
+        | _ ->
+            match (if main then BoundedIndexMemo.find_opt shared_fold_memo e else None) with
+            | Some r -> r
+            | None ->
+                match found e with
+                | Some r -> r
+                | None ->
+                    let r = fold_node go e in
+                    if not (same_node r e) then begin remember e r; r end
+                    else if not main then begin remember e e; e end
+                    else begin
+                      (* only a node that folds to itself is kept: it is part of the expressions in
+                         use, and a temporary node that folds to another is not held by the memo *)
+                      if Hashtbl.length shared_fold_memo >= 1 lsl 16 then
+                        BoundedIndexMemo.clear shared_fold_memo;
+                      BoundedIndexMemo.add shared_fold_memo e e;
+                      e
+                    end in
+      go e
 
 (* A local owner may retain folded clocks across several address-analysis scopes.
    This uses the same folder, overflow checks and entry bound; it does not retain
