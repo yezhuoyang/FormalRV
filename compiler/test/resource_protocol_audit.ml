@@ -89,7 +89,9 @@ let () =
       | Meas(x,q) -> Printf.sprintf ".meas %s %d" (if x then ".x" else ".z") q in
     let contents="import FormalRV.QEC.Circuit.PhysCircuit\n" ^
       "import FormalRV.QParamQEC.Syntax\n\n" ^
-      "-- Data reflected from Code.steane and the actual Rules2.surface_round output.\n" ^
+      "/-!\n# The Steane code and one extraction round\n\n" ^
+      "Data reflected from Code.steane and the actual Rules2.surface_round output.\n" ^
+      "-/\n\n" ^
       "namespace FormalRV.CompilerExportTests.ExtractionFaultFixture\n" ^
       "def code : FormalRV.QParamQEC.Syntax.CodeBlock := " ^
       Lean_export.render (Lean_export.code_block code) ^ "\n" ^

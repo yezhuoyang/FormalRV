@@ -527,7 +527,7 @@ let validation name =
   | _ -> "-- Serialization coverage only: the current local measurement checker does not certify this change.\n"
 
 let whole_validation name =
-  let module_ = "FormalRV.Compile.Validation.ValidationTraversal" in
+  let module_ = "FormalRV.Compile.ValidationTraversal" in
   let check ?(env="{}") expected = Printf.sprintf
     "theorem complete_traversal_check :\n  %s.checkFile source target %s = %s := by decide\n#verify_clean complete_traversal_check\n"
     module_ env expected in

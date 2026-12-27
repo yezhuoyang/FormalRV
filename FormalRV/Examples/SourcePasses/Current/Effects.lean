@@ -1,6 +1,11 @@
 import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 
--- Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.
+/-!
+# Effect tables of the source passes
+
+Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.
+-/
+
 namespace FormalRV.Examples.SourcePasses.Current.Effects
 
 def loopMerge : FormalRV.Compile.EffectInference.Table :=

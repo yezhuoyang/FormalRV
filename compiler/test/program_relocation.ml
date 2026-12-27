@@ -57,7 +57,7 @@ let () =
   let samples = List.concat_map (fun p -> List.init 3 (fun above ->
     above,p,relocate above p)) (programs @ controls ()) in
   let b = Buffer.create 32768 in
-  Buffer.add_string b "import FormalRV.QParamQEC.Syntax\n\n/- Actual production relocation outputs.\nThe first cases compile saved QPPM examples; remaining controls cover every statement form,\nselectors from different origins, and short/full call argument lists. No loops are expanded. -/\nnamespace FormalRV.CompilerExportTests.ProgramRelocationFixture\n\n";
+  Buffer.add_string b "import FormalRV.QParamQEC.Syntax\n\n/-!\n# Program relocation outputs\n\nActual production relocation outputs.\nThe first cases compile saved QPPM examples; remaining controls cover every statement form,\nselectors from different origins, and short/full call argument lists. No loops are expanded.\n-/\n\nnamespace FormalRV.CompilerExportTests.ProgramRelocationFixture\n\n";
   Buffer.add_string b "def offsets : List FormalRV.QEC.Parametric.IdxExpr := ";
   Lean_export.list Lean_export.idx offsets b;
   List.iteri (fun i (above,before,after) ->

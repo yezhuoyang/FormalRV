@@ -3,6 +3,14 @@ import FormalRV.Compile.FileCertificate.DynamicFileProbability
 import FormalRV.Compile.Injection.CertifiedRotationInstrument
 import FormalRV.Examples.CompilerExport.RotationExpansion
 
+/-!
+# A file certificate for the rotation example
+
+For both values of `negative` and of `cancel` and for every exponent, the dynamic file certifier
+accepts the exported source and target of the rotation example (`generated`); `certificate` is the
+certificate it returns.
+-/
+
 namespace FormalRV.CompilerExportTests.RotationCertificate
 
 open FormalRV.Compile FormalRV.QParamPPM

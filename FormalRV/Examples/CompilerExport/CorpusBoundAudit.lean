@@ -1,5 +1,13 @@
 import FormalRV.Examples.CompilerExport.CorpusBoundFixtures
 
+/-!
+# The compiler's loop bounds on the corpus
+
+Each of the 409 bound queries recorded from the QPPM-to-QEC compiler (`obligations`) is checked by
+the symbolic bound walk without fixing parameters (`all_checked`), so each recorded upper bound
+holds in every environment (`emitted_bound`).
+-/
+
 namespace FormalRV.CompilerExportTests.CorpusBoundWalk
 
 open FormalRV.Compile FormalRV.QEC.Parametric

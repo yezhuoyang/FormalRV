@@ -1,8 +1,13 @@
 import FormalRV.QParamQEC.Syntax
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationPositive`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationPositive
 
@@ -21,9 +26,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationPositive
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationNegative`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationNegative
 
@@ -42,9 +52,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationNegative
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationIdentity`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationIdentity
 
@@ -63,9 +78,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationIdentity
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationNegativeIdentity`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationNegativeIdentity
 
@@ -84,9 +104,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationNegativeIdentity
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationSymbolicAlias`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationSymbolicAlias
 
@@ -105,9 +130,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationSymbolicAlias
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationLogicalPorts`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationLogicalPorts
 
@@ -126,9 +156,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationLogicalPorts
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongSign`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongSign
 
@@ -147,9 +182,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongSign
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongExponent`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongExponent
 
@@ -168,9 +208,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongExponent
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongMagic`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongMagic
 
@@ -189,9 +234,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongMagic
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongAncilla`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongAncilla
 
@@ -210,9 +260,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongAncilla
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongRecords`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongRecords
 
@@ -231,9 +286,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongRecords
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongRounds`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongRounds
 
@@ -252,9 +312,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongRounds
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongAxis`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongAxis
 
@@ -273,9 +338,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongAxis
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationWrongLogical`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationWrongLogical
 
@@ -294,9 +364,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.RotationWrongLogical
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationLostOperation`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationLostOperation
 

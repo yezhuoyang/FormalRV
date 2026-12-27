@@ -1,7 +1,12 @@
 import FormalRV.QEC.Circuit.PhysCircuit
 import FormalRV.QParamQEC.Syntax
 
--- Data reflected from Code.steane and the actual Rules2.surface_round output.
+/-!
+# The Steane code and one extraction round
+
+Data reflected from Code.steane and the actual Rules2.surface_round output.
+-/
+
 namespace FormalRV.CompilerExportTests.ExtractionFaultFixture
 def code : FormalRV.QParamQEC.Syntax.CodeBlock := { name := "Steane", n := 7, k := 1, d := 3, stabs := [(.uniform .x [3, 4, 5, 6]), (.uniform .x [1, 2, 5, 6]), (.uniform .x [0, 2, 4, 6]), (.uniform .z [3, 4, 5, 6]), (.uniform .z [1, 2, 5, 6]), (.uniform .z [0, 2, 4, 6])], logX := [(.uniform .x [0, 1, 2])], logZ := [(.uniform .z [0, 1, 2])] }
 def round : FormalRV.QEC.Circuit.PhysCircuit :=

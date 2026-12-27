@@ -4,9 +4,14 @@ import FormalRV.Compile.Validation.ValidationTraversal
 import FormalRV.Compile.Validation.ValidatedAdaptive
 import FormalRV.Compile.Validation.ValidatedSequence
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.JointZZ`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.JointZZ
 
@@ -111,9 +116,14 @@ theorem adaptive_record_preserved {d : Type*} [Fintype d] [DecidableEq d]
 end FormalRV.CompilerExportTests.JointZZ
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.OrdinaryMeas`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.OrdinaryMeas
 
@@ -216,9 +226,14 @@ theorem adaptive_record_preserved {d : Type*} [Fintype d] [DecidableEq d]
 end FormalRV.CompilerExportTests.OrdinaryMeas
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MixedXYZ`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MixedXYZ
 
@@ -292,9 +307,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.MixedXYZ
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.DuplicateIdentity`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.DuplicateIdentity
 
@@ -368,9 +388,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.DuplicateIdentity
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.TwoSurgeries`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.TwoSurgeries
 
@@ -446,9 +471,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.TwoSurgeries
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ParametricLoopCall`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ParametricLoopCall
 
@@ -528,9 +558,14 @@ theorem insufficient_call_fuel_rejected :
 end FormalRV.CompilerExportTests.ParametricLoopCall
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.DirectLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.DirectLoop
 
@@ -609,9 +644,14 @@ theorem insufficient_loop_budget_rejected :
 end FormalRV.CompilerExportTests.DirectLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.DescendingLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.DescendingLoop
 
@@ -690,9 +730,14 @@ theorem insufficient_loop_budget_rejected :
 end FormalRV.CompilerExportTests.DescendingLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ParameterBranch`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ParameterBranch
 
@@ -768,9 +813,14 @@ theorem zero_parameter_traversal_check :
 end FormalRV.CompilerExportTests.ParameterBranch
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ConstantTrueBranch`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ConstantTrueBranch
 
@@ -846,9 +896,14 @@ theorem zero_parameter_traversal_check :
 end FormalRV.CompilerExportTests.ConstantTrueBranch
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ConstantFalseBranch`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ConstantFalseBranch
 
@@ -924,9 +979,14 @@ theorem zero_parameter_traversal_check :
 end FormalRV.CompilerExportTests.ConstantFalseBranch
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.TwoAdaptiveUnits`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.TwoAdaptiveUnits
 
@@ -1046,9 +1106,14 @@ theorem sequence_correct_from_initial_codespace {d : Type*} [Fintype d] [Decidab
 end FormalRV.CompilerExportTests.TwoAdaptiveUnits
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.TwoCalls`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.TwoCalls
 
@@ -1121,9 +1186,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.TwoCalls
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MaterializedReverseCall`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MaterializedReverseCall
 
@@ -1196,9 +1266,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.MaterializedReverseCall
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.NestedLoopCall`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.NestedLoopCall
 
@@ -1274,9 +1349,14 @@ theorem missing_inner_loop_parameter_rejected :
 end FormalRV.CompilerExportTests.NestedLoopCall
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.SourceRegisters`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.SourceRegisters
 
@@ -1350,9 +1430,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.SourceRegisters
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.TInjection`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.TInjection
 
@@ -1425,9 +1510,14 @@ theorem first_injection_measurement : checkBodyLocal 2
 end FormalRV.CompilerExportTests.TInjection
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.TdgInjection`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.TdgInjection
 
@@ -1500,9 +1590,14 @@ theorem first_injection_measurement : checkBodyLocal 2
 end FormalRV.CompilerExportTests.TdgInjection
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.EncodedY`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.EncodedY
 
@@ -1577,9 +1672,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.EncodedY
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MagicPort`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MagicPort
 
@@ -1654,9 +1754,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.MagicPort
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.LP2SameBlock`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.LP2SameBlock
 
@@ -1730,9 +1835,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.LP2SameBlock
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.CCZPort`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.CCZPort
 
@@ -1805,9 +1915,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.CCZPort
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.SteaneTwoBlockY`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.SteaneTwoBlockY
 
@@ -1881,9 +1996,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.SteaneTwoBlockY
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.LP2ThreeLogicalProduct`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.LP2ThreeLogicalProduct
 
@@ -1957,9 +2077,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.LP2ThreeLogicalProduct
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.SymbolicRotation`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.SymbolicRotation
 
@@ -2030,9 +2155,14 @@ private def checkSecondWithHistory : Bool :=
 end FormalRV.CompilerExportTests.SymbolicRotation
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ParsedMemory`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ParsedMemory
 
@@ -2106,9 +2236,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.ParsedMemory
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ParsedMeasurement`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ParsedMeasurement
 
@@ -2211,9 +2346,14 @@ theorem adaptive_record_preserved {d : Type*} [Fintype d] [DecidableEq d]
 end FormalRV.CompilerExportTests.ParsedMeasurement
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ParsedLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ParsedLoop
 
@@ -2292,9 +2432,14 @@ theorem insufficient_loop_budget_rejected :
 end FormalRV.CompilerExportTests.ParsedLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MissingPlus`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MissingPlus
 
@@ -2368,9 +2513,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.MissingPlus
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongPlusBand`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongPlusBand
 
@@ -2444,9 +2594,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongPlusBand
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongLastPair`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongLastPair
 
@@ -2529,9 +2684,14 @@ theorem adaptive_check :
 end FormalRV.CompilerExportTests.WrongLastPair
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongMergeAxis`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongMergeAxis
 
@@ -2605,9 +2765,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongMergeAxis
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongConditionalFrame`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongConditionalFrame
 
@@ -2690,9 +2855,14 @@ theorem adaptive_check :
 end FormalRV.CompilerExportTests.WrongConditionalFrame
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.InternallyConsistentWrongTarget`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.InternallyConsistentWrongTarget
 
@@ -2756,8 +2926,6 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
-variable {code : CodeBlock}
-
 theorem local_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}
@@ -2780,9 +2948,14 @@ theorem adaptive_check :
 end FormalRV.CompilerExportTests.InternallyConsistentWrongTarget
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongSplitName`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongSplitName
 
@@ -2856,9 +3029,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongSplitName
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongSplitYield`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongSplitYield
 
@@ -2932,9 +3110,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongSplitYield
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.OverlappingCheckAncilla`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.OverlappingCheckAncilla
 
@@ -3008,9 +3191,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.OverlappingCheckAncilla
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.OverlappingParentAncilla`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.OverlappingParentAncilla
 
@@ -3084,9 +3272,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.OverlappingParentAncilla
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ReusedSecondSurgeryBands`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ReusedSecondSurgeryBands
 
@@ -3160,9 +3353,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.ReusedSecondSurgeryBands
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.LostLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.LostLoop
 
@@ -3235,9 +3433,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.LostLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ReusedLoopBands`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ReusedLoopBands
 
@@ -3310,9 +3513,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.ReusedLoopBands
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.AscendingDescendingLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.AscendingDescendingLoop
 
@@ -3385,9 +3593,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.AscendingDescendingLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.DoubledDescendingLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.DoubledDescendingLoop
 
@@ -3460,9 +3673,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.DoubledDescendingLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.DoubledParameterGuard`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.DoubledParameterGuard
 
@@ -3538,9 +3756,14 @@ theorem zero_parameter_mutation_refused :
 end FormalRV.CompilerExportTests.DoubledParameterGuard
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.BothParameterArms`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.BothParameterArms
 
@@ -3616,9 +3839,14 @@ theorem zero_parameter_mutation_refused :
 end FormalRV.CompilerExportTests.BothParameterArms
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongParameterArm`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongParameterArm
 
@@ -3694,9 +3922,14 @@ theorem zero_parameter_mutation_refused :
 end FormalRV.CompilerExportTests.WrongParameterArm
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.LostCall`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.LostCall
 
@@ -3773,9 +4006,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.LostCall
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongCallActual`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongCallActual
 
@@ -3848,9 +4086,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongCallActual
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongCallDataBase`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongCallDataBase
 
@@ -3923,9 +4166,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongCallDataBase
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongCallFamily`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongCallFamily
 
@@ -3998,9 +4246,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongCallFamily
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongCallArity`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongCallArity
 
@@ -4073,9 +4326,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongCallArity
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MissingCallee`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MissingCallee
 
@@ -4148,9 +4406,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.MissingCallee
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ReusedCallBases`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ReusedCallBases
 
@@ -4223,9 +4486,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.ReusedCallBases
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongSecondSelector`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongSecondSelector
 
@@ -4311,9 +4579,14 @@ theorem sequence_check :
 end FormalRV.CompilerExportTests.WrongSecondSelector
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ReusedAdaptiveBands`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ReusedAdaptiveBands
 
@@ -4399,9 +4672,14 @@ theorem sequence_check :
 end FormalRV.CompilerExportTests.ReusedAdaptiveBands
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.LostNestedLoop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.LostNestedLoop
 
@@ -4474,9 +4752,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.LostNestedLoop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.ReusedNestedCallBases`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.ReusedNestedCallBases
 
@@ -4549,9 +4832,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.ReusedNestedCallBases
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongAddressedBlock`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongAddressedBlock
 
@@ -4615,8 +4903,6 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
-variable {code : CodeBlock}
-
 theorem local_address_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}
@@ -4632,9 +4918,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongAddressedBlock
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongAddressFamily`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongAddressFamily
 
@@ -4708,9 +4999,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongAddressFamily
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongAddressLogical`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongAddressLogical
 
@@ -4774,8 +5070,6 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
-variable {code : CodeBlock}
-
 theorem local_address_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}
@@ -4791,9 +5085,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongAddressLogical
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.WrongMagicDestination`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.WrongMagicDestination
 
@@ -4868,9 +5167,14 @@ theorem complete_traversal_check :
 end FormalRV.CompilerExportTests.WrongMagicDestination
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.MissingEncodedY`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.MissingEncodedY
 

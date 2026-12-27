@@ -345,11 +345,13 @@ let artifact_with_text ?(imports = []) ?(include_target = true) ?(text_as_chars 
   let imports = "FormalRV.QParamQEC.Syntax" :: imports |> List.sort_uniq String.compare in
   let b = Buffer.create 16384 in
   List.iter (fun name -> text ("import " ^ checked_name "import" name ^ "\n") b) imports;
-  text (if include_target then "\n/- Generated from the actual OCaml source and target ASTs.\n"
-    else "\n/- Generated from the actual OCaml source AST and compiled target text.\n") b;
+  text ("\n/-!\n# Compiler artifact `" ^ namespace ^ "`\n\n") b;
+  text (if include_target then "Generated from the actual OCaml source and target ASTs.\n"
+    else "Generated from the actual OCaml source AST and compiled target text.\n") b;
   text "\
-    No compilation rule is replayed here, and loops/calls are not expanded.\n\
-    The exporter, source parser, and raw-text/tree association are trusted boundaries. -/\n\n" b;
+    No compilation rule is replayed here, and loops and calls are not expanded.\n\
+    The exporter, the source parser and the association of raw text with tree are trusted\n\
+    boundaries.\n-/\n\n" b;
   if large_data then text "set_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\n\n" b;
   text ("namespace " ^ namespace ^ "\n\n") b;
   let source_defs,source_data = if share_programs then

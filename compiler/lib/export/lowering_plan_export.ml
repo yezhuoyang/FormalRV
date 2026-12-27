@@ -151,8 +151,10 @@ let native_plan_data ~namespace ~source ~target ~roots =
     if String.starts_with ~prefix:"private noncomputable def " line then
       "artifact_data " ^ line else line) |> String.concat "\n" in
   "import FormalRV.Compile.NativePlan.NativePlanArtifact\nimport FormalRV.Compile.Artifact.ArtifactData\n\n" ^
-  "-- Actual OCaml data only; not a whole-file correctness certificate.\n" ^
-  "-- Omit editor indexes for generated terms; kernel checking is unchanged.\n" ^
+  "/-!\n# Native lowering plan from the compiler\n\n" ^
+  "Actual OCaml data only; not a whole-file correctness certificate.\n" ^
+  "Omit editor indexes for generated terms; kernel checking is unchanged.\n" ^
+  "-/\n\n" ^
   "set_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\n\n" ^
   "namespace " ^ namespace ^ "\n\n" ^
   "open FormalRV.Compile.NativeLoweringPlan\n\n" ^
@@ -410,12 +412,12 @@ let artifact ?files ?(compact=false) ~namespace ~source_text ~source ~target ~ro
     "  have same : actualSource.toList = (sourceText.getD \"\").toList := by\n" ^
     "    unfold actualSource sourceText\n" ^
     "    simp only [Option.getD_some, String.toList_ofList]\n    all_goals decide +kernel\n" ^
-    "  simpa only [String.ofList_toList] using congrArg String.ofList same\n\n" ^
+    "  simpa only [String.ofList_toList] using! congrArg String.ofList same\n\n" ^
     "theorem target_file_fresh : actualTarget = qecText := by\n" ^
     "  have same : actualTarget.toList = qecText.toList := by\n" ^
     "    unfold actualTarget qecText\n" ^
     "    simp only [String.toList_ofList]\n    all_goals decide +kernel\n" ^
-    "  simpa only [String.ofList_toList] using congrArg String.ofList same\n\n") ^
+    "  simpa only [String.ofList_toList] using! congrArg String.ofList same\n\n") ^
     "theorem files_checked : FormalRV.Compile.NativePlanArtifact.Certificate\n" ^
     "    actualSource actualTarget source target plans := by\n" ^
     "  rw [source_file_fresh, target_file_fresh]\n  exact artifact_checked\n\n" ^

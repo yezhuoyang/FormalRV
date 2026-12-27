@@ -2,6 +2,14 @@ import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.ArtifactParsedFixtures
 
+/-!
+# Reading the guarded-overwrite artifact
+
+The saved source and target texts of the guarded-overwrite example read back to the parsed
+fixtures (`source_read`, `target_read`). The reader of selectors and guarded blocks is checked on
+small inputs: an accepted selector list, three refused forms and a guard inside a loop.
+-/
+
 namespace FormalRV.CompilerArtifactTests.GuardedRead
 
 open FormalRV.Compile

@@ -1,6 +1,11 @@
 import FormalRV.QParamSpecSys.Core.ClockResidual
 
--- Generated from actual native clock decomposition, including refusals.
+/-!
+# Clock decomposition outputs
+
+Generated from actual native clock decomposition, including refusals.
+-/
+
 namespace FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 open FormalRV.QEC.Parametric FormalRV.QParamSpecSys.ClockResidual
 

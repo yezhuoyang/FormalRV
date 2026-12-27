@@ -3,9 +3,14 @@ import FormalRV.QParamQEC.Syntax
 /- Historical negative output, captured before the symbolic record-alias fix.
 Do not regenerate as a positive fixture: R1 must now refuse RecordAlias.qppm. -/
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RecordAliasSnapshot`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RecordAliasSnapshot
 

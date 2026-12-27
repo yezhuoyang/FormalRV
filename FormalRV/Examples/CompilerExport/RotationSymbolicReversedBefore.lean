@@ -1,9 +1,14 @@
 import FormalRV.Compile.NativePlan.NativePlanRecords
 import FormalRV.QParamQEC.Syntax
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.RotationSymbolicReversedBefore`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.RotationSymbolicReversedBefore
 

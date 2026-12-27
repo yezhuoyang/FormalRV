@@ -1,8 +1,13 @@
 import FormalRV.Compile.NativePlan.NativePlanArtifact
 import FormalRV.Compile.Artifact.ArtifactData
 
--- Actual OCaml data only; not a whole-file correctness certificate.
--- Omit editor indexes for generated terms; kernel checking is unchanged.
+/-!
+# Native lowering plan from the compiler
+
+Actual OCaml data only; not a whole-file correctness certificate.
+Omit editor indexes for generated terms; kernel checking is unchanged.
+-/
+
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 

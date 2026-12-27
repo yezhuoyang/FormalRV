@@ -84,7 +84,9 @@ let () =
          ["LoopMerge","loopMerge";"GadgetLoop","gadgetLoop"] in
        Artifact_io.write_file (Filename.concat output "Effects.lean")
          ("import FormalRV.Compile.Lowering.Walk.Effect.EffectInference\n\n" ^
-          "-- Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.\n" ^
+          "/-!\n# Effect tables of the source passes\n\n" ^
+          "Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.\n" ^
+          "-/\n\n" ^
           "namespace FormalRV.Examples.SourcePasses.Current.Effects\n\n" ^
           String.concat "\n" effect_exports ^
           "\nend FormalRV.Examples.SourcePasses.Current.Effects\n")

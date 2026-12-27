@@ -1,9 +1,14 @@
 import FormalRV.QParamQEC.Syntax
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.GuardComposition.Nested`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.GuardComposition.Nested
 
@@ -22,9 +27,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.GuardComposition.Nested
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.GuardComposition.Loop`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.GuardComposition.Loop
 
@@ -43,9 +53,14 @@ def qecText : String :=
 end FormalRV.CompilerExportTests.GuardComposition.Loop
 
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.CompilerExportTests.GuardComposition.Empty`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 namespace FormalRV.CompilerExportTests.GuardComposition.Empty
 

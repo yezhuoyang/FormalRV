@@ -1,8 +1,13 @@
 import FormalRV.QParamQEC.Syntax
 
-/- Actual production relocation outputs.
+/-!
+# Program relocation outputs
+
+Actual production relocation outputs.
 The first cases compile saved QPPM examples; remaining controls cover every statement form,
-selectors from different origins, and short/full call argument lists. No loops are expanded. -/
+selectors from different origins, and short/full call argument lists. No loops are expanded.
+-/
+
 namespace FormalRV.CompilerExportTests.ProgramRelocationFixture
 
 def offsets : List FormalRV.QEC.Parametric.IdxExpr := [(.add (.lit 11) (.mul (.var "u") (.lit 3))), (.add (.lit 23) (.mul (.var "u") (.lit 5))), (.add (.lit 37) (.mul (.var "u") (.lit 7))), (.add (.lit 53) (.mul (.var "u") (.lit 11)))]

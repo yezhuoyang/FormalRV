@@ -4,9 +4,14 @@ import FormalRV.Compile.Artifact.ArtifactSourceText
 import FormalRV.Compile.NativePlan.NativeScopedArtifact
 import FormalRV.QParamQEC.Syntax
 
-/- Generated from the actual OCaml source and target ASTs.
-No compilation rule is replayed here, and loops/calls are not expanded.
-The exporter, source parser, and raw-text/tree association are trusted boundaries. -/
+/-!
+# Compiler artifact `FormalRV.Examples.GlobalCapacity.Repaired`
+
+Generated from the actual OCaml source and target ASTs.
+No compilation rule is replayed here, and loops and calls are not expanded.
+The exporter, the source parser and the association of raw text with tree are trusted
+boundaries.
+-/
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000

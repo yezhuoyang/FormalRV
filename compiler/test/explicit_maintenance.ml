@@ -92,7 +92,9 @@ let () =
       write (base ^ ".sysprog") (Sys_ast.render output);
       write (Filename.concat Sys.argv.(2) "Source.lean")
         ("import FormalRV.QParamQEC.Syntax\n\n" ^
-         "-- Generated from the exact code declaration supplied by this QEC input.\n" ^
+         "/-!\n# Code block of the compiled maintenance example\n\n" ^
+         "Generated from the exact code declaration supplied by this QEC input.\n" ^
+         "-/\n\n" ^
          "namespace FormalRV.Examples.CompiledMaintenance\n" ^
          "def sourceCode : FormalRV.QParamQEC.Syntax.CodeBlock :=\n  " ^
          Lean_export.render (Lean_export.code_block code) ^
