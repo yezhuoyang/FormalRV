@@ -65,7 +65,7 @@ theorem runL_move_front (step : S → E → Option S) (x : E) :
         simp only [runL]
         cases step s y with
         | none => rfl
-        | some s1 => simpa using ih zs hys s1
+        | some s1 => simpa [runL] using ih zs hys s1
       rw [List.cons_append, step1]
       have e1 : runL step s (y :: x :: (ys ++ zs)) =
           (runL step s [y, x]).bind (fun s' => runL step s' (ys ++ zs)) := by

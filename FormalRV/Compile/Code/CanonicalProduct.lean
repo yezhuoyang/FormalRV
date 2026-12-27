@@ -84,7 +84,7 @@ private theorem skip_old_checks (rows tail : BoolMat) (sel : BoolVec) :
       row_combination sel tail := by
   induction rows with
   | nil => rfl
-  | cons r rs ih => simpa [zero_vec, row_combination] using ih
+  | cons r rs ih => simpa [zero_vec, row_combination, List.replicate_succ] using ih
 
 private theorem cancel_ancilla (p : BoolVec) :
     vec_xor (p ++ [true]) (zero_vec p.length ++ [true]) = p ++ [false] := by
@@ -124,8 +124,8 @@ theorem dimensions_consistent (q : QECCode) (p : BoolVec) (rounds bound : Nat)
     (hx : matrix_has_n_cols q.hx q.n = true)
     (hz : matrix_has_n_cols q.hz q.n = true) (hp : p.length = q.n) :
     (canonicalXSurgery q p rounds bound).dimensions_consistent = true := by
-  simpa [canonicalXSurgery, SurgeryGadget.dimensions_consistent, SurgeryGadget.merged_n,
-    matrix_has_n_cols, zero_vec, hp] using And.intro hx hz
+  simp only [SurgeryGadget.dimensions_consistent, canonicalXSurgery, hx, hz, Bool.true_and]
+  simp [SurgeryGadget.merged_n, matrix_has_n_cols, zero_vec, hp]
 
 /-- Structural acceptance for any CSS input satisfying the explicit round and degree bounds.
 Neither a lower bound on merged distance nor circuit-level fault tolerance follows from this. -/

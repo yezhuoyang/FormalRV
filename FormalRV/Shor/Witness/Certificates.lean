@@ -122,7 +122,7 @@ theorem lucasOK_spec {f B p a : ℕ} {fs : List ℕ} (h : lucasOK f B p a fs = t
   have hd : ∀ q : ℕ, q.Prime → q ∣ p - 1 → ((a : ZMod p) ^ ((p - 1) / q)) ≠ 1 :=
     fun q hq hdvd => natCast_pow_ne_one hp1 (hdiv' q (hcover q hq hdvd))
   exact ⟨lucas_primality p (a : ZMod p) ha hd,
-    orderOf_eq_of_pow_and_pow_div_prime (by omega) ha hd⟩
+    orderOf_eq_of_pow_and_pow_div_prime ha hd⟩
 
 /-! ## §4. The period guard -/
 

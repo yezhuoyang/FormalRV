@@ -408,13 +408,13 @@ Lean's own `#print axioms`, pinned by `#guard_msgs`). -/
 /-- info: 'FormalRV.Resource.Runtime.capOK_of_capAtStarts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms capOK_of_capAtStarts
 
-/-- info: 'FormalRV.Resource.Runtime.supplyOK_of_supplyRun' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.supplyOK_of_supplyRun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms supplyOK_of_supplyRun
 
-/-- info: 'FormalRV.Resource.Runtime.valid_filter' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.valid_filter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_filter
 
-/-- info: 'FormalRV.Resource.Runtime.execution_meets_makespan' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.execution_meets_makespan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms execution_meets_makespan
 
 end FormalRV.Resource.Runtime

@@ -21,7 +21,7 @@ theorem all_fail_le {p : ℝ} (f : ℕ → ℝ) (hf0 : ∀ i, 0 ≤ f i) (hf : �
     ∏ i ∈ Finset.range k, f i ≤ (1 - p) ^ k := by
   calc ∏ i ∈ Finset.range k, f i
       ≤ ∏ _i ∈ Finset.range k, (1 - p) :=
-        Finset.prod_le_prod (fun i _ => hf0 i) (fun i _ => hf i)
+        Finset.prod_le_prod₀ (fun i _ => hf0 i) (fun i _ => hf i)
     _ = (1 - p) ^ k := by simp
 
 /-- `(1 - p)^k ≤ exp (-(p·k))`: `k ≥ ln(1/δ)/p` runs leave a failure probability of at most `δ`. -/

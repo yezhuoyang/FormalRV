@@ -202,7 +202,7 @@ theorem card_primeFactors_le_log2 (n : Nat) (hn : 0 < n) :
     (Nat.prime_of_mem_primeFactors hp).two_le
   have h_pow_le_prod : 2 ^ n.primeFactors.card ≤ ∏ p ∈ n.primeFactors, p := by
     have h1 : ∏ _ ∈ n.primeFactors, (2 : Nat) ≤ ∏ p ∈ n.primeFactors, p :=
-      Finset.prod_le_prod' h_each_ge
+      Finset.prod_le_prod h_each_ge
     calc 2 ^ n.primeFactors.card
         = ∏ _ ∈ n.primeFactors, (2 : Nat) := by simp [Finset.prod_const]
       _ ≤ ∏ p ∈ n.primeFactors, p := h1

@@ -32,7 +32,7 @@ theorem winProd_lt (g h N w mx m j a : ℕ) (hN : 0 < N) : winProd g h N w mx m 
 theorem winWord_lt (g h N w mx m W y : ℕ) (hN : 0 < N) (hW : 0 < W) :
     winWord g h N w mx m W y < N ^ W := by
   calc winWord g h N w mx m W y ≤ ∏ _j ∈ range W, (N - 1) :=
-        prod_le_prod' fun j _ => Nat.le_sub_one_of_lt (winProd_lt g h N w mx m j _ hN)
+        prod_le_prod fun j _ => Nat.le_sub_one_of_lt (winProd_lt g h N w mx m j _ hN)
     _ = (N - 1) ^ W := by rw [prod_const, card_range]
     _ < N ^ W := Nat.pow_lt_pow_left (by omega) hW.ne'
 
