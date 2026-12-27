@@ -137,7 +137,7 @@ theorem checked (code : CodeBlock) (codeChecked : checkCode code = true)
     (layout.extend factors present).checked, decide_eq_true present, Bool.true_and,
     interpreted code codeChecked factors logical, AddressedExecution.globalize, quantumCheck,
     Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
-  exact ⟨⟨real, commuting⟩, parents⟩
+  exact ⟨⟨real, decide_eq_true commuting⟩, parents⟩
 
 #verify_clean word_exact
 #verify_clean word_selected

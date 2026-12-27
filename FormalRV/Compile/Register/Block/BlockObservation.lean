@@ -76,7 +76,8 @@ noncomputable def initialCertificate (c : BlockEncoding.Certificate P (H × L)) 
     rw [Matrix.submatrix_mul_equiv, c.isometry]
     ext a b
     by_cases hi : i = Fintype.equivFin H hidden
-    · simp [hi, Matrix.one_apply]
+    · rw [ite_eq_left hi]
+      simp [hi, Matrix.one_apply]
     · have hh : (Fintype.equivFin H).symm i ≠ hidden := by
         intro h
         exact hi ((Fintype.equivFin H).symm.injective (h.trans

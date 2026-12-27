@@ -24,7 +24,7 @@ def coordinates (P : Type) : (count : Nat) → Space P count ≃ (Fin count → 
   | count + 1 =>
     { toFun := fun value ↦ Fin.cases value.1 (coordinates P count value.2)
       invFun := fun value ↦ (value 0, (coordinates P count).symm (fun i ↦ value i.succ))
-      left_inv := fun value ↦ by simp
+      left_inv := fun value ↦ Prod.ext (by simp) (by simp)
       right_inv := fun value ↦ by
         funext i
         refine Fin.cases ?_ (fun j ↦ ?_) i
@@ -43,9 +43,8 @@ theorem matrix_entries (c : Certificate P L) (count : Nat)
     simp [repeated, identity]
     rfl
   | succ count ih =>
-    simp only [repeated, pair, Matrix.kroneckerMap_apply, Fin.prod_univ_succ,
-      coordinates, Equiv.coe_fn_mk, Fin.cases_zero, Fin.cases_succ]
-    rw [ih]
+    rw [Fin.prod_univ_succ]
+    exact congrArg (c.matrix physical.1 logical.1 * ·) (ih physical.2 logical.2)
 
 def relabel (σ : Equiv.Perm (Fin count)) : Equiv.Perm (Space P count) :=
   (coordinates P count).trans

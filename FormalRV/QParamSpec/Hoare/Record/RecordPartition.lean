@@ -164,9 +164,9 @@ theorem diagonal_branches_are_insufficient :
       (∀ m : Fin 2,
         let P := Matrix.diagonal (fun i : Fin 2 ↦ if i = m then (1 : ℂ) else 0)
         P * rho * Pᴴ = P * sigma * Pᴴ) ∧ rho ≠ sigma := by
-  let rho : Matrix (Fin 2) (Fin 2) ℂ := fun _ _ ↦ 1
+  let rho : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun _ _ ↦ 1
   refine ⟨rho, 1, ?_, ?_, ?_, ?_, ?_⟩
-  · let v : Matrix (Fin 2) (Fin 1) ℂ := fun _ _ ↦ 1
+  · let v : Matrix (Fin 2) (Fin 1) ℂ := Matrix.of fun _ _ ↦ 1
     have hr : rho = v * vᴴ := by
       ext i j
       simp [rho, v, Matrix.mul_apply]

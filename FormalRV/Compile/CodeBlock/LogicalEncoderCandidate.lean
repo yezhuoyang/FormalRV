@@ -98,6 +98,7 @@ theorem candidate_entry (code : CodeBlock) (seed : Fin (2 ^ code.n))
     (i : Fin (2 ^ code.n)) (j : Fin (2 ^ code.k)) :
     (candidate code seed).amplitudes i j = values (column code seed j) i := by
   simp [candidate, Vector.get]
+  rfl
 
 /-- Every candidate, including a zero seed, satisfies the actual signed stabilizer check. -/
 theorem candidate_stabilizers (code : CodeBlock) (hc : checkCode code = true)

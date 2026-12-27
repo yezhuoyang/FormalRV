@@ -54,7 +54,7 @@ theorem Certificate.logical_dimension (c : Certificate P L) :
 theorem card_space (P : Type) [Fintype P] (count : Nat) :
     Fintype.card (Space P count) = Fintype.card P ^ count := by
   induction count with
-  | zero => simp [Space]
+  | zero => rw [pow_zero]; exact Fintype.card_punit
   | succ count ih =>
       change Fintype.card (P × Space P count) = _
       rw [Fintype.card_prod, ih, pow_succ, Nat.mul_comm]

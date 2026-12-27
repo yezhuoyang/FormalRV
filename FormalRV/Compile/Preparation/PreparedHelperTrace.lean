@@ -82,7 +82,7 @@ theorem y_readout_weight (outcome : Bool) :
 theorem y_readout_reset (outcome : Bool) (ρ : Matrix (s × Fin 2) (s × Fin 2) ℂ) :
     partialTrace (encodePort (projHalf σx outcome) (deliver (ket .yState) ρ)) =
       (1 / 2 : ℂ) • partialTrace ρ := by
-  rw [readout_reset]
+  refine (readout_reset _ _ _).trans ?_
   change Matrix.trace (projHalf σx outcome * yDensity *
     (projHalf σx outcome).conjTranspose) • partialTrace ρ = _
   rw [y_readout_weight]

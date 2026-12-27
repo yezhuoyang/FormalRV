@@ -104,8 +104,7 @@ theorem mixOn_resourceLocal {dim A : Nat} (P : Square dim)
       = (1 / 2 : ℂ) • (P * σ * Pᴴ
           + pad_u dim A σx * (P * σ * Pᴴ) * pad_u dim A σx)
   rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul]
-  congr 1
-  congr 1
+  refine congrArg (fun M => (1 / 2 : ℂ) • (P * σ * Pᴴ + M)) ?_
   -- the junk term: push `P` through `X_A` on the left and `Pᴴ` through it on the right
   calc P * (pad_u dim A σx * σ * pad_u dim A σx) * Pᴴ
       = (P * pad_u dim A σx) * σ * (pad_u dim A σx * Pᴴ) := by
