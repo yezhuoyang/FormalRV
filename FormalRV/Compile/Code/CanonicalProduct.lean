@@ -1,4 +1,5 @@
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
+import FormalRV.QEC.LDPCWeight
 import FormalRV.Verifier.ProofGate
 
 /-!
@@ -6,7 +7,8 @@ import FormalRV.Verifier.ProofGate
 
 The OCaml `canonical_product` descriptor retains each distinct operand block once and adds
 one surgery data qubit. Its two new checks are `P * X[a]` and `X[a]`. This module proves the
-CSS specialization of that construction for arbitrary input matrices and logical support.
+CSS specialization of that construction for arbitrary input matrices and logical support,
+and bounds the row and column weights of the merged code by those of the input (`merged_is_qldpc`).
 It does not assume a surface layout, enumerate code sizes, or assert a merged distance.
 
 The input `q` is the direct sum of the distinct physical blocks, not one copy per Pauli factor.
@@ -79,6 +81,67 @@ theorem merged_is_css (q : QECCode) (p : BoolVec) (rounds bound : Nat)
     · rw [dot_append_false (zero_vec q.n) z true (by simp [zero_vec, hzlen z hzmem])]
       exact dot_zero q.n z
 
+/-- The canonical merged code is qLDPC with bound `bound` when the rows of the input code, the
+measured support with its ancilla entry, and every input column with one more entry are within the
+bound. The two new checks put two entries in the ancilla column, so the bound is at least 2. -/
+theorem merged_is_qldpc (q : QECCode) (p : BoolVec) (rounds bound : Nat)
+    (hx : matrix_has_n_cols q.hx q.n = true)
+    (hz : matrix_has_n_cols q.hz q.n = true)
+    (hp : p.length = q.n)
+    (hrx : ∀ row ∈ q.hx, (row.filter id).length ≤ bound)
+    (hrz : ∀ row ∈ q.hz, (row.filter id).length ≤ bound)
+    (hrp : (p.filter id).length + 1 ≤ bound)
+    (hcx : ∀ j < q.n, columnWeight q.hx j + 1 ≤ bound)
+    (hcz : ∀ j < q.n, columnWeight q.hz j ≤ bound)
+    (hb : 2 ≤ bound) :
+    (canonicalXSurgery q p rounds bound).merged_is_qldpc = true := by
+  have hxlen : ∀ x ∈ q.hx, x.length = q.n := by simpa [matrix_has_n_cols] using hx
+  have hzlen : ∀ z ∈ q.hz, z.length = q.n := by simpa [matrix_has_n_cols] using hz
+  rw [SurgeryGadget.merged_is_qldpc, Bool.and_eq_true, merged_hx, merged_hz, merged_n]
+  show is_qldpc _ (q.n + 1) bound = true ∧ is_qldpc _ (q.n + 1) bound = true
+  rw [is_qldpc_iff, is_qldpc_iff]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · intro row hrow
+    rcases List.mem_append.mp hrow with hold | hnew
+    · obtain ⟨x, hxm, rfl⟩ := List.mem_map.mp hold
+      rw [weight_snoc_false]
+      exact hrx x hxm
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hnew
+      rcases hnew with rfl | rfl
+      · rw [weight_snoc_true]
+        exact hrp
+      · rw [weight_snoc_true, weight_zero_vec]
+        omega
+  · intro j hj
+    rw [columnWeight_append]
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
+    · rw [columnWeight_map_snoc q.hx q.n false hxlen hlt]
+      have h2 : columnWeight [p ++ [true], zero_vec q.n ++ [true]] j ≤ 1 := by
+        have h0 : columnWeight [zero_vec q.n ++ [true]] j = 0 := by
+          simp [columnWeight, zero_vec_append_getElem? q.n [true] hlt]
+        have h1 : columnWeight [p ++ [true]] j ≤ 1 := List.countP_le_length
+        have h := columnWeight_append [p ++ [true]] [zero_vec q.n ++ [true]] j
+        simp only [List.cons_append, List.nil_append] at h
+        omega
+      have := hcx j hlt
+      omega
+    · rw [columnWeight_map_snoc_false q.hx q.n hxlen]
+      have h2 : columnWeight [p ++ [true], zero_vec q.n ++ [true]] q.n = 2 := by
+        simp only [columnWeight, List.countP_cons, List.countP_nil, zero_vec_snoc_getElem?]
+        rw [← hp]
+        simp
+      omega
+  · intro row hrow
+    obtain ⟨z, hzm, rfl⟩ := List.mem_map.mp hrow
+    rw [weight_snoc_false]
+    exact hrz z hzm
+  · intro j hj
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
+    · rw [columnWeight_map_snoc q.hz q.n false hzlen hlt]
+      exact hcz j hlt
+    · rw [columnWeight_map_snoc_false q.hz q.n hzlen]
+      exact Nat.zero_le _
+
 private theorem skip_old_checks (rows tail : BoolMat) (sel : BoolVec) :
     row_combination (zero_vec rows.length ++ sel) (rows ++ tail) =
       row_combination sel tail := by
@@ -144,6 +207,7 @@ theorem verified (q : QECCode) (p : BoolVec) (rounds bound : Nat)
     targets_logical_correctly q p rounds bound hp⟩
 
 #verify_clean merged_is_css
+#verify_clean merged_is_qldpc
 #verify_clean targets_logical_correctly
 #verify_clean merged_widths
 #verify_clean dimensions_consistent
