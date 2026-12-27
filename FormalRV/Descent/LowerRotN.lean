@@ -874,6 +874,11 @@ noncomputable def tAmps (neg : Bool) : Nat → List ℂ
   | 0 => []
   | k + 1 => phaseC (2 * tTheta neg (k + 1)) :: tAmps neg k
 
+/-- A `k`-block tail consumes `k` magic states. -/
+theorem tAmps_length (neg : Bool) : ∀ k : Nat, (tAmps neg k).length = k
+  | 0 => rfl
+  | k + 1 => congrArg Nat.succ (tAmps_length neg k)
+
 /-- **The halving identity** — the reason the cascade terminates and is exact: the residual
 error `2θ` of a depth-`e` block is precisely the rotation the depth-`(e−1)` tail performs. -/
 theorem tTheta_double (neg : Bool) (k : Nat) :
@@ -1032,22 +1037,28 @@ identity (or, on the branches the flag makes impossible, `0`) when its selector 
 The induction is on the number of blocks, with the repo's `π/8` teleport-block theorem
 (`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) as the base case.  The step is `xBlock_branch_*` (the block leaves
 `e^{±iθP}` on its bad outcome) composed with `tTheta_double` (the shorter tail realizes exactly
-`2θ`) — the two facts that make the cascade exact. -/
+`2θ`) — the two facts that make the cascade exact.
+
+The skeleton `skel` fixes only the width of the register, and any list of the tail's length serves.
+It is a variable because the step from `k + 1` to `k + 2` blocks would otherwise compare the
+magic-state lists of two depths, whose entries are distinct real exponentials: neither the unifier
+nor the kernel refutes such an equation cheaply. -/
 theorem cascTail_denote (neg : Bool) (P : PauliProduct)
     (hs : sortedStrict P = true)
     (hkk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x) (g : Nat)
     (hwg : PauliProduct.width P ≤ g) :
-    ∀ (k n : Nat), g < n →
+    ∀ (k n : Nat) (skel : List ℂ), skel.length = k → g < n →
       ∀ (Φ : Fin (2 ^ n) → ℂ), (axisMat n [(⟨g, .z⟩ : PFactor)]).mulVec Φ = Φ →
       ∀ (ω : Nat → Bool) (outs : List Bool) (s : Nat), s < outs.length →
-        (progDenote (ampsWidth n (tAmps neg k)) ω outs
+        (progDenote (ampsWidth n skel) ω outs
             (cascTail neg P g k n s outs.length)).mulVec
-          (stateOver (tAmps neg k) (tAmps neg k) n Φ)
+          (stateOver skel (tAmps neg k) n Φ)
         = tailScal neg ω k outs.length (outs.getD s false)
-            • stateOver (tAmps neg k) (tailOut neg ω k outs.length (outs.getD s false)) n
+            • stateOver skel (tailOut neg ω k outs.length (outs.getD s false)) n
                 ((rotOf (if outs.getD s false then tTheta neg k else 0)
                     (axisMat n P)).mulVec Φ)
-  | 0, n, _, Φ, _, ω, outs, s, _ => by
+  | 0, n, skel, hskel, _, Φ, _, ω, outs, s, _ => by
+      obtain rfl : skel = [] := List.eq_nil_of_length_eq_zero hskel
       show (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ).mulVec Φ
           = (1 : ℂ) • ((rotOf (if outs.getD s false then tTheta neg 0 else 0)
               (axisMat n P)).mulVec Φ)
@@ -1055,24 +1066,28 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
           show (if outs.getD s false then tTheta neg 0 else 0) = (0 : ℝ) from by
             cases outs.getD s false <;> rfl,
           rotOf_zero, Matrix.one_mulVec]
-  | 1, n, hgn, Φ, hΦ, ω, outs, s, hs2 =>
-      condTail_denote neg n g hgn P hs (le_trans hwg (Nat.le_of_lt hgn)) hkk Φ hΦ ω outs s hs2
-  | (k + 2), n, hgn, Φ, hΦ, ω, outs, s, hs2 => by
+  | 1, n, skel, hskel, hgn, Φ, hΦ, ω, outs, s, hs2 => by
+      obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hskel
+      exact condTail_denote neg n g hgn P hs (le_trans hwg (Nat.le_of_lt hgn)) hkk Φ hΦ ω outs s
+        hs2
+  | (k + 2), n, skel, hskel, hgn, Φ, hΦ, ω, outs, s, hs2 => by
+      obtain ⟨a, skel, rfl⟩ := List.exists_cons_of_length_eq_add_one hskel
+      have hskel : skel.length = k + 1 := by simpa using hskel
       have hwn : PauliProduct.width P ≤ n := le_trans hwg (Nat.le_of_lt hgn)
       have hbelow : ∀ f ∈ P, f.qubit < g :=
         fun f hf => Nat.lt_of_lt_of_le (qubit_lt_width P f hf) hwg
       have hlen : (extendTrace ω outs 2).length = outs.length + 2 :=
         extendTrace_length ω 2 outs
-      show (progDenote (ampsWidth (n + 1) (tAmps neg (k + 1))) ω outs
+      show (progDenote (ampsWidth (n + 1) skel) ω outs
               (condBlock P g n s outs.length
                 ++ cascTail neg P g (k + 1) (n + 1) outs.length (outs.length + 2))).mulVec
-            (stateOver (tAmps neg (k + 1)) (tAmps neg (k + 1)) (n + 1)
+            (stateOver skel (tAmps neg (k + 1)) (n + 1)
               (tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2))) Φ))
           = _
       rw [progDenote_append',
           show PPMProg.cwidth (condBlock P g n s outs.length) = 2 from rfl,
           ← Matrix.mulVec_mulVec,
-          progDenote_stateOver (tAmps neg (k + 1)) (tAmps neg (k + 1)) (n + 1)
+          progDenote_stateOver skel (tAmps neg (k + 1)) (n + 1)
             (condBlock P g n s outs.length)
             (condBlock_low P g n s outs.length hgn hs hwn) ω outs
             (tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2))) Φ)]
@@ -1086,12 +1101,12 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
             = tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2))) Φ :=
           zflag_lift n g hgn _ Φ hΦ
         rw [← hlen,
-            cascTail_denote neg P hs hkk g hwg (k + 1) (n + 1) (by omega) _ hΦ' ω
+            cascTail_denote neg P hs hkk g hwg (k + 1) (n + 1) skel hskel (by omega) _ hΦ' ω
               (extendTrace ω outs 2) outs.length (by omega),
             extendTrace_two_self, hlen]
         cases ho₁ : ω outs.length
         · show _ = (skipScal ω outs.length * tailScal neg ω (k + 1) (outs.length + 2) false)
-              • stateOver (tAmps neg (k + 1))
+              • stateOver skel
                   (tailOut neg ω (k + 1) (outs.length + 2) false) (n + 1)
                   (tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2)))
                     ((rotOf 0 (axisMat n P)).mulVec Φ))
@@ -1118,12 +1133,12 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
                   (axisMat n P)).mulVec Φ) :=
           zflag_lift n g hgn _ _ (zflag_rot n g _ P hbelow Φ hΦ)
         rw [← hlen,
-            cascTail_denote neg P hs hkk g hwg (k + 1) (n + 1) (by omega) _ hΦ' ω
+            cascTail_denote neg P hs hkk g hwg (k + 1) (n + 1) skel hskel (by omega) _ hΦ' ω
               (extendTrace ω outs 2) outs.length (by omega),
             extendTrace_two_self, hlen]
         show _ = (xScal (tTheta neg (k + 2)) (ω outs.length) (ω (outs.length + 1))
               * tailScal neg ω (k + 1) (outs.length + 2) (ω outs.length))
-            • stateOver (tAmps neg (k + 1))
+            • stateOver skel
                 (tailOut neg ω (k + 1) (outs.length + 2) (ω outs.length)) (n + 1)
                 (tensorHigh n 1 (xAncOut (ω (outs.length + 1)))
                   ((rotOf (tTheta neg (k + 2)) (axisMat n P)).mulVec Φ))
@@ -1142,6 +1157,74 @@ theorem RotN_denote_deep (neg : Bool) (P : PauliProduct) (k m : Nat) :
     RotN.denote m ⟨neg, ⟨k + 4⟩, P⟩ = rotOf (tTheta neg (k + 2)) (axisMat m P) := by
   rw [FormalRV.Descent.RotN.denote_def]
   congr 1
+
+/-- `lowerRotN_denote_deep` over any skeleton of the register's length: one slot for the flag and
+one for each of the `k + 2` magic states. -/
+theorem lowerRotN_denote_deep_of_length (neg : Bool) (P : PauliProduct)
+    (hs : sortedStrict P = true)
+    (hkk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
+    (k m : Nat) (hw : PauliProduct.width P ≤ m)
+    (ψ : Fin (2 ^ m) → ℂ) (ω : Nat → Bool) (outs : List Bool)
+    (skel : List ℂ) (hskel : skel.length = k + 3) :
+    (progDenote (ampsWidth m skel) ω outs
+        (lowerRotN m outs.length ⟨neg, ⟨k + 4⟩, P⟩)).mulVec
+      (stateOver skel (0 :: tAmps neg (k + 2)) m ψ)
+    = tailScal neg ω (k + 2) outs.length true
+        • stateOver skel (0 :: tailOut neg ω (k + 2) outs.length true) m
+            ((RotN.denote m ⟨neg, ⟨k + 4⟩, P⟩).mulVec ψ) := by
+  obtain ⟨a₀, skel, rfl⟩ := List.exists_cons_of_length_eq_add_one hskel
+  have hskel : skel.length = k + 2 := by simpa using hskel
+  obtain ⟨a₁, skel, rfl⟩ := List.exists_cons_of_length_eq_add_one hskel
+  have hskel : skel.length = k + 1 := by simpa using hskel
+  have hw1 : PauliProduct.width P ≤ m + 1 := by omega
+  have hbelow : ∀ f ∈ P, f.qubit < m :=
+    fun f hf => Nat.lt_of_lt_of_le (qubit_lt_width P f hf) hw
+  have hlen : (extendTrace ω outs 2).length = outs.length + 2 :=
+    extendTrace_length ω 2 outs
+  rw [RotN_denote_deep neg P k m]
+  show (progDenote (ampsWidth (m + 2) skel) ω outs
+          (headBlock P (m + 1) outs.length
+            ++ cascTail neg P m (k + 1) (m + 2) outs.length (outs.length + 2))).mulVec
+        (stateOver skel (tAmps neg (k + 1)) (m + 2)
+          (tensorHigh (m + 1) 1 (phaseC (2 * tTheta neg (k + 2))) (tensorHigh m 1 0 ψ)))
+      = _
+  rw [progDenote_append',
+      show PPMProg.cwidth (headBlock P (m + 1) outs.length) = 2 from rfl,
+      ← Matrix.mulVec_mulVec,
+      progDenote_stateOver skel (tAmps neg (k + 1)) (m + 2)
+        (headBlock P (m + 1) outs.length)
+        (headBlock_low P (m + 1) outs.length hs hw1) ω outs
+        (tensorHigh (m + 1) 1 (phaseC (2 * tTheta neg (k + 2))) (tensorHigh m 1 0 ψ)),
+      headBlock_denote (m + 1) (tTheta neg (k + 2)) P hs hw1 hkk ω outs (tensorHigh m 1 0 ψ),
+      stateOver_smul, Matrix.mulVec_smul]
+  have hΦ' : (axisMat (m + 2) [(⟨m, .z⟩ : PFactor)]).mulVec
+        (tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
+          ((rotOf (xTheta (tTheta neg (k + 2)) (ω outs.length))
+            (axisMat (m + 1) P)).mulVec (tensorHigh m 1 0 ψ)))
+      = tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
+          ((rotOf (xTheta (tTheta neg (k + 2)) (ω outs.length))
+            (axisMat (m + 1) P)).mulVec (tensorHigh m 1 0 ψ)) :=
+    zflag_lift (m + 1) m (by omega) _ _
+      (zflag_rot (m + 1) m _ P hbelow (tensorHigh m 1 0 ψ) (zflag_base m ψ))
+  rw [← hlen,
+      cascTail_denote neg P hs hkk m hw (k + 1) (m + 2) skel hskel (by omega) _ hΦ' ω
+        (extendTrace ω outs 2) outs.length (by omega),
+      extendTrace_two_self, hlen]
+  show _ = (xScal (tTheta neg (k + 2)) (ω outs.length) (ω (outs.length + 1))
+        * tailScal neg ω (k + 1) (outs.length + 2) (ω outs.length))
+      • stateOver skel
+          (tailOut neg ω (k + 1) (outs.length + 2) (ω outs.length)) (m + 2)
+          (tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
+            (tensorHigh m 1 0 ((rotOf (tTheta neg (k + 2)) (axisMat m P)).mulVec ψ)))
+  rw [rotOf_mulVec_tensorHigh (m + 1) _ P hs hw1, Matrix.mulVec_mulVec,
+      rotOf_mul_same (axisMat_mul_self (m + 1) P), smul_smul,
+      rotOf_mulVec_tensorHigh m _ P hs hw]
+  cases ho₁ : ω outs.length
+  · simp only [Bool.false_eq_true, ite_false, xTheta]
+    rw [show (0 : ℝ) + tTheta neg (k + 2) = tTheta neg (k + 2) from by ring]
+  · simp only [ite_true, xTheta]
+    rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
+          rw [← tTheta_double neg k]; ring]
 
 /-- **`lowerRotN` is exact at every depth `≥ 4`.**  On each outcome branch the emitted
 `PPMProg`, run on `ψ ⊗ |0⟩_flag ⊗ (the `e−2` magic states)`, equals an explicit branch scalar
@@ -1166,56 +1249,9 @@ theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
     = tailScal neg ω (k + 2) outs.length true
         • stateOver (0 :: tAmps neg (k + 2))
             (0 :: tailOut neg ω (k + 2) outs.length true) m
-            ((RotN.denote m ⟨neg, ⟨k + 4⟩, P⟩).mulVec ψ) := by
-  have hw1 : PauliProduct.width P ≤ m + 1 := by omega
-  have hbelow : ∀ f ∈ P, f.qubit < m :=
-    fun f hf => Nat.lt_of_lt_of_le (qubit_lt_width P f hf) hw
-  have hlen : (extendTrace ω outs 2).length = outs.length + 2 :=
-    extendTrace_length ω 2 outs
-  rw [RotN_denote_deep neg P k m]
-  show (progDenote (ampsWidth (m + 2) (tAmps neg (k + 1))) ω outs
-          (headBlock P (m + 1) outs.length
-            ++ cascTail neg P m (k + 1) (m + 2) outs.length (outs.length + 2))).mulVec
-        (stateOver (tAmps neg (k + 1)) (tAmps neg (k + 1)) (m + 2)
-          (tensorHigh (m + 1) 1 (phaseC (2 * tTheta neg (k + 2))) (tensorHigh m 1 0 ψ)))
-      = _
-  rw [progDenote_append',
-      show PPMProg.cwidth (headBlock P (m + 1) outs.length) = 2 from rfl,
-      ← Matrix.mulVec_mulVec,
-      progDenote_stateOver (tAmps neg (k + 1)) (tAmps neg (k + 1)) (m + 2)
-        (headBlock P (m + 1) outs.length)
-        (headBlock_low P (m + 1) outs.length hs hw1) ω outs
-        (tensorHigh (m + 1) 1 (phaseC (2 * tTheta neg (k + 2))) (tensorHigh m 1 0 ψ)),
-      headBlock_denote (m + 1) (tTheta neg (k + 2)) P hs hw1 hkk ω outs (tensorHigh m 1 0 ψ),
-      stateOver_smul, Matrix.mulVec_smul]
-  have hΦ' : (axisMat (m + 2) [(⟨m, .z⟩ : PFactor)]).mulVec
-        (tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
-          ((rotOf (xTheta (tTheta neg (k + 2)) (ω outs.length))
-            (axisMat (m + 1) P)).mulVec (tensorHigh m 1 0 ψ)))
-      = tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
-          ((rotOf (xTheta (tTheta neg (k + 2)) (ω outs.length))
-            (axisMat (m + 1) P)).mulVec (tensorHigh m 1 0 ψ)) :=
-    zflag_lift (m + 1) m (by omega) _ _
-      (zflag_rot (m + 1) m _ P hbelow (tensorHigh m 1 0 ψ) (zflag_base m ψ))
-  rw [← hlen,
-      cascTail_denote neg P hs hkk m hw (k + 1) (m + 2) (by omega) _ hΦ' ω
-        (extendTrace ω outs 2) outs.length (by omega),
-      extendTrace_two_self, hlen]
-  show _ = (xScal (tTheta neg (k + 2)) (ω outs.length) (ω (outs.length + 1))
-        * tailScal neg ω (k + 1) (outs.length + 2) (ω outs.length))
-      • stateOver (tAmps neg (k + 1))
-          (tailOut neg ω (k + 1) (outs.length + 2) (ω outs.length)) (m + 2)
-          (tensorHigh (m + 1) 1 (xAncOut (ω (outs.length + 1)))
-            (tensorHigh m 1 0 ((rotOf (tTheta neg (k + 2)) (axisMat m P)).mulVec ψ)))
-  rw [rotOf_mulVec_tensorHigh (m + 1) _ P hs hw1, Matrix.mulVec_mulVec,
-      rotOf_mul_same (axisMat_mul_self (m + 1) P), smul_smul,
-      rotOf_mulVec_tensorHigh m _ P hs hw]
-  cases ho₁ : ω outs.length
-  · simp only [Bool.false_eq_true, ite_false, xTheta]
-    rw [show (0 : ℝ) + tTheta neg (k + 2) = tTheta neg (k + 2) from by ring]
-  · simp only [ite_true, xTheta]
-    rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
-          rw [← tTheta_double neg k]; ring]
+            ((RotN.denote m ⟨neg, ⟨k + 4⟩, P⟩).mulVec ψ) :=
+  lowerRotN_denote_deep_of_length neg P hs hkk k m hw ψ ω outs (0 :: tAmps neg (k + 2))
+    (congrArg Nat.succ (tAmps_length neg (k + 2)))
 
 /-! ## §10. Non-vacuity: the depth-4 instance is a real, new object.
 
@@ -1299,6 +1335,7 @@ theorem lowerRotN_denote_deep_instance (ω : Nat → Bool) (ψ : Fin (2 ^ 1) →
 #verify_clean FormalRV.Descent.LowerRotN.tTheta_double
 #verify_clean FormalRV.Descent.LowerRotN.tTheta_one_eq
 #verify_clean FormalRV.Descent.LowerRotN.tAmps_one_eq
+#verify_clean FormalRV.Descent.LowerRotN.tAmps_length
 #verify_clean FormalRV.Descent.LowerRotN.tScal_eq
 #verify_clean FormalRV.Descent.LowerRotN.tAnc_eq
 #verify_clean FormalRV.Descent.LowerRotN.axisMat_comm_flag
@@ -1307,6 +1344,7 @@ theorem lowerRotN_denote_deep_instance (ω : Nat → Bool) (ψ : Fin (2 ^ 1) →
 #verify_clean FormalRV.Descent.LowerRotN.condTail_denote
 #verify_clean FormalRV.Descent.LowerRotN.cascTail_denote
 #verify_clean FormalRV.Descent.LowerRotN.RotN_denote_deep
+#verify_clean FormalRV.Descent.LowerRotN.lowerRotN_denote_deep_of_length
 #verify_clean FormalRV.Descent.LowerRotN.lowerRotN_denote_deep
 #verify_clean FormalRV.Descent.LowerRotN.lowerRotN_denote_deep_instance
 #verify_clean FormalRV.Descent.LowerRotN.lowerRotN_depth_four_witness
