@@ -74,6 +74,7 @@ theorem adder_input_F_at_carry_idx
         | 1 => decide ((carry_idx j) / 3 < n) && b.testBit ((carry_idx j) / 3)
         | _ => false) = false
   rw [h_mod]
+  rfl
 
 /-! ### The unconditional forms
 

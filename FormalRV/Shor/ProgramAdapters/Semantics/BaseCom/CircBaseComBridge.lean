@@ -1214,7 +1214,6 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
               then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
                      (Circ.instantiate genv aenv n ((v, k) :: env) b)
               else Circ.skip) (fun k => ?_) _ Circ.skip rfl
-          dsimp only
           split
           · exact ih _ b hb
           · rfl

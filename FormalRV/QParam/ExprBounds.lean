@@ -56,7 +56,11 @@ private theorem positive_eval (e : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     e.eval env aenv ≤ (positive e).eval env aenv ∧
       0 < (positive e).eval env aenv := by
   simp only [positive, nexpr_eval]
-  split_ifs <;> omega
+  by_cases h : Symbolic.NExpr.eval env aenv e < 1
+  · simp only [h, ite_true]
+    omega
+  · simp only [h, ite_false]
+    omega
 
 /-- A successful ceiling is independent of the loop binder and bounds every
 iteration in the original environment, with all other parameters left symbolic. -/

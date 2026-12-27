@@ -54,6 +54,7 @@ theorem TODO_r_found_1_core_generic
     rw [h_v_cast] at h_convs
     exact ⟨N_step, h_convs⟩
   -- Step 2: Pick smallest N_step via Nat.find.
+  classical
   set N_step := Nat.find h_exists_v with h_N_step_def
   have h_convs : (GenContFract.of v).convs N_step = (((k : ℚ) / r : ℚ) : ℝ) :=
     Nat.find_spec h_exists_v
