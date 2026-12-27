@@ -1,0 +1,6 @@
+{
+  "challenge_module": "FormalRVChallenge.Controls.ChangedBound",
+  "solution_module": "FormalRVChallenge.Proofs.Core",
+  "theorem_names": ["FormalRV.Headline.qpe_prob_peak_bound"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

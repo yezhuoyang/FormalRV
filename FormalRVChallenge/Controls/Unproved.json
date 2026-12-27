@@ -1,0 +1,6 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Core",
+  "solution_module": "FormalRVChallenge.Controls.Unproved",
+  "theorem_names": ["FormalRV.Headline.hoare_seq"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

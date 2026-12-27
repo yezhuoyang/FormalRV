@@ -24,9 +24,11 @@ an export, outside the session that elaborated them.
 | `Statements/Core.lean` | 14 statements from the default target: the sequencing and loop rules of the QParam program logic, the peak bound of phase estimation, the Cuccaro adder, the CSS syndrome circuit, code surgery (the structural gadget and the measurement instrument), the decoding rule, resource soundness of the system checks, soundness of the system-call checker, and the three runtime theorems |
 | `Proofs/Core.lean` | the same 14 names in `FormalRV.Headline`, each `theorem name : type_of% @T := @T` for the library's theorem `T`, so that the statement compared is the one the library proves |
 | [`../comparator.json`](../comparator.json) | the two modules, the theorem names and the permitted axioms |
+| `Controls/ChangedBound.lean`, `Controls/ChangedBound.json` | a control the comparator must reject: the peak bound stated with `5/π²`, judged against `Proofs/Core.lean` |
+| `Controls/Unproved.lean`, `Controls/Unproved.json` | a control the comparator must reject: the sequencing rule with `sorry` for its proof, judged as a solution of `Statements/Core.lean` |
 
-Both folders form the library `FormalRVChallenge` of `lakefile.toml`. It is outside `FormalRV` because
-the statements are `sorry`, and it is not a default target.
+The three folders form the library `FormalRVChallenge` of `lakefile.toml`. It is outside `FormalRV`
+because the statements are `sorry`, and it is not a default target.
 
 ## What a verdict rests on
 
@@ -45,10 +47,21 @@ lake comparator              # Linux with bubblewrap, from a clean checkout
 lake comparator --paranoid   # the same, with every bundled checker
 ```
 
+The two controls show that an acceptance means something. Each must end with exit code 1:
+
+```sh
+lake comparator --config FormalRVChallenge/Controls/ChangedBound.json
+# error: Challenge and solution theorem statement do not match: 'FormalRV.Headline.qpe_prob_peak_bound'
+lake comparator --config FormalRVChallenge/Controls/Unproved.json
+# error: Illegal axiom detected: 'sorryAx'
+```
+
+`.github/workflows/comparator.yml` runs the judgement and the two controls, started by hand.
+
 On Windows and macOS `lake comparator --inadvisably-no-sandbox` runs the same comparison without the
 sandbox. It shows that the statements match and which axioms are used; it is not a verdict.
 
-`LEAN_NUM_THREADS=2 lake build FormalRVChallenge` builds the two folders alone.
+`LEAN_NUM_THREADS=2 lake build FormalRVChallenge` builds the library alone.
 
 ## Adding a theorem
 

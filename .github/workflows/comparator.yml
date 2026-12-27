@@ -38,3 +38,23 @@ jobs:
           # lakefile.toml stops a Lean worker at 8 GB; two workers fit the runner's 16 GB.
           LEAN_NUM_THREADS: 2
         run: lake comparator
+      # The two controls of FormalRVChallenge/Controls: the comparator must reject each, with exit code 1
+      # and the message of that control. An acceptance, or a rejection for another reason, fails the step.
+      - name: Control, a changed statement is rejected
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          status=0
+          lake comparator --config FormalRVChallenge/Controls/ChangedBound.json > control.log 2>&1 || status=$?
+          cat control.log
+          test "$status" -eq 1
+          grep -F "theorem statement do not match: 'FormalRV.Headline.qpe_prob_peak_bound'" control.log
+      - name: Control, an unproved statement is rejected
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          status=0
+          lake comparator --config FormalRVChallenge/Controls/Unproved.json > control.log 2>&1 || status=$?
+          cat control.log
+          test "$status" -eq 1
+          grep -F "Illegal axiom detected: 'sorryAx'" control.log
