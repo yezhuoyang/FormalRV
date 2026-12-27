@@ -51,7 +51,7 @@ theorem sum_roots_of_unity (L : ℕ) (n : ℤ) (hn : |n| < 2 ^ L) :
   have hpow : ∀ k : ℕ, Complex.exp ((((2 * Real.pi / (2 : ℝ) ^ L) * n * k : ℝ) : ℂ) * Complex.I) =
       x ^ k := by
     intro k
-    rw [hx, ← Complex.exp_nat_mul]
+    rw [hx, ← Complex.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -61,7 +61,7 @@ theorem sum_roots_of_unity (L : ℕ) (n : ℤ) (hn : |n| < 2 ^ L) :
   · have : x = 1 := by rw [hx, h0]; simp
     simp [this]
   · have hxL : x ^ (2 ^ L) = 1 := by
-      rw [hx, ← Complex.exp_nat_mul]
+      rw [hx, ← Complex.exp_natCast_mul]
       rw [Complex.exp_eq_one_iff]
       refine ⟨n, ?_⟩
       push_cast

@@ -155,7 +155,7 @@ theorem exp_pi4_sq_eq_I :
     (Complex.exp (Complex.I * (Real.pi / 4)))^2 = Complex.I := by
   rw [show (Complex.exp (Complex.I * (Real.pi / 4)))^2
         = Complex.exp (Complex.I * (Real.pi / 4) * 2) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
+      rw [← Complex.exp_natCast_mul]; ring_nf]
   rw [show Complex.I * (Real.pi / 4) * 2 = (Real.pi : ℂ) / 2 * Complex.I from by ring]
   exact Complex.exp_pi_div_two_mul_I
 
@@ -295,7 +295,7 @@ theorem exp_neg_pi4_sq_eq_neg_I :
     (Complex.exp (-(Complex.I * (Real.pi / 4))))^2 = -Complex.I := by
   rw [show (Complex.exp (-(Complex.I * (Real.pi / 4))))^2
         = Complex.exp (-(Complex.I * (Real.pi / 4)) * 2) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
+      rw [← Complex.exp_natCast_mul]; ring_nf]
   rw [show -(Complex.I * (Real.pi / 4)) * 2 = -((Real.pi : ℂ) / 2 * Complex.I) from by ring]
   rw [Complex.exp_neg]
   rw [Complex.exp_pi_div_two_mul_I]

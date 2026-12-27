@@ -58,7 +58,7 @@ theorem fourier_orthogonality_fin (r : Nat) (h_r : 0 < r) (j : Fin r) :
                      (j.val * k.val : ℂ) / (r : ℂ))
           = z ^ k.val := by
       intro k
-      rw [hz_def, ← Complex.exp_nat_mul]
+      rw [hz_def, ← Complex.exp_natCast_mul]
       congr 1
       field_simp
     simp_rw [h_summand]
@@ -94,7 +94,7 @@ theorem fourier_orthogonality_fin (r : Nat) (h_r : 0 < r) (j : Fin r) :
         omega
     -- Step 3: z^r = 1
     have h_z_pow_r : z ^ r = 1 := by
-      rw [hz_def, ← Complex.exp_nat_mul]
+      rw [hz_def, ← Complex.exp_natCast_mul]
       have h_eq : ((r : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I *
                                     (j.val : ℂ) / (r : ℂ))
                 = ((j.val : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by

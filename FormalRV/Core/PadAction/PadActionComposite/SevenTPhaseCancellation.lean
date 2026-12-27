@@ -40,7 +40,7 @@ theorem exp_pi4_pow_four :
     (Complex.exp (Complex.I * (Real.pi / 4)))^4 = -1 := by
   rw [show (Complex.exp (Complex.I * (Real.pi / 4)))^4
         = Complex.exp (Complex.I * (Real.pi / 4) * 4) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
+      rw [← Complex.exp_natCast_mul]; ring_nf]
   rw [show Complex.I * (Real.pi / 4) * 4 = (Real.pi : ℂ) * Complex.I from by ring]
   exact Complex.exp_pi_mul_I
 
@@ -49,7 +49,7 @@ theorem exp_neg_pi4_pow_four :
     (Complex.exp (-(Complex.I * (Real.pi / 4))))^4 = -1 := by
   rw [show (Complex.exp (-(Complex.I * (Real.pi / 4))))^4
         = Complex.exp (-(Complex.I * (Real.pi / 4)) * 4) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
+      rw [← Complex.exp_natCast_mul]; ring_nf]
   rw [show -(Complex.I * (Real.pi / 4)) * 4 = -((Real.pi : ℂ) * Complex.I) from by ring]
   rw [Complex.exp_neg, Complex.exp_pi_mul_I]
   ring

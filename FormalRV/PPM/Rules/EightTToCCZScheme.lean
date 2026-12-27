@@ -32,7 +32,7 @@ noncomputable def ω : ℂ := Complex.exp (Complex.I * (Real.pi / 4))
 
 theorem ω_pow_four : ω ^ 4 = -1 := by
   unfold ω
-  rw [← Complex.exp_nat_mul]
+  rw [← Complex.exp_natCast_mul]
   rw [show ((4 : ℕ) : ℂ) * (Complex.I * ((Real.pi : ℂ) / 4)) = (Real.pi : ℂ) * Complex.I by
         push_cast; ring]
   exact Complex.exp_pi_mul_I

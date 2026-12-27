@@ -67,7 +67,7 @@ theorem normSq_geom_le (n : ℕ) (θ : ℝ) (hs : Real.sin (θ / 2) ≠ 0) :
   set z := Complex.exp ((θ : ℂ) * Complex.I) with hz
   have hterm : ∀ t : ℕ, Complex.exp (((θ * t : ℝ) : ℂ) * Complex.I) = z ^ t := by
     intro t
-    rw [hz, ← Complex.exp_nat_mul]
+    rw [hz, ← Complex.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -80,7 +80,7 @@ theorem normSq_geom_le (n : ℕ) (θ : ℝ) (hs : Real.sin (θ / 2) ≠ 0) :
     linarith
   rw [geom_sum_eq hz1, Complex.normSq_div, normSq_exp_sub_one]
   have hzn : z ^ n = Complex.exp (((n * θ : ℝ) : ℂ) * Complex.I) := by
-    rw [hz, ← Complex.exp_nat_mul]
+    rw [hz, ← Complex.exp_natCast_mul]
     congr 1
     push_cast
     ring

@@ -33,7 +33,7 @@ theorem one_sub_pow_le_exp (p : ℝ) (hp : p ≤ 1) (k : ℕ) :
     linarith
   calc (1 - p) ^ k ≤ Real.exp (-p) ^ k := pow_le_pow_left₀ h0 h1 k
     _ = Real.exp (-(p * k)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         ring
 

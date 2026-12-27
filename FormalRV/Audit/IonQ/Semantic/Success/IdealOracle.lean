@@ -54,7 +54,7 @@ theorem ph_sum (N a a' : ℕ) (hN : 0 < N) (ha : a < N) (ha' : a' < N) :
       Complex.exp (2 * Real.pi * Complex.I * ((a : ℂ) - (a' : ℂ)) / (N : ℂ)) := ⟨_, rfl⟩
   have hterm : ∀ k : ℕ, ph N a k * (starRingEnd ℂ) (ph N a' k) = w ^ k := by
     intro k
-    rw [conj_ph, ph, ← Complex.exp_add, hw, ← Complex.exp_nat_mul]
+    rw [conj_ph, ph, ← Complex.exp_add, hw, ← Complex.exp_natCast_mul]
     congr 1
     field_simp
     ring
@@ -65,7 +65,7 @@ theorem ph_sum (N a a' : ℕ) (hN : 0 < N) (ha : a < N) (ha' : a' < N) :
     rw [hw1]
     simp
   · have hwN : w ^ N = 1 := by
-      rw [hw, ← Complex.exp_nat_mul]
+      rw [hw, ← Complex.exp_natCast_mul]
       have e : (N : ℂ) * (2 * Real.pi * Complex.I * ((a : ℂ) - (a' : ℂ)) / (N : ℂ)) =
           (((a : ℤ) - (a' : ℤ) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
         push_cast

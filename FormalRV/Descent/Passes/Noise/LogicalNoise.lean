@@ -153,7 +153,7 @@ theorem noiseFactor_sub_one_le_exp {ns : NoiseRates} (hns : ns.Nonneg) (x : QPar
     calc (1 + p) ^ n ≤ Real.exp p ^ n := by
           gcongr
           linarith [Real.add_one_le_exp p]
-      _ = Real.exp (p * n) := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = Real.exp (p * n) := by rw [← Real.exp_natCast_mul]; ring_nf
   rw [noiseFactor_eq, Real.exp_add]
   have a := e _ (countL x) h1
   have b := e _ (countT x) h2

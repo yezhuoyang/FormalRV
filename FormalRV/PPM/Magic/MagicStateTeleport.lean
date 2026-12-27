@@ -58,7 +58,7 @@ noncomputable def Shigh : Matrix (Fin 4) (Fin 4) ℂ :=
 /-- `ω² = i`: the T phase squared is the S phase (`e^{iπ/2} = i`). -/
 theorem ω_sq : ω ^ 2 = Complex.I := by
   unfold ω
-  rw [← Complex.exp_nat_mul,
+  rw [← Complex.exp_natCast_mul,
       show ((2 : ℕ) : ℂ) * (Complex.I * ((Real.pi : ℂ) / 4))
             = ((Real.pi / 2 : ℝ) : ℂ) * Complex.I by push_cast; ring,
       Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,

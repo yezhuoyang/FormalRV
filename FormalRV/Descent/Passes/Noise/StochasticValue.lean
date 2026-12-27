@@ -66,7 +66,7 @@ theorem exp_le_of_taylor {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
 theorem exp_nat_add_le {n : ℕ} {x y z : ℝ} (hz : (n : ℝ) + x = z) (h : Real.exp x ≤ y) :
     Real.exp z ≤ 2.7182818286 ^ n * y := by
   subst hz
-  rw [Real.exp_add, show Real.exp (n : ℝ) = Real.exp 1 ^ n by rw [← Real.exp_nat_mul, mul_one]]
+  rw [Real.exp_add, show Real.exp (n : ℝ) = Real.exp 1 ^ n by rw [← Real.exp_natCast_mul, mul_one]]
   exact mul_le_mul (pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le n) h
     (Real.exp_pos _).le (by positivity)
 
