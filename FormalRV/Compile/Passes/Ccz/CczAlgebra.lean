@@ -418,15 +418,15 @@ theorem tinject_density (hP : P * P = 1) (hPy : OffWire n y P) (W : Fin 1 → Fi
           (tAmp a b * star (tAmp a b))) •
           (Q * (wireOp n y CX * σ * (wireOp n y CX)ᴴ) * Qᴴ)) := by
         rw [hKW, hKC]
-        congr 1
+        refine congrArg (reset0 n y) ?_
         simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
           Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        congr 1
+        refine congrArg₂ _ ?_ rfl
         ring
     _ = (1 / 4 : ℂ) • (Q * σ * Qᴴ) := by
         rw [reset0_smul, reset0_conj hQ (OffWire.conjTranspose hQ), reset0_col, tAmp_norm]
         rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul]
-        congr 1
+        refine congrArg₂ _ ?_ rfl
         have h2 : ((Real.sqrt 2 : ℂ)⁻¹ * star ((Real.sqrt 2 : ℂ)⁻¹)) = 1 / 2 := by
           rw [show star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ by simp]
           rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
@@ -678,7 +678,7 @@ theorem zcopy_ccz (ma mb mc : Bool) :
         (projHalf (zW c * zW z) mc * (projHalf (zW b * zW y) mb * projHalf (zW a * zW x) ma)) := by
   simp only [zW, wireOp_Z_diag, diag3_diagonal, cczW, Matrix.diagonal_mul_diagonal,
     projHalf_diagonal]
-  congr 1
+  refine congrArg Matrix.diagonal ?_
   funext i
   rcases ha : bitOf i a <;> rcases hb : bitOf i b <;> rcases hc : bitOf i c <;>
     rcases hx : bitOf i x <;> rcases hy : bitOf i y <;> rcases hz : bitOf i z <;>
@@ -869,7 +869,7 @@ theorem ccz_teleport (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     refine diag3_congr fun p q r ↦ ?_
     cases sx <;> cases sy <;> cases sz <;> cases p <;> cases q <;> cases r <;> simp [sgn]
   simp only [Matrix.mul_smul, smul_smul]
-  congr 1
+  refine congrArg₂ _ rfl ?_
   calc (zIf c sz * (zIf b sy * zIf a sx)) *
         (Sh * ((zIf a sx * (zIf b sy * zIf c sz)) * (xD x sx * (xD y sy * xD z sz))))
       = ((zIf c sz * (zIf b sy * zIf a sx)) * (Sh * (zIf a sx * (zIf b sy * zIf c sz)))) *

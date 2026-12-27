@@ -50,7 +50,6 @@ theorem ideal_depth_zero (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     cases r.neg <;> simp
   rw [hrot]
   simp [Dictionary.revPerm_mul_self]
-  exact neg_neg ρ
 
 /-- The actual depth-zero emitter has the exact singleton certificate, for all pending sites. -/
 theorem depth_zero (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
@@ -257,7 +256,7 @@ theorem signed_quarter_z (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
       rz_channel_add dim _ hw.q_lt, ideal_z dim env aenv off q (.lit 2) true hw.q_lt]
     congr 3
     norm_num [nexpr_eval]
-    ring
+    ring_nf
 
 /-- The negative branch pin explicitly includes the final software frame, while consuming
 exactly the same three fresh records as the positive branch. -/

@@ -34,7 +34,7 @@ theorem four_branch_sum_junk {dim r0 r1 : Nat} (hr01 : r0 ≠ r1)
   simp only [recorded, conjBy_smul_arg, conjBy_add,
     conjBy_comm_of (hU0 σx), conjBy_comm_of (hU1 σx),
     conjBy_comm_of (pad_u_disjoint_comm' dim r0 r1 σx σx hr01)]
-  congr 1
+  refine congrArg (fun M ↦ (1 / 2 : ℂ) • M) ?_
   abel
 
 theorem recorded_four_branches_junk {dim r0 r1 : Nat}
