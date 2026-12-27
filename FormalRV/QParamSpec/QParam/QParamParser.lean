@@ -78,8 +78,8 @@ private def splitLast (s : String) (toks : List String) : Option (String × Stri
   match best with
   | none => return none
   | some (i, t) =>
-      let l := (s.toList.take i).asString
-      let r := (s.toList.drop (i + t.length)).asString
+      let l := String.ofList (s.toList.take i)
+      let r := String.ofList (s.toList.drop (i + t.length))
       return some (l, t, r)
 
 /-- Split at the FIRST top-level occurrence — the shape a RIGHT-associative operator needs. -/
@@ -92,8 +92,8 @@ private def splitFirst (s : String) (toks : List String) : Option (String × Str
   match best with
   | none => return none
   | some (i, t) =>
-      let l := (s.toList.take i).asString
-      let r := (s.toList.drop (i + t.length)).asString
+      let l := String.ofList (s.toList.take i)
+      let r := String.ofList (s.toList.drop (i + t.length))
       return some (l, t, r)
 
 private def splitTopCommas (s : String) : List String := Id.run do
@@ -103,10 +103,10 @@ private def splitTopCommas (s : String) : List String := Id.run do
   for c in s.toList do
     if isOpen c then depth := depth + 1; cur := cur ++ [c]
     else if isClose c then depth := depth - 1; cur := cur ++ [c]
-    else if c == ',' && depth == 0 then out := out ++ [String.mk cur]; cur := []
+    else if c == ',' && depth == 0 then out := out ++ [String.ofList cur]; cur := []
     else cur := cur ++ [c]
-  out := out ++ [String.mk cur]
-  return (out.map String.trim).filter (· ≠ "")
+  out := out ++ [String.ofList cur]
+  return (out.map (·.trimAscii.copy)).filter (· ≠ "")
 
 /-- Is the whole string wrapped in ONE matching bracket pair? -/
 private def fullyBracketed (s : String) (o c : Char) : Bool := Id.run do
@@ -170,16 +170,16 @@ structure PCtx where
 
 /-- `name(a₁, …, aₖ)` with the `(` matched by the FINAL `)`. -/
 private def asCall (s : String) : Option (String × List String) := Id.run do
-  let s := s.trim
+  let s := s.trimAscii.copy
   match s.toList.findIdx? (· == '(') with
   | none => return none
   | some i =>
-      let nm := (s.toList.take i).asString.trim
+      let nm := (String.ofList (s.toList.take i)).trimAscii.copy
       if !isIdent nm then return none
-      let rest := (s.toList.drop i).asString
+      let rest := String.ofList (s.toList.drop i)
       if !fullyBracketed rest '(' ')' then return none
-      let inner := (rest.toList.drop 1 |>.dropLast).asString
-      return some (nm, if inner.trim.isEmpty then [] else splitTopCommas inner)
+      let inner := String.ofList (rest.toList.drop 1 |>.dropLast)
+      return some (nm, if inner.trimAscii.copy.isEmpty then [] else splitTopCommas inner)
 
 /-- `f(a₁,…,aₙ)(x)` — a FUNCTION-VALUED `define`, applied (§5).
 
@@ -188,12 +188,12 @@ and `topOccurrences` consumes brackets in its depth arm before it ever tests for
 depth-aware split can never see it.  This finds the first `(`, walks to its match, and requires the
 very next character to open the second list and the string to end at its close. -/
 private def asCallFun (s : String) : Option (String × List String × String) := Id.run do
-  let s := s.trim
+  let s := s.trimAscii.copy
   let cs := s.toList
   match cs.findIdx? (· == '(') with
   | none => return none
   | some i =>
-      let nm := (cs.take i).asString.trim
+      let nm := (String.ofList (cs.take i)).trimAscii.copy
       if !isIdent nm then return none
       -- walk to the `)` matching the `(` at `i`
       let mut depth : Nat := 0
@@ -210,21 +210,21 @@ private def asCallFun (s : String) : Option (String × List String × String) :=
       | some k =>
           let rest := cs.drop (k + 1)
           if !(rest.head? == some '(' && rest.getLast? == some ')') then return none
-          let args := (cs.drop (i + 1) |>.take (k - i - 1)).asString
-          let x := (rest.drop 1 |>.dropLast).asString
-          return some (nm, (if args.trim.isEmpty then [] else splitTopCommas args), x)
+          let args := String.ofList (cs.drop (i + 1) |>.take (k - i - 1))
+          let x := String.ofList (rest.drop 1 |>.dropLast)
+          return some (nm, (if args.trimAscii.copy.isEmpty then [] else splitTopCommas args), x)
 
 /-- `name[i]` — an array-valued parameter. -/
 private def asIndex (s : String) : Option (String × String) := Id.run do
-  let s := s.trim
+  let s := s.trimAscii.copy
   match s.toList.findIdx? (· == '[') with
   | none => return none
   | some i =>
-      let nm := (s.toList.take i).asString.trim
+      let nm := (String.ofList (s.toList.take i)).trimAscii.copy
       if !isIdent nm then return none
-      let rest := (s.toList.drop i).asString
+      let rest := String.ofList (s.toList.drop i)
       if !fullyBracketed rest '[' ']' then return none
-      return some (nm, (rest.toList.drop 1 |>.dropLast).asString)
+      return some (nm, (String.ofList (rest.toList.drop 1 |>.dropLast)))
 
 /-! ## §1 The expression parser — levels 15 down to 1 -/
 
@@ -236,15 +236,15 @@ mutual
 
 /-- Level 15 → 1.  The entry point. -/
 partial def parseExpr (pc : PCtx) (s : String) : Except String SExpr := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if s.isEmpty then throw "empty expression"
   -- level 15: binders and `if`, bodies extend maximally right
   if s.startsWith "Σ" then
-    let body := (s.toList.drop "Σ".length).asString
+    let body := String.ofList (s.toList.drop "Σ".length)
     let (v, bd, rest) ← parseBinderHead pc body
     return .sum v bd (← parseExpr pc rest)
   if s.startsWith "Π" then
-    let body := (s.toList.drop "Π".length).asString
+    let body := String.ofList (s.toList.drop "Π".length)
     let (v, bd, rest) ← parseBinderHead pc body
     return .prod v bd (← parseExpr pc rest)
   if s.startsWith "if " then
@@ -254,7 +254,7 @@ partial def parseExpr (pc : PCtx) (s : String) : Except String SExpr := do
       match splitFirst rest0 [" else "] with
       | none => throw s!"`if … then` without `else`: {s}"
       | some (a, _, b) =>
-        let cndS := (cnd.toList.drop 3).asString
+        let cndS := String.ofList (cnd.toList.drop 3)
         match ← parseCmpOnly pc cndS with
         | (op, l, r) => return .iteCmp op l r (← parseExpr pc a) (← parseExpr pc b)
   -- level 7: ⊕ (left)
@@ -268,7 +268,7 @@ partial def parseExpr (pc : PCtx) (s : String) : Except String SExpr := do
   -- level 5: + - (left).  a LEADING `-` is unary (level 3), not a split point.
   match splitLast s addToks with
   | some (l, t, r) =>
-      if l.trim.isEmpty then
+      if l.trimAscii.copy.isEmpty then
         if t == "-" then return .neg (← parseExpr pc r) else throw s!"leading `+`: {s}"
       else if t == "+" then return .add (← parseExpr pc l) (← parseExpr pc r)
       else return .sub (← parseExpr pc l) (← parseExpr pc r)
@@ -283,7 +283,7 @@ partial def parseExpr (pc : PCtx) (s : String) : Except String SExpr := do
       else return .mod a b
   | none => pure ()
   -- level 3: unary -
-  if s.startsWith "-" then return .neg (← parseExpr pc ((s.toList.drop 1).asString))
+  if s.startsWith "-" then return .neg (← parseExpr pc (String.ofList (s.toList.drop 1)))
   -- level 2: ^ (right)
   match splitFirst s ["^"] with
   | some (l, _, r) => return .pow (← parseExpr pc l) (← parseExpr pc r)
@@ -298,7 +298,7 @@ partial def parseBinderHead (pc : PCtx) (s : String) : Except String (String × 
   | some (v, _, rest) =>
     match splitFirst rest ["."] with
     | none => throw s!"binder without `.`: {s}"
-    | some (bd, _, body) => return (v.trim, ← parseExpr pc bd, body)
+    | some (bd, _, body) => return (v.trimAscii.copy, ← parseExpr pc bd, body)
 
 /-- A bare comparison, for an `if` condition. -/
 partial def parseCmpOnly (pc : PCtx) (s : String) : Except String (CmpOp × SExpr × SExpr) := do
@@ -312,9 +312,9 @@ partial def parseCmpOnly (pc : PCtx) (s : String) : Except String (CmpOp × SExp
     | some (_, op) => return (op, ← parseExpr pc l, ← parseExpr pc r)
 
 partial def parseAtom (pc : PCtx) (s : String) : Except String SExpr := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if fullyBracketed s '(' ')' then
-    return ← parseExpr pc ((s.toList.drop 1 |>.dropLast).asString)
+    return ← parseExpr pc (String.ofList (s.toList.drop 1 |>.dropLast))
   if s == "pi" then return .pi
   if s == "ι" then return .iota
   match s.toNat? with
@@ -346,7 +346,7 @@ partial def parseAtom (pc : PCtx) (s : String) : Except String SExpr := do
                    ("sin ", SExpr.sin), ("cos ", SExpr.cos), ("isqrt ", SExpr.isqrt),
                    ("ilog2 ", SExpr.ilog2), ("floor ", SExpr.floorE)] do
     if s.startsWith kw then
-      return mk (← parseExpr pc ((s.toList.drop kw.length).asString))
+      return mk (← parseExpr pc (String.ofList (s.toList.drop kw.length)))
   -- `f(a₁,…,aₙ)(x)` — a FUNCTION-VALUED `define`, applied (§5; `grvMark(s, α)(x)`).
   match asCallFun s with
   | some (f, args, x) =>
@@ -357,9 +357,9 @@ partial def parseAtom (pc : PCtx) (s : String) : Except String SExpr := do
   -- evaluates against `Ctx.arrs` instead of the register and silently yields 0.
   if s.startsWith "q[" || s.startsWith "c[" then
     let sp := if s.startsWith "q[" then Space.q else Space.c
-    let rest := (s.toList.drop 2).asString
+    let rest := String.ofList (s.toList.drop 2)
     let closing := rest.toList.getLast?
-    let inner := (rest.toList.dropLast).asString
+    let inner := String.ofList (rest.toList.dropLast)
     if closing == some ']' then
       let e ← parseExpr pc inner
       return .bandRead sp e (.add e (.lit 1)) (.lit 1)
@@ -384,22 +384,22 @@ end
 mutual
 
 partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if s.isEmpty then throw "empty proposition"
   -- level 15: the two bounded quantifiers and `∀α`
   if s.startsWith "∀" then
-    let body := (s.toList.drop "∀".length).asString.trim
+    let body := (String.ofList (s.toList.drop "∀".length)).trimAscii.copy
     -- `∀α . P` — an AMPLITUDE binder, no bound
     match splitFirst body ["."] with
     | some (v, _, rest) =>
         if (topOccurrences v "<").isEmpty then
-          return .allAmp v.trim (← parseProp pc rest)
+          return .allAmp v.trimAscii.copy (← parseProp pc rest)
         else
           let (nm, bd, rest') ← parseBinderHead pc body
           return .allLt nm bd (← parseProp pc rest')
     | none => throw s!"`∀` without `.`: {s}"
   if s.startsWith "∃" then
-    let (nm, bd, rest) ← parseBinderHead pc ((s.toList.drop "∃".length).asString)
+    let (nm, bd, rest) ← parseBinderHead pc (String.ofList (s.toList.drop "∃".length))
     return .exLt nm bd (← parseProp pc rest)
   -- level 14: ↔ (non-assoc)
   match splitFirst s ["↔"] with
@@ -418,9 +418,9 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
   | some (l, _, r) => return .and (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
   -- level 10: ¬
-  if s.startsWith "¬" then return .not (← parseProp pc ((s.toList.drop "¬".length).asString))
+  if s.startsWith "¬" then return .not (← parseProp pc (String.ofList (s.toList.drop "¬".length)))
   if fullyBracketed s '(' ')' then
-    return ← parseProp pc ((s.toList.drop 1 |>.dropLast).asString)
+    return ← parseProp pc (String.ofList (s.toList.drop 1 |>.dropLast))
   -- a bare CALL in proposition position is a PROPOSITION-VALUED `define` (§5), and it is
   -- EXPANDED HERE rather than deferred to the interpreter — see `PCtx.pdefs`.
   -- Tried BEFORE the comparisons: a call is not a comparison, so reaching `parseCmpOnly`
@@ -468,18 +468,18 @@ below dispatches on the CLOSING bracket. -/
 
 /-- `_q[…)` / `_q[…]` / `_c[…]` → a `Band`. -/
 def parseBand (pc : PCtx) (s : String) : Except String Band := do
-  let s := s.trim
-  let s := if s.startsWith "_" then (s.toList.drop 1).asString else s
+  let s := s.trimAscii.copy
+  let s := if s.startsWith "_" then (String.ofList (s.toList.drop 1)) else s
   let (sp, rest) ←
-    if s.startsWith "q[" then pure (Space.q, (s.toList.drop 2).asString)
-    else if s.startsWith "c[" then pure (Space.c, (s.toList.drop 2).asString)
+    if s.startsWith "q[" then pure (Space.q, (String.ofList (s.toList.drop 2)))
+    else if s.startsWith "c[" then pure (Space.c, (String.ofList (s.toList.drop 2)))
     else throw s!"band must start `q[` or `c[`: {s}"
   let closing := rest.toList.getLast?
-  let inner := (rest.toList.dropLast).asString
+  let inner := String.ofList (rest.toList.dropLast)
   match closing with
   | some ']' =>
-      if inner.trim.startsWith "map " then
-        let body := (inner.trim.toList.drop 4).asString
+      if inner.trimAscii.copy.startsWith "map " then
+        let body := String.ofList (inner.trimAscii.copy.toList.drop 4)
         let (index, count, position) ← parseBinderHead pc body
         if !isIdent index then throw s!"invalid mapped-band index: {index}"
         return .mapped sp index count (← parseExpr pc position)
@@ -497,9 +497,9 @@ def parseBand (pc : PCtx) (s : String) : Except String Band := do
 
 /-- `|e⟩_band`, `|0⟩_band`, `|1⟩_band`, `|+⟩_band`, `|−⟩_band` — ONE writer atom. -/
 def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if !s.startsWith "|" then throw s!"writer must start `|`: {s}"
-  let body := (s.toList.drop 1).asString
+  let body := String.ofList (s.toList.drop 1)
   -- a PLAIN scan, not `splitFirst`: `topOccurrences` now treats `⟩` as a depth CLOSER, so it
   -- would never report the very token this reader is looking for.  A ket's content cannot itself
   -- contain a ket (§6), so the first `⟩` is the right one.
@@ -524,7 +524,7 @@ only): {s}.  A record is not a quantum state.  A record ALREADY WRITTEN belongs 
 a value (`c[lo, hi) = e`); a MEASUREMENT OUTCOME belongs on `outcomes` (`Pr[ c[lo, hi) = e ] = 1`); \
 and `|0⟩_c[…]` in `assumes` is redundant — records are 0 by convention at entry."
       | _ => pure ()
-      let c := content.trim
+      let c := content.trimAscii.copy
       -- `|+⟩`/`|−⟩` are PRIMITIVE writers (§6), not sugar for a `ket`.
       if c == "+" then return .ketPlus b
       if c == "−" || c == "-" then return .ketMinus b
@@ -534,28 +534,28 @@ and `|0⟩_c[…]` in `assumes` is redundant — records are 0 by convention at 
 
 /-- A `⊗` chain — level 8, left-associative, and legal BETWEEN WRITERS ONLY (§6). -/
 partial def parseWriter (pc : PCtx) (s : String) : Except String Writer := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if fullyBracketed s '(' ')' then
-    return ← parseWriter pc ((s.toList.drop 1 |>.dropLast).asString)
+    return ← parseWriter pc (String.ofList (s.toList.drop 1 |>.dropLast))
   match splitLast s ["⊗"] with
   | some (l, _, r) => return .tensor (← parseWriter pc l) (← parseWriter pc r)
   | none => parseWriterAtom pc s
 
 /-- `ket ::= writer | e * ket | Σ v < e . ket | ⊗ v < e . ket | ket + ket | α(e)` -/
 partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if s.isEmpty then throw "empty ket"
   if s.startsWith "Σ" then
-    let (v, bd, rest) ← parseBinderHead pc ((s.toList.drop "Σ".length).asString)
+    let (v, bd, rest) ← parseBinderHead pc (String.ofList (s.toList.drop "Σ".length))
     return .sum v bd (← parseKet pc rest)
   -- `⊗ v < e . ket` — THE INDEXED TENSOR.  Checked BEFORE the writer parser, which is what
   -- splits a BINARY `A ⊗ B`.  The two are unambiguous by position: a binary tensor never starts
   -- with `⊗`, and a binder always does, so no existing `⊗` changes meaning.
   if s.startsWith "⊗" then
-    let (v, bd, rest) ← parseBinderHead pc ((s.toList.drop "⊗".length).asString)
+    let (v, bd, rest) ← parseBinderHead pc (String.ofList (s.toList.drop "⊗".length))
     return .tensorIx v bd (← parseKet pc rest)
   if fullyBracketed s '(' ')' then
-    return ← parseKet pc ((s.toList.drop 1 |>.dropLast).asString)
+    return ← parseKet pc (String.ofList (s.toList.drop 1 |>.dropLast))
   -- `ket + ket` (left).  a `+` INSIDE a band or a scalar is bracketed, so top-level only.
   match splitLast s ["+"] with
   | some (l, _, r) => return .add (← parseKet pc l) (← parseKet pc r)
@@ -583,15 +583,15 @@ def resKeyOf : String → Except String ResKey
 
 /-- `resource { k: e, … }` -/
 def parseResource (pc : PCtx) (s : String) : Except String Resource := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   let inner ←
-    if fullyBracketed s '{' '}' then pure ((s.toList.drop 1 |>.dropLast).asString)
+    if fullyBracketed s '{' '}' then pure (String.ofList (s.toList.drop 1 |>.dropLast))
     else throw s!"resource must be braced: {s}"
   (splitTopCommas inner).mapM (fun kv =>
     match splitFirst kv [":"] with
     | none => throw s!"resource entry needs `key: expr`: {kv}"
     | some (k, _, v) => do
-        let key ← resKeyOf k.trim
+        let key ← resKeyOf k.trimAscii.copy
         return (key, ← parseExpr pc v))
 
 /-- peel the CLASSICAL conjuncts off the right of an assertion body.
@@ -603,7 +603,7 @@ private partial def peelCreg (pc : PCtx) :
   fun t acc =>
     match splitLast t ["∧"] with
     | some (l, _, r) =>
-        let r := r.trim
+        let r := r.trimAscii.copy
         if r.startsWith "c[" then
           match splitLast r ["="] with
           | some (bs, _, es) => do
@@ -631,16 +631,16 @@ def splitQuantumError (pc : PCtx) (s : String) :
 def parseAssertion (pc : PCtx) (s : String) : Except String Assertion := do
   -- The existing AST already carries `err`; retain the suffix on the source rail too.
   let (s, error, _) ← splitQuantumError pc s
-  let s := s.trim
+  let s := s.trimAscii.copy
   if !(s.startsWith "{{" && s.endsWith "}}") then
     throw s!"assertion must be doubly braced (§6 `assert ::= .. ket ..`): {s}"
-  let body := (s.toList.drop 2 |>.dropLast |>.dropLast).asString
+  let body := String.ofList (s.toList.drop 2 |>.dropLast |>.dropLast)
   let (ketStr, cs) ← peelCreg pc body []
   return { ket := ← parseKet pc ketStr, err := error, creg := cs }
 
 /-- `outcomes none` · `outcomes Pr[ … ] ⋈ e` -/
 partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if s == "none" then return .none
   -- a CONJUNCTION of probability claims (§7) — split before reading `Pr[`
   match splitFirst s ["∧"] with
@@ -650,7 +650,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
   -- THE THIRD INSTANCE OF ONE ROOT CAUSE.  `]` is a depth CLOSER, so `splitFirst rest ["]"]`
   -- can never see it — the same reason `⟩` and `)(` needed dedicated readers.  Walk to the
   -- bracket that matches the `Pr[`, counting `)` and `]` alike (a band closes with `)`).
-  let rest := (s.toList.drop 3).asString
+  let rest := String.ofList (s.toList.drop 3)
   let ev := Id.run do
     let mut depth : Nat := 0
     let mut acc : List Char := []
@@ -659,8 +659,8 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
       else if isClose c then
         if depth == 0 then break else depth := depth - 1; acc := acc ++ [c]
       else acc := acc ++ [c]
-    return String.mk acc
-  let tail := (rest.toList.drop (ev.toList.length + 1)).asString
+    return String.ofList acc
+  let tail := String.ofList (rest.toList.drop (ev.toList.length + 1))
   match (some (ev, "]", tail) : Option (String × String × String)) with
   | none => throw s!"`Pr[` without `]`: {s}"
   | some (ev, _, tail) =>
@@ -675,7 +675,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
           -- `Pr[ c[a,b) = e ]` (a band read-off) or `Pr[ P ]` (a parsed predicate)
           match splitFirst ev ["="] with
           | some (bandS, _, valS) =>
-              if bandS.trim.startsWith "c[" then
+              if bandS.trimAscii.copy.startsWith "c[" then
                 return .prCmp (← parseBand pc bandS) (← parseExpr pc valS) op (← parseExpr pc bnd)
               else
                 return .prPred (← parseProp pc ev) op (← parseExpr pc bnd)
@@ -714,21 +714,21 @@ def logicalLines (heads : List String) (ls : List String) : List String := Id.ru
   let mut out : List String := []
   let mut cur : String := ""
   for raw in ls do
-    let l := (stripComment raw).trimRight
-    if l.trim.isEmpty then continue
-    if heads.any (fun h => l.trim.startsWith h) then
-      if !cur.trim.isEmpty then out := out ++ [cur]
-      cur := l.trim
+    let l := (stripComment raw).trimAsciiEnd.copy
+    if l.trimAscii.copy.isEmpty then continue
+    if heads.any (fun h => l.trimAscii.copy.startsWith h) then
+      if !cur.trimAscii.copy.isEmpty then out := out ++ [cur]
+      cur := l.trimAscii.copy
     else
-      cur := cur ++ " " ++ l.trim
-  if !cur.trim.isEmpty then out := out ++ [cur]
+      cur := cur ++ " " ++ l.trimAscii.copy
+  if !cur.trimAscii.copy.isEmpty then out := out ++ [cur]
   return out
 
 /-! ## §7 Declarations — `GRAMMAR.md` §4, §5 and §9.1 -/
 
 /-- `params a, b, c` / `amps α` — a comma- or space-separated name list. -/
 def parseNameList (s : String) : List String :=
-  ((s.splitOn ",").flatMap (fun t => t.trim.splitOn " ")).map String.trim
+  ((s.splitOn ",").flatMap (fun t => t.trimAscii.copy.splitOn " ")).map (·.trimAscii.copy)
     |>.filter (fun t => !t.isEmpty)
 
 /-- `define f(a,…) = e` · `define f(a,…)(x) = e` · a RECURSIVE pair `f(0,…)` / `f(k+1,…)`.
@@ -745,17 +745,17 @@ structure RawDefine where
   deriving Inhabited
 
 def parseDefineHead (s : String) : Except String (RawDefine) := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if !s.startsWith "define" then throw s!"not a define: {s}"
-  let rest := ((s.toList.drop 6).asString).trim
+  let rest := (String.ofList (s.toList.drop 6)).trimAscii.copy
   match splitFirst rest ["="] with
   | none => throw s!"define without `=`: {s}"
   | some (lhs, _, body) =>
       match asCallFun lhs with
-      | some (nm, args, x) => return { name := nm, args := args, second := [x], body := body.trim }
+      | some (nm, args, x) => return { name := nm, args := args, second := [x], body := body.trimAscii.copy }
       | none =>
         match asCall lhs with
-        | some (nm, args) => return { name := nm, args := args, second := [], body := body.trim }
+        | some (nm, args) => return { name := nm, args := args, second := [], body := body.trimAscii.copy }
         | none => throw s!"define head is not a call: {lhs}"
 
 /-! ## §8 Spec blocks — `GRAMMAR.md` §7 -/
@@ -764,16 +764,16 @@ def parseDefineHead (s : String) : Except String (RawDefine) := do
     the remainder of the text. -/
 partial def peelBinders (pc : PCtx) (s : String)
     : Except String (List (String × Option SExpr) × String) := do
-  let s := s.trim
+  let s := s.trimAscii.copy
   if !s.startsWith "∀" then return ([], s)
-  let body := (s.toList.drop "∀".length).asString.trim
+  let body := (String.ofList (s.toList.drop "∀".length)).trimAscii.copy
   match splitFirst body ["."] with
   | none => throw s!"binder without `.`: {s}"
   | some (v, _, rest) =>
       if (topOccurrences v "<").isEmpty then
         -- `∀α .` — an amplitude binder
         let (bs, tail) ← peelBinders pc rest
-        return ((v.trim, none) :: bs, tail)
+        return ((v.trimAscii.copy, none) :: bs, tail)
       else
         let (nm, bd, rest') ← parseBinderHead pc body
         let (bs, tail) ← peelBinders pc rest'
@@ -806,19 +806,19 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
   for l in ls do
     let (bs, rest) ← peelBinders pc l
     binders := binders ++ bs
-    let t := rest.trim
+    let t := rest.trimAscii.copy
     if t.isEmpty then continue
     if !t.startsWith "given" && !t.startsWith "ensures" then canGive := false
     if t.startsWith "requires" then
-      req := some (← parseProp pc ((t.toList.drop 8).asString))
+      req := some (← parseProp pc (String.ofList (t.toList.drop 8)))
     else if t.startsWith "assumes" then
-      let pre ← parseAssertion pc ((t.toList.drop 7).asString)
+      let pre ← parseAssertion pc (String.ofList (t.toList.drop 7))
       if pre.err.isSome then
         throw "approximation belongs to `ensures`; approximate `assumes` has no input semantics"
       asm := some pre
     else if t.startsWith "ensures" then
       if ens.isSome then throw s!"spec `{unit}`: duplicate ensures"
-      ens := some (← parseAssertion pc ((t.toList.drop 7).asString))
+      ens := some (← parseAssertion pc (String.ofList (t.toList.drop 7)))
       canGive := true
     else if t.startsWith "given" then
       if given.isSome then throw s!"spec `{unit}`: duplicate given"
@@ -827,12 +827,12 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
       | some post =>
           if post.err.isSome then throw "conditional ensures must be exact"
       | none => throw "given has no ensures assertion"
-      given := some (← parseGiven pc ((t.toList.drop 5).asString))
+      given := some (← parseGiven pc (String.ofList (t.toList.drop 5)))
       canGive := false
     else if t.startsWith "outcomes" then
-      outc := ← parseOutcomes pc ((t.toList.drop 8).asString)
+      outc := ← parseOutcomes pc (String.ofList (t.toList.drop 8))
     else if t.startsWith "resource" then
-      res := ← parseResource pc ((t.toList.drop 8).asString)
+      res := ← parseResource pc (String.ofList (t.toList.drop 8))
     else
       throw s!"spec `{unit}`: unknown spec line: {t}"
   match req with
@@ -858,12 +858,12 @@ The substitution is what makes it correct — the step body says `zeroBits(k, s)
 predecessor", and after folding `k` names the FULL argument. -/
 
 /-- Is this argument the literal `0`? -/
-private def isZeroArg (a : String) : Bool := a.trim == "0"
+private def isZeroArg (a : String) : Bool := a.trimAscii.copy == "0"
 
 /-- Is this argument of the form `v + 1`?  Returns the binder `v`. -/
 private def succArg (a : String) : Option String :=
-  match splitLast a.trim ["+"] with
-  | some (v, _, r) => if r.trim == "1" && isIdent v.trim then some v.trim else none
+  match splitLast a.trimAscii.copy ["+"] with
+  | some (v, _, r) => if r.trimAscii.copy == "1" && isIdent v.trimAscii.copy then some v.trimAscii.copy else none
   | none => none
 
 /-- Fold a file's `define` lines into the two environments the interpreter takes.
@@ -885,11 +885,11 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
     | [d] =>
         -- an ordinary define: numeric if it parses as an expression, else propositional
         match parseExpr pc d.body with
-        | .ok e => de := de ++ [(nm, { params := d.args.map String.trim
-                                     , second := d.second.map String.trim, body := e })]
+        | .ok e => de := de ++ [(nm, { params := d.args.map (·.trimAscii.copy)
+                                     , second := d.second.map (·.trimAscii.copy), body := e })]
         | .error _ =>
             let body ← parseProp pc d.body
-            pde := pde ++ [(nm, (d.args.map String.trim, body))]
+            pde := pde ++ [(nm, (d.args.map (·.trimAscii.copy), body))]
             pc := { pc with pdefs := pde }
     | [a, b] =>
         -- a recursive pair: find the ONE position where one side is `0` and the other is `v+1`
@@ -903,7 +903,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
         | [i] =>
             let (base, step) := if isZeroArg (a.args[i]!) then (a, b) else (b, a)
             let k := (succArg (step.args[i]!)).get!
-            let params := (step.args.map String.trim).set i k
+            let params := (step.args.map (·.trimAscii.copy)).set i k
             let baseE ← parseExpr pc base.body
             let stepE ← parseExpr pc step.body
             -- `step[k := k - 1]`: the step body's `k` meant the PREDECESSOR
@@ -913,13 +913,13 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
         | _ =>
             -- two lines, no recursion position: a duplicate declaration (`bit` is declared once
             -- per file by design, §1).  Keep the first and require the bodies to agree.
-            if a.body.trim != b.body.trim then
+            if a.body.trimAscii.copy != b.body.trimAscii.copy then
               throw s!"`define {nm}` is declared twice with DIFFERENT bodies and is not a                        recursive pair: `{a.body}` vs `{b.body}`"
             match parseExpr pc a.body with
-            | .ok e => de := de ++ [(nm, { params := a.args.map String.trim, second := [], body := e })]
+            | .ok e => de := de ++ [(nm, { params := a.args.map (·.trimAscii.copy), second := [], body := e })]
             | .error _ =>
                 let body ← parseProp pc a.body
-                pde := pde ++ [(nm, (a.args.map String.trim, body))]
+                pde := pde ++ [(nm, (a.args.map (·.trimAscii.copy), body))]
                 pc := { pc with pdefs := pde }
     | _ => throw s!"`define {nm}` has {group.length} declarations; expected 1 (plain) or 2 (recursive)"
   return (de, pde)
@@ -952,9 +952,9 @@ structure SpecFile where
 
 /-- Is this line the head of a `spec X:` block? -/
 private def specHead (l : String) : Option String :=
-  let t := l.trim
+  let t := l.trimAscii.copy
   if t.startsWith "spec " then
-    some (((t.toList.drop 5).asString).trim.dropRight 1 |>.trim)
+    some (((String.ofList (t.toList.drop 5)).trimAscii.copy.dropEnd 1).copy |>.trimAscii.copy)
   else none
 
 /-- **THE UNIT'S DECLARED QUBIT WIDTH — WHERE THE RECORD BAND STARTS.**
@@ -981,16 +981,16 @@ def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr :
   -- headline unit of `DJ.prog`, would come back `qWidth = none`, which `Ctx.recBase` reads as 0,
   -- putting the record band ON TOP OF THE DATA BAND.  No error, a wrong number.
   let hit ← raw.find? (fun l =>
-    let t := (stripComment l).trim
+    let t := (stripComment l).trimAscii.copy
     (t.startsWith (unit ++ "["))
       || (t.startsWith ("gadget " ++ unit ++ "["))
       || (t.startsWith ("program " ++ unit ++ "[")))
-  let t := (stripComment hit).trim
+  let t := (stripComment hit).trimAscii.copy
   let afterBracket := (t.toList.drop ((t.splitOn "[").headD "").length).drop 1
-  let inner := (afterBracket.takeWhile (fun c => c != ']')).asString
+  let inner := String.ofList (afterBracket.takeWhile (fun c => c != ']'))
   let fields := splitTopCommas inner
-  let qf ← fields.find? (fun f => f.trim.startsWith "q:")
-  (parseExpr pc ((qf.trim.toList.drop 2).asString.trim)).toOption
+  let qf ← fields.find? (fun f => f.trimAscii.copy.startsWith "q:")
+  (parseExpr pc ((String.ofList (qf.trimAscii.copy.toList.drop 2)).trimAscii.copy)).toOption
 
 /-- Parse the spec half of a whole `.prog` file. -/
 def parseSpecFile (txt : String) : Except String SpecFile := do
@@ -999,9 +999,9 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
   let mut amps : List String := []
   let mut params : List String := []
   for l in raw do
-    let t := (stripComment l).trim
-    if t.startsWith "params" then params := params ++ parseNameList ((t.toList.drop 6).asString)
-    if t.startsWith "amps"   then amps   := amps   ++ parseNameList ((t.toList.drop 4).asString)
+    let t := (stripComment l).trimAscii.copy
+    if t.startsWith "params" then params := params ++ parseNameList (String.ofList (t.toList.drop 6))
+    if t.startsWith "amps"   then amps   := amps   ++ parseNameList (String.ofList (t.toList.drop 4))
   -- placeholder; the real `PCtx` is built AFTER the defines are folded, because a `requires`
   -- may apply a proposition-valued `define` and the parser expands it on the spot.
   let pcHead : PCtx := { amps := amps }
@@ -1014,7 +1014,7 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
     "code", "codes", "witness", "arrays", "noise", "machine"] raw
   let mut defs : List RawDefine := []
   for l in defLines do
-    if l.trim.startsWith "define" then defs := defs ++ [← parseDefineHead l]
+    if l.trimAscii.copy.startsWith "define" then defs := defs ++ [← parseDefineHead l]
   -- **BOTH HALVES ARE KEPT.**  `de` is the value-level table; see `SpecFile.defenv`.
   let (de, pde) ← collectDefines pcHead defs
   let pc : PCtx := { amps := amps, pdefs := pde }
@@ -1034,7 +1034,7 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
           -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
           -- TRUNCATE the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that shape,
           -- and the columns after the comment were being dropped without any error.
-          if (stripComment l).trim.isEmpty then j := j + 1; continue
+          if (stripComment l).trimAscii.copy.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break
           body := body ++ [l]
           j := j + 1

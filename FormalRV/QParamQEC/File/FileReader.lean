@@ -30,10 +30,10 @@ def parseWitness (ln : Nat) (s : String) : Except String WPoint :=
         | .ok p =>
           match fd.splitOn "=" with
           | [nm, v] =>
-            let nmT := nm.trim
-            let vT := v.trim
+            let nmT := nm.trimAscii.copy
+            let vT := v.trimAscii.copy
             if vT.startsWith "[" && vT.endsWith "]" then
-              let items := (((vT.drop 1).toString.dropRight 1).splitOn ",").map String.trim
+              let items := (((vT.drop 1).toString.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)
               match (items.filter (fun x => !x.isEmpty)).mapM String.toNat? with
               | some ns => .ok { p with tables := p.tables ++ [(nmT, ns)] }
               | none => .error s!"line {ln}: table `{nmT}` must be a list of numerals"
@@ -59,8 +59,8 @@ works, and it goes on looking that way until something else starts passing.
 A malformed entry is REFUSED rather than dropped: a key that silently vanished here would make
 the cost obligation pass on a claim the file never made. -/
 def parseClaims (ln : Nat) (l : String) : Except String (List (String × IdxExpr)) :=
-  let t := (l.drop 8).toString.trim
-  let inner := if t.startsWith "{" && t.endsWith "}" then ((t.drop 1).toString.dropRight 1) else t
+  let t := (l.drop 8).toString.trimAscii.copy
+  let inner := if t.startsWith "{" && t.endsWith "}" then ((t.drop 1).toString.dropEnd 1).copy else t
   -- `splitTop`, not `splitOn ","` — a value may be `tSynth[0,1]` or `f(a, b)`, whose comma is
   --   inside brackets.  §0.
   (splitTop ',' inner).filter (fun x => !x.isEmpty) |>.foldl
@@ -70,9 +70,9 @@ def parseClaims (ln : Nat) (l : String) : Except String (List (String × IdxExpr
       | .ok kvs =>
         match fd.splitOn ":" with
         | [k, v] =>
-          match parseIdx v.trim with
-          | some e => .ok (kvs ++ [(k.trim, e)])
-          | none => .error s!"line {ln}: `resource` value for `{k.trim}` is not an index expression"
+          match parseIdx v.trimAscii.copy with
+          | some e => .ok (kvs ++ [(k.trimAscii.copy, e)])
+          | none => .error s!"line {ln}: `resource` value for `{k.trimAscii.copy}` is not an index expression"
         | _ => .error s!"line {ln}: expected `key: value` inside the `resource` braces")
     (.ok [])
 
@@ -114,10 +114,10 @@ def readTop : Nat → FState → Lines → Except String FState
   | f + 1, S, (ln, i, l) :: rest =>
     if i != 0 then .error s!"line {ln}: `{l}` is indented but opens no section"
     else if l.startsWith "params" then
-      let ns := (((l.drop 6).toString.splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
       readTop f { S with params := S.params ++ ns } rest
     else if l.startsWith "arrays" then
-      let ns := (((l.drop 6).toString.splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
       readTop f { S with arrays := S.arrays ++ ns } rest
     else if l.startsWith "witness" then
       match parseWitness ln (l.drop 7).toString with
@@ -154,8 +154,8 @@ def readTop : Nat → FState → Lines → Except String FState
                       .ok (ts.dropLast ++ [{ ty with stab := some d' }])
                 else
                   -- a type line; a trailing `:` merely opens its block
-                  let raw := e.2.2.trim
-                  let line := if raw.endsWith ":" then raw.dropRight 1 else raw
+                  let raw := e.2.2.trimAscii.copy
+                  let line := if raw.endsWith ":" then (raw.dropEnd 1).copy else raw
                   match parseCodeType line with
                   | .error x => .error s!"line {e.1}: {x}"
                   | .ok ty =>
@@ -194,7 +194,7 @@ def readTop : Nat → FState → Lines → Except String FState
       --   chopped off by `dropRight 1`.  The file did not fail here; it failed several hundred
       --   lines later with "register `P`, which this unit does not declare", pointing at a line
       --   that was correct.
-      match (dropUsesE (((l.drop 7).toString.trim).dropRight 1)).splitOn "(" with
+      match (dropUsesE (((l.drop 7).toString.trimAscii.copy).dropEnd 1).copy).splitOn "(" with
       | [nm0, ps] =>
         -- A GADGET DECLARES ITS TOTALS IN A BRACKET, exactly as `.prog` does:
         --   `gadget groverIterate[q: anc + n - 2](n, s, anc):`.  The bracket sits
@@ -206,26 +206,26 @@ def readTop : Nat → FState → Lines → Except String FState
         --    addresses ONLY the registers named here — `unknownReg` refuses anything else — and
         --    each register contributes a synthesised `<Name>base` formal, because the body is
         --    compiled once and the caller supplies the offset.
-        match parseParams (ps.dropRight 1) with
+        match parseParams (ps.dropEnd 1).copy with
         | .error e => .error s!"line {ln}: {e}"
         | .ok (ixs, rds) =>
         match resolveRegs S.types rds with
         | .error e => .error s!"line {ln}: {e}"
         | .ok regs =>
         let formals := ixs ++ regs.map (fun r => regBaseName r.name)
-        if S.gads.any (fun g => g.gad.name == nm.trim) then
-          .error s!"line {ln}: gadget `{nm.trim}` is declared twice"
+        if S.gads.any (fun g => g.gad.name == nm.trimAscii.copy) then
+          .error s!"line {ln}: gadget `{nm.trimAscii.copy}` is declared twice"
         else if nextInd rest == 0 then
-          .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
+          .error s!"line {ln}: `gadget {nm.trimAscii.copy}` has an empty body"
         else
           match readBlockAt (rest.length + 1) (nextInd rest)
                   ⟨S.types, regs, gadgetBases regs, S.gads⟩ {} rest [] with
           | .error e => .error e
           | .ok (body, st', rest') =>
-            if body.isEmpty then .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
+            if body.isEmpty then .error s!"line {ln}: `gadget {nm.trimAscii.copy}` has an empty body"
             else
               readTop f { S with gads := S.gads
-                            ++ [⟨⟨nm.trim, formals, seqAll body, rds⟩,
+                            ++ [⟨⟨nm.trimAscii.copy, formals, seqAll body, rds⟩,
                                  st'.obs, st'.cExt, st'.aExt, st'.tabs⟩] } rest'
       | _ => .error s!"line {ln}: expected `gadget name(formals):`"
     else if l.startsWith "program[" then

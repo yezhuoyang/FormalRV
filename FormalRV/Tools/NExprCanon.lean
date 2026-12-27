@@ -18,13 +18,13 @@ namespace FormalRV.Tools.NExprCanon
 def tokenize (s : String) : List String :=
   let rec go (cs : List Char) (cur : List Char) (acc : List String) : List String :=
     match cs with
-    | [] => (if cur.isEmpty then acc else (String.mk cur.reverse) :: acc).reverse
+    | [] => (if cur.isEmpty then acc else (String.ofList cur.reverse) :: acc).reverse
     | c :: rest =>
         if c == '(' || c == ')' then
-          let acc := if cur.isEmpty then acc else (String.mk cur.reverse) :: acc
-          go rest [] ((String.mk [c]) :: acc)
+          let acc := if cur.isEmpty then acc else (String.ofList cur.reverse) :: acc
+          go rest [] ((String.ofList [c]) :: acc)
         else if c == ' ' || c == '\t' then
-          go rest [] (if cur.isEmpty then acc else (String.mk cur.reverse) :: acc)
+          go rest [] (if cur.isEmpty then acc else (String.ofList cur.reverse) :: acc)
         else go rest (c :: cur) acc
   go s.toList [] []
 
@@ -129,6 +129,6 @@ def main : IO Unit := do
   repeat
     let line ← stdin.getLine
     if line.isEmpty then break
-    let line := line.dropRightWhile (fun c => c == '\n' || c == '\r')
+    let line := (line.dropEndWhile (fun c => c == '\n' || c == '\r')).copy
     stdout.putStrLn (answer line)
     stdout.flush

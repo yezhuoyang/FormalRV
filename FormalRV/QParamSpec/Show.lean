@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-private def ind (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
+private def ind (n : Nat) : String := String.ofList (List.replicate (2 * n) ' ')
 
 /-- Strip the record base the parser folded in, so a slot prints as the author wrote it. -/
 private def unbase (base : GExpr) : GExpr → GExpr

@@ -65,10 +65,10 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   -- the using file's directory, WITH its trailing separator, or "" when `p` has no directory part
   let cs := p.toList
   let dir : String :=
-    (cs.take (cs.length - (cs.reverse.takeWhile (fun c => c != '/' && c != '\\')).length)).asString
+    (String.ofList (cs.take (cs.length - (cs.reverse.takeWhile (fun c => c != '/' && c != '\\')).length)))
   let lines := src.splitOn "\n"
-  let isUse (l : String) : Bool := l.trim.startsWith "use "
-  let targets := (lines.filter isUse).map (fun l => ((l.trim.toList.drop 4).asString).trim)
+  let isUse (l : String) : Bool := l.trimAscii.copy.startsWith "use "
+  let targets := (lines.filter isUse).map (fun l => (String.ofList (l.trimAscii.copy.toList.drop 4)).trimAscii.copy)
   let mut acc : String := ""
   for t in targets do
     -- sibling-relative FIRST (what the corpus writes), then repo-root-relative
@@ -91,8 +91,8 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
     --   used file's gadgets, where `parseFile` pass 1 meets them and refuses them as
     --   header-position specs.  Splitting the suite into `.prog` + `.spec` is precisely the
     --   shape that exposes it.
-    (l.trimLeft.startsWith "gadget ") || (l.trimLeft.startsWith "program")
-      || (l.trimLeft.startsWith "spec ")
+    (l.trimAsciiStart.copy.startsWith "gadget ") || (l.trimAsciiStart.copy.startsWith "program")
+      || (l.trimAsciiStart.copy.startsWith "spec ")
   let splitFile (ls : List String) : List String × List String :=
     match ls.findIdx? isBodyHead with
     | some k => (ls.take k, ls.drop k)

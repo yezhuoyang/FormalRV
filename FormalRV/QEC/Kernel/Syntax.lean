@@ -459,7 +459,7 @@ def QECStmt.pretty : QECStmt → String
       "ppmrot(" ++ (if neg then "-" else "") ++ "pi/2^" ++ e.pretty ++ ") " ++ fmtTarget ax
         ++ " with " ++ m.pretty ++ " magic states rounds=" ++ r.pretty
 
-def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
+def indent (n : Nat) : String := String.ofList (List.replicate (2 * n) ' ')
 
 def QECProg.pretty (ind : Nat) : QECProg → String
   | .skip => indent ind ++ "skip"

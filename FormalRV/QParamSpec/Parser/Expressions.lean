@@ -88,12 +88,12 @@ def splitTopCommas (s : String) : List String := Id.run do
       depth := depth - 1
       cur := cur ++ [c]
     else if c == ',' && depth == 0 then
-      out := out ++ [String.mk cur]
+      out := out ++ [String.ofList cur]
       cur := []
     else
       cur := cur ++ [c]
-  out := out ++ [String.mk cur]
-  return (out.map String.trim).filter (· ≠ "")
+  out := out ++ [String.ofList cur]
+  return (out.map (·.trimAscii.copy)).filter (· ≠ "")
 
 /-- Is this a name the grammar admits (`GRAMMAR.md` §4)? -/
 def isIdent (s : String) : Bool :=
@@ -104,13 +104,13 @@ def isIdent (s : String) : Bool :=
     UNPARSED arguments.  The `(` must be MATCHED by the final `)`, or `f(a)+g(b)` (which the
     operator levels have already split, but a future one might not) would read as a call to `f`. -/
 private def asCall (s : String) : Option (String × List String) := Id.run do
-  let s := s.trim
+  let s := s.trimAscii.copy
   unless s.endsWith ")" do return none
   let cs := s.toList
   match (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
   | none   => return none
   | some i =>
-      let nm := String.mk (cs.take i)
+      let nm := String.ofList (cs.take i)
       unless isIdent nm do return none
       -- the `(` at `i` must close at the very last character
       let mut depth : Nat := 0
@@ -123,7 +123,7 @@ private def asCall (s : String) : Option (String × List String) := Id.run do
           if depth == 0 && close.isNone then close := some j
         j := j + 1
       unless close == some (cs.length - 1) do return none
-      return some (nm, splitTopCommas (String.mk (cs.drop (i + 1) |>.dropLast)))
+      return some (nm, splitTopCommas (String.ofList (cs.drop (i + 1) |>.dropLast)))
 
 /-- Resolve a call against the table in scope.  A refusal is RECORDED and `none` returned. -/
 private def resolveCall (c : DefCtx) (nm : String) (argc : Nat) : ExpM (Option DefineDecl) := do
@@ -189,8 +189,8 @@ private def splitFirstTop (s : String) (ops : List String) :
     else if depth == 0 && i > 0 then
       for op in ops do
         let ol := op.length
-        if i + ol ≤ n && (String.mk (cs.drop i |>.take ol)) == op then
-          return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
+        if i + ol ≤ n && (String.ofList (cs.drop i |>.take ol)) == op then
+          return some (String.ofList (cs.take i), op, String.ofList (cs.drop (i + ol)))
     i := i + 1
   return none
 
@@ -205,7 +205,7 @@ private def splitFirstTop (s : String) (ops : List String) :
     `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function
     at `none`, and it is what every program-side call site still uses, unchanged. -/
 partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
-  addLevel s.trim
+  addLevel s.trimAscii.copy
 where
   /-- Split on the LAST top-level occurrence of any operator in `ops` (left-assoc). -/
   splitTop (s : String) (ops : List String) : Option (String × String × String) := Id.run do
@@ -219,12 +219,12 @@ where
       else if depth == 0 then
         for op in ops do
           let ol := op.length
-          if i + ol ≤ cs.length && (String.mk (cs.drop i |>.take ol)) == op then
+          if i + ol ≤ cs.length && (String.ofList (cs.drop i |>.take ol)) == op then
             -- This scan runs RIGHT TO LEFT, so on `(W-1-j) // segLen` it reaches the SECOND
             --   slash first and leaves `(W-1-j) /`, which splits again into an EMPTY right side.
             let secondSlash := op == "/" && i > 0 && (cs.drop (i-1)).head? == some '/'
             if i > 0 && !secondSlash then
-              return some (String.mk (cs.take i), op, String.mk (cs.drop (i + ol)))
+              return some (String.ofList (cs.take i), op, String.ofList (cs.drop (i + ol)))
     return none
   addLevel (s : String) : ExpM GExpr := do
     -- THE CONDITIONAL IS CHECKED **BEFORE** THE `+`/`-` SPLIT, AND IT HAS TO BE.
@@ -234,10 +234,10 @@ where
     --   `if w1 < m` and `j·w1 then …`, and the conditional arm below reported "malformed
     --   conditional: if w1 < m" — an error naming a string the author never wrote.
     --   Measured on `Gidney2025.prog`'s `cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), …)`.
-    if s.trim.startsWith "if " then powLevel s.trim else
+    if s.trimAscii.copy.startsWith "if " then powLevel s.trimAscii.copy else
     match splitTop s ["+", "-"] with
-    | some (l, "+", r) => return .add (← addLevel l.trim) (← mulLevel r.trim)
-    | some (l, "-", r) => return .sub (← addLevel l.trim) (← mulLevel r.trim)
+    | some (l, "+", r) => return .add (← addLevel l.trimAscii.copy) (← mulLevel r.trimAscii.copy)
+    | some (l, "-", r) => return .sub (← addLevel l.trimAscii.copy) (← mulLevel r.trimAscii.copy)
     | _ => mulLevel s
   mulLevel (s : String) : ExpM GExpr := do
     -- `//` MUST precede `/`: `GRAMMAR.md` §1 defines FLOOR division, and `GExpr.div` IS
@@ -246,23 +246,23 @@ where
     --   only when the author put spaces round it; `GE2021.prog` writes `numMults%2` and
     --   got "unparseable index expression".  `*` was already unspaced for the same reason.
     match splitTop s ["·", "*", " mod ", "%", "//", "/"] with
-    | some (l, "·", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
+    | some (l, "·", r)     => return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     -- `*` and `%` are the ASCII spellings the SHIPPED files use (`program[q: 3*n]`,
     --   `(a * ainv) % N`).  This variant's table listed only `·` and ` mod `, so `3*n` came back
     --   as `unparseable index expression`.
-    | some (l, "*", r)     => return .mul (← mulLevel l.trim) (← powLevel r.trim)
-    | some (l, "%", r)     => return .mod (← mulLevel l.trim) (← powLevel r.trim)
-    | some (l, " mod ", r) => return .mod (← mulLevel l.trim) (← powLevel r.trim)
-    | some (l, "//", r)    => return .div (← mulLevel l.trim) (← powLevel r.trim)
-    | some (l, "/", r)     => return .div (← mulLevel l.trim) (← powLevel r.trim)
+    | some (l, "*", r)     => return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "%", r)     => return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, " mod ", r) => return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "//", r)    => return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "/", r)     => return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     | _ => powLevel s
   powLevel (s : String) : ExpM GExpr := do
     match splitFirstTop s ["^"] with
     | some (l, _, r) =>
-        return .pow (← atom l.trim) (← addLevel r.trim)
+        return .pow (← atom l.trimAscii.copy) (← addLevel r.trimAscii.copy)
     | _ => atom s
   atom (s : String) : ExpM GExpr := do
-    let s := s.trim
+    let s := s.trimAscii.copy
     if s.isEmpty then throw "empty index expression"
     -- `if x < y then a else b` — the ONE conditional, and it exists for the MULTI-BAND wire map
     --   (`map bands(n, anc)(i) = if i < n then i else anc + (i - n)`).  Always parenthesised by
@@ -273,8 +273,8 @@ where
           match cond.splitOn " < " with
           | [x, y] =>
               match rest.splitOn " else " with
-              | [a, b] => return .ifLt (← addLevel x.trim) (← addLevel y.trim)
-                                       (← addLevel a.trim) (← addLevel b.trim)
+              | [a, b] => return .ifLt (← addLevel x.trimAscii.copy) (← addLevel y.trimAscii.copy)
+                                       (← addLevel a.trimAscii.copy) (← addLevel b.trimAscii.copy)
               | _ => throw s!"conditional has no `else`: {s}"
           | _ => throw s!"a conditional's test must be `x < y`: {cond}"
       | _ => throw s!"malformed conditional (expected `if x < y then a else b`): {s}"
@@ -291,8 +291,8 @@ where
       if nm == "max" || nm == "min" then
         match argsS with
         | [x, y] =>
-            let a ← addLevel x.trim
-            let b ← addLevel y.trim
+            let a ← addLevel x.trimAscii.copy
+            let b ← addLevel y.trimAscii.copy
             return if nm == "max" then .ifLt a b b a else .ifLt a b a b
         | _ => throw s!"`{nm}` takes exactly two arguments: {s}"
     if let some (nm, argsS) := asCall s then
@@ -302,7 +302,7 @@ where
                    or a wire index (`SpecTem/GRAMMAR.md` §9.3) — compute the value in the \
                    `spec` and pass it as a parameter"
       | some c =>
-          let args ← argsS.mapM (fun a => addLevel a.trim)
+          let args ← argsS.mapM (fun a => addLevel a.trimAscii.copy)
           return ← expandCallE c nm args
     -- `c[band]` AS A VALUE — `GRAMMAR.md` §7: *"`c[band]` IS A VALUE, AND IT MAY APPEAR IN
     --   `requires` … in `requires` it is a precondition on records already written, which some
@@ -324,20 +324,20 @@ where
     if ctx.isSome && s.startsWith "c[" && (s.endsWith ")" || s.endsWith "]") then
       let inner := drpR (drp s 2) 1
       if s.endsWith "]" then
-        let e ← addLevel inner.trim
+        let e ← addLevel inner.trimAscii.copy
         return .recBand e (.add e (.lit 1)) (.lit 1)
       else
         match splitTopCommas inner with
         | [a, b] =>
             match splitTop b [":"] with
             | some (hi, _, st) =>
-                return .recBand (← addLevel a.trim) (← addLevel hi.trim) (← addLevel st.trim)
+                return .recBand (← addLevel a.trimAscii.copy) (← addLevel hi.trimAscii.copy) (← addLevel st.trimAscii.copy)
             | none =>
-                return .recBand (← addLevel a.trim) (← addLevel b.trim) (.lit 1)
+                return .recBand (← addLevel a.trimAscii.copy) (← addLevel b.trimAscii.copy) (.lit 1)
         | _ => throw s!"a record band needs `lo, hi` between its brackets                         (`GRAMMAR.md` §6: `c[lo,hi)`, `c[lo,hi : s)`, `c[e]`): {s}"
     if s.endsWith "]" then
       match s.splitOn "[" with
-      | [nm, rest] => return .idx nm.trim (← addLevel ((drpR rest 1)))
+      | [nm, rest] => return .idx nm.trimAscii.copy (← addLevel ((drpR rest 1)))
       | _ => throw s!"malformed array index: {s}"
     if s.all Char.isDigit then
       return .lit s.toNat!
@@ -399,8 +399,8 @@ private def splitCmp (s : String) : Option (String × CmpOp × String) := Id.run
     else if depth == 0 && i > 0 then
       for (op, k) in cmpOps do
         let ol := op.length
-        if i + ol ≤ n && (String.mk (cs.drop i |>.take ol)) == op then
-          return some (String.mk (cs.take i), k, String.mk (cs.drop (i + ol)))
+        if i + ol ≤ n && (String.ofList (cs.drop i |>.take ol)) == op then
+          return some (String.ofList (cs.take i), k, String.ofList (cs.drop (i + ol)))
     i := i + 1
   return none
 
@@ -411,28 +411,28 @@ private def hasShift (s : String) : Bool := (s.splitOn ">>").length > 1
     silently weakens to `True` is a spec that claims nothing while looking like it claims
     something. -/
 partial def parseSProp (ctx : DefCtx) (s : String) : ExpM SProp :=
-  topLevel s.trim
+  topLevel s.trimAscii.copy
 where
   /-- Quantifiers sit at level 15 — their body extends MAXIMALLY RIGHT — so they are recognised
       BEFORE any connective is split off. -/
   topLevel (s : String) : ExpM SProp := do
-    let s := s.trim
+    let s := s.trimAscii.copy
     if s.startsWith "∀" || s.startsWith "∃" then quant s else iffLevel s
   quant (s : String) : ExpM SProp := do
     let isAll := s.startsWith "∀"
-    let rest := (drp s 1).trim
+    let rest := (drp s 1).trimAscii.copy
     match splitFirstTop rest [" . "] with
     | none => throw s!"a bounded quantifier is `∀ v < e . P` (note the spaced `.`); got: {s}"
     | some (hd, _, body) =>
-        match splitFirstTop hd.trim ["<"] with
+        match splitFirstTop hd.trimAscii.copy ["<"] with
         | none => throw s!"a quantifier must be BOUNDED — `∀ v < e . P`; got: {s}"
         | some (v, _, b) =>
-            let v := v.trim
+            let v := v.trimAscii.copy
             unless v.all (fun c => c.isAlphanum || c == '_') && !v.isEmpty do
               throw s!"`{v}` is not a variable name"
             if v == dimVar then
               throw s!"`{dimVar}` is RESERVED (the ambient device width) and may not be a binder"
-            let bnd ← parseExprIn (some ctx) b.trim
+            let bnd ← parseExprIn (some ctx) b.trimAscii.copy
             let inner ← topLevel body
             return if isAll then .allLt v bnd inner else .exLt v bnd inner
   iffLevel (s : String) : ExpM SProp := do
@@ -440,27 +440,27 @@ where
     | some (l, _, r) =>
         if (splitFirstTop r ["↔", "<->"]).isSome then
           throw s!"`↔` is NON-associative — parenthesise: {s}"
-        return .iff (← impLevel l.trim) (← impLevel r.trim)
+        return .iff (← impLevel l.trimAscii.copy) (← impLevel r.trimAscii.copy)
     | none => impLevel s
   impLevel (s : String) : ExpM SProp := do
     match splitFirstTop s ["→", "->"] with
-    | some (l, _, r) => return .imp (← orLevel l.trim) (← impLevel r.trim)
+    | some (l, _, r) => return .imp (← orLevel l.trimAscii.copy) (← impLevel r.trimAscii.copy)
     | none => orLevel s
   orLevel (s : String) : ExpM SProp := do
     match splitFirstTop s ["∨", " or "] with
-    | some (l, _, r) => return .or (← andLevel l.trim) (← orLevel r.trim)
+    | some (l, _, r) => return .or (← andLevel l.trimAscii.copy) (← orLevel r.trimAscii.copy)
     | none => andLevel s
   andLevel (s : String) : ExpM SProp := do
     match splitFirstTop s ["∧", " and "] with
-    | some (l, _, r) => return .and (← notLevel l.trim) (← andLevel r.trim)
+    | some (l, _, r) => return .and (← notLevel l.trimAscii.copy) (← andLevel r.trimAscii.copy)
     | none => notLevel s
   notLevel (s : String) : ExpM SProp := do
-    let s := s.trim
+    let s := s.trimAscii.copy
     if s.startsWith "¬" then return .not (← notLevel (drp s 1))
     if s.startsWith "not " then return .not (← notLevel (drp s 4))
     atom s
   atom (s : String) : ExpM SProp := do
-    let s := s.trim
+    let s := s.trimAscii.copy
     if s.isEmpty then throw "empty proposition"
     if s == "true"  then return .tt
     if s == "false" then return .ff
@@ -470,7 +470,7 @@ where
                `GExpr` has no exact `//`.  Write the division explicitly: {s}"
     match splitCmp s with
     | some (l, op, r) =>
-        return .cmp op (← parseExprIn (some ctx) l.trim) (← parseExprIn (some ctx) r.trim)
+        return .cmp op (← parseExprIn (some ctx) l.trimAscii.copy) (← parseExprIn (some ctx) r.trimAscii.copy)
     | none =>
         -- A parenthesised sub-proposition.  The bracket test is only reached when there is NO
         -- top-level comparison, so `(a) < (b)` cannot be mis-stripped into `a) < (b`.
@@ -480,7 +480,7 @@ where
         --   top-level comparison, so `f(x) = 1` still parses as the COMPARISON it is, with the
         --   call expanded inside its left operand by `parseExprIn`.
         if let some (nm, argsS) := asCall s then
-          let args ← argsS.mapM (fun a => parseExprIn (some ctx) a.trim)
+          let args ← argsS.mapM (fun a => parseExprIn (some ctx) a.trimAscii.copy)
           return ← expandCallP ctx nm args
         throw s!"unparseable proposition: {s}             (expected a comparison, a connective, `true`/`false`, or `∀ v < e . P`)"
 
@@ -531,7 +531,7 @@ def dropRecBaseE : GExpr → GExpr
     rather than through `parseExpr` is what keeps the two apart: `c[k]` is a register address in
     exactly two syntactic positions and an ordinary array read nowhere. -/
 def parseSlot (s : String) : Except String GExpr := do
-  let t := s.trim
+  let t := s.trimAscii.copy
   if !(t.startsWith "c[" && t.endsWith "]") then
     throw s!"expected a classical register slot `c[k]`, got `{t}`"
   return .add (.var recBaseVar) (← parseExpr (drpR (drp t 2) 1))
@@ -550,7 +550,7 @@ constructor, and `unless` disappears as a keyword. -/
 partial def parsePred (s : String) : Except String (GPred × Bool) := do
   -- `GRAMMAR.md:540` moved the surface to Unicode; the arms below test ASCII (`!= 0`).
   --   `MeasAdder.prog`'s `i ≠ 0` was refused for that reason alone.
-  let s := ((s.trim.replace "≠" "!=").replace "≤" "<=").replace "≥" ">="
+  let s := ((s.trimAscii.copy.replace "≠" "!=").replace "≤" "<=").replace "≥" ">="
   if s.startsWith "not " then
     let (p, n) ← parsePred (drp s 4)
     return (p, !n)
@@ -566,18 +566,18 @@ partial def parsePred (s : String) : Except String (GPred × Bool) := do
   -- (`Nat.testBit_to_div_mod`), pinned here as `Nat.testBit_eq_decide_div_mod_eq`.  So the
   -- surface got unambiguous without a single downstream proof moving.
   if s.endsWith "% 2 = 1" then
-    match (drpR s 7).trim with
+    match (drpR s 7).trimAscii.copy with
     | body =>
       let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
       match inner.splitOn ">>" with
-      | [e, k] => return (.testBit (← parseExpr e.trim) (← parseExpr k.trim), false)
+      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy), false)
       | _ => throw s!"a bit test is `(e >> k) % 2 = 1`; got `{s}`"
   if s.endsWith "% 2 = 0" then
-    match (drpR s 7).trim with
+    match (drpR s 7).trimAscii.copy with
     | body =>
       let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
       match inner.splitOn ">>" with
-      | [e, k] => return (.testBit (← parseExpr e.trim) (← parseExpr k.trim), true)
+      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy), true)
       | _ => throw s!"a bit test is `(e >> k) % 2 = 0`; got `{s}`"
   if s.endsWith "!= 0" then return (.nonzero (← parseExpr ((drpR s 4))), false)
   if s.endsWith "= 0"  then return (.isZero  (← parseExpr ((drpR s 3))), false)
@@ -592,12 +592,12 @@ def idxV : GExpr := .var idxVar
 
 /-- Parse a map USE, `name(a₁, …, aₖ)`, against the file's map table. -/
 def useMap (maps : List MapDef) (t : String) : Except String MapExpr := do
-  let t := t.trim
+  let t := t.trimAscii.copy
   unless t.endsWith ")" do throw s!"malformed placement: {t}  (expected `name(args)`)"
   match t.splitOn "(" with
   | nm :: restParts =>
       let inside := drpR (String.intercalate "(" restParts) 1
-      let nm := nm.trim
+      let nm := nm.trimAscii.copy
       let args ← argsOf inside
       match maps.find? (fun m => m.name == nm) with
       | none   => throw s!"unknown map `{nm}` — declare it with `map {nm}(...)(i) = ...`"

@@ -167,9 +167,9 @@ theorem exDJ_every_spec_block_is_two_lines :
 /-! the same fact in the phrasing a reader wants, at the COMPILER (see above for why not the
 kernel): no `requires`/`assumes`/`outcomes` line, and every `ensures` line is `ensures unspecified`. -/
 #guard exDJ.specs.all (fun s => s.2.all (fun l =>
-  !(l.trim.startsWith "requires" || l.trim.startsWith "assumes"
-    || l.trim.startsWith "outcomes")
-  && (!l.trim.startsWith "ensures" || (l.replace " " "").startsWith "ensuresunspecifiedwithin")))
+  !(l.trimAscii.copy.startsWith "requires" || l.trimAscii.copy.startsWith "assumes"
+    || l.trimAscii.copy.startsWith "outcomes")
+  && (!l.trimAscii.copy.startsWith "ensures" || (l.replace " " "").startsWith "ensuresunspecifiedwithin")))
 
 /-- THE ANTI-VACUITY FOR §2: the file DOES claim two of the five cost keys, so the bound above is
 not a statement about the empty set.

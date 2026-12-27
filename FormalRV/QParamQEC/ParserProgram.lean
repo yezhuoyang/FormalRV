@@ -63,19 +63,19 @@ global block is what a gadget must not be able to reach. -/
 def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat) :=
   -- A TRAILING `:` OPENS A §0c GROUP BLOCK — it does not name a register.  Strip it first, then
   --   the register test below still catches a real `Surface[2] P` entry.
-  let t0 := l.trim
-  let t := if t0.endsWith ":" then (t0.dropRight 1).trim else t0
+  let t0 := l.trimAscii.copy
+  let t := if t0.endsWith ":" then (t0.dropEnd 1).copy.trimAscii.copy else t0
   if (t.splitOn ":").length != 1 then
     .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only"
   else
     match t.splitOn "[[" with
     | [nm, rest] =>
-        match (rest.trim.dropRight 2).splitOn "," with
+        match (rest.trimAscii.copy.dropEnd 2).copy.splitOn "," with
         | [nS, kS, dS] =>
-            match nS.trim.toNat?, kS.trim.toNat? with
+            match nS.trimAscii.copy.toNat?, kS.trimAscii.copy.toNat? with
             | some dn, some dk =>
-                let nm := nm.trim
-                match codeOfName nm ((dS.trim.toNat?).getD 0) with
+                let nm := nm.trimAscii.copy
+                match codeOfName nm ((dS.trimAscii.copy.toNat?).getD 0) with
                 -- CONSTRUCTIBLE — `[[n,k,d]]` is checked against the registry.
                 | some c =>
                     if c.n != dn then .error s!"declared [[{dn},…]] but `{nm}` has n = {c.n}"
@@ -93,16 +93,16 @@ def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat
 /-- `Surface[2] P` — one register a unit declares.  The count is a NUMERAL here: this reader is the
 ground rail (`Header` is all `Nat`), which is why the parametric files live on the other one. -/
 def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
-  let t := l.trim
+  let t := l.trimAscii.copy
   match t.splitOn "]" with
   | [lhs, nm] =>
       match lhs.splitOn "[" with
       | [ty, cnt] =>
-          match cnt.trim.toNat? with
+          match cnt.trimAscii.copy.toNat? with
           | none => .error s!"bad block count in register declaration `{t}`"
           | some c =>
-              if nm.trim.isEmpty then .error s!"register declaration `{t}` has no NAME"
-              else .ok (ty.trim, c, nm.trim)
+              if nm.trimAscii.copy.isEmpty then .error s!"register declaration `{t}` has no NAME"
+              else .ok (ty.trimAscii.copy, c, nm.trimAscii.copy)
       | _ => .error s!"expected `Type[count] Name` in `{t}`"
   | _ => .error s!"expected `Type[count] Name` in `{t}`"
 
@@ -113,9 +113,9 @@ def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
 did not. -/
 def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
     Except String (String × Nat × Nat) :=
-  match tys.find? (fun t => t.1 == nm.trim) with
+  match tys.find? (fun t => t.1 == nm.trimAscii.copy) with
   | some (n', _, dk, dn) => .ok (n', dn, dk)
-  | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
+  | none => .error s!"merge binds code type `{nm.trimAscii.copy}`, which the `codes:` section does not declare"
 
 /-- STRIP A TRAILING `uses c: N, anc: M, q: K` DECLARATION.
 
@@ -125,7 +125,7 @@ It is a SUFFIX, so every production that looked at the END of a header line saw 
 it was looking for. -/
 def dropUses (t : String) : String :=
   match t.splitOn " uses " with
-  | head :: _ :: _ => head.trim
+  | head :: _ :: _ => head.trimAscii.copy
   | _ => t
 
 /-- The register list of a `program[…] (regs):` header, unparsed; `""` when there is none. -/
@@ -134,25 +134,25 @@ def headerRegs (l : String) : String :=
   --   `(Q[1] Q) uses c: 1, anc: 10, q: 3` — it starts with `(` and ends with `3`, so this returned
   --   `""` and the file was refused for "declaring no registers": a message about the one thing
   --   the line demonstrably did declare.
-  let t := dropUses ((l.dropRight 1).trim)
+  let t := dropUses ((l.dropEnd 1).copy.trimAscii.copy)
   match t.splitOn "]" with
   | _ :: rest =>
-      let tail := (String.intercalate "]" rest).trim
-      if tail.startsWith "(" && tail.endsWith ")" then (tail.drop 1).toString.dropRight 1 else ""
+      let tail := (String.intercalate "]" rest).trimAscii.copy
+      if tail.startsWith "(" && tail.endsWith ")" then ((tail.drop 1).toString.dropEnd 1).copy else ""
   | _ => ""
 
 /-- Parse `program[q: 2, c: 24, anc: 10] (Surface[2] P):`.
 The bracketed fields end at the FIRST `]`; the register list follows it. -/
 def parseHeader (l : String) : Option Header :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
-  let t := dropUses ((l.dropRight 1).trim)
+  let t := dropUses ((l.dropEnd 1).copy.trimAscii.copy)
   let inner := match t.splitOn "]" with
                | fieldsPart :: _ => (fieldsPart.drop 8).toString
                | _ => ""
-  let fields := (inner.splitOn ",").map String.trim
+  let fields := (inner.splitOn ",").map (·.trimAscii.copy)
   let get (k : String) : Option Nat :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
-      (fun f => (f.drop (k.length + 1)).toString.trim.toNat?)
+      (fun f => (f.drop (k.length + 1)).toString.trimAscii.copy.toNat?)
   -- `anc` IS OPTIONAL, AND ITS ABSENCE MEANS ZERO — not "unparseable".  The emitter omits a
   --   field whose value is absent rather than writing `anc: 0`, so demanding all three refused
   --   every program that allocates no ancilla patches at the top level.  `q` and `c` stay
@@ -181,12 +181,12 @@ a derivation: a real merged code gains seam stabilizers and loses boundary ones.
 width taken on a merged block inherits that approximation, and this comment is the only warning a
 reader gets — so it is stated here rather than buried. -/
 def parseDeclaredParams (s : String) : Except String (String × Nat × Nat) :=
-  match s.trim.splitOn "[[" with
+  match s.trimAscii.copy.splitOn "[[" with
   | [nm, rest] =>
-      match (rest.trim.dropRight 2).splitOn "," with
+      match (rest.trimAscii.copy.dropEnd 2).copy.splitOn "," with
       | [nS, kS, _] =>
-          match nS.trim.toNat?, kS.trim.toNat? with
-          | some n, some k => .ok (nm.trim, n, k)
+          match nS.trimAscii.copy.toNat?, kS.trimAscii.copy.toNat? with
+          | some n, some k => .ok (nm.trimAscii.copy, n, k)
           | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{s}`"
       | _ => .error s!"expected [[n,k,d]] in `{s}`"
   | _ => .error s!"expected `name[[n,k,d]]` in `{s}`"
@@ -194,7 +194,7 @@ def parseDeclaredParams (s : String) : Except String (String × Nat × Nat) :=
 /-- `anc[0,10)` → a `CRange`.  Shares `parseCRange` by re-tagging the prefix, so there is one
 range parser, not two. -/
 def parseAncRange (s : String) : Option CRange :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   -- THE LONG SPELLING FIRST, AND THE ORDER IS LOAD-BEARING.  `"ancilla[0,5)"` DOES start with
   --   `"anc"`, so the old body took it, dropped exactly three characters, and asked `parseCRange`
   --   for `"cilla[0,5)"` — which fails on `startsWith "c["`.  The emitted `.qec` therefore died at
@@ -231,7 +231,7 @@ def parseProgram (src : String) :
       | some h =>
         -- THE REGISTERS ARE THE FILE'S BLOCKS.  Resolved against `codes:`, in declaration
         --    order, so the flat patch layout is the order the header writes.
-        let rs := ((headerRegs l).splitOn ",").map String.trim
+        let rs := ((headerRegs l).splitOn ",").map (·.trimAscii.copy)
                     |>.filter (fun x => !x.isEmpty)
         if rs.isEmpty then
           throw s!"line {ln}: `program` declares no registers — `codes:` lists TYPES, so the program header is what brings blocks into existence"
@@ -256,7 +256,7 @@ def parseProgram (src : String) :
       --   lines would refuse every `qec_def` binding of `FormalRV/Examples/QECLanguage/Proof.lean`.
       --   A `.qec` edit does NOT invalidate the olean of the module that parses it: `touch` that
       --   module before believing a green build.
-      if (l.trim.startsWith "stab" || l.trim.startsWith "logX" || l.trim.startsWith "logZ") then
+      if (l.trimAscii.copy.startsWith "stab" || l.trimAscii.copy.startsWith "logX" || l.trimAscii.copy.startsWith "logZ") then
         pure ()
       else
       match parseCodeTypeP l with
@@ -276,14 +276,14 @@ def parseProgram (src : String) :
       --   Before this production existed, `QECStmt.magic` was a node no `.qec` file could contain
       --   and `QECCost.magic` was a column that could only ever read 0.
       else if l.startsWith "syscall magic " then
-        match ((l.drop 14).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+        match ((l.drop 14).toString.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
         | [k, cnt] =>
           let kind : Option MagicKind :=
-            if k.trim == "|T>" then some .tState
-            else if k.trim == "|CCZ>" then some .cczState
+            if k.trimAscii.copy == "|T>" then some .tState
+            else if k.trimAscii.copy == "|CCZ>" then some .cczState
             else none
           let n : Option Nat :=
-            if cnt.trim.startsWith "x" then ((cnt.trim.drop 1).toString.trim).toNat? else none
+            if cnt.trimAscii.copy.startsWith "x" then ((cnt.trimAscii.copy.drop 1).toString.trimAscii.copy).toNat? else none
           match kind, n with
           | some kk, some nn =>
             if nn == 0 then
@@ -299,7 +299,7 @@ def parseProgram (src : String) :
       else if l.startsWith "frame on parity[" then
         match (l.drop 16).toString.splitOn "]" with
         | sel :: rest =>
-          let sels := ((sel.splitOn ",").map (fun x => x.trim.toNat?))
+          let sels := ((sel.splitOn ",").map (fun x => x.trimAscii.copy.toNat?))
           match sels.mapM id, parseFactors (String.intercalate "]" rest) with
           | some ss, some fs =>
             match condFrameStmt D ss fs with
@@ -317,14 +317,14 @@ def parseProgram (src : String) :
       -- `syscall release` — the corridor handed back.  `request` is NOT accepted: it carries a
       --   RegionE the reader has no floorplan to resolve, and inventing one would put a fabricated
       --   corridor into every parsed program.  Refused by name rather than guessed at.
-      else if l.trim == "syscall release" then
+      else if l.trimAscii.copy == "syscall release" then
         stmts := stmts ++ [QECStmt.release]
       else if l.startsWith "syscall request" then
         throw s!"line {ln}: `syscall request` carries a routing corridor (a RegionE), and this reader has no floorplan to resolve it against.  Emitting the statement without one would put a FABRICATED corridor into the parsed program.  Refused rather than guessed."
       else if l.startsWith "extract " then
         match (l.drop 8).toString.splitOn "->" with
         | [lhs, rng] =>
-          match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+          match (lhs.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
           | [tgt, r] =>
             match parseAddr tgt, parseRounds r, parseCRange rng with
             | some a, some rr, some cr =>
@@ -348,7 +348,7 @@ def parseProgram (src : String) :
           | _ => throw s!"line {ln}: expected `extract addr rounds=n -> c[lo,hi)`"
         | _ => throw s!"line {ln}: expected `extract addr rounds=n -> c[lo,hi)`"
       else if l.startsWith "decode " then
-        match ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+        match ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
         | [r, rng] =>
           match parseRounds r, parseCRange rng with
           | some rr, some cr =>
@@ -361,10 +361,10 @@ def parseProgram (src : String) :
         match l.splitOn " = split " with
         | [lhsF, blk] =>
           match openMerge with
-          | none => throw s!"line {ln}: `split {blk.trim}` with no open merged block"
+          | none => throw s!"line {ln}: `split {blk.trimAscii.copy}` with no open merged block"
           | some (nm, mergedAs, _) =>
-            if blk.trim != nm then
-              throw s!"line {ln}: `split {blk.trim}` but the open merged block is `{nm}`"
+            if blk.trimAscii.copy != nm then
+              throw s!"line {ln}: `split {blk.trimAscii.copy}` but the open merged block is `{nm}`"
             -- ADDRESS-ONLY, NOT `commonAxis`.  The uniform-axis demand forced the WHOLE yield
             --   list onto ONE axis; a `mergeBatch` of several products need not share one, so a
             --   mixed-axis batch was UNCLOSABLE — and `File.lean` accepts exactly that text.
@@ -409,7 +409,7 @@ def parseProgram (src : String) :
         | [lhs, ancS] =>
           match lhs.splitOn " = mergeBatchHR " with
           | [decl, tgtsS] =>
-            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            match (decl.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
             | [ty, nm] =>
               match (tgtsS.splitOn " & ").mapM parseFactors, parseAncRange ancS with
               | some tgts, some ar =>
@@ -433,7 +433,7 @@ def parseProgram (src : String) :
                       throw s!"line {ln}: merged block declared n = {mn} but its operands hold {dataSum} data qubits — a merge preserves data"
                     else
                       stmts := stmts ++ [st]
-                      openMerge := some (nm.trim, addrs, checkSum)
+                      openMerge := some (nm.trimAscii.copy, addrs, checkSum)
               | _, _ => throw s!"line {ln}: expected `<factors> & <factors> with anc[lo,hi)`"
             | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatchHR ...`"
           | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatchHR ...`"
@@ -443,7 +443,7 @@ def parseProgram (src : String) :
         | [lhs, ancS] =>
           match lhs.splitOn " = mergeBatch " with
           | [decl, tgtsS] =>
-            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            match (decl.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
             | [ty, nm] =>
               match (tgtsS.splitOn " & ").mapM parseFactors, parseAncRange ancS with
               | some tgts, some ar =>
@@ -467,7 +467,7 @@ def parseProgram (src : String) :
                       throw s!"line {ln}: merged block declared n = {mn} but its operands hold {dataSum} data qubits — a merge preserves data"
                     else
                       stmts := stmts ++ [st]
-                      openMerge := some (nm.trim, addrs, checkSum)
+                      openMerge := some (nm.trimAscii.copy, addrs, checkSum)
               | _, _ => throw s!"line {ln}: expected `<factors> & <factors> with anc[lo,hi)`"
             | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatch ...`"
           | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatch ...`"
@@ -475,7 +475,7 @@ def parseProgram (src : String) :
       else if (l.splitOn " = merge ").length == 2 then
         match l.splitOn " = merge " with
         | [decl, rhs] =>
-          match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+          match (decl.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty) with
           | [ty, nm] =>
             match rhs.splitOn " with " with
             | [fs, ancS] =>
@@ -501,7 +501,7 @@ def parseProgram (src : String) :
                       throw s!"line {ln}: merged block declared n = {mn} but its operands hold {dataSum} data qubits — a merge preserves data"
                     else
                       stmts := stmts ++ [st]
-                      openMerge := some (nm.trim, as, checkSum)
+                      openMerge := some (nm.trimAscii.copy, as, checkSum)
               | _, _ => throw s!"line {ln}: expected `<factors> with anc[lo,hi)`"
             | _ => throw s!"line {ln}: expected `... with anc[lo,hi)`"
           | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = merge ...`"

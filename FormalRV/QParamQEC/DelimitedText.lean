@@ -22,7 +22,7 @@ def splitTop (sep : Char) (s : String) : List String :=
       else if c == sep && d == 0 then (out ++ [cur], "", d)
       else (out, cur.push c, d))
     ([], "", 0)
-  (st.1 ++ [st.2.1]).map String.trim
+  (st.1 ++ [st.2.1]).map (·.trimAscii.copy)
 
 /-- Read the first complete square-bracket group, retaining the unconsumed suffix.
 Nested table reads belong to the group, rather than ending a resource header. -/

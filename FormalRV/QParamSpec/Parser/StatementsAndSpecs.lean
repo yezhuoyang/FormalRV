@@ -47,7 +47,7 @@ partial def joinOpenBrackets (t : String) (rest : List String) : String × List 
   if netOpen t ≤ 0 then (t, rest)
   else match rest with
     | []      => (t, [])          -- unterminated: hand on so the real parser names the fault
-    | l :: ls => joinOpenBrackets (t ++ " " ++ (stripComment l).trim) ls
+    | l :: ls => joinOpenBrackets (t ++ " " ++ (stripComment l).trimAscii.copy) ls
 
 /-- Does this line OPEN a new top-level unit?  The guard that stops `joinHeaderLine` from
     swallowing the rest of the file when a header is genuinely malformed. -/
@@ -64,7 +64,7 @@ partial def joinHeaderLine (t : String) (rest : List String) : String × List St
   else match rest with
     | []      => (t, [])
     | l :: ls =>
-        let nxt := (stripComment l).trim
+        let nxt := (stripComment l).trimAscii.copy
         if nxt.isEmpty then joinHeaderLine t ls
         else if opensUnit nxt then (t, l :: ls)
         else joinHeaderLine (t ++ " " ++ nxt) ls
@@ -74,9 +74,9 @@ partial def parseBlock (maps : List MapDef) (ind : Nat) :
   | [] => return (Circ.skip, [])
   | ls@(l :: rest) => do
     let body := stripComment l
-    if body.trim.isEmpty then return ← parseBlock maps ind rest
+    if body.trimAscii.copy.isEmpty then return ← parseBlock maps ind rest
     if indentOf body < ind then return (Circ.skip, ls)
-    let (t, rest) := joinOpenBrackets body.trim rest
+    let (t, rest) := joinOpenBrackets body.trimAscii.copy rest
     let (stmt, rem) ← parseOne maps ind t rest
     let (more, rem') ← parseBlock maps ind rem
     return (if more == Circ.skip then stmt else Circ.seq stmt more, rem')
@@ -85,7 +85,7 @@ where
       Except String (Circ × List String) := do
     ------------------------------------------------------------------ BLOCK FORMS
     if t.endsWith ":" then
-      let head := (drpR t 1).trim
+      let head := (drpR t 1).trimAscii.copy
       let (inner, rem) ← parseBlock maps (ind + 1) rest
       -- `when c[k]:` — THE RUNTIME BRANCH, ON A NAMED CLASSICAL REGISTER SLOT.
       -- It used to be `when q:`, taking a WIRE, with a header comment explaining that the record
@@ -100,18 +100,18 @@ where
       --   restricted to one `X`, `Z`, `CX` or `CZ` not mentioning `v`, and a negated predicate
       --   (`GPred` has no negation) is refused rather than approximated.
       if head.startsWith "when ⊕" then
-        let spec := (drp head 6).trim
+        let spec := (drp head 6).trimAscii.copy
         match spec.splitOn " . " with
         | bnd :: guardParts =>
-            let guard := (String.intercalate " . " guardParts).trim
+            let guard := (String.intercalate " . " guardParts).trimAscii.copy
             let (vn, nE) ← match bnd.splitOn "<" with
-              | [v, n] => pure (v.trim, ← parseExpr n.trim)
+              | [v, n] => pure (v.trimAscii.copy, ← parseExpr n.trimAscii.copy)
               | _ => throw s!"a record parity binds `v < n`: `when ⊕ v < n . (c[k] ∧ P):`, got `{head}`"
             if vn.isEmpty then throw s!"a record parity needs a binder: {head}"
-            let g := if guard.startsWith "(" && guard.endsWith ")" then (drpR (drp guard 1) 1).trim else guard
+            let g := if guard.startsWith "(" && guard.endsWith ")" then (drpR (drp guard 1) 1).trimAscii.copy else guard
             let (slotS, predS) := match g.splitOn "∧" with
-              | [s] => (s.trim, "")
-              | s :: ps => (s.trim, (String.intercalate "∧" ps).trim)
+              | [s] => (s.trimAscii.copy, "")
+              | s :: ps => (s.trimAscii.copy, (String.intercalate "∧" ps).trimAscii.copy)
               | [] => ("", "")
             let slot ← parseSlot slotS
             let pr ← if predS.isEmpty then pure (GPred.nonzero (.lit 1)) else do
@@ -164,7 +164,7 @@ where
       -- `for lo <= v < hi:` / `for lo < v < hi:` / `for lo <= v < hi headfirst:`
       --                    / `for hi > v >= 0:`
       if head.startsWith "for " then
-        let d := (drp head 4).trim
+        let d := (drp head 4).trimAscii.copy
         -- `GRAMMAR.md:540`: "Both are now the Unicode form: `for 0 ≤ i < n:`".  The splitter
         --   below splits on `"<"`, so the Unicode form yielded TWO parts and every corpus file
         --   was refused.
@@ -172,19 +172,19 @@ where
         -- descending: `for hi > v >= 0`
         if d.endsWith ">= 0" then
           match (drpR d 4).splitOn ">" with
-          | [hi, vn] => return (Circ.forRangeDown vn.trim (← parseExpr hi) inner, rem)
+          | [hi, vn] => return (Circ.forRangeDown vn.trimAscii.copy (← parseExpr hi) inner, rem)
           | _ => throw s!"malformed descending loop: {head}  (expected `for hi > v >= 0:`)"
-        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trim, true) else (d, false)
+        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trimAscii.copy, true) else (d, false)
         -- ascending: `lo <= v < hi` or `lo < v < hi`
         match d.splitOn "<" with
         | [lo, mid, hi] =>
             -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]; `lo < v < hi` as ["lo ", " v ", " hi"]
-            let m := mid.trim
+            let m := mid.trimAscii.copy
             let loRaw ← parseExpr lo
             -- `lo < v < hi` is SUGAR for `(lo+1) <= v < hi`, and it is desugared HERE so the
             --   emitted `Circ.forRange` always carries the bound the reader wrote.
             let (loE, vn) :=
-              if m.startsWith "=" then (loRaw, (drp m 1).trim)
+              if m.startsWith "=" then (loRaw, (drp m 1).trimAscii.copy)
               else (GExpr.add loRaw (.lit 1), m)
             let hiE ← parseExpr hi
             return (if headFirst then Circ.forRangeH vn loE hiE inner
@@ -197,7 +197,7 @@ where
         match rem with
         | e :: rest' =>
             let eb := stripComment e
-            if indentOf eb == ind && eb.trim == "else:" then
+            if indentOf eb == ind && eb.trimAscii.copy == "else:" then
               let (elseC, rem') ← parseBlock maps (ind + 1) rest'
               return (mk inner elseC, rem')
             else return (mk inner Circ.skip, rem)
@@ -207,29 +207,29 @@ where
     -- `measure q -> c[k]` — BOTH INDICES ARE WRITTEN.  Which qubit is measured, and which
     -- classical register slot stores the outcome.  Neither is inferred and neither is optional.
     if t.startsWith "measure " then
-      let body := (drp t 8).trim
+      let body := (drp t 8).trimAscii.copy
       -- `GRAMMAR.md:540`: the measure arrow is `↦`.
       match (body.replace "↦" "->").splitOn "->" with
-      | [qs, cs] => return (Circ.measure (← parseExpr qs.trim) (← parseSlot cs.trim), rest)
+      | [qs, cs] => return (Circ.measure (← parseExpr qs.trimAscii.copy) (← parseSlot cs.trimAscii.copy), rest)
       | _ =>
         throw s!"`measure` must say where the outcome goes — write `measure {body} -> c[k]`.                   The qubit and the classical slot are different indices and the program must                  name both."
     -- `g(args) @ map(margs)` — a PLACED CALL.  THE PLACEMENT IS MANDATORY (see the leaf-form
     -- refusal at the end of this function): a call with no `@` says nothing about which of the
     -- caller's wires the callee's local wires land on, which is the whole question a call raises.
     if let some k := (t.splitOn " @ ")[1]? then
-      let callPart := ((t.splitOn " @ ")[0]!).trim
+      let callPart := ((t.splitOn " @ ")[0]!).trimAscii.copy
       let m ← useMap maps k
       -- `uncompute g(args) @ m(args)` — THE CALL, RUN BACKWARDS.  This is the ONLY way to
       -- reverse anything, and it is a modifier on a CALL rather than a block or a node because
       -- the direction then rides on the callee's NAME (`!rev!g`) and is resolved where the body
       -- arrives.  See `GateLang.lean` §7c for why that ordering is the only correct one.
       let (callPart, rev) :=
-        if callPart.startsWith "uncompute " then ((drp callPart 10).trim, true)
+        if callPart.startsWith "uncompute " then ((drp callPart 10).trimAscii.copy, true)
         else (callPart, false)
       match callPart.splitOn "(" with
       | nm :: restParts =>
           let inside := drpR (String.intercalate "(" restParts) 1
-          let nm := nm.trim
+          let nm := nm.trimAscii.copy
           if rev then return (Circ.callRev nm (← argsOf inside) m, rest)
           -- **A PURE SHIFT DESUGARS TO `embed`, AND THAT IS THE CANONICAL FORM.**
           --
@@ -261,7 +261,7 @@ where
       match t.splitOn "(" with
       | nm :: restParts =>
           let inside := drpR (String.intercalate "(" restParts) 1
-          let nm := nm.trim
+          let nm := nm.trimAscii.copy
           if nm == "X"  then return (Circ.X  (← parseExpr inside), rest)
           if nm == "H"  then return (Circ.H  (← parseExpr inside), rest)
           if nm == "Z"  then return (Circ.Rz (← parseExpr inside) (.lit 0), rest)
@@ -299,7 +299,7 @@ where
 
 /-- `gadget name[q: W, c: K](p₁, …, pₖ):` — the header line.  `c:` defaults to `0`. -/
 def parseGadgetHead (t : String) : Except String (String × List String × GExpr × GExpr) := do
-  let t := (drpR (drp t 7).trim 1).trim          -- after "gadget ", before ":"
+  let t := (drpR (drp t 7).trimAscii.copy 1).trimAscii.copy          -- after "gadget ", before ":"
   -- SPLIT AT THE `(` THAT FOLLOWS THE `]`, NOT THE FIRST ONE.  A width expression may contain
   -- parentheses — `GExpr.pretty` prints `pow` as `2^(d)` — so splitting on the first `(` tore
   -- `c: cb+2^(d)-1` in half and reported a malformed header.  Caught by the Lookup round-trip.
@@ -312,8 +312,8 @@ def parseGadgetHead (t : String) : Except String (String × List String × GExpr
   | some i =>
       let decl := String.ofList (cs.take i)
       let ps   := String.ofList (cs.drop (i + 1))
-      let params := splitCommas (drpR ps.trim 1)
-      let decl := decl.trim
+      let params := splitCommas (drpR ps.trimAscii.copy 1)
+      let decl := decl.trimAscii.copy
       unless decl.endsWith "]" do
         throw s!"gadget `{decl}` has no width declaration — write `gadget {decl}[q: <expr>](…):`"
       match decl.splitOn "[" with
@@ -329,8 +329,8 @@ def parseGadgetHead (t : String) : Except String (String × List String × GExpr
               c := .add (.var recBaseVar) (← parseExpr (drp fld 2))
             else throw s!"unknown gadget field `{fld}` (expected `q:` or `c:`)"
           match w with
-          | none    => throw s!"gadget `{nm.trim}` declares no `q:` width"
-          | some wE => return (nm.trim, params, wE, c)
+          | none    => throw s!"gadget `{nm.trimAscii.copy}` declares no `q:` width"
+          | some wE => return (nm.trimAscii.copy, params, wE, c)
       | _ => throw s!"malformed gadget declaration: {decl}"
   | none => throw s!"malformed gadget header: {t}"
 
@@ -343,8 +343,8 @@ def parseGadgetHead (t : String) : Except String (String × List String × GExpr
 def parseMapDef (t : String) : Except String MapDef := do
   match (drp t 4).splitOn "=" with
   | [lhs, rhs] =>
-      let lhs := lhs.trim
-      let rhs := rhs.trim
+      let lhs := lhs.trimAscii.copy
+      let rhs := rhs.trimAscii.copy
       -- the generator form ends in a `(v)` binder; the table form has none
       let (headPart, binder) :=
         if lhs.endsWith ")" then
@@ -352,19 +352,19 @@ def parseMapDef (t : String) : Except String MapDef := do
           | parts@(_ :: _ :: _ :: _) =>
               -- `nm(p…)(v)` — three or more parts after splitting on '('
               let last := parts[parts.length - 1]!
-              (String.intercalate "(" (parts.take (parts.length - 1)), some (drpR last 1).trim)
+              (String.intercalate "(" (parts.take (parts.length - 1)), some (drpR last 1).trimAscii.copy)
           | _ => (lhs, none)
         else (lhs, none)
       match headPart.splitOn "(" with
       | [nm, ps] =>
-          let params := splitCommas (drpR ps.trim 1)
+          let params := splitCommas (drpR ps.trimAscii.copy 1)
           if let some v := binder then
             let e ← parseExpr rhs
-            return { name := nm.trim, params := params, body := .gen (e.subst [(v, .var idxVar)]) }
+            return { name := nm.trimAscii.copy, params := params, body := .gen (e.subst [(v, .var idxVar)]) }
           else
             unless rhs.startsWith "[" && rhs.endsWith "]" do
-              throw s!"map `{nm.trim}` has no `(i)` binder, so its body must be a table `[…]`: {rhs}"
-            return { name := nm.trim, params := params,
+              throw s!"map `{nm.trimAscii.copy}` has no `(i)` binder, so its body must be a table `[…]`: {rhs}"
+            return { name := nm.trimAscii.copy, params := params,
                      body := .table (← (splitCommas (drpR (drp rhs 1) 1)).mapM parseExpr) }
       | _ => throw s!"malformed map header: {lhs}"
   | _ => throw s!"malformed map definition (expected one `=`): {t}"
@@ -382,11 +382,11 @@ def takeIndented (ind : Nat) : List String → List String × List String
   | [] => ([], [])
   | l :: rest =>
       let body := stripComment l
-      if body.trim.isEmpty then takeIndented ind rest
+      if body.trimAscii.copy.isEmpty then takeIndented ind rest
       else if indentOf body < ind then ([], l :: rest)
       else
         let (inner, rem) := takeIndented ind rest
-        (body.trim :: inner, rem)
+        (body.trimAscii.copy :: inner, rem)
 
 /-- The `GRAMMAR.md` §7 lines this reader still does not read.  They are SKIPPED here only
     because `QParamParser` owns them (see the arm in `parseSpecBlock`).
@@ -427,17 +427,17 @@ private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
     one-line alias of an arithmetic `define` would be accepted as a false proposition. -/
 private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t : String)
     : ExpM DefineDecl := do
-  let hd := (drp t 7).trim                                   -- after "define "
+  let hd := (drp t 7).trimAscii.copy                                   -- after "define "
   let cs := hd.toList
   let some iOpen := (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd
     | throw s!"a `define` needs an argument list — `define f(x, …) = e`; got: {t}"
-  let name := (String.mk (cs.take iOpen)).trim
+  let name := (String.ofList (cs.take iOpen)).trimAscii.copy
   unless isIdent name do
     throw s!"`{name}` is not a name a `define` may take (`GRAMMAR.md` §4); got: {t}"
   let some iClose := matchParen cs iOpen
     | throw s!"`define {name}`: the argument list is not closed; got: {t}"
-  let formals := splitTopCommas (String.mk (cs.drop (iOpen + 1) |>.take (iClose - iOpen - 1)))
-  let after := (String.mk (cs.drop (iClose + 1))).trim
+  let formals := splitTopCommas (String.ofList (cs.drop (iOpen + 1) |>.take (iClose - iOpen - 1)))
+  let after := (String.ofList (cs.drop (iClose + 1))).trimAscii.copy
   -- §5's AMPLITUDE-RETURNING form `define l1Update(n, s, α)(x) = …` needs `amps`, which PHASE 1
   --   does not read at all.  Refused by name rather than mis-read as a nullary second header.
   if after.startsWith "(" then
@@ -446,7 +446,7 @@ private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t
              second binder"
   unless after.startsWith "=" do
     throw s!"`define {name}` has no `= <body>`; got: {t}"
-  let bodyS := (drp after 1).trim
+  let bodyS := (drp after 1).trimAscii.copy
   if bodyS.isEmpty then throw s!"`define {name}` has an empty body"
   let ctx : DefCtx := { defs := defs, allNames := allNames, self := name
                       , unit := "define " ++ name }
@@ -476,7 +476,7 @@ unbounded amplitude binder like `∀α .`, up to the separating `.`. -/
 private def prefixBinders (t : String) : List String :=
   let frags := (t.splitOn "∀").flatMap (fun u => u.splitOn "∃")
   frags.filterMap (fun frag =>
-    let nm := (String.mk (frag.trim.toList.takeWhile (fun c => c != '<' && c != '.'))).trim
+    let nm := (String.ofList (frag.trimAscii.copy.toList.takeWhile (fun c => c != '<' && c != '.'))).trimAscii.copy
     if nm.isEmpty then none else some nm)
 
 /-! ### `assumes` / `ensures` — read by `QParamParser`, not by a second reader
@@ -533,7 +533,7 @@ private def readAssertionLine (amps : List String) (unit kw body : String) : Exp
           s!"spec `{unit}`: `{kw}` writes a KET over the CLASSICAL band — `|…⟩_c[…]` is BANNED "
           ++ "(`GRAMMAR.md` §7; `QParamAst.lean` `Assertion.creg`).  A record is not a quantum "
           ++ "state: say what it HOLDS with an EQUATION, `∧ c[lo, hi) = e`, and keep the ket over "
-          ++ s!"`q[…]`.  Got: {body.trim}"
+          ++ s!"`q[…]`.  Got: {body.trimAscii.copy}"
       else pure ()
 
 /-- Read the body of one `spec <unit>:` block. -/

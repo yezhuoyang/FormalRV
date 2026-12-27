@@ -27,13 +27,13 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   let mut acc : List String := []
   let mut inRes := false
   for l in ls do
-    let tl := l.trim
+    let tl := l.trimAscii.copy
     -- Whitespace and comments do not close a live spec (or its multiline resource field).
     -- In particular, an empty line has no indentation but is not the next top-level block.
     if tl.isEmpty || tl.startsWith "#" then continue
     if l.startsWith "spec " && tl.endsWith ":" then
       if let some u := cur then out := out ++ [(u, acc)]
-      cur := some ((tl.drop 5).toString.dropRight 1).trim
+      cur := some ((tl.drop 5).toString.dropEnd 1).copy.trimAscii.copy
       acc := []; inRes := false
     else if l.startsWith " " then
       if cur.isSome then
@@ -83,10 +83,10 @@ def headerTablesOf (src : String) : List String × List String := Id.run do
     -- A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT — `Render.lean`'s directive is that a `.qppm`
     --   carries none, and the reader enforces it by stripping `#` to end of line.
     let noc := (l.splitOn "#").headD l
-    let tl := noc.trim
+    let tl := noc.trimAscii.copy
     if noc.startsWith "amps" then
       inDef := false
-      amps := amps ++ (((noc.drop 4).toString.splitOn ",").map String.trim).filter
+      amps := amps ++ (((noc.drop 4).toString.splitOn ",").map (·.trimAscii.copy)).filter
                         (fun x => !x.isEmpty)
     else if noc.startsWith "define" then
       inDef := true

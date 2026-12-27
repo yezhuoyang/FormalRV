@@ -19,16 +19,16 @@ open FormalRV.PPM.Prog
 measurement outcomes.  Two registers, so a gadget never has to know the program's record width
 in order to avoid colliding with it. -/
 def parseSlot (s : String) : Except String CSite := do
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.startsWith "c[" && t.endsWith "]" then
-    return ⟨← parseExpr ((t.drop 2).toString.dropRight 1), .c⟩
+    return ⟨← parseExpr ((t.drop 2).toString.dropEnd 1).copy, .c⟩
   else if t.startsWith "m[" && t.endsWith "]" then
-    return ⟨← parseExpr ((t.drop 2).toString.dropRight 1), .m⟩
+    return ⟨← parseExpr ((t.drop 2).toString.dropEnd 1).copy, .m⟩
   else .error s!"expected `c[index]` or `m[index]` in `{s}`"
 
 /-- `for 0 <= i < n:` → `(var, lo, hi)`. -/
 def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
-  let t := ((l.drop 4).toString.trim).dropRight 1
+  let t := (((l.drop 4).toString.trimAscii.copy).dropEnd 1).copy
   match t.splitOn "<=" with
   | [lo, rest] =>
       -- SPLIT ON THE **FIRST** `<` AND REJOIN THE REST.  `splitOn "<"` cuts at every one, and an
@@ -38,7 +38,7 @@ def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
       --   Same defect class as `parseCall` splitting on every `(`.
       match rest.splitOn "<" with
       | v :: hiParts@(_ :: _) =>
-          return (v.trim, ← parseExpr lo, ← parseExpr (String.intercalate "<" hiParts))
+          return (v.trimAscii.copy, ← parseExpr lo, ← parseExpr (String.intercalate "<" hiParts))
       | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
   | _ => .error s!"expected `for lo <= v < hi:` in `{l}`"
 
@@ -80,7 +80,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     | none => .error s!"line {ln}: `frame(` has no matching `)`"
     | some ci =>
         let pauli := String.ofList (afterOpen.toList.drop (ci + 1))
-        let a := (String.ofList (afterOpen.toList.take ci)).trim
+        let a := (String.ofList (afterOpen.toList.take ci)).trimAscii.copy
         let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString) else (false, a)
         if !body.startsWith "pi/2^" then
           .error s!"line {ln}: expected `frame(pi/2^e) <P>`, got angle `{a}`"
@@ -95,13 +95,13 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   --   ending in `)`.
   else if l.startsWith "gate " then
     -- OPERANDS NAME THEIR REGISTER: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is refused.
-    match (l.drop 5).toString.trim.splitOn " " with
+    match (l.drop 5).toString.trimAscii.copy.splitOn " " with
     | nm :: opParts@(_ :: _) =>
-        let ops := ((String.intercalate " " opParts).splitOn ",").map String.trim
+        let ops := ((String.intercalate " " opParts).splitOn ",").map (·.trimAscii.copy)
         let es ← (ops.filter (fun a => !a.isEmpty)).mapM (fun o =>
-          if o.startsWith "q[" && o.endsWith "]" then parseExpr ((o.drop 2).toString.dropRight 1)
+          if o.startsWith "q[" && o.endsWith "]" then parseExpr ((o.drop 2).toString.dropEnd 1).copy
           else .error s!"line {ln}: gate operand must be `q[index]`, got `{o}`")
-        return (← gateStmt nm.trim es, rest)
+        return (← gateStmt nm.trimAscii.copy es, rest)
     | _ => .error s!"line {ln}: expected `gate X q[i]`, `gate CX q[a], q[b]` or `gate CCX q[a], q[b], q[c]`"
   -- `ppmrot <P> by pi/2^e costs { t: _, clifford: _, qubits: _, cbits: _ }`
   --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
@@ -131,29 +131,29 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     | some ci =>
       let angS := String.ofList (afterOpen.toList.take ci)
       let restParts : List String := [String.ofList (afterOpen.toList.drop (ci + 1))]
-      let a := angS.trim
+      let a := angS.trimAscii.copy
       -- THE SIGN IS A PREFIX TEST, NEVER A SEARCH.  14 of the corpus's 19 `ppmrot`
       --   exponents contain their own `-` (`pi/2^(g-i-1+1)`, `pi/2^(m·wExp+i-u+2)`); anything that
       --   looks for a `-` ANYWHERE in the angle reads a subtraction as the rotation's direction
       --   and silently inverts it.  Same shape as the `frameC`/`rot` readers.
-      let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString.trim) else (false, a)
+      let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
       if !body.startsWith "pi/2^" then
         .error s!"line {ln}: expected `ppmrot([-]pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`, got angle `{a}`"
       else
         let e ← parseExpr (body.drop 5).toString
         match (String.intercalate ")" restParts).splitOn " with " with
         | [pauli, res] =>
-          match res.trim.splitOn " magic states " with
+          match res.trimAscii.copy.splitOn " magic states " with
           | [mS, sites] =>
             let m ← parseExpr mS
-            let parts := (sites.trim.splitOn " ").filter (fun x => !x.trim.isEmpty)
+            let parts := (sites.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty)
             match parts with
             | [ancS, cS] =>
               let range (nm tag : String) : Except String (GExpr × GExpr) := do
-                let x := nm.trim
+                let x := nm.trimAscii.copy
                 if !(x.startsWith (tag ++ "[") && x.endsWith ")") then
                   .error s!"line {ln}: expected `{tag}[lo,hi)`, got `{x}`"
-                else match ((x.drop (tag.length + 1)).toString.dropRight 1).splitOn "," with
+                else match ((x.drop (tag.length + 1)).toString.dropEnd 1).copy.splitOn "," with
                   | [lo, hi] => return (← parseExpr lo, ← parseExpr hi)
                   | _ => .error s!"line {ln}: `{tag}[lo,hi)` needs two bounds, got `{x}`"
               let (al, ah) ← range ancS "anc"
@@ -167,8 +167,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   else if l.startsWith "rot " then
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>
-        let a := ang.trim
-        let (neg, a) := if a.startsWith "-" then (true, (a.drop 1).toString.trim) else (false, a)
+        let a := ang.trimAscii.copy
+        let (neg, a) := if a.startsWith "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
         if !a.startsWith "pi/2^" then
           .error s!"line {ln}: expected `rot <P> by [-]pi/2^e`, got angle `{a}`"
         else
@@ -185,13 +185,13 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   else if l.startsWith "prepare " then
     match (l.drop 8).toString.splitOn "->" with
     | [sp, dst] =>
-        let spT := sp.trim
+        let spT := sp.trimAscii.copy
         -- `|AutoCCZ>` IS A CONSTRUCTOR OF ITS OWN (nine sites), not a species.
         if spT == "|AutoCCZ>" then
-          let d := dst.trim
+          let d := dst.trimAscii.copy
           if !(d.startsWith "anc[" && d.endsWith "]") then
             .error s!"line {ln}: expected `prepare |AutoCCZ> -> anc[e]`"
-          else return (.prepAutoCcz (← parseExpr ((d.drop 4).toString.dropRight 1)), rest)
+          else return (.prepAutoCcz (← parseExpr ((d.drop 4).toString.dropEnd 1).copy), rest)
         else
         let species :=
           if spT == "|T>" then some MagicSpecies.tState
@@ -201,12 +201,12 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         match species with
         | none => .error s!"line {ln}: unknown resource species `{spT}` (|T>, |CCZ>, |AutoCCZ> or |Y+>)"
         | some sp2 =>
-          let d := dst.trim
+          let d := dst.trimAscii.copy
           -- `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource, never one of the
           --   program's own qubits, and only an `anc` site survives a call's `@ shift` unmoved.
           if !(d.startsWith "anc[" && d.endsWith "]") then
             .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
-          else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropRight 1)), rest)
+          else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropEnd 1).copy), rest)
     | _ => .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
   -- A RECORD PARITY: `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` (`docs/design/RECORD_PARITY_GUARD.md`
   --   §4), the OCaml reader's production (`qppm_parse.ml`).  `v` is bound in the source site and the
@@ -216,7 +216,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       .error s!"line {ln}: expected `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` ({why}), got `{l}`"
     match (l.drop 7).toString.splitOn " <- " with
     | [dstS, rhs] =>
-      let r := rhs.trim
+      let r := rhs.trimAscii.copy
       if !r.startsWith "⊕" then bad "no ⊕" else
       match (r.drop 1).toString.splitOn " . " with
       | [range, term] =>
@@ -224,26 +224,26 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         match range.splitOn "<" with
         | v :: nParts@(_ :: _) =>
           let n := String.intercalate "<" nParts
-          let t := term.trim
-          let t := if t.startsWith "(" && t.endsWith ")" then ((t.drop 1).toString.dropRight 1).trim
+          let t := term.trimAscii.copy
+          let t := if t.startsWith "(" && t.endsWith ")" then ((t.drop 1).toString.dropEnd 1).copy.trimAscii.copy
                    else t
           match t.splitOn " ∧ " with
           | [srcS, maskS] =>
-            let (q, neg) ← Exercise.Parser.parsePred maskS.trim
+            let (q, neg) ← Exercise.Parser.parsePred maskS.trimAscii.copy
             if neg then .error s!"line {ln}: a record-parity mask must be a positive predicate"
-            else return (.parityC v.trim (← parseExpr n) (← parseSlot srcS) q (← parseSlot dstS), rest)
+            else return (.parityC v.trimAscii.copy (← parseExpr n) (← parseSlot srcS) q (← parseSlot dstS), rest)
           | _ => bad "no ∧"
         | _ => bad "bad range"
       | _ => bad "no ` . `"
     | _ => bad "no ` <- `"
   -- THE NEGATED GUARD `when !m[k]:`.  Tested BEFORE `when `, which is a prefix of it.
   else if l.startsWith "when !" && l.endsWith ":" then
-    let sel ← parseSlot ((l.drop 6).toString.dropRight 1)
+    let sel ← parseSlot ((l.drop 6).toString.dropEnd 1).copy
     let (body, rest') ← parseBlock ind rest
     if body.isEmpty then .error s!"line {ln}: `when !` has an empty body"
     else return (.condNot sel (seqAll body), rest')
   else if l.startsWith "when " && l.endsWith ":" then
-    let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
+    let sel ← parseSlot ((l.drop 5).toString.dropEnd 1).copy
     let (body, rest') ← parseBlock ind rest
     if body.isEmpty then .error s!"line {ln}: `when` has an empty body"
     else return (.cond sel (seqAll body), rest')
@@ -254,11 +254,11 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     --     for hi > v >= 0:               DESCENDING         (QParamPPMAST.forRangeDown)
     -- Only the first had a production, so a program using `forRangeDown` could be built by
     --   `Circ.toQParamPPMAST` and not written down -- the same hole `gate`/`rot`/`ite` had.
-    let d := (l.drop 4).toString.trim.dropRight 1
+    let d := ((l.drop 4).toString.trimAscii.copy.dropEnd 1).copy
     if d.endsWith ">= 0" then
-      match (d.dropRight 4).splitOn ">" with
+      match (d.dropEnd 4).copy.splitOn ">" with
       | hi :: vParts@(_ :: _) =>
-          let v := (String.intercalate ">" vParts).trim
+          let v := (String.intercalate ">" vParts).trimAscii.copy
           let hiE ← parseExpr hi
           let (body, rest') ← parseBlock ind rest
           if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
@@ -266,7 +266,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       | _ => .error s!"line {ln}: expected `for hi > v >= 0:`"
     else
       let headFirst := d.endsWith " headfirst"
-      let l' := if headFirst then "for " ++ d.dropRight 10 ++ ":" else l
+      let l' := if headFirst then "for " ++ (d.dropEnd 10).copy ++ ":" else l
       let (v, lo, hi) ← parseFor l'
       let (body, rest') ← parseBlock ind rest
       if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
@@ -275,12 +275,12 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   -- `if <pred>:` with an optional `else:` at the SAME indent -- `QParamPPMAST.ite`, which also had
   --   no production.  `parsePred` is the `.prog` reader's, reused: one predicate grammar.
   else if l.startsWith "if " && l.endsWith ":" then
-    let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropRight 1)
+    let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropEnd 1).copy
     let (thenB, rest') ← parseBlock ind rest
     if thenB.isEmpty then .error s!"line {ln}: `if` has an empty body" else
     match rest' with
     | (ln2, i2, l2) :: more =>
-      if i2 == ind && l2.trim == "else:" then
+      if i2 == ind && l2.trimAscii.copy == "else:" then
         let (elseB, rest'') ← parseBlock ind more
         if elseB.isEmpty then .error s!"line {ln2}: `else` has an empty body"
         else return (if neg then .ite p (seqAll elseB) (seqAll thenB)
@@ -288,7 +288,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       else return (if neg then .ite p .nop (seqAll thenB) else .ite p (seqAll thenB) .nop, rest')
     | [] => return (if neg then .ite p .nop (seqAll thenB) else .ite p (seqAll thenB) .nop, rest')
   else if l.startsWith "@ shift(" && l.endsWith "):" then
-    let off ← parseExpr ((l.drop 8).toString.dropRight 2)
+    let off ← parseExpr ((l.drop 8).toString.dropEnd 2).copy
     let (body, rest') ← parseBlock ind rest
     if body.isEmpty then .error s!"line {ln}: `@ shift` has an empty body"
     else return (.embed off (seqAll body), rest')
@@ -296,11 +296,11 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     -- A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`.
     match l.splitOn "@" with
     | [callPart, mapPart] =>
-        let m := mapPart.trim
+        let m := mapPart.trimAscii.copy
         let mp : MapExpr ←
           if m == "id()" then pure MapExpr.idM
           else if m.startsWith "shift(" then do
-            let e ← parseExpr ((m.drop 6).toString.dropRight 1)
+            let e ← parseExpr ((m.drop 6).toString.dropEnd 1).copy
             pure (.gen (.add e (.var idxVar)))
           else throw (s!"line {ln}: unsupported call placement `{m}`; " ++
             "expected id() or shift(expression)")
@@ -322,14 +322,14 @@ partial def parseCall (ln : Nat) (s : String) (m : MapExpr) (follow : Lines) :
   -- SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
   --   needs parentheses -- `(a + b)*c`, which `GExpr.pretty` emits whenever precedence demands --
   --   yielded THREE parts and the call was refused.  Found by the emitter parsing its own output.
-  match s.trim.splitOn "(" with
+  match s.trimAscii.copy.splitOn "(" with
   | nm :: rest@(_ :: _) =>
       let argsS := String.intercalate "(" rest
-      let args := ((argsS.dropRight 1).splitOn ",").map String.trim
+      let args := ((argsS.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)
       let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
-      let name := nm.trim
+      let name := nm.trimAscii.copy
       let name := if name.startsWith "uncompute " then
-        revPrefix ++ (name.drop 10).toString.trim else name
+        revPrefix ++ (name.drop 10).toString.trimAscii.copy else name
       return (.call name es m, follow)
   | _ => .error s!"line {ln}: expected `name(args)`"
 
@@ -350,8 +350,8 @@ def parseProgHeader (l : String) : Except String (GExpr × GExpr) := do
   if !(l.startsWith "program[" && l.endsWith "]:") then
     .error s!"expected `program[q: …, c: …]:` in `{l}`"
   else
-    let inner := (l.drop 8).toString.dropRight 2
-    let fields := (inner.splitOn ",").map String.trim
+    let inner := ((l.drop 8).toString.dropEnd 2).copy
+    let fields := (inner.splitOn ",").map (·.trimAscii.copy)
     let get (k : String) : Except String GExpr :=
       match fields.find? (fun f => f.startsWith (k ++ ":")) with
       | some f => parseExpr (f.drop (k.length + 1)).toString
@@ -374,14 +374,14 @@ def parseFile (src : String) : Except String QppmFile := do
   while h : i < arr.size do
     let (ln, ind, l) := arr[i]
     if l.startsWith "params" then
-      out := { out with params := ((l.drop 6).toString.splitOn ",").map String.trim }
+      out := { out with params := ((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy) }
       i := i + 1
     -- THE `amps` LINE AND THE `define` TABLE.  WITHOUT THESE TWO BRANCHES THE READER
     --   DROPS BOTH — they fall through to the final `else i := i + 1` — and then every spec citing
     --   a declared name denotes the ZERO VECTOR while the text gates stay green.  See
     --   `QppmFile.amps`/`.defines`.
     else if l.startsWith "amps" then
-      out := { out with amps := (((l.drop 4).toString.splitOn ",").map String.trim).filter
+      out := { out with amps := (((l.drop 4).toString.splitOn ",").map (·.trimAscii.copy)).filter
                                   (fun x => !x.isEmpty) }
       i := i + 1
     else if l.startsWith "define" then
@@ -403,16 +403,16 @@ def parseFile (src : String) : Except String QppmFile := do
       -- jumping to `arr.size` silently dropped every spec in the corpus.
       i := arr.size - after.length
     else if l.startsWith "gadget " && l.endsWith ":" then
-      let hdr := ((l.drop 7).toString.trim).dropRight 1
+      let hdr := (((l.drop 7).toString.trimAscii.copy).dropEnd 1).copy
       match hdr.splitOn "(" with
       | [nm, ps] =>
-          if out.gadgets.any (fun g ↦ g.name == nm.trim) then
-            throw s!"line {ln}: duplicate gadget declaration `{nm.trim}`"
-          let params := (((ps.dropRight 1).splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+          if out.gadgets.any (fun g ↦ g.name == nm.trimAscii.copy) then
+            throw s!"line {ln}: duplicate gadget declaration `{nm.trimAscii.copy}`"
+          let params := (((ps.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
           let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)
           let (body, _) ← parseBlock ind (ls.drop (i + 1))
           if body.isEmpty then .error s!"line {ln}: `gadget` has an empty body"
-          out := { out with gadgets := out.gadgets ++ [⟨nm.trim, params, seqAll body⟩] }
+          out := { out with gadgets := out.gadgets ++ [⟨nm.trimAscii.copy, params, seqAll body⟩] }
           i := arr.size - after.length
       | _ => .error s!"line {ln}: expected `gadget name(params):`"
     else if l.startsWith "spec " && l.endsWith ":" then
@@ -424,18 +424,18 @@ def parseFile (src : String) : Except String QppmFile := do
       --   picked out and the rest of the block was DISCARDED, so a `.qppm` could not carry the
       --   `assumes`/`ensures`/`outcomes` a `.prog` spec has -- nor could it carry a second block
       --   at all: each one overwrote the file-level fields of the one before it.
-      let unit := ((l.drop 5).toString.trim).dropRight 1
+      let unit := (((l.drop 5).toString.trimAscii.copy).dropEnd 1).copy
       -- keyed by `lineNo - 1`, since `layout` numbers from 1 and `raw` is 0-based.
       let bodyText := body.map (fun (n, _, t) => if h : n - 1 < raw.size then raw[n - 1] else t)
-      out := { out with specs := out.specs ++ [(unit.trim, bodyText)] }
+      out := { out with specs := out.specs ++ [(unit.trimAscii.copy, bodyText)] }
       for (_, _, sl) in body do
         if sl.startsWith "requires " then
-          out := { out with requires? := some (sl.drop 9).toString.trim }
+          out := { out with requires? := some (sl.drop 9).toString.trimAscii.copy }
         else if sl.startsWith "resource " then
-          let inner := ((sl.drop 9).toString.trim).dropRight 1 |>.drop 1
-          let kvs := ((inner.toString.splitOn ",").map String.trim).filterMap (fun kv =>
+          let inner := (((sl.drop 9).toString.trimAscii.copy).dropEnd 1).copy |>.drop 1
+          let kvs := ((inner.toString.splitOn ",").map (·.trimAscii.copy)).filterMap (fun kv =>
             match kv.splitOn ":" with
-            | [k, v] => some (k.trim, v.trim)
+            | [k, v] => some (k.trimAscii.copy, v.trimAscii.copy)
             | _ => none)
           out := { out with resource? := some kvs }
       i := i + 1 + body.length

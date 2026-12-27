@@ -87,7 +87,7 @@ def parseResource (src : String) : List (String × Nat) :=
   -- `String.trim` yields a `String.Slice` in this toolchain, so every step is brought back to
   --   `String` explicitly.  Left implicit it type-errors deep inside the `filterMap`, far from the
   --   line that caused it.
-  let tr : String → String := fun s => s.trim
+  let tr : String → String := fun s => s.trimAscii.copy
   let ls : List String := (src.splitOn "\n").map (fun l => tr (noComment l))
   let bodies : List String := ls.filterMap (fun l =>
     if l.startsWith "resource" then

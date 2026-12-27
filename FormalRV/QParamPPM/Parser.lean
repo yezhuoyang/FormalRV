@@ -41,7 +41,7 @@ abbrev parseExpr := Exercise.Parser.parseExpr
 /-- Shared with the `.prog` reader. -/
 abbrev indentOf := Exercise.Parser.indentOf
 
-def clean (l : String) : String := ((l.splitOn "#").headD "").trim
+def clean (l : String) : String := ((l.splitOn "#").headD "").trimAscii.copy
 
 /-- Lines as `(lineNo, indent, text)`, using the SHARED indentation rule. -/
 def layout (src : String) : List (Nat × Nat × String) :=
@@ -59,31 +59,31 @@ project uses, and a factor that names no register is now REFUSED rather than gue
 def splitFactors (s : String) : List String :=
   let rec go (cs : List Char) (cur : List Char) (acc : List String) : List String :=
     match cs with
-    | [] => (if cur.isEmpty then acc else String.mk cur.reverse :: acc).reverse
+    | [] => (if cur.isEmpty then acc else String.ofList cur.reverse :: acc).reverse
     | c :: rest =>
         if (c == 'X' || c == 'Y' || c == 'Z') && !cur.isEmpty
-        then go rest [c] (String.mk cur.reverse :: acc)
+        then go rest [c] (String.ofList cur.reverse :: acc)
         else go rest (c :: cur) acc
-  go s.trim.toList [] []
+  go s.trimAscii.copy.toList [] []
 
 /-- `Z q[0]` → `(PKind.z, GExpr)`. -/
 def parseFactor (s : String) : Except String PFactorS := do
-  let t := s.trim
+  let t := s.trimAscii.copy
   let k ← if t.startsWith "X" then .ok PKind.x
           else if t.startsWith "Y" then .ok PKind.y
           else if t.startsWith "Z" then .ok PKind.z
           else .error s!"expected a Pauli factor X/Y/Z in `{s}`"
-  let body := (t.drop 1).toString.trim
+  let body := (t.drop 1).toString.trimAscii.copy
   -- THE REGISTER IS REQUIRED.  The bare `Z[0]` spelling is REFUSED, not accepted alongside: one
   --   concept, one spelling, and this one says which register the index lives in.
   -- `anc[..]` IS A DIFFERENT REGISTER, NOT A CONVENTION ON `q`.  A T-injection's joint
   --   measurement names a data qubit and a resource qubit in ONE product, and only an `anc` site
   --   survives a call's `@ shift` unmoved.
   if body.startsWith "q[" && body.endsWith "]" then
-    let e ← parseExpr ((body.drop 2).toString.dropRight 1)
+    let e ← parseExpr ((body.drop 2).toString.dropEnd 1).copy
     .ok ⟨e, k, .q⟩
   else if body.startsWith "anc[" && body.endsWith "]" then
-    let e ← parseExpr ((body.drop 4).toString.dropRight 1)
+    let e ← parseExpr ((body.drop 4).toString.dropEnd 1).copy
     .ok ⟨e, k, .anc⟩
   else
     .error s!"expected `{t.take 1} q[index]` or `{t.take 1} anc[index]` in `{s}` (the bare `{t.take 1}[index]` form is gone)"

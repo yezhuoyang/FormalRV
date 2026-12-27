@@ -36,16 +36,16 @@ def AddrE.at (env : String → Nat) (a : AddrE) : Addr :=
 /-- `P[i][0]` → `⟨"P", .var "i", .lit 0⟩`.  The logical index is ALWAYS written, even at `k = 1`:
 `lp39_surgery_cost_is_logical_index_dependent` proves it selects a different cost inside one block. -/
 def parseAddrE (s : String) : Option AddrE :=
-  match s.trim.splitOn "[" with
+  match s.trimAscii.copy.splitOn "[" with
   | [fam, b, l] => do
-      let be ← parseIdx (b.dropRight 1)
-      let le ← parseIdx (l.dropRight 1)
-      return ⟨fam.trim, be, le⟩
+      let be ← parseIdx (b.dropEnd 1).copy
+      let le ← parseIdx (l.dropEnd 1).copy
+      return ⟨fam.trimAscii.copy, be, le⟩
   | _ => none
 
 /-- `Z[P[i][0]]` → `(PKind.z, ⟨"P", .var "i", .lit 0⟩)`. -/
 def parseFactorE (s : String) : Option (PKind × AddrE) :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.isEmpty then none else
   let axis := if t.startsWith "X" then some PKind.x
               else if t.startsWith "Z" then some PKind.z
@@ -97,13 +97,13 @@ only.
 LONGEST FIRST.  `"ancilla["` also starts with `"anc"`, so a shortest-first list would strip three
   characters off the long spelling and hand `"illa[0,5)"` to the index parser. -/
 def parseRangeE (tag : String) (s : String) : Option RangeE :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if !t.endsWith ")" then none else
   match (regAliases tag).find? (fun a => t.startsWith (a ++ "[")) with
   | none => none
   | some a =>
     -- A `tablemax` bound contains commas: split at bracket depth zero only.
-    match splitTop ',' ((t.drop (a.length + 1)).dropRight 1).toString with
+    match splitTop ',' ((t.drop (a.length + 1)).dropEnd 1).copy.toString with
     | [lo', hi'] => do
         let lo ← parseIdx lo'
         let hi ← parseIdx hi'

@@ -49,7 +49,7 @@ def splitCommas (s : String) : List String := Id.run do
     else if ch == ',' && depth == 0 then out := out ++ [cur]; cur := ""
     else cur := cur.push ch
   out := out ++ [cur]
-  return (out.map String.trim).filter (· ≠ "")
+  return (out.map (·.trimAscii.copy)).filter (· ≠ "")
 
 def stripComment (l : String) : String :=
   match (l.splitOn "#") with

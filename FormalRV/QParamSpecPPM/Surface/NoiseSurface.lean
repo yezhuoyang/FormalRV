@@ -164,7 +164,7 @@ def noiseOf (pc : PCtx) (src : String) : Except String NoiseSpec := do
   for l in rest do
     let r ← parseDefineHead ("define " ++ l)
     let body ← parseExpr pc (SpecParse.normOps r.body)
-    defs := defs ++ [(r.name, { params := r.args.map String.trim, second := [], body })]
+    defs := defs ++ [(r.name, { params := r.args.map (·.trimAscii.copy), second := [], body })]
   return ⟨rates, nL, nT, nI, faults, success, shots, defs⟩
 
 def noiseOfFile (path : String) : IO NoiseSpec := do

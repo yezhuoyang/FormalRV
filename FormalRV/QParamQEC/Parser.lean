@@ -35,7 +35,7 @@ open FormalRV.PPM.Prog
 
 /-- Strip a `#` comment and surrounding whitespace. -/
 def clean (l : String) : String :=
-  ((l.splitOn "#").headD "").trim
+  ((l.splitOn "#").headD "").trimAscii.copy
 
 /-- Non-blank, comment-free lines, paired with their 1-based source line number. -/
 def logicalLines (src : String) : List (Nat × String) :=
@@ -45,7 +45,7 @@ def logicalLines (src : String) : List (Nat × String) :=
 
 /-- Drop the outermost `[` … `]` if present. -/
 def unbracket (s : String) : String :=
-  if s.startsWith "[" && s.endsWith "]" then ((s.drop 1).toString.dropRight 1) else s
+  if s.startsWith "[" && s.endsWith "]" then ((s.drop 1).toString.dropEnd 1).copy else s
 
 /-! ## §2. Codes — `name : count x construction(arg)`.
 
@@ -97,32 +97,32 @@ against the registry's `n`.  `Instances.lean` records these codes' distances as 
 (`[[2610, 744, ≤16]]`), so **write `?` for their `d`** — a written `20` would state something
 nothing in this tree establishes, and `d` is ignored. -/
 def parseCode (s : String) : Except String (CSSCode × Nat) :=
-  match s.trim.splitOn "[[" with
+  match s.trimAscii.copy.splitOn "[[" with
   | [nm, rest] =>
-      let inner := (rest.trim.dropRight 2)
+      let inner := (rest.trimAscii.copy.dropEnd 2).copy
       match inner.splitOn "," with
       | [nS, kS, dS] =>
-          match nS.trim.toNat?, kS.trim.toNat? with
+          match nS.trimAscii.copy.toNat?, kS.trimAscii.copy.toNat? with
           | some n, some k =>
-              let d := (dS.trim.toNat?).getD 0     -- `?` ⇒ 0, unused except by rotatedSurface
-              match codeOfName nm.trim d with
-              | none => .error s!"unknown code construction `{nm.trim}` — the registry is closed"
+              let d := (dS.trimAscii.copy.toNat?).getD 0     -- `?` ⇒ 0, unused except by rotatedSurface
+              match codeOfName nm.trimAscii.copy d with
+              | none => .error s!"unknown code construction `{nm.trimAscii.copy}` — the registry is closed"
               | some c =>
                   -- ONE `match`, two arms, and the SAME two claims in both: `n` and `k` are
                   --   checked either against the constructed matrices or against the registry's
                   --   recorded numbers.  The registry arm is never a SKIP.
-                  match registryNK nm.trim with
+                  match registryNK nm.trimAscii.copy with
                   | some (rn, rk) =>
                       if rn != n then
-                        .error s!"declared [[{n},…]] but `{nm.trim}` has n = {rn}"
+                        .error s!"declared [[{n},…]] but `{nm.trimAscii.copy}` has n = {rn}"
                       else if rk != k then
-                        .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {rk}"
+                        .error s!"declared [[…,{k},…]] but `{nm.trimAscii.copy}` has k = {rk}"
                       else .ok (c, k)
                   | none =>
                     if c.n != n then
-                      .error s!"declared [[{n},…]] but `{nm.trim}` has n = {c.n}"
+                      .error s!"declared [[{n},…]] but `{nm.trimAscii.copy}` has n = {c.n}"
                     else if FormalRV.QEC.derivedK c != k then
-                      .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {FormalRV.QEC.derivedK c}"
+                      .error s!"declared [[…,{k},…]] but `{nm.trimAscii.copy}` has k = {FormalRV.QEC.derivedK c}"
                     else .ok (c, k)
           | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{s}`"
       | _ => .error s!"expected [[n,k,d]] in `{s}`"
@@ -132,11 +132,11 @@ def parseCode (s : String) : Except String (CSSCode × Nat) :=
 def parseFamily (l : String) : Except String BlockFamily :=
   match l.splitOn ":" with
   | [nm, rhs] =>
-      match rhs.trim.splitOn "x" with
+      match rhs.trimAscii.copy.splitOn "x" with
       | [cnt, code] =>
-          match cnt.trim.toNat? with
+          match cnt.trimAscii.copy.toNat? with
           | none => .error s!"bad count in `{l}`"
-          | some c => (parseCode code.trim).map (fun (cd, k) => ⟨nm.trim, c, cd, k⟩)
+          | some c => (parseCode code.trimAscii.copy).map (fun (cd, k) => ⟨nm.trimAscii.copy, c, cd, k⟩)
       | _ => .error s!"expected `count x construction` in `{l}`"
   | _ => .error s!"expected `name : count x construction` in `{l}`"
 
@@ -144,16 +144,16 @@ def parseFamily (l : String) : Except String BlockFamily :=
 
 /-- `P[0][1]` → `⟨"P", 0, 1⟩`. -/
 def parseAddr (s : String) : Option Addr :=
-  match s.trim.splitOn "[" with
+  match s.trimAscii.copy.splitOn "[" with
   | [fam, b, l] =>
-      match (b.dropRight 1).toNat?, (l.dropRight 1).toNat? with
-      | some bi, some li => some ⟨fam.trim, bi, li⟩
+      match (b.dropEnd 1).copy.toNat?, (l.dropEnd 1).copy.toNat? with
+      | some bi, some li => some ⟨fam.trimAscii.copy, bi, li⟩
       | _, _ => none
   | _ => none
 
 /-- `Z[P[0][1]]` → `(PKind.z, ⟨"P",0,1⟩)`. -/
 def parseFactor (s : String) : Option (PKind × Addr) :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.isEmpty then none else
   let axis := if t.startsWith "X" then some PKind.x
               else if t.startsWith "Z" then some PKind.z
@@ -162,7 +162,7 @@ def parseFactor (s : String) : Option (PKind × Addr) :=
 
 /-- Split a factor list `Z[..] Z[..]` on spaces, tolerating repeats. -/
 def parseFactors (s : String) : Option (List (PKind × Addr)) :=
-  ((s.trim.splitOn " ").filter (fun x => !x.trim.isEmpty)).mapM parseFactor
+  ((s.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty)).mapM parseFactor
 
 /-- Every factor of a merge shares one axis — the surface has no mixed-axis merge, and admitting
 one silently would misprice it.  Returns the common axis. -/
@@ -210,7 +210,7 @@ A grep for `c[` cannot tell you whether a reader ACCEPTS `syndrome[` — this on
   nothing in the tree did: the emitted `.qec` was refused at its first `extract … -> syndrome[…)`
   with `expected extract addr rounds=n -> c[lo,hi)`. -/
 def parseCRange (s : String) : Option CRange :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   let tagged : Option (CReg × String) :=
     if t.startsWith "syndrome[" then some (.syndrome, (t.drop 9).toString)
     else if t.startsWith "c[" then some (.c, (t.drop 2).toString)
@@ -219,15 +219,15 @@ def parseCRange (s : String) : Option CRange :=
   | none => none
   | some (rg, body) =>
     if !t.endsWith ")" then none else
-    match (body.dropRight 1).splitOn "," with
-    | [a, b] => match a.trim.toNat?, b.trim.toNat? with
+    match (body.dropEnd 1).copy.splitOn "," with
+    | [a, b] => match a.trimAscii.copy.toNat?, b.trimAscii.copy.toNat? with
                 | some lo, some hi => if lo < hi then some ⟨lo, hi, rg⟩ else none
                 | _, _ => none
     | _ => none
 
 /-- `rounds=3` → `3`. -/
 def parseRounds (s : String) : Option Nat :=
-  if s.trim.startsWith "rounds=" then (s.trim.drop 7).toString.toNat? else none
+  if s.trimAscii.copy.startsWith "rounds=" then (s.trimAscii.copy.drop 7).toString.toNat? else none
 
 /-! ## §5. The program section lives in `ParserProgram.lean`.
 

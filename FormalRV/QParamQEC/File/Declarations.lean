@@ -59,7 +59,7 @@ def splitTop (sep : Char) (s : String) : List String :=
 /-- Top-level whitespace tokens: `splitTop ' '` with the empty pieces a run of spaces leaves
 dropped. -/
 def wsTop (s : String) : List String :=
-  (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
+  (splitTop ' ' s.trimAscii.copy).filter (fun x => !x.trimAscii.copy.isEmpty)
 
 /-! ## §0c. The stabilizer group and logical basis, written down.
 
@@ -108,7 +108,7 @@ abbrev PauliW := List PFac
 /-- `X[1]Z[2]` → `[(x,1), (z,2)]`.  TOTAL: a trailing or malformed factor is `none`, never a
 silently shorter operator — a stabilizer missing a factor still commutes with plenty. -/
 def parsePauliW (s : String) : Option PauliW :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.isEmpty then none else
   -- FUEL, and it is the STRING'S LENGTH — every factor consumes at least `P[` `]`, so the list
   --   cannot be longer than the input.  A structural recursion is not available here because the
@@ -146,7 +146,7 @@ inductive StabLine where
   | lz   (j : Nat) (p : PauliW)
 
 def parseStabLine (l : String) : Option StabLine :=
-  let t := l.trim
+  let t := l.trimAscii.copy
   if t.startsWith "stab " then (parsePauliW ((t.drop 5).toString)).map StabLine.gen
   else
     let idxOf (kw : String) : Option (Nat × String) :=
@@ -157,7 +157,7 @@ def parseStabLine (l : String) : Option StabLine :=
       --   exact defect in this file (`parseRegDecl`, `splitProgHeader`, `parseRangeE`'s siblings).
       let rest := ((t.drop (kw.length + 1)).toString).toList
       let jS := String.ofList (rest.takeWhile (fun d => d != ']'))
-      match jS.trim.toNat?, rest.dropWhile (fun d => d != ']') with
+      match jS.trimAscii.copy.toNat?, rest.dropWhile (fun d => d != ']') with
       | some j, _ :: tl => some (j, String.ofList tl)
       | _, _ => none
     match idxOf "logX" with
@@ -492,19 +492,19 @@ structure CodeType where
 /-- `Surface [[9,1,3]]` — a `codes:` line.  NO `name :` and NO `count x`: a `codes:` line that
 declared either would be the global block this grammar exists to remove. -/
 def parseCodeType (l : String) : Except String CodeType :=
-  let t := l.trim
+  let t := l.trimAscii.copy
   if (t.splitOn ":").length != 1 then
     .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only. Declare blocks in \
 the unit that owns them, as `Surface[count] Name` in its signature."
   else
     match t.splitOn "[[" with
     | [nm, rest] =>
-        match (rest.trim.dropRight 2).splitOn "," with
+        match (rest.trimAscii.copy.dropEnd 2).copy.splitOn "," with
         | [nS, kS, dS] =>
-            match nS.trim.toNat?, kS.trim.toNat? with
+            match nS.trimAscii.copy.toNat?, kS.trimAscii.copy.toNat? with
             | some n, some k =>
-                let nm := nm.trim
-                let d  := dS.trim
+                let nm := nm.trimAscii.copy
+                let d  := dS.trimAscii.copy
                 match codeOfName nm ((d.toNat?).getD 0) with
                 -- CONSTRUCTIBLE: `[[n,k,d]]` is a claim the registry is held to.
                 | some c =>
@@ -549,7 +549,7 @@ The count is `IdxExpr`, not `Nat`: a program over `n` qubits declares `Surface[2
 count that had to be a numeral would force the register — and therefore every address in the file
 — to a single parameter point. -/
 def parseRegDecl (s : String) : Except String RegDecl :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   let cs := t.toList
   -- THE CLOSER IS FOUND BY DEPTH, NOT BY `splitOn "]"`.  A count may itself contain brackets —
   --   `Surface[tSynth[0]] P` is a register whose size is a table entry — and `splitOn "]"` yields
@@ -572,14 +572,14 @@ def parseRegDecl (s : String) : Except String RegDecl :=
       let ty  := String.ofList (cs.take i)
       let cnt := String.ofList ((cs.drop (i + 1)).take off)
       let nm  := String.ofList (cs.drop (j + 1))
-      match parseIdx cnt.trim with
-      | none => .error s!"bad block count `{cnt.trim}` in register declaration `{t}`"
+      match parseIdx cnt.trimAscii.copy with
+      | none => .error s!"bad block count `{cnt.trimAscii.copy}` in register declaration `{t}`"
       | some ce =>
-          if nm.trim.isEmpty then
+          if nm.trimAscii.copy.isEmpty then
             .error s!"register declaration `{t}` has a type and a count but NO NAME"
-          else if ty.trim.isEmpty then
+          else if ty.trimAscii.copy.isEmpty then
             .error s!"register declaration `{t}` has a count and a name but NO TYPE"
-          else .ok ⟨ty.trim, ce, nm.trim⟩
+          else .ok ⟨ty.trimAscii.copy, ce, nm.trimAscii.copy⟩
 
 /-- Split a signature's comma-separated parameters into INDEX formals and REGISTER declarations.
 
@@ -591,7 +591,7 @@ def parseParams (s : String) : Except String (List String × List RegDecl) :=
       match acc with
       | .error e => .error e
       | .ok (ixs, regs) =>
-        if (p.splitOn "[").length == 1 then .ok (ixs ++ [p.trim], regs)
+        if (p.splitOn "[").length == 1 then .ok (ixs ++ [p.trimAscii.copy], regs)
         else (parseRegDecl p).map (fun r => (ixs, regs ++ [r])))
     (.ok ([], []))
 

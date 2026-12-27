@@ -41,7 +41,7 @@ saw it instead of what it was looking for — and the gadget header did somethin
 (see `parseGadgetHeader`). -/
 def dropUsesE (t : String) : String :=
   match t.splitOn " uses " with
-  | head :: _ :: _ => head.trim
+  | head :: _ :: _ => head.trimAscii.copy
   | _ => t
 
 /-- Split a `program[…] (regs):` header into its bracketed fields and its register list.
@@ -49,7 +49,7 @@ The register list is optional in the SYNTAX and required by `checkHeader`, so a 
 it is refused with a message about registers rather than about brackets. -/
 def splitProgHeader (l : String) : Option (String × String) :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
-  let t := (l.dropRight 1).trim          -- drop the trailing `:`
+  let t := (l.dropEnd 1).copy.trimAscii.copy          -- drop the trailing `:`
   let cs := t.toList
   -- THE HEADER'S `]` IS FOUND BY DEPTH.  `ppmrot.qec` writes
   --   `program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:` — the fields THEMSELVES contain
@@ -69,9 +69,9 @@ def splitProgHeader (l : String) : Option (String × String) :=
       --   `program[q: 3, c: 3] (Q[1] Q) uses c: 1, anc: 10, q: 3:`, whose tail starts with `(`
       --   and ends with `3`, so this returned `""` and the file was refused for declaring no
       --   registers — the one thing the line demonstrably did declare.
-      let tail := dropUsesE ((String.ofList (cs.drop (8 + off + 1))).trim)
+      let tail := dropUsesE ((String.ofList (cs.drop (8 + off + 1))).trimAscii.copy)
       let regs :=
-        if tail.startsWith "(" && tail.endsWith ")" then (tail.drop 1).toString.dropRight 1
+        if tail.startsWith "(" && tail.endsWith ")" then ((tail.drop 1).toString.dropEnd 1).copy
         else ""
       some (fields, regs)
 
@@ -105,25 +105,25 @@ def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
 
 /-- `rounds=3*n` — the symbolic twin of `Parser.parseRounds`. -/
 def parseRoundsE (s : String) : Option IdxExpr :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.startsWith "rounds=" then parseIdx (t.drop 7).toString else none
 
 /-- `c[e]` — one outcome slot, spelled exactly as `Render.cslotOf` prints it. -/
 def parseCSlot (s : String) : Option IdxExpr :=
-  let t := s.trim
-  if t.startsWith "c[" && t.endsWith "]" then parseIdx ((t.drop 2).toString.dropRight 1) else none
+  let t := s.trimAscii.copy
+  if t.startsWith "c[" && t.endsWith "]" then parseIdx ((t.drop 2).toString.dropEnd 1).copy else none
 
 /-- The corridor a `request` presents.  `route[r,c0,w)` keeps the row (a corridor's row is what
 distinguishes it from the ancilla band, `routeRegionOf` in `FormalRV/QParamQEC/Render.lean`); `anc[lo,hi)` is read into row 2,
 which is the routing band by the same declared convention. -/
 def parseRouteE (s : String) : Option RegionE :=
-  let t := s.trim
+  let t := s.trimAscii.copy
   if t.startsWith "route[" && t.endsWith ")" then
-    match splitTop ',' ((t.drop 6).toString.dropRight 1) with
+    match splitTop ',' ((t.drop 6).toString.dropEnd 1).copy with
     | [r, c0, w] => do
-        let re ← parseIdx r.trim
-        let ce ← parseIdx c0.trim
-        let we ← parseIdx w.trim
+        let re ← parseIdx r.trimAscii.copy
+        let ce ← parseIdx c0.trimAscii.copy
+        let we ← parseIdx w.trimAscii.copy
         some (RegionE.rect re ce we)
     | _ => none
   else (parseRangeE "anc" t).map (fun rg => RegionE.rect (.lit 2) rg.lo (.sub rg.hi rg.lo))
@@ -139,16 +139,16 @@ def ancRegionE (r : RangeE) : RegionE := .rect (.lit 1) r.lo (.sub r.hi r.lo)
 `.sysprog` readers do: splitting on `"<"` without normalising made the Unicode form yield THREE
 parts and refused every corpus file. -/
 def parseForE (l : String) : Option (String × IdxExpr × IdxExpr) :=
-  let t := l.trim
+  let t := l.trimAscii.copy
   if !(t.startsWith "for " && t.endsWith ":") then none else
-  let body := ((t.drop 4).toString.dropRight 1).replace "≤" "<="
+  let body := ((t.drop 4).toString.dropEnd 1).copy.replace "≤" "<="
   match body.splitOn "<" with
   | [lo, mid, hi] =>
-      let m := mid.trim
+      let m := mid.trimAscii.copy
       if !m.startsWith "=" then none else do
-        let l' ← parseIdx lo.trim
-        let h  ← parseIdx hi.trim
-        some ((m.drop 1).toString.trim, l', h)
+        let l' ← parseIdx lo.trimAscii.copy
+        let h  ← parseIdx hi.trimAscii.copy
+        some ((m.drop 1).toString.trimAscii.copy, l', h)
   | _ => none
 
 /-- **`if <a> REL <b>:` AS AN IVERSON BRACKET.**  The six relations `Render.RelOp` prints
@@ -162,7 +162,7 @@ value, and it round-trips exactly, which `x >= y` would not.
 parts and would be accepted as `a < (= b)` — no, as `a` and `= b`, whose right half then fails to
 parse.  A refusal, but for the wrong reason and on the wrong operator. -/
 def parsePredE (s : String) : Option IdxExpr :=
-  let t := (s.trim.replace "≤" "<=").replace "≥" ">="
+  let t := (s.trimAscii.copy.replace "≤" "<=").replace "≥" ">="
   let mk : String → IdxExpr → IdxExpr → Option IdxExpr := fun op a b =>
     if op == "<=" then some (leI a b)
     else if op == ">=" then some (notI (ltI a b))
@@ -174,8 +174,8 @@ def parsePredE (s : String) : Option IdxExpr :=
   let one : String → Option IdxExpr := fun op =>
     match t.splitOn op with
     | [aS, bS] => do
-        let a ← parseIdx aS.trim
-        let b ← parseIdx bS.trim
+        let a ← parseIdx aS.trimAscii.copy
+        let b ← parseIdx bS.trimAscii.copy
         mk op a b
     | _ => none
   ["<=", ">=", "!=", "<", ">", "="].foldl
@@ -203,9 +203,9 @@ stated the same parameters many times, so they could disagree; `codes:` states t
 it does not list is REFUSED.  `n` is still checked against the operands by `obMergedN` — the
 declaration moved, the obligation did not. -/
 def mergedTy (tys : List CodeType) (nm : String) : Except String (String × Nat × Nat) :=
-  match tys.find? (fun t => t.tyName == nm.trim) with
+  match tys.find? (fun t => t.tyName == nm.trimAscii.copy) with
   | some t => .ok (t.tyName, t.n, t.k)
-  | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
+  | none => .error s!"merge binds code type `{nm.trimAscii.copy}`, which the `codes:` section does not declare"
 
 /-! ## §11. The reader's state.
 
@@ -315,8 +315,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     match closeIdx body.toList 0 0 with
     | none => .error s!"line {ln}: `ppmrotQEC(` has no matching `)`"
     | some j =>
-      let angle := (String.ofList (body.toList.take j)).trim
-      let after := (String.ofList (body.toList.drop (j + 1))).trim
+      let angle := (String.ofList (body.toList.take j)).trimAscii.copy
+      let after := (String.ofList (body.toList.drop (j + 1))).trimAscii.copy
       if !angle.startsWith "pi/2^" then
         .error s!"line {ln}: expected `ppmrotQEC(pi/2^E)`, got angle `{angle}`"
       else match parseIdx (angle.drop 5).toString with
@@ -328,7 +328,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | [mS, rngsS] =>
           match wsTop rngsS with
           | [ancS, cS] =>
-            match parseFactorsE facS, parseIdx mS.trim,
+            match parseFactorsE facS, parseIdx mS.trimAscii.copy,
                   parseRangeE "anc" ancS, parseRangeE "c" cS with
             | some fac, some m, some ar, some cr =>
               if fac.isEmpty then
@@ -406,9 +406,9 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       match lhs.splitOn " magic " with
       | [cS, kS] =>
         let kind : Option MagicKind :=
-          if kS.trim == "|T>" then some .tState
-          else if kS.trim == "|CCZ>" then some .cczState else none
-        match kind, parseIdx cS.trim, parseRangeE "anc" ancS with
+          if kS.trimAscii.copy == "|T>" then some .tState
+          else if kS.trimAscii.copy == "|CCZ>" then some .cczState else none
+        match kind, parseIdx cS.trimAscii.copy, parseRangeE "anc" ancS with
         | some kk, some cc, some ar =>
             if cc == IdxExpr.lit 0 then
               .error s!"line {ln}: `magic` draws ZERO states — a draw of nothing is not a draw"
@@ -466,7 +466,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
               .ok (QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases))),
                    noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
                      { st with
-                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`mergeBatchHR`" ar,
                                          obMergedN ln st.binders dp.2.1 addrs,
@@ -507,7 +507,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
               .ok (QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases))),
                    noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
                      { st with
-                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`mergeBatch`" ar,
                                          obMergedN ln st.binders dp.2.1 addrs,
@@ -536,10 +536,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
             | none =>
               let addrs := fac.map Prod.snd
               .ok (QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
-                     (some ⟨dp.1, nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩)),
+                     (some ⟨dp.1, nmS.trimAscii.copy, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩)),
                    noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
                      { st with
-                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`merge`" ar,
                                          obMergedN ln st.binders dp.2.1 addrs,
@@ -579,23 +579,23 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     --   needs parentheses — `(a + b)*c`, which `IdxExpr.fmt` emits whenever precedence demands —
     --   yields THREE parts and the call is refused.  `.qppm`'s `parseCall` found this by parsing
     --   its own printer's output.
-    match l.trim.splitOn "(" with
+    match l.trimAscii.copy.splitOn "(" with
     | nm :: tl@(_ :: _) =>
       let argsS := String.intercalate "(" tl
-      let args0 := (splitTop ',' (argsS.dropRight 1)).filter (fun x => !x.isEmpty)
+      let args0 := (splitTop ',' (argsS.dropEnd 1).copy).filter (fun x => !x.isEmpty)
       -- §0b.  AN ARGUMENT IS AN INDEX EXPRESSION **OR A REGISTER NAME**.  A register is passed
       --    BY NAME and resolves to ITS BASE in the CALLER's scope — which is exactly what the
       --    callee's synthesised `<Name>base` formal expects.  The register table is consulted
       --    FIRST: a bare identifier that names a register in scope is that register, not a
       --    variable that happens to share its spelling.
-      match C.gadgets.find? (fun g => g.gad.name == nm.trim) with
+      match C.gadgets.find? (fun g => g.gad.name == nm.trimAscii.copy) with
       | none =>
-          .error s!"line {ln}: call to `{nm.trim}`, which no `gadget` declared EARLIER in this file defines"
+          .error s!"line {ln}: call to `{nm.trimAscii.copy}`, which no `gadget` declared EARLIER in this file defines"
       | some g =>
         let nAll := g.gad.formals.length
         let nReg := g.gad.regs.length
         if args0.length != nAll then
-          .error s!"line {ln}: `{nm.trim}` takes {nAll} arguments but {args0.length} were given"
+          .error s!"line {ln}: `{nm.trimAscii.copy}` takes {nAll} arguments but {args0.length} were given"
         else
         -- §0b′.  **THE REGISTER ARGUMENTS ARE CHECKED HERE, AND NOWHERE ELSE CAN CHECK THEM.**
         --
@@ -617,7 +617,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         --
         -- The register parameters are the LAST `nReg` formals, because `readTop` builds
         --   `formals := ixs ++ regs.map regBaseName` — one order, stated in one place.
-        let regArgs := (args0.drop (nAll - nReg)).map String.trim
+        let regArgs := (args0.drop (nAll - nReg)).map (·.trimAscii.copy)
         match (g.gad.regs.zip regArgs).findSome? (fun (rd, an) =>
                 match C.fams.find? (fun f => f.name == an) with
                 -- A REGISTER PARAMETER FED AN ORDINARY INDEX EXPRESSION.  `seam(0, 0, P, 0)`
@@ -625,7 +625,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                 --   with no register behind it — a plausible patch index, and its declared type a
                 --   fiction.  A register is passed BY NAME (§0b) and this is what enforces it.
                 | none =>
-                    some s!"line {ln}: `{nm.trim}`'s register parameter `{rd.tyName}[…] {rd.name}` is passed `{an}`, which is not a register this unit declares — a register argument is passed BY NAME, and an index expression there hands the callee a patch base with no block behind it"
+                    some s!"line {ln}: `{nm.trimAscii.copy}`'s register parameter `{rd.tyName}[…] {rd.name}` is passed `{an}`, which is not a register this unit declares — a register argument is passed BY NAME, and an index expression there hands the callee a patch base with no block behind it"
                 -- **HOLE B — TYPE SUBSTITUTION.**  The callee's declared type is the basis
                 --   `obBatchDisjoint` reads the PHYSICAL SUPPORT of `{rd.name}[b][j]` out of
                 --   (`C.fams` inside the body is the CALLEE's register list).  Two `codes:` entries
@@ -635,7 +635,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                 --   the batch all stay byte-identical.  Measured, not supposed.
                 | some f =>
                     if f.ty != rd.tyName then
-                      some s!"line {ln}: `{nm.trim}` declares its register parameter `{rd.name}` as `{rd.tyName}`, but the caller passes register `{an}`, which is declared `{f.ty}` — a gadget's declared type is the basis every physical-support check inside its body reads, so a substituted type moves the support of `{rd.name}[b][j]` without changing one line of the body"
+                      some s!"line {ln}: `{nm.trimAscii.copy}` declares its register parameter `{rd.name}` as `{rd.tyName}`, but the caller passes register `{an}`, which is declared `{f.ty}` — a gadget's declared type is the basis every physical-support check inside its body reads, so a substituted type moves the support of `{rd.name}[b][j]` without changing one line of the body"
                     else none) with
         | some e => .error e
         | none =>
@@ -650,10 +650,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         match regArgs.zipIdx.findSome? (fun (an, i) =>
                 if (regArgs.take i).contains an then some an else none) with
         | some an =>
-            .error s!"line {ln}: `{nm.trim}` is passed register `{an}` for TWO of its register parameters. A gadget's body assumes its register parameters name DIFFERENT blocks — that assumption is what lets a `mergeBatch` inside it read one operator under each formal as physically disjoint — so an aliased call would let a seam overlap itself and be accepted"
+            .error s!"line {ln}: `{nm.trimAscii.copy}` is passed register `{an}` for TWO of its register parameters. A gadget's body assumes its register parameters name DIFFERENT blocks — that assumption is what lets a `mergeBatch` inside it read one operator under each formal as physically disjoint — so an aliased call would let a seam overlap itself and be accepted"
         | none =>
         match args0.mapM (fun a =>
-                match C.bases.find? (fun p => p.1 == a.trim) with
+                match C.bases.find? (fun p => p.1 == a.trimAscii.copy) with
                 | some (_, base) => some base
                 | none => parseIdx a) with
         | none => .error s!"line {ln}: bad argument list in `{l}`"
@@ -665,7 +665,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
             --   depends on the parameters, and the gadget's name gone.  `callBinders` is still
             --   needed — the obligations re-emitted at this site must be read with the formals
             --   bound, which is a fact about the CHECK, not about the representation.
-            .ok (QECProg.call nm.trim args,
+            .ok (QECProg.call nm.trimAscii.copy args,
                  noteTabs ln args
                    { st with
                      obs  := st.obs ++ g.obs.map (fun o =>
@@ -725,7 +725,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
             readBlockAt f ind C { st' with binders := st.binders } rest'
               (QECProg.forRange v lo hi (seqAll body) :: acc)
       else if l.startsWith "if " && l.endsWith ":" then
-        match parsePredE ((l.drop 3).toString.dropRight 1) with
+        match parsePredE ((l.drop 3).toString.dropEnd 1).copy with
         | none =>
             .error s!"line {ln}: expected `if <a> REL <b>:` with REL one of `<` `<=` `=` `>=` `>` `!=`"
         | some g =>
@@ -760,7 +760,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
       -- SCOPED `alloc` — the `free` is EMITTED, never written.  An `alloc` whose closer a human
       --   has to remember is an `alloc` a human forgets, and an unfreed patch costs nothing.
       else if l.startsWith "alloc " && l.endsWith ":" then
-        match parseRangeE "anc" ((l.drop 6).toString.dropRight 1) with
+        match parseRangeE "anc" ((l.drop 6).toString.dropEnd 1).copy with
         | none => .error s!"line {ln}: expected `alloc anc[lo,hi):`"
         | some r =>
           if !deeper then
@@ -780,7 +780,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                         ++ [QECProg.stmt QECStmt.free]) :: acc)
       -- SCOPED `request` — the corridor is handed back by the CLOSER, not by a written `release`.
       else if l.startsWith "request " && l.endsWith ":" then
-        match parseRouteE ((l.drop 8).toString.dropRight 1) with
+        match parseRouteE ((l.drop 8).toString.dropEnd 1).copy with
         | none => .error s!"line {ln}: expected `request anc[lo,hi):` or `request route[r,c0,w):`"
         | some g =>
           if !deeper then .error s!"line {ln}: `request` has an empty body" else
@@ -793,20 +793,20 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                         ++ [QECProg.stmt QECStmt.release]) :: acc)
       -- `when` BEFORE `merge`: a `condMerge` line contains the word `merge` too.
       else if (l.splitOn " = when ").length == 2 && l.endsWith ":" then
-        match (l.dropRight 1).splitOn " with " with
+        match (l.dropEnd 1).copy.splitOn " with " with
         | [lhs, ancS] =>
           match lhs.splitOn " = when " with
           | [decl, sel0] =>
             match wsTop decl with
             | [tyS, nmS] =>
-              match sel0.trim.splitOn "] merge " with
+              match sel0.trimAscii.copy.splitOn "] merge " with
               | [selS, tgts] =>
-                if !selS.trim.startsWith "parity[" then
+                if !selS.trimAscii.copy.startsWith "parity[" then
                   .error s!"line {ln}: expected `when parity[c[e], …] merge <F> : <F>`"
                 else
                 match tgts.splitOn " : " with
                 | [tS, eS] =>
-                  match ((splitTop ',' ((selS.trim.drop 7).toString)).filter
+                  match ((splitTop ',' ((selS.trimAscii.copy.drop 7).toString)).filter
                             (fun x => !x.isEmpty)).mapM parseCSlot,
                         parseFactorsE tS, parseFactorsE eS,
                         parseRangeE "anc" ancS, mergedTy C.types tyS with
@@ -814,13 +814,13 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     if fT.isEmpty || fE.isEmpty then
                       .error s!"line {ln}: a `when … merge` branch measures nothing"
                     else if !deeper then
-                      .error s!"line {ln}: `{nmS.trim}` has an empty body — a seam that closes immediately measures nothing"
+                      .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body — a seam that closes immediately measures nothing"
                     else
                     let addrs := (fT ++ fE).map Prod.snd
                     let st0 := noteTabs ln ([ar.lo, ar.hi] ++ sel
                                    ++ addrs.flatMap (fun a => [a.block, a.logical]))
                       { st with
-                        merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                        merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                         obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                           obCovered ln st.binders st.live "`when … merge`" ar,
                                           obMergedN ln st.binders dp.2.1 addrs,
@@ -834,7 +834,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     match readBlockAt f cInd C st0 rest [] with
                     | .error e => .error e
                     | .ok (body, st', rest') =>
-                      if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                      if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                       readBlockAt f ind C { st' with merges := st.merges } rest'
                         (seqAll ([QECProg.stmt
                                     (QECStmt.condMerge sel (targetAt C.bases fT) (targetAt C.bases fE))]
@@ -847,7 +847,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
           | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = when …`"
         | _ => .error s!"line {ln}: expected `… with anc[lo,hi):`"
       else if (l.splitOn " = mergeBatch ").length == 2 && l.endsWith ":" then
-        match (l.dropRight 1).splitOn " with " with
+        match (l.dropEnd 1).copy.splitOn " with " with
         | [lhs, ancS] =>
           match lhs.splitOn " = mergeBatch " with
           | [decl, tgtsS] =>
@@ -859,7 +859,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 if tgts.any List.isEmpty || tgts.isEmpty then
                   .error s!"line {ln}: a `mergeBatch` target measures nothing"
                 else if !deeper then
-                  .error s!"line {ln}: `{nmS.trim}` has an empty body"
+                  .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body"
                 -- §0b GATE, WHICH THIS PRODUCTION WAS MISSING.  `merge` applies `unknownReg`
                 --   (below); the batch applied it to nothing, so a batch could name a register the
                 --   unit does not declare and `patchAt` would default it to base 0.
@@ -870,7 +870,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 let st0 := noteTabs ln ([ar.lo, ar.hi]
                                ++ addrs.flatMap (fun a => [a.block, a.logical]))
                   { st with
-                    merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                    merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`mergeBatch`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
@@ -888,7 +888,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
                 | .ok (body, st', rest') =>
-                  if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                  if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
                     (seqAll ([QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases)))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
@@ -898,7 +898,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
           | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = mergeBatch …`"
         | _ => .error s!"line {ln}: expected `… with anc[lo,hi):`"
       else if (l.splitOn " = merge ").length == 2 && l.endsWith ":" then
-        match (l.dropRight 1).splitOn " with " with
+        match (l.dropEnd 1).copy.splitOn " with " with
         | [lhs, ancS] =>
           match lhs.splitOn " = merge " with
           | [decl, facS] =>
@@ -912,13 +912,13 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 | some e => .error s!"line {ln}: {e}"
                 | none =>
                 if !deeper then
-                  .error s!"line {ln}: `{nmS.trim}` has an empty body — a seam that closes immediately measures nothing"
+                  .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body — a seam that closes immediately measures nothing"
                 else
                 let addrs := fac.map Prod.snd
                 let st0 := noteTabs ln ([ar.lo, ar.hi]
                                ++ addrs.flatMap (fun a => [a.block, a.logical]))
                   { st with
-                    merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                    merges := st.merges ++ [⟨nmS.trimAscii.copy, addrs⟩],
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`merge`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
@@ -928,10 +928,10 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
                 | .ok (body, st', rest') =>
-                  if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                  if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
                     (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
-                                 (some ⟨dp.1, nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]
+                                 (some ⟨dp.1, nmS.trimAscii.copy, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
               | _, _, _ =>
                 .error s!"line {ln}: expected `<code>[[n,k,d]] T = merge <factors> with anc[lo,hi):`"

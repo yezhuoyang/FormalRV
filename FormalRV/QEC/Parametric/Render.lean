@@ -101,7 +101,7 @@ def renderStmtS (b : BoardStyle) : QecStmtS → List String
 listing stays finite. -/
 
 /-- Indent by `n` levels. -/
-def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
+def indent (n : Nat) : String := String.ofList (List.replicate (2 * n) ' ')
 
 /-- Render a parametric program as lines.  The loop body is emitted once, so the output size is
 the SYNTAX size — independent of every parameter and of `N`. -/

@@ -32,15 +32,15 @@ partial def parseFile (src : String) : Except String ProgFile := do
   -- of as "undeclared" — two different fixes, and the message has to name the right one.
   let mut defNames : List String := []
   for l in lines do
-    let t := (stripComment l).trim
+    let t := (stripComment l).trimAscii.copy
     -- `program <name>[…]` IS THE GRAMMAR'S FORM (`GRAMMAR.md:518`: "program blocks are
     --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
     --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
     if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
     if t.startsWith "define " then
-      let hd := (drp t 7).trim
+      let hd := (drp t 7).trimAscii.copy
       match (hd.toList.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
-      | some i => defNames := defNames ++ [(String.mk (hd.toList.take i)).trim]
+      | some i => defNames := defNames ++ [(String.ofList (hd.toList.take i)).trimAscii.copy]
       | none   => pure ()
   -- ── pass 1: header (`params` / `arrays` / `define` / `map`) ──
   let mut nHdr := 0
@@ -48,7 +48,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
   --   `QParamParser` owns the `define` column now; this reader keeps `requires` only.
   let mut inSkipped := false
   for l in lines do
-    let t := (stripComment l).trim
+    let t := (stripComment l).trimAscii.copy
     -- `program <name>[…]` IS THE GRAMMAR'S FORM (`GRAMMAR.md:518`: "program blocks are
     --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
     --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
@@ -127,19 +127,19 @@ partial def parseFile (src : String) : Except String ProgFile := do
     | [] => break
     | l :: rest =>
       -- A BLOCK HEADER WRAPS TOO, and pass 2 does not go through `parseBlock`.
-      let t0 := (stripComment l).trim
+      let t0 := (stripComment l).trimAscii.copy
       let (t, rest) :=
         if opensUnit t0 then joinHeaderLine t0 rest else joinOpenBrackets t0 rest
       if t.isEmpty then ls := rest
       else if t.startsWith "program " then
         -- NAMED PROGRAM.  Same bracket reader as a gadget; the name binds the spec block.
-        let after := (drp t 8).trim
+        let after := (drp t 8).trimAscii.copy
         let some iOpen := (after.toList.zipIdx.filter (fun q => q.1 == '[')).head?.map Prod.snd
           | throw s!"a named `program` needs a width bracket — `program <name>[q: …]:`; got: {t}"
-        let nm := (String.mk (after.toList.take iOpen)).trim
+        let nm := (String.ofList (after.toList.take iOpen)).trimAscii.copy
         unless isIdent nm do
           throw s!"`{nm}` is not a name a `program` may take (`GRAMMAR.md` §4); got: {t}"
-        let brackets := drpR (String.mk (after.toList.drop iOpen)) 1
+        let brackets := drpR (String.ofList (after.toList.drop iOpen)) 1
         let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
@@ -177,7 +177,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
       else if t.startsWith "spec " then
         unless t.endsWith ":" do
           throw s!"a spec block opens `spec <unit>:` — the colon is the block opener; got: {t}"
-        let unit := (drpR (drp t 5) 1).trim
+        let unit := (drpR (drp t 5) 1).trimAscii.copy
         if unit.isEmpty then throw "a `spec` block must name its unit: `spec <unit>:`"
         let (inner, rem) := takeIndented 1 rest
         if inner.isEmpty then throw s!"spec `{unit}`: the block is empty"

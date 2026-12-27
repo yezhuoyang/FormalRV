@@ -48,7 +48,7 @@ type-error deep inside a `filterMap`, far from the line that caused it.  Every s
 to `String` here, once, exactly as `QParamSpecQEC/Spec.lean` does. -/
 
 /-- Trim to a `String`. -/
-def tr (s : String) : String := s.trim
+def tr (s : String) : String := s.trimAscii.copy
 
 /-- Drop `n` leading characters, as a `String`. -/
 def drp (n : Nat) (s : String) : String := (s.drop n).toString
