@@ -17,6 +17,8 @@ open ScopedControlLowering (Lowered)
 open CallAtomicCorrespondence (context)
 open DynamicPreparationMatch (spine)
 
+variable {code : CodeBlock}
+
 theorem related_ceiling (related : TargetReplayTransport.Relates code decls a b) :
     SparseReplay.ceiling a = SparseReplay.ceiling b := by
   cases related with

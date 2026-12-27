@@ -20,6 +20,8 @@ def lower (code : CodeBlock) (dataFamily : String) (base : IdxExpr) (state : Sta
     (source : List PFactorS) :=
   ScopedSurgeryLowering.lower code dataFamily base state.ports source
 
+variable {code : CodeBlock}
+
 theorem checked (result : ScopedSurgeryLowering.Result code dataFamily base state.ports source)
     (offset : IdxExpr) (above depth : Nat) (env : Environment)
     (valid : Allocated env above depth state)

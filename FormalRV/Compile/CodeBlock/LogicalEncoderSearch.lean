@@ -53,6 +53,8 @@ def generate (code : CodeBlock) : Except String (Certificate code) :=
   | none => .error "code certificate: declared logical count disagrees with binary rank"
   | some rank => searchSeeds code rank.val (List.finRange (2 ^ code.n))
 
+variable {code : CodeBlock}
+
 theorem searchSeeds_complete (rank : CodeRankCertificate.Witness code)
     (seeds : List (Fin (2 ^ code.n))) (seed : Fin (2 ^ code.n)) (hs : seed ∈ seeds)
     (hc : (certify code rank (candidate code seed)).isOk = true) :

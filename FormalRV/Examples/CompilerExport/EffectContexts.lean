@@ -71,6 +71,8 @@ theorem affected_namespace_blocked :
         (lookup (infer EffectLoopFixture.source.gadgets) "touch"))) = .error () := by
   decide +kernel
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- This family changes the loop bound without enumerating any trips. Its source call may
 write m[0], but no iteration or return can replace the imported c[0] selector. -/
 theorem arbitrary_loop_selector (count : FormalRV.Shor.Program.GateLang.GExpr)

@@ -59,6 +59,8 @@ def certify (source : SourceFile) (code : CodeBlock) (environment : Environment)
   if h : check source code environment dataCapacity place inventory w = true then some ⟨h⟩
   else none
 
+variable {code : CodeBlock}
+
 theorem Certificate.header (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) : ∃ width, source.progQubits = some width := by
   cases hw : source.progQubits with

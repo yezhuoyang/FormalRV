@@ -14,6 +14,8 @@ operations, not a new timing model.
 namespace FormalRV.Compile.ExtractionDecoderResources
 open FormalRV.System.SysProg FormalRV.QParamSpecSys
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem source_payload
     (accepted : SignedExtraction.check source code timing env dataOps decoder ops = true) :
     ∃ request, DirectExtraction.read source = some request ∧

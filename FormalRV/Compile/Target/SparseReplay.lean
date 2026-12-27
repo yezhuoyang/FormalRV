@@ -43,6 +43,8 @@ inductive Plan (code : CodeBlock) (decls : List (String × String × Nat)) :
       Plan code decls before (.guard ctx site body) [.guard [pair] target]
         (taken ++ before.map (advance amount))
 
+variable {code : CodeBlock}
+
 def Plan.run (leaf : TargetExecution.Action → TargetExecution.Step P) :
     Plan code decls before source target after → State P → List (State P)
   | .checked plan, state => plan.run leaf state

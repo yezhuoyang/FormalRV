@@ -26,6 +26,8 @@ theorem lookup_origin (effects : Flags) (older : List SymbolicPorts.Export)
   | true => simp [returned, h, SymbolicPorts.resolve] at accepted
   | false => exact ⟨rfl, by simpa [returned, h] using! accepted⟩
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem inferred_lookup
     (d : SourceComposition.Derivation code decls gadgets fuel ctx program before target after)
     (env : Environment) (family : String) (older : List SymbolicPorts.Export)

@@ -51,6 +51,8 @@ def logical {k : Nat} (hk : 0 < k) : (species : MagicSpecies) →
             (Equiv.prodCongr (SignedResourceObservation.logicalSplit hk)
               (SignedResourceObservation.logicalSplit hk))).trans (triple _).symm)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 noncomputable def block (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k)
     (species : MagicSpecies) :=
   BlockEncoding.reindex (repeated c.block (arity species)) (physical code.n species).symm

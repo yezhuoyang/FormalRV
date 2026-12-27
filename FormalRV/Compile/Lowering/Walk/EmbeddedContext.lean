@@ -15,6 +15,8 @@ namespace FormalRV.Compile
 open FormalRV.QParamPPM FormalRV.QEC.Parametric
 open TranslationValidation (Environment)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem DynamicReplay.Plan.empty (plan : Plan code decls before source target after)
     (empty : before = []) : after = [] := by
   induction plan with

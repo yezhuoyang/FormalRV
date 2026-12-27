@@ -17,6 +17,8 @@ def fromSeeds (code : CodeBlock) (normSquared : Nat)
     (seeds : Fin (2 ^ code.k) → Fin (2 ^ code.n)) : Except String (Certificate code) :=
   withAmplitudes code (ExactMatrixCompleteness.projected code normSquared seeds)
 
+variable {code : CodeBlock}
+
 /-- Removing the manually supplied rank witness loses no previously certifiable local block. -/
 theorem withAmplitudes_complete (c : Certificate code) :
     (withAmplitudes code c.encoding.encoder.witness).isOk = true := by

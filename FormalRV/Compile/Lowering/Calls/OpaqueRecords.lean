@@ -85,6 +85,8 @@ theorem newer_write (reg : CReg) (index : IdxExpr) (band : Band) (older : List E
   obtain ⟨law, same⟩ := same
   simp [resolve, same]
 
+variable {code : CodeBlock}
+
 /-- Unknown recursive writes invalidate imports even at call sites outside loops. Inference
 determines which namespaces need barriers; no write history or effect table is an input. -/
 theorem inferred_selector

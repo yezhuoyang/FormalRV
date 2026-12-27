@@ -126,6 +126,8 @@ theorem reserve (effects : Flags) (before : List Cursor) (amount : Cursor → Na
   obtain ⟨input, inputMember, rfl⟩ := List.mem_map.mp member
   exact ⟨input, inputMember, rfl, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem replay (handlers : String → Flags)
     (d : SparseReplay.Derivation code decls before source target after) :
     Branches (action handlers source) before after := by

@@ -112,6 +112,8 @@ theorem call_derivation (ctx : TargetExecution.Context) (params args) (dataBase)
 #verify_clean call_finish
 #verify_clean call_derivation
 
+variable {code : CodeBlock}
+
 theorem measurement_windows (c : Certificate code decls start stop p)
     (env : Environment) (frame : CallFrame) (family : String) :
     Windows (bases env frame start) (bases env frame stop)

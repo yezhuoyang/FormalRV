@@ -38,6 +38,8 @@ structure Certificate (code : CodeBlock) (decls : List (String × String × Nat)
   decoding : TargetComposition.Derivation gadgets budget fuel (context env offset) input tree
   compatible : List.Forall₂ (TargetReplayTransport.Relates code decls) (spine source) (spine tree)
 
+variable {code : CodeBlock}
+
 theorem sequence_related {left right : Nat → Action} (indices : List Nat)
     (same : ∀ i ∈ indices, List.Forall₂ (TargetReplayTransport.Relates code decls)
       (spine (left i)) (spine (right i))) :

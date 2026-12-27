@@ -68,6 +68,8 @@ def generate (code : CodeBlock) (dataCapacity sourceWidth : Nat)
           exact (Option.some.inj (he.trans (by rw [hi]; rfl))).symm, layout⟩
   else .error "cursor layout: invalid bound source port"
 
+variable {code : CodeBlock}
+
 theorem Certificate.unbound
     (c : Certificate code dataCapacity sourceWidth inventory ports) (i : Fin sourceWidth) :
     c.mapping i = none ↔ PreparationOutput.resolve code dataCapacity ports i.val = none := by

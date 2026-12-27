@@ -72,6 +72,8 @@ theorem any_index_blocked (env : TranslationValidation.Environment) (index : Nat
   rw [inferred_barrier]
   simp [RecursiveRecordSummary.read]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- Uniform in the source call's parameter context and expansion depth. Replay is still a
 premise: this theorem constructs its return history, not the whole recursive compiler. -/
 theorem actual_return (env : TranslationValidation.Environment) (earlier : Summary)

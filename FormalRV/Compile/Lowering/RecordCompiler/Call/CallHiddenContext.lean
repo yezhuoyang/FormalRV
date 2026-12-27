@@ -82,6 +82,8 @@ theorem expansion (gadgets : PPMGadgetEnv) (fuel : Nat)
           · simp only [arity, ↓reduceIte]
             exact .error
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem replay (gadgets : PPMGadgetEnv) (fuel : Nat) (ctx : Context) (rows : VarEnv)
     (source : QParamPPMAST)
     (free : ∀ row ∈ rows, row.1 ∉ source.scalarNames)

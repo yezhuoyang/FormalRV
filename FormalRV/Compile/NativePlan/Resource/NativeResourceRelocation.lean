@@ -38,6 +38,8 @@ theorem measurement_bands (env : Environment) (outer : ValidationTraversal.CallF
       ProgramRelocation.protocol, ProgramRelocation.merged, ProgramRelocation.extraction,
       frame, h, band]
 
+variable {code : CodeBlock}
+
 def measurement
     (accepted : NativePlanMeasurements.bodyCheck code decls s body = true)
     (offset : ProgramRelocation.Offsets) (above : Nat)

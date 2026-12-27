@@ -16,6 +16,8 @@ open FormalRV.QParamQEC.Syntax (SourceFile File)
 open TranslationValidation
 open ReservationTraversal (Bases Windows Ordered)
 
+variable {code : CodeBlock}
+
 theorem complete (source : SourceFile) (target : File) (environment : Environment)
     (empty : environment.ancilla = fun _ ↦ none) (width dataCapacity sourceWidth : Nat)
     (place : AddressedPauliMatrix.Placement) (inventory : List GroundFactor)

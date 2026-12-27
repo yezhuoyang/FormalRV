@@ -42,6 +42,8 @@ instance (code : CodeBlock) (decls : List (String × String × Nat))
     (a b : TargetExecution.Action) : Decidable (AtomCompatible code decls a b) := by
   cases a <;> cases b <;> unfold AtomCompatible <;> infer_instance
 
+variable {code : CodeBlock}
+
 theorem ordinary (same : AtomCompatible code decls target other)
     (matched : ExecutionMatch.Atom code decls addressing before source target after) :
     ExecutionMatch.Atom code decls addressing before source other after := by

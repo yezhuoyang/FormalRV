@@ -61,6 +61,8 @@ theorem isolated (h : Valid ports) (code : FormalRV.QParamQEC.Syntax.CodeBlock)
   CursorPreparationIsolation.fresh_band_suffices code dataCapacity sourceWidth ports species
     destination (fun wire port bound ↦ resolved_older h code dataCapacity wire.val port bound)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem matching (hm : PreparationMatch.Atom code decls before source target after)
     (h : Valid before.ports) : Valid after.ports := by
   cases hm with

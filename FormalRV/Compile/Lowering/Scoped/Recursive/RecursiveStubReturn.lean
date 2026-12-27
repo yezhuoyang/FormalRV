@@ -37,6 +37,8 @@ theorem Transition.trans (a : Transition env effects before middle)
     (b : Transition env effects middle after) : Transition env effects before after :=
   ⟨RecursiveReturnHistory.sequence a.1 b.1, a.2.trans b.2⟩
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atoms (env : TranslationValidation.Environment) (handlers : String → Flags)
     (matched : List.Forall₂ (DynamicPreparationMatch.Matched code decls source target)
       before after) :

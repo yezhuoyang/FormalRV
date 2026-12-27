@@ -192,6 +192,8 @@ theorem onPort_axis (width count : Nat) (port : Fin count) (slot : Fin width)
       exact hb (Fin.ext hp.symm)
     simp [kindFn_single, hn, hb]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem declared_intertwines (c : CertifiedCodeBlock.Certificate code)
     (count : Nat) (port : Fin count) (slot : Fin code.k) (kind : FormalRV.PPM.Prog.PKind) :
     ∃ p, CodeInterpretation.selectedLogical code kind slot.val = some p ∧

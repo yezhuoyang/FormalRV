@@ -43,6 +43,8 @@ private theorem projector_declared (code : FormalRV.QParamQEC.Syntax.CodeBlock) 
       simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul,
         EncodingCompleteness.projectorSum, List.length_cons, pow_succ]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- A kernel-checked signed code certificate supplies every premise of a block leaf. -/
 noncomputable def ofExact (c : ExactMatrixCompleteness.Certificate code) :
     Certificate (Fin (2 ^ code.n)) (Fin (2 ^ code.k)) where

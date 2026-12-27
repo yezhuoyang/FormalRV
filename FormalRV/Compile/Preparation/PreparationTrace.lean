@@ -111,6 +111,8 @@ def TracePreserving.certificate {a : Kraus P L} (h : TracePreserving a)
     GramCertificate a checks :=
   ⟨by rw [h, Matrix.one_mul]⟩
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem GramCertificate.globalSpace {width : Nat} {a : Kraus (Fin (2 ^ width)) L}
     (c : GramCertificate a (AddressedExecution.checks code width place inventory)) :
     TracePreservingOn a (AddressedExecution.GlobalSpace code width place inventory) :=

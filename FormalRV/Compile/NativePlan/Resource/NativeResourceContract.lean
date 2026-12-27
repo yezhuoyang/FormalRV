@@ -18,6 +18,8 @@ open NativePlanWindows NativePlanReservations
 open ResourceContract (Body Calls Closed)
 open ReservationTraversal (Bases Ordered)
 
+variable {code : CodeBlock}
+
 theorem measurement (accepted : NativePlanMeasurements.bodyCheck code decls s body = true)
     (tail : Body calls gadgets ctx rest
       (bases ctx.environment ctx.frame s.after.resources) finish) :

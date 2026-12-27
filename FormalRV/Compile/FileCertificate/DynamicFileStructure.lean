@@ -109,6 +109,8 @@ theorem Certificate.executed (c : Certificate source target environment width pl
   rw [GuardedTargetExecution.denote, c.expanded]
   exact congrArg Except.ok (c.replay.erases leaf state).symm
 
+variable {code : CodeBlock}
+
 /-- Structural coverage combines M1's declaration coverage and independent replay matching.
 The remaining premises are the actual finite file, resource and address checks. -/
 theorem certify_complete (source : SourceFile) (target : File) (environment : Environment)

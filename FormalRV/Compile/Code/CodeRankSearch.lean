@@ -86,6 +86,8 @@ def Admissible (code : CodeBlock) (r : Nat) (indices : Fin r → Fin code.stabs.
   (∀ i : Fin code.stabs.length, ∃ a : Fin r → ZMod 2,
     ∑ j, a j • row code (indices j) = row code i)
 
+variable {code : CodeBlock}
+
 instance : Decidable (Admissible code r indices) := by unfold Admissible; infer_instance
 
 /-- The dual vectors and reconstruction coefficients are searched independently for each row. -/

@@ -59,6 +59,8 @@ theorem exactOrbit_gram_correct {S L P : Type*} [Fintype S] [Fintype L] [Fintype
       (orbitSum address).transpose := congrArg Matrix.transpose (exactOrbit_correct address)
   rw [RingHom.mapMatrix_apply, Matrix.map_mul, exactOrbit_correct, ht, orbitSum_real]
 
+variable {code : CodeBlock}
+
 /-- Integer scaling avoids division or square roots in the executable checker. -/
 def check (e : ExactCodeEncoder.Certificate code) : Bool :=
   decide ((2 ^ code.stabs.length : Nat) •

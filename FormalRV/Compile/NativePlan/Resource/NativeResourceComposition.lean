@@ -27,6 +27,8 @@ def empty (gadgets : List Gadget) (budget fuel : Nat) (ctx : TargetExecution.Con
     (base : Bases) : Certificate gadgets (budget + 1) fuel ctx [] base base :=
   ⟨.skip, .nil, .skip base⟩
 
+variable {code : CodeBlock}
+
 def measurement
     (accepted : NativePlanMeasurements.bodyCheck code decls s body = true)
     (tail : Certificate gadgets budget fuel ctx rest

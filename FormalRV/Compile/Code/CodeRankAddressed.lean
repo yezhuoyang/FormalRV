@@ -21,6 +21,8 @@ variable (B : Type*) [Fintype B] [DecidableEq B]
 def blockRows (code : CodeBlock) (i : Σ _ : B, Fin code.stabs.length) :
     B → BinaryVector code.n := Pi.single i.1 (row code i.2)
 
+variable {code : CodeBlock}
+
 def blockBasis (w : Witness code) (i : Σ _ : B, Fin w.rank) : B → BinaryVector code.n :=
   Pi.single i.1 (w.basis i.2)
 

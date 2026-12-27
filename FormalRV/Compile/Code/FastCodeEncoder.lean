@@ -74,6 +74,8 @@ theorem logical_matrix_of_action
   intro s _
   split <;> simp_all
 
+variable {code : CodeBlock}
+
 def check (w : Witness code) : Bool :=
   checkCode code && decide (0 < w.orbitCount ∧ Function.Injective w.address) &&
     code.stabs.all (fun op ↦ decide

@@ -45,6 +45,8 @@ theorem initial_tracked (env : Environment) :
       (SymbolicPorts.Tracks.empty _ _ _) true true (.lit 7) (.lit 0) .tState
       (fun _ ↦ rfl) rfl
 
+variable {code : CodeBlock}
+
 theorem preserved_after_call
     (d : SourceComposition.Derivation code decls source.gadgets fuel ctx callSite
       [initial] execution after) (env : Environment) :

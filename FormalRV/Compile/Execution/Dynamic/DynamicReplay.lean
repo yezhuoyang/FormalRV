@@ -36,6 +36,8 @@ def update (source : SourceExecution.Action) (target : TargetExecution.Action) (
     Cursor :=
   DynamicPreparationMatch.Cursor.ofMatching (updateMatching source target before.matching)
 
+variable {code : CodeBlock}
+
 theorem updateMatching_correct
     (matched : PreparationMatch.Atom code decls before source target after) :
     updateMatching source target before = after := by

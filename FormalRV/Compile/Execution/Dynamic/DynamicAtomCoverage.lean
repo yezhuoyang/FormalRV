@@ -12,6 +12,8 @@ namespace FormalRV.Compile.DynamicAtomCoverage
 
 open DynamicPreparationMatch
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem execution_complete
     (h : ExecutionMatch.Atom code decls addressing before source target after) :
     ExecutionMatch.checkAtom code decls addressing before source target = some ⟨after, h⟩ := by

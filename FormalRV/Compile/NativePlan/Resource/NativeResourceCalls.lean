@@ -63,6 +63,8 @@ def summaryRoot (accepted : summaryCheck roots owner params args c = true) :
       exact ⟨entry.1, entry.2, found, summary_initial accepted found,
         summary_widths accepted found, fun _ rank ↦ summary_recursive_scope accepted rank found⟩
 
+variable {code : CodeBlock}
+
 theorem checked_summary (accepted : localCheck source target roots owner p = true)
     (sourceCall : p.step.source = .call name sourceArgs placement)
     (targetCall : p.step.target = .call emitted args) (selected : p.step.callee = some c)
@@ -109,6 +111,8 @@ theorem hidden_entry (b : CallConvention.Bases)
   simp only [CallConvention.enter, CallConvention.environment, CallConvention.Bases.indices,
     callBases, List.map_cons, List.map_nil, values.1, values.2.1, values.2.2.1,
     values.2.2.2.1, values.2.2.2.2]
+
+variable {code : CodeBlock}
 
 theorem resolved (accepted : NativePlanCalls.localCheck source target roots owner p = true)
     (sourceCall : p.step.source = .call name sourceArgs placement)

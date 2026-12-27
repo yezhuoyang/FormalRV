@@ -45,6 +45,8 @@ theorem checked_certify
             rfl
       next hnot => exact False.elim (hnot code hc)
 
+variable {code : CodeBlock}
+
 theorem rank_certify (c : CodeRankCertificate.Certificate code) :
     CodeRankCertificate.certify code c.witness = some c := by
   cases c with

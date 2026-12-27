@@ -106,6 +106,8 @@ def action (handlers : String → Flags) : SourceExecution.Action → Flags
   | .guard _ _ inside | .guardNot _ _ inside => action handlers inside
   | .skip | .error _ => {}
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom (handlers : String → Flags)
     (matched : PreparationMatch.Atom code decls before source target after) :
     Keeps (action handlers source) before after := by

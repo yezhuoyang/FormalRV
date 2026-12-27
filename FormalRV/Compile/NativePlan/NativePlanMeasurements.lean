@@ -77,6 +77,8 @@ theorem resources_eval (accepted : sameResources a b = true) (env : Environment)
   exact ⟨equalIndex_eval accepted.1.1.1 _ _, equalIndex_eval accepted.1.1.2 _ _,
     equalIndex_eval accepted.1.2 _ _, equalIndex_eval accepted.2 _ _⟩
 
+variable {code : CodeBlock}
+
 theorem Certificate.cursor_bounds (c : Certificate code decls start stop p) (env : Environment) :
     env.eval start.syndrome + env.eval (width code p.target) ≤ env.eval stop.syndrome ∧
     env.eval start.physical + (1 + 2 * code.d) + env.eval (width code p.target) ≤

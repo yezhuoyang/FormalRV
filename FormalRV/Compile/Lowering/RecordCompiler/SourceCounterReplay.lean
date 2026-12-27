@@ -30,6 +30,8 @@ theorem factors (same : Apart counter a b) (code : FormalRV.QParamQEC.Syntax.Cod
       rw [ih free.2]
       simp only [ExecutionMatch.groundSourceFactor, same.site f.reg f.qubit free.1]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem ordinary (same : Relates source other)
     (matched : ExecutionMatch.Atom code decls addressing before source target after) :
     ExecutionMatch.Atom code decls addressing before other target after := by

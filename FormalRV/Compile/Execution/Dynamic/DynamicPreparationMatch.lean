@@ -129,6 +129,8 @@ theorem cost_spine (target : Action) :
         GuardedExecutionSimulation.reservations] using! congrArg₂ Nat.add ih₁ ih₂
   | guard pairs body ih => simp [spine, cost]
 
+variable {code : CodeBlock}
+
 private theorem atom_reserved {before after : PreparationMatch.Cursor}
     (matched : PreparationMatch.Atom code decls before source target after) :
     after.ports.next =

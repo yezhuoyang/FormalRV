@@ -59,6 +59,8 @@ private theorem related_output (h : List.Forall₂ R before after) (hx : x ∈ b
 
 variable {P L : Type*} [Fintype P]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- Only the atom pairs present in this generated derivation require local quantum laws. -/
 inductive LocalLaws
     (law : Cursor → SourceExecution.Action → TargetExecution.Action → Cursor → Prop) :

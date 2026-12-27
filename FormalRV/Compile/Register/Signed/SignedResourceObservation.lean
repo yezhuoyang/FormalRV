@@ -28,6 +28,8 @@ theorem logicalSplit_zero {k : Nat} (hk : 0 < k) (i : Fin 2) :
   apply Fin.ext
   simp [logicalSplit, finProdFinEquiv, CanonicalDelivery.slot]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 noncomputable def splitBlock (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k) :=
   BlockEncoding.reindex c.block (Equiv.refl _) (logicalSplit hk)
 

@@ -85,6 +85,8 @@ theorem ofChecks
     · exact fun rounds metadata member ↦ EmittedExtraction.file_extract extraction codes member
   next => simp at operands
 
+variable {code : CodeBlock}
+
 theorem NodeContract.measurement_body
     (c : NodeContract code decls df lf plans p)
     (kind : p.step.source = .meas q dst ∨ p.step.source = .measP factors dst) :

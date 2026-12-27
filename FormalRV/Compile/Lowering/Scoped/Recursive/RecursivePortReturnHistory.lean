@@ -43,6 +43,8 @@ theorem Transition.trans (first : Transition effects before middle)
     rw [ea absent, eb absent]
     rfl
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom (handlers : String → Flags)
     (matched : PreparationMatch.Atom code decls before source target after) :
     Transition (action handlers source) before after := by

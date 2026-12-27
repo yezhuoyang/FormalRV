@@ -105,6 +105,8 @@ def ofDense (c : DynamicFileStructure.Certificate source target environment widt
   ⟨c.code, c.codeDeclared, c.block, c.physicalLayout, c.body, c.sourceBody, c.tree, c.expanded,
     c.scope, ⟨c.replay.after, .checked c.replay.plan⟩, c.actions⟩
 
+variable {code : CodeBlock}
+
 /-- Structural coverage combines M1's declaration coverage and independent replay matching.
 The remaining premises are the actual finite file, resource and address checks. -/
 theorem certify_complete (source : SourceFile) (target : File) (environment : Environment)

@@ -85,6 +85,8 @@ theorem checked (code : CodeBlock) (target : LTarget) (typeName blockName : Stri
   · intro old member
     exact Or.inr (priorSyndrome old member)
 
+variable {code : CodeBlock}
+
 def emitted (result : ScopedSurgeryLowering.Result code dataFamily base state.ports source)
     (offset : Offsets) (above : Nat) (typeName blockName : String)
     (physical syndrome record : IdxExpr) : Protocol :=

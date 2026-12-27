@@ -93,6 +93,8 @@ theorem expansion (gadgets : PPMGadgetEnv) (fuel ctx program) :
     SourceExecution.expand gadgets fuel ctx program =
       SourceExecution.expandBody (calls gadgets fuel) ctx program := by cases fuel <;> rfl
 
+variable {code : CodeBlock}
+
 noncomputable def Derivation.plan
     (d : Derivation code decls gadgets fuel ctx program before target after) :
     DynamicReplay.Plan code decls before (SourceExecution.expand gadgets fuel ctx program)

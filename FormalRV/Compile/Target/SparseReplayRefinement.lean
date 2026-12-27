@@ -45,6 +45,8 @@ theorem top_spine (tree : Action) : top (spine tree) = ceiling tree := by
   | seq a b ha hb => simp [spine, top_append, ha, hb, ceiling]
   | guard pairs body ih => simp [spine, top]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom_ceiling (matched : PreparationMatch.Atom code decls before source target after) :
     ceiling (.atom target) ≤ before.ports.next +
       GuardedExecutionSimulation.reservations (.atom target) := by

@@ -79,6 +79,8 @@ def seams (first : sameResources start initial = true)
     (by simpa only [same_bases last ctx.environment ctx.frame] using! tail)
   simpa only [same_bases first ctx.environment ctx.frame] using! result
 
+variable {code : CodeBlock}
+
 def measured (certificate : NativePlanMeasurements.Certificate code decls start stop protocol) :
     Region protocol.instructions start stop :=
   ⟨fun _ _ ctx {_ _} tail ↦ .protocol protocol

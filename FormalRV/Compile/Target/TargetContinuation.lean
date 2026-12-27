@@ -97,6 +97,8 @@ theorem expanded (first : Derivation gadgets depth fuel ctx program tree)
     GuardedTargetExecution.expand gadgets (depth + extra) fuel ctx (program ++ suffix) =
       .ok (attach tree next) := (append first second).expands
 
+variable {code : CodeBlock}
+
 noncomputable def source_sequence
     (first : SourceComposition.Derivation code decls gadgets fuel ctx a before
       (DynamicPreparationMatch.spine left) middle)

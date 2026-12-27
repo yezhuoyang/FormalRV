@@ -54,6 +54,8 @@ structure Witness (code : CodeBlock) where
   dual : Fin rank → BinaryVector code.n
   coefficients : Fin code.stabs.length → Fin rank → ZMod 2
 
+variable {code : CodeBlock}
+
 def Witness.basis (w : Witness code) (i : Fin w.rank) : BinaryVector code.n :=
   row code (w.basisIndex i)
 

@@ -42,6 +42,8 @@ structure Iterations (code : CodeBlock) (decls : List (String × String × Nat))
   steps : ∀ i < count, Derivation code decls gadgets fuel (contexts (start + i)) body
     (cursors i) (actions i) (cursors (i + 1))
 
+variable {code : CodeBlock}
+
 def iterations (step : ∀ ctx before input,
     Option (Prefix code decls gadgets fuel ctx body before input))
     (contexts : Nat → Instrument.Context) (start count : Nat) (before : List Cursor)

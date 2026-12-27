@@ -67,6 +67,8 @@ theorem placement (env : Environment) (ctx : Context) (bases : CallConvention.Ba
     AffinePlacement.AtBase (inside ctx env bases g args) (env.eval bases.dataBase) :=
   AffinePlacement.called (caller ctx env bases) _ g args placed
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem replay (gadgets : PPMGadgetEnv) (fuel : Nat) (env : Environment) (ctx : Context)
     (bases : CallConvention.Bases) (name : String) (g : PPMGadget) (args : List GExpr)
     (found : gadgets.find? (fun g ↦ g.name == name) = some g)

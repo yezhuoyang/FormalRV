@@ -105,6 +105,8 @@ def siteCheck (code : CodeBlock) (rounds : IdxExpr) (site : ExtractSite) : Bool 
         widthCheck workspace (NativePlanMeasurements.width code parents)
   | _, _ => false
 
+variable {code : CodeBlock}
+
 theorem site_exact (accepted : siteCheck code rounds site = true) (env : Environment) :
     ∃ factors workspace, site.eparents = some factors ∧ site.eanc = some workspace ∧
       env.eval rounds = code.d ∧ site.eblocks = factors.length ∧

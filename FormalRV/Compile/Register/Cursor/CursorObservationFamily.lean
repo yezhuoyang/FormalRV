@@ -14,6 +14,8 @@ namespace FormalRV.Compile.CursorObservationFamily
 open AddressedPauliMatrix TranslationValidation CursorRegister
 open FormalRV.QParamQEC.Syntax (CodeBlock)
 
+variable {code : CodeBlock}
+
 theorem generate_complete
     (c : CursorLogicalLayout.Certificate code dataCapacity sourceWidth inventory ports) :
     (CursorLogicalLayout.generate code dataCapacity sourceWidth inventory ports).isOk =

@@ -16,6 +16,8 @@ open DynamicPreparationMatch (reserve)
 open DynamicPreparationSimulation (AtCursor Invariant)
 open GuardedObservation (State Simulates observe)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 def LocalLaws (law : GuardedPreparationCursor.Cursor → SourceExecution.Action →
     TargetExecution.Action → GuardedPreparationCursor.Cursor → Prop) :
     Plan code decls before source target after → Prop

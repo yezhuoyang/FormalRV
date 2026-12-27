@@ -16,6 +16,8 @@ open TranslationValidation (Environment)
 open DynamicPreparationMatch (spine)
 open TargetReplayTransport (AtomCompatible Relates)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom_refl (a : TargetExecution.Action) : AtomCompatible code decls a a := by
   cases a <;> simp [AtomCompatible]
 

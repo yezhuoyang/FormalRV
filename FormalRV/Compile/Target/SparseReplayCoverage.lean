@@ -32,6 +32,8 @@ inductive Derivation (code : CodeBlock) (decls : List (String × String × Nat))
       Derivation code decls before (.guard ctx site body) [.guard [pair] target]
         (taken ++ before.map (advance (fun c ↦ ceiling target - c.reserved)))
 
+variable {code : CodeBlock}
+
 theorem Derivation.nonempty (d : Derivation code decls before source target after)
     (hb : before ≠ []) : after ≠ [] := by
   induction d with

@@ -90,6 +90,8 @@ theorem values_projector (n : Nat) (ops : List CodeOper) (j : Fin (2 ^ n)) :
       simp only [projector, values_add, values_action, ih, exactProjectorSum,
         ← Matrix.mulVec_mulVec, Matrix.add_mulVec, Matrix.one_mulVec]
 
+variable {code : CodeBlock}
+
 def check (e : ExactCodeEncoder.Certificate code) : Bool :=
   decide (∀ j i : Fin (2 ^ code.n),
     ((2 ^ code.stabs.length : Nat) •

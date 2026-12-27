@@ -17,6 +17,8 @@ open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (SourceFile File)
 open AddressedPauliMatrix TranslationValidation
 
+variable {code : CodeBlock}
+
 theorem complete (source : SourceFile) (target : File) (environment : Environment)
     (empty : environment.ancilla = fun _ ↦ none) (width dataCapacity sourceWidth : Nat)
     (place : Placement) (inventory : List GroundFactor) (loopBudget callFuel syntaxBudget : Nat)

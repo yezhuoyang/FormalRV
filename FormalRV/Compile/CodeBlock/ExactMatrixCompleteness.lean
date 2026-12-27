@@ -40,6 +40,8 @@ structure Certificate (code : CodeBlock) where
       encoder.witness.amplitudes)) = true
   complete : check code encoder.witness = true
 
+variable {code : CodeBlock}
+
 theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op ∈ code.stabs) :
     signedMatrix code.n (denseOper code.n op) * c.encoder.matrix = c.encoder.matrix := by
   have h := of_decide_eq_true (List.all_eq_true.mp c.stabilizers op hop)

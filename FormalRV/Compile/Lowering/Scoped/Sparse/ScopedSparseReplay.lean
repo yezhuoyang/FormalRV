@@ -127,6 +127,8 @@ theorem correct (d : ScopedControlLowering.Lowered cfg depth before source outpu
   exact ⟨after, replay, contexts relations (d.contexts shadow shadowValid fresh rounds),
     resources relations (d.resources shadow shadowFloors above)⟩
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- The independent producer returns the exact output cursors derived by canonical replay. -/
 theorem producer_after (d : SparseReplay.Derivation code decls cursors source
     (DynamicPreparationMatch.spine target) after) (nonempty : cursors ≠ []) :

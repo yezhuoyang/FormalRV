@@ -83,6 +83,8 @@ theorem check_sound (accepted : check source target = true) :
     simp only [found, Option.any_some, Bool.and_eq_true, beq_iff_eq] at h
     exact ⟨code, rfl, h.1⟩
 
+variable {code : CodeBlock}
+
 theorem merged_unique (accepted : check source target = true)
     (resolved : resolve source = some code) :
     (code.name :: target.mergedDecls.map Prod.fst).Nodup ∧

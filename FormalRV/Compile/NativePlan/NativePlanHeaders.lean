@@ -117,6 +117,8 @@ theorem classical_bound (accepted : equalIndex actual (capacity source (capacity
   have inner := capacity_bounds sy re env
   exact ⟨outer.1, inner.1.trans outer.2, inner.2.trans outer.2⟩
 
+variable {code : CodeBlock}
+
 theorem every_root (accepted : checkFile source target roots = true)
     (codes : target.codes = [code]) (member : entry ∈ roots) :
     localCheck source target code entry = true := by

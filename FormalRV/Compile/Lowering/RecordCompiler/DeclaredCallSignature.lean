@@ -37,6 +37,8 @@ def generate (targets : List Gadget) (name : String) (params : List String)
           else none
       | _ => none
 
+variable {code : CodeBlock}
+
 theorem Certificate.resolves (c : Certificate targets name params code family)
     (env : Environment) (declared : env.dataFamily = family) (args : List IdxExpr)
     (bases : CallConvention.Bases) (arity : params.length = args.length) :

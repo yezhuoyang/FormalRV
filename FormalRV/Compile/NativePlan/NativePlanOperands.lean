@@ -241,6 +241,8 @@ noncomputable def checkFile (source : SourceFile) (target : File)
       entry.2.step.before.ports.isEmpty && check code df lf roots entry.2)
   | _, _ => false
 
+variable {code : CodeBlock}
+
 theorem every_node (accepted : check code df lf roots root = true)
     (member : p ∈ NativePlanCoverage.nodes root) :
     operandsCheck code df lf p = true ∧ portsCheck roots p = true ∧ placementCheck p = true := by

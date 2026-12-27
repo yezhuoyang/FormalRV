@@ -89,6 +89,8 @@ theorem signed_consistent_of_isometry (code : CodeBlock)
   funext p
   exact congrFun (congrFun (hfixed i) p) j
 
+variable {code : CodeBlock}
+
 /-- The exact-arithmetic encoder checker supplies all quantum premises of sign consistency. -/
 theorem encoder_signed_consistent (e : ExactCodeEncoder.Certificate code) :
     SignedConsistent code := by

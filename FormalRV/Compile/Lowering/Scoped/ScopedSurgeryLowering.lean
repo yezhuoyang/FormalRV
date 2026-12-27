@@ -29,6 +29,8 @@ def lower (code : CodeBlock) (dataFamily : String) (base : IdxExpr)
   | .error _ => none
   | .ok factors => some ⟨factors, accepted⟩
 
+variable {code : CodeBlock}
+
 def Result.protocol (result : Result code dataFamily base exports source)
     (offset : IdxExpr) (above : Nat) (typeName blockName : String)
     (physical syndrome record : IdxExpr) : Protocol :=

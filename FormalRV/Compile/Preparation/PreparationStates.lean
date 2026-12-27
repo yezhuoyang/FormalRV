@@ -104,6 +104,8 @@ theorem resetKraus_fixed {s : Type*} [Fintype s] [DecidableEq s] [DecidableEq p]
 #verify_clean encoded_normalized
 #verify_clean resetKraus_fixed
 
+variable {code : CodeBlock}
+
 /-- Select computational logical columns of a checked encoder. For a single T/Y port, the
 remaining logical qubits can be fixed to zero by selecting columns 0 and 1. -/
 noncomputable def portEncoder (certificate : ExactCodeEncoder.Certificate code)

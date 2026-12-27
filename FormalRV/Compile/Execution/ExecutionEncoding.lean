@@ -200,6 +200,8 @@ structure Certificate (code : CodeBlock) (physicalWidth logicalWidth : Nat) (pla
   witness : Witness physicalWidth logicalWidth
   accepted : check code place inventory addressing action witness = true
 
+variable {code : CodeBlock}
+
 noncomputable def Certificate.matrix (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :=
   encoder c.witness.address
 

@@ -13,6 +13,8 @@ namespace FormalRV.Compile.SparseReplayFuel
 
 open FormalRV.QParamPPM
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom (matched : PreparationMatch.Atom code decls before source target after) :
     SourceFuel.ready source = true := by
   cases matched with

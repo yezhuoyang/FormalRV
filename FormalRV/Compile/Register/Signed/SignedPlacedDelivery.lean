@@ -33,6 +33,8 @@ def generate (code : CodeBlock) (species : MagicSpecies) (extra : Nat)
     return ⟨block, hk, layout⟩
   else throw "signed placed delivery: no logical resource slot"
 
+variable {code : CodeBlock}
+
 noncomputable def Certificate.carrier (c : Certificate code species extra selected) :
     Carrier (Fin (2 ^ (code.n * arity species + extra))) species where
   spectators := 2 ^ extra

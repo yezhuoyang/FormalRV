@@ -56,6 +56,8 @@ structure EncodingCertificate (code : FormalRV.QParamQEC.Syntax.CodeBlock)
   witness : ExecutionEncoding.Witness physicalWidth logicalWidth
   accepted : checkEncoding code place inventory witness = true
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 noncomputable def EncodingCertificate.matrix
     (c : EncodingCertificate code physicalWidth logicalWidth place inventory) := encoder c.witness.address
 

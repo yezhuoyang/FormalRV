@@ -72,6 +72,8 @@ abbrev CoordinateMap (code : CodeBlock) (width : Nat)
     (fs : List TranslationValidation.GroundFactor) :=
   Blocks fs × Fin (2 * code.n) → Fin (2 * width)
 
+variable {code : CodeBlock}
+
 def push (coordinates : CoordinateMap code width fs) :
     (Blocks fs → BinaryVector code.n) →ₗ[ZMod 2] BinaryVector width :=
   (coordinatePush coordinates).comp (uncurryRows (Blocks fs) code.n)

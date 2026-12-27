@@ -19,6 +19,8 @@ open CheckedExecution (targetContext)
 def decoded (p : Protocol) : Protocol :=
   ({} : ValidationTraversal.CallFrame).protocol "LogicalAncilla" p
 
+variable {code : CodeBlock}
+
 theorem atom (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
     (h : ExecutionMatch.Atom code decls addressing before (.leaf ctx (.measP source destination))
       (.measurement env p) after) :

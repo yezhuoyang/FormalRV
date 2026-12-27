@@ -59,6 +59,8 @@ theorem sequence (first : Execution env (summary effects) input middle)
         · rw [RecordLedger.apply_append]
           exact sb.trans (RecordComposition.apply_lookup_congr _ _ _ sa)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom (env : TranslationValidation.Environment) (handlers : String → Flags)
     (matched : PreparationMatch.Atom code decls before source target after) :
     Execution env (summary (action handlers source)) before.records after.records := by

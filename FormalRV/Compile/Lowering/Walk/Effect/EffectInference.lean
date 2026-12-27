@@ -86,6 +86,8 @@ theorem inferWith_checked (gadgets : PPMGadgetEnv) (budget : Nat) :
 theorem infer_checked (gadgets : PPMGadgetEnv) : check gadgets (infer gadgets) = true :=
   inferWith_checked gadgets _
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 /-- The checked table is valid for all finite recursion depths, not just the depth used while
 searching for it. Both branches of source conditionals contribute effects. -/
 theorem checked_sound (table : Table) (checked : check gadgets table = true)

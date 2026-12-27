@@ -30,6 +30,8 @@ theorem factors (same : Equivalent a b) (code : FormalRV.QParamQEC.Syntax.CodeBl
       ExecutionMatch.groundSourceFactor code addressing b := funext (factor same code addressing)
   simp only [ExecutionMatch.groundSource, equal]
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem ordinary (same : Relates source other)
     (matched : ExecutionMatch.Atom code decls addressing before source target after) :
     ExecutionMatch.Atom code decls addressing before other target after := by

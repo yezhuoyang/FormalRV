@@ -19,6 +19,8 @@ open AddressedPauliMatrix TranslationValidation SignedPauliMatrix
 open BlockRegister BlockRegisterOperators SystemTensorEmbedding SystemTensorPermutation
 open FormalRV.PauliRotation
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem local_intertwines (c : CertifiedCodeBlock.Certificate code) (width : Nat)
     (place : Placement) (inventory : List GroundFactor)
     (layout : layoutValid width code.n place inventory = true)

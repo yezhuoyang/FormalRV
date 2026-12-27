@@ -35,6 +35,8 @@ theorem scope (source : SourceFile) (target : File) (env : Environment)
   simp only [DynamicFileScope.check, hh, hc, hp, sourceBound, ha, hr, hs]
   simpa using! hl
 
+variable {code : CodeBlock}
+
 theorem complete (source : SourceFile) (target : File) (environment : Environment)
     (empty : environment.ancilla = fun _ ↦ none) (width dataCapacity sourceWidth : Nat)
     (place : AddressedPauliMatrix.Placement) (inventory : List GroundFactor)

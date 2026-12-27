@@ -59,6 +59,8 @@ def fromSeeds (code : CodeBlock) (rank : CodeRankCertificate.Witness code)
     Except String (Certificate code) :=
   certify code rank (ExactMatrixCompleteness.projected code normSquared seeds)
 
+variable {code : CodeBlock}
+
 noncomputable def Certificate.block (c : Certificate code) := BlockEncoding.ofExact c.encoding
 
 /-- A nonzero checked encoder discharges dependency signs without enumerating all subsets. -/

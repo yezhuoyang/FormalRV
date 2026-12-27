@@ -70,6 +70,8 @@ theorem placed_signed (width n : Nat) (place : Placement) (inventory : List Grou
   exact AddressedTensorTransport.signed_cast
     (Nat.add_sub_of_le (InventoryPhysicalLayout.capacity width n place inventory layout)) _ _ _
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem checks_declared (c : CertifiedCodeBlock.Certificate code) (width : Nat)
     (place : Placement) (inventory : List GroundFactor)
     (layout : layoutValid width code.n place inventory = true) :

@@ -14,6 +14,8 @@ namespace FormalRV.Compile.SparseReplay
 open GuardedPreparationCursor (Cursor)
 open DynamicPreparationMatch (Matched)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem atom_monotone (matched : PreparationMatch.Atom code decls before source target after) :
     before.ports.next ≤ after.ports.next := by
   cases matched with

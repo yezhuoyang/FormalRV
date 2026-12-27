@@ -101,6 +101,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
     return ⟨checked.after, by simpa only [hc] using! checked.plan⟩
   else none
 
+variable {code : CodeBlock}
+
 theorem Certificate.erases (c : Certificate code decls before source target)
     (leaf : TargetExecution.Action → TargetExecution.Step P) (state : GuardedObservation.State P) :
     (c.plan.run leaf state).map GuardedObservation.State.physical =

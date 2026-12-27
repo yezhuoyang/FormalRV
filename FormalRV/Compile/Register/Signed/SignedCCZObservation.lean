@@ -24,6 +24,8 @@ def regroup (H L : Type*) :
   left_inv _ := rfl
   right_inv _ := rfl
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 noncomputable def block (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k) :=
   BlockEncoding.reindex
     (BlockEncoding.pair (splitBlock c hk)

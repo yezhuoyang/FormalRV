@@ -18,6 +18,8 @@ open FormalRV.QParamQEC.Syntax CodeInterpretation CodeRankCertificate SignedPaul
 open EncodingCompleteness SignedCodespaceExistence LogicalProjectorExistence
 open scoped Matrix BigOperators
 
+variable {code : CodeBlock}
+
 def basisOper (w : Witness code) (i : Fin w.rank) : CodeOper :=
   code.stabs[(w.basisIndex i).val]
 

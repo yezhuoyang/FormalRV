@@ -2756,6 +2756,8 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
+variable {code : CodeBlock}
+
 theorem local_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}
@@ -4613,6 +4615,8 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
+variable {code : CodeBlock}
+
 theorem local_address_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}
@@ -4770,6 +4774,8 @@ private def checkSecondWithHistory : Bool :=
 
 theorem local_check : checkBodyLocal = false := by decide
 #verify_clean local_check
+variable {code : CodeBlock}
+
 theorem local_address_shape_still_valid :
   (match target.codes, readPrefix target.body.spine with
    | code :: _, some (p, _) => p.check code target.mergedDecls {}

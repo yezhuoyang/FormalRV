@@ -19,6 +19,8 @@ open PreparationExecution PreparationTensor
 open CanonicalDelivery (physicalCard)
 open scoped Matrix BigOperators
 
+variable {code : CodeBlock}
+
 noncomputable def onePort (e : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k) :
     Matrix (Fin (2 ^ code.n)) (Fin 2) ℂ := e.block.matrix.submatrix id (CanonicalDelivery.slot hk)
 

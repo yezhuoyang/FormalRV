@@ -17,6 +17,8 @@ open GuardedPreparationCursor (Cursor)
 open RecordContextLowering
 open RecursiveRecordSummary (Tracks)
 
+variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
+
 theorem same_outputs
     (first : SparseReplay.Derivation code decls inputs source
       (DynamicPreparationMatch.spine tree) after)
