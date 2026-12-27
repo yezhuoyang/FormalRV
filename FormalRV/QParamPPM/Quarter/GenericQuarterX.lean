@@ -151,12 +151,12 @@ theorem corrected_flip {dim : Nat} {C : Square dim} {r : Nat} (hr : r < dim) (hC
   have e1 : conjBy C (conjBy (BaseUCom.proj r dim true) (conjBy (pad_u dim r σx) τ)) =
       conjBy (pad_u dim r σx) (conjBy C (conjBy (BaseUCom.proj r dim false) τ)) := by
     rw [← conjBy_mul, ← conjBy_mul, ← conjBy_mul, ← conjBy_mul]
-    congr 1
+    refine congrArg (fun M ↦ conjBy M τ) ?_
     rw [Matrix.mul_assoc, p1, ← Matrix.mul_assoc, hCX]
   have e2 : conjBy (BaseUCom.proj r dim false) (conjBy (pad_u dim r σx) τ) =
       conjBy (pad_u dim r σx) (conjBy C (conjBy C (conjBy (BaseUCom.proj r dim true) τ))) := by
     rw [← conjBy_mul, ← conjBy_mul, ← conjBy_mul, ← conjBy_mul]
-    congr 1
+    refine congrArg (fun M ↦ conjBy M τ) ?_
     rw [p0, Matrix.mul_assoc (pad_u dim r σx) C C, hC, Matrix.mul_one]
   simp only [corrected, conjBy_add]
   rw [e1, e2, add_comm]
@@ -224,7 +224,7 @@ theorem quarterXReduced_eq_junk {dim A rr r0 r1 : Nat}
     rw [hH, hZd, hXd, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σx_hMatrix]
   have hXZX : X * Z * X = -Z := by
     rw [hXd, hZd, pad_u_mul_pad_u, pad_u_mul_pad_u, ← pad_u_neg]
-    congr 1
+    refine congrArg (pad_u dim A) ?_
     ext i j; fin_cases i <;> fin_cases j <;> simp [σx, σz, Matrix.mul_apply, Fin.sum_univ_two]
   have hpad : ∀ (U : Matrix (Fin 2) (Fin 2) ℂ) {w : Nat}, w ≠ A →
       pad_u dim A U * pad_u dim w σx = pad_u dim w σx * pad_u dim A U :=
@@ -286,7 +286,7 @@ theorem quarterXReduced_eq_junk {dim A rr r0 r1 : Nat}
   have hJb : ∀ b, conjBy (jointProj C A b) (conjBy X τ) =
       conjBy X (conjBy (jointProj C A (!b)) τ) := fun b ↦ by
     rw [← eJX b, ← conjBy_mul, ← conjBy_mul]
-    congr 1
+    refine congrArg (fun M ↦ conjBy M τ) ?_
     simp only [← Matrix.mul_assoc, hXX, Matrix.one_mul]
   have step2 : recorded r0 (jointProj C A) (conjBy X τ) =
       conjBy X (conjBy (pad_u dim r0 σx) (recorded r0 (jointProj C A) τ)) := by
@@ -380,7 +380,7 @@ theorem quarterXCommand_frame_channel (dim A M rr r0 r1 : Nat) (P : PauliProduct
     hF, qxJunk_resourceLocal _ (fun N ↦ paulis_comm_resource dim A P hA N)
       (fun N ↦ paulis_comm_resource dim rr P hrr N) (fun N ↦ paulis_comm_resource dim r0 P h0 N)
       (fun N ↦ paulis_comm_resource dim r1 P h1 N)]
-  congr 1
+  refine congrArg (qxJunk dim A rr r0 r1) ?_
   have h := congrArg (conjBy (paulis dim P)) (frame_quarter_inverse (paulis dim P) hC ρ)
   rw [← conjBy_mul, hC, conjBy_one] at h
   exact h.symm

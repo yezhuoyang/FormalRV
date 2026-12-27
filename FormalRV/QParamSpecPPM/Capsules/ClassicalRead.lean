@@ -39,9 +39,11 @@ theorem projectors_commute (dim r q : Nat) (b c : Bool) (hr : r < dim) :
       BaseUCom.proj r dim b * BaseUCom.proj q dim c := by
   by_cases h : r = q
   · subst q
-    cases b <;> cases c <;>
-      first | rfl | exact (proj_mul_proj_ne dim r true).trans (proj_mul_proj_ne dim r false).symm
-                  | exact (proj_mul_proj_ne dim r false).trans (proj_mul_proj_ne dim r true).symm
+    cases b <;> cases c
+    · rfl
+    · exact (proj_mul_proj_ne dim r false).trans (proj_mul_proj_ne dim r true).symm
+    · exact (proj_mul_proj_ne dim r true).trans (proj_mul_proj_ne dim r false).symm
+    · rfl
   · exact proj_comm_pad dim r q c (BaseUCom.bool_to_matrix b) hr h
 
 theorem ReadOnly.commutesOp {dim r : Nat} (hr : r < dim) (b : Bool)

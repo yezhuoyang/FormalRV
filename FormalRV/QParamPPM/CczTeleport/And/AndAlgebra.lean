@@ -128,10 +128,10 @@ theorem t_read (t : Fin n) (f : Fin (2 ^ n) → ℂ) (hf : ∀ i c, f (setB i t 
   rw [xR_comm_mul (offWire_diagonal hf), xR_comm_mul hN, xR_comm_mul hC, xR, projHalf_wireOp,
     projHalf_x_split, wireOp_smul, ← wireOp_mul_same, ← wireOp_mul_same]
   simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
-  congr 1
+  refine congrArg (fun X ↦ (1 / 2 : ℂ) • X) ?_
   rw [← wireOp_comm_mul t hC, ← wireOp_comm_mul t hN, wireOp_diagonal,
     ← Matrix.mul_assoc, Matrix.diagonal_mul_diagonal]
-  congr 2
+  refine congrArg₂ _ (congrArg Matrix.diagonal ?_) rfl
   funext i
   rw [mul_comm]
   rfl
@@ -299,7 +299,7 @@ theorem and_prep_form (hW : Function.Injective W) :
     (hne 4 5 (by decide)), wire_prepY, wire_prepY, wire_prepY]
   simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc, Matrix.one_mul,
     cczW]
-  congr 1
+  refine congrArg₂ _ ?_ ?_
   · ring
   -- the diagonals to the front
   rw [wireOp_comm_mul (W 8) (oD 7 8 (by decide)), wireOp_comm_mul (W 7) (oD 6 7 (by decide)),
@@ -313,7 +313,7 @@ theorem and_prep_form (hW : Function.Injective W) :
   rw [sw 7 6 (by decide), sw 7 3 (by decide), sw 7 4 (by decide),
     WireView.wireOp_comm (hne 7 5 (by decide)), sw 4 5 (by decide), sw 3 5 (by decide),
     sw 6 5 (by decide)]
-  congr 2
+  refine congrArg₂ _ (congrArg Matrix.diagonal ?_) rfl
   funext i
   ring
 
@@ -333,7 +333,6 @@ noncomputable def andC4 (m0 m1 m2 m3 m4 : Bool) : ℂ :=
   (if m0 then Complex.I else 1) / 4 * (sgn (m2 && m3) *
     sgn (if m0 then xor m1 (m1 && andC1 m0 m1 m3 m4) else (!m1 && andC1 m0 m1 m3 m4)))
 
-set_option maxHeartbeats 400000 in
 /-- **The Hadamard stage** (records 0 to 4): the three `|Y+>` and the leg `W 5` of `|CCZ>` leave
 the AND state on `W 3, W 4, W 7` up to the frames `andK1`, `andC1`, the three read sites in
 `|±>`. -/
@@ -353,7 +352,7 @@ theorem and_h_stage (hW : Function.Injective W) (m0 m1 m2 m3 m4 : Bool) :
   have hne : ∀ i j : Fin 9, i ≠ j → W i ≠ W j := fun i j h e ↦ h (hW e)
   rw [and_prep_form W hW]
   simp only [Matrix.mul_smul]
-  congr 1
+  refine congrArg₂ _ rfl ?_
   rw [zzz_read (hne 6 8 (by decide)) (hne 7 8 (by decide)) _ m0 m1 1 _ OffWire.one,
     Matrix.one_mul, zzR_swap,
     zz_read (hne 6 5 (by decide)) _ m2 m3 (xD (W 8) m1) _ (offWire_wireOp (hne 8 5 (by decide)) _),
@@ -362,7 +361,7 @@ theorem and_h_stage (hW : Function.Injective W) (m0 m1 m2 m3 m4 : Bool) :
       (OffWire.mul (offWire_wireOp (hne 8 6 (by decide)) _)
         (offWire_wireOp (hne 5 6 (by decide)) _)),
     ← Matrix.mul_assoc (xD (W 8) m1 * xD (W 5) m3) (xD (W 6) m4)]
-  congr 2
+  refine congrArg₂ _ (congrArg Matrix.diagonal ?_) rfl
   funext i
   simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   generalize bitOf i (W 3) = X

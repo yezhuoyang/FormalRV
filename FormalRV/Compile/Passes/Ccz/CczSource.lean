@@ -146,8 +146,9 @@ theorem runK_thead (ctx : VContext) (ops : List Operand) (words : List Word) (a 
     exact product_port (lw := lw) .x ⟨dc + ctx.eval a, hy'⟩
   have hab' : ¬ (ra.reg = rb.reg ∧ ctx.eval ra.idx = ctx.eval rb.idx) :=
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
-  simp only [tHeadLeaves, runK, vBase, hcar, hw1, hw2, carrier_channel, follow_single,
-    sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops]
+  simp only [tHeadLeaves, runK, vBase, hcar, hw1, hw2,
+    carrier_channel dc lw .tState (ctx.eval a) hy, follow_single, sourceMeasurement, sourcePlan,
+    follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops]
   simp only [follow_single, collect_comp, ← collect_flatMap]
   congr 1
   simp [measuredState, State.write, tOut, hab', not_and_or.mp hab', frameIf]
@@ -184,8 +185,9 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, List.append_nil, runK, vBase, hcar,
-    hw1, hw2, carrier_channel, ite_true, ite_false, Bool.false_eq_true, follow_single,
-    sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops] <;>
+    hw1, hw2, carrier_channel dc lw .yState (ctx.eval a) hy, ite_true, ite_false,
+    Bool.false_eq_true, follow_single, sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2,
+    condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
   simp [measuredState, State.write, injOut, hab', not_and_or.mp hab', frameIf]

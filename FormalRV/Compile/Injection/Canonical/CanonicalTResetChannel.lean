@@ -28,11 +28,9 @@ theorem reference_found (dataCapacity width destination : Nat)
     CanonicalPreparation.carrier dataCapacity width .yState destination = some (yReference c) := by
   unfold CanonicalPreparation.carrier at hc ⊢
   split at hc
-  · cases Option.some.inj hc
-    simp only [arity, yReference]
-    split
-    · rfl
-    · contradiction
+  · rename_i h
+    cases Option.some.inj hc
+    exact dite_eq_left h
   · contradiction
 
 theorem t_factor (dataCapacity width destination : Nat)
@@ -43,7 +41,7 @@ theorem t_factor (dataCapacity width destination : Nat)
       pad_u width (width - (dataCapacity + destination) - 1) TPreparation.prepT *
         pad_u width (width - (dataCapacity + destination) - 1) (erase old) := by
   rw [t_kraus dataCapacity width destination c hc old, pad_u_mul_pad_u,
-    ← NamedInjectionPreparation.t_column, column_erase]
+    ← NamedInjectionPreparation.t_column, column_erase (ket .tState) old]
 
 theorem y_factor (dataCapacity width destination : Nat)
     (c : LogicalCarrier (Fin (2 ^ width)) .tState)
@@ -54,7 +52,7 @@ theorem y_factor (dataCapacity width destination : Nat)
         pad_u width (width - (dataCapacity + destination) - 1) (erase old) := by
   rw [y_kraus dataCapacity width destination (yReference c)
     (reference_found dataCapacity width destination c hc) old, pad_u_mul_pad_u,
-    ← NamedInjectionPreparation.y_column, column_erase]
+    ← NamedInjectionPreparation.y_column, column_erase (ket .yState) old]
 
 theorem corrected_sum {width : Nat} {ι : Type*} [Fintype ι]
     (A B C U : Density (Fin (2 ^ width))) (first second : ExternalInjectionBranches.Slot)

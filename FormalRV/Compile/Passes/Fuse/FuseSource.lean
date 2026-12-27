@@ -160,7 +160,8 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, runBase, vBase, hcar, hw1, hw2,
-    carrier_channel, ite_true, ite_false, Bool.false_eq_true, follow_single, sourceMeasurement,
+    carrier_channel dc lw .yState (ctx.eval a) hy, ite_true, ite_false, Bool.false_eq_true,
+    follow_single, sourceMeasurement,
     sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
@@ -264,7 +265,8 @@ theorem cxBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc B, hAB, Matrix.mul_assoc, hB, Matrix.mul_one, hA]
   have hABh : (A * B)ᴴ = A * B := by rw [Matrix.conjTranspose_mul, hAh, hBh, hAB]
   intro s' hs'
-  rw [injBranches, List.mem_flatMap] at hs'
+  unfold injBranches at hs'
+  rw [List.mem_flatMap] at hs'
   obtain ⟨s₁, hs₁, hs'⟩ := hs'
   rw [List.mem_flatMap] at hs'
   obtain ⟨s₂, hs₂, hs'⟩ := hs'
@@ -272,8 +274,8 @@ theorem cxBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
   obtain ⟨x₂, z₂, rfl⟩ := hs'
   obtain ⟨x₁, z₁, rfl⟩ := hs₂
   obtain ⟨x₀, z₀, rfl⟩ := hs₁
-  rw [injOut_quantum hB hBh hB2, injOut_quantum hA hAh hA1, injOut_quantum hABAB hABh
-    (OffWire.mul hA0 hB0)]
+  rw [injOut_quantum hB hBh hB2 W₂, injOut_quantum hA hAh hA1 W₁, injOut_quantum hABAB hABh
+    (OffWire.mul hA0 hB0) W₀]
   exact three_injections hA hB hAB h01 h02 h12 hA0 hA1 hA2 hB0 hB1 hB2 hW₀ hW₁ hW₂ x₀ z₀ x₁ z₁ x₂ z₂
     s.quantum
 
@@ -316,7 +318,8 @@ theorem czBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc B, hAB, Matrix.mul_assoc, hB, Matrix.mul_one, hA]
   have hABh : (A * B)ᴴ = A * B := by rw [Matrix.conjTranspose_mul, hAh, hBh, hAB]
   intro s' hs'
-  rw [injBranches, List.mem_flatMap] at hs'
+  unfold injBranches at hs'
+  rw [List.mem_flatMap] at hs'
   obtain ⟨s₁, hs₁, hs'⟩ := hs'
   rw [List.mem_flatMap] at hs'
   obtain ⟨s₂, hs₂, hs'⟩ := hs'
@@ -324,8 +327,8 @@ theorem czBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
   obtain ⟨x₂, z₂, rfl⟩ := hs'
   obtain ⟨x₁, z₁, rfl⟩ := hs₂
   obtain ⟨x₀, z₀, rfl⟩ := hs₁
-  rw [injOut_quantum hABAB hABh (OffWire.mul hA2 hB2), injOut_quantum hB hBh hB1,
-    injOut_quantum hA hAh hA0]
+  rw [injOut_quantum hABAB hABh (OffWire.mul hA2 hB2) W₂, injOut_quantum hB hBh hB1 W₁,
+    injOut_quantum hA hAh hA0 W₀]
   exact three_injections_cz hA hB hAB h01 h02 h12 hA0 hA1 hA2 hB0 hB1 hB2 hW₀ hW₁ hW₂ x₀ z₀ x₁ z₁
     x₂ z₂ s.quantum
 
@@ -474,7 +477,7 @@ theorem injBranches_view {P₁ P₂ P₃ : Density lw} (h₁ : P₁ * P₁ = 1) 
   have hQ : ∀ w, ¬ ω.Live w → OffWire lw w (injQ P₃ u₃ * (injQ P₂ u₂ * injQ P₁ u₁)) :=
     fun w hw ↦ OffWire.mul (offWire_Q w (hd w hw).2.2 _)
       (OffWire.mul (offWire_Q w (hd w hw).2.1 _) (offWire_Q w (hd w hw).1 _))
-  rw [injOut_quantum h₃ h₃h h₃2, injOut_quantum h₂ h₂h h₂1, injOut_quantum h₁ h₁h h₁0,
+  rw [injOut_quantum h₃ h₃h h₃2 W₂, injOut_quantum h₂ h₂h h₂1 W₁, injOut_quantum h₁ h₁h h₁0 W₀,
     Wiring.clean_killSrcs]
   change ω.clean (reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ _))) = _
   rw [List.foldr_nil, three_injections_gen h₁ h₂ h₃ h01 h02 h12 h₁0 h₁1 h₁2 h₂0 h₂1 h₂2 h₃0 h₃1 h₃2 hW₀ hW₁ hW₂,
