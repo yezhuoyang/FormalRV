@@ -1,4 +1,4 @@
-(* Optional passes run together (the closure's COMPOSE step, 2026-11-02): each check is one interaction that
+(* Optional passes run together (the closure's compose step, 2026-11-02): each check is one interaction that
    refused or broke a small-point compile until it was fixed, on a fixture cut from Gidney2025's adder and
    readout gadgets (fixtures/compose_adder.qppm) and one gadget of the stored CainXu2026 stage.
 

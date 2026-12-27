@@ -1,4 +1,4 @@
-(* alicebob_instance_cases EXPORTER EMITTER
+(* alicebob_instance_cases exporter emitter
 
    Runs `export_alicebob_instance` (EXPORTER) with the installed instance's swap and checks what it
    writes against `FormalRV/Audit/AliceBob/Resource/Inputs/Instance`:

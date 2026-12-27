@@ -103,7 +103,7 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
           { g with Qec_ast.grequires = Requires.subst env r
                      @ List.filter (fun c -> not (List.mem c (Requires.subst env r))) g.Qec_ast.grequires }
         end else begin
-          (* THE LOWERED FORMALS ARE NOT THE SOURCE'S IN ORDER: a formal the specializer fixed to a
+          (* The lowered formals are not the source's in order: a formal the specializer fixed to a
              constant, or one the lowering turned into a record base (`cb`), is gone, and the frame
              formals (`rv_database`, ...) may stand among them.  Pair by NAME: a source formal that is
              still a formal of the gadget keeps its name; the source formals that are not
@@ -136,7 +136,7 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
                      @ List.filter (fun c -> not (List.mem c r')) g.Qec_ast.grequires }
         end
     | _ -> g) f.Qec_ast.gadgets in
-  (* THE FACTS OF A GADGET'S FORMALS AT ITS CALL SITES (`Site_facts`) are carried too, as conjuncts of its
+  (* The facts of A gadget's formals at its call sites (`Site_facts`) are carried too, as conjuncts of its
      `requires`: a gadget whose wires over its formals are placed in a family by them states them, and
      the checker that reads the `.qec` (the family check, `check_qec_requires`) has them. *)
   let gadgets = List.map (fun (g : Qec_ast.gadget) ->

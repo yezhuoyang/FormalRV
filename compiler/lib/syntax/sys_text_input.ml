@@ -6,7 +6,7 @@
    of the compiler's listings can consume a printed one.
 
    What is and is not recovered from the text:
-   - a gadget's register bracket is the EXPORTED one (`gadget_totals_for_export`, bases
+   - a gadget's register bracket is the exported one (`gadget_totals_for_export`, bases
      included) and its body is the exported body (`gadget_body_for_export`, bases explicit);
      re-rendering a parsed file with `Sys_ast.render` would add those bases a second time.
      `Sys_ast.prog_lines` of a parsed body reprints the body's lines.

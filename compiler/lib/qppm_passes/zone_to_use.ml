@@ -6,17 +6,17 @@
    logical qubits (35,112 at the paper point, of which 84 are used).  This pass reads the reservation as the one zone
    it is:
 
-   - SHARED.  The program defines `zoneBase` as its first parameter (no window reads its own zone) and reserves the
+   - shared.  The program defines `zoneBase` as its first parameter (no window reads its own zone) and reserves the
      zone as `M*zoneStride(args)`, both evaluated at the point; the register of the base parameter whose width there
      is M strides (a name that ends in `Zone`) is the zone.  Anything else is left as it was.
    - USED.  Every wire the program touches in the zone (`Compact_layout.footprint`, an interval over-approximation
      over the whole body, a loop of at most `unroll` trips at numeric bounds walked trip by trip so a level index is
      a number where its inner range reads it) lies in its first stride.  FORMALRV_ZONE_TRACE=1 prints every address
      that reaches past it.
-   - MOVED.  Every base at or above the zone's end moves down by the (M - 1) strides it frees, as literals in the
+   - moved.  Every base at or above the zone's end moves down by the (M - 1) strides it frees, as literals in the
      program and the gadget bodies (`Compact_layout.moved_gadgets`); the register shrinks with them.  Every
      footprint is read again at the new values and must be the old one moved with its register.
-   - RESTATED.  Every `X*zoneStride(` of the specification text becomes `zoneStride(`: each conjunct that reserved M
+   - restated.  Every `X*zoneStride(` of the specification text becomes `zoneStride(`: each conjunct that reserved M
      zones now reserves the one, so the carried preconditions hold at the moved calls.  A restated `requires` and a
      restated `ensures` region are implied by the ones they replace; a restated `assumes` region assumes less.  The
      restated specification is this pass's claim, resting on the footprints (the program never touches the rest of
@@ -72,7 +72,7 @@ let one_zone (text : string) : string * int =
   done;
   (Buffer.contents b, !count)
 
-(* the first `IDENT*zoneStride(ARGS)` of the text whose IDENT and ARGS are program parameters *)
+(* the first `IDENT*zoneStride(ARGS)` of the text whose IDENT and args are program parameters *)
 let reservation (params : string list) (text : string) : (string * string) option =
   let key = stride_name ^ "(" in
   let k = String.length key and n = String.length text in

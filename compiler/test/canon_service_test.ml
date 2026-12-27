@@ -1,11 +1,11 @@
 (* canon_service_test.ml — the compiler's door to the verified normaliser, exercised.
 
    Without arguments: the shape pins of `FormalRV/Core/Symbolic/Pins.lean`, asked of the
-   service and compared as canonical STRUCTURES, so a protocol or printer drift fails here.
+   service and compared as canonical structures, so a protocol or printer drift fails here.
    The test is skipped (exit 0 with a notice) when `nexpr_canon` is not built, because the
    Lean build is not a prerequisite of the OCaml suite.
 
-   With `--canon IN.tsv OUT.tsv`: every line of IN is `dialect<TAB>expression` (`g` = the
+   With `--canon IN.tsv OUT.tsv`: every line of in is `dialect<TAB>expression` (`g` = the
    `.prog`/`.qppm` grammar, `i` = the `.qec`/`.sysprog` grammar); OUT gets
    `dialect<TAB>expression<TAB>canonical` with the canonical text printed by the dialect's own
    printer, or `REFUSED: reason`.  `scripts/lean_checks/CheckNatPolyAgreement.lean` then reparses each row

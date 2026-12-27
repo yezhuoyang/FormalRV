@@ -3,7 +3,7 @@
    A gadget's wires are expressions over its formals (`q[base + w - (u + 1)]`); which family such a
    wire lies in is known only from what the callers pass.  The gadget's own `requires` need not say
    (`gQftMeasure` states `base + w <= top`, not that `base` starts in the cold register).  Here a
-   small set of CANDIDATE facts about the formals that act as wire bases is tested at each call site
+   small set of candidate facts about the formals that act as wire bases is tested at each call site
    of the gadget, and a candidate holding at every reachable site is a fact of the gadget:
 
      F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
@@ -12,13 +12,13 @@
      q <= p                                               (q subtracted in a wire from a sum naming p)
      m <= p                                               (m the least literal bound over the sites)
 
-   SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
+   Soundness.  A candidate is kept only if it is proved at every reachable call site, under the
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
    through those sites.  The facts steer the compiler's untrusted decisions (family membership), as
    the `requires` facts do; the verified side re-checks membership.  A gadget with no reachable call
    site gets none.
 
-   COST.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
+   Cost.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
    alone and memoized by the gadget's source, so copies of one source share it; of the candidates
    bounding one expression by a family's limits the weakest is tried first, and when it fails the
    group is done.  FORMALRV_SITE_FACTS_LOG=1 prints each gadget's time, =2 its phases. *)

@@ -1,7 +1,7 @@
 (* P6 schedule: start times, loop periods and the service model (design 4.6).
 
-   A unit's body is a sequence of SEGMENTS (maximal runs of operations whose
-   duration and service demand are machine literals) and BARRIERS (loops,
+   A unit's body is a sequence of segments (maximal runs of operations whose
+   duration and service demand are machine literals) and barriers (loops,
    guards, calls, and operations whose duration or demand is symbolic).  A
    barrier starts when everything before it has finished and the next segment
    starts when the barrier has finished, so every time is `base + literal` and
@@ -2241,7 +2241,7 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    for an entry that no logged access meets.  An access that may alias the entry under another
    signature has its own entry and window, and the pipeliner checks every pair of entries that may
    overlap.
-   That holds for an access whose signature IS some entry's.  One that matches no entry of its
+   That holds for an access whose signature is some entry's.  One that matches no entry of its
    space, or whose length is symbolic, widens every entry of its space: which cells it touches is
    not known here, and a window must fail wide (review 2026-10-13: a parity family's read carried
    its binder in its signature where its entry is the hull over the binder, matched nothing, and
@@ -3601,7 +3601,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       live_events := [];
       live_profile := IM.empty;
       (* Route validity (F5).  The VM drops a route when an operation that opens,
-         routes or releases one of its qubits STARTS, and a gate needs a route that
+         routes or releases one of its qubits starts, and a gate needs a route that
          covers it, completed and not dropped, when it starts.  Operations are placed in
          program order but may start earlier in time than earlier-placed ones, so the
          shadow of every route of the segment is kept, dead or alive: each route records

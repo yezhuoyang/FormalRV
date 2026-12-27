@@ -170,7 +170,7 @@ let () =
         List.mem (List.length row.Code.sites) [2;4]) code.stabs);
     check "two-qubit surface declares both logical pairs"
       (List.length code.log_x=2 && List.length code.log_z=2);
-    (* Check equality modulo the SIGNED stabilizer group, using the existing
+    (* Check equality modulo the signed stabilizer group, using the existing
        Pauli product and signed elimination. An unsigned span check alone
        would also accept the opposite boundary outcome. *)
     List.iter (fun (kind,logical,side) ->

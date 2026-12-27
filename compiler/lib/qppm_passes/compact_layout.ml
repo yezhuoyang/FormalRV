@@ -5,10 +5,10 @@
    parameter point this pass reads which wires each top-level statement of the program touches (`footprint`, an
    interval over-approximation; a loop or a call is one statement) and places the registers again, as literals:
 
-   - HOLES.  A register takes only the wires some statement touches, so a point's slack between two bases goes.
-   - LIVE RANGES.  Two registers whose statements do not overlap in program order share wires.
+   - holes.  A register takes only the wires some statement touches, so a point's slack between two bases goes.
+   - live ranges.  Two registers whose statements do not overlap in program order share wires.
 
-   SOUND because
+   Sound because
    - a register moves rigidly with every parameter that names it, and an access that spans two registers merges them,
      so a difference of bases keeps its value.  `moved_as_planned` re-reads every footprint after the move, and when
      any wire did not move with its register (an address that does not go through a base) the program stays as it was;
@@ -148,7 +148,7 @@ let reset_loop ~(wire : int) ~(count : int) ~(record : gexpr) : ast =
     [ MeasP ([ { qubit = at (Lit wire); kind = Z; reg = Q; sel = None } ], site)
     ; Cond (site, FrameP [ { qubit = at (Lit wire); kind = X; reg = Q; sel = None } ]) ])
 
-(* PER SUBROUTINE (G25 F29: temporaries freed between subroutines).  A program whose body is one call (Gidney2025's
+(* Per subroutine (G25 F29: temporaries freed between subroutines).  A program whose body is one call (Gidney2025's
    `gOnePrime(0, cb)`) has one statement, so no two registers could share.  Its callee's body, the call's arguments
    in place of its formals, is the same program, and its statements are the subroutines: the pass reads and places
    that body.  Not when an argument names a binder of the callee's body (it would be captured). *)

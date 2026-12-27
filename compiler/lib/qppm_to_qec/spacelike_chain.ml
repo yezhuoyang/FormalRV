@@ -2,14 +2,14 @@
    (AutoCCZ s.5), generated from the box gadget's own `.qec` body.
 
    A trip gadget has the box's formals (a, b, cin, the synthetic bases and the two
-   registers).  In the trip, `a` names the PREVIOUS carry block C; the box itself
+   registers).  In the trip, `a` names the previous carry block C; the box itself
    reads its carry on B, half of a fresh Bell pair.  Program order, before
    [Spacelike.rewrite]:
 
      imports   the previous trip's exported frames on C (condition bits at local
                [0, e), written there by the previous trip)
      bell      LogicalAncilla A, B in |+>; merge Z_A Z_B; frame X_B
-     box       the box on (B, b, cin); its frames on cin are EXPORTED: their
+     box       the box on (B, b, cin); its frames on cin are exported: their
                condition bits are copied to local [w, w + e), the next trip's
                import area, and the frames are not applied here
      out       merge X_C X_A; read Z_C, Z_A; frames X_B, X_B, Z_B

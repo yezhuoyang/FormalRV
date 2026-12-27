@@ -18,7 +18,7 @@
    A two-block gate pairs qubit i of one block with qubit i of the other.  CX holds on every CSS code
    with positive rows.  CZ is realised directly where that pairing works (a self-dual code), else,
    when the code declares H̄ and admits CX, as H̄ on the second block, CX, H̄⁻¹ on it (`Via_h`); XCX
-   (Stim's name: X on the target when the control is |->) is always H̄ on the FIRST block, CX, H̄⁻¹
+   (Stim's name: X on the target when the control is |->) is always H̄ on the first block, CX, H̄⁻¹
    on it.  The layout the relabelling of H̄ moved is restored within the gate.  A single-block gate is the
    code's declared one (`Code.tgate`, a `gate` row of its `codes:` block): its physical ops and its
    relabelling. *)

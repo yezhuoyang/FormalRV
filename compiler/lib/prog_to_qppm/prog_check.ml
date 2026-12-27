@@ -1,12 +1,12 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   prog_check.ml — P1, WELL-FORMEDNESS OF A PARSED `.prog`.
+   prog_check.ml — P1, well-formedness of a parsed `.prog`.
 
    Nothing downstream re-establishes these facts, and several are silently
-   ASSUMED by later passes:
+   assumed by later passes:
      • an unbound scalar evaluates to 0 (`Prog.eval_e`), so a typo compiles;
-     • a call to an undefined gadget, or with the wrong arity, is priced ZERO by
+     • a call to an undefined gadget, or with the wrong arity, is priced zero by
        the resource count (`Ppmc.counts_with`, miss arm);
-     • `CX a b` is read by the Clifford merge as the FACT `a ≠ b`
+     • `CX a b` is read by the Clifford merge as the fact `a ≠ b`
        (`Ppmc.run_distinct`), so `CX(i, i)` would authorise reorderings the gate
        does not justify.
 
@@ -15,7 +15,7 @@
    (docs/design/PROG_TO_QPPM_PASSES.md §P1):
 
      [W-Expr]   fv(e) ⊆ Δ, every array read names a declared array
-     [W-Gate]   operands well-formed and PAIRWISE SYNTACTICALLY DISTINCT;
+     [W-Gate]   operands well-formed and pairwise syntactically distinct;
                 symbolic distinctness is recorded as an OBLIGATION the unit's
                 `requires` must imply, never assumed silently
      [W-Loop]   v ∉ fv(lo);  Δ, v ⊢ body ok          (shadowing is a warning)
@@ -214,7 +214,7 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
 
    A gadget addresses its records relative to ONE formal (`c[r + k]`), and the
    program passes the base of its own record register there (P2a, the rule
-   `Progc.resolve_rec_args`).  Which formal that is, is a SORT, inferred here:
+   `Progc.resolve_rec_args`).  Which formal that is, is a sort, inferred here:
 
      [R-Use]    a record write, a record read, or an argument at a `rec` position
                 of a callee, whose index is `v + …` with `v` a formal:  v : rec
@@ -318,7 +318,7 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
 
 (* ── [R-First]: a unit's record register opens at its base. ───────────────────
 
-   The slot a unit writes FIRST IN TIME is its record base: the `rec` formal itself in a gadget
+   The slot a unit writes first in time is its record base: the `rec` formal itself in a gadget
    that has one, slot 0 in a program and in a gadget that has none.  A record origin is a
    `measure`, or a call that hands a callee its record base.  Loop binders stand at their
    first-trip value (`lo` ascending, `hi - 1` descending); the arms of a compile-time `if` are
@@ -451,7 +451,7 @@ let first_diags (f : prog_file) : diag list =
    checks them:
 
      [C-Slot]   the control-copy and the scratch wire of a slot are not the same expression
-     [C-Outer]  a program whose elimination needs the OUTER scratch wire is refused: the wire the
+     [C-Outer]  a program whose elimination needs the outer scratch wire is refused: the wire the
                 table names is not inside the program's declared register
      [C-Gate]   after P2, [W-Gate] on the twins and on the rewritten program: each use of a slot
                 beside a body wire is an error if the two are the same expression, and an

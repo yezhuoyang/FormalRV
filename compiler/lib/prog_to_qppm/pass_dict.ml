@@ -1,8 +1,8 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   pass_dict.ml — P3, THE GATE DICTIONARY:  core `.prog` circuit -> rotation IR.
+   pass_dict.ml — P3, the gate dictionary:  core `.prog` circuit -> rotation IR.
 
    Judgement  ⊢ c ⇒D R  (docs/design/PROG_TO_QPPM_PASSES.md §P3).  One rule per
-   `Prog.circ` constructor; the only non-structural content is the LEAF TABLE,
+   `Prog.circ` constructor; the only non-structural content is the leaf table,
    which is `Ppmc.gate_rots_sym_of` and nothing else:
 
      [D-Leaf]  g ∈ {X, CX, CCX, H, Rz, ctrl·Rz}  ⊢  g ⇒D [Leaf ⟨dict g, dist g⟩]
@@ -20,10 +20,10 @@
    `⊕` fuses a trailing leaf with a leading one, which is exactly why a run is
    maximal across arbitrary `seq`/`skip` nesting.
 
-   SEMANTIC CONTRACT: exact.  Every leaf rule is the matrix identity
+   Semantic contract: exact.  Every leaf rule is the matrix identity
      `Π dict g = g` (up to global phase) already proved for the Lean twin of the
      table (`Descent/CoherentPPM.lean` `gateRotsSym`, `DictBridge`).  The distinctness
-     list `dist g` is the leaf's OWN operand-distinctness precondition, carried as
+     list `dist g` is the leaf's own operand-distinctness precondition, carried as
      data for P4; P3 itself uses nothing from it.
    ──────────────────────────────────────────────────────────────────────────── *)
 

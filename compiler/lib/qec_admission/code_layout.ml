@@ -103,7 +103,7 @@ let reset_obligations () = obligations := []; carried := []; unreadable := []
      - a call's footprint, under the caller's facts and the callee's `requires` with the
        actuals substituted for the formals (a call is admitted only where the callee's
        precondition holds).
-   SOUNDNESS.  A family chosen with a fact is valid exactly where that fact holds.  The fact
+   Soundness.  A family chosen with a fact is valid exactly where that fact holds.  The fact
    is a conjunct of a `requires` that is already part of the program (or of the gadget it
    belongs to), so no new conjunct is introduced, and the verified side (L4 `famsB`) re-checks
    family membership at each parameter point: the compiler's choice stays untrusted.  A
@@ -256,8 +256,8 @@ let rec free_vars acc = function
     ("program" for the body), [params] the program's declared parameters, [formals_of g] gadget
     g's source formals.  A gadget's facts are its own `requires` and those conjuncts of the
     PROGRAM's `requires` whose free names are all program parameters: no gadget formal (a formal
-    that shadows a parameter's name counts as a formal) and no local.  OWNER DECISION 2026-10-03.
-    SOUNDNESS.  Such a conjunct is an invariant of the globals under the program's `requires`,
+    that shadows a parameter's name counts as a formal) and no local.  Owner decision 2026-10-03.
+    Soundness.  Such a conjunct is an invariant of the globals under the program's `requires`,
     which every gadget runs under; a conjunct that mentions a formal or a local is a fact about
     one call's values and is NOT exported.  The facts only steer the compiler's untrusted choice
     of family: Lean L4 (`famsB`) re-checks membership at each parameter point, where the
@@ -522,7 +522,7 @@ let place f wire =
    `term_of` bounds a wire binder by binder, each binder's extreme taken on its own, so it loses
    the correlation between loop variables (`96 + 6*j + z` with `z < min(6, m - 6*j)` reaches 6*j at
    its largest j and z at its largest trip) and refuses a bound with a conditional.  Here the
-   binders stay variables, renamed fresh, and each trip's own range is a FACT about them:
+   binders stay variables, renamed fresh, and each trip's own range is a fact about them:
    `lo <= v` and `v + 1 <= hi`.  A conditional in a bound or in the wire is split by
    `Nat_inequality.le` into its branches, each branch carrying its condition as a fact.  A family
    contains the wire when `f.lo <= wire` and `wire + 1 <= f.hi` follow from these facts, the

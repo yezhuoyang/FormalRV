@@ -7,7 +7,7 @@
    run besides the fields: the VM prints exactly one JSON object, and its exit code is 2 for status
    ERROR, 3 for INCONCLUSIVE, 4 for VM_FAILURE and 0 otherwise.  The test fails when any run differs.
 
-   THE TABLE.  Columns, separated by tabs (the first row is the header):
+   The table.  Columns, separated by tabs (the first row is the header):
 
      listing   a file of FIXTURES
      variant   `plain`, or `hash-line`: the listing with the line `# note` put before its first
@@ -24,7 +24,7 @@
                fields of `service_reservations`: max_parallel_gates, factories, decoders,
                classical_data_bandwidth, qubit_routing_bandwidth, ancilla_bandwidth)
 
-   CASE FILES.  Every `*.cases` file of the folder CASES; one file per subject.  A file holds
+   Case FILES.  Every `*.cases` file of the folder CASES; one file per subject.  A file holds
    listings and cases; blank lines separate them and there is no comment form (a case has `note`).
 
      listing NAME            the lines that follow, each `| ` and a line of the listing (`|` alone

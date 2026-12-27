@@ -1018,7 +1018,7 @@ Processor steane d=3 wires=[2,3)
   with_requires "spec lp:\n  requires n + m <= top\n" (fun () ->
     refused_with "a fact one short of the loop's last wire still refuses" "cannot establish a single code family"
       (fun () -> ignore (compile_facts "  lp()\n")));
-  (* OWNER DECISION 2026-10-03: global-only conjuncts of the program's requires reach every gadget *)
+  (* Owner decision 2026-10-03: global-only conjuncts of the program's requires reach every gadget *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     let r = compile_facts "  g()\n" in
     check "a global-only program fact decides a gadget's wire (the gadget has no requires)"

@@ -5,7 +5,7 @@
       artifacts, which Lean pins to its own pass chain.)
    2. The allocation contract (P6) holds on the ground unfolding at several
       parameter points, including a loop whose per-trip footprint depends on an
-      outer binder; and it FAILS on a hand-broken allocation (anti-vacuity).
+      outer binder; and it fails on a hand-broken allocation (anti-vacuity).
    3. P1 accepts the positive programs and refuses one negative control per
       defect class. *)
 

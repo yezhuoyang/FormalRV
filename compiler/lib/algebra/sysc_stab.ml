@@ -216,7 +216,7 @@ let anti_test (n : int) (sites : (int * Code.pauli) list) (p : row) : row -> boo
   if List.length sites <= sparse_limit && distinct_sites sites then fun r -> anti_sites r sites
   else fun r -> anticommutes n r p
 
-(* Rows use the Aaronson-Gottesman encoding: (x, z) = (1, 1) IS the letter Y,
+(* Rows use the Aaronson-Gottesman encoding: (x, z) = (1, 1) is the letter Y,
    so a row is a Hermitian Pauli product and its sign is its eigenvalue sign. *)
 (* Measure the observable (+1 or -1) * sites; return the outcome as an affine
    form (0 means the +1 eigenvalue of the signed observable). *)

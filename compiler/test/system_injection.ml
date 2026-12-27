@@ -1,5 +1,5 @@
 (* Complete public rot_to_ppm -> R1 -> R2 evidence for one positive T rotation.
-   Inspection expands actual emitted calls/loops and RETAINS runtime guard paths.
+   Inspection expands actual emitted calls/loops and retains runtime guard paths.
    It is neither an execution trace nor a strict resource certificate. *)
 open Formalrv_compile
 open Gexpr

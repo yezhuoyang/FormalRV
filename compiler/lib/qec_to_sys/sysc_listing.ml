@@ -738,12 +738,12 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
    sound only when the window [b, b + n) its call names, b the block argument and n the size
    of the helper's code (never a frame width), is exactly one block of that code.
 
-   WHICH HELPERS.  A round helper whose every check is a face of one planar patch of its block
+   Which helpers.  A round helper whose every check is a face of one planar patch of its block
    (Sysc_expand.local_round, read here from the declaration and the helper's phase) and whose listing body has a two-qubit gate that L1 passes
    by the exemption and not by a route (`walk_line`'s `on_exempt`: read from the listing).  A
    helper whose every gate has its route is not exempt, and its calls are not read here.
 
-   WHAT IS PROVED, for every call of such a helper, under the facts of the loops and dispatch
+   What is proved, for every call of such a helper, under the facts of the loops and dispatch
    arms around it and the unit's carried `requires` (its unquantified comparisons; for a data
    call they do not prove, also its quantified conjuncts `∀ v < h . x REL y`, each at the binders
    of the loops around the call whose trips are proved below h, and then the cases of the
