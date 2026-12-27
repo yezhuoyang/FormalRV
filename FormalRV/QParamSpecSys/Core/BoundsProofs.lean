@@ -233,9 +233,9 @@ theorem loadAt_cons (ts : List Task) (a : Task) (u : Nat) (r : Res) :
   simp only [loadAt_eq_sum, noBackground, Nat.zero_add, List.filter_cons]
   by_cases h : a.start ≤ u ∧ u < a.start + a.dur
   · rw [ite_eq_left (show (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using! h), ite_eq_left h]; simp
+          simp only [Bool.and_eq_true, decide_eq_true_eq]; exact h), ite_eq_left h]; simp
   · rw [ite_eq_right (show ¬ (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using! h), ite_eq_right h]; simp
+          simp only [Bool.and_eq_true, decide_eq_true_eq]; exact h), ite_eq_right h]; simp
 
 /-- `∑_{u<M} [s ≤ u < s+d] · w = w·d`, provided the window fits inside `[0, M)`.
 This is the whole "area" idea: a task's contribution to the total work is its demand counted once
