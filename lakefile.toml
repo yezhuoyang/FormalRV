@@ -31,6 +31,13 @@ moreLeanArgs = ["-M", "8000"]
 name = "FormalRVTest"
 globs = ["FormalRVTest.+"]
 
+# The statements `lake comparator` judges (comparator.json): `FormalRVChallenge/Statements/` states the
+# headline theorems with `sorry` for each proof, `FormalRVChallenge/Proofs/` binds each name to the
+# library's theorem. Outside the library because of the `sorry`s; not a default target.
+[[lean_lib]]
+name = "FormalRVChallenge"
+globs = ["FormalRVChallenge.+"]
+
 # The verified normaliser as a service for the OCaml compiler (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md
 # §3.6): `lake build nexpr_canon`, then `qppmc … --canon` talks to .lake/build/bin/nexpr_canon.
 # It imports only FormalRV.Core.Symbolic.Poly, so it links without Mathlib objects.

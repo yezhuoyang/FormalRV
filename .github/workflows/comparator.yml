@@ -1,0 +1,40 @@
+name: Comparator
+
+# `lake comparator` on the statements of FormalRVChallenge/ (FormalRVChallenge/README.md): each headline
+# statement is compared with what the library proves, the axioms are checked, and the kernel checks the
+# exported proofs again.
+#
+# Started by hand (Actions > Comparator > Run workflow). The comparator builds the modules under the
+# statements itself, inside its sandbox, and that takes longer than a push should hold a runner.
+on:
+  workflow_dispatch:
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v5
+      # The sandbox. Ubuntu 24.04 keeps unprivileged user namespaces from a program without an AppArmor
+      # profile, and bubblewrap needs them; the setting lifts that on this runner.
+      - name: bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The toolchain and Mathlib's build products only. No module of this repository is built here and no
+      # `.lake` of an earlier run is restored: the comparator starts from the checkout.
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: lake comparator
+        env:
+          # lakefile.toml stops a Lean worker at 8 GB; two workers fit the runner's 16 GB.
+          LEAN_NUM_THREADS: 2
+        run: lake comparator

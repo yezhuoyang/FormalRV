@@ -1,0 +1,21 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Core",
+  "solution_module": "FormalRVChallenge.Proofs.Core",
+  "theorem_names": [
+    "FormalRV.Headline.hoare_seq",
+    "FormalRV.Headline.hoare_range",
+    "FormalRV.Headline.qpe_prob_peak_bound",
+    "FormalRV.Headline.cuccaro_adder_correct_full",
+    "FormalRV.Headline.syndrome_circuit_implements_code",
+    "FormalRV.Headline.surgery_implements_logical_measurement",
+    "FormalRV.Headline.surgery_run_eq_source",
+    "FormalRV.Headline.surgery_runExtracted_eq_source",
+    "FormalRV.Headline.decode_reads_product",
+    "FormalRV.Headline.resource_sound",
+    "FormalRV.Headline.syscall_check_runs",
+    "FormalRV.Headline.longestPath_le_makespan",
+    "FormalRV.Headline.longestPath_attained",
+    "FormalRV.Headline.execution_meets_makespan"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

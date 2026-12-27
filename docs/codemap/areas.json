@@ -225,6 +225,15 @@
     "level": "layer"
   },
   {
+    "name": "Comparator statements",
+    "paths": "FormalRVChallenge/**, comparator.json",
+    "status": "active",
+    "purpose": "What `lake comparator` judges: FormalRVChallenge/Statements states headline theorems with `sorry` for each proof, FormalRVChallenge/Proofs gives each name the statement and proof of the library's theorem (`type_of%`), and comparator.json names the two modules, the theorems and the permitted axioms. The comparator checks that the statements agree, that only the three standard axioms are used, and that the kernel accepts the exported proofs. A library of its own (`FormalRVChallenge` in lakefile.toml), outside FormalRV because of the `sorry`s and not a default target.",
+    "add_here": "A further headline theorem: its statement in Statements/, the binding in Proofs/, its full name in comparator.json (FormalRVChallenge/README.md, \"Adding a theorem\"). A paper audit gets a file named after the paper and a configuration file of its own. No definitions and no proofs here.",
+    "entry_points": "lake comparator (Linux, bubblewrap); FormalRVChallenge/Statements/Core.lean; FormalRVChallenge/README.md",
+    "level": "layer"
+  },
+  {
     "name": "Passes: verified .qppm->.qec pass chain (current generation)",
     "paths": "FormalRV/Compile/Passes/*.lean, FormalRV/Compile/Passes/StreamZ/*.lean",
     "status": "core",
