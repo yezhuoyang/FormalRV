@@ -514,7 +514,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
         mulInputOf_eq_encodeReg A w bits numWin y _
           (by unfold ulookup_ctrl_idx; omega),
         QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
-  -- ── The swap: accumulator ↔ y-register ────────────────────────────────
+  -- The swap: accumulator ↔ y-register
   obtain ⟨hsw_acc, hsw_y, hsw_fr⟩ := accYSwap_apply A w bits s1 hinj
   rw [← hs2def] at hsw_acc hsw_y hsw_fr
   -- s2 is a window-step-invariant state for the second pass: y-register

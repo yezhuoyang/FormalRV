@@ -30,7 +30,7 @@ open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open FormalRV.QParamSpec.Basis (minusAt minusAt_update_self cnot_minusAt z_minusAt x_minusAt)
 open Matrix
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §12. The proof lane — obligations discharged
 
 Every theorem here carries the exact type of the `DJObligations` field it is named after, so the
@@ -40,7 +40,7 @@ not proved: there is no partial credit, and there is no `sorry` in this file.
 Read §11's ledger item 8 first.  Discharging a field here moves it out of that ledger and
 nowhere else; the four §8 payoff theorems stay statements about a hypothesis until the whole
 bundle is closed.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+-/
 
 /-- **Discharged — `DJObligations.loopsLiveSource`.**
 

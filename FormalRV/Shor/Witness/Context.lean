@@ -31,7 +31,7 @@ theorem witnessCtx_var (params : List (String × Nat)) (arrs : List (String × (
   simp only [witnessCtx, Ctx.lookupVar, natEnv, paramOf, List.find?_map, Option.map_map]
   cases h : params.find? (fun p ↦ p.1 == s) <;> simp [h, Function.comp_def]
 
-/-- ★ **Room above the data region gives the compilation's layout**: with `2·K` wires between the
+/-- **Room above the data region gives the compilation's layout**: with `2·K` wires between the
 end of the data region and `dim`, a pool of `K` sites and then `K` record slots fit (the layout
 premises `data ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma < dim` of the compilation
 theorems). -/

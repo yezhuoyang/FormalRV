@@ -178,7 +178,7 @@ theorem gSpan_split_is_satisfiable :
 
 /-! ## §6 The (p,g) carry is the ripple carry
 
-⭐ `CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
+`CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
 tree, but its `ensures` is written with `carryWord` — the MAJ3 ripple carry — not with `cWordPG`.
 This section is the identity that joins them, and it is the whole mathematical content of that
 composite.

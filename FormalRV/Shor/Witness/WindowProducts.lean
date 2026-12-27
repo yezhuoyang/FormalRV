@@ -77,7 +77,7 @@ theorem winExpH_of_ge {w mx j : ℕ} (m a : ℕ) (hj : mx ≤ j * w) :
     ring
   · rw [ite_eq_right hb, ite_eq_right (show ¬ b < m - j * w by omega)]; ring
 
-/-- ★ A window below `mx` is a power of the base `g^(2^(j*w)) mod N`. -/
+/-- A window below `mx` is a power of the base `g^(2^(j*w)) mod N`. -/
 theorem winProd_of_le {N w mx j : ℕ} (g h m a : ℕ) (hN : 1 < N) (hj : (j + 1) * w ≤ mx) :
     winProd g h N w mx m j a = (g ^ 2 ^ (j * w) % N) ^ (a % 2 ^ w) % N := by
   have h1 : (j + 1) * w = j * w + w := by ring
@@ -85,7 +85,7 @@ theorem winProd_of_le {N w mx j : ℕ} (g h m a : ℕ) (hN : 1 < N) (hj : (j + 1
   rw [winProd, winExpG_eq, hmin, winExpH_of_le m a hj, pow_zero, Nat.mod_eq_of_lt hN, mul_one,
     Nat.mod_mod, mul_comm, pow_mul, ← Nat.pow_mod]
 
-/-- ★ A window at or above `mx` is a power of the base `h^(2^(j*w - mx)) mod N`. -/
+/-- A window at or above `mx` is a power of the base `h^(2^(j*w - mx)) mod N`. -/
 theorem winProd_of_ge {N w mx j : ℕ} (g h m a : ℕ) (hN : 1 < N) (hj : mx ≤ j * w) :
     winProd g h N w mx m j a =
       (h ^ 2 ^ (j * w - mx) % N) ^ (a % 2 ^ min w (m - j * w)) % N := by

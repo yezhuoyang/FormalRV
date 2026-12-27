@@ -57,7 +57,7 @@ open FormalRV.QParam (elabAt isGround unitaryFrag)
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat in the scratch copy of this file for every
 -- verification run and errored every time; it is absent only so the shipped file is exit=0.
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §0. The spelling helpers, the placement lemma, and the bounded unrolling rule
 
 `v`, `n0`–`n2`, `gcall`, `ctrlIdx`, `targIdx` are `private def`s of
@@ -132,7 +132,7 @@ theorem lower_unrollAsc_ops {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env 
   rw [FormalRV.QParam.unrollAsc_succ]
   exact lower_seq_ops_right (lower_unrollAsc aenv hg p) (hlast p)
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §1. The bundle `GA`, and its introduction rules
 
 **Why a bundle and not four walks.**  The modexp body has to satisfy four predicates before
@@ -223,7 +223,7 @@ theorem GA_lowers {dim : Nat} (aenv : ArrEnv) {c : Circ} (h : GA c) (env : VarEn
     (c.toBaseCom aenv dim env off).isSome = true :=
   toBaseCom_isSome_of_comReady_ctrlFree aenv c h.2.2.2 h.2.2.1 env off
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §2. The ledger — twenty-five gadgets, `_defines` + `_elab_GA`
 
 `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
@@ -823,7 +823,7 @@ theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv
   exact lower_seq aenv (lower_measure aenv _ _ lenv off)
     (lower_cif aenv (lower_X aenv _ lenv off))
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §3. The program — groundness, the lowering, and the two slots -/
 
 /-- Reading a parameter through a loop binder that is not that parameter. -/
@@ -970,7 +970,7 @@ theorem shorProg_elab_is_not_ground_at_28 :
 theorem shorProg_elab_is_ground_at_29 :
     isGround (elabAt shorGenv [] 29 fuelProbeEnv FormalRV.QParamSpec.Programs.shor) = true := rfl
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §4. The slot pin -/
 
 /-- Type-level pin: this is exactly `shorSpec`'s first argument, not a lookalike. -/

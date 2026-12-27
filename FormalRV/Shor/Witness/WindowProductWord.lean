@@ -28,7 +28,7 @@ def winWord (g h N w mx m W y : ℕ) : ℕ :=
 theorem winProd_lt (g h N w mx m j a : ℕ) (hN : 0 < N) : winProd g h N w mx m j a < N :=
   Nat.mod_lt _ hN
 
-/-- ★ The product of `W ≥ 1` window products is below `N ^ W`. -/
+/-- The product of `W ≥ 1` window products is below `N ^ W`. -/
 theorem winWord_lt (g h N w mx m W y : ℕ) (hN : 0 < N) (hW : 0 < W) :
     winWord g h N w mx m W y < N ^ W := by
   calc winWord g h N w mx m W y ≤ ∏ _j ∈ range W, (N - 1) :=
@@ -49,14 +49,14 @@ private theorem sum_window_bits (w y : ℕ) (F : ℕ → ℕ) : ∀ W : ℕ,
     rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, decide_eq_true (mem_range.mp hb),
       Bool.true_and, Nat.add_comm b]
 
-/-- ★ The `g` exponents of all windows add up to the low `mx` bits of the word. -/
+/-- The `g` exponents of all windows add up to the low `mx` bits of the word. -/
 theorem sum_winExpG (w mx W y : ℕ) (hmx : mx ≤ W * w) :
     ∑ j ∈ range W, winExpG w mx j (y / 2 ^ (j * w) % 2 ^ w) = y % 2 ^ mx := by
   simp only [winExpG]
   rw [sum_window_bits w y (fun k => if k < mx then 2 ^ k else 0) W, sum_testBit_two_pow_lt,
     min_eq_right hmx]
 
-/-- ★ The `h` exponents of all windows add up to the bits `mx ≤ k < m` of the word, shifted. -/
+/-- The `h` exponents of all windows add up to the bits `mx ≤ k < m` of the word, shifted. -/
 theorem sum_winExpH (w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w) :
     ∑ j ∈ range W, winExpH w mx m j (y / 2 ^ (j * w) % 2 ^ w) = y / 2 ^ mx % 2 ^ (m - mx) := by
   have hhigh := sum_testBit_two_pow_lt (y / 2 ^ mx) (m - mx) (W * w - mx)
@@ -74,7 +74,7 @@ theorem sum_winExpH (w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w) :
   · rw [ite_eq_left hi, ite_eq_left (show mx + i < m by omega), mul_one]
   · rw [ite_eq_right hi, ite_eq_right (show ¬ mx + i < m by omega), mul_zero]
 
-/-- ★★ **The window products multiply out to the two-base power.** For windows that cover the
+/-- **The window products multiply out to the two-base power.** For windows that cover the
 `m`-bit exponent word (`mx ≤ m ≤ W*w`), modulo `N`. -/
 theorem winWord_mod (g h N w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w) :
     winWord g h N w mx m W y % N = g ^ (y % 2 ^ mx) * h ^ (y / 2 ^ mx % 2 ^ (m - mx)) % N := by
@@ -86,7 +86,7 @@ theorem winWord_mod (g h N w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w)
     ← prod_nat_mod, prod_mul_distrib, prod_pow_eq_pow_sum, prod_pow_eq_pow_sum,
     sum_winExpG w mx W y (hmx.trans hm), sum_winExpH w mx m W y hmx hm]
 
-/-- ★★ For an exponent word below `2^m`: `g^(y mod 2^mx) · h^(y / 2^mx)` modulo `N`. -/
+/-- For an exponent word below `2^m`: `g^(y mod 2^mx) · h^(y / 2^mx)` modulo `N`. -/
 theorem winWord_mod_of_lt (g h N w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w)
     (hy : y < 2 ^ m) :
     winWord g h N w mx m W y % N = g ^ (y % 2 ^ mx) * h ^ (y / 2 ^ mx) % N := by

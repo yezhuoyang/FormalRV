@@ -450,7 +450,7 @@ qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
     1  qclaInitG(n - 1, qa, qb, st, qz)          qz ⟵ generate word, width n-1
     2  qclaInitP(n, qa, qb, st)                  full width, from index 0 — unlike `qclaCompute`
     3  qclaCarry(n - 1, LGM, qb, st, qz, qx)     qz ⟵ the carries of (u, v)
-    4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ the sum.  ⭐ the answer is already here
+    4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ the sum.  the answer is already here
     5  qclaNotB(n - 1, qb, st)                   ═╗
     6  qclaInitP(n - 2, qa + st, qb + st, st)     ║ …and stages 5–8 exist only to clear `qz`,
     7  qclaComputeInv(n - 1, LGM, qa, qb, st, …)  ║ which they do without `v` — see §7 of

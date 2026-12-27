@@ -92,7 +92,7 @@ theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §9 What one G level computes
 
-⭐ §9's `up` arm is `gSpan_G_step` verbatim — the merge, the operand order and the widths all come
+§9's `up` arm is `gSpan_G_step` verbatim — the merge, the operand order and the widths all come
 from `CarryTreeBasis`, and everything here is about which wire holds what. -/
 
 /-- **Level 1 merges adjacent bits.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds

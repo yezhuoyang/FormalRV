@@ -686,7 +686,7 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
   measurePhase_call_lowers (dim := dim) (shorEnv m bits N aa ainv rec) venv F
     (.var "m") (.lit 0) (.var "rec") ((GExpr.var "rec").add (GExpr.var "m")) rfl
 
-/- ─────────────────────────────────────────────────────────────────────────────
+/-
    why each step is licensed (checked against the definitions, not the docstrings)
 
    1. `elab_call_idM` (Elab.lean:285) consumes one fuel and inlines the callee body with its
@@ -722,7 +722,7 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
    `envJ_m` (RowClose.lean:298) proves the same shape by `rfl` at a longer environment — but if
    elaboration balks, use `by exact measurePhase_call_lowers …` or
    `by simpa [nexpr_eval, shorEnv] using measurePhase_call_lowers …`.
-   ───────────────────────────────────────────────────────────────────────────── -/
+-/
 
 /-! # §6  The loop — `(R2_Residual)`, discharged
 

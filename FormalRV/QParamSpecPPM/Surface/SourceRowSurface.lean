@@ -63,7 +63,7 @@ structure SourceRow where
   probability : Option SExpr
   artifact : Row
 
-/-- ★ **The source's row in the artifact's definitions, beside the artifact's own row.** -/
+/-- **The source's row in the artifact's definitions, beside the artifact's own row.** -/
 def sourceRowOf (srcText artText unit : String) : Except String SourceRow := do
   let f ← FormalRV.QParamPPM.Parser.parseFile artText
   let [(_, artLines)] := f.specs.filter (·.1 == unit)

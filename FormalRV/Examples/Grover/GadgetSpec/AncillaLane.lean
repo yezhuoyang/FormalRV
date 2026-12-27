@@ -325,7 +325,7 @@ theorem groverA_band_is_empty_at_n_two (dim k s anc rec : Nat) :
 
 end GroverAncillaDiagonalLane
 
--- ── anti-vacuity witnesses I ran this pass (both green) ──────────────────────────────────────
+-- anti-vacuity witnesses I ran this pass (both green)
 -- `zeroAt_mcz_kick`'s hypotheses are jointly satisfiable at n=3, anc=3, j=0, cq=3, ct=2:
 example : (3:Nat) ≤ 3 ∧ (0:Nat) < 3 - 2 ∧ (2:Nat) = 0 + (3-1) ∧ (3+0 : Nat) ≠ 2 := by
   refine ⟨by omega, by omega, by omega, by omega⟩

@@ -42,7 +42,7 @@ open Matrix
 
 /-! ## §1  The two generic pieces. -/
 
-/-- the parsed record band, as wires.  ⚠ `Band.wires` adds `Ctx.recBase` for a `c`-space band,
+/-- the parsed record band, as wires.  `Band.wires` adds `Ctx.recBase` for a `c`-space band,
 while the gadget's own `cb` is already an absolute slot index, so the two line up exactly when
 `recBase = 0`. -/
 theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
@@ -57,9 +57,9 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     beq_self_eq_true, ite_eq_left, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
-/-! ## §2  ★★★★★★★★ the Born column, at an arbitrary block. -/
+/-! ## §2  the Born column, at an arbitrary block. -/
 
-/-- ★★★★★★★★ **the record band reads `e` with probability `1`.**
+/-- **the record band reads `e` with probability `1`.**
 
 Stated over an arbitrary `SpecBlock` whose `outcomes` line is the shared one, exactly as
 `MeasBasis.specTriple_of_expMeasure` is stated for the `ensures` column — so the two papers pay
@@ -98,7 +98,7 @@ theorem specOutcomes_of_expMeasure (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
     intro i hi
     have h := (emFold_bands EW CB RB N e f hEC hRC hER hE hR hC N (le_refl N) i hi).2.2
     rwa [ite_eq_left hi] at h
-  -- ★ the shared endgame, cited rather than re-derived.
+  -- the shared endgame, cited rather than re-derived.
   exact FormalRV.Audit.DeterministicOutcomes.specOutcomes_deterministic
     b de F c dim CB N e
     (Band.range Space.c (SExpr.var "cb") ((SExpr.var "cb").add emNE)) (SExpr.var "e")

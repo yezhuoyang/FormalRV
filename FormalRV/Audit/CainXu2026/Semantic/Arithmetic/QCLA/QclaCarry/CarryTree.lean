@@ -32,7 +32,7 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §17 The P inverse — the ancilla comes back to `|0⟩`
 
-⭐⭐ **nothing is re-computed here.**  `qclaPRoundsInv` runs the same levels as `qclaPRounds`, in
+**nothing is re-computed here.**  `qclaPRoundsInv` runs the same levels as `qclaPRounds`, in
 the opposite order, and each level is an involution — so the composite is the identity on `qx` by
 `Rail.downGate_ascGate_cancel`, with no reference to what the levels compute.  The G and C rounds
 in between never touch `qx`, which is why the cancellation still applies across them.
@@ -553,7 +553,7 @@ theorem cLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
     qclaCarry     P  ; G  ; C  ; P⁻¹
     qclaCarryInv  P  ; C⁻¹; G⁻¹; P⁻¹
 
-⭐⭐ **and the composite telescopes without any reference to what the levels compute.**  Read the
+**and the composite telescopes without any reference to what the levels compute.**  Read the
 concatenation `P G C P⁻¹ P C⁻¹ G⁻¹ P⁻¹` from the middle outwards: `P⁻¹P`, then `CC⁻¹`, then `GG⁻¹`,
 then `PP⁻¹`.  Four cancellations, two in each direction — which is why `Rail` needed both
 `downGate_ascGate_cancel` and `ascGate_downGate_cancel`, neither of which follows from the other.

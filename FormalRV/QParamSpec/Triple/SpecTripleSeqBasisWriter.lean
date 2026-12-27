@@ -394,7 +394,6 @@ theorem asWriter_of_ket {m : Assertion} {w : Writer} (h : m.ket = .w w) :
 /-- **The sequence rule for a basis-writer middle.**
 
     {pre} C1 {wmid}      {wmid} C2 {wpost}      ChainFrame
-    ─────────────────────────────────────────────────────
                   {pre} C1 ⨾ C2 {wpost}
 
 Mirrors `SpecTriple.seqBlind`'s spelling exactly (same block equations, same `underBinders`

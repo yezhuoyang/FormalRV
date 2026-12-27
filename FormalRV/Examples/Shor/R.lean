@@ -50,7 +50,7 @@ open FormalRV.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam.ExJK (hasToffoli)
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §1. The `R` clause, and what is known about it
 
 ### The clause, verbatim (`FormalRV/Examples/Shor/GadgetSpec.lean` §9)
@@ -149,7 +149,7 @@ theorem an_R_count_can_now_be_reached (P : CostExpr → Prop)
         ∧ P ce :=
   ⟨FormalRV.Examples.Shor.Spec.shorCE, FormalRV.Examples.Shor.Spec.shor_costSym_eq, hP⟩
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §2. The cost walk and the lowering, on the same term
 
 ### §2.1 The separating experiment, at the smallest possible term
@@ -266,7 +266,7 @@ the same circuit.  The recursion is exact for the `.CX`/`.CCX` lineage
 ≈3.5× at `n = 3`; the same divergence exists at `n = 1` and `n = 2`, and it is recorded beside
 `xCtrlCost`. -/
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §3. The two fold computations the `R` column will need
 
 **These are not a spec clause, and they are not a corrected `R_holds`.**  The first draft of
@@ -318,7 +318,7 @@ theorem nparH_band_costExpr_R0 (env : VarEnv) :
   rw [h, FormalRV.Examples.DJ.Spec.foldl_const_cliff]
   simp [List.length_range]
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §4. The **fourth** slot — `hRd` reduced to one membership fact, with no surrogate
 
 `shor_R_depth` (`FormalRV/Examples/Shor/GadgetSpec.lean` §6) is *"every pair of modexp trips shares the
@@ -379,7 +379,7 @@ theorem shor_R_depth_of_flag_in_multiplier (B : Circ)
     refine List.mem_cons_of_mem _ (List.mem_map.mpr ⟨look env "bits" + 1, hj, ?_⟩)
     omega
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §4b. **`hRd` is discharged** — the membership fact §4 left open is now a theorem
 
 `shor_R_depth_of_flag_in_multiplier`'s hypothesis `h` is one membership fact about the
@@ -595,7 +595,7 @@ theorem shorSpec_rdFilled_carries_the_circuit
     (hN : shor_N_moves_holds) :
     (shorSpec_rdFilled hBridge hA hR hN).prog = FormalRV.QParamSpec.Programs.shor := rfl
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §6. The ledger of this file
 
 | slot | obligation | status after this file |

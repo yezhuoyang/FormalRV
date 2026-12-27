@@ -104,10 +104,10 @@ theorem primes_seg : Seg 0 primes 2097133 := by
   simp only [primes, certs_def, List.map_append]
   exact ((((((((((((((((((((((((((((((((((((((((((seg_of_segB seg000).append (seg_of_segB seg001)).append (seg_of_segB seg002)).append (seg_of_segB seg003)).append (seg_of_segB seg004)).append (seg_of_segB seg005)).append (seg_of_segB seg006)).append (seg_of_segB seg007)).append (seg_of_segB seg008)).append (seg_of_segB seg009)).append (seg_of_segB seg010)).append (seg_of_segB seg011)).append (seg_of_segB seg012)).append (seg_of_segB seg013)).append (seg_of_segB seg014)).append (seg_of_segB seg015)).append (seg_of_segB seg016)).append (seg_of_segB seg017)).append (seg_of_segB seg018)).append (seg_of_segB seg019)).append (seg_of_segB seg020)).append (seg_of_segB seg021)).append (seg_of_segB seg022)).append (seg_of_segB seg023)).append (seg_of_segB seg024)).append (seg_of_segB seg025)).append (seg_of_segB seg026)).append (seg_of_segB seg027)).append (seg_of_segB seg028)).append (seg_of_segB seg029)).append (seg_of_segB seg030)).append (seg_of_segB seg031)).append (seg_of_segB seg032)).append (seg_of_segB seg033)).append (seg_of_segB seg034)).append (seg_of_segB seg035)).append (seg_of_segB seg036)).append (seg_of_segB seg037)).append (seg_of_segB seg038)).append (seg_of_segB seg039)).append (seg_of_segB seg040)).append (seg_of_segB seg041))
 
-/-- ★ The residue-system primes increase strictly. -/
+/-- The residue-system primes increase strictly. -/
 theorem primes_strict : primes.Pairwise (· < ·) := primes_seg.2.2
 
-/-- ★ An index is determined by its prime. -/
+/-- An index is determined by its prime. -/
 theorem primes_getD_inj : ∀ i < 20980, ∀ k < 20980,
     primes.getD i 0 = primes.getD k 0 → i = k := by
   intro i hi k hk h

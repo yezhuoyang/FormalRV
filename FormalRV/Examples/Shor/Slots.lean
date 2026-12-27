@@ -50,7 +50,7 @@ open FormalRV.QParam (elabAt isGround unitaryFrag)
 open FormalRV.Shor.ProgramAdapters.Denote (ShorCfg)
 open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §2. The post-`W6` vacuity audit
 
 ### §2.1 the surviving witness is a non-degenerate instance
@@ -117,7 +117,7 @@ satisfied by refusal.  The modexp cell's control is refused at `j ≥ m`, which 
 needs a bounded unrolling rule (`lower_unrollAsc_lt`) where `Norm.lean`'s ∀-`k` `lower_unrollAsc`
 is false of this program. -/
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §3. The modexp cell: it lowers and it costs
 
 ### §3.1 The cell is the frozen program's own -/
@@ -232,7 +232,7 @@ theorem shor_R_blocker_is_closed (dim : Nat) :
       (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) cellEnv 0 :=
   FormalRV.QParamSpec.cost_is_total_on_lowerable shorAenv dim _ cellEnv 0
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §4. Discharges
 
 ### §4.1 `shor_loopsLive_source` — the extra obligation of `FormalRV/Examples/Shor/GadgetSpec.lean` §8, proved
@@ -274,7 +274,7 @@ def ShorElabIsGround : Prop :=
 theorem shor_loopsLive_of_elab_isGround (h : ShorElabIsGround) : shor_loopsLive :=
   fun _ env _ => loopsRun_of_isGround _ (h env) shorAenv env
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §5. `shor_S_holds`, reduced to one named arrow
 
 `FormalRV/Examples/Shor/GadgetSpec.lean` §4 SC-S1 says the one declared difference between `shor_S` and `SPECS_SHOR.md` §I V0's
@@ -341,7 +341,7 @@ theorem shor_S_holds_of_railBridge (h : ShorRailBridge) : shor_S_holds := by
     _ ≤ p := hbound
     _ ≤ shorSuccessProb dim env C r' := h dim env hw C hC r' hOrd p hp
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
+/-!
 ## §6. The slot pin
 
 It is a function, not a `GadgetSpec`, as long as `hR` is in the argument list: `shor_R_holds` is

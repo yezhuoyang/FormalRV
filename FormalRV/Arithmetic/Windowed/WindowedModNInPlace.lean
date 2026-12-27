@@ -244,7 +244,7 @@ theorem windowedModNMulInPlace_correct (w bits a ainv N numWin y : Nat)
     intro i hi
     rw [h1F _ (by unfold inBlock; omega) (by omega)]
     exact mulInputOf_cuccaro_y_bit w bits numWin y i (by omega)
-  -- ── The swap: accumulator ↔ y-register (flag untouched) ────────────────
+  -- The swap: accumulator ↔ y-register (flag untouched)
   obtain ⟨hsw_acc, hsw_y, hsw_fr⟩ := accYSwap_apply cuccaroAdder w bits s1
     (fun i j _ _ h => cuccaroAdder_augendIdx_inj (1 + 2 * w) i j h)
   rw [← hs2def] at hsw_acc hsw_y hsw_fr

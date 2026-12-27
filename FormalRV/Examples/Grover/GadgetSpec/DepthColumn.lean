@@ -361,7 +361,7 @@ theorem groverRdepthFixed_sups_half :
 #verify_clean FormalRV.Examples.Grover.Spec.groverRdepthFixed_sups_half
 
 /-
-  -- residual ------------------------------------------------------------------------------------
+  -- residual
 
   Open, verbatim, after `intro n k s anc rec hn; refine ⟨grover_R_depth_sups n k s anc rec hn, ?_, ?_⟩`:
 
@@ -744,7 +744,7 @@ theorem grover_R_depth_at_n4_k1 :
 #verify_clean FormalRV.Examples.Grover.Spec.grover_R_depth_at_n4_k1
 
 /-
-  -- corrected residual ---------------------------------------------------------------------------
+  -- corrected residual
 
   The one goal this file leaves for `groverRdepthFixed`, closed in `FormalRV.Examples.Grover.Depth`
   (`groverRdepthFixed_holds`):
@@ -862,9 +862,7 @@ theorem grover_maxWidth_4_1_degenerate :
 #verify_clean FormalRV.Examples.Grover.Spec.grover_maxWidth_4_1_degenerate
 
 /-
-  ════════════════════════════════════════════════════════════════════════════════════════════════
   §H.  the surviving obligation, and the cheapest route to it
-  ════════════════════════════════════════════════════════════════════════════════════════════════
 
   Via §21 above, the whole gap is one goal:
 

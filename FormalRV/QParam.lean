@@ -10,7 +10,7 @@ import FormalRV.QParam.Unitary
 -- and `denote` rails, which is the reason `embed` cannot simply be deleted everywhere.
 import FormalRV.QParam.EmbedIsAMap
 
--- ── The worked exercises (16) ────────────────────────────────────────────────
+-- The worked exercises (16)
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.QParam.ExA_Reversible
 import FormalRV.QParam.ExB_HPhase

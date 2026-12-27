@@ -44,7 +44,7 @@ child be drafted: `Checked.embed` wants its child at `{cfg with dataOff := .add 
 which is `ctx.cfgAt (.add off shift)` — expressible without touching `Context` itself. -/
 def Context.cfgAt (ctx : Context) (off : GExpr) : Placement := ⟨ctx.ab, ctx.mb, ctx.ma, off⟩
 
-/-- ⚠ Definitionally the placement this file carried before the offset was freed, so every
+/-- Definitionally the placement this file carried before the offset was freed, so every
 client pinned at `.lit 0` — which is every client but `embed` — sees unchanged terms. -/
 def Context.cfg (ctx : Context) : Placement := ctx.cfgAt (.lit 0)
 
@@ -261,12 +261,12 @@ theorem adapt_out {ctx : Context} {sf : Nat} {st : Cursor} {src : Circ}
   · cases h
     exact ⟨rfl, rfl⟩
 
-/-- ★★ **the embed combinator.** A child drafted at `off + shift` becomes a parent at `off`
+/-- **the embed combinator.** A child drafted at `off + shift` becomes a parent at `off`
 carrying `Circ.embed shift`. Every quantitative summary is inherited unchanged: an embedding moves
 where the child's wires land, not how many records or how much error it costs — `recordStart`
 reads `mBase` and the cursor, never `dataOff`.
 
-⚠ This is the constructor that blocks whole-program Shor through the production route
+This is the constructor that blocks whole-program Shor through the production route
 (`shProgCtrlFree` contains exactly one `.embed`, inside its modmult loop). The semantics under it
 is `ScopedProgramBranches.Packet.embed`, proved long before this and never wired up; nothing new
 is assumed here. -/

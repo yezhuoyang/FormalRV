@@ -758,7 +758,6 @@ theorem gN_k1_grover_N_now_needs_only_k0
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k1_grover_N_now_needs_only_k0
 
 /-
-  ═══════════════════════════════════════════════════════════════════════════════════════════════
   assembly note for the lead
 
   Placement: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
@@ -775,7 +774,6 @@ theorem gN_k1_grover_N_now_needs_only_k0
   `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
   `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
   introduced.
-  ═══════════════════════════════════════════════════════════════════════════════════════════════
 -/
 
 
