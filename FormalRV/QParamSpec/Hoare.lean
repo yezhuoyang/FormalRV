@@ -145,7 +145,7 @@ end Triple
 /-- A state invariant is part of both sides, so sequence cannot drop physical validity. -/
 def InvariantTriple {dim : Nat} (valid P : Predicate dim) (C : BaseCom dim)
     (Q : Predicate dim) : Prop :=
-  {{ fun ρ ↦ valid ρ ∧ P ρ }} C {{ fun ρ ↦ valid ρ ∧ Q ρ }}
+  Triple (fun ρ ↦ valid ρ ∧ P ρ) C (fun ρ ↦ valid ρ ∧ Q ρ)
 
 theorem InvariantTriple.seq {dim : Nat} {valid P Q R : Predicate dim}
     {C₁ C₂ : BaseCom dim} (h₁ : InvariantTriple valid P C₁ Q)
