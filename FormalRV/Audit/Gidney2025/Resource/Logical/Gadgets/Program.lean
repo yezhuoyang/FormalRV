@@ -31,7 +31,7 @@ open FormalRV.QParam (elabAt)
 
 `gidney2025` is a `program` block, so it is absent from `gGadgets`.  The subject is
 `elabAt gGadgets aenv 64 env gProgC`, where `gProgC` is `prog_def` — the file's own program
-circuit.  A future agent must not reach for the `.call` shape: there is nothing to find, and
+circuit.  The `.call` shape does not apply: there is nothing to find, and
 there is therefore no `elab_call_idM` peel at the top.
 
 **But the circuit half is still symbolic here, and that is better than GE2021's §24 managed.**

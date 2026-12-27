@@ -516,7 +516,7 @@ all acquire an `H` on inlining.  **So no basis-state induction will ever reach t
 
 ⇒ Coherence for those four must come from the channel column — `PairChan`, and the named-κ vent
 phases in `CircPairRail` (`embedU_Rz_pair` → `ventCell_pair` → `ventCorrectAt_pair` →
-`ventLoop_pair`, built this session).  That is not a detour around M4; it is where M4 lands. -/
+`ventLoop_pair`).  That is not a detour around M4; it is where M4 lands. -/
 
 /-- **`H` splits the rails by construction.**  `denote` erases it, the FF lowering emits it.
     Both by `rfl`, so this is a fact about the definitions rather than about any particular state. -/

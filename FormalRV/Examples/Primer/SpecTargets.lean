@@ -84,8 +84,7 @@ example : (nparH_defs.map Prod.fst).contains "hIter" := by decide
 
 /-! **The 12 shared blocks are one obligation, not two.**  `primer.qppm` and `DJ.qppm`
 declare the same 13 unit names and 12 of the bodies are byte-identical.  Held to the artifacts by
-`rfl` rather than asserted in prose, because the handoff's "33 units" figure came from counting
-them file-by-file. -/
+`rfl` rather than asserted in prose: counting units file by file counts the shared blocks twice. -/
 
 /-- **The witness is `dim = 14` at `n = 1, base = 0`**, the least `dim` that the row's third
 conjunct `base + 13*n + 1 ≤ dim` admits there.  That conjunct reserves the wires the compiled

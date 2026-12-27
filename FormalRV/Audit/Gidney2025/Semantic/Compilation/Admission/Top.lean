@@ -109,8 +109,8 @@ theorem top_le_D (u : String → Nat) (N : FormalRV.Audit.Gidney2025.TopFramed.T
 
 open FormalRV.Audit.Gidney2025 in
 /-- **The program body is admitted, with the chain's call rule**, at call depth `12`: what
-the channel endpoint asks of the source, now proved at every parameter point meeting the row's
-layout instead of checked at one. -/
+the channel endpoint asks of the source, proved at every parameter point meeting the row's
+layout, not checked at one. -/
 theorem main_admitCall (u : String → Nat) (env : VarEnv)
     (hv : ∀ s, (GExpr.var s).eval env ae = u s) (N : TopFramed.TopNum u) (X : TopNumX u)
     (hD : u "recTop" ≤ D) :

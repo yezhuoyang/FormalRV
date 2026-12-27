@@ -39,7 +39,7 @@ wire the ket does not name is `|0⟩` — `mz_input_clean` proves that for any `
 lets the ancilla `measAnc` and the record `cb` enter `mz_lands_in_zero` clean.
 
 **Non-vacuity, twice.**  `mz_is_satisfiable` exhibits a point of the `requires`;
-`mz_vacuous_when_measAnc_out_of_range` shows the companion defect the handoff warned about: at
+`mz_vacuous_when_measAnc_out_of_range` shows the companion defect: at
 `dim ≤ measAnc` the channel is identically `0` and the writer arm holds for nothing
 (`WriterArmVacuity`), so a row stated without `hma` would be provable there and empty.
 
@@ -153,8 +153,8 @@ theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEn
   simp only [← Nat.cast_add, toI_natCast] at hq hcb hqc
   omega
 
-/-! ## §5 Small basis facts (restated locally — their home `Primer/StabArm.lean` sits on a
-broken import chain; see the session handoff) -/
+/-! ## §5 Small basis facts (restated locally: their home `Primer/StabArm.lean` imports modules
+this file does not) -/
 
 -- `setAt_ne` lives beside `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`.
 

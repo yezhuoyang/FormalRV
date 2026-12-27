@@ -3,8 +3,8 @@ import FormalRV.Compile.Lowering.Walk.Effect.EffectPortReturn
 import FormalRV.Compile.Lowering.Walk.PortPreparation
 import FormalRV.Compile.Artifact.ArtifactText
 
-/-! The production compiler formerly rejected this recursive measurement-only call because
-its stub invalidated a caller's T port. Check the inferred effect and actual emitted operand;
+/-! The regression: this recursive measurement-only call must compile, although its stub could
+invalidate a caller's T port. Check the inferred effect and actual emitted operand;
 the return theorem applies to every finite call derivation, not just witness n=2. -/
 namespace FormalRV.CompilerExportTests.RecursivePortPreservationChecks
 

@@ -674,9 +674,8 @@ end FormalRV.Audit.Gidney2025.HoareMzFramedRow
 
 /-! ## The parsed row with its Born column
 
-`mz_semantic` and `mz_parsed_contract` keep their declaration names in `HoareReadoutContracts`;
-they moved here from `HoareReadoutCore` because the framed row's family lemmas live in this
-module. -/
+`mz_semantic` and `mz_parsed_contract` are declared in the namespace `HoareReadoutContracts`;
+they are stated here because the framed row's family lemmas live in this module. -/
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutContracts
 

@@ -422,7 +422,7 @@ def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
     picks up `f i` and the input wire is reset.
 
     ∀ `dim`, ∀ wires (only pairwise-distinctness and range are assumed), ∀ assignment. This is
-    the `Layer-2` half of the handoff's "single biggest shared missing object": the same cell is the
+    the `Layer-2` half of an object three programs share: the same cell is the
     last line of `dj`, the last line of `grover` and the whole body of `measurePhase`.
 
     **And it now carries `hr0 : f r = false` — the record-starts-at-zero contract, as a

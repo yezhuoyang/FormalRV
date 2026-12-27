@@ -50,9 +50,9 @@ analysis (`SQIRPort.Shor_correct_var`) and the success bound `astShorProgram_cor
 namespace FormalRV.Shor.ProgramAdapters.DenoteU
 
 
--- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
--- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
--- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
+-- These modules are adapters in `ProgramAdapters`, outside the frozen layer
+-- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
+-- explicitly.
 open FormalRV.Shor.Program
 open FormalRV.SQIRPort
 open FormalRV.Shor.Program.GateLang

@@ -1190,7 +1190,7 @@ unreachable regardless of the arithmetic.
 `straightLine b`, and `modMulMCP`'s elaboration is not straight-line — `straightLine` rejects
 `.embed` through its `| _ => false` catch-all (`CircBaseComGateFragment.lean:178`), and the block
 contains its own `@ shift(bits)`.
-This is where the prior agent's "no `toBaseCom`-at-nonzero-offset transport" was a real gap — for
+This is where the missing `toBaseCom`-at-nonzero-offset transport is a real gap — for
 the channel.  It was never a gap for freshness (§12).  Cheapest repair: generalise
 `straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) from `straightLine` to a fragment closed
 under `.embed`, exactly as §12c did for `KF` via `kf_embed` — the `Gate` side already commutes

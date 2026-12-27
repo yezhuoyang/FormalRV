@@ -49,9 +49,9 @@ checked by the kernel.
 namespace FormalRV.Shor.ProgramAdapters.Denote
 
 
--- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
--- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
--- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
+-- These modules are adapters in `ProgramAdapters`, outside the frozen layer
+-- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
+-- explicitly.
 open FormalRV.Shor.Program
 open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
 open FormalRV.Shor.Program.GateLang

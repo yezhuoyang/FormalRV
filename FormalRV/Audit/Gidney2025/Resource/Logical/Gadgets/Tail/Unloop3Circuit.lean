@@ -754,8 +754,8 @@ theorem u3Total_cliff_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
   -- The leaf costs are left **folded**, on purpose.  `omega` does not reduce a structure
   -- projection, so `(ppCost w3).cliff` stays an opaque atom — which is exactly what is wanted:
   -- the identity is then linear in those atoms and `hpp` supplies the one fact relating them.
-  -- Unfolding them first (my earlier version) puts `2^w3` and `2^w3 − w3 − 1` into the system and
-  -- buys nothing, because the identity never needed to look inside either.
+  -- Unfolding them first puts `2^w3` and `2^w3 − w3 − 1` into the system and
+  -- buys nothing, because the identity never needs to look inside either.
   have hpp : 2 * (ppCost w3).cliff + 2 * (ppRelCost w3).cliff
       = cliffPPTotalN w3 + cliffPPTotalN w3 := by
     simp only [ppCost, ppRelCost, cliffPPTotalN]

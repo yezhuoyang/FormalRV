@@ -28,9 +28,9 @@ small sizes.
 namespace FormalRV.Shor.ProgramAdapters.Equiv
 
 
--- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
--- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
--- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
+-- These modules are adapters in `ProgramAdapters`, outside the frozen layer
+-- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
+-- explicitly.
 open FormalRV.Shor.Program
 open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
 open FormalRV.Framework FormalRV.Arithmetic
@@ -839,8 +839,8 @@ example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3] MapExpr.idM
 example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9] MapExpr.idM)
         = cRevRegSwapG 3 (.lit 0) (.lit 9) := by decide
 
-/-- `shorGadgets`'s `majChain` now uses `forRangeH`, matching `cuccaro_maj_chain`'s head-first
-    `seq` association — the last divergence between the library and this file is closed. -/
+/-- `shorGadgets`'s `majChain` uses `forRangeH`, matching `cuccaro_maj_chain`'s head-first
+    `seq` association. -/
 example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2] MapExpr.idM)
         = .forRangeH "k" (.lit 0) (.lit 3) (cMajBody 2) := by decide
 

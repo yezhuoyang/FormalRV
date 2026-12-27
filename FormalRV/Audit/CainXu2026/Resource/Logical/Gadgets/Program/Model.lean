@@ -68,9 +68,9 @@ def cxProgEnv : VarEnv :=
   , ("ancZone", 44), ("addrZone", 200), ("expWire", 300), ("recBase", 310), ("ctrlWire", 320)
   , ("dim", 4096), ("ehL", 0), ("recSlots", 64) ]
 
-/-- The program is not a gadget.  This is the control that stops a future agent spending a
-    session looking for `Circ.call "cainxu2026"`: `cxGadgets` does not contain it, and
-    `prog_def cxProgC` is the only handle on the program's circuit. -/
+/-- The program is not a gadget: `cxGadgets` does not contain `"cainxu2026"`, so there is no
+    `Circ.call "cainxu2026"` to look for, and `prog_def cxProgC` is the only handle on the
+    program's circuit. -/
 theorem cainxu2026_is_not_a_gadget :
     GadgetEnv.find cxGadgets "cainxu2026" = none := rfl
 

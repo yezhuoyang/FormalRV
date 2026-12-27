@@ -286,8 +286,7 @@ factors on the same wire, for which `PauliAlgebra.sameWireD?` asks no wire quest
 the merge fires with the empty witness too (`ccx_merge_is_witness_independent` below: 42 with
 `mergeCliffords []`), and on the degenerate operand list `CCX a a t` (the verifier's probe).  The
 witness matters only for mixed pairs (`X` against `Z` on possibly-equal wires), which do not arise
-within one Toffoli.  An earlier version of this docstring called the witness load-bearing here; it
-is not. -/
+within one Toffoli.  The witness is not load-bearing here. -/
 
 abbrev wireA : GExpr := .var "a"
 abbrev wireB : GExpr := .var "b"

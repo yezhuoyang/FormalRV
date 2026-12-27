@@ -222,7 +222,7 @@ The strength is available, and the three ingredients are named so the next step 
 So the read-off is: the band projector stabilises the final state (by `djFinal_rec`, wire by wire,
 via `Meaning.padBand_stabilises`), hence `trace (P ρ) = trace ρ = 1`.
 
-**And it is now proved** (§6b), by exactly that route. -/
+It is proved in §6b, by exactly that route. -/
 noncomputable def dj_S_parsed (dim : Nat) (env : VarEnv) : Prop :=
   ∀ C : BaseCom dim,
     (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv [] (FormalRV.Examples.DJ.Spec.djFuel env) env
@@ -581,10 +581,9 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
 
 /-! ## §T The transplant — the record's `A` field is the parse
 
-**This is the step the whole refactor is for, and it had never been taken.**  Forty-three
-obligations were "proved as a parse" while every one of the 42 `GadgetSpec` obligation fields still
-pointed at a hand-written Lean `def`.  A `*_parsed_holds` theorem sitting beside the record is not a
-migrated column — `the-obligation-must-BE-the-parse-not-a-lean-def` is exactly that distinction.
+The record's obligation field has to be the parse itself.  A `*_parsed_holds` theorem sitting
+beside a record whose field points at a hand-written Lean `def` is not a migrated column —
+`the-obligation-must-BE-the-parse-not-a-lean-def` is exactly that distinction.
 
 **Why it is not done in `FormalRV/Examples/DJ/GadgetSpec.lean`.**  `djSpec` lives there;
 `dj_A_parsed` lives here, in a module that imports it.  Re-pointing the field in place would be an import cycle.  A record
@@ -600,7 +599,7 @@ The types meet with nothing to adapt:
 `S`, `R_count` and `R_depth` are not re-pointed here and the reason is a shape mismatch, not a
 missing proof: `GadgetSpec.S` is `∀ dim, VarEnv → BaseCom dim → Prop` while `dj_S_parsed dim env`
 quantifies `∀ C` internally.  Re-pointing them needs a `C`-taking form of each parsed def, which is
-a refactor of those three definitions rather than a record update. -/
+a change of those three definitions rather than a record update. -/
 noncomputable def djSpecParsed : FormalRV.QParamSpec.GadgetSpec :=
   { FormalRV.Examples.DJ.Spec.djSpecProved with
     A       := dj_A_parsed

@@ -484,7 +484,7 @@ The draft's `S` summed over `phaseGood` (continued-fraction closeness).  §I V0'
 `r_found` (*the post-processor returns `r`*).  The two are not the same set and neither contains
 the other: `phaseGood` accepts `y = 0` and `y = 2^(m−1)`, from which no order is recovered.  With
 `phaseGood`, `shor_S` was satisfied by the identity channel — see `phaseGood`'s docstring and
-§11's census.  `shorSuccessProb` now uses `FormalRV.SQIRPort.r_found`, so the rail is the only
+§11's census.  `shorSuccessProb` uses `FormalRV.SQIRPort.r_found`, so the rail is the only
 declared difference from §I V0.
 
 **Bound shape.**  §I V0 / `shorProgram_succeedsU_relaxed` write `κ / (Nat.log2 N : ℝ)^4`;

@@ -233,8 +233,8 @@ set_option maxHeartbeats 2000000 in
     `k`-level plumbing is written once, and the difference enters as an `SExpr` `midE` together
     with its ℕ value `xtra`.
 
-An earlier version parametrised this by a `Bool` and put an `if` **inside the `SExpr`**.  It
-does not work, and the way it fails is worth recording: `hsum false` leaves
+Parametrising this by a `Bool`, with an `if` inside the `SExpr`, does not work, and the way it
+fails is worth recording: `hsum false` leaves
 `if false = true then … else …` unreduced inside the `SExpr`, so the `rw` that consumes the result
 fails with "did not find an occurrence of the pattern" and then prints a pattern that looks
 character-for-character like the goal.  An `SExpr` argument has to be an `SExpr`, not a decision

@@ -15,7 +15,7 @@ cleanliness `lookup_A`, the resource count and depth `lookup_R_count` and `looku
 `lookup_N`. `lookupSpec` assembles the record from `LookupObligations`; the obligations are stated here, not
 discharged. The proofs in the file are the compiled controls on the cost closed form, the fuel and the
 truncation traps, and the comparison with the earlier program `lookupProgOLD`, whose Z-basis release fails the
-coherent load (`lookupS_fails_at_the_old_lowering`); the program now uses the X-basis measured AND-uncompute
+coherent load (`lookupS_fails_at_the_old_lowering`); the program uses the X-basis measured AND-uncompute
 
 The parts, in order:
 

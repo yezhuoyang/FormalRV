@@ -3,7 +3,7 @@ import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Examples.CompilerExport.PowerAssociativityFixture
 
-/-! The native parser formerly compiled the right-associated power 2^3^2 as a 64-trip loop.
+/-! The regression: the right-associated power 2^3^2 must not compile to a 64-trip loop.
 Read the source and both actual emitted files independently, without expanding their loops. -/
 namespace FormalRV.CompilerExportTests.PowerAssociativity
 

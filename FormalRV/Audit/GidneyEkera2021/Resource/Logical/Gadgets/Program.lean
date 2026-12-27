@@ -85,8 +85,8 @@ theorem ge2021Ideal_is_not_a_gadget : GadgetEnv.find geGadgets "ge2021Ideal" = n
 /-- …and the program circuit is not already inlined: it still carries calls before elaboration. -/
 theorem geProgC_has_calls : Circ.hasCall geProgC = true := rfl
 
-/-! The generic width evaluator now lives in Resource.Chain, shared with gadget assertions.
-The existing regWidthN and regWidth_value_gen names and proof are unchanged. -/
+/-! The generic width evaluator `regWidth_value_gen` is in Resource.Chain, shared with the gadget
+assertions. -/
 
 /-! ### §24b The closed form — the eight `define`s the top line reads, and nothing invented -/
 

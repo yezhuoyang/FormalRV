@@ -42,7 +42,7 @@ give: an arbitrary per-cell action, and — for the outer loop — blocks whose 
 different widths (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width shrinks with `i`).
 
 Both are proved here from `MxLC_seq'`, and both are generic: nothing below mentions `lookupPP`.
-⇒ They belong upstream next to `MxLC`; they are here because that file is frozen for this session. -/
+They belong upstream next to `MxLC`. -/
 
 /-- prefix sum of the block widths. -/
 def wsum (w : Nat → Nat) : Nat → Nat

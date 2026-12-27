@@ -1271,7 +1271,7 @@ theorem mulInPlaceConst_resource_is_the_parse :
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
 /-! The obligation is read off disk by `qparmspec_def`, exactly as `ProgramProof.lean` does for
-the other 32.  `mulFromLowConst` is the 33rd `spec` in the artifact and had no binding until now. -/
+the other 32.  `mulFromLowConst` is the 33rd `spec` in the artifact; this is its binding. -/
 qparmspec_def cxMulFromLowReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "mulFromLowConst"
 

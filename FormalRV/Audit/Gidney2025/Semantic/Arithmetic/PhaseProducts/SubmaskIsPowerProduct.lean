@@ -231,7 +231,7 @@ theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae
       = ((ppProd addr mask n : Nat) : ℂ) := by
   rw [isSubmask_value_at mask addr n F c Ne Se Ae hN hS hA, subProd_eq_ppProd]
 
-/-! ## §3.  What `lookupPP` still needs — the list, so the next session does not re-derive it.
+/-! ## §3.  What `lookupPP` still needs
 
 Done here: the `define` bridge (§1, §2).  Available already, in the other paper's lane:
   * `SemanticProof.ppWhole_basis`  — `powerProduct`'s whole basis action
