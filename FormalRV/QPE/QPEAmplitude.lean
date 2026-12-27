@@ -95,7 +95,7 @@ theorem qpe_sum_eq_sum_phase_diff (m y : Nat) (θ : ℝ) :
 /-! ## Geometric-series closed form
 
 Each summand `exp(2πi · x · (θ - y/2^m))` is `z^x` where
-`z = exp(2πi · (θ - y/2^m))` (via `Complex.exp_nat_mul`). The sum is
+`z = exp(2πi · (θ - y/2^m))` (via `Complex.exp_natCast_mul`). The sum is
 then the standard finite geometric series
 
       ∑_{x=0}^{2^m - 1} z^x  =  (z^(2^m) - 1) / (z - 1)   if z ≠ 1,
@@ -117,7 +117,7 @@ theorem qpe_sum_summand_eq_pow (m y : Nat) (θ : ℝ) (x : Fin (2^m)) :
         ((θ : ℂ) - (y : ℂ) / (2^m : ℂ)))
         = (x.val : ℂ) * (2 * Real.pi * Complex.I *
                           ((θ : ℂ) - (y : ℂ) / (2^m : ℂ))) := by ring
-  rw [h_rearr, Complex.exp_nat_mul]
+  rw [h_rearr, Complex.exp_natCast_mul]
 
 /-- **qpe_sum as a sum of powers**: combines `qpe_sum_summand_eq_pow`
 over all `x : Fin (2^m)` and converts `Fin`-indexed sum to
@@ -197,14 +197,14 @@ theorem qpe_denom_norm (m y : Nat) (θ : ℝ) :
 
 /-- **Modulus of the numerator** `|z^(2^m) - 1|`, where
 `z = exp(2πi · (θ - y/2^m))`: equals `2 |sin(π · φ)|` with
-`φ = 2^m · θ - y`. Via `Complex.exp_nat_mul` to absorb the power into
+`φ = 2^m · θ - y`. Via `Complex.exp_natCast_mul` to absorb the power into
 the exponent, then the same identity used in `qpe_denom_norm`. -/
 theorem qpe_num_norm (m y : Nat) (θ : ℝ) :
     ‖(Complex.exp (2 * Real.pi * Complex.I *
                     ((θ : ℂ) - (y : ℂ) / (2^m : ℂ))))^(2^m) - 1‖
       = 2 * |Real.sin (Real.pi * qpe_phase_discrepancy m y θ)| := by
   unfold qpe_phase_discrepancy
-  rw [← Complex.exp_nat_mul]
+  rw [← Complex.exp_natCast_mul]
   rw [show ((2^m : ℕ) : ℂ) * (2 * Real.pi * Complex.I *
                                 ((θ : ℂ) - (y : ℂ) / (2^m : ℂ)))
         = Complex.I * ((2 * Real.pi * ((2^m : ℝ) * θ - (y : ℝ)) : ℝ) : ℂ) by
@@ -225,11 +225,12 @@ theorem qpe_denom_norm_eq_sin_phase_diff (m y : Nat) (θ : ℝ) :
     ‖Complex.exp (2 * Real.pi * Complex.I *
                    ((θ : ℂ) - (y : ℂ) / (2^m : ℂ))) - 1‖
       = 2 * |Real.sin (Real.pi * qpe_phase_discrepancy m y θ / (2^m : ℝ))| := by
-  rw [qpe_denom_norm]
-  congr 2
-  unfold qpe_phase_discrepancy
   have h2m : (2 : ℝ)^m ≠ 0 := by positivity
-  field_simp
+  have harg : Real.pi * (θ - (y : ℝ) / (2^m : ℝ))
+      = Real.pi * qpe_phase_discrepancy m y θ / (2^m : ℝ) := by
+    unfold qpe_phase_discrepancy
+    field_simp
+  rw [qpe_denom_norm, harg]
 
 /-- **Modulus / sine formula for `qpe_sum`**: the headline result of
 this section. In the non-degenerate case `z ≠ 1`, the geometric

@@ -181,7 +181,7 @@ theorem mem_rowSupportFrom (row : List Bool) :
         by_cases hb : b
         · simp only [rowSupportFrom, hb, ite_true]
           exact List.mem_cons_of_mem _ hmem
-        · simpa only [rowSupportFrom, hb, ite_false] using hmem
+        · simpa only [rowSupportFrom, hb, Bool.false_eq_true, ite_false] using hmem
 
 /-- Membership in `rowSupport`: exactly the indices reading `true`. -/
 theorem mem_rowSupport (row : List Bool) (j : Nat) :

@@ -124,9 +124,7 @@ theorem f_to_vec_CCX_prefix_12 (dim a b c : Nat)
   rw [show (update f c false) a = f a from update_neq f c a false hac]
   rw [show (update f c true) a = f a from update_neq f c a true hac]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 /-! ## CCX prefix: ... + T b (13 gates)
 
@@ -175,9 +173,7 @@ theorem f_to_vec_CCX_prefix_13 (dim a b c : Nat)
   rw [show (update f c false) b = f b from update_neq f c b false hbc]
   rw [show (update f c true) b = f b from update_neq f c b true hbc]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 /-! ## CCX prefix: ... + T c (14 gates)
 

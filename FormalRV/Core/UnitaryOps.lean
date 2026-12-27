@@ -324,7 +324,7 @@ theorem invert_X {dim : Nat} (q : Nat) :
     UCom.equiv (invert (X q : BaseUCom dim)) (X q) := by
   show pad_u dim q (rotation (-Real.pi) (-Real.pi) (-0))
         = pad_u dim q (rotation Real.pi 0 Real.pi)
-  congr 1
+  refine congrArg (pad_u dim q) ?_
   rw [neg_zero]
   unfold rotation
   ext i j
@@ -341,7 +341,7 @@ theorem invert_Y {dim : Nat} (q : Nat) :
     UCom.equiv (invert (Y q : BaseUCom dim)) (Y q) := by
   show pad_u dim q (rotation (-Real.pi) (-(Real.pi/2)) (-(Real.pi/2)))
         = pad_u dim q (rotation Real.pi (Real.pi/2) (Real.pi/2))
-  congr 1
+  refine congrArg (pad_u dim q) ?_
   unfold rotation
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -358,7 +358,7 @@ theorem invert_H {dim : Nat} (q : Nat) :
     UCom.equiv (invert (H q : BaseUCom dim)) (H q) := by
   show pad_u dim q (rotation (-(Real.pi/2)) (-Real.pi) (-0))
         = pad_u dim q (rotation (Real.pi/2) 0 Real.pi)
-  congr 1
+  refine congrArg (pad_u dim q) ?_
   rw [neg_zero]
   unfold rotation
   ext i j

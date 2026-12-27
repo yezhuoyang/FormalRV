@@ -112,9 +112,7 @@ theorem f_to_vec_H_CNOT_TDAG (dim b c : Nat) (hb : b < dim) (hc : c < dim)
   rw [show (update f c (f b)) c = f b from update_eq f c (f b)]
   rw [show (update f c (!f b)) c = !f b from update_eq f c (!f b)]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 /-! ## CCX prefix: H c; CNOT b c; T† c; CNOT a c
 
@@ -185,9 +183,7 @@ theorem f_to_vec_CCX_prefix_5 (dim a b c : Nat)
   rw [show (update f c (xor (!f b) (f a))) c = xor (!f b) (f a)
       from update_eq f c (xor (!f b) (f a))]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 /-! ## CCX prefix: ... + CNOT b c (6 gates)
 
@@ -268,9 +264,7 @@ theorem f_to_vec_CCX_prefix_7 (dim a b c : Nat)
   rw [show (update f c (f a)) c = f a from update_eq f c (f a)]
   rw [show (update f c (!f a)) c = !f a from update_eq f c (!f a)]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 /-! ## CCX prefix: ... + CNOT a c (8 gates, ends s2)
 
@@ -400,9 +394,7 @@ theorem f_to_vec_CCX_prefix_10 (dim a b c : Nat)
   rw [show (update (update f c true) b (xor (f b) (f a))) b = xor (f b) (f a)
       from update_eq _ b (xor (f b) (f a))]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; ring
-  · congr 1; ring
+  congrm ?_ • _ + ?_ • _ <;> ring
 
 
 end FormalRV.Framework

@@ -616,8 +616,8 @@ theorem PauliString.commutes_of_pointwise :
   | _, _, .nil => rfl
   | _, _, .cons hpq h => by
       have ih := PauliString.commutes_of_pointwise h
-      simp only [PauliString.commutes, PauliString.mul,
-        Pauli.commutes, decide_eq_true_eq] at hpq ih ⊢
+      simp only [PauliString.commutes, Pauli.commutes, decide_eq_true_eq] at hpq ih ⊢
+      simp only [PauliString.mul]
       rw [hpq, ih]
 
 /-- **[[4,2,2]] left/right disjoint-patch stabilizers commute pointwise**
