@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A hole in a checker (proof gate, VM, compiler)
+    url: https://github.com/yezhuoyang/FormalRV/security/advisories/new
+    about: Report privately a program or proof that is accepted and should be rejected.
+  - name: Questions and the tutorial
+    url: https://formalrv.org/start/
+    about: The 15-minute tutorial, the course and the exercises.
