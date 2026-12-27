@@ -2,6 +2,9 @@ name = "FormalRV"
 version = "0.1.0"
 defaultTargets = ["FormalRV"]
 testDriver = "FormalRVTest"
+# Mathlib is written in the module system of Lean (a `module` header in every file) and this library is
+# not yet. Without this line Lake warns once for every Mathlib module that every file imports.
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
