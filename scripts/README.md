@@ -56,7 +56,7 @@ request; the `build` job runs on pull requests and when started by hand.
 | `machine_admission/` | Static admission of a machine point (`admission.py`) and the schedule's span (`span_expr.py`), with tests on toy fixtures |
 | `vm_audits/` | Paper-input audits that the Python tests in `ftq_vm/` import |
 | [`cliffordt/`](cliffordt/README.md), [`noise/`](noise/README.md) | Clifford+T word certificates and their independent checks; the logical-noise counts of a `.qppm` |
-| `download_arxiv_latex_sources.py` | Fetch the audited papers' arXiv sources into `Library/`, which is not tracked |
+| `download_arxiv_latex_sources.sh` | Fetch the audited papers' arXiv sources into `Library/`, which is not tracked |
 
 ## Generators of tracked files
 
