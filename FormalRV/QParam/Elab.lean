@@ -1043,7 +1043,6 @@ theorem ground_of_elab :
         refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
             then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv m ((v, k) :: env) b)
             else .skip) (fun k => ?_) _
-        dsimp only
         cases hq : q.eval ((v, k) :: env) aenv
         · simp [isGround]
         · simp only [if_true, isGround, Bool.and_eq_true]
@@ -1640,7 +1639,6 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
             refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
                 then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
                 else .skip) (fun k => ?_) _
-            dsimp only
             cases hq : q.eval ((v, k) :: env) aenv
             · simp [isGround]
             · simp only [if_true, isGround, Bool.and_eq_true]
