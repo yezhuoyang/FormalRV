@@ -35,6 +35,7 @@ The notation follows *Software Foundations* and is on after `open FormalRV.QPara
 | `P ->> Q` | `Entails P Q`: every state satisfying `P` satisfies `Q` |
 | `C₁ ;; C₂` | `Com.useq C₁ C₂` |
 | `for k < n do C` | `C` for `k = 0, …, n - 1` in turn (a compound bound takes parentheses) |
+| `{{ P }} C {{ Q }} within[d] ε` | `Triple P C (Near d ε Q)`: `C` ends within `ε`, in the distance `d`, of a state satisfying `Q` ([Within.lean](Within.lean)) |
 
 The rules read as in a textbook:
 
@@ -63,10 +64,23 @@ example (h₁ : {{ P }} C₁ {{ M }}) (h₂ : {{ M }} C₂ {{ Q' }}) (hq : Q' ->
     {{ Q }}
 ```
 
+An approximate triple carries an error budget ([Within](Within.lean)). `{{ P }} C {{ Q }} within[d] ε` is
+the triple `{{ P }} C {{ Near d ε Q }}`, where `Near d ε Q` holds of the states within `ε` of `Q` in the
+distance `d`; the rules above apply to it unchanged, and a sequence adds the budgets of its commands:
+
+```lean
+theorem Triple.seq_within (h₁ : {{ P }} C₁ {{ Q }} within[d] ε₁) (hc : Contracts d C₂)
+    (h₂ : {{ Q }} C₂ {{ R }} within[d] ε₂) : {{ P }} (C₁ ;; C₂) {{ R }} within[d] (ε₁ + ε₂)
+theorem Triple.range_within (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat) (ε : ℝ)
+    (hc : ∀ k, k < n → Contracts d (cell k))
+    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }} within[d] ε) :
+    {{ I 0 }} (for k < n do cell k) {{ I n }} within[d] (n * ε)
+```
+
 The notation is sugar: every form unfolds to `Triple`, `Entails` and the rules of
 [Hoare.lean](../Hoare.lean).
 
-Files here: [Tactics](Tactics.lean) (tactics and decorated programs), [Parsed](Parsed.lean) (parsed assertions as predicates), [SourceRows](SourceRows.lean)
+Files here: [Tactics](Tactics.lean) (tactics and decorated programs), [Within](Within.lean) (approximate triples), [Parsed](Parsed.lean) (parsed assertions as predicates), [SourceRows](SourceRows.lean)
 (source-owned row judgments), [Cells](Cells.lean) (basis writers as cell predicates),
 [ActionOfCellStep](ActionOfCellStep.lean) (a basis row's cell step fixes the gate's classical action),
 [KrausForm](KrausForm.lean) (Kraus form of `c_eval`, its dual, complete positivity),
