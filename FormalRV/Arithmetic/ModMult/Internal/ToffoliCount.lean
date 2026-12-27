@@ -26,10 +26,10 @@ open FormalRV.Framework.Gate
 
 /-! ## §1. Zero-Toffoli leaves: the masked/const read preparations. -/
 
-@[simp] theorem tcount_cond_X_I (b : Bool) (q : Nat) :
-    tcount (cond b (Gate.X q) Gate.I) = 0 := by cases b <;> rfl
-@[simp] theorem tcount_cond_CX_I (b : Bool) (a c : Nat) :
-    tcount (cond b (Gate.CX a c) Gate.I) = 0 := by cases b <;> rfl
+@[simp] theorem tcount_ite_X_I (b : Bool) (q : Nat) :
+    tcount (if b then Gate.X q else Gate.I) = 0 := by cases b <;> rfl
+@[simp] theorem tcount_ite_CX_I (b : Bool) (a c : Nat) :
+    tcount (if b then Gate.CX a c else Gate.I) = 0 := by cases b <;> rfl
 
 theorem tcount_cuccaro_prepareConstRead (n q c : Nat) :
     tcount (cuccaro_prepareConstRead n q c) = 0 := by
