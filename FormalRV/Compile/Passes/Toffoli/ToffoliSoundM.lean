@@ -52,10 +52,8 @@ theorem vWord_asX {N : PLayout} {dc lw : Nat} {vctx : VContext} {t : LFactor} {w
       rw [hN] at h
       simp only at h ⊢
       split_ifs at h with hh
-      · rw [ite_eq_left hh]
-        simp only [Option.some.injEq, Prod.mk.injEq, true_and] at h ⊢
+      · simp only [hh, and_self, ↓reduceIte, Option.some.injEq, Prod.mk.injEq, true_and] at h ⊢
         exact h.2
-      all_goals first | done | (cases h)
 
 variable {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc k : Nat} {π : Protocol}
   {ck : String → Nat} {πm : ProtocolM}
