@@ -107,12 +107,12 @@ structure Row where
   unspecified : Bool
 
 /-- The `define` names a bound and a `given` clause mention that a table does not bind. -/
-def boundUnresolved (de : DefEnv) (bound : Option SExpr) (given : Option (Band × SExpr)) :
+def boundUnresolved (de : DefEnv) (bound : Option SExpr) (givenClause : Option (Band × SExpr)) :
     List String :=
   let nb : SpecParse.Names := match bound with
     | some e => SpecParse.namesE e
     | none => {}
-  let ng : SpecParse.Names := match given with
+  let ng : SpecParse.Names := match givenClause with
     | some g => SpecParse.namesBand g.1 ++ SpecParse.namesE g.2
     | none => {}
   ((nb ++ ng).apps.eraseDups).filter (fun x ↦ !(de.map Prod.fst).contains x)

@@ -48,6 +48,7 @@ theorem mix_cons_zero (c0 : Config) (L : List (State d)) :
     mix (c0.with (0 : Q d) :: L) = mix L := by
   funext c; rw [mix_cons]; split <;> simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Two branches with equal configurations add. -/
 theorem mix_cons_cons_same (c0 : Config) (x y : Q d) (L : List (State d)) :
     mix (c0.with x :: c0.with y :: L) = mix (c0.with (x + y) :: L) := by
@@ -92,6 +93,7 @@ theorem Kernel.map_zero {K : Kernel d} (hK : K.Additive) {c : Config} {p : Confi
 noncomputable def Kernel.weight (K : Kernel d) (c' : Config) (c : Config) (q : Q d) : Q d :=
   ((K c).map fun p ↦ if p.1 = c' then p.2 q else 0).sum
 
+set_option backward.isDefEq.respectTransparency false in
 theorem mix_apply (K : Kernel d) (s : State d) (c' : Config) :
     mix (K.apply s) c' = K.weight c' s.config s.quantum := by
   simp only [mix, Kernel.apply, Kernel.weight, List.map_map, Function.comp_def,

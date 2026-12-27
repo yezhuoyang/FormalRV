@@ -389,10 +389,8 @@ theorem core (K K' ρ : Matrix d d ℂ) (hZ : K * W.Z = W.Z * K) (hA : K * W.A =
       comm_conjTranspose W.Pi0_herm hKPi, mul_assoc]
   have hA' : W.A * Kᴴ = Kᴴ * W.A := comm_conjTranspose W.herm_A hA
   have hY : sand K (ρ + W.A * ρ * W.A) = sand K ρ + W.A * sand K ρ * W.A := by
-    rw [sand_add]
-    congr 1
-    show K * (W.A * ρ * W.A) * Kᴴ = W.A * (K * ρ * Kᴴ) * W.A
-    exact sand_conj K W.A W.A ρ hA hA'
+    have hc : sand K (W.A * ρ * W.A) = W.A * sand K ρ * W.A := sand_conj K W.A W.A ρ hA hA'
+    rw [sand_add, hc]
   rw [h1, W.split_sum, sand_smul]
   have h2 : sand K ((W.P * W.Pi0) * (ρ + W.A * ρ * W.A) * (W.Pi0 * W.P))
       = (W.P * W.Pi0) * (sand K (ρ + W.A * ρ * W.A)) * (W.Pi0 * W.P) :=

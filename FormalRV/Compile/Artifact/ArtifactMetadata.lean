@@ -169,14 +169,14 @@ theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) 
   · rcases target with ⟨params, witness, codes, declarations, gadgets, formals, q, c, a, program, totals⟩
     rcases source with ⟨sourceParams, sourceGadgets, sourceQ, sourceC, sourceBody, sourceCode, sourceWitness⟩
     cases codes with
-    | nil => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte]
+    | nil => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
     | cons code rest =>
       cases rest with
       | cons other rest =>
-          simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte]
+          simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
       | nil =>
         cases sourceBody with
-        | none => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte]
+        | none => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
         | some body =>
           cases he : TargetExecution.expand gadgets syntaxBudget callFuel
               (CheckedExecution.targetContext env) program.spine with

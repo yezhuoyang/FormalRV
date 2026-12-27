@@ -37,6 +37,7 @@ private theorem surgeryIndex_zero (i : Fin (2 ^ 0)) (a : Fin 2) :
   fin_cases i
   fin_cases a <;> rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Splitting the data's low bit commutes with adjoining its highest carrier bit. -/
 theorem surgeryIndex_succ (n : Nat) (i : Fin (2 ^ n)) (low a : Fin 2) :
     surgeryIndex (n + 1) (finProdFinEquiv (i, low), a) =

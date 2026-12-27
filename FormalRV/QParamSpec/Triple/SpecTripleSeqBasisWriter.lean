@@ -69,6 +69,7 @@ theorem sum_outerOf_labelOf_apply (dim : Nat) (coef : Fin (2 ^ dim) → Fin (2 ^
     mul_one, mul_zero, ite_and]
   simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Every matrix is a sum of basis pairs** with its own entries as coefficients. -/
 theorem expand_outerOf (dim : Nat) (ρ : DensityMat dim) :
     ρ = ∑ i, ∑ j, ρ i j • outerOf dim (labelOf dim i) (labelOf dim j) := by

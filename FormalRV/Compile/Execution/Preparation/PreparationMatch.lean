@@ -146,6 +146,7 @@ noncomputable def sourceLeaf (model : OperatorModel d) (code : CodeBlock)
       (ExecutionLaws.sourceLeaf model code state.quantum.ports.addressing ctx program (lower state)).map
         (List.map (lift state.quantum.ports))
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem ordinary_lift (model : OperatorModel d) (code : CodeBlock)
     (decls : List (String × String × Nat)) (services : DeliveryModel d) (ports : Ports)
     {before after : Records} {source : SourceExecution.Action} {target : TargetExecution.Action}

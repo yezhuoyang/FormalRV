@@ -42,6 +42,7 @@ def exactOps : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) →
       Matrix.reindex finProdFinEquiv finProdFinEquiv
         (Matrix.kroneckerMap (· * ·) (exactOps n (fun i ↦ f (i + 1))) (exactPauli (f 0)))
 
+set_option backward.isDefEq.respectTransparency false in
 theorem exactOps_correct (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
     (exactOps n f).map GaussianInt.toComplex = FormalRV.PauliRotation.opsMat n f := by
   induction n generalizing f with
@@ -80,6 +81,7 @@ variable {S L P : Type*} [Fintype S] [Fintype L] [Fintype P]
 def exactOrbit (address : S × L → P) : Matrix P L GI :=
   ∑ s, fun p l ↦ if p = address (s, l) then 1 else 0
 
+set_option backward.isDefEq.respectTransparency false in
 theorem exactOrbit_correct (address : S × L → P) :
     (exactOrbit address).map GaussianInt.toComplex = orbitSum address := by
   ext p l
@@ -93,6 +95,7 @@ def physicalOrbit (physical : Matrix P P GI) (address : S × L → P) : Matrix P
 def orbitLogical (address : S × L → P) (logical : Matrix L L GI) : Matrix P L GI :=
   fun p l ↦ ∑ s, ∑ j, if p = address (s, j) then logical j l else 0
 
+set_option backward.isDefEq.respectTransparency false in
 theorem physicalOrbit_correct (physical : Matrix P P GI) (address : S × L → P) :
     physicalOrbit physical address = physical * exactOrbit address := by
   funext p l
@@ -102,6 +105,7 @@ theorem physicalOrbit_correct (physical : Matrix P P GI) (address : S × L → P
   intro s _
   simp [mul_ite]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem orbitLogical_correct (address : S × L → P) (logical : Matrix L L GI) :
     orbitLogical address logical = exactOrbit address * logical := by
   funext p l
@@ -132,6 +136,8 @@ def logicalWord (k : Nat) (kind : FormalRV.PPM.Prog.PKind) (index : Nat) : Pauli
 structure Witness (code : CodeBlock) where
   orbitCount : Nat
   address : Fin orbitCount × Fin (2 ^ code.k) → Fin (2 ^ code.n)
+
+variable {code : CodeBlock}
 
 def Witness.Valid (w : Witness code) : Prop :=
   0 < w.orbitCount ∧ Function.Injective w.address ∧

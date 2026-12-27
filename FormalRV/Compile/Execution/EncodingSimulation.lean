@@ -43,6 +43,7 @@ private theorem collect_map (f : Instrument.Step α) (g : Instrument.Step β)
       cases hf : f state <;> cases ht : Instrument.collect f rest <;>
         simp [Except.map, List.map_append]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem run_natural (logical : Instrument.LeafAlgebra (Matrix L L ℂ))
     (physical : Instrument.LeafAlgebra (Matrix P P ℂ)) (E : Matrix P L ℂ)
     (leaf : Instrument.Context → QParamPPMAST → Prop)
