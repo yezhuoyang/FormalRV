@@ -34,7 +34,7 @@ theorem reverse_complete (c : Certificate ports) (i : Fin sourceWidth) (slot : F
   | some j =>
     have hj := reverse_sound ports slot j hr
     have he := c.injective j i slot hj h
-    simpa only [he] using! hr
+    simp only [he]
 
 def swap : Fin sourceWidth ⊕ Fin storageWidth → Fin sourceWidth ⊕ Fin storageWidth
   | .inl i => match ports i with
@@ -62,6 +62,10 @@ def exchange (c : Certificate ports) : Equiv.Perm (Fin sourceWidth ⊕ Fin stora
   left_inv := involutive ports c
   right_inv := involutive ports c
 
+/-- The exchange acts as `swap`. -/
+theorem exchange_apply (c : Certificate ports) (value : Fin sourceWidth ⊕ Fin storageWidth) :
+    exchange ports c value = swap ports value := rfl
+
 def permutation (c : Certificate ports) : Equiv.Perm (Fin (sourceWidth + storageWidth)) :=
   (finSumFinEquiv.symm.trans (exchange ports c)).trans
     ((Equiv.sumComm _ _).trans
@@ -73,7 +77,7 @@ def selected (i : Fin sourceWidth) : Fin (sourceWidth + storageWidth) :=
 theorem placed (c : Certificate ports) (i : Fin sourceWidth) :
     permutation ports c (i.castAdd storageWidth) = selected ports i := by
   cases hi : ports i <;>
-    simp [permutation, exchange, swap, selected,
+    simp [permutation, exchange_apply, swap, selected,
       PartialLogicalShadow.selection, hi, Equiv.trans_apply, finSumFinEquiv]
 
 theorem hidden_placed (c : Certificate ports) (slot : Fin storageWidth) :
@@ -83,7 +87,7 @@ theorem hidden_placed (c : Certificate ports) (slot : Fin storageWidth) :
         | some i => i.natAdd storageWidth
         | none => slot.castAdd sourceWidth) := by
   cases hr : reverse ports slot <;>
-    simp [permutation, exchange, swap, hr, Equiv.trans_apply, finSumFinEquiv]
+    simp [permutation, exchange_apply, swap, hr, Equiv.trans_apply, finSumFinEquiv]
 
 def layout (c : Certificate ports) : LogicalSubsystem.Certificate (selected ports) :=
   ⟨permutation ports c, placed ports c⟩

@@ -62,8 +62,8 @@ noncomputable def insert (ports : Fin sourceWidth → Option (Fin storageWidth))
 
 theorem insert_run (ports : Fin sourceWidth → Option (Fin storageWidth))
     (ρ : Matrix (Fin (2 ^ (support ports).length)) (Fin (2 ^ (support ports).length)) ℂ) :
-    (insert ports).run ρ = encodeDensity (inclusion ports) ρ := by
-  simp [insert, Kraus.run, encodeDensity]
+    (insert ports).run ρ = encodeDensity (inclusion ports) ρ :=
+  Fin.sum_univ_one fun _ ↦ inclusion ports * ρ * (inclusion ports).conjTranspose
 
 noncomputable def observation (c : Certificate ports)
     (full : BlockEncoding.Certificate P (Fin (2 ^ storageWidth))) :=

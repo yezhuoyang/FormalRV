@@ -53,9 +53,9 @@ def generate : (fuel : Nat) → (left right : List Prog) → Option (Compared le
             rw [readPrefix_sound left p rest lp, readPrefix_sound right q other rq]
             exact .protocol pair tail)
       | _, _ =>
-          match left, right with
+          (match left, right with
           | .stmt (.alloc .logical a) :: .stmt da :: rest,
-              .stmt (.alloc .logical b) :: .stmt db :: other =>
+              .stmt (.alloc .logical b) :: .stmt db :: other => do
               let species ← preparation a da
               if delivered : db = LocalLowering.delivery species.1 b then
                 if bands : FramedOperandNormalization.band a =
@@ -70,7 +70,7 @@ def generate : (fuel : Nat) → (left right : List Prog) → Option (Compared le
               let pair ← PrimitiveSyntaxComparison.generate a b
               let tail ← generate fuel rest other
               return .primitive pair tail
-          | _, _ => none
+          | _, _ => none)
 
 def Compared.budget : Compared left right → Nat
   | .nil => 1
@@ -82,7 +82,7 @@ theorem delivery (ctx : TargetExecution.Context) (species : MagicSpecies) (band 
       .ok (.atom (.preparation species ctx.logicalFamily
         ((offsetBand ctx.frame.logical band).at ctx.environment))) := by
   cases species <;> simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
-    LocalLowering.delivery, Environment.eval, nexpr_eval] <;> rfl
+    LocalLowering.delivery, Environment.eval, nexpr_eval] <;> exact ⟨(), rfl⟩
 
 structure Certificate (d : Compared left right) (code : CodeBlock)
     (decls : List (String × String × Nat)) (gadgets : List Gadget) (fuel : Nat)

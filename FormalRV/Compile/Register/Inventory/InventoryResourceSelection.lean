@@ -38,7 +38,6 @@ theorem block_injective (h : check code width place inventory species family ban
     Function.Injective (block h) := by
   intro i j he
   have ha := congrArg (fun k : Fin (addresses inventory).length ↦ (addresses inventory)[k]) he
-  dsimp only at ha
   rw [block_exact, block_exact] at ha
   exact Fin.ext (Nat.add_left_cancel (congrArg Prod.snd ha))
 

@@ -59,11 +59,13 @@ theorem onPort_family {P : Type} [Fintype P] [DecidableEq P] (A : Matrix P P ℂ
   | succ count ih =>
     refine Fin.cases ?_ (fun j ↦ ?_) port
     · simp [BlockEncoding.onPort, family, family_one]
+      rfl
     · have hz : (0 : Fin (count + 1)) ≠ j.succ := by
         intro h
         have hh := congrArg Fin.val h
         simp at hh
       simp [BlockEncoding.onPort, family, ih, hz]
+      rfl
 
 theorem family_ops (width count : Nat) (f : Nat → Pauli) :
     (family count (fun p ↦ opsMat width (fun i ↦ f (width * p.val + i)))).submatrix
@@ -122,9 +124,9 @@ theorem onPort_smul {P : Type} [Fintype P] [DecidableEq P] (scalar : ℂ)
   | zero => exact Fin.elim0 port
   | succ count ih =>
     refine Fin.cases ?_ (fun j ↦ ?_) port
-    · simp only [BlockEncoding.onPort, Fin.cases_zero, Matrix.smul_kronecker]
+    · simp only [BlockEncoding.onPort, Matrix.smul_kronecker]
       rfl
-    · simp only [BlockEncoding.onPort, Fin.cases_succ, ih, Matrix.kronecker_smul]
+    · simp only [BlockEncoding.onPort, ih, Matrix.kronecker_smul]
       rfl
 
 open SignedPauliMatrix AddressedPauliMatrix

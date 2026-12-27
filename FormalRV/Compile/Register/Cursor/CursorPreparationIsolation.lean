@@ -39,12 +39,11 @@ theorem checked_unaffected (code : CodeBlock) (dataCapacity sourceWidth : Nat) (
     ¬(port.1 = ports.family ∧ ports.next ≤ port.2.1 ∧
       port.2.1 < ports.next + arity species) := by
   have hw := List.all_eq_true.mp h wire.val (List.mem_range.mpr wire.isLt)
-  simp [replaced, outside, bound, inBand, Ports.band] at hw
   intro bad
-  rcases hw with different | earlier | later
-  · exact different bad.1
-  · omega
-  · omega
+  have hrep : replaced dataCapacity destination (arity species) wire.val = false :=
+    decide_eq_false outside
+  have hin : inBand ports.family (ports.band species) port = true := decide_eq_true bad
+  simp [hrep, bound, hin] at hw
 
 theorem fresh_band_suffices (code : CodeBlock) (dataCapacity sourceWidth : Nat) (ports : Ports)
     (species : MagicSpecies) (destination : Nat)
@@ -64,8 +63,8 @@ theorem fresh_band_suffices (code : CodeBlock) (dataCapacity sourceWidth : Nat) 
       · exact fun h ↦ hf h.1
       · omega
     simp only [Option.map_some, Option.getD_some, Bool.or_eq_true, Bool.not_eq_true',
-      inBand, Ports.band, decide_eq_false_iff_not]
-    exact Or.inr hn
+      inBand, Ports.band]
+    exact Or.inr (decide_eq_false hn)
 
 #verify_clean checked_unaffected
 #verify_clean fresh_band_suffices

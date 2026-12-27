@@ -482,7 +482,6 @@ theorem Wiring.lifts_reset0 (ω : Wiring m m2) {e : Fin m2} {w : Fin m} (he : ω
 /-- Stop carrying the source wire `w`. -/
 def Wiring.killSrc (ω : Wiring m m2) (w : Fin m) : Wiring m m2 :=
   ⟨fun e ↦ if ω.src e = some w then none else ω.src e, fun e f v h1 h2 ↦ by
-    simp only at h1 h2
     split at h1
     · cases h1
     · split at h2
@@ -1114,10 +1113,11 @@ theorem carrier_channel (dc lw : Nat) (sp : FormalRV.QParamPPM.MagicSpecies) (sl
   rw [← bits.symm_apply_apply i, ← bits.symm_apply_apply j]
   generalize bits i = x
   generalize bits j = y
-  rw [prepW_apply hW]
-  simp only [Carrier.targetChannel, ObservedPreparationExecution.LogicalCarrier.carrier,
-    deliver_eq_replace, replace, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, partialTrace,
-    pureDensity, Carrier.prepared, Matrix.one_mulVec]
+  rw [prepW_apply hW, Carrier.channel_correct]
+  simp only [Carrier.sourceChannel, replace, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    partialTrace, pureDensity]
+  simp only [ObservedPreparationExecution.LogicalCarrier.carrier, Carrier.prepared,
+    Matrix.one_mulVec]
   change (∑ a, ρ (p.symm ((p (bits.symm x)).1, a)) (p.symm ((p (bits.symm y)).1, a))) *
       (ket sp (p (bits.symm x)).2 * star (ket sp (p (bits.symm y)).2)) = _
   rw [hport x, hport y]

@@ -27,6 +27,7 @@ theorem logicalSplit_zero {k : Nat} (hk : 0 < k) (i : Fin 2) :
     logicalSplit hk (0, i) = CanonicalDelivery.slot hk i := by
   apply Fin.ext
   simp [logicalSplit, finProdFinEquiv, CanonicalDelivery.slot]
+  rfl
 
 variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 

@@ -179,7 +179,7 @@ theorem every_node (accepted : check source target roots owner root = true)
     (member : p ∈ NativePlanCoverage.nodes root) :
     localCheck source target roots owner p = true := List.all_eq_true.mp accepted p member
 
-variable {code : CodeBlock}
+variable {code : String}
 
 theorem checked_cursor (accepted : localCheck source target roots owner p = true)
     (sourceCall : p.step.source = .call name sourceArgs placement)

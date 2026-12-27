@@ -403,7 +403,9 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
           _ = _ := (mul_assoc _ _ _).symm)
   | ite guard _ _ ht hf =>
       simp only [Bound] at ht hf ⊢
-      split <;> assumption
+      split
+      · exact ht
+      · exact hf
   | forRange _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
       exact hc.fold List.nodup_range ih
   | forRange_exact _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>

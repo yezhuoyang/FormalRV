@@ -152,7 +152,6 @@ theorem range_return (env : Environment) (binder : String) (lo hi)
       exact ⟨input, present, scoped_delta delta shape⟩) final member
   have executed := Execution.range env binder lo hi (fromScoped offset above newer)
     (fun i ↦ (nodes i).records) transitions
-  dsimp only at executed
   rw [last] at executed
   exact executed.tracks (initial (nodes 0) input)
 
