@@ -2,9 +2,10 @@
 
 [QParamSpec](../README.md) · [Conventions](../../../docs/reference/CONVENTIONS.md)
 
-A triple `Triple P C Q` ([Hoare.lean](../Hoare.lean)) states that every input state satisfying `P` is
-sent by the command's density semantics `c_eval C` to a state satisfying `Q`; preparation,
-normalization, ancilla initialization and record ownership are predicates the contract supplies.
+A triple `{{ P }} C {{ Q }}` (`Triple P C Q`, [Hoare.lean](../Hoare.lean)) states that every input state
+satisfying `P` is sent by the command's density semantics `c_eval C` to a state satisfying `Q`;
+preparation, normalization, ancilla initialization and record ownership are predicates the contract
+supplies.
 This folder connects that judgment to the parsed `.prog` specifications: parsed assertions as
 predicates, basis and coherent rows, frames, measurements, readouts and record-conditioned rows. The
 paper audits' `Semantic` folders, the shared audit statements (`FormalRV/Audit/Semantic/Shared`) and
@@ -24,7 +25,48 @@ outputs are not enough for a coherent caller.
 | [Readout/](Readout/) | Born consequences of physical program states, and the coherent record-only readout with its fixed-word contract. | [Outcomes](Readout/Outcomes.lean), [Readout](Readout/Readout.lean), [ReadoutContract](Readout/ReadoutContract.lean) |
 | [Record/](Record/) | Record-conditioned rows: the branch assertion, record partitions with their reconstruction equation, callee rows consumed on every branch, frames past disjoint records, normalization, record-band placement, and ordered and packed record bands. | [RecordAssertion](Record/RecordAssertion.lean), [RecordPartition](Record/RecordPartition.lean), [RecordConsume](Record/RecordConsume.lean), [RecordFrame](Record/RecordFrame.lean) |
 
-Files here: [Parsed](Parsed.lean) (parsed assertions as predicates), [SourceRows](SourceRows.lean)
+## Notation
+
+The notation follows *Software Foundations* and is on after `open FormalRV.QParamSpec.Hoare`.
+
+| Written | Meaning |
+|---|---|
+| `{{ P }} C {{ Q }}` | `Triple P C Q` |
+| `P ->> Q` | `Entails P Q`: every state satisfying `P` satisfies `Q` |
+| `C₁ ;; C₂` | `Com.useq C₁ C₂` |
+| `for k < n do C` | `C` for `k = 0, …, n - 1` in turn (a compound bound takes parentheses) |
+
+The rules read as in a textbook:
+
+```lean
+theorem Triple.seq (h₁ : {{ P }} C₁ {{ Q }}) (h₂ : {{ Q }} C₂ {{ R }}) : {{ P }} (C₁ ;; C₂) {{ R }}
+theorem Triple.conseq (hpre : P' ->> P) (hpost : Q ->> Q') (h : {{ P }} C {{ Q }}) : {{ P' }} C {{ Q' }}
+theorem Triple.range (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat)
+    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }}) : {{ I 0 }} (for k < n do cell k) {{ I n }}
+```
+
+[Tactics](Tactics.lean) has one tactic per rule (`hoare_seq M`, `hoare_pre P`, `hoare_post Q`,
+`hoare_conseq P, Q`, `hoare_loop I`, `hoare_frame`, `hoare_state`, `hoare_skip`) and decorated programs:
+the proof of a sequence written as the program, with an assertion before, between and after its
+commands.
+
+```lean
+example (h₁ : {{ P }} C₁ {{ M }}) (h₂ : {{ M }} C₂ {{ Q' }}) (hq : Q' ->> Q) :
+    {{ P }} (C₁ ;; C₂) {{ Q }} :=
+  decorated
+    {{ P }}
+    C₁ by exact h₁
+    {{ M }}
+    C₂ by exact h₂
+    {{ Q' }}
+    ->> by exact hq
+    {{ Q }}
+```
+
+The notation is sugar: every form unfolds to `Triple`, `Entails` and the rules of
+[Hoare.lean](../Hoare.lean).
+
+Files here: [Tactics](Tactics.lean) (tactics and decorated programs), [Parsed](Parsed.lean) (parsed assertions as predicates), [SourceRows](SourceRows.lean)
 (source-owned row judgments), [Cells](Cells.lean) (basis writers as cell predicates),
 [ActionOfCellStep](ActionOfCellStep.lean) (a basis row's cell step fixes the gate's classical action),
 [KrausForm](KrausForm.lean) (Kraus form of `c_eval`, its dual, complete positivity),

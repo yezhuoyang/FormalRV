@@ -49,7 +49,7 @@ writer); resource composition is the separate judgment `SpecCost`.
 | [Core/](Core/) | Program stages as files or source folders (`ProgramSource.readText`, `program_str`), path resolution and `use` expansion ([SourceLoad](Core/SourceLoad.lean)), the older proposition layer `SProp` that `Parser.lean` still builds ([SpecAst](Core/SpecAst.lean)), the traversal `Ledger`, the wire-expression normaliser `normE`. |
 | [Parser.lean](Parser.lean), [Parser/](Parser/), [Show.lean](Show.lean) | The `.prog` reader (declarations, expressions, statements and spec blocks, the file reader `parseFile` with its declaration checks) and the printer back to text. |
 | [FromProg.lean](FromProg.lean) | The commands `prog_def`, `prog_env` and `spec_def`. |
-| [Hoare.lean](Hoare.lean) | `Triple P C Q` on `BaseCom` and its rules. |
+| [Hoare.lean](Hoare.lean) | `{{ P }} C {{ Q }}` (`Triple P C Q`) on `BaseCom`, its notation and its rules. |
 | [ProgramSatisfiesItsSpec.lean](ProgramSatisfiesItsSpec.lean), [OutcomesBornBound.lean](OutcomesBornBound.lean) | `specSat`, a program against every column of its block; a parsed `outcomes` row as a Born bound. |
 | [Placement.lean](Placement.lean), [GateLocality.lean](GateLocality.lean), [CallFrameTwoWindow.lean](CallFrameTwoWindow.lean), [GenvCongr.lean](GenvCongr.lean) | The placement map of a call in the semantics; locality and the call rule with read and write windows; a row between sources declaring the same gadgets. |
 | [LoweringDomain.lean](LoweringDomain.lean), [ExprLemmas.lean](ExprLemmas.lean), [IndexedBandChecks.lean](IndexedBandChecks.lean), [Norm.lean](Norm.lean) | The domain of `Circ.toBaseCom` and totality of the cost walk; `Ctx` and `BasisFn` lemmas; mapped bands; `GadgetSpec`, the Lean-stated obligation record. |
